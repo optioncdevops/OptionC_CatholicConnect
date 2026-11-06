@@ -1,14 +1,14 @@
 # Catholic Connect
 
-A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and five services - Acutis, Diocese, Parish, Event, Donor - using Dapper, stored procedures and SQL Server; every service is still an empty skeleton) and a frontend that is **not started yet** (`Source/Frontend` holds only a placeholder README; its stack and rules will be provided). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
+A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and five services - Acutis, Diocese, Parish, Event, Donor - using Dapper, stored procedures and SQL Server; every service is still an empty skeleton) and a React frontend (`Source/Frontend/catholicconnect`: Vite, TypeScript, Tailwind 4, TanStack Query and Table). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
 
 ## Layout
 
 ```
 Doc/                 documents of the frontend and the backend (Doc/README.md is the index)
-.claude/skills/      backend-api-standards, microservice-scaffold, frontend-standards (placeholder)
-.claude/architecture/  backend, database and frontend (placeholder) notes: how each layer is built today
-Source/Frontend/     placeholder (not started)
+.claude/skills/      backend-api-standards, microservice-scaffold, frontend-standards
+.claude/architecture/  backend, database and frontend notes: how each layer is built today
+Source/Frontend/     catholicconnect/ (React app: src/app shared, src/modules features)
 Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified}}, tests
 Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL)
 ```
@@ -19,7 +19,7 @@ Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (number
 |---|---|
 | Add or change **any backend endpoint, controller, service, repository, DTO, validator, query, stored procedure call or test** | `.claude/skills/backend-api-standards/SKILL.md` |
 | **Create, rename or delete a backend service** | `.claude/skills/microservice-scaffold/SKILL.md` |
-| Add or change **anything in the frontend** | `.claude/skills/frontend-standards/SKILL.md` (a placeholder today: ask the user for the stack and rules, do not invent them) |
+| Add or change **anything in the frontend** | `.claude/skills/frontend-standards/SKILL.md` |
 | Add or change a **table, column, index, stored procedure, function or seed row** | `Source/Database/README.md` and `.claude/architecture/database/SKILL.md` |
 | Work on **anything in a layer** (structure, settings, auth, data layer, open items) | `.claude/architecture/{backend,database,frontend}/SKILL.md` |
 | Look for a **document** (stack, commands, ports) | `Doc/README.md` |
@@ -60,4 +60,7 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 
 ## Frontend agreements
 
-The frontend is not started. When its stack and rules are provided, write them into `.claude/skills/frontend-standards/SKILL.md` and `.claude/architecture/frontend/SKILL.md` and extend this section.
+- Work in `Source/Frontend/catholicconnect`; rules in `.claude/skills/frontend-standards/SKILL.md`, build notes in `.claude/architecture/frontend/SKILL.md`.
+- `npm run check` (from the app folder) must pass with zero warnings: typecheck, ESLint, Vitest, build. No lint or TypeScript suppression.
+- Pages in `src/modules` compose shared components only (no `className`, `style` or raw HTML); shared UI lives in `src/app/components`.
+- Server calls go page -> hook -> service -> `httpClient`; never inline URLs or secrets. Business rules stay on the server.

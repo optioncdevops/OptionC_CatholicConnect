@@ -1,0 +1,46 @@
+import type { FormEventHandler, ReactNode } from 'react'
+import { Alert } from '@app/components/ui/Alert'
+
+export interface FormProps {
+  onSubmit: FormEventHandler<HTMLFormElement>
+  /** A failure of the whole submit (the server's message), shown above the fields. */
+  error?: string
+  children: ReactNode
+}
+
+/** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way) and a top error slot. */
+export function Form({ onSubmit, error, children }: FormProps) {
+  return (
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+      {error && <Alert tone="danger" title="Could not save">{error}</Alert>}
+      {children}
+    </form>
+  )
+}
+
+/** A titled group of fields inside a form. */
+export function FormSection({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+  return (
+    <fieldset className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
+      <legend className="px-1 text-sm font-semibold text-fg">{title}</legend>
+      {description && <p className="-mt-2 text-sm text-fg-muted">{description}</p>}
+      {children}
+    </fieldset>
+  )
+}
+
+/** Fields laid out in columns that collapse on a phone. */
+export function FormGrid({ cols = 2, children }: { cols?: 1 | 2 | 3; children: ReactNode }) {
+  const map = { 1: 'grid-cols-1', 2: 'grid-cols-1 md:grid-cols-2', 3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' }
+  return <div className={`grid gap-4 ${map[cols]}`}>{children}</div>
+}
+
+/** A field that spans the full width of a `FormGrid`. */
+export function FormSpan({ children }: { children: ReactNode }) {
+  return <div className="col-span-full">{children}</div>
+}
+
+/** Submit / cancel buttons, right-aligned. */
+export function FormActions({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap justify-end gap-2">{children}</div>
+}

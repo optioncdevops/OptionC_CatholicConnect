@@ -1,0 +1,9 @@
+/** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */
+export const appConfig = {
+  appName: 'Catholic Connect',
+  pageSizes: [10, 25, 50, 100],
+  defaultPageSize: 10,
+  maxFileSizeMb: 10,
+  allowedFileExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'csv'],
+  searchDebounceMs: 350,
+} as const
