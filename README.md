@@ -9,8 +9,8 @@ Source/
   Backend/
     CatholicConnect.slnx
     src/
-      Gateway/CatholicConnect.Gateway           YARP gateway, start page, Swagger UI and Scalar (port 5100)
-      Services/{Acutis,Diocese,Parish,Event,Donor}/
+      Gateway/CatholicConnect.Gateway           YARP gateway, start page, Swagger UI and Scalar (port 5080)
+      Services/{ParishAcutis,EventAcutis,Diocese,Parish,Event,Donor}/
         CatholicConnect.{S}Service.API            host: controller, validator, appsettings
         CatholicConnect.{S}Service.Application    business layer: contract, service, message catalog
         CatholicConnect.{S}Service.Infrastructure data layer: repository, DTO/Result, QueryText.cs, Params.cs, StoredProcedure.cs
@@ -28,14 +28,15 @@ CLAUDE.md                                       working agreements and which sta
 
 | Host | Port | Gateway prefix |
 |---|---|---|
-| Gateway | 5100 | |
-| Acutis | 5101 | `/acutis` |
-| Diocese | 5102 | `/diocese` |
-| Parish | 5103 | `/parish` |
-| Event | 5104 | `/event` |
-| Donor | 5105 | `/donor` |
+| Gateway | 5080 | |
+| ParishAcutis | 5081 | `/parish-acutis` |
+| EventAcutis | 5082 | `/event-acutis` |
+| Diocese | 5083 | `/diocese` |
+| Parish | 5084 | `/parish` |
+| Event | 5085 | `/event` |
+| Donor | 5086 | `/donor` |
 
-Next free port: 5106.
+Next free port: 5087.
 
 ## Data access
 
@@ -53,6 +54,6 @@ Repositories inject `IDapperHandler` (`CatholicConnect.Persistence.Handlers`) an
 cd Source/Backend
 dotnet build CatholicConnect.slnx
 dotnet test CatholicConnect.slnx
-dotnet run --project src/Services/Acutis/CatholicConnect.AcutisService.API --launch-profile http
-dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http   # http://localhost:5100/
+dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.API --launch-profile http
+dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http   # http://localhost:5080/
 ```

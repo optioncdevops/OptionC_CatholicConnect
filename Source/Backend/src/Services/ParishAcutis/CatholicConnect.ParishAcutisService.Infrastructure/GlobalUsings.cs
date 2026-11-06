@@ -1,0 +1,1 @@
+global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.ParishAcutis;

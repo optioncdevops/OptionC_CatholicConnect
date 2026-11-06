@@ -1,6 +1,6 @@
 ---
 name: backend-architecture-map
-description: End-to-end reference for how the Catholic Connect .NET 10 backend is built today, written from the real code in Source/Backend/CatholicConnect.slnx. Use this skill whenever someone needs to understand the system rather than add one feature - which projects exist (the YARP CatholicConnect.Gateway, five microservices Acutis/Diocese/Parish/Event/Donor each split into API + Application + Infrastructure, the shared CatholicConnect.Core / Persistence / Unified, the test projects), what is real versus an empty skeleton (today no service has an endpoint, no [Authorize], no token issuing), the Controller -> Service -> Repository -> Dapper (SQL Server, stored procedures) request flow, the ResultArgs envelope and how a status code becomes an HTTP status, FluentValidation, JWT bearer setup (one shared key per environment), CORS, Serilog console/file/SQL Server audit logging, the Environment key and the appsettings overlays, the gateway route and Swagger/Scalar discovery, ports, how to build and run, and known gotchas and open items. For writing a new service use the microservice-scaffold skill; for tables, procedures and queries use the database-architecture-map skill.
+description: End-to-end reference for how the Catholic Connect .NET 10 backend is built today, written from the real code in Source/Backend/CatholicConnect.slnx. Use this skill whenever someone needs to understand the system rather than add one feature - which projects exist (the YARP CatholicConnect.Gateway, six microservices ParishAcutis/EventAcutis/Diocese/Parish/Event/Donor each split into API + Application + Infrastructure, the shared CatholicConnect.Core / Persistence / Unified, the test projects), what is real versus an empty skeleton (today no service has an endpoint, no [Authorize], no token issuing), the Controller -> Service -> Repository -> Dapper (SQL Server, stored procedures) request flow, the ResultArgs envelope and how a status code becomes an HTTP status, FluentValidation, JWT bearer setup (one shared key per environment), CORS, Serilog console/file/SQL Server audit logging, the Environment key and the appsettings overlays, the gateway route and Swagger/Scalar discovery, ports, how to build and run, and known gotchas and open items. For writing a new service use the microservice-scaffold skill; for tables, procedures and queries use the database-architecture-map skill.
 ---
 
 # Catholic Connect Backend Architecture (how it actually works)
@@ -13,13 +13,14 @@ Conventions: paths are repo-relative; secrets are never reproduced here.
 
 ```text
  Browser SPA (Source/Frontend, not started)
-        |  http://localhost:5100/{prefix}/api/v1/{Controller}/{Action}
+        |  http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}
         v
- CatholicConnect.Gateway (YARP :5100)  --/acutis-->  CatholicConnect.AcutisService.API   :5101
-   also serves /swagger,               --/diocese--> CatholicConnect.DioceseService.API  :5102
-   /scalar and a start page            --/parish-->  CatholicConnect.ParishService.API   :5103
-                                       --/event-->   CatholicConnect.EventService.API    :5104
-                                       --/donor-->   CatholicConnect.DonorService.API    :5105
+ CatholicConnect.Gateway (YARP :5080)  --/parish-acutis--> CatholicConnect.ParishAcutisService.API :5081
+                                       --/event-acutis-->  CatholicConnect.EventAcutisService.API  :5082
+   also serves /swagger,               --/diocese-->       CatholicConnect.DioceseService.API       :5083
+   /scalar and a start page            --/parish-->        CatholicConnect.ParishService.API        :5084
+                                       --/event-->         CatholicConnect.EventService.API         :5085
+                                       --/donor-->         CatholicConnect.DonorService.API         :5086
 
  every service --Dapper (Microsoft.Data.SqlClient)--> SQL Server database "CatholicConnect"  (ConnString)
  every host    --Serilog sinks------------------------> SQL Server database "CatholicConnect_AuditLog" (AuditLogDB, optional)
@@ -52,11 +53,12 @@ Each service has three projects: `CatholicConnect.{S}Service.API` (host), `.Appl
 
 | Service `{S}` | Port | Gateway prefix | Swagger doc / log name | Registrations in `AddDIServicesSetup` |
 |---|---|---|---|---|
-| `Acutis` | 5101 | `/acutis` | `Acutis` | Dapper handler, repository, service, validators, mail, file handler |
-| `Diocese` | 5102 | `/diocese` | `Diocese` | same |
-| `Parish` | 5103 | `/parish` | `Parish` | same |
-| `Event` | 5104 | `/event` | `Event` | same |
-| `Donor` | 5105 | `/donor` | `Donor` | same |
+| `ParishAcutis` | 5081 | `/parish-acutis` | `ParishAcutis` |
+| `EventAcutis` | 5082 | `/event-acutis` | `EventAcutis` | Dapper handler, repository, service, validators, mail, file handler |
+| `Diocese` | 5083 | `/diocese` | `Diocese` | same |
+| `Parish` | 5084 | `/parish` | `Parish` | same |
+| `Event` | 5085 | `/event` | `Event` | same |
+| `Donor` | 5086 | `/donor` | `Donor` | same |
 
 Files in each service (all empty classes except the registrations):
 
@@ -79,13 +81,13 @@ The Application skeleton classes and the `I*` interfaces are empty on purpose (n
 
 ### 1.4 Ports table (keep in step with `README.md`, `Doc/Backend/README.md` and the microservice-scaffold skill)
 
-Gateway 5100; services 5101 to 5105 as in 1.2. The next free port is **5106**. Each API host has `http` and `https` launch profiles on the same port number (one scheme per profile) plus an IIS Express profile; the gateway talks to services over `http` in every environment.
+Gateway 5080; services 5081 to 5086 as in 1.2. The next free port is **5087**. Each API host has `http` and `https` launch profiles on the same port number (one scheme per profile) plus an IIS Express profile; the gateway talks to services over `http` in every environment.
 
 ### 1.5 Tests
 
 | Path | State |
 |---|---|
-| `tests/Services/{S}/CatholicConnect.{S}Service.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The five service Application test projects are empty and each API test project holds one test, the Swagger documentation check.** `CatholicConnect.Unified.Tests` (595 tests), `CatholicConnect.Core.Tests` (223) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway: 908 tests in all (2026-11-06). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
+| `tests/Services/{S}/CatholicConnect.{S}Service.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The six service Application test projects are empty and each API test project holds one test, the Swagger documentation check.** `CatholicConnect.Unified.Tests` (595 tests), `CatholicConnect.Core.Tests` (223) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway: 908 tests in all (2026-11-06). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
 
 ### 1.6 Project reference direction
 
@@ -108,7 +110,7 @@ HTTP -> {Feature}Controller (BaseController; one return line: ApiResultArgs(awai
      -> SQL Server
 ```
 
-Route: `BaseController` has `[Route("api/v1/[controller]/[action]")]`, `[ApiController]`, `[Produces("application/json")]`; `[action]` resolves from `[ActionName(ApiActionName.{S}.X)]`, so a URL is `api/v1/{ControllerWithoutSuffix}/{ActionName}`, for example `api/v1/Parish/GetParishes`. Through the gateway: `http://localhost:5100/parish/api/v1/Parish/GetParishes` (the prefix is stripped before forwarding). Controllers carry `[ApiExplorerSettings(GroupName = SwaggerModuleDoc.{S})]`. Swagger text of an action is the `{Action}Summary` / `{Action}Description` constant pair in the service's `Constants/{S}SwaggerOperationDocs.cs`.
+Route: `BaseController` has `[Route("api/v1/[controller]/[action]")]`, `[ApiController]`, `[Produces("application/json")]`; `[action]` resolves from `[ActionName(ApiActionName.{S}.X)]`, so a URL is `api/v1/{ControllerWithoutSuffix}/{ActionName}`, for example `api/v1/Parish/GetParishes`. Through the gateway: `http://localhost:5080/parish/api/v1/Parish/GetParishes` (the prefix is stripped before forwarding). Controllers carry `[ApiExplorerSettings(GroupName = SwaggerModuleDoc.{S})]`. Swagger text of an action is the `{Action}Summary` / `{Action}Description` constant pair in the service's `Constants/{S}SwaggerOperationDocs.cs`.
 
 ### 2.2 Validation
 
@@ -142,7 +144,7 @@ Route: `BaseController` has `[Route("api/v1/[controller]/[action]")]`, `[ApiCont
 ### 2.5 Authentication and authorization
 
 - `AddAuthenticationSetup` reads `JWTSetting` (`Issuer`, `Audience`, `SecurityKey`), throws at startup when the section is missing or the key is shorter than 32 characters, and registers JWT bearer with a **symmetric key**, `ValidateIssuerSigningKey` true, `ValidateIssuer` / `ValidateAudience` true when the value is configured (it is, in every committed file), `ClockSkew` zero, `SaveToken` true, plus `AddAuthorization()`.
-- All five hosts share the **same issuer (`CatholicConnect`), audience (`CatholicConnect.Clients`) and, per environment, the same signing key** (Development holds a generated 64-character development key, identical in the five services; Pilot, Staging and Live hold `<set-from-environment>`, shorter than 32 characters, so the host refuses to start until `JWTSetting__SecurityKey` is supplied).
+- All six hosts share the **same issuer (`CatholicConnect`), audience (`CatholicConnect.Clients`) and, per environment, the same signing key** (Development holds a generated 64-character development key, identical in the six services; Pilot, Staging and Live hold `<set-from-environment>`, shorter than 32 characters, so the host refuses to start until `JWTSetting__SecurityKey` is supplied).
 - Claim names are the constants of `SessionField` (`UserId`, `UserName`, `Email`, `FirstName`, `LastName`, `RoleId`); `UserContextData` (`CatholicConnect.Unified/Models`) is the one user context, filled per request from the validated token claims when the first feature needs it (`backend-api-standards` rule 0.9; nothing fills it yet).
 - No controller, `BaseController` or fallback policy carries `[Authorize]`, so today **nothing is protected** (there is nothing to protect). Authorization by role is not designed (the roles are not provided yet).
 
@@ -191,9 +193,9 @@ Development connection strings use Windows authentication on `localhost`; Pilot,
 ```powershell
 cd Source/Backend
 dotnet build CatholicConnect.slnx --no-incremental     # must show 0 errors, 0 warnings (warnings are errors)
-dotnet run --project src/Services/Acutis/CatholicConnect.AcutisService.API --launch-profile http
+dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.API --launch-profile http
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http
-# then: http://localhost:5100/ (start page), /swagger, /scalar, http://localhost:5100/acutis/swagger/docs.json
+# then: http://localhost:5080/ (start page), /swagger, /scalar, http://localhost:5080/parish-acutis/swagger/docs.json
 dotnet test CatholicConnect.slnx
 ```
 
@@ -205,7 +207,7 @@ Not decided yet, because there is no schema (database note, section 5): decide t
 
 ## 7. Gotchas and open items
 
-1. **No authentication, no authorization, no endpoints** (sections 0 and 2.5). Decide which service issues tokens (a new Auth service, or one of the five), then a policy or `[Authorize]` convention (class-level on controllers, or a fallback policy). The roles of the domain are not provided yet.
+1. **No authentication, no authorization, no endpoints** (sections 0 and 2.5). Decide which service issues tokens (a new Auth service, or one of the six), then a policy or `[Authorize]` convention (class-level on controllers, or a fallback policy). The roles of the domain are not provided yet.
 2. **Secrets.** No password or real key is committed. The Development JWT key is a generated development default that protects nothing; Pilot, Staging and Live keys, SMTP values and SQL logins come from outside source control.
 3. **`Doc_BasePath`.** Each service has its own Development folder `D:\CatholicConnectData\{S}\`; the other environments are empty, so the file service throws on first use until the real folder is provided. Create the Development folders or change the path before the first upload feature.
 4. **Frontend and gateway do not line up yet.** There is no frontend; when it is built, agree the contract (OpenAPI) and the base URL (`/{prefix}/api/v1/...` through the gateway).

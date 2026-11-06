@@ -59,7 +59,7 @@ namespace CatholicConnect.Core.Tests
         [Fact]
         public void AddSwaggerGenSetup_NullServices_ThrowsArgumentNullException()
         {
-            Assert.Throws<ArgumentNullException>(() => CommonServiceExtension.AddSwaggerGenSetup(null!, SwaggerModuleDoc.Acutis));
+            Assert.Throws<ArgumentNullException>(() => CommonServiceExtension.AddSwaggerGenSetup(null!, SwaggerModuleDoc.ParishAcutis));
         }
 
         [Fact]
@@ -94,7 +94,7 @@ namespace CatholicConnect.Core.Tests
         public void AddSwaggerGenSetup_ModuleNames_RegistersTheBearerSecurityScheme()
         {
             var services = new ServiceCollection();
-            services.AddSwaggerGenSetup(SwaggerModuleDoc.Acutis);
+            services.AddSwaggerGenSetup(SwaggerModuleDoc.ParishAcutis);
             using var provider = services.BuildServiceProvider();
 
             var options = provider.GetRequiredService<IOptions<SwaggerGenOptions>>().Value.SwaggerGeneratorOptions;

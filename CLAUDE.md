@@ -1,6 +1,6 @@
 # Catholic Connect
 
-A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and five services - Acutis, Diocese, Parish, Event, Donor - using Dapper, stored procedures and SQL Server; every service is still an empty skeleton) and a React frontend (`Source/Frontend/catholicconnect`: Vite, TypeScript, Tailwind 4, TanStack Query and Table). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
+A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and six services - ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor - using Dapper, stored procedures and SQL Server; every service is still an empty skeleton) and a React frontend (`Source/Frontend/catholicconnect`: Vite, TypeScript, Tailwind 4, TanStack Query and Table). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
 
 ## Layout
 
@@ -32,8 +32,8 @@ Read the skill before writing the first line and use it as the checklist; re-che
 # backend (from Source/Backend)
 dotnet build CatholicConnect.slnx --no-incremental     # 0 errors and 0 warnings (warnings fail the build)
 dotnet test CatholicConnect.slnx
-dotnet run --project src/Services/Acutis/CatholicConnect.AcutisService.API --launch-profile http
-dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http     # http://localhost:5100 (start page: pick /swagger or /scalar)
+dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.API --launch-profile http
+dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http     # http://localhost:5080 (start page: pick /swagger or /scalar)
 ```
 
 ## Working agreements (all code)
@@ -56,7 +56,7 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 - **User context:** when a feature needs the signed-in user (audit columns, role checks, scope), it uses `CatholicConnect.Unified/Models/UserContextData.cs` and processes the values from it; never a second current-user class and never user values from the request.
 - **Files:** each service has its own `ApplicationFilePath:Doc_BasePath` folder, provided for that service; no default and never the gateway's `wwwroot`.
 - **Queries are fast by design (backend 0.28):** every list is paged, sorted and searched in SQL (`PagedQueryDTO` in, `PagedResult<T>` out, total count in the same call), SARGable predicates, typed parameters, set-based code, indexes created with the table, the execution plan checked on realistic volume before a procedure is done.
-- **Database:** a table, column or stored procedure change is a numbered, re-runnable script in `Source/Database/2.Script/`, written with the code. Never edit an applied script. **SQL object rules (backend-api-standards 0.25):** an object (table, view, function, procedure) common to all services is created in `dbo`, any other object in the schema named after its service (`Acutis`, `Diocese`, `Parish`, `Event`, `Donor`); procedures are named `{Schema}.usp_{Feature}_Manage` (one per feature, selected by `@ActionId`) or `{Schema}.usp_{Feature}_{Purpose}`; the ActionId value is always a `DefaultNumber` member (`CatholicConnect.Unified.Enums`), never a literal.
+- **Database:** a table, column or stored procedure change is a numbered, re-runnable script in `Source/Database/2.Script/`, written with the code. Never edit an applied script. **SQL object rules (backend-api-standards 0.25):** an object (table, view, function, procedure) common to all services is created in `dbo`, any other object in the schema named after its service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`); procedures are named `{Schema}.usp_{Feature}_Manage` (one per feature, selected by `@ActionId`) or `{Schema}.usp_{Feature}_{Purpose}`; the ActionId value is always a `DefaultNumber` member (`CatholicConnect.Unified.Enums`), never a literal.
 - **XML comments on every member, never `/// <inheritdoc />`** (anywhere: API, Application, Infrastructure, shared, tests). An implementing member writes its own full comment (backend-api-standards 0.8).
 - **ActionIds are in order:** 1, 2, 3, ... with no gap and no reuse, always `(int)DefaultNumber.X` (0.25).
 - **DTOs and Results use inheritance:** shared columns once in a base class; a derived class inherits the narrowest base that has the columns it needs (0.26).

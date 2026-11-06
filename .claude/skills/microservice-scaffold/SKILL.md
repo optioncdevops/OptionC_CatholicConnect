@@ -13,14 +13,14 @@ Stack: .NET 10, ASP.NET Core controllers, Dapper over SQL Server (`CatholicConne
 
 ## 0. INPUT: service name and port (read this first)
 
-The user gives **a service name and a port**, for example *"create Reporting on 5106"*. Everything else is derived from those two values.
+The user gives **a service name and a port**, for example *"create Reporting on 5087"*. Everything else is derived from those two values.
 
 | Value | Meaning | Example |
 |---|---|---|
 | `{S}` | PascalCase service name, no spaces, without the word `Service`. Used in project, namespace, folder and Swagger-document names. | `Parish` |
 | `{Display}` | Human label (spaces allowed) used in XML docs and the gateway label. | `Parish` |
 | `{kebab}` | Lowercase, hyphenated. Gateway path prefix and gateway service key. | `parish` |
-| `{Port}` | HTTP port of the API host. | `5106` |
+| `{Port}` | HTTP port of the API host. | `5087` |
 
 Rules for missing input:
 - Name given, **no port**: take the next free port (highest port in the table below + 1) and tell the user which one you picked.
@@ -34,14 +34,15 @@ Keep this table current: add a row whenever a service is scaffolded and remove i
 
 | Service `{S}` | Port | Gateway prefix | Swagger document |
 |---|---|---|---|
-| Gateway (`CatholicConnect.Gateway`, YARP + Scalar) | **5100** | - | - |
-| `Acutis` | **5101** | `/acutis` | `Acutis` |
-| `Diocese` | **5102** | `/diocese` | `Diocese` |
-| `Parish` | **5103** | `/parish` | `Parish` |
-| `Event` | **5104** | `/event` | `Event` |
-| `Donor` | **5105** | `/donor` | `Donor` |
+| Gateway (`CatholicConnect.Gateway`, YARP + Scalar) | **5080** | - | - |
+| `ParishAcutis` | **5081** | `/parish-acutis` | `ParishAcutis` |
+| `EventAcutis` | **5082** | `/event-acutis` | `EventAcutis` |
+| `Diocese` | **5083** | `/diocese` | `Diocese` |
+| `Parish` | **5084** | `/parish` | `Parish` |
+| `Event` | **5085** | `/event` | `Event` |
+| `Donor` | **5086** | `/donor` | `Donor` |
 
-The next free port is `5106`. Browsers refuse some ports (`ERR_UNSAFE_PORT`, for example 5060, 5061, 6000, 6665 to 6669, 10080); check a new port is not on that list. Every API host has an `http` and an `https` launch profile on the same port number and a profile lists **one** scheme only (a profile listing the same port for http and https fails with "address already in use"). The gateway reaches services over `http` in every environment.
+The next free port is `5087`. Browsers refuse some ports (`ERR_UNSAFE_PORT`, for example 5060, 5061, 6000, 6665 to 6669, 10080); check a new port is not on that list. Every API host has an `http` and an `https` launch profile on the same port number and a profile lists **one** scheme only (a profile listing the same port for http and https fails with "address already in use"). The gateway reaches services over `http` in every environment.
 
 ### The first feature is named after the service
 
@@ -224,7 +225,7 @@ public static IServiceCollection AddDIServicesSetup(this IServiceCollection serv
 
 `GlobalUsings.cs`: only namespaces that are used and that already contain a type (a `global using` of an empty namespace fails with CS0246, an unused one with IDE0005). Format per `.editorconfig`: `System*` first, a blank line between root namespaces, `global using static` last. API skeleton: `FluentValidation`, `CatholicConnect.{S}.API`, `CatholicConnect.{S}.API.Constants`, `Microsoft.AspNetCore.Mvc`, `Microsoft.EntityFrameworkCore`, `Microsoft.Extensions.Options`, `CatholicConnect.{S}.Application.Contracts.{S}`, `CatholicConnect.{S}.Application.Services.{S}`, `CatholicConnect.{S}.Infrastructure.Interfaces.{S}`, `...Infrastructure.Models.Input.{S}`, `...Infrastructure.Repositories.{S}`, `CatholicConnect.Core`, `CatholicConnect.Persistence.Entities.Data`, `CatholicConnect.Unified`, `Swashbuckle.AspNetCore.Annotations`, `Swashbuckle.AspNetCore.SwaggerGen`, `static CatholicConnect.Unified.Constant`. Application: `CatholicConnect.{S}.Application.Contracts.{S}`; Infrastructure: `CatholicConnect.{S}.Infrastructure.Interfaces.{S}`. A new feature adds its own namespaces (for example `Models.Input.{Feature}`) together with its first file.
 
-`Properties/launchSettings.json`: an `iisSettings` block (`iisExpress.applicationUrl` `http://localhost:{Port}`, `sslPort` 0, anonymous authentication) and three profiles: `http` (`http://localhost:{Port}`), `https` (`https://localhost:{Port}`) and `IIS Express` (`commandName` `IISExpress`); `"launchUrl": ""` in every profile (the key present with an empty value; never `swagger`, and never omitted: when the key is missing, Visual Studio sees the Swashbuckle reference and opens `/swagger` by itself, skipping the choice): the browser opens the start page at `/`, where the developer picks Swagger UI or Scalar; `ASPNETCORE_ENVIRONMENT` `Development`. The gateway has the same file on port 5100 and opens its own start page.
+`Properties/launchSettings.json`: an `iisSettings` block (`iisExpress.applicationUrl` `http://localhost:{Port}`, `sslPort` 0, anonymous authentication) and three profiles: `http` (`http://localhost:{Port}`), `https` (`https://localhost:{Port}`) and `IIS Express` (`commandName` `IISExpress`); `"launchUrl": ""` in every profile (the key present with an empty value; never `swagger`, and never omitted: when the key is missing, Visual Studio sees the Swashbuckle reference and opens `/swagger` by itself, skipping the choice): the browser opens the start page at `/`, where the developer picks Swagger UI or Scalar; `ASPNETCORE_ENVIRONMENT` `Development`. The gateway has the same file on port 5080 and opens its own start page.
 
 `Properties/PublishProfiles/FolderProfile.pubxml`: Release, `DeleteExistingFiles` true, `PublishUrl` `C:\wwwroot\CatholicConnect.{S}Service.API`, `net10.0`, a `ProjectGuid` that is unique per project (never copied from another project). The file is committed (see section 1). Never point `PublishUrl` at a folder that holds anything else.
 
@@ -282,7 +283,7 @@ Add an entry to **all four** `src/Gateway/CatholicConnect.Gateway/appsettings.{D
   "UpstreamOrigin": "http://localhost:{Port}"
 }
 ```
-Never add a `Docs` or `SwaggerDoc` key: there is none. A service that is down is skipped in the document lists (a warning is logged, the lookup is retried every few seconds, last known documents are kept; lists are cached for 30 seconds). Requests arrive as `http://localhost:5100/{kebab}/api/v1/{Controller}/{Action}`; the prefix is stripped before forwarding, and the gateway rewrites each service's `swagger.json` so Scalar's "Try it" calls use the prefix. Non-local environments keep the same entry with that environment's real upstream host. Only list services that exist in the solution: a route to a service that is not running answers 502. `DangerousAcceptAnyServerCertificate` defaults to `false`; set it only for an https upstream with a self-signed localhost certificate.
+Never add a `Docs` or `SwaggerDoc` key: there is none. A service that is down is skipped in the document lists (a warning is logged, the lookup is retried every few seconds, last known documents are kept; lists are cached for 30 seconds). Requests arrive as `http://localhost:5080/{kebab}/api/v1/{Controller}/{Action}`; the prefix is stripped before forwarding, and the gateway rewrites each service's `swagger.json` so Scalar's "Try it" calls use the prefix. Non-local environments keep the same entry with that environment's real upstream host. Only list services that exist in the solution: a route to a service that is not running answers 502. `DangerousAcceptAnyServerCertificate` defaults to `false`; set it only for an https upstream with a self-signed localhost certificate.
 
 ---
 
@@ -295,7 +296,7 @@ Never add a `Docs` or `SwaggerDoc` key: there is none. A service that is down is
 5. Add everything to `CatholicConnect.slnx` and the route to the four gateway settings files (section 4).
 6. Update the table in section 0 of this skill and the port table in `Doc/Backend/README.md`.
 7. `dotnet build CatholicConnect.slnx` from `Source/Backend` must show `0 Error(s)` and `0 Warning(s)` (run once with `--no-incremental` after adding files: analyzer results are cached by incremental builds).
-8. Run check: start the host (`dotnet run --project src/Services/{S}/CatholicConnect.{S}Service.API --launch-profile http`) and the gateway (`dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http`). The host must log `Now listening on: http://localhost:{Port}`; `curl http://localhost:5100/{kebab}/swagger/docs.json` must return a JSON array that names the service's Swagger document; `http://localhost:5100/swagger` and `http://localhost:5100/scalar` must list the service. Stop both processes afterwards. (The launch profiles open a browser tab; use `--no-launch-profile` with `ASPNETCORE_ENVIRONMENT=Development` and `ASPNETCORE_URLS` to avoid it.)
+8. Run check: start the host (`dotnet run --project src/Services/{S}/CatholicConnect.{S}Service.API --launch-profile http`) and the gateway (`dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http`). The host must log `Now listening on: http://localhost:{Port}`; `curl http://localhost:5080/{kebab}/swagger/docs.json` must return a JSON array that names the service's Swagger document; `http://localhost:5080/swagger` and `http://localhost:5080/scalar` must list the service. Stop both processes afterwards. (The launch profiles open a browser tab; use `--no-launch-profile` with `ASPNETCORE_ENVIRONMENT=Development` and `ASPNETCORE_URLS` to avoid it.)
 9. If a restore error says the assets file has no target for `net10.0`, the `obj` folders are stale: run `dotnet restore CatholicConnect.slnx --force`, and use Visual Studio 2026 (`net10.0` is not supported by Visual Studio 2022).
 
 Deleting a service is the reverse: remove its three project folders and two test folders, its `.slnx` entries, its gateway entries in all four files and its `SwaggerModuleDoc` constant, then update the tables. Do not commit or push unless the user asks; do not run destructive git commands.

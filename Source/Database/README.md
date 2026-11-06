@@ -11,7 +11,7 @@ Two databases are used (`ConnectionStrings:ConnString` and `AuditLogDB`). Only `
 
 ## Rules (starting set, refine as the schema is designed)
 
-1. One flat number sequence for the whole database: `{NNN}_{Schema}_{Topic}.sql`, where `{Schema}` is `dbo` (objects common to all services) or the owning service (`Acutis`, `Diocese`, `Parish`, `Event`, `Donor`), for example `001_dbo_Schemas.sql`, `002_Diocese_Deanery.sql`.
+1. One flat number sequence for the whole database: `{NNN}_{Schema}_{Topic}.sql`, where `{Schema}` is `dbo` (objects common to all services) or the owning service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`), for example `001_dbo_Schemas.sql`, `002_Diocese_Deanery.sql`.
 2. Every script is re-runnable: `IF NOT EXISTS` / `CREATE OR ALTER` for procedures, views and functions, guarded `ALTER TABLE`, `MERGE` or `IF NOT EXISTS` for seed rows.
 3. Never edit an applied script; a change is a new, higher-numbered script. A stored procedure change is a new script with `CREATE OR ALTER PROCEDURE`.
 4. Schema and names: an object common to all applications is created in `dbo`, any other object in the schema named after the owning service; never without its schema name. Tables `{Schema}.{Feature}` (singular), views `{Schema}.vw_{Name}`, functions `{Schema}.fn_{Name}`, procedures `{Schema}.usp_{Feature}_Manage` (one per feature, selected by `@ActionId`) or `{Schema}.usp_{Feature}_{Purpose}`; keys and indexes `PK_`, `FK_`, `UX_`, `IX_`, `DF_` + table (+ columns). Never the `sp_` prefix. Procedures are listed in the owning service's `StoredProcedure.cs` and their parameters in its `Params.cs`.

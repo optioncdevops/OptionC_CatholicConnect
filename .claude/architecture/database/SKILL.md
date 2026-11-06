@@ -5,14 +5,14 @@ description: How the Catholic Connect SQL Server data layer is set up today and 
 
 # Catholic Connect Database Reference
 
-Reference for the SQL Server data layer as the code stands. **There is no business schema yet**: no tables, no stored procedures, no seed data; the only script is `001_dbo_Schemas.sql` (the five service schemas, not applied yet). This note records the plumbing that exists, the rules to follow when the schema is created and the decisions still open. How the services call the database is in `.claude/architecture/backend/SKILL.md`. **There is no Entity Framework in this solution**: no DbContext, no entities, no migrations, no scaffold; every access is Dapper through `IDapperHandler`.
+Reference for the SQL Server data layer as the code stands. **There is no business schema yet**: no tables, no stored procedures, no seed data; the only script is `001_dbo_Schemas.sql` (the six service schemas, not applied yet). This note records the plumbing that exists, the rules to follow when the schema is created and the decisions still open. How the services call the database is in `.claude/architecture/backend/SKILL.md`. **There is no Entity Framework in this solution**: no DbContext, no entities, no migrations, no scaffold; every access is Dapper through `IDapperHandler`.
 
 ## 1. Databases
 
 | Database (committed placeholder name) | Connection key | Used by | Purpose |
 |---|---|---|---|
-| `CatholicConnect` | `ConnectionStrings:ConnString` | the five services (`IDapperHandler`) | Business data. Empty today |
-| `CatholicConnect_AuditLog` | `ConnectionStrings:AuditLogDB` | Serilog SQL Server sinks of the five services (the gateway passes no connection string, so it logs to console and file only) | Log and audit tables, created by the logger at startup. Never read by the application |
+| `CatholicConnect` | `ConnectionStrings:ConnString` | the six services (`IDapperHandler`) | Business data. Empty today |
+| `CatholicConnect_AuditLog` | `ConnectionStrings:AuditLogDB` | Serilog SQL Server sinks of the six services (the gateway passes no connection string, so it logs to console and file only) | Log and audit tables, created by the logger at startup. Never read by the application |
 
 - SQL Server, managed with SQL Server Management Studio. Development connection strings use Windows authentication on `localhost` (`Server=localhost;Database=CatholicConnect;Trusted_Connection=True;TrustServerCertificate=True`); Pilot, Staging and Live hold `<set-locally>` placeholders for the user and password. Supply the real values with `dotnet user-secrets` or the environment variables `ConnectionStrings__ConnString` / `ConnectionStrings__AuditLogDB`.
 - The connection key names are the constants `DBConnectionName.ConnString` and `DBConnectionName.AuditLogDB` (`CatholicConnect.Unified/Constant.cs`).
@@ -24,7 +24,7 @@ No schema is defined yet. **All SQL lives in `Source/Database/`, in two folders*
 
 ### 2.1 Tables created by the logger (the only tables that exist by code)
 
-Created automatically, per host, when `AuditLogDB` is reachable at startup (`AutoCreateSqlTable = true`, see `SerilogExtension`). `{LogName}` is `Gateway` (no database sinks), `Acutis`, `Diocese`, `Parish`, `Event` or `Donor`.
+Created automatically, per host, when `AuditLogDB` is reachable at startup (`AutoCreateSqlTable = true`, see `SerilogExtension`). `{LogName}` is `Gateway` (no database sinks), `ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event` or `Donor`.
 
 | Table | Receives | Columns |
 |---|---|---|
@@ -33,7 +33,7 @@ Created automatically, per host, when `AuditLogDB` is reachable at startup (`Aut
 | `{LogName}_warning_logs` | level Warning | same as error logs |
 | `{LogName}_debug_logs` | level Debug | same as error logs; **always empty**, because the minimum level is Information |
 
-Up to 4 tables per service, 20 in total once the five services have started against a reachable database. The database user must be allowed to create tables. If the database cannot be reached within 3 seconds the host starts anyway with console and file logging only (`serilogs/{LogName}_.log`). **The table creation has not been run against a real SQL Server yet** (none was available when the project was set up): start one service against a reachable `AuditLogDB` and record the result here.
+Up to 4 tables per service, 24 in total once the six services have started against a reachable database. The database user must be allowed to create tables. If the database cannot be reached within 3 seconds the host starts anyway with console and file logging only (`serilogs/{LogName}_.log`). **The table creation has not been run against a real SQL Server yet** (none was available when the project was set up): start one service against a reachable `AuditLogDB` and record the result here.
 
 ## 3. Dapper, QueryText, StoredProcedure and Params
 
@@ -48,7 +48,7 @@ Up to 4 tables per service, 20 in total once the five services have started agai
 
 ### 3.1 Schemas, object names and ActionId (decided; backend-api-standards rule 0.25)
 
-- **Schema.** A table, view, function or stored procedure common to all the applications is created in `dbo`; any other object is created in the schema named after the API service that owns it: `Acutis`, `Diocese`, `Parish`, `Event`, `Donor`. Never a service-specific object in `dbo`, never an object in another service's schema, never an object without its schema name. Script `001_dbo_Schemas.sql` creates the five schemas (`IF NOT EXISTS`); script file names carry the same schema, `{NNN}_{Schema}_{Topic}.sql`.
+- **Schema.** A table, view, function or stored procedure common to all the applications is created in `dbo`; any other object is created in the schema named after the API service that owns it: `ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`. Never a service-specific object in `dbo`, never an object in another service's schema, never an object without its schema name. Script `001_dbo_Schemas.sql` creates the six schemas (`IF NOT EXISTS`); script file names carry the same schema, `{NNN}_{Schema}_{Topic}.sql`.
 - **Names** (PascalCase, meaningful, never `sp_`): table `{Schema}.{Feature}` (singular); view `{Schema}.vw_{Name}`; function `{Schema}.fn_{Name}`; procedure `{Schema}.usp_{Feature}_{Purpose}`; `PK_{Table}`, `FK_{Table}_{ReferencedTable}`, `UX_{Table}_{Columns}`, `IX_{Table}_{Columns}`, `DF_{Table}_{Column}`.
 - **ActionId.** The read/write procedure of a feature is `{Schema}.usp_{Feature}_Manage` and takes `@ActionId int` as its first parameter; the procedure branches on it and `THROW`s on an unknown value. The value is always a member of `CatholicConnect.Unified.Enums.DefaultNumber` (`(int)DefaultNumber.One`, ...), never a literal; `NegativeOne` and `Zero` are not used, so one procedure has at most 18 actions. **ActionIds are in order**: they start at `One` and run 1, 2, 3, ... with no gap and no reuse, the procedure branches and its header list them in ascending order, a new action takes the next free number and an applied number is never renumbered or reassigned. Default meaning in every procedure: `One` insert, `Two` update, `Three` delete, `Four` get by id, `Five` get list; `Six` and above are feature-specific and listed in the header comment of the procedure script. A procedure for a distinct job (report, export, batch) is `{Schema}.usp_{Feature}_{Purpose}` and takes `@ActionId` only if it serves more than one action.
 - The parameter constant is `Params.Common.ActionId = "@ActionId"` (present in every service); the `StoredProcedure.cs` constant holds the schema-qualified name.
@@ -63,12 +63,12 @@ Up to 4 tables per service, 20 in total once the five services have started agai
 
 ## 4. The domain the schema has to hold
 
-**Not provided yet.** The five services are Acutis, Diocese, Parish, Event and Donor; their tables, rules and screens are to be supplied by the owner. When they are, list here, per service, the domain objects (what each carries, who owns it) before designing any table.
+**Not provided yet.** The six services are ParishAcutis, EventAcutis, Diocese, Parish, Event and Donor; their tables, rules and screens are to be supplied by the owner. When they are, list here, per service, the domain objects (what each carries, who owns it) before designing any table.
 
 ## 5. Decisions to take before the first table
 
 1. **Key types.** `UserContextData.UserId` is an `int` today; nothing else is decided. Pick one rule (`int`/`bigint` IDENTITY, or `uniqueidentifier`) and apply it to tables, procedures, Result/DTO types and JWT claims. Business reference numbers must be generated by the server in one place, never by the client.
-2. **Schemas: decided** (section 3.1): `dbo` for objects common to all services, otherwise the schema named after the owning service (`Acutis`, `Diocese`, `Parish`, `Event`, `Donor`). Still to decide: which objects are common (shared reference data, audit and utility objects).
+2. **Schemas: decided** (section 3.1): `dbo` for objects common to all services, otherwise the schema named after the owning service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`). Still to decide: which objects are common (shared reference data, audit and utility objects).
 3. **Soft delete, audit columns and concurrency.** Choose the common columns (`CreatedAt`, `CreatedBy`, `UpdatedAt`, `UpdatedBy`, `IsDeleted`, a `rowversion` column) once. Column naming: PascalCase, matching the Result properties.
 4. **Money and dates.** `decimal(18,2)` with an explicit currency column when money exists; never floating point. Dates: `datetime2` in UTC, deadlines evaluated on the server clock.
 5. **Who owns which table**: write the owner service next to each table in section 2 and let other services read it only through the owner's API, or accept shared-database coupling consciously.

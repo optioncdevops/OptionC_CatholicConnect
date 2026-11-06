@@ -8,9 +8,16 @@ namespace CatholicConnect.Unified
     public static class ApiActionName
     {
         /// <summary>
-        /// Action names of the Acutis service.
+        /// Action names of the ParishAcutis service.
         /// </summary>
-        public static class Acutis
+        public static class ParishAcutis
+        {
+        }
+
+        /// <summary>
+        /// Action names of the EventAcutis service.
+        /// </summary>
+        public static class EventAcutis
         {
         }
 

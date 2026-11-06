@@ -24,21 +24,22 @@ Source/Database/          all SQL: 1.GoLiveScript (one-time) and 2.Script (numbe
 
 | Service | Port | Gateway prefix |
 |---|---|---|
-| CatholicConnect.Gateway | 5100 | - (`/` start page, `/swagger`, `/scalar`) |
-| CatholicConnect.AcutisService | 5101 | `/acutis` |
-| CatholicConnect.DioceseService | 5102 | `/diocese` |
-| CatholicConnect.ParishService | 5103 | `/parish` |
-| CatholicConnect.EventService | 5104 | `/event` |
-| CatholicConnect.DonorService | 5105 | `/donor` |
+| CatholicConnect.Gateway | 5080 | - (`/` start page, `/swagger`, `/scalar`) |
+| CatholicConnect.ParishAcutisService | 5081 | `/parish-acutis` |
+| CatholicConnect.EventAcutisService | 5082 | `/event-acutis` |
+| CatholicConnect.DioceseService | 5083 | `/diocese` |
+| CatholicConnect.ParishService | 5084 | `/parish` |
+| CatholicConnect.EventService | 5085 | `/event` |
+| CatholicConnect.DonorService | 5086 | `/donor` |
 
-Requests go through the gateway: `http://localhost:5100/{prefix}/api/v1/{Controller}/{Action}`. The next free port is 5106. Keep this table, the table in the scaffold skill, the root `README.md` and `.claude/architecture/backend/SKILL.md` in step when a service is added or removed.
+Requests go through the gateway: `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}`. The next free port is 5087. Keep this table, the table in the scaffold skill, the root `README.md` and `.claude/architecture/backend/SKILL.md` in step when a service is added or removed.
 
 ## Build, run and test
 
 ```
 cd Source/Backend
 dotnet build CatholicConnect.slnx --no-incremental
-dotnet run --project src/Services/Acutis/CatholicConnect.AcutisService.API --launch-profile http
+dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.API --launch-profile http
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http
 dotnet test CatholicConnect.slnx
 ```

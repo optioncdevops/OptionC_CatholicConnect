@@ -9,7 +9,7 @@ export type AppEnvironment = (typeof APP_ENVIRONMENTS)[number]
 
 const schema = z.object({
   VITE_DATA_SOURCE: z.enum(['mock', 'api']).default('mock'),
-  VITE_API_BASE_URL: z.string().trim().min(1).default('http://localhost:5100'),
+  VITE_API_BASE_URL: z.string().trim().min(1).default('http://localhost:5080'),
 })
 
 const parsed = schema.safeParse(import.meta.env)

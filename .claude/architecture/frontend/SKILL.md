@@ -29,7 +29,7 @@ Aliases: `@app`, `@designSystem`, `@modules`, `@mocks`, `@assets`.
 
 ## Data layer
 
-Page -> module hook (TanStack Query) -> service (`app/services`) -> `httpClient` -> gateway `http://localhost:5100/{prefix}/api/v1/{Controller}/{Action}` (`apiPath()`). A service unwraps the `ResultArgs` envelope (`unwrapEnvelope`); failures are `ApiError`; `errorMessage()` shows field errors of a 400. A service chooses mock or API by `env.useMockApi` (the only branch; delete `src/mocks` to retire it). The Parish API routes used by `parishService` are a proposal until the Parish controller exists.
+Page -> module hook (TanStack Query) -> service (`app/services`) -> `httpClient` -> gateway `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}` (`apiPath()`). A service unwraps the `ResultArgs` envelope (`unwrapEnvelope`); failures are `ApiError`; `errorMessage()` shows field errors of a 400. A service chooses mock or API by `env.useMockApi` (the only branch; delete `src/mocks` to retire it). The Parish API routes used by `parishService` are a proposal until the Parish controller exists.
 
 ## Auth
 
