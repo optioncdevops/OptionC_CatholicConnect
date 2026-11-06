@@ -43,7 +43,7 @@ Each service's Infrastructure project holds three files next to its repository:
 
 - `QueryText.cs`: raw T-SQL text constants (when a statement is not a stored procedure).
 - `StoredProcedure.cs`: stored procedure names.
-- `Params.cs`: SQL parameter names (`@Id`, ...).
+- `Params.cs`: SQL parameter names in nested classes: `Params.Common` (ActionId, paging, parameters shared by controllers) and `Params.{Controller}` per API controller (`Params.Parish.Id`).
 
 Repositories inject `IDapperHandler` (`CatholicConnect.Persistence.Handlers`) and pass `CommandType.StoredProcedure` for procedures. Connection strings are in each API project's `appsettings.{Environment}.json` (`ConnString`, `AuditLogDB`); Development uses Windows authentication on `localhost`, the other environments hold placeholders to be supplied from the environment or user secrets.
 

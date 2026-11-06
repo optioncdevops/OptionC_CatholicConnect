@@ -90,12 +90,12 @@ One exception (CA1062, rule 0.16): when the action dereferences one of its own p
 
 ### 0.4 Data access: stored procedures first, three constant files, a Dapper call is ONE line
 - **Stored procedures** are the normal way to read and write. The repository calls them through the injected `IDapperHandler` with `CommandType.StoredProcedure`. The procedure name is a constant of `{InfraProject}/StoredProcedure.cs` (schema-qualified, `{Schema}.usp_{Feature}_Manage`); the procedure itself is a numbered script in `Source/Database/2.Script/` (rules 0.24 and 0.25). Every procedure that serves more than one action takes `@ActionId` and the repository passes it as `(int)DefaultNumber.X` (rule 0.25).
-- **Parameter names** are constants of `{InfraProject}/Params.cs` (`public const string RegionCode = "@RegionCode";`; every service has `ActionId = "@ActionId"`) and are the only place where a SQL parameter name is written. Parameters are passed as a `DynamicParameters` built with those constants, or as an anonymous object whose property names equal the parameter names without the `@`.
+- **Parameter names** are constants of `{InfraProject}/Params.cs`, the only place where a SQL parameter name is written. `Params` groups them in nested static classes, the way the message catalog groups its texts: **`Params.Common`** holds the parameters every procedure of the service can take (`ActionId` and the paging parameters `PageNumber`, `PageSize`, `Search`, `SortBy`, `SortDescending`) and any parameter that two or more controllers of the service use; **`Params.{Controller}`** (named like the API controller without the `Controller` suffix, for example `Params.Deanery` for `DeaneryController`) holds the parameters only that controller's procedures take. A parameter is declared once: in `Common` when two or more controllers use it, otherwise in its controller's class. Add the controller's class when the controller is added. Parameters are passed as a `DynamicParameters` built with those constants (`Params.Common.ActionId`, `Params.Deanery.Name`), or as an anonymous object whose property names equal the parameter names without the `@`.
 - **Raw T-SQL text** (`SELECT`, `EXISTS` checks, set-based statements that are not worth a procedure) is a `const string` in `{InfraProject}/QueryText.cs`, written in T-SQL with named parameters (`@name`), never concatenated; one constant per query named `{Feature}{Purpose}`.
-- Never write SQL text, a procedure name or a parameter name literal inside a repository: it uses `QueryText.X`, `StoredProcedure.X` and `Params.X`.
+- Never write SQL text, a procedure name or a parameter name literal inside a repository: it uses `QueryText.X`, `StoredProcedure.X`, `Params.Common.X` and `Params.{Controller}.X`.
 - A Dapper call is ONE line:
 ```csharp
-List<DeaneryResult> rows = (await dapperHandler.QueryAsync<DeaneryResult>(StoredProcedure.DeaneryManage, new { ActionId = (int)DefaultNumber.Five, RegionCode = query.RegionCode }, CommandType.StoredProcedure)).ToList();
+DeaneryResult? row = await dapperHandler.QueryFirstOrDefaultAsync<DeaneryResult>(StoredProcedure.DeaneryManage, new { ActionId = (int)DefaultNumber.Four, Id = id }, CommandType.StoredProcedure);
 ```
 - No Entity Framework, no `DbContext`, no entities. The action a procedure performs is selected by the `@ActionId` parameter, whose value is always a `DefaultNumber` member (rule 0.25).
 
@@ -118,12 +118,12 @@ Group methods in `#region GET Methods`, `POST Methods`, `PUT Methods`, `DELETE M
 #endregion GET Methods
 ```
 
-### 0.8 XML comments are REQUIRED on
-- every class and interface (the skeleton already has them);
-- every public action and method, using the template in section 15 (`<summary>`, `<remarks>` with Purpose / Request Flow / Validation Details / Business Logic / Repository or Service Interaction / Response Details, every `<param>`, `<returns>`, controller `<response>` tags);
-- every public DTO and every DTO property.
+### 0.8 XML comments are REQUIRED on everything, and `<inheritdoc />` is never used
+- every class, interface, enum and record;
+- **every method and property, in every layer and every project**: controller action, service method, repository method, validator, converter / helper method, DTO and Result property, interface member **and the class member that implements it**, using the template in section 15 (`<summary>`, `<remarks>` with Purpose / Request Flow / Validation Details / Business Logic / Repository or Service Interaction / Response Details, every `<param>`, `<typeparam>`, `<returns>`, `<exception>` where one is thrown, controller `<response>` tags);
+- test helper classes and their members.
 
-The **interface** member carries the full template. An implementing class (service, repository) may use `/// <inheritdoc />` on a member whose interface comment is complete, as the shared code does (`DapperHandler`, `FileHandlerService`); when it adds behaviour the interface does not describe, it writes its own full comment. `CS1570`, `CS1572` and `CS1573` are errors (rule 0.16): a `<param>` for every parameter or none, well-formed XML (`&lt;` for a literal `<`). A missing public comment is not reported (`CS1591` is off) but this rule still requires it. Swagger text is separate (rule 0.22).
+**`/// <inheritdoc />` (and `<inheritdoc cref="..." />`) is forbidden everywhere**: in the API, Application and Infrastructure projects, the shared projects, the gateway and the tests. An implementing member writes its own complete comment that says what *this* implementation does (the interface says what, the implementation says how: which procedure and ActionId, which rule, which message). Copy the interface comment and adjust it when the text is the same. A missing comment, an `inheritdoc` or a one-word summary is a defect. `CS1570`, `CS1572` and `CS1573` are errors (rule 0.16): a `<param>` for every parameter or none, well-formed XML (`&lt;` for a literal `<`). A missing comment is not reported by the build (`CS1591` is off) but this rule requires it; before finishing, `grep -rn "inheritdoc" Source` must find nothing. Swagger text is separate (rule 0.22).
 
 ### 0.9 The signed-in user comes from `UserContextData`; audit columns are never taken from the client
 Whenever a feature needs to know who is signed in (creator / updater columns, a role check, a scope by deanery or region, an audit entry), it uses **`CatholicConnect.Unified/Models/UserContextData.cs`** and processes the values from it: `UserContextData.UserId` and the signed-in user's `UserDetails` row (`UserId`, `UserName`, `Email`, `FirstName`, `LastName`, `RoleId`, `RoleName`, `IsActive`; the first row of `UserDetails` is the signed-in user). Never a second current-user class or helper, never a user id, role or scope taken from the request body, a query string, a header the client controls or a method argument, and never a hard-coded value.
@@ -195,16 +195,12 @@ A controller action, service method, repository method or interface member takes
 - **List / search / filter endpoints:** one `{Feature}QueryDTO` bound with `[FromQuery]`, carrying paging, search and filters. Give properties defaults (`Page = 1`, `PageSize = 20`), document each, make optional values nullable (`string? Search`, `int? RegionId`). A non-nullable reference property without a default would make `[ApiController]` answer 400 (CS8618 is an error anyway).
 - **Create / update:** the body DTO plus at most identifiers (`UpdateDeaneryAsync(int id, DeaneryDTO input)`). No `createdBy` / `updatedBy` parameters (rule 0.9).
 - **Anything else with 4+ scalars:** introduce an Input DTO named for what it carries.
-- Paging, search and sort **limits are not clamped in the service** (rule 0.17.3): the query DTO's FluentValidation validator rejects out-of-range values with 400 (rule 0.20), and the repository applies `Skip` / `Take` as given.
+- Paging, search and sort **limits are not clamped in the service** (rule 0.17.3): the page, the page size (1 to `Constant.Paging.MaxPageSize`), the search text and the sort column come from `PagedQueryDTO` and are validated by `PagedQueryDTOValidator` (`CatholicConnect.Core`), which the feature validator includes (rule 0.26); out-of-range values answer 400 (rule 0.20), and the procedure applies the page as given (rule 0.28).
 ```csharp
-public class DeaneryQueryDTO
+public class DeaneryQueryDTO: PagedQueryDTO
 {
-    /// <summary>Gets or sets the 1-based page number.</summary>
-    public int Page { get; set; } = 1;
-    /// <summary>Gets or sets the records per page.</summary>
-    public int PageSize { get; set; } = 20;
-    /// <summary>Gets or sets the optional search keyword.</summary>
-    public string? Search { get; set; }
+    /// <summary>Gets or sets the region the deaneries are listed for, or null for all.</summary>
+    public string? RegionCode { get; set; }
 }
 ```
 
@@ -238,8 +234,8 @@ public async Task<int> AddDeaneryAsync(DeaneryDTO input)
 {
     ArgumentNullException.ThrowIfNull(input);
     var parameters = new DynamicParameters();
-    parameters.Add(Params.ActionId, (int)DefaultNumber.One, DbType.Int32);
-    parameters.Add(Params.Name, input.Name, DbType.String);
+    parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+    parameters.Add(Params.Deanery.Name, input.Name, DbType.String);
     int id = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.DeaneryManage, parameters, CommandType.StoredProcedure);
     return id;
 }
@@ -299,12 +295,12 @@ Any conversion of a value from one type or form to another: text to number, date
 6. **Time:** store and exchange UTC (`ToUtcDate`, ISO text on the wire); deadlines are evaluated on the **server clock**. Money is `decimal` with an explicit currency, never `double`.
 
 ### 0.20 FluentValidation: one validator per Input DTO, before the action runs
-`AddFluentValidationSetup` (CatholicConnect.Core) adds `FluentValidationFilter`, our own action filter that runs the registered validator of every action argument; an invalid DTO is answered with HTTP 400 and a `ResultArgs` body (`StatusMessage` "Invalid request.", `Errors[]` of `{field, message}`) **before the controller action runs**.
+`AddFluentValidationSetup` (CatholicConnect.Core) adds `FluentValidationFilter`, our own action filter that runs the registered validator of every action argument; an invalid DTO is answered with HTTP 400 and a `ResultArgs` body (`StatusMessage` "Invalid Request.", `Errors[]` of `{field, message}`) **before the controller action runs**.
 
 1. **One validator per DTO**, in `{ApiProject}/Validators/{Feature}/{Dto}Validator.cs`: `public class DeaneryDTOValidator: AbstractValidator<DeaneryDTO>`, auto-registered by `AddValidatorsFromAssembly`. A list endpoint's `{Feature}QueryDTO` has one too (page >= 1, page size in range, search length).
 2. **The validator is the server's rule set**: required, length, range, pattern, format (e-mail, phone, code), date range, enum membership, cross-field rules. It never calls the database or another service; rules that need data (name already exists, record in use) are business rules in the service and answer 409 / 422 with a `{S}ErrorCodes` + `{S}Messages` constant.
 3. **Limits are public named constants**, shared by the validator and any entity configuration: `public static class DeaneryLimits { public const int NameMaxLength = 100; }` in `{AppProject}/Constants/DeaneryLimits.cs` (the API project sees Application). Limits equal the database column sizes; when a column changes, change the constant; when a field is added, add its constant and rule in the same change. The frontend validator mirrors these values (frontend standards, rule 0.12).
-4. **Messages** name the field (`"Name is required."`, `"Name must be at most 100 characters."`) and come from `{S}Messages` constants (rule 0.12), not inline strings.
+4. **Messages** name the field (`"Name Is Required."`, `"Name Must Be At Most 100 Characters."`) and come from `{S}Messages` constants (rule 0.12), not inline strings.
 5. **The server validator is authoritative.** There are no stored procedures to own the limits and formats, so FluentValidation in the API project owns them and the frontend validators mirror them.
 ```csharp
 namespace CatholicConnect.Diocese.API.Validators.Deanery
@@ -362,33 +358,115 @@ A new table, column, index, constraint, view, function, **stored procedure**, tr
 1. **Schema.** A table, view, function or stored procedure that is common to all the applications (shared reference data, shared audit or utility objects) is created in the **`dbo`** schema; any other object is created in the schema **named after the API service that owns it**: `Acutis`, `Diocese`, `Parish`, `Event`, `Donor` (the service name without the word `Service`). Never put a service-specific object in `dbo`, never create an object in another service's schema, never create an object without its schema name. The schemas are created by the first script (`001_dbo_Schemas.sql`, `CREATE SCHEMA` guarded by `IF NOT EXISTS`). The script file name carries the same schema (`{NNN}_{Schema}_{Topic}.sql`).
 2. **Object names** are PascalCase and meaningful, never abbreviated or generic (no `Proc1`, `Temp`, `Data`): table `{Schema}.{Feature}` (singular, for example `Diocese.Deanery`); view `{Schema}.vw_{Name}`; function `{Schema}.fn_{Name}`; stored procedure `{Schema}.usp_{Feature}_{Purpose}`; primary key `PK_{Table}`, foreign key `FK_{Table}_{ReferencedTable}`, unique constraint or index `UX_{Table}_{Columns}`, index `IX_{Table}_{Columns}`, default `DF_{Table}_{Column}`. Never the `sp_` prefix (reserved for system procedures). Parameter names are PascalCase with `@` (`@ActionId`, `@Name`) and equal the constants of `Params.cs`.
 3. **One procedure per feature, selected by `@ActionId`.** The read/write procedure of a feature is `{Schema}.usp_{Feature}_Manage`; it takes `@ActionId int` as its **first** parameter and branches on it (`IF @ActionId = 1 ... ELSE IF @ActionId = 2 ...`); an unknown `@ActionId` ends in `THROW`. A procedure for a distinct job (a report, an export, a batch) is `{Schema}.usp_{Feature}_{Purpose}` (for example `Parish.usp_Parish_GetReport`) and takes `@ActionId` only when it serves more than one action.
-4. **ActionId values come from `CatholicConnect.Unified.Enums.DefaultNumber`.** The repository passes `parameters.Add(Params.ActionId, (int)DefaultNumber.One, DbType.Int32);`, never a literal number and never a second enum of action ids; `NegativeOne` and `Zero` are never an ActionId, so a procedure has at most 18 actions (`One` to `Eighteen`). Default meaning, the same in every procedure so a reader does not have to look it up: `One` insert, `Two` update, `Three` delete, `Four` get by id, `Five` get list (search / paging); `Six` and above are feature-specific (status change, exists check, lookup list, ...). The header comment of the procedure script lists every ActionId it handles with its `DefaultNumber` member, and the repository method's `Repository Interaction:` comment names the ActionId it passes.
-5. **Constants.** The procedure name is one constant in `StoredProcedure.cs` (`DeaneryManage = "Diocese.usp_Deanery_Manage"`), the parameter name one constant in `Params.cs` (`ActionId = "@ActionId"`). A `dbo` procedure used by several services is listed in the `StoredProcedure.cs` of each service that calls it.
+4. **ActionId values come from `CatholicConnect.Unified.Enums.DefaultNumber`.** The repository passes `parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);`, never a literal number and never a second enum of action ids; `NegativeOne` and `Zero` are never an ActionId, so a procedure has at most 18 actions (`One` to `Eighteen`). **ActionIds are in order:** they start at `One` and run 1, 2, 3, 4, ... with no gap and no reuse; the `IF / ELSE IF` branches of the procedure, its header comment and the repository methods list them in ascending order; a new action takes the next free number (never a lower unused slot), and once a script is applied an ActionId is never renumbered or reassigned (a retired action keeps its number, marked retired in the header). Default meaning, the same in every procedure so a reader does not have to look it up: `One` insert, `Two` update, `Three` delete, `Four` get by id, `Five` get list (search / paging); `Six` and above are feature-specific (status change, exists check, lookup list, ...). The header comment of the procedure script lists every ActionId it handles with its `DefaultNumber` member, and the repository method's `Repository Interaction:` comment names the ActionId it passes.
+5. **Constants.** The procedure name is one constant in `StoredProcedure.cs` (`DeaneryManage = "Diocese.usp_Deanery_Manage"`), the parameter name one constant in `Params.cs` (`Params.Common.ActionId = "@ActionId"`; a parameter of one controller is in `Params.{Controller}`). A `dbo` procedure used by several services is listed in the `StoredProcedure.cs` of each service that calls it.
 ```sql
--- Diocese.usp_Deanery_Manage: deanery operations. Depends on 003_Diocese_Deanery.sql. Safe to run more than once.
--- @ActionId: 1 = insert (DefaultNumber.One), 2 = update (Two), 3 = delete (Three), 4 = get by id (Four), 5 = get list (Five)
+-- Diocese.usp_Deanery_Manage: deanery operations. Depends on 002_Diocese_Deanery.sql. Safe to run more than once.
+-- @ActionId, in ascending order with no gaps: 1 = insert (DefaultNumber.One), 2 = update (Two), 3 = delete (Three),
+--                                             4 = get by id (Four), 5 = get list (Five)
 CREATE OR ALTER PROCEDURE Diocese.usp_Deanery_Manage
-    @ActionId int,
-    @Id       int           = NULL,
-    @Name     nvarchar(200) = NULL,
-    @CreatedBy int          = NULL
+    @ActionId  int,
+    @Id        int           = NULL,
+    @Name      nvarchar(200) = NULL,
+    @CreatedBy int           = NULL,
+    @UpdatedBy int           = NULL,
+    @PageNumber int          = 1,
+    @PageSize  int           = 10,
+    @Search    nvarchar(100) = NULL,
+    @SortBy    nvarchar(50)  = NULL,
+    @SortDescending bit      = 0
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    IF @ActionId = 1
+    IF @ActionId = 1        -- insert
     BEGIN
         INSERT INTO Diocese.Deanery (Name, CreatedBy) VALUES (@Name, @CreatedBy);
         SELECT CAST(SCOPE_IDENTITY() AS int) AS Id;
     END
-    ELSE IF @ActionId = 5
-        SELECT Id, Name FROM Diocese.Deanery ORDER BY Name;
+    ELSE IF @ActionId = 2   -- update
+    BEGIN
+        UPDATE Diocese.Deanery SET Name = @Name, UpdatedBy = @UpdatedBy, UpdatedAt = SYSUTCDATETIME() WHERE Id = @Id;
+        SELECT @@ROWCOUNT AS RowsAffected;
+    END
+    ELSE IF @ActionId = 3   -- delete
+    BEGIN
+        DELETE FROM Diocese.Deanery WHERE Id = @Id;
+        SELECT @@ROWCOUNT AS RowsAffected;
+    END
+    ELSE IF @ActionId = 4   -- get by id
+        SELECT Id, Name FROM Diocese.Deanery WHERE Id = @Id;
+    ELSE IF @ActionId = 5   -- get list: one page, then the total count (two result sets, one round trip)
+    BEGIN
+        SELECT Id, Name
+        FROM Diocese.Deanery
+        WHERE @Search IS NULL OR Name LIKE @Search + N'%'        -- prefix match can use IX_Deanery_Name
+        ORDER BY CASE WHEN @SortBy = N'Name' AND @SortDescending = 1 THEN Name END DESC,   -- sort column from a fixed whitelist
+                 CASE WHEN ISNULL(@SortBy, N'Name') = N'Name' AND @SortDescending = 0 THEN Name END ASC,
+                 Id                                                                          -- unique tie-breaker: stable pages
+        OFFSET (@PageNumber - 1) * @PageSize ROWS FETCH NEXT @PageSize ROWS ONLY
+        OPTION (RECOMPILE);
+
+        SELECT COUNT(1) AS TotalCount FROM Diocese.Deanery WHERE @Search IS NULL OR Name LIKE @Search + N'%' OPTION (RECOMPILE);
+    END
     ELSE
         THROW 50001, 'Unknown ActionId.', 1;
 END
 ```
 (Names are illustrations; the real tables and procedures come from the owner's requirements.)
+
+### 0.26 DTOs and Results use inheritance: shared columns once, in a base class
+- Columns that two or more Input DTOs, or two or more Result classes, share are declared **once in a base class** and the others inherit it. Never copy a block of properties from one DTO or Result to another.
+- **Input** (`{InfraProject}/Models/Input/{Feature}/`): `{Feature}BaseDTO` holds the editable columns every save/update input has; `{Feature}DTO: {Feature}BaseDTO` adds what only the save needs (for example `Id`); `{Feature}QueryDTO` carries the list search and inherits the shared paging columns (`Page`, `PageSize`, `Search`) from one `PagedQueryDTO` that already exists in `CatholicConnect.Unified/Models` (`PageNumber`, `PageSize`, `Search`, `SortBy`, `SortDescending`) together with `PagedResult<T>` (`Items`, `TotalCount`, `PageNumber`, `PageSize`) and the `PagedQueryDTOValidator` in `CatholicConnect.Core`.
+- **Output** (`Models/Output/{Feature}/`): `{Feature}BaseResult` holds the columns every output of the feature shows; `{Feature}Result: {Feature}BaseResult` adds the detail columns; a lookup or summary result inherits only the base.
+- **Only the columns that are needed.** A DTO or Result inherits from the **narrowest** base that carries the columns it needs and never from one that brings columns it must not expose or does not use. When a base would hand a derived class a column it does not need, split the base into smaller ones (for example a key-only `{Feature}IdDTO`, then `{Feature}BaseDTO: {Feature}IdDTO`) instead of leaving unused columns in place. Audit columns (`CreatedBy`, `CreatedAt`, `UpdatedBy`, `UpdatedAt`) are never in an Input base (rule 0.9); a Result that shows them inherits them from a small audit base used only by the Results that need it.
+- At most three levels. A base used by several services lives in `CatholicConnect.Unified/Models`; a base used by one service stays in that service. No inheritance between services' own DTOs.
+- Each property is declared once with its own XML comment; a derived class documents only the properties it adds (rule 0.8, no `<inheritdoc />`).
+- Validators follow the same shape (rule 0.20): `{Feature}BaseDTOValidator: AbstractValidator<{Feature}BaseDTO>` holds the shared rules and `{Feature}DTOValidator` calls `Include(new {Feature}BaseDTOValidator())` before its own rules. Dapper maps result columns onto inherited properties like any other.
+```csharp
+public class DeaneryBaseDTO
+{
+    /// <summary>Deanery name.</summary>
+    public string Name { get; set; } = string.Empty;
+}
+
+public class DeaneryDTO: DeaneryBaseDTO
+{
+    /// <summary>Deanery identifier; 0 when a deanery is being added.</summary>
+    public int Id { get; set; }
+}
+
+public class DeaneryQueryDTO: PagedQueryDTO
+{
+    /// <summary>Region the deaneries are listed for, or null for all.</summary>
+    public string? RegionCode { get; set; }
+}
+```
+
+### 0.27 The API writes every message the user sees (the frontend toast shows it unchanged)
+The frontend constructs no message (frontend-standards F-11). A toast shows the **page title** (known to the page, for example "Deanery Details") as its title and **`ResultArgs.StatusMessage` exactly as the API sent it** as its message, for example "Saved Successfully." Everything that makes the toast correct is therefore the API's job:
+1. **Every outcome sets both `StatusCode` and `StatusMessage` explicitly in the service**: success, no record, duplicate, business-rule failure, forbidden, error. The `ResultArgsHandler` fallback texts are only a safety net: never rely on them for a save, update or delete, and never return an empty or technical message (no exception text, SQL, ids, "null").
+2. **Standard wording, reused from `ErrorMessages` in `CatholicConnect.Unified`** (do not re-invent it per service): save `SavedSuccessfully` ("Saved Successfully.") with `ErrorCodes.Created`; update `UpdatedSuccessfully` ("Updated Successfully.") with `ErrorCodes.Success`; delete `DeleteSuccess` ("Deleted Successfully.") with `ErrorCodes.Success`; failures `SaveFailed`, `DeleteFailed`, `Exist`, `NoRecordFound`, `Forbidden`, `UnAuthorized`, `InternalServerError`.
+3. **Service-specific text** (a business rule such as "A Deanery With This Name Already Exists.") is a constant in `{S}Messages`, used with `ErrorCodes.Conflict`, `UnprocessableEntity` or `Forbidden`. A message is a complete sentence for the end user: sentence case, ends with a period, same tense and voice as the standard ones, no placeholder left for the UI to fill (the service formats values with `string.Format` before it answers).
+4. **Field validation text** comes from the validator (`.WithMessage({S}Messages.X)`), written for the user ("Name Is Required."): the 400 body carries it and the form or toast shows it as sent.
+5. **The status code decides the toast type** (2xx success, 4xx warning or error, 5xx error); only the API decides the text.
+6. A service test asserts both the `StatusCode` and the exact `StatusMessage` of every outcome (rule 0.23).
+7. **Message wording is Title Case.** Every word of a user-visible message starts with a capital letter, including short words, and the message ends with a period: "Saved Successfully.", "Updated Successfully.", "Deleted Successfully.", "Failed To Save Record.", "Name Is Required.". This applies to the shared `ErrorMessages`, to every `{S}Messages` constant and to validator messages. A one-word status text (`Success`, `Failed`) stays as it is; a name or code inside a message keeps its own spelling.
+
+### 0.28 Queries are fast by design: optimise every query and procedure, page every list on the server (MUST)
+A page must open fast. Before a query, a procedure or a list endpoint is done:
+1. **Return only what the screen shows.** Explicit columns, never `SELECT *`; no large text or binary column in a list; a list procedure returns **one page**, never the table.
+2. **Every list is paged, sorted and searched in SQL** (server-side binding). The query DTO inherits `PagedQueryDTO`, the service answers `PagedResult<T>` (`Items`, `TotalCount`, `PageNumber`, `PageSize`), the procedure uses `ORDER BY ... OFFSET (@PageNumber - 1) * @PageSize ROWS FETCH NEXT @PageSize ROWS ONLY` and returns the **total count in the same call** (a second result set read with `QueryMultipleAsync`, one round trip). Never load all rows and page in C#. The page size is capped by `Constant.Paging.MaxPageSize` (validator, rule 0.20). A list that is bounded and tiny (reference data of a few dozen rows, a dropdown) may return the whole list, and says so in its header.
+3. **Stable, safe sorting.** `ORDER BY` always ends with a unique tie-breaker (`Id`) so pages do not overlap. `SortBy` is never concatenated into SQL text: the procedure maps it to a column with `CASE` over a fixed whitelist, and an unknown name falls back to the default order.
+4. **SARGable predicates.** No function or conversion on a column in `WHERE` / `JOIN` (`YEAR(col) = 2026`, `LEFT(col, 3) = ...`, `CAST(col ...)`): compare the column with a range or a typed parameter. Search is a prefix match (`col LIKE @Search + N'%'`); a leading wildcard (`'%x'`) on a large table needs a full-text index and is agreed first. No `OR` chains across different columns on big tables without checking the plan.
+5. **Parameter types match column types.** Pass the exact type and length (`DbType.String` with `size:` for `nvarchar`, `DbType.AnsiString` for `varchar`, `DbType.Int32`, `DbType.Date`, `DbType.Boolean`) so SQL Server does no implicit conversion; the procedure declares the same types.
+6. **Set-based, one round trip.** No cursors, no `WHILE` row loops, no scalar user functions in `SELECT` / `WHERE` over many rows, no N+1: a screen that needs a parent and its children gets them from one procedure call (`QueryMultipleAsync`). No `WITH (NOLOCK)`. `SET NOCOUNT ON`, short transactions, `SET XACT_ABORT ON` (rule 0.25).
+7. **Indexes are designed with the table, in the same script.** Every foreign-key column, every column used to filter, join or sort in a list procedure, and every unique business key gets an index named `IX_` / `UX_` (rule 0.25); a list that filters and sorts on the same columns gets one covering index (`INCLUDE` the displayed columns). Do not over-index write-heavy tables. The procedure header names the indexes it relies on.
+8. **Prove it.** Run the procedure against realistic volume (seed at least 100,000 rows in a development database) and read the **actual execution plan**: no table or clustered-index scan on a large table, no key lookup that a covering index removes, no implicit-conversion warning, sensible `SET STATISTICS IO` reads. A list page should answer in well under 200 ms on the server; record the check in the script header. Where `@Search IS NULL OR ...` produces a poor plan, use `OPTION (RECOMPILE)` as the sample in rule 0.25 does.
+9. **The application adds no cost.** One repository call per screen load, all calls `async` and awaited, no loop of calls, no per-row call. Rarely changing reference lists may be cached in the service with an expiry (`IMemoryCache`), never data that is per user or changes often.
+10. **The frontend asks for less too** (frontend-standards F-13, F-14): debounced search, one page at a time, the shared loader while a request runs.
+
 
 ---
 
@@ -410,7 +488,7 @@ END
 | Output model | `{InfraProject}` | `Models/Output/{Feature}/{Feature}Result.cs` |
 | Raw SQL (T-SQL text) | `{InfraProject}` | `QueryText.cs` (`const string`, one per query, `{Feature}{Purpose}`) |
 | Stored procedure names | `{InfraProject}` | `StoredProcedure.cs` (`const string`, schema-qualified `{Schema}.usp_{Feature}_Manage`, rule 0.25) |
-| SQL parameter names | `{InfraProject}` | `Params.cs` (`const string`, with the leading `@`) |
+| SQL parameter names | `{InfraProject}` | `Params.cs` (nested static classes: `Params.Common` for shared parameters, `Params.{Controller}` per controller; `const string`, with the leading `@`) |
 | Global usings | each project | `GlobalUsings.cs` |
 | Action names | `CatholicConnect.Unified` | `ApiActionName.cs` (nested class per service) |
 | Swagger / log name | `CatholicConnect.Unified` | `Constant.cs` (`SwaggerModuleDoc.{S}`, `LogName.{S}`) |
@@ -470,7 +548,7 @@ Method names = **Verb + Feature + Async**: GET `GetDeaneryListAsync` / `GetDeane
 12. `GlobalUsings.cs` - global usings for the new namespaces (in all three projects).
 13. If the feature adds a table, column, procedure or seed row: the numbered script in `Source/Database/2.Script/` first (rule 0.24, `Source/Database/README.md`), applied to the development database from SQL Server Management Studio, with the schema (`dbo` or the owning service), object names and `@ActionId` of rule 0.25; then the constants in `StoredProcedure.cs` / `Params.cs`. A table that must be emptied at go-live is added to the registry of the script in `Source/Database/1.GoLiveScript/`.
 14. **Tests in the same change** (rule 0.23): a test file for every new controller, action, service class, service method and validator, in the mirrored folder of the matching test project (section 17). Do not hand the change over without them.
-15. Check: SQL objects in `dbo` or the owning service schema, named per rule 0.25, with `@ActionId` taken from `DefaultNumber` (0.25), primary constructors on one line (0.2), signatures on one line (0.14), no method with more than 3 parameters (0.15), no `createdBy` / `updatedBy` arguments (0.9), no inline log or error text (0.12), no bare status numbers (0.13), no private method or private limit constant (0.17), files only under `Doc_BasePath` (0.18), conversions only through common converters (0.19), a validator for every DTO (0.20), `[Authorize]` and server-side role checks (0.21), constants for action names and Swagger text (0.22), regions by verb only where used (0.7), XML comments (0.8), no file-level `using` (0.10).
+15. Check: SQL objects in `dbo` or the owning service schema, named per rule 0.25, with `@ActionId` taken from `DefaultNumber` (0.25), primary constructors on one line (0.2), signatures on one line (0.14), no method with more than 3 parameters (0.15), no `createdBy` / `updatedBy` arguments (0.9), no inline log or error text (0.12), no bare status numbers (0.13), no private method or private limit constant (0.17), files only under `Doc_BasePath` (0.18), conversions only through common converters (0.19), a validator for every DTO (0.20), `[Authorize]` and server-side role checks (0.21), constants for action names and Swagger text (0.22), regions by verb only where used (0.7), XML comments on every member with no `<inheritdoc />` (0.8), shared columns in a base DTO / Result (0.26), explicit `StatusCode` + `StatusMessage` from the catalog on every outcome (0.27), queries optimised and lists paged on the server (0.28), no file-level `using` (0.10).
 16. `dotnet build CatholicConnect.slnx --no-incremental` (0 errors, 0 warnings), `dotnet test`, then call the endpoint through the gateway. If a convention changed, update this file; if a service layout changed, update `microservice-scaffold` and `.claude/architecture/backend/SKILL.md` (endpoint table, ports).
 
 ---
@@ -492,10 +570,21 @@ API projects see them through `global using CatholicConnect.Unified;`, so a cont
 ### 4.2 SQL Server constants - `{InfraProject}/Params.cs`, `StoredProcedure.cs`, `QueryText.cs`
 Three static classes of `const string`, each with an XML doc per constant:
 ```csharp
-// Params.cs: the parameter names, with the leading @
-/// <summary>Region code filter.</summary>
-public const string ActionId = "@ActionId";
-public const string RegionCode = "@RegionCode";
+// Params.cs: the parameter names, with the leading @, in nested classes (Common = shared, one class per controller)
+public static class Params
+{
+    public static class Common
+    {
+        /// <summary>The action the procedure performs (a DefaultNumber member).</summary>
+        public const string ActionId = "@ActionId";
+    }
+
+    public static class Deanery
+    {
+        /// <summary>Region code filter.</summary>
+        public const string RegionCode = "@RegionCode";
+    }
+}
 
 // StoredProcedure.cs: schema-qualified procedure names (rule 0.25)
 /// <summary>Deanery operations, selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list). Parameters: @ActionId, @RegionCode.</summary>
@@ -516,7 +605,7 @@ public static class DioceseErrorCodes
 
 public static class DioceseMessages
 {
-    public const string DeaneryNameExists = "A deanery with this name already exists.";
+    public const string DeaneryNameExists = "A Deanery With This Name Already Exists.";
 }
 
 public static class DioceseLogMessages
@@ -596,13 +685,13 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Deanery
         /// Purpose: Fetch the deaneries for the list screen.
         /// Request Flow: IDeaneryService -> IDeaneryRepository.GetDeaneryListAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Applies the search text, ordering and paging as given.
+        /// Business Logic: Applies the search text, sort and paging as given; the procedure returns one page and the total count.
         /// Repository Interaction: Runs StoredProcedure.DeaneryManage with ActionId DefaultNumber.Five (get list) through IDapperHandler.
-        /// Response Details: A list of DeaneryResult rows.
+        /// Response Details: A PagedResult holding the DeaneryResult rows of the page and the total count.
         /// </remarks>
         /// <param name="query">Paging and search values.</param>
-        /// <returns>The deaneries of the requested page.</returns>
-        Task<List<DeaneryResult>> GetDeaneryListAsync(DeaneryQueryDTO query);
+        /// <returns>The deaneries of the requested page and the total count.</returns>
+        Task<PagedResult<DeaneryResult>> GetDeaneryListAsync(DeaneryQueryDTO query);
 
         #endregion GET Methods
 
@@ -636,7 +725,7 @@ File: `{InfraProject}/Repositories/{Feature}/{Feature}Repository.cs`.
 
 Rules:
 - Primary constructor on ONE line; inject `IDapperHandler` (and `UserContextData` when the table has audit columns, rule 0.9).
-- Reads and writes: a stored procedure from `StoredProcedure.cs` with `CommandType.StoredProcedure`, parameters built from the `Params.cs` constants (`DynamicParameters`); SQL text only from `QueryText.cs`. Add `System.Data` and `Dapper` (for `DbType` / `DynamicParameters`) and `CatholicConnect.Unified.Enums` (for `DefaultNumber`) to the Infrastructure `GlobalUsings.cs` when a repository needs them.
+- Reads and writes: a stored procedure from `StoredProcedure.cs` with `CommandType.StoredProcedure`, parameters built from the `Params.Common` and `Params.{Controller}` constants (`DynamicParameters`); SQL text only from `QueryText.cs`. Add `System.Data` and `Dapper` (for `DbType` / `DynamicParameters`) and `CatholicConnect.Unified.Enums` (for `DefaultNumber`) to the Infrastructure `GlobalUsings.cs` when a repository needs them.
 - No try/catch, no `ResultArgs`, no `AppLogger`, no HTTP types.
 - First statement of a method that dereferences a reference argument: `ArgumentNullException.ThrowIfNull(argument);` (CA1062).
 - Built-in result types are written out: `int id = ...`, not `var id = ...` (IDE0008).
@@ -661,31 +750,63 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Deanery
     {
         #region GET Methods
 
-        /// <inheritdoc />
-        public async Task<List<DeaneryResult>> GetDeaneryListAsync(DeaneryQueryDTO query)
+        /// <summary>
+        /// Retrieves a page of deaneries.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fetch the deaneries for the list screen.
+        /// Request Flow: IDeaneryService -> IDeaneryRepository.GetDeaneryListAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: Passes the search text, sort and paging values as given; reads the page and the total count in one round trip.
+        /// Repository Interaction: Runs StoredProcedure.DeaneryManage with ActionId DefaultNumber.Five (get list) through IDapperHandler.
+        /// Response Details: A PagedResult holding the DeaneryResult rows of the page and the total count.
+        /// </remarks>
+        /// <param name="query">Paging and search values.</param>
+        /// <returns>The deaneries of the requested page and the total count.</returns>
+        public async Task<PagedResult<DeaneryResult>> GetDeaneryListAsync(DeaneryQueryDTO query)
         {
             ArgumentNullException.ThrowIfNull(query);
             var parameters = new DynamicParameters();
-            parameters.Add(Params.ActionId, (int)DefaultNumber.Five, DbType.Int32);
-            parameters.Add(Params.Search, query.Search, DbType.String);
-            parameters.Add(Params.Page, query.Page, DbType.Int32);
-            parameters.Add(Params.PageSize, query.PageSize, DbType.Int32);
-            List<DeaneryResult> rows = (await dapperHandler.QueryAsync<DeaneryResult>(StoredProcedure.DeaneryManage, parameters, CommandType.StoredProcedure)).ToList();
-            return rows;
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            PagedResult<DeaneryResult> page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DeaneryManage, parameters, async grid => new PagedResult<DeaneryResult>
+            {
+                Items = (await grid.ReadAsync<DeaneryResult>()).ToList(),
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
         }
 
         #endregion GET Methods
 
         #region POST Methods
 
-        /// <inheritdoc />
+        /// <summary>
+        /// Inserts a new deanery.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Add a deanery.
+        /// Request Flow: IDeaneryService -> IDeaneryRepository.AddDeaneryAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: Stamps the creator from UserContextData.
+        /// Repository Interaction: Runs StoredProcedure.DeaneryManage with ActionId DefaultNumber.One (insert) through IDapperHandler.
+        /// Response Details: The new deanery identifier.
+        /// </remarks>
+        /// <param name="input">Input DTO with the deanery values.</param>
+        /// <returns>The identifier of the new deanery.</returns>
         public async Task<int> AddDeaneryAsync(DeaneryDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
-            parameters.Add(Params.ActionId, (int)DefaultNumber.One, DbType.Int32);
-            parameters.Add(Params.Name, input.Name, DbType.String);
-            parameters.Add(Params.CreatedBy, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Deanery.Name, input.Name, DbType.String);
+            parameters.Add(Params.Deanery.CreatedBy, userContext.UserId, DbType.Int32);
             int id = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.DeaneryManage, parameters, CommandType.StoredProcedure);
             return id;
         }
@@ -694,7 +815,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Deanery
     }
 }
 ```
-(`Deanery`, the procedure names and `CreatedBy` are illustrations: the real table, procedures and constants come from the database scripts; `UserContextData` exists (`CatholicConnect.Unified.Models`, add that namespace to the project's `GlobalUsings.cs`), its per-request filling is added with the first feature that needs it (rule 0.9). In a real repository `<inheritdoc />` is allowed only when the interface comment is complete, rule 0.8.)
+(`Deanery`, the procedure names and `CreatedBy` are illustrations: the real table, procedures and constants come from the database scripts; `UserContextData` exists (`CatholicConnect.Unified.Models`, add that namespace to the project's `GlobalUsings.cs`), its per-request filling is added with the first feature that needs it (rule 0.9). Every member carries its own full comment, never `<inheritdoc />` (rule 0.8).)
 
 ---
 
@@ -749,7 +870,7 @@ Rules:
 - **Set the status explicitly.** `ResultArgs.StatusCode` defaults to 200, so `ResultArgsHandler` does not derive Created or NoRecordFound from the verb: a successful insert sets `ErrorCodes.Created` (201), a failed delete sets the specific code.
 - Business rules that need data (duplicate name, record in use, deadline, capacity) are decided here, answered with 409 / 422 / 403 and a catalog message. These rules are authoritative on the server; any frontend copy is only a preview.
 - No data access outside the repository (no `IDapperHandler`).
-- XML comments with the section 15 template on every public method (`<inheritdoc />` is allowed only where the interface comment is complete).
+- XML comments with the section 15 template on every public method; never `<inheritdoc />` (rule 0.8).
 
 ```csharp
 namespace CatholicConnect.Diocese.Application.Services.Deanery
@@ -763,14 +884,28 @@ namespace CatholicConnect.Diocese.Application.Services.Deanery
     {
         #region GET Methods
 
-        /// <inheritdoc />
+        /// <summary>
+        /// Retrieves a page of deaneries.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fetch the deaneries for the list screen.
+        /// Request Flow: DeaneryController -> IDeaneryService.GetDeaneryListAsync() -> IDeaneryRepository.GetDeaneryListAsync().
+        /// Validation Details: None; the query DTO validator already ran.
+        /// Business Logic: Wraps the list in ResultArgs; an empty list is a normal answer.
+        /// Repository Interaction: Calls IDeaneryRepository.GetDeaneryListAsync().
+        /// Response Details: ResultArgs with the list of DeaneryResult and the message "Data Retrieved Successfully.", or InternalServerError with the failure logged.
+        /// </remarks>
+        /// <param name="query">Paging and search values.</param>
+        /// <returns>ResultArgs containing the deaneries.</returns>
         public async Task<ResultArgs> GetDeaneryListAsync(DeaneryQueryDTO query)
         {
             ArgumentNullException.ThrowIfNull(query);
             var result = new ResultArgs();
             try
             {
-                List<DeaneryResult> data = await repository.GetDeaneryListAsync(query);
+                PagedResult<DeaneryResult> data = await repository.GetDeaneryListAsync(query);
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
                 result.ResultData = data;
             }
             catch (Exception ex)
@@ -787,7 +922,19 @@ namespace CatholicConnect.Diocese.Application.Services.Deanery
 
         #region POST Methods
 
-        /// <inheritdoc />
+        /// <summary>
+        /// Adds a deanery.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save a new deanery from the form.
+        /// Request Flow: DeaneryController -> IDeaneryService.AddDeaneryAsync() -> IDeaneryRepository.AddDeaneryAsync().
+        /// Validation Details: None; the DTO validator already ran.
+        /// Business Logic: Answers Created with the message "Saved Successfully." and the new identifier.
+        /// Repository Interaction: Calls IDeaneryRepository.AddDeaneryAsync().
+        /// Response Details: ResultArgs with the new identifier, or InternalServerError with the failure logged.
+        /// </remarks>
+        /// <param name="input">Input DTO with the deanery values.</param>
+        /// <returns>ResultArgs containing the new identifier.</returns>
         public async Task<ResultArgs> AddDeaneryAsync(DeaneryDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
@@ -1029,7 +1176,7 @@ JSON envelope returned by `BaseController.ApiResultArgs`:
 /// <param name="name">Parameter meaning.</param>
 /// <returns>What the client receives.</returns>
 /// <response code="200">Success message.</response>
-/// <response code="400">Invalid request.</response>
+/// <response code="400">Invalid Request.</response>
 /// <response code="500">Internal server error occurred.</response>
 ```
 
@@ -1104,7 +1251,7 @@ JSON envelope returned by `BaseController.ApiResultArgs`:
 - Do not: take `CreatedBy` / `UpdatedBy` from the client, an Input DTO or a method argument; pass both kinds on one save (rule 0.9).
 - Do not: write an inline log or error string, or read appsettings key by key (rules 0.11, 0.12).
 - Do not: declare a private method (a private query-builder included) or a private paging / limit constant (rule 0.17).
-- Do not: use `/// <inheritdoc />` on a member whose interface comment is incomplete (rule 0.8).
+- Do not: use `/// <inheritdoc />` anywhere, or leave a method without its own full comment (rule 0.8).
 - Do not: put a table, column or procedure definition in a backend project (rule 0.24).
 
 ---
@@ -1152,14 +1299,16 @@ Each API host has `Program.cs`, `ServiceExtension.cs`, `GlobalUsings.cs`, `Const
 | Data access | Dapper only (`IDapperHandler`, `CatholicConnect.Persistence`) on SQL Server: stored procedures named in `StoredProcedure.cs`, parameter names in `Params.cs`, raw T-SQL only in `QueryText.cs`; the action of a procedure is selected by `@ActionId` taken from `DefaultNumber`; no Entity Framework, no DbContext, no entities (rules 0.4, 0.25) |
 | SQL object schema and names | `dbo` for objects common to all services, otherwise the schema named after the owning service (`Acutis`, `Diocese`, `Parish`, `Event`, `Donor`); procedures `{Schema}.usp_{Feature}_Manage` or `{Schema}.usp_{Feature}_{Purpose}`; tables, views, functions and constraints as in rule 0.25 |
 | Database | SQL Server (managed with SQL Server Management Studio), one database `CatholicConnect` shared by all services plus `CatholicConnect_AuditLog`; all SQL in `Source/Database/` with exactly two folders, `1.GoLiveScript/` and `2.Script/` (rule 0.24) |
-| Result envelope | `ResultArgs` in `CatholicConnect.Unified`; one `{S}MessageCatalog.cs` per service (`{S}ErrorCodes`, `{S}Messages`, `{S}LogMessages`); `CatholicConnect.Unified/MessageCatalog.cs` only for code used by all services (rule 0.12) |
+| Result envelope | `ResultArgs` in `CatholicConnect.Unified`; one `{S}MessageCatalog.cs` per service (`{S}ErrorCodes`, `{S}Messages`, `{S}LogMessages`); `CatholicConnect.Unified/MessageCatalog.cs` only for code used by all services (rule 0.12); the API writes every user-visible message and the frontend shows it unchanged in a toast titled with the page name (rule 0.27) |
+| DTO shape | base DTO / Result classes hold shared columns once and derived classes inherit the narrowest base that has the columns they need (rule 0.26); every list query inherits `PagedQueryDTO` and answers `PagedResult<T>` |
+| Query performance | every list is paged, sorted and searched on the server in SQL with the total count in the same call; SARGable predicates, typed parameters, set-based code, indexes created with the table, execution plan checked on realistic volume before a procedure is done (rule 0.28) |
 | Names | `{S}Service.Application`, `Contracts/`, `Services/`, `Repositories/`, `GlobalUsings.cs`, feature folders; **namespaces drop the word `Service`** |
 | Shared projects | `CatholicConnect.Core`, `CatholicConnect.Unified`, `CatholicConnect.Persistence` |
 | Ports | gateway 5100, services 5101 to 5105 |
 | File header | none: a file starts with `namespace` (rule 0.1) |
 | Validation | **FluentValidation in the API project is authoritative** (rule 0.20); the frontend mirrors it |
 | Current user | `UserContextData` (`CatholicConnect.Unified/Models`), filled once per request from the validated JWT claims in `CatholicConnect.Core`, added with the first feature that needs the user (rule 0.9) |
-| `inheritdoc` | allowed on implementations whose interface comment is complete (rule 0.8), as the shared code does |
+| `inheritdoc` | **forbidden everywhere**: every member, including an implementation of an interface member, has its own full XML comment (rule 0.8) |
 | Swagger text | `[SwaggerTag]` on each controller and `[SwaggerOperation]` on each action, constants in `{S}SwaggerOperationDocs.cs`; a test per service fails when one is missing (rule 0.22) |
 | Private methods | forbidden in the API / Application / Infrastructure projects of a service; shared and gateway code is listed in section 20 (rule 0.17) |
 | Files | `Doc_BasePath` is a physical folder **per service, provided for that service**; no default, never the gateway's `wwwroot`; the gateway serves no files (rule 0.18) |
@@ -1173,7 +1322,7 @@ Each API host has `Program.cs`, `ServiceExtension.cs`, `GlobalUsings.cs`, `Const
 
 Checked 2026-10-24. The rules above describe the target; these places still differ. Leave them alone unless you are already changing that class, and never copy them into new code. When you fix one, delete its line here in the same change.
 
-- **Build state:** `dotnet build CatholicConnect.slnx --no-incremental` gives 0 errors and 0 warnings with `TreatWarningsAsErrors` on and no `warning` or `suggestion` severity left in `.editorconfig` (rule 0.16; `CA1716` is off because a service is called `Event`), and `dotnet test CatholicConnect.slnx` passes 872 tests (2026-11-06). The 5 service Application test projects contain no test and the 5 API test projects only the Swagger documentation check (section 17); no business rule is implemented on the server yet.
+- **Build state:** `dotnet build CatholicConnect.slnx --no-incremental` gives 0 errors and 0 warnings with `TreatWarningsAsErrors` on and no `warning` or `suggestion` severity left in `.editorconfig` (rule 0.16; `CA1716` is off because a service is called `Event`), and `dotnet test CatholicConnect.slnx` passes 908 tests (2026-11-06). The 5 service Application test projects contain no test and the 5 API test projects only the Swagger documentation check (section 17); no business rule is implemented on the server yet.
 - **Private methods (rule 0.17):** inherited shared and gateway code still has private method declarations: `CatholicConnect.Unified` (`AppLogger`, `SmtpMailService`, `FileHandlerService`, `HttpBearerTokenCache`, `AppEnvironment`, `CommonMethods`, `HashEncryption`, `ConversionHelper`, `MailContents`), `CatholicConnect.Core` (`BaseController.GetResponseByStatusCode`, `CommonServiceExtension`, `SerilogExtension`, `GlobalExceptionHandlerMiddleware`'s source-generated log method), `CatholicConnect.Persistence` (`DapperHandler`) and the gateway (`GatewayDocsCatalog`, `GatewayServiceCatalog`, `GatewaySwaggerUi`). The five service projects have none. The shared `private const` values (`HashEncryption` sizes, `CommonMethods` character sets, `SmtpMailService.MaximumAttempts`, `FileHandlerService.BufferSize`, the gateway TTLs) stay with the same code. The exception texts of the shared and gateway code are in catalogs since 2026-10-24 (`ExceptionMessages` in `CatholicConnect.Unified/MessageCatalog.cs`, `GatewayMessages` in the gateway); the file-by-file removal of the private methods is held back because moving security-relevant code (`FileHandlerService`, `HashEncryption`) is only safe with its tests, which now exist, and because inlining a helper that several public methods call would duplicate it (decision of the owner needed: rule 0.17 or its scope for shared infrastructure).
 - **`ConversionHelper`** is forgiving: `ToInt32`, `ToDecimal`, `ToBoolean`, `ToDateTime` and similar turn an unparsable value into a default. Do not use them to judge user input (rule 0.19.5).
 - **`UserContextData` exists as a model but nothing fills it yet** (there is no Auth service and no service builds it from the token claims, rule 0.9); no `[Authorize]` on `BaseController` or any controller, no role check anywhere, no token issuing (rules 0.9, 0.21). The skeleton controllers are anonymous.

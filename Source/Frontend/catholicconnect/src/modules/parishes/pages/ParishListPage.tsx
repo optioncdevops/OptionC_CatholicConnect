@@ -64,7 +64,7 @@ export default function ParishListPage() {
         title="Parishes"
         description="Every parish in your dioceses. Search, sort and export the list, or open a record."
         breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Parishes' }]}
-        actions={<Button startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/parishes/new') }}>Add parish</Button>}
+        actions={<Button startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/parishes/new') }}>Add Parish</Button>}
       />
       <Show when={error}>
         <Alert tone="danger" title="Could not load the parishes">{errorMessage(error, 'Try again in a moment.')}</Alert>
@@ -73,7 +73,7 @@ export default function ParishListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => row.id}
-        loading={isLoading || (isFetching && !data)}
+        loading={isLoading || isFetching}
         searchPlaceholder="Search parishes, cities, pastors..."
         exportFileName="parishes"
         onRowClick={(row) => { void navigate(`/parishes/${row.id}`) }}

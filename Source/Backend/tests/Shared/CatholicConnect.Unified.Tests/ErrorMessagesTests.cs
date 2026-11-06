@@ -7,12 +7,20 @@ namespace CatholicConnect.Unified.Tests
     {
         [Theory]
         [InlineData(ErrorMessages.Success, "Success")]
-        [InlineData(ErrorMessages.InternalServerError, "An internal server error occurred.")]
-        [InlineData(ErrorMessages.BadRequest, "Invalid request.")]
-        [InlineData(ErrorMessages.NotFound, "Resource not found.")]
-        [InlineData(ErrorMessages.NoRecordFound, "No record found.")]
-        [InlineData(ErrorMessages.UnAuthorized, "Unauthorized access.")]
-        [InlineData(ErrorMessages.Forbidden, "You do not have permission to perform this action.")]
+        [InlineData(ErrorMessages.SavedSuccessfully, "Saved Successfully.")]
+        [InlineData(ErrorMessages.UpdatedSuccessfully, "Updated Successfully.")]
+        [InlineData(ErrorMessages.DeleteSuccess, "Deleted Successfully.")]
+        [InlineData(ErrorMessages.InternalServerError, "An Internal Server Error Occurred.")]
+        [InlineData(ErrorMessages.BadRequest, "Invalid Request.")]
+        [InlineData(ErrorMessages.NotFound, "Resource Not Found.")]
+        [InlineData(ErrorMessages.NoRecordFound, "No Record Found.")]
+        [InlineData(ErrorMessages.UnAuthorized, "Unauthorized Access.")]
+        [InlineData(ErrorMessages.DataRetrievedSuccessfully, "Data Retrieved Successfully.")]
+        [InlineData(ErrorMessages.Exist, "Record Already Exists.")]
+        [InlineData(ErrorMessages.SaveFailed, "Failed To Save Record.")]
+        [InlineData(ErrorMessages.DeleteFailed, "Failed To Delete Record.")]
+        [InlineData(ErrorMessages.UnknownError, "An Unknown Error Occurred.")]
+        [InlineData(ErrorMessages.Forbidden, "You Do Not Have Permission To Perform This Action.")]
         public void Message_Constant_HasTheDocumentedText(string actual, string expected)
         {
             Assert.Equal(expected, actual);

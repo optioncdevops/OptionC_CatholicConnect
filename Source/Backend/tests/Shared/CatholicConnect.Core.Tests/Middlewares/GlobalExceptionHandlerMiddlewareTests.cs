@@ -10,7 +10,9 @@ namespace CatholicConnect.Core.Tests.Middlewares
         /// </summary>
         private sealed class StartedResponseFeature: HttpResponseFeature
         {
-            /// <inheritdoc />
+            /// <summary>
+            /// Reports that the response has already started, so the middleware cannot write an error body.
+            /// </summary>
             public override bool HasStarted => true;
         }
 

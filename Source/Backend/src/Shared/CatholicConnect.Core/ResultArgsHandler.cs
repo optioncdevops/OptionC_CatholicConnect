@@ -55,7 +55,7 @@ namespace CatholicConnect.Core
             return type switch
             {
                 APIHttpType.HttpPost => hasPositiveCount
-                    ? (ErrorCodes.Created, message ?? ErrorMessages.Success)
+                    ? (ErrorCodes.Created, message ?? ErrorMessages.SavedSuccessfully)
                     : (ErrorCodes.Failed, message ?? ErrorMessages.SaveFailed),
                 APIHttpType.HttpGet => hasData
                     ? (ErrorCodes.Success, message ?? ErrorMessages.Success)
@@ -64,7 +64,7 @@ namespace CatholicConnect.Core
                     ? (ErrorCodes.Success, message ?? ErrorMessages.DeleteSuccess)
                     : (ErrorCodes.Failed, message ?? ErrorMessages.DeleteFailed),
                 APIHttpType.HttpPut => hasData
-                    ? (ErrorCodes.Success, message ?? ErrorMessages.Success)
+                    ? (ErrorCodes.Success, message ?? ErrorMessages.UpdatedSuccessfully)
                     : (ErrorCodes.Failed, message ?? ErrorMessages.SaveFailed),
                 APIHttpType.HttpQuery => hasData
                     ? (ErrorCodes.Success, message ?? ErrorMessages.DataRetrievedSuccessfully)

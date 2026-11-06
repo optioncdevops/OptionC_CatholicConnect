@@ -48,17 +48,17 @@ export default function ParishFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader
-        title={id ? 'Edit parish' : 'Add parish'}
+        title={id ? 'Edit Parish' : 'Add Parish'}
         breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Parishes', to: '/parishes' }, { label: id ? 'Edit' : 'New' }]}
       />
       <Form onSubmit={(e) => { void submit(e) }} error={formError}>
         <FormSection title="Parish" description="Name, place and pastor.">
           <FormGrid>
-            <FormSpan><FormTextField control={control} name="name" label="Parish name" required placeholder="St. Mary Parish" /></FormSpan>
+            <FormSpan><FormTextField control={control} name="name" label="Parish Name" required placeholder="St. Mary Parish" /></FormSpan>
             <FormSelect control={control} name="dioceseId" label="Diocese" required placeholder="Select a diocese" options={DIOCESES.map((d) => ({ value: d.id, label: d.name }))} />
             <FormTextField control={control} name="city" label="City" required />
             <FormTextField control={control} name="priest" label="Pastor" required />
-            <FormTextField control={control} name="foundedOn" label="Founded on" type="date" required />
+            <FormTextField control={control} name="foundedOn" label="Founded On" type="date" required />
           </FormGrid>
         </FormSection>
 
@@ -73,26 +73,26 @@ export default function ParishFormPage() {
 
         <FormSection title="Community">
           <FormGrid>
-            <FormMultiSelect control={control} name="languages" label="Mass languages" required options={asOptions(LANGUAGES)} />
+            <FormMultiSelect control={control} name="languages" label="Mass Languages" required options={asOptions(LANGUAGES)} />
             <FormTagInput control={control} name="tags" label="Tags" maxTags={6} />
-            <FormSpan><FormCheckboxGroup control={control} name="services" legend="Services offered" inline options={asOptions(SERVICES)} /></FormSpan>
-            <FormSpan><FormTextarea control={control} name="description" label="About the parish" maxLength={500} showCount /></FormSpan>
+            <FormSpan><FormCheckboxGroup control={control} name="services" legend="Services Offered" inline options={asOptions(SERVICES)} /></FormSpan>
+            <FormSpan><FormTextarea control={control} name="description" label="About The Parish" maxLength={500} showCount /></FormSpan>
           </FormGrid>
         </FormSection>
 
         <FormSection title="Documents">
-          <FormFileUpload control={control} name="documents" label="Registration documents" multiple />
+          <FormFileUpload control={control} name="documents" label="Registration Documents" multiple />
         </FormSection>
 
         <FormSection title="Settings">
-          <FormSwitch control={control} name="notify" label="Notify the pastor by email" description="Sends a confirmation after the record is saved." />
-          <FormCheckbox control={control} name="confirmed" label="I confirm the details above are correct" />
+          <FormSwitch control={control} name="notify" label="Notify The Pastor By Email" description="Sends a confirmation after the record is saved." />
+          <FormCheckbox control={control} name="confirmed" label="I Confirm The Details Above Are Correct" />
         </FormSection>
 
         <FormActions>
           <Show when={isDirty}><Button variant="ghost" onClick={() => { void navigate('/parishes') }}>Discard</Button></Show>
           <Button variant="outline" onClick={() => { void navigate('/parishes') }}>Cancel</Button>
-          <Button type="submit" loading={isSubmitting}>{id ? 'Save changes' : 'Create parish'}</Button>
+          <Button type="submit" loading={isSubmitting}>{id ? 'Save Changes' : 'Create Parish'}</Button>
         </FormActions>
       </Form>
     </Stack>

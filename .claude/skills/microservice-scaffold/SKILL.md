@@ -75,7 +75,7 @@ src/Services/{S}/
     CatholicConnect.{S}Service.Infrastructure.csproj  GlobalUsings.cs
     QueryText.cs                             static class QueryText: raw T-SQL text constants for IDapperHandler (only when a statement is not a procedure)
     StoredProcedure.cs                       static class StoredProcedure: schema-qualified procedure names ({S}.usp_{Feature}_Manage; dbo.usp_... only for a procedure common to all services)
-    Params.cs                                static class Params: SQL parameter names (@ActionId, @Id, ...), the only place they are written; ships with the ActionId constant
+    Params.cs                                static class Params: SQL parameter names, the only place they are written, in nested classes like the message catalog: `Params.Common` (ActionId and the paging parameters, shipped with the skeleton) and one `Params.{Controller}` class per controller (the skeleton has `Params.{S}`)
     Interfaces/{S}/I{S}Repository.cs
     Repositories/{S}/{S}Repository.cs
     Models/Input/{S}/{S}DTO.cs

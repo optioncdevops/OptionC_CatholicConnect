@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <div className="mx-auto max-w-lg space-y-3 p-8">
         <Alert tone="danger" title="Something went wrong">{this.state.error.message}</Alert>
-        <Button onClick={() => { this.setState({ error: null }) }}>Try again</Button>
+        <Button onClick={() => { this.setState({ error: null }) }}>Try Again</Button>
       </div>
     )
   }

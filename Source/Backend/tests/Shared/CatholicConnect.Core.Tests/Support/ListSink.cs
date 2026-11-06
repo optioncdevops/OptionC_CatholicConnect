@@ -10,7 +10,10 @@ namespace CatholicConnect.Core.Tests.Support
         /// </summary>
         public List<LogEvent> Events { get; } = [];
 
-        /// <inheritdoc />
+        /// <summary>
+        /// Stores a log event so a test can read it back.
+        /// </summary>
+        /// <param name="logEvent">The event written by Serilog.</param>
         public void Emit(LogEvent logEvent)
         {
             Events.Add(logEvent);

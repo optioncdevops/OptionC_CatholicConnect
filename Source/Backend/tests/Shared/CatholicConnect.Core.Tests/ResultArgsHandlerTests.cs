@@ -56,8 +56,8 @@ namespace CatholicConnect.Core.Tests
         }
 
         [Theory]
-        [InlineData(APIHttpType.HttpPost, 5, ErrorCodes.Created, ErrorMessages.Success)]
-        [InlineData(APIHttpType.HttpPost, "7", ErrorCodes.Created, ErrorMessages.Success)]
+        [InlineData(APIHttpType.HttpPost, 5, ErrorCodes.Created, ErrorMessages.SavedSuccessfully)]
+        [InlineData(APIHttpType.HttpPost, "7", ErrorCodes.Created, ErrorMessages.SavedSuccessfully)]
         [InlineData(APIHttpType.HttpPost, 0, ErrorCodes.Failed, ErrorMessages.SaveFailed)]
         [InlineData(APIHttpType.HttpPost, -3, ErrorCodes.Failed, ErrorMessages.SaveFailed)]
         [InlineData(APIHttpType.HttpPost, "not a number", ErrorCodes.Failed, ErrorMessages.SaveFailed)]
@@ -67,7 +67,7 @@ namespace CatholicConnect.Core.Tests
         [InlineData(APIHttpType.HttpDelete, 1, ErrorCodes.Success, ErrorMessages.DeleteSuccess)]
         [InlineData(APIHttpType.HttpDelete, 0, ErrorCodes.Failed, ErrorMessages.DeleteFailed)]
         [InlineData(APIHttpType.HttpDelete, null, ErrorCodes.Failed, ErrorMessages.DeleteFailed)]
-        [InlineData(APIHttpType.HttpPut, "saved", ErrorCodes.Success, ErrorMessages.Success)]
+        [InlineData(APIHttpType.HttpPut, "saved", ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully)]
         [InlineData(APIHttpType.HttpPut, null, ErrorCodes.Failed, ErrorMessages.SaveFailed)]
         [InlineData(APIHttpType.HttpQuery, "rows", ErrorCodes.Success, ErrorMessages.DataRetrievedSuccessfully)]
         [InlineData(APIHttpType.HttpQuery, null, ErrorCodes.NoRecordFound, ErrorMessages.NoRecordFound)]
@@ -124,7 +124,7 @@ namespace CatholicConnect.Core.Tests
             ResultArgsHandler.SetResultArgs(result, APIHttpType.HttpPost);
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
-            Assert.Equal(ErrorMessages.Success, result.StatusMessage);
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
         }
 
         [Fact]
@@ -157,7 +157,7 @@ namespace CatholicConnect.Core.Tests
             ResultArgsHandler.SetResultArgs(result, APIHttpType.HttpPut);
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal(ErrorMessages.Success, result.StatusMessage);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
         }
 
         [Fact]

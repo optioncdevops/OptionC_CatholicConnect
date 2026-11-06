@@ -32,6 +32,22 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Paging defaults and limits shared by every server-side list: the query, its validator and the frontend page sizes use these values.
+        /// </summary>
+        public static class Paging
+        {
+            public const int DefaultPageNumber = 1;
+            public const int DefaultPageSize = 10;
+            public const int MinPageSize = 1;
+            public const int MaxPageSize = 100;
+            public const int MaxSearchLength = 100;
+            public const int MaxSortByLength = 50;
+
+            /// <summary>A sort column name: letters, digits and underscores, starting with a letter. The name is matched against a whitelist in the procedure, never put into SQL text.</summary>
+            public const string SortByPattern = "^[A-Za-z][A-Za-z0-9_]*$";
+        }
+
+        /// <summary>
         /// Names of the configuration sections shared by the hosts.
         /// </summary>
         public static class ConfigSection

@@ -25,6 +25,7 @@ global using Scalar.AspNetCore;
 
 global using CatholicConnect.Core.Middlewares;
 global using CatholicConnect.Unified;
+global using CatholicConnect.Unified.Models;
 
 global using Serilog;
 global using Serilog.Context;

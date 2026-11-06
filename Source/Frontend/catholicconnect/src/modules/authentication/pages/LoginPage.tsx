@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Mail } from 'lucide-react'
 import { useForm } from 'react-hook-form'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useNavigation } from 'react-router-dom'
 import { z } from 'zod'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { AuthShell, Show, Stack, Text } from '@app/components/layout'
@@ -20,6 +20,7 @@ type Values = z.infer<typeof schema>
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const navigation = useNavigation()
   const location = useLocation()
   const login = useSession((s) => s.login)
   const [error, setError] = useState<string>()
@@ -38,7 +39,7 @@ export default function LoginPage() {
   })
 
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to continue">
+    <AuthShell title="Welcome Back" subtitle="Sign in to continue">
       <Stack gap={5}>
         <Show when={env.useMockApi}>
           <Alert tone="info" title="Prototype mode">Use any email and a password of 8 or more characters.</Alert>
@@ -46,7 +47,7 @@ export default function LoginPage() {
         <Form onSubmit={(e) => { void submit(e) }} error={error}>
           <FormTextField control={control} name="email" label="Email" type="email" autoComplete="email" startIcon={<Icon as={Mail} />} required />
           <FormTextField control={control} name="password" label="Password" type="password" autoComplete="current-password" required />
-          <Button type="submit" loading={isSubmitting} fullWidth>Sign in</Button>
+          <Button type="submit" loading={isSubmitting || navigation.state !== 'idle'} fullWidth>Sign In</Button>
         </Form>
         <Text tone="subtle" size="xs">Access is limited to authorised staff.</Text>
       </Stack>

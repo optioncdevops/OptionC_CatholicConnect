@@ -42,9 +42,9 @@ Facts that surprise newcomers:
 
 | Project | Purpose | Key contents |
 |---|---|---|
-| `CatholicConnect.Unified` | Constants and helpers, no web hosting logic. References `Newtonsoft.Json` | `Constant.cs` (route template `api/v1/[controller]/[action]`, `DBConnectionName`, `ConfigSection`, `CorsPolicy`, `SwaggerDocs`, `SwaggerModuleDoc`, `LogName`, `LogProperty`, `JWTDocs`, `SessionField`), `ResultArgs.cs`, `MessageCatalog.cs` (`APIHttpType`, `ErrorCodes`, `ErrorMessages`, `AuditLogMessages`, `ExceptionMessages`, `HttpClientLogMessages`, `SmtpLogMessages`), `ApiActionName.cs` (one empty nested class per service), `AppEnvironment`, `CorsExtension`, `AppLogger`, `CommonMethods`, `ConversionHelper`, `HashEncryption`, `Enums/{DbDataType,DefaultNumber,DefaultValues}`, `MailService/*`, `Services/*` (file handler, remote bearer token cache), `Models/{UserContextData,BearerTokenRequest}` |
+| `CatholicConnect.Unified` | Constants and helpers, no web hosting logic. References `Newtonsoft.Json` | `Constant.cs` (route template `api/v1/[controller]/[action]`, `DBConnectionName`, `ConfigSection`, `CorsPolicy`, `SwaggerDocs`, `SwaggerModuleDoc`, `LogName`, `LogProperty`, `JWTDocs`, `SessionField`), `ResultArgs.cs`, `MessageCatalog.cs` (`APIHttpType`, `ErrorCodes`, `ErrorMessages`, `AuditLogMessages`, `ExceptionMessages`, `HttpClientLogMessages`, `SmtpLogMessages`), `ApiActionName.cs` (one empty nested class per service), `AppEnvironment`, `CorsExtension`, `AppLogger`, `CommonMethods`, `ConversionHelper`, `HashEncryption`, `Enums/{DbDataType,DefaultNumber,DefaultValues}`, `MailService/*`, `Services/*` (file handler, remote bearer token cache), `Models/{UserContextData,BearerTokenRequest,PagedQueryDTO,PagedResult}`, `Constant.Paging`, `ValidationMessages` (shared list validation texts) |
 | `CatholicConnect.Persistence` | Database access shared by all services. References Unified, Dapper 2.1.89, Microsoft.Data.SqlClient 7.1.1 | `Handlers/{IDapperHandler,DapperHandler}` only |
-| `CatholicConnect.Core` | ASP.NET wiring for every host. References Unified; FluentValidation 12, JwtBearer 10, Swashbuckle 10 (+ Annotations), Scalar.AspNetCore, Microsoft.Data.SqlClient, Serilog.AspNetCore + Serilog.Sinks.MSSqlServer | `BaseController`, `ResultArgsHandler`, `CommonServiceExtension`, `CommonAppExtension`, `FluentValidationExtension` + `FluentValidationFilter`, `ApiStartPage`, `JWTSetting`, `SwaggerDocsInspector`, `Extension/SerilogExtension`, `Middlewares/{GlobalExceptionHandlerMiddleware,LoggingContextMiddleware}` |
+| `CatholicConnect.Core` | ASP.NET wiring for every host. References Unified; FluentValidation 12, JwtBearer 10, Swashbuckle 10 (+ Annotations), Scalar.AspNetCore, Microsoft.Data.SqlClient, Serilog.AspNetCore + Serilog.Sinks.MSSqlServer | `BaseController`, `ResultArgsHandler`, `CommonServiceExtension`, `CommonAppExtension`, `FluentValidationExtension` + `FluentValidationFilter`, `ApiStartPage`, `JWTSetting`, `PagedQueryDTOValidator`, `SwaggerDocsInspector`, `Extension/SerilogExtension`, `Middlewares/{GlobalExceptionHandlerMiddleware,LoggingContextMiddleware}` |
 
 ### 1.2 Services (`src/Services/{S}/`)
 
@@ -66,7 +66,7 @@ API              Program.cs  ServiceExtension.cs  GlobalUsings.cs  Constants/{S}
                  Properties/{launchSettings.json, PublishProfiles/FolderProfile.pubxml}   appsettings{,.Development,.Pilot,.Staging,.Live}.json
 Application      Constants/{S}MessageCatalog.cs ({S}ErrorCodes, {S}Messages, {S}LogMessages)
                  Contracts/{S}/I{S}Service.cs   Services/{S}/{S}Service.cs
-Infrastructure   QueryText.cs (T-SQL text)  StoredProcedure.cs (schema-qualified procedure names)  Params.cs (SQL parameter names, ActionId)
+Infrastructure   QueryText.cs (T-SQL text)  StoredProcedure.cs (schema-qualified procedure names)  Params.cs (SQL parameter names: Params.Common + Params.{Controller})
                  Interfaces/{S}/I{S}Repository.cs   Repositories/{S}/{S}Repository.cs
                  Models/Input/{S}/{S}DTO.cs   Models/Output/{S}/{S}Result.cs
 ```
@@ -85,7 +85,7 @@ Gateway 5100; services 5101 to 5105 as in 1.2. The next free port is **5106**. E
 
 | Path | State |
 |---|---|
-| `tests/Services/{S}/CatholicConnect.{S}Service.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The five service Application test projects are empty and each API test project holds one test, the Swagger documentation check.** `CatholicConnect.Unified.Tests` (577 tests), `CatholicConnect.Core.Tests` (205) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway: 872 tests in all (2026-11-06). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
+| `tests/Services/{S}/CatholicConnect.{S}Service.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The five service Application test projects are empty and each API test project holds one test, the Swagger documentation check.** `CatholicConnect.Unified.Tests` (595 tests), `CatholicConnect.Core.Tests` (223) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway: 908 tests in all (2026-11-06). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
 
 ### 1.6 Project reference direction
 
@@ -112,7 +112,7 @@ Route: `BaseController` has `[Route("api/v1/[controller]/[action]")]`, `[ApiCont
 
 ### 2.2 Validation
 
-`AddFluentValidationSetup` adds `FluentValidationFilter` (CatholicConnect.Core) to every controller: it runs the registered `IValidator<T>` of each action argument, puts the failures in the model state and answers through the same invalid-model-state factory as a binding error. An invalid model is answered with HTTP **400** and a `ResultArgs` body (`StatusCode` 400, `StatusMessage` "Invalid request.", `Errors[]` of `{field, message}`, `TraceId`) before the action runs. Validators live in the API project `Validators/{Feature}/` and are registered by `AddValidatorsFromAssembly`.
+`AddFluentValidationSetup` adds `FluentValidationFilter` (CatholicConnect.Core) to every controller: it runs the registered `IValidator<T>` of each action argument, puts the failures in the model state and answers through the same invalid-model-state factory as a binding error. An invalid model is answered with HTTP **400** and a `ResultArgs` body (`StatusCode` 400, `StatusMessage` "Invalid Request.", `Errors[]` of `{field, message}`, `TraceId`) before the action runs. Validators live in the API project `Validators/{Feature}/` and are registered by `AddValidatorsFromAssembly`.
 
 ### 2.3 Result envelope and status mapping
 

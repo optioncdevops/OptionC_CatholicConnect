@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router-dom'
 import { LogOut, Menu, Moon, Sun, X } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
 import { useDisclosure } from '@app/hooks/useDisclosure'
@@ -48,6 +48,7 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
 export function AppLayout() {
   const mobile = useDisclosure()
   const navigate = useNavigate()
+  const navigation = useNavigation()
   const { user, logout } = useSession()
   const { mode, toggle } = useTheme()
 
@@ -64,7 +65,7 @@ export function AppLayout() {
           <aside className="relative h-full w-64 animate-slide-in bg-surface shadow-pop">
             <div className="flex h-16 items-center justify-between border-b border-line px-5">
               <Brand />
-              <IconButton label="Close menu" size="sm" icon={<X className="size-4" />} onClick={mobile.onClose} />
+              <IconButton label="Close Menu" size="sm" icon={<X className="size-4" />} onClick={mobile.onClose} />
             </div>
             <SideNav onNavigate={mobile.onClose} />
           </aside>
@@ -72,12 +73,12 @@ export function AppLayout() {
       )}
 
       <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6">
-        <IconButton label="Open menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
+        <IconButton label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
         <div className="ml-auto flex items-center gap-1">
           <IconButton label={mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} />
           <MenuDropdown
             header={user && <><p className="text-sm font-semibold text-fg">{user.name}</p><p className="text-xs text-fg-muted">{user.email}</p></>}
-            items={[{ key: 'out', label: 'Sign out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
+            items={[{ key: 'out', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
             render={(props) => (
               <button type="button" aria-label="Account menu" className="rounded-full" {...props}>
                 <Avatar name={user?.name ?? 'Guest'} size="sm" />
@@ -88,9 +89,12 @@ export function AppLayout() {
       </header>
 
       <main className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6">
-        <Suspense fallback={<PageSpinner />}>
-          <Outlet />
-        </Suspense>
+        {/* The shared loader shows while the next page chunk loads and while a page suspends. */}
+        {navigation.state === 'loading' ? <PageSpinner /> : (
+          <Suspense fallback={<PageSpinner />}>
+            <Outlet />
+          </Suspense>
+        )}
       </main>
     </div>
   )

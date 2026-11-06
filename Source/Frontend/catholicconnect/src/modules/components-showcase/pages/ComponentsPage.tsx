@@ -18,9 +18,9 @@ import { useParishList } from '@modules/parishes/hooks/useParishes'
 
 type TabKey = 'basics' | 'forms' | 'tables' | 'overlays'
 const TABS: TabItem<TabKey>[] = [
-  { key: 'basics', label: 'Buttons and feedback' },
-  { key: 'forms', label: 'Form controls' },
-  { key: 'tables', label: 'Data table' },
+  { key: 'basics', label: 'Buttons And Feedback' },
+  { key: 'forms', label: 'Form Controls' },
+  { key: 'tables', label: 'Data Table' },
   { key: 'overlays', label: 'Overlays' },
 ]
 const options = (list: string[]) => list.map((value) => ({ value, label: value }))
@@ -45,7 +45,7 @@ function BasicsTab() {
             <Button disabled>Disabled</Button>
             <Button startIcon={<Icon as={Plus} />}>With icon</Button>
             <IconButton label="Notifications" icon={<Icon as={Bell} size="md" />} />
-            <Tooltip text="Tooltip on hover or focus"><Button variant="outline">Hover me</Button></Tooltip>
+            <Tooltip text="Tooltip on hover or focus"><Button variant="outline">Hover Me</Button></Tooltip>
           </Row>
         </Stack>
       </Card>
@@ -61,7 +61,7 @@ function BasicsTab() {
         </Card>
         <Card title="Progress and loading">
           <Stack gap={4}>
-            <ProgressBar value={72} label="Fund goal" showValue />
+            <ProgressBar value={72} label="Fund Goal" showValue />
             <ProgressBar value={35} label="Volunteers" tone="warning" showValue />
             <Stepper steps={['Details', 'Contacts', 'Review']} current={1} />
             <Row><Spinner /><Skeleton width="md" /></Row>
@@ -82,7 +82,7 @@ function BasicsTab() {
             <Button variant="outline" onClick={() => { notify.info('Heads up') }}>Info toast</Button>
           </Row>
           <Divider />
-          <EmptyState title="No donations yet" description="Donations appear here once the first gift is recorded." action={<Button size="sm">Record a donation</Button>} />
+          <EmptyState title="No donations yet" description="Donations appear here once the first gift is recorded." action={<Button size="sm">Record A Donation</Button>} />
         </Stack>
       </Card>
     </Stack>
@@ -117,14 +117,14 @@ function FormsTab() {
       </Card>
       <Card title="Selection controls">
         <Grid cols={3}>
-          <Select label="Language (searchable)" options={options(LANGUAGES)} value={language} onChange={setLanguage} />
-          <MultiSelect label="Languages (multiple)" options={options(LANGUAGES)} value={languages} onChange={setLanguages} />
-          <NativeSelect label="Native select" placeholder="Choose..." options={[{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }]} />
+          <Select label="Language (Searchable)" options={options(LANGUAGES)} value={language} onChange={setLanguage} />
+          <MultiSelect label="Languages (Multiple)" options={options(LANGUAGES)} value={languages} onChange={setLanguages} />
+          <NativeSelect label="Native Select" placeholder="Choose..." options={[{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }]} />
           <CheckboxGroup legend="Services" options={options(['Daily Mass', 'Confession', 'Baptism'])} value={services} onChange={setServices} />
-          <RadioGroup name="contact" legend="Preferred contact" options={[{ value: 'email', label: 'Email' }, { value: 'phone', label: 'Phone' }]} value={contact} onChange={setContact} />
+          <RadioGroup name="contact" legend="Preferred Contact" options={[{ value: 'email', label: 'Email' }, { value: 'phone', label: 'Phone' }]} value={contact} onChange={setContact} />
           <Stack gap={4}>
-            <Switch label="Weekly newsletter" description="Sent on Fridays" checked={enabled} onChange={setEnabled} />
-            <Checkbox label="I agree to the terms" />
+            <Switch label="Weekly Newsletter" description="Sent on Fridays" checked={enabled} onChange={setEnabled} />
+            <Checkbox label="I Agree To The Terms" />
             <SegmentedControl label="View" options={[{ value: 'month', label: 'Month' }, { value: 'week', label: 'Week' }]} value={view} onChange={setView} />
           </Stack>
         </Grid>
@@ -132,7 +132,7 @@ function FormsTab() {
       <Card title="Rich inputs">
         <Grid cols={2}>
           <TagInput label="Tags" value={tags} onChange={setTags} />
-          <DateRangeField label="Mass schedule period" value={range} onChange={setRange} />
+          <DateRangeField label="Mass Schedule Period" value={range} onChange={setRange} />
           <TextareaField label="Bio" value={bio} onChange={(e) => { setBio(e.target.value) }} maxLength={200} showCount />
           <FileUpload label="Attachments" multiple value={files} onChange={setFiles} onReject={(m) => { notify.error(m) }} />
         </Grid>
@@ -150,7 +150,7 @@ function TablesTab() {
     { accessorKey: 'members', header: 'Members', meta: { align: 'right' }, cell: ({ getValue }) => getValue<number>().toLocaleString() },
     { accessorKey: 'status', header: 'Status', cell: ({ row }) => <ParishStatusBadge status={row.original.status} /> },
     { accessorKey: 'priest', header: 'Pastor' },
-    actionsColumn<Parish>((p) => [{ key: 'ping', label: 'Send message', icon: <Icon as={Mail} />, onSelect: () => { notify.info(`Message to ${p.priest}`) } }]),
+    actionsColumn<Parish>((p) => [{ key: 'ping', label: 'Send Message', icon: <Icon as={Mail} />, onSelect: () => { notify.info(`Message to ${p.priest}`) } }]),
   ], [])
   return (
     <Stack gap={4}>
@@ -178,9 +178,9 @@ function OverlaysTab() {
   return (
     <Card title="Modal, drawer, confirm and menu">
       <Row wrap>
-        <Button onClick={modal.onOpen}>Open modal</Button>
-        <Button variant="outline" onClick={drawer.onOpen}>Open drawer</Button>
-        <Button variant="danger" onClick={confirm.onOpen}>Confirm dialog</Button>
+        <Button onClick={modal.onOpen}>Open Modal</Button>
+        <Button variant="outline" onClick={drawer.onOpen}>Open Drawer</Button>
+        <Button variant="danger" onClick={confirm.onOpen}>Confirm Dialog</Button>
         <MenuDropdown
           align="left"
           items={[{ key: 'a', label: 'Rename', onSelect: () => { notify.info('Rename') } }, { key: 'b', label: 'Delete', tone: 'danger', onSelect: () => { notify.info('Delete') } }]}
@@ -191,7 +191,7 @@ function OverlaysTab() {
         <TextareaField label="Note" rows={5} />
       </Modal>
       <Modal open={drawer.open} onClose={drawer.onClose} title="Filters" placement="right" footer={<Button onClick={drawer.onClose}>Apply</Button>}>
-        <Stack gap={4}><Select label="Diocese" options={options(['Springfield', 'Riverton'])} value={null} onChange={() => undefined} /><Switch label="Active only" checked onChange={() => undefined} /></Stack>
+        <Stack gap={4}><Select label="Diocese" options={options(['Springfield', 'Riverton'])} value={null} onChange={() => undefined} /><Switch label="Active Only" checked onChange={() => undefined} /></Stack>
       </Modal>
       <ConfirmDialog open={confirm.open} title="Delete record" message="This cannot be undone." confirmLabel="Delete" tone="danger" onConfirm={confirm.onClose} onCancel={confirm.onClose} />
     </Card>

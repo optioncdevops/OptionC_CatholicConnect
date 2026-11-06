@@ -56,24 +56,37 @@ namespace CatholicConnect.Unified
     public static class ErrorMessages
     {
         public const string Success = "Success";
-        public const string DataRetrievedSuccessfully = "Data retrieved successfully";
-        public const string SavedSuccessfully = "Saved successfully.";
+        public const string DataRetrievedSuccessfully = "Data Retrieved Successfully.";
+        public const string SavedSuccessfully = "Saved Successfully.";
+        public const string UpdatedSuccessfully = "Updated Successfully.";
         public const string Failed = "Failed";
-        public const string Exist = "Record already exists.";
-        public const string NoRecordFound = "No record found.";
-        public const string SaveFailed = "Failed to save record.";
-        public const string DeleteSuccess = "Deleted successfully.";
-        public const string DeleteFailed = "Failed to delete record.";
-        public const string InternalServerError = "An internal server error occurred.";
-        public const string UnAuthorized = "Unauthorized access.";
-        public const string Forbidden = "You do not have permission to perform this action.";
-        public const string BadRequest = "Invalid request.";
-        public const string NotFound = "Resource not found.";
-        public const string UnknownError = "An unknown error occurred.";
-        public const string Undefined = "Undefined error.";
+        public const string Exist = "Record Already Exists.";
+        public const string NoRecordFound = "No Record Found.";
+        public const string SaveFailed = "Failed To Save Record.";
+        public const string DeleteSuccess = "Deleted Successfully.";
+        public const string DeleteFailed = "Failed To Delete Record.";
+        public const string InternalServerError = "An Internal Server Error Occurred.";
+        public const string UnAuthorized = "Unauthorized Access.";
+        public const string Forbidden = "You Do Not Have Permission To Perform This Action.";
+        public const string BadRequest = "Invalid Request.";
+        public const string NotFound = "Resource Not Found.";
+        public const string UnknownError = "An Unknown Error Occurred.";
+        public const string Undefined = "Undefined Error.";
 
         /// <summary>Signing in to a remote service failed; {0} is the HTTP status code.</summary>
         public const string HttpTokenLoginFailed = "Remote service sign-in failed (HTTP {0}).";
+    }
+
+    /// <summary>
+    /// User-facing validation texts shared by every list query (see PagedQueryDTOValidator). Feature-specific validation text lives in
+    /// the service's own message catalog.
+    /// </summary>
+    public static class ValidationMessages
+    {
+        public const string PageNumberInvalid = "Page Number Must Be Greater Than Zero.";
+        public const string PageSizeInvalid = "Page Size Is Out Of Range.";
+        public const string SearchTooLong = "Search Text Is Too Long.";
+        public const string SortByInvalid = "Sort Column Is Not Valid.";
     }
 
     /// <summary>

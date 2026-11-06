@@ -49,13 +49,19 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 ## Backend agreements
 
 - Layers: Controller (one return line) -> Service (the only try/catch, `ResultArgs`, `AppLogger`) -> Repository (Dapper through `IDapperHandler`, Result DTOs) -> SQL Server stored procedures (`ActionId` from `DefaultNumber`); FluentValidation runs before the action and is authoritative. There is no Entity Framework.
-- **Data layer files** (each service's Infrastructure project): `QueryText.cs` holds T-SQL text, `StoredProcedure.cs` holds procedure names and `Params.cs` holds SQL parameter names. A repository never writes SQL text, a procedure name or a parameter name inline.
+- **Data layer files** (each service's Infrastructure project): `QueryText.cs` holds T-SQL text, `StoredProcedure.cs` holds procedure names and `Params.cs` holds SQL parameter names in nested classes (`Params.Common` for the shared ones, ActionId and paging; `Params.{Controller}` per API controller). A repository never writes SQL text, a procedure name or a parameter name inline.
 - **Tests with the code:** a new controller, action, service or validator gets its tests in `Source/Backend/tests/` in the same change, in folders that mirror the source (`API.Tests/Controllers/{Feature}`, `API.Tests/Validators/{Feature}`, `Application.Tests/Services/{Feature}`). Run `dotnet test`.
 - **Messages:** a constant goes into `CatholicConnect.Unified/MessageCatalog.cs` only when the code that uses it is shared by all services; otherwise into that service's own `Application/Constants/{S}MessageCatalog.cs`.
 - **Conversions:** use `ConversionHelper` / `CommonMethods` in `CatholicConnect.Unified`. If a conversion is needed and none exists, add it there: a general one to `ConversionHelper.cs`, one for a distinct type or topic in its own file (`ConversionHelper.{Topic}.cs`), with only the methods needed and a caller in the same change. Never convert inline in a feature.
 - **User context:** when a feature needs the signed-in user (audit columns, role checks, scope), it uses `CatholicConnect.Unified/Models/UserContextData.cs` and processes the values from it; never a second current-user class and never user values from the request.
 - **Files:** each service has its own `ApplicationFilePath:Doc_BasePath` folder, provided for that service; no default and never the gateway's `wwwroot`.
+- **Queries are fast by design (backend 0.28):** every list is paged, sorted and searched in SQL (`PagedQueryDTO` in, `PagedResult<T>` out, total count in the same call), SARGable predicates, typed parameters, set-based code, indexes created with the table, the execution plan checked on realistic volume before a procedure is done.
 - **Database:** a table, column or stored procedure change is a numbered, re-runnable script in `Source/Database/2.Script/`, written with the code. Never edit an applied script. **SQL object rules (backend-api-standards 0.25):** an object (table, view, function, procedure) common to all services is created in `dbo`, any other object in the schema named after its service (`Acutis`, `Diocese`, `Parish`, `Event`, `Donor`); procedures are named `{Schema}.usp_{Feature}_Manage` (one per feature, selected by `@ActionId`) or `{Schema}.usp_{Feature}_{Purpose}`; the ActionId value is always a `DefaultNumber` member (`CatholicConnect.Unified.Enums`), never a literal.
+- **XML comments on every member, never `/// <inheritdoc />`** (anywhere: API, Application, Infrastructure, shared, tests). An implementing member writes its own full comment (backend-api-standards 0.8).
+- **ActionIds are in order:** 1, 2, 3, ... with no gap and no reuse, always `(int)DefaultNumber.X` (0.25).
+- **DTOs and Results use inheritance:** shared columns once in a base class; a derived class inherits the narrowest base that has the columns it needs (0.26).
+- **Message wording is Title Case** ("Saved Successfully.", "Deleted Successfully.", 0.27 item 7).
+- **The API writes every user-visible message** (explicit `StatusCode` + `StatusMessage` from the catalog on every outcome, standard texts "Saved Successfully." / "Updated Successfully." / "Deleted Successfully."); the frontend shows it unchanged in a toast titled with the page name (0.27, frontend F-11).
 - Business rules are authoritative on the server; any frontend copy is only a preview.
 
 ## Frontend agreements
@@ -64,3 +70,6 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 - `npm run check` (from the app folder) must pass with zero warnings: typecheck, ESLint, Vitest, build. No lint or TypeScript suppression.
 - Pages in `src/modules` compose shared components only (no `className`, `style` or raw HTML); shared UI lives in `src/app/components`.
 - Server calls go page -> hook -> service -> `httpClient`; never inline URLs or secrets. Business rules stay on the server.
+- **Use the shared loaders for every wait (F-13)** and **bind growing lists on the server (F-14):** `DataTable` `server` prop, `PageQuery` / `PagedResult<T>`, debounced search.
+- **Labels are Title Case (F-12):** every control label, button text, tab, menu item, column header and page title ("First Name", "Save Changes", "Parish Details").
+- **No message text is built in the UI (F-11):** a toast shows the page title and the API's `statusMessage` unchanged, for example "Parish Details" / "Saved Successfully.".

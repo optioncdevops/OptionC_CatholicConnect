@@ -39,6 +39,18 @@ Page -> module hook (TanStack Query) -> service (`app/services`) -> `httpClient`
 
 `ui` (Button, Badge, Card, Modal/drawer, ConfirmDialog, Tabs, MenuDropdown, Alert, Stepper...), `form` (TextField, TextareaField, NativeSelect, Select/MultiSelect, Checkbox/Radio/Switch groups, TagInput, FileUpload, DateRangeField and `Form*` react-hook-form bindings in `bound.tsx`), `dataTable` (`DataTable` client or server mode, sort, search, paging, column menu, selection, CSV export, `actionsColumn`), `layout` (AppLayout, Stack/Row/Grid/Text/Heading primitives, PageHeader, StatCard), `charts`, `feedback/notify`. The `/components` page shows them all.
 
+## Loaders and server-side lists (rules F-13, F-14)
+
+One set of loaders: `PageSpinner` (route change through `AppLayout` and the router `HydrateFallback`, a whole page), `Skeleton` (cards, stat tiles, table rows), `Button` / `ConfirmDialog` `loading` (forms, sign-in until the next page has loaded, mutations) and `DataTable` `loading` (every fetch of a list). Lists that can grow are bound on the server: `DataTable` `server` prop, `PageQuery` out, `PagedResult<T>` in (same shape as backend `PagedQueryDTO` / `PagedResult<T>`), debounced search, `keepPreviousData`. The Parish list is the reference implementation.
+
+## Messages and toasts (rule F-11)
+
+The UI writes no message text. A toast is `notify.{type}(pageTitle, apiMessage)`: the title is the page title ("Parish Details"), the message is the API's `statusMessage` verbatim ("Saved Successfully.", "Updated Successfully.", "Deleted Successfully."), and the type follows the status code. The API guarantees a clear message on every outcome (`backend-api-standards` rule 0.27, shared texts in `ErrorMessages`).
+
+Control labels, button text, tab and menu labels, column headers and page titles are Title Case (rule F-12); the existing ones were converted on 2026-11-06.
+
+**Not yet in line with this rule:** `notify` takes only a message, services return only `resultData` (the envelope message is dropped), and `ParishFormPage` / `ParishListPage` still build their own texts ("Parish updated", "was deleted", "Could not delete the parish."). The services must return the envelope message with the data, and `notify` must take a title.
+
 ## Rules in force
 
 Pages in `src/modules` compose components only: no `className`/`style`, no raw HTML element (ESLint `no-restricted-syntax`, error). Zero warnings, `no-explicit-any`, no lint suppression. Business rules stay on the server; zod is a preview.

@@ -24,11 +24,11 @@ export function DataTablePagination({ pageIndex, pageSize, total, onPageChange, 
       </div>
       <p aria-live="polite">{from}-{to} of {total}</p>
       <div className="flex items-center gap-1">
-        <IconButton size="sm" label="First page" icon={<ChevronsLeft className="size-4" />} disabled={pageIndex === 0} onClick={() => { onPageChange(0) }} />
-        <IconButton size="sm" label="Previous page" icon={<ChevronLeft className="size-4" />} disabled={pageIndex === 0} onClick={() => { onPageChange(pageIndex - 1) }} />
+        <IconButton size="sm" label="First Page" icon={<ChevronsLeft className="size-4" />} disabled={pageIndex === 0} onClick={() => { onPageChange(0) }} />
+        <IconButton size="sm" label="Previous Page" icon={<ChevronLeft className="size-4" />} disabled={pageIndex === 0} onClick={() => { onPageChange(pageIndex - 1) }} />
         <span className="px-2 text-fg">Page {pageIndex + 1} of {pageCount}</span>
-        <IconButton size="sm" label="Next page" icon={<ChevronRight className="size-4" />} disabled={pageIndex >= pageCount - 1} onClick={() => { onPageChange(pageIndex + 1) }} />
-        <IconButton size="sm" label="Last page" icon={<ChevronsRight className="size-4" />} disabled={pageIndex >= pageCount - 1} onClick={() => { onPageChange(pageCount - 1) }} />
+        <IconButton size="sm" label="Next Page" icon={<ChevronRight className="size-4" />} disabled={pageIndex >= pageCount - 1} onClick={() => { onPageChange(pageIndex + 1) }} />
+        <IconButton size="sm" label="Last Page" icon={<ChevronsRight className="size-4" />} disabled={pageIndex >= pageCount - 1} onClick={() => { onPageChange(pageCount - 1) }} />
       </div>
     </div>
   )

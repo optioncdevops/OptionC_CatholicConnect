@@ -20,7 +20,7 @@ export default function DashboardPage() {
           <StatCard label="Parishes" value={String(data?.total ?? 0)} icon={<Icon as={Church} size="md" />} trend={4.2} hint="vs last quarter" />
           <StatCard label="Parishioners" value={formatCompact(data?.members ?? 0)} icon={<Icon as={Users} size="md" />} trend={2.1} hint="registered" />
           <StatCard label="Donations (YTD)" value="$184k" icon={<Icon as={Wallet} size="md" />} trend={-1.4} hint="vs last year" />
-          <StatCard label="Events this month" value="23" icon={<Icon as={CalendarCheck} size="md" />} trend={8} hint="scheduled" />
+          <StatCard label="Events This Month" value="23" icon={<Icon as={CalendarCheck} size="md" />} trend={8} hint="scheduled" />
         </Grid>
         <Grid cols="2-1">
           <AreaChartCard title="Mass attendance" description="Average weekly attendance, last 7 months" data={data?.growth ?? []} />

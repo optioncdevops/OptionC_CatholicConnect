@@ -12,7 +12,7 @@ export function actionsColumn<T>(items: (row: T) => MenuItemDef[]): ColumnDef<T>
     enableHiding: false,
     meta: { align: 'right', system: true },
     cell: ({ row }) => (
-      <MenuDropdown items={items(row.original)} render={(props) => <IconButton label="Row actions" size="sm" icon={<MoreHorizontal className="size-4" />} {...props} />} />
+      <MenuDropdown items={items(row.original)} render={(props) => <IconButton label="Row Actions" size="sm" icon={<MoreHorizontal className="size-4" />} {...props} />} />
     ),
   }
 }
