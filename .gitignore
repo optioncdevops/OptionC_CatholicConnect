@@ -1,0 +1,18 @@
+# Machine-specific and generated files that must never be committed, wherever the folder appears.
+# Source/Backend/.gitignore and Source/Frontend/.gitignore add the rules of their own tooling.
+
+# Visual Studio / IDE state
+.vs/
+.idea/
+*.suo
+*.user
+
+# Frontend build output and packages
+dist/
+dist-ssr/
+node_modules/
+
+# Backend build output and runtime logs
+[Bb]in/
+[Oo]bj/
+serilogs/

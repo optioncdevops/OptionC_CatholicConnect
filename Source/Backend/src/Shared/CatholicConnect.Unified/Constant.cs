@@ -1,0 +1,129 @@
+namespace CatholicConnect.Unified
+{
+    /// <summary>
+    /// Shared constants used across the solution: route templates, configuration names, Swagger metadata and JWT claim names.
+    /// </summary>
+    public static class Constant
+    {
+        /// <summary>
+        /// Content type values used in API attributes.
+        /// </summary>
+        public static class InputType
+        {
+            public const string ApplicationJson = "application/json";
+        }
+
+        /// <summary>
+        /// Route template and versioning values for API controllers.
+        /// </summary>
+        public static class ApiRouteConstants
+        {
+            public const string APIController = "api/v1/[controller]/[action]";
+            public const string VersionV1 = "1";
+        }
+
+        /// <summary>
+        /// Names of the connection strings in configuration.
+        /// </summary>
+        public static class DBConnectionName
+        {
+            public const string ConnString = "ConnString";
+            public const string AuditLogDB = "AuditLogDB";
+        }
+
+        /// <summary>
+        /// Names of the configuration sections shared by the hosts.
+        /// </summary>
+        public static class ConfigSection
+        {
+            public const string JWTSetting = "JWTSetting";
+            public const string Cors = "Cors";
+            public const string Gateway = "Gateway";
+        }
+
+        /// <summary>
+        /// Names of the CORS policies.
+        /// </summary>
+        public static class CorsPolicy
+        {
+            public const string AllowSpecificOrigins = "AllowSpecificOrigins";
+        }
+
+        /// <summary>
+        /// Metadata shown on each generated Swagger document.
+        /// </summary>
+        public static class SwaggerDocs
+        {
+            public const string Description = "The {0} API enables applications to securely read and write data through a RESTful interface.";
+            public const string ContactName = "Catholic Connect";
+            public const string Version = "v1";
+        }
+
+        /// <summary>
+        /// Names of the Swagger documents (API groups) used in ApiExplorerSettings group names; one per microservice.
+        /// </summary>
+        public static class SwaggerModuleDoc
+        {
+            /// <summary>Path on every API host that lists the names of its Swagger documents; the gateway reads it.</summary>
+            public const string DocListPath = "/swagger/docs.json";
+            public const string Acutis = "Acutis";
+            public const string Diocese = "Diocese";
+            public const string Parish = "Parish";
+            public const string Event = "Event";
+            public const string Donor = "Donor";
+        }
+
+        /// <summary>
+        /// Names used for the Serilog log files (serilogs/{name}_.log) and the audit-database tables of each host.
+        /// </summary>
+        public static class LogName
+        {
+            public const string Gateway = "Gateway";
+            public const string Acutis = "Acutis";
+            public const string Diocese = "Diocese";
+            public const string Parish = "Parish";
+            public const string Event = "Event";
+            public const string Donor = "Donor";
+        }
+
+        /// <summary>
+        /// Names of the Serilog event properties that the audit-log tables read. The code that pushes a property
+        /// (BaseController, LoggingContextMiddleware) and the code that maps it to a column or filter (SerilogExtension)
+        /// both use these names, so they cannot drift apart.
+        /// </summary>
+        public static class LogProperty
+        {
+            public const string UserId = "UserId";
+            public const string ControllerName = "ControllerName";
+            public const string ActionName = "ActionName";
+            public const string ChangeData = "ChangeData";
+            public const string AuditMessage = "AuditMessage";
+
+            /// <summary>User id written for a request that has no signed-in user.</summary>
+            public const string AnonymousUser = "Anonymous";
+        }
+
+        /// <summary>
+        /// Text used when describing the JWT bearer security scheme in Swagger.
+        /// </summary>
+        public static class JWTDocs
+        {
+            public const string Description = "JWT Authorization header using the Bearer scheme";
+            public const string Bearer = "Bearer";
+            public const string Authorization = "Authorization";
+        }
+
+        /// <summary>
+        /// Names of the claims stored in the JWT access token.
+        /// </summary>
+        public static class SessionField
+        {
+            public const string UserId = "UserId";
+            public const string UserName = "UserName";
+            public const string Email = "Email";
+            public const string FirstName = "FirstName";
+            public const string LastName = "LastName";
+            public const string RoleId = "RoleId";
+        }
+    }
+}

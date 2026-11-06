@@ -1,0 +1,84 @@
+namespace CatholicConnect.Unified.MailService
+{
+    /// <summary>
+    /// All HTML of the system mails: the branded shell and one method per mail body. Every value is HTML-encoded.
+    /// Add a method here per mail; <see cref="ISmtpMailService"/> wraps the body in <see cref="BrandedShell"/> when it sends.
+    /// </summary>
+    public static class MailContents
+    {
+        private const string FallbackContactAddress = "noreply@example.com";
+
+        /// <summary>
+        /// Wraps a mail body in the branded HTML shell (colours, disclaimer, contact address).
+        /// </summary>
+        /// <param name="mailContent">Inner HTML of the mail.</param>
+        /// <param name="contactAddress">Contact address named in the disclaimer; a no-reply address is used when blank.</param>
+        /// <returns>The complete HTML body.</returns>
+        public static string BrandedShell(string mailContent, string? contactAddress)
+        {
+            string contact = string.IsNullOrWhiteSpace(contactAddress) ? FallbackContactAddress : contactAddress.Trim();
+
+            return @"<div style=""color: #000; font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.629; background: linear-gradient(90deg, rgb(180, 208, 224) 0%, rgb(221, 238, 255) 100%); box-shadow: inset 0 0 20px #82b3cf; padding: 1rem 2rem;"">"
+                + @"<div style=""background-color:#fff;padding: 2rem;"">"
+                + mailContent
+                + @"<p style=""margin-top:2rem;border-top:solid 1px #808080""><span style=""text-transform: uppercase; font-size: 10pt;"">Disclaimer</span><br /><span style=""line-height: 12.26px; font-size: 8pt"">Please do not respond directly to this email. The originating email, "
+                + HtmlEncode(contact)
+                + ", is not monitored.<br /></span></p></div></div>";
+        }
+
+        /// <summary>
+        /// Builds the mail that carries the first-login credentials of a new account.
+        /// </summary>
+        /// <param name="accountLabel">Name of the account type or application.</param>
+        /// <param name="firstName">First name of the recipient.</param>
+        /// <param name="username">Login user name.</param>
+        /// <param name="password">First-login (temporary) password.</param>
+        /// <param name="loginUrl">Optional login page URL; the link is left out when blank.</param>
+        /// <returns>The HTML body.</returns>
+        public static string NewUserCredentials(string accountLabel, string firstName, string username, string password, string? loginUrl)
+        {
+            var body = new StringBuilder();
+            body.Append("<h2>Your Catholic Connect account</h2>");
+            body.Append("<p>Hello ").Append(HtmlEncode(firstName)).Append(",</p>");
+            body.Append("<p>An account has been created for you on <strong>").Append(HtmlEncode(accountLabel)).Append("</strong>.</p>");
+            body.Append("<p>Use the credentials below to sign in:</p>");
+            body.Append("<ul>");
+            body.Append("<li><strong>Username:</strong> ").Append(HtmlEncode(username)).Append("</li>");
+            body.Append("<li><strong>Temporary password:</strong> ").Append(HtmlEncode(password)).Append("</li>");
+            body.Append("</ul>");
+            if (!string.IsNullOrWhiteSpace(loginUrl))
+            {
+                body.Append("<p><a href=\"").Append(HtmlEncode(loginUrl.Trim())).Append("\">Open login page</a></p>");
+            }
+
+            body.Append("<p><strong>Important:</strong> you will be asked to choose a new password the first time you sign in.</p>");
+            body.Append("<p>- Catholic Connect</p>");
+            return body.ToString();
+        }
+
+        /// <summary>
+        /// Builds the mail that carries the verification code of the "Forgot password" flow.
+        /// </summary>
+        /// <param name="firstName">First name of the recipient, or null.</param>
+        /// <param name="code">The verification code.</param>
+        /// <param name="expiryMinutes">Minutes the code stays valid.</param>
+        /// <returns>The HTML body.</returns>
+        public static string PasswordResetCode(string? firstName, string code, int expiryMinutes)
+        {
+            var body = new StringBuilder();
+            body.Append("<h2>Reset your password</h2>");
+            body.Append("<p>Hello").Append(string.IsNullOrWhiteSpace(firstName) ? string.Empty : $" {HtmlEncode(firstName.Trim())}").Append(",</p>");
+            body.Append("<p>We received a request to reset the password of your Catholic Connect account. Enter this verification code on the reset page to continue.</p>");
+            body.Append("<p style=\"font-size:28px;font-weight:700;letter-spacing:8px;font-family:Consolas,'Courier New',monospace;\">").Append(HtmlEncode(code)).Append("</p>");
+            body.Append("<p>The code expires in ").Append(expiryMinutes).Append(" minutes and can only be used once. Never share it with anyone.</p>");
+            body.Append("<p>If you did not ask to reset your password, you can ignore this email - your password has not changed.</p>");
+            body.Append("<p>- Catholic Connect</p>");
+            return body.ToString();
+        }
+
+        private static string HtmlEncode(string? value)
+        {
+            return WebUtility.HtmlEncode(value ?? string.Empty);
+        }
+    }
+}

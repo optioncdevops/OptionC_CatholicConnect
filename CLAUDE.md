@@ -1,0 +1,63 @@
+# Catholic Connect
+
+A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and five services - Acutis, Diocese, Parish, Event, Donor - using Dapper, stored procedures and SQL Server; every service is still an empty skeleton) and a frontend that is **not started yet** (`Source/Frontend` holds only a placeholder README; its stack and rules will be provided). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
+
+## Layout
+
+```
+Doc/                 documents of the frontend and the backend (Doc/README.md is the index)
+.claude/skills/      backend-api-standards, microservice-scaffold, frontend-standards (placeholder)
+.claude/architecture/  backend, database and frontend (placeholder) notes: how each layer is built today
+Source/Frontend/     placeholder (not started)
+Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified}}, tests
+Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL)
+```
+
+## Mandatory standards (read before writing code)
+
+| When you are about to... | First load and follow |
+|---|---|
+| Add or change **any backend endpoint, controller, service, repository, DTO, validator, query, stored procedure call or test** | `.claude/skills/backend-api-standards/SKILL.md` |
+| **Create, rename or delete a backend service** | `.claude/skills/microservice-scaffold/SKILL.md` |
+| Add or change **anything in the frontend** | `.claude/skills/frontend-standards/SKILL.md` (a placeholder today: ask the user for the stack and rules, do not invent them) |
+| Add or change a **table, column, index, stored procedure, function or seed row** | `Source/Database/README.md` and `.claude/architecture/database/SKILL.md` |
+| Work on **anything in a layer** (structure, settings, auth, data layer, open items) | `.claude/architecture/{backend,database,frontend}/SKILL.md` |
+| Look for a **document** (stack, commands, ports) | `Doc/README.md` |
+
+Read the skill before writing the first line and use it as the checklist; re-check it before declaring the work done. If a rule conflicts with an established pattern in the repo, mirror the existing code and tell the user about the conflict instead of silently picking one. Where a standard lists this repo's own decision (backend-api-standards section 19), that decision wins.
+
+## Commands
+
+```powershell
+# backend (from Source/Backend)
+dotnet build CatholicConnect.slnx --no-incremental     # 0 errors and 0 warnings (warnings fail the build)
+dotnet test CatholicConnect.slnx
+dotnet run --project src/Services/Acutis/CatholicConnect.AcutisService.API --launch-profile http
+dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http     # http://localhost:5100 (start page: pick /swagger or /scalar)
+```
+
+## Working agreements (all code)
+
+- **Zero warnings, zero errors, no suppression, always (MUST).** Every change leaves the backend build (tests included) with no warning and no error, and the editor Problems panel empty for the files touched. Fix the cause: never add `#pragma warning disable`, `[SuppressMessage]`, `<NoWarn>`, or lower a rule severity, to get green. A warning or error you find in a file you did not touch is fixed or reported, not carried forward. Rule: `backend-api-standards` 0.16.
+- **Never commit build output or IDE state:** `dist/`, `bin/`, `obj/`, `node_modules/`, `.vs/`, `.idea/`, `serilogs/`, `*.user`. The root `.gitignore` covers them in every folder. If `git status` lists one of them, extend an ignore file; never `git add` it.
+- Do not commit, push or run destructive git commands unless asked. Do not put secrets in code, docs, settings or `.env*`: connection strings, SMTP and JWT values for real environments come from user secrets or environment variables. The committed Development JWT key is a generated development default; do not add more secrets.
+- Prefer changing existing patterns minimally; match surrounding style, comment density and naming. If a document and the code disagree, the code wins: fix the document and say so.
+- **Update the architecture note in the same change** (`.claude/architecture/{layer}/SKILL.md`: a new endpoint, service, table, stored procedure, script, setting, port, route, environment value, dependency, or an open item that is settled or new) and the matching document in `Doc/` when it describes what you changed. Nothing enforces this automatically, so check it before you finish.
+- A document that explains a part of the system lives in `Doc/Frontend/` or `Doc/Backend/`, not beside the code.
+- Visual Studio or another IDE may be open on the folder and can lock directories while files are renamed: create files under their final names rather than renaming folders.
+
+## Backend agreements
+
+- Layers: Controller (one return line) -> Service (the only try/catch, `ResultArgs`, `AppLogger`) -> Repository (Dapper through `IDapperHandler`, Result DTOs) -> SQL Server stored procedures (`ActionId` from `DefaultNumber`); FluentValidation runs before the action and is authoritative. There is no Entity Framework.
+- **Data layer files** (each service's Infrastructure project): `QueryText.cs` holds T-SQL text, `StoredProcedure.cs` holds procedure names and `Params.cs` holds SQL parameter names. A repository never writes SQL text, a procedure name or a parameter name inline.
+- **Tests with the code:** a new controller, action, service or validator gets its tests in `Source/Backend/tests/` in the same change, in folders that mirror the source (`API.Tests/Controllers/{Feature}`, `API.Tests/Validators/{Feature}`, `Application.Tests/Services/{Feature}`). Run `dotnet test`.
+- **Messages:** a constant goes into `CatholicConnect.Unified/MessageCatalog.cs` only when the code that uses it is shared by all services; otherwise into that service's own `Application/Constants/{S}MessageCatalog.cs`.
+- **Conversions:** use `ConversionHelper` / `CommonMethods` in `CatholicConnect.Unified`. If a conversion is needed and none exists, add it there: a general one to `ConversionHelper.cs`, one for a distinct type or topic in its own file (`ConversionHelper.{Topic}.cs`), with only the methods needed and a caller in the same change. Never convert inline in a feature.
+- **User context:** when a feature needs the signed-in user (audit columns, role checks, scope), it uses `CatholicConnect.Unified/Models/UserContextData.cs` and processes the values from it; never a second current-user class and never user values from the request.
+- **Files:** each service has its own `ApplicationFilePath:Doc_BasePath` folder, provided for that service; no default and never the gateway's `wwwroot`.
+- **Database:** a table, column or stored procedure change is a numbered, re-runnable script in `Source/Database/2.Script/`, written with the code. Never edit an applied script. **SQL object rules (backend-api-standards 0.25):** an object (table, view, function, procedure) common to all services is created in `dbo`, any other object in the schema named after its service (`Acutis`, `Diocese`, `Parish`, `Event`, `Donor`); procedures are named `{Schema}.usp_{Feature}_Manage` (one per feature, selected by `@ActionId`) or `{Schema}.usp_{Feature}_{Purpose}`; the ActionId value is always a `DefaultNumber` member (`CatholicConnect.Unified.Enums`), never a literal.
+- Business rules are authoritative on the server; any frontend copy is only a preview.
+
+## Frontend agreements
+
+The frontend is not started. When its stack and rules are provided, write them into `.claude/skills/frontend-standards/SKILL.md` and `.claude/architecture/frontend/SKILL.md` and extend this section.

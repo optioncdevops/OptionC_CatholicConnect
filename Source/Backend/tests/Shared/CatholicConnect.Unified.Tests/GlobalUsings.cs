@@ -1,0 +1,19 @@
+global using System.Collections.Concurrent;
+global using System.Globalization;
+global using System.Net;
+global using System.Reflection;
+global using System.Security.Cryptography;
+global using System.Text;
+
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Options;
+
+global using CatholicConnect.Unified.Enums;
+global using CatholicConnect.Unified.MailService;
+global using CatholicConnect.Unified.Models;
+global using CatholicConnect.Unified.Services;
+
+global using Xunit;
