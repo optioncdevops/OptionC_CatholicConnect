@@ -31,9 +31,22 @@ Aliases: `@app`, `@designSystem`, `@modules`, `@mocks`, `@assets`.
 
 Page -> module hook (TanStack Query) -> service (`app/services`) -> `httpClient` -> gateway `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}` (`apiPath()`). A service unwraps the `ResultArgs` envelope (`unwrapEnvelope`); failures are `ApiError`; `errorMessage()` shows field errors of a 400. A service chooses mock or API by `env.useMockApi` (the only branch; delete `src/mocks` to retire it). The Parish API routes used by `parishService` are a proposal until the Parish controller exists.
 
+## API usage per service (keep in step with the service notes)
+
+One row per backend service. What a service has in the app (module, pages, routes, service, types, mock data, gaps) is its own `frontend/SKILL.md`; **this index only names the state**, so a change is made in both places (rule 1 of `.claude/architecture/README.md`). The gateway key of every service is in `src/app/config/apiRoutes.ts` (`API_PREFIX`).
+
+| Service | `API_PREFIX` key | In the app today | Own notes |
+|---|---|---|---|
+| `ParishAcutis` | `parishAcutis` | nothing | `../ParishAcutis/frontend/SKILL.md` |
+| `EventAcutis` | `eventAcutis` | nothing | `../EventAcutis/frontend/SKILL.md` |
+| `Diocese` | `diocese` | nothing | `../Diocese/frontend/SKILL.md` |
+| `Parish` | `parish` | `modules/parishes` + `parishService` (mock; routes are a proposal) | `../Parish/frontend/SKILL.md` |
+| `Event` | `event` | placeholder route `/events` | `../Event/frontend/SKILL.md` |
+| `Donor` | `donor` | placeholder route `/donors` | `../Donor/frontend/SKILL.md` |
+
 ## Auth
 
-`useSession` (zustand, persisted) holds token and user; `httpClient` sends the bearer token and signs out on a 401; `RequireAuth` guards routes. The backend does not issue tokens yet (see `.claude/architecture/backend/SKILL.md` section 7), so only mock mode can sign in (any email, password of 8+ characters).
+`useSession` (zustand, persisted) holds token and user; `httpClient` sends the bearer token and signs out on a 401; `RequireAuth` guards routes. The backend does not issue tokens yet (see `.claude/architecture/Platform/backend/SKILL.md` section 7), so only mock mode can sign in (any email, password of 8+ characters).
 
 ## Components
 

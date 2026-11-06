@@ -1,6 +1,6 @@
 # Frontend
 
-`catholicconnect/` is the web app (React 19, TypeScript, Vite, Tailwind 4, TanStack Query and Table). Rules: `.claude/skills/frontend-standards/SKILL.md`; build notes: `.claude/architecture/frontend/SKILL.md`.
+`catholicconnect/` is the web app (React 19, TypeScript, Vite, Tailwind 4, TanStack Query and Table). Rules: `.claude/skills/frontend-standards/SKILL.md`; build notes: `.claude/architecture/Platform/frontend/SKILL.md`.
 
 ```powershell
 cd Source/Frontend/catholicconnect

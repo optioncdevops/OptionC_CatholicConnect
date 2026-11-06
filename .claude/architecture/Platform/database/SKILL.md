@@ -5,7 +5,7 @@ description: How the Catholic Connect SQL Server data layer is set up today and 
 
 # Catholic Connect Database Reference
 
-Reference for the SQL Server data layer as the code stands. **There is no business schema yet**: no tables, no stored procedures, no seed data; the only script is `001_dbo_Schemas.sql` (the six service schemas, not applied yet). This note records the plumbing that exists, the rules to follow when the schema is created and the decisions still open. How the services call the database is in `.claude/architecture/backend/SKILL.md`. **There is no Entity Framework in this solution**: no DbContext, no entities, no migrations, no scaffold; every access is Dapper through `IDapperHandler`.
+Reference for the SQL Server data layer as the code stands. **There is no business schema yet**: no tables, no stored procedures, no seed data; the only script is `001_dbo_Schemas.sql` (the six service schemas, not applied yet). This note records the plumbing that exists, the rules to follow when the schema is created and the decisions still open. How the services call the database is in `.claude/architecture/Platform/backend/SKILL.md`. **There is no Entity Framework in this solution**: no DbContext, no entities, no migrations, no scaffold; every access is Dapper through `IDapperHandler`.
 
 ## 1. Databases
 
@@ -21,6 +21,20 @@ Reference for the SQL Server data layer as the code stands. **There is no busine
 ## 2. Schemas, tables and stored procedures
 
 No schema is defined yet. **All SQL lives in `Source/Database/`, in two folders** (rules in `Source/Database/README.md`): `2.Script/` holds every schema, table, index, constraint, view, function, stored procedure and seed row as numbered, re-runnable T-SQL scripts `{NNN}_{Schema}_{Topic}.sql` (one sequence for the whole database `CatholicConnect`, applied in number order, never edited once applied; a procedure change is a new script with `CREATE OR ALTER PROCEDURE`), with the script index in `2.Script/README.md`; `1.GoLiveScript/` holds one-time, destructive go-live scripts. When the first tables and procedures are created, record here, per schema: the tables, keys, foreign keys, the procedures that touch them, and the script that holds the current definition.
+
+### 2.0 Schema index (keep in step with the service notes)
+
+One row per schema. The tables, procedures and columns of a service are section 2 of its own `database/SKILL.md`; **this index lists only the scripts and counts**, so a new object is recorded in both places (rule 1 of `.claude/architecture/README.md`) and in `Source/Database/2.Script/README.md`.
+
+| Schema | Own notes | Tables | Procedures | Scripts |
+|---|---|---|---|---|
+| `ParishAcutis` | `../ParishAcutis/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `EventAcutis` | `../EventAcutis/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `Diocese` | `../Diocese/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `Parish` | `../Parish/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `Event` | `../Event/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `Donor` | `../Donor/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `dbo` (common) | this note | 0 | 0 | `001_dbo_Schemas.sql` creates the other schemas |
 
 ### 2.1 Tables created by the logger (the only tables that exist by code)
 

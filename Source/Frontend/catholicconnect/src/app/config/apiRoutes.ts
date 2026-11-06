@@ -3,7 +3,8 @@
  * gives `/parish/api/v1/Parish/GetAll`. Services never write a URL inline.
  */
 export const API_PREFIX = {
-  acutis: 'acutis',
+  parishAcutis: 'parish-acutis',
+  eventAcutis: 'event-acutis',
   diocese: 'diocese',
   parish: 'parish',
   event: 'event',

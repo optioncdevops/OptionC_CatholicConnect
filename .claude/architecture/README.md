@@ -1,39 +1,99 @@
-# Architecture notes
+# Architecture notes (knowledge base)
 
-Three files that describe how the system is built today. They are the first thing to read before changing a layer, and **the last thing to update when you change it**. Every Claude file of this repository lives in this repository-root `.claude/` folder (skills and these notes), and the one instruction file is the root `CLAUDE.md`; the sub-projects (`Source/Frontend`, `Source/Backend`, `Source/Database`) have none of their own. Documents for people (stack, commands, ports) are in `Doc/`.
+How the system is built today, written from the real code. They are the first thing to read before changing anything and **the last thing to update when you change it**. Every Claude file of this repository lives in this repository-root `.claude/` folder (skills and these notes), and the one instruction file is the root `CLAUDE.md`; the sub-projects (`Source/Frontend`, `Source/Backend`, `Source/Database`) have none of their own. Documents for people (stack, commands, ports) are in `Doc/`.
+
+There are two levels, the same way for every API:
+
+1. **One folder per API service**, holding that service's own notes in three files: `backend/`, `database/`, `frontend/` (each a `SKILL.md`).
+2. **`Platform/`**, the overall notes of the whole system (`Platform/backend/`, `Platform/database/`, `Platform/frontend/`), for what belongs to no single service: the gateway, the shared projects, the request flow, JWT, logging, the database plumbing and script rules, and how the React app is built.
 
 ```
-CLAUDE.md                 the one instruction file (backend and frontend): standards to load, commands, working agreements
-Doc/                      README.md index, Frontend/{README,ARCHITECTURE}.md, Backend/README.md
+CLAUDE.md                       the one instruction file (backend and frontend): standards to load, commands, working agreements
+Doc/                            README.md index, Frontend/{README,ARCHITECTURE}.md, Backend/README.md
 .claude/
   architecture/
-    backend/SKILL.md    .NET 10 microservices (5 services behind a YARP gateway), shared projects, request flow, ResultArgs, JWT, logging, settings, ports, what exists and what is still empty, open items
-    database/SKILL.md   SQL Server databases (CatholicConnect, CatholicConnect_AuditLog), the Source/Database script folders, Dapper with QueryText.cs / StoredProcedure.cs / Params.cs, audit tables, open decisions
-    frontend/SKILL.md   PENDING: the frontend has not been started
+    README.md                   this file
+    Platform/backend/SKILL.md   overall: .NET 10 microservices behind the YARP gateway, shared projects, request flow, ResultArgs, JWT, logging, settings, ports, open items
+    Platform/database/SKILL.md  overall: SQL Server databases (CatholicConnect, CatholicConnect_AuditLog), Source/Database script folders, Dapper with QueryText.cs / StoredProcedure.cs / Params.cs, audit tables, open decisions
+    Platform/frontend/SKILL.md  overall: the React app (stack, layout, data layer, auth, components, rules in force, open items)
+    ParishAcutis/  {backend,database,frontend}/SKILL.md     port 5081  /parish-acutis
+    EventAcutis/   {backend,database,frontend}/SKILL.md     port 5082  /event-acutis
+    Diocese/       {backend,database,frontend}/SKILL.md     port 5083  /diocese
+    Parish/        {backend,database,frontend}/SKILL.md     port 5084  /parish
+    Event/         {backend,database,frontend}/SKILL.md     port 5085  /event
+    Donor/         {backend,database,frontend}/SKILL.md     port 5086  /donor
   skills/
-    backend-api-standards/   coding rules for every backend change
-    frontend-standards/      PENDING: coding rules for the frontend, to be written when its stack is provided
-    microservice-scaffold/   creates a new backend service
+    backend-api-standards/      coding rules for every backend change
+    frontend-standards/         coding rules for the frontend
+    microservice-scaffold/      creates (and removes) a backend service, including its notes folder
 ```
 
-| Layer | Code it covers (paths from the repo root) | Notes file |
-|---|---|---|
-| Backend | `Source/Backend/{src,tests}/`, `Source/Backend/{.editorconfig,Directory.Build.props,CatholicConnect.slnx}` | `backend/SKILL.md` |
-| Database | `Source/Database/{1.GoLiveScript,2.Script}/` (all SQL), `Source/Backend/src/Shared/CatholicConnect.Persistence/`, each service's `Infrastructure/{QueryText,StoredProcedure,Params}.cs`, `Source/Backend/src/Shared/CatholicConnect.Core/Extension/SerilogExtension.cs` (audit tables) | `database/SKILL.md` |
-| Frontend | `Source/Frontend/` | `frontend/SKILL.md` |
+The gateway (`CatholicConnect.Gateway`, port 5080) has no folder of its own: it is covered by `Platform/backend/SKILL.md`.
 
-The tests (`Source/Backend/tests/`; the frontend has none) are covered inside the layer note of the code they test; there are no separate testing skills yet.
+## What each file of a service folder covers
+
+| File | Covers (paths from the repo root) |
+|---|---|
+| `{S}/backend/SKILL.md` | `Source/Backend/src/Services/{S}/` and `Source/Backend/tests/Services/{S}/`: identity (port, gateway prefix, Swagger document, log name, schema, file folder), projects and namespaces, the feature skeleton, registrations, the endpoint table, settings, tests, run commands, open items |
+| `{S}/database/SKILL.md` | the SQL side of the service: schema `{S}`, its tables, stored procedures, functions and seed rows, `QueryText.cs` / `StoredProcedure.cs` / `Params.cs` of its Infrastructure project, its numbered scripts in `Source/Database/2.Script/`, its audit and log tables, open items |
+| `{S}/frontend/SKILL.md` | what the React app (`Source/Frontend/catholicconnect`) has for the service: its `API_PREFIX` key in `app/config/apiRoutes.ts`, module, pages, routes, service, types, mock data, gaps |
+
+| Platform (overall) layer | Code it covers (paths from the repo root) | Notes file |
+|---|---|---|
+| Backend | `Source/Backend/{src/Gateway,src/Shared,tests/Gateway,tests/Shared}/`, `Source/Backend/{.editorconfig,Directory.Build.props,CatholicConnect.slnx}` | `Platform/backend/SKILL.md` |
+| Database | `Source/Database/{1.GoLiveScript,2.Script}/` (the rules and the order of all SQL), `Source/Backend/src/Shared/CatholicConnect.Persistence/`, `Source/Backend/src/Shared/CatholicConnect.Core/Extension/SerilogExtension.cs` (audit tables) | `Platform/database/SKILL.md` |
+| Frontend | `Source/Frontend/` (the app as a whole: shared components, data layer, tooling) | `Platform/frontend/SKILL.md` |
+
+The tests (`Source/Backend/tests/`; the frontend has none of its own) are covered inside the note of the code they test.
+
+## Updating together: a service note and the Platform note
+
+A fact lives in two places: in the note of the service it belongs to (the detail) and in the `Platform` note that summarises all services (the index, the shared rule). **Change both in the same change, never only one.** The service notes are copies of one template, so a Platform change that touches what every service restates is made in all six service notes the same way.
+
+### A service changes -> its own note and the Platform note
+
+| You change in service `{S}` | Update in `{S}/` | Also update in `Platform/` and elsewhere |
+|---|---|---|
+| An endpoint (controller, action, route, DTO, procedure it calls) | `backend` section 4 (endpoint table) | `backend` section 3.1 (endpoint count of `{S}`); section 3 when it introduces a new pattern |
+| Port, gateway prefix, Swagger document, log name, launch profile | `backend` section 1 | `backend` sections 0 (diagram), 1.2 and 1.4 (ports, next free port); `frontend` index and `API_PREFIX`; `Doc/Backend/README.md`, root `README.md`, the port tables of `microservice-scaffold` and `backend-api-standards` section 19 |
+| A setting, environment value, dependency or DI registration | `backend` sections 3 and 5 | `backend` sections 1.2 and 2.8 when it differs from the other services or is new for all; the same line in every other service note that restates it |
+| A test project or test | `backend` section 6 | `backend` section 1.5 and the test column of section 3.1 |
+| A table, column, index, constraint, procedure, function, seed row or script | `database` section 2 | `database` section 2.0 (counts, script name) and, for a new rule, sections 3 and 5; `Source/Database/2.Script/README.md` (script index) |
+| `QueryText.cs`, `StoredProcedure.cs` or `Params.cs` of `{S}` | `database` section 3 | `database` section 3 only when a convention changed |
+| A frontend module, page, route, service, type or mock for `{S}` | `frontend` | `frontend` section "API usage per service" (the row of `{S}`), and "Layout" when a new module appears; `API_PREFIX` when the key is new |
+| An open item is settled or raised | the item in `{S}/` | the same item in the Platform open-items list (`backend` section 7, `database` section 6, `frontend` Open items) |
+| A service is added or deleted | create or delete its folder | all of the above, see the `microservice-scaffold` skill |
+
+### Platform changes -> every service note that restates it
+
+| You change in `Platform/` | Update in `Platform/` | Also update in every `{S}/` |
+|---|---|---|
+| A shared backend project (`BaseController`, `ResultArgs`, middleware, `Params.Common` shape, message catalog, the standard `ServiceExtension` registrations) | `backend` sections 1.1, 2 | `backend` section 3 (what exists, registrations) |
+| Settings keys, JWT, SMTP, file handler, CORS | `backend` sections 2.5 to 2.9 | `backend` section 5 |
+| Logging or the audit tables | `backend` 2.7, `database` 2.1 | `database` section 4 |
+| Schema, script, naming or `ActionId` rules | `database` | `database` sections 1 to 3 |
+| A shared frontend component, the data layer, a rule F-n, the environment files | `frontend` | `frontend` of each service that uses it (today `Parish`) |
+| A new shared decision (for example which service issues tokens) | the open-items list | the open item in each service note that mentions it |
+
+### How to check before you finish
+
+1. Search for the thing you changed: `grep -rn "<term>" .claude/architecture` (a port, a route, a setting name, a table, an `API_PREFIX` key) and make sure every hit still tells the truth.
+2. The three index tables of `Platform` (`backend` 3.1, `database` 2.0, `frontend` "API usage per service") must match the real code: endpoint counts, objects and scripts, and what the app has for each service.
+3. If a document in `Doc/` or a port table also states it, update that too (see the list at the end of this file).
+4. If the code and a note disagree, the code wins: fix the note and say so.
 
 ## Rules
 
-1. **Update the notes with the change.** When you change the backend, the database or the frontend (a new endpoint, service, table, stored procedure, script, query, setting, port, route, environment value, dependency, or a decision or open item that is settled or new), update the matching `SKILL.md` in the same change, and the document in `Doc/` that describes it. If the code and a note disagree, the code wins: fix the note.
+1. **Update the notes with the change, in both places.** A change to a service is recorded in that service's own `backend`, `database` or `frontend` note **and** in the matching `Platform` note (its index, ports, shared rule); a change to something shared (gateway, shared project, shared component, script rules) is recorded in the `Platform` note **and** in every service note that restates it. The tables in "Updating together" say which sections. Update the document in `Doc/` that describes it as well. If the code and a note disagree, the code wins: fix the note.
 2. **Nothing enforces this automatically.** There is no hook and no CI check on the notes; it is a working agreement (root `CLAUDE.md`). Check it before you finish a change.
-3. To cover a new code folder, add it to the table above and to the matching `SKILL.md`.
-4. **Backend work comes with its tests and its scripts** (`backend-api-standards` rules 0.23 and 0.24): a new controller, action, service or validator has its tests in `Source/Backend/tests/` in the same change, and a table, column or stored procedure change is a numbered script in `Source/Database/2.Script/` in the same change.
+3. **A new service gets its folder in the same change** (`architecture/{S}/{backend,database,frontend}/SKILL.md`), copied from an existing service folder and adapted; a deleted service loses its folder (`microservice-scaffold` skill). Add it to the tree above, to the port tables (`microservice-scaffold`, `backend-api-standards` section 19, `Platform/backend/SKILL.md` section 1.2, `Doc/Backend/README.md`, the root `README.md`) and to `API_PREFIX` in the frontend.
+4. To cover a new code folder that no note covers, add it to the tables above and to the matching note.
+5. **Backend work comes with its tests and its scripts** (`backend-api-standards` rules 0.23 and 0.24): a new controller, action, service or validator has its tests in `Source/Backend/tests/` in the same change, and a table, column or stored procedure change is a numbered script in `Source/Database/2.Script/` in the same change.
+6. **Nothing is invented.** A service note says "none yet" or "to be supplied by the owner" until the code or the owner says otherwise.
 
 ## Skills and documents
 
 - `skills/backend-api-standards/SKILL.md`: coding rules for every backend change (controller, service, repository, validator, query, stored procedure call, tests, scripts), including the build-enforced `Source/Backend/.editorconfig`. Section 19 lists the decisions of this solution and section 20 the known deviations in existing code.
-- `skills/frontend-standards/SKILL.md`: placeholder until the frontend is specified.
-- `skills/microservice-scaffold/SKILL.md`: creates a new backend service (projects, ports, appsettings, solution and gateway entries). Its port table and the port table in `Doc/Backend/README.md` must stay in step with `backend/SKILL.md` section 1.2.
+- `skills/frontend-standards/SKILL.md`: coding rules for every frontend change.
+- `skills/microservice-scaffold/SKILL.md`: creates a new backend service (projects, ports, appsettings, solution and gateway entries, notes folder). Its port table and the port table in `Doc/Backend/README.md` must stay in step with `Platform/backend/SKILL.md` section 1.2.
 - `Source/Database/README.md`: the rules of the two script folders.

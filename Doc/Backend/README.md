@@ -2,7 +2,7 @@
 
 .NET 10 microservices behind a YARP gateway (code in `Source/Backend`), using Dapper, stored procedures and SQL Server. **Every service is an empty skeleton today**: the hosting, routing, Swagger, JWT validation, logging, mail and file helpers work, but no service has an endpoint yet and nothing issues tokens.
 
-Related documents: `Doc/Frontend/README.md` (the app that will call this API), `.claude/architecture/backend/SKILL.md` (how the system works in detail), `.claude/architecture/database/SKILL.md` (the data layer), `.claude/skills/backend-api-standards/SKILL.md` (how code must be written) and `.claude/skills/microservice-scaffold/SKILL.md` (adding a service).
+Related documents: `Doc/Frontend/README.md` (the app that will call this API), `.claude/architecture/Platform/backend/SKILL.md` (how the system works in detail), `.claude/architecture/Platform/database/SKILL.md` (the data layer), `.claude/skills/backend-api-standards/SKILL.md` (how code must be written) and `.claude/skills/microservice-scaffold/SKILL.md` (adding a service).
 
 ## Layout
 
@@ -32,7 +32,7 @@ Source/Database/          all SQL: 1.GoLiveScript (one-time) and 2.Script (numbe
 | CatholicConnect.EventService | 5085 | `/event` |
 | CatholicConnect.DonorService | 5086 | `/donor` |
 
-Requests go through the gateway: `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}`. The next free port is 5087. Keep this table, the table in the scaffold skill, the root `README.md` and `.claude/architecture/backend/SKILL.md` in step when a service is added or removed.
+Requests go through the gateway: `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}`. The next free port is 5087. Keep this table, the table in the scaffold skill, the root `README.md` and `.claude/architecture/Platform/backend/SKILL.md` in step when a service is added or removed.
 
 ## Build, run and test
 

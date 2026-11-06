@@ -7,7 +7,7 @@ A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and six service
 ```
 Doc/                 documents of the frontend and the backend (Doc/README.md is the index)
 .claude/skills/      backend-api-standards, microservice-scaffold, frontend-standards
-.claude/architecture/  backend, database and frontend notes: how each layer is built today
+.claude/architecture/  knowledge base: the overall notes in `Platform/{backend,database,frontend}`, plus one folder per service ({S}/{backend,database,frontend}/SKILL.md)
 Source/Frontend/     catholicconnect/ (React app: src/app shared, src/modules features)
 Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified}}, tests
 Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL)
@@ -20,8 +20,9 @@ Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (number
 | Add or change **any backend endpoint, controller, service, repository, DTO, validator, query, stored procedure call or test** | `.claude/skills/backend-api-standards/SKILL.md` |
 | **Create, rename or delete a backend service** | `.claude/skills/microservice-scaffold/SKILL.md` |
 | Add or change **anything in the frontend** | `.claude/skills/frontend-standards/SKILL.md` |
-| Add or change a **table, column, index, stored procedure, function or seed row** | `Source/Database/README.md` and `.claude/architecture/database/SKILL.md` |
-| Work on **anything in a layer** (structure, settings, auth, data layer, open items) | `.claude/architecture/{backend,database,frontend}/SKILL.md` |
+| Add or change a **table, column, index, stored procedure, function or seed row** | `Source/Database/README.md` and `.claude/architecture/Platform/database/SKILL.md` and the service's `.claude/architecture/{S}/database/SKILL.md` |
+| Work on **anything in a layer** (structure, settings, auth, data layer, open items) | `.claude/architecture/Platform/{backend,database,frontend}/SKILL.md` (overall: gateway, shared projects, database rules, the React app) |
+| Work on **one service** (ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor): its endpoints, tables, procedures, settings, frontend pages | `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md` first, then the `Platform` note it feeds |
 | Look for a **document** (stack, commands, ports) | `Doc/README.md` |
 
 Read the skill before writing the first line and use it as the checklist; re-check it before declaring the work done. If a rule conflicts with an established pattern in the repo, mirror the existing code and tell the user about the conflict instead of silently picking one. Where a standard lists this repo's own decision (backend-api-standards section 19), that decision wins.
@@ -42,7 +43,7 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 - **Never commit build output or IDE state:** `dist/`, `bin/`, `obj/`, `node_modules/`, `.vs/`, `.idea/`, `serilogs/`, `*.user`. The root `.gitignore` covers them in every folder. If `git status` lists one of them, extend an ignore file; never `git add` it.
 - Do not commit, push or run destructive git commands unless asked. Do not put secrets in code, docs, settings or `.env*`: connection strings, SMTP and JWT values for real environments come from user secrets or environment variables. The committed Development JWT key is a generated development default; do not add more secrets.
 - Prefer changing existing patterns minimally; match surrounding style, comment density and naming. If a document and the code disagree, the code wins: fix the document and say so.
-- **Update the architecture note in the same change** (`.claude/architecture/{layer}/SKILL.md`: a new endpoint, service, table, stored procedure, script, setting, port, route, environment value, dependency, or an open item that is settled or new) and the matching document in `Doc/` when it describes what you changed. Nothing enforces this automatically, so check it before you finish.
+- **Update the architecture notes in both places, in the same change** (`.claude/architecture/README.md`, "Updating together"). A change to a service (a new endpoint, table, stored procedure, script, setting, port, route, environment value, dependency, test, frontend page, or an open item that is settled or new) goes in that service's own notes, `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md`, **and** in the matching `.claude/architecture/Platform/{backend,database,frontend}/SKILL.md` (its service index, ports, shared rule). A change to shared code (gateway, `CatholicConnect.Core`/`Unified`/`Persistence`, shared components, script rules) goes in the `Platform` note **and** in every service note that restates it. Update the matching document in `Doc/` as well. Search `.claude/architecture` for the thing you changed and fix every hit. Nothing enforces this automatically, so check it before you finish.
 - A document that explains a part of the system lives in `Doc/Frontend/` or `Doc/Backend/`, not beside the code.
 - Visual Studio or another IDE may be open on the folder and can lock directories while files are renamed: create files under their final names rather than renaming folders.
 
@@ -66,7 +67,7 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 
 ## Frontend agreements
 
-- Work in `Source/Frontend/catholicconnect`; rules in `.claude/skills/frontend-standards/SKILL.md`, build notes in `.claude/architecture/frontend/SKILL.md`.
+- Work in `Source/Frontend/catholicconnect`; rules in `.claude/skills/frontend-standards/SKILL.md`, build notes in `.claude/architecture/Platform/frontend/SKILL.md`.
 - `npm run check` (from the app folder) must pass with zero warnings: typecheck, ESLint, Vitest, build. No lint or TypeScript suppression.
 - Pages in `src/modules` compose shared components only (no `className`, `style` or raw HTML); shared UI lives in `src/app/components`.
 - Server calls go page -> hook -> service -> `httpClient`; never inline URLs or secrets. Business rules stay on the server.

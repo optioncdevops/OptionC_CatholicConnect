@@ -7,7 +7,7 @@ export interface LoginResult {
 }
 
 /**
- * Sign-in. The backend validates JWTs but does not issue them yet (open item in `.claude/architecture/backend/SKILL.md`), so only the
+ * Sign-in. The backend validates JWTs but does not issue them yet (open item in `.claude/architecture/Platform/backend/SKILL.md`), so only the
  * prototype (`VITE_DATA_SOURCE=mock`) can sign in, with any email and a password of 8 characters or more. Replace the API branch
  * with the real token call when the backend decides how tokens are issued.
  */

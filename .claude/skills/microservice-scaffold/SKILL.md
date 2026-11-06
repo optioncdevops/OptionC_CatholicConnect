@@ -294,18 +294,20 @@ Never add a `Docs` or `SwaggerDoc` key: there is none. A service that is down is
 3. Create folders and `.gitkeep` files, then `Program.cs`, `ServiceExtension.cs`, `GlobalUsings.cs`, `launchSettings.json`, `FolderProfile.pubxml` and the five appsettings files (section 3). Add the `SwaggerModuleDoc.{S}` constant.
 4. Create the two test projects (section 4.1).
 5. Add everything to `CatholicConnect.slnx` and the route to the four gateway settings files (section 4).
-6. Update the table in section 0 of this skill and the port table in `Doc/Backend/README.md`.
+6. Update the table in section 0 of this skill, the port table in `Doc/Backend/README.md`, the root `README.md` and `backend-api-standards` section 19, and add the service to `API_PREFIX` in `Source/Frontend/catholicconnect/src/app/config/apiRoutes.ts` (key: camelCase of `{S}`, value `{kebab}`).
+6a. Create the service's knowledge-base folder `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md` by copying an existing service folder and swapping the names, port, prefix and frontend state; add the service to the tree and the port tables in `.claude/architecture/README.md` and `.claude/architecture/Platform/backend/SKILL.md` section 1.2. Also add the service's row to the three Platform index tables (`Platform/backend` section 3.1, `Platform/database` section 2.0, `Platform/frontend` "API usage per service"), see "Updating together" in `.claude/architecture/README.md`.
 7. `dotnet build CatholicConnect.slnx` from `Source/Backend` must show `0 Error(s)` and `0 Warning(s)` (run once with `--no-incremental` after adding files: analyzer results are cached by incremental builds).
 8. Run check: start the host (`dotnet run --project src/Services/{S}/CatholicConnect.{S}Service.API --launch-profile http`) and the gateway (`dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http`). The host must log `Now listening on: http://localhost:{Port}`; `curl http://localhost:5080/{kebab}/swagger/docs.json` must return a JSON array that names the service's Swagger document; `http://localhost:5080/swagger` and `http://localhost:5080/scalar` must list the service. Stop both processes afterwards. (The launch profiles open a browser tab; use `--no-launch-profile` with `ASPNETCORE_ENVIRONMENT=Development` and `ASPNETCORE_URLS` to avoid it.)
 9. If a restore error says the assets file has no target for `net10.0`, the `obj` folders are stale: run `dotnet restore CatholicConnect.slnx --force`, and use Visual Studio 2026 (`net10.0` is not supported by Visual Studio 2022).
 
-Deleting a service is the reverse: remove its three project folders and two test folders, its `.slnx` entries, its gateway entries in all four files and its `SwaggerModuleDoc` constant, then update the tables. Do not commit or push unless the user asks; do not run destructive git commands.
+Deleting a service is the reverse: remove its three project folders and two test folders, its `.claude/architecture/{S}/` notes folder, its rows in the three Platform index tables, its `API_PREFIX` key in the frontend, its `.slnx` entries, its gateway entries in all four files and its `SwaggerModuleDoc` constant, then update the tables. Do not commit or push unless the user asks; do not run destructive git commands.
 
 ---
 
 ## 6. CHECKLIST BEFORE SAYING DONE
 
 - [ ] Name and port resolved and confirmed free; table in section 0 updated
+- [ ] `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md` created and the architecture README, port tables and frontend `API_PREFIX` updated, and the service has a row in the three Platform index tables
 - [ ] The controller has `[SwaggerTag]` with a description constant, and `API.Tests/Controllers/{S}/{S}ControllerSwaggerDocsTests.cs` passes
 - [ ] 3 projects exist with exactly the reference graph in section 2 and a `RootNamespace` of `CatholicConnect.{S}.{Layer}` (no `Service`); 2 test projects reference the API / Application project
 - [ ] The `{S}` feature files exist in all three layers (controller, validator, contract, service, repository interface, repository, DTO, Result) plus `QueryText.cs`, `StoredProcedure.cs` and `Params.cs`, and are registered in `ServiceExtension`

@@ -5,7 +5,7 @@ description: End-to-end reference for how the Catholic Connect .NET 10 backend i
 
 # Catholic Connect Backend Architecture (how it actually works)
 
-A *reference of the running code* in `Source/Backend/`. It does not repeat the scaffold recipe (templates, checklists, step order): that is `.claude/skills/microservice-scaffold/SKILL.md`; nor the coding rules for a feature (one-line signatures, layer duties, validators, audit columns, XML comments): that is `.claude/skills/backend-api-standards/SKILL.md`. Database specifics are in `.claude/architecture/database/SKILL.md`. The frontend note is `.claude/architecture/frontend/SKILL.md` (pending).
+A *reference of the running code* in `Source/Backend/`. It does not repeat the scaffold recipe (templates, checklists, step order): that is `.claude/skills/microservice-scaffold/SKILL.md`; nor the coding rules for a feature (one-line signatures, layer duties, validators, audit columns, XML comments): that is `.claude/skills/backend-api-standards/SKILL.md`. Database specifics are in `.claude/architecture/Platform/database/SKILL.md`. The frontend note is `.claude/architecture/Platform/frontend/SKILL.md` (pending).
 
 Conventions: paths are repo-relative; secrets are never reproduced here.
 
@@ -49,11 +49,13 @@ Facts that surprise newcomers:
 
 ### 1.2 Services (`src/Services/{S}/`)
 
+Each service also has its own notes, `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md`: identity, endpoints, settings, tests, SQL objects and frontend pages of that service only. This note keeps what is common to all of them.
+
 Each service has three projects: `CatholicConnect.{S}Service.API` (host), `.Application` (business layer), `.Infrastructure` (data layer). **Namespaces drop the word `Service`** (`<RootNamespace>CatholicConnect.{S}.{API|Application|Infrastructure}</RootNamespace>`), so `CatholicConnect.Parish.Application.Services.Parish` holds `ParishService`.
 
 | Service `{S}` | Port | Gateway prefix | Swagger doc / log name | Registrations in `AddDIServicesSetup` |
 |---|---|---|---|---|
-| `ParishAcutis` | 5081 | `/parish-acutis` | `ParishAcutis` |
+| `ParishAcutis` | 5081 | `/parish-acutis` | `ParishAcutis` | Dapper handler, repository, service, validators, mail, file handler |
 | `EventAcutis` | 5082 | `/event-acutis` | `EventAcutis` | Dapper handler, repository, service, validators, mail, file handler |
 | `Diocese` | 5083 | `/diocese` | `Diocese` | same |
 | `Parish` | 5084 | `/parish` | `Parish` | same |
@@ -180,7 +182,22 @@ Development connection strings use Windows authentication on `localhost`; Pilot,
 
 ## 3. Endpoints
 
-**There are none.** Every `{S}Controller` is an empty `BaseController` subclass with `[ApiExplorerSettings]` and `[SwaggerTag]`, `ApiActionName.{S}` classes are empty, and `QueryText`, `StoredProcedure` and `Params` are empty. When the first endpoint of a service is built, add its row to a per-service table here (route, verb, auth, service method, repository method, procedure or SQL) and register its pair under the matching comment group in `ServiceExtension.cs`. The order for a new feature `{F}`: constants (`StoredProcedure`, `Params`, `QueryText`) + DTO + Result, repository interface + implementation, service contract + implementation, validator + controller, DI registrations, tests, and the SQL script. Every file sits in a subfolder named after its feature in every layer.
+**There are none.** Every `{S}Controller` is an empty `BaseController` subclass with `[ApiExplorerSettings]` and `[SwaggerTag]`, `ApiActionName.{S}` classes are empty, and `QueryText`, `StoredProcedure` and `Params` are empty.
+
+### 3.1 Service index (keep in step with the service notes)
+
+One row per service. The full endpoint table of a service (route, verb, request, response, procedure, tests) is section 4 of its own `backend/SKILL.md`; **this index only counts them**, so a change of an endpoint is made in both places (rule 1 of `.claude/architecture/README.md`).
+
+| Service | Own notes | Endpoints | Tests |
+|---|---|---|---|
+| `ParishAcutis` | `../ParishAcutis/backend/SKILL.md` | 0 | Swagger-docs test |
+| `EventAcutis` | `../EventAcutis/backend/SKILL.md` | 0 | Swagger-docs test |
+| `Diocese` | `../Diocese/backend/SKILL.md` | 0 | Swagger-docs test |
+| `Parish` | `../Parish/backend/SKILL.md` | 0 | Swagger-docs test |
+| `Event` | `../Event/backend/SKILL.md` | 0 | Swagger-docs test |
+| `Donor` | `../Donor/backend/SKILL.md` | 0 | Swagger-docs test |
+
+When the first endpoint of a service is built, add its row to the endpoint table of that service note and update the count here, and register its pair under the matching comment group in `ServiceExtension.cs`. The order for a new feature `{F}`: constants (`StoredProcedure`, `Params`, `QueryText`) + DTO + Result, repository interface + implementation, service contract + implementation, validator + controller, DI registrations, tests, and the SQL script. Every file sits in a subfolder named after its feature in every layer.
 
 ## 4. Gateway
 
