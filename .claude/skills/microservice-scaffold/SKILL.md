@@ -88,7 +88,7 @@ tests/Services/{S}/
     Controllers/{Feature}/, Validators/{Feature}/ (API.Tests) and Services/{Feature}/ (Application.Tests) are added with the first member of a feature, never ahead of it
 ```
 
-Shared projects that already exist and are **never** copied per service: `src/Shared/CatholicConnect.Core` (controller base, ResultArgs handling, Swagger/JWT/FluentValidation setup, exception middleware), `CatholicConnect.Persistence` (`Handlers/IDapperHandler` and `Handlers/DapperHandler` only: no DbContext, no entities), `CatholicConnect.Unified` (constants, `ResultArgs`, `AppEnvironment`, CORS setup, `ApiActionName`, `CommonMethods`, `ConversionHelper`, `HashEncryption`, `Models/UserContextData`, `MailService`).
+Shared projects that already exist and are **never** copied per service (the group libraries `src/Shared/Common/{DP,ED}Common` are described in section 2): `src/Shared/CatholicConnect.Core` (controller base, ResultArgs handling, Swagger/JWT/FluentValidation setup, exception middleware), `CatholicConnect.Persistence` (`Handlers/IDapperHandler` and `Handlers/DapperHandler` only: no DbContext, no entities), `CatholicConnect.Unified` (constants, `ResultArgs`, `AppEnvironment`, CORS setup, `ApiActionName`, `CommonMethods`, `ConversionHelper`, `HashEncryption`, `Models/UserContextData`, `MailService`).
 
 **Naming rules**
 - Projects: `CatholicConnect.{S}Service.{API|Application|Infrastructure}` (and `...API.Tests`, `...Application.Tests`). **Namespaces drop the word `Service`**: every csproj sets `<RootNamespace>CatholicConnect.{S}.{API|Application|Infrastructure}</RootNamespace>` (tests: `CatholicConnect.{S}.API.Tests`, `CatholicConnect.{S}.Application.Tests`), so a file in `Services/Parish/` is in `CatholicConnect.Parish.Application.Services.Parish`. Namespaces must match the folder path under the root namespace (`IDE0130` is an error).
@@ -125,6 +125,24 @@ Gateway        -> CatholicConnect.Core
 These are the **direct** references; project references are transitive, so the API also sees Infrastructure, Persistence and Unified through Application/Core (that is how `ServiceExtension` reaches `IDapperHandler` and the repositories). Consequences to keep in mind: Application cannot see `CatholicConnect.Core` (so `JWTSetting` and `BaseController` are not available there; put shared types an Application class needs, such as the JWT options for a token generator, in `CatholicConnect.Unified`).
 
 Never reference another service's projects. Services talk to each other through the gateway or messaging, never project references.
+
+### Group libraries (code shared by two services, injected, never run on their own)
+
+Code that two services share lives in a **group library** under `src/Shared/Common/{G}Common/`, not in either service and not in `CatholicConnect.Unified`. Today: `DPCommon` (Diocese + Parish) and `EDCommon` (Event + Donor). A group library is **not a service**: it has no API project, no controller, no port, no gateway route and no Swagger document; it is compiled into the hosts of its member services and registered through DI like their own repositories and services.
+
+```
+src/Shared/Common/{G}Common/
+  CatholicConnect.{G}Common.Application/       {G}CommonExtension.cs (Add{G}CommonSetup), GlobalUsings.cs, Constants/{G}CommonMessageCatalog.cs
+  CatholicConnect.{G}Common.Infrastructure/    QueryText.cs, StoredProcedure.cs, Params.cs (Params.Common)
+tests/Shared/Common/{G}Common/CatholicConnect.{G}Common.Application.Tests/    {G}CommonExtensionTests.cs
+```
+
+- **References:** `{G}Common.Application -> {G}Common.Infrastructure, CatholicConnect.Unified`; `{G}Common.Infrastructure -> CatholicConnect.Persistence`; the `Application` project of **each member service** adds a `ProjectReference` to `{G}Common.Application` (`..\..\..\Shared\Common\{G}Common\CatholicConnect.{G}Common.Application\...csproj`). The API sees the library through that reference (references are transitive). A library never references a service.
+- **Names:** projects `CatholicConnect.{G}Common.{Application|Infrastructure}`, root namespace the same (no `Service` word), the extension class `{G}CommonExtension` in the Application root namespace.
+- **Injection:** each member host adds `services.Add{G}CommonSetup();` in `ServiceExtension.AddDIServicesSetup`, right after its own service registration, and adds `global using CatholicConnect.{G}Common.Application;` to its `GlobalUsings.cs`. Every repository and service the library gets is registered inside `Add{G}CommonSetup` (under its `// Infrastructure` and `// Application` comments), never in a host. `IDapperHandler` is still registered by each host.
+- **Rules:** same as a service project (`backend-api-standards`): feature subfolders, `QueryText.cs` / `StoredProcedure.cs` / `Params.cs` for every SQL string, a catalog `{G}Common{ErrorCodes|Messages|LogMessages}`, XML comments, no private methods, tests in the same change. Put code in a library only when it is identical for **both** services; a change to it changes both.
+- **Solution:** `<Folder Name="/src/Shared/Common/{G}Common/">` (two projects) and `<Folder Name="/tests/Shared/Common/{G}Common/">` in `CatholicConnect.slnx`.
+- **Open item:** the SQL schema for the objects of a group library is not decided (rule 0.25 knows only `dbo` and the six service schemas); settle it before the first table or procedure (`Platform/database` section 5).
 
 ### API host `.csproj`
 ```xml

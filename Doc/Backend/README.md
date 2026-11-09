@@ -16,7 +16,9 @@ Source/Backend/
   src/Shared/             CatholicConnect.Core (web/JWT/Swagger/FluentValidation/Serilog setup)
                           CatholicConnect.Persistence (Dapper handler for SQL Server)
                           CatholicConnect.Unified (constants, ResultArgs, AppEnvironment, helpers, mail, files)
-  tests/                  xUnit projects: one pair (API, Application) per service, tests/Shared (Unified, Core) and the gateway
+  src/Shared/Common/      DPCommon (shared by Diocese and Parish) and EDCommon (shared by Event and Donor): each has .Application and .Infrastructure only,
+                          no API and no port; the host registers it with AddDPCommonSetup() / AddEDCommonSetup() in ServiceExtension
+  tests/                  xUnit projects: one pair (API, Application) per service, tests/Shared (Unified, Core), tests/Shared/Common (DPCommon, EDCommon) and the gateway
 Source/Database/          all SQL: 1.GoLiveScript (one-time) and 2.Script (numbered, re-runnable)
 ```
 
@@ -68,6 +70,7 @@ Serilog writes to the console and to `serilogs/{Name}_.log` in each host folder 
 
 ## Tests
 
+Each service has `CatholicConnect.{Name}Service.API.Tests` and `CatholicConnect.{Name}Service.Application.Tests`; the shared code has `tests/Shared/CatholicConnect.Unified.Tests` and `CatholicConnect.Core.Tests`; the gateway has `CatholicConnect.Gateway.Tests`. A new controller, action, service or validator comes with its tests in the same change (rule 0.23 of the `backend-api-standards` skill). `dotnet test CatholicConnect.slnx` runs 913 tests: 903 for the shared code and the gateway, one in each of the six service API test projects (every controller and action has its Swagger text) and two in each of the two group-library test projects (`tests/Shared/Common`, the DI registration entry point).
 Each service has `CatholicConnect.{Name}Service.API.Tests` and `CatholicConnect.{Name}Service.Application.Tests`; the shared code has `tests/Shared/CatholicConnect.Unified.Tests` and `CatholicConnect.Core.Tests`; the gateway has `CatholicConnect.Gateway.Tests`. A new controller, action, service or validator comes with its tests in the same change (rule 0.23 of the `backend-api-standards` skill). `dotnet test CatholicConnect.slnx` runs 1,173 tests (2026-11-09): 911 for the shared code and the gateway, 257 for the Diocese service, and one in each other service API test project that checks every controller and action has its Swagger text.
 
 ## Adding a service

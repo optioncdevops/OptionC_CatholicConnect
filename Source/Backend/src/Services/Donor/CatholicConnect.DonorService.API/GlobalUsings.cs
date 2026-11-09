@@ -12,6 +12,7 @@ global using CatholicConnect.Donor.Application.Services.Donor;
 global using CatholicConnect.Donor.Infrastructure.Interfaces.Donor;
 global using CatholicConnect.Donor.Infrastructure.Models.Input.Donor;
 global using CatholicConnect.Donor.Infrastructure.Repositories.Donor;
+global using CatholicConnect.EDCommon.Application;
 global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.MailService;

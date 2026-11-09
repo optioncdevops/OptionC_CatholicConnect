@@ -32,7 +32,7 @@ Source/Backend/tests/Services/Diocese/
   CatholicConnect.DioceseService.Application.Tests/    namespace CatholicConnect.Diocese.Application.Tests
 ```
 
-References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`. Never a reference to another service's project.
+References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`; Application -> `CatholicConnect.DPCommon.Application` (the group library shared with Parish, `src/Shared/Common/DPCommon/`, no API of its own). Never a reference to another service's project.
 
 ## 3. What exists
 
@@ -44,6 +44,7 @@ The Diocese Portal migration (`Doc/Migration/DiocesePortal`) is under way: phase
 | Application | `Contracts/{Authentication,Diocese,Vicariate,Parish,MissionParish}/` (`IJwtTokenGenerator` is the Application-side contract of the token generator), `Services/{Authentication,Diocese,Vicariate,Parish,MissionParish}/` (`ParishService` hashes the administrator password with `HashEncryption`; an empty password on an update keeps the current one), `Constants/DioceseMessageCatalog.cs`, `Constants/DioceseFeature.cs` (`DioceseFeature` = `Diocese.ModuleFeature` ids, `AccessRight` 0 Deny / 1 Read/Write / 2 Read Only) |
 | Infrastructure | `Interfaces/` and `Repositories/{Authentication,Diocese,Vicariate,Parish,MissionParish}/` (the clergy ids go to the procedure as a JSON array through `CommonMethods.SerializeObject`), `Models/Input/{Authentication,Diocese,Vicariate,Parish,MissionParish}/`, `Models/Output/{Authentication,Diocese,Lookup,Vicariate,Parish,MissionParish}/` (`ParishSaveStatus` = the procedure results), `Constants/Gender.cs`, `Constants/DioceseLimits.cs` (field limits and formats; they live here, not in Application, because the validators and the parameter sizes of the repositories both use them; also `DateLimits`, `SqlSize`), `QueryText.cs` (empty), `StoredProcedure.cs`, `Params.cs` (`Common`, `Authentication`, `Diocese`, `Vicariate`, `Parish`, `MissionParish`) |
 
+`AddDIServicesSetup` registers: `IDapperHandler`, `IDioceseRepository`, `IDioceseService`, `AddDPCommonSetup()` (the DPCommon library shared with Parish), the FluentValidation validators of the assembly, the mail service (`SMTPMailConfig`, sending off) and the file handler (`ApplicationFilePath`).
 `AddDIServicesSetup` registers: `IDapperHandler`; the repository / service pairs of Authentication, Diocese, Vicariate, Parish and MissionParish (scoped); `IJwtTokenGenerator` -> `JwtTokenGenerator`; `FeatureAccessFilter` (scoped, added to every action through `MvcOptions.Filters.AddService`); the FluentValidation validators of the assembly; mail (`SMTPMailConfig`, sending off); the file handler (`ApplicationFilePath`).
 
 **Scope and audit.** Every repository reads `UserContextData` (filled per request from the token claims by `CatholicConnect.Core`): the diocese of every query is `UserContextData.DioceseId`, `CreatedBy` / `UpdatedBy` are `UserContextData.UserId`. No action takes a diocese id from the client. Every service answers `UnAuthorized` when the request has no user.

@@ -32,7 +32,7 @@ Source/Backend/tests/Services/Event/
   CatholicConnect.EventService.Application.Tests/    namespace CatholicConnect.Event.Application.Tests
 ```
 
-References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`. Never a reference to another service's project.
+References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`; Application -> `CatholicConnect.EDCommon.Application` (the group library shared with Donor, `src/Shared/Common/EDCommon/`, no API of its own). Never a reference to another service's project.
 
 ## 3. What exists (skeleton, no business code)
 
@@ -44,7 +44,7 @@ One feature named after the service, in every layer, all empty classes with no c
 | Application | `Contracts/Event/IEventService.cs`, `Services/Event/EventService.cs`, `Constants/EventMessageCatalog.cs` (`EventErrorCodes`, `EventMessages`, `EventLogMessages`, empty) |
 | Infrastructure | `Interfaces/Event/IEventRepository.cs`, `Repositories/Event/EventRepository.cs`, `Models/Input/Event/EventDTO.cs`, `Models/Output/Event/EventResult.cs`, `QueryText.cs`, `StoredProcedure.cs`, `Params.cs` (`Params.Common` and `Params.Event`) |
 
-`AddDIServicesSetup` registers: `IDapperHandler`, `IEventRepository`, `IEventService`, the FluentValidation validators of the assembly, the mail service (`SMTPMailConfig`, sending off) and the file handler (`ApplicationFilePath`).
+`AddDIServicesSetup` registers: `IDapperHandler`, `IEventRepository`, `IEventService`, `AddEDCommonSetup()` (the EDCommon library shared with Donor), the FluentValidation validators of the assembly, the mail service (`SMTPMailConfig`, sending off) and the file handler (`ApplicationFilePath`).
 
 ## 4. Endpoints
 

@@ -32,7 +32,7 @@ Source/Backend/tests/Services/Parish/
   CatholicConnect.ParishService.Application.Tests/    namespace CatholicConnect.Parish.Application.Tests
 ```
 
-References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`. Never a reference to another service's project.
+References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`; Application -> `CatholicConnect.DPCommon.Application` (the group library shared with Diocese, `src/Shared/Common/DPCommon/`, no API of its own). Never a reference to another service's project.
 
 ## 3. What exists (skeleton, no business code)
 
@@ -44,7 +44,7 @@ One feature named after the service, in every layer, all empty classes with no c
 | Application | `Contracts/Parish/IParishService.cs`, `Services/Parish/ParishService.cs`, `Constants/ParishMessageCatalog.cs` (`ParishErrorCodes`, `ParishMessages`, `ParishLogMessages`, empty) |
 | Infrastructure | `Interfaces/Parish/IParishRepository.cs`, `Repositories/Parish/ParishRepository.cs`, `Models/Input/Parish/ParishDTO.cs`, `Models/Output/Parish/ParishResult.cs`, `QueryText.cs`, `StoredProcedure.cs`, `Params.cs` (`Params.Common` and `Params.Parish`) |
 
-`AddDIServicesSetup` registers: `IDapperHandler`, `IParishRepository`, `IParishService`, the FluentValidation validators of the assembly, the mail service (`SMTPMailConfig`, sending off) and the file handler (`ApplicationFilePath`).
+`AddDIServicesSetup` registers: `IDapperHandler`, `IParishRepository`, `IParishService`, `AddDPCommonSetup()` (the DPCommon library shared with Diocese), the FluentValidation validators of the assembly, the mail service (`SMTPMailConfig`, sending off) and the file handler (`ApplicationFilePath`).
 
 ## 4. Endpoints
 

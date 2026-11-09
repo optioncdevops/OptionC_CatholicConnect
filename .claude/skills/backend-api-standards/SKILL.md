@@ -23,7 +23,7 @@ Example feature used throughout: **Deanery** in the **Diocese** service (referen
 | `{AppProject}` | `CatholicConnect.{S}Service.Application` (service contracts, services, message catalog) | `CatholicConnect.DioceseService.Application` |
 | `{InfraProject}` | `CatholicConnect.{S}Service.Infrastructure` (repositories, models, `QueryText`) | `CatholicConnect.DioceseService.Infrastructure` |
 | Namespace root | `CatholicConnect.{S}.{API\|Application\|Infrastructure}`: **the word `Service` is dropped** | `CatholicConnect.Diocese.Application.Services.Deanery` |
-| Shared projects | `CatholicConnect.Unified` (constants, `ResultArgs`, `ErrorCodes`, `AppLogger`, converters, mail, files), `CatholicConnect.Persistence` (`IDapperHandler` / `DapperHandler` only), `CatholicConnect.Core` (`BaseController`, JWT, Swagger, Serilog, middleware) | |
+| Shared projects | `CatholicConnect.Unified` (constants, `ResultArgs`, `ErrorCodes`, `AppLogger`, converters, mail, files), `CatholicConnect.Persistence` (`IDapperHandler` / `DapperHandler` only), `CatholicConnect.Core` (`BaseController`, JWT, Swagger, Serilog, middleware); group libraries under `src/Shared/Common/` (`CatholicConnect.DPCommon.{Application,Infrastructure}` for Diocese + Parish, `CatholicConnect.EDCommon.{Application,Infrastructure}` for Event + Donor): no API, no controller, no port, registered in the host by `AddDPCommonSetup()` / `AddEDCommonSetup()` | |
 
 The result envelope is **`ResultArgs`** / **`ResultArgs<T>`** (`CatholicConnect.Unified`), not `MSResultArgs`.
 
@@ -40,6 +40,8 @@ Source/Backend/
                          CommonMethods.cs, ConversionHelper.cs, HashEncryption.cs, Enums/, MailService/, Services/ (files, remote token cache), Models/
     CatholicConnect.Persistence    Handlers/{IDapperHandler,DapperHandler} (SQL Server through Microsoft.Data.SqlClient + Dapper; nothing else)
     CatholicConnect.Core           BaseController, ResultArgsHandler, CommonServiceExtension, CommonAppExtension, FluentValidationExtension, JWTSetting, Extension/SerilogExtension, Middlewares/
+    Common/DPCommon/CatholicConnect.DPCommon.{Application,Infrastructure}   shared by Diocese + Parish: DPCommonExtension.AddDPCommonSetup(), Constants/DPCommonMessageCatalog.cs, QueryText/StoredProcedure/Params.cs
+    Common/EDCommon/CatholicConnect.EDCommon.{Application,Infrastructure}   shared by Event + Donor: EDCommonExtension.AddEDCommonSetup(), Constants/EDCommonMessageCatalog.cs, QueryText/StoredProcedure/Params.cs
   src/Services/{S}/
     CatholicConnect.{S}Service.API             Program.cs, ServiceExtension.cs, GlobalUsings.cs, Constants/{S}SwaggerOperationDocs.cs, Controllers/{Feature}/, Validators/{Feature}/,
                                      appsettings{,.Development,.Pilot,.Staging,.Live}.json, Properties/{launchSettings.json, PublishProfiles/FolderProfile.pubxml}
@@ -47,9 +49,10 @@ Source/Backend/
     CatholicConnect.{S}Service.Infrastructure  QueryText.cs, StoredProcedure.cs, Params.cs, Interfaces/{Feature}/, Repositories/{Feature}/, Models/Input/{Feature}/, Models/Output/{Feature}/, GlobalUsings.cs
   tests/Services/{S}/CatholicConnect.{S}Service.API.Tests, CatholicConnect.{S}Service.Application.Tests     xUnit
   tests/Shared/CatholicConnect.Unified.Tests, CatholicConnect.Core.Tests, tests/Gateway/CatholicConnect.Gateway.Tests   xUnit (shared code and gateway)
+  tests/Shared/Common/{DP,ED}Common/CatholicConnect.{DP,ED}Common.Application.Tests   xUnit (group libraries)
 ```
 
-Services today: `ParishAcutis` 5081, `EventAcutis` 5082, `Diocese` 5083, `Parish` 5084, `Event` 5085, `Donor` 5086 (gateway 5080). Each has a skeleton feature named after the service (`ParishController`, `IParishService`, ...) with no members. Reference graph: `API -> Application, CatholicConnect.Core`; `Application -> Infrastructure, CatholicConnect.Unified`; `Infrastructure -> CatholicConnect.Persistence -> CatholicConnect.Unified`. Never reference another service's projects. A type named exactly like its service or feature (`Parish`, `Event`, `Donor`) is hidden by that service's namespace inside its own code: name a row or helper type more specifically.
+Services today: `ParishAcutis` 5081, `EventAcutis` 5082, `Diocese` 5083, `Parish` 5084, `Event` 5085, `Donor` 5086 (gateway 5080). Each has a skeleton feature named after the service (`ParishController`, `IParishService`, ...) with no members. Reference graph: `API -> Application, CatholicConnect.Core`; `Application -> Infrastructure, CatholicConnect.Unified`; `Infrastructure -> CatholicConnect.Persistence -> CatholicConnect.Unified`. Never reference another service's projects. A group library (`src/Shared/Common/{DP,ED}Common`) is not a service: the Application project of each member service references the library's Application project (`Application -> {DP|ED}Common.Application -> {DP|ED}Common.Infrastructure -> CatholicConnect.Persistence`, and `{DP|ED}Common.Application -> CatholicConnect.Unified`), the library never references a service, and every rule of a service project (layers, constants files, XML comments, no private methods, tests) applies to it. A type named exactly like its service or feature (`Parish`, `Event`, `Donor`) is hidden by that service's namespace inside its own code: name a row or helper type more specifically.
 
 ## Step 0 - Discover the host project's conventions FIRST
 
@@ -1304,7 +1307,7 @@ Each API host has `Program.cs`, `ServiceExtension.cs`, `GlobalUsings.cs`, `Const
 | DTO shape | base DTO / Result classes hold shared columns once and derived classes inherit the narrowest base that has the columns they need (rule 0.26); every list query inherits `PagedQueryDTO` and answers `PagedResult<T>` |
 | Query performance | every list is paged, sorted and searched on the server in SQL with the total count in the same call; SARGable predicates, typed parameters, set-based code, indexes created with the table, execution plan checked on realistic volume before a procedure is done (rule 0.28) |
 | Names | `{S}Service.Application`, `Contracts/`, `Services/`, `Repositories/`, `GlobalUsings.cs`, feature folders; **namespaces drop the word `Service`** |
-| Shared projects | `CatholicConnect.Core`, `CatholicConnect.Unified`, `CatholicConnect.Persistence` |
+| Shared projects | `CatholicConnect.Core`, `CatholicConnect.Unified`, `CatholicConnect.Persistence`, and the group libraries `CatholicConnect.DPCommon` (Diocese, Parish) and `CatholicConnect.EDCommon` (Event, Donor) under `src/Shared/Common/`: Application and Infrastructure projects only, compiled into the hosts and registered through DI (`AddDPCommonSetup()`, `AddEDCommonSetup()`), never run on their own; the SQL schema of their objects is an open item (`Platform/database` section 5) |
 | Ports | gateway 5080, services 5081 to 5086 |
 | File header | none: a file starts with `namespace` (rule 0.1) |
 | Validation | **FluentValidation in the API project is authoritative** (rule 0.20); the frontend mirrors it |

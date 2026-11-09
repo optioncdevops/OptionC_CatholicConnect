@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CatholicConnect.DPCommon.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CatholicConnect.DPCommon.Infrastructure\CatholicConnect.DPCommon.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\CatholicConnect.Unified\CatholicConnect.Unified.csproj" />
+  </ItemGroup>
+
+</Project>

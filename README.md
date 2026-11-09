@@ -18,6 +18,8 @@ Source/
         CatholicConnect.Core                      controller base, ResultArgs handling, JWT/Swagger/FluentValidation, Serilog (SQL Server sink)
         CatholicConnect.Persistence               Handlers/DapperHandler only (SqlConnection, no Entity Framework)
         CatholicConnect.Unified                   constants, ResultArgs, helpers, mail, file handler
+        Common/DPCommon                           Application + Infrastructure only, shared by Diocese and Parish (no API, injected like their own services)
+        Common/EDCommon                           Application + Infrastructure only, shared by Event and Donor (no API, injected like their own services)
     tests/                                      xUnit projects mirroring src/
   Database/{1.GoLiveScript,2.Script}            T-SQL scripts (SQL Server Management Studio)
   Frontend/                                     placeholder
