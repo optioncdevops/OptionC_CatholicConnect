@@ -12,6 +12,7 @@ global using CatholicConnect.Diocese.Application.Services.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Repositories.Diocese;
+global using CatholicConnect.DPCommon.Application;
 global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.MailService;

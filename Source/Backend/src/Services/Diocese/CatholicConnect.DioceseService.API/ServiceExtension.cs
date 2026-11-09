@@ -25,6 +25,9 @@ namespace CatholicConnect.Diocese.API
             // Application
             services.AddScoped<IDioceseService, DioceseService>();
 
+            // Shared library of the Diocese and Parish services (CatholicConnect.DPCommon): its repositories and services
+            services.AddDPCommonSetup();
+
             // FluentValidation - validators run before controller actions
             services.AddValidatorsFromAssembly(typeof(ServiceExtension).Assembly);
 

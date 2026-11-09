@@ -10,6 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CatholicConnect.EventService.Infrastructure\CatholicConnect.EventService.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\Shared\CatholicConnect.Unified\CatholicConnect.Unified.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Common\EDCommon\CatholicConnect.EDCommon.Application\CatholicConnect.EDCommon.Application.csproj" />
   </ItemGroup>
 
 </Project>

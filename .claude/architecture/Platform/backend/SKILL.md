@@ -47,6 +47,15 @@ Facts that surprise newcomers:
 | `CatholicConnect.Persistence` | Database access shared by all services. References Unified, Dapper 2.1.89, Microsoft.Data.SqlClient 7.1.1 | `Handlers/{IDapperHandler,DapperHandler}` only |
 | `CatholicConnect.Core` | ASP.NET wiring for every host. References Unified; FluentValidation 12, JwtBearer 10, Swashbuckle 10 (+ Annotations), Scalar.AspNetCore, Microsoft.Data.SqlClient, Serilog.AspNetCore + Serilog.Sinks.MSSqlServer | `BaseController`, `ResultArgsHandler`, `CommonServiceExtension`, `CommonAppExtension`, `FluentValidationExtension` + `FluentValidationFilter`, `ApiStartPage`, `JWTSetting`, `PagedQueryDTOValidator`, `SwaggerDocsInspector`, `Extension/SerilogExtension`, `Middlewares/{GlobalExceptionHandlerMiddleware,LoggingContextMiddleware}` |
 
+**Group libraries (`src/Shared/Common/{G}Common/`).** Code that exactly two services share lives in a group library, not in either service. It is **not a service**: no API project, no controller, no port, no gateway route. It is compiled into the hosts of its member services and registered through DI like their own repositories and services. Each library has `CatholicConnect.{G}Common.Application` (`{G}CommonExtension.Add{G}CommonSetup(this IServiceCollection)`, `Constants/{G}CommonMessageCatalog.cs`) and `CatholicConnect.{G}Common.Infrastructure` (`QueryText.cs`, `StoredProcedure.cs`, `Params.cs` with `Params.Common`); root namespaces `CatholicConnect.{G}Common.{Application|Infrastructure}`. Both are skeletons: no repository, service or SQL object yet.
+
+| Library | Shared by | Registered by | Tests |
+|---|---|---|---|
+| `DPCommon` | Diocese, Parish | `services.AddDPCommonSetup()` in each host's `ServiceExtension` | `tests/Shared/Common/DPCommon/CatholicConnect.DPCommon.Application.Tests` (2 tests) |
+| `EDCommon` | Event, Donor | `services.AddEDCommonSetup()` in each host's `ServiceExtension` | `tests/Shared/Common/EDCommon/CatholicConnect.EDCommon.Application.Tests` (2 tests) |
+
+The `Application` project of each member service references the library's `Application` project (see 1.6). Put code in a library only when it is identical for both services; a change to it changes both services. How to add one: `microservice-scaffold` skill, section 2.
+
 ### 1.2 Services (`src/Services/{S}/`)
 
 Each service also has its own notes, `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md`: identity, endpoints, settings, tests, SQL objects and frontend pages of that service only. This note keeps what is common to all of them.
@@ -75,7 +84,7 @@ Infrastructure   QueryText.cs (T-SQL text)  StoredProcedure.cs (schema-qualified
                  Models/Input/{S}/{S}DTO.cs   Models/Output/{S}/{S}Result.cs
 ```
 
-The Application skeleton classes and the `I*` interfaces are empty on purpose (no constructor parameters until the first method uses them). `ServiceExtension` already registers `IDapperHandler`, the repository/service pair as `Scoped`, `AddValidatorsFromAssembly`, mail and the file handler.
+The Application skeleton classes and the `I*` interfaces are empty on purpose (no constructor parameters until the first method uses them). `ServiceExtension` already registers `IDapperHandler`, the repository/service pair as `Scoped`, `AddValidatorsFromAssembly`, mail and the file handler. Diocese and Parish also call `AddDPCommonSetup()`, Event and Donor `AddEDCommonSetup()` (section 1.1), right after their own service registration.
 
 ### 1.3 Gateway (`src/Gateway/CatholicConnect.Gateway`)
 
@@ -89,17 +98,19 @@ Gateway 5080; services 5081 to 5086 as in 1.2. The next free port is **5087**. E
 
 | Path | State |
 |---|---|
-| `tests/Services/{S}/CatholicConnect.{S}Service.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The six service Application test projects are empty and each API test project holds one test, the Swagger documentation check.** `CatholicConnect.Unified.Tests` (595 tests), `CatholicConnect.Core.Tests` (223) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway: 908 tests in all (2026-11-06). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
+| `tests/Services/{S}/CatholicConnect.{S}Service.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The six service Application test projects are empty and each API test project holds one test, the Swagger documentation check.** `CatholicConnect.Unified.Tests` (595 tests), `CatholicConnect.Core.Tests` (223) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway; the two group-library test projects (`tests/Shared/Common/{DP,ED}Common`) hold 2 tests each (the registration entry point): 913 tests in all (2026-11-09). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
 
 ### 1.6 Project reference direction
 
 ```text
 API -> Application -> Infrastructure -> CatholicConnect.Persistence -> CatholicConnect.Unified
 API -> CatholicConnect.Core -> CatholicConnect.Unified
+Application of Diocese and Parish -> DPCommon.Application -> DPCommon.Infrastructure -> CatholicConnect.Persistence   (DPCommon.Application also -> CatholicConnect.Unified)
+Application of Event and Donor    -> EDCommon.Application -> EDCommon.Infrastructure -> CatholicConnect.Persistence   (EDCommon.Application also -> CatholicConnect.Unified)
 Gateway -> CatholicConnect.Core
 ```
 
-References are transitive, so the API host also sees Infrastructure, Persistence and Unified. Application cannot see `CatholicConnect.Core` (no `BaseController`, no `JWTSetting` there: put shared types an Application class needs in `CatholicConnect.Unified`). Never reference another service's projects.
+References are transitive, so the API host also sees Infrastructure, Persistence and Unified. Application cannot see `CatholicConnect.Core` (no `BaseController`, no `JWTSetting` there: put shared types an Application class needs in `CatholicConnect.Unified`). Never reference another service's projects; a group library (section 1.1) is not a service, and it never references one.
 
 ## 2. Request flow and cross-cutting behaviour
 
@@ -234,3 +245,4 @@ Not decided yet, because there is no schema (database note, section 5): decide t
 8. **Services are not yet connected to each other.** Decide early how services obtain data from one another (shared database, gateway HTTP, or messaging); the scaffold skill forbids project references between services.
 9. **Mail is off by default** (`SendMailFlag` `"0"`) in every environment.
 10. The `.csproj.user` files and `.vs` are git-ignored.
+11. **SQL schema of the group libraries.** Rule 0.25 allows `dbo` (common to all services) or the schema of the owning service; an object of `DPCommon` or `EDCommon` is common to only two services, so it fits neither. Decide (a new schema such as `DPCommon`, or `dbo`) and change rule 0.25 before the first table or procedure of a group library (database note, section 5).

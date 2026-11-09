@@ -5,6 +5,7 @@ global using Microsoft.Extensions.Options;
 
 global using CatholicConnect.Core;
 global using CatholicConnect.Core.Extension;
+global using CatholicConnect.DPCommon.Application;
 global using CatholicConnect.Parish.API;
 global using CatholicConnect.Parish.API.Constants;
 global using CatholicConnect.Parish.Application.Contracts.Parish;

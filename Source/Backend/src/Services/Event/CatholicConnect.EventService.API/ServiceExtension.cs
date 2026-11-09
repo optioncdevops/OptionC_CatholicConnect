@@ -25,6 +25,9 @@ namespace CatholicConnect.Event.API
             // Application
             services.AddScoped<IEventService, EventService>();
 
+            // Shared library of the Event and Donor services (CatholicConnect.EDCommon): its repositories and services
+            services.AddEDCommonSetup();
+
             // FluentValidation - validators run before controller actions
             services.AddValidatorsFromAssembly(typeof(ServiceExtension).Assembly);
 
