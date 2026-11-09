@@ -6,7 +6,6 @@ namespace CatholicConnect.Unified.Services
     /// names are reduced to their name part, so a client-supplied name such as "..\..\x.exe" cannot escape the root.
     /// </summary>
     /// <param name="options">The ApplicationFilePath settings.</param>
-    [SuppressMessage("Security", "CA3003:Review code for file path injection vulnerabilities", Justification = "Every path goes through ResolvePath, which rejects paths outside the configured root, and file names are reduced with Path.GetFileName.")]
     public class FileHandlerService(IOptions<ApplicationFilePathSetting> options): IFileHandlerService
     {
         private const int BufferSize = 81920;
