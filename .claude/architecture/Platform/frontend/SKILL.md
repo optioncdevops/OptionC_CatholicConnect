@@ -15,7 +15,7 @@ Every backend API has its **own frontend app**: the shared app code plus that AP
 |---|---|---|---|---|---|
 | `Source/Frontend/parish-acutis` | ParishAcutis | `parishAcutis` | 5181 | placeholder `/parish-acutis` | `../../ParishAcutis/frontend/SKILL.md` |
 | `Source/Frontend/event-acutis` | EventAcutis | `eventAcutis` | 5182 | placeholder `/event-acutis` | `../../EventAcutis/frontend/SKILL.md` |
-| `Source/Frontend/diocese` | Diocese | `diocese` | 5183 | placeholder `/diocese` | `../../Diocese/frontend/SKILL.md` |
+| `Source/Frontend/diocese` | Diocese | `diocese` | 5183 | `/diocese`, `/vicariates`, `/parishes`, `/mission-parishes` | `../../Diocese/frontend/SKILL.md` |
 | `Source/Frontend/parish` | Parish | `parish` | 5184 | `modules/parishes` | `../../Parish/frontend/SKILL.md` |
 | `Source/Frontend/event` | Event | `event` | 5185 | placeholder `/events` | `../../Event/frontend/SKILL.md` |
 | `Source/Frontend/donor` | Donor | `donor` | 5186 | placeholder `/donors` | `../../Donor/frontend/SKILL.md` |
@@ -56,14 +56,14 @@ One row per backend service. What a service has in the app (module, pages, route
 |---|---|---|---|
 | `ParishAcutis` | `parishAcutis` | own app `parish-acutis`, placeholder route | `../../ParishAcutis/frontend/SKILL.md` |
 | `EventAcutis` | `eventAcutis` | own app `event-acutis`, placeholder route | `../../EventAcutis/frontend/SKILL.md` |
-| `Diocese` | `diocese` | own app `diocese`, placeholder route | `../../Diocese/frontend/SKILL.md` |
+| `Diocese` | `diocese` | own app `diocese`: real sign-in, `modules/diocese` (`/diocese`) + `dioceseService`, `modules/vicariates` (`/vicariates`) + `vicariateService`, `modules/parishes` (`/parishes`, profile `/parishes/:id`) + `parishService`, `modules/mission-parishes` (`/mission-parishes`) + `missionParishService`; other menu routes are "Coming Soon" | `../../Diocese/frontend/SKILL.md` |
 | `Parish` | `parish` | own app `parish`: `modules/parishes` + `parishService` (mock; routes are a proposal) | `../../Parish/frontend/SKILL.md` |
 | `Event` | `event` | own app `event`, placeholder route `/events` | `../../Event/frontend/SKILL.md` |
 | `Donor` | `donor` | own app `donor`, placeholder route `/donors` | `../../Donor/frontend/SKILL.md` |
 
 ## Auth
 
-`useSession` (zustand, persisted) holds token and user; `httpClient` sends the bearer token and signs out on a 401; `RequireAuth` guards routes. The backend does not issue tokens yet (see `.claude/architecture/Platform/backend/SKILL.md` section 7), so only mock mode can sign in (any email, password of 8+ characters).
+`useSession` (zustand, persisted) holds the token, the user, the roles and the menu the API sent with the session; `httpClient` sends the bearer token and signs out on a 401; `RequireAuth` guards routes. `authService` signs in through the API named by `appConfig.authApi` (app-specific): the `diocese` app signs in through the Diocese API (`Authentication/SignIn`, `SwitchRole`); the other apps have `authApi: null`, so only mock mode can sign in there. The layout (`AppLayout`) shows the API's menu grouped by `buildNav` (`app/components/layout/navTree.ts`, icons by name in `navIcons.ts`) and offers the other roles of the user in the account menu; with no menu it shows the app's static `nav.ts`. `useFeatureAccess(route)` gives `canRead` / `canWrite` from the menu so a page hides controls (full access when there is no menu); the API checks every right again. In mock mode any email and a password (any email, password of 8+ characters).
 
 ## Components
 
@@ -90,4 +90,4 @@ Vite mode = environment (`.env.development`, `.env.staging`, `.env.live`; public
 
 ## Open items
 
-The shared code is duplicated in six apps and nothing keeps the copies equal (no workspace, no sync script): a change to `src/app` must be applied by hand to all of them (F-15); consider a monorepo workspace or a shared package if this becomes costly. Token issuing (backend); the sign-in API branch still throws a developer note (no backend call exists); real endpoints of every API; every module except parishes is a "coming soon" placeholder; no e2e tests; TanStack Table v9 migration; rich text editor and date picker popovers (native date inputs today); the apps were verified by typecheck, lint, tests and build, not yet clicked through in a browser.
+The shared code is duplicated in six apps and nothing keeps the copies equal (no workspace, no sync script): a change to `src/app` must be applied by hand to all of them (F-15); consider a monorepo workspace or a shared package if this becomes costly. Token issuing for the apps other than `diocese` (backend); in those apps the sign-in API branch still throws a developer note (no backend call exists); real endpoints of every API; in the `diocese` app every module not yet migrated (see its note) and in the other apps every module except parishes is a "coming soon" placeholder; no e2e tests; TanStack Table v9 migration; rich text editor and date picker popovers (native date inputs today); the apps were verified by typecheck, lint, tests and build, not yet clicked through in a browser.

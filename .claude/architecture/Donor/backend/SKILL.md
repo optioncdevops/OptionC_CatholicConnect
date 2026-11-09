@@ -73,7 +73,7 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 ## 8. Open items
 
 - The purpose, features and endpoints of this service are to be supplied by the owner; nothing is invented here.
-- Token issuing is undecided (`.claude/architecture/Platform/backend/SKILL.md` section 7); until then `[Authorize]` is added with the first endpoint.
+- Token issuing: the Diocese service issues the tokens of diocese users (`JwtTokenGenerator`, decision D1 of `Doc/Migration/DiocesePortal/README.md`); every service validates them with the shared key, and `UserContextData` is filled from their claims in every service. Which service issues the tokens of this service's own users is still open (`.claude/architecture/Platform/backend/SKILL.md` section 7). `[Authorize]` is added with the first endpoint.
 
 ## 9. Keep this note current
 

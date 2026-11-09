@@ -29,8 +29,8 @@ Conventions: paths are repo-relative; secrets are never reproduced here.
 
 Facts that surprise newcomers:
 
-- **Every service is an empty skeleton.** Each has one controller, validator, service, repository, DTO and Result named after the service, with no members and no endpoints, and three empty constant classes in Infrastructure (`QueryText`, `StoredProcedure`, `Params`). What works today is the plumbing: hosting, routing through the gateway, Swagger/Scalar, JWT validation setup, CORS, logging, mail and file helpers.
-- **There is no Auth service and nothing issues tokens.** All services only *validate* a JWT with the shared key (section 2.5). Which service will issue tokens is open (section 7).
+- **Diocese is being built; the other five services are empty skeletons.** The Diocese service has its first features (sign-in, rights, Diocese details, Vicariates, Parishes, Mission Parishes: section 3.1 and `../../Diocese/backend/SKILL.md`). Each other service has one controller, validator, service, repository, DTO and Result named after the service, with no members and no endpoints, and three empty constant classes in Infrastructure (`QueryText`, `StoredProcedure`, `Params`). What works today is the plumbing: hosting, routing through the gateway, Swagger/Scalar, JWT validation setup, CORS, logging, mail and file helpers.
+- **The Diocese service issues the tokens of diocese users** (`Authentication/SignIn`, `JwtTokenGenerator` in its API project, decision D1 of `Doc/Migration/DiocesePortal/README.md`). Every service *validates* tokens with the shared key and rebuilds `UserContextData` from their claims (section 2.5). Which service issues the tokens of the other portals' users is open (section 7).
 - **No Entity Framework.** `CatholicConnect.Persistence` holds only `IDapperHandler` / `DapperHandler`. Tables and stored procedures are scripts in `Source/Database/2.Script`, created in `dbo` (common to all services) or in the schema named after the owning service; a feature's procedure takes `@ActionId`, whose value is a `DefaultNumber` member (database note, section 3.1).
 - Services do **not** reference each other's projects and none calls another over HTTP yet. They share one database.
 - The gateway has no auth and no database; it only routes and aggregates API docs.
@@ -89,7 +89,7 @@ Gateway 5080; services 5081 to 5086 as in 1.2. The next free port is **5087**. E
 
 | Path | State |
 |---|---|
-| `tests/Services/{S}/CatholicConnect.{S}Service.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The six service Application test projects are empty and each API test project holds one test, the Swagger documentation check.** `CatholicConnect.Unified.Tests` (595 tests), `CatholicConnect.Core.Tests` (223) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway: 908 tests in all (2026-11-06). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
+| `tests/Services/{S}/CatholicConnect.{S}Service.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The six service Application test projects are empty and each API test project holds one test, the Swagger documentation check.** `CatholicConnect.Unified.Tests` (600 tests), `CatholicConnect.Core.Tests` (226) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway; with the Diocese tests (257) and the five Swagger-docs checks the solution runs 1,173 tests (2026-11-09). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
 
 ### 1.6 Project reference direction
 
@@ -147,8 +147,8 @@ Route: `BaseController` has `[Route("api/v1/[controller]/[action]")]`, `[ApiCont
 
 - `AddAuthenticationSetup` reads `JWTSetting` (`Issuer`, `Audience`, `SecurityKey`), throws at startup when the section is missing or the key is shorter than 32 characters, and registers JWT bearer with a **symmetric key**, `ValidateIssuerSigningKey` true, `ValidateIssuer` / `ValidateAudience` true when the value is configured (it is, in every committed file), `ClockSkew` zero, `SaveToken` true, plus `AddAuthorization()`.
 - All six hosts share the **same issuer (`CatholicConnect`), audience (`CatholicConnect.Clients`) and, per environment, the same signing key** (Development holds a generated 64-character development key, identical in the six services; Pilot, Staging and Live hold `<set-from-environment>`, shorter than 32 characters, so the host refuses to start until `JWTSetting__SecurityKey` is supplied).
-- Claim names are the constants of `SessionField` (`UserId`, `UserName`, `Email`, `FirstName`, `LastName`, `RoleId`); `UserContextData` (`CatholicConnect.Unified/Models`) is the one user context, filled per request from the validated token claims when the first feature needs it (`backend-api-standards` rule 0.9; nothing fills it yet).
-- No controller, `BaseController` or fallback policy carries `[Authorize]`, so today **nothing is protected** (there is nothing to protect). Authorization by role is not designed (the roles are not provided yet).
+- Claim names are the constants of `SessionField` (`UserId`, `UserName`, `Email`, `FirstName`, `LastName`, `RoleId`, `DioceseId`); `UserContextData` (`CatholicConnect.Unified/Models`: `UserId`, `DioceseId`, `RoleId`, `UserDetails`) is the one user context, registered **scoped** by `AddCommonServicesSetup` and built per request by `UserContextData.FromClaims` from the validated token's claims (an anonymous request gives an empty context, `UserId` 0). `JWTSetting:AccessTokenMinutes` (default 1440) is the lifetime of a token the Diocese service issues.
+- The Diocese controllers carry `[Authorize]` (only `SignIn` is anonymous) and the Diocese menu rights (`Diocese.ModuleRight`) are checked on the server before every Diocese action (`FeatureAccessFilter`). `BaseController` has no `[Authorize]` and there is no fallback policy, so a controller of another service must add it with its first endpoint.
 
 ### 2.6 CORS
 
@@ -182,7 +182,7 @@ Development connection strings use Windows authentication on `localhost`; Pilot,
 
 ## 3. Endpoints
 
-**There are none.** Every `{S}Controller` is an empty `BaseController` subclass with `[ApiExplorerSettings]` and `[SwaggerTag]`, `ApiActionName.{S}` classes are empty, and `QueryText`, `StoredProcedure` and `Params` are empty.
+Only the Diocese service has endpoints (25, its note section 4). In the five other services every `{S}Controller` is an empty `BaseController` subclass with `[ApiExplorerSettings]` and `[SwaggerTag]`, their `ApiActionName.{S}` classes are empty, and their `QueryText`, `StoredProcedure` and `Params` are empty.
 
 ### 3.1 Service index (keep in step with the service notes)
 
@@ -192,7 +192,7 @@ One row per service. The full endpoint table of a service (route, verb, request,
 |---|---|---|---|
 | `ParishAcutis` | `../../ParishAcutis/backend/SKILL.md` | 0 | Swagger-docs test |
 | `EventAcutis` | `../../EventAcutis/backend/SKILL.md` | 0 | Swagger-docs test |
-| `Diocese` | `../../Diocese/backend/SKILL.md` | 0 | Swagger-docs test |
+| `Diocese` | `../../Diocese/backend/SKILL.md` | 25 (Authentication 4, Diocese 3, Vicariate 6, Parish 6, MissionParish 6) | Swagger-docs test, controller, validator, security (125) and service (132) tests |
 | `Parish` | `../../Parish/backend/SKILL.md` | 0 | Swagger-docs test |
 | `Event` | `../../Event/backend/SKILL.md` | 0 | Swagger-docs test |
 | `Donor` | `../../Donor/backend/SKILL.md` | 0 | Swagger-docs test |
@@ -224,7 +224,7 @@ Not decided yet, because there is no schema (database note, section 5): decide t
 
 ## 7. Gotchas and open items
 
-1. **No authentication, no authorization, no endpoints** (sections 0 and 2.5). Decide which service issues tokens (a new Auth service, or one of the six), then a policy or `[Authorize]` convention (class-level on controllers, or a fallback policy). The roles of the domain are not provided yet.
+1. **Token issuing for the other portals.** The Diocese service issues the tokens of diocese users (sections 0 and 2.5). Decide which service issues the tokens of parish, event and donor users (the Parish migration must reuse `dbo.UserAccount`), and whether a fallback `[Authorize]` policy replaces the class-level attribute.
 2. **Secrets.** No password or real key is committed. The Development JWT key is a generated development default that protects nothing; Pilot, Staging and Live keys, SMTP values and SQL logins come from outside source control.
 3. **`Doc_BasePath`.** Each service has its own Development folder `D:\CatholicConnectData\{S}\`; the other environments are empty, so the file service throws on first use until the real folder is provided. Create the Development folders or change the path before the first upload feature.
 4. **Frontend and gateway do not line up yet.** There is no frontend; when it is built, agree the contract (OpenAPI) and the base URL (`/{prefix}/api/v1/...` through the gateway).

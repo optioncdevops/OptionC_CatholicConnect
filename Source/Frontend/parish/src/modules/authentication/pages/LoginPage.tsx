@@ -12,9 +12,11 @@ import { env } from '@app/config/env'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
 
+// A preview of the server rules (the API validator is authoritative): the password strength rule applies when a password is set, not at
+// sign-in, so an account with an older password can still sign in.
 const schema = z.object({
   email: z.email('Enter a valid email address'),
-  password: z.string().min(8, 'At least 8 characters'),
+  password: z.string().min(1, 'Enter your password').max(40, 'At most 40 characters'),
 })
 type Values = z.infer<typeof schema>
 
@@ -30,7 +32,7 @@ export default function LoginPage() {
     setError(undefined)
     try {
       const result = await authService.login(email, password)
-      login(result.data.token, result.data.user)
+      login(result.data.token, result.data.user, result.data.roles, result.data.menu)
       const from = (location.state as { from?: string } | null)?.from
       void navigate(from ?? '/', { replace: true })
     } catch (e) {

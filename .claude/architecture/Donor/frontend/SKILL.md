@@ -22,13 +22,13 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 | Piece | State |
 |---|---|
 | `src/app` | the shared code, identical to the other apps (components, config, `httpClient`, `unwrapEnvelope`, stores, hooks, utilities, router) |
-| `modules/authentication` | login page (prototype sign-in in mock mode only: the backend does not issue tokens yet) |
+| `modules/authentication` | login page (shared); `appConfig.authApi` is null, so only the prototype (mock mode) can sign in until this API issues tokens. The shared layout shows the menu an API sends with the session, else the static `nav.ts` |
 | `modules/dashboard` | `DashboardPage` with an empty state: no figures until the API has endpoints |
 | `modules/placeholder` | one route `/donors` with `ComingSoonPage` (title `appConfig.moduleTitle` = "Donors"); replace it with the real module |
 | `modules/components-showcase` | `/components`, the component library demo (fictional rows from `mocks/showcase.ts`, no API) |
 | Sidebar (`app/components/layout/nav.ts`) | Dashboard, Donors, Components |
 | `app/services` | only `authService.ts`; **no service for this API yet** |
-| `mocks` | `messages.ts` (the backend's own texts, so a mock answers like the API, F-11), `auth.ts` (prototype sign-in), `showcase.ts` (demo rows); `app/types` is empty (`.gitkeep`) |
+| `mocks` | `messages.ts` (the backend's own texts, so a mock answers like the API, F-11), `auth.ts` (prototype sign-in), `showcase.ts` (demo rows); `app/types` holds the shared `session.ts` |
 
 No page, hook or service calls the Donor API yet.
 

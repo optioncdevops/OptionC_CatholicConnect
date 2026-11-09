@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { authService } from './authService'
+import { authService, toLoginResult } from './authService'
 
 /** The prototype sign-in (mock mode) refuses a short password the way the API refuses an unauthorised call. */
 describe('authService (mock mode)', () => {
@@ -8,9 +8,26 @@ describe('authService (mock mode)', () => {
     const result = await authService.login('mary.jones@example.org', 'longenough')
     expect(result.data.token).toBe('mock-token')
     expect(result.data.user.name).toBe('Mary Jones')
+    expect(result.data.menu).toEqual([])
   })
 
   it('refuses a short password with the backend "Unauthorized Access." text', async () => {
     await expect(authService.login('mary@example.org', 'short')).rejects.toSatisfy((error: unknown) => errorMessage(error) === 'Unauthorized Access.')
+  })
+})
+
+/** The answer of the sign-in API becomes the session the app keeps. */
+describe('toLoginResult', () => {
+  it('keeps the token, the ids from the API, the roles and the menu', () => {
+    const result = toLoginResult({
+      token: 't',
+      expiresAt: '2026-11-10T00:00:00Z',
+      user: { userId: 7, dioceseId: 3, dioceseName: 'Diocese', email: 'a@example.org', firstName: 'Ann', lastName: 'Lee', roleId: 4, roleName: 'Bishop' },
+      roles: [{ roleId: 4, roleName: 'Bishop' }],
+      menu: [{ featureId: 9, parentId: null, title: 'Vicariate', kind: 1, routePath: '/vicariates', icon: 'Map', sortOrder: 10, accessRight: 1 }],
+    })
+    expect(result.user).toEqual({ id: '7', name: 'Ann Lee', email: 'a@example.org', role: 'Bishop', roleId: 4, dioceseId: 3, dioceseName: 'Diocese' })
+    expect(result.roles).toHaveLength(1)
+    expect(result.menu[0]?.routePath).toBe('/vicariates')
   })
 })

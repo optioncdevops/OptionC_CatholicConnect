@@ -142,6 +142,9 @@ namespace CatholicConnect.Unified
             public const string FirstName = "FirstName";
             public const string LastName = "LastName";
             public const string RoleId = "RoleId";
+
+            /// <summary>Claim holding the identifier of the diocese the signed-in user works in; it scopes every Diocese API query.</summary>
+            public const string DioceseId = "DioceseId";
         }
     }
 }

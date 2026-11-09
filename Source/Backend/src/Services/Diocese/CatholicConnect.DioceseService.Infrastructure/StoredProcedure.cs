@@ -21,5 +21,40 @@ namespace CatholicConnect.Diocese.Infrastructure
     /// </example>
     public static class StoredProcedure
     {
+        /// <summary>One account (by e-mail or id), its held roles and its menu, three result sets. Parameters: @Email, @UserId, @RoleId.</summary>
+        public const string AuthenticationGetUser = "Diocese.usp_Authentication_GetUser";
+
+        /// <summary>Stores a new password hash. Parameters: @UserId, @PasswordHash, @UpdatedBy. Returns RowsAffected.</summary>
+        public const string AuthenticationChangePassword = "Diocese.usp_Authentication_ChangePassword";
+
+        /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @DioceseId, @UserId, @RoleId, @FeatureId.</summary>
+        public const string ModuleRightGetAccess = "Diocese.usp_ModuleRight_GetAccess";
+
+        /// <summary>The diocese row. Parameters: @DioceseId.</summary>
+        public const string DioceseGetProfile = "Diocese.usp_Diocese_GetProfile";
+
+        /// <summary>The lists of the diocese form: bishops, priests, countries, states (four result sets). Parameters: @DioceseId.</summary>
+        public const string DioceseGetOptions = "Diocese.usp_Diocese_GetOptions";
+
+        /// <summary>Updates the diocese (Result 1 updated, 0 not found, -2 invalid person, -3 state not in country). Parameters: @DioceseId, the form fields, @UpdatedBy.</summary>
+        public const string DioceseUpdateProfile = "Diocese.usp_Diocese_UpdateProfile";
+
+        /// <summary>
+        /// Vicariate operations selected by @ActionId: 1 insert, 2 update, 3 delete, 4 get by id, 5 get list (page + total count),
+        /// 6 form lists (vicars + code setting). Parameters: @ActionId, @DioceseId, @Id, the form fields, @CreatedBy, @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string VicariateManage = "Diocese.usp_Vicariate_Manage";
+
+        /// <summary>
+        /// Parish operations selected by @ActionId: 1 insert (with the administrator account and clergy), 2 update, 3 delete, 4 get by id (parish,
+        /// mission parishes, administrator, clergy), 5 get list, 6 form lists. Parameters: @ActionId, @DioceseId, @Id, the form fields and the paging parameters.
+        /// </summary>
+        public const string ParishManage = "Diocese.usp_Parish_Manage";
+
+        /// <summary>
+        /// Mission parish operations selected by @ActionId: 1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 form lists.
+        /// Parameters: @ActionId, @DioceseId, @Id, @MainParishId, the form fields and the paging parameters.
+        /// </summary>
+        public const string MissionParishManage = "Diocese.usp_MissionParish_Manage";
     }
 }

@@ -56,5 +56,69 @@ namespace CatholicConnect.Unified.Tests.Models
             Assert.Equal(nameof(UserDetails.LastName), Constant.SessionField.LastName);
             Assert.Equal(nameof(UserDetails.RoleId), Constant.SessionField.RoleId);
         }
+
+        [Fact]
+        public void FromClaims_NullPrincipal_GivesAnEmptyContext()
+        {
+            var context = UserContextData.FromClaims(null);
+
+            Assert.Equal(0, context.UserId);
+            Assert.Equal(0, context.DioceseId);
+            Assert.Empty(context.UserDetails);
+        }
+
+        [Fact]
+        public void FromClaims_UnauthenticatedPrincipal_GivesAnEmptyContext()
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "7")]));
+
+            Assert.Equal(0, UserContextData.FromClaims(principal).UserId);
+        }
+
+        [Fact]
+        public void FromClaims_AuthenticatedPrincipal_ReadsEverySessionClaim()
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim(Constant.SessionField.UserId, "7"),
+                new Claim(Constant.SessionField.DioceseId, "3"),
+                new Claim(Constant.SessionField.RoleId, "4"),
+                new Claim(Constant.SessionField.UserName, "maria@example.org"),
+                new Claim(Constant.SessionField.Email, "maria@example.org"),
+                new Claim(Constant.SessionField.FirstName, "Maria"),
+                new Claim(Constant.SessionField.LastName, "Gomez")
+            ], "Bearer"));
+
+            var context = UserContextData.FromClaims(principal);
+
+            Assert.Equal(7, context.UserId);
+            Assert.Equal(3, context.DioceseId);
+            Assert.Equal(4, context.RoleId);
+            var user = Assert.Single(context.UserDetails);
+            Assert.Equal(7, user.UserId);
+            Assert.Equal(4, user.RoleId);
+            Assert.Equal("maria@example.org", user.Email);
+            Assert.Equal("Maria", user.FirstName);
+            Assert.Equal("Gomez", user.LastName);
+            Assert.True(user.IsActive);
+        }
+
+        [Fact]
+        public void FromClaims_MissingOrMalformedNumbers_GiveZero()
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "seven")], "Bearer"));
+
+            var context = UserContextData.FromClaims(principal);
+
+            Assert.Equal(0, context.UserId);
+            Assert.Equal(0, context.DioceseId);
+            Assert.Equal(string.Empty, context.UserDetails.First().Email);
+        }
+
+        [Fact]
+        public void SessionField_DioceseId_MatchesTheContextProperty()
+        {
+            Assert.Equal(nameof(UserContextData.DioceseId), Constant.SessionField.DioceseId);
+        }
     }
 }

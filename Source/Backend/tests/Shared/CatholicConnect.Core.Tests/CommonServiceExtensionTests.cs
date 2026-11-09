@@ -57,6 +57,36 @@ namespace CatholicConnect.Core.Tests
         }
 
         [Fact]
+        public void AddCommonServicesSetup_Services_RegistersTheUserContextOfTheRequestFromItsClaims()
+        {
+            var services = new ServiceCollection();
+            services.AddLogging();
+            services.AddCommonServicesSetup();
+            using var provider = services.BuildServiceProvider();
+            var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(SessionField.UserId, "7"), new Claim(SessionField.DioceseId, "3")], "Bearer")) };
+            provider.GetRequiredService<IHttpContextAccessor>().HttpContext = http;
+
+            using var scope = provider.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<UserContextData>();
+
+            Assert.Equal(7, context.UserId);
+            Assert.Equal(3, context.DioceseId);
+            Assert.Equal(ServiceLifetime.Scoped, services.Single(descriptor => descriptor.ServiceType == typeof(UserContextData)).Lifetime);
+        }
+
+        [Fact]
+        public void AddCommonServicesSetup_NoRequest_RegistersAnEmptyUserContext()
+        {
+            var services = new ServiceCollection();
+            services.AddLogging();
+            services.AddCommonServicesSetup();
+            using var provider = services.BuildServiceProvider();
+            using var scope = provider.CreateScope();
+
+            Assert.Equal(0, scope.ServiceProvider.GetRequiredService<UserContextData>().UserId);
+        }
+
+        [Fact]
         public void AddSwaggerGenSetup_NullServices_ThrowsArgumentNullException()
         {
             Assert.Throws<ArgumentNullException>(() => CommonServiceExtension.AddSwaggerGenSetup(null!, SwaggerModuleDoc.ParishAcutis));

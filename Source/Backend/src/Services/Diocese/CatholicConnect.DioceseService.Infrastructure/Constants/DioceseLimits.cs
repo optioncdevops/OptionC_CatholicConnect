@@ -1,0 +1,140 @@
+namespace CatholicConnect.Diocese.Infrastructure.Constants
+{
+    /// <summary>
+    /// Field limits and formats of the sign-in forms. The lengths equal the columns of dbo.UserAccount; the password rule is the legacy
+    /// portal's rule for a new password. The frontend validator mirrors these values. The limits of this service live in the
+    /// Infrastructure project because the validators (API) and the parameter sizes of the repositories both use them, and Infrastructure
+    /// is the one project both can see.
+    /// </summary>
+    public static class AuthenticationLimits
+    {
+        /// <summary>Maximum length of an e-mail address (dbo.UserAccount.Email).</summary>
+        public const int EmailMaxLength = 255;
+
+        /// <summary>Minimum length of a password.</summary>
+        public const int PasswordMinLength = 8;
+
+        /// <summary>Maximum length of a password.</summary>
+        public const int PasswordMaxLength = 40;
+
+        /// <summary>Maximum length of a stored password hash (dbo.UserAccount.PasswordHash).</summary>
+        public const int PasswordHashMaxLength = 200;
+
+        /// <summary>A new password needs a lower-case letter, an upper-case letter, a digit and a character that is none of these.</summary>
+        public const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$";
+    }
+
+    /// <summary>
+    /// Field limits and formats of the diocese details form; the lengths equal the columns of dbo.Diocese.
+    /// </summary>
+    public static class DioceseLimits
+    {
+        /// <summary>Maximum length of the diocese name.</summary>
+        public const int NameMaxLength = 250;
+
+        /// <summary>Maximum length of the motto.</summary>
+        public const int MottoMaxLength = 50;
+
+        /// <summary>Maximum length of an address line.</summary>
+        public const int AddressMaxLength = 255;
+
+        /// <summary>Maximum length of the city.</summary>
+        public const int CityMaxLength = 50;
+
+        /// <summary>Maximum length of the zip code.</summary>
+        public const int ZipCodeMaxLength = 10;
+
+        /// <summary>Format of the zip code (the legacy rule: 5 digits, optionally followed by a dash and 4 digits).</summary>
+        public const string ZipCodePattern = @"^\d{5}(-\d{4})?$";
+
+        /// <summary>Maximum length of the e-mail address.</summary>
+        public const int EmailMaxLength = 255;
+
+        /// <summary>Maximum length of a phone number.</summary>
+        public const int PhoneMaxLength = 20;
+
+        /// <summary>A phone number holds at least 10 digits (the legacy rule); spaces, brackets, dashes and a plus sign may surround them.</summary>
+        public const string PhonePattern = @"^[+()\-\s]*(\d[+()\-\s]*){10,}$";
+
+        /// <summary>Maximum length of the fax number.</summary>
+        public const int FaxMaxLength = 15;
+
+        /// <summary>The fax number holds digits only (the legacy rule).</summary>
+        public const string FaxPattern = @"^\d+$";
+
+        /// <summary>Maximum length of the website address.</summary>
+        public const int WebsiteMaxLength = 255;
+    }
+
+    /// <summary>
+    /// Field limits and formats of the vicariate form; the lengths equal the columns of dbo.Vicariate.
+    /// </summary>
+    public static class VicariateLimits
+    {
+        /// <summary>Maximum length of the vicariate code (Id on the form).</summary>
+        public const int CodeMaxLength = 20;
+
+        /// <summary>Maximum length of the vicariate name.</summary>
+        public const int NameMaxLength = 100;
+
+        /// <summary>Maximum length of a phone number.</summary>
+        public const int PhoneMaxLength = 20;
+
+        /// <summary>Format of the mobile number (the legacy mask): (999) 999-9999.</summary>
+        public const string MobilePattern = @"^\(\d{3}\) \d{3}-\d{4}$";
+
+        /// <summary>Maximum length of the e-mail address.</summary>
+        public const int EmailMaxLength = 50;
+    }
+
+    /// <summary>
+    /// Field limits and formats of the parish and mission parish forms; the lengths equal the columns of dbo.Parish and dbo.UserAccount.
+    /// </summary>
+    public static class ParishLimits
+    {
+        /// <summary>Maximum length of the code (Id on the form).</summary>
+        public const int CodeMaxLength = 20;
+
+        /// <summary>Maximum length of the name and of the patron.</summary>
+        public const int NameMaxLength = 250;
+
+        /// <summary>Maximum length of an address line, the e-mail address, the website and the landmark.</summary>
+        public const int TextMaxLength = 255;
+
+        /// <summary>Maximum length of the city.</summary>
+        public const int CityMaxLength = 100;
+
+        /// <summary>Maximum length of the zip code.</summary>
+        public const int ZipCodeMaxLength = 10;
+
+        /// <summary>Maximum length of a phone number.</summary>
+        public const int PhoneMaxLength = 20;
+
+        /// <summary>Maximum length of the first or last name of the parish administrator.</summary>
+        public const int PersonNameMaxLength = 100;
+
+        /// <summary>A person's name holds letters, spaces, apostrophes, dots and hyphens (the legacy rule was letters only).</summary>
+        public const string PersonNamePattern = @"^[\p{L} .'-]+$";
+    }
+
+    /// <summary>
+    /// Limits of the date fields.
+    /// </summary>
+    public static class DateLimits
+    {
+        /// <summary>
+        /// How many hours a time zone can be ahead of UTC: a date the user types as "today" is accepted as long as it is not later than
+        /// the server's UTC clock plus this offset, so no user is told that today is in the future.
+        /// </summary>
+        public const int LatestUtcOffsetHours = 14;
+    }
+
+    /// <summary>
+    /// Parameter sizes that are not a field limit.
+    /// </summary>
+    public static class SqlSize
+    {
+        /// <summary>The size Dapper and SqlClient use for an nvarchar(max) parameter.</summary>
+        public const int Max = -1;
+    }
+}

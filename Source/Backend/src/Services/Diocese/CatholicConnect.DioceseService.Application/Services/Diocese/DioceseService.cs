@@ -3,9 +3,143 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
     /// <summary>
     /// Business-logic implementation of IDioceseService for the Diocese microservice.
     /// Service Responsibility:
-    /// - Owns the ResultArgs responses; inject IDioceseRepository on the one-line constructor when the first method is added.
+    /// - Owns the ResultArgs responses of the diocese details screen, the mapping of the procedure results and the logging of failures.
     /// </summary>
-    public class DioceseService: IDioceseService
+    public class DioceseService(IDioceseRepository repository, UserContextData userContext, ILogger<DioceseService> logger): IDioceseService
     {
+        #region GET Methods
+
+        /// <summary>
+        /// Returns the signed-in user's diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the diocese details form.
+        /// Request Flow: DioceseController.GetDiocese() -> DioceseService.GetDioceseAsync() -> IDioceseRepository.GetDioceseAsync().
+        /// Validation Details: The request must carry a user (UserContextData.UserId greater than 0).
+        /// Business Logic: A missing or deleted diocese answers NotFound with "No Record Found.".
+        /// Repository Interaction: Calls IDioceseRepository.GetDioceseAsync().
+        /// Response Details: Success with "Data Retrieved Successfully."; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the diocese.</returns>
+        public async Task<ResultArgs> GetDioceseAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var diocese = await repository.GetDioceseAsync();
+                    result.StatusCode = diocese is null ? ErrorCodes.NotFound : ErrorCodes.Success;
+                    result.StatusMessage = diocese is null ? ErrorMessages.NoRecordFound : ErrorMessages.DataRetrievedSuccessfully;
+                    result.ResultData = diocese;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.GetDioceseFailed, userContext.DioceseId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the lists of the diocese details form.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the people, country and state lists.
+        /// Request Flow: DioceseController.GetDioceseOptions() -> DioceseService.GetDioceseOptionsAsync() -> IDioceseRepository.GetDioceseOptionsAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Empty lists are a normal answer (a new diocese has no people yet).
+        /// Repository Interaction: Calls IDioceseRepository.GetDioceseOptionsAsync().
+        /// Response Details: Success with "Data Retrieved Successfully."; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the lists.</returns>
+        public async Task<ResultArgs> GetDioceseOptionsAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetDioceseOptionsAsync();
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.GetDioceseOptionsFailed, userContext.DioceseId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion GET Methods
+
+        #region PUT Methods
+
+        /// <summary>
+        /// Updates the signed-in user's diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the diocese details form.
+        /// Request Flow: DioceseController.UpdateDiocese() -> DioceseService.UpdateDioceseAsync() -> IDioceseRepository.UpdateDioceseAsync().
+        /// Validation Details: DioceseDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Updated is "Updated Successfully."; NotFound is "No Record Found."; an invalid person or a state outside the
+        /// country is UnprocessableEntity with its message.
+        /// Repository Interaction: Calls IDioceseRepository.UpdateDioceseAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; UnprocessableEntity; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The editable columns.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> UpdateDioceseAsync(DioceseDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var status = await repository.UpdateDioceseAsync(input);
+                    (result.StatusCode, result.StatusMessage) = status switch
+                    {
+                        DioceseUpdateStatus.Updated => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
+                        DioceseUpdateStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        DioceseUpdateStatus.InvalidPerson => (ErrorCodes.UnprocessableEntity, DioceseMessages.DiocesePersonInvalid),
+                        DioceseUpdateStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, DioceseMessages.StateNotInCountry),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.UpdateDioceseFailed, userContext.DioceseId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion PUT Methods
     }
 }
