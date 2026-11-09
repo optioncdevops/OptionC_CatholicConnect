@@ -1,6 +1,6 @@
 ---
 name: parish-backend-architecture
-description: How the Parish microservice (CatholicConnect.ParishService, port 5084, gateway prefix /parish) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Parish API; update it in the same change.
+description: How the Parish microservice (CatholicConnect.Parish, port 5084, gateway prefix /parish) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Parish API; update it in the same change.
 ---
 
 # Parish Service - Backend
@@ -24,12 +24,12 @@ The notes of **this one service**. How the whole backend works (gateway, shared 
 
 ```
 Source/Backend/src/Services/Parish/
-  CatholicConnect.ParishService.API/             host        namespace CatholicConnect.Parish.API
-  CatholicConnect.ParishService.Application/     business    namespace CatholicConnect.Parish.Application
-  CatholicConnect.ParishService.Infrastructure/  data layer  namespace CatholicConnect.Parish.Infrastructure
+  CatholicConnect.Parish.API/             host        namespace CatholicConnect.Parish.API
+  CatholicConnect.Parish.Application/     business    namespace CatholicConnect.Parish.Application
+  CatholicConnect.Parish.Infrastructure/  data layer  namespace CatholicConnect.Parish.Infrastructure
 Source/Backend/tests/Services/Parish/
-  CatholicConnect.ParishService.API.Tests/            namespace CatholicConnect.Parish.API.Tests
-  CatholicConnect.ParishService.Application.Tests/    namespace CatholicConnect.Parish.Application.Tests
+  CatholicConnect.Parish.API.Tests/            namespace CatholicConnect.Parish.API.Tests
+  CatholicConnect.Parish.Application.Tests/    namespace CatholicConnect.Parish.Application.Tests
 ```
 
 References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`; Application -> `CatholicConnect.DPCommon.Application` (the group library shared with Diocese, `src/Shared/Common/DPCommon/`, no API of its own). Never a reference to another service's project.
@@ -66,7 +66,7 @@ None yet. Add a row per action when it is built (controller, action constant, ro
 
 ```powershell
 # from Source/Backend
-dotnet run --project src/Services/Parish/CatholicConnect.ParishService.API --launch-profile http   # http://localhost:5084 (start page: /swagger or /scalar)
+dotnet run --project src/Services/Parish/CatholicConnect.Parish.API --launch-profile http   # http://localhost:5084 (start page: /swagger or /scalar)
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http                    # then http://localhost:5080/parish/swagger/docs.json
 ```
 

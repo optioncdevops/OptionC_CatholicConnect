@@ -1,6 +1,6 @@
 ---
 name: parish-acutis-backend-architecture
-description: How the Parish Acutis microservice (CatholicConnect.ParishAcutisService, port 5081, gateway prefix /parish-acutis) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Parish Acutis API; update it in the same change.
+description: How the Parish Acutis microservice (CatholicConnect.ParishAcutis, port 5081, gateway prefix /parish-acutis) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Parish Acutis API; update it in the same change.
 ---
 
 # Parish Acutis Service - Backend
@@ -24,12 +24,12 @@ The notes of **this one service**. How the whole backend works (gateway, shared 
 
 ```
 Source/Backend/src/Services/ParishAcutis/
-  CatholicConnect.ParishAcutisService.API/             host        namespace CatholicConnect.ParishAcutis.API
-  CatholicConnect.ParishAcutisService.Application/     business    namespace CatholicConnect.ParishAcutis.Application
-  CatholicConnect.ParishAcutisService.Infrastructure/  data layer  namespace CatholicConnect.ParishAcutis.Infrastructure
+  CatholicConnect.ParishAcutis.API/             host        namespace CatholicConnect.ParishAcutis.API
+  CatholicConnect.ParishAcutis.Application/     business    namespace CatholicConnect.ParishAcutis.Application
+  CatholicConnect.ParishAcutis.Infrastructure/  data layer  namespace CatholicConnect.ParishAcutis.Infrastructure
 Source/Backend/tests/Services/ParishAcutis/
-  CatholicConnect.ParishAcutisService.API.Tests/            namespace CatholicConnect.ParishAcutis.API.Tests
-  CatholicConnect.ParishAcutisService.Application.Tests/    namespace CatholicConnect.ParishAcutis.Application.Tests
+  CatholicConnect.ParishAcutis.API.Tests/            namespace CatholicConnect.ParishAcutis.API.Tests
+  CatholicConnect.ParishAcutis.Application.Tests/    namespace CatholicConnect.ParishAcutis.Application.Tests
 ```
 
 References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`. Never a reference to another service's project.
@@ -66,7 +66,7 @@ None yet. Add a row per action when it is built (controller, action constant, ro
 
 ```powershell
 # from Source/Backend
-dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.API --launch-profile http   # http://localhost:5081 (start page: /swagger or /scalar)
+dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http   # http://localhost:5081 (start page: /swagger or /scalar)
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http                    # then http://localhost:5080/parish-acutis/swagger/docs.json
 ```
 

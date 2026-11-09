@@ -12,7 +12,7 @@ Source/Backend/
   .editorconfig           code style, enforced by the build
   Directory.Build.props   analyzers on (EnforceCodeStyleInBuild)
   src/Gateway/            CatholicConnect.Gateway - YARP reverse proxy + start page + Swagger UI + Scalar API reference
-  src/Services/{Name}/    CatholicConnect.{Name}Service.API / .Application / .Infrastructure
+  src/Services/{Name}/    CatholicConnect.{Name}.API / .Application / .Infrastructure
   src/Shared/             CatholicConnect.Core (web/JWT/Swagger/FluentValidation/Serilog setup)
                           CatholicConnect.Persistence (Dapper handler for SQL Server)
                           CatholicConnect.Unified (constants, ResultArgs, AppEnvironment, helpers, mail, files)
@@ -27,12 +27,12 @@ Source/Database/          all SQL: 1.GoLiveScript (one-time) and 2.Script (numbe
 | Service | Port | Gateway prefix |
 |---|---|---|
 | CatholicConnect.Gateway | 5080 | - (`/` start page, `/swagger`, `/scalar`) |
-| CatholicConnect.ParishAcutisService | 5081 | `/parish-acutis` |
-| CatholicConnect.EventAcutisService | 5082 | `/event-acutis` |
-| CatholicConnect.DioceseService | 5083 | `/diocese` |
-| CatholicConnect.ParishService | 5084 | `/parish` |
-| CatholicConnect.EventService | 5085 | `/event` |
-| CatholicConnect.DonorService | 5086 | `/donor` |
+| CatholicConnect.ParishAcutis | 5081 | `/parish-acutis` |
+| CatholicConnect.EventAcutis | 5082 | `/event-acutis` |
+| CatholicConnect.Diocese | 5083 | `/diocese` |
+| CatholicConnect.Parish | 5084 | `/parish` |
+| CatholicConnect.Event | 5085 | `/event` |
+| CatholicConnect.Donor | 5086 | `/donor` |
 
 Requests go through the gateway: `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}`. The next free port is 5087. Keep this table, the table in the scaffold skill, the root `README.md` and `.claude/architecture/Platform/backend/SKILL.md` in step when a service is added or removed.
 
@@ -41,7 +41,7 @@ Requests go through the gateway: `http://localhost:5080/{prefix}/api/v1/{Control
 ```
 cd Source/Backend
 dotnet build CatholicConnect.slnx --no-incremental
-dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.API --launch-profile http
+dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http
 dotnet test CatholicConnect.slnx
 ```
@@ -50,7 +50,7 @@ The gateway and every service open a start page at `/` (every launch profile has
 
 ## Settings
 
-Every `appsettings.{Environment}.json` (Development, Pilot, Staging, Live) carries the SQL Server connection strings `ConnString` and `AuditLogDB`, the JWT issuer and audience, the JWT signing key, `SMTPMailConfig` and `ApplicationFilePath:Doc_BasePath`. Development uses Windows authentication on `localhost` and a generated development JWT key, so it starts without extra setup (the SQL Server itself is only needed once a repository runs a query). Pilot, Staging and Live hold `<set-locally>` / `<set-from-environment>` placeholders and the host refuses to start until the JWT key is supplied. Supply real values through user secrets or environment variables: `JWTSetting__SecurityKey`, `SMTPMailConfig__MPassword`, `SMTPMailConfig__SendMailFlag`, `ConnectionStrings__ConnString`, `ConnectionStrings__AuditLogDB`. The Diocese API project has a `UserSecretsId`: its development connection string (the team's development database) is set with `dotnet user-secrets set "ConnectionStrings:ConnString" "..." --project src/Services/Diocese/CatholicConnect.DioceseService.API`, never in a committed file. The Diocese service also issues the sign-in tokens of diocese users; `JWTSetting:AccessTokenMinutes` (default 1440) is their lifetime.
+Every `appsettings.{Environment}.json` (Development, Pilot, Staging, Live) carries the SQL Server connection strings `ConnString` and `AuditLogDB`, the JWT issuer and audience, the JWT signing key, `SMTPMailConfig` and `ApplicationFilePath:Doc_BasePath`. Development uses Windows authentication on `localhost` and a generated development JWT key, so it starts without extra setup (the SQL Server itself is only needed once a repository runs a query). Pilot, Staging and Live hold `<set-locally>` / `<set-from-environment>` placeholders and the host refuses to start until the JWT key is supplied. Supply real values through user secrets or environment variables: `JWTSetting__SecurityKey`, `SMTPMailConfig__MPassword`, `SMTPMailConfig__SendMailFlag`, `ConnectionStrings__ConnString`, `ConnectionStrings__AuditLogDB`. The Diocese API project has a `UserSecretsId`: its development connection string (the team's development database) is set with `dotnet user-secrets set "ConnectionStrings:ConnString" "..." --project src/Services/Diocese/CatholicConnect.Diocese.API`, never in a committed file. The Diocese service also issues the sign-in tokens of diocese users; `JWTSetting:AccessTokenMinutes` (default 1440) is their lifetime.
 
 ## Shared helpers (`CatholicConnect.Unified`)
 
@@ -70,8 +70,7 @@ Serilog writes to the console and to `serilogs/{Name}_.log` in each host folder 
 
 ## Tests
 
-Each service has `CatholicConnect.{Name}Service.API.Tests` and `CatholicConnect.{Name}Service.Application.Tests`; the shared code has `tests/Shared/CatholicConnect.Unified.Tests` and `CatholicConnect.Core.Tests`; the gateway has `CatholicConnect.Gateway.Tests`. A new controller, action, service or validator comes with its tests in the same change (rule 0.23 of the `backend-api-standards` skill). `dotnet test CatholicConnect.slnx` runs 913 tests: 903 for the shared code and the gateway, one in each of the six service API test projects (every controller and action has its Swagger text) and two in each of the two group-library test projects (`tests/Shared/Common`, the DI registration entry point).
-Each service has `CatholicConnect.{Name}Service.API.Tests` and `CatholicConnect.{Name}Service.Application.Tests`; the shared code has `tests/Shared/CatholicConnect.Unified.Tests` and `CatholicConnect.Core.Tests`; the gateway has `CatholicConnect.Gateway.Tests`. A new controller, action, service or validator comes with its tests in the same change (rule 0.23 of the `backend-api-standards` skill). `dotnet test CatholicConnect.slnx` runs 1,173 tests (2026-11-09): 911 for the shared code and the gateway, 257 for the Diocese service, and one in each other service API test project that checks every controller and action has its Swagger text.
+Each service has `CatholicConnect.{Name}.API.Tests` and `CatholicConnect.{Name}.Application.Tests`; the shared code has `tests/Shared/CatholicConnect.Unified.Tests` and `CatholicConnect.Core.Tests`; the gateway has `CatholicConnect.Gateway.Tests`. A new controller, action, service or validator comes with its tests in the same change (rule 0.23 of the `backend-api-standards` skill). `dotnet test CatholicConnect.slnx` runs 1,177 tests (2026-11-09): 911 for the shared code and the gateway, 257 for the Diocese service (125 API, 132 Application), two in each of the two group-library test projects (`tests/Shared/Common`, the DI registration entry point) and one in each of the other five service API test projects (every controller and action has its Swagger text).
 
 ## Adding a service
 

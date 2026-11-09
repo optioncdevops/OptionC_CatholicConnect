@@ -9,7 +9,7 @@ Apps: one per backend API under `Source/Frontend/{kebab}` (section "One app per 
 
 ## One app per API
 
-Every backend API has its **own frontend app**: the shared app code plus that API's own module, so each can be built, run and deployed on its own. There is no all-in-one app. The apps were created as copies of one another; **`parish` is the reference app** for the shared code (it has every piece, including a real module), and a new API app is created from `diocese` (a placeholder app), see the `microservice-scaffold` skill.
+Every backend API has its **own frontend app**: the shared app code plus that API's own module, so each can be built, run and deployed on its own. There is no all-in-one app. The apps were created as copies of one another; **`parish` is the reference app** for the shared code (it has every piece, including a real module), and a new API app is created from `donor` (a placeholder app; `diocese` now has real modules), see the `microservice-scaffold` skill.
 
 | App folder | API | `API_PREFIX` key | Dev port | Module of the app | Notes |
 |---|---|---|---|---|---|

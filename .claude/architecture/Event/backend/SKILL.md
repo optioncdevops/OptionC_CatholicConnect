@@ -1,6 +1,6 @@
 ---
 name: event-backend-architecture
-description: How the Event microservice (CatholicConnect.EventService, port 5085, gateway prefix /event) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Event API; update it in the same change.
+description: How the Event microservice (CatholicConnect.Event, port 5085, gateway prefix /event) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Event API; update it in the same change.
 ---
 
 # Event Service - Backend
@@ -24,12 +24,12 @@ The notes of **this one service**. How the whole backend works (gateway, shared 
 
 ```
 Source/Backend/src/Services/Event/
-  CatholicConnect.EventService.API/             host        namespace CatholicConnect.Event.API
-  CatholicConnect.EventService.Application/     business    namespace CatholicConnect.Event.Application
-  CatholicConnect.EventService.Infrastructure/  data layer  namespace CatholicConnect.Event.Infrastructure
+  CatholicConnect.Event.API/             host        namespace CatholicConnect.Event.API
+  CatholicConnect.Event.Application/     business    namespace CatholicConnect.Event.Application
+  CatholicConnect.Event.Infrastructure/  data layer  namespace CatholicConnect.Event.Infrastructure
 Source/Backend/tests/Services/Event/
-  CatholicConnect.EventService.API.Tests/            namespace CatholicConnect.Event.API.Tests
-  CatholicConnect.EventService.Application.Tests/    namespace CatholicConnect.Event.Application.Tests
+  CatholicConnect.Event.API.Tests/            namespace CatholicConnect.Event.API.Tests
+  CatholicConnect.Event.Application.Tests/    namespace CatholicConnect.Event.Application.Tests
 ```
 
 References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`; Application -> `CatholicConnect.EDCommon.Application` (the group library shared with Donor, `src/Shared/Common/EDCommon/`, no API of its own). Never a reference to another service's project.
@@ -66,7 +66,7 @@ None yet. Add a row per action when it is built (controller, action constant, ro
 
 ```powershell
 # from Source/Backend
-dotnet run --project src/Services/Event/CatholicConnect.EventService.API --launch-profile http   # http://localhost:5085 (start page: /swagger or /scalar)
+dotnet run --project src/Services/Event/CatholicConnect.Event.API --launch-profile http   # http://localhost:5085 (start page: /swagger or /scalar)
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http                    # then http://localhost:5080/event/swagger/docs.json
 ```
 

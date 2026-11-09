@@ -1,6 +1,6 @@
 # Catholic Connect
 
-A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and six services - ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor - using Dapper, stored procedures and SQL Server; every service is still an empty skeleton) and a React frontend, one app per API (`Source/Frontend/{kebab}`: Vite, TypeScript, Tailwind 4, TanStack Query and Table). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
+A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and six services - ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor - using Dapper, stored procedures and SQL Server; Diocese is being built, the other five services are still empty skeletons) and a React frontend, one app per API (`Source/Frontend/{kebab}`: Vite, TypeScript, Tailwind 4, TanStack Query and Table). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
 
 ## Layout
 
@@ -33,7 +33,7 @@ Read the skill before writing the first line and use it as the checklist; re-che
 # backend (from Source/Backend)
 dotnet build CatholicConnect.slnx --no-incremental     # 0 errors and 0 warnings (warnings fail the build)
 dotnet test CatholicConnect.slnx
-dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.API --launch-profile http
+dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http     # http://localhost:5080 (start page: pick /swagger or /scalar)
 ```
 

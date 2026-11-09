@@ -11,9 +11,9 @@ Source/
     src/
       Gateway/CatholicConnect.Gateway           YARP gateway, start page, Swagger UI and Scalar (port 5080)
       Services/{ParishAcutis,EventAcutis,Diocese,Parish,Event,Donor}/
-        CatholicConnect.{S}Service.API            host: controller, validator, appsettings
-        CatholicConnect.{S}Service.Application    business layer: contract, service, message catalog
-        CatholicConnect.{S}Service.Infrastructure data layer: repository, DTO/Result, QueryText.cs, Params.cs, StoredProcedure.cs
+        CatholicConnect.{S}.API            host: controller, validator, appsettings
+        CatholicConnect.{S}.Application    business layer: contract, service, message catalog
+        CatholicConnect.{S}.Infrastructure data layer: repository, DTO/Result, QueryText.cs, Params.cs, StoredProcedure.cs
       Shared/
         CatholicConnect.Core                      controller base, ResultArgs handling, JWT/Swagger/FluentValidation, Serilog (SQL Server sink)
         CatholicConnect.Persistence               Handlers/DapperHandler only (SqlConnection, no Entity Framework)
@@ -56,6 +56,6 @@ Repositories inject `IDapperHandler` (`CatholicConnect.Persistence.Handlers`) an
 cd Source/Backend
 dotnet build CatholicConnect.slnx
 dotnet test CatholicConnect.slnx
-dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.API --launch-profile http
+dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http   # http://localhost:5080/
 ```

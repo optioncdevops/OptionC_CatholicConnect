@@ -15,12 +15,12 @@ Conventions: paths are repo-relative; secrets are never reproduced here.
  Browser SPA (Source/Frontend, not started)
         |  http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}
         v
- CatholicConnect.Gateway (YARP :5080)  --/parish-acutis--> CatholicConnect.ParishAcutisService.API :5081
-                                       --/event-acutis-->  CatholicConnect.EventAcutisService.API  :5082
-   also serves /swagger,               --/diocese-->       CatholicConnect.DioceseService.API       :5083
-   /scalar and a start page            --/parish-->        CatholicConnect.ParishService.API        :5084
-                                       --/event-->         CatholicConnect.EventService.API         :5085
-                                       --/donor-->         CatholicConnect.DonorService.API         :5086
+ CatholicConnect.Gateway (YARP :5080)  --/parish-acutis--> CatholicConnect.ParishAcutis.API :5081
+                                       --/event-acutis-->  CatholicConnect.EventAcutis.API  :5082
+   also serves /swagger,               --/diocese-->       CatholicConnect.Diocese.API       :5083
+   /scalar and a start page            --/parish-->        CatholicConnect.Parish.API        :5084
+                                       --/event-->         CatholicConnect.Event.API         :5085
+                                       --/donor-->         CatholicConnect.Donor.API         :5086
 
  every service --Dapper (Microsoft.Data.SqlClient)--> SQL Server database "CatholicConnect"  (ConnString)
  every host    --Serilog sinks------------------------> SQL Server database "CatholicConnect_AuditLog" (AuditLogDB, optional)
@@ -60,7 +60,7 @@ The `Application` project of each member service references the library's `Appli
 
 Each service also has its own notes, `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md`: identity, endpoints, settings, tests, SQL objects and frontend pages of that service only. This note keeps what is common to all of them.
 
-Each service has three projects: `CatholicConnect.{S}Service.API` (host), `.Application` (business layer), `.Infrastructure` (data layer). **Namespaces drop the word `Service`** (`<RootNamespace>CatholicConnect.{S}.{API|Application|Infrastructure}</RootNamespace>`), so `CatholicConnect.Parish.Application.Services.Parish` holds `ParishService`.
+Each service has three projects: `CatholicConnect.{S}.API` (host), `.Application` (business layer), `.Infrastructure` (data layer). **The project name, folder, assembly and namespace are the same and contain no `Service`** (`<RootNamespace>CatholicConnect.{S}.{API|Application|Infrastructure}</RootNamespace>`; the projects were renamed from `CatholicConnect.{S}Service.*` on 2026-11-09), so `CatholicConnect.Parish.Application.Services.Parish` holds `ParishService`.
 
 | Service `{S}` | Port | Gateway prefix | Swagger doc / log name | Registrations in `AddDIServicesSetup` |
 |---|---|---|---|---|
@@ -98,8 +98,7 @@ Gateway 5080; services 5081 to 5086 as in 1.2. The next free port is **5087**. E
 
 | Path | State |
 |---|---|
-| `tests/Services/{S}/CatholicConnect.{S}Service.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The six service Application test projects are empty and each API test project holds one test, the Swagger documentation check.** `CatholicConnect.Unified.Tests` (595 tests), `CatholicConnect.Core.Tests` (223) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway; the two group-library test projects (`tests/Shared/Common/{DP,ED}Common`) hold 2 tests each (the registration entry point): 913 tests in all (2026-11-09). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
-| `tests/Services/{S}/CatholicConnect.{S}Service.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The six service Application test projects are empty and each API test project holds one test, the Swagger documentation check.** `CatholicConnect.Unified.Tests` (600 tests), `CatholicConnect.Core.Tests` (226) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway; with the Diocese tests (257) and the five Swagger-docs checks the solution runs 1,173 tests (2026-11-09). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
+| `tests/Services/{S}/CatholicConnect.{S}.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The five services other than Diocese have an empty Application test project and one API test, the Swagger documentation check; the Diocese test projects hold 257 tests (125 API, 132 Application).** `CatholicConnect.Unified.Tests` (600 tests), `CatholicConnect.Core.Tests` (226) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway; the two group-library test projects (`tests/Shared/Common/{DP,ED}Common`) hold 2 tests each (the registration entry point): 1,177 tests in all (2026-11-09). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
 
 ### 1.6 Project reference direction
 
@@ -222,13 +221,13 @@ When the first endpoint of a service is built, add its row to the endpoint table
 ```powershell
 cd Source/Backend
 dotnet build CatholicConnect.slnx --no-incremental     # must show 0 errors, 0 warnings (warnings are errors)
-dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.API --launch-profile http
+dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http
 # then: http://localhost:5080/ (start page), /swagger, /scalar, http://localhost:5080/parish-acutis/swagger/docs.json
 dotnet test CatholicConnect.slnx
 ```
 
-Launch profiles open a browser tab on the start page `/` (every profile has `"launchUrl": ""`, the key present with an empty value). A restore error that says the assets file has no target for `net10.0` means stale `obj` folders: `dotnet restore CatholicConnect.slnx --force`. A publish copies the four environment appsettings files but never `appsettings.json` or `web.config`; `FolderProfile.pubxml` (`PublishUrl` `C:\wwwroot\CatholicConnect.{S}Service.API`) is the publish profile. Visual Studio (or another IDE) watching the folder can hold directories open while files are being renamed; create files under their final names instead of renaming folders.
+Launch profiles open a browser tab on the start page `/` (every profile has `"launchUrl": ""`, the key present with an empty value). A restore error that says the assets file has no target for `net10.0` means stale `obj` folders: `dotnet restore CatholicConnect.slnx --force`. A publish copies the four environment appsettings files but never `appsettings.json` or `web.config`; `FolderProfile.pubxml` (`PublishUrl` `C:\wwwroot\CatholicConnect.{S}.API`) is the publish profile. Visual Studio (or another IDE) watching the folder can hold directories open while files are being renamed; create files under their final names instead of renaming folders.
 
 ## 6. Identifier and data rules
 

@@ -1,6 +1,6 @@
 ---
 name: event-acutis-backend-architecture
-description: How the Event Acutis microservice (CatholicConnect.EventAcutisService, port 5082, gateway prefix /event-acutis) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Event Acutis API; update it in the same change.
+description: How the Event Acutis microservice (CatholicConnect.EventAcutis, port 5082, gateway prefix /event-acutis) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Event Acutis API; update it in the same change.
 ---
 
 # Event Acutis Service - Backend
@@ -24,12 +24,12 @@ The notes of **this one service**. How the whole backend works (gateway, shared 
 
 ```
 Source/Backend/src/Services/EventAcutis/
-  CatholicConnect.EventAcutisService.API/             host        namespace CatholicConnect.EventAcutis.API
-  CatholicConnect.EventAcutisService.Application/     business    namespace CatholicConnect.EventAcutis.Application
-  CatholicConnect.EventAcutisService.Infrastructure/  data layer  namespace CatholicConnect.EventAcutis.Infrastructure
+  CatholicConnect.EventAcutis.API/             host        namespace CatholicConnect.EventAcutis.API
+  CatholicConnect.EventAcutis.Application/     business    namespace CatholicConnect.EventAcutis.Application
+  CatholicConnect.EventAcutis.Infrastructure/  data layer  namespace CatholicConnect.EventAcutis.Infrastructure
 Source/Backend/tests/Services/EventAcutis/
-  CatholicConnect.EventAcutisService.API.Tests/            namespace CatholicConnect.EventAcutis.API.Tests
-  CatholicConnect.EventAcutisService.Application.Tests/    namespace CatholicConnect.EventAcutis.Application.Tests
+  CatholicConnect.EventAcutis.API.Tests/            namespace CatholicConnect.EventAcutis.API.Tests
+  CatholicConnect.EventAcutis.Application.Tests/    namespace CatholicConnect.EventAcutis.Application.Tests
 ```
 
 References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`. Never a reference to another service's project.
@@ -66,7 +66,7 @@ None yet. Add a row per action when it is built (controller, action constant, ro
 
 ```powershell
 # from Source/Backend
-dotnet run --project src/Services/EventAcutis/CatholicConnect.EventAcutisService.API --launch-profile http   # http://localhost:5082 (start page: /swagger or /scalar)
+dotnet run --project src/Services/EventAcutis/CatholicConnect.EventAcutis.API --launch-profile http   # http://localhost:5082 (start page: /swagger or /scalar)
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http                    # then http://localhost:5080/event-acutis/swagger/docs.json
 ```
 

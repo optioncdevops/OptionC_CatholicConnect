@@ -1,6 +1,6 @@
 ---
 name: donor-backend-architecture
-description: How the Donor microservice (CatholicConnect.DonorService, port 5086, gateway prefix /donor) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Donor API; update it in the same change.
+description: How the Donor microservice (CatholicConnect.Donor, port 5086, gateway prefix /donor) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Donor API; update it in the same change.
 ---
 
 # Donor Service - Backend
@@ -24,12 +24,12 @@ The notes of **this one service**. How the whole backend works (gateway, shared 
 
 ```
 Source/Backend/src/Services/Donor/
-  CatholicConnect.DonorService.API/             host        namespace CatholicConnect.Donor.API
-  CatholicConnect.DonorService.Application/     business    namespace CatholicConnect.Donor.Application
-  CatholicConnect.DonorService.Infrastructure/  data layer  namespace CatholicConnect.Donor.Infrastructure
+  CatholicConnect.Donor.API/             host        namespace CatholicConnect.Donor.API
+  CatholicConnect.Donor.Application/     business    namespace CatholicConnect.Donor.Application
+  CatholicConnect.Donor.Infrastructure/  data layer  namespace CatholicConnect.Donor.Infrastructure
 Source/Backend/tests/Services/Donor/
-  CatholicConnect.DonorService.API.Tests/            namespace CatholicConnect.Donor.API.Tests
-  CatholicConnect.DonorService.Application.Tests/    namespace CatholicConnect.Donor.Application.Tests
+  CatholicConnect.Donor.API.Tests/            namespace CatholicConnect.Donor.API.Tests
+  CatholicConnect.Donor.Application.Tests/    namespace CatholicConnect.Donor.Application.Tests
 ```
 
 References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`; Application -> `CatholicConnect.EDCommon.Application` (the group library shared with Event, `src/Shared/Common/EDCommon/`, no API of its own). Never a reference to another service's project.
@@ -66,7 +66,7 @@ None yet. Add a row per action when it is built (controller, action constant, ro
 
 ```powershell
 # from Source/Backend
-dotnet run --project src/Services/Donor/CatholicConnect.DonorService.API --launch-profile http   # http://localhost:5086 (start page: /swagger or /scalar)
+dotnet run --project src/Services/Donor/CatholicConnect.Donor.API --launch-profile http   # http://localhost:5086 (start page: /swagger or /scalar)
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http                    # then http://localhost:5080/donor/swagger/docs.json
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: diocese-backend-architecture
-description: How the Diocese microservice (CatholicConnect.DioceseService, port 5083, gateway prefix /diocese) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Diocese API; update it in the same change.
+description: How the Diocese microservice (CatholicConnect.Diocese, port 5083, gateway prefix /diocese) is built today - projects, namespaces, feature skeleton, registrations, settings, endpoints, tests, how to run it and its open items. Read it before adding or changing anything in the Diocese API; update it in the same change.
 ---
 
 # Diocese Service - Backend
@@ -24,12 +24,12 @@ The notes of **this one service**. How the whole backend works (gateway, shared 
 
 ```
 Source/Backend/src/Services/Diocese/
-  CatholicConnect.DioceseService.API/             host        namespace CatholicConnect.Diocese.API
-  CatholicConnect.DioceseService.Application/     business    namespace CatholicConnect.Diocese.Application
-  CatholicConnect.DioceseService.Infrastructure/  data layer  namespace CatholicConnect.Diocese.Infrastructure
+  CatholicConnect.Diocese.API/             host        namespace CatholicConnect.Diocese.API
+  CatholicConnect.Diocese.Application/     business    namespace CatholicConnect.Diocese.Application
+  CatholicConnect.Diocese.Infrastructure/  data layer  namespace CatholicConnect.Diocese.Infrastructure
 Source/Backend/tests/Services/Diocese/
-  CatholicConnect.DioceseService.API.Tests/            namespace CatholicConnect.Diocese.API.Tests
-  CatholicConnect.DioceseService.Application.Tests/    namespace CatholicConnect.Diocese.Application.Tests
+  CatholicConnect.Diocese.API.Tests/            namespace CatholicConnect.Diocese.API.Tests
+  CatholicConnect.Diocese.Application.Tests/    namespace CatholicConnect.Diocese.Application.Tests
 ```
 
 References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`; Application -> `CatholicConnect.DPCommon.Application` (the group library shared with Parish, `src/Shared/Common/DPCommon/`, no API of its own). Never a reference to another service's project.
@@ -85,7 +85,7 @@ All through the gateway at `/diocese/api/v1/{Controller}/{Action}`; ids in the q
 
 `appsettings.json` (`Environment`, `Logging`, `AllowedHosts`; never published) and `appsettings.{Development,Pilot,Staging,Live}.json` (`ConnectionStrings` `ConnString` and `AuditLogDB`, `JWTSetting`, `SMTPMailConfig`, `ApplicationFilePath`). The JWT section is the same in every service (the Diocese service also signs tokens with it; `JWTSetting:AccessTokenMinutes`, default 1440, is the token lifetime). Pilot, Staging and Live hold `<set-from-environment>` until the values are supplied from the environment or user secrets. No `Cors` section (any origin, no credentials). Details: `.claude/architecture/Platform/backend/SKILL.md` section 3.
 
-**Development database.** The API project has a `UserSecretsId`; the development connection string (database `optionccom_parish` on the team's development SQL Server) is kept in the user secrets of the API project (`dotnet user-secrets set "ConnectionStrings:ConnString" "..." --project src/Services/Diocese/CatholicConnect.DioceseService.API`), never in a committed file. `AuditLogDB` still has the committed localhost default, so the audit tables fall back to file logging until it is set the same way.
+**Development database.** The API project has a `UserSecretsId`; the development connection string (database `optionccom_parish` on the team's development SQL Server) is kept in the user secrets of the API project (`dotnet user-secrets set "ConnectionStrings:ConnString" "..." --project src/Services/Diocese/CatholicConnect.Diocese.API`), never in a committed file. `AuditLogDB` still has the committed localhost default, so the audit tables fall back to file logging until it is set the same way.
 
 ## 6. Tests
 
@@ -95,7 +95,7 @@ All through the gateway at `/diocese/api/v1/{Controller}/{Action}`; ids in the q
 
 ```powershell
 # from Source/Backend
-dotnet run --project src/Services/Diocese/CatholicConnect.DioceseService.API --launch-profile http   # http://localhost:5083 (start page: /swagger or /scalar)
+dotnet run --project src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http   # http://localhost:5083 (start page: /swagger or /scalar)
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http                    # then http://localhost:5080/diocese/swagger/docs.json
 ```
 

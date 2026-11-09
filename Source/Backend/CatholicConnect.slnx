@@ -3,34 +3,34 @@
     <Project Path="src/Gateway/CatholicConnect.Gateway/CatholicConnect.Gateway.csproj" />
   </Folder>
   <Folder Name="/src/Services/ParishAcutis/">
-    <Project Path="src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.API/CatholicConnect.ParishAcutisService.API.csproj" />
-    <Project Path="src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.Application/CatholicConnect.ParishAcutisService.Application.csproj" />
-    <Project Path="src/Services/ParishAcutis/CatholicConnect.ParishAcutisService.Infrastructure/CatholicConnect.ParishAcutisService.Infrastructure.csproj" />
+    <Project Path="src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API/CatholicConnect.ParishAcutis.API.csproj" />
+    <Project Path="src/Services/ParishAcutis/CatholicConnect.ParishAcutis.Application/CatholicConnect.ParishAcutis.Application.csproj" />
+    <Project Path="src/Services/ParishAcutis/CatholicConnect.ParishAcutis.Infrastructure/CatholicConnect.ParishAcutis.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Services/EventAcutis/">
-    <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutisService.API/CatholicConnect.EventAcutisService.API.csproj" />
-    <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutisService.Application/CatholicConnect.EventAcutisService.Application.csproj" />
-    <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutisService.Infrastructure/CatholicConnect.EventAcutisService.Infrastructure.csproj" />
+    <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutis.API/CatholicConnect.EventAcutis.API.csproj" />
+    <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutis.Application/CatholicConnect.EventAcutis.Application.csproj" />
+    <Project Path="src/Services/EventAcutis/CatholicConnect.EventAcutis.Infrastructure/CatholicConnect.EventAcutis.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Services/Diocese/">
-    <Project Path="src/Services/Diocese/CatholicConnect.DioceseService.API/CatholicConnect.DioceseService.API.csproj" />
-    <Project Path="src/Services/Diocese/CatholicConnect.DioceseService.Application/CatholicConnect.DioceseService.Application.csproj" />
-    <Project Path="src/Services/Diocese/CatholicConnect.DioceseService.Infrastructure/CatholicConnect.DioceseService.Infrastructure.csproj" />
+    <Project Path="src/Services/Diocese/CatholicConnect.Diocese.API/CatholicConnect.Diocese.API.csproj" />
+    <Project Path="src/Services/Diocese/CatholicConnect.Diocese.Application/CatholicConnect.Diocese.Application.csproj" />
+    <Project Path="src/Services/Diocese/CatholicConnect.Diocese.Infrastructure/CatholicConnect.Diocese.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Services/Parish/">
-    <Project Path="src/Services/Parish/CatholicConnect.ParishService.API/CatholicConnect.ParishService.API.csproj" />
-    <Project Path="src/Services/Parish/CatholicConnect.ParishService.Application/CatholicConnect.ParishService.Application.csproj" />
-    <Project Path="src/Services/Parish/CatholicConnect.ParishService.Infrastructure/CatholicConnect.ParishService.Infrastructure.csproj" />
+    <Project Path="src/Services/Parish/CatholicConnect.Parish.API/CatholicConnect.Parish.API.csproj" />
+    <Project Path="src/Services/Parish/CatholicConnect.Parish.Application/CatholicConnect.Parish.Application.csproj" />
+    <Project Path="src/Services/Parish/CatholicConnect.Parish.Infrastructure/CatholicConnect.Parish.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Services/Event/">
-    <Project Path="src/Services/Event/CatholicConnect.EventService.API/CatholicConnect.EventService.API.csproj" />
-    <Project Path="src/Services/Event/CatholicConnect.EventService.Application/CatholicConnect.EventService.Application.csproj" />
-    <Project Path="src/Services/Event/CatholicConnect.EventService.Infrastructure/CatholicConnect.EventService.Infrastructure.csproj" />
+    <Project Path="src/Services/Event/CatholicConnect.Event.API/CatholicConnect.Event.API.csproj" />
+    <Project Path="src/Services/Event/CatholicConnect.Event.Application/CatholicConnect.Event.Application.csproj" />
+    <Project Path="src/Services/Event/CatholicConnect.Event.Infrastructure/CatholicConnect.Event.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Services/Donor/">
-    <Project Path="src/Services/Donor/CatholicConnect.DonorService.API/CatholicConnect.DonorService.API.csproj" />
-    <Project Path="src/Services/Donor/CatholicConnect.DonorService.Application/CatholicConnect.DonorService.Application.csproj" />
-    <Project Path="src/Services/Donor/CatholicConnect.DonorService.Infrastructure/CatholicConnect.DonorService.Infrastructure.csproj" />
+    <Project Path="src/Services/Donor/CatholicConnect.Donor.API/CatholicConnect.Donor.API.csproj" />
+    <Project Path="src/Services/Donor/CatholicConnect.Donor.Application/CatholicConnect.Donor.Application.csproj" />
+    <Project Path="src/Services/Donor/CatholicConnect.Donor.Infrastructure/CatholicConnect.Donor.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Shared/">
     <Project Path="src/Shared/CatholicConnect.Core/CatholicConnect.Core.csproj" />
@@ -49,28 +49,28 @@
     <Project Path="tests/Gateway/CatholicConnect.Gateway.Tests/CatholicConnect.Gateway.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Services/ParishAcutis/">
-    <Project Path="tests/Services/ParishAcutis/CatholicConnect.ParishAcutisService.API.Tests/CatholicConnect.ParishAcutisService.API.Tests.csproj" />
-    <Project Path="tests/Services/ParishAcutis/CatholicConnect.ParishAcutisService.Application.Tests/CatholicConnect.ParishAcutisService.Application.Tests.csproj" />
+    <Project Path="tests/Services/ParishAcutis/CatholicConnect.ParishAcutis.API.Tests/CatholicConnect.ParishAcutis.API.Tests.csproj" />
+    <Project Path="tests/Services/ParishAcutis/CatholicConnect.ParishAcutis.Application.Tests/CatholicConnect.ParishAcutis.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Services/EventAcutis/">
-    <Project Path="tests/Services/EventAcutis/CatholicConnect.EventAcutisService.API.Tests/CatholicConnect.EventAcutisService.API.Tests.csproj" />
-    <Project Path="tests/Services/EventAcutis/CatholicConnect.EventAcutisService.Application.Tests/CatholicConnect.EventAcutisService.Application.Tests.csproj" />
+    <Project Path="tests/Services/EventAcutis/CatholicConnect.EventAcutis.API.Tests/CatholicConnect.EventAcutis.API.Tests.csproj" />
+    <Project Path="tests/Services/EventAcutis/CatholicConnect.EventAcutis.Application.Tests/CatholicConnect.EventAcutis.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Services/Diocese/">
-    <Project Path="tests/Services/Diocese/CatholicConnect.DioceseService.API.Tests/CatholicConnect.DioceseService.API.Tests.csproj" />
-    <Project Path="tests/Services/Diocese/CatholicConnect.DioceseService.Application.Tests/CatholicConnect.DioceseService.Application.Tests.csproj" />
+    <Project Path="tests/Services/Diocese/CatholicConnect.Diocese.API.Tests/CatholicConnect.Diocese.API.Tests.csproj" />
+    <Project Path="tests/Services/Diocese/CatholicConnect.Diocese.Application.Tests/CatholicConnect.Diocese.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Services/Parish/">
-    <Project Path="tests/Services/Parish/CatholicConnect.ParishService.API.Tests/CatholicConnect.ParishService.API.Tests.csproj" />
-    <Project Path="tests/Services/Parish/CatholicConnect.ParishService.Application.Tests/CatholicConnect.ParishService.Application.Tests.csproj" />
+    <Project Path="tests/Services/Parish/CatholicConnect.Parish.API.Tests/CatholicConnect.Parish.API.Tests.csproj" />
+    <Project Path="tests/Services/Parish/CatholicConnect.Parish.Application.Tests/CatholicConnect.Parish.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Services/Event/">
-    <Project Path="tests/Services/Event/CatholicConnect.EventService.API.Tests/CatholicConnect.EventService.API.Tests.csproj" />
-    <Project Path="tests/Services/Event/CatholicConnect.EventService.Application.Tests/CatholicConnect.EventService.Application.Tests.csproj" />
+    <Project Path="tests/Services/Event/CatholicConnect.Event.API.Tests/CatholicConnect.Event.API.Tests.csproj" />
+    <Project Path="tests/Services/Event/CatholicConnect.Event.Application.Tests/CatholicConnect.Event.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Services/Donor/">
-    <Project Path="tests/Services/Donor/CatholicConnect.DonorService.API.Tests/CatholicConnect.DonorService.API.Tests.csproj" />
-    <Project Path="tests/Services/Donor/CatholicConnect.DonorService.Application.Tests/CatholicConnect.DonorService.Application.Tests.csproj" />
+    <Project Path="tests/Services/Donor/CatholicConnect.Donor.API.Tests/CatholicConnect.Donor.API.Tests.csproj" />
+    <Project Path="tests/Services/Donor/CatholicConnect.Donor.Application.Tests/CatholicConnect.Donor.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Shared/">
     <Project Path="tests/Shared/CatholicConnect.Core.Tests/CatholicConnect.Core.Tests.csproj" />

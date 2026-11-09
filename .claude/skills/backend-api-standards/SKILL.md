@@ -19,9 +19,9 @@ Example feature used throughout: **Deanery** in the **Diocese** service (referen
 | `{Feature}` | The feature being built | `Deanery` |
 | `{Procedure}` | A stored procedure of the feature, named `{Schema}.usp_{Feature}_Manage` (one procedure per feature, branching on `@ActionId`) or `{Schema}.usp_{Feature}_{Purpose}`, and listed in `StoredProcedure.cs` (rule 0.25) | `Diocese.usp_Deanery_Manage` |
 | `{Schema}` | `dbo` for an object common to all services, otherwise the schema named after the owning service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`), rule 0.25 | `Diocese` |
-| `{ApiProject}` | `CatholicConnect.{S}Service.API` (controllers, validators, DI, `Program.cs`, appsettings) | `CatholicConnect.DioceseService.API` |
-| `{AppProject}` | `CatholicConnect.{S}Service.Application` (service contracts, services, message catalog) | `CatholicConnect.DioceseService.Application` |
-| `{InfraProject}` | `CatholicConnect.{S}Service.Infrastructure` (repositories, models, `QueryText`) | `CatholicConnect.DioceseService.Infrastructure` |
+| `{ApiProject}` | `CatholicConnect.{S}.API` (controllers, validators, DI, `Program.cs`, appsettings) | `CatholicConnect.Diocese.API` |
+| `{AppProject}` | `CatholicConnect.{S}.Application` (service contracts, services, message catalog) | `CatholicConnect.Diocese.Application` |
+| `{InfraProject}` | `CatholicConnect.{S}.Infrastructure` (repositories, models, `QueryText`) | `CatholicConnect.Diocese.Infrastructure` |
 | Namespace root | `CatholicConnect.{S}.{API\|Application\|Infrastructure}`: **the word `Service` is dropped** | `CatholicConnect.Diocese.Application.Services.Deanery` |
 | Shared projects | `CatholicConnect.Unified` (constants, `ResultArgs`, `ErrorCodes`, `AppLogger`, converters, mail, files), `CatholicConnect.Persistence` (`IDapperHandler` / `DapperHandler` only), `CatholicConnect.Core` (`BaseController`, JWT, Swagger, Serilog, middleware); group libraries under `src/Shared/Common/` (`CatholicConnect.DPCommon.{Application,Infrastructure}` for Diocese + Parish, `CatholicConnect.EDCommon.{Application,Infrastructure}` for Event + Donor): no API, no controller, no port, registered in the host by `AddDPCommonSetup()` / `AddEDCommonSetup()` | |
 
@@ -43,11 +43,11 @@ Source/Backend/
     Common/DPCommon/CatholicConnect.DPCommon.{Application,Infrastructure}   shared by Diocese + Parish: DPCommonExtension.AddDPCommonSetup(), Constants/DPCommonMessageCatalog.cs, QueryText/StoredProcedure/Params.cs
     Common/EDCommon/CatholicConnect.EDCommon.{Application,Infrastructure}   shared by Event + Donor: EDCommonExtension.AddEDCommonSetup(), Constants/EDCommonMessageCatalog.cs, QueryText/StoredProcedure/Params.cs
   src/Services/{S}/
-    CatholicConnect.{S}Service.API             Program.cs, ServiceExtension.cs, GlobalUsings.cs, Constants/{S}SwaggerOperationDocs.cs, Controllers/{Feature}/, Validators/{Feature}/,
+    CatholicConnect.{S}.API             Program.cs, ServiceExtension.cs, GlobalUsings.cs, Constants/{S}SwaggerOperationDocs.cs, Controllers/{Feature}/, Validators/{Feature}/,
                                      appsettings{,.Development,.Pilot,.Staging,.Live}.json, Properties/{launchSettings.json, PublishProfiles/FolderProfile.pubxml}
-    CatholicConnect.{S}Service.Application     Constants/{S}MessageCatalog.cs, Contracts/{Feature}/I{Feature}Service.cs, Services/{Feature}/{Feature}Service.cs, GlobalUsings.cs
-    CatholicConnect.{S}Service.Infrastructure  QueryText.cs, StoredProcedure.cs, Params.cs, Interfaces/{Feature}/, Repositories/{Feature}/, Models/Input/{Feature}/, Models/Output/{Feature}/, GlobalUsings.cs
-  tests/Services/{S}/CatholicConnect.{S}Service.API.Tests, CatholicConnect.{S}Service.Application.Tests     xUnit
+    CatholicConnect.{S}.Application     Constants/{S}MessageCatalog.cs, Contracts/{Feature}/I{Feature}Service.cs, Services/{Feature}/{Feature}Service.cs, GlobalUsings.cs
+    CatholicConnect.{S}.Infrastructure  QueryText.cs, StoredProcedure.cs, Params.cs, Interfaces/{Feature}/, Repositories/{Feature}/, Models/Input/{Feature}/, Models/Output/{Feature}/, GlobalUsings.cs
+  tests/Services/{S}/CatholicConnect.{S}.API.Tests, CatholicConnect.{S}.Application.Tests     xUnit
   tests/Shared/CatholicConnect.Unified.Tests, CatholicConnect.Core.Tests, tests/Gateway/CatholicConnect.Gateway.Tests   xUnit (shared code and gateway)
   tests/Shared/Common/{DP,ED}Common/CatholicConnect.{DP,ED}Common.Application.Tests   xUnit (group libraries)
 ```
@@ -161,7 +161,7 @@ public class DeaneryImportSetting
 - When you add a setting, add its key to **every** `appsettings.{Development,Pilot,Staging,Live}.json` of each host that reads it. Never copy credentials or connection strings into code, docs or a new file; the committed settings already hold real secrets (backend note, section 7).
 
 ### 0.12 Log and error text lives in catalogs, never inline
-Each service has `Application/Constants/{S}MessageCatalog.cs` (for example `src/Services/Diocese/CatholicConnect.DioceseService.Application/Constants/DioceseMessageCatalog.cs`) with three static classes: `{S}ErrorCodes` (service-specific `StatusCode` values in addition to the shared `ErrorCodes`), `{S}Messages` (user-facing `StatusMessage` text in addition to the shared `ErrorMessages`) and `{S}LogMessages` (log templates). A further feature may add `{Feature}MessageCatalog.cs` in the same folder.
+Each service has `Application/Constants/{S}MessageCatalog.cs` (for example `src/Services/Diocese/CatholicConnect.Diocese.Application/Constants/DioceseMessageCatalog.cs`) with three static classes: `{S}ErrorCodes` (service-specific `StatusCode` values in addition to the shared `ErrorCodes`), `{S}Messages` (user-facing `StatusMessage` text in addition to the shared `ErrorMessages`) and `{S}LogMessages` (log templates). A further feature may add `{Feature}MessageCatalog.cs` in the same folder.
 
 **Which catalog gets a constant:** put it in `CatholicConnect.Unified/MessageCatalog.cs` **only** when the code that uses it is shared by all (or several) services: an `ErrorCodes` / `ErrorMessages` value every service returns, or the log templates of a helper that itself lives in `CatholicConnect.Unified` (`SmtpLogMessages` for the mail service, `HttpClientLogMessages` for `HttpBearerTokenCache`). Anything that one service (or one of its features) uses goes in **that service's own** `{S}MessageCatalog.cs`, even when another service may one day need something similar: move it to Unified in a separate change when the second service actually uses it, and then delete the copy. Never add a constant to Unified "in case". Log with `AppLogger`, never with the `ILogger.LogX` extension methods (CA1848, CA2253 and CA2254 are errors): named placeholders only, the number of arguments equals the number of placeholders (0 to 6), `null` as the exception when there is none. This includes warnings and the text of `throw new ...Exception(...)`.
 ```csharp
@@ -340,9 +340,9 @@ Whenever a change adds a **controller, a controller action, a service class or a
 
 | Code | Test project | Test file |
 |---|---|---|
-| `{ApiProject}/Controllers/{Feature}/{Feature}Controller.cs` | `CatholicConnect.{S}Service.API.Tests` | `Controllers/{Feature}/{Feature}ControllerTests.cs` |
-| `{ApiProject}/Validators/{Feature}/{Dto}Validator.cs` | `CatholicConnect.{S}Service.API.Tests` | `Validators/{Feature}/{Dto}ValidatorTests.cs` |
-| `{AppProject}/Services/{Feature}/{Feature}Service.cs` | `CatholicConnect.{S}Service.Application.Tests` | `Services/{Feature}/{Feature}ServiceTests.cs` |
+| `{ApiProject}/Controllers/{Feature}/{Feature}Controller.cs` | `CatholicConnect.{S}.API.Tests` | `Controllers/{Feature}/{Feature}ControllerTests.cs` |
+| `{ApiProject}/Validators/{Feature}/{Dto}Validator.cs` | `CatholicConnect.{S}.API.Tests` | `Validators/{Feature}/{Dto}ValidatorTests.cs` |
+| `{AppProject}/Services/{Feature}/{Feature}Service.cs` | `CatholicConnect.{S}.Application.Tests` | `Services/{Feature}/{Feature}ServiceTests.cs` |
 | a shared helper added to `CatholicConnect.Unified` / `CatholicConnect.Core` | `tests/Shared/CatholicConnect.Unified.Tests` or `tests/Shared/CatholicConnect.Core.Tests` (they exist; a new `tests/Shared/CatholicConnect.{Project}.Tests` project for another shared project) | `{Class}Tests.cs` |
 | a gateway change (`CatholicConnect.Gateway`) | `tests/Gateway/CatholicConnect.Gateway.Tests` | `{Class}Tests.cs` |
 
@@ -495,7 +495,7 @@ A page must open fast. Before a query, a procedure or a list endpoint is done:
 | Global usings | each project | `GlobalUsings.cs` |
 | Action names | `CatholicConnect.Unified` | `ApiActionName.cs` (nested class per service) |
 | Swagger / log name | `CatholicConnect.Unified` | `Constant.cs` (`SwaggerModuleDoc.{S}`, `LogName.{S}`) |
-| Tests | `tests/Services/{S}` | `CatholicConnect.{S}Service.API.Tests` (`Controllers/{Feature}/`, `Validators/{Feature}/`), `CatholicConnect.{S}Service.Application.Tests` (`Services/{Feature}/`), created with the code (rule 0.23) |
+| Tests | `tests/Services/{S}` | `CatholicConnect.{S}.API.Tests` (`Controllers/{Feature}/`, `Validators/{Feature}/`), `CatholicConnect.{S}.Application.Tests` (`Services/{Feature}/`), created with the code (rule 0.23) |
 | SQL script | `Source/Database` (not a backend project) | `2.Script/{NNN}_{Schema}_{Topic}.sql` where `{Schema}` is `dbo` or the owning service (tables, views, functions, procedures, seed rows), numbered across the whole database, idempotent, never edited once applied; one-time go-live scripts in `1.GoLiveScript/` (rules 0.24, 0.25) |
 
 URL shape: `api/v1/{Controller}/{Action}`, through the gateway `http://localhost:5080/{kebab}/api/v1/{Controller}/{Action}` (for example `GET /diocese/api/v1/Deanery/GetDeaneries`). Parameters that are not complex types bind from the **query string**; there are no `{id}` route segments.
@@ -1261,14 +1261,14 @@ JSON envelope returned by `BaseController.ApiResultArgs`:
 
 ## 17. TESTS
 
-Each service has `CatholicConnect.{S}Service.API.Tests` and `CatholicConnect.{S}Service.Application.Tests` (xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, xunit.runner.visualstudio 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, a project reference to the project under test); the gateway has `CatholicConnect.Gateway.Tests` and the shared code has `tests/Shared/CatholicConnect.Unified.Tests` and `tests/Shared/CatholicConnect.Core.Tests`. **The nine service API test projects hold one test each, the Swagger documentation check of rule 0.22, and the nine Application test projects hold none** (every service is still a skeleton); the shared and gateway projects hold 867 tests (Unified 577, Core 205, Gateway 85; `CatholicConnect.Persistence` has none because `DapperHandler` needs a database). No mocking library is referenced: until one is agreed, use hand-written fakes of the repository interface. **Tests are written together with the code they test (rule 0.23)** and the folders inside a test project mirror the source project:
+Each service has `CatholicConnect.{S}.API.Tests` and `CatholicConnect.{S}.Application.Tests` (xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, xunit.runner.visualstudio 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, a project reference to the project under test); the gateway has `CatholicConnect.Gateway.Tests` and the shared code has `tests/Shared/CatholicConnect.Unified.Tests` and `tests/Shared/CatholicConnect.Core.Tests`. **The five services other than Diocese have one API test, the Swagger documentation check of rule 0.22, and an empty Application test project** (they are still skeletons); the Diocese projects hold 257 tests (125 API, 132 Application) and the group libraries 2 each; the shared and gateway projects hold 911 tests (Unified 600, Core 226, Gateway 85; `CatholicConnect.Persistence` has none because `DapperHandler` needs a database). No mocking library is referenced: until one is agreed, use hand-written fakes of the repository interface. **Tests are written together with the code they test (rule 0.23)** and the folders inside a test project mirror the source project:
 ```
 tests/Services/{S}/
-  CatholicConnect.{S}Service.API.Tests/
+  CatholicConnect.{S}.API.Tests/
     Controllers/{S}/{S}ControllerSwaggerDocsTests.cs      (exists in every service; rule 0.22)
     Controllers/{Feature}/{Feature}ControllerTests.cs
     Validators/{Feature}/{Dto}ValidatorTests.cs
-  CatholicConnect.{S}Service.Application.Tests/
+  CatholicConnect.{S}.Application.Tests/
     Services/{Feature}/{Feature}ServiceTests.cs
 tests/Gateway/CatholicConnect.Gateway.Tests/{Class}Tests.cs
 ```
@@ -1285,12 +1285,12 @@ The same rules apply to every service; only the names change. A new service is c
 
 | `{S}` | Port | Gateway prefix | API / Application / Infrastructure projects |
 |---|---|---|---|
-| `ParishAcutis` | 5081 | `/parish-acutis` | `CatholicConnect.ParishAcutisService.{API,Application,Infrastructure}` |
-| `EventAcutis` | 5082 | `/event-acutis` | `CatholicConnect.EventAcutisService.*` |
-| `Diocese` | 5083 | `/diocese` | `CatholicConnect.DioceseService.*` |
-| `Parish` | 5084 | `/parish` | `CatholicConnect.ParishService.*` |
-| `Event` | 5085 | `/event` | `CatholicConnect.EventService.*` |
-| `Donor` | 5086 | `/donor` | `CatholicConnect.DonorService.*` |
+| `ParishAcutis` | 5081 | `/parish-acutis` | `CatholicConnect.ParishAcutis.{API,Application,Infrastructure}` |
+| `EventAcutis` | 5082 | `/event-acutis` | `CatholicConnect.EventAcutis.*` |
+| `Diocese` | 5083 | `/diocese` | `CatholicConnect.Diocese.*` |
+| `Parish` | 5084 | `/parish` | `CatholicConnect.Parish.*` |
+| `Event` | 5085 | `/event` | `CatholicConnect.Event.*` |
+| `Donor` | 5086 | `/donor` | `CatholicConnect.Donor.*` |
 
 Each API host has `Program.cs`, `ServiceExtension.cs`, `GlobalUsings.cs`, `Constants/`, `Controllers/{Feature}/`, `Validators/{Feature}/`, `appsettings.json` + four environment files, `Properties/launchSettings.json` and `Properties/PublishProfiles/FolderProfile.pubxml`. Shared code lives in `CatholicConnect.Unified`, `CatholicConnect.Persistence` and `CatholicConnect.Core`.
 
@@ -1306,7 +1306,7 @@ Each API host has `Program.cs`, `ServiceExtension.cs`, `GlobalUsings.cs`, `Const
 | Result envelope | `ResultArgs` in `CatholicConnect.Unified`; one `{S}MessageCatalog.cs` per service (`{S}ErrorCodes`, `{S}Messages`, `{S}LogMessages`); `CatholicConnect.Unified/MessageCatalog.cs` only for code used by all services (rule 0.12); the API writes every user-visible message and the frontend shows it unchanged in a toast titled with the page name (rule 0.27) |
 | DTO shape | base DTO / Result classes hold shared columns once and derived classes inherit the narrowest base that has the columns they need (rule 0.26); every list query inherits `PagedQueryDTO` and answers `PagedResult<T>` |
 | Query performance | every list is paged, sorted and searched on the server in SQL with the total count in the same call; SARGable predicates, typed parameters, set-based code, indexes created with the table, execution plan checked on realistic volume before a procedure is done (rule 0.28) |
-| Names | `{S}Service.Application`, `Contracts/`, `Services/`, `Repositories/`, `GlobalUsings.cs`, feature folders; **namespaces drop the word `Service`** |
+| Names | `{S}.Application`, `Contracts/`, `Services/`, `Repositories/`, `GlobalUsings.cs`, feature folders; **project name, folder and namespace are the same and carry no `Service`** (`CatholicConnect.Diocese.Application`, not `...DioceseService.Application`) |
 | Shared projects | `CatholicConnect.Core`, `CatholicConnect.Unified`, `CatholicConnect.Persistence`, and the group libraries `CatholicConnect.DPCommon` (Diocese, Parish) and `CatholicConnect.EDCommon` (Event, Donor) under `src/Shared/Common/`: Application and Infrastructure projects only, compiled into the hosts and registered through DI (`AddDPCommonSetup()`, `AddEDCommonSetup()`), never run on their own; the SQL schema of their objects is an open item (`Platform/database` section 5) |
 | Ports | gateway 5080, services 5081 to 5086 |
 | File header | none: a file starts with `namespace` (rule 0.1) |
@@ -1326,11 +1326,11 @@ Each API host has `Program.cs`, `ServiceExtension.cs`, `GlobalUsings.cs`, `Const
 
 Checked 2026-10-24. The rules above describe the target; these places still differ. Leave them alone unless you are already changing that class, and never copy them into new code. When you fix one, delete its line here in the same change.
 
-- **Build state:** `dotnet build CatholicConnect.slnx --no-incremental` gives 0 errors and 0 warnings with `TreatWarningsAsErrors` on and no `warning` or `suggestion` severity left in `.editorconfig` (rule 0.16; `CA1716` is off because a service is called `Event`), and `dotnet test CatholicConnect.slnx` passes 1,173 tests (2026-11-09). The Diocese service has its first features with their controller, validator, security and service tests (257); the other five service Application test projects contain no test and their API test projects only the Swagger documentation check (section 17).
+- **Build state:** `dotnet build CatholicConnect.slnx --no-incremental` gives 0 errors and 0 warnings with `TreatWarningsAsErrors` on and no `warning` or `suggestion` severity left in `.editorconfig` (rule 0.16; `CA1716` is off because a service is called `Event`), and `dotnet test CatholicConnect.slnx` passes 1,177 tests (2026-11-09). The Diocese service has its first features with their controller, validator, security and service tests (257); the other five service Application test projects contain no test and their API test projects only the Swagger documentation check (section 17).
 - **Private methods (rule 0.17):** inherited shared and gateway code still has private method declarations: `CatholicConnect.Unified` (`AppLogger`, `SmtpMailService`, `FileHandlerService`, `HttpBearerTokenCache`, `AppEnvironment`, `CommonMethods`, `HashEncryption`, `ConversionHelper`, `MailContents`), `CatholicConnect.Core` (`BaseController.GetResponseByStatusCode`, `CommonServiceExtension`, `SerilogExtension`, `GlobalExceptionHandlerMiddleware`'s source-generated log method), `CatholicConnect.Persistence` (`DapperHandler`) and the gateway (`GatewayDocsCatalog`, `GatewayServiceCatalog`, `GatewaySwaggerUi`). The six service projects have none. The shared `private const` values (`HashEncryption` sizes, `CommonMethods` character sets, `SmtpMailService.MaximumAttempts`, `FileHandlerService.BufferSize`, the gateway TTLs) stay with the same code. The exception texts of the shared and gateway code are in catalogs since 2026-10-24 (`ExceptionMessages` in `CatholicConnect.Unified/MessageCatalog.cs`, `GatewayMessages` in the gateway); the file-by-file removal of the private methods is held back because moving security-relevant code (`FileHandlerService`, `HashEncryption`) is only safe with its tests, which now exist, and because inlining a helper that several public methods call would duplicate it (decision of the owner needed: rule 0.17 or its scope for shared infrastructure).
 - **`ConversionHelper`** is forgiving: `ToInt32`, `ToDecimal`, `ToBoolean`, `ToDateTime` and similar turn an unparsable value into a default. Do not use them to judge user input (rule 0.19.5).
 - **`UserContextData`** is filled per request from the token claims (`UserContextData.FromClaims`, registered by `AddCommonServicesSetup`) and the Diocese service issues tokens and checks its menu rights on the server; the five other services have no `[Authorize]` yet because they have no endpoint (rules 0.9, 0.21).
 - **`Doc_BasePath`:** each service has its own development folder `D:\CatholicConnectData\{S}\` in `appsettings.Development.json`, and an empty value in Pilot, Staging and Live (the file service throws until the real folder of that service is provided, rule 0.18). Create the folders or change the path before the first upload feature.
 - **Committed secrets:** no password is committed (SMTP and database passwords are `<set-locally>`, Pilot, Staging and Live JWT keys are `<set-from-environment>`); the Development JWT key is a generated development default that protects nothing. Do not add more.
 - **`StyleCop.Analyzers` is not referenced**, so the `SA*` severities in `.editorconfig` do nothing (rules 0.7, 0.16).
-- **Skeleton services carry no members:** `ApiActionName.{S}`, `QueryText`, the message catalogs, the validators and the DTOs are empty; the first feature of each service fills them following this file.
+- **The five services other than Diocese carry no members:** `ApiActionName.{S}`, `QueryText`, the message catalogs, the validators and the DTOs are empty; the first feature of each service fills them following this file.
