@@ -5,7 +5,7 @@ description: How the Catholic Connect SQL Server data layer is set up today and 
 
 # Catholic Connect Database Reference
 
-Reference for the SQL Server data layer as the code stands. **There is no business schema yet**: no tables, no stored procedures, no seed data; the only script is `001_dbo_Schemas.sql` (the six service schemas, not applied yet). This note records the plumbing that exists, the rules to follow when the schema is created and the decisions still open. How the services call the database is in `.claude/architecture/Platform/backend/SKILL.md`. **There is no Entity Framework in this solution**: no DbContext, no entities, no migrations, no scaffold; every access is Dapper through `IDapperHandler`.
+Reference for the SQL Server data layer as the code stands. **The business schema has started with the Diocese Portal migration**: scripts 001 to 018 (schemas, the shared `dbo` master tables including parishes, the Diocese menu and rights, the Diocese procedures) are applied to the development database `optionccom_parish` (2026-11-09); Pilot, Staging and Live have none yet. This note records the plumbing that exists, the rules to follow when the schema is created and the decisions still open. How the services call the database is in `.claude/architecture/Platform/backend/SKILL.md`. **There is no Entity Framework in this solution**: no DbContext, no entities, no migrations, no scaffold; every access is Dapper through `IDapperHandler`.
 
 ## 1. Databases
 
@@ -20,7 +20,7 @@ Reference for the SQL Server data layer as the code stands. **There is no busine
 
 ## 2. Schemas, tables and stored procedures
 
-No schema is defined yet. **All SQL lives in `Source/Database/`, in two folders** (rules in `Source/Database/README.md`): `2.Script/` holds every schema, table, index, constraint, view, function, stored procedure and seed row as numbered, re-runnable T-SQL scripts `{NNN}_{Schema}_{Topic}.sql` (one sequence for the whole database `CatholicConnect`, applied in number order, never edited once applied; a procedure change is a new script with `CREATE OR ALTER PROCEDURE`), with the script index in `2.Script/README.md`; `1.GoLiveScript/` holds one-time, destructive go-live scripts. When the first tables and procedures are created, record here, per schema: the tables, keys, foreign keys, the procedures that touch them, and the script that holds the current definition.
+**All SQL lives in `Source/Database/`, in two folders** (rules in `Source/Database/README.md`): `2.Script/` holds every schema, table, index, constraint, view, function, stored procedure and seed row as numbered, re-runnable T-SQL scripts `{NNN}_{Schema}_{Topic}.sql` (one sequence for the whole database `CatholicConnect`, applied in number order, never edited once applied; a procedure change is a new script with `CREATE OR ALTER PROCEDURE`), with the script index in `2.Script/README.md`; `1.GoLiveScript/` holds one-time, destructive go-live scripts. When the first tables and procedures are created, record here, per schema: the tables, keys, foreign keys, the procedures that touch them, and the script that holds the current definition.
 
 ### 2.0 Schema index (keep in step with the service notes)
 
@@ -30,11 +30,11 @@ One row per schema. The tables, procedures and columns of a service are section 
 |---|---|---|---|---|
 | `ParishAcutis` | `../../ParishAcutis/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
 | `EventAcutis` | `../../EventAcutis/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
-| `Diocese` | `../../Diocese/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `Diocese` | `../../Diocese/database/SKILL.md` | 4 | 9 | `007_Diocese_Setting.sql`, `008_Diocese_ModuleFeature.sql`, `009_Diocese_Authentication.sql`, `010_Diocese_DioceseProfile.sql`, `011_Diocese_Vicariate.sql`, `014_Diocese_Authentication_PortalAccess.sql`, `015_Diocese_Vicariate_InUse.sql` (new versions of earlier procedures), `016_Diocese_Parish.sql`, `017_Diocese_MissionParish.sql` |
 | `Parish` | `../../Parish/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
 | `Event` | `../../Event/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
 | `Donor` | `../../Donor/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
-| `dbo` (common) | this note | 0 | 0 | `001_dbo_Schemas.sql` creates the other schemas |
+| `dbo` (common) | this note | 9 | 0 | `001_dbo_Schemas.sql` (schemas), `002_dbo_Reference.sql` (`Country`, `State`), `003_dbo_Diocese.sql`, `004_dbo_Role.sql`, `005_dbo_UserAccount.sql` (`UserAccount`, `UserRole`), `006_dbo_Vicariate.sql`, `012_dbo_UserAccount_PortalAccess.sql` (columns), `013_dbo_Parish.sql` (`Parish`, `ParishClergy`), `018_dbo_Parish_FilteredIndexes.sql`; go-live `1.GoLiveScript/001_dbo_FirstDioceseAdministrator.sql` |
 
 ### 2.1 Tables created by the logger (the only tables that exist by code)
 
@@ -83,6 +83,8 @@ Up to 4 tables per service, 24 in total once the six services have started again
 
 1. **Key types.** `UserContextData.UserId` is an `int` today; nothing else is decided. Pick one rule (`int`/`bigint` IDENTITY, or `uniqueidentifier`) and apply it to tables, procedures, Result/DTO types and JWT claims. Business reference numbers must be generated by the server in one place, never by the client.
 2. **Schemas: decided** (section 3.1): `dbo` for objects common to all services, otherwise the schema named after the owning service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`). Still to decide: which objects are common (shared reference data, audit and utility objects), and the schema of the objects of the group libraries `DPCommon` (Diocese, Parish) and `EDCommon` (Event, Donor): they are common to two services only, so neither `dbo` nor a service schema fits as written; settle it (and update rule 0.25) before the first object of a group library.
+1. **Key types: decided** (decision D5 of `Doc/Migration/DiocesePortal/README.md`): `int IDENTITY` (the legacy keys are `int`, `UserContextData.UserId` is `int`); reference lists seeded from the legacy database keep their legacy ids. Business reference numbers must be generated by the server in one place, never by the client.
+2. **Schemas: decided** (section 3.1): `dbo` for objects common to all services, otherwise the schema named after the owning service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`). Still to decide: which objects are common (shared reference data, audit and utility objects).
 3. **Soft delete, audit columns and concurrency.** Choose the common columns (`CreatedAt`, `CreatedBy`, `UpdatedAt`, `UpdatedBy`, `IsDeleted`, a `rowversion` column) once. Column naming: PascalCase, matching the Result properties.
 4. **Money and dates.** `decimal(18,2)` with an explicit currency column when money exists; never floating point. Dates: `datetime2` in UTC, deadlines evaluated on the server clock.
 5. **Who owns which table**: write the owner service next to each table in section 2 and let other services read it only through the owner's API, or accept shared-database coupling consciously.

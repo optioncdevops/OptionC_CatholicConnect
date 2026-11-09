@@ -1,0 +1,141 @@
+namespace CatholicConnect.Diocese.Application.Tests.Services
+{
+    /// <summary>
+    /// Hand-written fake of IParishRepository: answers with the values a test sets and records the password hash it received.
+    /// </summary>
+    public sealed class FakeParishRepository: IParishRepository
+    {
+        /// <summary>Gets or sets the parish answered by GetParishByIdAsync.</summary>
+        public ParishDetailResult? Parish { get; set; }
+
+        /// <summary>Gets or sets the value answered by AddParishAsync (new id or negative status).</summary>
+        public int AddResult { get; set; } = 1;
+
+        /// <summary>Gets or sets the status answered by UpdateParishAsync and DeleteParishAsync.</summary>
+        public ParishSaveStatus Status { get; set; } = ParishSaveStatus.Done;
+
+        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Gets the password hash of the last add or update.</summary>
+        public string? ReceivedHash { get; private set; }
+
+        /// <summary>Returns an empty page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>An empty page.</returns>
+        public Task<PagedResult<ParishBaseResult>> GetParishListAsync(ParishQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<ParishBaseResult> { PageNumber = query.PageNumber, PageSize = query.PageSize });
+        }
+
+        /// <summary>Returns the configured parish.</summary>
+        /// <param name="id">Ignored.</param>
+        /// <returns>The configured parish.</returns>
+        public Task<ParishDetailResult?> GetParishByIdAsync(int id)
+        {
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Parish);
+        }
+
+        /// <summary>Returns empty lists.</summary>
+        /// <returns>Empty lists.</returns>
+        public Task<ParishOptionsResult> GetParishOptionsAsync()
+        {
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new ParishOptionsResult());
+        }
+
+        /// <summary>Records the hash and returns the configured add result.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <param name="adminPasswordHash">The hash.</param>
+        /// <returns>The configured add result.</returns>
+        public Task<int> AddParishAsync(ParishDTO input, string adminPasswordHash)
+        {
+            ReceivedHash = adminPasswordHash;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
+        }
+
+        /// <summary>Records the hash and returns the configured status.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <param name="adminPasswordHash">The hash or null.</param>
+        /// <returns>The configured status.</returns>
+        public Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input, string? adminPasswordHash)
+        {
+            ReceivedHash = adminPasswordHash;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
+        }
+
+        /// <summary>Returns the configured status.</summary>
+        /// <param name="id">Ignored.</param>
+        /// <returns>The configured status.</returns>
+        public Task<ParishSaveStatus> DeleteParishAsync(int id)
+        {
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
+        }
+    }
+
+    /// <summary>
+    /// Hand-written fake of IMissionParishRepository.
+    /// </summary>
+    public sealed class FakeMissionParishRepository: IMissionParishRepository
+    {
+        /// <summary>Gets or sets the mission parish answered by GetMissionParishByIdAsync.</summary>
+        public MissionParishResult? MissionParish { get; set; }
+
+        /// <summary>Gets or sets the value answered by AddMissionParishAsync.</summary>
+        public int AddResult { get; set; } = 1;
+
+        /// <summary>Gets or sets the status answered by UpdateMissionParishAsync and DeleteMissionParishAsync.</summary>
+        public ParishSaveStatus Status { get; set; } = ParishSaveStatus.Done;
+
+        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Returns an empty page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>An empty page.</returns>
+        public Task<PagedResult<MissionParishBaseResult>> GetMissionParishListAsync(MissionParishQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<MissionParishBaseResult> { PageNumber = query.PageNumber, PageSize = query.PageSize });
+        }
+
+        /// <summary>Returns the configured mission parish.</summary>
+        /// <param name="id">Ignored.</param>
+        /// <returns>The configured mission parish.</returns>
+        public Task<MissionParishResult?> GetMissionParishByIdAsync(int id)
+        {
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(MissionParish);
+        }
+
+        /// <summary>Returns empty lists.</summary>
+        /// <returns>Empty lists.</returns>
+        public Task<MissionParishOptionsResult> GetMissionParishOptionsAsync()
+        {
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new MissionParishOptionsResult());
+        }
+
+        /// <summary>Returns the configured add result.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>The configured add result.</returns>
+        public Task<int> AddMissionParishAsync(MissionParishDTO input)
+        {
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
+        }
+
+        /// <summary>Returns the configured status.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>The configured status.</returns>
+        public Task<ParishSaveStatus> UpdateMissionParishAsync(MissionParishUpdateDTO input)
+        {
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
+        }
+
+        /// <summary>Returns the configured status.</summary>
+        /// <param name="id">Ignored.</param>
+        /// <returns>The configured status.</returns>
+        public Task<ParishSaveStatus> DeleteMissionParishAsync(int id)
+        {
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
+        }
+    }
+}

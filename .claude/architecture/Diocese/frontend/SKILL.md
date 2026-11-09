@@ -21,22 +21,25 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 
 | Piece | State |
 |---|---|
-| `src/app` | the shared code, identical to the other apps (components, config, `httpClient`, `unwrapEnvelope`, stores, hooks, utilities, router) |
-| `modules/authentication` | login page (prototype sign-in in mock mode only: the backend does not issue tokens yet) |
-| `modules/dashboard` | `DashboardPage` with an empty state: no figures until the API has endpoints |
-| `modules/placeholder` | one route `/diocese` with `ComingSoonPage` (title `appConfig.moduleTitle` = "Diocese"); replace it with the real module |
-| `modules/components-showcase` | `/components`, the component library demo (fictional rows from `mocks/showcase.ts`, no API) |
-| Sidebar (`app/components/layout/nav.ts`) | Dashboard, Diocese, Components |
-| `app/services` | only `authService.ts`; **no service for this API yet** |
-| `mocks` | `messages.ts` (the backend's own texts, so a mock answers like the API, F-11), `auth.ts` (prototype sign-in), `showcase.ts` (demo rows); `app/types` is empty (`.gitkeep`) |
+| `src/app` | the shared code, identical to the other apps (components, config, `httpClient`, `unwrapEnvelope`, stores, hooks, utilities, router); `app.config.ts` sets `authApi: 'diocese'`, so the sign-in calls `Authentication/SignIn` of the Diocese API when `VITE_DATA_SOURCE=api` |
+| `modules/authentication` | login page (shared); in API mode it stores the token, the user, the roles and the menu of the role |
+| `modules/dashboard` | `DashboardPage` with an empty state (the dashboard is phase 6) |
+| `modules/diocese` | `/diocese` Diocese Details: edit-only form of the user's own diocese (Basic Information, Address Details with the state list filtered by the country, History and Notes tabs); Save shown only with Read/Write; hooks `useDiocese.ts`, `schema.ts` (+ test) |
+| `modules/vicariates` | `/vicariates` Vicariate Details list (server paging, sort, search; Edit / Delete and Add only with Read/Write), `/vicariates/new` and `/vicariates/:id/edit` (the Id field is hidden when the diocese generates ids, read-only on edit; the edit page lists the vicariate's parishes, bound on the server, through `parishes/components/VicariateParishGrid`); hooks `useVicariates.ts`, `schema.ts` (+ test) |
+| `modules/parishes` | `/parishes` Parish Details list (server paging, sort, search; View for every reader, Edit / Delete and Add only with Read/Write), `/parishes/:id` Parish Profile (details, pastor and clergy, administrator login without a password, address, history, mission parishes; one call), `/parishes/new` and `/parishes/:id/edit` (Basic Information with the pastor and associate / assistant pastors on an add only, Contact Details with the state list filtered by the country, User Account of the parish administrator: password required on an add, optional on an edit, never shown; History / Landmark / Notes tabs; the edit page lists the mission parishes and opens Add Mission Parish with the parish chosen). Save and Cancel return to the page that opened the form (the vicariate edit page or the list). Hooks `useParishes.ts`, `usePlaceOptions.ts` (option lists and the state-of-country rule, also used by mission parishes), components `MissionParishGrid`, `VicariateParishGrid`, `schema.ts` (+ test; the place rules shared with mission parishes) |
+| `modules/mission-parishes` | `/mission-parishes` Mission Parish Details list (server paging, sort, search, Parish filter applied at once), `/mission-parishes/new` and `/mission-parishes/:id/edit` (choosing a parish no longer overwrites the address); hooks `useMissionParishes.ts`, `schema.ts` |
+| `modules/placeholder` | "Coming Soon" (titled with the menu entry) for every menu route of the later phases (`PENDING_PATHS`); remove a path when its module is built |
+| `modules/components-showcase` | `/components`, the component library demo |
+| Sidebar | the menu of the role sent by the API (`Diocese.ModuleFeature`, grouped by the shared `buildNav`); in prototype mode the static `nav.ts` (Dashboard, Diocese, Vicariate, Parish, Mission Parish, Components) |
+| `app/services` | `authService.ts` (shared), `dioceseService.ts` (`Diocese/GetDiocese`, `GetDioceseOptions`, `UpdateDiocese`), `vicariateService.ts` (`Vicariate/GetVicariates`, `GetVicariate`, `GetVicariateOptions`, `SaveVicariate`, `UpdateVicariate`, `DeleteVicariate`) + test, `parishService.ts` (`Parish/GetParishes`, `GetParish`, `GetParishOptions`, `SaveParish`, `UpdateParish`, `DeleteParish`), `missionParishService.ts` (`MissionParish/GetMissionParishes`, `GetMissionParish`, `GetMissionParishOptions`, `SaveMissionParish`, `UpdateMissionParish`, `DeleteMissionParish`), both covered by `parishService.test.ts` |
+| `app/types` | `session.ts` (shared), `diocese.ts`, `vicariate.ts`, `parish.ts`, `missionParish.ts` |
+| `mocks` | `messages.ts`, `auth.ts`, `showcase.ts` (shared), `diocese.ts` (exports the fictional countries and states), `vicariates.ts` (refuses to delete a vicariate that parishes use), `parishes.ts` (parishes and mission parishes in one store, as `dbo.Parish`; never stores a password) (fictional rows, the API's texts) |
 
-No page, hook or service calls the Diocese API yet.
+## 3. Rules this app follows
 
-## 3. When the screen is built
-
-- Replace `modules/placeholder` with a module `src/modules/{feature}/` (`routes.tsx`, `pages/`, `components/`, `hooks/`, `schema.ts`), lazy routes, pages made of shared components only; add its sidebar entry in `nav.ts` and its routes in `app/routes/index.tsx`.
-- Add `app/services/{feature}Service.ts` that calls `httpClient` through `apiPath('diocese', ...)`, unwraps `ResultArgs`, returns the API's `statusMessage` with the data for the toast (F-11), with the mock branch (`env.useMockApi`, F-9); lists are bound on the server (`PageQuery` / `PagedResult<T>`, F-14).
-- Routes and field names follow the real controller (`backend/SKILL.md` section 4), not a guess.
+- A page shows controls by the right of the role (`useFeatureAccess(route)`), but the API checks every right again; a toast is titled with the page title and shows the API's message unchanged.
+- Routes and field names follow the real controllers (`backend/SKILL.md` section 4); ids travel in the query string.
+- Lists are bound on the server (`PageQuery` / `PagedResult<T>`, F-14).
 
 ## 4. Run
 
@@ -49,9 +52,10 @@ npm run check    # typecheck + lint + tests + build, zero warnings
 
 ## 5. Open items
 
-- No screen is specified for this service yet.
-- The shared `src/app` code is copied into every app: a change to it must be made in all of them (rule F-15).
-- Every message shown comes from the API (rule F-11): when a service exists it returns `ApiResult` (`data`, `statusCode`, `statusMessage`) and the page calls `notify.result(pageTitle, result)` / `notify.failure(pageTitle, error)`.
+- The screens still to migrate are "Coming Soon" pages (`Doc/Migration/DiocesePortal/MAPPING.md`); of phase 2, General Settings and the vicariate and parish imports remain.
+- The legacy Parish Profile count tiles (institutes, families, members, councils, groups, communities), its pastor history and banner come with the modules that own that data; the parish and mission parish logo uploads come with General Settings (files under `Doc_BasePath`).
+- The legacy rich-text editor of the notes fields is a plain text area until the design system has a rich-text component.
+- The diocese, parish and mission parish logo uploads come with the General Settings screen (phase 2).
 
 ## 6. Keep this note current
 

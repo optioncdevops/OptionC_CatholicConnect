@@ -1,13 +1,23 @@
-import { Suspense } from 'react'
+import { Suspense, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router-dom'
-import { LogOut, Menu, Moon, Sun, X } from 'lucide-react'
+import { ChevronDown, LogOut, Menu, Moon, Repeat, Sun, X } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
 import { useDisclosure } from '@app/hooks/useDisclosure'
+import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
 import { useTheme } from '@app/stores/themeStore'
 import { cn } from '@app/utilities/cn'
-import { Avatar, IconButton, MenuDropdown, PageSpinner } from '@app/components/ui'
+import { Avatar, IconButton, MenuDropdown, PageSpinner, type MenuItemDef } from '@app/components/ui'
+import { notify } from '@app/components/feedback'
 import { NAV_ITEMS } from './nav'
+import { navIcon } from './navIcons'
+import { buildNav, type NavGroupNode, type NavLinkNode, type NavNode } from './navTree'
+
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+    isActive ? 'bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-200' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+  )
 
 function Brand() {
   return (
@@ -20,50 +30,99 @@ function Brand() {
   )
 }
 
-function SideNav({ onNavigate }: { onNavigate?: () => void }) {
+function SideLink({ node, nested, onNavigate }: { node: NavLinkNode; nested?: boolean; onNavigate?: () => void }) {
+  const Icon = navIcon(node.icon)
   return (
-    <nav aria-label="Main" className="flex flex-col gap-1 p-3">
-      {NAV_ITEMS.map(({ label, to, icon: Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={to === '/'}
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            cn(
-              'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-              isActive ? 'bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-200' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
-            )
-          }
-        >
-          <Icon className="size-5" aria-hidden />
-          {label}
-        </NavLink>
-      ))}
+    <NavLink to={node.to} end={node.to === '/'} onClick={onNavigate} className={(state) => cn(linkClass(state), nested && 'pl-11')}>
+      {!nested && <Icon className="size-5" aria-hidden />}
+      {node.label}
+    </NavLink>
+  )
+}
+
+function SideGroup({ node, onNavigate }: { node: NavGroupNode; onNavigate?: () => void }) {
+  const [open, setOpen] = useState(true)
+  const Icon = navIcon(node.icon)
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => { setOpen((value) => !value) }}
+        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg"
+      >
+        <Icon className="size-5" aria-hidden />
+        <span className="flex-1 text-left">{node.label}</span>
+        <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
+      </button>
+      {open && <div className="mt-1 flex flex-col gap-1">{node.children.map((child) => <SideLink key={child.key} node={child} nested onNavigate={onNavigate} />)}</div>}
+    </div>
+  )
+}
+
+/** The menu the API sent with the session (grouped, with section headers); the app's static menu when it sent none. */
+function SideNav({ onNavigate }: { onNavigate?: () => void }) {
+  const menu = useSession((state) => state.menu)
+  const nodes = useMemo<NavNode[]>(
+    () => (menu.length > 0 ? buildNav(menu) : NAV_ITEMS.map(({ label, to }) => ({ type: 'link', key: to, label, to, icon: null }))),
+    [menu],
+  )
+  const staticIcons = new Map(NAV_ITEMS.map(({ to, icon }) => [to, icon]))
+  return (
+    <nav aria-label="Main" className="flex flex-col gap-1 overflow-y-auto p-3">
+      {nodes.map((node) => {
+        if (node.type === 'header') return <p key={node.key} className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{node.label}</p>
+        if (node.type === 'group') return <SideGroup key={node.key} node={node} onNavigate={onNavigate} />
+        const StaticIcon = staticIcons.get(node.to)
+        if (menu.length === 0 && StaticIcon) {
+          return (
+            <NavLink key={node.key} to={node.to} end={node.to === '/'} onClick={onNavigate} className={linkClass}>
+              <StaticIcon className="size-5" aria-hidden />
+              {node.label}
+            </NavLink>
+          )
+        }
+        return <SideLink key={node.key} node={node} onNavigate={onNavigate} />
+      })}
     </nav>
   )
 }
 
-/** App shell: fixed sidebar on a large screen, slide-over menu on a phone, top bar with theme switch and user menu. */
+/** App shell: fixed sidebar on a large screen, slide-over menu on a phone, top bar with theme switch, role switch and user menu. */
 export function AppLayout() {
   const mobile = useDisclosure()
   const navigate = useNavigate()
   const navigation = useNavigation()
-  const { user, logout } = useSession()
+  const { user, roles, logout, login } = useSession()
   const { mode, toggle } = useTheme()
+
+  const switchRole = async (roleId: number) => {
+    try {
+      const result = await authService.switchRole(roleId)
+      login(result.data.token, result.data.user, result.data.roles, result.data.menu)
+      notify.result('Switch Role', result)
+      void navigate('/')
+    } catch (error) {
+      notify.failure('Switch Role', error)
+    }
+  }
+
+  const roleItems: MenuItemDef[] = roles
+    .filter((role) => role.roleId !== user?.roleId)
+    .map((role) => ({ key: `role-${String(role.roleId)}`, label: `Switch To ${role.roleName}`, icon: <Repeat className="size-4" />, onSelect: () => { void switchRole(role.roleId) } }))
 
   return (
     <div className="min-h-dvh lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-surface lg:block">
-        <div className="flex h-16 items-center border-b border-line px-5"><Brand /></div>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface lg:flex">
+        <div className="flex h-16 shrink-0 items-center border-b border-line px-5"><Brand /></div>
         <SideNav />
       </aside>
 
       {mobile.open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 animate-fade-in bg-black/50" onClick={mobile.onClose} aria-hidden />
-          <aside className="relative h-full w-64 animate-slide-in bg-surface shadow-pop">
-            <div className="flex h-16 items-center justify-between border-b border-line px-5">
+          <aside className="relative flex h-full w-64 animate-slide-in flex-col bg-surface shadow-pop">
+            <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
               <Brand />
               <IconButton label="Close Menu" size="sm" icon={<X className="size-4" />} onClick={mobile.onClose} />
             </div>
@@ -77,8 +136,14 @@ export function AppLayout() {
         <div className="ml-auto flex items-center gap-1">
           <IconButton label={mode === 'dark' ? 'Switch To Light Theme' : 'Switch To Dark Theme'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} />
           <MenuDropdown
-            header={user && <><p className="text-sm font-semibold text-fg">{user.name}</p><p className="text-xs text-fg-muted">{user.email}</p></>}
-            items={[{ key: 'out', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
+            header={user && (
+              <>
+                <p className="text-sm font-semibold text-fg">{user.name}</p>
+                <p className="text-xs text-fg-muted">{user.email}</p>
+                {user.dioceseName && <p className="text-xs text-fg-muted">{user.role} - {user.dioceseName}</p>}
+              </>
+            )}
+            items={[...roleItems, { key: 'out', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
             render={(props) => (
               <button type="button" aria-label="Account Menu" className="rounded-full" {...props}>
                 <Avatar name={user?.name ?? 'Guest'} size="sm" />

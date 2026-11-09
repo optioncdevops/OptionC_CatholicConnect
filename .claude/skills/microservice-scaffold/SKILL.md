@@ -274,7 +274,7 @@ Services return `ResultArgs` / `ResultArgs<T>`; controllers return `ApiResultArg
 
 ### 3.3 Authentication
 
-There is no Auth service in this solution yet. When token issuing is built (which service issues tokens is an open decision), it signs tokens with a `JwtTokenGenerator` that writes the `Constant.SessionField` claims with the shared issuer, audience and key; every other service only validates them.
+The Diocese service issues the tokens of diocese users with its `JwtTokenGenerator` (Diocese API `Security/`), which writes the `Constant.SessionField` claims with the shared issuer, audience and key; every other service only validates them, and `UserContextData` is rebuilt from the claims in every service. Which service issues the tokens of the other portals is an open decision.
 
 ---
 

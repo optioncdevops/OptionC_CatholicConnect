@@ -21,5 +21,10 @@ namespace CatholicConnect.Core
         /// Gets or sets the issuer written into and validated on tokens; validation is skipped when empty.
         /// </summary>
         public string? Issuer { get; set; }
+
+        /// <summary>
+        /// Gets or sets how many minutes an issued access token is valid; 1440 (one day, the lifetime of the legacy portal token) when not configured.
+        /// </summary>
+        public int AccessTokenMinutes { get; set; } = 1440;
     }
 }

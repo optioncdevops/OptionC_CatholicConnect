@@ -12,7 +12,7 @@ The notes of **this one service**. The databases, the script folders and the rul
 | Item | Value |
 |---|---|
 | Database | `CatholicConnect` through `ConnectionStrings:ConnString` (`IDapperHandler`, stored procedures only, no Entity Framework) |
-| Schema | `Parish` (created by `Source/Database/2.Script/001_dbo_Schemas.sql`, **not applied yet**) |
+| Schema | `Parish` (created by `Source/Database/2.Script/001_dbo_Schemas.sql`; applied to the development database on 2026-11-09, no object of this schema yet) |
 | Common objects | an object shared by all services is created in `dbo`, never in `Parish` |
 | Script names | `{NNN}_{Parish}_{Topic}.sql` in `Source/Database/2.Script/` (one flat number sequence for the whole database; never edit an applied script) |
 

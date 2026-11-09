@@ -1,1 +1,24 @@
+global using Microsoft.Extensions.Logging;
+
+global using CatholicConnect.Diocese.Application.Constants;
+global using CatholicConnect.Diocese.Application.Contracts.Authentication;
 global using CatholicConnect.Diocese.Application.Contracts.Diocese;
+global using CatholicConnect.Diocese.Application.Contracts.MissionParish;
+global using CatholicConnect.Diocese.Application.Contracts.Parish;
+global using CatholicConnect.Diocese.Application.Contracts.Vicariate;
+global using CatholicConnect.Diocese.Infrastructure.Interfaces.Authentication;
+global using CatholicConnect.Diocese.Infrastructure.Interfaces.Diocese;
+global using CatholicConnect.Diocese.Infrastructure.Interfaces.MissionParish;
+global using CatholicConnect.Diocese.Infrastructure.Interfaces.Parish;
+global using CatholicConnect.Diocese.Infrastructure.Interfaces.Vicariate;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.Authentication;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.Diocese;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.MissionParish;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.Parish;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.Vicariate;
+global using CatholicConnect.Diocese.Infrastructure.Models.Output.Authentication;
+global using CatholicConnect.Diocese.Infrastructure.Models.Output.Diocese;
+global using CatholicConnect.Diocese.Infrastructure.Models.Output.Parish;
+global using CatholicConnect.Diocese.Infrastructure.Models.Output.Vicariate;
+global using CatholicConnect.Unified;
+global using CatholicConnect.Unified.Models;

@@ -51,7 +51,7 @@ npm run check    # typecheck + lint + tests + build, zero warnings
 
 ## 6. Open items
 
-- Real Parish endpoints and token issuing (the backend does not issue tokens yet, so only mock mode can sign in).
+- Real Parish endpoints and token issuing for parish users (only the Diocese API issues tokens today; `appConfig.authApi` is null here, so only mock mode can sign in).
 - The shared `src/app` code is copied into every app: a change to it must be made in all of them (rule F-15).
 
 ## 7. Keep this note current

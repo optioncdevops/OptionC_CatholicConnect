@@ -20,10 +20,23 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IDapperHandler, DapperHandler>();
 
             // Infrastructure
+            services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<IDioceseRepository, DioceseRepository>();
+            services.AddScoped<IVicariateRepository, VicariateRepository>();
+            services.AddScoped<IParishRepository, ParishRepository>();
+            services.AddScoped<IMissionParishRepository, MissionParishRepository>();
 
             // Application
+            services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IDioceseService, DioceseService>();
+            services.AddScoped<IVicariateService, VicariateService>();
+            services.AddScoped<IParishService, ParishService>();
+            services.AddScoped<IMissionParishService, MissionParishService>();
+
+            // Security: the Diocese service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
+            services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+            services.AddScoped<FeatureAccessFilter>();
+            services.Configure<MvcOptions>(options => options.Filters.AddService<FeatureAccessFilter>());
 
             // Shared library of the Diocese and Parish services (CatholicConnect.DPCommon): its repositories and services
             services.AddDPCommonSetup();

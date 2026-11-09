@@ -16,6 +16,12 @@ namespace CatholicConnect.Core.Tests
         }
 
         [Fact]
+        public void New_Setting_TokensLastOneDayLikeTheLegacyPortal()
+        {
+            Assert.Equal(1440, new JWTSetting().AccessTokenMinutes);
+        }
+
+        [Fact]
         public void Bind_ConfigurationSection_FillsTheThreeValues()
         {
             var values = new Dictionary<string, string?>

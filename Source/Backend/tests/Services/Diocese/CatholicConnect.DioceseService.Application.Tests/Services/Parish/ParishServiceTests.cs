@@ -1,0 +1,201 @@
+namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
+{
+    /// <summary>
+    /// Tests for <see cref="ParishService"/>: every outcome of the parish screens with its status code and message, and the hashing of the
+    /// administrator password.
+    /// </summary>
+    public class ParishServiceTests
+    {
+        private readonly FakeParishRepository _repository = new();
+
+        private ParishService Service(UserContextData? user = null)
+        {
+            return new ParishService(_repository, user ?? TestUsers.SignedIn(), NullLogger<ParishService>.Instance);
+        }
+
+        [Fact]
+        public async Task GetParishListAsync_SignedIn_ReturnsThePageAsGiven()
+        {
+            var result = await Service().GetParishListAsync(new ParishQueryDTO { PageNumber = 2, PageSize = 25, VicariateId = 3 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Equal(2, Assert.IsType<PagedResult<ParishBaseResult>>(result.ResultData).PageNumber);
+        }
+
+        [Fact]
+        public async Task GetParishListAsync_NoUser_ReturnsUnAuthorized()
+        {
+            Assert.Equal(ErrorCodes.UnAuthorized, (await Service(TestUsers.Anonymous()).GetParishListAsync(new ParishQueryDTO())).StatusCode);
+        }
+
+        [Fact]
+        public async Task GetParishListAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            Assert.Equal(ErrorCodes.InternalServerError, (await Service().GetParishListAsync(new ParishQueryDTO())).StatusCode);
+        }
+
+        [Fact]
+        public async Task GetParishByIdAsync_Found_ReturnsTheDetails()
+        {
+            _repository.Parish = new ParishDetailResult();
+
+            var result = await Service().GetParishByIdAsync(4);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Same(_repository.Parish, result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetParishByIdAsync_Missing_ReturnsNotFound()
+        {
+            var result = await Service().GetParishByIdAsync(4);
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetParishByIdAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            Assert.Equal(ErrorCodes.InternalServerError, (await Service().GetParishByIdAsync(4)).StatusCode);
+        }
+
+        [Fact]
+        public async Task GetParishOptionsAsync_SignedIn_ReturnsTheLists()
+        {
+            Assert.IsType<ParishOptionsResult>((await Service().GetParishOptionsAsync()).ResultData);
+        }
+
+        [Fact]
+        public async Task GetParishOptionsAsync_NoUser_ReturnsUnAuthorized()
+        {
+            Assert.Equal(ErrorCodes.UnAuthorized, (await Service(TestUsers.Anonymous()).GetParishOptionsAsync()).StatusCode);
+        }
+
+        [Fact]
+        public async Task AddParishAsync_NewId_ReturnsCreatedAndStoresOnlyAHashOfThePassword()
+        {
+            _repository.AddResult = 12;
+
+            var result = await Service().AddParishAsync(new ParishDTO { AdminPassword = "Adm1n!Password" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+            Assert.Equal(12, result.ResultData);
+            Assert.NotEqual("Adm1n!Password", _repository.ReceivedHash);
+            Assert.True(HashEncryption.VerifyPassword(_repository.ReceivedHash!, "Adm1n!Password"));
+        }
+
+        [Theory]
+        [InlineData(ParishSaveStatus.CodeExists, ErrorCodes.Conflict, DioceseMessages.ParishCodeExists)]
+        [InlineData(ParishSaveStatus.EmailExists, ErrorCodes.Conflict, DioceseMessages.ParishEmailExists)]
+        [InlineData(ParishSaveStatus.AdminEmailExists, ErrorCodes.Conflict, DioceseMessages.ParishAdminEmailExists)]
+        [InlineData(ParishSaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, DioceseMessages.StateNotInCountry)]
+        [InlineData(ParishSaveStatus.InvalidParent, ErrorCodes.UnprocessableEntity, DioceseMessages.ParishVicariateInvalid)]
+        [InlineData(ParishSaveStatus.CodeRequired, ErrorCodes.UnprocessableEntity, DioceseMessages.ParishCodeRequired)]
+        [InlineData(ParishSaveStatus.InvalidClergy, ErrorCodes.UnprocessableEntity, DioceseMessages.ParishClergyInvalid)]
+        [InlineData(ParishSaveStatus.NotFound, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        public async Task AddParishAsync_RefusedByTheProcedure_MapsToStatusAndMessage(ParishSaveStatus status, int expectedCode, string expectedMessage)
+        {
+            _repository.AddResult = (int)status;
+
+            var result = await Service().AddParishAsync(new ParishDTO { AdminPassword = "Adm1n!Password" });
+
+            Assert.Equal(expectedCode, result.StatusCode);
+            Assert.Equal(expectedMessage, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task AddParishAsync_NoUser_ReturnsUnAuthorized()
+        {
+            Assert.Equal(ErrorCodes.UnAuthorized, (await Service(TestUsers.Anonymous()).AddParishAsync(new ParishDTO())).StatusCode);
+        }
+
+        [Fact]
+        public async Task AddParishAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            Assert.Equal(ErrorCodes.InternalServerError, (await Service().AddParishAsync(new ParishDTO { AdminPassword = "Adm1n!Password" })).StatusCode);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_EmptyPassword_KeepsTheCurrentPassword()
+        {
+            var result = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 4, AdminPassword = string.Empty });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Null(_repository.ReceivedHash);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_NewPassword_SendsItsHash()
+        {
+            await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 4, AdminPassword = "N3w!Password" });
+
+            Assert.True(HashEncryption.VerifyPassword(_repository.ReceivedHash!, "N3w!Password"));
+        }
+
+        [Theory]
+        [InlineData(ParishSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(ParishSaveStatus.EmailExists, ErrorCodes.Conflict, DioceseMessages.ParishEmailExists)]
+        [InlineData(ParishSaveStatus.AdminEmailExists, ErrorCodes.Conflict, DioceseMessages.ParishAdminEmailExists)]
+        [InlineData(ParishSaveStatus.AdminPasswordRequired, ErrorCodes.UnprocessableEntity, DioceseMessages.ParishAdminPasswordRequired)]
+        [InlineData(ParishSaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, DioceseMessages.StateNotInCountry)]
+        [InlineData(ParishSaveStatus.InvalidParent, ErrorCodes.UnprocessableEntity, DioceseMessages.ParishVicariateInvalid)]
+        [InlineData(ParishSaveStatus.CodeExists, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        public async Task UpdateParishAsync_ProcedureResult_MapsToStatusAndMessage(ParishSaveStatus status, int expectedCode, string expectedMessage)
+        {
+            _repository.Status = status;
+
+            var result = await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 4 });
+
+            Assert.Equal(expectedCode, result.StatusCode);
+            Assert.Equal(expectedMessage, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            Assert.Equal(ErrorCodes.InternalServerError, (await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 4 })).StatusCode);
+        }
+
+        [Theory]
+        [InlineData(ParishSaveStatus.Done, ErrorCodes.Success, ErrorMessages.DeleteSuccess)]
+        [InlineData(ParishSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(ParishSaveStatus.HasMissionParishes, ErrorCodes.Conflict, DioceseMessages.ParishHasMissionParishes)]
+        [InlineData(ParishSaveStatus.CodeExists, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
+        public async Task DeleteParishAsync_ProcedureResult_MapsToStatusAndMessage(ParishSaveStatus status, int expectedCode, string expectedMessage)
+        {
+            _repository.Status = status;
+
+            var result = await Service().DeleteParishAsync(4);
+
+            Assert.Equal(expectedCode, result.StatusCode);
+            Assert.Equal(expectedMessage, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task DeleteParishAsync_NoUser_ReturnsUnAuthorized()
+        {
+            Assert.Equal(ErrorCodes.UnAuthorized, (await Service(TestUsers.Anonymous()).DeleteParishAsync(4)).StatusCode);
+        }
+
+        [Fact]
+        public async Task DeleteParishAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            Assert.Equal(ErrorCodes.InternalServerError, (await Service().DeleteParishAsync(4)).StatusCode);
+        }
+    }
+}

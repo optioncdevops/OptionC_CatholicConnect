@@ -1,15 +1,204 @@
 namespace CatholicConnect.Diocese.API.Constants
 {
     /// <summary>
-    /// Swagger text of the Diocese microservice. The controller description is used in
-    /// <c>[SwaggerTag(DioceseSwaggerOperationDocs.DioceseControllerDescription)]</c> on the controller; the operation summary and description are used in
-    /// <c>[SwaggerOperation(Summary = DioceseSwaggerOperationDocs.GetXxxSummary, Description = DioceseSwaggerOperationDocs.GetXxxDescription)]</c> on every action.
-    /// Operation constants come in pairs per endpoint, named after the action: <c>{Action}Summary</c> (a few words) and <c>{Action}Description</c>
-    /// (one sentence). When the service grows beyond one feature, group them in nested classes per feature.
+    /// Swagger text of the Diocese microservice, one nested class per feature: the controller description used in
+    /// <c>[SwaggerTag(...)]</c> and a <c>{Action}Summary</c> / <c>{Action}Description</c> pair per action used in <c>[SwaggerOperation(...)]</c>.
     /// </summary>
     public static class DioceseSwaggerOperationDocs
     {
-        /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-        public const string DioceseControllerDescription = "Endpoints for Diocese operations.";
+        /// <summary>
+        /// Swagger text of AuthenticationController.
+        /// </summary>
+        public static class Authentication
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Sign-in of diocese users: access token, session, role switch and password change.";
+
+            /// <summary>Summary of SignIn.</summary>
+            public const string SignInSummary = "Sign in";
+
+            /// <summary>Description of SignIn.</summary>
+            public const string SignInDescription = "Checks the e-mail and password of a diocese user and returns the access token, the user, the roles and the menu.";
+
+            /// <summary>Summary of SwitchRole.</summary>
+            public const string SwitchRoleSummary = "Switch role";
+
+            /// <summary>Description of SwitchRole.</summary>
+            public const string SwitchRoleDescription = "Issues a new access token and menu for another role the signed-in user holds.";
+
+            /// <summary>Summary of GetSession.</summary>
+            public const string GetSessionSummary = "Get session";
+
+            /// <summary>Description of GetSession.</summary>
+            public const string GetSessionDescription = "Returns the signed-in user, the roles and the menu of the current role, read fresh from the database.";
+
+            /// <summary>Summary of ChangePassword.</summary>
+            public const string ChangePasswordSummary = "Change password";
+
+            /// <summary>Description of ChangePassword.</summary>
+            public const string ChangePasswordDescription = "Changes the signed-in user's password after checking the current one.";
+        }
+
+        /// <summary>
+        /// Swagger text of DioceseController.
+        /// </summary>
+        public static class Diocese
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The details of the signed-in user's diocese.";
+
+            /// <summary>Summary of GetDiocese.</summary>
+            public const string GetDioceseSummary = "Get diocese";
+
+            /// <summary>Description of GetDiocese.</summary>
+            public const string GetDioceseDescription = "Returns the details of the signed-in user's diocese.";
+
+            /// <summary>Summary of GetDioceseOptions.</summary>
+            public const string GetDioceseOptionsSummary = "Get diocese form lists";
+
+            /// <summary>Description of GetDioceseOptions.</summary>
+            public const string GetDioceseOptionsDescription = "Returns the bishops, pastors, countries and states the diocese details form chooses from.";
+
+            /// <summary>Summary of UpdateDiocese.</summary>
+            public const string UpdateDioceseSummary = "Update diocese";
+
+            /// <summary>Description of UpdateDiocese.</summary>
+            public const string UpdateDioceseDescription = "Saves the details of the signed-in user's diocese.";
+        }
+
+        /// <summary>
+        /// Swagger text of VicariateController.
+        /// </summary>
+        public static class Vicariate
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The vicariates of the signed-in user's diocese.";
+
+            /// <summary>Summary of GetVicariates.</summary>
+            public const string GetVicariatesSummary = "List vicariates";
+
+            /// <summary>Description of GetVicariates.</summary>
+            public const string GetVicariatesDescription = "Returns one page of the diocese's vicariates, searched and sorted on the server, with the total count.";
+
+            /// <summary>Summary of GetVicariate.</summary>
+            public const string GetVicariateSummary = "Get vicariate";
+
+            /// <summary>Description of GetVicariate.</summary>
+            public const string GetVicariateDescription = "Returns one vicariate of the diocese.";
+
+            /// <summary>Summary of GetVicariateOptions.</summary>
+            public const string GetVicariateOptionsSummary = "Get vicariate form lists";
+
+            /// <summary>Description of GetVicariateOptions.</summary>
+            public const string GetVicariateOptionsDescription = "Returns the pastors who can be vicar and whether the diocese generates vicariate ids.";
+
+            /// <summary>Summary of SaveVicariate.</summary>
+            public const string SaveVicariateSummary = "Add vicariate";
+
+            /// <summary>Description of SaveVicariate.</summary>
+            public const string SaveVicariateDescription = "Adds a vicariate to the diocese.";
+
+            /// <summary>Summary of UpdateVicariate.</summary>
+            public const string UpdateVicariateSummary = "Update vicariate";
+
+            /// <summary>Description of UpdateVicariate.</summary>
+            public const string UpdateVicariateDescription = "Saves the changes to a vicariate of the diocese.";
+
+            /// <summary>Summary of DeleteVicariate.</summary>
+            public const string DeleteVicariateSummary = "Delete vicariate";
+
+            /// <summary>Description of DeleteVicariate.</summary>
+            public const string DeleteVicariateDescription = "Deletes a vicariate of the diocese.";
+        }
+
+        /// <summary>
+        /// Swagger text of ParishController.
+        /// </summary>
+        public static class Parish
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The parishes of the signed-in user's diocese, with their administrator account and clergy.";
+
+            /// <summary>Summary of GetParishes.</summary>
+            public const string GetParishesSummary = "List parishes";
+
+            /// <summary>Description of GetParishes.</summary>
+            public const string GetParishesDescription = "Returns one page of the diocese's parishes, searched, sorted and optionally filtered by vicariate on the server, with the total count.";
+
+            /// <summary>Summary of GetParish.</summary>
+            public const string GetParishSummary = "Get parish";
+
+            /// <summary>Description of GetParish.</summary>
+            public const string GetParishDescription = "Returns one parish of the diocese with its mission parishes, administrator account (never a password) and clergy.";
+
+            /// <summary>Summary of GetParishOptions.</summary>
+            public const string GetParishOptionsSummary = "Get parish form lists";
+
+            /// <summary>Description of GetParishOptions.</summary>
+            public const string GetParishOptionsDescription = "Returns the vicariates, the free pastors, the possible clergy, the countries, the states and whether the diocese generates parish ids.";
+
+            /// <summary>Summary of SaveParish.</summary>
+            public const string SaveParishSummary = "Add parish";
+
+            /// <summary>Description of SaveParish.</summary>
+            public const string SaveParishDescription = "Adds a parish with its administrator account, pastor and clergy.";
+
+            /// <summary>Summary of UpdateParish.</summary>
+            public const string UpdateParishSummary = "Update parish";
+
+            /// <summary>Description of UpdateParish.</summary>
+            public const string UpdateParishDescription = "Saves the changes to a parish and its administrator account; an empty password keeps the current one.";
+
+            /// <summary>Summary of DeleteParish.</summary>
+            public const string DeleteParishSummary = "Delete parish";
+
+            /// <summary>Description of DeleteParish.</summary>
+            public const string DeleteParishDescription = "Deletes a parish of the diocese and its administrator account; refused while it has mission parishes.";
+        }
+
+        /// <summary>
+        /// Swagger text of MissionParishController.
+        /// </summary>
+        public static class MissionParish
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The mission parishes of the signed-in user's diocese.";
+
+            /// <summary>Summary of GetMissionParishes.</summary>
+            public const string GetMissionParishesSummary = "List mission parishes";
+
+            /// <summary>Description of GetMissionParishes.</summary>
+            public const string GetMissionParishesDescription = "Returns one page of the diocese's mission parishes, searched, sorted and optionally filtered by parish on the server, with the total count.";
+
+            /// <summary>Summary of GetMissionParish.</summary>
+            public const string GetMissionParishSummary = "Get mission parish";
+
+            /// <summary>Description of GetMissionParish.</summary>
+            public const string GetMissionParishDescription = "Returns one mission parish of the diocese.";
+
+            /// <summary>Summary of GetMissionParishOptions.</summary>
+            public const string GetMissionParishOptionsSummary = "Get mission parish form lists";
+
+            /// <summary>Description of GetMissionParishOptions.</summary>
+            public const string GetMissionParishOptionsDescription = "Returns the parishes, the countries, the states and whether the diocese generates mission parish ids.";
+
+            /// <summary>Summary of SaveMissionParish.</summary>
+            public const string SaveMissionParishSummary = "Add mission parish";
+
+            /// <summary>Description of SaveMissionParish.</summary>
+            public const string SaveMissionParishDescription = "Adds a mission parish to a parish of the diocese.";
+
+            /// <summary>Summary of UpdateMissionParish.</summary>
+            public const string UpdateMissionParishSummary = "Update mission parish";
+
+            /// <summary>Description of UpdateMissionParish.</summary>
+            public const string UpdateMissionParishDescription = "Saves the changes to a mission parish of the diocese.";
+
+            /// <summary>Summary of DeleteMissionParish.</summary>
+            public const string DeleteMissionParishSummary = "Delete mission parish";
+
+            /// <summary>Description of DeleteMissionParish.</summary>
+            public const string DeleteMissionParishDescription = "Deletes a mission parish of the diocese.";
+        }
     }
 }

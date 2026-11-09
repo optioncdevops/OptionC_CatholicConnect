@@ -20,6 +20,9 @@ namespace CatholicConnect.Core
             services.AddEndpointsApiExplorer();
             services.AddHttpContextAccessor();
 
+            // The signed-in user of each request, rebuilt from the validated token's claims (backend-api-standards rule 0.9).
+            services.AddScoped(provider => UserContextData.FromClaims(provider.GetRequiredService<IHttpContextAccessor>().HttpContext?.User));
+
             return services;
         }
 

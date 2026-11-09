@@ -1,4 +1,45 @@
+global using System.Reflection;
+global using System.Security.Claims;
+global using System.Text;
+
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Http;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.AspNetCore.Mvc.Abstractions;
+global using Microsoft.AspNetCore.Mvc.Filters;
+global using Microsoft.AspNetCore.Mvc.Infrastructure;
+global using Microsoft.AspNetCore.Routing;
+global using Microsoft.Extensions.Options;
+global using Microsoft.IdentityModel.JsonWebTokens;
+global using Microsoft.IdentityModel.Tokens;
+
 global using CatholicConnect.Core;
+global using CatholicConnect.Diocese.API.Controllers.Authentication;
 global using CatholicConnect.Diocese.API.Controllers.Diocese;
+global using CatholicConnect.Diocese.API.Controllers.MissionParish;
+global using CatholicConnect.Diocese.API.Controllers.Parish;
+global using CatholicConnect.Diocese.API.Controllers.Vicariate;
+global using CatholicConnect.Diocese.API.Security;
+global using CatholicConnect.Diocese.API.Tests.Controllers;
+global using CatholicConnect.Diocese.API.Validators.Authentication;
+global using CatholicConnect.Diocese.API.Validators.Diocese;
+global using CatholicConnect.Diocese.API.Validators.MissionParish;
+global using CatholicConnect.Diocese.API.Validators.Parish;
+global using CatholicConnect.Diocese.API.Validators.Vicariate;
+global using CatholicConnect.Diocese.Application.Constants;
+global using CatholicConnect.Diocese.Application.Contracts.Authentication;
+global using CatholicConnect.Diocese.Application.Contracts.Diocese;
+global using CatholicConnect.Diocese.Application.Contracts.MissionParish;
+global using CatholicConnect.Diocese.Application.Contracts.Parish;
+global using CatholicConnect.Diocese.Application.Contracts.Vicariate;
+global using CatholicConnect.Diocese.Infrastructure.Constants;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.Authentication;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.Diocese;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.MissionParish;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.Parish;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.Vicariate;
+global using CatholicConnect.Diocese.Infrastructure.Models.Output.Authentication;
+global using CatholicConnect.Unified;
+global using CatholicConnect.Unified.Models;
 
 global using Xunit;

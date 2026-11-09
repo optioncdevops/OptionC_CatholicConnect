@@ -1,10 +1,115 @@
 namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Diocese
 {
     /// <summary>
-    /// Input DTO for Diocese operations in the Diocese microservice.
-    /// Bound from the controller request body and passed to the service and repository; properties are added per feature.
+    /// Input DTO of the diocese details form: the editable columns of the signed-in user's diocese.
+    /// Bound from the request body of DioceseController.UpdateDiocese and checked by DioceseDTOValidator. The diocese is never part of
+    /// the body (it is the user's own diocese, from the token), and the code is not editable on this screen.
     /// </summary>
     public class DioceseDTO
     {
+        /// <summary>
+        /// Gets or sets the diocese name.
+        /// </summary>
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the motto.
+        /// </summary>
+        public string? Motto { get; set; }
+
+        /// <summary>
+        /// Gets or sets the bishop (dbo.UserAccount.Id), or null.
+        /// </summary>
+        public int? BishopId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the bishop's secretary (dbo.UserAccount.Id), or null.
+        /// </summary>
+        public int? BishopSecretaryId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the vicar general (dbo.UserAccount.Id), or null.
+        /// </summary>
+        public int? VicarGeneralId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the administrator (dbo.UserAccount.Id), or null.
+        /// </summary>
+        public int? AdministratorId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the start date.
+        /// </summary>
+        public DateTime? StartedOn { get; set; }
+
+        /// <summary>
+        /// Gets or sets the establishment date.
+        /// </summary>
+        public DateTime? EstablishedOn { get; set; }
+
+        /// <summary>
+        /// Gets or sets address line 1.
+        /// </summary>
+        public string AddressLine1 { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets address line 2.
+        /// </summary>
+        public string? AddressLine2 { get; set; }
+
+        /// <summary>
+        /// Gets or sets the city.
+        /// </summary>
+        public string City { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the state (dbo.State.Id).
+        /// </summary>
+        public int StateId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the zip code.
+        /// </summary>
+        public string ZipCode { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the country (dbo.Country.Id).
+        /// </summary>
+        public int CountryId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the e-mail address.
+        /// </summary>
+        public string Email { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the mobile number.
+        /// </summary>
+        public string Mobile { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the landline number.
+        /// </summary>
+        public string? Phone { get; set; }
+
+        /// <summary>
+        /// Gets or sets the fax number.
+        /// </summary>
+        public string? Fax { get; set; }
+
+        /// <summary>
+        /// Gets or sets the website address.
+        /// </summary>
+        public string? Website { get; set; }
+
+        /// <summary>
+        /// Gets or sets the history text.
+        /// </summary>
+        public string? History { get; set; }
+
+        /// <summary>
+        /// Gets or sets the notes.
+        /// </summary>
+        public string? Notes { get; set; }
     }
 }

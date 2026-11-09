@@ -1,3 +1,8 @@
+import type { ApiService } from './apiRoutes'
+
+/** The API that issues the sign-in token of this app: the Diocese API (`Authentication/SignIn`). */
+const authApi: ApiService | null = 'diocese'
+
 /** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */
 export const appConfig = {
   appName: 'Catholic Connect',
@@ -8,4 +13,5 @@ export const appConfig = {
   maxFileSizeMb: 10,
   allowedFileExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'csv'],
   searchDebounceMs: 350,
+  authApi,
 } as const
