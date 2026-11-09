@@ -36,13 +36,13 @@ The gateway (`CatholicConnect.Gateway`, port 5080) has no folder of its own: it 
 |---|---|
 | `{S}/backend/SKILL.md` | `Source/Backend/src/Services/{S}/` and `Source/Backend/tests/Services/{S}/`: identity (port, gateway prefix, Swagger document, log name, schema, file folder), projects and namespaces, the feature skeleton, registrations, the endpoint table, settings, tests, run commands, open items |
 | `{S}/database/SKILL.md` | the SQL side of the service: schema `{S}`, its tables, stored procedures, functions and seed rows, `QueryText.cs` / `StoredProcedure.cs` / `Params.cs` of its Infrastructure project, its numbered scripts in `Source/Database/2.Script/`, its audit and log tables, open items |
-| `{S}/frontend/SKILL.md` | what the React app (`Source/Frontend/catholicconnect`) has for the service: its `API_PREFIX` key in `app/config/apiRoutes.ts`, module, pages, routes, service, types, mock data, gaps |
+| `{S}/frontend/SKILL.md` | the service's own React app (`Source/Frontend/{kebab}`): its dev port, its `API_PREFIX` key in `app/config/apiRoutes.ts`, module, pages, routes, service, types, mock data, gaps |
 
 | Platform (overall) layer | Code it covers (paths from the repo root) | Notes file |
 |---|---|---|
 | Backend | `Source/Backend/{src/Gateway,src/Shared,tests/Gateway,tests/Shared}/`, `Source/Backend/{.editorconfig,Directory.Build.props,CatholicConnect.slnx}` | `Platform/backend/SKILL.md` |
 | Database | `Source/Database/{1.GoLiveScript,2.Script}/` (the rules and the order of all SQL), `Source/Backend/src/Shared/CatholicConnect.Persistence/`, `Source/Backend/src/Shared/CatholicConnect.Core/Extension/SerilogExtension.cs` (audit tables) | `Platform/database/SKILL.md` |
-| Frontend | `Source/Frontend/` (the app as a whole: shared components, data layer, tooling) | `Platform/frontend/SKILL.md` |
+| Frontend | `Source/Frontend/` (the shared app code that every app copies (reference app `parish`): components, data layer, tooling, and the list of apps and ports) | `Platform/frontend/SKILL.md` |
 
 The tests (`Source/Backend/tests/`; the frontend has none of its own) are covered inside the note of the code they test.
 

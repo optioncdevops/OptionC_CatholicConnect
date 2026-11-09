@@ -28,12 +28,12 @@ One row per schema. The tables, procedures and columns of a service are section 
 
 | Schema | Own notes | Tables | Procedures | Scripts |
 |---|---|---|---|---|
-| `ParishAcutis` | `../ParishAcutis/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
-| `EventAcutis` | `../EventAcutis/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
-| `Diocese` | `../Diocese/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
-| `Parish` | `../Parish/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
-| `Event` | `../Event/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
-| `Donor` | `../Donor/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `ParishAcutis` | `../../ParishAcutis/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `EventAcutis` | `../../EventAcutis/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `Diocese` | `../../Diocese/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `Parish` | `../../Parish/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `Event` | `../../Event/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
+| `Donor` | `../../Donor/database/SKILL.md` | 0 | 0 | `001_dbo_Schemas.sql` (schema only) |
 | `dbo` (common) | this note | 0 | 0 | `001_dbo_Schemas.sql` creates the other schemas |
 
 ### 2.1 Tables created by the logger (the only tables that exist by code)

@@ -1,3 +1,16 @@
 # Catholic Connect - Frontend
 
-Not started. `Source/Frontend/` holds a placeholder README only. The stack, structure, commands and screens will be documented here once the frontend requirements are provided.
+The frontend is one web app per backend API in `Source/Frontend/`. Each is React 19, TypeScript, Vite, Tailwind 4, TanStack Query and Table: the shared app code plus that API's own module.
+
+| App folder | API | Gateway prefix | Dev port |
+|---|---|---|---|
+| `parish-acutis` | ParishAcutis | `/parish-acutis` | 5181 |
+| `event-acutis` | EventAcutis | `/event-acutis` | 5182 |
+| `diocese` | Diocese | `/diocese` | 5183 |
+| `parish` | Parish (reference app) | `/parish` | 5184 |
+| `event` | Event | `/event` | 5185 |
+| `donor` | Donor | `/donor` | 5186 |
+
+Commands (from an app folder): `npm install`, `npm run dev` (mock data by default; any email and a password of 8+ characters signs in), `npm run check` (typecheck, lint, tests, build; must be clean). The apps call the gateway at `VITE_API_BASE_URL` (default `http://localhost:5080`) when `VITE_DATA_SOURCE=api`.
+
+The apps share their code by copy: a change to shared code is made in all six (rule F-15 in `.claude/skills/frontend-standards/SKILL.md`). How they are built: `.claude/architecture/Platform/frontend/SKILL.md`; what each API app has: `.claude/architecture/{S}/frontend/SKILL.md`. The port table of the backend is `Doc/Backend/README.md`.

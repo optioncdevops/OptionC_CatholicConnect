@@ -190,12 +190,12 @@ One row per service. The full endpoint table of a service (route, verb, request,
 
 | Service | Own notes | Endpoints | Tests |
 |---|---|---|---|
-| `ParishAcutis` | `../ParishAcutis/backend/SKILL.md` | 0 | Swagger-docs test |
-| `EventAcutis` | `../EventAcutis/backend/SKILL.md` | 0 | Swagger-docs test |
-| `Diocese` | `../Diocese/backend/SKILL.md` | 0 | Swagger-docs test |
-| `Parish` | `../Parish/backend/SKILL.md` | 0 | Swagger-docs test |
-| `Event` | `../Event/backend/SKILL.md` | 0 | Swagger-docs test |
-| `Donor` | `../Donor/backend/SKILL.md` | 0 | Swagger-docs test |
+| `ParishAcutis` | `../../ParishAcutis/backend/SKILL.md` | 0 | Swagger-docs test |
+| `EventAcutis` | `../../EventAcutis/backend/SKILL.md` | 0 | Swagger-docs test |
+| `Diocese` | `../../Diocese/backend/SKILL.md` | 0 | Swagger-docs test |
+| `Parish` | `../../Parish/backend/SKILL.md` | 0 | Swagger-docs test |
+| `Event` | `../../Event/backend/SKILL.md` | 0 | Swagger-docs test |
+| `Donor` | `../../Donor/backend/SKILL.md` | 0 | Swagger-docs test |
 
 When the first endpoint of a service is built, add its row to the endpoint table of that service note and update the count here, and register its pair under the matching comment group in `ServiceExtension.cs`. The order for a new feature `{F}`: constants (`StoredProcedure`, `Params`, `QueryText`) + DTO + Result, repository interface + implementation, service contract + implementation, validator + controller, DI registrations, tests, and the SQL script. Every file sits in a subfolder named after its feature in every layer.
 

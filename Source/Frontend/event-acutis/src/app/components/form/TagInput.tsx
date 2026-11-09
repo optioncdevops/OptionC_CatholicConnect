@@ -1,0 +1,53 @@
+import { useId, useState } from 'react'
+import { X } from 'lucide-react'
+import { cn } from '@app/utilities/cn'
+import { FieldShell, fieldBase, fieldBorder } from './FieldShell'
+
+export interface TagInputProps {
+  label?: string
+  hint?: string
+  error?: string
+  required?: boolean
+  placeholder?: string
+  value: string[]
+  onChange: (value: string[]) => void
+  maxTags?: number
+}
+
+/** Free-text tags: Enter or comma adds, Backspace on an empty box removes the last one. */
+export function TagInput({ label, hint = 'Press Enter to add', error, required, placeholder = 'Add...', value, onChange, maxTags }: TagInputProps) {
+  const id = useId()
+  const [text, setText] = useState('')
+
+  const add = (raw: string) => {
+    const tag = raw.trim()
+    if (!tag || value.includes(tag) || (maxTags !== undefined && value.length >= maxTags)) return
+    onChange([...value, tag])
+    setText('')
+  }
+
+  return (
+    <FieldShell id={id} label={label} required={required} hint={hint} error={error}>
+      <div className={cn(fieldBase, fieldBorder(error), 'flex min-h-10 flex-wrap items-center gap-1.5 py-1.5 focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/25')}>
+        {value.map((tag) => (
+          <span key={tag} className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-200">
+            {tag}
+            <button type="button" aria-label={`Remove ${tag}`} onClick={() => { onChange(value.filter((t) => t !== tag)) }} className="hover:text-danger-600"><X className="size-3" /></button>
+          </span>
+        ))}
+        <input
+          id={id}
+          value={text}
+          placeholder={value.length === 0 ? placeholder : ''}
+          onChange={(e) => { setText(e.target.value) }}
+          onBlur={() => { add(text) }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(text) }
+            else if (e.key === 'Backspace' && !text && value.length) onChange(value.slice(0, -1))
+          }}
+          className="min-w-24 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-subtle"
+        />
+      </div>
+    </FieldShell>
+  )
+}

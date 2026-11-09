@@ -1,12 +1,23 @@
 # Frontend
 
-`catholicconnect/` is the web app (React 19, TypeScript, Vite, Tailwind 4, TanStack Query and Table). Rules: `.claude/skills/frontend-standards/SKILL.md`; build notes: `.claude/architecture/Platform/frontend/SKILL.md`.
+One web app per backend API. Every app is the same code base (React 19, TypeScript, Vite, Tailwind 4, TanStack Query and Table) with that API's own module. Rules: `.claude/skills/frontend-standards/SKILL.md` (rule F-15 covers the copies); build notes: `.claude/architecture/Platform/frontend/SKILL.md` and, per API, `.claude/architecture/{S}/frontend/SKILL.md`.
+
+| App folder | API | Gateway prefix | Dev port |
+|---|---|---|---|
+| `parish-acutis/` | ParishAcutis | `/parish-acutis` | 5181 |
+| `event-acutis/` | EventAcutis | `/event-acutis` | 5182 |
+| `diocese/` | Diocese | `/diocese` | 5183 |
+| `parish/` | Parish (the reference app for the shared code) | `/parish` | 5184 |
+| `event/` | Event | `/event` | 5185 |
+| `donor/` | Donor | `/donor` | 5186 |
 
 ```powershell
-cd Source/Frontend/catholicconnect
+cd Source/Frontend/{app folder}
 npm install
-npm run dev      # http://localhost:5175 (mock data; sign in with any email and an 8+ character password)
+npm run dev      # the dev port above (mock data; sign in with any email and an 8+ character password)
 npm run check    # typecheck + lint + tests + build, must be clean
 ```
 
-Open `/components` for the component library and `/parishes` for the sample list, form and detail pages.
+Open `/components` for the component library. `parish/` also has `/parishes` with the list, form and detail pages; the other apps show a "Coming Soon" page for their module until their backend service has endpoints.
+
+The shared code (`src/app`, `src/designSystem`, tests, tooling) is copied into every app: a change to it is made in all six apps and the shared files stay byte-identical (rule F-15). A new API gets its app created from `diocese`.

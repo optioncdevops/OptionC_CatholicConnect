@@ -1,11 +1,28 @@
 ---
 name: frontend-architecture-map
-description: How the Catholic Connect frontend (Source/Frontend/catholicconnect) is built today - stack, folder layout, data layer, auth, routes, environments, component library, tooling and open items. Read it before changing or extending the frontend.
+description: How the Catholic Connect frontend (six apps, one per API, under Source/Frontend/{kebab}) is built today - stack, folder layout, data layer, auth, routes, environments, component library, tooling and open items. Read it before changing or extending the frontend.
 ---
 
 # Catholic Connect Frontend Architecture
 
-App: `Source/Frontend/catholicconnect` (Vite + React 19 + TypeScript strict). Modelled on the SDB World Grant frontend (`sdbgms`), with a newer stack (TanStack Query and Table, sonner, light/dark tokens).
+Apps: one per backend API under `Source/Frontend/{kebab}` (section "One app per API"), all the same code base (Vite + React 19 + TypeScript strict). Paths below are relative to an app folder. Modelled on the SDB World Grant frontend (`sdbgms`), with a newer stack (TanStack Query and Table, sonner, light/dark tokens).
+
+## One app per API
+
+Every backend API has its **own frontend app**: the shared app code plus that API's own module, so each can be built, run and deployed on its own. There is no all-in-one app. The apps were created as copies of one another; **`parish` is the reference app** for the shared code (it has every piece, including a real module), and a new API app is created from `diocese` (a placeholder app), see the `microservice-scaffold` skill.
+
+| App folder | API | `API_PREFIX` key | Dev port | Module of the app | Notes |
+|---|---|---|---|---|---|
+| `Source/Frontend/parish-acutis` | ParishAcutis | `parishAcutis` | 5181 | placeholder `/parish-acutis` | `../../ParishAcutis/frontend/SKILL.md` |
+| `Source/Frontend/event-acutis` | EventAcutis | `eventAcutis` | 5182 | placeholder `/event-acutis` | `../../EventAcutis/frontend/SKILL.md` |
+| `Source/Frontend/diocese` | Diocese | `diocese` | 5183 | placeholder `/diocese` | `../../Diocese/frontend/SKILL.md` |
+| `Source/Frontend/parish` | Parish | `parish` | 5184 | `modules/parishes` | `../../Parish/frontend/SKILL.md` |
+| `Source/Frontend/event` | Event | `event` | 5185 | placeholder `/events` | `../../Event/frontend/SKILL.md` |
+| `Source/Frontend/donor` | Donor | `donor` | 5186 | placeholder `/donors` | `../../Donor/frontend/SKILL.md` |
+
+**What differs between one API app and another:** `app/config/apiRoutes.ts` (only its own key), `app/components/layout/nav.ts` (Dashboard, its own module, Components), `app/routes/index.tsx`, `app/config/app.config.ts` (`moduleTitle`), `modules/dashboard` (its own data, or an empty state), `modules/placeholder` or `modules/parishes`, `index.html` (tab title), `package.json` and `package-lock.json` (name `catholic-connect-{kebab}-web`) and `vite.config.ts` (port). Parish data (`parishService`, `types/parish.ts`, `mocks/parishes.ts`, `modules/parishes`) exists only in `parish`.
+
+**Everything else under `src/app`, `src/designSystem`, the tests and the tooling is the same copy in every app.** The cost of separate apps is duplication, so a change to shared code is made in **all six** apps in the same change (rule F-15) and each app is checked with `npm run check`. To see drift, compare the shared files of every app with `parish` (everything under `src` except the files listed above), they must be byte-identical. Dev ports follow the API port + 100 (5081 -> 5181).
 
 ## Stack
 
@@ -29,7 +46,7 @@ Aliases: `@app`, `@designSystem`, `@modules`, `@mocks`, `@assets`.
 
 ## Data layer
 
-Page -> module hook (TanStack Query) -> service (`app/services`) -> `httpClient` -> gateway `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}` (`apiPath()`). A service unwraps the `ResultArgs` envelope (`unwrapEnvelope`); failures are `ApiError`; `errorMessage()` shows field errors of a 400. A service chooses mock or API by `env.useMockApi` (the only branch; delete `src/mocks` to retire it). The Parish API routes used by `parishService` are a proposal until the Parish controller exists.
+Page -> module hook (TanStack Query) -> service (`app/services`) -> `httpClient` -> gateway `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}` (`apiPath()`). A service unwraps the `ResultArgs` envelope with `unwrapEnvelope`, which returns an `ApiResult` (`data`, `statusCode`, `statusMessage`): a service never drops the API's message. Failures are `ApiError`; `errorMessage(error)` gives the field errors of a 400, else the API's `statusMessage`, else the transport error text. A service chooses mock or API by `env.useMockApi` (the only branch; delete `src/mocks` to retire it). In mock mode the mock answers in the envelope shape with the backend's own texts (`mocks/messages.ts`: "Saved Successfully.", "Updated Successfully.", "Deleted Successfully.", "No Record Found.", "Unauthorized Access."), and reference lists such as the parish form's dioceses come from a service method (`parishService.options()`), never from a page importing mock data. A query hook unwraps `ApiResult.data` with `select`; a mutation returns the `ApiResult` so the page can show its message. The Parish API routes used by `parishService` are a proposal until the Parish controller exists.
 
 ## API usage per service (keep in step with the service notes)
 
@@ -37,12 +54,12 @@ One row per backend service. What a service has in the app (module, pages, route
 
 | Service | `API_PREFIX` key | In the app today | Own notes |
 |---|---|---|---|
-| `ParishAcutis` | `parishAcutis` | nothing | `../ParishAcutis/frontend/SKILL.md` |
-| `EventAcutis` | `eventAcutis` | nothing | `../EventAcutis/frontend/SKILL.md` |
-| `Diocese` | `diocese` | nothing | `../Diocese/frontend/SKILL.md` |
-| `Parish` | `parish` | `modules/parishes` + `parishService` (mock; routes are a proposal) | `../Parish/frontend/SKILL.md` |
-| `Event` | `event` | placeholder route `/events` | `../Event/frontend/SKILL.md` |
-| `Donor` | `donor` | placeholder route `/donors` | `../Donor/frontend/SKILL.md` |
+| `ParishAcutis` | `parishAcutis` | own app `parish-acutis`, placeholder route | `../../ParishAcutis/frontend/SKILL.md` |
+| `EventAcutis` | `eventAcutis` | own app `event-acutis`, placeholder route | `../../EventAcutis/frontend/SKILL.md` |
+| `Diocese` | `diocese` | own app `diocese`, placeholder route | `../../Diocese/frontend/SKILL.md` |
+| `Parish` | `parish` | own app `parish`: `modules/parishes` + `parishService` (mock; routes are a proposal) | `../../Parish/frontend/SKILL.md` |
+| `Event` | `event` | own app `event`, placeholder route `/events` | `../../Event/frontend/SKILL.md` |
+| `Donor` | `donor` | own app `donor`, placeholder route `/donors` | `../../Donor/frontend/SKILL.md` |
 
 ## Auth
 
@@ -58,11 +75,10 @@ One set of loaders: `PageSpinner` (route change through `AppLayout` and the rout
 
 ## Messages and toasts (rule F-11)
 
-The UI writes no message text. A toast is `notify.{type}(pageTitle, apiMessage)`: the title is the page title ("Parish Details"), the message is the API's `statusMessage` verbatim ("Saved Successfully.", "Updated Successfully.", "Deleted Successfully."), and the type follows the status code. The API guarantees a clear message on every outcome (`backend-api-standards` rule 0.27, shared texts in `ErrorMessages`).
+The UI writes no message text. A toast is `notify.{type}(pageTitle, apiMessage)`; in practice `notify.result(pageTitle, result)` for a successful call and `notify.failure(pageTitle, error)` for a failed one pick the type from the status code (2xx success, 4xx warning, 5xx and no answer error). A form shows a refused save in `<Form error errorTitle>` and a page shows a failed load in an `Alert` titled with the page title. The toast title is the page title ("Parish Details"); the message is the API's `statusMessage` verbatim ("Saved Successfully.", "Updated Successfully.", "Deleted Successfully."), and the type follows the status code. The API guarantees a clear message on every outcome (`backend-api-standards` rule 0.27, shared texts in `ErrorMessages`).
 
-Control labels, button text, tab and menu labels, column headers and page titles are Title Case (rule F-12); the existing ones were converted on 2026-11-06.
+Control labels, button text, tab and menu labels, column headers and page titles are Title Case (rule F-12); they were audited and corrected on 2026-11-06 (icon-button labels, aria-labels, card, section, dialog and alert titles included).
 
-**Not yet in line with this rule:** `notify` takes only a message, services return only `resultData` (the envelope message is dropped), and `ParishFormPage` / `ParishListPage` still build their own texts ("Parish updated", "was deleted", "Could not delete the parish."). The services must return the envelope message with the data, and `notify` must take a title.
 
 ## Rules in force
 
@@ -70,8 +86,8 @@ Pages in `src/modules` compose components only: no `className`/`style`, no raw H
 
 ## Environments and commands
 
-Vite mode = environment (`.env.development`, `.env.staging`, `.env.live`; public values only). Dev port 5175. `npm run dev | build | check | test | lint`. `check` = tsc + eslint + vitest + build.
+Vite mode = environment (`.env.development`, `.env.staging`, `.env.live`; public values only). Dev ports 5181 to 5186 (see "One app per API"); install dependencies in each app (`npm install`). `npm run dev | build | check | test | lint`. `check` = tsc + eslint + vitest + build.
 
 ## Open items
 
-Token issuing (backend); real Parish/Event/Donor endpoints; Events and Donors pages are placeholders; no e2e tests; TanStack Table v9 migration; rich text editor and date picker popovers (native date inputs today); the app was verified by typecheck, lint, tests and build, not yet clicked through in a browser.
+The shared code is duplicated in six apps and nothing keeps the copies equal (no workspace, no sync script): a change to `src/app` must be applied by hand to all of them (F-15); consider a monorepo workspace or a shared package if this becomes costly. Token issuing (backend); the sign-in API branch still throws a developer note (no backend call exists); real endpoints of every API; every module except parishes is a "coming soon" placeholder; no e2e tests; TanStack Table v9 migration; rich text editor and date picker popovers (native date inputs today); the apps were verified by typecheck, lint, tests and build, not yet clicked through in a browser.

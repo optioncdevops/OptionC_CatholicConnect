@@ -1,0 +1,146 @@
+import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
+import { cn } from '@app/utilities/cn'
+import type { Option } from './NativeSelect'
+
+export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'type'> {
+  label: ReactNode
+  description?: string
+  error?: string
+  ref?: Ref<HTMLInputElement>
+}
+
+export function Checkbox({ label, description, error, id, ref, ...rest }: CheckboxProps) {
+  const autoId = useId()
+  const fieldId = id ?? autoId
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={fieldId} className="flex cursor-pointer items-start gap-2.5 has-disabled:cursor-not-allowed has-disabled:opacity-60">
+        <input ref={ref} id={fieldId} type="checkbox" aria-invalid={error ? true : undefined} className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-line-strong accent-primary-600" {...rest} />
+        <span className="text-sm text-fg">
+          {label}
+          {description && <span className="block text-xs text-fg-muted">{description}</span>}
+        </span>
+      </label>
+      {error && <p role="alert" className="text-xs text-danger-600">{error}</p>}
+    </div>
+  )
+}
+
+interface GroupShellProps {
+  legend?: string
+  hint?: string
+  error?: string
+  required?: boolean
+  inline?: boolean
+  children: ReactNode
+}
+
+function GroupShell({ legend, hint, error, required, inline, children }: GroupShellProps) {
+  return (
+    <fieldset className="flex min-w-0 flex-col gap-2">
+      {legend && <legend className="mb-1 text-sm font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600" aria-hidden>*</span>}</legend>}
+      <div className={cn('flex gap-x-6 gap-y-2', inline ? 'flex-row flex-wrap' : 'flex-col')}>{children}</div>
+      {error ? <p role="alert" className="text-xs text-danger-600">{error}</p> : hint && <p className="text-xs text-fg-muted">{hint}</p>}
+    </fieldset>
+  )
+}
+
+export interface CheckboxGroupProps extends Omit<GroupShellProps, 'children'> {
+  options: Option[]
+  value: string[]
+  onChange: (value: string[]) => void
+}
+
+export function CheckboxGroup({ options, value, onChange, ...shell }: CheckboxGroupProps) {
+  return (
+    <GroupShell {...shell}>
+      {options.map((o) => (
+        <Checkbox key={o.value} label={o.label} description={o.description} disabled={o.disabled} checked={value.includes(o.value)} onChange={(e) => { onChange(e.target.checked ? [...value, o.value] : value.filter((v) => v !== o.value)) }} />
+      ))}
+    </GroupShell>
+  )
+}
+
+export interface RadioGroupProps extends Omit<GroupShellProps, 'children'> {
+  name: string
+  options: Option[]
+  value: string | null | undefined
+  onChange: (value: string) => void
+}
+
+export function RadioGroup({ name, options, value, onChange, ...shell }: RadioGroupProps) {
+  return (
+    <GroupShell {...shell}>
+      {options.map((o) => (
+        <label key={o.value} className="flex cursor-pointer items-start gap-2.5 has-disabled:cursor-not-allowed has-disabled:opacity-60">
+          <input type="radio" name={name} value={o.value} disabled={o.disabled} checked={value === o.value} onChange={() => { onChange(o.value) }} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary-600" />
+          <span className="text-sm text-fg">
+            {o.label}
+            {o.description && <span className="block text-xs text-fg-muted">{o.description}</span>}
+          </span>
+        </label>
+      ))}
+    </GroupShell>
+  )
+}
+
+export interface SwitchProps {
+  label: string
+  description?: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+  disabled?: boolean
+  id?: string
+}
+
+/** On / off toggle (a `role="switch"` button). */
+export function Switch({ label, description, checked, onChange, disabled, id }: SwitchProps) {
+  const autoId = useId()
+  const fieldId = id ?? autoId
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <label htmlFor={fieldId} className="cursor-pointer text-sm text-fg">
+        {label}
+        {description && <span className="block text-xs text-fg-muted">{description}</span>}
+      </label>
+      <button
+        id={fieldId}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        disabled={disabled}
+        onClick={() => { onChange(!checked) }}
+        className={cn('relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50', checked ? 'bg-primary-600' : 'bg-line-strong')}
+      >
+        <span className={cn('inline-block size-5 rounded-full bg-white shadow transition-transform', checked ? 'translate-x-5.5' : 'translate-x-0.5')} />
+      </button>
+    </div>
+  )
+}
+
+export interface SegmentedControlProps<V extends string> {
+  options: Option<V>[]
+  value: V
+  onChange: (value: V) => void
+  label?: string
+}
+
+/** A short either-or choice shown as joined buttons (a filter, a view switch). */
+export function SegmentedControl<V extends string>({ options, value, onChange, label }: SegmentedControlProps<V>) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg bg-surface-muted p-1">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => { onChange(o.value) }}
+          className={cn('rounded-md px-3 py-1.5 text-sm font-medium transition-colors', value === o.value ? 'bg-surface text-fg shadow-card' : 'text-fg-muted hover:text-fg')}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}

@@ -1,6 +1,6 @@
 # Catholic Connect
 
-A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and six services - ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor - using Dapper, stored procedures and SQL Server; every service is still an empty skeleton) and a React frontend (`Source/Frontend/catholicconnect`: Vite, TypeScript, Tailwind 4, TanStack Query and Table). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
+A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and six services - ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor - using Dapper, stored procedures and SQL Server; every service is still an empty skeleton) and a React frontend, one app per API (`Source/Frontend/{kebab}`: Vite, TypeScript, Tailwind 4, TanStack Query and Table). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
 
 ## Layout
 
@@ -8,7 +8,7 @@ A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and six service
 Doc/                 documents of the frontend and the backend (Doc/README.md is the index)
 .claude/skills/      backend-api-standards, microservice-scaffold, frontend-standards
 .claude/architecture/  knowledge base: the overall notes in `Platform/{backend,database,frontend}`, plus one folder per service ({S}/{backend,database,frontend}/SKILL.md)
-Source/Frontend/     catholicconnect/ (React app: src/app shared, src/modules features)
+Source/Frontend/     one React app per API ({parish-acutis,event-acutis,diocese,parish,event,donor}/), each with src/app shared and src/modules features
 Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified}}, tests
 Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL)
 ```
@@ -67,8 +67,8 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 
 ## Frontend agreements
 
-- Work in `Source/Frontend/catholicconnect`; rules in `.claude/skills/frontend-standards/SKILL.md`, build notes in `.claude/architecture/Platform/frontend/SKILL.md`.
-- `npm run check` (from the app folder) must pass with zero warnings: typecheck, ESLint, Vitest, build. No lint or TypeScript suppression.
+- Work in the app of the API you change, `Source/Frontend/{kebab}` (`parish-acutis`, `event-acutis`, `diocese`, `parish`, `event`, `donor`; dev ports 5181 to 5186). **Shared code (`src/app`, design system, tooling) is duplicated in every app, so a change to it is made in all six apps in the same change and the shared files stay byte-identical (rule F-15; `parish` is the reference app).** Rules in `.claude/skills/frontend-standards/SKILL.md`, build notes in `.claude/architecture/Platform/frontend/SKILL.md`.
+- `npm run check` (from the app folder) must pass with zero warnings: typecheck, ESLint, Vitest, build. No lint or TypeScript suppression. Run it in every app you touched.
 - Pages in `src/modules` compose shared components only (no `className`, `style` or raw HTML); shared UI lives in `src/app/components`.
 - Server calls go page -> hook -> service -> `httpClient`; never inline URLs or secrets. Business rules stay on the server.
 - **Use the shared loaders for every wait (F-13)** and **bind growing lists on the server (F-14):** `DataTable` `server` prop, `PageQuery` / `PagedResult<T>`, debounced search.
