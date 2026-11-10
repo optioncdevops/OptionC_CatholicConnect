@@ -19,6 +19,7 @@ import { appConfig } from '@app/config/app.config'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { cn } from '@app/utilities/cn'
+import { toPascalCase } from '@app/utilities/valueConvert'
 import { Button } from '@app/components/ui/Button'
 import { EmptyState } from '@app/components/ui/EmptyState'
 import { Skeleton } from '@app/components/ui/Skeleton'
@@ -27,6 +28,11 @@ import { columnTitle, downloadCsv, toCsv } from './exportCsv'
 import type { ServerSideConfig } from './types'
 
 export interface DataTableProps<T> {
+  /**
+   * Id of the table (`tblUsers`). The search box is `{id}Search`, the column menu button `{id}Columns`, the CSV button `{id}Export`, the sort
+   * buttons `{id}Sort{column}`, a row `{id}Row{rowId}` with its checkbox `{id}Row{rowId}Select`, and the pagination bar `{id}Pagination`.
+   */
+  id?: string
   columns: ColumnDef<T>[]
   data: T[]
   /** Stable row key (the record id). Without it the row index is used and a selection breaks when the data changes. */
@@ -60,8 +66,11 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
  * The one data table (TanStack Table): sort, search, paging, column visibility, row selection and CSV export, over a full list
  * (client mode) or one server page (`server` prop). Cells are defined by column definitions; row actions by `actionsColumn`.
  */
+/** True when a click landed on a control inside a row (a button, link, menu or checkbox): that click belongs to the control, not to the row. */
+const isInteractiveTarget = (target: EventTarget): boolean => target instanceof Element && target.closest('button, a, input, select, textarea, [role="menu"], [role="menuitem"]') !== null
+
 export function DataTable<T>({
-  columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, columnMenu = true,
+  id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, columnMenu = true,
   onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing to show', emptyDescription, emptyAction, initialPageSize = appConfig.defaultPageSize, server,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
@@ -108,17 +117,18 @@ export function DataTable<T>({
           enableHiding: false,
           meta: { system: true },
           header: ({ table: t }) => (
-            <input type="checkbox" aria-label="Select All Rows" className="size-4 accent-primary-600" checked={t.getIsAllPageRowsSelected()} ref={(el) => { if (el) el.indeterminate = t.getIsSomePageRowsSelected() }} onChange={t.getToggleAllPageRowsSelectedHandler()} />
+            <input id={id ? `${id}SelectAll` : undefined} type="checkbox" aria-label="Select All Rows" className="size-4 accent-primary-600" checked={t.getIsAllPageRowsSelected()} ref={(el) => { if (el) el.indeterminate = t.getIsSomePageRowsSelected() }} onChange={t.getToggleAllPageRowsSelectedHandler()} />
           ),
-          cell: ({ row }) => <input type="checkbox" aria-label="Select Row" className="size-4 accent-primary-600" checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} onClick={(e) => { e.stopPropagation() }} />,
+          cell: ({ row }) => <input id={id ? `${id}Row${row.id}Select` : undefined} type="checkbox" aria-label="Select Row" className="size-4 accent-primary-600" checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} onClick={(e) => { e.stopPropagation() }} />,
         }, ...columns]
       : columns,
-    [columns, selectable],
+    [columns, selectable, id],
   )
 
   const table = useReactTable({
     data,
     columns: allColumns,
+    meta: { tableId: id },
     getRowId: getRowId ? (row) => getRowId(row) : undefined,
     state: { sorting: effSorting, pagination: effPagination, globalFilter: server ? '' : globalFilter, columnVisibility: visibility, rowSelection: selection },
     onSortingChange,
@@ -157,6 +167,7 @@ export function DataTable<T>({
             <div className="relative w-full sm:w-72">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden />
               <input
+                id={id ? `${id}Search` : undefined}
                 type="search"
                 aria-label="Search Table"
                 placeholder={searchPlaceholder}
@@ -169,14 +180,14 @@ export function DataTable<T>({
           <div className="flex flex-wrap items-center gap-2">
             {selectedRows.length > 0 && bulkActions?.(selectedRows)}
             {toolbarActions}
-            {columnMenu && <ColumnMenu columns={table.getAllLeafColumns().filter((c) => c.getCanHide() && !c.columnDef.meta?.system)} />}
-            {exportFileName && <Button variant="outline" size="sm" startIcon={<Download className="size-4" />} onClick={exportCsv} disabled={rows.length === 0}>Export CSV</Button>}
+            {columnMenu && <ColumnMenu id={id} columns={table.getAllLeafColumns().filter((c) => c.getCanHide() && !c.columnDef.meta?.system)} />}
+            {exportFileName && <Button id={id ? `${id}Export` : undefined} variant="outline" size="sm" startIcon={<Download className="size-4" />} onClick={exportCsv} disabled={rows.length === 0}>Export CSV</Button>}
           </div>
         </div>
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-sm">
+        <table id={id} className="w-full border-collapse text-sm">
           <thead className="bg-surface-muted text-sm text-fg">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
@@ -187,7 +198,7 @@ export function DataTable<T>({
                   return (
                     <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('border border-t-0 border-line px-3 py-2 font-bold whitespace-nowrap first:border-l-0 last:border-r-0', ALIGN[align])}>
                       {header.isPlaceholder ? null : canSort ? (
-                        <button type="button" onClick={header.column.getToggleSortingHandler()} className="inline-flex items-center gap-1.5 font-bold hover:text-primary-700 dark:hover:text-primary-300">
+                        <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="inline-flex items-center gap-1.5 font-bold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {sorted === 'asc' ? <ArrowUp className="size-3.5" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUpDown className="size-3.5 opacity-40" aria-hidden />}
                         </button>
@@ -206,8 +217,9 @@ export function DataTable<T>({
               : rows.map((row) => (
                   <tr
                     key={row.id}
+                    id={id ? `${id}Row${row.id}` : undefined}
                     data-selected={row.getIsSelected() || undefined}
-                    onClick={onRowClick ? () => { onRowClick(row.original) } : undefined}
+                    onClick={onRowClick ? (event) => { if (!isInteractiveTarget(event.target)) onRowClick(row.original) } : undefined}
                     className={cn('bg-surface transition-colors even:bg-surface-muted/70 hover:bg-primary-50 data-selected:bg-primary-100 dark:hover:bg-primary-950/40 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer')}
                   >
                     {row.getVisibleCells().map((cell) => (
@@ -221,6 +233,7 @@ export function DataTable<T>({
       </div>
 
       <DataTablePagination
+        id={id}
         pageIndex={effPagination.pageIndex}
         pageSize={effPagination.pageSize}
         total={total}
@@ -231,18 +244,18 @@ export function DataTable<T>({
   )
 }
 
-function ColumnMenu<T>({ columns }: { columns: Column<T, unknown>[] }) {
+function ColumnMenu<T>({ id, columns }: { id?: string; columns: Column<T, unknown>[] }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useClickOutside(ref, () => { setOpen(false) }, open)
   return (
     <div ref={ref} className="relative">
-      <Button variant="outline" size="sm" startIcon={<Columns3 className="size-4" />} aria-expanded={open} onClick={() => { setOpen((v) => !v) }}>Columns</Button>
+      <Button id={id ? `${id}Columns` : undefined} variant="outline" size="sm" startIcon={<Columns3 className="size-4" />} aria-expanded={open} onClick={() => { setOpen((v) => !v) }}>Columns</Button>
       {open && (
         <div className="absolute right-0 z-30 mt-2 w-52 animate-pop-in rounded-lg border border-line bg-surface-raised p-2 shadow-pop">
           {columns.map((column) => (
             <label key={column.id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-fg hover:bg-surface-muted">
-              <input type="checkbox" className="size-4 accent-primary-600" checked={column.getIsVisible()} onChange={column.getToggleVisibilityHandler()} />
+              <input id={id ? `${id}Column${toPascalCase(column.id)}` : undefined} type="checkbox" className="size-4 accent-primary-600" checked={column.getIsVisible()} onChange={column.getToggleVisibilityHandler()} />
               {columnTitle(column)}
             </label>
           ))}

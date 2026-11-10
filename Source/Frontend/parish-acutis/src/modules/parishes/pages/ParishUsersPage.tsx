@@ -1,0 +1,91 @@
+import { useMemo, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import type { ColumnDef } from '@tanstack/react-table'
+import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
+import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, Icon } from '@app/components/ui'
+import { useParishUsers } from '../hooks/useParishes'
+import type { ParishUser } from '../types/Parish.types'
+import { parishIdFromState } from '../utils/parishUtils'
+
+const PAGE_TITLE = 'Parish Users'
+
+/**
+ * The users of one parish (`/parish-users`, the parish id in `location.state`), read only: paged, sorted and searched on the server. The
+ * column ids are the sort keys the API whitelists (`name`, `email`, `role`, `status`). There is no password column and no sign-in button (deferred).
+ */
+export default function ParishUsersPage() {
+  //#region Hooks
+  const navigate = useNavigate()
+  const location = useLocation()
+  const id = parishIdFromState(location.state)
+  //#endregion
+
+  //#region States
+  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const query: PageQuery = {
+    pageNumber: state.pageIndex + 1,
+    pageSize: state.pageSize,
+    search: state.search || undefined,
+    sortBy: state.sorting[0]?.id,
+    sortDescending: state.sorting[0]?.desc,
+  }
+  const { data, isLoading, isFetching, error } = useParishUsers(id ?? 0, query)
+  //#endregion
+
+  //#region Columns
+  const columns = useMemo<ColumnDef<ParishUser>[]>(() => [
+    { id: 'name', header: 'Name', accessorFn: (user) => `${user.lastName}, ${user.firstName}` },
+    { id: 'role', header: 'Role', accessorFn: (user) => user.roleName },
+    { id: 'email', header: 'Email', accessorKey: 'email' },
+    {
+      id: 'status',
+      header: 'Active',
+      accessorFn: (user) => (user.isActive ? 'Active' : 'Inactive'),
+      cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'} dot>{row.original.isActive ? 'Active' : 'Inactive'}</Badge>,
+    },
+    {
+      id: 'isLocked',
+      header: 'Locked',
+      accessorFn: (user) => (user.isLocked ? 'Yes' : 'No'),
+      cell: ({ row }) => <Badge tone={row.original.isLocked ? 'danger' : 'neutral'}>{row.original.isLocked ? 'Yes' : 'No'}</Badge>,
+      enableSorting: false,
+    },
+    { id: 'isAdministrator', header: 'Administrator', accessorFn: (user) => (user.isAdministrator ? 'Yes' : 'No'), enableSorting: false },
+  ], [])
+  //#endregion
+
+  //#region Render
+  if (id === undefined) return <Navigate to="/parish-details" replace />
+
+  return (
+    <Stack gap={6}>
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={<Button id="btnBackParishDetails" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/parish-details') }}>Back To Parish Details</Button>}
+      />
+      <Show when={data}>
+        <Text id="txtParishUsersParish" tone="muted">{`${data?.parishName ?? ''} - ${data?.dioceseName ?? ''}`}</Text>
+      </Show>
+      <Show when={error}>
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+      </Show>
+      <DataTable
+        id="tblParishUsers"
+        columns={columns}
+        data={data?.items ?? []}
+        getRowId={(row) => String(row.userId)}
+        loading={isLoading || isFetching}
+        searchPlaceholder="Search by name or email..."
+        exportFileName="parish-users"
+        emptyTitle="No Users Found"
+        emptyDescription="Try a different search."
+        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+      />
+    </Stack>
+  )
+  //#endregion
+}

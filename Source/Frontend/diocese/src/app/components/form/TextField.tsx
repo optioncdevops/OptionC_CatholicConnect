@@ -62,7 +62,7 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
           {...rest}
         />
         {isPassword ? (
-          <button type="button" aria-label={shown ? 'Hide Password' : 'Show Password'} onClick={() => { setShown((v) => !v) }} className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-md text-fg-muted hover:text-fg">
+          <button id={`${fieldId}Toggle`} type="button" aria-label={shown ? 'Hide Password' : 'Show Password'} onClick={() => { setShown((v) => !v) }} className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-md text-fg-muted hover:text-fg">
             {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         ) : (

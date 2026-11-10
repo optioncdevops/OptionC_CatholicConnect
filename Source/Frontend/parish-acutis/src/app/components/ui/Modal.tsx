@@ -5,6 +5,8 @@ import { cn } from '@app/utilities/cn'
 import { IconButton } from './IconButton'
 
 export interface ModalProps {
+  /** Id of the dialog (`dlgDeleteUser`); the close button gets `{id}Close`. */
+  id?: string
   open: boolean
   onClose: () => void
   title: string
@@ -20,7 +22,7 @@ export interface ModalProps {
 const WIDTH = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl' }
 
 /** Accessible modal: portal, scroll lock, Escape and backdrop close. `placement="right"` makes it a drawer. */
-export function Modal({ open, onClose, title, description, size = 'md', footer, placement = 'center', children }: ModalProps) {
+export function Modal({ id, open, onClose, title, description, size = 'md', footer, placement = 'center', children }: ModalProps) {
   const titleId = useId()
 
   useEffect(() => {
@@ -42,6 +44,7 @@ export function Modal({ open, onClose, title, description, size = 'md', footer, 
     <div className={cn('fixed inset-0 z-50 flex', drawer ? 'justify-end' : 'items-center justify-center p-4')}>
       <div className="absolute inset-0 animate-fade-in bg-black/50 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div
+        id={id}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -55,7 +58,7 @@ export function Modal({ open, onClose, title, description, size = 'md', footer, 
             <h2 id={titleId} className="text-lg font-semibold text-fg">{title}</h2>
             {description && <p className="mt-0.5 text-sm text-fg-muted">{description}</p>}
           </div>
-          <IconButton label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} />
+          <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} />
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
         {footer && <footer className="flex justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>}

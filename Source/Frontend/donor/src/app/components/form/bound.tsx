@@ -1,3 +1,4 @@
+import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
 import { CheckboxGroup, Checkbox, RadioGroup, Switch, type CheckboxGroupProps, type CheckboxProps, type RadioGroupProps, type SwitchProps } from './Choice'
 import { DateRangeField, type DateRange, type DateRangeFieldProps } from './DateRangeField'
@@ -26,7 +27,7 @@ export function FormTextField<T extends FieldValues>({ control, name, ...rest }:
         name={field.name}
         ref={field.ref}
         value={(field.value as string | number | undefined) ?? ''}
-        onChange={(e) => { field.onChange(rest.type === 'number' ? (e.target.value === '' ? undefined : Number(e.target.value)) : e.target.value) }}
+        onChange={(e) => { field.onChange(rest.type === 'number' ? toNumberOrUndefined(e.target.value) : e.target.value) }}
         onBlur={field.onBlur}
         error={fieldState.error?.message}
       />

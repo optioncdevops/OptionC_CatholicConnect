@@ -4,6 +4,8 @@ import { Button } from './Button'
 import { Modal } from './Modal'
 
 export interface ConfirmDialogProps {
+  /** Id of the dialog (`dlgDeleteUser`); its buttons get `{id}Cancel` and `{id}Confirm`. */
+  id?: string
   open: boolean
   title: string
   message: ReactNode
@@ -16,17 +18,18 @@ export interface ConfirmDialogProps {
 }
 
 /** A yes / no question before an action that cannot be undone. */
-export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', tone = 'primary', loading, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ id, open, title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', tone = 'primary', loading, onConfirm, onCancel }: ConfirmDialogProps) {
   return (
     <Modal
+      id={id}
       open={open}
       onClose={onCancel}
       title={title}
       size="sm"
       footer={
         <>
-          <Button variant="outline" startIcon={<X className="size-4" />} onClick={onCancel} disabled={loading}>{cancelLabel}</Button>
-          <Button variant={tone === 'danger' ? 'danger' : 'primary'} startIcon={tone === 'danger' ? <Trash2 className="size-4" /> : <Check className="size-4" />} onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
+          <Button id={id ? `${id}Cancel` : undefined} variant="outline" startIcon={<X className="size-4" />} onClick={onCancel} disabled={loading}>{cancelLabel}</Button>
+          <Button id={id ? `${id}Confirm` : undefined} variant={tone === 'danger' ? 'danger' : 'primary'} startIcon={tone === 'danger' ? <Trash2 className="size-4" /> : <Check className="size-4" />} onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
         </>
       }
     >

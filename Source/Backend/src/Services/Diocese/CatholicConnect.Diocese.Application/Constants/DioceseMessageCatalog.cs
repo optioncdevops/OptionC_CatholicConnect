@@ -41,6 +41,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>A person chosen on the diocese form is not an active member of the diocese with the expected role.</summary>
         public const string DiocesePersonInvalid = "The Selected Bishop, Secretary, Vicar General Or Administrator Is Not Valid For This Diocese.";
 
+        /// <summary>Another diocese already has the name typed on the diocese form.</summary>
+        public const string DioceseNameExists = "A Diocese With This Name Already Exists.";
+
         /// <summary>The state does not belong to the country.</summary>
         public const string StateNotInCountry = "The Selected State Does Not Belong To The Selected Country.";
 

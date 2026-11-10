@@ -26,6 +26,8 @@ Doc/                            README.md index, Frontend/{README,ARCHITECTURE}.
     backend-api-standards/      coding rules for every backend change
     frontend-standards/         coding rules for the frontend
     microservice-scaffold/      creates (and removes) a backend service, including its notes folder
+    legacy-migration/           rules and process for converting a module of the legacy CHMS system (phases, logs, tests, gates)
+  phases/                       migration control files per service (the plan, a folder per phase with PHASE, LOG, SUMMARY and TEST); today ParishAcutis
 ```
 
 The gateway (`CatholicConnect.Gateway`, port 5080) has no folder of its own: it is covered by `Platform/backend/SKILL.md`.

@@ -20,10 +20,36 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IDapperHandler, DapperHandler>();
 
             // Infrastructure
+            services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
+            services.AddScoped<IDioceseRepository, DioceseRepository>();
+            services.AddScoped<ILiturgyReadingRepository, LiturgyReadingRepository>();
+            services.AddScoped<ILookupRepository, LookupRepository>();
+            services.AddScoped<IParishRepository, ParishRepository>();
             services.AddScoped<IParishAcutisRepository, ParishAcutisRepository>();
+            services.AddScoped<ISupportDataRepository, SupportDataRepository>();
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IUserRightRepository, UserRightRepository>();
 
             // Application
+            services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<IDioceseService, DioceseService>();
+            services.AddScoped<ILiturgyReadingService, LiturgyReadingService>();
+            services.AddScoped<ILookupService, LookupService>();
+            services.AddScoped<IParishService, ParishService>();
             services.AddScoped<IParishAcutisService, ParishAcutisService>();
+            services.AddScoped<ISupportDataService, SupportDataService>();
+            services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IUserRightService, UserRightService>();
+
+            // Security: the ParishAcutis service issues the Acutis portal's tokens (JWTSetting) and checks the menu rights on the server before every action
+            services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+            services.AddScoped<FeatureAccessFilter>();
+            services.Configure<MvcOptions>(options =>
+            {
+                options.Filters.AddService<FeatureAccessFilter>();
+                // A multipart form sends an empty field as null; without this the framework answers "The X field is required." before the validator, so the user would not see the catalog text.
+                options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+            });
 
             // FluentValidation - validators run before controller actions
             services.AddValidatorsFromAssembly(typeof(ServiceExtension).Assembly);

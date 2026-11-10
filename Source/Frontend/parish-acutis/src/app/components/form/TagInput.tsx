@@ -1,9 +1,12 @@
 import { useId, useState } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@app/utilities/cn'
+import { toPascalCase } from '@app/utilities/valueConvert'
 import { FieldShell, fieldBase, fieldBorder, fieldMinHeight } from './FieldShell'
 
 export interface TagInputProps {
+  /** Id of the text box (`txtTags`); each remove button gets `{id}Remove` plus the tag. */
+  id?: string
   label?: string
   hint?: string
   error?: string
@@ -15,8 +18,9 @@ export interface TagInputProps {
 }
 
 /** Free-text tags: Enter or comma adds, Backspace on an empty box removes the last one. */
-export function TagInput({ label, hint = 'Press Enter to add', error, required, placeholder = 'Add...', value, onChange, maxTags }: TagInputProps) {
-  const id = useId()
+export function TagInput({ id: givenId, label, hint = 'Press Enter to add', error, required, placeholder = 'Add...', value, onChange, maxTags }: TagInputProps) {
+  const autoId = useId()
+  const id = givenId ?? autoId
   const [text, setText] = useState('')
 
   const add = (raw: string) => {
@@ -32,7 +36,7 @@ export function TagInput({ label, hint = 'Press Enter to add', error, required, 
         {value.map((tag) => (
           <span key={tag} className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-200">
             {tag}
-            <button type="button" aria-label={`Remove ${tag}`} onClick={() => { onChange(value.filter((t) => t !== tag)) }} className="hover:text-danger-600"><X className="size-3" /></button>
+            <button id={`${id}Remove${toPascalCase(tag)}`} type="button" aria-label={`Remove ${tag}`} onClick={() => { onChange(value.filter((t) => t !== tag)) }} className="hover:text-danger-600"><X className="size-3" /></button>
           </span>
         ))}
         <input

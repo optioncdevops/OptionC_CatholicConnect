@@ -76,6 +76,25 @@ namespace CatholicConnect.Core
         }
 
         /// <summary>
+        /// Converts a service <see cref="ResultArgs"/> that may carry a stored file into the matching HTTP response: the file itself when the
+        /// service succeeded and its ResultData is a <see cref="FileDownloadResult"/>, otherwise the same answer as <see cref="ApiResultArgs(ResultArgs, APIHttpType)"/>.
+        /// </summary>
+        /// <param name="resultArgs">Result produced by the service layer; a successful one carries a <see cref="FileDownloadResult"/>.</param>
+        /// <param name="type">HTTP verb of the calling action; defaults to HttpGet.</param>
+        /// <returns>A file response with the content type of the file and X-Content-Type-Options nosniff, or the JSON envelope answer for a refusal or a failure.</returns>
+        [ApiExplorerSettings(IgnoreApi = true)]
+        public IActionResult ApiFileResultArgs(ResultArgs resultArgs, APIHttpType type = APIHttpType.HttpGet)
+        {
+            if (resultArgs is { StatusCode: ErrorCodes.Success, ResultData: FileDownloadResult file })
+            {
+                Response.Headers.XContentTypeOptions = "nosniff";
+                return File(file.Content, file.ContentType);
+            }
+
+            return ApiResultArgs(resultArgs, type);
+        }
+
+        /// <summary>
         /// Builds a 400 Bad Request response carrying the supplied message.
         /// </summary>
         /// <param name="message">Message returned to the client.</param>

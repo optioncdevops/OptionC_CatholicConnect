@@ -1,7 +1,7 @@
 import type { ApiService } from './apiRoutes'
 
-/** The API that issues the sign-in token of this app, or null while it issues none (only the prototype can sign in). */
-const authApi: ApiService | null = null
+/** The API that issues the sign-in token of this app: the Parish Acutis API (`Authentication/SignIn`). */
+const authApi: ApiService | null = 'parishAcutis'
 
 /** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */
 export const appConfig = {

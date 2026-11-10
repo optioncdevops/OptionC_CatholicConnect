@@ -56,6 +56,17 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Diocese
         }
 
         [Fact]
+        public async Task UpdateDiocese_ServiceAnswersNameConflict_Returns409WithTheBody()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = DioceseMessages.DioceseNameExists };
+
+            var result = await new DioceseController(_service).UpdateDiocese(new DioceseDTO { Name = "Taken" });
+
+            Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsType<ConflictObjectResult>(result).Value);
+        }
+
+        [Fact]
         public async Task UpdateDiocese_ServiceAnswersUnprocessable_Returns422()
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = DioceseMessages.StateNotInCountry };

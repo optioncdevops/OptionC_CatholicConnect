@@ -41,7 +41,7 @@ Requests go through the gateway: `http://localhost:5080/{prefix}/api/v1/{Control
 ```
 cd Source/Backend
 dotnet build CatholicConnect.slnx --no-incremental
-dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http
+dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http    # direct calls; use --launch-profile https behind the gateway (its development upstream is https://localhost:5081)
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http
 dotnet test CatholicConnect.slnx
 ```
@@ -70,7 +70,7 @@ Serilog writes to the console and to `serilogs/{Name}_.log` in each host folder 
 
 ## Tests
 
-Each service has `CatholicConnect.{Name}.API.Tests` and `CatholicConnect.{Name}.Application.Tests`; the shared code has `tests/Shared/CatholicConnect.Unified.Tests` and `CatholicConnect.Core.Tests`; the gateway has `CatholicConnect.Gateway.Tests`. A new controller, action, service or validator comes with its tests in the same change (rule 0.23 of the `backend-api-standards` skill). `dotnet test CatholicConnect.slnx` runs 1,177 tests (2026-11-09): 911 for the shared code and the gateway, 257 for the Diocese service (125 API, 132 Application), two in each of the two group-library test projects (`tests/Shared/Common`, the DI registration entry point) and one in each of the other five service API test projects (every controller and action has its Swagger text).
+Each service has `CatholicConnect.{Name}.API.Tests` and `CatholicConnect.{Name}.Application.Tests`; the shared code has `tests/Shared/CatholicConnect.Unified.Tests` and `CatholicConnect.Core.Tests`; the gateway has `CatholicConnect.Gateway.Tests`. A new controller, action, service or validator comes with its tests in the same change (rule 0.23 of the `backend-api-standards` skill). `dotnet test CatholicConnect.slnx` runs 2,090 tests (2026-11-10): 915 for the shared code and the gateway, 261 for the Diocese service (126 API, 135 Application), 906 for the ParishAcutis service (634 API, 272 Application), two in each of the two group-library test projects (`tests/Shared/Common`, the DI registration entry point) and one in each of the other four service API test projects (every controller and action has its Swagger text).
 
 ## Adding a service
 

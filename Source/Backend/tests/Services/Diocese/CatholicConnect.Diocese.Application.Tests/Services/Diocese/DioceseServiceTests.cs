@@ -83,6 +83,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Diocese
         [Theory]
         [InlineData(DioceseUpdateStatus.Updated, ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully)]
         [InlineData(DioceseUpdateStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(DioceseUpdateStatus.NameExists, ErrorCodes.Conflict, DioceseMessages.DioceseNameExists)]
         [InlineData(DioceseUpdateStatus.InvalidPerson, ErrorCodes.UnprocessableEntity, DioceseMessages.DiocesePersonInvalid)]
         [InlineData(DioceseUpdateStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, DioceseMessages.StateNotInCountry)]
         public async Task UpdateDioceseAsync_ProcedureResult_MapsToStatusAndMessage(DioceseUpdateStatus status, int expectedCode, string expectedMessage)
@@ -93,6 +94,24 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Diocese
 
             Assert.Equal(expectedCode, result.StatusCode);
             Assert.Equal(expectedMessage, result.StatusMessage);
+        }
+
+        [Fact]
+        public void DioceseNameExists_IsATitleCaseSentence()
+        {
+            Assert.Equal("A Diocese With This Name Already Exists.", DioceseMessages.DioceseNameExists);
+        }
+
+        [Fact]
+        public async Task UpdateDioceseAsync_NameExists_ReturnsConflictWithTheCatalogMessageAndNoData()
+        {
+            _repository.UpdateStatus = DioceseUpdateStatus.NameExists;
+
+            var result = await Service().UpdateDioceseAsync(new DioceseDTO { Name = "Taken" });
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(DioceseMessages.DioceseNameExists, result.StatusMessage);
+            Assert.Null(result.ResultData);
         }
 
         [Fact]

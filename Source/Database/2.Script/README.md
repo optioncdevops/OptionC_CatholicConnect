@@ -22,5 +22,28 @@ Re-runnable T-SQL scripts, applied in number order.
 | `016_Diocese_Parish.sql` | `Diocese.usp_Parish_Manage` (ActionId 1 to 6) | Development 2026-11-09 |
 | `017_Diocese_MissionParish.sql` | `Diocese.usp_MissionParish_Manage` (ActionId 1 to 6) | Development 2026-11-09 |
 | `018_dbo_Parish_FilteredIndexes.sql` | `dbo.Parish` filtered indexes rebuilt with their filter columns | Development 2026-11-09 |
+| `019_dbo_Role_Acutis.sql` | `dbo.Role` role type 4 (Acutis) and roles 36 to 40; `dbo.UserAccount.HasAcutisPortalAccess` | Development 2026-11-09 |
+| `020_ParishAcutis_ModuleFeature.sql` | `ParishAcutis.ModuleFeature` (the Acutis menu, 9 rows) and `ParishAcutis.ModuleRight` (role x feature, 0/1/2) | Development 2026-11-09 |
+| `021_ParishAcutis_Authentication.sql` | `ParishAcutis.usp_Authentication_GetUser`, `ParishAcutis.usp_ModuleRight_GetAccess`, `ParishAcutis.usp_Authentication_ChangePassword` | Development 2026-11-09 |
+| `022_ParishAcutis_UserProfile.sql` | `ParishAcutis.UserProfile` (contact, address, photo of an Acutis user); filtered list indexes `IX_UserAccount_AcutisName`, `_AcutisFirstName`, `_AcutisEmail` on `dbo.UserAccount` | Development 2026-11-09 |
+| `023_ParishAcutis_User.sql` | `ParishAcutis.usp_User_Manage` (ActionId 1 to 7) | Development 2026-11-09 |
+| `024_ParishAcutis_Lookup.sql` | `ParishAcutis.usp_Lookup_Manage` (ActionId 1, 2) | Development 2026-11-09 |
+| `025_ParishAcutis_UserStatusIndex.sql` | `IX_UserAccount_AcutisStatus` (narrow filtered index for the list count and the status sort) | Development 2026-11-09 |
+| `026_dbo_SupportData_Schema.sql` | `dbo.Role` role type 2 (parish) in `CK_Role_RoleType`; audit columns on `dbo.Country` and `dbo.State`; `UX_Role_RoleType_Name`, `UX_State_CountryId_Name`, `IX_Role_Name`, `IX_State_Name` | Development 2026-11-09 |
+| `027_ParishAcutis_SupportData.sql` | `ParishAcutis.usp_SupportData_Manage` (ActionId 1 to 6: Data Acquisition over roles, countries and states) | Development 2026-11-09 |
+| `028_dbo_Diocese_AdminUser.sql` | `dbo.Diocese.AdminUserId` (FK, index, backfill), `UX_Diocese_Name`, the list indexes `IX_Diocese_List*`, `IX_UserAccount_DioceseUsers` | Development 2026-11-09 |
+| `029_ParishAcutis_DioceseDefaultRight.sql` | `ParishAcutis.DioceseDefaultRight` (the default rights of a new diocese, 340 seeded rows) | Development 2026-11-09 |
+| `030_ParishAcutis_Diocese.sql` | `ParishAcutis.usp_Diocese_Manage` (ActionId 1 to 8: cross-diocese administration) | Development 2026-11-09 |
+| `031_dbo_Diocese_ListIndexes.sql` | the four covering list indexes of `dbo.Diocese` (`IX_Diocese_ListName`, `_ListCode`, `_ListStartedOn`, `_ListEstablishedOn`) | Development 2026-11-09 |
+| `032_ParishAcutis_Diocese_V2.sql` | `ParishAcutis.usp_Diocese_Manage` version 2 (`InUse` by three forced seeks) | Development 2026-11-09 |
+| `033_dbo_Parish_AcutisAdmin.sql` | `dbo.Parish.IsMemberRegistrationEnabled`, the four narrow list indexes `IX_Parish_AcutisList*` on the main parishes, `IX_UserAccount_ParishUsers` | Development 2026-11-10 (also built on a local copy first) |
+| `034_ParishAcutis_Parish.sql` | `ParishAcutis.usp_Parish_Manage` (ActionId 1 to 8: cross-diocese administration of the parishes) | Development 2026-11-10 (also built on a local copy first) |
+| `035_Diocese_DioceseProfile_NameConflict.sql` | `Diocese.usp_Diocese_UpdateProfile` version 2 (duplicate diocese name answers -4) | Development 2026-11-10 (also built on a local copy first) |
+| `036_ParishAcutis_UserRight.sql` | table type `ParishAcutis.UserRightType` and `ParishAcutis.usp_UserRight_Manage` (ActionId 1 roles of a portal, 2 the feature tree with the effective access of a role, 3 save the rights from a table-valued parameter in one transaction, 4 dioceses page) | Development 2026-11-10 |
+| `037_dbo_Parish_StateOptional.sql` | `dbo.Parish.StateId` becomes nullable (the state is required only when the country has states) | Development 2026-11-10 |
+| `038_ParishAcutis_Parish_V2.sql` | `ParishAcutis.usp_Parish_Manage` version 2 (no state accepted for a country without states, -12 when a country with states gets none, -6 for a state of another country) | Development 2026-11-10 |
+| `039_Diocese_Parish_StateOptional.sql` | `Diocese.usp_Parish_Manage` version 2 (the parish read joins `dbo.State` with a `LEFT JOIN`) | Development 2026-11-10 |
+| `040_ParishAcutis_LiturgyReading.sql` | `ParishAcutis.LiturgyReading` (one reading per date: filtered unique index `UX_LiturgyReading_LiturgyDate`, list index `IX_LiturgyReading_ListTitle`) | Development 2026-11-10 |
+| `041_ParishAcutis_LiturgyReading_Manage.sql` | `ParishAcutis.usp_LiturgyReading_Manage` (ActionId 1 to 6: insert, update, delete, get by id, paged list, calendar window) | Development 2026-11-10 |
 
 Schema rule: an object common to all services is created in `dbo`, any other object in the schema named after its owning service (`Source/Database/README.md`, rule 4).

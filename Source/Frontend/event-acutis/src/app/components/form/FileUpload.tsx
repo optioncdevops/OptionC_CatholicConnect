@@ -2,9 +2,13 @@ import { useId, useRef, useState } from 'react'
 import { FileText, Trash2, UploadCloud } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
 import { cn } from '@app/utilities/cn'
+import { formatFileSize, megabytesToBytes } from '@app/utilities/fileSize'
+import { toPascalCase } from '@app/utilities/valueConvert'
 import { FieldShell } from './FieldShell'
 
 export interface FileUploadProps {
+  /** Id of the file input (`filePhoto`); the browse button gets `{id}Browse` and each remove button `{id}Remove` plus the file name. */
+  id?: string
   label?: string
   hint?: string
   error?: string
@@ -19,12 +23,12 @@ export interface FileUploadProps {
   onReject?: (message: string) => void
 }
 
-const sizeText = (bytes: number) => (bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
 const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
 
 /** Drag-and-drop or click-to-browse upload with type and size checks and a removable file list. It only collects files; the service sends them. */
-export function FileUpload({ label, hint, error, required, value, onChange, multiple, extensions = appConfig.allowedFileExtensions, maxSizeMb = appConfig.maxFileSizeMb, onReject }: FileUploadProps) {
-  const id = useId()
+export function FileUpload({ id: givenId, label, hint, error, required, value, onChange, multiple, extensions = appConfig.allowedFileExtensions, maxSizeMb = appConfig.maxFileSizeMb, onReject }: FileUploadProps) {
+  const autoId = useId()
+  const id = givenId ?? autoId
   const input = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [problem, setProblem] = useState<string>()
@@ -34,7 +38,7 @@ export function FileUpload({ label, hint, error, required, value, onChange, mult
     const problems: string[] = []
     for (const file of Array.from(incoming)) {
       if (!extensions.includes(extensionOf(file.name))) problems.push(`${file.name}: type not allowed (${extensions.join(', ')})`)
-      else if (file.size > maxSizeMb * 1_048_576) problems.push(`${file.name}: larger than ${maxSizeMb} MB`)
+      else if (file.size > megabytesToBytes(maxSizeMb)) problems.push(`${file.name}: larger than ${maxSizeMb} MB`)
       else good.push(file)
     }
     setProblem(problems.join('\n') || undefined)
@@ -53,7 +57,7 @@ export function FileUpload({ label, hint, error, required, value, onChange, mult
         <UploadCloud className="size-8 text-primary-600" aria-hidden />
         <p className="text-sm text-fg">
           Drag files here or{' '}
-          <button type="button" onClick={() => input.current?.click()} className="font-semibold text-primary-600 hover:underline dark:text-primary-300">browse</button>
+          <button id={`${id}Browse`} type="button" onClick={() => input.current?.click()} className="font-semibold text-primary-600 hover:underline dark:text-primary-300">browse</button>
         </p>
         <input
           ref={input}
@@ -71,8 +75,8 @@ export function FileUpload({ label, hint, error, required, value, onChange, mult
             <li key={`${file.name}-${index}`} className="flex items-center gap-3 px-3 py-2">
               <FileText className="size-5 shrink-0 text-fg-subtle" aria-hidden />
               <span className="min-w-0 flex-1 truncate text-sm text-fg">{file.name}</span>
-              <span className="text-xs text-fg-muted">{sizeText(file.size)}</span>
-              <button type="button" aria-label={`Remove ${file.name}`} onClick={() => { onChange(value.filter((_, i) => i !== index)) }} className="text-fg-subtle hover:text-danger-600"><Trash2 className="size-4" /></button>
+              <span className="text-xs text-fg-muted">{formatFileSize(file.size)}</span>
+              <button id={`${id}Remove${toPascalCase(file.name)}`} type="button" aria-label={`Remove ${file.name}`} onClick={() => { onChange(value.filter((_, i) => i !== index)) }} className="text-fg-subtle hover:text-danger-600"><Trash2 className="size-4" /></button>
             </li>
           ))}
         </ul>

@@ -3,6 +3,7 @@ import { Check, ChevronDown, Search, X } from 'lucide-react'
 import { Spinner } from '@app/components/ui/Spinner'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { cn } from '@app/utilities/cn'
+import { toPascalCase } from '@app/utilities/valueConvert'
 import { FieldShell, fieldBase, fieldBorder, fieldMinHeight } from './FieldShell'
 import type { Option } from './NativeSelect'
 
@@ -22,6 +23,7 @@ export interface OptionPickerProps {
   /** Called when the user types in the search box (server-side search). Without it the list is filtered here. */
   onSearch?: (text: string) => void
   onChange: (values: string[]) => void
+  /** Id of the picker button (`ddlCountry`); the search box gets `{id}Search`, the clear button `{id}Clear`, each option `{id}Option` plus its value and each chip's remove button `{id}Remove` plus its value. */
   id?: string
   footer?: ReactNode
   /** Icon at the start of the field, as in `TextField`. */
@@ -82,13 +84,13 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
             {hasValue && multiple && selected.map((v) => (
               <span key={v} className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-200">
                 {labelOf(v)}
-                <span role="button" tabIndex={-1} aria-label={`Remove ${labelOf(v)}`} onClick={(e) => { e.stopPropagation(); pick(v) }} className="cursor-pointer hover:text-danger-600"><X className="size-3" /></span>
+                <span id={`${fieldId}Remove${toPascalCase(v)}`} role="button" tabIndex={-1} aria-label={`Remove ${labelOf(v)}`} onClick={(e) => { e.stopPropagation(); pick(v) }} className="cursor-pointer hover:text-danger-600"><X className="size-3" /></span>
               </span>
             ))}
           </span>
           <span className="flex shrink-0 items-center gap-1 text-fg-subtle">
             {clearable && hasValue && !disabled && (
-              <span role="button" tabIndex={-1} aria-label="Clear Selection" onClick={(e) => { e.stopPropagation(); onChange([]) }} className="cursor-pointer rounded p-0.5 hover:bg-surface-muted hover:text-fg"><X className="size-4" /></span>
+              <span id={`${fieldId}Clear`} role="button" tabIndex={-1} aria-label="Clear Selection" onClick={(e) => { e.stopPropagation(); onChange([]) }} className="cursor-pointer rounded p-0.5 hover:bg-surface-muted hover:text-fg"><X className="size-4" /></span>
             )}
             <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
           </span>
@@ -100,6 +102,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
               <div className="relative border-b border-line p-2">
                 <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden />
                 <input
+                  id={`${fieldId}Search`}
                   autoFocus
                   value={text}
                   onChange={(e) => { setText(e.target.value); setActive(0); onSearch?.(e.target.value) }}
@@ -117,6 +120,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
                 return (
                   <li
                     key={o.value}
+                    id={`${fieldId}Option${toPascalCase(o.value)}`}
                     role="option"
                     aria-selected={isSelected}
                     aria-disabled={o.disabled}

@@ -1,6 +1,13 @@
 import type { RowData, SortingState } from '@tanstack/react-table'
 
 declare module '@tanstack/react-table' {
+  interface TableMeta<TData extends RowData> {
+    /** Type anchor: the generic must match the library's declaration, so it is used here. Never set. */
+    readonly _types?: readonly [TData]
+    /** The id of the table (`tblUsers`); the row actions column derives the ids of its menu from it. */
+    tableId?: string
+  }
+
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Type anchor: the generics must match the library's declaration, so they are used here. Never set. */
     readonly _types?: readonly [TData, TValue]

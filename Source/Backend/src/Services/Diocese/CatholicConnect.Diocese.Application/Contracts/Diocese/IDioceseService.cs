@@ -47,9 +47,9 @@ namespace CatholicConnect.Diocese.Application.Contracts.Diocese
         /// Purpose: Save the diocese details form.
         /// Request Flow: DioceseController.UpdateDiocese() -> IDioceseService.UpdateDioceseAsync() -> IDioceseRepository.UpdateDioceseAsync().
         /// Validation Details: DioceseDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure result: a person not valid for the diocese or a state outside the country is UnprocessableEntity.
+        /// Business Logic: Maps the procedure result: a name that another diocese already has is Conflict, a person not valid for the diocese or a state outside the country is UnprocessableEntity.
         /// Repository Interaction: Calls IDioceseRepository.UpdateDioceseAsync().
-        /// Response Details: ResultArgs with Success, UnAuthorized, NotFound, UnprocessableEntity or InternalServerError.
+        /// Response Details: ResultArgs with Success, UnAuthorized, NotFound, Conflict, UnprocessableEntity or InternalServerError.
         /// </remarks>
         /// <param name="input">The editable columns.</param>
         /// <returns>ResultArgs with the outcome.</returns>

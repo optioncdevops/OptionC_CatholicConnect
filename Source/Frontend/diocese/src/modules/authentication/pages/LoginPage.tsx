@@ -50,9 +50,9 @@ export default function LoginPage() {
           <Alert tone="warning" title="Session Expired">{notice}</Alert>
         </Show>
         <Form onSubmit={(e) => { void submit(e) }} error={error} errorTitle="Welcome Back">
-          <FormTextField control={control} name="email" size="lg" label="Email Address" type="email" placeholder="Enter your email address" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Mail} />} required />
-          <FormTextField control={control} name="password" size="lg" label="Password" type="password" placeholder="Enter your password" autoComplete="current-password" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Lock} />} action={<TextLink to="/forgot-password">Forgot Password?</TextLink>} required />
-          <Button startIcon={<Icon as={LogIn} />} type="submit" loading={busy} size="lg" fullWidth>{busy ? 'Signing In…' : 'Sign In'}</Button>
+          <FormTextField control={control} id="txtEmail" name="email" size="lg" label="Email Address" type="email" placeholder="Enter your email address" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Mail} />} required />
+          <FormTextField control={control} id="txtPassword" name="password" size="lg" label="Password" type="password" placeholder="Enter your password" autoComplete="current-password" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Lock} />} action={<TextLink id="lnkForgotPassword" to="/forgot-password">Forgot Password?</TextLink>} required />
+          <Button id="btnSignIn" startIcon={<Icon as={LogIn} />} type="submit" loading={busy} size="lg" fullWidth>{busy ? 'Signing In…' : 'Sign In'}</Button>
         </Form>
         <Text tone="muted" size="sm">Secure access for authorized Catholic Connect users.</Text>
       </Stack>

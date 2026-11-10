@@ -7,7 +7,7 @@ export default function ForgotPasswordPage() {
     <AuthShell title="Forgot Password" subtitle="Reset your password with help from your administrator">
       <Stack gap={5}>
         <Text tone="muted" size="md">Online password reset is not available yet. Ask your parish or diocese administrator to reset your password.</Text>
-        <TextLink to="/login">Back To Sign In</TextLink>
+        <TextLink id="lnkBackToSignIn" to="/login">Back To Sign In</TextLink>
       </Stack>
     </AuthShell>
   )
