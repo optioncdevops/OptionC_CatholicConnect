@@ -1,15 +1,34 @@
-import { LayoutDashboard } from 'lucide-react'
+import { LayoutDashboard, UserRound } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { PageHeader, Stack } from '@app/components/layout'
-import { Card, EmptyState, Icon } from '@app/components/ui'
+import { Button, Card, EmptyState, Icon } from '@app/components/ui'
 
-/** The dashboard of the Parish Acutis app. It has no figures until the backend service has endpoints to read them from. */
+const PAGE_TITLE = 'Dashboard'
+
+/**
+ * The dashboard of the Parish Acutis app. It has no figures until the backend service has endpoints to read them from. It links to the
+ * profile page (`/profile`), because the account menu of the layout is shared code that has no Profile entry.
+ */
 export default function DashboardPage() {
+  //#region Hooks
+  const navigate = useNavigate()
+  //#endregion
+
+  //#region Handlers
+  const openProfile = () => { void navigate('/profile') }
+  //#endregion
+
+  //#region Render
   return (
     <Stack gap={6}>
-      <PageHeader title="Dashboard" description="A snapshot of Parish Acutis." />
+      <PageHeader
+        title={PAGE_TITLE}
+        actions={<Button id="btnMyProfile" variant="outline" startIcon={<Icon as={UserRound} />} onClick={openProfile}>My Profile</Button>}
+      />
       <Card>
         <EmptyState icon={<Icon as={LayoutDashboard} size="lg" />} title="No Data Yet" description="The dashboard fills in when the Parish Acutis service has endpoints." />
       </Card>
     </Stack>
   )
+  //#endregion
 }

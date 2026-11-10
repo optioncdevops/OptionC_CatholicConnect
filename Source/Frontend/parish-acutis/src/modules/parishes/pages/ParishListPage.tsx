@@ -1,0 +1,137 @@
+import { useMemo, useState } from 'react'
+import { Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import type { ColumnDef } from '@tanstack/react-table'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { notify } from '@app/components/feedback'
+import { Select } from '@app/components/form'
+import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { formatDate } from '@app/utilities/dateFormat'
+import { toPositiveInt } from '@app/utilities/valueConvert'
+import { useDeleteParish, useParishList, useParishOptions } from '../hooks/useParishes'
+import type { ParishListQuery, ParishSummary } from '../types/Parish.types'
+
+const PAGE_TITLE = 'Parish Details'
+
+/**
+ * The parishes of every diocese: paged, sorted and searched on the server, with a diocese filter. The column ids are the sort keys the API
+ * whitelists (`name`, `code`, `dioceseName`, `startedOn`, `establishedOn`); the other columns are not sortable. Only main parishes are
+ * listed (mission parishes belong to the Diocese portal, each row shows their count). A parish that other records refer to cannot be deleted.
+ */
+export default function ParishListPage() {
+  //#region Hooks
+  const navigate = useNavigate()
+  const access = useFeatureAccess('/parish-details')
+  const remove = useDeleteParish()
+  const options = useParishOptions()
+  //#endregion
+
+  //#region States
+  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [dioceseId, setDioceseId] = useState<string | null>(null)
+  const [deleteId, setDeleteId] = useState<number | null>(null)
+  // The server data follows the table state and the diocese filter (the query key holds the whole query).
+  const query: ParishListQuery = {
+    pageNumber: state.pageIndex + 1,
+    pageSize: state.pageSize,
+    search: state.search || undefined,
+    sortBy: state.sorting[0]?.id,
+    sortDescending: state.sorting[0]?.desc,
+    dioceseId: toPositiveInt(dioceseId),
+  }
+  const { data, isLoading, isFetching, error } = useParishList(query)
+  //#endregion
+
+  //#region Handlers
+  const handleDioceseChange = (value: string | null) => {
+    setDioceseId(value)
+    setState((current) => ({ ...current, pageIndex: 0 }))
+  }
+
+  const handleConfirmDelete = () => {
+    if (deleteId === null) return
+    remove.mutate(deleteId, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setDeleteId(null) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e); setDeleteId(null) },
+    })
+  }
+  //#endregion
+
+  //#region Columns
+  const columns = useMemo<ColumnDef<ParishSummary>[]>(() => [
+    { id: 'code', header: 'Id', accessorKey: 'code' },
+    {
+      id: 'name',
+      header: 'Parish',
+      accessorKey: 'name',
+      cell: ({ row }) => <Button id={`lnkParishUsers${String(row.original.id)}`} variant="ghost" size="sm" onClick={() => { void navigate('/parish-users', { state: { id: row.original.id } }) }}>{row.original.name}</Button>,
+    },
+    { id: 'dioceseName', header: 'Diocese', accessorKey: 'dioceseName' },
+    { id: 'startedOn', header: 'Start Date', accessorFn: (parish) => formatDate(parish.startedOn) },
+    { id: 'establishedOn', header: 'Establishment Date', accessorFn: (parish) => formatDate(parish.establishedOn) },
+    { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
+    { id: 'address', header: 'Address', accessorFn: (parish) => [parish.addressLine1, parish.addressLine2, parish.city].filter((part) => part).join(', '), enableSorting: false },
+    { id: 'email', header: 'Email', accessorKey: 'email', enableSorting: false },
+    { id: 'missionParishCount', header: 'Mission Parishes', accessorKey: 'missionParishCount', enableSorting: false },
+    actionsColumn<ParishSummary>((parish) => [
+      { key: 'edit', id: access.canWrite ? 'menuItemEditParish' : 'menuItemViewParish', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-parish-details', { state: { id: parish.id } }) } },
+      { key: 'users', id: 'menuItemParishUsers', label: 'Users', icon: <Icon as={Users} />, onSelect: () => { void navigate('/parish-users', { state: { id: parish.id } }) } },
+      ...(access.canWrite
+        ? [{ key: 'delete', id: 'menuItemDeleteParish', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: parish.inUse, onSelect: () => { setDeleteId(parish.id) } }]
+        : []),
+    ]),
+  ], [navigate, access.canWrite])
+  //#endregion
+
+  //#region Render
+  return (
+    <Stack gap={6}>
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={access.canWrite ? <Button id="btnAddParish" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-parish-details') }}>Add Parish</Button> : undefined}
+      />
+      <Show when={error}>
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+      </Show>
+      <DataTable
+        id="tblParishes"
+        columns={columns}
+        data={data?.items ?? []}
+        getRowId={(row) => String(row.id)}
+        loading={isLoading || isFetching}
+        searchPlaceholder="Search by code or name..."
+        exportFileName="parish-details"
+        emptyTitle="No Parishes Found"
+        emptyDescription={access.canWrite ? 'Try a different search or diocese, or add the first parish.' : 'Try a different search or diocese.'}
+        toolbarActions={
+          <Select
+            id="filterDiocese"
+            label="Diocese"
+            placeholder="All dioceses"
+            value={dioceseId}
+            loading={options.isLoading}
+            options={(options.data?.dioceses ?? []).map((diocese) => ({ value: String(diocese.dioceseId), label: diocese.dioceseName }))}
+            onChange={handleDioceseChange}
+          />
+        }
+        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+      />
+      <ConfirmDialog
+        id="dlgDeleteParish"
+        open={deleteId !== null}
+        title="Delete Parish"
+        message="This Parish And Its Administrator Account Will Be Deleted. This Cannot Be Undone."
+        confirmLabel="Delete"
+        tone="danger"
+        loading={remove.isPending}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => { setDeleteId(null) }}
+      />
+    </Stack>
+  )
+  //#endregion
+}

@@ -2,6 +2,8 @@ import type { FormEventHandler, ReactNode } from 'react'
 import { Alert } from '@app/components/ui/Alert'
 
 export interface FormProps {
+  /** Id of the form (`formUser`). */
+  id?: string
   onSubmit: FormEventHandler<HTMLFormElement>
   /** A failure of the whole submit (the API's message, unchanged), shown above the fields. */
   error?: string
@@ -11,19 +13,19 @@ export interface FormProps {
 }
 
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way) and a top error slot. */
-export function Form({ onSubmit, error, errorTitle, children }: FormProps) {
+export function Form({ id, onSubmit, error, errorTitle, children }: FormProps) {
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+    <form id={id} onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       {error && <Alert tone="danger" title={errorTitle}>{error}</Alert>}
       {children}
     </form>
   )
 }
 
-/** A titled group of fields inside a form. */
-export function FormSection({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+/** A titled group of fields inside a form. `id` is the section id (`sectionAddress`). */
+export function FormSection({ id, title, description, children }: { id?: string; title: string; description?: string; children: ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
+    <fieldset id={id} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
       <legend className="px-1 text-sm font-semibold text-fg">{title}</legend>
       {description && <p className="-mt-2 text-sm text-fg-muted">{description}</p>}
       {children}

@@ -6,9 +6,15 @@ import { PageSpinner } from '@app/components/ui'
 import { loginRoute } from '@modules/authentication/routes'
 import { showcaseRoutes } from '@modules/components-showcase/routes'
 import { dashboardRoutes } from '@modules/dashboard/routes'
+import { dataAcquisitionRoutes } from '@modules/data-acquisition'
+import { dioceseRoutes } from '@modules/dioceses'
+import { parishRoutes } from '@modules/parishes'
 import { placeholderRoutes } from '@modules/placeholder/routes'
+import { profileRoutes } from '@modules/profile'
+import { userRightRoutes } from '@modules/user-rights'
+import { userRoutes } from '@modules/users'
 
-/** The router only assembles: each module owns its routes (`modules/{feature}/routes.tsx`) and lazy-loads its pages. */
+/** The router only assembles: each module owns its routes (`modules/{feature}/routes/index.tsx`, exported by the feature barrel) and lazy-loads its pages. */
 export const router = createBrowserRouter([
   { ...loginRoute, HydrateFallback: PageSpinner },
   {
@@ -18,7 +24,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...placeholderRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...dataAcquisitionRoutes, ...dioceseRoutes, ...parishRoutes, ...userRightRoutes, ...userRoutes, ...profileRoutes, ...placeholderRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },

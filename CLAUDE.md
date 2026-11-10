@@ -6,7 +6,8 @@ A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and six service
 
 ```
 Doc/                 documents of the frontend and the backend (Doc/README.md is the index)
-.claude/skills/      backend-api-standards, microservice-scaffold, frontend-standards
+.claude/skills/      backend-api-standards, microservice-scaffold, frontend-standards, legacy-migration
+.claude/phases/      migration control files per service ({S}/PHASES.md, phase-N/{PHASE,LOG,SUMMARY,TEST}.md)
 .claude/architecture/  knowledge base: the overall notes in `Platform/{backend,database,frontend}`, plus one folder per service ({S}/{backend,database,frontend}/SKILL.md)
 Source/Frontend/     one React app per API ({parish-acutis,event-acutis,diocese,parish,event,donor}/), each with src/app shared and src/modules features
 Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified,Common/{DPCommon,EDCommon}}}, tests
@@ -20,6 +21,7 @@ Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (number
 | Add or change **any backend endpoint, controller, service, repository, DTO, validator, query, stored procedure call or test** | `.claude/skills/backend-api-standards/SKILL.md` |
 | **Create, rename or delete a backend service** | `.claude/skills/microservice-scaffold/SKILL.md` |
 | Add or change **anything in the frontend** | `.claude/skills/frontend-standards/SKILL.md` |
+| **Migrate a page, API or module of the legacy CHMS system** (`D:\Project\OptionC_CHMS`), plan or run a migration phase, write a phase log, summary or test file | `.claude/skills/legacy-migration/SKILL.md`, then `.claude/phases/{S}/PHASES.md` and `Doc/Migration/{Module}/` |
 | Add or change a **table, column, index, stored procedure, function or seed row** | `Source/Database/README.md` and `.claude/architecture/Platform/database/SKILL.md` and the service's `.claude/architecture/{S}/database/SKILL.md` |
 | Work on **anything in a layer** (structure, settings, auth, data layer, open items) | `.claude/architecture/Platform/{backend,database,frontend}/SKILL.md` (overall: gateway, shared projects, database rules, the React app) |
 | Work on **one service** (ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor): its endpoints, tables, procedures, settings, frontend pages | `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md` first, then the `Platform` note it feeds |

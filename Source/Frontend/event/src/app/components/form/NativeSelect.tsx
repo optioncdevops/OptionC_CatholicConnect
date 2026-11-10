@@ -5,6 +5,8 @@ import { describedBy, FieldShell, fieldBase, fieldBorder, fieldHeight } from './
 
 export interface Option<V extends string = string> {
   value: V
+  /** Id of this option's control in a checkbox, radio or segmented group; without it the group's id plus the value is used. */
+  id?: string
   label: string
   disabled?: boolean
   description?: string

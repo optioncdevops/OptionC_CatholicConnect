@@ -152,6 +152,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Diocese
     /// </summary>
     public enum DioceseUpdateStatus
     {
+        /// <summary>Another diocese that is not deleted already has this name (UX_Diocese_Name).</summary>
+        NameExists = -4,
+
         /// <summary>The state does not belong to the country.</summary>
         StateNotInCountry = -3,
 

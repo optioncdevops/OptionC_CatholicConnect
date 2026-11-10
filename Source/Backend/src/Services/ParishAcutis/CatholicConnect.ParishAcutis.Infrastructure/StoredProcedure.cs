@@ -2,7 +2,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 {
     /// <summary>
     /// Stored procedure names of the ParishAcutis microservice (SQL Server). A repository runs them through IDapperHandler with
-    /// CommandType.StoredProcedure and the parameters named in Params.cs. Only procedure names live here.
+    /// CommandType.StoredProcedure and the parameters named in Params.cs. Only procedure names (and the names of the table types a procedure takes) live here.
     /// Rules:
     /// - The value is the schema-qualified procedure name. A procedure of this service is in the ParishAcutis schema (ParishAcutis.usp_{Feature}_Manage);
     ///   a procedure common to all services is in dbo (dbo.usp_{Feature}_{Purpose}). Never the sp_ prefix.
@@ -21,5 +21,62 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
     /// </example>
     public static class StoredProcedure
     {
+        /// <summary>One Acutis account (by e-mail or id) and the menu of its role, two result sets. Parameters: @Email, @UserId.</summary>
+        public const string AuthenticationGetUser = "ParishAcutis.usp_Authentication_GetUser";
+
+        /// <summary>Stores a new password hash. Parameters: @UserId, @PasswordHash, @UpdatedBy. Returns RowsAffected.</summary>
+        public const string AuthenticationChangePassword = "ParishAcutis.usp_Authentication_ChangePassword";
+
+        /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @UserId, @RoleId, @FeatureId.</summary>
+        public const string ModuleRightGetAccess = "ParishAcutis.usp_ModuleRight_GetAccess";
+
+        /// <summary>
+        /// Acutis user operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 roles, 7 photo file name).
+        /// Parameters: @ActionId, @Id, @Email, @PasswordHash, @FirstName, @MiddleName, @LastName, @Gender, @HomePhone, @CellPhone, @OfficePhone,
+        /// @Address1, @Address2, @City, @StateId, @CountryId, @ZipCode, @RoleId, @IsActive, @PhotoFileName, @RemovePhoto, @CreatedBy, @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string UserManage = "ParishAcutis.usp_User_Manage";
+
+        /// <summary>Country and state lists selected by @ActionId (1 countries, 2 states of a country). Parameters: @ActionId, @CountryId.</summary>
+        public const string LookupManage = "ParishAcutis.usp_Lookup_Manage";
+
+        /// <summary>
+        /// Data Acquisition operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 country options) over the node
+        /// @SupportDataId (1 Diocese Role, 2 Parish Role, 3 Country, 4 State).
+        /// Parameters: @ActionId, @SupportDataId, @Id, @Name, @CountryId, @CreatedBy, @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string SupportDataManage = "ParishAcutis.usp_SupportData_Manage";
+
+        /// <summary>
+        /// Diocese administration selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 form options, 7 users of a diocese, 8 logo file name).
+        /// Parameters: @ActionId, @Id, @Code, @Name, @Motto, @StartedOn, @EstablishedOn, @AddressLine1, @AddressLine2, @City, @StateId, @ZipCode, @CountryId, @Email,
+        /// @Mobile, @Phone, @Fax, @Website, @IsClosed, @LogoFileName, @RemoveLogo, @AdminEmail, @AdminFirstName, @AdminLastName, @AdminGender, @PasswordHash, @CreatedBy,
+        /// @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string DioceseManage = "ParishAcutis.usp_Diocese_Manage";
+
+        /// <summary>
+        /// Parish administration across the dioceses selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 form options, 7 users of a parish, 8 logo file name).
+        /// Parameters: @ActionId, @Id, @DioceseId, @Code, @Name, @Patron, @StartedOn, @EstablishedOn, @AddressLine1, @AddressLine2, @City, @StateId, @ZipCode, @CountryId, @Mobile,
+        /// @Landline, @Email, @Website, @IsMemberRegistrationEnabled, @LogoFileName, @RemoveLogo, @PastorId, @AssociatePastorIds, @AssistantPastorIds, @AdminEmail, @AdminFirstName,
+        /// @AdminLastName, @AdminGender, @PasswordHash, @CreatedBy, @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string ParishManage = "ParishAcutis.usp_Parish_Manage";
+
+        /// <summary>
+        /// User Rights operations of the Acutis and Diocese portals selected by @ActionId (1 roles of a portal, 2 get the rights of a role, 3 save the rights of a role, 4 dioceses).
+        /// Parameters: @ActionId, @PortalId, @RoleId, @DioceseId, @Rights (table type <see cref="UserRightType"/>), @UpdatedBy, @CreatedBy, @PageNumber, @PageSize, @Search.
+        /// </summary>
+        public const string UserRightManage = "ParishAcutis.usp_UserRight_Manage";
+
+        /// <summary>
+        /// Liturgy Calendar operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 calendar window).
+        /// Parameters: @ActionId, @Id, @LiturgyDate, @LiturgyTitle, @FirstReading, @Psalms, @SecondReading, @Alleluia, @Gospel, @DayOfSpecial, @Notes, @FromDate, @ToDate, @CreatedBy,
+        /// @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string LiturgyReadingManage = "ParishAcutis.usp_LiturgyReading_Manage";
+
+        /// <summary>The table type of the @Rights parameter of <see cref="UserRightManage"/>: one row per feature (FeatureId int, AccessRight tinyint). A table type is named here because only a procedure call uses it.</summary>
+        public const string UserRightType = "ParishAcutis.UserRightType";
     }
 }

@@ -48,6 +48,245 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>1 for a descending sort, 0 for ascending (PagedQueryDTO.SortDescending).</summary>
             public const string SortDescending = "@SortDescending";
+
+            /// <summary>The e-mail address (sign-in).</summary>
+            public const string Email = "@Email";
+
+            /// <summary>The signed-in user who changes a row (UserContextData.UserId), for the UpdatedBy audit column.</summary>
+            public const string UpdatedBy = "@UpdatedBy";
+
+            /// <summary>The signed-in user who adds a row (UserContextData.UserId), for the CreatedBy audit column.</summary>
+            public const string CreatedBy = "@CreatedBy";
+
+            /// <summary>The identifier of the row a procedure reads, changes or deletes.</summary>
+            public const string Id = "@Id";
+
+            /// <summary>The role identifier (dbo.Role.Id): the role of a user, or the role whose access is checked.</summary>
+            public const string RoleId = "@RoleId";
+
+            /// <summary>The PBKDF2 password hash (HashEncryption.HashPassword output): a new user's password, or the new password of a change.</summary>
+            public const string PasswordHash = "@PasswordHash";
+
+            /// <summary>The country identifier (dbo.Country.Id): the country of an address, or the country whose states are listed.</summary>
+            public const string CountryId = "@CountryId";
+
+            /// <summary>The name of a role, country, state or diocese.</summary>
+            public const string Name = "@Name";
+
+            /// <summary>The city of an address (a user or a diocese).</summary>
+            public const string City = "@City";
+
+            /// <summary>The state identifier (dbo.State.Id), or NULL for a country without states: the state of an address (a user or a diocese).</summary>
+            public const string StateId = "@StateId";
+
+            /// <summary>The zip or postal code of an address (a user, a diocese or a parish).</summary>
+            public const string ZipCode = "@ZipCode";
+
+            /// <summary>The code of a diocese or a parish.</summary>
+            public const string Code = "@Code";
+
+            /// <summary>The start date of a diocese or a parish.</summary>
+            public const string StartedOn = "@StartedOn";
+
+            /// <summary>The establishment date of a diocese or a parish.</summary>
+            public const string EstablishedOn = "@EstablishedOn";
+
+            /// <summary>The first address line of a diocese or a parish.</summary>
+            public const string AddressLine1 = "@AddressLine1";
+
+            /// <summary>The second address line of a diocese or a parish.</summary>
+            public const string AddressLine2 = "@AddressLine2";
+
+            /// <summary>The mobile number of a diocese or a parish.</summary>
+            public const string Mobile = "@Mobile";
+
+            /// <summary>The website address of a diocese or a parish.</summary>
+            public const string Website = "@Website";
+
+            /// <summary>The server-chosen file name of a new logo (a diocese or a parish).</summary>
+            public const string LogoFileName = "@LogoFileName";
+
+            /// <summary>1 to remove the current logo (update only; a diocese or a parish).</summary>
+            public const string RemoveLogo = "@RemoveLogo";
+
+            /// <summary>The e-mail address of the administrator account of a diocese or a parish (the sign-in of its portal).</summary>
+            public const string AdminEmail = "@AdminEmail";
+
+            /// <summary>The first name of the administrator of a diocese or a parish.</summary>
+            public const string AdminFirstName = "@AdminFirstName";
+
+            /// <summary>The last name of the administrator of a diocese or a parish.</summary>
+            public const string AdminLastName = "@AdminLastName";
+
+            /// <summary>The gender of the administrator of a diocese or a parish: 0 male, 1 female.</summary>
+            public const string AdminGender = "@AdminGender";
+
+            /// <summary>The diocese (dbo.Diocese.Id): the diocese of a new parish, the diocese filter of the parish list (NULL for all) and of the clergy lists, or the diocese whose portal rights are read or saved.</summary>
+            public const string DioceseId = "@DioceseId";
+        }
+
+        /// <summary>
+        /// Parameters of the AuthenticationController procedures.
+        /// </summary>
+        public static class Authentication
+        {
+            /// <summary>The account identifier.</summary>
+            public const string UserId = "@UserId";
+
+            /// <summary>The feature whose access is checked (ParishAcutis.ModuleFeature.Id).</summary>
+            public const string FeatureId = "@FeatureId";
+        }
+
+        /// <summary>
+        /// Parameters of the UserController procedures (ParishAcutis.usp_User_Manage) that no other controller uses.
+        /// </summary>
+        public static class User
+        {
+            /// <summary>The first name.</summary>
+            public const string FirstName = "@FirstName";
+
+            /// <summary>The middle name.</summary>
+            public const string MiddleName = "@MiddleName";
+
+            /// <summary>The last name.</summary>
+            public const string LastName = "@LastName";
+
+            /// <summary>The gender: 0 male, 1 female.</summary>
+            public const string Gender = "@Gender";
+
+            /// <summary>The home phone number.</summary>
+            public const string HomePhone = "@HomePhone";
+
+            /// <summary>The mobile phone number.</summary>
+            public const string CellPhone = "@CellPhone";
+
+            /// <summary>The work phone number.</summary>
+            public const string OfficePhone = "@OfficePhone";
+
+            /// <summary>The first address line.</summary>
+            public const string Address1 = "@Address1";
+
+            /// <summary>The second address line.</summary>
+            public const string Address2 = "@Address2";
+
+            /// <summary>The status: 1 active, 0 inactive.</summary>
+            public const string IsActive = "@IsActive";
+
+            /// <summary>The server-chosen file name of a new photo.</summary>
+            public const string PhotoFileName = "@PhotoFileName";
+
+            /// <summary>1 to remove the current photo (update only).</summary>
+            public const string RemovePhoto = "@RemovePhoto";
+        }
+
+        /// <summary>
+        /// Parameters of the SupportDataController procedures (ParishAcutis.usp_SupportData_Manage) that no other controller uses. The identifier,
+        /// the country and the audit users are in Common.
+        /// </summary>
+        public static class SupportData
+        {
+            /// <summary>The node of the Data Acquisition tree: 1 Diocese Role, 2 Parish Role, 3 Country, 4 State.</summary>
+            public const string SupportDataId = "@SupportDataId";
+
+        }
+
+        /// <summary>
+        /// Parameters of the DioceseController procedures (ParishAcutis.usp_Diocese_Manage) that no other controller uses. The identifier, the name, the
+        /// address (city, state, zip, country), the e-mail, the code, the dates, the mobile number, the website, the logo, the administrator account, the
+        /// password hash and the audit users are in Common (the ParishController uses them too).
+        /// </summary>
+        public static class Diocese
+        {
+            /// <summary>The motto.</summary>
+            public const string Motto = "@Motto";
+
+            /// <summary>The landline number.</summary>
+            public const string Phone = "@Phone";
+
+            /// <summary>The fax number.</summary>
+            public const string Fax = "@Fax";
+
+            /// <summary>The closed flag of a save, or the closed filter of the list (NULL for all).</summary>
+            public const string IsClosed = "@IsClosed";
+        }
+
+        /// <summary>
+        /// Parameters of the ParishController procedures (ParishAcutis.usp_Parish_Manage) that no other controller uses. The identifier, the name, the code,
+        /// the dates, the address, the e-mail, the mobile number, the website, the logo, the administrator account, the password hash and the audit users
+        /// are in Common.
+        /// </summary>
+        public static class Parish
+        {
+            /// <summary>The patron saint.</summary>
+            public const string Patron = "@Patron";
+
+            /// <summary>The landline number.</summary>
+            public const string Landline = "@Landline";
+
+            /// <summary>The member-registration switch of a save.</summary>
+            public const string IsMemberRegistrationEnabled = "@IsMemberRegistrationEnabled";
+
+            /// <summary>The pastor of a new parish (dbo.UserAccount.Id), or NULL.</summary>
+            public const string PastorId = "@PastorId";
+
+            /// <summary>The associate pastors of a new parish as a JSON array of account identifiers.</summary>
+            public const string AssociatePastorIds = "@AssociatePastorIds";
+
+            /// <summary>The assistant pastors of a new parish as a JSON array of account identifiers.</summary>
+            public const string AssistantPastorIds = "@AssistantPastorIds";
+        }
+
+        /// <summary>
+        /// Parameters of the UserRightController procedures (ParishAcutis.usp_UserRight_Manage) that no other controller uses. The role, the diocese, the audit users
+        /// and the search and paging parameters are in Common.
+        /// </summary>
+        public static class UserRight
+        {
+            /// <summary>The portal: 1 Acutis, 2 Diocese (UserRightPortal).</summary>
+            public const string PortalId = "@PortalId";
+
+            /// <summary>The rights to save: a table-valued parameter of the table type ParishAcutis.UserRightType (FeatureId, AccessRight).</summary>
+            public const string Rights = "@Rights";
+        }
+
+        /// <summary>
+        /// Parameters of the LiturgyReadingController procedures (ParishAcutis.usp_LiturgyReading_Manage) that no other controller uses. The identifier, the audit users and the
+        /// paging, search and sort parameters are in Common.
+        /// </summary>
+        public static class LiturgyReading
+        {
+            /// <summary>The day of a reading (a typed date).</summary>
+            public const string LiturgyDate = "@LiturgyDate";
+
+            /// <summary>The title of a reading.</summary>
+            public const string LiturgyTitle = "@LiturgyTitle";
+
+            /// <summary>The first reading (nvarchar(max)).</summary>
+            public const string FirstReading = "@FirstReading";
+
+            /// <summary>The psalms (nvarchar(max)), or NULL.</summary>
+            public const string Psalms = "@Psalms";
+
+            /// <summary>The second reading (nvarchar(max)), or NULL.</summary>
+            public const string SecondReading = "@SecondReading";
+
+            /// <summary>The alleluia (nvarchar(max)).</summary>
+            public const string Alleluia = "@Alleluia";
+
+            /// <summary>The gospel (nvarchar(max)).</summary>
+            public const string Gospel = "@Gospel";
+
+            /// <summary>The day of special (nvarchar(max)), or NULL.</summary>
+            public const string DayOfSpecial = "@DayOfSpecial";
+
+            /// <summary>The notes (nvarchar(max)), or NULL.</summary>
+            public const string Notes = "@Notes";
+
+            /// <summary>The first date of the calendar window, or of the optional date range of the list (inclusive, a typed date).</summary>
+            public const string FromDate = "@FromDate";
+
+            /// <summary>The last date of the calendar window, or of the optional date range of the list (inclusive, a typed date).</summary>
+            public const string ToDate = "@ToDate";
         }
 
         /// <summary>

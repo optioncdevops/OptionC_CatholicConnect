@@ -74,13 +74,14 @@ namespace CatholicConnect.Diocese.API.Controllers.Diocese
         /// Validation Details: DioceseDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IDioceseService.UpdateDioceseAsync().
-        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 422, 500.
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 409, 422, 500.
         /// </remarks>
         /// <param name="input">The editable columns.</param>
         /// <returns>The outcome.</returns>
         /// <response code="200">Updated.</response>
         /// <response code="400">The body is invalid.</response>
         /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="409">Another diocese already has this name.</response>
         /// <response code="422">A person or the state is not valid for the diocese.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]

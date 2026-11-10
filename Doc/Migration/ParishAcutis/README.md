@@ -1,0 +1,90 @@
+# Acutis Portal migration (legacy CHMS -> Catholic Connect)
+
+The migration of the old **Acutis portal** (`D:\Project\OptionC_CHMS`: app `Frontend/optionc-acutis` + the `Areas/Acutis` controllers of `Backend/OptionC_CHMS`) into the **ParishAcutis** service of this repository (`Source/Backend/src/Services/ParishAcutis`, `Source/Frontend/parish-acutis`, schema `ParishAcutis` and shared `dbo` objects in `Source/Database/2.Script`, database `optionccom_parish`). The old application defines **what** must work; the skills in `.claude/skills` (above all `legacy-migration`) and the existing code define **how** it is built. The Diocese migration (`Doc/Migration/DiocesePortal`) is the worked example this one follows.
+
+The phase plan, the logs, the summaries and the test files are in `.claude/phases/ParishAcutis/` (start with `PHASES.md`).
+
+| Document | What it holds |
+|---|---|
+| this file | sources, decisions, legacy facts that shape the design, phases, environment, risks |
+| [`MAPPING.md`](MAPPING.md) | the checklist: every old page and API -> old database object -> new page -> new API -> new database object, with phase, status and notes |
+| [`Inventory/`](Inventory) | the legacy analysis: A authentication, users, rights, shell; B diocese, parish, data acquisition; C liturgy calendar and the shared shell |
+| `.claude/phases/ParishAcutis/` | `PHASES.md` (plan and status board) and one folder per phase with `PHASE.md`, `LOG.md`, `SUMMARY.md`, `TEST.md` |
+
+## 1. What the Acutis portal is
+
+The back office of the platform owner: the **Acutis administrators** (5 accounts in the legacy database) create and maintain the dioceses and the parishes of every diocese, their administrator accounts, the shared support lists (roles, countries, states), the menu rights of the Diocese and Parish portals, and the liturgy reading calendar. The analysis counts 14 calls in the authentication, users and rights group (A), 17 in the diocese, parish and data acquisition group (B) and 14 in the liturgy and common group (C); three of them are listed in two groups (the sign-in-as call and the country and state lists), and several are dead code (see `MAPPING.md`).
+
+## 2. Sources analysed (2026-11-09)
+
+| Source | How it was analysed |
+|---|---|
+| Old frontend `optionc-acutis` (React 18, Redux, 346 files, 8,330 lines in pages and Redux) | every page, Redux file, hook and shell file read; every `"/Controller/Action"` call traced |
+| Old backend `OptionC_CHMS` | the six Acutis controllers and the liturgy and common controllers traced controller -> service -> repository -> procedure |
+| Old database `optionccom_chms` | read only (`OBJECT_DEFINITION`, columns, indexes, row counts): the definitions of the procedures, the tables they use and their volumes |
+| New database `optionccom_parish` (development server) | already holds the shared tables of the Diocese migration (scripts 001 to 018); the connection string is in the ParishAcutis API user-secrets, never in a file |
+
+## 3. Decisions (defaults taken; change on request)
+
+The owner has not answered the open questions of the inventories. The defaults below follow the recommendations of the inventories and the decisions D1 to D11 of the Diocese migration. Each is a default **taken**, not a confirmed decision.
+
+| # | Topic | Decision | Source |
+|---|---|---|---|
+| D-A1 | Identity store | Acutis users are rows of the shared `dbo.UserAccount` with the flag `HasAcutisPortalAccess` (no diocese, no parish); one account table, hashed passwords (D7), real foreign keys. Start empty (D3): the first administrator is created by `1.GoLiveScript/002_ParishAcutis_FirstAdministrator.sql` | A D-A1 |
+| D-A2 | Acutis roles | Seeded in `dbo.Role` with role type 4 and **new ids 36 Acutis Admin, 37 Member Service, 38 Developer PM, 39 Developer, 40 Clerical** (the legacy ids 1 to 5 clash with Bishop and others) | A D-A2 |
+| D-A3 | Acutis menu rights | `ParishAcutis.ModuleFeature` (9 rows) and `ParishAcutis.ModuleRight` (role x feature, 0 Deny / 1 Read-Write / 2 Read Only, enforced on the server like D9); only the Acutis Admin role has rights until the User Rights page grants more | A D-A3, D9 |
+| D-A4 | User Rights page | Phase 5 edits the rights of the **Acutis** and **Diocese** portals (`ParishAcutis.ModuleRight`, `Diocese.ModuleRight`). The Parish portal's rights table does not exist yet (the Parish service is a skeleton): that part is Blocked until it does | A D-A4 |
+| D-A5 | Token issuer | The ParishAcutis service issues the JWT of Acutis users with the shared `JWTSetting` (as Diocese D1); claims UserId, UserName, Email, FirstName, LastName, RoleId; no diocese claim | A D-A5 |
+| D-A6 | Forgot / reset password | One-time, hashed, expiring token stored server-side; never returned in a response; one neutral message; mail stays off until the owner gives SMTP values. Phase 7 | A D-A6 |
+| D-A7 | Sign-in-as of a diocese or parish administrator (`acutis.LoginTransfer`) | Deferred (D4); when built it is an audited, role-checked, single-use, short-lived token, never an anonymous GUID | A D-A7, B DEC-11 |
+| D-A8 | Dashboard | A simple landing page (the legacy page is an empty `<h3>`) | A D-A8 |
+| D-A9 | Profile | The own profile read-only with change password (own account only); the unused `/Profile/*` calls are dropped | A D-A9 |
+| D-A10 | User photo and logos | Kept; stored under the service `Doc_BasePath` with a server-chosen name, type and size validated on the server, served through an authorised endpoint; no legacy files copied | A D-A10, B DEC-15 |
+| D-A11 | User form rules | Mobile and Work Phone required, Middle Name and Home Phone optional; zip rule by country, state required only when the country has states | A D-A11 |
+| D-A12 | Delete | Soft delete with guards: not yourself, not the last active Acutis Admin | A D-A12 |
+| D-B1 | Cross-diocese procedures | In schema `ParishAcutis` (`usp_Diocese_Manage`, `usp_Parish_Manage`, `usp_SupportData_Manage`), writing the shared `dbo` tables; a diocese is created in one transaction with its administrator, its `Diocese.DioceseSetting` and its default `Diocese.ModuleRight` matrix | B DEC-2, DEC-3 |
+| D-B2 | Deleting a diocese or parish | Refused while it still has parishes, mission parishes, clergy or users; only the record and its administrator are soft-deleted, never "all users" | B DEC-12 |
+| D-B3 | EDV access import and the EDV / SSO triggers | Deferred (D4), recorded as Blocked | B DEC-8 |
+| D-B4 | Users grids of a diocese or parish | Read-only, server-paged, searchable, **no password column** | B DEC-10 |
+| D-B5 | Data Acquisition | Four nodes kept (Diocese Role, Parish Role, Country, State) over `dbo.Role`, `dbo.Country`, `dbo.State`; system rows read-only; in-use check on the server | B DEC-14 |
+| D-C1 | Liturgy table | `ParishAcutis.LiturgyReading` (one reading per date, filtered unique index); start empty (0 legacy rows) | C D-C1, D-C2 |
+| D-C2 | Liturgy form | Future dates allowed, Title not limited to letters, multi-line text kept; mandatory set Date, Title, First Reading, Alleluia, Gospel | C D-C6 to D-C8 |
+| D-C3 | Saint of the day | Deferred (the data is in another database edited by another application) | C D-C3 |
+| D-C4 | Excel import | Rebuilt as validate-then-commit on the shared XlsxForge helper (D11); template generated in memory. Phase 7 | C D-C4, D-C5 |
+| D-C5 | Shell | Keep dark mode, collapsible sidebar, the menu from the API, profile menu; drop RTL, skins, semi-dark, monochrome, width, navbar and footer types, the customizer | C D-C12 |
+
+## 4. Legacy facts that shape the design
+
+- **Security.** No Acutis endpoint has `[Authorize]`: anyone can create an administrator, change any password, read every user's password (the grids return decrypted passwords) or mint a sign-in token for any diocese or parish user. Passwords are reversibly encrypted in SQL. The JWT is signed with a key its own API never validates. None of this is carried over (D7 to D9).
+- **User Rights** edits the rights of the Diocese and Parish portals, **not** the Acutis menu; three of the five Acutis users have a role with no rights and see an empty menu.
+- **Broken in the legacy system** (each one is in `MAPPING.md` with its decision): the user form ignores the Status radio on create; an edit overwrites unrelated columns with NULL; delete always reports success; the parish update ignores the state and the registration switch; the liturgy edit never loads a record and the add form blocks future dates; the Excel import always answers "Failed" and has no steps 3 and 4; the data acquisition `IsDefault` is true for every row.
+- **Volumes are tiny:** 5 users, 12 dioceses, 67 parishes, 21 roles, 233 countries, 0 liturgy rows. Lists are still server-paged by rule (backend 0.28, frontend F-14).
+
+## 5. Phases (the real status board is `.claude/phases/ParishAcutis/PHASES.md`)
+
+| Phase | Content |
+|---|---|
+| 0 | Foundation: Acutis roles and menu rights, sign-in with JWT, session, change password API, server-side access check, app wired to the API, landing page |
+| 1 | User administration: user list, add, edit, delete, role list, profile and change-password page, country and state lookups |
+| 2 | Data Acquisition: roles, countries, states |
+| 3 | Diocese management: list, add / edit with administrator, delete, closed state, users of a diocese |
+| 4 | Parish management: list, add / edit with administrator, delete, users of a parish |
+| 5 | User Rights: Acutis and Diocese portal rights (Parish portal rights Blocked) |
+| 6 | Liturgy Calendar: calendar view, grid, add / edit, delete |
+| 7 | Liturgy import, forgot / reset password, deferred integrations (saint of the day, EDV import, sign-in-as, SSO) |
+
+## 6. Development environment
+
+- Database `optionccom_parish`; the connection string is in the ParishAcutis API user-secrets (`dotnet user-secrets set "ConnectionStrings:ConnString" "<value>" --project Source/Backend/src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API/CatholicConnect.ParishAcutis.API.csproj`), never in a committed file.
+- Apply scripts with `sqlcmd -C -I -b` (the `-I` flag turns QUOTED_IDENTIFIER on, which the filtered indexes need), the password from `SQLCMDPASSWORD`.
+- First administrator: `1.GoLiveScript/002_ParishAcutis_FirstAdministrator.sql` (the values come from sqlcmd variables or environment variables; the password only as its hash from `New-PasswordHash.ps1`).
+- Run: the ParishAcutis API (5081) and the gateway (5080), then in `Source/Frontend/parish-acutis` set `VITE_DATA_SOURCE=api` (for example in `.env.development.local`) and `npm run dev` (5181).
+
+## 7. Risks and open dependencies
+
+1. **Parish portal rights table** does not exist (Parish service skeleton): the Parish half of the User Rights page is Blocked.
+2. **Shared tables are shared with the Diocese service.** A column added for Acutis (for example the diocese administrator link, DEC-4) is a new numbered script that must not break the Diocese service; run its tests after each shared-table script.
+3. **Mail is off** (`SMTPMailConfig:SendMailFlag = 0`): the password reset mail needs SMTP values from the environment.
+4. **Audit log database** is unreachable with the committed default, so the audit tables are not created (the API logs a warning at startup); set `ConnectionStrings:AuditLogDB` in user-secrets to get them.
+5. **No lockout or rate limit** on sign-in yet (the legacy has none either); recorded as an open item of phase 0.
+6. **Owner confirmation.** The decisions of section 3 are defaults; the owner confirms or changes them.

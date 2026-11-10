@@ -1,5 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/utilities/cn'
+import { toPascalCase } from '@app/utilities/valueConvert'
 import type { Option } from './NativeSelect'
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'type'> {
@@ -26,7 +27,12 @@ export function Checkbox({ label, description, error, id, ref, ...rest }: Checkb
   )
 }
 
+/** The id of one option of a group: the option's own id, else the group id followed by the option value (`rdoGender` + `Male`). */
+const optionId = (groupId: string | undefined, option: Option): string | undefined => option.id ?? (groupId ? `${groupId}${toPascalCase(option.value)}` : undefined)
+
 interface GroupShellProps {
+  /** Id of the group (`rdoGender`); each option's control gets this id plus its value. */
+  id?: string
   legend?: string
   hint?: string
   error?: string
@@ -35,9 +41,9 @@ interface GroupShellProps {
   children: ReactNode
 }
 
-function GroupShell({ legend, hint, error, required, inline, children }: GroupShellProps) {
+function GroupShell({ id, legend, hint, error, required, inline, children }: GroupShellProps) {
   return (
-    <fieldset className="flex min-w-0 flex-col gap-2">
+    <fieldset id={id} className="flex min-w-0 flex-col gap-2">
       {legend && <legend className="mb-1 text-sm font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600" aria-hidden>*</span>}</legend>}
       <div className={cn('flex gap-x-6 gap-y-2', inline ? 'flex-row flex-wrap' : 'flex-col')}>{children}</div>
       {error ? <p role="alert" className="text-xs text-danger-600">{error}</p> : hint && <p className="text-xs text-fg-muted">{hint}</p>}
@@ -55,7 +61,7 @@ export function CheckboxGroup({ options, value, onChange, ...shell }: CheckboxGr
   return (
     <GroupShell {...shell}>
       {options.map((o) => (
-        <Checkbox key={o.value} label={o.label} description={o.description} disabled={o.disabled} checked={value.includes(o.value)} onChange={(e) => { onChange(e.target.checked ? [...value, o.value] : value.filter((v) => v !== o.value)) }} />
+        <Checkbox key={o.value} id={optionId(shell.id, o)} label={o.label} description={o.description} disabled={o.disabled} checked={value.includes(o.value)} onChange={(e) => { onChange(e.target.checked ? [...value, o.value] : value.filter((v) => v !== o.value)) }} />
       ))}
     </GroupShell>
   )
@@ -73,7 +79,7 @@ export function RadioGroup({ name, options, value, onChange, ...shell }: RadioGr
     <GroupShell {...shell}>
       {options.map((o) => (
         <label key={o.value} className="flex cursor-pointer items-start gap-2.5 has-disabled:cursor-not-allowed has-disabled:opacity-60">
-          <input type="radio" name={name} value={o.value} disabled={o.disabled} checked={value === o.value} onChange={() => { onChange(o.value) }} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary-600" />
+          <input id={optionId(shell.id, o)} type="radio" name={name} value={o.value} disabled={o.disabled} checked={value === o.value} onChange={() => { onChange(o.value) }} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary-600" />
           <span className="text-sm text-fg">
             {o.label}
             {o.description && <span className="block text-xs text-fg-muted">{o.description}</span>}
@@ -119,6 +125,8 @@ export function Switch({ label, description, checked, onChange, disabled, id }: 
 }
 
 export interface SegmentedControlProps<V extends string> {
+  /** Id of the group (`filterStatus`); each button gets this id plus its value. */
+  id?: string
   options: Option<V>[]
   value: V
   onChange: (value: V) => void
@@ -126,12 +134,13 @@ export interface SegmentedControlProps<V extends string> {
 }
 
 /** A short either-or choice shown as joined buttons (a filter, a view switch). */
-export function SegmentedControl<V extends string>({ options, value, onChange, label }: SegmentedControlProps<V>) {
+export function SegmentedControl<V extends string>({ id, options, value, onChange, label }: SegmentedControlProps<V>) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg bg-surface-muted p-1">
+    <div id={id} role="radiogroup" aria-label={label} className="inline-flex rounded-lg bg-surface-muted p-1">
       {options.map((o) => (
         <button
           key={o.value}
+          id={optionId(id, o)}
           type="button"
           role="radio"
           aria-checked={value === o.value}

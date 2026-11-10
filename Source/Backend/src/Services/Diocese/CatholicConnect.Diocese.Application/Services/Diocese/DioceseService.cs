@@ -99,10 +99,10 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
         /// Purpose: Save the diocese details form.
         /// Request Flow: DioceseController.UpdateDiocese() -> DioceseService.UpdateDioceseAsync() -> IDioceseRepository.UpdateDioceseAsync().
         /// Validation Details: DioceseDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Updated is "Updated Successfully."; NotFound is "No Record Found."; an invalid person or a state outside the
-        /// country is UnprocessableEntity with its message.
+        /// Business Logic: Updated is "Updated Successfully."; NotFound is "No Record Found."; a name that another diocese already has is Conflict
+        /// with "A Diocese With This Name Already Exists."; an invalid person or a state outside the country is UnprocessableEntity with its message.
         /// Repository Interaction: Calls IDioceseRepository.UpdateDioceseAsync().
-        /// Response Details: Success; UnAuthorized; NotFound; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The editable columns.</param>
         /// <returns>ResultArgs with the outcome.</returns>
@@ -124,6 +124,7 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
                     {
                         DioceseUpdateStatus.Updated => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         DioceseUpdateStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        DioceseUpdateStatus.NameExists => (ErrorCodes.Conflict, DioceseMessages.DioceseNameExists),
                         DioceseUpdateStatus.InvalidPerson => (ErrorCodes.UnprocessableEntity, DioceseMessages.DiocesePersonInvalid),
                         DioceseUpdateStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, DioceseMessages.StateNotInCountry),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)

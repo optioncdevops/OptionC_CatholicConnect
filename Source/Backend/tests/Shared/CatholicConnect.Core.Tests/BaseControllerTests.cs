@@ -258,6 +258,55 @@ namespace CatholicConnect.Core.Tests
         }
 
         [Fact]
+        public void ApiFileResultArgs_SuccessWithFile_ReturnsTheFileWithItsContentTypeAndNoSniff()
+        {
+            var controller = new TestController { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+            byte[] content = [1, 2, 3];
+            var result = new ResultArgs { StatusCode = ErrorCodes.Success, ResultData = new FileDownloadResult { Content = content, ContentType = "image/png" } };
+
+            var action = controller.ApiFileResultArgs(result);
+
+            var file = Assert.IsType<FileContentResult>(action);
+            Assert.Equal(content, file.FileContents);
+            Assert.Equal("image/png", file.ContentType);
+            Assert.Equal("nosniff", controller.Response.Headers.XContentTypeOptions.ToString());
+        }
+
+        [Fact]
+        public void ApiFileResultArgs_NotFound_ReturnsTheEnvelopeWithStatus404()
+        {
+            var controller = new TestController { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+            var result = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var action = controller.ApiFileResultArgs(result);
+
+            var notFound = Assert.IsType<NotFoundObjectResult>(action);
+            Assert.Same(result, notFound.Value);
+        }
+
+        [Fact]
+        public void ApiFileResultArgs_SuccessWithoutFile_ReturnsTheEnvelope()
+        {
+            var controller = new TestController { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+            var result = new ResultArgs { StatusCode = ErrorCodes.Success, ResultData = "not a file" };
+
+            var action = controller.ApiFileResultArgs(result);
+
+            var ok = Assert.IsType<OkObjectResult>(action);
+            Assert.Same(result, ok.Value);
+        }
+
+        [Fact]
+        public void ApiFileResultArgs_NullResult_ReturnsBadRequest()
+        {
+            var controller = new TestController { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+
+            var action = controller.ApiFileResultArgs(null!);
+
+            Assert.IsType<BadRequestResult>(action);
+        }
+
+        [Fact]
         public void AuditSeriLog_AllValues_WritesOneEventWithTheAuditProperties()
         {
             var sink = new ListSink();

@@ -64,6 +64,7 @@ const TEXT_TONE = { default: 'text-fg', muted: 'text-fg-muted', subtle: 'text-fg
 const WEIGHT = { normal: 'font-normal', medium: 'font-medium', semibold: 'font-semibold', bold: 'font-bold' }
 
 export interface TextProps {
+  id?: string
   size?: keyof typeof TEXT_SIZE
   tone?: keyof typeof TEXT_TONE
   weight?: keyof typeof WEIGHT
@@ -72,15 +73,15 @@ export interface TextProps {
   children?: ReactNode
 }
 
-export function Text({ size = 'sm', tone = 'default', weight = 'normal', mono, as: Tag = 'p', children }: TextProps) {
-  return <Tag className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono')}>{children}</Tag>
+export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, as: Tag = 'p', children }: TextProps) {
+  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono')}>{children}</Tag>
 }
 
 const HEADING = { 1: 'text-2xl font-bold tracking-tight', 2: 'text-xl font-semibold tracking-tight', 3: 'text-base font-semibold', 4: 'text-sm font-semibold' }
 
-export function Heading({ level = 2, children }: { level?: 1 | 2 | 3 | 4; children?: ReactNode }) {
+export function Heading({ id, level = 2, children }: { id?: string; level?: 1 | 2 | 3 | 4; children?: ReactNode }) {
   const Tag = `h${level}` as 'h1'
-  return <Tag className={cn('text-fg', HEADING[level])}>{children}</Tag>
+  return <Tag id={id} className={cn('text-fg', HEADING[level])}>{children}</Tag>
 }
 
 /** Renders `children` only when `when` is true (keeps pages free of `&&` chains). */

@@ -1,0 +1,58 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
+import { dioceseService } from '../services/dioceseService'
+import type { DioceseCreateInput, DioceseUpdateInput } from '../types/Diocese.types'
+
+/** Query keys of the diocese module: one place, so a mutation invalidates exactly what it changed. */
+export const dioceseKeys = {
+  all: ['dioceses'] as const,
+  list: (query: PageQuery) => ['dioceses', 'list', query] as const,
+  detail: (id: number) => ['dioceses', 'detail', id] as const,
+  options: ['dioceses', 'options'] as const,
+  users: (id: number, query: PageQuery) => ['dioceses', 'users', id, query] as const,
+  logo: (id: number) => ['dioceses', 'logo', id] as const,
+}
+
+export const useDioceseList = (query: PageQuery) =>
+  useQuery({ queryKey: dioceseKeys.list(query), queryFn: () => dioceseService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+export const useDiocese = (id: number | undefined) =>
+  useQuery({ queryKey: dioceseKeys.detail(id ?? 0), queryFn: () => dioceseService.get(id ?? 0), select: (result) => result.data, enabled: Boolean(id) })
+
+/** The countries and states of the form: the API's lists, fetched once and kept (they rarely change). */
+export const useDioceseOptions = () =>
+  useQuery({ queryKey: dioceseKeys.options, queryFn: () => dioceseService.options(), select: (result) => result.data, staleTime: 24 * 60 * 60_000 })
+
+/** The users of one diocese (paged on the server), with the diocese name; the previous page stays while the next loads. */
+export const useDioceseUsers = (id: number, query: PageQuery) =>
+  useQuery({ queryKey: dioceseKeys.users(id, query), queryFn: () => dioceseService.users(id, query), select: (result) => result.data, placeholderData: keepPreviousData, enabled: id > 0 })
+
+/** The logo file of a diocese (only when it has one); the page turns it into an object URL. */
+export const useDioceseLogo = (id: number | undefined, hasLogo: boolean | undefined) =>
+  useQuery({ queryKey: dioceseKeys.logo(id ?? 0), queryFn: () => dioceseService.logo(id ?? 0), enabled: Boolean(id) && hasLogo === true, retry: false })
+
+/** An add answers with the `ApiResult` (and the new id) for the page's toast; the lists and details refetch. */
+export function useCreateDiocese() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: DioceseCreateInput): Promise<ApiResult<number>> => dioceseService.create(input),
+    onSuccess: () => client.invalidateQueries({ queryKey: dioceseKeys.all }),
+  })
+}
+
+/** An update answers with the `ApiResult` for the page's toast; the logo of the diocese refetches too. */
+export function useUpdateDiocese(id: number | undefined) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: DioceseUpdateInput): Promise<ApiResult<null>> => dioceseService.update(id ?? 0, input),
+    onSuccess: () => client.invalidateQueries({ queryKey: dioceseKeys.all }),
+  })
+}
+
+export function useDeleteDiocese() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => dioceseService.remove(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: dioceseKeys.all }),
+  })
+}

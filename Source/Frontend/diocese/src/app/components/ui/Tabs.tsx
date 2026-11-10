@@ -3,12 +3,16 @@ import { cn } from '@app/utilities/cn'
 
 export interface TabItem<K extends string = string> {
   key: K
+  /** Id of the tab button (`tabCountry`). */
+  id?: string
   label: ReactNode
   badge?: ReactNode
   disabled?: boolean
 }
 
 export interface TabsProps<K extends string> {
+  /** Id of the tab strip (`tabsLocation`). */
+  id?: string
   items: TabItem<K>[]
   value: K
   onChange: (key: K) => void
@@ -16,7 +20,7 @@ export interface TabsProps<K extends string> {
 }
 
 /** Controlled tab strip with arrow-key navigation. The caller renders the active panel. */
-export function Tabs<K extends string>({ items, value, onChange, className }: TabsProps<K>) {
+export function Tabs<K extends string>({ id, items, value, onChange, className }: TabsProps<K>) {
   const enabled = items.filter((item) => !item.disabled)
   const move = (step: number) => {
     const index = enabled.findIndex((item) => item.key === value)
@@ -25,6 +29,7 @@ export function Tabs<K extends string>({ items, value, onChange, className }: Ta
   }
   return (
     <div
+      id={id}
       role="tablist"
       className={cn('flex gap-1 overflow-x-auto border-b border-line', className)}
       onKeyDown={(e) => {
@@ -37,6 +42,7 @@ export function Tabs<K extends string>({ items, value, onChange, className }: Ta
         return (
           <button
             key={item.key}
+            id={item.id}
             type="button"
             role="tab"
             aria-selected={active}

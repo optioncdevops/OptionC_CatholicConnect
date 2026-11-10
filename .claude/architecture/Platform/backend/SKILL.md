@@ -5,7 +5,7 @@ description: End-to-end reference for how the Catholic Connect .NET 10 backend i
 
 # Catholic Connect Backend Architecture (how it actually works)
 
-A *reference of the running code* in `Source/Backend/`. It does not repeat the scaffold recipe (templates, checklists, step order): that is `.claude/skills/microservice-scaffold/SKILL.md`; nor the coding rules for a feature (one-line signatures, layer duties, validators, audit columns, XML comments): that is `.claude/skills/backend-api-standards/SKILL.md`. Database specifics are in `.claude/architecture/Platform/database/SKILL.md`. The frontend note is `.claude/architecture/Platform/frontend/SKILL.md` (pending).
+A *reference of the running code* in `Source/Backend/`. It does not repeat the scaffold recipe (templates, checklists, step order): that is `.claude/skills/microservice-scaffold/SKILL.md`; nor the coding rules for a feature (one-line signatures, layer duties, validators, audit columns, XML comments): that is `.claude/skills/backend-api-standards/SKILL.md`. Database specifics are in `.claude/architecture/Platform/database/SKILL.md`. The frontend note is `.claude/architecture/Platform/frontend/SKILL.md`.
 
 Conventions: paths are repo-relative; secrets are never reproduced here.
 
@@ -30,7 +30,7 @@ Conventions: paths are repo-relative; secrets are never reproduced here.
 Facts that surprise newcomers:
 
 - **Diocese is being built; the other five services are empty skeletons.** The Diocese service has its first features (sign-in, rights, Diocese details, Vicariates, Parishes, Mission Parishes: section 3.1 and `../../Diocese/backend/SKILL.md`). Each other service has one controller, validator, service, repository, DTO and Result named after the service, with no members and no endpoints, and three empty constant classes in Infrastructure (`QueryText`, `StoredProcedure`, `Params`). What works today is the plumbing: hosting, routing through the gateway, Swagger/Scalar, JWT validation setup, CORS, logging, mail and file helpers.
-- **The Diocese service issues the tokens of diocese users** (`Authentication/SignIn`, `JwtTokenGenerator` in its API project, decision D1 of `Doc/Migration/DiocesePortal/README.md`). Every service *validates* tokens with the shared key and rebuilds `UserContextData` from their claims (section 2.5). Which service issues the tokens of the other portals' users is open (section 7).
+- **The Diocese service issues the tokens of diocese users** (`Authentication/SignIn`, `JwtTokenGenerator` in its API project, decision D1 of `Doc/Migration/DiocesePortal/README.md`) and **the ParishAcutis service issues the tokens of Acutis users** (same approach, decision D-A5 of `Doc/Migration/ParishAcutis/README.md`; claims without a diocese). Every service *validates* tokens with the shared key and rebuilds `UserContextData` from their claims (section 2.5). Which service issues the tokens of the other portals' users is open (section 7).
 - **No Entity Framework.** `CatholicConnect.Persistence` holds only `IDapperHandler` / `DapperHandler`. Tables and stored procedures are scripts in `Source/Database/2.Script`, created in `dbo` (common to all services) or in the schema named after the owning service; a feature's procedure takes `@ActionId`, whose value is a `DefaultNumber` member (database note, section 3.1).
 - Services do **not** reference each other's projects and none calls another over HTTP yet. They share one database.
 - The gateway has no auth and no database; it only routes and aggregates API docs.
@@ -98,7 +98,7 @@ Gateway 5080; services 5081 to 5086 as in 1.2. The next free port is **5087**. E
 
 | Path | State |
 |---|---|
-| `tests/Services/{S}/CatholicConnect.{S}.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The five services other than Diocese have an empty Application test project and one API test, the Swagger documentation check; the Diocese test projects hold 257 tests (125 API, 132 Application).** `CatholicConnect.Unified.Tests` (600 tests), `CatholicConnect.Core.Tests` (226) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway; the two group-library test projects (`tests/Shared/Common/{DP,ED}Common`) hold 2 tests each (the registration entry point): 1,177 tests in all (2026-11-09). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
+| `tests/Services/{S}/CatholicConnect.{S}.API.Tests` and `.Application.Tests`, `tests/Shared/CatholicConnect.{Unified,Core}.Tests`, `tests/Gateway/CatholicConnect.Gateway.Tests` | xUnit 2.9.3, Microsoft.NET.Test.Sdk 18.11.0, runner 4.0.1, `FrameworkReference Microsoft.AspNetCore.App`, one `ProjectReference` to the project under test. **The four services other than Diocese and ParishAcutis have an empty Application test project and one API test, the Swagger documentation check; the Diocese test projects hold 261 tests (126 API, 135 Application) and the ParishAcutis ones 906 (634 API, 272 Application).** `CatholicConnect.Unified.Tests` (600 tests), `CatholicConnect.Core.Tests` (230) and `CatholicConnect.Gateway.Tests` (85) cover the shared code and the gateway; the two group-library test projects (`tests/Shared/Common/{DP,ED}Common`) hold 2 tests each (the registration entry point): 2,090 tests in all (2026-11-10). `CatholicConnect.Persistence` has none (`DapperHandler` needs a database). Tests are written with the code they test, in folders that mirror the source (`backend-api-standards` rule 0.23) |
 
 ### 1.6 Project reference direction
 
@@ -193,7 +193,7 @@ Development connection strings use Windows authentication on `localhost`; Pilot,
 
 ## 3. Endpoints
 
-Only the Diocese service has endpoints (25, its note section 4). In the five other services every `{S}Controller` is an empty `BaseController` subclass with `[ApiExplorerSettings]` and `[SwaggerTag]`, their `ApiActionName.{S}` classes are empty, and their `QueryText`, `StoredProcedure` and `Params` are empty.
+Only the Diocese service (25 endpoints) and the ParishAcutis service (38 endpoints: the Authentication feature of migration phase 0, the User and Lookup features of phase 1, the SupportData feature of phase 2, the Diocese feature of phase 3, the Parish feature of phase 4, the UserRight feature of phase 5) have endpoints (each note section 4). In the four other services every `{S}Controller` is an empty `BaseController` subclass with `[ApiExplorerSettings]` and `[SwaggerTag]`, their `ApiActionName.{S}` classes are empty, and their `QueryText`, `StoredProcedure` and `Params` are empty.
 
 ### 3.1 Service index (keep in step with the service notes)
 
@@ -201,7 +201,7 @@ One row per service. The full endpoint table of a service (route, verb, request,
 
 | Service | Own notes | Endpoints | Tests |
 |---|---|---|---|
-| `ParishAcutis` | `../../ParishAcutis/backend/SKILL.md` | 0 | Swagger-docs test |
+| `ParishAcutis` | `../../ParishAcutis/backend/SKILL.md` | 44 (Authentication 3: SignIn, GetSession, ChangePassword; User 7: GetUsers, GetUser, GetRoles, GetPhoto, SaveUser, UpdateUser, DeleteUser; Lookup 2: GetCountries, GetStates; SupportData 6: GetSupportData, GetSupportDataById, GetCountryOptions, SaveSupportData, UpdateSupportData, DeleteSupportData; Diocese 8: GetDioceses, GetDiocese, GetDioceseOptions, GetDioceseUsers, GetLogo, SaveDiocese, UpdateDiocese, DeleteDiocese; Parish 8: GetParishes, GetParish, GetParishOptions, GetParishUsers, GetLogo, SaveParish, UpdateParish, DeleteParish; UserRight 4: GetRightRoles, GetRightDioceses, GetRights, SaveRights; LiturgyReading 6: GetReadings, GetCalendar, GetReading, SaveReading, UpdateReading, DeleteReading) | Swagger-docs test, controller, validator, security (715 API) and service (299) tests; end-to-end scripts `.claude/phases/ParishAcutis/phase-0-foundation/e2e-phase0.ps1`, `phase-1-users/e2e-phase1.ps1`, `phase-2-data-acquisition/e2e-phase2.ps1`, `phase-3-diocese/e2e-phase3.ps1`, `phase-4-parish/e2e-phase4.ps1` and `phase-5-user-rights/e2e-phase5.ps1` |
 | `EventAcutis` | `../../EventAcutis/backend/SKILL.md` | 0 | Swagger-docs test |
 | `Diocese` | `../../Diocese/backend/SKILL.md` | 25 (Authentication 4, Diocese 3, Vicariate 6, Parish 6, MissionParish 6) | Swagger-docs test, controller, validator, security (125) and service (132) tests |
 | `Parish` | `../../Parish/backend/SKILL.md` | 0 | Swagger-docs test |
@@ -235,7 +235,7 @@ Not decided yet, because there is no schema (database note, section 5): decide t
 
 ## 7. Gotchas and open items
 
-1. **Token issuing for the other portals.** The Diocese service issues the tokens of diocese users (sections 0 and 2.5). Decide which service issues the tokens of parish, event and donor users (the Parish migration must reuse `dbo.UserAccount`), and whether a fallback `[Authorize]` policy replaces the class-level attribute.
+1. **Token issuing for the other portals.** The Diocese service issues the tokens of diocese users and the ParishAcutis service those of Acutis users (sections 0 and 2.5). Decide which service issues the tokens of parish, event and donor users (the Parish migration must reuse `dbo.UserAccount`), and whether a fallback `[Authorize]` policy replaces the class-level attribute.
 2. **Secrets.** No password or real key is committed. The Development JWT key is a generated development default that protects nothing; Pilot, Staging and Live keys, SMTP values and SQL logins come from outside source control.
 3. **`Doc_BasePath`.** Each service has its own Development folder `D:\CatholicConnectData\{S}\`; the other environments are empty, so the file service throws on first use until the real folder is provided. Create the Development folders or change the path before the first upload feature.
 4. **Frontend and gateway do not line up yet.** There is no frontend; when it is built, agree the contract (OpenAPI) and the base URL (`/{prefix}/api/v1/...` through the gateway).

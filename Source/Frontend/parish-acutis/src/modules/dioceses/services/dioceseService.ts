@@ -1,0 +1,72 @@
+import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type PagedResult } from '@app/api/unwrapEnvelope'
+import { apiPath } from '@app/config/apiRoutes'
+import { httpClient } from '@app/config/httpClient'
+import { toFormData, type FormValue } from '@app/utilities/multipart'
+import type { Diocese, DioceseCreateInput, DioceseInput, DioceseOptions, DioceseSummary, DioceseUpdateInput, DioceseUsersPage } from '../types/Diocese.types'
+
+const route = (action: string) => apiPath('parishAcutis', 'Diocese', action)
+
+/**
+ * The multipart fields of a save: the diocese, its administrator and the optional logo. Never a creator, an account id, a role, a flag
+ * or a hash (the API ignores them). The password pair is left out when it is empty (an update then keeps the current password).
+ */
+const dioceseFields = (input: DioceseInput): Record<string, FormValue> => ({
+  code: input.code,
+  name: input.name,
+  motto: input.motto,
+  startedOn: input.startedOn,
+  establishedOn: input.establishedOn,
+  addressLine1: input.addressLine1,
+  addressLine2: input.addressLine2,
+  city: input.city,
+  countryId: input.countryId,
+  stateId: input.stateId,
+  zipCode: input.zipCode,
+  email: input.email,
+  mobile: input.mobile,
+  phone: input.phone,
+  fax: input.fax,
+  website: input.website,
+  isClosed: input.isClosed,
+  adminFirstName: input.adminFirstName,
+  adminLastName: input.adminLastName,
+  adminGender: input.adminGender,
+  adminEmail: input.adminEmail,
+  logo: input.logo,
+})
+
+/**
+ * The dioceses of the Acutis portal (ParishAcutis API, `DioceseController`): the list and the users of a diocese are paged, sorted and
+ * searched on the server (rule F-14), ids travel in the query string, a save is multipart form data with the optional logo. Every method
+ * returns an `ApiResult` with the API's message (rule F-11), except `logo`, which is the image file itself.
+ */
+export const dioceseService = {
+  list: async (query: PageQuery): Promise<ApiResult<PagedResult<DioceseSummary>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DioceseSummary>>>(route('GetDioceses'), { params: query })),
+
+  get: async (id: number): Promise<ApiResult<Diocese>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<Diocese>>(route('GetDiocese'), { params: { id } })),
+
+  /** The countries and the states (with their country) of the form, in one call. */
+  options: async (): Promise<ApiResult<DioceseOptions>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DioceseOptions>>(route('GetDioceseOptions'))),
+
+  /** The users of one diocese (paged); the answer carries the diocese name for the page. */
+  users: async (id: number, query: PageQuery): Promise<ApiResult<DioceseUsersPage>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DioceseUsersPage>>(route('GetDioceseUsers'), { params: { id, ...query } })),
+
+  /** The logo of a diocese as an image (it needs the bearer token, so an `<img src>` cannot fetch it); a diocese without a logo is a 404. */
+  logo: async (id: number): Promise<Blob> =>
+    await httpClient.get<Blob>(route('GetLogo'), { params: { id }, responseType: 'blob' }),
+
+  /** Adds a diocese with its administrator account; the answer's data is the new id. */
+  create: async (input: DioceseCreateInput): Promise<ApiResult<number>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('SaveDiocese'), toFormData({ ...dioceseFields(input), password: input.password, confirmPassword: input.confirmPassword }))),
+
+  /** Updates a diocese and its administrator; a password is sent only when one was typed. */
+  update: async (id: number, input: DioceseUpdateInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('UpdateDiocese'), toFormData({ ...dioceseFields(input), id, password: input.password, confirmPassword: input.confirmPassword, removeLogo: input.removeLogo || null }))),
+
+  remove: async (id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteDiocese'), { params: { id } })),
+}

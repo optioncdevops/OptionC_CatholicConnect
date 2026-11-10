@@ -2,6 +2,7 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 {
     /// <summary>
     /// ParishAcutis-specific status codes returned in ResultArgs.StatusCode, in addition to the shared ErrorCodes.
+    /// None yet: every outcome of the ParishAcutis service maps to a shared code (409 for a duplicate, 422 for a rule, 403 for a right).
     /// </summary>
     public static class ParishAcutisErrorCodes
     {
@@ -9,9 +10,450 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
     /// <summary>
     /// ParishAcutis-specific user-facing messages returned in ResultArgs.StatusMessage, in addition to the shared ErrorMessages.
+    /// Title Case, a complete sentence ending with a period (backend-api-standards rule 0.27).
     /// </summary>
     public static class ParishAcutisMessages
     {
+        /// <summary>Sign-in refused: the same text for an unknown e-mail and a wrong password, so an e-mail cannot be probed.</summary>
+        public const string SignInFailed = "Invalid Email Or Password.";
+
+        /// <summary>Sign-in succeeded.</summary>
+        public const string SignedInSuccessfully = "Signed In Successfully.";
+
+        /// <summary>The account is locked.</summary>
+        public const string AccountLocked = "Your Account Is Locked. Contact Your Administrator.";
+
+        /// <summary>The account is disabled.</summary>
+        public const string AccountDisabled = "Your Account Is Disabled. Contact Your Administrator.";
+
+        /// <summary>The current password given for a change is wrong.</summary>
+        public const string CurrentPasswordIncorrect = "The Current Password Is Incorrect.";
+
+        /// <summary>The password was changed.</summary>
+        public const string PasswordChanged = "Password Changed Successfully.";
+
+        /// <summary>Validation: e-mail missing.</summary>
+        public const string EmailRequired = "Email Is Required.";
+
+        /// <summary>Validation: e-mail not valid.</summary>
+        public const string EmailInvalid = "Enter A Valid Email Address.";
+
+        /// <summary>Validation: e-mail too long.</summary>
+        public const string EmailTooLong = "Email Is Too Long.";
+
+        /// <summary>Validation: password missing.</summary>
+        public const string PasswordRequired = "Password Is Required.";
+
+        /// <summary>Validation: password too long.</summary>
+        public const string PasswordTooLong = "Password Is Too Long.";
+
+        /// <summary>Validation: current password missing.</summary>
+        public const string CurrentPasswordRequired = "Current Password Is Required.";
+
+        /// <summary>Validation: new password too short.</summary>
+        public const string NewPasswordTooShort = "New Password Must Be At Least 8 Characters.";
+
+        /// <summary>Validation: new password does not follow the pattern.</summary>
+        public const string NewPasswordWeak = "New Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.";
+
+        /// <summary>Validation: confirmation differs from the new password.</summary>
+        public const string PasswordsDoNotMatch = "New Password And Confirm Password Do Not Match.";
+
+        /// <summary>Validation: first name missing.</summary>
+        public const string FirstNameRequired = "First Name Is Required.";
+
+        /// <summary>Validation: first name too long.</summary>
+        public const string FirstNameTooLong = "First Name Is Too Long.";
+
+        /// <summary>Validation: middle name too long.</summary>
+        public const string MiddleNameTooLong = "Middle Name Is Too Long.";
+
+        /// <summary>Validation: last name missing.</summary>
+        public const string LastNameRequired = "Last Name Is Required.";
+
+        /// <summary>Validation: last name too long.</summary>
+        public const string LastNameTooLong = "Last Name Is Too Long.";
+
+        /// <summary>Validation: gender missing or not 0 (male) or 1 (female).</summary>
+        public const string GenderRequired = "Gender Is Required.";
+
+        /// <summary>Validation: home phone given but not a valid number.</summary>
+        public const string HomePhoneInvalid = "Enter A Valid Home Phone Number With At Least 10 Digits.";
+
+        /// <summary>Validation: mobile number missing.</summary>
+        public const string MobileRequired = "Mobile Number Is Required.";
+
+        /// <summary>Validation: mobile number not valid.</summary>
+        public const string MobileInvalid = "Enter A Valid Mobile Number With At Least 10 Digits.";
+
+        /// <summary>Validation: work phone missing.</summary>
+        public const string WorkPhoneRequired = "Work Phone Is Required.";
+
+        /// <summary>Validation: work phone not valid.</summary>
+        public const string WorkPhoneInvalid = "Enter A Valid Work Phone Number With At Least 10 Digits.";
+
+        /// <summary>Validation: address line 1 missing.</summary>
+        public const string Address1Required = "Address Line 1 Is Required.";
+
+        /// <summary>Validation: address line 1 too long.</summary>
+        public const string Address1TooLong = "Address Line 1 Is Too Long.";
+
+        /// <summary>Validation: address line 2 too long.</summary>
+        public const string Address2TooLong = "Address Line 2 Is Too Long.";
+
+        /// <summary>Validation: city missing.</summary>
+        public const string CityRequired = "City Is Required.";
+
+        /// <summary>Validation: city too long.</summary>
+        public const string CityTooLong = "City Is Too Long.";
+
+        /// <summary>Validation: country missing.</summary>
+        public const string CountryRequired = "Country Is Required.";
+
+        /// <summary>Validation: state identifier not valid.</summary>
+        public const string StateInvalidValue = "Enter A Valid State.";
+
+        /// <summary>Validation: zip code missing.</summary>
+        public const string ZipRequired = "Zip Code Is Required.";
+
+        /// <summary>Validation: zip code too long.</summary>
+        public const string ZipTooLong = "Zip Code Is Too Long.";
+
+        /// <summary>Validation: zip code of the United States not 5 digits or ZIP+4.</summary>
+        public const string ZipInvalidUnitedStates = "Zip Code Must Be 5 Digits Or In The Format Of ZIP+4.";
+
+        /// <summary>Validation: role missing.</summary>
+        public const string RoleRequired = "Role Is Required.";
+
+        /// <summary>Validation: user identifier missing.</summary>
+        public const string UserIdRequired = "User Id Is Required.";
+
+        /// <summary>Validation: password of a new user too short.</summary>
+        public const string UserPasswordTooShort = "Password Must Be At Least 8 Characters.";
+
+        /// <summary>Validation: password of a new user does not follow the pattern.</summary>
+        public const string UserPasswordWeak = "Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.";
+
+        /// <summary>Validation: confirmation differs from the password of a new user.</summary>
+        public const string UserPasswordsDoNotMatch = "Password And Confirm Password Do Not Match.";
+
+        /// <summary>Validation: confirmation missing.</summary>
+        public const string ConfirmPasswordRequired = "Confirm Password Is Required.";
+
+        /// <summary>Validation: photo larger than 1 MB.</summary>
+        public const string PhotoTooLarge = "Photo Must Be 1 MB Or Smaller.";
+
+        /// <summary>Validation: photo is not a PNG or JPEG image.</summary>
+        public const string PhotoInvalidType = "Photo Must Be A PNG Or JPEG Image.";
+
+        /// <summary>A user with this e-mail already exists.</summary>
+        public const string UserEmailExists = "A User With This Email Already Exists.";
+
+        /// <summary>The role is not an Acutis role.</summary>
+        public const string UserRoleInvalid = "The Role Must Be An Acutis Role.";
+
+        /// <summary>The country is unknown or not active.</summary>
+        public const string CountryInvalid = "The Selected Country Is Not Valid.";
+
+        /// <summary>The state does not belong to the country.</summary>
+        public const string StateNotInCountry = "The Selected State Does Not Belong To The Country.";
+
+        /// <summary>The country has states and none was given.</summary>
+        public const string StateRequired = "State Is Required For The Selected Country.";
+
+        /// <summary>The last active Acutis administrator may not be deleted, deactivated or given another role.</summary>
+        public const string LastAdministrator = "The Last Active Acutis Administrator Cannot Be Deleted, Deactivated Or Given Another Role.";
+
+        /// <summary>A user may not delete the account he is signed in with.</summary>
+        public const string UserSelfDelete = "You Cannot Delete Your Own Account.";
+
+        /// <summary>Validation: the name of a Data Acquisition row is missing.</summary>
+        public const string SupportDataNameRequired = "Name Is Required.";
+
+        /// <summary>Validation: the name of a Data Acquisition row is too long.</summary>
+        public const string SupportDataNameTooLong = "Name Is Too Long.";
+
+        /// <summary>Validation: the Data Acquisition node is not 1, 2, 3 or 4.</summary>
+        public const string SupportDataNodeInvalid = "Support Data Type Is Invalid.";
+
+        /// <summary>Validation: the identifier of a Data Acquisition row is missing.</summary>
+        public const string SupportDataIdRequired = "Id Is Required.";
+
+        /// <summary>Validation: the country of a state is missing.</summary>
+        public const string StateCountryRequired = "Country Is Required For A State.";
+
+        /// <summary>A Diocese Role with this name already exists.</summary>
+        public const string DioceseRoleExists = "Diocese Role Already Exists.";
+
+        /// <summary>A Parish Role with this name already exists.</summary>
+        public const string ParishRoleExists = "Parish Role Already Exists.";
+
+        /// <summary>A Country with this name already exists.</summary>
+        public const string CountryExists = "Country Already Exists.";
+
+        /// <summary>A State with this name already exists in the country.</summary>
+        public const string StateExists = "State Already Exists In This Country.";
+
+        /// <summary>A system role is read only: it cannot be renamed or deleted.</summary>
+        public const string SystemRoleReadOnly = "A System Role Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>The role belongs to another role type than the node it was changed through.</summary>
+        public const string RoleOtherType = "This Role Belongs To Another Role Type And Cannot Be Changed Here.";
+
+        /// <summary>A role that users or rights hold cannot be deleted.</summary>
+        public const string RoleInUse = "This Role Is In Use And Cannot Be Deleted.";
+
+        /// <summary>A country that states, dioceses, parishes or users refer to cannot be deleted.</summary>
+        public const string CountryInUse = "This Country Is In Use And Cannot Be Deleted.";
+
+        /// <summary>A state that dioceses, parishes or users refer to cannot be deleted.</summary>
+        public const string StateInUse = "This State Is In Use And Cannot Be Deleted.";
+
+        /// <summary>A state that is in use cannot move to another country.</summary>
+        public const string StateCountryLocked = "The Country Of A State That Is In Use Cannot Be Changed.";
+
+        /// <summary>Validation: the diocese code is missing.</summary>
+        public const string DioceseCodeRequired = "Diocese Code Is Required.";
+
+        /// <summary>Validation: the diocese code is longer than the column.</summary>
+        public const string DioceseCodeTooLong = "Diocese Code Is Too Long.";
+
+        /// <summary>Validation: the diocese name is missing.</summary>
+        public const string DioceseNameRequired = "Diocese Name Is Required.";
+
+        /// <summary>Validation: the diocese name is longer than the column.</summary>
+        public const string DioceseNameTooLong = "Diocese Name Is Too Long.";
+
+        /// <summary>Validation: the motto is longer than the column.</summary>
+        public const string MottoTooLong = "Motto Is Too Long.";
+
+        /// <summary>Validation: the start date is missing.</summary>
+        public const string StartDateRequired = "Start Date Is Required.";
+
+        /// <summary>Validation: the start date is in the future.</summary>
+        public const string StartDateInFuture = "Start Date Cannot Be In The Future.";
+
+        /// <summary>Validation: the establishment date is missing.</summary>
+        public const string EstablishmentDateRequired = "Establishment Date Is Required.";
+
+        /// <summary>Validation: the establishment date is in the future.</summary>
+        public const string EstablishmentDateInFuture = "Establishment Date Cannot Be In The Future.";
+
+        /// <summary>Validation: the establishment date is before the start date.</summary>
+        public const string EstablishmentDateBeforeStart = "Establishment Date Must Be On Or After The Start Date.";
+
+        /// <summary>Validation: the diocese e-mail is missing.</summary>
+        public const string DioceseEmailRequired = "Diocese Email Is Required.";
+
+        /// <summary>Validation: the diocese e-mail is longer than the column.</summary>
+        public const string DioceseEmailTooLong = "Diocese Email Is Too Long.";
+
+        /// <summary>Validation: the diocese e-mail is not valid.</summary>
+        public const string DioceseEmailInvalid = "Enter A Valid Diocese Email Address.";
+
+        /// <summary>Validation: the landline number is given but not valid.</summary>
+        public const string PhoneInvalid = "Enter A Valid Phone Number With At Least 10 Digits.";
+
+        /// <summary>Validation: the fax number is not digits only or too long.</summary>
+        public const string FaxInvalid = "Fax Must Contain Digits Only And At Most 15 Characters.";
+
+        /// <summary>Validation: the website is not a valid http or https address or too long.</summary>
+        public const string WebsiteInvalid = "Enter A Valid Website Address Starting With Http Or Https.";
+
+        /// <summary>Validation: the diocese identifier is missing.</summary>
+        public const string DioceseIdRequired = "Diocese Id Is Required.";
+
+        /// <summary>Validation: the logo is larger than 1 MB.</summary>
+        public const string LogoTooLarge = "Logo Must Be 1 MB Or Smaller.";
+
+        /// <summary>Validation: the logo is not a PNG or JPEG image.</summary>
+        public const string LogoInvalidType = "Logo Must Be A PNG Or JPEG Image.";
+
+        /// <summary>A diocese with this code already exists.</summary>
+        public const string DioceseCodeExists = "A Diocese With This Code Already Exists.";
+
+        /// <summary>A diocese with this name already exists.</summary>
+        public const string DioceseNameExists = "A Diocese With This Name Already Exists.";
+
+        /// <summary>A diocese with parishes, vicariates or other users cannot be deleted.</summary>
+        public const string DioceseInUse = "This Diocese Cannot Be Deleted Because It Still Has Parishes, Vicariates, Mission Parishes Or Users.";
+
+        /// <summary>The diocese has no administrator account and an update gave no password to create one.</summary>
+        public const string DioceseAdminPasswordRequired = "A Password Is Required To Create The Administrator Account Of This Diocese.";
+
+        /// <summary>Validation: the parish code is missing.</summary>
+        public const string ParishCodeRequired = "Parish Code Is Required.";
+
+        /// <summary>Validation: the parish code is longer than the column.</summary>
+        public const string ParishCodeTooLong = "Parish Code Is Too Long.";
+
+        /// <summary>Validation: the parish name is missing.</summary>
+        public const string ParishNameRequired = "Parish Name Is Required.";
+
+        /// <summary>Validation: the parish name is longer than the column.</summary>
+        public const string ParishNameTooLong = "Parish Name Is Too Long.";
+
+        /// <summary>Validation: the patron is missing.</summary>
+        public const string PatronRequired = "Patron Is Required.";
+
+        /// <summary>Validation: the patron is longer than the column.</summary>
+        public const string PatronTooLong = "Patron Is Too Long.";
+
+        /// <summary>Validation: the diocese of a new parish is missing.</summary>
+        public const string ParishDioceseRequired = "Diocese Is Required.";
+
+        /// <summary>Validation: the parish e-mail is missing.</summary>
+        public const string ParishEmailRequired = "Parish Email Is Required.";
+
+        /// <summary>Validation: the parish e-mail is longer than the column.</summary>
+        public const string ParishEmailTooLong = "Parish Email Is Too Long.";
+
+        /// <summary>Validation: the parish e-mail is not valid.</summary>
+        public const string ParishEmailInvalid = "Enter A Valid Parish Email Address.";
+
+        /// <summary>Validation: the parish identifier is missing.</summary>
+        public const string ParishIdRequired = "Parish Id Is Required.";
+
+        /// <summary>Validation: the pastor or a clergy identifier is not valid.</summary>
+        public const string ParishPersonInvalidValue = "Enter A Valid Pastor Or Clergy Selection.";
+
+        /// <summary>Validation: a person is chosen twice among the pastor, the associate pastors and the assistant pastors.</summary>
+        public const string ParishClergyDuplicate = "A Person Can Hold Only One Place In The Pastor And Clergy Selection.";
+
+        /// <summary>A parish with this code already exists in the diocese.</summary>
+        public const string ParishCodeExists = "A Parish Or Mission Parish With This Code Already Exists In The Diocese.";
+
+        /// <summary>A parish with this e-mail already exists.</summary>
+        public const string ParishEmailExists = "A Parish Or Mission Parish With This Email Already Exists.";
+
+        /// <summary>The selected diocese does not exist.</summary>
+        public const string ParishDioceseInvalid = "The Selected Diocese Is Not Valid.";
+
+        /// <summary>The pastor or a clergy selection is not valid for the diocese.</summary>
+        public const string ParishClergyInvalid = "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Diocese.";
+
+        /// <summary>The parish has no administrator account and an update gave no password to create one.</summary>
+        public const string ParishAdminPasswordRequired = "A Password Is Required To Create The Administrator Account Of This Parish.";
+
+        /// <summary>A parish with mission parishes cannot be deleted.</summary>
+        public const string ParishHasMissionParishes = "This Parish Has Mission Parishes And Cannot Be Deleted.";
+
+        /// <summary>A parish with a pastor or clergy cannot be deleted.</summary>
+        public const string ParishHasClergy = "This Parish Has A Pastor Or Clergy And Cannot Be Deleted.";
+
+        /// <summary>A parish with accounts other than its administrator cannot be deleted.</summary>
+        public const string ParishHasUsers = "This Parish Still Has Users Other Than Its Administrator And Cannot Be Deleted.";
+
+        /// <summary>The new password given for a change equals the current password.</summary>
+        public const string NewPasswordSameAsCurrent = "The New Password Must Be Different From The Current Password.";
+
+        /// <summary>Validation: the User Rights portal is not 1 (Acutis) or 2 (Diocese).</summary>
+        public const string RightPortalInvalid = "Portal Must Be Acutis Or Diocese.";
+
+        /// <summary>Validation: the diocese of the User Rights screen is given but not a valid identifier.</summary>
+        public const string RightDioceseValueInvalid = "Diocese Is Invalid.";
+
+        /// <summary>Validation: the Diocese portal needs a diocese.</summary>
+        public const string RightDioceseRequired = "Diocese Is Required For The Diocese Portal.";
+
+        /// <summary>Validation: a right has no valid feature.</summary>
+        public const string RightFeatureRequired = "Feature Is Required.";
+
+        /// <summary>Validation: a right has an access right other than 0, 1 or 2; also the refusal of the procedure.</summary>
+        public const string RightAccessInvalid = "Access Right Must Be Deny, Read Only Or Read/Write.";
+
+        /// <summary>Validation: a save carries no right.</summary>
+        public const string RightsRequired = "At Least One Right Is Required.";
+
+        /// <summary>Validation: a save carries more rights than the limit.</summary>
+        public const string RightsTooMany = "A Save Can Carry At Most 200 Rights.";
+
+        /// <summary>Validation: a feature appears twice in one save.</summary>
+        public const string RightsDuplicate = "A Feature Can Appear Only Once.";
+
+        /// <summary>Validation: an entry of the rights list is empty.</summary>
+        public const string RightsItemMissing = "Every Right Needs A Feature And An Access Right.";
+
+        /// <summary>The role does not belong to the portal (or the diocese) of the User Rights screen.</summary>
+        public const string RightRoleInvalid = "The Selected Role Does Not Belong To This Portal.";
+
+        /// <summary>The diocese of the User Rights screen does not exist or is deleted.</summary>
+        public const string RightDioceseInvalid = "The Selected Diocese Is Not Valid.";
+
+        /// <summary>A feature of a save is not a page of the portal (unknown, inactive, a header or a group).</summary>
+        public const string RightFeatureInvalid = "One Or More Features Are Not Valid For This Portal.";
+
+        /// <summary>A save would take away the signed-in user's own access to User Rights.</summary>
+        public const string RightOwnAccess = "You Cannot Remove Your Own Access To User Rights.";
+
+        /// <summary>A save would lower the Acutis Admin role below Read/Write on User Rights.</summary>
+        public const string RightAdminFloor = "The Acutis Admin Role Must Keep Read/Write Access To User Rights.";
+
+        /// <summary>Validation: the date of a reading is missing.</summary>
+        public const string ReadingDateRequired = "Date Is Required.";
+
+        /// <summary>Validation: the date of a reading is outside the years 1900 to 2100.</summary>
+        public const string ReadingDateOutOfRange = "Date Must Be Between The Years 1900 And 2100.";
+
+        /// <summary>Validation: the title of a reading is missing.</summary>
+        public const string ReadingTitleRequired = "Title Is Required.";
+
+        /// <summary>Validation: the title of a reading is longer than 500 characters.</summary>
+        public const string ReadingTitleTooLong = "Title Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: the first reading is missing.</summary>
+        public const string ReadingFirstReadingRequired = "First Reading Is Required.";
+
+        /// <summary>Validation: the first reading is longer than 20,000 characters.</summary>
+        public const string ReadingFirstReadingTooLong = "First Reading Must Be At Most 20,000 Characters.";
+
+        /// <summary>Validation: the psalms are longer than 20,000 characters.</summary>
+        public const string ReadingPsalmsTooLong = "Psalms Must Be At Most 20,000 Characters.";
+
+        /// <summary>Validation: the second reading is longer than 20,000 characters.</summary>
+        public const string ReadingSecondReadingTooLong = "Second Reading Must Be At Most 20,000 Characters.";
+
+        /// <summary>Validation: the alleluia is missing.</summary>
+        public const string ReadingAlleluiaRequired = "Alleluia Is Required.";
+
+        /// <summary>Validation: the alleluia is longer than 20,000 characters.</summary>
+        public const string ReadingAlleluiaTooLong = "Alleluia Must Be At Most 20,000 Characters.";
+
+        /// <summary>Validation: the gospel is missing.</summary>
+        public const string ReadingGospelRequired = "Gospel Is Required.";
+
+        /// <summary>Validation: the gospel is longer than 20,000 characters.</summary>
+        public const string ReadingGospelTooLong = "Gospel Must Be At Most 20,000 Characters.";
+
+        /// <summary>Validation: the day of special is longer than 20,000 characters.</summary>
+        public const string ReadingDayOfSpecialTooLong = "Day Of Special Must Be At Most 20,000 Characters.";
+
+        /// <summary>Validation: the notes are longer than 20,000 characters.</summary>
+        public const string ReadingNotesTooLong = "Notes Must Be At Most 20,000 Characters.";
+
+        /// <summary>Validation: the identifier of the reading to change is missing.</summary>
+        public const string ReadingIdRequired = "Reading Id Is Required.";
+
+        /// <summary>Validation: the first date of a calendar window is missing.</summary>
+        public const string ReadingFromRequired = "From Date Is Required.";
+
+        /// <summary>Validation: the last date of a calendar window is missing.</summary>
+        public const string ReadingToRequired = "To Date Is Required.";
+
+        /// <summary>Validation: the first date of a window or range is outside the years 1900 to 2100.</summary>
+        public const string ReadingFromOutOfRange = "From Date Must Be Between The Years 1900 And 2100.";
+
+        /// <summary>Validation: the last date of a window or range is outside the years 1900 to 2100.</summary>
+        public const string ReadingToOutOfRange = "To Date Must Be Between The Years 1900 And 2100.";
+
+        /// <summary>Validation: the last date of a window or range is before the first date.</summary>
+        public const string ReadingRangeInvalid = "To Date Must Not Be Before From Date.";
+
+        /// <summary>Validation: a calendar window covers more than 62 days.</summary>
+        public const string ReadingWindowTooLong = "The Calendar Window Can Cover At Most 62 Days.";
+
+        /// <summary>A reading that is not deleted already exists for the date of a save.</summary>
+        public const string ReadingDateExists = "A Reading Already Exists For This Date.";
     }
 
     /// <summary>
@@ -19,5 +461,157 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
     /// </summary>
     public static class ParishAcutisLogMessages
     {
+        /// <summary>The sign-in failed with an exception.</summary>
+        public const string SignInFailed = "Error while signing in";
+
+        /// <summary>Reading the session failed with an exception.</summary>
+        public const string GetSessionFailed = "Error while reading the session of user {UserId}";
+
+        /// <summary>Changing a password failed with an exception.</summary>
+        public const string ChangePasswordFailed = "Error while changing the password of user {UserId}";
+
+        /// <summary>The access check failed with an exception.</summary>
+        public const string AccessCheckFailed = "Error while checking the access of user {UserId} to feature {FeatureId}";
+
+        /// <summary>A user was refused a feature.</summary>
+        public const string AccessDenied = "User {UserId} with role {RoleId} was refused feature {FeatureId} (write {RequiresWrite})";
+
+        /// <summary>Reading the user list failed with an exception.</summary>
+        public const string GetUsersFailed = "Error while reading the Acutis user list for user {UserId}";
+
+        /// <summary>Reading one user failed with an exception.</summary>
+        public const string GetUserFailed = "Error while reading Acutis user {Id}";
+
+        /// <summary>Reading the Acutis roles failed with an exception.</summary>
+        public const string GetRolesFailed = "Error while reading the Acutis roles";
+
+        /// <summary>Reading a user photo failed with an exception.</summary>
+        public const string GetPhotoFailed = "Error while reading the photo of Acutis user {Id}";
+
+        /// <summary>The stored photo file of a user does not exist.</summary>
+        public const string PhotoFileMissing = "The photo file of Acutis user {Id} is missing from the file folder";
+
+        /// <summary>Adding a user failed with an exception.</summary>
+        public const string SaveUserFailed = "Error while adding an Acutis user by user {UserId}";
+
+        /// <summary>Updating a user failed with an exception.</summary>
+        public const string UpdateUserFailed = "Error while updating Acutis user {Id} by user {UserId}";
+
+        /// <summary>Deleting a user failed with an exception.</summary>
+        public const string DeleteUserFailed = "Error while deleting Acutis user {Id} by user {UserId}";
+
+        /// <summary>A photo file could not be removed from the file folder.</summary>
+        public const string PhotoCleanupFailed = "The photo file {FileName} could not be removed";
+
+        /// <summary>Reading the country list failed with an exception.</summary>
+        public const string GetCountriesFailed = "Error while reading the country list";
+
+        /// <summary>Reading the state list failed with an exception.</summary>
+        public const string GetStatesFailed = "Error while reading the states of country {CountryId}";
+
+        /// <summary>Reading a Data Acquisition list failed with an exception.</summary>
+        public const string GetSupportDataFailed = "Error while reading the Data Acquisition list {SupportDataId} for user {UserId}";
+
+        /// <summary>Reading one Data Acquisition row failed with an exception.</summary>
+        public const string GetSupportDataByIdFailed = "Error while reading Data Acquisition row {Id} of list {SupportDataId}";
+
+        /// <summary>Reading the country options of the State modal failed with an exception.</summary>
+        public const string GetCountryOptionsFailed = "Error while reading the country options of the Data Acquisition screen";
+
+        /// <summary>Adding a Data Acquisition row failed with an exception.</summary>
+        public const string SaveSupportDataFailed = "Error while adding a row to Data Acquisition list {SupportDataId} by user {UserId}";
+
+        /// <summary>Updating a Data Acquisition row failed with an exception.</summary>
+        public const string UpdateSupportDataFailed = "Error while updating Data Acquisition row {Id} of list {SupportDataId} by user {UserId}";
+
+        /// <summary>Deleting a Data Acquisition row failed with an exception.</summary>
+        public const string DeleteSupportDataFailed = "Error while deleting Data Acquisition row {Id} of list {SupportDataId} by user {UserId}";
+
+        /// <summary>Reading the diocese list failed with an exception.</summary>
+        public const string GetDiocesesFailed = "Error while reading the diocese list for user {UserId}";
+
+        /// <summary>Reading one diocese failed with an exception.</summary>
+        public const string GetDioceseFailed = "Error while reading diocese {Id}";
+
+        /// <summary>Reading the diocese form options failed with an exception.</summary>
+        public const string GetDioceseOptionsFailed = "Error while reading the diocese form options";
+
+        /// <summary>Reading the users of a diocese failed with an exception.</summary>
+        public const string GetDioceseUsersFailed = "Error while reading the users of diocese {Id}";
+
+        /// <summary>Reading a diocese logo failed with an exception.</summary>
+        public const string GetLogoFailed = "Error while reading the logo of diocese {Id}";
+
+        /// <summary>The stored logo file of a diocese does not exist.</summary>
+        public const string LogoFileMissing = "The logo file of diocese {Id} is missing from the file folder";
+
+        /// <summary>Adding a diocese failed with an exception.</summary>
+        public const string SaveDioceseFailed = "Error while adding a diocese by user {UserId}";
+
+        /// <summary>Updating a diocese failed with an exception.</summary>
+        public const string UpdateDioceseFailed = "Error while updating diocese {Id} by user {UserId}";
+
+        /// <summary>Deleting a diocese failed with an exception.</summary>
+        public const string DeleteDioceseFailed = "Error while deleting diocese {Id} by user {UserId}";
+
+        /// <summary>A logo file could not be removed from the file folder.</summary>
+        public const string LogoCleanupFailed = "The logo file {FileName} could not be removed";
+
+        /// <summary>Reading the parish list failed with an exception.</summary>
+        public const string GetParishesFailed = "Error while reading the parish list for user {UserId}";
+
+        /// <summary>Reading one parish failed with an exception.</summary>
+        public const string GetParishFailed = "Error while reading parish {Id}";
+
+        /// <summary>Reading the parish form options failed with an exception.</summary>
+        public const string GetParishOptionsFailed = "Error while reading the parish form options of diocese {DioceseId}";
+
+        /// <summary>Reading the users of a parish failed with an exception.</summary>
+        public const string GetParishUsersFailed = "Error while reading the users of parish {Id}";
+
+        /// <summary>Reading a parish logo failed with an exception.</summary>
+        public const string GetParishLogoFailed = "Error while reading the logo of parish {Id}";
+
+        /// <summary>The stored logo file of a parish does not exist.</summary>
+        public const string ParishLogoFileMissing = "The logo file of parish {Id} is missing from the file folder";
+
+        /// <summary>Adding a parish failed with an exception.</summary>
+        public const string SaveParishFailed = "Error while adding a parish by user {UserId}";
+
+        /// <summary>Updating a parish failed with an exception.</summary>
+        public const string UpdateParishFailed = "Error while updating parish {Id} by user {UserId}";
+
+        /// <summary>Deleting a parish failed with an exception.</summary>
+        public const string DeleteParishFailed = "Error while deleting parish {Id} by user {UserId}";
+
+        /// <summary>Reading the roles of a portal for the User Rights screen failed with an exception.</summary>
+        public const string GetRightRolesFailed = "Error while reading the roles of portal {PortalId} for user {UserId}";
+
+        /// <summary>Reading the diocese selector of the User Rights screen failed with an exception.</summary>
+        public const string GetRightDiocesesFailed = "Error while reading the diocese selector of the User Rights screen for user {UserId}";
+
+        /// <summary>Reading the rights of a role failed with an exception.</summary>
+        public const string GetRightsFailed = "Error while reading the rights of role {RoleId} of portal {PortalId} for user {UserId}";
+
+        /// <summary>Saving the rights of a role failed with an exception.</summary>
+        public const string SaveRightsFailed = "Error while saving the rights of role {RoleId} of portal {PortalId} by user {UserId}";
+
+        /// <summary>Reading the reading grid failed with an exception.</summary>
+        public const string GetReadingsFailed = "Error while reading the liturgy reading list for user {UserId}";
+
+        /// <summary>Reading the calendar window failed with an exception.</summary>
+        public const string GetCalendarFailed = "Error while reading the liturgy calendar from {From} to {To} for user {UserId}";
+
+        /// <summary>Reading one liturgy reading failed with an exception.</summary>
+        public const string GetReadingFailed = "Error while reading liturgy reading {Id}";
+
+        /// <summary>Adding a liturgy reading failed with an exception.</summary>
+        public const string SaveReadingFailed = "Error while adding a liturgy reading by user {UserId}";
+
+        /// <summary>Updating a liturgy reading failed with an exception.</summary>
+        public const string UpdateReadingFailed = "Error while updating liturgy reading {Id} by user {UserId}";
+
+        /// <summary>Deleting a liturgy reading failed with an exception.</summary>
+        public const string DeleteReadingFailed = "Error while deleting liturgy reading {Id} by user {UserId}";
     }
 }

@@ -61,7 +61,7 @@ All through the gateway at `/diocese/api/v1/{Controller}/{Action}`; ids in the q
 | Authentication | `ChangePassword` | POST | `ChangePasswordDTO` (current, new, confirm) | - (422 when the current password is wrong) | `Diocese.usp_Authentication_GetUser`, `Diocese.usp_Authentication_ChangePassword` | signed in | controller, validator, service |
 | Diocese | `GetDiocese` | GET | - | `DioceseResult` | `Diocese.usp_Diocese_GetProfile` | feature 8 read | controller, service |
 | Diocese | `GetDioceseOptions` | GET | - | `DioceseOptionsResult` (bishops, priests, countries, states) | `Diocese.usp_Diocese_GetOptions` | feature 8 read | controller, service |
-| Diocese | `UpdateDiocese` | PUT | `DioceseDTO` | - (422 invalid person or state) | `Diocese.usp_Diocese_UpdateProfile` | feature 8 write | controller, validator, service |
+| Diocese | `UpdateDiocese` | PUT | `DioceseDTO` | - (409 another diocese has this name, 422 invalid person or state) | `Diocese.usp_Diocese_UpdateProfile` | feature 8 write | controller, validator, service |
 | Vicariate | `GetVicariates` | GET | `VicariateQueryDTO` (paging, search, sortBy code / name / vicarName / establishedOn / email) | `PagedResult<VicariateBaseResult>` | `Diocese.usp_Vicariate_Manage` 5 | feature 9 read | controller, validator, service |
 | Vicariate | `GetVicariate` | GET | `id` | `VicariateResult` (404 when not in the diocese) | `Diocese.usp_Vicariate_Manage` 4 | feature 9 read | controller, service |
 | Vicariate | `GetVicariateOptions` | GET | - | `VicariateOptionsResult` (vicars, isAutoCode, prefix) | `Diocese.usp_Vicariate_Manage` 6 | feature 9 read | controller, service |
