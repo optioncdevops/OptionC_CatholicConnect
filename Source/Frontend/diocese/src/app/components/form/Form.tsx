@@ -23,7 +23,7 @@ export function Form({ onSubmit, error, errorTitle, children }: FormProps) {
 /** A titled group of fields inside a form. */
 export function FormSection({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
+    <fieldset className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
       <legend className="px-1 text-sm font-semibold text-fg">{title}</legend>
       {description && <p className="-mt-2 text-sm text-fg-muted">{description}</p>}
       {children}

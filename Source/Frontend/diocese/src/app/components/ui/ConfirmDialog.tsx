@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Check, Trash2, X } from 'lucide-react'
 import { Button } from './Button'
 import { Modal } from './Modal'
 
@@ -24,8 +25,8 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', 
       size="sm"
       footer={
         <>
-          <Button variant="outline" onClick={onCancel} disabled={loading}>{cancelLabel}</Button>
-          <Button variant={tone === 'danger' ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
+          <Button variant="outline" startIcon={<X className="size-4" />} onClick={onCancel} disabled={loading}>{cancelLabel}</Button>
+          <Button variant={tone === 'danger' ? 'danger' : 'primary'} startIcon={tone === 'danger' ? <Trash2 className="size-4" /> : <Check className="size-4" />} onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
         </>
       }
     >

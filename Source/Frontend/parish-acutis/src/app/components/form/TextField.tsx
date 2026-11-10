@@ -1,5 +1,5 @@
-import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
+import { useId, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
+import { CalendarDays, Clock, Eye, EyeOff, Hash, Link, Lock, Mail, Phone, Search } from 'lucide-react'
 import { cn } from '@app/utilities/cn'
 import { describedBy, FieldShell, fieldBase, fieldBorder, fieldHeight } from './FieldShell'
 
@@ -8,23 +8,44 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   hint?: string
   error?: string
   hideLabel?: boolean
+  /** `md` is 36 px high (default), `lg` 48 px. */
+  size?: 'md' | 'lg'
+  /** A control at the end of the line under the field, beside its hint or error. */
+  action?: ReactNode
+  /** Icon at the start of the field. Left out, the input type picks one (email, password, tel, url, search, number, date, time); `null` shows none. */
   startIcon?: ReactNode
   endAdornment?: ReactNode
   ref?: Ref<HTMLInputElement>
+}
+
+const TYPE_ICON: Partial<Record<string, ReactNode>> = {
+  email: <Mail className="size-4" />,
+  password: <Lock className="size-4" />,
+  tel: <Phone className="size-4" />,
+  url: <Link className="size-4" />,
+  search: <Search className="size-4" />,
+  number: <Hash className="size-4" />,
+  date: <CalendarDays className="size-4" />,
+  'datetime-local': <CalendarDays className="size-4" />,
+  time: <Clock className="size-4" />,
 }
 
 /**
  * Single-line input: text, email, tel, url, search, number, date, time, datetime-local and password (with a show / hide toggle).
  * It forwards `register()` props, so it works with react-hook-form directly; `FormTextField` in `bound.tsx` is the Controller version.
  */
-export function TextField({ label, hint, error, hideLabel, startIcon, endAdornment, type = 'text', id, required, ref, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, hideLabel, startIcon: startIconProp, endAdornment, type = 'text', id, required, ref, size = 'md', action, onKeyDown, onKeyUp, onBlur, ...rest }: TextFieldProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
   const [shown, setShown] = useState(false)
   const isPassword = type === 'password'
+  const [capsLock, setCapsLock] = useState(false)
+  const trackCaps = (e: KeyboardEvent<HTMLInputElement>) => { if (isPassword) setCapsLock(e.getModifierState('CapsLock')) }
+  const shownHint = capsLock ? 'Caps Lock is on' : hint
+  const startIcon = startIconProp === undefined ? TYPE_ICON[type] : startIconProp
 
   return (
-    <FieldShell id={fieldId} label={label} required={required} hint={hint} error={error} hideLabel={hideLabel}>
+    <FieldShell id={fieldId} label={label} required={required} hint={shownHint} error={error} hideLabel={hideLabel} large={size === 'lg'} action={action}>
       <div className="relative">
         {startIcon && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-fg-subtle">{startIcon}</span>}
         <input
@@ -33,12 +54,15 @@ export function TextField({ label, hint, error, hideLabel, startIcon, endAdornme
           type={isPassword && shown ? 'text' : type}
           required={required}
           aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(fieldId, error, hint)}
-          className={cn(fieldBase, fieldHeight, fieldBorder(error), startIcon && 'pl-10', (isPassword || endAdornment) && 'pr-10')}
+          aria-describedby={describedBy(fieldId, error, shownHint)}
+          className={cn(fieldBase, fieldHeight(size), fieldBorder(error), startIcon && 'pl-10', (isPassword || endAdornment) && 'pr-10')}
+          onKeyDown={(e) => { trackCaps(e); onKeyDown?.(e) }}
+          onKeyUp={(e) => { trackCaps(e); onKeyUp?.(e) }}
+          onBlur={(e) => { setCapsLock(false); onBlur?.(e) }}
           {...rest}
         />
         {isPassword ? (
-          <button type="button" aria-label={shown ? 'Hide Password' : 'Show Password'} onClick={() => { setShown((v) => !v) }} className="absolute inset-y-0 right-3 flex items-center text-fg-subtle hover:text-fg">
+          <button type="button" aria-label={shown ? 'Hide Password' : 'Show Password'} onClick={() => { setShown((v) => !v) }} className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-md text-fg-muted hover:text-fg">
             {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         ) : (

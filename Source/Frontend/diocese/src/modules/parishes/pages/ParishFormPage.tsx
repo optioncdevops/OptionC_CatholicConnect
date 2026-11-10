@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus } from 'lucide-react'
+import { Plus, Save, X } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -137,9 +137,9 @@ export default function ParishFormPage() {
         </Show>
 
         <FormActions>
-          <Button variant="outline" onClick={() => { void navigate(back) }}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate(back) }}>Cancel</Button>
           <Show when={access.canWrite}>
-            <Button type="submit" loading={isSubmitting}>{id ? 'Save Changes' : 'Save'}</Button>
+            <Button startIcon={<Icon as={Save} />} type="submit" loading={isSubmitting}>{id ? 'Save Changes' : 'Save'}</Button>
           </Show>
         </FormActions>
       </Form>

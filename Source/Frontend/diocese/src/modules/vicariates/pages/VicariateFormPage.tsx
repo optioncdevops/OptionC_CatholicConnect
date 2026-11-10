@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Save, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -6,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Form, FormActions, FormGrid, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PageSpinner } from '@app/components/ui'
+import { Alert, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { VicariateParishGrid } from '@modules/parishes/components/VicariateParishGrid'
 import { useSaveVicariate, useVicariate, useVicariateOptions } from '../hooks/useVicariates'
@@ -82,9 +83,9 @@ export default function VicariateFormPage() {
         </Show>
 
         <FormActions>
-          <Button variant="outline" onClick={() => { void navigate('/vicariates') }}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate('/vicariates') }}>Cancel</Button>
           <Show when={access.canWrite}>
-            <Button type="submit" loading={isSubmitting}>{id ? 'Save Changes' : 'Save'}</Button>
+            <Button startIcon={<Icon as={Save} />} type="submit" loading={isSubmitting}>{id ? 'Save Changes' : 'Save'}</Button>
           </Show>
         </FormActions>
       </Form>

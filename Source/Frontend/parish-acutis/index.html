@@ -7,10 +7,10 @@
     <meta name="color-scheme" content="light dark" />
     <title>Parish Acutis - Catholic Connect</title>
     <script>
-      // Apply the saved theme before first paint so there is no flash.
+      // Light is the default (not the OS setting); only a saved dark choice applies, before first paint so there is no flash.
       try {
         var t = localStorage.getItem('cc-theme');
-        if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        if (t === 'dark') document.documentElement.classList.add('dark');
       } catch (e) {}
     </script>
   </head>

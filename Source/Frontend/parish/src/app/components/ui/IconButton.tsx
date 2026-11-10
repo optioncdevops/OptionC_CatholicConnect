@@ -23,7 +23,7 @@ export function IconButton({ label, icon, size = 'md', tone = 'neutral', classNa
       type={type}
       aria-label={label}
       title={label}
-      className={cn('inline-flex items-center justify-center rounded-md transition-colors disabled:pointer-events-none disabled:opacity-50', size === 'sm' ? 'size-8' : 'size-10', TONE[tone], className)}
+      className={cn('inline-flex items-center justify-center rounded-md transition-colors disabled:pointer-events-none disabled:opacity-50', size === 'sm' ? 'size-8' : 'size-9', TONE[tone], className)}
       {...rest}
     >
       {icon}

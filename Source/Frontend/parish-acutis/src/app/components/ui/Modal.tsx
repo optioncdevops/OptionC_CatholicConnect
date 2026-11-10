@@ -47,7 +47,7 @@ export function Modal({ open, onClose, title, description, size = 'md', footer, 
         aria-labelledby={titleId}
         className={cn(
           'relative flex max-h-full w-full flex-col bg-surface-raised shadow-pop',
-          drawer ? 'h-full max-w-md animate-slide-in border-l border-line' : cn('animate-pop-in rounded-xl border border-line', WIDTH[size]),
+          drawer ? 'h-full max-w-md animate-slide-in border-l border-line' : cn('animate-pop-in rounded-2xl border border-line', WIDTH[size]),
         )}
       >
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">

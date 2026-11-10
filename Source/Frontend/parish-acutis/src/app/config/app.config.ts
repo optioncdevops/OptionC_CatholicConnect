@@ -13,5 +13,7 @@ export const appConfig = {
   maxFileSizeMb: 10,
   allowedFileExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'csv'],
   searchDebounceMs: 350,
+  /** Footer links of the sign-in page (Privacy, Terms, Accessibility, Help). Fill in for production; the footer shows only when there are links. */
+  supportLinks: [] as readonly { label: string; href: string }[],
   authApi,
 } as const
