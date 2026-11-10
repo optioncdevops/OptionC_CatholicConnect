@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Save } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Form, FormActions, FormGrid, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, PageSpinner, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { LookupOption } from '@app/types/diocese'
 import { useDioceseOptions, useDioceseProfile, useUpdateDiocese } from '../hooks/useDiocese'
@@ -95,7 +96,7 @@ export default function DioceseDetailsPage() {
 
         <Show when={access.canWrite}>
           <FormActions>
-            <Button type="submit" loading={isSubmitting}>Save Changes</Button>
+            <Button startIcon={<Icon as={Save} />} type="submit" loading={isSubmitting}>Save Changes</Button>
           </FormActions>
         </Show>
       </Form>

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { Save, Trash2, Undo2, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -6,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -106,7 +107,7 @@ export default function DioceseFormPage() {
             <Avatar name={name.trim() || 'Diocese'} src={shownLogoUrl} size="lg" />
             <FormFileUpload id="fileDioceseLogo" control={control} name="logo" label="Upload Diocese Logo" extensions={DIOCESE_FILE_LIMITS.extensions} maxSizeMb={DIOCESE_FILE_LIMITS.maxSizeMb} />
             <Show when={isEdit && existing.data?.hasLogo && logo.length === 0}>
-              <Button id="btnRemoveLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
+              <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
             </Show>
           </Stack>
           <FormGrid>
@@ -162,9 +163,9 @@ export default function DioceseFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button id="btnCancelDiocese" variant="outline" onClick={() => { void navigate(DIOCESE_PATHS.list) }}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelDiocese" variant="outline" onClick={() => { void navigate(DIOCESE_PATHS.list) }}>Cancel</Button>
           <Show when={access.canWrite}>
-            <Button id="btnSaveDiocese" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveDiocese" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
         </FormActions>
       </Form>

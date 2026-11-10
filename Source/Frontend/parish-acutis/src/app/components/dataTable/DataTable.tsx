@@ -160,7 +160,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-3">
           {searchable ? (
@@ -188,7 +188,7 @@ export function DataTable<T>({
 
       <div className="overflow-x-auto">
         <table id={id} className="w-full border-collapse text-sm">
-          <thead className="bg-surface-muted text-xs tracking-wide text-fg-muted uppercase">
+          <thead className="bg-surface-muted text-sm text-fg">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
                 {group.headers.map((header) => {
@@ -196,9 +196,9 @@ export function DataTable<T>({
                   const canSort = header.column.getCanSort()
                   const align = header.column.columnDef.meta?.align ?? 'left'
                   return (
-                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('px-4 py-3 font-semibold whitespace-nowrap', ALIGN[align])}>
+                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('border border-t-0 border-line px-3 py-2 font-bold whitespace-nowrap first:border-l-0 last:border-r-0', ALIGN[align])}>
                       {header.isPlaceholder ? null : canSort ? (
-                        <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="inline-flex items-center gap-1.5 uppercase hover:text-fg">
+                        <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="inline-flex items-center gap-1.5 font-bold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {sorted === 'asc' ? <ArrowUp className="size-3.5" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUpDown className="size-3.5 opacity-40" aria-hidden />}
                         </button>
@@ -209,10 +209,10 @@ export function DataTable<T>({
               </tr>
             ))}
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody className="[&>tr:last-child>td]:border-b-0">
             {loading
               ? Array.from({ length: Math.min(effPagination.pageSize, 6) }, (_, i) => (
-                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="px-4 py-3.5"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
+                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border border-line px-3 py-2.5 first:border-l-0 last:border-r-0"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
                 ))
               : rows.map((row) => (
                   <tr
@@ -220,10 +220,10 @@ export function DataTable<T>({
                     id={id ? `${id}Row${row.id}` : undefined}
                     data-selected={row.getIsSelected() || undefined}
                     onClick={onRowClick ? (event) => { if (!isInteractiveTarget(event.target)) onRowClick(row.original) } : undefined}
-                    className={cn('transition-colors hover:bg-surface-muted data-selected:bg-primary-50 dark:data-selected:bg-primary-950/40', onRowClick && 'cursor-pointer')}
+                    className={cn('bg-surface transition-colors even:bg-surface-muted/70 hover:bg-primary-50 data-selected:bg-primary-100 dark:hover:bg-primary-950/40 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer')}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('px-4 py-3 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'])}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      <td key={cell.id} className={cn('border border-line px-3 py-2 text-fg first:border-l-0 last:border-r-0', ALIGN[cell.column.columnDef.meta?.align ?? 'left'])}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                     ))}
                   </tr>
                 ))}

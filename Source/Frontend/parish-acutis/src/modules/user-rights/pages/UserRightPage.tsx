@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Save, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -7,7 +8,7 @@ import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, RadioGroup, Select, type Option } from '@app/components/form'
 import { Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button } from '@app/components/ui'
+import { Alert, Button, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -202,9 +203,9 @@ export default function UserRightPage() {
           <Text id="txtLockedNote" size="xs" tone="muted">Your own role and the Acutis Admin role must keep Read/Write access to User Rights, so that row cannot be changed.</Text>
         </Show>
         <FormActions>
-          <Button id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || save.isPending}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || save.isPending}>Cancel</Button>
           <Show when={access.canWrite}>
-            <Button id="btnSaveUserRights" type="submit" variant="primary" loading={save.isPending} disabled={!canSave}>Save</Button>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveUserRights" type="submit" variant="primary" loading={save.isPending} disabled={!canSave}>Save</Button>
           </Show>
         </FormActions>
       </Form>

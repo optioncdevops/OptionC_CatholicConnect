@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { KeyRound, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormTextField } from '@app/components/form'
-import { Button, Card } from '@app/components/ui'
+import { Button, Card, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useChangePassword } from '../../hooks/useProfile'
 import type { ChangePasswordFormValues } from '../../types/Profile.types'
@@ -63,8 +64,8 @@ export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
           <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={PROFILE_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
         </FormGrid>
         <FormActions>
-          <Button id="btnCancelPassword" variant="outline" onClick={handleCancel}>Cancel</Button>
-          <Button id="btnChangePassword" type="submit" variant="primary" loading={isSubmitting}>Change Password</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelPassword" variant="outline" onClick={handleCancel}>Cancel</Button>
+          <Button startIcon={<Icon as={KeyRound} />} id="btnChangePassword" type="submit" variant="primary" loading={isSubmitting}>Change Password</Button>
         </FormActions>
       </Form>
     </Card>

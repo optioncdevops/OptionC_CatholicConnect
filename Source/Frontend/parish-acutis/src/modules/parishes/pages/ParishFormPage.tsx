@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Save, Trash2, Undo2, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -6,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileUpload, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/form'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Button, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -151,7 +152,7 @@ export default function ParishFormPage() {
             <Avatar name={name.trim() || 'Parish'} src={shownLogoUrl} size="lg" />
             <FormFileUpload control={control} id="fileParishLogo" name="logo" label="Upload Parish Logo" extensions={PARISH_FILE_LIMITS.extensions} maxSizeMb={PARISH_FILE_LIMITS.maxSizeMb} />
             <Show when={isEdit && parish?.hasLogo && logo.length === 0}>
-              <Button id="btnRemoveParishLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
+              <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveParishLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
             </Show>
           </Stack>
         </FormSection>
@@ -231,9 +232,9 @@ export default function ParishFormPage() {
         </Show>
 
         <FormActions>
-          <Button id="btnCancelParish" variant="outline" onClick={goToList}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelParish" variant="outline" onClick={goToList}>Cancel</Button>
           <Show when={access.canWrite}>
-            <Button id="btnSaveParish" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveParish" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
         </FormActions>
       </Form>

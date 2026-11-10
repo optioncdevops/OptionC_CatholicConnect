@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { Save, Trash2, Undo2, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -6,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -99,7 +100,7 @@ export default function UserFormPage() {
             <Avatar name={`${firstName} ${lastName}`.trim() || 'User'} src={shownPhotoUrl} size="lg" />
             <FormFileUpload id="filePhoto" control={control} name="photo" label="Upload Image" extensions={USER_FILE_LIMITS.extensions} maxSizeMb={USER_FILE_LIMITS.maxSizeMb} />
             <Show when={isEdit && existing.data?.hasPhoto && photo.length === 0}>
-              <Button id="btnRemovePhoto" variant="outline" onClick={handleTogglePhoto}>{removePhoto ? 'Keep Photo' : 'Remove Photo'}</Button>
+              <Button startIcon={<Icon as={removePhoto ? Undo2 : Trash2} />} id="btnRemovePhoto" variant="outline" onClick={handleTogglePhoto}>{removePhoto ? 'Keep Photo' : 'Remove Photo'}</Button>
             </Show>
           </Stack>
           <FormGrid cols={3}>
@@ -144,9 +145,9 @@ export default function UserFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button id="btnCancelUser" variant="outline" onClick={handleCancel}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelUser" variant="outline" onClick={handleCancel}>Cancel</Button>
           <Show when={access.canWrite}>
-            <Button id="btnSaveUser" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveUser" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
         </FormActions>
       </Form>

@@ -37,7 +37,16 @@ dotnet build CatholicConnect.slnx --no-incremental     # 0 errors and 0 warnings
 dotnet test CatholicConnect.slnx
 dotnet run --project src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http
 dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http     # http://localhost:5080 (start page: pick /swagger or /scalar)
+dotnet test CatholicConnect.slnx --filter "FullyQualifiedName~ClassOrTestName"      # one class or test: filter on its name
+
+# frontend (from Source/Frontend/{app}; each app is independent, there is no root package.json)
+npm run dev                  # Vite dev server (ports 5181-5186)
+npm run check                # tsc -b + eslint --max-warnings 0 + vitest run + vite build
+npx vitest run src/path/to/file.test.ts      # one test file
+npm run lint:fix             # eslint --fix
 ```
+
+`Source/Frontend/catholicconnect` and `SourceChurch/` are not part of the six-app layout above; leave them alone unless asked.
 
 ## Working agreements (all code)
 

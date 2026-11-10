@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
+import { Save, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormSelect, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Alert, Button, Modal, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Modal, PageSpinner, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCountryOptions, useCreateSupportData, useSupportDataRow, useUpdateSupportData } from '../../hooks/useSupportData'
 import type { SupportDataFormValues, SupportDataNode, SupportDataRow } from '../../types/DataAcquisition.types'
@@ -88,8 +89,8 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
       </Show>
       <FormRequiredNote id="txtSupportDataRequiredNote" />
       <FormActions>
-        <Button id="btnCancelSupportData" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
-        <Button id="btnSaveSupportData" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSupportData" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={Save} />} id="btnSaveSupportData" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
       </FormActions>
     </Form>
   )

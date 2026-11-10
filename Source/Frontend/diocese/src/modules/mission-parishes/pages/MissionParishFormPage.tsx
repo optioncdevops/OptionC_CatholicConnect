@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { Save, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -6,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Form, FormActions, FormGrid, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, PageSpinner, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { asOptions, useStateOptions } from '@modules/parishes/hooks/usePlaceOptions'
 import { useMissionParish, useMissionParishOptions, useSaveMissionParish } from '../hooks/useMissionParishes'
@@ -105,9 +106,9 @@ export default function MissionParishFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button variant="outline" onClick={() => { void navigate(back) }}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate(back) }}>Cancel</Button>
           <Show when={access.canWrite}>
-            <Button type="submit" loading={isSubmitting}>{id ? 'Save Changes' : 'Save'}</Button>
+            <Button startIcon={<Icon as={Save} />} type="submit" loading={isSubmitting}>{id ? 'Save Changes' : 'Save'}</Button>
           </Show>
         </FormActions>
       </Form>

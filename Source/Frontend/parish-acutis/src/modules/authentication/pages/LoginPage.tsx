@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Mail } from 'lucide-react'
+import { Lock, LogIn, Mail } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate, useNavigation } from 'react-router-dom'
 import { z } from 'zod'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { AuthShell, Show, Stack, Text } from '@app/components/layout'
 import { Form, FormTextField } from '@app/components/form'
-import { Alert, Button, Icon } from '@app/components/ui'
-import { env } from '@app/config/env'
+import { Alert, Button, Icon, TextLink } from '@app/components/ui'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
+import { takeSessionNotice } from '@app/utilities/sessionNotice'
 
 // A preview of the server rules (the API validator is authoritative): the password strength rule applies when a password is set, not at
 // sign-in, so an account with an older password can still sign in.
@@ -26,7 +26,10 @@ export default function LoginPage() {
   const location = useLocation()
   const login = useSession((s) => s.login)
   const [error, setError] = useState<string>()
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } })
+  const [notice] = useState(takeSessionNotice)
+  const { control, handleSubmit, formState: { isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: { email: '', password: '' } })
+
+  const busy = isSubmitting || navigation.state !== 'idle'
 
   const submit = handleSubmit(async ({ email, password }) => {
     setError(undefined)
@@ -41,17 +44,17 @@ export default function LoginPage() {
   })
 
   return (
-    <AuthShell title="Welcome Back" subtitle="Sign in to continue">
+    <AuthShell title="Welcome Back" subtitle="Sign in to Catholic Connect">
       <Stack gap={5}>
-        <Show when={env.useMockApi}>
-          <Alert tone="info" title="Prototype Mode">Use any email and a password of 8 or more characters.</Alert>
+        <Show when={notice}>
+          <Alert tone="warning" title="Session Expired">{notice}</Alert>
         </Show>
         <Form onSubmit={(e) => { void submit(e) }} error={error} errorTitle="Welcome Back">
-          <FormTextField control={control} name="email" label="Email" type="email" autoComplete="email" startIcon={<Icon as={Mail} />} required />
-          <FormTextField control={control} name="password" label="Password" type="password" autoComplete="current-password" required />
-          <Button type="submit" loading={isSubmitting || navigation.state !== 'idle'} fullWidth>Sign In</Button>
+          <FormTextField control={control} id="txtEmail" name="email" size="lg" label="Email Address" type="email" placeholder="Enter your email address" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Mail} />} required />
+          <FormTextField control={control} id="txtPassword" name="password" size="lg" label="Password" type="password" placeholder="Enter your password" autoComplete="current-password" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Lock} />} action={<TextLink id="lnkForgotPassword" to="/forgot-password">Forgot Password?</TextLink>} required />
+          <Button id="btnSignIn" startIcon={<Icon as={LogIn} />} type="submit" loading={busy} size="lg" fullWidth>{busy ? 'Signing In…' : 'Sign In'}</Button>
         </Form>
-        <Text tone="subtle" size="xs">Access is limited to authorised staff.</Text>
+        <Text tone="muted" size="sm">Secure access for authorized Catholic Connect users.</Text>
       </Stack>
     </AuthShell>
   )

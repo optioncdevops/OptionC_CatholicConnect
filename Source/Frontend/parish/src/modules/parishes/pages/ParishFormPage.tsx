@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Activity, Building2, Church, Languages, MapPin, Save, Undo2, UserRound, X } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -8,7 +9,7 @@ import {
 } from '@app/components/form'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { PARISH_STATUSES } from '@app/types/parish'
 import { useParish, useParishOptions, useSaveParish } from '../hooks/useParishes'
 import { EMPTY_PARISH, parishSchema, toFormValues, toInput, type ParishFormValues } from '../schema'
@@ -57,10 +58,10 @@ export default function ParishFormPage() {
       <Form onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
         <FormSection title="Parish" description="Name, place and pastor.">
           <FormGrid>
-            <FormSpan><FormTextField control={control} name="name" label="Parish Name" required placeholder="St. Mary Parish" /></FormSpan>
-            <FormSelect control={control} name="dioceseId" label="Diocese" required placeholder="Select a diocese" options={dioceses.map((d) => ({ value: d.id, label: d.name }))} />
-            <FormTextField control={control} name="city" label="City" required />
-            <FormTextField control={control} name="priest" label="Pastor" required />
+            <FormSpan><FormTextField control={control} name="name" label="Parish Name" startIcon={<Icon as={Church} />} required placeholder="St. Mary Parish" /></FormSpan>
+            <FormSelect control={control} name="dioceseId" label="Diocese" startIcon={<Icon as={Building2} />} required placeholder="Select a diocese" options={dioceses.map((d) => ({ value: d.id, label: d.name }))} />
+            <FormTextField control={control} name="city" label="City" startIcon={<Icon as={MapPin} />} required />
+            <FormTextField control={control} name="priest" label="Pastor" startIcon={<Icon as={UserRound} />} required />
             <FormTextField control={control} name="foundedOn" label="Founded On" type="date" required />
           </FormGrid>
         </FormSection>
@@ -70,13 +71,13 @@ export default function ParishFormPage() {
             <FormTextField control={control} name="email" label="Email" type="email" required />
             <FormTextField control={control} name="phone" label="Phone" type="tel" required />
             <FormTextField control={control} name="members" label="Members" type="number" min={0} required />
-            <FormNativeSelect control={control} name="status" label="Status" options={PARISH_STATUSES.map((s) => ({ value: s, label: s }))} />
+            <FormNativeSelect control={control} name="status" label="Status" startIcon={<Icon as={Activity} />} options={PARISH_STATUSES.map((s) => ({ value: s, label: s }))} />
           </FormGrid>
         </FormSection>
 
         <FormSection title="Community">
           <FormGrid>
-            <FormMultiSelect control={control} name="languages" label="Mass Languages" required options={asOptions(languages)} />
+            <FormMultiSelect control={control} name="languages" label="Mass Languages" startIcon={<Icon as={Languages} />} required options={asOptions(languages)} />
             <FormTagInput control={control} name="tags" label="Tags" maxTags={6} />
             <FormSpan><FormCheckboxGroup control={control} name="services" legend="Services Offered" inline options={asOptions(services)} /></FormSpan>
             <FormSpan><FormTextarea control={control} name="description" label="About The Parish" maxLength={500} showCount /></FormSpan>
@@ -93,9 +94,9 @@ export default function ParishFormPage() {
         </FormSection>
 
         <FormActions>
-          <Show when={isDirty}><Button variant="ghost" onClick={() => { void navigate('/parishes') }}>Discard</Button></Show>
-          <Button variant="outline" onClick={() => { void navigate('/parishes') }}>Cancel</Button>
-          <Button type="submit" loading={isSubmitting}>{id ? 'Save Changes' : 'Create Parish'}</Button>
+          <Show when={isDirty}><Button startIcon={<Icon as={Undo2} />} variant="ghost" onClick={() => { void navigate('/parishes') }}>Discard</Button></Show>
+          <Button startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate('/parishes') }}>Cancel</Button>
+          <Button startIcon={<Icon as={Save} />} type="submit" loading={isSubmitting}>{id ? 'Save Changes' : 'Create Parish'}</Button>
         </FormActions>
       </Form>
     </Stack>
