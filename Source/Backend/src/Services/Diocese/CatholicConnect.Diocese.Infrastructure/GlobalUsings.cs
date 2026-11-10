@@ -8,6 +8,7 @@ global using CatholicConnect.Diocese.Infrastructure.Interfaces.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.MissionParish;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.Parish;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.Vicariate;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.Authentication;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.MissionParish;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.Parish;

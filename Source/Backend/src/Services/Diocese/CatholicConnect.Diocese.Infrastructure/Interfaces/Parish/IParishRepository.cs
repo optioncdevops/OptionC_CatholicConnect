@@ -69,9 +69,9 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Parish
         /// Response Details: The new identifier (positive) or a negative ParishSaveStatus.
         /// </remarks>
         /// <param name="input">The values of the new parish.</param>
-        /// <param name="adminPasswordHash">The hash of the administrator's password.</param>
+        /// <param name="adminPassword">The administrator's password as typed; the procedure encrypts it (dbo.usp_Password_Encrypt).</param>
         /// <returns>The new identifier, or a negative status.</returns>
-        Task<int> AddParishAsync(ParishDTO input, string adminPasswordHash);
+        Task<int> AddParishAsync(ParishDTO input, string adminPassword);
 
         #endregion POST Methods
 
@@ -84,14 +84,14 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Parish
         /// Purpose: Save the edit form.
         /// Request Flow: IParishService.UpdateParishAsync() -> IParishRepository.UpdateParishAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Stamps UpdatedBy with UserContextData.UserId; a null hash keeps the administrator's password.
+        /// Business Logic: Stamps UpdatedBy with UserContextData.UserId; a null password keeps the administrator's current password; the procedure encrypts a new one.
         /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.Two (update, one transaction).
         /// Response Details: A ParishSaveStatus.
         /// </remarks>
         /// <param name="input">The identifier and the new values.</param>
-        /// <param name="adminPasswordHash">The hash of a new administrator password, or null to keep the current one.</param>
+        /// <param name="adminPassword">A new administrator password as typed, or null to keep the current one.</param>
         /// <returns>The result code of the procedure.</returns>
-        Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input, string? adminPasswordHash);
+        Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input, string? adminPassword);
 
         #endregion PUT Methods
 

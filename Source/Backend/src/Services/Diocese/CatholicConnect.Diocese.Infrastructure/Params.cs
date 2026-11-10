@@ -127,8 +127,14 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>The feature whose access is checked (Diocese.ModuleFeature.Id).</summary>
             public const string FeatureId = "@FeatureId";
 
-            /// <summary>The new password hash (HashEncryption.HashPassword output).</summary>
-            public const string PasswordHash = "@PasswordHash";
+            /// <summary>The password typed on the sign-in form; the procedure compares it with the encrypted one and never returns it.</summary>
+            public const string Password = "@Password";
+
+            /// <summary>The current password of a password change, checked by the procedure.</summary>
+            public const string CurrentPassword = "@CurrentPassword";
+
+            /// <summary>The new password of a password change, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
+            public const string NewPassword = "@NewPassword";
         }
 
         /// <summary>
@@ -200,8 +206,8 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>The login e-mail of the parish administrator account.</summary>
             public const string AdminEmail = "@AdminEmail";
 
-            /// <summary>The password hash of the parish administrator account (HashEncryption.HashPassword), or NULL to keep it.</summary>
-            public const string AdminPasswordHash = "@AdminPasswordHash";
+            /// <summary>The password of the parish administrator account as typed, encrypted by the procedure, or NULL to keep it.</summary>
+            public const string AdminPassword = "@AdminPassword";
         }
 
         /// <summary>

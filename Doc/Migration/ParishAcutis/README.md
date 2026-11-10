@@ -77,7 +77,7 @@ The owner has not answered the open questions of the inventories. The defaults b
 
 - Database `optionccom_parish`; the connection string is in the ParishAcutis API user-secrets (`dotnet user-secrets set "ConnectionStrings:ConnString" "<value>" --project Source/Backend/src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API/CatholicConnect.ParishAcutis.API.csproj`), never in a committed file.
 - Apply scripts with `sqlcmd -C -I -b` (the `-I` flag turns QUOTED_IDENTIFIER on, which the filtered indexes need), the password from `SQLCMDPASSWORD`.
-- First administrator: `1.GoLiveScript/002_ParishAcutis_FirstAdministrator.sql` (the values come from sqlcmd variables or environment variables; the password only as its hash from `New-PasswordHash.ps1`).
+- First administrator: `1.GoLiveScript/002_ParishAcutis_FirstAdministrator.sql` (the values come from sqlcmd variables; the password from the environment variable `AdminPassword`, encrypted by the database with `dbo.usp_Password_Encrypt`).
 - Run: the ParishAcutis API (5081) and the gateway (5080), then in `Source/Frontend/parish-acutis` set `VITE_DATA_SOURCE=api` (for example in `.env.development.local`) and `npm run dev` (5181).
 
 ## 7. Risks and open dependencies

@@ -53,6 +53,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.User
                 Assert.DoesNotContain("CreatedBy", names);
                 Assert.DoesNotContain("UpdatedBy", names);
                 Assert.DoesNotContain("PasswordHash", names);
+                Assert.DoesNotContain("PasswordEncrypted", names);
                 Assert.DoesNotContain("HasAcutisPortalAccess", names);
                 Assert.DoesNotContain("DioceseId", names);
             }

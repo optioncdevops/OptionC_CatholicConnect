@@ -10,22 +10,24 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Authenticatio
         #region GET Methods
 
         /// <summary>
-        /// Reads an Acutis account by its e-mail address, with the menu of its role.
+        /// Reads an Acutis account by its e-mail address, with the menu of its role, and checks the typed password in the database.
         /// </summary>
         /// <remarks>
         /// Purpose: Load what the sign-in check needs.
         /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.GetAccountByEmailAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Reads the two result sets in one round trip.
-        /// Repository Interaction: Runs StoredProcedure.AuthenticationGetUser with @Email through IDapperHandler.QueryMultipleAsync.
+        /// Business Logic: Reads the two result sets in one round trip; the procedure sets PasswordMatches from the encrypted password.
+        /// Repository Interaction: Runs StoredProcedure.AuthenticationGetUser with @Email and @Password through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The account (null when not found) and the menu of its role.
         /// </remarks>
         /// <param name="email">The e-mail address typed on the sign-in form.</param>
+        /// <param name="password">The password typed on the sign-in form.</param>
         /// <returns>The account and menu.</returns>
-        public async Task<AccountLookupResult> GetAccountByEmailAsync(string email)
+        public async Task<AccountLookupResult> GetAccountByEmailAsync(string email, string password)
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.Email, email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Common.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             var account = await dapperHandler.QueryMultipleAsync(StoredProcedure.AuthenticationGetUser, parameters, async grid => new AccountLookupResult
             {
                 Account = await grid.ReadFirstOrDefaultAsync<AccountCredentialResult>(),
@@ -86,23 +88,25 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Authenticatio
         #region POST Methods
 
         /// <summary>
-        /// Stores a new password hash for the signed-in user.
+        /// Replaces the password of the signed-in user when the current password is right.
         /// </summary>
         /// <remarks>
-        /// Purpose: Save a password change after the service checked the current password.
+        /// Purpose: Save a password change; the procedure checks the current password and encrypts the new one (dbo.usp_Password_Encrypt).
         /// Request Flow: IAuthenticationService.ChangePasswordAsync() -> IAuthenticationRepository.ChangePasswordAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
         /// Business Logic: The account and the UpdatedBy stamp are the signed-in user (UserContextData.UserId).
         /// Repository Interaction: Runs StoredProcedure.AuthenticationChangePassword through IDapperHandler.ExecuteScalarAsync.
-        /// Response Details: The number of rows changed.
+        /// Response Details: The number of rows changed (0 when the current password is wrong).
         /// </remarks>
-        /// <param name="passwordHash">The new hash (HashEncryption.HashPassword output).</param>
+        /// <param name="input">The current and the new password.</param>
         /// <returns>The number of rows changed.</returns>
-        public async Task<int> ChangePasswordAsync(string passwordHash)
+        public async Task<int> ChangePasswordAsync(ChangePasswordDTO input)
         {
+            ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Common.PasswordHash, passwordHash, DbType.AnsiString, size: AuthenticationLimits.PasswordHashMaxLength);
+            parameters.Add(Params.Authentication.CurrentPassword, input.CurrentPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
+            parameters.Add(Params.Authentication.NewPassword, input.NewPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             int rows = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.AuthenticationChangePassword, parameters, CommandType.StoredProcedure);
             return rows;

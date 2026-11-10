@@ -123,16 +123,16 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.User
         /// Response Details: The outcome row: the new identifier, or a negative UserSaveStatus.
         /// </remarks>
         /// <param name="input">The values of the new user.</param>
-        /// <param name="passwordHash">The hash of the password (HashEncryption.HashPassword output).</param>
+        /// <param name="password">The password as typed; the procedure encrypts it (dbo.usp_Password_Encrypt).</param>
         /// <param name="photoFileName">The server-chosen name of the stored photo, or null.</param>
         /// <returns>The outcome of the insert.</returns>
-        public async Task<UserSaveResult> AddUserAsync(UserDTO input, string passwordHash, string? photoFileName)
+        public async Task<UserSaveResult> AddUserAsync(UserDTO input, string password, string? photoFileName)
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
-            parameters.Add(Params.Common.PasswordHash, passwordHash, DbType.AnsiString, size: AuthenticationLimits.PasswordHashMaxLength);
+            parameters.Add(Params.Common.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             parameters.Add(Params.User.FirstName, input.FirstName, DbType.String, size: UserLimits.FirstNameMaxLength);
             parameters.Add(Params.User.MiddleName, input.MiddleName, DbType.String, size: UserLimits.MiddleNameMaxLength);
             parameters.Add(Params.User.LastName, input.LastName, DbType.String, size: UserLimits.LastNameMaxLength);

@@ -12,11 +12,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The shortest password a user may set.</summary>
         public const int PasswordMinLength = 8;
 
-        /// <summary>The longest password a user may type.</summary>
+        /// <summary>The longest password a user may type (the nvarchar(40) password parameters of the procedures).</summary>
         public const int PasswordMaxLength = 40;
-
-        /// <summary>The longest password hash (dbo.UserAccount.PasswordHash varchar(200)).</summary>
-        public const int PasswordHashMaxLength = 200;
 
         /// <summary>A new password has a lower-case letter, an upper-case letter, a digit and a special character.</summary>
         public const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$";

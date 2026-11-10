@@ -45,5 +45,13 @@ Re-runnable T-SQL scripts, applied in number order.
 | `039_Diocese_Parish_StateOptional.sql` | `Diocese.usp_Parish_Manage` version 2 (the parish read joins `dbo.State` with a `LEFT JOIN`) | Development 2026-11-10 |
 | `040_ParishAcutis_LiturgyReading.sql` | `ParishAcutis.LiturgyReading` (one reading per date: filtered unique index `UX_LiturgyReading_LiturgyDate`, list index `IX_LiturgyReading_ListTitle`) | Development 2026-11-10 |
 | `041_ParishAcutis_LiturgyReading_Manage.sql` | `ParishAcutis.usp_LiturgyReading_Manage` (ActionId 1 to 6: insert, update, delete, get by id, paged list, calendar window) | Development 2026-11-10 |
+| `042_dbo_PasswordEncryption.sql` | password encryption in SQL Server: database master key (sqlcmd variable `DbMasterKeyPassword`, from an environment variable), `PasswordCertificate`, AES-256 `PasswordKey`, column `dbo.UserAccount.PasswordEncrypted`, `dbo.usp_Password_Encrypt`, `dbo.fn_PasswordMatches`, `dbo.fn_PasswordDecrypt` | Development 2026-11-10 |
+| `043_Diocese_Authentication_PasswordEncrypted.sql` | `Diocese.usp_Authentication_GetUser` version 3 (`@Password`, returns `PasswordMatches`, never the password) and `Diocese.usp_Authentication_ChangePassword` version 2 (checks `@CurrentPassword`, encrypts `@NewPassword`) | Development 2026-11-10 |
+| `044_Diocese_Parish_PasswordEncrypted.sql` | `Diocese.usp_Parish_Manage` version 3 (`@AdminPassword` encrypted in SQL) | Development 2026-11-10 |
+| `045_ParishAcutis_Authentication_PasswordEncrypted.sql` | `ParishAcutis.usp_Authentication_GetUser` version 2 and `ParishAcutis.usp_Authentication_ChangePassword` version 2 (as script 043) | Development 2026-11-10 |
+| `046_ParishAcutis_User_PasswordEncrypted.sql` | `ParishAcutis.usp_User_Manage` version 2 (`@Password` encrypted in SQL) | Development 2026-11-10 |
+| `047_ParishAcutis_Diocese_PasswordEncrypted.sql` | `ParishAcutis.usp_Diocese_Manage` version 3 (`@Password` encrypted in SQL) | Development 2026-11-10 |
+| `048_ParishAcutis_Parish_PasswordEncrypted.sql` | `ParishAcutis.usp_Parish_Manage` version 3 (`@Password` encrypted in SQL) | Development 2026-11-10 |
+| `049_dbo_UserAccount_NoPasswordHash.sql` | every PBKDF2 hash removed from `dbo.UserAccount.PasswordHash` and `CK_UserAccount_PasswordHash_Empty` added (the column stays, always NULL, so the older scripts still re-run) | Development 2026-11-10 |
 
 Schema rule: an object common to all services is created in `dbo`, any other object in the schema named after its owning service (`Source/Database/README.md`, rule 4).

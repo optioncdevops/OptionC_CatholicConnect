@@ -11,19 +11,21 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Authentication
         #region GET Methods
 
         /// <summary>
-        /// Reads an account by its e-mail address, with its held roles and its menu.
+        /// Reads an account by its e-mail address, with its held roles and its menu, and checks the typed password in the database.
         /// </summary>
         /// <remarks>
         /// Purpose: Load what the sign-in check needs.
         /// Request Flow: IAuthenticationService.SignInAsync() -> IAuthenticationRepository.GetAccountByEmailAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Finds an account that is not deleted, in a diocese that is not deleted; the role is the primary role.
-        /// Repository Interaction: Runs StoredProcedure.AuthenticationGetUser with @Email (three result sets in one round trip).
-        /// Response Details: The account (null when not found) with its password hash and state, its roles and its menu.
+        /// Business Logic: Finds an account that is not deleted, in a diocese that is not deleted; the role is the primary role. The procedure
+        /// compares the password with the encrypted one (dbo.fn_PasswordMatches) and returns only the outcome, never the password.
+        /// Repository Interaction: Runs StoredProcedure.AuthenticationGetUser with @Email and @Password (three result sets in one round trip).
+        /// Response Details: The account (null when not found) with PasswordMatches and its state, its roles and its menu.
         /// </remarks>
         /// <param name="email">The e-mail address typed on the sign-in form.</param>
+        /// <param name="password">The password typed on the sign-in form.</param>
         /// <returns>The account, roles and menu.</returns>
-        Task<AccountLookupResult> GetAccountByEmailAsync(string email);
+        Task<AccountLookupResult> GetAccountByEmailAsync(string email, string password);
 
         /// <summary>
         /// Reads an account by its identifier, with its held roles and the menu of the given role.
@@ -62,19 +64,19 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Authentication
         #region POST Methods
 
         /// <summary>
-        /// Stores a new password hash for the signed-in user.
+        /// Replaces the password of the signed-in user when the current password is right.
         /// </summary>
         /// <remarks>
-        /// Purpose: Save a password change after the service checked the current password.
+        /// Purpose: Save a password change; the database checks the current password and encrypts the new one.
         /// Request Flow: IAuthenticationService.ChangePasswordAsync() -> IAuthenticationRepository.ChangePasswordAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
         /// Business Logic: The account is the signed-in user (UserContextData.UserId), who is also stamped as UpdatedBy.
-        /// Repository Interaction: Runs StoredProcedure.AuthenticationChangePassword.
-        /// Response Details: The number of rows changed (0 when the account no longer exists).
+        /// Repository Interaction: Runs StoredProcedure.AuthenticationChangePassword with @CurrentPassword and @NewPassword.
+        /// Response Details: The number of rows changed (0 when the current password is wrong or the account no longer exists).
         /// </remarks>
-        /// <param name="passwordHash">The new hash (HashEncryption.HashPassword output).</param>
+        /// <param name="input">The current and the new password.</param>
         /// <returns>The number of rows changed.</returns>
-        Task<int> ChangePasswordAsync(string passwordHash);
+        Task<int> ChangePasswordAsync(ChangePasswordDTO input);
 
         #endregion POST Methods
     }

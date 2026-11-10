@@ -84,10 +84,10 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.User
         /// Response Details: The outcome row: the new identifier, or a negative UserSaveStatus.
         /// </remarks>
         /// <param name="input">The values of the new user.</param>
-        /// <param name="passwordHash">The hash of the password (HashEncryption.HashPassword output).</param>
+        /// <param name="password">The password as typed; the procedure encrypts it (dbo.usp_Password_Encrypt).</param>
         /// <param name="photoFileName">The server-chosen name of the stored photo, or null.</param>
         /// <returns>The outcome of the insert.</returns>
-        Task<UserSaveResult> AddUserAsync(UserDTO input, string passwordHash, string? photoFileName);
+        Task<UserSaveResult> AddUserAsync(UserDTO input, string password, string? photoFileName);
 
         #endregion POST Methods
 

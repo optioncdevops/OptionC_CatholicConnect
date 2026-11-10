@@ -2,7 +2,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.User
 {
     /// <summary>
     /// Tests for <see cref="UserService"/>: every outcome of the list, read, add, update, delete, role and photo operations with its exact status
-    /// code and message, the password hash, the photo files and the exception path.
+    /// code and message, the password passed to the database, the photo files and the exception path.
     /// </summary>
     public class UserServiceTests
     {
@@ -188,7 +188,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.User
         }
 
         [Fact]
-        public async Task AddUserAsync_Saved_ReturnsCreatedWithTheNewIdAndStoresOnlyTheHash()
+        public async Task AddUserAsync_Saved_ReturnsCreatedWithTheNewIdAndPassesThePasswordToTheDatabase()
         {
             _repository.Outcome = new UserSaveResult { Result = 12 };
 
@@ -197,9 +197,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.User
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
             Assert.Equal(12, result.ResultData);
-            Assert.NotNull(_repository.ReceivedHash);
-            Assert.NotEqual("Str0ng!Pass", _repository.ReceivedHash);
-            Assert.True(HashEncryption.VerifyPassword(_repository.ReceivedHash, "Str0ng!Pass"));
+            Assert.Equal("Str0ng!Pass", _repository.ReceivedPassword);
             Assert.Null(_repository.ReceivedPhotoFileName);
         }
 

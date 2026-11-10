@@ -1319,6 +1319,7 @@ Each API host has `Program.cs`, `ServiceExtension.cs`, `GlobalUsings.cs`, `Const
 | Conversions | general ones in `ConversionHelper.cs`, a distinct type or topic in its own file `ConversionHelper.{Topic}.cs`, only when needed (rule 0.19) |
 | Tests | written in the same change, in mirrored folders (rule 0.23) |
 | Roles | not decided yet: the roles of the Catholic Connect domain are to be provided; authorization is not designed (rule 0.21) |
+| Passwords | **encrypted and checked in SQL Server, never hashed in C#** (owner decision 2026-11-10: administrators must be able to read a password). The repository passes the typed password (`DbType.String`, `size: AuthenticationLimits.PasswordMaxLength`) to the procedure; the procedure encrypts it with `dbo.usp_Password_Encrypt` into `dbo.UserAccount.PasswordEncrypted` and checks it with `dbo.fn_PasswordMatches`, returning only a flag (`PasswordMatches`) or the rows changed. No password, encrypted or not, is in any Result. `HashEncryption.HashPassword` / `VerifyPassword` are not used for user passwords (`Source/Database/README.md` rules 9 to 11) |
 
 ---
 

@@ -244,7 +244,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
         /// Purpose: Save the add form.
         /// Request Flow: ParishController.SaveParish() -> ParishService.AddParishAsync() -> IParishRepository.AddParishAsync().
         /// Validation Details: ParishDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Hashes the administrator password (HashEncryption.HashPassword), stores the logo under a server-chosen name, and maps the
+        /// Business Logic: Passes the administrator password to the procedure, which encrypts it in SQL Server, stores the logo under a server-chosen name, and maps the
         /// procedure outcome: Created with the new id and "Saved Successfully.", Conflict for a used code, parish e-mail or administrator e-mail,
         /// UnprocessableEntity for a diocese, country, state or clergy that is not valid; the logo of a failed save is removed.
         /// Repository Interaction: Calls IParishRepository.AddParishAsync().
@@ -272,7 +272,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                         logoName = await fileHandler.SaveFileAsAsync(input.Logo, ParishFilePaths.LogoFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Logo.FileName).ToLowerInvariant()}");
                     }
 
-                    var saved = await repository.AddParishAsync(input, HashEncryption.HashPassword(input.Password), logoName);
+                    var saved = await repository.AddParishAsync(input, input.Password, logoName);
                     (result.StatusCode, result.StatusMessage) = saved.Result > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (ParishSaveStatus)saved.Result switch
                     {
                         ParishSaveStatus.CodeExists => (ErrorCodes.Conflict, ParishAcutisMessages.ParishCodeExists),
@@ -353,7 +353,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                         logoName = await fileHandler.SaveFileAsAsync(input.Logo, ParishFilePaths.LogoFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Logo.FileName).ToLowerInvariant()}");
                     }
 
-                    var saved = await repository.UpdateParishAsync(input, string.IsNullOrEmpty(input.Password) ? null : HashEncryption.HashPassword(input.Password), logoName);
+                    var saved = await repository.UpdateParishAsync(input, string.IsNullOrEmpty(input.Password) ? null : input.Password, logoName);
                     (result.StatusCode, result.StatusMessage) = (ParishSaveStatus)saved.Result switch
                     {
                         ParishSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),

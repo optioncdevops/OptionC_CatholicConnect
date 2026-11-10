@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.Application.Tests.Services
 {
     /// <summary>
-    /// Hand-written fake of IParishRepository: answers with the values a test sets and records the password hash it received.
+    /// Hand-written fake of IParishRepository: answers with the values a test sets and records the password it received.
     /// </summary>
     public sealed class FakeParishRepository: IParishRepository
     {
@@ -17,8 +17,8 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
-        /// <summary>Gets the password hash of the last add or update.</summary>
-        public string? ReceivedHash { get; private set; }
+        /// <summary>Gets the password of the last add or update.</summary>
+        public string? ReceivedPassword { get; private set; }
 
         /// <summary>Returns an empty page.</summary>
         /// <param name="query">The query.</param>
@@ -44,23 +44,23 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new ParishOptionsResult());
         }
 
-        /// <summary>Records the hash and returns the configured add result.</summary>
+        /// <summary>Records the password and returns the configured add result.</summary>
         /// <param name="input">Ignored.</param>
-        /// <param name="adminPasswordHash">The hash.</param>
+        /// <param name="adminPassword">The password.</param>
         /// <returns>The configured add result.</returns>
-        public Task<int> AddParishAsync(ParishDTO input, string adminPasswordHash)
+        public Task<int> AddParishAsync(ParishDTO input, string adminPassword)
         {
-            ReceivedHash = adminPasswordHash;
+            ReceivedPassword = adminPassword;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
         }
 
-        /// <summary>Records the hash and returns the configured status.</summary>
+        /// <summary>Records the password and returns the configured status.</summary>
         /// <param name="input">Ignored.</param>
-        /// <param name="adminPasswordHash">The hash or null.</param>
+        /// <param name="adminPassword">The password or null.</param>
         /// <returns>The configured status.</returns>
-        public Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input, string? adminPasswordHash)
+        public Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input, string? adminPassword)
         {
-            ReceivedHash = adminPasswordHash;
+            ReceivedPassword = adminPassword;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
         }
 

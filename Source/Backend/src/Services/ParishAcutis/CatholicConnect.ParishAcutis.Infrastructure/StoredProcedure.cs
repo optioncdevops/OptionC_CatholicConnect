@@ -21,10 +21,10 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
     /// </example>
     public static class StoredProcedure
     {
-        /// <summary>One Acutis account (by e-mail or id) and the menu of its role, two result sets. Parameters: @Email, @UserId.</summary>
+        /// <summary>One Acutis account (by e-mail or id) with PasswordMatches and the menu of its role, two result sets. Parameters: @Email, @UserId, @Password.</summary>
         public const string AuthenticationGetUser = "ParishAcutis.usp_Authentication_GetUser";
 
-        /// <summary>Stores a new password hash. Parameters: @UserId, @PasswordHash, @UpdatedBy. Returns RowsAffected.</summary>
+        /// <summary>Replaces the password when the current one is right (encrypted in SQL). Parameters: @UserId, @CurrentPassword, @NewPassword, @UpdatedBy. Returns RowsAffected.</summary>
         public const string AuthenticationChangePassword = "ParishAcutis.usp_Authentication_ChangePassword";
 
         /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @UserId, @RoleId, @FeatureId.</summary>
@@ -32,7 +32,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
         /// <summary>
         /// Acutis user operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 roles, 7 photo file name).
-        /// Parameters: @ActionId, @Id, @Email, @PasswordHash, @FirstName, @MiddleName, @LastName, @Gender, @HomePhone, @CellPhone, @OfficePhone,
+        /// Parameters: @ActionId, @Id, @Email, @Password, @FirstName, @MiddleName, @LastName, @Gender, @HomePhone, @CellPhone, @OfficePhone,
         /// @Address1, @Address2, @City, @StateId, @CountryId, @ZipCode, @RoleId, @IsActive, @PhotoFileName, @RemovePhoto, @CreatedBy, @UpdatedBy and the paging parameters.
         /// </summary>
         public const string UserManage = "ParishAcutis.usp_User_Manage";
@@ -50,7 +50,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// <summary>
         /// Diocese administration selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 form options, 7 users of a diocese, 8 logo file name).
         /// Parameters: @ActionId, @Id, @Code, @Name, @Motto, @StartedOn, @EstablishedOn, @AddressLine1, @AddressLine2, @City, @StateId, @ZipCode, @CountryId, @Email,
-        /// @Mobile, @Phone, @Fax, @Website, @IsClosed, @LogoFileName, @RemoveLogo, @AdminEmail, @AdminFirstName, @AdminLastName, @AdminGender, @PasswordHash, @CreatedBy,
+        /// @Mobile, @Phone, @Fax, @Website, @IsClosed, @LogoFileName, @RemoveLogo, @AdminEmail, @AdminFirstName, @AdminLastName, @AdminGender, @Password, @CreatedBy,
         /// @UpdatedBy and the paging parameters.
         /// </summary>
         public const string DioceseManage = "ParishAcutis.usp_Diocese_Manage";
@@ -59,7 +59,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// Parish administration across the dioceses selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 form options, 7 users of a parish, 8 logo file name).
         /// Parameters: @ActionId, @Id, @DioceseId, @Code, @Name, @Patron, @StartedOn, @EstablishedOn, @AddressLine1, @AddressLine2, @City, @StateId, @ZipCode, @CountryId, @Mobile,
         /// @Landline, @Email, @Website, @IsMemberRegistrationEnabled, @LogoFileName, @RemoveLogo, @PastorId, @AssociatePastorIds, @AssistantPastorIds, @AdminEmail, @AdminFirstName,
-        /// @AdminLastName, @AdminGender, @PasswordHash, @CreatedBy, @UpdatedBy and the paging parameters.
+        /// @AdminLastName, @AdminGender, @Password, @CreatedBy, @UpdatedBy and the paging parameters.
         /// </summary>
         public const string ParishManage = "ParishAcutis.usp_Parish_Manage";
 

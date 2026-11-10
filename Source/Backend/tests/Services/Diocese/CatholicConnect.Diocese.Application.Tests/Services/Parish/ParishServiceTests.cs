@@ -1,8 +1,8 @@
 namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
 {
     /// <summary>
-    /// Tests for <see cref="ParishService"/>: every outcome of the parish screens with its status code and message, and the hashing of the
-    /// administrator password.
+    /// Tests for <see cref="ParishService"/>: every outcome of the parish screens with its status code and message, and the administrator
+    /// password passed to the database (which encrypts it).
     /// </summary>
     public class ParishServiceTests
     {
@@ -78,7 +78,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
         }
 
         [Fact]
-        public async Task AddParishAsync_NewId_ReturnsCreatedAndStoresOnlyAHashOfThePassword()
+        public async Task AddParishAsync_NewId_ReturnsCreatedAndPassesThePasswordToTheDatabase()
         {
             _repository.AddResult = 12;
 
@@ -87,8 +87,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
             Assert.Equal(12, result.ResultData);
-            Assert.NotEqual("Adm1n!Password", _repository.ReceivedHash);
-            Assert.True(HashEncryption.VerifyPassword(_repository.ReceivedHash!, "Adm1n!Password"));
+            Assert.Equal("Adm1n!Password", _repository.ReceivedPassword);
         }
 
         [Theory]
@@ -132,15 +131,15 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
-            Assert.Null(_repository.ReceivedHash);
+            Assert.Null(_repository.ReceivedPassword);
         }
 
         [Fact]
-        public async Task UpdateParishAsync_NewPassword_SendsItsHash()
+        public async Task UpdateParishAsync_NewPassword_PassesItToTheDatabase()
         {
             await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 4, AdminPassword = "N3w!Password" });
 
-            Assert.True(HashEncryption.VerifyPassword(_repository.ReceivedHash!, "N3w!Password"));
+            Assert.Equal("N3w!Password", _repository.ReceivedPassword);
         }
 
         [Theory]

@@ -99,10 +99,10 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Diocese
         /// Response Details: The outcome row: the new identifier, or a negative DioceseSaveStatus.
         /// </remarks>
         /// <param name="input">The values of the new diocese and its administrator.</param>
-        /// <param name="passwordHash">The hash of the administrator's password (HashEncryption.HashPassword output).</param>
+        /// <param name="password">The administrator's password as typed; the procedure encrypts it (dbo.usp_Password_Encrypt).</param>
         /// <param name="logoFileName">The server-chosen name of the stored logo, or null.</param>
         /// <returns>The outcome of the insert.</returns>
-        Task<DioceseSaveResult> AddDioceseAsync(DioceseDTO input, string passwordHash, string? logoFileName);
+        Task<DioceseSaveResult> AddDioceseAsync(DioceseDTO input, string password, string? logoFileName);
 
         #endregion POST Methods
 
@@ -120,10 +120,10 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Diocese
         /// Response Details: The outcome row: a DioceseSaveStatus and the logo file to remove.
         /// </remarks>
         /// <param name="input">The identifier and the new values.</param>
-        /// <param name="passwordHash">The hash of a new administrator password, or null to keep the current one.</param>
+        /// <param name="password">A new administrator password as typed, or null to keep the current one.</param>
         /// <param name="logoFileName">The server-chosen name of a new stored logo, or null to keep (or remove) the current one.</param>
         /// <returns>The outcome of the update.</returns>
-        Task<DioceseSaveResult> UpdateDioceseAsync(DioceseUpdateDTO input, string? passwordHash, string? logoFileName);
+        Task<DioceseSaveResult> UpdateDioceseAsync(DioceseUpdateDTO input, string? password, string? logoFileName);
 
         #endregion PUT Methods
 

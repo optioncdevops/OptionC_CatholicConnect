@@ -201,7 +201,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
         /// Purpose: Save the add form.
         /// Request Flow: UserController.SaveUser() -> UserService.AddUserAsync() -> IUserRepository.AddUserAsync().
         /// Validation Details: UserDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Hashes the password (HashEncryption.HashPassword), stores the photo under a server-chosen name, and maps the procedure
+        /// Business Logic: Passes the password to the procedure, which encrypts it in SQL Server, stores the photo under a server-chosen name, and maps the procedure
         /// outcome: Created with the new id and "Saved Successfully.", Conflict for a used e-mail, UnprocessableEntity for a role, country or state
         /// that is not valid; the photo of a failed save is removed.
         /// Repository Interaction: Calls IUserRepository.AddUserAsync().
@@ -229,7 +229,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.User
                         photoName = await fileHandler.SaveFileAsAsync(input.Photo, UserFilePaths.PhotoFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Photo.FileName).ToLowerInvariant()}");
                     }
 
-                    var saved = await repository.AddUserAsync(input, HashEncryption.HashPassword(input.Password), photoName);
+                    var saved = await repository.AddUserAsync(input, input.Password, photoName);
                     (result.StatusCode, result.StatusMessage) = saved.Result > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (UserSaveStatus)saved.Result switch
                     {
                         UserSaveStatus.EmailExists => (ErrorCodes.Conflict, ParishAcutisMessages.UserEmailExists),

@@ -8,8 +8,9 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
     {
         /// <summary>Not used by the access check.</summary>
         /// <param name="email">The e-mail.</param>
+        /// <param name="password">The password.</param>
         /// <returns>Nothing: this fake does not support the call.</returns>
-        public Task<AccountLookupResult> GetAccountByEmailAsync(string email)
+        public Task<AccountLookupResult> GetAccountByEmailAsync(string email, string password)
         {
             throw new NotSupportedException();
         }
@@ -30,9 +31,9 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
         }
 
         /// <summary>Not used by the access check.</summary>
-        /// <param name="passwordHash">The hash.</param>
+        /// <param name="input">The current and the new password.</param>
         /// <returns>Nothing: this fake does not support the call.</returns>
-        public Task<int> ChangePasswordAsync(string passwordHash)
+        public Task<int> ChangePasswordAsync(ChangePasswordDTO input)
         {
             throw new NotSupportedException();
         }

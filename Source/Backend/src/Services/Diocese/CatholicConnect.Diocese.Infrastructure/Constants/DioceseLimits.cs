@@ -14,11 +14,8 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         /// <summary>Minimum length of a password.</summary>
         public const int PasswordMinLength = 8;
 
-        /// <summary>Maximum length of a password.</summary>
+        /// <summary>Maximum length of a password (the nvarchar(40) password parameters of the procedures).</summary>
         public const int PasswordMaxLength = 40;
-
-        /// <summary>Maximum length of a stored password hash (dbo.UserAccount.PasswordHash).</summary>
-        public const int PasswordHashMaxLength = 200;
 
         /// <summary>A new password needs a lower-case letter, an upper-case letter, a digit and a character that is none of these.</summary>
         public const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$";
