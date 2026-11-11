@@ -9,18 +9,20 @@
 --                        ALTER MASTER KEY ADD ENCRYPTION BY SERVICE MASTER KEY;). Without it, a restored copy cannot read any password.
 --   PasswordCertificate  protects PasswordKey; no expiry, so the key never stops opening.
 --   PasswordKey          the AES_256 symmetric key that encrypts every password.
---   dbo.UserAccount.PasswordEncrypted  varbinary(512) NULL: ENCRYPTBYKEY output of the password as nvarchar (UTF-16); NULL means the
---                        account has no password yet and cannot sign in. Passwords are at most 40 characters (AuthenticationLimits).
+--   dbo.UserDetails.PasswordEncrypted  varbinary(512) NOT NULL: ENCRYPTBYKEY output of the password as nvarchar (UTF-16). Since
+--                        2026-11-11 script 005 creates it (right after Email, NOT NULL); the ADD below runs only on a table built
+--                        before then, and script 050 then fills, tightens and moves it. Passwords are at most 40 characters
+--                        (AuthenticationLimits).
 --   dbo.usp_Password_Encrypt   @Password nvarchar(40) -> @PasswordEncrypted OUTPUT; THROWs 50042 when the key cannot encrypt (missing key or
 --                        certificate), so a password is never saved as NULL by mistake. Called by every procedure that saves a password.
 --   dbo.fn_PasswordMatches     1 when the encrypted value decrypts to exactly @Password (binary comparison: case, accents and trailing
 --                        spaces count), otherwise 0 (also for a NULL value or password). Used by the sign-in and password-change procedures.
 --   dbo.fn_PasswordDecrypt     the password in clear, for an administrator in SQL Server Management Studio, for example
---                        SELECT Email, dbo.fn_PasswordDecrypt(PasswordEncrypted) FROM dbo.UserAccount WHERE Id = 1;
+--                        SELECT Email, dbo.fn_PasswordDecrypt(PasswordEncrypted) FROM dbo.UserDetails WHERE Id = 1;
 -- Permissions: a login that is not db_owner needs CONTROL on PasswordCertificate and VIEW DEFINITION on PasswordKey to run the procedures
 -- (OPEN SYMMETRIC KEY is not covered by ownership chaining); grant them to the application login of each environment. Anyone who holds
 -- them can read every password.
--- Depends on: 005_dbo_UserAccount.sql. Safe to run more than once (the keys, the certificate and the column are created only when missing).
+-- Depends on: 005_dbo_UserDetails.sql. Safe to run more than once (the keys, the certificate and the column are created only when missing).
 -- Run with sqlcmd -C -I -b and the environment variable DbMasterKeyPassword set (any value is accepted once the master key exists).
 
 IF NOT EXISTS (SELECT 1 FROM sys.symmetric_keys WHERE name = N'##MS_DatabaseMasterKey##')
@@ -35,8 +37,8 @@ IF NOT EXISTS (SELECT 1 FROM sys.symmetric_keys WHERE name = N'PasswordKey')
     CREATE SYMMETRIC KEY PasswordKey WITH ALGORITHM = AES_256 ENCRYPTION BY CERTIFICATE PasswordCertificate;
 GO
 
-IF COL_LENGTH(N'dbo.UserAccount', N'PasswordEncrypted') IS NULL
-    ALTER TABLE dbo.UserAccount ADD PasswordEncrypted varbinary(512) NULL;
+IF COL_LENGTH(N'dbo.UserDetails', N'PasswordEncrypted') IS NULL
+    ALTER TABLE dbo.UserDetails ADD PasswordEncrypted varbinary(512) NULL;
 GO
 
 -- dbo.usp_Password_Encrypt: encrypts one password with PasswordKey. NULL in, NULL out (no password to save).

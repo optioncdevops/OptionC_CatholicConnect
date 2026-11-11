@@ -174,8 +174,8 @@ function Cleanup() {
          DELETE FROM dbo.Parish WHERE MainParishId IS NOT NULL AND DioceseId IN $in;
          DELETE FROM dbo.Parish WHERE DioceseId IN $in;
          DELETE FROM dbo.Vicariate WHERE DioceseId IN $in;
-         DELETE FROM dbo.UserRole WHERE UserId IN (SELECT Id FROM dbo.UserAccount WHERE Email LIKE N'%$suffix');
-         DELETE FROM dbo.UserAccount WHERE Email LIKE N'%$suffix';
+         DELETE FROM dbo.UserRole WHERE UserId IN (SELECT Id FROM dbo.UserDetails WHERE Email LIKE N'%$suffix');
+         DELETE FROM dbo.UserDetails WHERE Email LIKE N'%$suffix';
          DELETE FROM dbo.Diocese WHERE Name LIKE N'E2E%' OR Code LIKE N'E2E%';
          DELETE FROM ParishAcutis.ModuleRight WHERE CreatedBy = -99999;" | Out-Null
     foreach ($name in (LogoFiles)) { Remove-Item (Join-Path $logoFolder $name) -Force -ErrorAction SilentlyContinue }
@@ -186,7 +186,7 @@ try {
     Cleanup
     # Rights for the access cases: role 37 Read Only, role 38 Read/Write on the Diocese feature (3); role 39 has none.
     Sql "INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight, CreatedBy) SELECT v.RoleId, 3, v.AccessRight, -99999 FROM (VALUES (37, 2), (38, 1)) AS v (RoleId, AccessRight) WHERE NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight m WHERE m.RoleId = v.RoleId AND m.FeatureId = 3);" | Out-Null
-    Sql "INSERT INTO dbo.UserAccount (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
+    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
          (N'e2e-admin$suffix', '$tempHash', N'Admin', N'A', 36, 1), (N'e2e-readonly$suffix', '$tempHash', N'Read', N'Only', 37, 1),
          (N'e2e-readwrite$suffix', '$tempHash', N'Read', N'Write', 38, 1), (N'e2e-noright$suffix', '$tempHash', N'No', N'Right', 39, 1);" | Out-Null
 
@@ -195,11 +195,11 @@ try {
     $tokRO = SignIn "e2e-readonly$suffix"
     $tokRW = SignIn "e2e-readwrite$suffix"
     $tokNo = SignIn "e2e-noright$suffix"
-    $idA = [int](SqlValue "SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-admin$suffix'")
-    $idRW = [int](SqlValue "SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-readwrite$suffix'")
+    $idA = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-admin$suffix'")
+    $idRW = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-readwrite$suffix'")
     Check 'SETUP' 'Four temporary accounts signed in (administrator, Read Only, Read/Write, no right)' ($tokA -and $tokRO -and $tokRW -and $tokNo) ''
     $dioceseCount0 = [int](SqlValue 'SELECT COUNT(*) FROM dbo.Diocese')
-    $accountCount0 = [int](SqlValue 'SELECT COUNT(*) FROM dbo.UserAccount')
+    $accountCount0 = [int](SqlValue 'SELECT COUNT(*) FROM dbo.UserDetails')
 
     # ===================== Access (API-6) =====================
     $a = @(
@@ -215,7 +215,7 @@ try {
     $noLogo = GetFile 'Diocese/GetLogo?id=1' $tokNo
     $noSave = CallForm 'POST' 'Diocese/SaveDiocese' (DioceseForm 'E2E-NORIGHT' 'E2E No Right' "e2e-norights-new$suffix") $null $tokNo
     $noUpdate = CallForm 'PUT' 'Diocese/UpdateDiocese' (DioceseForm 'E2E-NORIGHT' 'E2E No Right' "e2e-norights-new$suffix" @{ id = '1' }) $null $tokNo
-    Check 'API-6.2' 'A role WITHOUT the Diocese right gets 403 on every action; nothing was created' ((@($no | Where-Object { $_.Status -ne 403 }).Count -eq 0) -and $noLogo.Status -eq 403 -and $noSave.Status -eq 403 -and $noUpdate.Status -eq 403 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Code = N'E2E-NORIGHT'") -eq 0 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE Email = N'e2e-norights-new$suffix'") -eq 0) "list=$($no[0].Status) get=$($no[1].Status) options=$($no[2].Status) users=$($no[3].Status) del=$($no[4].Status) logo=$($noLogo.Status) save=$($noSave.Status) update=$($noUpdate.Status)"
+    Check 'API-6.2' 'A role WITHOUT the Diocese right gets 403 on every action; nothing was created' ((@($no | Where-Object { $_.Status -ne 403 }).Count -eq 0) -and $noLogo.Status -eq 403 -and $noSave.Status -eq 403 -and $noUpdate.Status -eq 403 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Code = N'E2E-NORIGHT'") -eq 0 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = N'e2e-norights-new$suffix'") -eq 0) "list=$($no[0].Status) get=$($no[1].Status) options=$($no[2].Status) users=$($no[3].Status) del=$($no[4].Status) logo=$($noLogo.Status) save=$($noSave.Status) update=$($noUpdate.Status)"
     Check 'API-6.3' 'The 403 body carries the standard permission message' ($no[0].Json.statusMessage -eq 'You Do Not Have Permission To Perform This Action.') $no[0].Json.statusMessage
     $messages.Add($no[0].Json.statusMessage)
     $roRead = @((Call 'GET' 'Diocese/GetDioceses' $null $tokRO), (Call 'GET' 'Diocese/GetDiocese?id=1' $null $tokRO), (Call 'GET' 'Diocese/GetDioceseOptions' $null $tokRO), (Call 'GET' 'Diocese/GetDioceseUsers?id=1' $null $tokRO))
@@ -235,9 +235,9 @@ try {
     $row = Row "SELECT Code, Name, Motto, CONVERT(varchar(10), StartedOn, 23), CONVERT(varchar(10), EstablishedOn, 23), AddressLine1, AddressLine2, City, StateId, ZipCode, CountryId, Email, Mobile, Phone, Fax, Website, IsClosed, CASE WHEN LogoFileName IS NULL THEN 0 ELSE 1 END, CreatedBy, IsDeleted, ISNULL(CAST(AdminUserId AS varchar(10)), 'NULL') FROM dbo.Diocese WHERE Id = $d1"
     $adminId1 = [int]$row[20]
     Check 'API-2.1' 'Create a diocese with its administrator and a logo: 201 "Saved Successfully." with the new id; every form column stored, CreatedBy = the signed-in user (forged createdBy, adminUserId, userId, roleId, dioceseId, isDeleted in the body ignored), AdminUserId set' ($c1.Status -eq 201 -and $c1.Json.statusMessage -eq 'Saved Successfully.' -and $d1 -gt 0 -and $row[0] -eq 'E2E-001' -and $row[1] -eq 'E2E Diocese One' -and $row[2] -eq 'Ut Unum Sint' -and $row[3] -eq '2000-01-15' -and $row[4] -eq '2001-06-01' -and $row[5] -eq '1 Cathedral Square' -and $row[6] -eq 'Suite 2' -and $row[7] -eq 'Springfield' -and $row[8] -eq '5' -and $row[9] -eq '95014-1234' -and $row[10] -eq '1' -and $row[11] -eq "office$suffix" -and $row[12] -eq '(555) 123-4567' -and $row[13] -eq '(555) 123-4568' -and $row[14] -eq '5551234569' -and $row[15] -eq 'https://e2e.catholicconnect.local' -and $row[16] -eq '0' -and $row[17] -eq '1' -and $row[18] -eq "$idA" -and $row[19] -eq '0' -and $adminId1 -gt 0) "status=$($c1.Status) id=$d1 row=$($row -join '|')"
-    $acc = Row "SELECT Email, LEFT(PasswordHash, 3), CASE WHEN PasswordHash = N'$strongPassword' THEN 1 ELSE 0 END, PrimaryRoleId, IsActive, IsLocked, IsDeleted, HasDiocesePortalAccess, HasAcutisPortalAccess, DioceseId, ISNULL(CAST(ParishId AS varchar(10)), 'NULL'), CreatedBy, Gender, FirstName, LastName, LEN(PasswordHash) FROM dbo.UserAccount WHERE Id = $adminId1"
+    $acc = Row "SELECT Email, LEFT(PasswordHash, 3), CASE WHEN PasswordHash = N'$strongPassword' THEN 1 ELSE 0 END, PrimaryRoleId, IsActive, IsLocked, IsDeleted, HasDiocesePortalAccess, HasAcutisPortalAccess, DioceseId, ISNULL(CAST(ParishId AS varchar(10)), 'NULL'), CreatedBy, Gender, FirstName, LastName, LEN(PasswordHash) FROM dbo.UserDetails WHERE Id = $adminId1"
     Check 'API-2.2' 'The administrator account: role 1, active, not locked, Diocese portal access, no Acutis access, no parish, DioceseId = the new diocese, CreatedBy = the signed-in user, name and gender from the form; the password is stored as a v1 hash (never the typed text)' ($acc[0] -eq "e2e-d1-admin$suffix" -and $acc[1] -eq 'v1.' -and $acc[2] -eq '0' -and $acc[3] -eq '1' -and $acc[4] -eq '1' -and $acc[5] -eq '0' -and $acc[6] -eq '0' -and $acc[7] -eq '1' -and $acc[8] -eq '0' -and $acc[9] -eq "$d1" -and $acc[10] -eq 'NULL' -and $acc[11] -eq "$idA" -and $acc[12] -eq '1' -and $acc[13] -eq 'Ada' -and $acc[14] -eq 'Admin' -and [int]$acc[15] -gt 60) "row=$($acc -join '|')"
-    $hash1 = SqlValue "SELECT PasswordHash FROM dbo.UserAccount WHERE Id = $adminId1"
+    $hash1 = SqlValue "SELECT PasswordHash FROM dbo.UserDetails WHERE Id = $adminId1"
     $defaultRows = [int](SqlValue 'SELECT COUNT(*) FROM ParishAcutis.DioceseDefaultRight')
     $rights = Row "SELECT COUNT(*), SUM(CASE WHEN RoleId = 1 AND AccessRight = 1 THEN 1 ELSE 0 END), SUM(CASE WHEN RoleId IN (11, 12) AND AccessRight = 2 THEN 1 ELSE 0 END), COUNT(DISTINCT RoleId), SUM(CASE WHEN CreatedBy = $idA THEN 1 ELSE 0 END) FROM Diocese.ModuleRight WHERE DioceseId = $d1"
     $missing = [int](SqlValue "SELECT COUNT(*) FROM ParishAcutis.DioceseDefaultRight d WHERE NOT EXISTS (SELECT 1 FROM Diocese.ModuleRight m WHERE m.DioceseId = $d1 AND m.RoleId = d.RoleId AND m.FeatureId = d.FeatureId AND m.AccessRight = d.AccessRight)")
@@ -290,7 +290,7 @@ try {
     $dup5 = CallForm 'POST' 'Diocese/SaveDiocese' (DioceseForm 'E2E-005' 'E2E Diocese Five' 'admin@dev.catholicconnect.local') $null $tokA
     foreach ($d in @($dup1, $dup2, $dup3, $dup4, $dup5)) { $messages.Add($d.Json.statusMessage) }
     Check 'API-3.1' 'Duplicate code (any letter case), duplicate name (any case) and duplicate administrator e-mail (any case, an Acutis account, an account of another diocese) answer 409 with the catalog message' ($dup1.Status -eq 409 -and $dup1.Json.statusMessage -eq 'A Diocese With This Code Already Exists.' -and $dup2.Status -eq 409 -and $dup2.Json.statusMessage -eq 'A Diocese With This Name Already Exists.' -and $dup3.Status -eq 409 -and $dup3.Json.statusMessage -eq 'A User With This Email Already Exists.' -and $dup4.Status -eq 409 -and $dup4.Json.statusMessage -eq 'A User With This Email Already Exists.' -and $dup5.Status -eq 409 -and $dup5.Json.statusMessage -eq 'A User With This Email Already Exists.') "$($dup1.Status) $($dup2.Status) $($dup3.Status) $($dup4.Status) $($dup5.Status)"
-    Check 'API-3.2' 'The refused saves left no half-created rows: no new diocese, account, settings or rights row for them, and the logo files they stored were removed' ([int](SqlValue 'SELECT COUNT(*) FROM dbo.Diocese') -eq ($dioceseCount0 + 1) -and [int](SqlValue 'SELECT COUNT(*) FROM dbo.UserAccount') -eq ($accountCount0 + 1) -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Code IN (N'E2E-002', N'E2E-003', N'E2E-004', N'E2E-005')") -eq 0 -and @(LogoFiles).Count -eq $files1) "logo files=$(@(LogoFiles).Count) expected=$files1"
+    Check 'API-3.2' 'The refused saves left no half-created rows: no new diocese, account, settings or rights row for them, and the logo files they stored were removed' ([int](SqlValue 'SELECT COUNT(*) FROM dbo.Diocese') -eq ($dioceseCount0 + 1) -and [int](SqlValue 'SELECT COUNT(*) FROM dbo.UserDetails') -eq ($accountCount0 + 1) -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Code IN (N'E2E-002', N'E2E-003', N'E2E-004', N'E2E-005')") -eq 0 -and @(LogoFiles).Count -eq $files1) "logo files=$(@(LogoFiles).Count) expected=$files1"
 
     # Concurrent double submit: two identical saves at the same moment; exactly one wins, the other is a 409, nothing is duplicated.
     $win = 0
@@ -304,14 +304,14 @@ try {
         $answers = CallFormsTogether $reqs
         foreach ($x in $answers) { if ($x.Status -eq 201) { $win++ } elseif ($x.Status -eq 409) { $conflict++ } else { $other++ } }
     }
-    $cRows = Row "SELECT (SELECT COUNT(*) FROM dbo.Diocese WHERE Code LIKE N'E2E-C%' AND IsDeleted = 0), (SELECT COUNT(DISTINCT Code) FROM dbo.Diocese WHERE Code LIKE N'E2E-C%' AND IsDeleted = 0), (SELECT COUNT(*) FROM dbo.UserAccount WHERE Email LIKE N'e2e-c_-admin$suffix'), (SELECT COUNT(*) FROM Diocese.DioceseSetting s INNER JOIN dbo.Diocese d ON d.Id = s.DioceseId WHERE d.Code LIKE N'E2E-C%'), (SELECT COUNT(*) FROM Diocese.ModuleRight m INNER JOIN dbo.Diocese d ON d.Id = m.DioceseId WHERE d.Code LIKE N'E2E-C%')"
+    $cRows = Row "SELECT (SELECT COUNT(*) FROM dbo.Diocese WHERE Code LIKE N'E2E-C%' AND IsDeleted = 0), (SELECT COUNT(DISTINCT Code) FROM dbo.Diocese WHERE Code LIKE N'E2E-C%' AND IsDeleted = 0), (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE N'e2e-c_-admin$suffix'), (SELECT COUNT(*) FROM Diocese.DioceseSetting s INNER JOIN dbo.Diocese d ON d.Id = s.DioceseId WHERE d.Code LIKE N'E2E-C%'), (SELECT COUNT(*) FROM Diocese.ModuleRight m INNER JOIN dbo.Diocese d ON d.Id = m.DioceseId WHERE d.Code LIKE N'E2E-C%')"
     Check 'API-3.3' 'Concurrent double submit (3 rounds of two identical saves at the same moment): exactly one 201 and one 409 per round; one diocese, one administrator account, one settings row and one set of rights per code (the unique indexes and the range locks hold)' ($win -eq 3 -and $conflict -eq 3 -and $other -eq 0 -and $cRows[0] -eq '3' -and $cRows[1] -eq '3' -and $cRows[2] -eq '3' -and $cRows[3] -eq '3' -and [int]$cRows[4] -eq (3 * $defaultRows)) "201=$win 409=$conflict other=$other rows=$($cRows -join '|')"
     $reqs2 = @(
         (FormRequest 'POST' 'Diocese/SaveDiocese' (DioceseForm 'E2E-D1' 'E2E Race Name A' "e2e-race$suffix") $null $tokA),
         (FormRequest 'POST' 'Diocese/SaveDiocese' (DioceseForm 'E2E-D2' 'E2E Race Name B' "e2e-race$suffix") $null $tokA)
     )
     $ans2 = CallFormsTogether $reqs2
-    $raceAccounts = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE Email = N'e2e-race$suffix' AND IsDeleted = 0")
+    $raceAccounts = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = N'e2e-race$suffix' AND IsDeleted = 0")
     $raceDioceses = [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Code IN (N'E2E-D1', N'E2E-D2')")
     Check 'API-3.4' 'Two different dioceses saved at the same moment with the SAME administrator e-mail: one 201, one 409, one account, and the refused diocese is not left behind' (@($ans2 | Where-Object { $_.Status -eq 201 }).Count -eq 1 -and @($ans2 | Where-Object { $_.Status -eq 409 }).Count -eq 1 -and $raceAccounts -eq 1 -and $raceDioceses -eq 1) "$($ans2[0].Status) $($ans2[1].Status) accounts=$raceAccounts dioceses=$raceDioceses"
 
@@ -410,7 +410,7 @@ try {
     Check 'API-1.9' 'A new diocese with only its administrator is not InUse (the grid may offer Delete)' ($inUseList.Json.resultData.items[0].inUse -eq $false -and $inUseList.Json.resultData.items[0].id -eq $d1) ''
 
     # ===================== Users of a diocese (API-1, API-5) =====================
-    Sql "INSERT INTO dbo.UserAccount (DioceseId, Email, PasswordHash, FirstName, LastName, PrimaryRoleId, IsActive, IsLocked, HasDiocesePortalAccess, IsDeleted) VALUES
+    Sql "INSERT INTO dbo.UserDetails (DioceseId, Email, PasswordHash, FirstName, LastName, PrimaryRoleId, IsActive, IsLocked, HasDiocesePortalAccess, IsDeleted) VALUES
          ($d1, N'e2e-u-bravo$suffix', '$tempHash', N'Bravo', N'Beta', 6, 1, 0, 1, 0), ($d1, N'e2e-u-alpha$suffix', '$tempHash', N'Alpha', N'Zeta', 7, 0, 1, 1, 0),
          ($d1, N'e2e-u-noportal$suffix', '$tempHash', N'No', N'Portal', 7, 1, 0, 0, 0), ($d1, N'e2e-u-deleted$suffix', '$tempHash', N'Del', N'Eted', 7, 1, 0, 1, 1);" | Out-Null
     $u = Call 'GET' "Diocese/GetDioceseUsers?id=$d1&pageSize=100" $null $tokRO
@@ -431,18 +431,18 @@ try {
     Check 'API-1.12' 'GetDioceseUsers of an unknown diocese answers 404 "No Record Found."' ($u404.Status -eq 404 -and $u404.Json.statusMessage -eq 'No Record Found.') "status=$($u404.Status)"
 
     # ===================== Update (API-4) =====================
-    Sql "UPDATE dbo.Diocese SET Category = 3, History = N'E2E history', Notes = N'E2E notes', BishopId = (SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-u-bravo$suffix') WHERE Id = $d1;" | Out-Null
+    Sql "UPDATE dbo.Diocese SET Category = 3, History = N'E2E history', Notes = N'E2E notes', BishopId = (SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-u-bravo$suffix') WHERE Id = $d1;" | Out-Null
     $u1 = CallForm 'PUT' 'Diocese/UpdateDiocese' (DioceseForm 'E2E-001B' 'E2E Diocese One Renamed' "e2e-d1-admin$suffix" @{ id = "$d1"; motto = 'Changed'; city = 'Shelbyville'; isClosed = 'true'; adminFirstName = 'Eva'; adminLastName = 'Edited'; adminGender = '0'; password = $null; confirmPassword = $null; createdBy = '5'; updatedBy = '6'; adminUserId = '1'; userId = '1' }) $null $tokRW
     $messages.Add($u1.Json.statusMessage)
     $uRow = Row "SELECT Code, Name, Motto, City, IsClosed, CreatedBy, UpdatedBy, CASE WHEN UpdatedAt IS NULL THEN 0 ELSE 1 END, Category, History, Notes, CASE WHEN BishopId IS NULL THEN 0 ELSE 1 END, CASE WHEN LogoFileName IS NULL THEN 0 ELSE 1 END, AdminUserId FROM dbo.Diocese WHERE Id = $d1"
-    $uAcc = Row "SELECT Email, FirstName, LastName, Gender, PasswordHash, UpdatedBy, PrimaryRoleId, HasDiocesePortalAccess, IsActive FROM dbo.UserAccount WHERE Id = $adminId1"
+    $uAcc = Row "SELECT Email, FirstName, LastName, Gender, PasswordHash, UpdatedBy, PrimaryRoleId, HasDiocesePortalAccess, IsActive FROM dbo.UserDetails WHERE Id = $adminId1"
     Check 'API-4.1' 'Update as the Read/Write user: 200 "Updated Successfully."; the form columns changed, UpdatedBy = that user (forged createdBy / updatedBy ignored), CreatedBy unchanged, the logo kept (none sent), and the columns the form does not edit (category, history, notes, bishop) untouched' ($u1.Status -eq 200 -and $u1.Json.statusMessage -eq 'Updated Successfully.' -and $uRow[0] -eq 'E2E-001B' -and $uRow[1] -eq 'E2E Diocese One Renamed' -and $uRow[2] -eq 'Changed' -and $uRow[3] -eq 'Shelbyville' -and $uRow[4] -eq '1' -and $uRow[5] -eq "$idA" -and $uRow[6] -eq "$idRW" -and $uRow[7] -eq '1' -and $uRow[8] -eq '3' -and $uRow[9] -eq 'E2E history' -and $uRow[10] -eq 'E2E notes' -and $uRow[11] -eq '1' -and $uRow[12] -eq '1' -and $uRow[13] -eq "$adminId1") "status=$($u1.Status) row=$($uRow -join '|')"
     Check 'API-4.2' 'The administrator account is changed THROUGH the diocese (same account id, forged adminUserId / userId ignored): name and gender updated, UpdatedBy = the signed-in user, role and portal access kept; the password hash is UNCHANGED because no new password was typed' ($uAcc[0] -eq "e2e-d1-admin$suffix" -and $uAcc[1] -eq 'Eva' -and $uAcc[2] -eq 'Edited' -and $uAcc[3] -eq '0' -and $uAcc[4] -eq $hash1 -and $uAcc[5] -eq "$idRW" -and $uAcc[6] -eq '1' -and $uAcc[7] -eq '1' -and $uAcc[8] -eq '1') "row=$($uAcc[0..3] -join '|') sameHash=$($uAcc[4] -eq $hash1)"
     $u2 = CallForm 'PUT' 'Diocese/UpdateDiocese' (DioceseForm 'E2E-001B' 'E2E Diocese One Renamed' "e2e-d1-new-admin$suffix" @{ id = "$d1"; password = $newPassword; confirmPassword = $newPassword }) $null $tokA
-    $hash2 = SqlValue "SELECT PasswordHash FROM dbo.UserAccount WHERE Id = $adminId1"
-    $acc2 = Row "SELECT Email, CASE WHEN PasswordHash = N'$newPassword' THEN 1 ELSE 0 END, LEFT(PasswordHash, 3) FROM dbo.UserAccount WHERE Id = $adminId1"
-    $accCount = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE DioceseId = $d1 AND PrimaryRoleId = 1 AND IsDeleted = 0")
-    $oldMail = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE Email = N'e2e-d1-admin$suffix' AND IsDeleted = 0")
+    $hash2 = SqlValue "SELECT PasswordHash FROM dbo.UserDetails WHERE Id = $adminId1"
+    $acc2 = Row "SELECT Email, CASE WHEN PasswordHash = N'$newPassword' THEN 1 ELSE 0 END, LEFT(PasswordHash, 3) FROM dbo.UserDetails WHERE Id = $adminId1"
+    $accCount = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE DioceseId = $d1 AND PrimaryRoleId = 1 AND IsDeleted = 0")
+    $oldMail = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = N'e2e-d1-admin$suffix' AND IsDeleted = 0")
     Check 'API-4.3' 'A new password typed (twice) changes only the hash (a new v1 hash, never the typed text); the e-mail change updates the same account (no second administrator, the old e-mail is free)' ($u2.Status -eq 200 -and $hash2 -ne $hash1 -and $hash2 -like 'v1.*' -and $acc2[0] -eq "e2e-d1-new-admin$suffix" -and $acc2[1] -eq '0' -and $accCount -eq 1 -and $oldMail -eq 0) "status=$($u2.Status) hashChanged=$($hash2 -ne $hash1)"
     if ($up) {
         $dsign2 = Invoke-WebRequest -Uri 'http://localhost:5083/api/v1/Authentication/SignIn' -Method POST -ContentType 'application/json' -Body (@{ email = "e2e-d1-new-admin$suffix"; password = $newPassword } | ConvertTo-Json -Compress) -UseBasicParsing
@@ -481,14 +481,14 @@ try {
     $na1 = CallForm 'PUT' 'Diocese/UpdateDiocese' $naForm $null $tokA
     $naForm2 = DioceseForm 'E2E-NA' 'E2E No Admin Diocese' "e2e-na-admin$suffix" @{ id = "$noAdmin" }
     $na2 = CallForm 'PUT' 'Diocese/UpdateDiocese' $naForm2 $null $tokA
-    $naRow = Row "SELECT ISNULL(CAST(d.AdminUserId AS varchar(10)), 'NULL'), u.Email, u.PrimaryRoleId, u.HasDiocesePortalAccess, u.DioceseId FROM dbo.Diocese d LEFT JOIN dbo.UserAccount u ON u.Id = d.AdminUserId WHERE d.Id = $noAdmin"
+    $naRow = Row "SELECT ISNULL(CAST(d.AdminUserId AS varchar(10)), 'NULL'), u.Email, u.PrimaryRoleId, u.HasDiocesePortalAccess, u.DioceseId FROM dbo.Diocese d LEFT JOIN dbo.UserDetails u ON u.Id = d.AdminUserId WHERE d.Id = $noAdmin"
     $messages.Add($na1.Json.statusMessage)
     Check 'API-4.10' 'A diocese without an administrator account: an update without a password answers 422 "A Password Is Required To Create The Administrator Account Of This Diocese." (nothing changes); with a password it creates the account (role 1, portal access) and links it' ($na1.Status -eq 422 -and $na1.Json.statusMessage -eq 'A Password Is Required To Create The Administrator Account Of This Diocese.' -and $na2.Status -eq 200 -and $naRow[0] -ne 'NULL' -and $naRow[1] -eq "e2e-na-admin$suffix" -and $naRow[2] -eq '1' -and $naRow[3] -eq '1' -and $naRow[4] -eq "$noAdmin") "$($na1.Status) $($na2.Status) row=$($naRow -join '|')"
 
     # ===================== Delete (API-5) =====================
     $secondUserDel = Call 'DELETE' "Diocese/DeleteDiocese?id=$d1" $null $tokRW
     $messages.Add($secondUserDel.Json.statusMessage)
-    Check 'API-5.1' 'Delete is refused (409, the catalog message) while the diocese has users other than its administrator; the diocese and every account are unchanged' ($secondUserDel.Status -eq 409 -and $secondUserDel.Json.statusMessage -eq 'This Diocese Cannot Be Deleted Because It Still Has Parishes, Vicariates, Mission Parishes Or Users.' -and [int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE DioceseId = $d1 AND IsDeleted = 0") -eq 4 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Id = $d1 AND IsDeleted = 0") -eq 1) "status=$($secondUserDel.Status)"
+    Check 'API-5.1' 'Delete is refused (409, the catalog message) while the diocese has users other than its administrator; the diocese and every account are unchanged' ($secondUserDel.Status -eq 409 -and $secondUserDel.Json.statusMessage -eq 'This Diocese Cannot Be Deleted Because It Still Has Parishes, Vicariates, Mission Parishes Or Users.' -and [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE DioceseId = $d1 AND IsDeleted = 0") -eq 4 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Id = $d1 AND IsDeleted = 0") -eq 1) "status=$($secondUserDel.Status)"
     $guardList = Call 'GET' "Diocese/GetDioceses?search=E2E-001B" $null $tokA
     Check 'API-5.2' 'The list marks that diocese InUse (the grid disables Delete)' ($guardList.Json.resultData.items[0].inUse -eq $true) ''
     # a diocese with a vicariate, one with a parish and one with a mission parish (SQL), each with only its administrator
@@ -504,21 +504,21 @@ try {
          INSERT INTO dbo.Parish (DioceseId, MainParishId, Code, Name, Patron, StartedOn, EstablishedOn, AddressLine1, City, StateId, ZipCode, CountryId, Mobile, Email) SELECT $($gd[2]), Id, N'E2E-M1', N'E2E Mission', N'St E2E', '2000-01-01', '2000-01-01', N'1 Parish Road', N'Parishville', 5, N'95014', 1, N'(555) 000-0000', N'm1$suffix' FROM dbo.Parish WHERE Code = N'E2E-P2' AND DioceseId = $($gd[2]);
 " | Out-Null
     $gdel = @((Call 'DELETE' "Diocese/DeleteDiocese?id=$($gd[0])" $null $tokA), (Call 'DELETE' "Diocese/DeleteDiocese?id=$($gd[1])" $null $tokA), (Call 'DELETE' "Diocese/DeleteDiocese?id=$($gd[2])" $null $tokA))
-    Check 'API-5.3' 'Delete is refused (409) for a diocese with a vicariate, with a parish, and with a mission parish; the diocese and its administrator are not deleted, the logo file is kept' (@($gdel | Where-Object { $_.Status -ne 409 }).Count -eq 0 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Id IN ($($gd -join ',')) AND IsDeleted = 0") -eq 3 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE DioceseId IN ($($gd -join ',')) AND IsDeleted = 0") -eq 3 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Id IN ($($gd -join ',')) AND LogoFileName IS NOT NULL") -eq 3) (($gdel | ForEach-Object { $_.Status }) -join ' ')
+    Check 'API-5.3' 'Delete is refused (409) for a diocese with a vicariate, with a parish, and with a mission parish; the diocese and its administrator are not deleted, the logo file is kept' (@($gdel | Where-Object { $_.Status -ne 409 }).Count -eq 0 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Id IN ($($gd -join ',')) AND IsDeleted = 0") -eq 3 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE DioceseId IN ($($gd -join ',')) AND IsDeleted = 0") -eq 3 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Id IN ($($gd -join ',')) AND LogoFileName IS NOT NULL") -eq 3) (($gdel | ForEach-Object { $_.Status }) -join ' ')
     # the parish guard ignores deleted rows: soft delete the vicariate and the parishes, then the delete goes through
     Sql "UPDATE dbo.Vicariate SET IsDeleted = 1 WHERE DioceseId = $($gd[0]); UPDATE dbo.Parish SET IsDeleted = 1 WHERE DioceseId IN ($($gd[1]), $($gd[2]));" | Out-Null
-    $untouched0 = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE IsDeleted = 0 AND Email NOT LIKE N'%$suffix'")
+    $untouched0 = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE IsDeleted = 0 AND Email NOT LIKE N'%$suffix'")
     $logoG1 = Join-Path $logoFolder (SqlValue "SELECT LogoFileName FROM dbo.Diocese WHERE Id = $($gd[0])")
     $adminG1 = [int](SqlValue "SELECT AdminUserId FROM dbo.Diocese WHERE Id = $($gd[0])")
     $del1 = Call 'DELETE' "Diocese/DeleteDiocese?id=$($gd[0])" $null $tokRW
     $messages.Add($del1.Json.statusMessage)
-    $delRow = Row "SELECT d.IsDeleted, CASE WHEN d.LogoFileName IS NULL THEN 0 ELSE 1 END, d.UpdatedBy, u.IsDeleted, u.UpdatedBy FROM dbo.Diocese d INNER JOIN dbo.UserAccount u ON u.Id = $adminG1 WHERE d.Id = $($gd[0])"
+    $delRow = Row "SELECT d.IsDeleted, CASE WHEN d.LogoFileName IS NULL THEN 0 ELSE 1 END, d.UpdatedBy, u.IsDeleted, u.UpdatedBy FROM dbo.Diocese d INNER JOIN dbo.UserDetails u ON u.Id = $adminG1 WHERE d.Id = $($gd[0])"
     $after = Call 'GET' "Diocese/GetDiocese?id=$($gd[0])" $null $tokA
     $afterUsers = Call 'GET' "Diocese/GetDioceseUsers?id=$($gd[0])" $null $tokA
     $afterLogo = GetFile "Diocese/GetLogo?id=$($gd[0])" $tokA
     $afterList = Call 'GET' 'Diocese/GetDioceses?search=E2E-G1' $null $tokA
     $signInRows = @(& sqlcmd -C -I -b -h -1 -W -s '|' -Q "SET NOCOUNT ON; EXEC Diocese.usp_Authentication_GetUser @Email = N'e2e-g1-admin$suffix'" | Where-Object { $_ -match '^\d+\|' })
-    Check 'API-5.4' 'A diocese with only its administrator (deleted vicariate and parishes do not count) is deleted: 200 "Deleted Successfully."; the diocese and its administrator account are soft deleted by the signed-in user, the logo file is removed, GetDiocese / GetDioceseUsers / GetLogo answer 404, the list no longer shows it, the Diocese portal no longer finds the account, and no other account was touched' ($del1.Status -eq 200 -and $del1.Json.statusMessage -eq 'Deleted Successfully.' -and $delRow[0] -eq '1' -and $delRow[1] -eq '0' -and $delRow[2] -eq "$idRW" -and $delRow[3] -eq '1' -and $delRow[4] -eq "$idRW" -and -not (Test-Path $logoG1) -and $after.Status -eq 404 -and $afterUsers.Status -eq 404 -and $afterLogo.Status -eq 404 -and $afterList.Json.resultData.totalCount -eq 0 -and $signInRows.Count -eq 0 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE IsDeleted = 0 AND Email NOT LIKE N'%$suffix'") -eq $untouched0) "status=$($del1.Status) row=$($delRow -join '|') signInRows=$($signInRows.Count)"
+    Check 'API-5.4' 'A diocese with only its administrator (deleted vicariate and parishes do not count) is deleted: 200 "Deleted Successfully."; the diocese and its administrator account are soft deleted by the signed-in user, the logo file is removed, GetDiocese / GetDioceseUsers / GetLogo answer 404, the list no longer shows it, the Diocese portal no longer finds the account, and no other account was touched' ($del1.Status -eq 200 -and $del1.Json.statusMessage -eq 'Deleted Successfully.' -and $delRow[0] -eq '1' -and $delRow[1] -eq '0' -and $delRow[2] -eq "$idRW" -and $delRow[3] -eq '1' -and $delRow[4] -eq "$idRW" -and -not (Test-Path $logoG1) -and $after.Status -eq 404 -and $afterUsers.Status -eq 404 -and $afterLogo.Status -eq 404 -and $afterList.Json.resultData.totalCount -eq 0 -and $signInRows.Count -eq 0 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE IsDeleted = 0 AND Email NOT LIKE N'%$suffix'") -eq $untouched0) "status=$($del1.Status) row=$($delRow -join '|') signInRows=$($signInRows.Count)"
     $del1again = Call 'DELETE' "Diocese/DeleteDiocese?id=$($gd[0])" $null $tokA
     $delUnknown = Call 'DELETE' 'Diocese/DeleteDiocese?id=999999999' $null $tokA
     $messages.Add($del1again.Json.statusMessage)
@@ -547,16 +547,16 @@ try {
 
     $seed = @'
 SET NOCOUNT ON;
-DECLARE @d0 int = (SELECT COUNT(*) FROM dbo.Diocese), @u0 int = (SELECT COUNT(*) FROM dbo.UserAccount);
+DECLARE @d0 int = (SELECT COUNT(*) FROM dbo.Diocese), @u0 int = (SELECT COUNT(*) FROM dbo.UserDetails);
 BEGIN TRANSACTION;
 ;WITH n AS (SELECT TOP (100000) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS i FROM sys.all_objects a CROSS JOIN sys.all_objects b CROSS JOIN sys.all_objects c)
 INSERT INTO dbo.Diocese (Code, Name, StartedOn, EstablishedOn, Mobile, AddressLine1, City, Email, IsClosed)
 SELECT N'SEED/' + CAST(i AS nvarchar(10)), N'Seed Diocese ' + CAST(i AS nvarchar(10)), DATEADD(DAY, i % 20000, '1900-01-01'), DATEADD(DAY, (i * 7) % 20000, '1900-01-01'), N'(555) 000-0000', N'1 Seed Street', N'Seedville', N'seed@seed.local', CASE WHEN i % 10 = 0 THEN 1 ELSE 0 END FROM n;
 DECLARE @sd int = (SELECT Id FROM dbo.Diocese WHERE Code = N'SEED/50000');
 ;WITH n AS (SELECT TOP (100000) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS i FROM sys.all_objects a CROSS JOIN sys.all_objects b CROSS JOIN sys.all_objects c)
-INSERT INTO dbo.UserAccount (DioceseId, Email, PasswordHash, FirstName, LastName, PrimaryRoleId, IsActive, HasDiocesePortalAccess)
+INSERT INTO dbo.UserDetails (DioceseId, Email, PasswordHash, FirstName, LastName, PrimaryRoleId, IsActive, HasDiocesePortalAccess)
 SELECT @sd, N'seed' + CAST(i AS nvarchar(10)) + N'@seed.local', NULL, N'First' + CAST(i % 5000 AS nvarchar(10)), N'Last' + CAST(i % 7000 AS nvarchar(10)), CASE WHEN i % 3 = 0 THEN 6 ELSE 7 END, CASE WHEN i % 9 = 0 THEN 0 ELSE 1 END, 1 FROM n;
-UPDATE STATISTICS dbo.Diocese; UPDATE STATISTICS dbo.UserAccount;
+UPDATE STATISTICS dbo.Diocese; UPDATE STATISTICS dbo.UserDetails;
 CREATE TABLE #t (Label nvarchar(40), Ms int);
 DECLARE @s datetime2;
 EXEC ParishAcutis.usp_Diocese_Manage @ActionId = 5, @PageNumber = 1, @PageSize = 5; -- warm-up: compiles the procedure
@@ -580,7 +580,7 @@ SET @s = SYSUTCDATETIME(); EXEC ParishAcutis.usp_Diocese_Manage @ActionId = 7, @
 SET @s = SYSUTCDATETIME(); EXEC ParishAcutis.usp_Diocese_Manage @ActionId = 7, @Id = @sd, @PageNumber = 1, @PageSize = 20, @Search = N'seed99'; INSERT #t VALUES (N'users search e-mail', DATEDIFF(MILLISECOND, @s, SYSUTCDATETIME()));
 SELECT N'TIMING ' + Label + N' ' + CAST(Ms AS nvarchar(10)) FROM #t;
 ROLLBACK TRANSACTION;
-SELECT N'ROWS ' + CAST((SELECT COUNT(*) FROM dbo.Diocese) - @d0 AS nvarchar(10)) + N' ' + CAST((SELECT COUNT(*) FROM dbo.UserAccount) - @u0 AS nvarchar(10));
+SELECT N'ROWS ' + CAST((SELECT COUNT(*) FROM dbo.Diocese) - @d0 AS nvarchar(10)) + N' ' + CAST((SELECT COUNT(*) FROM dbo.UserDetails) - @u0 AS nvarchar(10));
 '@
     $seedFile = Join-Path ([IO.Path]::GetTempPath()) ('e2e-phase3-plan-' + [Guid]::NewGuid().ToString('N') + '.sql')
     Set-Content -Path $seedFile -Value $seed -Encoding UTF8
@@ -588,7 +588,7 @@ SELECT N'ROWS ' + CAST((SELECT COUNT(*) FROM dbo.Diocese) - @d0 AS nvarchar(10))
     $timings = @($planOut | Where-Object { $_ -like 'TIMING *' } | ForEach-Object { $p = $_.Substring(7); $i = $p.LastIndexOf(' '); [pscustomobject]@{ Label = $p.Substring(0, $i); Ms = [int]$p.Substring($i + 1) } })
     $rowsLine = @($planOut | Where-Object { $_ -like 'ROWS *' })[0]
     Check 'DB-1.2' 'Every list call answers within 400 ms with 100,000 dioceses and 100,000 users of one diocese in the tables (sorts in both directions, searches, filters, deep pages), and the 200,000 seeded rows are rolled back (row counts back to the start)' ($timings.Count -eq 17 -and @($timings | Where-Object { $_.Ms -gt 400 }).Count -eq 0 -and $rowsLine -eq 'ROWS 0 0') ((($timings | ForEach-Object { "$($_.Label)=$($_.Ms)ms" }) -join '; ') + " | $rowsLine")
-    Check 'DB-1.3' 'The rolled-back seed left nothing behind (no "Seed" diocese or user)' ([int](SqlValue "SELECT (SELECT COUNT(*) FROM dbo.Diocese WHERE Code LIKE N'SEED/%') + (SELECT COUNT(*) FROM dbo.UserAccount WHERE Email LIKE N'%@seed.local')") -eq 0) ''
+    Check 'DB-1.3' 'The rolled-back seed left nothing behind (no "Seed" diocese or user)' ([int](SqlValue "SELECT (SELECT COUNT(*) FROM dbo.Diocese WHERE Code LIKE N'SEED/%') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE N'%@seed.local')") -eq 0) ''
 }
 finally {
     if ($null -ne $dioceseApi) {

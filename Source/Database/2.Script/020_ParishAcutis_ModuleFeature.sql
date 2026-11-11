@@ -4,8 +4,10 @@
 -- from the menu and is added). Kind: 0 section header, 1 top item (a link, or a group without a route), 2 child of a group.
 -- ParishAcutis.ModuleRight: the access of a role to a feature. The Acutis portal has no diocese scope, so the key is (RoleId, FeatureId).
 -- AccessRight: 1 Read/Write, 2 Read Only, 0 Deny (a missing row is Deny). The legacy column was a bit, so Read Only could not be stored.
--- Seeded rights: Read/Write on every feature for role 36 (Acutis Admin). Every other role has no right until the User Rights screen grants one.
--- Depends on: 019_dbo_Role_Acutis.sql. Safe to run more than once. Run against the CatholicConnect database.
+-- RoleId is a role of ParishAcutis.Role (script 051 creates that table, adds FK_AcutisModuleRight_AcutisRole and seeds Read/Write on every
+-- feature for role 1 Acutis Admin). Until 2026-11-11 this script created the table with FK_AcutisModuleRight_Role to dbo.Role and seeded role 36;
+-- script 051 moves such a database to the new roles. Every other role has no right until the User Rights screen grants one.
+-- Safe to run more than once. Run against the CatholicConnect database.
 
 IF OBJECT_ID(N'ParishAcutis.ModuleFeature', N'U') IS NULL
 BEGIN
@@ -40,7 +42,6 @@ BEGIN
         UpdatedBy   int          NULL,
         UpdatedAt   datetime2(3) NULL,
         CONSTRAINT PK_AcutisModuleRight PRIMARY KEY CLUSTERED (Id),
-        CONSTRAINT FK_AcutisModuleRight_Role FOREIGN KEY (RoleId) REFERENCES dbo.Role (Id),
         CONSTRAINT FK_AcutisModuleRight_AcutisModuleFeature FOREIGN KEY (FeatureId) REFERENCES ParishAcutis.ModuleFeature (Id),
         CONSTRAINT CK_AcutisModuleRight_AccessRight CHECK (AccessRight IN (0, 1, 2))
     );
@@ -70,12 +71,4 @@ WHEN MATCHED AND (ISNULL(target.ParentId, 0) <> ISNULL(source.ParentId, 0) OR ta
     UPDATE SET ParentId = source.ParentId, Title = source.Title, Kind = source.Kind, RoutePath = source.RoutePath, Icon = source.Icon, SortOrder = source.SortOrder
 WHEN NOT MATCHED BY TARGET THEN
     INSERT (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder) VALUES (source.Id, source.ParentId, source.Title, source.Kind, source.RoutePath, source.Icon, source.SortOrder);
-GO
-
--- Read/Write on every page feature for the Acutis Admin role (36); a right that already exists is left as it is.
-INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight)
-SELECT 36, f.Id, 1
-FROM ParishAcutis.ModuleFeature AS f
-WHERE f.RoutePath IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight AS mr WHERE mr.RoleId = 36 AND mr.FeatureId = f.Id);
 GO

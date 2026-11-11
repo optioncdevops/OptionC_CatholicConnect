@@ -1,4 +1,4 @@
--- dbo.Parish and dbo.UserAccount: what the cross-diocese parish administration of the Acutis portal needs (Doc/Migration/ParishAcutis, phase 4, decisions
+-- dbo.Parish and dbo.UserDetails: what the cross-diocese parish administration of the Acutis portal needs (Doc/Migration/ParishAcutis, phase 4, decisions
 -- B DEC-5 to DEC-7; MAPPING.md rows 4.1 to 4.4).
 --   IsMemberRegistrationEnabled  bit NOT NULL DEFAULT 0   the switch "Enable Online Registration Link" of the legacy parish form (dbo.ParishDetails.MemberRegistration).
 --                                The Acutis form edits it on create AND on update (the legacy update ignored it, defect F-8). The Diocese service does not touch the
@@ -14,7 +14,7 @@
 --     IX_Parish_AcutisListEstablishedOn (EstablishedOn, Id) INCLUDE (Code, Name, DioceseId, MainParishId, IsDeleted)       sort "establishedOn"
 --   The sort "dioceseName" reads IX_Diocese_ListName (Name, Id) and, for each diocese in that order, IX_Parish_List (DioceseId, Name); the diocese filter reads IX_Parish_List
 --   (sort name) or UX_Parish_DioceseId_Code (sort code). They are non-unique on purpose: a unique index does not carry the clustering key Id in its key (phase 3, script 031).
---   IX_UserAccount_ParishUsers  (ParishId, LastName, FirstName, Id) INCLUDE (Email, PrimaryRoleId, IsActive, IsLocked) WHERE IsDeleted = 0 AND ParishId IS NOT NULL
+--   IX_UserDetails_ParishUsers  (ParishId, LastName, FirstName, Id) INCLUDE (Email, PrimaryRoleId, IsActive, IsLocked) WHERE IsDeleted = 0 AND ParishId IS NOT NULL
 --                               the users of a parish screen (ActionId 7), sorted by last and first name, covering the displayed columns.
 -- Depends on: 013_dbo_Parish.sql, 018_dbo_Parish_FilteredIndexes.sql. Safe to run more than once. Run with sqlcmd -I (QUOTED_IDENTIFIER ON is required by the filtered indexes).
 
@@ -38,7 +38,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Parish_AcutisListEsta
     CREATE INDEX IX_Parish_AcutisListEstablishedOn ON dbo.Parish (EstablishedOn, Id) INCLUDE (Code, Name, DioceseId, MainParishId, IsDeleted) WHERE MainParishId IS NULL AND IsDeleted = 0;
 GO
 
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_UserAccount_ParishUsers' AND object_id = OBJECT_ID(N'dbo.UserAccount'))
-    CREATE INDEX IX_UserAccount_ParishUsers ON dbo.UserAccount (ParishId, LastName, FirstName, Id) INCLUDE (Email, PrimaryRoleId, IsActive, IsLocked)
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_UserDetails_ParishUsers' AND object_id = OBJECT_ID(N'dbo.UserDetails'))
+    CREATE INDEX IX_UserDetails_ParishUsers ON dbo.UserDetails (ParishId, LastName, FirstName, Id) INCLUDE (Email, PrimaryRoleId, IsActive, IsLocked)
         WHERE IsDeleted = 0 AND ParishId IS NOT NULL;
 GO

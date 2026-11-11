@@ -145,16 +145,16 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>The motto.</summary>
             public const string Motto = "@Motto";
 
-            /// <summary>The bishop (dbo.UserAccount.Id).</summary>
+            /// <summary>The bishop (dbo.UserDetails.Id).</summary>
             public const string BishopId = "@BishopId";
 
-            /// <summary>The bishop's secretary (dbo.UserAccount.Id).</summary>
+            /// <summary>The bishop's secretary (dbo.UserDetails.Id).</summary>
             public const string BishopSecretaryId = "@BishopSecretaryId";
 
-            /// <summary>The vicar general (dbo.UserAccount.Id).</summary>
+            /// <summary>The vicar general (dbo.UserDetails.Id).</summary>
             public const string VicarGeneralId = "@VicarGeneralId";
 
-            /// <summary>The administrator (dbo.UserAccount.Id).</summary>
+            /// <summary>The administrator (dbo.UserDetails.Id).</summary>
             public const string AdministratorId = "@AdministratorId";
 
             /// <summary>The landline number.</summary>
@@ -170,7 +170,7 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class Vicariate
         {
-            /// <summary>The vicar (dbo.UserAccount.Id).</summary>
+            /// <summary>The vicar (dbo.UserDetails.Id).</summary>
             public const string VicarId = "@VicarId";
 
         }
@@ -182,7 +182,7 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>The vicariate of the parish, or the vicariate the list is filtered on.</summary>
             public const string VicariateId = "@VicariateId";
 
-            /// <summary>The pastor of a new parish (dbo.UserAccount.Id).</summary>
+            /// <summary>The pastor of a new parish (dbo.UserDetails.Id).</summary>
             public const string PastorId = "@PastorId";
 
             /// <summary>The associate pastors of a new parish, as a JSON array of account ids.</summary>

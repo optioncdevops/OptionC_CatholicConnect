@@ -61,7 +61,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The identifier of the row a procedure reads, changes or deletes.</summary>
             public const string Id = "@Id";
 
-            /// <summary>The role identifier (dbo.Role.Id): the role of a user, or the role whose access is checked.</summary>
+            /// <summary>The role identifier (ParishAcutis.Role.Id; dbo.Role.Id for the Diocese portal rights): the role of a user, or the role whose access is checked.</summary>
             public const string RoleId = "@RoleId";
 
             /// <summary>A password as typed (a new user's, or a new administrator password), or the password of a sign-in; the procedure encrypts or compares it in SQL Server.</summary>
@@ -232,7 +232,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The member-registration switch of a save.</summary>
             public const string IsMemberRegistrationEnabled = "@IsMemberRegistrationEnabled";
 
-            /// <summary>The pastor of a new parish (dbo.UserAccount.Id), or NULL.</summary>
+            /// <summary>The pastor of a new parish (dbo.UserDetails.Id), or NULL.</summary>
             public const string PastorId = "@PastorId";
 
             /// <summary>The associate pastors of a new parish as a JSON array of account identifiers.</summary>

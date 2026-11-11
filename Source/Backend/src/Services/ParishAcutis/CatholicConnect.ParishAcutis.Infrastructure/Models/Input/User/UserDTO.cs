@@ -22,7 +22,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.User
         public string LastName { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the gender: 0 male, 1 female (the legacy coding, dbo.UserAccount.Gender).
+        /// Gets or sets the gender: 0 male, 1 female (the legacy coding, ParishAcutis.UserDetails.Gender).
         /// </summary>
         public byte? Gender { get; set; }
 
@@ -77,7 +77,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.User
         public string Email { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the role (dbo.Role.Id of a role with role type 4, Acutis).
+        /// Gets or sets the role (ParishAcutis.Role.Id).
         /// </summary>
         public int RoleId { get; set; }
 

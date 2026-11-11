@@ -3,7 +3,7 @@ import { isFutureIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 
 /**
- * Text limits of the parish form: the column sizes of dbo.Parish and dbo.UserAccount and the password rule of the API; the API
+ * Text limits of the parish form: the column sizes of dbo.Parish and dbo.UserDetails and the password rule of the API; the API
  * validators (`ParishBaseDTOValidator`, `ParishDTOValidator`, `ParishUpdateDTOValidator`) are authoritative.
  */
 export const PARISH_FIELD_LIMITS = Object.freeze({

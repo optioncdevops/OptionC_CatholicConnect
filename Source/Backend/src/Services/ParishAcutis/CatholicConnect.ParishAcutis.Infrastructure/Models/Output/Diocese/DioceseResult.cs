@@ -226,7 +226,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese
     public class DioceseUserResult
     {
         /// <summary>
-        /// Gets or sets the user identifier (dbo.UserAccount.Id).
+        /// Gets or sets the user identifier (dbo.UserDetails.Id).
         /// </summary>
         public int UserId { get; set; }
 

@@ -1,12 +1,12 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
 {
     /// <summary>
-    /// Limits of the sign-in and password fields of the Acutis portal. They equal the column types of dbo.UserAccount and the rules the
+    /// Limits of the sign-in and password fields of the Acutis portal. They equal the column types of dbo.UserDetails and the rules the
     /// frontend schema mirrors (the validator is authoritative).
     /// </summary>
     public static class AuthenticationLimits
     {
-        /// <summary>The longest e-mail address (dbo.UserAccount.Email nvarchar(255)).</summary>
+        /// <summary>The longest e-mail address (dbo.UserDetails.Email nvarchar(255)).</summary>
         public const int EmailMaxLength = 255;
 
         /// <summary>The shortest password a user may set.</summary>

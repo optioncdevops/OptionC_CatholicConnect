@@ -7,7 +7,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Authentication
     public class AccountBaseResult
     {
         /// <summary>
-        /// Gets or sets the account identifier (dbo.UserAccount.Id).
+        /// Gets or sets the account identifier (dbo.UserDetails.Id).
         /// </summary>
         public int UserId { get; set; }
 

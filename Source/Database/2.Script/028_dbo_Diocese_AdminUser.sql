@@ -1,7 +1,7 @@
 -- dbo.Diocese: the link from a diocese to its portal administrator account, the unique name, and the indexes of the cross-diocese list
 -- (Doc/Migration/ParishAcutis, phase 3, decision B DEC-4). The Acutis administrators create a diocese together with the account that signs in to
 -- the Diocese portal; the Edit form finds that account through the diocese, never by a user id sent by the browser.
---   AdminUserId  int NULL, FK_Diocese_AdminUser -> dbo.UserAccount (the same idea as dbo.Parish.AdminUserId). It is a different thing from
+--   AdminUserId  int NULL, FK_Diocese_AdminUser -> dbo.UserDetails (the same idea as dbo.Parish.AdminUserId). It is a different thing from
 --                dbo.Diocese.AdministratorId, which is the administrator PERSON chosen on the Diocese portal's Diocese Details screen.
 --                Dioceses that exist when the column is added (the one made by 1.GoLiveScript/001) get their first active portal account with
 --                role 1 (Admin) as AdminUserId; a diocese without such an account keeps NULL and the Edit form asks for a password to create one.
@@ -11,9 +11,9 @@
 --   IX_Diocese_AdminUserId  the foreign key.
 --   IX_Diocese_ListCode / _ListStartedOn / _ListEstablishedOn  filtered (not deleted) indexes of the sorts "code", "startedOn" and "establishedOn" of
 --                         ParishAcutis.usp_Diocese_Manage ActionId 5 (the sort "name" and the name search use UX_Diocese_Name).
---   IX_UserAccount_DioceseUsers  the users of a diocese screen (ActionId 7): accounts of the diocese with portal access and no parish, sorted by
+--   IX_UserDetails_DioceseUsers  the users of a diocese screen (ActionId 7): accounts of the diocese with portal access and no parish, sorted by
 --                         last and first name, covering the displayed columns.
--- Depends on: 003_dbo_Diocese.sql, 005_dbo_UserAccount.sql, 012_dbo_UserAccount_PortalAccess.sql. Safe to run more than once. Run with sqlcmd -I
+-- Depends on: 003_dbo_Diocese.sql, 005_dbo_UserDetails.sql, 012_dbo_UserDetails_PortalAccess.sql. Safe to run more than once. Run with sqlcmd -I
 -- (QUOTED_IDENTIFIER ON is required by the filtered indexes).
 
 IF COL_LENGTH(N'dbo.Diocese', N'AdminUserId') IS NULL
@@ -21,7 +21,7 @@ IF COL_LENGTH(N'dbo.Diocese', N'AdminUserId') IS NULL
 GO
 
 IF OBJECT_ID(N'dbo.FK_Diocese_AdminUser', N'F') IS NULL
-    ALTER TABLE dbo.Diocese ADD CONSTRAINT FK_Diocese_AdminUser FOREIGN KEY (AdminUserId) REFERENCES dbo.UserAccount (Id);
+    ALTER TABLE dbo.Diocese ADD CONSTRAINT FK_Diocese_AdminUser FOREIGN KEY (AdminUserId) REFERENCES dbo.UserDetails (Id);
 GO
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Diocese_AdminUserId' AND object_id = OBJECT_ID(N'dbo.Diocese'))
@@ -31,7 +31,7 @@ GO
 -- Backfill: the first active portal account with role 1 of each diocese that has no link yet.
 UPDATE d
 SET d.AdminUserId = (SELECT MIN(u.Id)
-                     FROM dbo.UserAccount AS u
+                     FROM dbo.UserDetails AS u
                      WHERE u.DioceseId = d.Id AND u.ParishId IS NULL AND u.PrimaryRoleId = 1 AND u.IsDeleted = 0 AND u.IsActive = 1 AND u.HasDiocesePortalAccess = 1)
 FROM dbo.Diocese AS d
 WHERE d.AdminUserId IS NULL AND d.IsDeleted = 0;
@@ -56,7 +56,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Diocese_ListEstablish
     CREATE INDEX IX_Diocese_ListEstablishedOn ON dbo.Diocese (EstablishedOn) WHERE IsDeleted = 0;
 GO
 
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_UserAccount_DioceseUsers' AND object_id = OBJECT_ID(N'dbo.UserAccount'))
-    CREATE INDEX IX_UserAccount_DioceseUsers ON dbo.UserAccount (DioceseId, LastName, FirstName, Id) INCLUDE (Email, PrimaryRoleId, IsActive, IsLocked)
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_UserDetails_DioceseUsers' AND object_id = OBJECT_ID(N'dbo.UserDetails'))
+    CREATE INDEX IX_UserDetails_DioceseUsers ON dbo.UserDetails (DioceseId, LastName, FirstName, Id) INCLUDE (Email, PrimaryRoleId, IsActive, IsLocked)
         WHERE IsDeleted = 0 AND ParishId IS NULL AND HasDiocesePortalAccess = 1;
 GO

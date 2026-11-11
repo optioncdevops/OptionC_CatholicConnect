@@ -4,12 +4,12 @@ import { megabytesToBytes } from '@app/utilities/fileSize'
 
 /*
  * Form rules of the add and edit diocese screens: a preview of the API validators (`DioceseDTOValidator`, with the limits of the
- * dbo.Diocese and dbo.UserAccount columns) that shows the same texts, so a refused form reads the same before and after the call. The
+ * dbo.Diocese and dbo.UserDetails columns) that shows the same texts, so a refused form reads the same before and after the call. The
  * server stays authoritative: it also checks that the code, the name and the administrator e-mail are free, the country is active and
  * the state belongs to it, and it checks the logo by its content.
  */
 
-/** Column sizes of dbo.Diocese and dbo.UserAccount, the phone and fax rules and the password rules of the API validator. */
+/** Column sizes of dbo.Diocese and dbo.UserDetails, the phone and fax rules and the password rules of the API validator. */
 export const DIOCESE_FIELD_LIMITS = Object.freeze({
   code: 20,
   name: 250,

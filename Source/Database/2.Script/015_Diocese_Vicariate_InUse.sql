@@ -47,7 +47,7 @@ BEGIN
 
         IF @VicarId IS NOT NULL AND (@CurrentVicarId IS NULL OR @VicarId <> @CurrentVicarId)
            AND NOT EXISTS (SELECT 1
-                           FROM dbo.UserAccount AS u
+                           FROM dbo.UserDetails AS u
                            WHERE u.Id = @VicarId AND u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
                              AND (u.PrimaryRoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId)
                                   OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId))))
@@ -147,7 +147,7 @@ BEGIN
         SELECT v.Id, v.Code, v.Name, v.VicarId, LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) AS VicarName, v.StartedOn, v.EstablishedOn,
                v.Mobile, v.Landline, v.Email, v.Notes
         FROM dbo.Vicariate AS v
-        LEFT JOIN dbo.UserAccount AS u ON u.Id = v.VicarId
+        LEFT JOIN dbo.UserDetails AS u ON u.Id = v.VicarId
         WHERE v.Id = @Id AND v.DioceseId = @DioceseId AND v.IsDeleted = 0;
     END
     ELSE IF @ActionId = 5   -- get list: one page, then the total count (two result sets, one round trip)
@@ -187,7 +187,7 @@ BEGIN
             INSERT INTO @Page (Id)
             SELECT v.Id
             FROM dbo.Vicariate AS v
-            LEFT JOIN dbo.UserAccount AS u ON u.Id = v.VicarId
+            LEFT JOIN dbo.UserDetails AS u ON u.Id = v.VicarId
             WHERE v.DioceseId = @DioceseId AND v.IsDeleted = 0
               AND (@Search IS NULL OR v.Name LIKE @Search + N'%' OR v.Code LIKE @Search + N'%')
             ORDER BY CASE WHEN @SortDescending = 0 THEN u.FirstName END ASC, CASE WHEN @SortDescending = 1 THEN u.FirstName END DESC, v.Id ASC
@@ -206,7 +206,7 @@ BEGIN
         SELECT v.Id, v.Code, v.Name, v.VicarId, LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) AS VicarName, v.EstablishedOn, v.Email, v.Mobile
         FROM @Page AS p
         INNER JOIN dbo.Vicariate AS v ON v.Id = p.Id
-        LEFT JOIN dbo.UserAccount AS u ON u.Id = v.VicarId
+        LEFT JOIN dbo.UserDetails AS u ON u.Id = v.VicarId
         ORDER BY p.RowNo;
 
         SELECT COUNT(1) AS TotalCount
@@ -218,7 +218,7 @@ BEGIN
     ELSE IF @ActionId = 6   -- form lists
     BEGIN
         SELECT u.Id, LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) AS Name
-        FROM dbo.UserAccount AS u
+        FROM dbo.UserDetails AS u
         WHERE u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
           AND (u.PrimaryRoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId)
                OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId)))

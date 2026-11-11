@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.Infrastructure.Constants
 {
     /// <summary>
-    /// Gender of a person account (dbo.UserAccount.Gender). The values are the legacy coding and are stored: 0 Male, 1 Female.
+    /// Gender of a person account (dbo.UserDetails.Gender). The values are the legacy coding and are stored: 0 Male, 1 Female.
     /// </summary>
     public enum Gender: byte
     {

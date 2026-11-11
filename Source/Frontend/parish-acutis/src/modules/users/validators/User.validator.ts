@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { megabytesToBytes } from '@app/utilities/fileSize'
 
-/** Column sizes of dbo.UserAccount and ParishAcutis.UserProfile; the API validator (`UserDTOValidator`, `UserUpdateDTOValidator`) is authoritative. */
+/** Column sizes of ParishAcutis.UserDetails; the API validator (`UserDTOValidator`, `UserUpdateDTOValidator`) is authoritative. */
 export const USER_FIELD_LIMITS = Object.freeze({
   firstName: 100,
   middleName: 50,

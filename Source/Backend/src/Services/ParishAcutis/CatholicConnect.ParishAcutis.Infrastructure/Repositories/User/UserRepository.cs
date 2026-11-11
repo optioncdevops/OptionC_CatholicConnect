@@ -72,7 +72,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.User
         /// Purpose: Fill the role list of the user form.
         /// Request Flow: IUserService.GetRoleListAsync() -> IUserRepository.GetRoleListAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: The roles with role type 4 (Acutis); a bounded list returned whole.
+        /// Business Logic: The roles of ParishAcutis.Role (the Acutis roles); a bounded list returned whole.
         /// Repository Interaction: Runs StoredProcedure.UserManage with ActionId DefaultNumber.Six (roles) through IDapperHandler.QueryAsync.
         /// Response Details: The roles.
         /// </remarks>

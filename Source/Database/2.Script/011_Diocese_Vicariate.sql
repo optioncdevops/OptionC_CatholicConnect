@@ -19,8 +19,8 @@
 -- Fixed against the legacy: the start date is saved (the legacy saved the establishment date), the prefix is not cut to 3 characters,
 -- an update cannot move a vicariate to another diocese or undelete it, hidden address fields are no longer overwritten.
 -- Depends on: 006_dbo_Vicariate.sql, 007_Diocese_Setting.sql. Safe to run more than once. Run against the CatholicConnect database.
--- Indexes: UX_Vicariate_DioceseId_Code / _Name / _Email, IX_Vicariate_DioceseId_EstablishedOn, PK_UserAccount,
--- IX_UserAccount_DioceseId_PrimaryRoleId, IX_UserRole_RoleId.
+-- Indexes: UX_Vicariate_DioceseId_Code / _Name / _Email, IX_Vicariate_DioceseId_EstablishedOn, PK_UserDetails,
+-- IX_UserDetails_DioceseId_PrimaryRoleId, IX_UserRole_RoleId.
 CREATE OR ALTER PROCEDURE Diocese.usp_Vicariate_Manage
     @ActionId       int,
     @DioceseId      int,
@@ -64,7 +64,7 @@ BEGIN
 
         IF @VicarId IS NOT NULL AND (@CurrentVicarId IS NULL OR @VicarId <> @CurrentVicarId)
            AND NOT EXISTS (SELECT 1
-                           FROM dbo.UserAccount AS u
+                           FROM dbo.UserDetails AS u
                            WHERE u.Id = @VicarId AND u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
                              AND (u.PrimaryRoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId)
                                   OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId))))
@@ -157,7 +157,7 @@ BEGIN
         SELECT v.Id, v.Code, v.Name, v.VicarId, LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) AS VicarName, v.StartedOn, v.EstablishedOn,
                v.Mobile, v.Landline, v.Email, v.Notes
         FROM dbo.Vicariate AS v
-        LEFT JOIN dbo.UserAccount AS u ON u.Id = v.VicarId
+        LEFT JOIN dbo.UserDetails AS u ON u.Id = v.VicarId
         WHERE v.Id = @Id AND v.DioceseId = @DioceseId AND v.IsDeleted = 0;
     END
     ELSE IF @ActionId = 5   -- get list: one page, then the total count (two result sets, one round trip)
@@ -197,7 +197,7 @@ BEGIN
             INSERT INTO @Page (Id)
             SELECT v.Id
             FROM dbo.Vicariate AS v
-            LEFT JOIN dbo.UserAccount AS u ON u.Id = v.VicarId
+            LEFT JOIN dbo.UserDetails AS u ON u.Id = v.VicarId
             WHERE v.DioceseId = @DioceseId AND v.IsDeleted = 0
               AND (@Search IS NULL OR v.Name LIKE @Search + N'%' OR v.Code LIKE @Search + N'%')
             ORDER BY CASE WHEN @SortDescending = 0 THEN u.FirstName END ASC, CASE WHEN @SortDescending = 1 THEN u.FirstName END DESC, v.Id ASC
@@ -216,7 +216,7 @@ BEGIN
         SELECT v.Id, v.Code, v.Name, v.VicarId, LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) AS VicarName, v.EstablishedOn, v.Email, v.Mobile
         FROM @Page AS p
         INNER JOIN dbo.Vicariate AS v ON v.Id = p.Id
-        LEFT JOIN dbo.UserAccount AS u ON u.Id = v.VicarId
+        LEFT JOIN dbo.UserDetails AS u ON u.Id = v.VicarId
         ORDER BY p.RowNo;
 
         SELECT COUNT(1) AS TotalCount
@@ -228,7 +228,7 @@ BEGIN
     ELSE IF @ActionId = 6   -- form lists
     BEGIN
         SELECT u.Id, LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) AS Name
-        FROM dbo.UserAccount AS u
+        FROM dbo.UserDetails AS u
         WHERE u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
           AND (u.PrimaryRoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId)
                OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId)))

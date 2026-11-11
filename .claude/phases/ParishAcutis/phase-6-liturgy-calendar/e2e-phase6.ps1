@@ -104,9 +104,9 @@ $messages = New-Object System.Collections.Generic.List[string]
 $baseline = @()
 
 function Cleanup() {
-    Sql "DELETE FROM ParishAcutis.LiturgyReading WHERE LiturgyTitle LIKE N'E2E6%' OR CreatedBy IN (SELECT Id FROM dbo.UserAccount WHERE Email LIKE N'%$suffix') OR UpdatedBy IN (SELECT Id FROM dbo.UserAccount WHERE Email LIKE N'%$suffix');
-         DELETE FROM dbo.UserRole WHERE UserId IN (SELECT Id FROM dbo.UserAccount WHERE Email LIKE N'%$suffix');
-         DELETE FROM dbo.UserAccount WHERE Email LIKE N'%$suffix';" | Out-Null
+    Sql "DELETE FROM ParishAcutis.LiturgyReading WHERE LiturgyTitle LIKE N'E2E6%' OR CreatedBy IN (SELECT Id FROM dbo.UserDetails WHERE Email LIKE N'%$suffix') OR UpdatedBy IN (SELECT Id FROM dbo.UserDetails WHERE Email LIKE N'%$suffix');
+         DELETE FROM dbo.UserRole WHERE UserId IN (SELECT Id FROM dbo.UserDetails WHERE Email LIKE N'%$suffix');
+         DELETE FROM dbo.UserDetails WHERE Email LIKE N'%$suffix';" | Out-Null
 }
 
 function RestoreAcutisRights() {
@@ -126,7 +126,7 @@ try {
     $readingsBefore = [int](SqlValue 'SELECT COUNT(*) FROM ParishAcutis.LiturgyReading')
     # Rights for the access cases: role 38 Read/Write and role 39 Read Only on the Liturgy Calendar (feature 9); role 36 (seeded, Read/Write) and role 40 (none) complete the set.
     Sql "INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight, CreatedBy) SELECT v.RoleId, 9, v.AccessRight, -99999 FROM (VALUES (38, 1), (39, 2)) AS v (RoleId, AccessRight) WHERE NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight m WHERE m.RoleId = v.RoleId AND m.FeatureId = 9);" | Out-Null
-    Sql "INSERT INTO dbo.UserAccount (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
+    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
          (N'e2e-admin$suffix', '$tempHash', N'Admin', N'A', 36, 1), (N'e2e-readwrite$suffix', '$tempHash', N'Read', N'Write', 38, 1),
          (N'e2e-readonly$suffix', '$tempHash', N'Read', N'Only', 39, 1), (N'e2e-noright$suffix', '$tempHash', N'No', N'Right', 40, 1);" | Out-Null
 
@@ -135,8 +135,8 @@ try {
     $tokRW = SignIn "e2e-readwrite$suffix"
     $tokRO = SignIn "e2e-readonly$suffix"
     $tokNo = SignIn "e2e-noright$suffix"
-    $idA = [int](SqlValue "SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-admin$suffix'")
-    $idRW = [int](SqlValue "SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-readwrite$suffix'")
+    $idA = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-admin$suffix'")
+    $idRW = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-readwrite$suffix'")
     Check 'SETUP' 'Four temporary accounts signed in (Acutis Admin, Read/Write and Read Only on the Liturgy Calendar, no right)' ($tokA -and $tokRW -and $tokRO -and $tokNo -and $idA -gt 0 -and $idRW -gt 0) ''
 
     # ===================== Access (API-5) =====================
@@ -467,7 +467,7 @@ finally {
 
 # What the run must leave behind: nothing of the test (checked after the cleanup, outside the try so a failure of the cleanup is a failed case).
 $leftReadings = [int](SqlValue "SELECT COUNT(*) FROM ParishAcutis.LiturgyReading WHERE LiturgyTitle LIKE N'E2E6%'")
-$leftAccounts = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE Email LIKE N'%$suffix'")
+$leftAccounts = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE N'%$suffix'")
 $leftRights = [int](SqlValue 'SELECT COUNT(*) FROM ParishAcutis.ModuleRight WHERE CreatedBy = -99999')
 $adminRows1 = SqlValue "SELECT CAST(COUNT(*) AS varchar(10)) + '/' + CAST(ISNULL(SUM(AccessRight * FeatureId), 0) AS varchar(20)) FROM ParishAcutis.ModuleRight WHERE RoleId = 36"
 Check 'CLEAN' 'After the run no temporary reading, account or right is left, and the rights of the Acutis Admin role are as they were' ($leftReadings -eq 0 -and $leftAccounts -eq 0 -and $leftRights -eq 0 -and $adminRows1 -eq $adminRows0 -and [int](SqlValue 'SELECT COUNT(*) FROM ParishAcutis.LiturgyReading') -eq $readingsBefore) "readings=$leftReadings accounts=$leftAccounts rights=$leftRights admin=$adminRows0->$adminRows1"

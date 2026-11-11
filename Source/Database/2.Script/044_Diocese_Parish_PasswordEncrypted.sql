@@ -1,6 +1,6 @@
 -- Diocese.usp_Parish_Manage version 3: the parish administrator's password is encrypted in SQL Server (042_dbo_PasswordEncryption.sql) instead of hashed in C#.
 -- Changed: @AdminPasswordHash varchar(200) is now @AdminPassword nvarchar(40), the password as typed (NULL keeps the current one on an update); ActionId 1 and 2
--- encrypt it with dbo.usp_Password_Encrypt and store it in dbo.UserAccount.PasswordEncrypted. Everything else (ActionId 1 insert, 2 update, 3 delete, 4 get by id,
+-- encrypt it with dbo.usp_Password_Encrypt and store it in dbo.UserDetails.PasswordEncrypted. Everything else (ActionId 1 insert, 2 update, 3 delete, 4 get by id,
 -- 5 get list, 6 form lists, their results and codes) is the text of script 039 unchanged; script 016 describes every action.
 -- Depends on: 039_Diocese_Parish_StateOptional.sql, 042_dbo_PasswordEncryption.sql. Safe to run more than once. Run with sqlcmd -I.
 CREATE OR ALTER PROCEDURE Diocese.usp_Parish_Manage
@@ -84,7 +84,7 @@ BEGIN
         END
 
         IF @AdminEmail IS NOT NULL
-           AND EXISTS (SELECT 1 FROM dbo.UserAccount WHERE Email = @AdminEmail AND IsDeleted = 0 AND (@CurrentAdminUserId IS NULL OR Id <> @CurrentAdminUserId))
+           AND EXISTS (SELECT 1 FROM dbo.UserDetails WHERE Email = @AdminEmail AND IsDeleted = 0 AND (@CurrentAdminUserId IS NULL OR Id <> @CurrentAdminUserId))
         BEGIN
             SELECT -96 AS Result;
             RETURN;
@@ -101,7 +101,7 @@ BEGIN
 
         IF @PastorId IS NOT NULL
            AND (NOT EXISTS (SELECT 1
-                            FROM dbo.UserAccount AS u
+                            FROM dbo.UserDetails AS u
                             WHERE u.Id = @PastorId AND u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
                               AND (u.PrimaryRoleId = @PastorRoleId OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId = @PastorRoleId)))
                 OR EXISTS (SELECT 1 FROM dbo.Parish WHERE PastorId = @PastorId AND IsDeleted = 0)
@@ -116,7 +116,7 @@ BEGIN
                    FROM @Clergy AS c
                    WHERE c.UserId IS NULL
                       OR NOT EXISTS (SELECT 1
-                                     FROM dbo.UserAccount AS u
+                                     FROM dbo.UserDetails AS u
                                      WHERE u.Id = c.UserId AND u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
                                        AND (u.PrimaryRoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId)
                                             OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId)))))
@@ -165,7 +165,7 @@ BEGIN
                     @CountryId, @Mobile, @Landline, @Email, @Website, @Landmark, @History, @Notes, @CreatedBy);
             DECLARE @NewId int = CAST(SCOPE_IDENTITY() AS int);
 
-            INSERT INTO dbo.UserAccount (DioceseId, ParishId, Email, PasswordEncrypted, FirstName, LastName, Gender, PrimaryRoleId, HasDiocesePortalAccess, CreatedBy)
+            INSERT INTO dbo.UserDetails (DioceseId, ParishId, Email, PasswordEncrypted, FirstName, LastName, Gender, PrimaryRoleId, HasDiocesePortalAccess, CreatedBy)
             VALUES (@DioceseId, @NewId, @AdminEmail, @AdminPasswordEncrypted, @AdminFirstName, @AdminLastName, @AdminGender, @AdminRoleId, 0, @CreatedBy);
             UPDATE dbo.Parish SET AdminUserId = CAST(SCOPE_IDENTITY() AS int) WHERE Id = @NewId;
 
@@ -173,7 +173,7 @@ BEGIN
             SELECT @NewId, c.UserId, c.RoleId, @CreatedBy FROM @Clergy AS c;
 
             IF @PastorId IS NOT NULL
-                UPDATE dbo.UserAccount SET ParishId = @NewId, UpdatedBy = @CreatedBy, UpdatedAt = SYSUTCDATETIME() WHERE Id = @PastorId;
+                UPDATE dbo.UserDetails SET ParishId = @NewId, UpdatedBy = @CreatedBy, UpdatedAt = SYSUTCDATETIME() WHERE Id = @PastorId;
 
             COMMIT TRANSACTION;
             SELECT @NewId AS Result;
@@ -202,13 +202,13 @@ BEGIN
             WHERE Id = @Id AND DioceseId = @DioceseId;
 
             IF @CurrentAdminUserId IS NOT NULL
-                UPDATE dbo.UserAccount
+                UPDATE dbo.UserDetails
                 SET FirstName = ISNULL(@AdminFirstName, FirstName), LastName = @AdminLastName, Gender = @AdminGender, Email = ISNULL(@AdminEmail, Email),
                     PasswordEncrypted = ISNULL(@AdminPasswordEncrypted, PasswordEncrypted), UpdatedBy = @UpdatedBy, UpdatedAt = SYSUTCDATETIME()
                 WHERE Id = @CurrentAdminUserId;
             ELSE IF @AdminEmail IS NOT NULL
             BEGIN
-                INSERT INTO dbo.UserAccount (DioceseId, ParishId, Email, PasswordEncrypted, FirstName, LastName, Gender, PrimaryRoleId, HasDiocesePortalAccess, CreatedBy)
+                INSERT INTO dbo.UserDetails (DioceseId, ParishId, Email, PasswordEncrypted, FirstName, LastName, Gender, PrimaryRoleId, HasDiocesePortalAccess, CreatedBy)
                 VALUES (@DioceseId, @Id, @AdminEmail, @AdminPasswordEncrypted, @AdminFirstName, @AdminLastName, @AdminGender, @AdminRoleId, 0, @UpdatedBy);
                 UPDATE dbo.Parish SET AdminUserId = CAST(SCOPE_IDENTITY() AS int) WHERE Id = @Id;
             END
@@ -240,8 +240,8 @@ BEGIN
         BEGIN TRY
             BEGIN TRANSACTION;
             UPDATE dbo.Parish SET IsDeleted = 1, UpdatedBy = @UpdatedBy, UpdatedAt = SYSUTCDATETIME() WHERE Id = @Id;
-            UPDATE dbo.UserAccount SET IsDeleted = 1, UpdatedBy = @UpdatedBy, UpdatedAt = SYSUTCDATETIME() WHERE Id = @CurrentAdminUserId;
-            UPDATE dbo.UserAccount SET ParishId = NULL, UpdatedBy = @UpdatedBy, UpdatedAt = SYSUTCDATETIME()
+            UPDATE dbo.UserDetails SET IsDeleted = 1, UpdatedBy = @UpdatedBy, UpdatedAt = SYSUTCDATETIME() WHERE Id = @CurrentAdminUserId;
+            UPDATE dbo.UserDetails SET ParishId = NULL, UpdatedBy = @UpdatedBy, UpdatedAt = SYSUTCDATETIME()
             WHERE ParishId = @Id AND IsDeleted = 0 AND (@CurrentAdminUserId IS NULL OR Id <> @CurrentAdminUserId);
             DELETE FROM dbo.ParishClergy WHERE ParishId = @Id;
             COMMIT TRANSACTION;
@@ -261,7 +261,7 @@ BEGIN
                p.History, p.Notes
         FROM dbo.Parish AS p
         LEFT JOIN dbo.Vicariate AS v ON v.Id = p.VicariateId
-        LEFT JOIN dbo.UserAccount AS pa ON pa.Id = p.PastorId
+        LEFT JOIN dbo.UserDetails AS pa ON pa.Id = p.PastorId
         LEFT JOIN dbo.State AS s ON s.Id = p.StateId
         INNER JOIN dbo.Country AS c ON c.Id = p.CountryId
         WHERE p.Id = @Id AND p.DioceseId = @DioceseId AND p.MainParishId IS NULL AND p.IsDeleted = 0;
@@ -273,13 +273,13 @@ BEGIN
 
         SELECT a.FirstName, a.LastName, a.Gender, a.Email
         FROM dbo.Parish AS p
-        INNER JOIN dbo.UserAccount AS a ON a.Id = p.AdminUserId AND a.IsDeleted = 0
+        INNER JOIN dbo.UserDetails AS a ON a.Id = p.AdminUserId AND a.IsDeleted = 0
         WHERE p.Id = @Id AND p.DioceseId = @DioceseId AND p.IsDeleted = 0;
 
         SELECT pc.UserId, LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) AS Name, pc.RoleId
         FROM dbo.ParishClergy AS pc
         INNER JOIN dbo.Parish AS p ON p.Id = pc.ParishId AND p.DioceseId = @DioceseId AND p.IsDeleted = 0
-        INNER JOIN dbo.UserAccount AS u ON u.Id = pc.UserId
+        INNER JOIN dbo.UserDetails AS u ON u.Id = pc.UserId
         WHERE pc.ParishId = @Id
         ORDER BY pc.RoleId, Name;
     END
@@ -303,7 +303,7 @@ BEGIN
             SELECT p.Id
             FROM dbo.Parish AS p
             LEFT JOIN dbo.Vicariate AS v ON v.Id = p.VicariateId
-            LEFT JOIN dbo.UserAccount AS pa ON pa.Id = p.PastorId
+            LEFT JOIN dbo.UserDetails AS pa ON pa.Id = p.PastorId
             WHERE p.DioceseId = @DioceseId AND p.MainParishId IS NULL AND p.IsDeleted = 0
               AND (@VicariateId IS NULL OR p.VicariateId = @VicariateId)
               AND (@Search IS NULL OR p.Name LIKE @Search + N'%' OR p.Code LIKE @Search + N'%')
@@ -337,7 +337,7 @@ BEGIN
         FROM @Page AS pg
         INNER JOIN dbo.Parish AS p ON p.Id = pg.Id
         LEFT JOIN dbo.Vicariate AS v ON v.Id = p.VicariateId
-        LEFT JOIN dbo.UserAccount AS pa ON pa.Id = p.PastorId
+        LEFT JOIN dbo.UserDetails AS pa ON pa.Id = p.PastorId
         ORDER BY pg.RowNo;
 
         SELECT COUNT(1) AS TotalCount
@@ -352,7 +352,7 @@ BEGIN
         SELECT v.Id, v.Name FROM dbo.Vicariate AS v WHERE v.DioceseId = @DioceseId AND v.IsDeleted = 0 ORDER BY v.Name, v.Id;
 
         SELECT u.Id, LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) AS Name
-        FROM dbo.UserAccount AS u
+        FROM dbo.UserDetails AS u
         WHERE u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
           AND (u.PrimaryRoleId = @PastorRoleId OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId = @PastorRoleId))
           AND NOT EXISTS (SELECT 1 FROM dbo.Parish AS p WHERE p.PastorId = u.Id AND p.IsDeleted = 0)
@@ -360,7 +360,7 @@ BEGIN
         ORDER BY Name, u.Id;
 
         SELECT u.Id, LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) AS Name
-        FROM dbo.UserAccount AS u
+        FROM dbo.UserDetails AS u
         WHERE u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
           AND (u.PrimaryRoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId)
                OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId IN (@PastorRoleId, @AssociatePastorRoleId, @AssistantPastorRoleId)))

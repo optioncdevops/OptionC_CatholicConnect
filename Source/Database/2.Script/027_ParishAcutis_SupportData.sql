@@ -25,14 +25,14 @@
 -- IsSystem (returned per row) is 1 for a role the business rules depend on (dbo.Role.IsSystem: ids 1, 4 to 12, 15 to 22, 35 to 40) and for a role of the
 -- other type; the screen shows such a row read only. A country or a state is never IsSystem.
 -- InUse (returned per row) is computed with EXISTS on indexed foreign keys, for the rows of the page only (no count per row):
---   role     a dbo.UserAccount (PrimaryRoleId), dbo.UserRole, dbo.ParishClergy, Diocese.ModuleRight or ParishAcutis.ModuleRight row holds it
+--   role     a dbo.UserDetails (PrimaryRoleId), dbo.UserRole, dbo.ParishClergy, Diocese.ModuleRight or ParishAcutis.ModuleRight row holds it
 --   country  a dbo.State, dbo.Diocese, dbo.Parish or ParishAcutis.UserProfile row refers to it
 --   state    a dbo.Diocese, dbo.Parish or ParishAcutis.UserProfile row refers to it
 -- A name is trimmed here and is unique per node (roles: among the roles the node shows, case-insensitive by the column collation; states: per country).
 -- The duplicate check runs inside the transaction under a range lock and the unique indexes of script 026 are the last line of defence (error 2601 or 2627
 -- answers -1). @CreatedBy is stamped on insert and @UpdatedBy on update and delete, by the repository from UserContextData, never from the request.
 -- Depends on: 002, 004, 005, 008, 013, 019, 020, 022, 026. Safe to run more than once. Run against the CatholicConnect database.
--- Indexes: UX_Role_RoleType_Name, IX_Role_Name, UX_Country_Name, UX_State_CountryId_Name, IX_State_Name (lists and duplicate checks); IX_UserAccount_PrimaryRoleId,
+-- Indexes: UX_Role_RoleType_Name, IX_Role_Name, UX_Country_Name, UX_State_CountryId_Name, IX_State_Name (lists and duplicate checks); IX_UserDetails_PrimaryRoleId,
 -- IX_UserRole_RoleId, IX_ParishClergy_RoleId, IX_ModuleRight_RoleId, UX_AcutisModuleRight_RoleId_FeatureId, IX_State_CountryId, IX_Diocese_CountryId /
 -- _StateId, IX_Parish_CountryId / _StateId, IX_UserProfile_CountryId / _StateId (the InUse tests).
 -- Plan checked 2026-11-09 on 100,000 roles, 100,000 countries and 100,000 states (rows inserted in a transaction and rolled back, the table counts were
@@ -289,7 +289,7 @@ BEGIN
                     RETURN;
                 END
 
-                IF EXISTS (SELECT 1 FROM dbo.UserAccount WHERE PrimaryRoleId = @Id) OR EXISTS (SELECT 1 FROM dbo.UserRole WHERE RoleId = @Id)
+                IF EXISTS (SELECT 1 FROM dbo.UserDetails WHERE PrimaryRoleId = @Id) OR EXISTS (SELECT 1 FROM dbo.UserRole WHERE RoleId = @Id)
                    OR EXISTS (SELECT 1 FROM dbo.ParishClergy WHERE RoleId = @Id) OR EXISTS (SELECT 1 FROM Diocese.ModuleRight WHERE RoleId = @Id)
                    OR EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight WHERE RoleId = @Id)
                 BEGIN
@@ -361,7 +361,7 @@ BEGIN
         IF @SupportDataId IN (1, 2)
             SELECT r.Id, r.Name, CAST(NULL AS int) AS CountryId, CAST(NULL AS nvarchar(60)) AS CountryName,
                    CAST(CASE WHEN r.IsSystem = 1 OR r.RoleType <> @RoleType THEN 1 ELSE 0 END AS bit) AS IsSystem,
-                   CAST(CASE WHEN EXISTS (SELECT 1 FROM dbo.UserAccount AS u WHERE u.PrimaryRoleId = r.Id) OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.RoleId = r.Id)
+                   CAST(CASE WHEN EXISTS (SELECT 1 FROM dbo.UserDetails AS u WHERE u.PrimaryRoleId = r.Id) OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.RoleId = r.Id)
                                OR EXISTS (SELECT 1 FROM dbo.ParishClergy AS pc WHERE pc.RoleId = r.Id) OR EXISTS (SELECT 1 FROM Diocese.ModuleRight AS dm WHERE dm.RoleId = r.Id)
                                OR EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight AS am WHERE am.RoleId = r.Id) THEN 1 ELSE 0 END AS bit) AS InUse
             FROM dbo.Role AS r
@@ -398,7 +398,7 @@ BEGIN
 
             SELECT r.Id, r.Name, CAST(NULL AS int) AS CountryId, CAST(NULL AS nvarchar(60)) AS CountryName,
                    CAST(CASE WHEN r.IsSystem = 1 OR r.RoleType <> @RoleType THEN 1 ELSE 0 END AS bit) AS IsSystem,
-                   CAST(CASE WHEN EXISTS (SELECT 1 FROM dbo.UserAccount AS u WHERE u.PrimaryRoleId = r.Id) OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.RoleId = r.Id)
+                   CAST(CASE WHEN EXISTS (SELECT 1 FROM dbo.UserDetails AS u WHERE u.PrimaryRoleId = r.Id) OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.RoleId = r.Id)
                                OR EXISTS (SELECT 1 FROM dbo.ParishClergy AS pc WHERE pc.RoleId = r.Id) OR EXISTS (SELECT 1 FROM Diocese.ModuleRight AS dm WHERE dm.RoleId = r.Id)
                                OR EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight AS am WHERE am.RoleId = r.Id) THEN 1 ELSE 0 END AS bit) AS InUse
             FROM @Page AS pg

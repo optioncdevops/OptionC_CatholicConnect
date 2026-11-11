@@ -5,7 +5,7 @@
 -- The password parameters are copied into local variables before any query uses them, so the cached plans never record a typed password as a
 -- sniffed parameter value.
 -- Depends on: 014_Diocese_Authentication_PortalAccess.sql, 042_dbo_PasswordEncryption.sql. Safe to run more than once. Run with sqlcmd -I.
--- Indexes: UX_UserAccount_Email (sign-in look-up), PK_UserAccount, UX_ModuleRight_DioceseId_RoleId_FeatureId (menu); unchanged from script 014.
+-- Indexes: UX_UserDetails_Email (sign-in look-up), PK_UserDetails, UX_ModuleRight_DioceseId_RoleId_FeatureId (menu); unchanged from script 014.
 
 -- Diocese.usp_Authentication_GetUser version 3: one account with its held roles and its menu, in three result sets (one round trip).
 --   Look-up by @UserId when given (session, role switch, password change), otherwise by @Email (sign-in). Only accounts that are not deleted, have
@@ -31,12 +31,12 @@ BEGIN
 
     IF @UserId IS NOT NULL
         SELECT @Id = u.Id, @DioceseId = u.DioceseId, @PrimaryRoleId = u.PrimaryRoleId
-        FROM dbo.UserAccount AS u
+        FROM dbo.UserDetails AS u
         INNER JOIN dbo.Diocese AS d ON d.Id = u.DioceseId AND d.IsDeleted = 0
         WHERE u.Id = @UserId AND u.IsDeleted = 0 AND u.HasDiocesePortalAccess = 1;
     ELSE
         SELECT @Id = u.Id, @DioceseId = u.DioceseId, @PrimaryRoleId = u.PrimaryRoleId
-        FROM dbo.UserAccount AS u
+        FROM dbo.UserDetails AS u
         INNER JOIN dbo.Diocese AS d ON d.Id = u.DioceseId AND d.IsDeleted = 0
         WHERE u.Email = @Email AND u.IsDeleted = 0 AND u.HasDiocesePortalAccess = 1;
 
@@ -48,7 +48,7 @@ BEGIN
     SELECT u.Id AS UserId, u.DioceseId, d.Name AS DioceseName, u.Email, u.FirstName, u.LastName,
            dbo.fn_PasswordMatches(u.PasswordEncrypted, @GivenPassword) AS PasswordMatches,
            r.Id AS RoleId, r.Name AS RoleName, u.IsActive, u.IsLocked
-    FROM dbo.UserAccount AS u
+    FROM dbo.UserDetails AS u
     INNER JOIN dbo.Diocese AS d ON d.Id = u.DioceseId
     INNER JOIN dbo.Role AS r ON r.Id = @ActiveRoleId
     WHERE u.Id = @Id;
@@ -87,7 +87,7 @@ BEGIN
     SET @GivenPassword = @CurrentPassword;
     EXEC dbo.usp_Password_Encrypt @Password = @NewPassword, @PasswordEncrypted = @PasswordEncrypted OUTPUT;
 
-    UPDATE dbo.UserAccount
+    UPDATE dbo.UserDetails
     SET PasswordEncrypted = @PasswordEncrypted, UpdatedBy = @UpdatedBy, UpdatedAt = SYSUTCDATETIME()
     WHERE Id = @UserId AND IsDeleted = 0 AND HasDiocesePortalAccess = 1
       AND dbo.fn_PasswordMatches(PasswordEncrypted, @GivenPassword) = 1;

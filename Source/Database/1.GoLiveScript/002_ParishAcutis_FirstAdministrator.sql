@@ -9,7 +9,8 @@
 --                Remove-Item Env:AdminPassword
 -- The script ends by clearing the cached ad-hoc plans, so the batch text that carried the password does not stay in the plan cache (needs
 -- ALTER SERVER STATE, which the person running a go-live script has).
--- The administrator gets role 36 (Acutis Admin), which has Read/Write on every Acutis feature (script 020), no diocese and no parish.
+-- The administrator is a row of ParishAcutis.UserDetails with role 1 (Acutis Admin of ParishAcutis.Role), which has Read/Write on every Acutis feature
+-- (script 051). The e-mail only has to be free among the Acutis users (a Diocese or Parish account may use the same e-mail).
 -- Safe to run more than once: nothing is created when the e-mail already has an account.
 
 SET NOCOUNT ON;
@@ -19,9 +20,9 @@ DECLARE @AdminEmail nvarchar(255) = N'$(AdminEmail)';
 DECLARE @AdminFirstName nvarchar(100) = N'$(AdminFirstName)';
 DECLARE @AdminLastName nvarchar(100) = N'$(AdminLastName)';
 DECLARE @AdminPassword nvarchar(50) = N'$(AdminPassword)';
-DECLARE @AdminRoleId int = 36;
+DECLARE @AdminRoleId int = 1;
 
-IF EXISTS (SELECT 1 FROM dbo.UserAccount WHERE Email = @AdminEmail AND IsDeleted = 0)
+IF EXISTS (SELECT 1 FROM ParishAcutis.UserDetails WHERE Email = @AdminEmail AND IsDeleted = 0)
 BEGIN
     PRINT 'An account with this e-mail already exists: nothing was created.';
     RETURN;
@@ -36,11 +37,11 @@ EXEC dbo.usp_Password_Encrypt @Password = @AdminPassword, @PasswordEncrypted = @
 BEGIN TRANSACTION;
 
 DECLARE @UserId int;
-INSERT INTO dbo.UserAccount (Email, PasswordEncrypted, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess)
-VALUES (@AdminEmail, @AdminPasswordEncrypted, @AdminFirstName, NULLIF(@AdminLastName, N''), @AdminRoleId, 1);
+INSERT INTO ParishAcutis.UserDetails (Email, PasswordEncrypted, FirstName, LastName, RoleId)
+VALUES (@AdminEmail, @AdminPasswordEncrypted, @AdminFirstName, NULLIF(@AdminLastName, N''), @AdminRoleId);
 SET @UserId = CAST(SCOPE_IDENTITY() AS int);
 
-UPDATE dbo.UserAccount SET CreatedBy = @UserId WHERE Id = @UserId;
+UPDATE ParishAcutis.UserDetails SET CreatedBy = @UserId WHERE Id = @UserId;
 
 COMMIT TRANSACTION;
 

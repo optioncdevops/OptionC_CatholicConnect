@@ -126,8 +126,8 @@ function Cleanup() {
          UPDATE dbo.Diocese SET AdminUserId = NULL, BishopId = NULL WHERE Id IN $in;
          DELETE FROM Diocese.DioceseSetting WHERE DioceseId IN $in;
          DELETE FROM dbo.Vicariate WHERE DioceseId IN $in;
-         DELETE FROM dbo.UserRole WHERE UserId IN (SELECT Id FROM dbo.UserAccount WHERE Email LIKE N'%$suffix');
-         DELETE FROM dbo.UserAccount WHERE Email LIKE N'%$suffix';
+         DELETE FROM dbo.UserRole WHERE UserId IN (SELECT Id FROM dbo.UserDetails WHERE Email LIKE N'%$suffix');
+         DELETE FROM dbo.UserDetails WHERE Email LIKE N'%$suffix';
          DELETE FROM dbo.Diocese WHERE Name LIKE N'E2E5%' OR Code LIKE N'E2E5%';" | Out-Null
 }
 
@@ -149,7 +149,7 @@ try {
     $adminRows0 = SqlValue "SELECT CAST(COUNT(*) AS varchar(10)) + '/' + CAST(ISNULL(SUM(AccessRight * FeatureId), 0) AS varchar(20)) FROM ParishAcutis.ModuleRight WHERE RoleId = 36"
     # Rights for the access cases: role 38 Read/Write and role 39 Read Only on User Rights (feature 7); roles 36 (seeded) and 40 (none) complete the set.
     Sql "INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight, CreatedBy) SELECT v.RoleId, 7, v.AccessRight, -99999 FROM (VALUES (38, 1), (39, 2)) AS v (RoleId, AccessRight) WHERE NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight m WHERE m.RoleId = v.RoleId AND m.FeatureId = 7);" | Out-Null
-    Sql "INSERT INTO dbo.UserAccount (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
+    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
          (N'e2e-admin$suffix', '$tempHash', N'Admin', N'A', 36, 1), (N'e2e-readwrite$suffix', '$tempHash', N'Read', N'Write', 38, 1),
          (N'e2e-readonly$suffix', '$tempHash', N'Read', N'Only', 39, 1), (N'e2e-noright$suffix', '$tempHash', N'No', N'Right', 40, 1),
          (N'e2e-member$suffix', '$tempHash', N'Member', N'Service', 37, 1);" | Out-Null
@@ -160,8 +160,8 @@ try {
     $tokRO = SignIn "e2e-readonly$suffix"
     $tokNo = SignIn "e2e-noright$suffix"
     $tokM = SignIn "e2e-member$suffix"
-    $idA = [int](SqlValue "SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-admin$suffix'")
-    $idRW = [int](SqlValue "SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-readwrite$suffix'")
+    $idA = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-admin$suffix'")
+    $idRW = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-readwrite$suffix'")
     Check 'SETUP' 'Five temporary accounts signed in (Acutis Admin, Read/Write and Read Only on User Rights, no right, a Member Service user)' ($tokA -and $tokRW -and $tokRO -and $tokNo -and $tokM) ''
 
     # Two temporary dioceses made through the Acutis diocese API (phase 3), with their Diocese portal administrators; a staff user of each; a diocese-added role of Alpha.
@@ -170,7 +170,7 @@ try {
     $dioA = [int]$dA.Json.resultData
     $dioB = [int]$dB.Json.resultData
     Check 'SETUP-2' 'Two temporary dioceses created (Alpha, Beta) with the default rights matrix of phase 3' ($dA.Status -eq 201 -and $dB.Status -eq 201 -and $dioA -gt 0 -and $dioB -gt 0 -and $dioA -ne $dioB -and [int](SqlValue "SELECT COUNT(*) FROM Diocese.ModuleRight WHERE DioceseId = $dioA") -gt 0) "alpha=$dioA beta=$dioB"
-    Sql "INSERT INTO dbo.UserAccount (DioceseId, Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasDiocesePortalAccess) VALUES
+    Sql "INSERT INTO dbo.UserDetails (DioceseId, Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasDiocesePortalAccess) VALUES
          ($dioA, N'e2e5-staff-a$suffix', '$tempHash', N'Sam', N'StaffA', 7, 1), ($dioB, N'e2e5-staff-b$suffix', '$tempHash', N'Sue', N'StaffB', 7, 1);
          INSERT INTO dbo.Role (Name, RoleType, DioceseId) VALUES (N'E2E5 Alpha Role', 1, $dioA);" | Out-Null
     $alphaRole = [int](SqlValue "SELECT Id FROM dbo.Role WHERE Name = N'E2E5 Alpha Role'")

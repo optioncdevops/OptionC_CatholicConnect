@@ -5,8 +5,8 @@
 -- are not deleted (the legacy rule). AdminUserId is the parish administrator account created with the parish.
 -- dbo.ParishClergy: the associate (role 11) and assistant (role 12) pastors of a parish (the legacy Parish.AssociatePastorsXrefId and
 -- Parish.AdministrativePastorsXrefId); the pastor is dbo.Parish.PastorId.
--- Also adds the foreign key of dbo.UserAccount.ParishId.
--- Depends on: 012_dbo_UserAccount_PortalAccess.sql, 006_dbo_Vicariate.sql. Safe to run more than once. Run against the CatholicConnect database.
+-- Also adds the foreign key of dbo.UserDetails.ParishId.
+-- Depends on: 012_dbo_UserDetails_PortalAccess.sql, 006_dbo_Vicariate.sql. Safe to run more than once. Run against the CatholicConnect database.
 -- Indexes used by Diocese.usp_Parish_Manage and Diocese.usp_MissionParish_Manage: UX_Parish_DioceseId_Code (duplicate check, sort by code),
 -- IX_Parish_List (parish list by diocese and name), IX_Parish_MainParishId (mission parishes of a parish), UX_Parish_Email,
 -- IX_Parish_VicariateId (parishes of a vicariate, vicariate delete check), and the foreign-key indexes.
@@ -49,8 +49,8 @@ BEGIN
         CONSTRAINT FK_Parish_Diocese FOREIGN KEY (DioceseId) REFERENCES dbo.Diocese (Id),
         CONSTRAINT FK_Parish_MainParish FOREIGN KEY (MainParishId) REFERENCES dbo.Parish (Id),
         CONSTRAINT FK_Parish_Vicariate FOREIGN KEY (VicariateId) REFERENCES dbo.Vicariate (Id),
-        CONSTRAINT FK_Parish_Pastor FOREIGN KEY (PastorId) REFERENCES dbo.UserAccount (Id),
-        CONSTRAINT FK_Parish_AdminUser FOREIGN KEY (AdminUserId) REFERENCES dbo.UserAccount (Id),
+        CONSTRAINT FK_Parish_Pastor FOREIGN KEY (PastorId) REFERENCES dbo.UserDetails (Id),
+        CONSTRAINT FK_Parish_AdminUser FOREIGN KEY (AdminUserId) REFERENCES dbo.UserDetails (Id),
         CONSTRAINT FK_Parish_State FOREIGN KEY (StateId) REFERENCES dbo.State (Id),
         CONSTRAINT FK_Parish_Country FOREIGN KEY (CountryId) REFERENCES dbo.Country (Id)
     );
@@ -77,7 +77,7 @@ BEGIN
         CreatedAt datetime2(3) NOT NULL CONSTRAINT DF_ParishClergy_CreatedAt DEFAULT (SYSUTCDATETIME()),
         CONSTRAINT PK_ParishClergy PRIMARY KEY CLUSTERED (ParishId, UserId, RoleId),
         CONSTRAINT FK_ParishClergy_Parish FOREIGN KEY (ParishId) REFERENCES dbo.Parish (Id),
-        CONSTRAINT FK_ParishClergy_UserAccount FOREIGN KEY (UserId) REFERENCES dbo.UserAccount (Id),
+        CONSTRAINT FK_ParishClergy_UserDetails FOREIGN KEY (UserId) REFERENCES dbo.UserDetails (Id),
         CONSTRAINT FK_ParishClergy_Role FOREIGN KEY (RoleId) REFERENCES dbo.Role (Id),
         CONSTRAINT CK_ParishClergy_RoleId CHECK (RoleId IN (11, 12))
     );
@@ -86,9 +86,9 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID(N'dbo.FK_UserAccount_Parish', N'F') IS NULL
-    ALTER TABLE dbo.UserAccount ADD CONSTRAINT FK_UserAccount_Parish FOREIGN KEY (ParishId) REFERENCES dbo.Parish (Id);
+IF OBJECT_ID(N'dbo.FK_UserDetails_Parish', N'F') IS NULL
+    ALTER TABLE dbo.UserDetails ADD CONSTRAINT FK_UserDetails_Parish FOREIGN KEY (ParishId) REFERENCES dbo.Parish (Id);
 GO
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_UserAccount_ParishId' AND object_id = OBJECT_ID(N'dbo.UserAccount'))
-    CREATE INDEX IX_UserAccount_ParishId ON dbo.UserAccount (ParishId) WHERE IsDeleted = 0;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_UserDetails_ParishId' AND object_id = OBJECT_ID(N'dbo.UserDetails'))
+    CREATE INDEX IX_UserDetails_ParishId ON dbo.UserDetails (ParishId) WHERE IsDeleted = 0;
 GO

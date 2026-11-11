@@ -235,7 +235,7 @@ Not decided yet, because there is no schema (database note, section 5): decide t
 
 ## 7. Gotchas and open items
 
-1. **Token issuing for the other portals.** The Diocese service issues the tokens of diocese users and the ParishAcutis service those of Acutis users (sections 0 and 2.5). Decide which service issues the tokens of parish, event and donor users (the Parish migration must reuse `dbo.UserAccount`), and whether a fallback `[Authorize]` policy replaces the class-level attribute.
+1. **Token issuing for the other portals.** The Diocese service issues the tokens of diocese users and the ParishAcutis service those of Acutis users (sections 0 and 2.5). Decide which service issues the tokens of parish, event and donor users (the Parish migration must reuse `dbo.UserDetails`), and whether a fallback `[Authorize]` policy replaces the class-level attribute.
 2. **Secrets.** No password or real key is committed. The Development JWT key is a generated development default that protects nothing; Pilot, Staging and Live keys, SMTP values and SQL logins come from outside source control.
 3. **`Doc_BasePath`.** Each service has its own Development folder `D:\CatholicConnectData\{S}\`; the other environments are empty, so the file service throws on first use until the real folder is provided. Create the Development folders or change the path before the first upload feature.
 4. **Frontend and gateway do not line up yet.** There is no frontend; when it is built, agree the contract (OpenAPI) and the base URL (`/{prefix}/api/v1/...` through the gateway).

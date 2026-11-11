@@ -2,7 +2,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
 {
     /// <summary>
     /// Limits of the Acutis parish form (the legacy add / edit parish form with the defects of the inventory fixed). The lengths equal the column types of
-    /// dbo.Parish and dbo.UserAccount (scripts 005, 013 and 033), not the legacy form, which allowed less than the columns (name 150, patron 75, city 25,
+    /// dbo.Parish and dbo.UserDetails (scripts 005, 013 and 033), not the legacy form, which allowed less than the columns (name 150, patron 75, city 25,
     /// e-mail 50) and forced letters only on names; the validator is authoritative and the frontend schema mirrors these values. The e-mail and password
     /// limits of the administrator are in AuthenticationLimits, the phone rules and the image signatures are shared with UserLimits, the logo size and the
     /// date tolerance with DioceseLimits.
@@ -27,7 +27,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The longest mobile or landline number (nvarchar(20)).</summary>
         public const int PhoneMaxLength = 20;
 
-        /// <summary>The longest first or last name of the administrator (dbo.UserAccount nvarchar(100)).</summary>
+        /// <summary>The longest first or last name of the administrator (dbo.UserDetails nvarchar(100)).</summary>
         public const int AdminNameMaxLength = 100;
 
         /// <summary>The longest stored logo file name (dbo.Parish.LogoFileName nvarchar(255)).</summary>

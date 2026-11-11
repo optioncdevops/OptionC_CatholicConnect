@@ -136,15 +136,15 @@ function UserForm([string]$Email, [hashtable]$Over = @{}) {
 $realAdmins = @()
 $grantedRights = $false
 try {
-    Sql "DELETE p FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserAccount u ON u.Id = p.UserId WHERE u.Email LIKE N'%$suffix'; DELETE FROM dbo.UserAccount WHERE Email LIKE N'%$suffix';" | Out-Null
+    Sql "DELETE p FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserDetails u ON u.Id = p.UserId WHERE u.Email LIKE N'%$suffix'; DELETE FROM dbo.UserDetails WHERE Email LIKE N'%$suffix';" | Out-Null
 
     # Only the two temporary administrators stay active, so "the last active Acutis Admin" can be tested; restored in the finally block.
-    $realAdmins = @(Sql "SELECT Id FROM dbo.UserAccount WHERE HasAcutisPortalAccess = 1 AND IsDeleted = 0 AND IsActive = 1 AND PrimaryRoleId = 36;" | Where-Object { $_ -match '^\d+$' })
-    if ($realAdmins.Count -gt 0) { Sql ("UPDATE dbo.UserAccount SET IsActive = 0 WHERE Id IN (" + ($realAdmins -join ',') + ");") | Out-Null }
+    $realAdmins = @(Sql "SELECT Id FROM dbo.UserDetails WHERE HasAcutisPortalAccess = 1 AND IsDeleted = 0 AND IsActive = 1 AND PrimaryRoleId = 36;" | Where-Object { $_ -match '^\d+$' })
+    if ($realAdmins.Count -gt 0) { Sql ("UPDATE dbo.UserDetails SET IsActive = 0 WHERE Id IN (" + ($realAdmins -join ',') + ");") | Out-Null }
     # Rights for the access cases: role 37 Read Only, role 38 Read/Write on User Details (feature 5); role 39 has none; marked by CreatedBy = -99999.
     Sql "INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight, CreatedBy) SELECT v.RoleId, 5, v.AccessRight, -99999 FROM (VALUES (37, 2), (38, 1)) AS v (RoleId, AccessRight) WHERE NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight m WHERE m.RoleId = v.RoleId AND m.FeatureId = 5);" | Out-Null
     $grantedRights = $true
-    Sql "INSERT INTO dbo.UserAccount (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
+    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
          (N'e2e-admin-a$suffix', '$tempHash', N'Admin', N'A', 36, 1), (N'e2e-admin-b$suffix', '$tempHash', N'Admin', N'B', 36, 1),
          (N'e2e-readonly$suffix', '$tempHash', N'Read', N'Only', 37, 1), (N'e2e-readwrite$suffix', '$tempHash', N'Read', N'Write', 38, 1),
          (N'e2e-noright$suffix', '$tempHash', N'No', N'Right', 39, 1);" | Out-Null
@@ -155,8 +155,8 @@ try {
     $tokRO = SignIn "e2e-readonly$suffix"
     $tokRW = SignIn "e2e-readwrite$suffix"
     $tokNo = SignIn "e2e-noright$suffix"
-    $idA = [int](SqlValue "SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-admin-a$suffix'")
-    $idB = [int](SqlValue "SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-admin-b$suffix'")
+    $idA = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-admin-a$suffix'")
+    $idB = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-admin-b$suffix'")
     Check 'SETUP' 'Five temporary accounts signed in (two administrators, Read Only, Read/Write, no right)' ($tokA -and $tokB -and $tokRO -and $tokRW -and $tokNo) ''
 
     # ===================== Access (API-3, closes phase 0 API-28) =====================
@@ -177,7 +177,7 @@ try {
     $noUpdate = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-norights-new$suffix" @{ id = '1' }) $null $tokNo
     Check 'API-3.2' 'A role WITHOUT the UserDetails right gets 403 on every User action (closes phase 0 API-28)' ((@($no | Where-Object { $_.Status -ne 403 }).Count -eq 0) -and $noPhoto.Status -eq 403 -and $noSave.Status -eq 403 -and $noUpdate.Status -eq 403) "list=$($no[0].Status) get=$($no[1].Status) roles=$($no[2].Status) del=$($no[3].Status) photo=$($noPhoto.Status) save=$($noSave.Status) update=$($noUpdate.Status)"
     Check 'API-3.3' 'The 403 body carries the standard permission message' ($no[0].Json.statusMessage -eq 'You Do Not Have Permission To Perform This Action.') $no[0].Json.statusMessage
-    Check 'API-3.4' 'Nothing was created by the refused SaveUser' ([int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE Email = N'e2e-norights-new$suffix'") -eq 0) ''
+    Check 'API-3.4' 'Nothing was created by the refused SaveUser' ([int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = N'e2e-norights-new$suffix'") -eq 0) ''
     $c1 = Call 'GET' 'Lookup/GetCountries' $null $tokNo
     $c2 = Call 'GET' 'Lookup/GetStates?countryId=1' $null $tokNo
     Check 'API-3.5' 'The lookups need only a signed-in user: the role without the right reads countries and states (200)' ($c1.Status -eq 200 -and $c2.Status -eq 200) "$($c1.Status) $($c2.Status)"
@@ -190,7 +190,7 @@ try {
     $roUpdate = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-admin-b$suffix" @{ id = "$idB" }) $null $tokRO
     $roDel = Call 'DELETE' "User/DeleteUser?id=$idB" $null $tokRO
     Check 'API-3.7' 'Read Only cannot write: SaveUser, UpdateUser, DeleteUser answer 403' ($roSave.Status -eq 403 -and $roUpdate.Status -eq 403 -and $roDel.Status -eq 403) "$($roSave.Status) $($roUpdate.Status) $($roDel.Status)"
-    Check 'API-3.8' 'The Read Only attempts changed nothing' ([int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE Email = N'e2e-ro-new$suffix' OR (Id = $idB AND IsDeleted = 1)") -eq 0) ''
+    Check 'API-3.8' 'The Read Only attempts changed nothing' ([int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = N'e2e-ro-new$suffix' OR (Id = $idB AND IsDeleted = 1)") -eq 0) ''
 
     # ===================== Lookups =====================
     $countries = Call 'GET' 'Lookup/GetCountries' $null $tokA
@@ -212,10 +212,10 @@ try {
     $created = CallForm 'POST' 'User/SaveUser' $form (Photo 'my holiday photo.png' (PngBytes 200) 'image/png') $tokA
     $eveId = [int]$created.Json.resultData
     Check 'API-4.1' 'SaveUser answers 201 "Saved Successfully." with the new id' ($created.Status -eq 201 -and $created.Json.statusMessage -eq 'Saved Successfully.' -and $eveId -gt 0) "status=$($created.Status) id=$eveId $($created.Json.statusMessage)"
-    $row = (Sql "SELECT CAST(IsActive AS int), HasAcutisPortalAccess, ISNULL(CAST(DioceseId AS varchar(10)), 'NULL'), CreatedBy, LEFT(PasswordHash, 3), PrimaryRoleId, Gender FROM dbo.UserAccount WHERE Id = $eveId" | Select-Object -First 1) -split '\s+'
+    $row = (Sql "SELECT CAST(IsActive AS int), HasAcutisPortalAccess, ISNULL(CAST(DioceseId AS varchar(10)), 'NULL'), CreatedBy, LEFT(PasswordHash, 3), PrimaryRoleId, Gender FROM dbo.UserDetails WHERE Id = $eveId" | Select-Object -First 1) -split '\s+'
     Check 'API-6.1' 'Status honoured on create: an Inactive user is created Inactive (the legacy ignored it)' ($row[0] -eq '0') "IsActive=$($row[0])"
     Check 'API-4.2' 'The account has the Acutis flag, no diocese, and CreatedBy is the signed-in user (a createdBy / dioceseId / flag in the form is ignored)' ($row[1] -eq '1' -and $row[2] -eq 'NULL' -and $row[3] -eq "$idA") "flag=$($row[1]) diocese=$($row[2]) createdBy=$($row[3]) (admin A = $idA)"
-    Check 'API-4.3' 'Only a PBKDF2 hash is stored (v1.), never the password' ($row[4] -eq 'v1.' -and [int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE Id = $eveId AND PasswordHash LIKE N'%$strongPassword%'") -eq 0) ''
+    Check 'API-4.3' 'Only a PBKDF2 hash is stored (v1.), never the password' ($row[4] -eq 'v1.' -and [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Id = $eveId AND PasswordHash LIKE N'%$strongPassword%'") -eq 0) ''
     $get = Call 'GET' "User/GetUser?id=$eveId" $null $tokA
     $u = $get.Json.resultData
     Check 'API-4.4' 'GetUser returns the saved values (names, gender, phones, address, state, country, zip, role, status) and hasPhoto' ($get.Status -eq 200 -and $u.firstName -eq 'Eve' -and $u.middleName -eq 'Mid' -and $u.lastName -eq 'Tester' -and $u.gender -eq 1 -and $u.homePhone -eq '(555) 100-2000' -and $u.cellPhone -eq '(555) 123-4567' -and $u.officePhone -eq '(555) 123-4568' -and $u.address1 -eq '1 Main Street' -and $u.address2 -eq 'Suite 2' -and $u.city -eq 'Springfield' -and $u.stateId -eq 5 -and $u.countryId -eq 1 -and $u.zipCode -eq '12345-6789' -and $u.roleId -eq 37 -and $u.roleName -eq 'Member Service' -and $u.isActive -eq $false -and $u.hasPhoto -eq $true -and $u.userId -eq $eveId) "status=$($get.Status)"
@@ -250,7 +250,7 @@ try {
     $needState = CallForm 'POST' 'User/SaveUser' (UserForm "e2e-needstate$suffix" @{ stateId = $null }) $null $tokA
     $wrongState = CallForm 'POST' 'User/SaveUser' (UserForm "e2e-wrongstate$suffix" @{ stateId = '54' }) $null $tokA
     Check 'API-4.11' 'A non-Acutis role, an unknown country, a missing state and a state of another country answer 422 with their messages' ($badRole.Status -eq 422 -and $badRole.Json.statusMessage -eq 'The Role Must Be An Acutis Role.' -and $badCountry.Status -eq 422 -and $badCountry.Json.statusMessage -eq 'The Selected Country Is Not Valid.' -and $needState.Status -eq 422 -and $needState.Json.statusMessage -eq 'State Is Required For The Selected Country.' -and $wrongState.Status -eq 422 -and $wrongState.Json.statusMessage -eq 'The Selected State Does Not Belong To The Country.') "$($badRole.Status) $($badCountry.Status) $($needState.Status) $($wrongState.Status)"
-    Check 'API-4.12' 'None of the refused saves created an account' ([int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE Email IN (N'e2e-badrole$suffix', N'e2e-badcountry$suffix', N'e2e-needstate$suffix', N'e2e-wrongstate$suffix')") -eq 0) ''
+    Check 'API-4.12' 'None of the refused saves created an account' ([int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email IN (N'e2e-badrole$suffix', N'e2e-badcountry$suffix', N'e2e-needstate$suffix', N'e2e-wrongstate$suffix')") -eq 0) ''
 
     # ----- validation (400) -----
     $v = @(
@@ -287,7 +287,7 @@ try {
         if ($r.Status -ne 400 -or $r.Raw -notmatch [regex]::Escape($case.m)) { $vFail += "$($case.n)=$($r.Status)" }
     }
     Check 'API-4.13' ("Validation: $($v.Count) invalid forms each answer 400 with the catalog message of the field") ($vFail.Count -eq 0) ($vFail -join '; ')
-    Check 'API-4.14' 'No invalid form created an account' ([int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE Email = N'e2e-val$suffix'") -eq 0) ''
+    Check 'API-4.14' 'No invalid form created an account' ([int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = N'e2e-val$suffix'") -eq 0) ''
     $pwdEdge = CallForm 'POST' 'User/SaveUser' (UserForm "e2e-edge$suffix" @{ firstName = ('f' * 100); lastName = ('l' * 100); middleName = ('m' * 50); address1 = ('a' * 150); address2 = ('b' * 150); city = ('c' * 50); homePhone = '+1 (555) 100-2000' }) $null $tokA
     Check 'API-4.15' 'Values exactly as long as the columns are accepted (100 / 100 / 50 / 150 / 150 / 50)' ($pwdEdge.Status -eq 201) "status=$($pwdEdge.Status) $($pwdEdge.Raw.Substring(0, [Math]::Min(120, $pwdEdge.Raw.Length)))"
     $badBody = Call 'POST' 'User/SaveUser' @{ email = 'x' } $tokA
@@ -310,19 +310,19 @@ try {
         if ($r.Status -ne 400 -or $r.Raw -notmatch [regex]::Escape($case.m)) { $pFail += "$($case.n)=$($r.Status)" }
     }
     Check 'API-7.5' ("Photo: $($ph.Count) bad files (non-image, executable renamed, wrong extension, SVG, mismatched type, empty, over 1 MB) each answer 400 with the photo message") ($pFail.Count -eq 0) ($pFail -join '; ')
-    Check 'API-7.6' 'No refused photo created an account or left a file' ([int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE Email = N'e2e-photo$suffix'") -eq 0) ''
+    Check 'API-7.6' 'No refused photo created an account or left a file' ([int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = N'e2e-photo$suffix'") -eq 0) ''
     $exact = CallForm 'POST' 'User/SaveUser' (UserForm "e2e-onemb$suffix") (Photo 'one.png' (PngBytes 1048576) 'image/png') $tokA
     Check 'API-7.7' 'A photo of exactly 1 MB is accepted' ($exact.Status -eq 201) "status=$($exact.Status)"
     $trav = CallForm 'POST' 'User/SaveUser' (UserForm "e2e-trav$suffix") (Photo '..\..\evil.png' (PngBytes 80) 'image/png') $tokA
-    $travName = SqlValue "SELECT p.PhotoFileName FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserAccount u ON u.Id = p.UserId WHERE u.Email = N'e2e-trav$suffix'"
+    $travName = SqlValue "SELECT p.PhotoFileName FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserDetails u ON u.Id = p.UserId WHERE u.Email = N'e2e-trav$suffix'"
     Check 'API-7.8' 'A client file name with a path (..\..\evil.png) is never used: the file is stored under the photo folder with a generated name' ($trav.Status -eq 201 -and $travName -match '^[0-9a-f]{32}\.png$' -and (Test-Path (Join-Path $photoFolder $travName)) -and -not (Test-Path (Join-Path $docBase '..\evil.png')) -and -not (Test-Path (Join-Path $photoFolder 'evil.png'))) "stored=$travName"
 
     # ===================== Update =====================
-    $before = (Sql "SELECT LEFT(PasswordHash, 60), CreatedBy, HasDiocesePortalAccess, HasAcutisPortalAccess, ISNULL(CAST(DioceseId AS varchar(10)), 'NULL'), IsLocked FROM dbo.UserAccount WHERE Id = $eveId" | Select-Object -First 1)
+    $before = (Sql "SELECT LEFT(PasswordHash, 60), CreatedBy, HasDiocesePortalAccess, HasAcutisPortalAccess, ISNULL(CAST(DioceseId AS varchar(10)), 'NULL'), IsLocked FROM dbo.UserDetails WHERE Id = $eveId" | Select-Object -First 1)
     $up = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-eve$suffix" @{ id = "$eveId"; firstName = 'Evelyn'; lastName = 'Changed'; gender = '0'; cellPhone = '(555) 999-8888'; roleId = '38'; isActive = 'true'; city = 'Shelbyville'; createdBy = '99999'; password = 'Ignored#1Aa'; confirmPassword = 'Ignored#1Aa' }) $null $tokA
     Check 'API-4.17' 'UpdateUser answers 200 "Updated Successfully."' ($up.Status -eq 200 -and $up.Json.statusMessage -eq 'Updated Successfully.') "status=$($up.Status) $($up.Json.statusMessage)"
-    $after = (Sql "SELECT LEFT(PasswordHash, 60), CreatedBy, HasDiocesePortalAccess, HasAcutisPortalAccess, ISNULL(CAST(DioceseId AS varchar(10)), 'NULL'), IsLocked FROM dbo.UserAccount WHERE Id = $eveId" | Select-Object -First 1)
-    $upRow = (Sql "SELECT UpdatedBy, CAST(IsActive AS int), FirstName, PrimaryRoleId FROM dbo.UserAccount WHERE Id = $eveId" | Select-Object -First 1) -split '\s+'
+    $after = (Sql "SELECT LEFT(PasswordHash, 60), CreatedBy, HasDiocesePortalAccess, HasAcutisPortalAccess, ISNULL(CAST(DioceseId AS varchar(10)), 'NULL'), IsLocked FROM dbo.UserDetails WHERE Id = $eveId" | Select-Object -First 1)
+    $upRow = (Sql "SELECT UpdatedBy, CAST(IsActive AS int), FirstName, PrimaryRoleId FROM dbo.UserDetails WHERE Id = $eveId" | Select-Object -First 1) -split '\s+'
     Check 'API-4.18' 'Update changes ONLY the form columns: password hash, creator, portal flags, diocese and lock are untouched (a password in the form is ignored); UpdatedBy is the signed-in user' ($before -eq $after -and $upRow[0] -eq "$idA" -and $upRow[1] -eq '1' -and $upRow[2] -eq 'Evelyn' -and $upRow[3] -eq '38') "before=[$before] after=[$after] updatedBy=$($upRow[0])"
     $g2 = (Call 'GET' "User/GetUser?id=$eveId" $null $tokA).Json.resultData
     Check 'API-4.19' 'The edited values are saved, the others kept, and the photo is kept when none is sent' ($g2.firstName -eq 'Evelyn' -and $g2.lastName -eq 'Changed' -and $g2.gender -eq 0 -and $g2.cellPhone -eq '(555) 999-8888' -and $g2.city -eq 'Shelbyville' -and $g2.roleId -eq 38 -and $g2.isActive -eq $true -and $g2.middleName -eq 'Mid' -and $g2.officePhone -eq '(555) 123-4568' -and $g2.hasPhoto -eq $true) ''
@@ -349,7 +349,7 @@ try {
     Check 'API-6.2' 'Update honours the Status: a user set Inactive cannot sign in any more (403)' ($deact.Status -eq 200 -and $bobIn2.Status -eq 403) "update=$($deact.Status) signin=$($bobIn2.Status)"
 
     # ===================== List (API-8) =====================
-    $total = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserAccount WHERE Email LIKE N'e2e-%$suffix' AND IsDeleted = 0 AND HasAcutisPortalAccess = 1")
+    $total = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE N'e2e-%$suffix' AND IsDeleted = 0 AND HasAcutisPortalAccess = 1")
     $p1 = Call 'GET' 'User/GetUsers?search=e2e-&pageNumber=1&pageSize=3' $null $tokA
     $p2 = Call 'GET' 'User/GetUsers?search=e2e-&pageNumber=2&pageSize=3' $null $tokA
     $ids1 = @($p1.Json.resultData.items | ForEach-Object { $_.userId }); $ids2 = @($p2.Json.resultData.items | ForEach-Object { $_.userId })
@@ -393,7 +393,7 @@ try {
     $delBob = Call 'DELETE' "User/DeleteUser?id=$bobId" $null $tokA
     $getBob = Call 'GET' "User/GetUser?id=$bobId" $null $tokA
     $delBobAgain = Call 'DELETE' "User/DeleteUser?id=$bobId" $null $tokA
-    $dbBob = (Sql "SELECT CAST(IsDeleted AS int) FROM dbo.UserAccount WHERE Id = $bobId" | Select-Object -First 1)
+    $dbBob = (Sql "SELECT CAST(IsDeleted AS int) FROM dbo.UserDetails WHERE Id = $bobId" | Select-Object -First 1)
     Check 'API-4.23' 'DeleteUser answers 200 "Deleted Successfully."; the row is soft-deleted; GetUser then answers 404' ($delBob.Status -eq 200 -and $delBob.Json.statusMessage -eq 'Deleted Successfully.' -and $dbBob -eq '1' -and $getBob.Status -eq 404) "delete=$($delBob.Status) get=$($getBob.Status) IsDeleted=$dbBob"
     Check 'API-4.24' 'Deleting a user that is already deleted (or unknown) answers 404, not success (the legacy always said success)' ($delBobAgain.Status -eq 404 -and $delBobAgain.Json.statusMessage -eq 'No Record Found.' -and (Call 'DELETE' 'User/DeleteUser?id=999999999' $null $tokA).Status -eq 404) "status=$($delBobAgain.Status)"
     $reuse = CallForm 'POST' 'User/SaveUser' (UserForm "e2e-bob$suffix") $null $tokA
@@ -408,10 +408,10 @@ try {
     $delB = Call 'DELETE' "User/DeleteUser?id=$idB" $null $tokRW
     Check 'API-5.2' 'An administrator can be deleted while another active Acutis Admin remains (A stays)' ($delB.Status -eq 200) "status=$($delB.Status)"
     $lastDel = Call 'DELETE' "User/DeleteUser?id=$idA" $null $tokRW
-    Check 'API-5.3' 'The last active Acutis Admin cannot be deleted: 409 with the guard message, nothing changed' ($lastDel.Status -eq 409 -and $lastDel.Json.statusMessage -eq 'The Last Active Acutis Administrator Cannot Be Deleted, Deactivated Or Given Another Role.' -and (SqlValue "SELECT CAST(IsDeleted AS int) FROM dbo.UserAccount WHERE Id = $idA") -eq '0') "status=$($lastDel.Status)"
+    Check 'API-5.3' 'The last active Acutis Admin cannot be deleted: 409 with the guard message, nothing changed' ($lastDel.Status -eq 409 -and $lastDel.Json.statusMessage -eq 'The Last Active Acutis Administrator Cannot Be Deleted, Deactivated Or Given Another Role.' -and (SqlValue "SELECT CAST(IsDeleted AS int) FROM dbo.UserDetails WHERE Id = $idA") -eq '0') "status=$($lastDel.Status)"
     $lastRole = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-admin-a$suffix" @{ id = "$idA"; roleId = '37' }) $null $tokRW
     $lastOff = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-admin-a$suffix" @{ id = "$idA"; roleId = '36'; isActive = 'false' }) $null $tokRW
-    Check 'API-5.4' 'The last active Acutis Admin cannot be moved to another role or deactivated (409), and stays role 36 and active' ($lastRole.Status -eq 409 -and $lastOff.Status -eq 409 -and (SqlValue "SELECT CAST(PrimaryRoleId AS varchar(5)) + '/' + CAST(IsActive AS varchar(1)) FROM dbo.UserAccount WHERE Id = $idA") -eq '36/1') "$($lastRole.Status) $($lastOff.Status)"
+    Check 'API-5.4' 'The last active Acutis Admin cannot be moved to another role or deactivated (409), and stays role 36 and active' ($lastRole.Status -eq 409 -and $lastOff.Status -eq 409 -and (SqlValue "SELECT CAST(PrimaryRoleId AS varchar(5)) + '/' + CAST(IsActive AS varchar(1)) FROM dbo.UserDetails WHERE Id = $idA") -eq '36/1') "$($lastRole.Status) $($lastOff.Status)"
     $selfEdit = CallForm 'PUT' 'User/UpdateUser' (UserForm "e2e-admin-a$suffix" @{ id = "$idA"; roleId = '36'; firstName = 'AdminEdited' }) $null $tokA
     Check 'API-5.5' 'The last administrator can still edit his own data while staying an active administrator (200)' ($selfEdit.Status -eq 200) "status=$($selfEdit.Status)"
 
@@ -419,9 +419,9 @@ try {
     $rwList = Call 'GET' 'User/GetUsers?search=e2e-' $null $tokRW
     $rwCreate = CallForm 'POST' 'User/SaveUser' (UserForm "e2e-rwmade$suffix") $null $tokRW
     $rwId = [int]$rwCreate.Json.resultData
-    $rwBy = SqlValue "SELECT CreatedBy FROM dbo.UserAccount WHERE Id = $rwId"
+    $rwBy = SqlValue "SELECT CreatedBy FROM dbo.UserDetails WHERE Id = $rwId"
     $rwDel = Call 'DELETE' "User/DeleteUser?id=$rwId" $null $tokRW
-    Check 'API-3.9' 'Read/Write can read, create (CreatedBy = that user) and delete' ($rwList.Status -eq 200 -and $rwCreate.Status -eq 201 -and $rwDel.Status -eq 200 -and $rwBy -eq (SqlValue "SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-readwrite$suffix'")) "list=$($rwList.Status) create=$($rwCreate.Status) delete=$($rwDel.Status)"
+    Check 'API-3.9' 'Read/Write can read, create (CreatedBy = that user) and delete' ($rwList.Status -eq 200 -and $rwCreate.Status -eq 201 -and $rwDel.Status -eq 200 -and $rwBy -eq (SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-readwrite$suffix'")) "list=$($rwList.Status) create=$($rwCreate.Status) delete=$($rwDel.Status)"
 
     # ===================== Messages, secrets, swagger =====================
     $msgs = @($created.Json.statusMessage, $up.Json.statusMessage, $delBob.Json.statusMessage, $dup.Json.statusMessage, $badRole.Json.statusMessage, $self.Json.statusMessage, $lastDel.Json.statusMessage, $no[0].Json.statusMessage, $notFoundUp.Json.statusMessage)
@@ -432,11 +432,11 @@ try {
     Check 'API-9.3' 'The Swagger document list answers 200' ($docs.Status -eq 200) "status=$($docs.Status)"
 }
 finally {
-    $files = @(Sql "SELECT p.PhotoFileName FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserAccount u ON u.Id = p.UserId WHERE u.Email LIKE N'%$suffix' AND p.PhotoFileName IS NOT NULL;" | Where-Object { $_ })
-    Sql "DELETE p FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserAccount u ON u.Id = p.UserId WHERE u.Email LIKE N'%$suffix'; DELETE FROM dbo.UserAccount WHERE Email LIKE N'%$suffix';" | Out-Null
+    $files = @(Sql "SELECT p.PhotoFileName FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserDetails u ON u.Id = p.UserId WHERE u.Email LIKE N'%$suffix' AND p.PhotoFileName IS NOT NULL;" | Where-Object { $_ })
+    Sql "DELETE p FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserDetails u ON u.Id = p.UserId WHERE u.Email LIKE N'%$suffix'; DELETE FROM dbo.UserDetails WHERE Email LIKE N'%$suffix';" | Out-Null
     foreach ($f in $files) { $p = Join-Path $photoFolder $f; if (Test-Path $p) { Remove-Item $p -Force } }
     if ($grantedRights) { Sql "DELETE FROM ParishAcutis.ModuleRight WHERE CreatedBy = -99999;" | Out-Null }
-    if ($realAdmins.Count -gt 0) { Sql ("UPDATE dbo.UserAccount SET IsActive = 1 WHERE Id IN (" + ($realAdmins -join ',') + ");") | Out-Null }
+    if ($realAdmins.Count -gt 0) { Sql ("UPDATE dbo.UserDetails SET IsActive = 1 WHERE Id IN (" + ($realAdmins -join ',') + ");") | Out-Null }
     $http.Dispose()
 }
 

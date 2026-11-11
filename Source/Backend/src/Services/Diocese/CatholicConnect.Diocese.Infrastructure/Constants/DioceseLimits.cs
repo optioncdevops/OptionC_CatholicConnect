@@ -1,14 +1,14 @@
 namespace CatholicConnect.Diocese.Infrastructure.Constants
 {
     /// <summary>
-    /// Field limits and formats of the sign-in forms. The lengths equal the columns of dbo.UserAccount; the password rule is the legacy
+    /// Field limits and formats of the sign-in forms. The lengths equal the columns of dbo.UserDetails; the password rule is the legacy
     /// portal's rule for a new password. The frontend validator mirrors these values. The limits of this service live in the
     /// Infrastructure project because the validators (API) and the parameter sizes of the repositories both use them, and Infrastructure
     /// is the one project both can see.
     /// </summary>
     public static class AuthenticationLimits
     {
-        /// <summary>Maximum length of an e-mail address (dbo.UserAccount.Email).</summary>
+        /// <summary>Maximum length of an e-mail address (dbo.UserDetails.Email).</summary>
         public const int EmailMaxLength = 255;
 
         /// <summary>Minimum length of a password.</summary>
@@ -85,7 +85,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
     }
 
     /// <summary>
-    /// Field limits and formats of the parish and mission parish forms; the lengths equal the columns of dbo.Parish and dbo.UserAccount.
+    /// Field limits and formats of the parish and mission parish forms; the lengths equal the columns of dbo.Parish and dbo.UserDetails.
     /// </summary>
     public static class ParishLimits
     {

@@ -7,7 +7,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Authenticati
     public class AccountBaseResult
     {
         /// <summary>
-        /// Gets or sets the account identifier (dbo.UserAccount.Id).
+        /// Gets or sets the account identifier (ParishAcutis.UserDetails.Id).
         /// </summary>
         public int UserId { get; set; }
 
@@ -27,7 +27,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Authenticati
         public string LastName { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the role of the account (dbo.Role.Id, role type 4 Acutis).
+        /// Gets or sets the role of the account (ParishAcutis.Role.Id).
         /// </summary>
         public int RoleId { get; set; }
 

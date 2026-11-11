@@ -22,7 +22,7 @@ DECLARE @AdminLastName nvarchar(100) = N'$(AdminLastName)';
 DECLARE @AdminPassword nvarchar(50) = N'$(AdminPassword)';
 DECLARE @AdminRoleId int = 1;
 
-IF EXISTS (SELECT 1 FROM dbo.UserAccount WHERE Email = @AdminEmail AND IsDeleted = 0)
+IF EXISTS (SELECT 1 FROM dbo.UserDetails WHERE Email = @AdminEmail AND IsDeleted = 0)
 BEGIN
     PRINT 'An account with this e-mail already exists: nothing was created.';
     RETURN;
@@ -41,12 +41,12 @@ INSERT INTO dbo.Diocese (Name) VALUES (@DioceseName);
 SET @DioceseId = CAST(SCOPE_IDENTITY() AS int);
 
 DECLARE @UserId int;
-INSERT INTO dbo.UserAccount (DioceseId, Email, PasswordEncrypted, FirstName, LastName, PrimaryRoleId, HasDiocesePortalAccess)
+INSERT INTO dbo.UserDetails (DioceseId, Email, PasswordEncrypted, FirstName, LastName, PrimaryRoleId, HasDiocesePortalAccess)
 VALUES (@DioceseId, @AdminEmail, @AdminPasswordEncrypted, @AdminFirstName, NULLIF(@AdminLastName, N''), @AdminRoleId, 1);
 SET @UserId = CAST(SCOPE_IDENTITY() AS int);
 
 UPDATE dbo.Diocese SET CreatedBy = @UserId WHERE Id = @DioceseId;
-UPDATE dbo.UserAccount SET CreatedBy = @UserId WHERE Id = @UserId;
+UPDATE dbo.UserDetails SET CreatedBy = @UserId WHERE Id = @UserId;
 
 INSERT INTO Diocese.ModuleRight (DioceseId, RoleId, FeatureId, AccessRight, CreatedBy)
 SELECT @DioceseId, @AdminRoleId, f.Id, 1, @UserId
