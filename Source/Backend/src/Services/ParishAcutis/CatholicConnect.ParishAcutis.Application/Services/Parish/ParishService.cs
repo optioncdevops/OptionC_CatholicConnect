@@ -283,7 +283,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                         ParishSaveStatus.InvalidState => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry),
                         ParishSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired),
                         ParishSaveStatus.InvalidClergy => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.ParishClergyInvalid),
-                        ParishSaveStatus.AdminPasswordRequired or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasClergy or ParishSaveStatus.HasUsers or ParishSaveStatus.NotFound or ParishSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        ParishSaveStatus.AdminPasswordRequired or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasClergy or ParishSaveStatus.HasUsers or ParishSaveStatus.NotFound or ParishSaveStatus.Done or ParishSaveStatus.HasFamilies => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -365,7 +365,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                         ParishSaveStatus.InvalidState => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry),
                         ParishSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired),
                         ParishSaveStatus.AdminPasswordRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.ParishAdminPasswordRequired),
-                        ParishSaveStatus.InvalidDiocese or ParishSaveStatus.InvalidClergy or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasClergy or ParishSaveStatus.HasUsers => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        ParishSaveStatus.InvalidDiocese or ParishSaveStatus.InvalidClergy or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasClergy or ParishSaveStatus.HasUsers or ParishSaveStatus.HasFamilies => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     staleFile = (ParishSaveStatus)saved.Result == ParishSaveStatus.Done ? saved.PreviousLogoFileName : logoName;
@@ -430,6 +430,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                     {
                         ParishSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         ParishSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        ParishSaveStatus.HasFamilies => (ErrorCodes.Conflict, ParishAcutisMessages.ParishHasFamilies),
                         ParishSaveStatus.HasMissionParishes => (ErrorCodes.Conflict, ParishAcutisMessages.ParishHasMissionParishes),
                         ParishSaveStatus.HasClergy => (ErrorCodes.Conflict, ParishAcutisMessages.ParishHasClergy),
                         ParishSaveStatus.HasUsers => (ErrorCodes.Conflict, ParishAcutisMessages.ParishHasUsers),

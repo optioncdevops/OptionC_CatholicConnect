@@ -1,0 +1,6 @@
+export { religiousPeopleRoutes } from './routes'
+export * from './types/ReligiousPerson.types'
+export * from './services/religiousPersonService'
+export * from './utils/religiousPersonUtils'
+export * from './utils/religiousPortal'
+export * from './validators/ReligiousPerson.validator'

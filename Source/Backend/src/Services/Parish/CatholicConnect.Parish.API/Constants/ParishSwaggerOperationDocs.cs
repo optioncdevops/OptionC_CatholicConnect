@@ -491,5 +491,368 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of DeleteNote.</summary>
             public const string DeleteNoteDescription = "Deletes (soft delete) a note of a member of the parish.";
         }
+
+        /// <summary>
+        /// Swagger text of StaffController.
+        /// </summary>
+        public static class Staff
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The staff accounts of the signed-in user's parish with their roles, contact details and photo; the roles that may be given are decided on the server.";
+
+            /// <summary>Summary of GetStaffList.</summary>
+            public const string GetStaffListSummary = "Get the staff";
+
+            /// <summary>Description of GetStaffList.</summary>
+            public const string GetStaffListDescription = "Returns one page of the live, not archived staff of the parish (server-side paging, search by the prefix of the last name, first name, code or sign-in e-mail, sort by code, name, role, createdOn or status).";
+
+            /// <summary>Summary of GetStaff.</summary>
+            public const string GetStaffSummary = "Get a staff member";
+
+            /// <summary>Description of GetStaff.</summary>
+            public const string GetStaffDescription = "Returns one staff member of the parish with the roles held; the password is never returned.";
+
+            /// <summary>Summary of GetStaffOptions.</summary>
+            public const string GetStaffOptionsSummary = "Get the staff form lists";
+
+            /// <summary>Description of GetStaffOptions.</summary>
+            public const string GetStaffOptionsDescription = "Returns the roles the signed-in user may give, the prefixes, blood groups, mission parishes, countries, states and the code setting.";
+
+            /// <summary>Summary of GetStaffPhoto.</summary>
+            public const string GetStaffPhotoSummary = "Get the photo of a staff member";
+
+            /// <summary>Description of GetStaffPhoto.</summary>
+            public const string GetStaffPhotoDescription = "Returns the photo of a staff member of the parish as an image file.";
+
+            /// <summary>Summary of GetArchivedStaff.</summary>
+            public const string GetArchivedStaffSummary = "Get the archived staff";
+
+            /// <summary>Description of GetArchivedStaff.</summary>
+            public const string GetArchivedStaffDescription = "Returns one page of the archived staff of the parish (Archive Users).";
+
+            /// <summary>Summary of SaveStaff.</summary>
+            public const string SaveStaffSummary = "Add a staff member";
+
+            /// <summary>Description of SaveStaff.</summary>
+            public const string SaveStaffDescription = "Adds a staff member with the sign-in account, the roles, the contact details and an optional PNG or JPEG photo (multipart); the code is generated when the parish generates ids.";
+
+            /// <summary>Summary of UpdateStaff.</summary>
+            public const string UpdateStaffSummary = "Update a staff member";
+
+            /// <summary>Description of UpdateStaff.</summary>
+            public const string UpdateStaffDescription = "Updates a staff member (multipart); an empty password keeps the current one, the code never changes; the own roles and status and an Admin account are protected.";
+
+            /// <summary>Summary of ArchiveStaff.</summary>
+            public const string ArchiveStaffSummary = "Archive a staff member";
+
+            /// <summary>Description of ArchiveStaff.</summary>
+            public const string ArchiveStaffDescription = "Archives a staff member of the parish; the account is switched off; the own account and an Admin account are protected.";
+
+            /// <summary>Summary of RestoreStaff.</summary>
+            public const string RestoreStaffSummary = "Restore a staff member";
+
+            /// <summary>Description of RestoreStaff.</summary>
+            public const string RestoreStaffDescription = "Restores an archived staff member of the parish and switches the account on again.";
+
+            /// <summary>Summary of DeleteStaff.</summary>
+            public const string DeleteStaffSummary = "Delete a staff member";
+
+            /// <summary>Description of DeleteStaff.</summary>
+            public const string DeleteStaffDescription = "Deletes (soft delete) a staff member of the parish with the sign-in account; the own account and an Admin account are protected.";
+        }
+
+        /// <summary>
+        /// Swagger text of StaffNoteController.
+        /// </summary>
+        public static class StaffNote
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The dated notes on a staff member of the signed-in user's parish.";
+
+            /// <summary>Summary of GetNotes.</summary>
+            public const string GetNotesSummary = "Get notes";
+
+            /// <summary>Description of GetNotes.</summary>
+            public const string GetNotesDescription = "Returns the notes of a staff member of the parish, latest first.";
+
+            /// <summary>Summary of GetNote.</summary>
+            public const string GetNoteSummary = "Get a note";
+
+            /// <summary>Description of GetNote.</summary>
+            public const string GetNoteDescription = "Returns one note of a staff member of the parish.";
+
+            /// <summary>Summary of SaveNote.</summary>
+            public const string SaveNoteSummary = "Add a note";
+
+            /// <summary>Description of SaveNote.</summary>
+            public const string SaveNoteDescription = "Adds a dated note on a staff member of the parish; the same note on the same date is refused.";
+
+            /// <summary>Summary of UpdateNote.</summary>
+            public const string UpdateNoteSummary = "Update a note";
+
+            /// <summary>Description of UpdateNote.</summary>
+            public const string UpdateNoteDescription = "Updates a note of a staff member of the parish; the staff member never changes.";
+
+            /// <summary>Summary of DeleteNote.</summary>
+            public const string DeleteNoteSummary = "Delete a note";
+
+            /// <summary>Description of DeleteNote.</summary>
+            public const string DeleteNoteDescription = "Deletes (soft delete) a note of a staff member of the parish.";
+        }
+
+        /// <summary>
+        /// Swagger text of ReligiousMenController, ReligiousWomenController and SeminariansController (the shared DPCommon religious person service).
+        /// </summary>
+        public static class ReligiousPerson
+        {
+            /// <summary>Text shown under the ReligiousMen controller name on the Swagger and Scalar pages.</summary>
+            public const string ReligiousMenControllerDescription = "The religious men of the signed-in user's parish with their sacraments, education, formation, contact details, sign-in account and photo.";
+
+            /// <summary>Text shown under the ReligiousWomen controller name on the Swagger and Scalar pages.</summary>
+            public const string ReligiousWomenControllerDescription = "The religious women of the signed-in user's parish with their sacraments, education, formation, contact details, sign-in account and photo.";
+
+            /// <summary>Text shown under the Seminarians controller name on the Swagger and Scalar pages.</summary>
+            public const string SeminariansControllerDescription = "The seminarians of the signed-in user's parish with their sacraments, education, formation, contact details, sign-in account and photo.";
+
+            /// <summary>Summary of GetPeople.</summary>
+            public const string GetPeopleSummary = "Get the people";
+
+            /// <summary>Description of GetPeople.</summary>
+            public const string GetPeopleDescription = "Returns one page of the live people of the controller's type in the signed-in user's parish (server-side paging, search by the prefix of the last name, first name or e-mail, sort by name, designation, parishName or email).";
+
+            /// <summary>Summary of GetPerson.</summary>
+            public const string GetPersonSummary = "Get a person";
+
+            /// <summary>Description of GetPerson.</summary>
+            public const string GetPersonDescription = "Returns one person of the controller's type in the signed-in user's parish with the sacraments, the education and the formation; the password is never returned.";
+
+            /// <summary>Summary of GetPersonOptions.</summary>
+            public const string GetPersonOptionsSummary = "Get the form lists";
+
+            /// <summary>Description of GetPersonOptions.</summary>
+            public const string GetPersonOptionsDescription = "Returns the prefixes, designations, blood groups, mission parishes, countries, states, education levels and programs, and formation stages of the controller's type.";
+
+            /// <summary>Summary of GetPhoto.</summary>
+            public const string GetPhotoSummary = "Get the photo";
+
+            /// <summary>Description of GetPhoto.</summary>
+            public const string GetPhotoDescription = "Returns the photo of a person of the controller's type in the signed-in user's parish as an image file.";
+
+            /// <summary>Summary of SavePerson.</summary>
+            public const string SavePersonSummary = "Add a person";
+
+            /// <summary>Description of SavePerson.</summary>
+            public const string SavePersonDescription = "Adds a person of the controller's type with the sacraments, the education, the formation and, with sign-in access, an account.";
+
+            /// <summary>Summary of UploadPhoto.</summary>
+            public const string UploadPhotoSummary = "Upload the photo";
+
+            /// <summary>Description of UploadPhoto.</summary>
+            public const string UploadPhotoDescription = "Stores the photo (PNG or JPEG, at most 1 MB) of a person of the controller's type in the signed-in user's parish, replacing the previous one.";
+
+            /// <summary>Summary of UpdatePerson.</summary>
+            public const string UpdatePersonSummary = "Update a person";
+
+            /// <summary>Description of UpdatePerson.</summary>
+            public const string UpdatePersonDescription = "Updates a person of the controller's type in the signed-in user's parish; an empty password keeps the current one.";
+
+            /// <summary>Summary of RemovePhoto.</summary>
+            public const string RemovePhotoSummary = "Remove the photo";
+
+            /// <summary>Description of RemovePhoto.</summary>
+            public const string RemovePhotoDescription = "Removes the photo of a person of the controller's type in the signed-in user's parish.";
+
+            /// <summary>Summary of DeletePerson.</summary>
+            public const string DeletePersonSummary = "Delete a person";
+
+            /// <summary>Description of DeletePerson.</summary>
+            public const string DeletePersonDescription = "Deletes (soft delete) a person of the controller's type in the signed-in user's parish with the sign-in account and the photo.";
+        }
+
+        /// <summary>
+        /// Swagger text of InstitutionController.
+        /// </summary>
+        public static class Institution
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The institutions (schools, hospitals and similar bodies) of the signed-in user's parish.";
+
+            /// <summary>Summary of GetInstitutions.</summary>
+            public const string GetInstitutionsSummary = "Get the institutions";
+
+            /// <summary>Description of GetInstitutions.</summary>
+            public const string GetInstitutionsDescription = "Returns one page of the institutions of the parish (server-side paging, search by the prefix of the name or the id, sort by code, name, managedBy, establishedOn or city).";
+
+            /// <summary>Summary of GetInstitution.</summary>
+            public const string GetInstitutionSummary = "Get an institution";
+
+            /// <summary>Description of GetInstitution.</summary>
+            public const string GetInstitutionDescription = "Returns one institution of the parish with the state and country names.";
+
+            /// <summary>Summary of GetInstitutionOptions.</summary>
+            public const string GetInstitutionOptionsSummary = "Get the institution form lists";
+
+            /// <summary>Description of GetInstitutionOptions.</summary>
+            public const string GetInstitutionOptionsDescription = "Returns the countries, states, management roles, member types and the parish's country and state.";
+
+            /// <summary>Summary of SaveInstitution.</summary>
+            public const string SaveInstitutionSummary = "Add an institution";
+
+            /// <summary>Description of SaveInstitution.</summary>
+            public const string SaveInstitutionDescription = "Adds an institution to the parish; the id and the e-mail must be free among the live institutions of the parish.";
+
+            /// <summary>Summary of UpdateInstitution.</summary>
+            public const string UpdateInstitutionSummary = "Update an institution";
+
+            /// <summary>Description of UpdateInstitution.</summary>
+            public const string UpdateInstitutionDescription = "Updates an institution of the parish.";
+
+            /// <summary>Summary of DeleteInstitution.</summary>
+            public const string DeleteInstitutionSummary = "Delete an institution";
+
+            /// <summary>Description of DeleteInstitution.</summary>
+            public const string DeleteInstitutionDescription = "Deletes (soft delete) an institution of the parish with its office bearers.";
+        }
+
+        /// <summary>
+        /// Swagger text of InstitutionMemberController.
+        /// </summary>
+        public static class InstitutionMember
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The office bearers of the institutions of the signed-in user's parish and their person picker.";
+
+            /// <summary>Summary of GetInstitutionMembers.</summary>
+            public const string GetInstitutionMembersSummary = "Get the office bearers";
+
+            /// <summary>Description of GetInstitutionMembers.</summary>
+            public const string GetInstitutionMembersDescription = "Returns the office bearers of one institution of the parish, the active first.";
+
+            /// <summary>Summary of GetInstitutionMember.</summary>
+            public const string GetInstitutionMemberSummary = "Get an office bearer";
+
+            /// <summary>Description of GetInstitutionMember.</summary>
+            public const string GetInstitutionMemberDescription = "Returns one office bearer of an institution of the parish.";
+
+            /// <summary>Summary of SearchPeople.</summary>
+            public const string SearchPeopleSummary = "Search the people";
+
+            /// <summary>Description of SearchPeople.</summary>
+            public const string SearchPeopleDescription = "Returns one page of the members, religious men or religious women of the parish, or the pastors of the diocese, searched by the prefix of the last or first name.";
+
+            /// <summary>Summary of SaveInstitutionMember.</summary>
+            public const string SaveInstitutionMemberSummary = "Add an office bearer";
+
+            /// <summary>Description of SaveInstitutionMember.</summary>
+            public const string SaveInstitutionMemberDescription = "Adds an office bearer to an institution of the parish; a person holds an office once.";
+
+            /// <summary>Summary of UpdateInstitutionMember.</summary>
+            public const string UpdateInstitutionMemberSummary = "Update an office bearer";
+
+            /// <summary>Description of UpdateInstitutionMember.</summary>
+            public const string UpdateInstitutionMemberDescription = "Updates an office bearer; the dates and the status of the same row can change.";
+
+            /// <summary>Summary of DeleteInstitutionMember.</summary>
+            public const string DeleteInstitutionMemberSummary = "Remove an office bearer";
+
+            /// <summary>Description of DeleteInstitutionMember.</summary>
+            public const string DeleteInstitutionMemberDescription = "Removes (soft delete) an office bearer; the person can be added again.";
+        }
+
+        /// <summary>
+        /// Swagger texts of StaffImportController.
+        /// </summary>
+        public static class StaffImport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The staff Excel import of the signed-in user's parish: the template, the upload checked row by row, the review, the confirm and the discard.";
+
+            /// <summary>Summary of GetStaffTemplate.</summary>
+            public const string GetStaffTemplateSummary = "Get the staff template";
+
+            /// <summary>Description of GetStaffTemplate.</summary>
+            public const string GetStaffTemplateDescription = "Returns the staff import template (.xlsx) with the drop-down lists of the parish.";
+
+            /// <summary>Summary of GetStaffImport.</summary>
+            public const string GetStaffImportSummary = "Get the pending staff upload";
+
+            /// <summary>Description of GetStaffImport.</summary>
+            public const string GetStaffImportDescription = "Returns the pending staff upload of the parish with its row and error counts, or null when nothing is pending.";
+
+            /// <summary>Summary of GetStaffImportRows.</summary>
+            public const string GetStaffImportRowsSummary = "Get the pending staff rows";
+
+            /// <summary>Description of GetStaffImportRows.</summary>
+            public const string GetStaffImportRowsDescription = "Returns one page of the pending staff rows with the message of each error (filter on errors, search by the prefix of a name or the sign-in e-mail); never the password.";
+
+            /// <summary>Summary of UploadStaffFile.</summary>
+            public const string UploadStaffFileSummary = "Upload a staff file";
+
+            /// <summary>Description of UploadStaffFile.</summary>
+            public const string UploadStaffFileDescription = "Reads the filled template (multipart, at most 5 MB, 1,000 rows) in memory and replaces the pending upload with its rows, each checked against every rule.";
+
+            /// <summary>Summary of ConfirmStaffImport.</summary>
+            public const string ConfirmStaffImportSummary = "Confirm the staff import";
+
+            /// <summary>Description of ConfirmStaffImport.</summary>
+            public const string ConfirmStaffImportDescription = "Saves the rows without an error of the reviewed pending upload as staff members (sign-in account with the Staff role) in one transaction.";
+
+            /// <summary>Summary of DiscardStaffImport.</summary>
+            public const string DiscardStaffImportSummary = "Discard the staff upload";
+
+            /// <summary>Description of DiscardStaffImport.</summary>
+            public const string DiscardStaffImportDescription = "Removes the pending staff upload of the parish.";
+        }
+
+        /// <summary>
+        /// Swagger texts of FamilyImportController.
+        /// </summary>
+        public static class FamilyImport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The families and members Excel import of the signed-in user's parish: the template, the upload checked row by row, the review, the confirm and the discard.";
+
+            /// <summary>Summary of GetFamilyTemplate.</summary>
+            public const string GetFamilyTemplateSummary = "Get the families template";
+
+            /// <summary>Description of GetFamilyTemplate.</summary>
+            public const string GetFamilyTemplateDescription = "Returns the families and members import template (.xlsx, a Families and a Members sheet) with the drop-down lists of the parish.";
+
+            /// <summary>Summary of GetFamilyImport.</summary>
+            public const string GetFamilyImportSummary = "Get the pending families upload";
+
+            /// <summary>Description of GetFamilyImport.</summary>
+            public const string GetFamilyImportDescription = "Returns the pending families and members upload of the parish with the family and member counts and their error counts, or null.";
+
+            /// <summary>Summary of GetFamilyImportRows.</summary>
+            public const string GetFamilyImportRowsSummary = "Get the pending family rows";
+
+            /// <summary>Description of GetFamilyImportRows.</summary>
+            public const string GetFamilyImportRowsDescription = "Returns one page of the pending family rows with the message of each error (filter on errors, search by the prefix of the name or the family ref).";
+
+            /// <summary>Summary of GetMemberImportRows.</summary>
+            public const string GetMemberImportRowsSummary = "Get the pending member rows";
+
+            /// <summary>Description of GetMemberImportRows.</summary>
+            public const string GetMemberImportRowsDescription = "Returns one page of the pending member rows with the message of each error (filter on errors, search by the prefix of a name or the family ref); never the password.";
+
+            /// <summary>Summary of UploadFamilyFile.</summary>
+            public const string UploadFamilyFileSummary = "Upload a families file";
+
+            /// <summary>Description of UploadFamilyFile.</summary>
+            public const string UploadFamilyFileDescription = "Reads the filled template (multipart, at most 5 MB, 2,000 families, 10,000 members) in memory and replaces the pending upload with its rows, each checked; a family is imported whole or not at all.";
+
+            /// <summary>Summary of ConfirmFamilyImport.</summary>
+            public const string ConfirmFamilyImportSummary = "Confirm the families import";
+
+            /// <summary>Description of ConfirmFamilyImport.</summary>
+            public const string ConfirmFamilyImportDescription = "Saves the families without an error of the reviewed pending upload with their members in one transaction.";
+
+            /// <summary>Summary of DiscardFamilyImport.</summary>
+            public const string DiscardFamilyImportSummary = "Discard the families upload";
+
+            /// <summary>Description of DiscardFamilyImport.</summary>
+            public const string DiscardFamilyImportDescription = "Removes the pending families and members upload of the parish.";
+        }
     }
 }

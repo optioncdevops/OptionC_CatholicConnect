@@ -120,5 +120,65 @@ namespace CatholicConnect.Parish.Infrastructure
         /// Parameters: @ActionId, @ParishId, @MemberId, @Id, @NoteDate, @Title, @Notes, @CreatedBy, @UpdatedBy.
         /// </summary>
         public const string MemberNoteManage = "Parish.usp_MemberNote_Manage";
+
+        /// <summary>
+        /// Staff operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update returning the previous photo file name, 3 delete returning the photo
+        /// file name, 4 get by id with the role ids, 5 get list, 6 options with the roles the caller may give, 7 archive, 8 restore, 9 archived list, 10 photo file name).
+        /// Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id, @Code, the profile columns, @PrimaryRoleId, @Roles (table type <see cref="IdType"/>), @Mobile, @Email,
+        /// the mailing and physical address columns, @LoginEmail, @Password, @IsActive, @IsLocked, @PhotoFileName, @RemovePhoto, @CreatedBy, @UpdatedBy, @PageNumber,
+        /// @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string StaffManage = "Parish.usp_Staff_Manage";
+
+        /// <summary>
+        /// Staff note operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 the notes of a staff member).
+        /// Parameters: @ActionId, @ParishId, @StaffId, @Id, @NoteDate, @Title, @Notes, @CreatedBy, @UpdatedBy.
+        /// </summary>
+        public const string StaffNoteManage = "Parish.usp_StaffNote_Manage";
+
+        /// <summary>
+        /// Institution operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update, 3 delete with the office bearers, 4 get by id, 5 get list,
+        /// 6 options: countries, states, management roles, person types, the parish's country and state).
+        /// Parameters: @ActionId, @ParishId, @Id, @Code, @Name, @IsManagedByParish, @StartedOn, @EstablishedOn, @Motto, @Vision, @Mission, the place columns, @Notes,
+        /// @CreatedBy, @UpdatedBy, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string InstitutionManage = "Parish.usp_Institution_Manage";
+
+        /// <summary>
+        /// Institution office bearer operations of the signed-in user's parish selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 the office bearers of an
+        /// institution). Parameters: @ActionId, @ParishId, @InstitutionId, @Id, @PersonType, @PersonId, @ManagementRoleId, @DateFrom, @DateTo, @IsActive, @CreatedBy, @UpdatedBy.
+        /// </summary>
+        public const string InstitutionMemberManage = "Parish.usp_InstitutionMember_Manage";
+
+        /// <summary>
+        /// One page of the people of one type the signed-in user's parish may choose (10 members, 8 and 9 religious people of the parish, 6 pastors of the diocese),
+        /// searched by the prefix of the last or first name, then the count. Parameters: @ParishId, @PersonType, @Search, @PageNumber, @PageSize.
+        /// </summary>
+        public const string PersonSearch = "Parish.usp_Person_Search";
+
+        /// <summary>
+        /// The staff Excel import of the signed-in user's parish selected by @ActionId (1 stage the rows of an upload and check them, answering the summary; 2 confirm
+        /// the pending upload; 3 discard it; 4 the summary of the pending upload; 5 one page of its rows; 6 the lists of the template).
+        /// Parameters: @ActionId, @ParishId, @UserId, @BatchId, @FileName, @Rows (table type <see cref="StaffImportRowType"/>), @HasErrors, @PageNumber, @PageSize,
+        /// @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string StaffImportManage = "Parish.usp_StaffImport_Manage";
+
+        /// <summary>The table type of the @Rows parameter of <see cref="StaffImportManage"/>: one row of the Staff sheet, every cell as text (RowNo, the columns, Password).</summary>
+        public const string StaffImportRowType = "Parish.StaffImportRowType";
+
+        /// <summary>
+        /// The families and members Excel import of the signed-in user's parish selected by @ActionId (1 stage, 2 confirm, 3 discard, 4 summary, 5 one page of the
+        /// family rows, 6 the lists of the template, 7 one page of the member rows).
+        /// Parameters: @ActionId, @ParishId, @UserId, @BatchId, @FileName, @Families (table type <see cref="FamilyImportFamilyType"/>), @Members (table type
+        /// <see cref="FamilyImportMemberType"/>), @HasErrors, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string FamilyImportManage = "Parish.usp_FamilyImport_Manage";
+
+        /// <summary>The table type of the @Families parameter of <see cref="FamilyImportManage"/>: one row of the Families sheet, every cell as text.</summary>
+        public const string FamilyImportFamilyType = "Parish.FamilyImportFamilyType";
+
+        /// <summary>The table type of the @Members parameter of <see cref="FamilyImportManage"/>: one row of the Members sheet, every cell as text.</summary>
+        public const string FamilyImportMemberType = "Parish.FamilyImportMemberType";
     }
 }

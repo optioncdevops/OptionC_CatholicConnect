@@ -496,6 +496,118 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the StaffController procedure (Parish.usp_Staff_Manage) that no other controller uses; the person columns it shares with the member form are
+        /// those of <see cref="Member"/>, the address columns those of <see cref="Common"/> and <see cref="Profile"/>.
+        /// </summary>
+        public static class Staff
+        {
+            /// <summary>The primary role of the staff member (dbo.Role.Id).</summary>
+            public const string PrimaryRoleId = "@PrimaryRoleId";
+
+            /// <summary>Every role of the staff member (table type Parish.IdType).</summary>
+            public const string Roles = "@Roles";
+
+            /// <summary>1 when the account is locked out.</summary>
+            public const string IsLocked = "@IsLocked";
+        }
+
+        /// <summary>
+        /// Parameters of the StaffNoteController procedure (Parish.usp_StaffNote_Manage).
+        /// </summary>
+        public static class StaffNote
+        {
+            /// <summary>The staff member the note belongs to (Parish.Staff.UserId).</summary>
+            public const string StaffId = "@StaffId";
+
+            /// <summary>The date of the note.</summary>
+            public const string NoteDate = "@NoteDate";
+
+            /// <summary>The title of the note (nvarchar(100)), or NULL.</summary>
+            public const string Title = "@Title";
+        }
+
+        /// <summary>
+        /// Parameters of the InstitutionController procedure (Parish.usp_Institution_Manage); the place columns are those of <see cref="Common"/>.
+        /// </summary>
+        public static class Institution
+        {
+            /// <summary>1 when the parish manages the institution.</summary>
+            public const string IsManagedByParish = "@IsManagedByParish";
+
+            /// <summary>The motto (nvarchar(200)), or NULL.</summary>
+            public const string Motto = "@Motto";
+
+            /// <summary>The vision (nvarchar(500)), or NULL.</summary>
+            public const string Vision = "@Vision";
+
+            /// <summary>The mission (nvarchar(500)), or NULL.</summary>
+            public const string Mission = "@Mission";
+        }
+
+        /// <summary>
+        /// Parameters of the InstitutionMemberController procedures (Parish.usp_InstitutionMember_Manage, Parish.usp_Person_Search).
+        /// </summary>
+        public static class InstitutionMember
+        {
+            /// <summary>The institution of the office bearer (Parish.Institution.Id).</summary>
+            public const string InstitutionId = "@InstitutionId";
+
+            /// <summary>The kind of person: 6 pastor, 8 religious man, 9 religious woman, 10 member.</summary>
+            public const string PersonType = "@PersonType";
+
+            /// <summary>The person of the kind (Parish.Member.Id, dbo.UserDetails.Id or dbo.ReligiousPerson.Id).</summary>
+            public const string PersonId = "@PersonId";
+
+            /// <summary>The office held (dbo.ManagementRole.Id).</summary>
+            public const string ManagementRoleId = "@ManagementRoleId";
+
+            /// <summary>The first day of the office.</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day of the office, or NULL.</summary>
+            public const string DateTo = "@DateTo";
+        }
+
+        /// <summary>
+        /// Parameters of the StaffImportController procedure (Parish.usp_StaffImport_Manage).
+        /// </summary>
+        public static class StaffImport
+        {
+            /// <summary>The pending upload a confirm saves (Parish.ImportBatch.Id).</summary>
+            public const string BatchId = "@BatchId";
+
+            /// <summary>The name of the uploaded file (nvarchar(255)).</summary>
+            public const string FileName = "@FileName";
+
+            /// <summary>The rows of the Staff sheet (table type Parish.StaffImportRowType).</summary>
+            public const string Rows = "@Rows";
+
+            /// <summary>NULL for every pending row, 1 for the rows with an error, 0 for the rows without.</summary>
+            public const string HasErrors = "@HasErrors";
+        }
+
+        /// <summary>
+        /// Parameters of the FamilyImportController procedure (Parish.usp_FamilyImport_Manage).
+        /// </summary>
+        public static class FamilyImport
+        {
+            /// <summary>The pending upload a confirm saves (Parish.ImportBatch.Id).</summary>
+            public const string BatchId = "@BatchId";
+
+            /// <summary>The name of the uploaded file (nvarchar(255)).</summary>
+            public const string FileName = "@FileName";
+
+            /// <summary>The rows of the Families sheet (table type Parish.FamilyImportFamilyType).</summary>
+            public const string Families = "@Families";
+
+            /// <summary>The rows of the Members sheet (table type Parish.FamilyImportMemberType).</summary>
+            public const string Members = "@Members";
+
+            /// <summary>NULL for every pending row, 1 for the rows with an error, 0 for the rows without.</summary>
+            public const string HasErrors = "@HasErrors";
+        }
+
+        /// <summary>
         /// Parameters of the ParishController procedures that no other controller uses; constants are added per feature.
         /// </summary>
         public static class Parish

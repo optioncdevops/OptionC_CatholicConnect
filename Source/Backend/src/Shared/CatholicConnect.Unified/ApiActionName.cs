@@ -222,6 +222,33 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a mission parish (MissionParishController).</summary>
             public const string DeleteMissionParish = nameof(DeleteMissionParish);
+
+            /// <summary>Returns one page of the religious men, religious women or seminarians (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPeople = nameof(GetPeople);
+
+            /// <summary>Returns one religious person with the sacraments, education and formation (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPerson = nameof(GetPerson);
+
+            /// <summary>Returns the lists of the religious person form (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPersonOptions = nameof(GetPersonOptions);
+
+            /// <summary>Adds a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string SavePerson = nameof(SavePerson);
+
+            /// <summary>Updates a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string UpdatePerson = nameof(UpdatePerson);
+
+            /// <summary>Deletes a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string DeletePerson = nameof(DeletePerson);
+
+            /// <summary>Returns the photo of a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPhoto = nameof(GetPhoto);
+
+            /// <summary>Uploads the photo of a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string UploadPhoto = nameof(UploadPhoto);
+
+            /// <summary>Removes the photo of a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string RemovePhoto = nameof(RemovePhoto);
         }
 
         /// <summary>
@@ -289,16 +316,16 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the countries and states of the Contact Details dialog (ProfileController).</summary>
             public const string GetProfileOptions = nameof(GetProfileOptions);
 
-            /// <summary>Returns the photo of the signed-in user (ProfileController).</summary>
+            /// <summary>Returns the photo of the signed-in user or of a religious person (ProfileController; ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string GetPhoto = nameof(GetPhoto);
 
-            /// <summary>Uploads the photo of the signed-in user (ProfileController).</summary>
+            /// <summary>Uploads the photo of the signed-in user or of a religious person (ProfileController; ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string UploadPhoto = nameof(UploadPhoto);
 
             /// <summary>Saves the contact details of the signed-in user (ProfileController).</summary>
             public const string UpdateContact = nameof(UpdateContact);
 
-            /// <summary>Removes the photo of the signed-in user (ProfileController).</summary>
+            /// <summary>Removes the photo of the signed-in user or of a religious person (ProfileController; ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string RemovePhoto = nameof(RemovePhoto);
 
             /// <summary>Returns the diocese of the parish (ChurchProfileController).</summary>
@@ -400,20 +427,143 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one page of the archived members of the parish (MemberController).</summary>
             public const string GetArchivedMembers = nameof(GetArchivedMembers);
 
-            /// <summary>Returns the notes of a member (MemberNoteController).</summary>
+            /// <summary>Returns the notes of a member or a staff member (MemberNoteController, StaffNoteController).</summary>
             public const string GetNotes = nameof(GetNotes);
 
-            /// <summary>Returns one note of a member (MemberNoteController).</summary>
+            /// <summary>Returns one note of a member or a staff member (MemberNoteController, StaffNoteController).</summary>
             public const string GetNote = nameof(GetNote);
 
-            /// <summary>Adds a note on a member (MemberNoteController).</summary>
+            /// <summary>Adds a note on a member or a staff member (MemberNoteController, StaffNoteController).</summary>
             public const string SaveNote = nameof(SaveNote);
 
-            /// <summary>Updates a note of a member (MemberNoteController).</summary>
+            /// <summary>Updates a note of a member or a staff member (MemberNoteController, StaffNoteController).</summary>
             public const string UpdateNote = nameof(UpdateNote);
 
-            /// <summary>Deletes a note of a member (MemberNoteController).</summary>
+            /// <summary>Deletes a note of a member or a staff member (MemberNoteController, StaffNoteController).</summary>
             public const string DeleteNote = nameof(DeleteNote);
+
+            /// <summary>Returns one page of the staff of the parish (StaffController).</summary>
+            public const string GetStaffList = nameof(GetStaffList);
+
+            /// <summary>Returns one staff member with the roles held (StaffController).</summary>
+            public const string GetStaff = nameof(GetStaff);
+
+            /// <summary>Returns the lists of the staff form (StaffController).</summary>
+            public const string GetStaffOptions = nameof(GetStaffOptions);
+
+            /// <summary>Returns the photo of a staff member as an image file (StaffController).</summary>
+            public const string GetStaffPhoto = nameof(GetStaffPhoto);
+
+            /// <summary>Returns one page of the archived staff of the parish (StaffController).</summary>
+            public const string GetArchivedStaff = nameof(GetArchivedStaff);
+
+            /// <summary>Adds a staff member (StaffController, multipart).</summary>
+            public const string SaveStaff = nameof(SaveStaff);
+
+            /// <summary>Updates a staff member (StaffController, multipart).</summary>
+            public const string UpdateStaff = nameof(UpdateStaff);
+
+            /// <summary>Archives a staff member (StaffController).</summary>
+            public const string ArchiveStaff = nameof(ArchiveStaff);
+
+            /// <summary>Restores an archived staff member (StaffController).</summary>
+            public const string RestoreStaff = nameof(RestoreStaff);
+
+            /// <summary>Deletes a staff member (StaffController).</summary>
+            public const string DeleteStaff = nameof(DeleteStaff);
+
+            /// <summary>Returns one page of the religious men, religious women or seminarians (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPeople = nameof(GetPeople);
+
+            /// <summary>Returns one religious person with the sacraments, education and formation (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPerson = nameof(GetPerson);
+
+            /// <summary>Returns the lists of the religious person form (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPersonOptions = nameof(GetPersonOptions);
+
+            /// <summary>Adds a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string SavePerson = nameof(SavePerson);
+
+            /// <summary>Updates a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string UpdatePerson = nameof(UpdatePerson);
+
+            /// <summary>Deletes a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string DeletePerson = nameof(DeletePerson);
+
+            /// <summary>Returns one page of the institutions of the parish (server-side paging, search by the prefix of the name or the id, sort by code, name, managedBy, establishedOn or city) (InstitutionController).</summary>
+            public const string GetInstitutions = nameof(GetInstitutions);
+
+            /// <summary>Returns one institution of the parish with the state and country names (InstitutionController).</summary>
+            public const string GetInstitution = nameof(GetInstitution);
+
+            /// <summary>Returns the countries, states, management roles, member types and the parish's country and state (InstitutionController).</summary>
+            public const string GetInstitutionOptions = nameof(GetInstitutionOptions);
+
+            /// <summary>Adds an institution to the parish; the id and the e-mail must be free among the live institutions of the parish (InstitutionController).</summary>
+            public const string SaveInstitution = nameof(SaveInstitution);
+
+            /// <summary>Updates an institution of the parish (InstitutionController).</summary>
+            public const string UpdateInstitution = nameof(UpdateInstitution);
+
+            /// <summary>Deletes (soft delete) an institution of the parish with its office bearers (InstitutionController).</summary>
+            public const string DeleteInstitution = nameof(DeleteInstitution);
+
+            /// <summary>Returns the office bearers of one institution of the parish (InstitutionMemberController).</summary>
+            public const string GetInstitutionMembers = nameof(GetInstitutionMembers);
+
+            /// <summary>Returns one office bearer of an institution of the parish (InstitutionMemberController).</summary>
+            public const string GetInstitutionMember = nameof(GetInstitutionMember);
+
+            /// <summary>Returns one page of the members (InstitutionMemberController).</summary>
+            public const string SearchPeople = nameof(SearchPeople);
+
+            /// <summary>Adds an office bearer to an institution of the parish (InstitutionMemberController).</summary>
+            public const string SaveInstitutionMember = nameof(SaveInstitutionMember);
+
+            /// <summary>Updates an office bearer (InstitutionMemberController).</summary>
+            public const string UpdateInstitutionMember = nameof(UpdateInstitutionMember);
+
+            /// <summary>Removes (soft delete) an office bearer (InstitutionMemberController).</summary>
+            public const string DeleteInstitutionMember = nameof(DeleteInstitutionMember);
+
+            /// <summary>Returns the staff import template (.xlsx) with the drop-down lists of the parish (StaffImportController).</summary>
+            public const string GetStaffTemplate = nameof(GetStaffTemplate);
+
+            /// <summary>Returns the pending staff upload of the parish with its counts, or null (StaffImportController).</summary>
+            public const string GetStaffImport = nameof(GetStaffImport);
+
+            /// <summary>Returns one page of the pending staff rows with their errors (filter on errors, search, paging) (StaffImportController).</summary>
+            public const string GetStaffImportRows = nameof(GetStaffImportRows);
+
+            /// <summary>Reads an uploaded staff file and replaces the pending upload with its checked rows (StaffImportController).</summary>
+            public const string UploadStaffFile = nameof(UploadStaffFile);
+
+            /// <summary>Saves the staff rows without an error of the pending upload (StaffImportController).</summary>
+            public const string ConfirmStaffImport = nameof(ConfirmStaffImport);
+
+            /// <summary>Removes the pending staff upload (StaffImportController).</summary>
+            public const string DiscardStaffImport = nameof(DiscardStaffImport);
+
+            /// <summary>Returns the families and members import template (.xlsx) with the drop-down lists of the parish (FamilyImportController).</summary>
+            public const string GetFamilyTemplate = nameof(GetFamilyTemplate);
+
+            /// <summary>Returns the pending families and members upload of the parish with its counts, or null (FamilyImportController).</summary>
+            public const string GetFamilyImport = nameof(GetFamilyImport);
+
+            /// <summary>Returns one page of the pending family rows with their errors (FamilyImportController).</summary>
+            public const string GetFamilyImportRows = nameof(GetFamilyImportRows);
+
+            /// <summary>Returns one page of the pending member rows with their errors (FamilyImportController).</summary>
+            public const string GetMemberImportRows = nameof(GetMemberImportRows);
+
+            /// <summary>Reads an uploaded families and members file and replaces the pending upload with its checked rows (FamilyImportController).</summary>
+            public const string UploadFamilyFile = nameof(UploadFamilyFile);
+
+            /// <summary>Saves the families without an error of the pending upload with their members (FamilyImportController).</summary>
+            public const string ConfirmFamilyImport = nameof(ConfirmFamilyImport);
+
+            /// <summary>Removes the pending families and members upload (FamilyImportController).</summary>
+            public const string DiscardFamilyImport = nameof(DiscardFamilyImport);
         }
 
         /// <summary>

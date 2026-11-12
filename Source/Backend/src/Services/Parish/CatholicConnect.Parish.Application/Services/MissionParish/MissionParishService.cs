@@ -170,7 +170,7 @@ namespace CatholicConnect.Parish.Application.Services.MissionParish
                         MissionParishSaveStatus.ParishInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.MainParishInvalid),
                         MissionParishSaveStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, ParishMessages.StateNotInCountry),
                         MissionParishSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishMessages.StateRequired),
-                        MissionParishSaveStatus.InUse or MissionParishSaveStatus.NotFound or MissionParishSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        MissionParishSaveStatus.InUse or MissionParishSaveStatus.NotFound or MissionParishSaveStatus.Done or MissionParishSaveStatus.HasFamilies => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -224,7 +224,7 @@ namespace CatholicConnect.Parish.Application.Services.MissionParish
                         MissionParishSaveStatus.EmailExists => (ErrorCodes.Conflict, ParishMessages.ParishEmailExists),
                         MissionParishSaveStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, ParishMessages.StateNotInCountry),
                         MissionParishSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishMessages.StateRequired),
-                        MissionParishSaveStatus.CodeExists or MissionParishSaveStatus.CodeRequired or MissionParishSaveStatus.ParishInvalid or MissionParishSaveStatus.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        MissionParishSaveStatus.CodeExists or MissionParishSaveStatus.CodeRequired or MissionParishSaveStatus.ParishInvalid or MissionParishSaveStatus.InUse or MissionParishSaveStatus.HasFamilies => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -273,6 +273,7 @@ namespace CatholicConnect.Parish.Application.Services.MissionParish
                     {
                         MissionParishSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         MissionParishSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        MissionParishSaveStatus.HasFamilies => (ErrorCodes.Conflict, ParishMessages.MissionParishHasFamilies),
                         MissionParishSaveStatus.InUse => (ErrorCodes.Conflict, ParishMessages.MissionParishInUse),
                         MissionParishSaveStatus.CodeExists or MissionParishSaveStatus.EmailExists or MissionParishSaveStatus.StateRequired or MissionParishSaveStatus.StateNotInCountry or MissionParishSaveStatus.ParishInvalid or MissionParishSaveStatus.CodeRequired => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)

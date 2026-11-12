@@ -294,6 +294,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Users are attached to the mission parish.</summary>
         public const string MissionParishInUse = "This Mission Parish Has Users And Cannot Be Deleted.";
 
+        /// <summary>Live families point at the mission parish.</summary>
+        public const string MissionParishHasFamilies = "This Mission Parish Has Families And Cannot Be Deleted.";
+
         /// <summary>The family name of the family form is empty.</summary>
         public const string FamilyNameRequired = "Family Name Is Required.";
 
@@ -420,6 +423,33 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A member was restored from the archive.</summary>
         public const string RestoredSuccessfully = "Restored Successfully.";
 
+        /// <summary>A staff save is refused: the staff code is used by another staff member of the parish.</summary>
+        public const string StaffCodeExists = "A Staff Member With This Id Already Exists.";
+
+        /// <summary>A staff save is refused: the parish types its ids and none was given.</summary>
+        public const string StaffCodeRequired = "Staff Id Is Required.";
+
+        /// <summary>The staff code of the add form is longer than the column.</summary>
+        public const string StaffCodeTooLong = "Staff Id Must Be 20 Characters Or Fewer.";
+
+        /// <summary>A staff save is refused: a role is not one the signed-in user may give (decision P24).</summary>
+        public const string StaffRoleNotAllowed = "One Or More Of The Selected Roles Cannot Be Given.";
+
+        /// <summary>A staff change is refused: the signed-in user's own roles or status cannot change, and the own account cannot be deleted or archived.</summary>
+        public const string StaffOwnAccount = "You Cannot Change The Roles Or Status Of Your Own Account, Or Delete Or Archive It.";
+
+        /// <summary>A staff change is refused: an Admin account is changed by a user who is not Admin.</summary>
+        public const string StaffAdminProtected = "Only An Administrator Can Change An Administrator Account.";
+
+        /// <summary>The primary role of the staff form is empty.</summary>
+        public const string PrimaryRoleRequired = "Primary Role Is Required.";
+
+        /// <summary>The staff form lists too many roles.</summary>
+        public const string StaffTooManyRoles = "Select At Most 20 Roles.";
+
+        /// <summary>A staff note is refused: the staff member is not one of the parish.</summary>
+        public const string StaffInvalid = "The Selected Staff Member Is Not Valid.";
+
         /// <summary>A name in the sacrament details is longer than the column.</summary>
         public const string SacramentNameTooLong = "A Name In The Sacrament Details Must Be 50 Characters Or Fewer.";
 
@@ -476,6 +506,165 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The same note already exists on the same date.</summary>
         public const string NoteDuplicate = "The Same Note Already Exists On This Date.";
+
+        /// <summary>The institution code is empty.</summary>
+        public const string InstitutionCodeRequired = "Institution Id Is Required.";
+
+        /// <summary>The institution code is longer than its column.</summary>
+        public const string InstitutionCodeTooLong = "Institution Id Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The institution name is empty.</summary>
+        public const string InstitutionNameRequired = "Institution Name Is Required.";
+
+        /// <summary>The institution name is longer than its column.</summary>
+        public const string InstitutionNameTooLong = "Institution Name Must Be 200 Characters Or Fewer.";
+
+        /// <summary>The motto is longer than its column.</summary>
+        public const string MottoTooLong = "Motto Must Be 200 Characters Or Fewer.";
+
+        /// <summary>The vision is longer than its column.</summary>
+        public const string VisionTooLong = "Vision Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The mission is longer than its column.</summary>
+        public const string MissionTooLong = "Mission Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The additional notes are longer than the validator allows.</summary>
+        public const string InstitutionNotesTooLong = "Additional Notes Must Be 4000 Characters Or Fewer.";
+
+        /// <summary>The institution code is used by another live institution of the parish.</summary>
+        public const string InstitutionCodeExists = "An Institution With This Id Already Exists.";
+
+        /// <summary>The institution e-mail is used by another live institution of the parish.</summary>
+        public const string InstitutionEmailExists = "An Institution With This Email Already Exists.";
+
+        /// <summary>The institution identifier is missing or not of the parish.</summary>
+        public const string InstitutionInvalid = "The Selected Institution Is Not Valid.";
+
+        /// <summary>The office bearer identifier is missing.</summary>
+        public const string InstitutionMemberInvalid = "The Selected Office Bearer Is Not Valid.";
+
+        /// <summary>The member type is not one of pastor, religious man, religious woman or member.</summary>
+        public const string PersonTypeInvalid = "The Selected Member Type Is Not Valid.";
+
+        /// <summary>No person was chosen.</summary>
+        public const string PersonRequired = "Member Is Required.";
+
+        /// <summary>The person is not of the member type in the parish (a pastor: in the diocese).</summary>
+        public const string InstitutionPersonInvalid = "The Selected Member Is Not Valid For The Member Type.";
+
+        /// <summary>No office was chosen.</summary>
+        public const string ManagementRoleRequired = "Role Is Required.";
+
+        /// <summary>The office is not an active management role.</summary>
+        public const string ManagementRoleInvalid = "The Selected Role Is Not Valid.";
+
+        /// <summary>Date From is empty.</summary>
+        public const string DateFromRequired = "Date From Is Required.";
+
+        /// <summary>Date From is in the future.</summary>
+        public const string DateFromInFuture = "Date From Cannot Be In The Future.";
+
+        /// <summary>Date To is in the future.</summary>
+        public const string DateToInFuture = "Date To Cannot Be In The Future.";
+
+        /// <summary>Date To is before Date From.</summary>
+        public const string DateToBeforeDateFrom = "Date To Cannot Be Before Date From.";
+
+        /// <summary>Date From is before the establishment date of the institution.</summary>
+        public const string DateFromBeforeEstablishment = "Date From Cannot Be Before The Establishment Date Of The Institution.";
+
+        /// <summary>The person already holds this office in the institution (the legacy text).</summary>
+        public const string InstitutionRoleTaken = "Member Already Assigned To This Role.";
+
+        /// <summary>An import upload without a file.</summary>
+        public const string ImportFileRequired = "An Excel File Is Required.";
+
+        /// <summary>An import upload above ImportLimits.FileMaxBytes.</summary>
+        public const string ImportFileTooLarge = "The File Must Be 5 MB Or Smaller.";
+
+        /// <summary>An import upload that is not an .xlsx workbook by its extension or its signature.</summary>
+        public const string ImportFileInvalidType = "The File Must Be An Excel Workbook (.xlsx).";
+
+        /// <summary>An import upload whose file name is longer than ImportLimits.FileNameMaxLength.</summary>
+        public const string ImportFileNameTooLong = "The File Name Must Be 255 Characters Or Fewer.";
+
+        /// <summary>An import upload that cannot be opened as a workbook.</summary>
+        public const string ImportFileUnreadable = "The File Is Not A Valid Excel Workbook.";
+
+        /// <summary>An import upload with a sheet of the template missing or its headers changed.</summary>
+        public const string ImportTemplateMismatch = "The File Does Not Match The Template. Download The Template And Fill It In.";
+
+        /// <summary>An import upload without a filled row.</summary>
+        public const string ImportNoRows = "The File Has No Rows To Import.";
+
+        /// <summary>A staff upload above ImportLimits.StaffMaxRows.</summary>
+        public const string ImportTooManyStaffRows = "An Upload Can Have At Most 1,000 Staff Rows.";
+
+        /// <summary>A families upload above ImportLimits.FamilyMaxRows.</summary>
+        public const string ImportTooManyFamilyRows = "An Upload Can Have At Most 2,000 Families.";
+
+        /// <summary>A families upload above ImportLimits.MemberMaxRows.</summary>
+        public const string ImportTooManyMemberRows = "An Upload Can Have At Most 10,000 Members.";
+
+        /// <summary>An upload staged and checked.</summary>
+        public const string ImportUploaded = "Uploaded Successfully.";
+
+        /// <summary>The rows without an error of an upload saved.</summary>
+        public const string ImportConfirmed = "Imported Successfully.";
+
+        /// <summary>A confirm of a batch that is no longer the pending upload.</summary>
+        public const string ImportNotPending = "This Upload Was Replaced Or Removed. Review The Latest Upload.";
+
+        /// <summary>A confirm of an upload in which every row has an error.</summary>
+        public const string ImportNothingValid = "Every Row Has An Error. Correct The File And Upload It Again.";
+
+        /// <summary>A confirm without a valid upload identifier.</summary>
+        public const string ImportBatchInvalid = "The Upload Is Not Valid.";
+
+        /// <summary>An import row whose prefix is not in the list.</summary>
+        public const string ImportPrefixUnknown = "Prefix Is Not In The List.";
+
+        /// <summary>An import row whose gender is empty or not Male or Female.</summary>
+        public const string ImportGenderInvalid = "Gender Must Be Male Or Female.";
+
+        /// <summary>An import row whose date of birth is not a yyyy-MM-dd date.</summary>
+        public const string ImportDateOfBirthInvalid = "Date Of Birth Must Be A Date In The Format YYYY-MM-DD.";
+
+        /// <summary>An import row whose blood group is not in the list.</summary>
+        public const string ImportBloodGroupUnknown = "Blood Group Is Not In The List.";
+
+        /// <summary>An import row whose ethnicity is not in the list.</summary>
+        public const string ImportEthnicityUnknown = "Ethnicity Is Not In The List.";
+
+        /// <summary>An import row whose relationship is not in the list.</summary>
+        public const string ImportRelationshipUnknown = "Relationship Is Not In The List.";
+
+        /// <summary>An import row whose marital status is not Single or Married.</summary>
+        public const string ImportMaritalStatusInvalid = "Marital Status Must Be Single Or Married.";
+
+        /// <summary>A member row whose head, Hispanic or sign-in access flag is not Yes or No.</summary>
+        public const string ImportYesNoInvalid = "Head Of The Family, Hispanic And Sign-In Access Must Be Yes Or No.";
+
+        /// <summary>A staff row without a sign-in e-mail.</summary>
+        public const string ImportLoginEmailRequired = "Sign-In Email Is Required.";
+
+        /// <summary>A family or member row without a family ref.</summary>
+        public const string ImportFamilyRefRequired = "Family Ref Is Required.";
+
+        /// <summary>A family row whose family ref is longer than 50 characters.</summary>
+        public const string ImportFamilyRefTooLong = "Family Ref Must Be 50 Characters Or Fewer.";
+
+        /// <summary>A family row whose family ref is on another family row of the file.</summary>
+        public const string ImportFamilyRefRepeated = "Another Family Row Has The Same Family Ref.";
+
+        /// <summary>A member row whose family ref no family row has.</summary>
+        public const string ImportFamilyRefUnknown = "No Family Row Has This Family Ref.";
+
+        /// <summary>A family row with a member row in error (a family is imported whole or not at all).</summary>
+        public const string ImportMemberHasError = "A Member Of This Family Has An Error.";
+
+        /// <summary>A member row of a family that is not imported.</summary>
+        public const string ImportFamilyHasError = "The Family Or Another Member Of It Has An Error.";
     }
 
     /// <summary>
@@ -684,6 +873,57 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A stored member photo file could not be removed after a replacement, a removal or a refused save.</summary>
         public const string MemberPhotoCleanupFailed = "The photo file {FileName} could not be removed";
 
+        /// <summary>Log text: the staff list could not be read.</summary>
+        public const string GetStaffListFailed = "Error while reading the staff of parish {ParishId}";
+
+        /// <summary>Log text: the archived staff list could not be read.</summary>
+        public const string GetArchivedStaffFailed = "Error while reading the archived staff of parish {ParishId}";
+
+        /// <summary>Log text: a staff member could not be read.</summary>
+        public const string GetStaffFailed = "Error while reading staff member {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the staff options could not be read.</summary>
+        public const string GetStaffOptionsFailed = "Error while reading the staff options of parish {ParishId}";
+
+        /// <summary>Log text: the photo of a staff member could not be read.</summary>
+        public const string GetStaffPhotoFailed = "Error while reading the photo of staff member {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the stored photo file of a staff member is missing.</summary>
+        public const string StaffPhotoMissing = "The photo file of staff member {Id} is missing from the file folder";
+
+        /// <summary>Log text: a staff member could not be added.</summary>
+        public const string SaveStaffFailed = "Error while adding a staff member to parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a staff member could not be updated.</summary>
+        public const string UpdateStaffFailed = "Error while updating staff member {Id} by user {UserId}";
+
+        /// <summary>Log text: a staff member could not be deleted.</summary>
+        public const string DeleteStaffFailed = "Error while deleting staff member {Id} by user {UserId}";
+
+        /// <summary>Log text: a staff member could not be archived.</summary>
+        public const string ArchiveStaffFailed = "Error while archiving staff member {Id} by user {UserId}";
+
+        /// <summary>Log text: a staff member could not be restored.</summary>
+        public const string RestoreStaffFailed = "Error while restoring staff member {Id} by user {UserId}";
+
+        /// <summary>Log text: a stale staff photo file could not be removed.</summary>
+        public const string StaffPhotoCleanupFailed = "The staff photo file {FileName} could not be removed";
+
+        /// <summary>Log text: the notes of a staff member could not be read.</summary>
+        public const string GetStaffNotesFailed = "Error while reading the notes of staff member {StaffId} of parish {ParishId}";
+
+        /// <summary>Log text: a staff note could not be read.</summary>
+        public const string GetStaffNoteFailed = "Error while reading staff note {Id} of parish {ParishId}";
+
+        /// <summary>Log text: a staff note could not be added.</summary>
+        public const string SaveStaffNoteFailed = "Error while adding a note on staff member {StaffId} by user {UserId}";
+
+        /// <summary>Log text: a staff note could not be updated.</summary>
+        public const string UpdateStaffNoteFailed = "Error while updating staff note {Id} by user {UserId}";
+
+        /// <summary>Log text: a staff note could not be deleted.</summary>
+        public const string DeleteStaffNoteFailed = "Error while deleting staff note {Id} by user {UserId}";
+
         /// <summary>The notes of a member could not be read.</summary>
         public const string GetNotesFailed = "Error while reading the notes of member {MemberId} of parish {ParishId}";
 
@@ -698,5 +938,56 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>A note could not be deleted.</summary>
         public const string DeleteNoteFailed = "Error while deleting note {Id} by user {UserId}";
+
+        /// <summary>Log text: the institutions could not be read.</summary>
+        public const string GetInstitutionsFailed = "Error while reading the institutions of parish {ParishId}";
+
+        /// <summary>Log text: an institution could not be read.</summary>
+        public const string GetInstitutionFailed = "Error while reading institution {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the institution options could not be read.</summary>
+        public const string GetInstitutionOptionsFailed = "Error while reading the institution options of parish {ParishId}";
+
+        /// <summary>Log text: an institution could not be added.</summary>
+        public const string SaveInstitutionFailed = "Error while adding an institution to parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: an institution could not be updated.</summary>
+        public const string UpdateInstitutionFailed = "Error while updating institution {Id} by user {UserId}";
+
+        /// <summary>Log text: an institution could not be deleted.</summary>
+        public const string DeleteInstitutionFailed = "Error while deleting institution {Id} by user {UserId}";
+
+        /// <summary>Log text: the office bearers could not be read.</summary>
+        public const string GetInstitutionMembersFailed = "Error while reading the office bearers of institution {InstitutionId} of parish {ParishId}";
+
+        /// <summary>Log text: an office bearer could not be read.</summary>
+        public const string GetInstitutionMemberFailed = "Error while reading office bearer {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the person picker could not be read.</summary>
+        public const string SearchPeopleFailed = "Error while searching people of type {PersonType} of parish {ParishId}";
+
+        /// <summary>Log text: an office bearer could not be added.</summary>
+        public const string SaveInstitutionMemberFailed = "Error while adding an office bearer to institution {InstitutionId} by user {UserId}";
+
+        /// <summary>Log text: an office bearer could not be updated.</summary>
+        public const string UpdateInstitutionMemberFailed = "Error while updating office bearer {Id} by user {UserId}";
+
+        /// <summary>Log text: an office bearer could not be removed.</summary>
+        public const string DeleteInstitutionMemberFailed = "Error while removing office bearer {Id} by user {UserId}";
+
+        /// <summary>Log text: an import template could not be built.</summary>
+        public const string ImportTemplateFailed = "Error while building the {Import} import template of parish {ParishId}";
+
+        /// <summary>Log text: the pending upload or its rows could not be read.</summary>
+        public const string GetImportFailed = "Error while reading the pending {Import} import of parish {ParishId}";
+
+        /// <summary>Log text: an upload could not be read or staged.</summary>
+        public const string UploadImportFailed = "Error while staging a {Import} import of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a pending upload could not be confirmed.</summary>
+        public const string ConfirmImportFailed = "Error while confirming {Import} import {BatchId} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a pending upload could not be discarded.</summary>
+        public const string DiscardImportFailed = "Error while discarding the pending {Import} import of parish {ParishId} by user {UserId}";
     }
 }

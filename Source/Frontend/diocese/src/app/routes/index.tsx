@@ -10,6 +10,7 @@ import { dioceseRoutes } from '@modules/diocese/routes'
 import { missionParishRoutes } from '@modules/mission-parishes/routes'
 import { parishRoutes } from '@modules/parishes/routes'
 import { placeholderRoutes } from '@modules/placeholder/routes'
+import { religiousPeopleRoutes } from '@modules/religious-people'
 import { vicariateRoutes } from '@modules/vicariates/routes'
 
 /** The router only assembles: each module owns its routes (`modules/{feature}/routes.tsx`) and lazy-loads its pages. */
@@ -23,7 +24,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...placeholderRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...religiousPeopleRoutes, ...placeholderRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },

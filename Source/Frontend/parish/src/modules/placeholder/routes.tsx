@@ -8,10 +8,10 @@ const component = async () => ({ Component: (await import('./pages/ComingSoonPag
  * menu title, so no menu link leads to "Not Found". Remove a path here when its module is built.
  */
 export const PENDING_PATHS = [
-  'registrations', 'families', 'members', 'religious-men', 'religious-women', 'staff', 'archived-members', 'baptism', 'eucharist',
+  'registrations', 'baptism', 'eucharist',
   'confirmation', 'matrimony', 'anointing-sick', 'funerals', 'connect-cards', 'alerts', 'newsletters', 'announcements',
   'pastor-message', 'blogs', 'forums', 'budget', 'buildings-rooms', 'assets', 'facility-requests', 'maintenance',
-  'seminarians', 'institutes', 'institutions', 'councils', 'associations', 'communities',
+  'institutes', 'councils', 'associations', 'communities',
   'ministry-groups', 'base-communities', 'programs', 'activities', 'mass-schedule', 'liturgy-calendar', 'worship-services',
   'worship-templates', 'worship-settings', 'teams-roles', 'song-library', 'mass-requests', 'daily-readings',
   'surveys', 'audit-report', 'survey-form', 'custom-reports', 'mailing-labels', 'birthday-report', 'family-statistics',

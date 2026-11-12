@@ -33,6 +33,12 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IFamilyTransferRepository, FamilyTransferRepository>();
             services.AddScoped<IMemberRepository, MemberRepository>();
             services.AddScoped<IMemberNoteRepository, MemberNoteRepository>();
+            services.AddScoped<IStaffRepository, StaffRepository>();
+            services.AddScoped<IStaffNoteRepository, StaffNoteRepository>();
+            services.AddScoped<IInstitutionRepository, InstitutionRepository>();
+            services.AddScoped<IInstitutionMemberRepository, InstitutionMemberRepository>();
+            services.AddScoped<IStaffImportRepository, StaffImportRepository>();
+            services.AddScoped<IFamilyImportRepository, FamilyImportRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -48,6 +54,12 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IFamilyTransferService, FamilyTransferService>();
             services.AddScoped<IMemberService, MemberService>();
             services.AddScoped<IMemberNoteService, MemberNoteService>();
+            services.AddScoped<IStaffService, StaffService>();
+            services.AddScoped<IStaffNoteService, StaffNoteService>();
+            services.AddScoped<IInstitutionService, InstitutionService>();
+            services.AddScoped<IInstitutionMemberService, InstitutionMemberService>();
+            services.AddScoped<IStaffImportService, StaffImportService>();
+            services.AddScoped<IFamilyImportService, FamilyImportService>();
 
             // Security: the Parish service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

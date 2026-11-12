@@ -17,7 +17,16 @@ namespace CatholicConnect.Diocese.Application.Constants
         Parish = 10,
 
         /// <summary>The mission parish screens (menu "Mission Parish").</summary>
-        MissionParish = 11
+        MissionParish = 11,
+
+        /// <summary>The religious men (menu "Religious Men").</summary>
+        ReligiousMen = 15,
+
+        /// <summary>The religious women (menu "Religious Women").</summary>
+        ReligiousWomen = 16,
+
+        /// <summary>The seminarians (menu "Seminarians").</summary>
+        Seminarians = 43
     }
 
     /// <summary>

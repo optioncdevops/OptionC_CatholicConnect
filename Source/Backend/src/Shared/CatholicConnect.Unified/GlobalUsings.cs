@@ -20,4 +20,11 @@ global using Microsoft.Extensions.Options;
 
 global using Newtonsoft.Json;
 
+global using BSoft.XlsxForge.TemplateDataSource;
+global using BSoft.XlsxForge.WorkbookObjectModel;
+
+global using DocumentFormat.OpenXml.Packaging;
+
+global using OpenXml = DocumentFormat.OpenXml.Spreadsheet;
+
 global using CatholicConnect.Unified.Models;

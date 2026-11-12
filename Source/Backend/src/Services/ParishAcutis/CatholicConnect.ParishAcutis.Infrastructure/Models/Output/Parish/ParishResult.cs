@@ -370,6 +370,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Parish
         /// <summary>The country has states and no state was given (a state is required only for a country that has states).</summary>
         StateRequired = -12,
 
+        /// <summary>The parish still has live families of the Parish portal.</summary>
+        HasFamilies = -13,
+
         /// <summary>The parish does not exist (or is a mission parish).</summary>
         NotFound = 0,
 

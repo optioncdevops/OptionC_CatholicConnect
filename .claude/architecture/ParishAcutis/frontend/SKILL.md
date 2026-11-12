@@ -27,7 +27,7 @@ src/modules/{feature}/
   utils/{feature}Utils.ts   validators/{Feature}.validator.ts ({FEATURE}_FIELD_LIMITS, {FEATURE}_FILE_LIMITS, messages, schema)
   routes/index.tsx          lazy routes
 ```
-No module imports another module; generic helpers are shared (`@app/hooks/useObjectUrl`, `@app/hooks/useClearStaleValue`, `@app/utilities/{valueConvert,dateFormat,fileSize,formErrors,multipart}`). Services call the API only (no mock branch, no mock file, no test file in a feature module: owner instruction 2026-11-10). Every control has a stable id (F-20), every page `//#region` blocks, every form Cancel then Save, an invalid submit toasts the field messages, the header is the title and the primary action only.
+No module imports another module; generic helpers are shared (`@app/hooks/useObjectUrl`, `@app/hooks/useClearStaleValue`, `@app/utilities/{valueConvert,dateFormat,fileSize,formErrors,multipart,fileDownload}`). Services call the API only (no mock branch, no mock file, no test file in a feature module: owner instruction 2026-11-10). Every control has a stable id (F-20), every page `//#region` blocks, every form Cancel then Save, an invalid submit toasts the field messages, the header is the title and the primary action only.
 
 ## 3. What the app contains
 

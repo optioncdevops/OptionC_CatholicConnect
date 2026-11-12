@@ -344,6 +344,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>A parish with accounts other than its administrator cannot be deleted.</summary>
         public const string ParishHasUsers = "This Parish Still Has Users Other Than Its Administrator And Cannot Be Deleted.";
 
+        /// <summary>A parish with live families of the Parish portal cannot be deleted.</summary>
+        public const string ParishHasFamilies = "This Parish Has Families And Cannot Be Deleted.";
+
         /// <summary>The new password given for a change equals the current password.</summary>
         public const string NewPasswordSameAsCurrent = "The New Password Must Be Different From The Current Password.";
 
