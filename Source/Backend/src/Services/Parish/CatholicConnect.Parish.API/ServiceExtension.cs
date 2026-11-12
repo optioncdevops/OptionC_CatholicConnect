@@ -20,10 +20,39 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IDapperHandler, DapperHandler>();
 
             // Infrastructure
+            services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<IParishRepository, ParishRepository>();
+            services.AddScoped<IUserRightRepository, UserRightRepository>();
+            services.AddScoped<ISupportDataRepository, SupportDataRepository>();
+            services.AddScoped<IParishSettingRepository, ParishSettingRepository>();
+            services.AddScoped<IProfileRepository, ProfileRepository>();
+            services.AddScoped<IChurchProfileRepository, ChurchProfileRepository>();
+            services.AddScoped<IParishProfileRepository, ParishProfileRepository>();
+            services.AddScoped<IMissionParishRepository, MissionParishRepository>();
+            services.AddScoped<IFamilyRepository, FamilyRepository>();
+            services.AddScoped<IFamilyTransferRepository, FamilyTransferRepository>();
+            services.AddScoped<IMemberRepository, MemberRepository>();
+            services.AddScoped<IMemberNoteRepository, MemberNoteRepository>();
 
             // Application
+            services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IParishService, ParishService>();
+            services.AddScoped<IUserRightService, UserRightService>();
+            services.AddScoped<ISupportDataService, SupportDataService>();
+            services.AddScoped<IParishSettingService, ParishSettingService>();
+            services.AddScoped<IProfileService, ProfileService>();
+            services.AddScoped<IChurchProfileService, ChurchProfileService>();
+            services.AddScoped<IParishProfileService, ParishProfileService>();
+            services.AddScoped<IMissionParishService, MissionParishService>();
+            services.AddScoped<IFamilyService, FamilyService>();
+            services.AddScoped<IFamilyTransferService, FamilyTransferService>();
+            services.AddScoped<IMemberService, MemberService>();
+            services.AddScoped<IMemberNoteService, MemberNoteService>();
+
+            // Security: the Parish service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
+            services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+            services.AddScoped<FeatureAccessFilter>();
+            services.Configure<MvcOptions>(options => options.Filters.AddService<FeatureAccessFilter>());
 
             // Shared library of the Diocese and Parish services (CatholicConnect.DPCommon): its repositories and services
             services.AddDPCommonSetup();

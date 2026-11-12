@@ -1,0 +1,3 @@
+# Phase 3 - work log (append only)
+
+2026-11-12 00:30  [design]  People designed from Inventory B section 1.F and the legacy procedures read from `optionccom_chms` (read only: `GetMemberDetails`, `GetParishFamilyDetails`, `ViewFamilyHistory`, the lookup rows of `dbo.Prefixes`, `dbo.BloodGroups`, `dbo.Ethnicity`, `Parish.FamilyRelationshipTypes`; marital status values 0 / 1 / 2 in use, gender 0 / 1). Decisions P12 to P20 recorded in `Doc/Migration/ParishPortal/README.md` (member record with an optional sign-in row, same-diocese transfer, archive flag, delete guards, sacrament summary kept, role 10 only, bulk edit without the address wipe, counters for the codes, base community deferred).

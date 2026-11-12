@@ -1,0 +1,5 @@
+export { generalSettingRoutes } from './routes'
+export * from './types/GeneralSetting.types'
+export * from './services/parishSettingService'
+export * from './utils/generalSettingUtils'
+export * from './validators/GeneralSetting.validator'

@@ -1,11 +1,12 @@
 # Migration phases
 
-Control files of the migration of the legacy OptionC CHMS apps (`D:\Project\OptionC_CHMS`) into the Catholic Connect services. One folder per service being migrated; the rules are in `.claude/skills/legacy-migration/SKILL.md` (read it first). The legacy analysis and the item checklist of each module are in `Doc/Migration/{Module}/` (`Inventory/`, `MAPPING.md`, `README.md`).
+Control files of the migration of the legacy OptionC CHMS apps (`D:\Project\CHMS_SRC`) into the Catholic Connect services. One folder per service being migrated; the rules are in `.claude/skills/legacy-migration/SKILL.md` (read it first). The legacy analysis and the item checklist of each module are in `Doc/Migration/{Module}/` (`Inventory/`, `MAPPING.md`, `README.md`).
 
 | Service | Legacy source | Plan and status board | Analysis and checklist |
 |---|---|---|---|
 | `ParishAcutis` | `Frontend/optionc-acutis` + `Backend/OptionC_CHMS/CHMS.API/Areas/Acutis` | [`ParishAcutis/PHASES.md`](ParishAcutis/PHASES.md) | `Doc/Migration/ParishAcutis/` |
 | `Diocese` | `Frontend/optionc-diocese` | phases are kept in `Doc/Migration/DiocesePortal/README.md` (started before this folder existed) | `Doc/Migration/DiocesePortal/` |
+| `Parish` | `Frontend/optionc-parish` + `Backend/OptionC_CHMS/CHMS.API/Areas/Parish` (and the shared controllers) | [`Parish/PHASES.md`](Parish/PHASES.md) | `Doc/Migration/ParishPortal/` |
 
 ## Layout of a service folder
 

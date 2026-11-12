@@ -229,6 +229,191 @@ namespace CatholicConnect.Unified
         /// </summary>
         public static class Parish
         {
+            /// <summary>Signs a parish user in and issues the access token (AuthenticationController).</summary>
+            public const string SignIn = nameof(SignIn);
+
+            /// <summary>Issues a new token for another role the signed-in user holds (AuthenticationController).</summary>
+            public const string SwitchRole = nameof(SwitchRole);
+
+            /// <summary>Returns the signed-in user, roles and menu (AuthenticationController).</summary>
+            public const string GetSession = nameof(GetSession);
+
+            /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
+            public const string ChangePassword = nameof(ChangePassword);
+
+            /// <summary>Returns the roles the signed-in user's parish can grant rights to (UserRightController).</summary>
+            public const string GetRightRoles = nameof(GetRightRoles);
+
+            /// <summary>Returns the Parish menu with the effective access of one role (UserRightController).</summary>
+            public const string GetRights = nameof(GetRights);
+
+            /// <summary>Saves the rights of one role in the signed-in user's parish (UserRightController).</summary>
+            public const string SaveRights = nameof(SaveRights);
+
+            /// <summary>Returns one page of a Data Acquisition list of the parish (SupportDataController).</summary>
+            public const string GetSupportData = nameof(GetSupportData);
+
+            /// <summary>Returns one row of a Data Acquisition list (SupportDataController).</summary>
+            public const string GetSupportDataById = nameof(GetSupportDataById);
+
+            /// <summary>Returns the study levels of the parish for the Program form (SupportDataController).</summary>
+            public const string GetStudyLevelOptions = nameof(GetStudyLevelOptions);
+
+            /// <summary>Adds a row to a Data Acquisition list (SupportDataController).</summary>
+            public const string SaveSupportData = nameof(SaveSupportData);
+
+            /// <summary>Renames a row of a Data Acquisition list (SupportDataController).</summary>
+            public const string UpdateSupportData = nameof(UpdateSupportData);
+
+            /// <summary>Deletes a row of a Data Acquisition list (SupportDataController).</summary>
+            public const string DeleteSupportData = nameof(DeleteSupportData);
+
+            /// <summary>Returns the General Settings and the banners of the parish (ParishSettingController).</summary>
+            public const string GetSetting = nameof(GetSetting);
+
+            /// <summary>Saves the General Settings of the parish (ParishSettingController).</summary>
+            public const string SaveSetting = nameof(SaveSetting);
+
+            /// <summary>Returns one banner image of the parish (ParishSettingController).</summary>
+            public const string GetBanner = nameof(GetBanner);
+
+            /// <summary>Uploads a banner image of the parish (ParishSettingController).</summary>
+            public const string SaveBanner = nameof(SaveBanner);
+
+            /// <summary>Deletes a banner image of the parish (ParishSettingController).</summary>
+            public const string DeleteBanner = nameof(DeleteBanner);
+
+            /// <summary>Returns the profile of the signed-in user (ProfileController).</summary>
+            public const string GetProfile = nameof(GetProfile);
+
+            /// <summary>Returns the countries and states of the Contact Details dialog (ProfileController).</summary>
+            public const string GetProfileOptions = nameof(GetProfileOptions);
+
+            /// <summary>Returns the photo of the signed-in user (ProfileController).</summary>
+            public const string GetPhoto = nameof(GetPhoto);
+
+            /// <summary>Uploads the photo of the signed-in user (ProfileController).</summary>
+            public const string UploadPhoto = nameof(UploadPhoto);
+
+            /// <summary>Saves the contact details of the signed-in user (ProfileController).</summary>
+            public const string UpdateContact = nameof(UpdateContact);
+
+            /// <summary>Removes the photo of the signed-in user (ProfileController).</summary>
+            public const string RemovePhoto = nameof(RemovePhoto);
+
+            /// <summary>Returns the diocese of the parish (ChurchProfileController).</summary>
+            public const string GetDiocese = nameof(GetDiocese);
+
+            /// <summary>Returns the vicariate of the parish (ChurchProfileController).</summary>
+            public const string GetVicariate = nameof(GetVicariate);
+
+            /// <summary>Returns the parish profile with its clergy and mission parishes (ParishProfileController).</summary>
+            public const string GetParishProfile = nameof(GetParishProfile);
+
+            /// <summary>Returns the lists of the parish profile edit form (ParishProfileController).</summary>
+            public const string GetParishOptions = nameof(GetParishOptions);
+
+            /// <summary>Returns the logo of the parish (ParishProfileController).</summary>
+            public const string GetParishLogo = nameof(GetParishLogo);
+
+            /// <summary>Returns the current pastors of the parish (ParishProfileController).</summary>
+            public const string GetPastors = nameof(GetPastors);
+
+            /// <summary>Saves the parish profile (ParishProfileController).</summary>
+            public const string UpdateParishProfile = nameof(UpdateParishProfile);
+
+            /// <summary>Returns one page of the mission parishes of the parish (MissionParishController).</summary>
+            public const string GetMissionParishes = nameof(GetMissionParishes);
+
+            /// <summary>Returns one mission parish (MissionParishController).</summary>
+            public const string GetMissionParish = nameof(GetMissionParish);
+
+            /// <summary>Returns the lists of the mission parish form (MissionParishController).</summary>
+            public const string GetMissionParishOptions = nameof(GetMissionParishOptions);
+
+            /// <summary>Adds a mission parish (MissionParishController).</summary>
+            public const string SaveMissionParish = nameof(SaveMissionParish);
+
+            /// <summary>Updates a mission parish (MissionParishController).</summary>
+            public const string UpdateMissionParish = nameof(UpdateMissionParish);
+
+            /// <summary>Deletes a mission parish (MissionParishController).</summary>
+            public const string DeleteMissionParish = nameof(DeleteMissionParish);
+
+            /// <summary>Returns one page of the families of the parish (FamilyController).</summary>
+            public const string GetFamilies = nameof(GetFamilies);
+
+            /// <summary>Returns one family with its members (FamilyController).</summary>
+            public const string GetFamily = nameof(GetFamily);
+
+            /// <summary>Returns the lists of the family form (FamilyController).</summary>
+            public const string GetFamilyOptions = nameof(GetFamilyOptions);
+
+            /// <summary>Adds a family with its first members (FamilyController).</summary>
+            public const string SaveFamily = nameof(SaveFamily);
+
+            /// <summary>Updates a family (FamilyController).</summary>
+            public const string UpdateFamily = nameof(UpdateFamily);
+
+            /// <summary>Deletes a family that has no live member (FamilyController).</summary>
+            public const string DeleteFamily = nameof(DeleteFamily);
+
+            /// <summary>Changes the filled fields of several families (FamilyController).</summary>
+            public const string BulkUpdateFamilies = nameof(BulkUpdateFamilies);
+
+            /// <summary>Returns the parishes of the diocese a family can move to (FamilyTransferController).</summary>
+            public const string GetTransferOptions = nameof(GetTransferOptions);
+
+            /// <summary>Returns the transfers of a family (FamilyTransferController).</summary>
+            public const string GetFamilyHistory = nameof(GetFamilyHistory);
+
+            /// <summary>Moves a family to another parish of the diocese (FamilyTransferController).</summary>
+            public const string TransferFamily = nameof(TransferFamily);
+
+            /// <summary>Returns one page of the members of the parish (MemberController).</summary>
+            public const string GetMembers = nameof(GetMembers);
+
+            /// <summary>Returns one member with its sacrament summary (MemberController).</summary>
+            public const string GetMember = nameof(GetMember);
+
+            /// <summary>Returns the lists of the member form (MemberController).</summary>
+            public const string GetMemberOptions = nameof(GetMemberOptions);
+
+            /// <summary>Returns the photo of a member (MemberController).</summary>
+            public const string GetMemberPhoto = nameof(GetMemberPhoto);
+
+            /// <summary>Adds a member (MemberController).</summary>
+            public const string SaveMember = nameof(SaveMember);
+
+            /// <summary>Updates a member (MemberController).</summary>
+            public const string UpdateMember = nameof(UpdateMember);
+
+            /// <summary>Deletes a member who is not the head of a family (MemberController).</summary>
+            public const string DeleteMember = nameof(DeleteMember);
+
+            /// <summary>Archives a member who is not the head of a family (MemberController).</summary>
+            public const string ArchiveMember = nameof(ArchiveMember);
+
+            /// <summary>Restores an archived member (MemberController).</summary>
+            public const string RestoreMember = nameof(RestoreMember);
+
+            /// <summary>Returns one page of the archived members of the parish (MemberController).</summary>
+            public const string GetArchivedMembers = nameof(GetArchivedMembers);
+
+            /// <summary>Returns the notes of a member (MemberNoteController).</summary>
+            public const string GetNotes = nameof(GetNotes);
+
+            /// <summary>Returns one note of a member (MemberNoteController).</summary>
+            public const string GetNote = nameof(GetNote);
+
+            /// <summary>Adds a note on a member (MemberNoteController).</summary>
+            public const string SaveNote = nameof(SaveNote);
+
+            /// <summary>Updates a note of a member (MemberNoteController).</summary>
+            public const string UpdateNote = nameof(UpdateNote);
+
+            /// <summary>Deletes a note of a member (MemberNoteController).</summary>
+            public const string DeleteNote = nameof(DeleteNote);
         }
 
         /// <summary>

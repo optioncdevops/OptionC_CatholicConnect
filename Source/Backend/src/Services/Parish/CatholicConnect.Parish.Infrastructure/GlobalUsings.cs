@@ -1,1 +1,47 @@
+global using System.Data;
+
+global using Dapper;
+
+global using Microsoft.AspNetCore.Http;
+
+global using CatholicConnect.Parish.Infrastructure.Constants;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.Authentication;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.ChurchProfile;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.Family;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.FamilyTransfer;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.Member;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.MemberNote;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.MissionParish;
 global using CatholicConnect.Parish.Infrastructure.Interfaces.Parish;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.ParishProfile;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.ParishSetting;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.Profile;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.SupportData;
+global using CatholicConnect.Parish.Infrastructure.Interfaces.UserRight;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.Authentication;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.Family;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.FamilyTransfer;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.Member;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.MemberNote;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.MissionParish;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.ParishProfile;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.ParishSetting;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.Profile;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.SupportData;
+global using CatholicConnect.Parish.Infrastructure.Models.Input.UserRight;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.Authentication;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.ChurchProfile;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.Family;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.FamilyTransfer;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.Member;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.MemberNote;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.MissionParish;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.ParishProfile;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.ParishSetting;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.Profile;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.SupportData;
+global using CatholicConnect.Parish.Infrastructure.Models.Output.UserRight;
+global using CatholicConnect.Persistence.Handlers;
+global using CatholicConnect.Unified;
+global using CatholicConnect.Unified.Enums;
+global using CatholicConnect.Unified.Models;

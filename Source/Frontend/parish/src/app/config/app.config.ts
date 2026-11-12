@@ -1,13 +1,13 @@
 import type { ApiService } from './apiRoutes'
 
-/** The API that issues the sign-in token of this app, or null while it issues none (only the prototype can sign in). */
-const authApi: ApiService | null = null
+/** The API that issues the sign-in token of this app: the Parish API (`Authentication/SignIn`, decision P1 of Doc/Migration/ParishPortal/README.md). */
+const authApi: ApiService | null = 'parish'
 
 /** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */
 export const appConfig = {
   appName: 'Catholic Connect',
   /** The page title of the one module of this app (the Parish API). */
-  moduleTitle: 'Parishes',
+  moduleTitle: 'Parish',
   pageSizes: [10, 25, 50, 100],
   defaultPageSize: 10,
   maxFileSizeMb: 10,

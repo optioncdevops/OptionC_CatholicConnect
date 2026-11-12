@@ -64,6 +64,7 @@ namespace CatholicConnect.Unified.Tests.Models
 
             Assert.Equal(0, context.UserId);
             Assert.Equal(0, context.DioceseId);
+            Assert.Equal(0, context.ParishId);
             Assert.Empty(context.UserDetails);
         }
 
@@ -82,6 +83,7 @@ namespace CatholicConnect.Unified.Tests.Models
             [
                 new Claim(Constant.SessionField.UserId, "7"),
                 new Claim(Constant.SessionField.DioceseId, "3"),
+                new Claim(Constant.SessionField.ParishId, "12"),
                 new Claim(Constant.SessionField.RoleId, "4"),
                 new Claim(Constant.SessionField.UserName, "maria@example.org"),
                 new Claim(Constant.SessionField.Email, "maria@example.org"),
@@ -93,6 +95,7 @@ namespace CatholicConnect.Unified.Tests.Models
 
             Assert.Equal(7, context.UserId);
             Assert.Equal(3, context.DioceseId);
+            Assert.Equal(12, context.ParishId);
             Assert.Equal(4, context.RoleId);
             var user = Assert.Single(context.UserDetails);
             Assert.Equal(7, user.UserId);

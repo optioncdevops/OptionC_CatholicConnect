@@ -48,6 +48,451 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>1 for a descending sort, 0 for ascending (PagedQueryDTO.SortDescending).</summary>
             public const string SortDescending = "@SortDescending";
+
+            /// <summary>The signed-in user's parish (UserContextData.ParishId); every query of this service is limited to it.</summary>
+            public const string ParishId = "@ParishId";
+
+            /// <summary>The signed-in user who changes a row (UserContextData.UserId), for the UpdatedBy audit column.</summary>
+            public const string UpdatedBy = "@UpdatedBy";
+
+            /// <summary>An e-mail address (the sign-in look-up, the contact e-mail of a parish, family or member).</summary>
+            public const string Email = "@Email";
+
+            /// <summary>The signed-in user who creates a row (UserContextData.UserId), for the CreatedBy audit column.</summary>
+            public const string CreatedBy = "@CreatedBy";
+
+            /// <summary>A role (dbo.Role.Id): the role whose rights are read or saved, or the role of the caller.</summary>
+            public const string RoleId = "@RoleId";
+
+            /// <summary>The identifier of the row a procedure reads, updates or deletes.</summary>
+            public const string Id = "@Id";
+
+            /// <summary>The code of a mission parish, family or member (typed when the codes are not generated).</summary>
+            public const string Code = "@Code";
+
+            /// <summary>The name of a row (a support list entry, a category, a parish, a family).</summary>
+            public const string Name = "@Name";
+
+            /// <summary>The patron of a parish or mission parish.</summary>
+            public const string Patron = "@Patron";
+
+            /// <summary>The start date of a parish or mission parish.</summary>
+            public const string StartedOn = "@StartedOn";
+
+            /// <summary>The establishment date of a parish or mission parish.</summary>
+            public const string EstablishedOn = "@EstablishedOn";
+
+            /// <summary>The first address line of a parish, mission parish or family.</summary>
+            public const string AddressLine1 = "@AddressLine1";
+
+            /// <summary>The second address line of a parish, mission parish or family.</summary>
+            public const string AddressLine2 = "@AddressLine2";
+
+            /// <summary>The city of a parish, mission parish or family.</summary>
+            public const string City = "@City";
+
+            /// <summary>The state (dbo.State.Id) of a parish, mission parish or family.</summary>
+            public const string StateId = "@StateId";
+
+            /// <summary>The zip code of a parish, mission parish or family.</summary>
+            public const string ZipCode = "@ZipCode";
+
+            /// <summary>The country (dbo.Country.Id) of a parish, mission parish or family.</summary>
+            public const string CountryId = "@CountryId";
+
+            /// <summary>The mobile number of a parish, mission parish, profile or member.</summary>
+            public const string Mobile = "@Mobile";
+
+            /// <summary>The landline of a parish or mission parish.</summary>
+            public const string Landline = "@Landline";
+
+            /// <summary>The website of a parish or mission parish.</summary>
+            public const string Website = "@Website";
+
+            /// <summary>The history of a parish or mission parish.</summary>
+            public const string History = "@History";
+
+            /// <summary>The notes of a parish, mission parish or member note.</summary>
+            public const string Notes = "@Notes";
+
+            /// <summary>A family (Parish.Family.Id): the family of a member or of a transfer.</summary>
+            public const string FamilyId = "@FamilyId";
+
+            /// <summary>1 when the row (a family, a member) is active.</summary>
+            public const string IsActive = "@IsActive";
+
+            /// <summary>A study level (Parish.StudyLevel.Id): the level of a program or a member, or the Program list filter.</summary>
+            public const string StudyLevelId = "@StudyLevelId";
+
+            /// <summary>The name the service stored a photo under (a profile or member photo), or NULL to keep the current one.</summary>
+            public const string PhotoFileName = "@PhotoFileName";
+
+            /// <summary>The first line of the mailing address of a profile or family.</summary>
+            public const string MailingAddressLine1 = "@MailingAddressLine1";
+
+            /// <summary>The second line of the mailing address of a profile or family.</summary>
+            public const string MailingAddressLine2 = "@MailingAddressLine2";
+
+            /// <summary>The city of the mailing address of a profile or family.</summary>
+            public const string MailingCity = "@MailingCity";
+
+            /// <summary>The state of the mailing address of a profile or family (dbo.State.Id).</summary>
+            public const string MailingStateId = "@MailingStateId";
+
+            /// <summary>The zip code of the mailing address of a profile or family.</summary>
+            public const string MailingZipCode = "@MailingZipCode";
+
+            /// <summary>The country of the mailing address of a profile or family (dbo.Country.Id).</summary>
+            public const string MailingCountryId = "@MailingCountryId";
+        }
+
+        /// <summary>
+        /// Parameters of the ParishProfileController procedure (Parish.usp_ParishProfile_Manage) that no other controller uses. The place parameters are in Common.
+        /// </summary>
+        public static class ParishProfile
+        {
+            /// <summary>The vicariate of the parish (dbo.Vicariate.Id), or NULL.</summary>
+            public const string VicariateId = "@VicariateId";
+
+            /// <summary>The pastor of the parish (dbo.UserDetails.Id), or NULL.</summary>
+            public const string PastorId = "@PastorId";
+
+            /// <summary>The associate pastors as a JSON array of user ids.</summary>
+            public const string AssociatePastorIds = "@AssociatePastorIds";
+
+            /// <summary>The assistant pastors as a JSON array of user ids.</summary>
+            public const string AssistantPastorIds = "@AssistantPastorIds";
+
+            /// <summary>The landmark of the parish.</summary>
+            public const string Landmark = "@Landmark";
+
+            /// <summary>The name the service stored a new logo under, or NULL to keep the current one.</summary>
+            public const string LogoFileName = "@LogoFileName";
+
+            /// <summary>1 to remove the current logo.</summary>
+            public const string RemoveLogo = "@RemoveLogo";
+        }
+
+        /// <summary>
+        /// Parameters of the SupportDataController procedures (Parish.usp_SupportData_Manage) that no other controller uses. The parish, the identifier, the name, the study
+        /// level, the audit users and the paging, search and sort parameters are in Common.
+        /// </summary>
+        public static class SupportData
+        {
+            /// <summary>The node of the Data Acquisition tree: 1 Song Category, 2 User Role, 3 Study Level, 4 Program, 5 Occupation, 6 Blogs and Forums Category, 7 Blogs and Forums Tag (SupportDataNode).</summary>
+            public const string SupportDataId = "@SupportDataId";
+        }
+
+        /// <summary>
+        /// Parameters of the ParishSettingController procedures (Parish.usp_ParishSetting_Manage) that no other controller uses. The parish and the audit users are in Common.
+        /// </summary>
+        public static class ParishSetting
+        {
+            /// <summary>1 when the family, member, staff and register codes are generated from the prefixes, 0 when typed by hand.</summary>
+            public const string IsAutomaticCode = "@IsAutomaticCode";
+
+            /// <summary>The Family Id prefix (nvarchar(15)).</summary>
+            public const string FamilyCodePrefix = "@FamilyCodePrefix";
+
+            /// <summary>The Member Id prefix (nvarchar(15)).</summary>
+            public const string MemberCodePrefix = "@MemberCodePrefix";
+
+            /// <summary>The Staff Id prefix (nvarchar(15)).</summary>
+            public const string StaffCodePrefix = "@StaffCodePrefix";
+
+            /// <summary>The Baptism register prefix (nvarchar(5)).</summary>
+            public const string BaptismCodePrefix = "@BaptismCodePrefix";
+
+            /// <summary>The Eucharist register prefix (nvarchar(5)).</summary>
+            public const string EucharistCodePrefix = "@EucharistCodePrefix";
+
+            /// <summary>The Confirmation register prefix (nvarchar(5)).</summary>
+            public const string ConfirmationCodePrefix = "@ConfirmationCodePrefix";
+
+            /// <summary>The Matrimony register prefix (nvarchar(5)).</summary>
+            public const string MatrimonyCodePrefix = "@MatrimonyCodePrefix";
+
+            /// <summary>The Anointing of the Sick register prefix (nvarchar(5)).</summary>
+            public const string AnointingCodePrefix = "@AnointingCodePrefix";
+
+            /// <summary>The Bereavement register prefix (nvarchar(5)).</summary>
+            public const string BereavementCodePrefix = "@BereavementCodePrefix";
+
+            /// <summary>1 when the public member registration link of the parish is enabled (dbo.Parish.IsMemberRegistrationEnabled).</summary>
+            public const string IsMemberRegistrationEnabled = "@IsMemberRegistrationEnabled";
+
+            /// <summary>The banner (Parish.BannerImage.Id) read or deleted.</summary>
+            public const string BannerId = "@BannerId";
+
+            /// <summary>The file name a banner was uploaded under (nvarchar(255)).</summary>
+            public const string OriginalFileName = "@OriginalFileName";
+
+            /// <summary>The name the service stored a banner under (nvarchar(100)).</summary>
+            public const string StoredFileName = "@StoredFileName";
+        }
+
+        /// <summary>
+        /// Parameters of the ProfileController procedure (Parish.usp_Profile_Manage) that no other controller uses. The user (Authentication.UserId), the mobile number,
+        /// the mailing address columns, the photo file name and the audit user are shared.
+        /// </summary>
+        public static class Profile
+        {
+            /// <summary>1 when the physical address is the mailing address.</summary>
+            public const string IsPhysicalSameAsMailing = "@IsPhysicalSameAsMailing";
+
+            /// <summary>The first line of the physical address.</summary>
+            public const string PhysicalAddressLine1 = "@PhysicalAddressLine1";
+
+            /// <summary>The second line of the physical address.</summary>
+            public const string PhysicalAddressLine2 = "@PhysicalAddressLine2";
+
+            /// <summary>The city of the physical address.</summary>
+            public const string PhysicalCity = "@PhysicalCity";
+
+            /// <summary>The state of the physical address (dbo.State.Id).</summary>
+            public const string PhysicalStateId = "@PhysicalStateId";
+
+            /// <summary>The country of the physical address (dbo.Country.Id).</summary>
+            public const string PhysicalCountryId = "@PhysicalCountryId";
+
+            /// <summary>The zip code of the physical address.</summary>
+            public const string PhysicalZipCode = "@PhysicalZipCode";
+        }
+
+        /// <summary>
+        /// Parameters of the UserRightController procedures (Parish.usp_UserRight_Manage) that no other controller uses. The parish, the role and the audit users are in Common.
+        /// </summary>
+        public static class UserRight
+        {
+            /// <summary>The rights to save: a table-valued parameter of the table type Parish.UserRightType (FeatureId, AccessRight).</summary>
+            public const string Rights = "@Rights";
+        }
+
+        /// <summary>
+        /// Parameters of the AuthenticationController procedures; UserId is also the key of the profile procedure and the caller of the family and member
+        /// procedures, and Password is also the sign-in password a member save encrypts.
+        /// </summary>
+        public static class Authentication
+        {
+            /// <summary>The account identifier: the signed-in user (the profile key, the caller of the family and member procedures).</summary>
+            public const string UserId = "@UserId";
+
+            /// <summary>The feature whose access is checked (Parish.ModuleFeature.Id).</summary>
+            public const string FeatureId = "@FeatureId";
+
+            /// <summary>A password as typed (the sign-in check, or the sign-in password of a member); the procedure encrypts or compares it and never returns it.</summary>
+            public const string Password = "@Password";
+
+            /// <summary>The current password of a password change, checked by the procedure.</summary>
+            public const string CurrentPassword = "@CurrentPassword";
+
+            /// <summary>The new password of a password change, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
+            public const string NewPassword = "@NewPassword";
+        }
+
+        /// <summary>
+        /// Parameters of the FamilyController procedures (Parish.usp_Family_Manage, Parish.usp_Family_BulkUpdate) that no other controller uses. The parish, the caller,
+        /// the identifier, the code, the name, the e-mail, the address and mailing columns, the status and the audit users are shared.
+        /// </summary>
+        public static class Family
+        {
+            /// <summary>The home phone of the family (nvarchar(20)).</summary>
+            public const string HomePhone = "@HomePhone";
+
+            /// <summary>The mission parish of the family (dbo.Parish.Id of the parish), or NULL.</summary>
+            public const string MissionParishId = "@MissionParishId";
+
+            /// <summary>The head of the family (Parish.Member.Id), or NULL to keep the current one.</summary>
+            public const string HeadMemberId = "@HeadMemberId";
+
+            /// <summary>1 when the mailing address is the physical address (the mailing columns are then NULL).</summary>
+            public const string IsMailingSameAsPhysical = "@IsMailingSameAsPhysical";
+
+            /// <summary>The members of a new family: a table-valued parameter of the table type Parish.FamilyMemberType.</summary>
+            public const string Members = "@Members";
+
+            /// <summary>The families of a bulk update: a table-valued parameter of the table type Parish.IdType.</summary>
+            public const string Ids = "@Ids";
+
+            /// <summary>1 when a bulk update copies the physical address over the mailing address.</summary>
+            public const string CopyPhysicalToMailing = "@CopyPhysicalToMailing";
+        }
+
+        /// <summary>
+        /// Parameters of the FamilyTransferController procedure (Parish.usp_FamilyTransfer_Manage) that no other controller uses. The parish, the family and the audit
+        /// user are shared.
+        /// </summary>
+        public static class FamilyTransfer
+        {
+            /// <summary>The target parish of a transfer (a main parish of the diocese).</summary>
+            public const string ToParishId = "@ToParishId";
+
+            /// <summary>The target mission parish (one of the target parish), or NULL.</summary>
+            public const string ToMissionParishId = "@ToMissionParishId";
+
+            /// <summary>The pastor's feedback of a transfer.</summary>
+            public const string PastorFeedback = "@PastorFeedback";
+        }
+
+        /// <summary>
+        /// Parameters of the MemberController procedure (Parish.usp_Member_Manage) that no other controller uses. The parish, the caller, the identifier, the family,
+        /// the code, the contact e-mail, the mobile number, the study level, the status, the photo file name, the password and the audit users are shared.
+        /// </summary>
+        public static class Member
+        {
+            /// <summary>The name prefix (dbo.Prefix.Id), or NULL.</summary>
+            public const string PrefixId = "@PrefixId";
+
+            /// <summary>The first name (nvarchar(100)).</summary>
+            public const string FirstName = "@FirstName";
+
+            /// <summary>The middle name (nvarchar(100)), or NULL.</summary>
+            public const string MiddleName = "@MiddleName";
+
+            /// <summary>The last name (nvarchar(100)).</summary>
+            public const string LastName = "@LastName";
+
+            /// <summary>The date of birth.</summary>
+            public const string DateOfBirth = "@DateOfBirth";
+
+            /// <summary>The gender: 0 male, 1 female.</summary>
+            public const string Gender = "@Gender";
+
+            /// <summary>1 when the member is Hispanic, or NULL when not stated.</summary>
+            public const string IsHispanic = "@IsHispanic";
+
+            /// <summary>The ethnicity (dbo.Ethnicity.Id).</summary>
+            public const string EthnicityId = "@EthnicityId";
+
+            /// <summary>The relationship to the head of the family (Parish.RelationshipType.Id).</summary>
+            public const string RelationshipTypeId = "@RelationshipTypeId";
+
+            /// <summary>The blood group (dbo.BloodGroup.Id).</summary>
+            public const string BloodGroupId = "@BloodGroupId";
+
+            /// <summary>The marital status: 1 Single, 2 Married, or NULL.</summary>
+            public const string MaritalStatus = "@MaritalStatus";
+
+            /// <summary>The program (Parish.Program.Id of the parish), or NULL.</summary>
+            public const string ProgramId = "@ProgramId";
+
+            /// <summary>The occupation (Parish.Occupation.Id of the parish), or NULL.</summary>
+            public const string OccupationId = "@OccupationId";
+
+            /// <summary>The annual income (decimal(18,2)), or NULL.</summary>
+            public const string AnnualIncome = "@AnnualIncome";
+
+            /// <summary>1 when the member may sign in to the portal.</summary>
+            public const string HasPortalAccess = "@HasPortalAccess";
+
+            /// <summary>The sign-in e-mail of the member's account, or NULL without access.</summary>
+            public const string LoginEmail = "@LoginEmail";
+
+            /// <summary>1 to remove the current photo.</summary>
+            public const string RemovePhoto = "@RemovePhoto";
+
+            /// <summary>The date of baptism.</summary>
+            public const string BaptismDate = "@BaptismDate";
+
+            /// <summary>The godfather of the baptism (nvarchar(50)).</summary>
+            public const string BaptismGodfather = "@BaptismGodfather";
+
+            /// <summary>The godmother of the baptism (nvarchar(50)).</summary>
+            public const string BaptismGodmother = "@BaptismGodmother";
+
+            /// <summary>The parish of the baptism (nvarchar(150)).</summary>
+            public const string BaptismParish = "@BaptismParish";
+
+            /// <summary>The pastor of the baptism (nvarchar(50)).</summary>
+            public const string BaptismPastor = "@BaptismPastor";
+
+            /// <summary>The place of the baptism (nvarchar(150)).</summary>
+            public const string BaptismPlace = "@BaptismPlace";
+
+            /// <summary>The date of the first eucharist.</summary>
+            public const string EucharistDate = "@EucharistDate";
+
+            /// <summary>The parish of the eucharist (nvarchar(150)).</summary>
+            public const string EucharistParish = "@EucharistParish";
+
+            /// <summary>The pastor of the eucharist (nvarchar(50)).</summary>
+            public const string EucharistPastor = "@EucharistPastor";
+
+            /// <summary>The place of the eucharist (nvarchar(150)).</summary>
+            public const string EucharistPlace = "@EucharistPlace";
+
+            /// <summary>The date of confirmation.</summary>
+            public const string ConfirmationDate = "@ConfirmationDate";
+
+            /// <summary>The parish of the confirmation (nvarchar(150)).</summary>
+            public const string ConfirmationParish = "@ConfirmationParish";
+
+            /// <summary>The pastor of the confirmation (nvarchar(50)).</summary>
+            public const string ConfirmationPastor = "@ConfirmationPastor";
+
+            /// <summary>The place of the confirmation (nvarchar(150)).</summary>
+            public const string ConfirmationPlace = "@ConfirmationPlace";
+
+            /// <summary>The sponsor of the confirmation (nvarchar(150)).</summary>
+            public const string ConfirmationSponsor = "@ConfirmationSponsor";
+
+            /// <summary>The date of marriage.</summary>
+            public const string MatrimonyDate = "@MatrimonyDate";
+
+            /// <summary>The husband's name (nvarchar(150)).</summary>
+            public const string MatrimonyHusband = "@MatrimonyHusband";
+
+            /// <summary>The wife's name (nvarchar(150)).</summary>
+            public const string MatrimonyWife = "@MatrimonyWife";
+
+            /// <summary>The parish of the marriage (nvarchar(150)).</summary>
+            public const string MatrimonyParish = "@MatrimonyParish";
+
+            /// <summary>The pastor of the marriage (nvarchar(50)).</summary>
+            public const string MatrimonyPastor = "@MatrimonyPastor";
+
+            /// <summary>The place of the marriage (nvarchar(150)).</summary>
+            public const string MatrimonyPlace = "@MatrimonyPlace";
+
+            /// <summary>The first witness of the marriage (nvarchar(30)).</summary>
+            public const string MatrimonyWitness1 = "@MatrimonyWitness1";
+
+            /// <summary>The second witness of the marriage (nvarchar(30)).</summary>
+            public const string MatrimonyWitness2 = "@MatrimonyWitness2";
+
+            /// <summary>The date of the anointing of the sick or last rites.</summary>
+            public const string AnointingDate = "@AnointingDate";
+
+            /// <summary>The place of the anointing (nvarchar(100)).</summary>
+            public const string AnointingPlace = "@AnointingPlace";
+
+            /// <summary>The parish of the anointing (nvarchar(100)).</summary>
+            public const string AnointingParish = "@AnointingParish";
+
+            /// <summary>The pastor of the anointing (nvarchar(50)).</summary>
+            public const string AnointingPastor = "@AnointingPastor";
+
+            /// <summary>The place of burial (nvarchar(150)).</summary>
+            public const string BurialPlace = "@BurialPlace";
+
+            /// <summary>The rites the member was buried with (nvarchar(150)).</summary>
+            public const string BurialRites = "@BurialRites";
+        }
+
+        /// <summary>
+        /// Parameters of the MemberNoteController procedure (Parish.usp_MemberNote_Manage) that no other controller uses. The parish, the identifier, the text and the
+        /// audit users are shared.
+        /// </summary>
+        public static class MemberNote
+        {
+            /// <summary>The member the note belongs to (Parish.Member.Id).</summary>
+            public const string MemberId = "@MemberId";
+
+            /// <summary>The date of the note.</summary>
+            public const string NoteDate = "@NoteDate";
+
+            /// <summary>The title of the note (nvarchar(100)), or NULL.</summary>
+            public const string Title = "@Title";
         }
 
         /// <summary>

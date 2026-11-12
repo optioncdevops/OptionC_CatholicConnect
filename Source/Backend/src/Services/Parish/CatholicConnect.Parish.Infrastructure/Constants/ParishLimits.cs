@@ -1,0 +1,35 @@
+namespace CatholicConnect.Parish.Infrastructure.Constants
+{
+    /// <summary>
+    /// Field limits and formats of the sign-in forms. The lengths equal the columns of dbo.UserDetails; the password rule is the legacy
+    /// portal's rule for a new password. The frontend validator mirrors these values. The limits of this service live in the
+    /// Infrastructure project because the validators (API) and the parameter sizes of the repositories both use them, and Infrastructure
+    /// is the one project both can see.
+    /// </summary>
+    public static class AuthenticationLimits
+    {
+        /// <summary>Maximum length of an e-mail address (dbo.UserDetails.Email).</summary>
+        public const int EmailMaxLength = 255;
+
+        /// <summary>Minimum length of a password.</summary>
+        public const int PasswordMinLength = 8;
+
+        /// <summary>Maximum length of a password (the nvarchar(40) password parameters of the procedures).</summary>
+        public const int PasswordMaxLength = 40;
+
+        /// <summary>A new password needs a lower-case letter, an upper-case letter, a digit and a character that is none of these.</summary>
+        public const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$";
+    }
+
+    /// <summary>
+    /// Limits of the User Rights screen. The validator is authoritative and the frontend schema mirrors these values.
+    /// </summary>
+    public static class UserRightLimits
+    {
+        /// <summary>The most rights one save can carry: more than the 72 page features of the Parish menu, with room to grow.</summary>
+        public const int MaxRights = 200;
+
+        /// <summary>The largest AccessRight value (2 Read Only); 0 is Deny and 1 is Read/Write.</summary>
+        public const int MaxAccessRight = 2;
+    }
+}

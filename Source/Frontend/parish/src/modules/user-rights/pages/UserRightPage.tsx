@@ -1,0 +1,173 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Save, X } from 'lucide-react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
+import type { ColumnDef } from '@tanstack/react-table'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { DataTable } from '@app/components/dataTable'
+import { notify } from '@app/components/feedback'
+import { Form, FormActions, FormRequiredNote, RadioGroup, Select, type Option } from '@app/components/form'
+import { Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, Icon } from '@app/components/ui'
+import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { useSession } from '@app/stores/sessionStore'
+import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { idToText } from '@app/utilities/valueConvert'
+import { useRightRoles, useRights, useSaveRights } from '../hooks/useUserRights'
+import type { UserRightFormValues, UserRightRow } from '../types/UserRight.types'
+import {
+  USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, accessGroupId, accessGroupName, accessOptions, accessText, applyAccess, commitChanges, discardChanges, emptyUserRights,
+  hasLockedRow, sourceText, textToAccess, toRightsQuery, toRows, toSaveInput,
+} from '../utils/userRightUtils'
+import { userRightSchema } from '../validators/UserRight.validator'
+
+const PAGE_TITLE = 'User Rights'
+
+/**
+ * User Rights (legacy `/user-rights`): choose the role, then set Read/Write, Read Only or Deny for every page of the Parish menu in the signed-in
+ * user's parish. Choosing a value on a group row sets it on the pages under it (a UI helper only). A save sends the changed pages in one
+ * transaction and the grid is read again afterwards. The User Rights row of a role the signed-in user holds and of the Admin role cannot be
+ * lowered (the API refuses it too). A page whose access is the default of the role (no row of this parish) is marked "Default".
+ */
+export default function UserRightPage() {
+  //#region Hooks
+  const access = useFeatureAccess(USER_RIGHTS_PATH)
+  const ownRoleIds = useSession((state) => state.roles.map((role) => role.roleId))
+  const save = useSaveRights()
+  //#endregion
+
+  //#region States
+  const [formError, setFormError] = useState<string>()
+  //#endregion
+
+  //#region Form
+  const schema = useMemo(() => userRightSchema(), [])
+  const { control, handleSubmit, getValues, setValue } = useForm<UserRightFormValues>({ resolver: zodResolver(schema), defaultValues: emptyUserRights() })
+  const [roleId, rights] = useWatch({ control, name: ['roleId', 'rights'] })
+  //#endregion
+
+  //#region Functions
+  const roles = useRightRoles()
+  const rolesReady = roles.data !== undefined
+  const roleIsStale = rolesReady && roleId !== '' && !(roles.data ?? []).some((role) => idToText(role.id) === roleId)
+  const tree = useRights(toRightsQuery(roleId), rolesReady && roleId !== '' && !roleIsStale)
+  const roleChoices = useMemo<Option[]>(() => (roles.data ?? []).map((role) => ({ value: idToText(role.id), label: role.name })), [roles.data])
+  const clearRole = useCallback(() => { setValue('roleId', '') }, [setValue])
+  const isEmpty = rights.length === 0
+  const canSave = access.canWrite && !isEmpty
+  //#endregion
+
+  //#region Effects
+  // A chosen role that the parish no longer lists is cleared; nothing is judged while the list loads.
+  useClearStaleValue(roleIsStale, roleId !== '', clearRole)
+
+  // The grid follows the tree the API sent (a new role, or the read after a save); no tree means no rows.
+  useEffect(() => {
+    setValue('rights', tree.data ? toRows(tree.data, ownRoleIds) : [])
+  }, [tree.data, ownRoleIds, setValue])
+  //#endregion
+
+  //#region Handlers
+  const selectRole = (value: string | null) => {
+    setValue('roleId', value ?? '')
+    setFormError(undefined)
+  }
+
+  const changeAccess = useCallback((featureId: number, value: string) => {
+    const choice = textToAccess(value)
+    if (choice !== undefined) setValue('rights', applyAccess(getValues('rights'), featureId, choice))
+  }, [getValues, setValue])
+
+  const cancel = () => {
+    setValue('rights', discardChanges(getValues('rights')))
+    setFormError(undefined)
+  }
+
+  const handleValid = async (values: UserRightFormValues) => {
+    setFormError(undefined)
+    try {
+      notify.result(PAGE_TITLE, await save.mutateAsync(toSaveInput(values)))
+      setValue('rights', commitChanges(getValues('rights')))
+    } catch (e) {
+      setFormError(errorMessage(e))
+    }
+  }
+
+  const handleInvalid = (errors: FieldErrors<UserRightFormValues>) => {
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+  }
+
+  const submit = handleSubmit(handleValid, handleInvalid)
+  //#endregion
+
+  //#region Columns
+  const columns = useMemo<ColumnDef<UserRightRow>[]>(() => [
+    {
+      id: 'category',
+      header: 'Category',
+      enableSorting: false,
+      accessorFn: (row) => row.category,
+      cell: ({ row }) => (row.original.kind === 0 ? <Text weight="semibold">{row.original.category}</Text> : row.original.category),
+    },
+    { id: 'mainMenu', header: 'Main Menu', enableSorting: false, accessorFn: (row) => row.mainMenu },
+    { id: 'subMenu', header: 'Sub-Menu', enableSorting: false, accessorFn: (row) => row.subMenu },
+    { id: 'source', header: 'Source', enableSorting: false, accessorFn: (row) => sourceText(row) },
+    {
+      id: 'access',
+      header: 'Access',
+      enableSorting: false,
+      cell: ({ row }) =>
+        row.original.kind === 0 ? null : (
+          <RadioGroup
+            id={accessGroupId(row.original)}
+            name={accessGroupName(row.original)}
+            inline
+            options={accessOptions(row.original, access.canWrite)}
+            value={accessText(row.original)}
+            onChange={(value) => { changeAccess(row.original.featureId, value) }}
+          />
+        ),
+    },
+  ], [access.canWrite, changeAccess])
+  //#endregion
+
+  //#region Render
+  const treeError = tree.error ?? roles.error
+  return (
+    <Stack gap={6}>
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <Form id="formUserRights" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+        <FormRequiredNote id="txtRequiredNote" />
+        <Grid cols={3}>
+          <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} loading={roles.isFetching} onChange={selectRole} />
+        </Grid>
+        <Show when={treeError}>
+          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(treeError)}</Alert>
+        </Show>
+        <DataTable
+          id="tblUserRights"
+          columns={columns}
+          data={rights}
+          getRowId={(row) => idToText(row.featureId)}
+          loading={tree.isFetching}
+          searchable={false}
+          columnMenu={false}
+          initialPageSize={USER_RIGHT_GRID_PAGE_SIZE}
+          emptyTitle="No Data Available"
+          emptyDescription="Choose a role to see its access rights."
+        />
+        <Show when={hasLockedRow(rights)}>
+          <Text id="txtLockedNote" size="xs" tone="muted">A role you hold and the Admin role must keep Read/Write access to User Rights, so that row cannot be changed.</Text>
+        </Show>
+        <FormActions>
+          <Button startIcon={<Icon as={X} />} id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || save.isPending}>Cancel</Button>
+          <Show when={access.canWrite}>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveUserRights" type="submit" variant="primary" loading={save.isPending} disabled={!canSave}>Save</Button>
+          </Show>
+        </FormActions>
+      </Form>
+    </Stack>
+  )
+  //#endregion
+}

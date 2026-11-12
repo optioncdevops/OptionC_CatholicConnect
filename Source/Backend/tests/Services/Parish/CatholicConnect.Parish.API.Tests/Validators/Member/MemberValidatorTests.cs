@@ -1,0 +1,206 @@
+namespace CatholicConnect.Parish.API.Tests.Validators.Member
+{
+    /// <summary>
+    /// Tests for <see cref="MemberBaseDTOValidator"/> (through the forms that include it), <see cref="MemberDTOValidator"/> and
+    /// <see cref="MemberUpdateDTOValidator"/>: a valid form passes and each failing rule gives its catalog message, the password policy and the photo
+    /// signature included.
+    /// </summary>
+    public class MemberValidatorTests
+    {
+        private static readonly byte[] _png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
+
+        private static readonly byte[] _jpeg = [0xFF, 0xD8, 0xFF, 1, 2, 3];
+
+        private static void Fill(MemberBaseDTO input)
+        {
+            input.FamilyId = 2;
+            input.FirstName = "Ann";
+            input.LastName = "Smith";
+            input.DateOfBirth = new DateTime(1985, 6, 1, 0, 0, 0, DateTimeKind.Utc);
+            input.Gender = 1;
+            input.EthnicityId = 1;
+            input.RelationshipTypeId = 2;
+            input.Mobile = "(555) 123-4567";
+            input.BloodGroupId = 1;
+        }
+
+        private static MemberDTO Member()
+        {
+            var input = new MemberDTO();
+            Fill(input);
+            return input;
+        }
+
+        private static MemberUpdateDTO Update()
+        {
+            var input = new MemberUpdateDTO { Id = 3 };
+            Fill(input);
+            return input;
+        }
+
+        private static string[] Messages(MemberDTO input)
+        {
+            return [.. new MemberDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+        }
+
+        private static string[] Messages(MemberUpdateDTO input)
+        {
+            return [.. new MemberUpdateDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+        }
+
+        private static FormFile File(byte[] content, string name)
+        {
+            return new FormFile(new MemoryStream(content), 0, content.Length, "photo", name);
+        }
+
+        [Fact]
+        public void Member_ValidForm_IsValid()
+        {
+            Assert.Empty(Messages(Member()));
+        }
+
+        [Fact]
+        public void Update_ValidForm_IsValid()
+        {
+            Assert.Empty(Messages(Update()));
+        }
+
+        [Fact]
+        public void Member_RequiredFieldsMissing_ReportEachOne()
+        {
+            var input = new MemberDTO();
+
+            Assert.Equal([ParishMessages.FamilyInvalid, ParishMessages.FirstNameRequired, ParishMessages.LastNameRequired, ParishMessages.DateOfBirthRequired, ParishMessages.GenderRequired, ParishMessages.EthnicityRequired, ParishMessages.RelationshipRequired, ParishMessages.MobileRequired, ParishMessages.BloodGroupRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Update_IdMissing_FailsWithMemberInvalid()
+        {
+            var input = Update();
+            input.Id = 0;
+
+            Assert.Equal([ParishMessages.MemberInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Member_DateOfBirthInTheFuture_FailsWithItsMessage()
+        {
+            var input = Member();
+            input.DateOfBirth = DateTime.UtcNow.AddDays(3);
+
+            Assert.Equal([ParishMessages.DateOfBirthInFuture], Messages(input));
+        }
+
+        [Fact]
+        public void Member_AccessWithoutSignInData_FailsWithSignInDataRequired()
+        {
+            var input = Member();
+            input.HasPortalAccess = true;
+
+            Assert.Equal([ParishMessages.SignInDataRequired, ParishMessages.SignInDataRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Member_WeakPasswordAndMissingConfirmation_FailWithTheirMessages()
+        {
+            var input = Member();
+            input.Password = "weakpassword";
+
+            Assert.Equal([ParishMessages.PasswordInvalid, ParishMessages.ConfirmPasswordMismatch], Messages(input));
+        }
+
+        [Fact]
+        public void Member_StrongPasswordWithItsConfirmation_IsValid()
+        {
+            var input = Member();
+            input.HasPortalAccess = true;
+            input.LoginEmail = "ann@example.org";
+            input.Password = "Secret@123";
+            input.ConfirmPassword = "Secret@123";
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Update_EmptyPassword_KeepsTheCurrentOneAndIsValid()
+        {
+            var input = Update();
+            input.HasPortalAccess = true;
+            input.LoginEmail = "ann@example.org";
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Theory]
+        [InlineData("photo.png", true)]
+        [InlineData("photo.jpg", false)]
+        public void Member_PngContent_PassesOnlyWithThePngExtension(string name, bool valid)
+        {
+            var input = Member();
+            input.Photo = File(_png, name);
+
+            Assert.Equal(valid ? [] : [ParishMessages.PhotoInvalidType], Messages(input));
+        }
+
+        [Theory]
+        [InlineData("photo.jpg")]
+        [InlineData("photo.jpeg")]
+        public void Member_JpegContent_PassesWithTheJpegExtensions(string name)
+        {
+            var input = Member();
+            input.Photo = File(_jpeg, name);
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Member_PhotoOverOneMegabyte_FailsWithPhotoTooLarge()
+        {
+            byte[] content = new byte[MemberLimits.PhotoMaxBytes + 1];
+            _png.CopyTo(content, 0);
+            var input = Member();
+            input.Photo = File(content, "photo.png");
+
+            Assert.Equal([ParishMessages.PhotoTooLarge], Messages(input));
+        }
+
+        [Fact]
+        public void Member_SacramentDateInTheFuture_FailsWithItsMessage()
+        {
+            var input = Member();
+            input.BaptismDate = DateTime.UtcNow.AddDays(3);
+
+            Assert.Equal([ParishMessages.SacramentDateInFuture], Messages(input));
+        }
+
+        [Fact]
+        public void Member_SacramentFieldsLongerThanTheColumns_FailWithTooLong()
+        {
+            var input = Member();
+            input.BaptismGodfather = new string('g', MemberLimits.SacramentNameMaxLength + 1);
+            input.MatrimonyPlace = new string('p', MemberLimits.SacramentPlaceMaxLength + 1);
+            input.AnointingPlace = new string('a', MemberLimits.AnointingPlaceMaxLength + 1);
+            input.MatrimonyWitness1 = new string('w', MemberLimits.WitnessMaxLength + 1);
+
+            Assert.Equal([ParishMessages.SacramentNameTooLong, ParishMessages.SacramentPlaceTooLong, ParishMessages.AnointingPlaceTooLong, ParishMessages.WitnessTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Member_AnnualIncomeNegative_FailsWithItsMessage()
+        {
+            var input = Member();
+            input.AnnualIncome = -1;
+
+            Assert.Equal([ParishMessages.AnnualIncomeInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Member_MaritalStatusOutOfRange_FailsWithItsMessage()
+        {
+            var input = Member();
+            input.MaritalStatus = 3;
+
+            Assert.Equal([ParishMessages.MaritalStatusInvalid], Messages(input));
+        }
+    }
+}

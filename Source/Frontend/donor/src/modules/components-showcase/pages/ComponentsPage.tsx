@@ -6,7 +6,7 @@ import { notify } from '@app/components/feedback'
 import {
   Checkbox, CheckboxGroup, DateRangeField, FileUpload, MultiSelect, NativeSelect, RadioGroup, SegmentedControl, Select, Switch, TagInput, TextField, TextareaField, type DateRange,
 } from '@app/components/form'
-import { Divider, Grid, PageHeader, Row, Stack, Text } from '@app/components/layout'
+import { Divider, Fact, Grid, PageHeader, Row, Stack, Text } from '@app/components/layout'
 import {
   Alert, Avatar, Badge, type BadgeTone, Button, Card, ConfirmDialog, EmptyState, Icon, IconButton, MenuDropdown, Modal, ProgressBar, Skeleton, Spinner, Stepper, Tabs, Tooltip, type TabItem,
 } from '@app/components/ui'
@@ -57,6 +57,7 @@ function BasicsTab() {
               <Badge tone="danger" dot>Danger</Badge><Badge tone="info">Info</Badge><Badge tone="gold">Gold</Badge>
             </Row>
             <Row><Avatar name="Maria Lopez" size="sm" /><Avatar name="Paul Nguyen" /><Avatar name="Thomas Reed" size="lg" /></Row>
+            <Grid cols={3}><Fact label="Patron" value="Saint Mary" /><Fact label="City" value="Springfield" /><Fact label="Website" /></Grid>
           </Stack>
         </Card>
         <Card title="Progress And Loading">

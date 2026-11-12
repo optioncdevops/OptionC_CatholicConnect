@@ -7,7 +7,7 @@ description: Rules and process for converting a module of the legacy OptionC CHM
 
 The old system defines **what** must work; the other skills and the existing code define **how** it is built. This skill adds only what a conversion needs: where the old code is, how a module is split into phases, what each phase must write down, how to decide between copying and fixing, how to optimise, and how to prove nothing was missed.
 
-Worked example (read it once): `Doc/Migration/DiocesePortal/` (README = decisions and phases, MAPPING = checklist, Inventory = legacy analysis) and the Diocese service built from it. Phase control files of every migration live in `.claude/phases/{S}/`.
+Worked example (read it once): `Doc/Migration/DiocesePortal/` (README = decisions and phases, MAPPING = checklist, Inventory = legacy analysis) and the Diocese service built from it; the Parish Portal migration (`Doc/Migration/ParishPortal/`, `.claude/phases/Parish/`) follows the same layout with a menu inventory (`Inventory/0_menu.md`) and one inventory file per area. Phase control files of every migration live in `.claude/phases/{S}/`.
 
 ## 0. What this skill defers to (never restate it, never contradict it)
 
@@ -25,7 +25,7 @@ If one of those and the repo's code disagree, mirror the code and tell the user.
 
 | Item | Location |
 |---|---|
-| Legacy root | `D:\Project\OptionC_CHMS` (read its `CLAUDE.md` once). Never modify it |
+| Legacy root | `D:\Project\CHMS_SRC` (read its `CLAUDE.md` once; older documents still name `D:\Project\OptionC_CHMS`, the same source under its previous folder name). Never modify it |
 | Legacy frontends | `Frontend/optionc-{acutis,diocese,parish}/src` (React 18, Redux Toolkit, MUI / antd / Tailwind 3, axios, Formik); the API host is a hard-coded `Config.jsx`, every call is `axiosInstance.{verb}("/Controller/Action")` |
 | Legacy backend | `Backend/OptionC_CHMS`: `CHMS.API/Areas/{Area}/*Controller.cs` -> `CHMS.Service` -> `CHMS.Repository` -> `CHMS.DBEngine` (ADO.NET); procedure names in `CHMS.Framework/StroredProc.cs`; DTOs in `CHMS.Models`; messages in `MessageCatalog.cs` |
 | Legacy database | `optionccom_chms` on the legacy server, **read only**: `OBJECT_DEFINITION`, `sys.columns`, `sys.indexes`, row counts. Older definitions are in `Scripts/optionccom_chms/{old,new}` |

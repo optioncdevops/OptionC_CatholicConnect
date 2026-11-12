@@ -1,0 +1,5 @@
+export { dataAcquisitionRoutes } from './routes'
+export * from './types/DataAcquisition.types'
+export * from './services/supportDataService'
+export * from './utils/dataAcquisitionUtils'
+export * from './validators/DataAcquisition.validator'

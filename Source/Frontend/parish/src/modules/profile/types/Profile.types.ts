@@ -1,0 +1,97 @@
+/**
+ * The profile of the signed-in user (`Profile/GetProfile`): the account (read only on the page), the contact details (null fields until the user saves
+ * them) with the state and country names, and whether a photo is stored.
+ */
+export interface Profile {
+  userId: number
+  firstName: string
+  lastName: string | null
+  email: string
+  roleName: string
+  parishName: string | null
+  mobile: string | null
+  mailingAddressLine1: string | null
+  mailingAddressLine2: string | null
+  mailingCity: string | null
+  mailingStateId: number | null
+  mailingStateName: string | null
+  mailingCountryId: number | null
+  mailingCountryName: string | null
+  mailingZipCode: string | null
+  isPhysicalSameAsMailing: boolean
+  physicalAddressLine1: string | null
+  physicalAddressLine2: string | null
+  physicalCity: string | null
+  physicalStateId: number | null
+  physicalStateName: string | null
+  physicalCountryId: number | null
+  physicalCountryName: string | null
+  physicalZipCode: string | null
+  hasPhoto: boolean
+}
+
+/** A country of the Contact Details dialog (`Profile/GetProfileOptions`); `hasStates` says a state is required. */
+export interface ProfileCountryOption {
+  countryId: number
+  countryName: string
+  hasStates: boolean
+}
+
+/** A state of the Contact Details dialog with its country (`Profile/GetProfileOptions`). */
+export interface ProfileStateOption {
+  stateId: number
+  countryId: number
+  stateName: string
+}
+
+/** The answer of `Profile/GetProfileOptions`: the countries and the states in one call. */
+export interface ProfileOptions {
+  countries: ProfileCountryOption[]
+  states: ProfileStateOption[]
+}
+
+/** The body of `Profile/UpdateContact`: the mobile number, the mailing address and, unless it is the same, the physical address. The API knows the user. */
+export interface ContactInput {
+  mobile: string
+  mailingAddressLine1: string
+  mailingAddressLine2?: string
+  mailingCity: string
+  mailingStateId?: number
+  mailingCountryId: number
+  mailingZipCode: string
+  isPhysicalSameAsMailing: boolean
+  physicalAddressLine1?: string
+  physicalAddressLine2?: string
+  physicalCity?: string
+  physicalStateId?: number
+  physicalCountryId?: number
+  physicalZipCode?: string
+}
+
+/** The values of the Contact Details dialog: every text as text, the selects as the id text (empty when none), the switch as a boolean. */
+export interface ContactFormValues {
+  mobile: string
+  mailingAddressLine1: string
+  mailingAddressLine2: string
+  mailingCity: string
+  mailingStateId: string
+  mailingCountryId: string
+  mailingZipCode: string
+  isPhysicalSameAsMailing: boolean
+  physicalAddressLine1: string
+  physicalAddressLine2: string
+  physicalCity: string
+  physicalStateId: string
+  physicalCountryId: string
+  physicalZipCode: string
+}
+
+/** The change password form (`Authentication/ChangePassword`). */
+export interface ChangePasswordInput {
+  currentPassword: string
+  newPassword: string
+  confirmPassword: string
+}
+
+/** The values of the change password form: the same three texts the API receives. */
+export type ChangePasswordFormValues = ChangePasswordInput
