@@ -1,0 +1,242 @@
+namespace CatholicConnect.Parish.Application.Constants
+{
+    /// <summary>
+    /// The features of the Parish portal a right is granted on: the ids of Parish.ModuleFeature (seeded by
+    /// Source/Database/2.Script/054_Parish_ModuleFeature.sql, the same ids as the legacy Parish.ModuleFeatures). The values are stored
+    /// in Parish.ModuleRight and never change. A controller names its feature with the FeatureAccess attribute. Only the features that
+    /// have a page are listed; a member is used by a controller when its phase is built.
+    /// </summary>
+    public enum ParishFeature
+    {
+        /// <summary>The dashboard (menu "Dashboard").</summary>
+        Dashboard = 1,
+
+        /// <summary>The registration requests (menu "New Registrations").</summary>
+        NewRegistrations = 3,
+
+        /// <summary>The family screens (menu "Families").</summary>
+        Families = 5,
+
+        /// <summary>The member screens (menu "Members").</summary>
+        Members = 6,
+
+        /// <summary>The staff screens (menu "Staff").</summary>
+        Staff = 7,
+
+        /// <summary>The baptism register (menu "Baptism").</summary>
+        Baptism = 9,
+
+        /// <summary>The holy eucharist register (menu "Holy Eucharist").</summary>
+        Eucharist = 10,
+
+        /// <summary>The confirmation register (menu "Confirmation").</summary>
+        Confirmation = 11,
+
+        /// <summary>The matrimony register (menu "Matrimony").</summary>
+        Matrimony = 12,
+
+        /// <summary>The anointing of the sick register (menu "Anointing Of The Sick").</summary>
+        AnointingOfTheSick = 14,
+
+        /// <summary>The bereavement and funerals register (menu "Bereavement And Funerals").</summary>
+        Funerals = 15,
+
+        /// <summary>The rights of the roles (menu "User Rights").</summary>
+        UserRights = 16,
+
+        /// <summary>The connect cards (menu "Connect Cards").</summary>
+        ConnectCards = 18,
+
+        /// <summary>The alerts (menu "Alerts").</summary>
+        Alerts = 19,
+
+        /// <summary>The newsletters (menu "Newsletters").</summary>
+        Newsletters = 20,
+
+        /// <summary>The announcements (menu "Announcements").</summary>
+        Announcements = 21,
+
+        /// <summary>The buildings and rooms (menu "Buildings And Rooms").</summary>
+        BuildingsAndRooms = 26,
+
+        /// <summary>The assets (menu "Assets").</summary>
+        Assets = 27,
+
+        /// <summary>The facility requests (menu "Request Form").</summary>
+        FacilityRequests = 28,
+
+        /// <summary>The maintenance records (menu "Maintenance").</summary>
+        Maintenance = 29,
+
+        /// <summary>The diocese of the parish (menu "Diocese").</summary>
+        Diocese = 31,
+
+        /// <summary>The vicariate of the parish (menu "Vicariate").</summary>
+        Vicariate = 32,
+
+        /// <summary>The parish profile (menu "Parish").</summary>
+        Parish = 33,
+
+        /// <summary>The mission parishes (menu "Mission Parishes").</summary>
+        MissionParishes = 34,
+
+        /// <summary>The religious men (menu "Religious Men").</summary>
+        ReligiousMen = 36,
+
+        /// <summary>The religious women (menu "Religious Women").</summary>
+        ReligiousWomen = 37,
+
+        /// <summary>The institutes (menu "Institute").</summary>
+        Institutes = 38,
+
+        /// <summary>The councils (menu "Council").</summary>
+        Councils = 40,
+
+        /// <summary>The associations (menu "Associations").</summary>
+        Associations = 42,
+
+        /// <summary>The communities (menu "Communities").</summary>
+        Communities = 43,
+
+        /// <summary>The base communities (menu "Base Community").</summary>
+        BaseCommunities = 44,
+
+        /// <summary>The mass schedule (menu "Mass Schedule").</summary>
+        MassSchedule = 57,
+
+        /// <summary>The liturgy calendar (menu "Liturgy Calendar").</summary>
+        LiturgyCalendar = 58,
+
+        /// <summary>The teams and roles of the worship services (menu "Teams And Roles").</summary>
+        TeamsAndRoles = 60,
+
+        /// <summary>The song library (menu "Song Library").</summary>
+        SongLibrary = 61,
+
+        /// <summary>The mass requests (menu "Mass Requests").</summary>
+        MassRequests = 62,
+
+        /// <summary>The daily readings (menu "Daily Reading").</summary>
+        DailyReadings = 63,
+
+        /// <summary>The settings of the parish (menu "General Settings").</summary>
+        GeneralSettings = 65,
+
+        /// <summary>The support lists of the parish (menu "Data Acquisition").</summary>
+        DataAcquisition = 66,
+
+        /// <summary>The custom reports (menu "Custom Reports").</summary>
+        CustomReports = 70,
+
+        /// <summary>The mailing labels (menu "Mailing Labels").</summary>
+        MailingLabels = 71,
+
+        /// <summary>The birthday report (menu "Birthday Reports").</summary>
+        BirthdayReport = 72,
+
+        /// <summary>The family statistics (menu "Family Statistics").</summary>
+        FamilyStatistics = 73,
+
+        /// <summary>The member statistics (menu "Member Statistics").</summary>
+        MemberStatistics = 74,
+
+        /// <summary>The mass request report (menu "Mass Requests" of General Reports).</summary>
+        MassRequestReport = 75,
+
+        /// <summary>The member directory (menu "Member Directories").</summary>
+        MemberDirectory = 76,
+
+        /// <summary>The member notes report (menu "Member Notes").</summary>
+        MemberNotesReport = 77,
+
+        /// <summary>The baptism report (menu "Baptism" of Sacramental Reports).</summary>
+        BaptismReport = 79,
+
+        /// <summary>The holy eucharist report (menu "Holy Eucharist" of Sacramental Reports).</summary>
+        EucharistReport = 80,
+
+        /// <summary>The confirmation report (menu "Confirmation" of Sacramental Reports).</summary>
+        ConfirmationReport = 81,
+
+        /// <summary>The matrimony report (menu "Matrimony" of Sacramental Reports).</summary>
+        MatrimonyReport = 82,
+
+        /// <summary>The funeral report (menu "Bereavement And Funeral" of Sacramental Reports).</summary>
+        FuneralReport = 83,
+
+        /// <summary>The archived members (menu "Archive Users").</summary>
+        ArchivedMembers = 86,
+
+        /// <summary>The surveys (menu "Survey").</summary>
+        Surveys = 87,
+
+        /// <summary>The audit report (menu "Audit Report").</summary>
+        AuditReport = 88,
+
+        /// <summary>The settings of the worship planning (menu "Settings" of Planning And Setup).</summary>
+        WorshipSettings = 89,
+
+        /// <summary>The survey form (menu "Survey Form").</summary>
+        SurveyForm = 90,
+
+        /// <summary>The pastor message (menu "Pastor Message").</summary>
+        PastorMessage = 91,
+
+        /// <summary>The worship services (menu "Worship Services").</summary>
+        WorshipServices = 92,
+
+        /// <summary>The worship service templates (menu "Templates").</summary>
+        WorshipTemplates = 93,
+
+        /// <summary>The tags (menu "Tags").</summary>
+        Tags = 95,
+
+        /// <summary>The parish member custom report (menu "Parish Member").</summary>
+        ParishMemberReport = 96,
+
+        /// <summary>The parish ministries custom report (menu "Parish Ministries").</summary>
+        ParishMinistryReport = 97,
+
+        /// <summary>The activities (menu "Activities").</summary>
+        Activities = 98,
+
+        /// <summary>The institutions (menu "Institutions").</summary>
+        Institutions = 100,
+
+        /// <summary>The pastors of the parish (menu "Our Pastors").</summary>
+        OurPastors = 101,
+
+        /// <summary>The ministry groups (menu "Groups").</summary>
+        MinistryGroups = 102,
+
+        /// <summary>The seminarians (menu "Seminarian").</summary>
+        Seminarians = 105,
+
+        /// <summary>The programs (menu "Programs").</summary>
+        Programs = 106,
+
+        /// <summary>The budget (menu "Budget").</summary>
+        Budget = 108,
+
+        /// <summary>The blogs (menu "Blogs").</summary>
+        Blogs = 109,
+
+        /// <summary>The forums (menu "Forums").</summary>
+        Forums = 110
+    }
+
+    /// <summary>
+    /// The access a role has to a feature in a parish (Parish.ModuleRight.AccessRight). The values are stored and never change.
+    /// </summary>
+    public enum AccessRight
+    {
+        /// <summary>No access: the feature is not in the menu and every action answers Forbidden.</summary>
+        Deny = 0,
+
+        /// <summary>Read and change.</summary>
+        ReadWrite = 1,
+
+        /// <summary>Read only: actions that change data answer Forbidden.</summary>
+        ReadOnly = 2
+    }
+}

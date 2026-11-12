@@ -2,7 +2,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
 {
     /// <summary>
     /// Tests for <see cref="ParishService"/>: every outcome of the list, read, options, users, logo, add, update and delete operations with its exact
-    /// status code and message, the password hash (only when a password was typed), the logo files and the exception path.
+    /// status code and message, the password passed to the database (only when a password was typed), the logo files and the exception path.
     /// </summary>
     public class ParishServiceTests
     {
@@ -246,7 +246,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
         }
 
         [Fact]
-        public async Task AddParishAsync_Saved_ReturnsCreatedWithTheNewIdAndStoresOnlyTheHash()
+        public async Task AddParishAsync_Saved_ReturnsCreatedWithTheNewIdAndPassesThePasswordToTheDatabase()
         {
             _repository.Outcome = new ParishSaveResult { Result = 12 };
 
@@ -255,9 +255,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
             Assert.Equal(12, result.ResultData);
-            Assert.NotNull(_repository.ReceivedHash);
-            Assert.NotEqual("Str0ng!Pass", _repository.ReceivedHash);
-            Assert.True(HashEncryption.VerifyPassword(_repository.ReceivedHash, "Str0ng!Pass"));
+            Assert.Equal("Str0ng!Pass", _repository.ReceivedPassword);
             Assert.Null(_repository.ReceivedLogoFileName);
         }
 
@@ -370,21 +368,19 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Parish
         }
 
         [Fact]
-        public async Task UpdateParishAsync_EmptyPassword_PassesNoHashSoThePasswordIsUnchanged()
+        public async Task UpdateParishAsync_EmptyPassword_PassesNoPasswordSoItIsUnchanged()
         {
             await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 3, Password = string.Empty });
 
-            Assert.Null(_repository.ReceivedHash);
+            Assert.Null(_repository.ReceivedPassword);
         }
 
         [Fact]
-        public async Task UpdateParishAsync_NewPassword_PassesOnlyItsHash()
+        public async Task UpdateParishAsync_NewPassword_PassesItToTheDatabase()
         {
             await Service().UpdateParishAsync(new ParishUpdateDTO { Id = 3, Password = "N3w!Password" });
 
-            Assert.NotNull(_repository.ReceivedHash);
-            Assert.NotEqual("N3w!Password", _repository.ReceivedHash);
-            Assert.True(HashEncryption.VerifyPassword(_repository.ReceivedHash, "N3w!Password"));
+            Assert.Equal("N3w!Password", _repository.ReceivedPassword);
         }
 
         [Theory]

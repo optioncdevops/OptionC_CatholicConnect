@@ -243,7 +243,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Diocese
         /// Purpose: Save the add form.
         /// Request Flow: DioceseController.SaveDiocese() -> DioceseService.AddDioceseAsync() -> IDioceseRepository.AddDioceseAsync().
         /// Validation Details: DioceseDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Hashes the administrator password (HashEncryption.HashPassword), stores the logo under a server-chosen name, and maps the
+        /// Business Logic: Passes the administrator password to the procedure, which encrypts it in SQL Server, stores the logo under a server-chosen name, and maps the
         /// procedure outcome: Created with the new id and "Saved Successfully.", Conflict for a used code, name or administrator e-mail,
         /// UnprocessableEntity for a country or state that is not valid; the logo of a failed save is removed.
         /// Repository Interaction: Calls IDioceseRepository.AddDioceseAsync().
@@ -271,7 +271,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Diocese
                         logoName = await fileHandler.SaveFileAsAsync(input.Logo, DioceseFilePaths.LogoFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Logo.FileName).ToLowerInvariant()}");
                     }
 
-                    var saved = await repository.AddDioceseAsync(input, HashEncryption.HashPassword(input.Password), logoName);
+                    var saved = await repository.AddDioceseAsync(input, input.Password, logoName);
                     (result.StatusCode, result.StatusMessage) = saved.Result > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (DioceseSaveStatus)saved.Result switch
                     {
                         DioceseSaveStatus.CodeExists => (ErrorCodes.Conflict, ParishAcutisMessages.DioceseCodeExists),
@@ -350,7 +350,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Diocese
                         logoName = await fileHandler.SaveFileAsAsync(input.Logo, DioceseFilePaths.LogoFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Logo.FileName).ToLowerInvariant()}");
                     }
 
-                    var saved = await repository.UpdateDioceseAsync(input, string.IsNullOrEmpty(input.Password) ? null : HashEncryption.HashPassword(input.Password), logoName);
+                    var saved = await repository.UpdateDioceseAsync(input, string.IsNullOrEmpty(input.Password) ? null : input.Password, logoName);
                     (result.StatusCode, result.StatusMessage) = (DioceseSaveStatus)saved.Result switch
                     {
                         DioceseSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),

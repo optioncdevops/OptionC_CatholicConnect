@@ -1,0 +1,104 @@
+namespace CatholicConnect.Parish.Infrastructure.Constants
+{
+    /// <summary>
+    /// Limits of the family forms. The lengths equal the Parish.Family columns (script 064); the phone and zip rules are those of the legacy family form
+    /// (10 digits, the United States zip format). The validator is authoritative and the frontend schema mirrors these values.
+    /// </summary>
+    public static class FamilyLimits
+    {
+        /// <summary>The longest family code (nvarchar(20)).</summary>
+        public const int CodeMaxLength = 20;
+
+        /// <summary>The longest family name (nvarchar(100)).</summary>
+        public const int NameMaxLength = 100;
+
+        /// <summary>The longest home phone (nvarchar(20)).</summary>
+        public const int PhoneMaxLength = 20;
+
+        /// <summary>The longest e-mail address (nvarchar(255)).</summary>
+        public const int EmailMaxLength = 255;
+
+        /// <summary>The longest address line (nvarchar(255)).</summary>
+        public const int AddressMaxLength = 255;
+
+        /// <summary>The longest city (nvarchar(100)).</summary>
+        public const int CityMaxLength = 100;
+
+        /// <summary>The longest zip code (nvarchar(10)).</summary>
+        public const int ZipMaxLength = 10;
+
+        /// <summary>The most families one bulk update changes.</summary>
+        public const int BulkMaxFamilies = 500;
+
+        /// <summary>The most members a new family is created with.</summary>
+        public const int NewFamilyMaxMembers = 50;
+
+        /// <summary>The longest pastor feedback of a transfer kept by the validator (the column is nvarchar(max)).</summary>
+        public const int PastorFeedbackMaxLength = 4000;
+    }
+
+    /// <summary>
+    /// Limits of the member forms. The lengths equal the Parish.Member and Parish.MemberSacrament columns (script 064) and dbo.UserDetails for the sign-in
+    /// e-mail; the password rule is the portal's (8 to 40 characters with an upper-case letter, a lower-case letter, a digit and a special character); the
+    /// photo rule is the one of the profile photo (PNG or JPEG, 1 MB). The validator is authoritative and the frontend schema mirrors these values.
+    /// </summary>
+    public static class MemberLimits
+    {
+        /// <summary>The longest member code (nvarchar(20)).</summary>
+        public const int CodeMaxLength = 20;
+
+        /// <summary>The longest first, middle or last name (nvarchar(100)).</summary>
+        public const int NameMaxLength = 100;
+
+        /// <summary>The longest e-mail address, contact or sign-in (nvarchar(255)).</summary>
+        public const int EmailMaxLength = 255;
+
+        /// <summary>The longest mobile number (nvarchar(20)).</summary>
+        public const int PhoneMaxLength = 20;
+
+        /// <summary>The shortest sign-in password.</summary>
+        public const int PasswordMinLength = 8;
+
+        /// <summary>The longest sign-in password (dbo.usp_Password_Encrypt takes nvarchar(40)).</summary>
+        public const int PasswordMaxLength = 40;
+
+        /// <summary>A password holds an upper-case letter, a lower-case letter, a digit and a character that is none of those.</summary>
+        public const string PasswordPattern = @"^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z\d]).+$";
+
+        /// <summary>The largest annual income the form accepts.</summary>
+        public const decimal AnnualIncomeMax = 999_999_999_999.99m;
+
+        /// <summary>The marital status values: 1 Single, 2 Married (the legacy select).</summary>
+        public const byte MaritalStatusMax = 2;
+
+        /// <summary>The longest godfather, godmother or pastor name of a sacrament (nvarchar(50)).</summary>
+        public const int SacramentNameMaxLength = 50;
+
+        /// <summary>The longest parish, place, sponsor, spouse, burial place or rite of a sacrament (nvarchar(150)).</summary>
+        public const int SacramentPlaceMaxLength = 150;
+
+        /// <summary>The longest anointing place or parish (nvarchar(100)).</summary>
+        public const int AnointingPlaceMaxLength = 100;
+
+        /// <summary>The longest matrimony witness (nvarchar(30)).</summary>
+        public const int WitnessMaxLength = 30;
+
+        /// <summary>The largest photo in bytes (1 MB).</summary>
+        public const int PhotoMaxBytes = 1_048_576;
+
+        /// <summary>The longest stored photo file name (Parish.Member.PhotoFileName nvarchar(255)).</summary>
+        public const int PhotoFileNameMaxLength = 255;
+    }
+
+    /// <summary>
+    /// Limits of the member notes. The lengths equal the Parish.MemberNote columns (script 064).
+    /// </summary>
+    public static class MemberNoteLimits
+    {
+        /// <summary>The longest title (nvarchar(100)).</summary>
+        public const int TitleMaxLength = 100;
+
+        /// <summary>The longest note text kept by the validator (the column is nvarchar(max)).</summary>
+        public const int NotesMaxLength = 4000;
+    }
+}

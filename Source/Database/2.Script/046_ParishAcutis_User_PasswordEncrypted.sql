@@ -1,0 +1,5 @@
+-- ParishAcutis.usp_User_Manage version 2: a new user's password is encrypted in SQL Server (042_dbo_PasswordEncryption.sql) instead of hashed in C#.
+-- Changed: @PasswordHash varchar(200) is now @Password nvarchar(40), the password as typed; ActionId 1 encrypts it with dbo.usp_Password_Encrypt and stores it in
+-- dbo.UserDetails.PasswordEncrypted. Everything else (ActionId 1 to 7, their results and codes) is the text of script 023 unchanged; script 023 describes every action.
+-- Depends on: 023_ParishAcutis_User.sql, 042_dbo_PasswordEncryption.sql. Safe to run more than once. Run with sqlcmd -I.
+-- The text of this version of ParishAcutis.usp_User_Manage was removed on 2026-11-11: it read the Acutis users from dbo.UserDetails (HasAcutisPortalAccess) and their roles from dbo.Role, which script 051 moves to ParishAcutis.UserDetails and ParishAcutis.Role. The current version is script 051; the removed text is in the git history.

@@ -319,7 +319,7 @@ Data facts used in the findings: `Diocese.DioState` holds ids 1 to 39 as text; n
 
 ## 5. Cross-check against the new database (`optionccom_parish`, scripts 001-018)
 
-Scripts read: `002_dbo_Reference.sql`, `003_dbo_Diocese.sql`, `004_dbo_Role.sql`, `005_dbo_UserAccount.sql`, `006_dbo_Vicariate.sql`, `007_Diocese_Setting.sql`, `008_Diocese_ModuleFeature.sql`, `012_dbo_UserAccount_PortalAccess.sql`, `013_dbo_Parish.sql`, `016_Diocese_Parish.sql`, `018_dbo_Parish_FilteredIndexes.sql`.
+Scripts read: `002_dbo_Reference.sql`, `003_dbo_Diocese.sql`, `004_dbo_Role.sql`, `005_dbo_UserDetails.sql`, `006_dbo_Vicariate.sql`, `007_Diocese_Setting.sql`, `008_Diocese_ModuleFeature.sql`, `012_dbo_UserDetails_PortalAccess.sql`, `013_dbo_Parish.sql`, `016_Diocese_Parish.sql`, `018_dbo_Parish_FilteredIndexes.sql`.
 
 ### 5.1 `dbo.Diocese` (legacy `dbo.Diocese`)
 
@@ -342,7 +342,7 @@ Scripts read: `002_dbo_Reference.sql`, `003_dbo_Diocese.sql`, `004_dbo_Role.sql`
 | `Notes`, `History` | `Notes`, `History nvarchar(max)` | covered |
 | `DioceseCategory int` | `Category tinyint` | covered (not edited by Acutis) |
 | `IsDioceseClosed` | `IsClosed` | covered |
-| `BishopId`, `BishopSecretaryId`, `VicarGeneralId`, `AdministratorId` | same names, FK `dbo.UserAccount` | covered (not edited by Acutis) |
+| `BishopId`, `BishopSecretaryId`, `VicarGeneralId`, `AdministratorId` | same names, FK `dbo.UserDetails` | covered (not edited by Acutis) |
 | `IsDeleted` | `IsDeleted` | covered |
 | `LogoName`, `LogoPath`, `UniqueFileName` | `LogoFileName nvarchar(255)` only | covered; the stored absolute path is not needed |
 | `CreatedDate`, `ModifiedDate` | `CreatedAt`, `UpdatedAt datetime2(3)` UTC | covered |
@@ -363,7 +363,7 @@ Scripts read: `002_dbo_Reference.sql`, `003_dbo_Diocese.sql`, `004_dbo_Role.sql`
 | `ParishCode varchar(50)` | `Code nvarchar(20) NOT NULL`, unique **per diocese** (legacy: unique across all dioceses) | **length gap** (form allows 50); rule change per diocese is looser (DEC-6) |
 | `DioceseId`, `VicariateId` | `DioceseId NOT NULL`, `VicariateId` | covered |
 | `Establishmentdate date`, `StartedDate datetime` | `EstablishedOn date`, `StartedOn date` (both NOT NULL) | covered |
-| `ParishPastorId` | `PastorId` FK `UserAccount` | covered (Acutis never edits it) |
+| `ParishPastorId` | `PastorId` FK `UserDetails` | covered (Acutis never edits it) |
 | `RAAddressLine1/2`, `RACity`, `RAState`, `RACountry`, `RAZipcode` | `AddressLine1/2`, `City nvarchar(100)`, `StateId NOT NULL`, `CountryId NOT NULL`, `ZipCode nvarchar(10)` | covered |
 | `Mobile varchar(20) NOT NULL`, `PhoneLandline varchar(255)` | `Mobile NOT NULL`, `Landline nvarchar(20)` | covered |
 | `Email varchar(255)` (optional in the Acutis form) | `Email nvarchar(255) NOT NULL`, **unique among all non-deleted parishes** | **conflict**: the Acutis form allows a blank parish e-mail (2 legacy parishes have none); decision needed (DEC-7) |
@@ -372,7 +372,7 @@ Scripts read: `002_dbo_Reference.sql`, `003_dbo_Diocese.sql`, `004_dbo_Role.sql`
 | `Isdeleted` | `IsDeleted` | covered |
 | `IsActive` (list filters `IsActive = 1`) | none | **missing** (legacy `IsActive = 0` rows are excluded from the list; map to `IsDeleted`) |
 | `IsSubstation`, `MainParishId` | `MainParishId` (mission parishes) | covered (Acutis lists main parishes only: `MainParishId IS NULL`) |
-| `IsAdmin int` | `AdminUserId` FK `UserAccount` | covered |
+| `IsAdmin int` | `AdminUserId` FK `UserDetails` | covered |
 | **`MemberRegistration bit`** (switch "Enable Online Registration Link") | **none** | **missing**, the Acutis form edits it (DEC-5) |
 | `OrgId` + `dbo.Organizations` row | none | not reproduced (EDV, deferred) |
 | `IsDMSAccess`, `IsVMSAccess`, `IsEMSAccess` | none | missing, belongs to the deferred EDV integration (DEC-8) |
@@ -383,7 +383,7 @@ Scripts read: `002_dbo_Reference.sql`, `003_dbo_Diocese.sql`, `004_dbo_Role.sql`
 | `CreatedOn`, `UpdatedOn` | `CreatedAt`, `UpdatedAt` | covered |
 | Procedures | `Diocese.usp_Parish_Manage` (`016`) insert / update / delete / get / list / form lists, **always limited to the signed-in diocese**, creates the administrator account (role 1, hash only) and the clergy rows in one transaction, error codes `-99, -97, -96, -6, -5, -3, -2` | covered for a diocese portal; **ParishAcutis needs the cross-diocese version** (list of all parishes with the diocese name, any `@DioceseId`), see section 9 |
 
-### 5.3 `dbo.UserAccount` and `dbo.UserRole` (legacy `dbo.UserDetails`, `dbo.UserRoleXref`)
+### 5.3 `dbo.UserDetails` and `dbo.UserRole` (legacy `dbo.UserDetails`, `dbo.UserRoleXref`)
 
 | Legacy | New | Status |
 |---|---|---|
@@ -421,7 +421,7 @@ Scripts read: `002_dbo_Reference.sql`, `003_dbo_Diocese.sql`, `004_dbo_Role.sql`
 | `Countries.IsEnabled bit`, `IsDeleted int` | `IsActive bit` only | **gap: two flags become one**; "delete" must become `IsActive = 0`, and the unique name index then blocks re-adding the same name (legacy allowed it because the duplicate check ignores deleted rows) |
 | `States_Full.ID`, `StateAbbr varchar(2)`, `StateName varchar(25)`, `CountryID`, `IsState` | `State.Id`, `Code nvarchar(4)`, `Name nvarchar(60)`, `CountryId NOT NULL`, `IsState`, no unique name | covered; **legacy state names are unique across all countries (the check ignores the country), the new table does not constrain it**; legacy allowed `CountryID = 0` (new refuses) |
 | `IsDeleted int` | `IsActive bit` | as above |
-| Maintenance screen (add / rename / soft delete, referral flag from users, parishes, dioceses, families) | none | **missing**: `ParishAcutis` procedures; referral counts can use `dbo.UserAccount`, `dbo.Parish`, `dbo.Diocese` now (families later) |
+| Maintenance screen (add / rename / soft delete, referral flag from users, parishes, dioceses, families) | none | **missing**: `ParishAcutis` procedures; referral counts can use `dbo.UserDetails`, `dbo.Parish`, `dbo.Diocese` now (families later) |
 
 ### 5.6 Tables with no counterpart (decision, not a gap of the shared tables)
 
@@ -556,9 +556,9 @@ Other side effects of the scope: files saved (diocese logo under `wwwroot/Attach
 
 1. **One procedure per feature, selected by `@ActionId`** (`DefaultNumber`, in order, no gaps): `ParishAcutis.usp_Diocese_Manage` (insert, update, delete, get by id, list, form lists), `ParishAcutis.usp_Parish_Manage` (same, cross-diocese), `ParishAcutis.usp_Role_Manage`, `usp_Country_Manage`, `usp_State_Manage` (or one `usp_SupportData_Manage` with a `@SupportDataId` and a whitelist `CASE`, **never dynamic SQL**). Replace the 13 legacy procedures plus the two user-list procedures.
 2. **Real constraints from day one** (already in `003`, `005`, `013`): primary keys, foreign keys, filtered unique indexes on diocese code, parish code per diocese, parish e-mail, account e-mail. Do the duplicate checks inside the transaction and also rely on the unique indexes (map error 2601 / 2627 to the `-99` / `-97` codes) so concurrent saves cannot both succeed (P-5).
-3. **Paged, sorted and searched in SQL** (`PagedQueryDTO` in, `PagedResult<T>` out, total count as the second result set): diocese list (12 rows now, but the Acutis portal owns all dioceses), parish list across dioceses (index `IX_Parish_List` is `(DioceseId, Name)`; the cross-diocese list needs a second index on `Name` with the filtered `MainParishId IS NULL AND IsDeleted = 0`, or filter by diocese first), parish users and diocese users (`IX_UserAccount_DioceseId_PrimaryRoleId`, `IX_UserAccount_ParishId` exist), roles, countries (233), states (69). Prefix `LIKE` search on code and name; sort whitelist with a unique tie-breaker (`Id`).
-4. **No correlated count per row:** compute the "can delete" / in-use flag with `EXISTS` on indexed foreign keys (`UX_Parish_DioceseId_Code` already covers `Diocese -> Parish`, `IX_UserAccount_ParishId`, `IX_Parish_StateId`, `IX_Parish_CountryId`, `IX_Diocese_StateId`, `IX_Diocese_CountryId` exist) and, for lists, return it from the same set-based query instead of per row sub-queries; enforce it again in the delete action.
-5. **Reuse shared master data:** the Diocese and Parish tables, `dbo.UserAccount` / `dbo.UserRole`, `dbo.Role`, `dbo.Country`, `dbo.State` already exist, so ParishAcutis adds only the cross-diocese procedures, the small scripts for the missing columns (admin account link, registration flag, parish role type, active flags) and the creation of `Diocese.DioceseSetting` / `Diocese.ModuleRight` rows for a new diocese; no new copy of the master tables.
+3. **Paged, sorted and searched in SQL** (`PagedQueryDTO` in, `PagedResult<T>` out, total count as the second result set): diocese list (12 rows now, but the Acutis portal owns all dioceses), parish list across dioceses (index `IX_Parish_List` is `(DioceseId, Name)`; the cross-diocese list needs a second index on `Name` with the filtered `MainParishId IS NULL AND IsDeleted = 0`, or filter by diocese first), parish users and diocese users (`IX_UserDetails_DioceseId_PrimaryRoleId`, `IX_UserDetails_ParishId` exist), roles, countries (233), states (69). Prefix `LIKE` search on code and name; sort whitelist with a unique tie-breaker (`Id`).
+4. **No correlated count per row:** compute the "can delete" / in-use flag with `EXISTS` on indexed foreign keys (`UX_Parish_DioceseId_Code` already covers `Diocese -> Parish`, `IX_UserDetails_ParishId`, `IX_Parish_StateId`, `IX_Parish_CountryId`, `IX_Diocese_StateId`, `IX_Diocese_CountryId` exist) and, for lists, return it from the same set-based query instead of per row sub-queries; enforce it again in the delete action.
+5. **Reuse shared master data:** the Diocese and Parish tables, `dbo.UserDetails` / `dbo.UserRole`, `dbo.Role`, `dbo.Country`, `dbo.State` already exist, so ParishAcutis adds only the cross-diocese procedures, the small scripts for the missing columns (admin account link, registration flag, parish role type, active flags) and the creation of `Diocese.DioceseSetting` / `Diocese.ModuleRight` rows for a new diocese; no new copy of the master tables.
 6. **One transaction per write** (`SET XACT_ABORT ON`, `BEGIN TRY` / `BEGIN TRAN` / `COMMIT`, `CATCH` / `ROLLBACK` / `THROW`): the parish + administrator + clergy (as `Diocese.usp_Parish_Manage` already does) and the diocese + administrator + setting + rights seed. The rights seed (about 280 rows per parish in the legacy; about 15 rows x 10 roles per diocese) becomes one set-based `INSERT ... SELECT` from a seed matrix, not nine statements.
 7. **Statuses and messages:** the procedure raises typed outcomes (output code or `THROW` with a number), the service maps them to catalog messages and explicit HTTP status codes (no id-or-status overloading as in F-6; return the new id in a separate column), the API writes every user-visible text in Title Case, the frontend shows it unchanged.
 8. **Security by construction:** `[Authorize]` and the feature right on every action; user for audit columns from `UserContextData`; no `LoginUserId`, `acutisUserId`, `userId` or any user id in a DTO; the administrator account of a parish is addressed **through the parish** (`Parish.AdminUserId`), never by a client user id (S-6); no password column in any list or result; password hash only; no sign-in-by-GUID.

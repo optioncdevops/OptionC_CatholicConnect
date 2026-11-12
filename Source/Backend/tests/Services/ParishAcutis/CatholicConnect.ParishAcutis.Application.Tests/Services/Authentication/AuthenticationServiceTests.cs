@@ -7,9 +7,8 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
     public class AuthenticationServiceTests
     {
         private const string Password = "Corr3ct!Password";
-        private static readonly string _passwordHash = HashEncryption.HashPassword(Password);
 
-        private readonly FakeAuthenticationRepository _repository = new();
+        private readonly FakeAuthenticationRepository _repository = new() { AccountPassword = Password };
         private readonly FakeJwtTokenGenerator _tokens = new();
 
         private AuthenticationService Service(UserContextData? user = null)
@@ -21,7 +20,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
         {
             return new AccountLookupResult
             {
-                Account = new AccountCredentialResult { UserId = 7, Email = "user@example.org", FirstName = "First", LastName = "Last", RoleId = roleId, RoleName = "Admin", PasswordHash = _passwordHash, IsActive = isActive, IsLocked = isLocked },
+                Account = new AccountCredentialResult { UserId = 7, Email = "user@example.org", FirstName = "First", LastName = "Last", RoleId = roleId, RoleName = "Admin", IsActive = isActive, IsLocked = isLocked },
                 Menu = [new MenuFeatureResult { FeatureId = 3, Title = "Diocese", RoutePath = "/dioceses", AccessRight = 1 }]
             };
         }
@@ -50,7 +49,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
         public async Task SignInAsync_AccountWithoutPassword_ReturnsUnAuthorized()
         {
             _repository.Lookup = Account();
-            _repository.Lookup.Account!.PasswordHash = null;
+            _repository.AccountPassword = null;
 
             var result = await Service().SignInAsync(new SignInDTO { Email = "user@example.org", Password = Password });
 
@@ -94,12 +93,13 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
         }
 
         [Fact]
-        public async Task SignInAsync_ValidCredentials_ReturnsTokenSingleRoleAndMenuWithoutThePasswordHash()
+        public async Task SignInAsync_ValidCredentials_ReturnsTokenSingleRoleAndMenuWithoutThePasswordCheck()
         {
             _repository.Lookup = Account(roleId: 5);
 
             var result = await Service(TestUsers.Anonymous()).SignInAsync(new SignInDTO { Email = " user@example.org ", Password = Password });
 
+            Assert.Equal(Password, _repository.SignInPassword);
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ParishAcutisMessages.SignedInSuccessfully, result.StatusMessage);
             var data = Assert.IsType<SignInResult>(result.ResultData);
@@ -234,7 +234,19 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
 
             Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
             Assert.Equal(ParishAcutisMessages.CurrentPasswordIncorrect, result.StatusMessage);
-            Assert.Null(_repository.StoredHash);
+            Assert.Equal(Password, _repository.AccountPassword);
+        }
+
+        [Fact]
+        public async Task ChangePasswordAsync_AccountWithoutPassword_ReturnsUnprocessableEntity()
+        {
+            _repository.Lookup = Account();
+            _repository.AccountPassword = null;
+
+            var result = await Service().ChangePasswordAsync(new ChangePasswordDTO { CurrentPassword = Password, NewPassword = "N3w!Password", ConfirmPassword = "N3w!Password" });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.CurrentPasswordIncorrect, result.StatusMessage);
         }
 
         [Fact]
@@ -247,7 +259,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
             Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
             Assert.Equal(ParishAcutisMessages.NewPasswordSameAsCurrent, result.StatusMessage);
             Assert.Equal("The New Password Must Be Different From The Current Password.", result.StatusMessage);
-            Assert.Null(_repository.StoredHash);
+            Assert.Null(_repository.PasswordChange);
         }
 
         [Fact]
@@ -258,44 +270,34 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
             var result = await Service().ChangePasswordAsync(new ChangePasswordDTO { CurrentPassword = Password, NewPassword = Password.ToUpperInvariant(), ConfirmPassword = Password.ToUpperInvariant() });
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.NotNull(_repository.StoredHash);
+            Assert.Equal(Password.ToUpperInvariant(), _repository.AccountPassword);
         }
 
         [Fact]
-        public async Task ChangePasswordAsync_WrongCurrentPasswordThatEqualsTheNewOne_ReportsTheWrongCurrentPasswordFirst()
+        public async Task ChangePasswordAsync_WrongCurrentPasswordThatEqualsTheNewOne_IsRefusedBeforeTheDatabaseIsAsked()
         {
             _repository.Lookup = Account();
 
             var result = await Service().ChangePasswordAsync(new ChangePasswordDTO { CurrentPassword = "Wrong!Passw0rd", NewPassword = "Wrong!Passw0rd", ConfirmPassword = "Wrong!Passw0rd" });
 
-            Assert.Equal(ParishAcutisMessages.CurrentPasswordIncorrect, result.StatusMessage);
-            Assert.Null(_repository.StoredHash);
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.NewPasswordSameAsCurrent, result.StatusMessage);
+            Assert.Null(_repository.PasswordChange);
         }
 
         [Fact]
-        public async Task ChangePasswordAsync_CorrectCurrentPassword_StoresAHashOfTheNewPasswordForTheSignedInUserOnly()
+        public async Task ChangePasswordAsync_CorrectCurrentPassword_PassesBothPasswordsToTheDatabaseForTheSignedInUserOnly()
         {
             _repository.Lookup = Account();
+            var input = new ChangePasswordDTO { CurrentPassword = Password, NewPassword = "N3w!Password", ConfirmPassword = "N3w!Password" };
 
-            var result = await Service().ChangePasswordAsync(new ChangePasswordDTO { CurrentPassword = Password, NewPassword = "N3w!Password", ConfirmPassword = "N3w!Password" });
+            var result = await Service().ChangePasswordAsync(input);
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ParishAcutisMessages.PasswordChanged, result.StatusMessage);
-            Assert.NotEqual("N3w!Password", _repository.StoredHash);
-            Assert.True(HashEncryption.VerifyPassword(_repository.StoredHash!, "N3w!Password"));
+            Assert.Same(input, _repository.PasswordChange);
+            Assert.Equal("N3w!Password", _repository.AccountPassword);
             Assert.Equal(1, _repository.AccountByIdCalls);
-        }
-
-        [Fact]
-        public async Task ChangePasswordAsync_NoRowChanged_ReturnsNotFound()
-        {
-            _repository.Lookup = Account();
-            _repository.ChangedRows = 0;
-
-            var result = await Service().ChangePasswordAsync(new ChangePasswordDTO { CurrentPassword = Password, NewPassword = "N3w!Password", ConfirmPassword = "N3w!Password" });
-
-            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
-            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
         }
 
         [Fact]
@@ -305,7 +307,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
 
             Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
             Assert.Equal(0, _repository.AccountByIdCalls);
-            Assert.Null(_repository.StoredHash);
+            Assert.Null(_repository.PasswordChange);
         }
 
         [Theory]
@@ -318,7 +320,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
             var result = await Service().ChangePasswordAsync(new ChangePasswordDTO { CurrentPassword = Password, NewPassword = "N3w!Password", ConfirmPassword = "N3w!Password" });
 
             Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
-            Assert.Null(_repository.StoredHash);
+            Assert.Null(_repository.PasswordChange);
         }
 
         [Fact]

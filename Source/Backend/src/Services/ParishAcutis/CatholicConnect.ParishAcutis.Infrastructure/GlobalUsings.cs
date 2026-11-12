@@ -14,6 +14,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Parish;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.SupportData;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.User;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.UserRight;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Authentication;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Parish;

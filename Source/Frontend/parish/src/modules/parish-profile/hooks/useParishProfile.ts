@@ -1,0 +1,37 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { ApiResult } from '@app/api/unwrapEnvelope'
+import { parishProfileService } from '../services/parishProfileService'
+import type { ParishProfileUpdateInput } from '../types/ParishProfile.types'
+
+/** Query keys of the Parish module: one place, so a save invalidates the profile and drops the logo. */
+export const parishProfileKeys = {
+  all: ['parish-profile'] as const,
+  detail: ['parish-profile', 'detail'] as const,
+  options: ['parish-profile', 'options'] as const,
+  logo: ['parish-profile', 'logo'] as const,
+}
+
+const FIVE_MINUTES_MS = 5 * 60_000
+
+/** The parish with its clergy and mission parishes as the API knows it now. */
+export const useParishProfile = () => useQuery({ queryKey: parishProfileKeys.detail, queryFn: () => parishProfileService.get(), select: (result) => result.data })
+
+/** The lists of the edit form (vicariates, pastors, clergy, countries, states): read when the form opens and kept. */
+export const useParishProfileOptions = (enabled: boolean) =>
+  useQuery({ queryKey: parishProfileKeys.options, queryFn: () => parishProfileService.options(), select: (result) => result.data, enabled, staleTime: FIVE_MINUTES_MS })
+
+/** The logo file (only when the profile says there is one); the page turns it into an object URL. */
+export const useParishLogo = (hasLogo: boolean | undefined) =>
+  useQuery({ queryKey: parishProfileKeys.logo, queryFn: () => parishProfileService.logo(), enabled: hasLogo === true, retry: false })
+
+/** A save answers with the `ApiResult` for the page's toast; the profile and the lists refetch and the logo is dropped (it may have changed). */
+export function useUpdateParishProfile() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: ParishProfileUpdateInput): Promise<ApiResult<null>> => parishProfileService.update(input),
+    onSuccess: () => {
+      client.removeQueries({ queryKey: parishProfileKeys.logo })
+      void client.invalidateQueries({ queryKey: parishProfileKeys.all })
+    },
+  })
+}

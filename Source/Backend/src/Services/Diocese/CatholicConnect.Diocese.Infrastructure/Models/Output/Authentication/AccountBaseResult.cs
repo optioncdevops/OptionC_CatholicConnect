@@ -1,13 +1,13 @@
 namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Authentication
 {
     /// <summary>
-    /// The signed-in user as the client sees it: identity, diocese and the role the session works with. Never carries a password hash.
+    /// The signed-in user as the client sees it: identity, diocese and the role the session works with. Never carries a password.
     /// Mapped by Dapper from result 1 of Diocese.usp_Authentication_GetUser (through AccountCredentialResult) and written into the JWT claims.
     /// </summary>
     public class AccountBaseResult
     {
         /// <summary>
-        /// Gets or sets the account identifier (dbo.UserAccount.Id).
+        /// Gets or sets the account identifier (dbo.UserDetails.Id).
         /// </summary>
         public int UserId { get; set; }
 
@@ -48,15 +48,16 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Authentication
     }
 
     /// <summary>
-    /// An account as the sign-in check needs it: the client-visible columns plus the password hash and the account state.
+    /// An account as the sign-in check needs it: the client-visible columns plus the outcome of the password check and the account state.
     /// Stays inside the service: the answer to the client is an AccountBaseResult.
     /// </summary>
     public class AccountCredentialResult: AccountBaseResult
     {
         /// <summary>
-        /// Gets or sets the stored password hash (HashEncryption.HashPassword format), or null when no password is set.
+        /// Gets or sets a value indicating whether the password given to the procedure is exactly the account's password (checked in SQL
+        /// Server by dbo.fn_PasswordMatches); false when no password was given or the account has none.
         /// </summary>
-        public string? PasswordHash { get; set; }
+        public bool PasswordMatches { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the account is active.

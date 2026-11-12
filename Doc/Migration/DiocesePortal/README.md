@@ -29,7 +29,7 @@ REA was used where static source reading is weakest (JavaScript call sites and b
 | D4 | Integrations | Left as now, implemented later: the EDV / SSO user sync (legacy triggers on `dbo.UserDetails`), Google Calendar, the Evangelizo daily gospel, saint of the day, Acutis auto-login | owner |
 | D5 | Keys | `int IDENTITY` primary keys (the legacy keys are `int`; `UserContextData.UserId` is `int`) | default taken, change on request |
 | D6 | Common columns | `CreatedBy`, `CreatedAt`, `UpdatedBy`, `UpdatedAt` (`datetime2`, UTC, set on the server), `IsDeleted` soft delete where the legacy screen deletes | default taken |
-| D7 | Passwords | Hashed with `HashEncryption.HashPassword` (PBKDF2-SHA256, 600,000 iterations). The legacy reversible encryption is not reproduced and no screen shows a password | security fix |
+| D7 | Passwords | **Revised 2026-11-10 by the owner:** administrators must be able to read a user's password, so passwords are encrypted in SQL Server (AES-256 `PasswordKey`, `2.Script/042_dbo_PasswordEncryption.sql`), checked by the procedures (`dbo.fn_PasswordMatches`) and readable by an administrator with `dbo.fn_PasswordDecrypt`; no hashing in C#. Accepted risk: anyone with control of the key (db_owner, sysadmin) or a copy of the database with its master key password can read every password. Until 2026-11-10 they were PBKDF2 hashes made in C#; those hashes were removed (script 049) and the accounts got new passwords. Since 2026-11-11 the password is mandatory (script 050: accounts without one got the default password, `PasswordEncrypted` NOT NULL) and the accounts table is `dbo.UserDetails`. No screen shows a password yet | owner decision |
 | D8 | Scope | The diocese of every request is the `DioceseId` claim of the token (`UserContextData.DioceseId`), never a value sent by the browser | security fix |
 | D9 | Permissions | The legacy model is kept (features x roles x diocese, access 1 Read/Write, 2 Read Only, 0 Deny) and **enforced on the server** as well as in the menu | security fix |
 | D10 | Routes | Action routes follow the backend standard (`api/v1/{Controller}/{Action}`, ids in the query string), not the `GetById/{id}` proposal of the sample parish service | standard |
@@ -64,13 +64,13 @@ Analyse (inventory) -> map (`MAPPING.md`) -> check the skills and the shared cod
 ## 6. Development environment
 
 - Database: `optionccom_parish` on the development server; the connection string is in the Diocese API user-secrets.
-- First diocese and administrator: created with `Source/Database/1.GoLiveScript/001_dbo_FirstDioceseAdministrator.sql` (fictional "Development Diocese", `admin@dev.catholicconnect.local`); a fictional pastor account `pastor@dev.catholicconnect.local` (no password) exists to choose a vicar. Give the administrator a password of your own with `New-PasswordHash.ps1` and an `UPDATE` of `dbo.UserAccount.PasswordHash`, or sign in and use Change Password.
+- First diocese and administrator: created with `Source/Database/1.GoLiveScript/001_dbo_FirstDioceseAdministrator.sql` (fictional "Development Diocese", `admin@dev.catholicconnect.local`); a fictional pastor account `pastor@dev.catholicconnect.local` (no password) exists to choose a vicar. Give the administrator a password of your own with `dbo.usp_Password_Encrypt` and an `UPDATE` of `dbo.UserDetails.PasswordEncrypted` (`Source/Database/README.md`, rule 10), or sign in and use Change Password.
 - Run: `dotnet run` the Diocese API (5083) and the gateway (5080), then in `Source/Frontend/diocese` set `VITE_DATA_SOURCE=api` (for example in `.env.development.local`) and `npm run dev` (5183).
 
 ## 7. Risks and open dependencies
 
 1. **Sacramental reports** read baptism, eucharist, confirmation, matrimony, anointing and funeral registers that belong to the Parish portal, which is not migrated. They stay Blocked until those tables exist (Parish service).
-2. **Shared user records.** Priests, religious and staff are `dbo` user accounts also used by the Parish portal; the Parish migration must reuse `dbo.UserAccount`, not create its own.
+2. **Shared user records.** Priests, religious and staff are `dbo` user accounts also used by the Parish portal; the Parish migration must reuse `dbo.UserDetails`, not create its own.
 3. **Mail is off** (`SMTPMailConfig:SendMailFlag = 0`), so the password reset mail of phase 5 needs SMTP values from the environment.
 4. **Audit log database.** `AuditLogDB` still points at the committed Development default; set it in user-secrets to get the audit tables.
 5. **Excel import** in the legacy app uses GemBox (licensed) and the ACE OLEDB driver (Windows only). Settled by D11: BSoft.XlsxForge; the vicariate and parish imports (phase 2) are the first users.

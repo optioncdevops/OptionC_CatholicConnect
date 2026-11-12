@@ -1,18 +1,18 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
 {
     /// <summary>
-    /// Limits of the Acutis user form. The lengths equal the column types of dbo.UserAccount and ParishAcutis.UserProfile (scripts 005 and 022);
+    /// Limits of the Acutis user form. The lengths equal the column types of ParishAcutis.UserDetails (script 051);
     /// the validator is authoritative and the frontend schema mirrors these values. The e-mail and password limits are in AuthenticationLimits.
     /// </summary>
     public static class UserLimits
     {
-        /// <summary>The longest first name (dbo.UserAccount.FirstName nvarchar(100)).</summary>
+        /// <summary>The longest first name (ParishAcutis.UserDetails.FirstName nvarchar(100)).</summary>
         public const int FirstNameMaxLength = 100;
 
-        /// <summary>The longest middle name (ParishAcutis.UserProfile.MiddleName nvarchar(50)).</summary>
+        /// <summary>The longest middle name (ParishAcutis.UserDetails.MiddleName nvarchar(50)).</summary>
         public const int MiddleNameMaxLength = 50;
 
-        /// <summary>The longest last name (dbo.UserAccount.LastName nvarchar(100)).</summary>
+        /// <summary>The longest last name (ParishAcutis.UserDetails.LastName nvarchar(100)).</summary>
         public const int LastNameMaxLength = 100;
 
         /// <summary>The longest phone number (nvarchar(20)).</summary>
@@ -39,16 +39,16 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The identifier of the United States in dbo.Country (the legacy id kept by script 002).</summary>
         public const int UnitedStatesCountryId = 1;
 
-        /// <summary>The value of the male gender (dbo.UserAccount.Gender).</summary>
+        /// <summary>The value of the male gender (ParishAcutis.UserDetails.Gender).</summary>
         public const byte GenderMale = 0;
 
-        /// <summary>The value of the female gender (dbo.UserAccount.Gender).</summary>
+        /// <summary>The value of the female gender (ParishAcutis.UserDetails.Gender).</summary>
         public const byte GenderFemale = 1;
 
         /// <summary>The largest photo in bytes (1 MB; the legacy form allowed 1,024 KB in the browser only).</summary>
         public const int PhotoMaxBytes = 1_048_576;
 
-        /// <summary>The longest stored photo file name (ParishAcutis.UserProfile.PhotoFileName nvarchar(255)).</summary>
+        /// <summary>The longest stored photo file name (ParishAcutis.UserDetails.PhotoFileName nvarchar(255)).</summary>
         public const int PhotoFileNameMaxLength = 255;
 
         /// <summary>The extension of a PNG photo.</summary>

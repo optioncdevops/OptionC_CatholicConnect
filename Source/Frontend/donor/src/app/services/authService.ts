@@ -24,6 +24,8 @@ export const toLoginResult = (answer: SignInAnswer): LoginResult => ({
     roleId: answer.user.roleId,
     dioceseId: answer.user.dioceseId,
     dioceseName: answer.user.dioceseName,
+    parishId: answer.user.parishId,
+    parishName: answer.user.parishName,
   },
   roles: answer.roles,
   menu: answer.menu,
@@ -36,7 +38,7 @@ const authRoute = (action: string) => {
 }
 
 /**
- * Sign-in and role switch. The API named by `appConfig.authApi` issues the token (the Diocese API does: `Authentication/SignIn`); an app
+ * Sign-in and role switch. The API named by `appConfig.authApi` issues the token (the Diocese and Parish APIs do: `Authentication/SignIn`); an app
  * whose API does not issue tokens yet can only use the prototype (`VITE_DATA_SOURCE=mock`, `src/mocks/auth.ts`). A refused sign-in does not
  * sign the user out (`skipAuthRedirect`), so the form can show the API's message.
  */

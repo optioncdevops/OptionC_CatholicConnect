@@ -1,0 +1,22 @@
+-- Sign-in and password change of the Acutis portal with the password encrypted in SQL Server (042_dbo_PasswordEncryption.sql): the password is
+-- checked in the database and the procedures never return it, encrypted or not.
+-- Replaces the definitions of ParishAcutis.usp_Authentication_GetUser and ParishAcutis.usp_Authentication_ChangePassword (021_ParishAcutis_Authentication.sql).
+-- The password parameters are copied into local variables before any query uses them, so the cached plans never record a typed password as a
+-- sniffed parameter value.
+-- Depends on: 021_ParishAcutis_Authentication.sql, 042_dbo_PasswordEncryption.sql. Safe to run more than once. Run with sqlcmd -I.
+-- Indexes: UX_UserDetails_Email (sign-in look-up), PK_UserDetails, UX_AcutisModuleRight_RoleId_FeatureId (menu); unchanged from script 021.
+
+-- ParishAcutis.usp_Authentication_GetUser version 2: one Acutis account with the menu of its role, in two result sets (one round trip).
+--   Look-up by @UserId when given (session refresh, password change), otherwise by @Email (sign-in). Only accounts that are not deleted and
+--   have the Acutis portal flag are found.
+--   @Password: the password typed on the sign-in form, or NULL. Result 1 carries PasswordMatches = 1 only when the account has a password and it is
+--   exactly @Password (dbo.fn_PasswordMatches), so an unknown e-mail, an account without a password and a wrong password look the same to the service.
+--   Result 1: the account (no row when not found). Result 2: the menu of the account's role: features with Read/Write (1) or Read Only (2),
+--   plus the headers and groups (AccessRight 1, no route of their own). No row at all when the account is not found.
+-- The text of this version of ParishAcutis.usp_Authentication_GetUser was removed on 2026-11-11: it read the Acutis users from dbo.UserDetails (HasAcutisPortalAccess) and their roles from dbo.Role, which script 051 moves to ParishAcutis.UserDetails and ParishAcutis.Role. The current version is script 051; the removed text is in the git history.
+
+-- ParishAcutis.usp_Authentication_ChangePassword version 2: replaces the password of an Acutis account that is not deleted, but only when
+-- @CurrentPassword is exactly its present password (checked here, in the database). The new password is encrypted with dbo.usp_Password_Encrypt.
+-- Returns RowsAffected: 1 changed, 0 not changed (the current password is wrong, or there is no such account; the service has read the account
+-- just before, so 0 means a wrong current password).
+-- The text of this version of ParishAcutis.usp_Authentication_ChangePassword was removed on 2026-11-11: it read the Acutis users from dbo.UserDetails (HasAcutisPortalAccess) and their roles from dbo.Role, which script 051 moves to ParishAcutis.UserDetails and ParishAcutis.Role. The current version is script 051; the removed text is in the git history.

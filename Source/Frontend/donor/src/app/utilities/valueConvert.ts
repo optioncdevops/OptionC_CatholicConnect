@@ -26,6 +26,12 @@ export const toNumberOrUndefined = (text: string | null | undefined): number | u
   return Number.isFinite(value) ? value : undefined
 }
 
+/** The filled parts joined with the separator (a blank, `null` or `undefined` part is left out), or `-` when nothing is filled: an address on one line. */
+export const joinFilled = (parts: readonly (string | null | undefined)[], separator = ', '): string => {
+  const filled = parts.map((part) => part?.trim() ?? '').filter((part) => part !== '')
+  return filled.length > 0 ? filled.join(separator) : '-'
+}
+
 /** A label or a value turned into the PascalCase part of a control id (`'Mission Parish'` becomes `'MissionParish'`, `'a.pdf'` becomes `'APdf'`); `''` when nothing is left. */
 export const toPascalCase = (text: string | null | undefined): string =>
   (text ?? '')

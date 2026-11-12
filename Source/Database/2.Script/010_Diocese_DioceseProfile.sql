@@ -4,8 +4,8 @@
 -- Fixed against the legacy: Category and IsClosed are no longer reset by a save, the code is not changed by the screen, the people chosen
 -- must belong to the diocese with the expected role, the state must belong to the country, and the EDV organisation flags are not touched.
 -- Role ids used (dbo.Role seed, 004_dbo_Role.sql): 4 Bishop (bishop, administrator), 6 Pastor (bishop's secretary, vicar general).
--- Depends on: 005_dbo_UserAccount.sql. Safe to run more than once. Run against the CatholicConnect database.
--- Indexes: PK_Diocese, IX_UserAccount_DioceseId_PrimaryRoleId, IX_UserRole_RoleId, IX_State_CountryId; lists are small and bounded.
+-- Depends on: 005_dbo_UserDetails.sql. Safe to run more than once. Run against the CatholicConnect database.
+-- Indexes: PK_Diocese, IX_UserDetails_DioceseId_PrimaryRoleId, IX_UserRole_RoleId, IX_State_CountryId; lists are small and bounded.
 
 -- Diocese.usp_Diocese_GetProfile: the diocese row (no row when it does not exist or is deleted).
 CREATE OR ALTER PROCEDURE Diocese.usp_Diocese_GetProfile
@@ -33,13 +33,13 @@ BEGIN
     DECLARE @BishopRoleId int = 4, @PastorRoleId int = 6;
 
     SELECT u.Id, LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) AS Name
-    FROM dbo.UserAccount AS u
+    FROM dbo.UserDetails AS u
     WHERE u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
       AND (u.PrimaryRoleId = @BishopRoleId OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId = @BishopRoleId))
     ORDER BY Name, u.Id;
 
     SELECT u.Id, LTRIM(RTRIM(u.FirstName + N' ' + ISNULL(u.LastName, N''))) AS Name
-    FROM dbo.UserAccount AS u
+    FROM dbo.UserDetails AS u
     WHERE u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
       AND (u.PrimaryRoleId = @PastorRoleId OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId = @PastorRoleId))
     ORDER BY Name, u.Id;
@@ -107,7 +107,7 @@ BEGIN
     IF EXISTS (SELECT 1
                FROM @Person AS p
                WHERE NOT EXISTS (SELECT 1
-                                 FROM dbo.UserAccount AS u
+                                 FROM dbo.UserDetails AS u
                                  WHERE u.Id = p.PersonId AND u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
                                    AND (u.PrimaryRoleId = p.RoleId OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId = p.RoleId))))
     BEGIN

@@ -2,7 +2,7 @@
 -- Replaces the legacy Diocese.Vicariate (no primary key there). Only the fields the legacy screen edits are kept: the legacy
 -- address, logo and fax columns had no control on the form and were overwritten with defaults on every save.
 -- Code, Name and Email are unique among the vicariates of one diocese that are not deleted (the legacy rules, now enforced by indexes).
--- Depends on: 005_dbo_UserAccount.sql. Safe to run more than once. Run against the CatholicConnect database.
+-- Depends on: 005_dbo_UserDetails.sql. Safe to run more than once. Run against the CatholicConnect database.
 -- Indexes used by Diocese.usp_Vicariate_Manage: UX_Vicariate_DioceseId_Code / _Name / _Email (duplicate checks, list sort and search),
 -- IX_Vicariate_DioceseId_EstablishedOn (sort by establishment date), IX_Vicariate_VicarId (foreign key).
 
@@ -28,7 +28,7 @@ BEGIN
         UpdatedAt     datetime2(3)  NULL,
         CONSTRAINT PK_Vicariate PRIMARY KEY CLUSTERED (Id),
         CONSTRAINT FK_Vicariate_Diocese FOREIGN KEY (DioceseId) REFERENCES dbo.Diocese (Id),
-        CONSTRAINT FK_Vicariate_UserAccount FOREIGN KEY (VicarId) REFERENCES dbo.UserAccount (Id)
+        CONSTRAINT FK_Vicariate_UserDetails FOREIGN KEY (VicarId) REFERENCES dbo.UserDetails (Id)
     );
     CREATE UNIQUE INDEX UX_Vicariate_DioceseId_Code ON dbo.Vicariate (DioceseId, Code) INCLUDE (Name, VicarId, EstablishedOn, Email) WHERE IsDeleted = 0;
     CREATE UNIQUE INDEX UX_Vicariate_DioceseId_Name ON dbo.Vicariate (DioceseId, Name) INCLUDE (Code, VicarId, EstablishedOn, Email) WHERE IsDeleted = 0;

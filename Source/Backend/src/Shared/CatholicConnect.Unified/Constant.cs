@@ -145,6 +145,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Claim holding the identifier of the diocese the signed-in user works in; it scopes every Diocese API query.</summary>
             public const string DioceseId = "DioceseId";
+
+            /// <summary>Claim holding the identifier of the parish the signed-in user works in; it scopes every Parish API query. Only the Parish service writes it.</summary>
+            public const string ParishId = "ParishId";
         }
     }
 }

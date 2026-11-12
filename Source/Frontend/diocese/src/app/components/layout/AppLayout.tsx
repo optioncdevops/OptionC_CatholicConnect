@@ -146,7 +146,7 @@ export function AppLayout() {
           <Church className="size-5 shrink-0 text-primary-600 dark:text-primary-300" aria-hidden />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="text-xs font-medium text-fg-muted">Organization</span>
-            <span className="truncate">{user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>
+            <span className="truncate">{user?.parishName ?? user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>
           </span>
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -159,7 +159,7 @@ export function AppLayout() {
                 <p className="text-xs text-fg-muted">{user.email}</p>
                 <dl className="mt-2 space-y-0.5 text-xs">
                   <div className="flex gap-1.5"><dt className="text-fg-muted">Role</dt><dd className="font-medium text-fg">{user.role}</dd></div>
-                  {user.dioceseName && <div className="flex gap-1.5"><dt className="text-fg-muted">Organization</dt><dd className="font-medium text-fg">{user.dioceseName}</dd></div>}
+                  {(user.parishName ?? user.dioceseName) && <div className="flex gap-1.5"><dt className="text-fg-muted">Organization</dt><dd className="font-medium text-fg">{user.parishName ?? user.dioceseName}</dd></div>}
                 </dl>
               </>
             )}

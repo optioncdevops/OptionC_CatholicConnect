@@ -3,7 +3,7 @@ import type { Gender, ParishDetail, ParishInput, ParishPlaceInput } from '@app/t
 
 /**
  * Form rules of the parish screens: a preview of the API validators (`ParishPlaceBaseDTOValidator`, `ParishDTOValidator`,
- * `ParishUpdateDTOValidator`, authoritative), with the same limits (the dbo.Parish and dbo.UserAccount column sizes) and the legacy formats
+ * `ParishUpdateDTOValidator`, authoritative), with the same limits (the dbo.Parish and dbo.UserDetails column sizes) and the legacy formats
  * (zip code, at least 10 digits for a phone, the password strength rule). Whether the Id is required depends on the diocese setting, which
  * the server decides.
  */

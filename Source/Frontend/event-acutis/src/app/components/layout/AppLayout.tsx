@@ -146,7 +146,7 @@ export function AppLayout() {
               <>
                 <p className="text-sm font-semibold text-fg">{user.name}</p>
                 <p className="text-xs text-fg-muted">{user.email}</p>
-                {user.dioceseName && <p className="text-xs text-fg-muted">{user.role} - {user.dioceseName}</p>}
+                {(user.parishName ?? user.dioceseName) && <p className="text-xs text-fg-muted">{user.role} - {user.parishName ?? user.dioceseName}</p>}
               </>
             )}
             items={[...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}

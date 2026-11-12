@@ -55,6 +55,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.Parish
                 Assert.DoesNotContain("CreatedBy", names);
                 Assert.DoesNotContain("UpdatedBy", names);
                 Assert.DoesNotContain("PasswordHash", names);
+                Assert.DoesNotContain("PasswordEncrypted", names);
                 Assert.DoesNotContain("AdminUserId", names);
                 Assert.DoesNotContain("UserId", names);
                 Assert.DoesNotContain("HasDiocesePortalAccess", names);
@@ -84,7 +85,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.Parish
         }
 
         [Fact]
-        public void Results_NeverCarryAPasswordHashOrAccountId()
+        public void Results_NeverCarryAPasswordOrAccountId()
         {
             foreach (var type in new[] { typeof(ParishListResult), typeof(ParishResult), typeof(ParishUserResult), typeof(ParishUserPageResult), typeof(ParishOptionsResult), typeof(ParishPersonOptionResult), typeof(ParishDioceseOptionResult) })
             {

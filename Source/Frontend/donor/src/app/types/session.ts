@@ -1,4 +1,4 @@
-/** The signed-in user as the app shows it. The ids come from the API that issued the token; the browser never decides them. */
+/** The signed-in user as the app shows it. The ids come from the API that issued the token; the browser never decides them. A parish-portal user also carries the parish. */
 export interface SessionUser {
   id: string
   name: string
@@ -7,6 +7,8 @@ export interface SessionUser {
   roleId?: number
   dioceseId?: number
   dioceseName?: string
+  parishId?: number
+  parishName?: string
 }
 
 /** A role the signed-in user holds and can switch to. */
@@ -37,7 +39,7 @@ export interface MenuEntry {
 export interface SignInAnswer {
   token: string
   expiresAt: string
-  user: { userId: number; dioceseId: number; dioceseName: string; email: string; firstName: string; lastName: string; roleId: number; roleName: string }
+  user: { userId: number; dioceseId: number; dioceseName: string; parishId?: number; parishName?: string; email: string; firstName: string; lastName: string; roleId: number; roleName: string }
   roles: SessionRole[]
   menu: MenuEntry[]
 }

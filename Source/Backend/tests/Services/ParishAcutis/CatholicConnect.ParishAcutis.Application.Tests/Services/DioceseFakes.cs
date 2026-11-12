@@ -29,8 +29,8 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         /// <summary>Gets the number of calls of any method.</summary>
         public int Calls { get; private set; }
 
-        /// <summary>Gets the password hash received by the last AddDioceseAsync or UpdateDioceseAsync call.</summary>
-        public string? ReceivedHash { get; private set; }
+        /// <summary>Gets the password received by the last AddDioceseAsync or UpdateDioceseAsync call.</summary>
+        public string? ReceivedPassword { get; private set; }
 
         /// <summary>Gets the logo file name received by the last AddDioceseAsync or UpdateDioceseAsync call.</summary>
         public string? ReceivedLogoFileName { get; private set; }
@@ -88,28 +88,28 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LogoFileName);
         }
 
-        /// <summary>Records the hash and logo name and returns the configured outcome.</summary>
+        /// <summary>Records the password and logo name and returns the configured outcome.</summary>
         /// <param name="input">The new diocese.</param>
-        /// <param name="passwordHash">The hash.</param>
+        /// <param name="password">The password.</param>
         /// <param name="logoFileName">The logo name.</param>
         /// <returns>The configured outcome.</returns>
-        public Task<DioceseSaveResult> AddDioceseAsync(DioceseDTO input, string passwordHash, string? logoFileName)
+        public Task<DioceseSaveResult> AddDioceseAsync(DioceseDTO input, string password, string? logoFileName)
         {
             Calls++;
-            ReceivedHash = passwordHash;
+            ReceivedPassword = password;
             ReceivedLogoFileName = logoFileName;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 
-        /// <summary>Records the hash and logo name and returns the configured outcome.</summary>
+        /// <summary>Records the password and logo name and returns the configured outcome.</summary>
         /// <param name="input">The changes.</param>
-        /// <param name="passwordHash">The hash, or null.</param>
+        /// <param name="password">The password, or null.</param>
         /// <param name="logoFileName">The logo name.</param>
         /// <returns>The configured outcome.</returns>
-        public Task<DioceseSaveResult> UpdateDioceseAsync(DioceseUpdateDTO input, string? passwordHash, string? logoFileName)
+        public Task<DioceseSaveResult> UpdateDioceseAsync(DioceseUpdateDTO input, string? password, string? logoFileName)
         {
             Calls++;
-            ReceivedHash = passwordHash;
+            ReceivedPassword = password;
             ReceivedLogoFileName = logoFileName;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }

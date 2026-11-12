@@ -11,7 +11,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Vicariate
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the vicar general (vicar forane) of the vicariate (dbo.UserAccount.Id of an active pastor of the diocese).
+        /// Gets or sets the vicar general (vicar forane) of the vicariate (dbo.UserDetails.Id of an active pastor of the diocese).
         /// </summary>
         public int? VicarId { get; set; }
 

@@ -30,4 +30,16 @@ describe('toLoginResult', () => {
     expect(result.roles).toHaveLength(1)
     expect(result.menu[0]?.routePath).toBe('/vicariates')
   })
+
+  it('keeps the parish of a parish-portal user', () => {
+    const result = toLoginResult({
+      token: 't',
+      expiresAt: '2026-11-11T00:00:00Z',
+      user: { userId: 7, dioceseId: 3, dioceseName: 'Diocese', parishId: 12, parishName: 'Saint Test', email: 'a@example.org', firstName: 'Ann', lastName: 'Lee', roleId: 7, roleName: 'Staff' },
+      roles: [],
+      menu: [],
+    })
+    expect(result.user.parishId).toBe(12)
+    expect(result.user.parishName).toBe('Saint Test')
+  })
 })

@@ -62,7 +62,7 @@ BEGIN
     IF EXISTS (SELECT 1
                FROM @Person AS p
                WHERE NOT EXISTS (SELECT 1
-                                 FROM dbo.UserAccount AS u
+                                 FROM dbo.UserDetails AS u
                                  WHERE u.Id = p.PersonId AND u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.IsActive = 1
                                    AND (u.PrimaryRoleId = p.RoleId OR EXISTS (SELECT 1 FROM dbo.UserRole AS ur WHERE ur.UserId = u.Id AND ur.RoleId = p.RoleId))))
     BEGIN

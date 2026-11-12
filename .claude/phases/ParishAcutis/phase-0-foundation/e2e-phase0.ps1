@@ -63,8 +63,8 @@ $suffix = '@e2e.catholicconnect.local'
 
 try {
     # Temporary accounts: role 37 (Member Service, no rights), disabled, locked, deleted, and a Diocese-style account (has a diocese flag only).
-    Sql "DELETE FROM dbo.UserAccount WHERE Email LIKE N'%$suffix';"
-    Sql "INSERT INTO dbo.UserAccount (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess, IsActive, IsLocked, IsDeleted) VALUES
+    Sql "DELETE FROM dbo.UserDetails WHERE Email LIKE N'%$suffix';"
+    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess, IsActive, IsLocked, IsDeleted) VALUES
          (N'norights$suffix',  '$tempHash', N'No',  N'Rights',  37, 1, 1, 0, 0),
          (N'disabled$suffix',  '$tempHash', N'Dis', N'Abled',   37, 1, 0, 0, 0),
          (N'locked$suffix',    '$tempHash', N'Lock', N'Ed',     37, 1, 1, 1, 0),
@@ -140,7 +140,7 @@ try {
     Check 'API-27' 'The Swagger document list answers 200' ($docs.Status -eq 200) "status=$($docs.Status)"
 }
 finally {
-    Sql "DELETE FROM dbo.UserAccount WHERE Email LIKE N'%$suffix';"
+    Sql "DELETE FROM dbo.UserDetails WHERE Email LIKE N'%$suffix';"
 }
 
 $failed = @($results | Where-Object { -not $_.Ok }).Count

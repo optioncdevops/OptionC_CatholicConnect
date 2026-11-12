@@ -46,7 +46,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.User
         /// Purpose: Fill the role list of the user form.
         /// Request Flow: IUserService.GetRoleListAsync() -> IUserRepository.GetRoleListAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: The roles with role type 4 (Acutis); a bounded list returned whole.
+        /// Business Logic: The roles of ParishAcutis.Role (the Acutis roles); a bounded list returned whole.
         /// Repository Interaction: Runs StoredProcedure.UserManage with ActionId DefaultNumber.Six (roles) through IDapperHandler.QueryAsync.
         /// Response Details: The roles.
         /// </remarks>
@@ -84,10 +84,10 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.User
         /// Response Details: The outcome row: the new identifier, or a negative UserSaveStatus.
         /// </remarks>
         /// <param name="input">The values of the new user.</param>
-        /// <param name="passwordHash">The hash of the password (HashEncryption.HashPassword output).</param>
+        /// <param name="password">The password as typed; the procedure encrypts it (dbo.usp_Password_Encrypt).</param>
         /// <param name="photoFileName">The server-chosen name of the stored photo, or null.</param>
         /// <returns>The outcome of the insert.</returns>
-        Task<UserSaveResult> AddUserAsync(UserDTO input, string passwordHash, string? photoFileName);
+        Task<UserSaveResult> AddUserAsync(UserDTO input, string password, string? photoFileName);
 
         #endregion POST Methods
 

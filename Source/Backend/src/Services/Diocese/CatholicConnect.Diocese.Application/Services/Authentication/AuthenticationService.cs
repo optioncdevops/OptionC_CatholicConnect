@@ -3,7 +3,8 @@ namespace CatholicConnect.Diocese.Application.Services.Authentication
     /// <summary>
     /// Business-logic implementation of IAuthenticationService for the Diocese microservice.
     /// Service Responsibility:
-    /// - Verifies passwords against their hash, issues tokens through IJwtTokenGenerator, checks rights on the server and owns every ResultArgs.
+    /// - Acts on the password check made in SQL Server (the password is encrypted and compared in the database), issues tokens through
+    ///   IJwtTokenGenerator, checks rights on the server and owns every ResultArgs.
     /// </summary>
     public class AuthenticationService(IAuthenticationRepository repository, IJwtTokenGenerator tokenGenerator, UserContextData userContext, ILogger<AuthenticationService> logger): IAuthenticationService
     {
@@ -119,8 +120,8 @@ namespace CatholicConnect.Diocese.Application.Services.Authentication
         /// Validation Details: SignInDTOValidator ran before the action.
         /// Business Logic: An unknown e-mail, an account without a password and a wrong password all answer UnAuthorized with
         /// "Invalid Email Or Password."; only after a correct password is a disabled or locked account told so (Forbidden).
-        /// The token is issued for the primary role.
-        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync().
+        /// The password is compared in SQL Server (AccountCredentialResult.PasswordMatches). The token is issued for the primary role.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync() with the e-mail and the password.
         /// Response Details: Success with "Signed In Successfully." and a SignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The e-mail and password.</param>
@@ -131,9 +132,9 @@ namespace CatholicConnect.Diocese.Application.Services.Authentication
             var result = new ResultArgs();
             try
             {
-                var lookup = await repository.GetAccountByEmailAsync(input.Email.Trim());
+                var lookup = await repository.GetAccountByEmailAsync(input.Email.Trim(), input.Password);
                 var account = lookup.Account;
-                if (account?.PasswordHash is null || !HashEncryption.VerifyPassword(account.PasswordHash, input.Password))
+                if (account is null || !account.PasswordMatches)
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = DioceseMessages.SignInFailed;
@@ -224,10 +225,11 @@ namespace CatholicConnect.Diocese.Application.Services.Authentication
         /// Purpose: The change password form.
         /// Request Flow: AuthenticationController.ChangePassword() -> AuthenticationService.ChangePasswordAsync() -> IAuthenticationRepository.
         /// Validation Details: ChangePasswordDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: The current password must match the stored hash (UnprocessableEntity otherwise); the new password is hashed with
-        /// HashEncryption.HashPassword; only the signed-in user's own password can change (the legacy reset-any-password path is gone).
+        /// Business Logic: The account must be active and unlocked; the procedure then checks the current password and encrypts the new one in
+        /// SQL Server, so no row changed means the current password is wrong (UnprocessableEntity); only the signed-in user's own password can
+        /// change (the legacy reset-any-password path is gone).
         /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() and ChangePasswordAsync().
-        /// Response Details: Success with "Password Changed Successfully."; UnAuthorized; UnprocessableEntity; NotFound; InternalServerError (logged).
+        /// Response Details: Success with "Password Changed Successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The current and the new password.</param>
         /// <returns>ResultArgs with the outcome.</returns>
@@ -244,16 +246,11 @@ namespace CatholicConnect.Diocese.Application.Services.Authentication
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
-                else if (account.PasswordHash is null || !HashEncryption.VerifyPassword(account.PasswordHash, input.CurrentPassword))
-                {
-                    result.StatusCode = ErrorCodes.UnprocessableEntity;
-                    result.StatusMessage = DioceseMessages.CurrentPasswordIncorrect;
-                }
                 else
                 {
-                    int rows = await repository.ChangePasswordAsync(HashEncryption.HashPassword(input.NewPassword));
-                    result.StatusCode = rows > 0 ? ErrorCodes.Success : ErrorCodes.NotFound;
-                    result.StatusMessage = rows > 0 ? DioceseMessages.PasswordChanged : ErrorMessages.NoRecordFound;
+                    int rows = await repository.ChangePasswordAsync(input);
+                    result.StatusCode = rows > 0 ? ErrorCodes.Success : ErrorCodes.UnprocessableEntity;
+                    result.StatusMessage = rows > 0 ? DioceseMessages.PasswordChanged : DioceseMessages.CurrentPasswordIncorrect;
                 }
             }
             catch (Exception ex)

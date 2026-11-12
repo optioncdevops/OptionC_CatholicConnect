@@ -23,7 +23,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.UserRight
     public class UserRightScopeDTO: UserRightPortalDTO
     {
         /// <summary>
-        /// Gets or sets the role (dbo.Role.Id) whose rights are read or saved.
+        /// Gets or sets the role whose rights are read or saved (ParishAcutis.Role.Id for the Acutis portal, dbo.Role.Id for the Diocese portal).
         /// </summary>
         public int RoleId { get; set; }
     }

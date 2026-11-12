@@ -82,8 +82,8 @@ $grantedRights = $false
 $messages = New-Object System.Collections.Generic.List[string]
 
 function Cleanup() {
-    Sql "DELETE p FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserAccount u ON u.Id = p.UserId WHERE u.Email LIKE N'%$suffix';
-         DELETE FROM dbo.UserAccount WHERE Email LIKE N'%$suffix';
+    Sql "DELETE p FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserDetails u ON u.Id = p.UserId WHERE u.Email LIKE N'%$suffix';
+         DELETE FROM dbo.UserDetails WHERE Email LIKE N'%$suffix';
          DELETE FROM dbo.State WHERE Name LIKE N'E2E%';
          DELETE FROM dbo.Country WHERE Name LIKE N'E2E%' OR Name LIKE N'%DROP TABLE%';
          DELETE FROM dbo.Role WHERE Name LIKE N'E2E%' OR Name LIKE N'%DROP TABLE%';
@@ -95,7 +95,7 @@ try {
     # Rights for the access cases: role 37 Read Only, role 38 Read/Write on Data Acquisition (feature 8); role 39 has none.
     Sql "INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight, CreatedBy) SELECT v.RoleId, 8, v.AccessRight, -99999 FROM (VALUES (37, 2), (38, 1)) AS v (RoleId, AccessRight) WHERE NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight m WHERE m.RoleId = v.RoleId AND m.FeatureId = 8);" | Out-Null
     $grantedRights = $true
-    Sql "INSERT INTO dbo.UserAccount (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
+    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
          (N'e2e-admin$suffix', '$tempHash', N'Admin', N'A', 36, 1), (N'e2e-readonly$suffix', '$tempHash', N'Read', N'Only', 37, 1),
          (N'e2e-readwrite$suffix', '$tempHash', N'Read', N'Write', 38, 1), (N'e2e-noright$suffix', '$tempHash', N'No', N'Right', 39, 1);" | Out-Null
 
@@ -104,8 +104,8 @@ try {
     $tokRO = SignIn "e2e-readonly$suffix"
     $tokRW = SignIn "e2e-readwrite$suffix"
     $tokNo = SignIn "e2e-noright$suffix"
-    $idA = [int](SqlValue "SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-admin$suffix'")
-    $idRW = [int](SqlValue "SELECT Id FROM dbo.UserAccount WHERE Email = N'e2e-readwrite$suffix'")
+    $idA = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-admin$suffix'")
+    $idRW = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-readwrite$suffix'")
     Check 'SETUP' 'Four temporary accounts signed in (administrator, Read Only, Read/Write, no right)' ($tokA -and $tokRO -and $tokRW -and $tokNo) ''
 
     # ===================== Access (API-3) =====================
@@ -268,14 +268,14 @@ try {
     # ===================== In use (API-4) =====================
     $uRole = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 1; name = 'E2E Role In Use' } $tokA
     $uRoleId = [int]$uRole.Json.resultData
-    Sql "INSERT INTO dbo.UserAccount (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES (N'e2e-holder$suffix', '$tempHash', N'Role', N'Holder', $uRoleId, 0);" | Out-Null
+    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES (N'e2e-holder$suffix', '$tempHash', N'Role', N'Holder', $uRoleId, 0);" | Out-Null
     $uList = Call 'GET' 'SupportData/GetSupportData?supportDataId=1&search=E2E Role In' $null $tokA
     $uDel = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=1&id=$uRoleId" $null $tokA
     $messages.Add($uDel.Json.statusMessage)
     Check 'API-4.1' 'A role held by a user shows InUse and its delete is refused: 409 "This Role Is In Use And Cannot Be Deleted."; the row stays' ($uList.Json.resultData.items[0].inUse -eq $true -and $uDel.Status -eq 409 -and $uDel.Json.statusMessage -eq 'This Role Is In Use And Cannot Be Deleted.' -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Role WHERE Id = $uRoleId AND IsDeleted = 0") -eq 1) "status=$($uDel.Status)"
     $uRen = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 1; id = $uRoleId; name = 'E2E Role In Use Renamed' } $tokA
     Check 'API-4.2' 'A role that is in use can still be renamed (200)' ($uRen.Status -eq 200) "status=$($uRen.Status)"
-    Sql "DELETE FROM dbo.UserAccount WHERE Email = N'e2e-holder$suffix';" | Out-Null
+    Sql "DELETE FROM dbo.UserDetails WHERE Email = N'e2e-holder$suffix';" | Out-Null
     $uDel2 = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=1&id=$uRoleId" $null $tokA
     Check 'API-4.3' 'Once nobody holds the role, the delete succeeds (200)' ($uDel2.Status -eq 200) "status=$($uDel2.Status)"
 
@@ -285,8 +285,8 @@ try {
     $usDel = Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=3&id=1' $null $tokA
     Check 'API-4.5' 'A seeded country that states refer to (United States) cannot be deleted by a direct call (the legacy had no server check)' ($usDel.Status -eq 409 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Country WHERE Id = 1") -eq 1) "status=$($usDel.Status)"
     # a user profile that refers to the state and the country
-    Sql "INSERT INTO dbo.UserAccount (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES (N'e2e-addr$suffix', '$tempHash', N'Addr', N'Holder', 39, 1);
-         INSERT INTO ParishAcutis.UserProfile (UserId, CellPhone, OfficePhone, Address1, City, StateId, CountryId, ZipCode) SELECT Id, N'1', N'1', N'1', N'1', $s1Id, $c1Id, N'1' FROM dbo.UserAccount WHERE Email = N'e2e-addr$suffix';" | Out-Null
+    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES (N'e2e-addr$suffix', '$tempHash', N'Addr', N'Holder', 39, 1);
+         INSERT INTO ParishAcutis.UserProfile (UserId, CellPhone, OfficePhone, Address1, City, StateId, CountryId, ZipCode) SELECT Id, N'1', N'1', N'1', N'1', $s1Id, $c1Id, N'1' FROM dbo.UserDetails WHERE Email = N'e2e-addr$suffix';" | Out-Null
     $sUse = Call 'GET' 'SupportData/GetSupportData?supportDataId=4&search=E2E State Uno' $null $tokA
     $sDelUse = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=4&id=$s1Id" $null $tokA
     $messages.Add($sDelUse.Json.statusMessage)
@@ -294,7 +294,7 @@ try {
     $sMoveUse = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 4; id = $s1Id; name = 'E2E State Uno'; countryId = $c2Id } $tokA
     $messages.Add($sMoveUse.Json.statusMessage)
     Check 'API-4.7' 'A state in use cannot move to another country (409 "The Country Of A State That Is In Use Cannot Be Changed.") but can be renamed (200)' ($sMoveUse.Status -eq 409 -and $sMoveUse.Json.statusMessage -eq 'The Country Of A State That Is In Use Cannot Be Changed.' -and (Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 4; id = $s1Id; name = 'E2E State Uno Renamed'; countryId = $c1Id } $tokA).Status -eq 200) "status=$($sMoveUse.Status)"
-    Sql "DELETE p FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserAccount u ON u.Id = p.UserId WHERE u.Email = N'e2e-addr$suffix'; DELETE FROM dbo.UserAccount WHERE Email = N'e2e-addr$suffix';" | Out-Null
+    Sql "DELETE p FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserDetails u ON u.Id = p.UserId WHERE u.Email = N'e2e-addr$suffix'; DELETE FROM dbo.UserDetails WHERE Email = N'e2e-addr$suffix';" | Out-Null
     $sDelFree = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=4&id=$s1Id" $null $tokA
     $cDelFree = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=3&id=$c1Id" $null $tokA
     Check 'API-4.8' 'Once nothing refers to them, the state and then its country can be deleted (200, 200)' ($sDelFree.Status -eq 200 -and $cDelFree.Status -eq 200) "$($sDelFree.Status) $($cDelFree.Status)"

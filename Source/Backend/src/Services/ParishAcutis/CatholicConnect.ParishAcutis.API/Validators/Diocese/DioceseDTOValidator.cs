@@ -4,7 +4,7 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Diocese
     /// FluentValidation rules shared by the add and update of a diocese (the legacy Acutis diocese form with its defects fixed): required code, name,
     /// dates (not in the future, the establishment date not before the start date), address, country, zip, diocese e-mail and mobile number, optional
     /// motto, landline, fax (digits only) and website, the administrator's name, gender and e-mail, and the logo (PNG or JPEG by its signature and
-    /// extension, at most 1 MB). Lengths equal the dbo.Diocese and dbo.UserAccount columns. Whether the code, name and e-mail are free and the state fits
+    /// extension, at most 1 MB). Lengths equal the dbo.Diocese and dbo.UserDetails columns. Whether the code, name and e-mail are free and the state fits
     /// the country are business rules of the procedure. The password is checked by the add and update validators.
     /// </summary>
     public class DioceseBaseDTOValidator: AbstractValidator<DioceseBaseDTO>

@@ -7,7 +7,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.UserRight
     public class UserRightOptionResult
     {
         /// <summary>
-        /// Gets or sets the identifier (dbo.Role.Id or dbo.Diocese.Id).
+        /// Gets or sets the identifier (ParishAcutis.Role.Id or dbo.Role.Id of a role, or dbo.Diocese.Id).
         /// </summary>
         public int Id { get; set; }
 

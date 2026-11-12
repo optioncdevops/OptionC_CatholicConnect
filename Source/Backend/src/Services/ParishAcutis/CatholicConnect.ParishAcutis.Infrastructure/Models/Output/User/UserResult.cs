@@ -7,7 +7,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.User
     public class UserBaseResult
     {
         /// <summary>
-        /// Gets or sets the user identifier (dbo.UserAccount.Id).
+        /// Gets or sets the user identifier (ParishAcutis.UserDetails.Id).
         /// </summary>
         public int UserId { get; set; }
 

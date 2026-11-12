@@ -5,7 +5,7 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Parish
     /// dates (not in the future, the establishment date not before the start date), address, state (only a positive identifier when given: whether the country has states is checked by the procedure), country, zip, mobile number and parish e-mail (decision
     /// DEC-7: required), optional landline (now really checked, legacy defect F-9) and website, no "letters only" restriction on the names, the
     /// administrator's name, gender and e-mail, and the logo (PNG or JPEG by its signature and extension, at most 1 MB). Lengths equal the dbo.Parish and
-    /// dbo.UserAccount columns. Whether the code, e-mails are free and the state fits the country are business rules of the procedure. The password is checked
+    /// dbo.UserDetails columns. Whether the code, e-mails are free and the state fits the country are business rules of the procedure. The password is checked
     /// by the add and update validators.
     /// </summary>
     public class ParishBaseDTOValidator: AbstractValidator<ParishBaseDTO>

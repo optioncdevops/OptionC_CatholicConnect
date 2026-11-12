@@ -2,7 +2,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
 {
     /// <summary>
     /// Limits of the Acutis diocese form (the legacy add / edit diocese form with the defects of the inventory fixed). The lengths equal the column
-    /// types of dbo.Diocese and dbo.UserAccount (scripts 003, 005 and 028), not the legacy form, which allowed more than the columns (code 50, motto 100);
+    /// types of dbo.Diocese and dbo.UserDetails (scripts 003, 005 and 028), not the legacy form, which allowed more than the columns (code 50, motto 100);
     /// the validator is authoritative and the frontend schema mirrors these values. The e-mail and password limits of the administrator are in
     /// AuthenticationLimits, the phone rules and the image signatures are shared with UserLimits.
     /// </summary>
@@ -41,7 +41,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The longest website address (dbo.Diocese.Website nvarchar(255)).</summary>
         public const int WebsiteMaxLength = 255;
 
-        /// <summary>The longest first or last name of the administrator (dbo.UserAccount nvarchar(100)).</summary>
+        /// <summary>The longest first or last name of the administrator (dbo.UserDetails nvarchar(100)).</summary>
         public const int AdminNameMaxLength = 100;
 
         /// <summary>The largest logo in bytes (1 MB, as the user photo).</summary>

@@ -1,0 +1,272 @@
+namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
+{
+    /// <summary>
+    /// Tests for <see cref="ParishProfileService"/>: every outcome of the profile, options, logo, pastors and update operations with its exact status code and
+    /// message, the logo stored under a server name and the previous one removed, the unauthenticated refusal and the exception path.
+    /// </summary>
+    public class ParishProfileServiceTests
+    {
+        private static readonly byte[] _png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
+
+        private readonly FakeParishProfileRepository _repository = new();
+        private readonly FakeFileHandlerService _files = new();
+
+        private ParishProfileService Service(UserContextData? user = null)
+        {
+            return new ParishProfileService(_repository, _files, user ?? TestUsers.SignedIn(), NullLogger<ParishProfileService>.Instance);
+        }
+
+        private static FormFile Logo(string name)
+        {
+            return new FormFile(new MemoryStream(_png), 0, _png.Length, "logo", name);
+        }
+
+        private static ParishProfileSaveResult Outcome(ParishSaveStatus status, string? previous = null)
+        {
+            return new ParishProfileSaveResult { Result = (int)status, PreviousLogoFileName = previous };
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_Found_ReturnsSuccessWithTheProfile()
+        {
+            _repository.Profile = new ParishProfileDetailResult { Parish = new ParishProfileResult { Id = 12, Name = "St. Mary" } };
+
+            var result = await Service().GetProfileAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Profile, result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_ParishGone_ReturnsNotFound()
+        {
+            var result = await Service().GetProfileAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetProfileAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetProfileAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetOptionsAsync_Lists_ReturnsSuccess()
+        {
+            var result = await Service().GetOptionsAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Same(_repository.Options, result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetOptionsAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetOptionsAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetOptionsAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetOptionsAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Theory]
+        [InlineData("stored.png", "image/png")]
+        [InlineData("stored.jpeg", "image/jpeg")]
+        public async Task GetLogoAsync_FileStored_ReturnsTheFileWithItsMediaType(string storedName, string contentType)
+        {
+            _repository.LogoFileName = storedName;
+            _files.Files[$"{ParishFilePaths.LogoFolder}/{storedName}"] = _png;
+
+            var result = await Service().GetLogoAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var file = Assert.IsType<FileDownloadResult>(result.ResultData);
+            Assert.Equal(contentType, file.ContentType);
+            Assert.Equal(_png, file.Content);
+        }
+
+        [Fact]
+        public async Task GetLogoAsync_NoLogoOrMissingFile_ReturnsNotFound()
+        {
+            Assert.Equal(ErrorCodes.NotFound, (await Service().GetLogoAsync()).StatusCode);
+            _repository.LogoFileName = "missing.png";
+            Assert.Equal(ErrorCodes.NotFound, (await Service().GetLogoAsync()).StatusCode);
+        }
+
+        [Fact]
+        public async Task GetLogoAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetLogoAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetLogoAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetLogoAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetPastorsAsync_Clergy_ReturnsSuccess()
+        {
+            _repository.Pastors = [new ParishClergyResult { UserId = 10, Name = "Fr. John", RoleId = 6, RoleName = "Pastor" }];
+
+            var result = await Service().GetPastorsAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Same(_repository.Pastors, result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetPastorsAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetPastorsAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetPastorsAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetPastorsAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_WithoutALogo_ReturnsSuccessAndKeepsTheCurrentOne()
+        {
+            var input = new ParishProfileUpdateDTO { Name = "St. Mary" };
+
+            var result = await Service().UpdateParishAsync(input);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Same(input, _repository.ReceivedInput);
+            Assert.Null(_repository.ReceivedLogoFileName);
+            Assert.Empty(_files.Files);
+            Assert.Empty(_files.Deleted);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_WithANewLogo_StoresItUnderAServerNameAndRemovesThePrevious()
+        {
+            _repository.Outcome = Outcome(ParishSaveStatus.Done, "old.png");
+            _files.Files[$"{ParishFilePaths.LogoFolder}/old.png"] = _png;
+
+            var result = await Service().UpdateParishAsync(new ParishProfileUpdateDTO { Name = "St. Mary", Logo = Logo("Our Logo.PNG") });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.NotNull(_repository.ReceivedLogoFileName);
+            Assert.EndsWith(".png", _repository.ReceivedLogoFileName, StringComparison.Ordinal);
+            Assert.DoesNotContain("Our Logo", _repository.ReceivedLogoFileName, StringComparison.Ordinal);
+            Assert.Equal([$"{ParishFilePaths.LogoFolder}/old.png"], _files.Deleted);
+            Assert.Single(_files.Files);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_RemoveLogo_RemovesThePreviousFile()
+        {
+            _repository.Outcome = Outcome(ParishSaveStatus.Done, "old.png");
+            _files.Files[$"{ParishFilePaths.LogoFolder}/old.png"] = _png;
+
+            var result = await Service().UpdateParishAsync(new ParishProfileUpdateDTO { Name = "St. Mary", RemoveLogo = true });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Empty(_files.Files);
+        }
+
+        [Theory]
+        [InlineData(ParishSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
+        [InlineData(ParishSaveStatus.EmailExists, ErrorCodes.Conflict, "A Parish Or Mission Parish With This Email Already Exists.")]
+        [InlineData(ParishSaveStatus.VicariateInvalid, ErrorCodes.UnprocessableEntity, "The Selected Vicariate Is Not Valid For This Diocese.")]
+        [InlineData(ParishSaveStatus.StateNotInCountry, ErrorCodes.UnprocessableEntity, "The Selected State Does Not Belong To The Country.")]
+        [InlineData(ParishSaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, "State Is Required For The Selected Country.")]
+        [InlineData(ParishSaveStatus.ClergyInvalid, ErrorCodes.UnprocessableEntity, "The Selected Pastor, Associate Pastors Or Assistant Pastors Are Not Valid For This Parish.")]
+        public async Task UpdateParishAsync_Refused_ReturnsTheStatusAndRemovesTheNewLogo(ParishSaveStatus status, int code, string message)
+        {
+            _repository.Outcome = Outcome(status);
+
+            var result = await Service().UpdateParishAsync(new ParishProfileUpdateDTO { Name = "St. Mary", Logo = Logo("logo.png") });
+
+            Assert.Equal(code, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Empty(_files.Files);
+            Assert.Single(_files.Deleted);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_UnexpectedStatus_ReturnsSaveFailed()
+        {
+            _repository.Outcome = new ParishProfileSaveResult { Result = -50 };
+
+            var result = await Service().UpdateParishAsync(new ParishProfileUpdateDTO { Name = "St. Mary" });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.SaveFailed, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_NoUser_ReturnsUnAuthorizedWithoutWriting()
+        {
+            var result = await Service(TestUsers.Anonymous()).UpdateParishAsync(new ParishProfileUpdateDTO { Name = "St. Mary", Logo = Logo("logo.png") });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+            Assert.Empty(_files.Files);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_RepositoryThrows_ReturnsInternalServerErrorAndRemovesTheNewLogo()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().UpdateParishAsync(new ParishProfileUpdateDTO { Name = "St. Mary", Logo = Logo("logo.png") });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Empty(_files.Files);
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_CleanupFails_StillAnswersSuccess()
+        {
+            _repository.Outcome = Outcome(ParishSaveStatus.Done, "old.png");
+            _files.DeleteThrows = true;
+
+            var result = await Service().UpdateParishAsync(new ParishProfileUpdateDTO { Name = "St. Mary", RemoveLogo = true });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+        }
+    }
+}

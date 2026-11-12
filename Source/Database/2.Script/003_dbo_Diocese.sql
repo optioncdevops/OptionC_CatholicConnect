@@ -1,6 +1,6 @@
 -- dbo.Diocese: one row per diocese, master data common to all services (decision D2 of Doc/Migration/DiocesePortal/README.md).
--- Replaces the legacy dbo.Diocese (no primary key there). The foreign keys to dbo.UserAccount (bishop, secretary, vicar general,
--- administrator) are added by 005_dbo_UserAccount.sql, because user accounts belong to a diocese.
+-- Replaces the legacy dbo.Diocese (no primary key there). The foreign keys to dbo.UserDetails (bishop, secretary, vicar general,
+-- administrator) are added by 005_dbo_UserDetails.sql, because user accounts belong to a diocese.
 -- Depends on: 002_dbo_Reference.sql. Safe to run more than once. Run against the CatholicConnect database.
 
 IF OBJECT_ID(N'dbo.Diocese', N'U') IS NULL

@@ -173,10 +173,10 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Parish
         /// Response Details: The outcome row: the new identifier, or a negative ParishSaveStatus.
         /// </remarks>
         /// <param name="input">The values of the new parish and its administrator.</param>
-        /// <param name="passwordHash">The hash of the administrator's password (HashEncryption.HashPassword output).</param>
+        /// <param name="password">The administrator's password as typed; the procedure encrypts it (dbo.usp_Password_Encrypt).</param>
         /// <param name="logoFileName">The server-chosen name of the stored logo, or null.</param>
         /// <returns>The outcome of the insert.</returns>
-        public async Task<ParishSaveResult> AddParishAsync(ParishDTO input, string passwordHash, string? logoFileName)
+        public async Task<ParishSaveResult> AddParishAsync(ParishDTO input, string password, string? logoFileName)
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
@@ -206,7 +206,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Parish
             parameters.Add(Params.Common.AdminFirstName, input.AdminFirstName, DbType.String, size: ParishLimits.AdminNameMaxLength);
             parameters.Add(Params.Common.AdminLastName, input.AdminLastName, DbType.String, size: ParishLimits.AdminNameMaxLength);
             parameters.Add(Params.Common.AdminGender, input.AdminGender, DbType.Byte);
-            parameters.Add(Params.Common.PasswordHash, passwordHash, DbType.AnsiString, size: AuthenticationLimits.PasswordHashMaxLength);
+            parameters.Add(Params.Common.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<ParishSaveResult>(StoredProcedure.ParishManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -229,10 +229,10 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Parish
         /// Response Details: The outcome row: a ParishSaveStatus and the logo file to remove.
         /// </remarks>
         /// <param name="input">The identifier and the new values.</param>
-        /// <param name="passwordHash">The hash of a new administrator password, or null to keep the current one.</param>
+        /// <param name="password">A new administrator password as typed, or null to keep the current one.</param>
         /// <param name="logoFileName">The server-chosen name of a new stored logo, or null to keep (or remove) the current one.</param>
         /// <returns>The outcome of the update.</returns>
-        public async Task<ParishSaveResult> UpdateParishAsync(ParishUpdateDTO input, string? passwordHash, string? logoFileName)
+        public async Task<ParishSaveResult> UpdateParishAsync(ParishUpdateDTO input, string? password, string? logoFileName)
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
@@ -260,7 +260,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Parish
             parameters.Add(Params.Common.AdminFirstName, input.AdminFirstName, DbType.String, size: ParishLimits.AdminNameMaxLength);
             parameters.Add(Params.Common.AdminLastName, input.AdminLastName, DbType.String, size: ParishLimits.AdminNameMaxLength);
             parameters.Add(Params.Common.AdminGender, input.AdminGender, DbType.Byte);
-            parameters.Add(Params.Common.PasswordHash, passwordHash, DbType.AnsiString, size: AuthenticationLimits.PasswordHashMaxLength);
+            parameters.Add(Params.Common.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<ParishSaveResult>(StoredProcedure.ParishManage, parameters, CommandType.StoredProcedure);
             return outcome;

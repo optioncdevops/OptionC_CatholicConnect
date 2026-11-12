@@ -18,22 +18,22 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Diocese
         public string? Motto { get; set; }
 
         /// <summary>
-        /// Gets or sets the bishop (dbo.UserAccount.Id), or null.
+        /// Gets or sets the bishop (dbo.UserDetails.Id), or null.
         /// </summary>
         public int? BishopId { get; set; }
 
         /// <summary>
-        /// Gets or sets the bishop's secretary (dbo.UserAccount.Id), or null.
+        /// Gets or sets the bishop's secretary (dbo.UserDetails.Id), or null.
         /// </summary>
         public int? BishopSecretaryId { get; set; }
 
         /// <summary>
-        /// Gets or sets the vicar general (dbo.UserAccount.Id), or null.
+        /// Gets or sets the vicar general (dbo.UserDetails.Id), or null.
         /// </summary>
         public int? VicarGeneralId { get; set; }
 
         /// <summary>
-        /// Gets or sets the administrator (dbo.UserAccount.Id), or null.
+        /// Gets or sets the administrator (dbo.UserDetails.Id), or null.
         /// </summary>
         public int? AdministratorId { get; set; }
 

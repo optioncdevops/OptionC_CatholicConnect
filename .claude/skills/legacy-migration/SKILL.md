@@ -7,7 +7,7 @@ description: Rules and process for converting a module of the legacy OptionC CHM
 
 The old system defines **what** must work; the other skills and the existing code define **how** it is built. This skill adds only what a conversion needs: where the old code is, how a module is split into phases, what each phase must write down, how to decide between copying and fixing, how to optimise, and how to prove nothing was missed.
 
-Worked example (read it once): `Doc/Migration/DiocesePortal/` (README = decisions and phases, MAPPING = checklist, Inventory = legacy analysis) and the Diocese service built from it. Phase control files of every migration live in `.claude/phases/{S}/`.
+Worked example (read it once): `Doc/Migration/DiocesePortal/` (README = decisions and phases, MAPPING = checklist, Inventory = legacy analysis) and the Diocese service built from it; the Parish Portal migration (`Doc/Migration/ParishPortal/`, `.claude/phases/Parish/`) follows the same layout with a menu inventory (`Inventory/0_menu.md`) and one inventory file per area. Phase control files of every migration live in `.claude/phases/{S}/`.
 
 ## 0. What this skill defers to (never restate it, never contradict it)
 
@@ -25,7 +25,7 @@ If one of those and the repo's code disagree, mirror the code and tell the user.
 
 | Item | Location |
 |---|---|
-| Legacy root | `D:\Project\OptionC_CHMS` (read its `CLAUDE.md` once). Never modify it |
+| Legacy root | `D:\Project\CHMS_SRC` (read its `CLAUDE.md` once; older documents still name `D:\Project\OptionC_CHMS`, the same source under its previous folder name). Never modify it |
 | Legacy frontends | `Frontend/optionc-{acutis,diocese,parish}/src` (React 18, Redux Toolkit, MUI / antd / Tailwind 3, axios, Formik); the API host is a hard-coded `Config.jsx`, every call is `axiosInstance.{verb}("/Controller/Action")` |
 | Legacy backend | `Backend/OptionC_CHMS`: `CHMS.API/Areas/{Area}/*Controller.cs` -> `CHMS.Service` -> `CHMS.Repository` -> `CHMS.DBEngine` (ADO.NET); procedure names in `CHMS.Framework/StroredProc.cs`; DTOs in `CHMS.Models`; messages in `MessageCatalog.cs` |
 | Legacy database | `optionccom_chms` on the legacy server, **read only**: `OBJECT_DEFINITION`, `sys.columns`, `sys.indexes`, row counts. Older definitions are in `Scripts/optionccom_chms/{old,new}` |
@@ -117,7 +117,7 @@ State: ... | Depends on: ... | Legacy pages: ... | New objects: tables / procedu
 1. **Analyse.** Read the legacy page, its Redux files, every API literal it calls, the controller -> service -> repository chain, and the procedure definition (Scripts folder, else read-only from `optionccom_chms`). Record fields, validations, grids, actions, rules, messages, permissions, side effects (mail, files, triggers, other databases), and defects, in `Doc/Migration/{Module}/Inventory/`. Extract every `"/Controller/Action"` literal with a search so no call is missed.
 2. **Map.** One `MAPPING.md` row per page and per workflow (section 3.1 words). A legacy item with no row is a defect of the analysis.
 3. **Decide.** For each legacy defect, security hole and integration, record the decision (section 5). Ask the owner only when the choice changes the design and no default below applies.
-4. **Design.** Tables and procedures first (section 7), then endpoints and DTOs (section 8), then pages (section 9). Reuse what exists: `dbo.Diocese`, `dbo.Parish`, `dbo.UserAccount`, `dbo.Role`, `dbo.Country`, `dbo.State` and the shared code in `CatholicConnect.Unified` / `Core` / `Persistence`; search the repo before creating anything.
+4. **Design.** Tables and procedures first (section 7), then endpoints and DTOs (section 8), then pages (section 9). Reuse what exists: `dbo.Diocese`, `dbo.Parish`, `dbo.UserDetails`, `dbo.Role`, `dbo.Country`, `dbo.State` and the shared code in `CatholicConnect.Unified` / `Core` / `Persistence`; search the repo before creating anything.
 5. **Script and apply.** Numbered scripts in `Source/Database/2.Script`; apply to `optionccom_parish` twice (re-runnable); check list plans on 100,000 rows (backend 0.28); record the plan check in the script header.
 6. **Backend.** Constants first (`ApiActionName`, `Params`, `StoredProcedure`, `QueryText`, message catalog), then DTOs / Results, repository, service, validator, controller, DI, tests, exactly as `backend-api-standards` section 3.
 7. **Frontend.** In the app of the API (`Source/Frontend/{kebab}`), one feature module built to the layout of the frontend standards (F-1): types, validators (limits as named constants), service (API only), hooks, utils, pages, routes, barrel; the menu entry. Shared code only in all six apps (F-15).
@@ -162,7 +162,7 @@ Start from the legacy procedure text and tables, then redesign; never port a pro
 | Many procedures per screen (`GetX`, `SaveX`, `DeleteX`, `GetXById`) | one `{Schema}.usp_{Feature}_Manage` selected by `@ActionId` (1 insert, 2 update, 3 delete, 4 get by id, 5 list, 6+ specific, in order, no gap) plus `usp_{Feature}_{Purpose}` for a distinct job |
 | `SELECT *`, whole-table lists paged in the browser | explicit columns; paged, sorted (`CASE` whitelist + unique tie-breaker) and searched (prefix `LIKE`) in SQL; total count as the second result set |
 | Dynamic SQL, cursors, `WHILE` loops, scalar functions over rows, `NOLOCK` | set-based statements, parameterised; table-valued input (`READONLY` table type) for batches; none of the others |
-| Reversible password encryption in SQL | `PasswordHash` (PBKDF2 via `HashEncryption`), verified in C#; no plaintext in a parameter or result |
+| Reversible password encryption in SQL | kept on purpose (owner decision 2026-11-10: administrators read passwords): AES-256 `PasswordKey` in SQL Server (`042_dbo_PasswordEncryption.sql`), `dbo.usp_Password_Encrypt` to save, `dbo.fn_PasswordMatches` to check, `dbo.fn_PasswordDecrypt` to read; the API passes the typed password to the procedure, no hashing in C#, no password in any result; `PasswordEncrypted` is mandatory (script `050`) and `PasswordHash` is removed |
 | Implicit conversions, string ids, `varchar` vs `nvarchar` mix | parameter type and length = column type; `nvarchar` for names; `datetime2` UTC; `decimal(18,2)` money |
 | Hard-delete or ad-hoc flags | `IsDeleted` soft delete where the legacy screen deletes; audit columns `CreatedBy`, `CreatedAt`, `UpdatedBy`, `UpdatedAt` stamped by the server from `UserContextData` |
 | Multi-table writes without a transaction | `SET XACT_ABORT ON`, `BEGIN TRY` / `BEGIN TRANSACTION` / `COMMIT`, `BEGIN CATCH` / `ROLLBACK` / `THROW` |

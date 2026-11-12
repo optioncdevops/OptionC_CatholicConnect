@@ -3,7 +3,7 @@ namespace CatholicConnect.ParishAcutis.API.Validators.User
     /// <summary>
     /// FluentValidation rules shared by the add and update of an Acutis user (the legacy user form with its defects fixed): required names,
     /// gender, mobile and work phone, address, country and zip, optional middle name and home phone, the e-mail, the role, and the photo
-    /// (PNG or JPEG by its signature and extension, at most 1 MB). Lengths equal the dbo.UserAccount and ParishAcutis.UserProfile columns.
+    /// (PNG or JPEG by its signature and extension, at most 1 MB). Lengths equal the ParishAcutis.UserDetails columns.
     /// Whether the role is an Acutis role, the state fits the country and the e-mail is free are business rules of the procedure.
     /// </summary>
     public class UserBaseDTOValidator: AbstractValidator<UserBaseDTO>

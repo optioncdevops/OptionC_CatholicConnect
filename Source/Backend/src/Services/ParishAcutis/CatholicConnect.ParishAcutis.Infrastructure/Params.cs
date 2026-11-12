@@ -61,11 +61,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The identifier of the row a procedure reads, changes or deletes.</summary>
             public const string Id = "@Id";
 
-            /// <summary>The role identifier (dbo.Role.Id): the role of a user, or the role whose access is checked.</summary>
+            /// <summary>The role identifier (ParishAcutis.Role.Id; dbo.Role.Id for the Diocese portal rights): the role of a user, or the role whose access is checked.</summary>
             public const string RoleId = "@RoleId";
 
-            /// <summary>The PBKDF2 password hash (HashEncryption.HashPassword output): a new user's password, or the new password of a change.</summary>
-            public const string PasswordHash = "@PasswordHash";
+            /// <summary>A password as typed (a new user's, or a new administrator password), or the password of a sign-in; the procedure encrypts or compares it in SQL Server.</summary>
+            public const string Password = "@Password";
 
             /// <summary>The country identifier (dbo.Country.Id): the country of an address, or the country whose states are listed.</summary>
             public const string CountryId = "@CountryId";
@@ -135,6 +135,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The feature whose access is checked (ParishAcutis.ModuleFeature.Id).</summary>
             public const string FeatureId = "@FeatureId";
+
+            /// <summary>The current password of a password change, checked by the procedure.</summary>
+            public const string CurrentPassword = "@CurrentPassword";
+
+            /// <summary>The new password of a password change, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
+            public const string NewPassword = "@NewPassword";
         }
 
         /// <summary>
@@ -193,7 +199,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// <summary>
         /// Parameters of the DioceseController procedures (ParishAcutis.usp_Diocese_Manage) that no other controller uses. The identifier, the name, the
         /// address (city, state, zip, country), the e-mail, the code, the dates, the mobile number, the website, the logo, the administrator account, the
-        /// password hash and the audit users are in Common (the ParishController uses them too).
+        /// password and the audit users are in Common (the ParishController uses them too).
         /// </summary>
         public static class Diocese
         {
@@ -212,7 +218,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
         /// <summary>
         /// Parameters of the ParishController procedures (ParishAcutis.usp_Parish_Manage) that no other controller uses. The identifier, the name, the code,
-        /// the dates, the address, the e-mail, the mobile number, the website, the logo, the administrator account, the password hash and the audit users
+        /// the dates, the address, the e-mail, the mobile number, the website, the logo, the administrator account, the password and the audit users
         /// are in Common.
         /// </summary>
         public static class Parish
@@ -226,7 +232,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The member-registration switch of a save.</summary>
             public const string IsMemberRegistrationEnabled = "@IsMemberRegistrationEnabled";
 
-            /// <summary>The pastor of a new parish (dbo.UserAccount.Id), or NULL.</summary>
+            /// <summary>The pastor of a new parish (dbo.UserDetails.Id), or NULL.</summary>
             public const string PastorId = "@PastorId";
 
             /// <summary>The associate pastors of a new parish as a JSON array of account identifiers.</summary>

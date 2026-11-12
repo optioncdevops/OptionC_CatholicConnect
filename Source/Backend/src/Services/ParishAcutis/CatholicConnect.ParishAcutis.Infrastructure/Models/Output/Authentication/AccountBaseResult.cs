@@ -1,13 +1,13 @@
 namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Authentication
 {
     /// <summary>
-    /// The signed-in Acutis user as the client sees it: identity and role. Never carries a password hash.
+    /// The signed-in Acutis user as the client sees it: identity and role. Never carries a password.
     /// Mapped by Dapper from result 1 of ParishAcutis.usp_Authentication_GetUser (through AccountCredentialResult) and written into the JWT claims.
     /// </summary>
     public class AccountBaseResult
     {
         /// <summary>
-        /// Gets or sets the account identifier (dbo.UserAccount.Id).
+        /// Gets or sets the account identifier (ParishAcutis.UserDetails.Id).
         /// </summary>
         public int UserId { get; set; }
 
@@ -27,7 +27,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Authenticati
         public string LastName { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the role of the account (dbo.Role.Id, role type 4 Acutis).
+        /// Gets or sets the role of the account (ParishAcutis.Role.Id).
         /// </summary>
         public int RoleId { get; set; }
 
@@ -38,14 +38,15 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Authenticati
     }
 
     /// <summary>
-    /// An account with what only the service may see: the password hash and the account state. Never sent to the client.
+    /// An account with what only the service may see: the outcome of the password check and the account state. Never sent to the client.
     /// </summary>
     public class AccountCredentialResult: AccountBaseResult
     {
         /// <summary>
-        /// Gets or sets the password hash (HashEncryption format), or null when the account has no password yet.
+        /// Gets or sets a value indicating whether the password given to the procedure is exactly the account's password (checked in SQL
+        /// Server by dbo.fn_PasswordMatches); false when no password was given or the account has none.
         /// </summary>
-        public string? PasswordHash { get; set; }
+        public bool PasswordMatches { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the account is active.

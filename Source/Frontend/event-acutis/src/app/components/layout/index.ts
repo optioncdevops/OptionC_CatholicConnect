@@ -1,6 +1,7 @@
 export * from './AppLayout'
 export * from './AuthShell'
 export * from './ErrorBoundary'
+export * from './Fact'
 export * from './NotFoundPage'
 export * from './PageHeader'
 export * from './primitives'

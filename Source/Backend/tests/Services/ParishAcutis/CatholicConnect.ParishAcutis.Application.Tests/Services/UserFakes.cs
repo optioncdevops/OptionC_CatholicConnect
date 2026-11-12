@@ -26,8 +26,8 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         /// <summary>Gets the number of calls of any method.</summary>
         public int Calls { get; private set; }
 
-        /// <summary>Gets the password hash received by the last AddUserAsync call.</summary>
-        public string? ReceivedHash { get; private set; }
+        /// <summary>Gets the password received by the last AddUserAsync call.</summary>
+        public string? ReceivedPassword { get; private set; }
 
         /// <summary>Gets the photo file name received by the last AddUserAsync or UpdateUserAsync call.</summary>
         public string? ReceivedPhotoFileName { get; private set; }
@@ -72,15 +72,15 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(PhotoFileName);
         }
 
-        /// <summary>Records the hash and photo name and returns the configured outcome.</summary>
+        /// <summary>Records the password and photo name and returns the configured outcome.</summary>
         /// <param name="input">The new user.</param>
-        /// <param name="passwordHash">The hash.</param>
+        /// <param name="password">The password.</param>
         /// <param name="photoFileName">The photo name.</param>
         /// <returns>The configured outcome.</returns>
-        public Task<UserSaveResult> AddUserAsync(UserDTO input, string passwordHash, string? photoFileName)
+        public Task<UserSaveResult> AddUserAsync(UserDTO input, string password, string? photoFileName)
         {
             Calls++;
-            ReceivedHash = passwordHash;
+            ReceivedPassword = password;
             ReceivedPhotoFileName = photoFileName;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
