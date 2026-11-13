@@ -38,6 +38,34 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.Authentication
         /// <returns>ResultArgs whose status says whether the action may run.</returns>
         Task<ResultArgs> CheckFeatureAccessAsync(ParishAcutisFeature feature, bool requiresWrite);
 
+        /// <summary>
+        /// Returns the profile of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The read-only contact panel of the profile page.
+        /// Request Flow: AuthenticationController.GetProfile() -> IAuthenticationService.GetProfileAsync() -> IAuthenticationRepository.GetProfileAsync().
+        /// Validation Details: None; the user is the one in the token, never a value of the request.
+        /// Business Logic: The account must be active and unlocked (the same check as the session); only the profile of the signed-in user is read, so no User Details right is needed.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() and GetProfileAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the profile; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> GetProfileAsync();
+
+        /// <summary>
+        /// Returns the photo of the signed-in user as a file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The photo in the page header and on the profile page.
+        /// Request Flow: AuthenticationController.GetMyPhoto() -> IAuthenticationService.GetMyPhotoAsync() -> IAuthenticationRepository.GetProfileAsync().
+        /// Validation Details: None; the user is the one in the token, never a value of the request.
+        /// Business Logic: The account must be active and unlocked; the file is read from the user photo folder under the service file root; no photo or a missing file answers NotFound.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() and GetProfileAsync().
+        /// Response Details: Success with the image file; UnAuthorized; NotFound with "No Record Found."; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> GetMyPhotoAsync();
+
         #endregion GET Methods
 
         #region POST Methods

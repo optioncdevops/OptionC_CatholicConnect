@@ -12,8 +12,9 @@ namespace CatholicConnect.ParishAcutis.API.Validators.UserRight
         public UserRightPortalDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.PortalId).InclusiveBetween((int)UserRightPortal.Acutis, (int)UserRightPortal.Diocese).WithMessage(ParishAcutisMessages.RightPortalInvalid);
+            RuleFor(input => input.PortalId).InclusiveBetween((int)UserRightPortal.Acutis, (int)UserRightPortal.Parish).WithMessage(ParishAcutisMessages.RightPortalInvalid);
             RuleFor(input => input.DioceseId).GreaterThan(0).WithMessage(ParishAcutisMessages.RightDioceseValueInvalid).When(input => input.DioceseId is not null);
+            RuleFor(input => input.ParishId).GreaterThan(0).WithMessage(ParishAcutisMessages.RightParishValueInvalid).When(input => input.ParishId is not null);
         }
     }
 
@@ -31,6 +32,7 @@ namespace CatholicConnect.ParishAcutis.API.Validators.UserRight
             Include(new UserRightPortalDTOValidator());
             RuleFor(input => input.RoleId).GreaterThan(0).WithMessage(ParishAcutisMessages.RoleRequired);
             RuleFor(input => input.DioceseId).NotNull().WithMessage(ParishAcutisMessages.RightDioceseRequired).When(input => input.PortalId == (int)UserRightPortal.Diocese);
+            RuleFor(input => input.ParishId).NotNull().WithMessage(ParishAcutisMessages.RightParishRequired).When(input => input.PortalId == (int)UserRightPortal.Parish);
         }
     }
 
@@ -84,6 +86,22 @@ namespace CatholicConnect.ParishAcutis.API.Validators.UserRight
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for UserRightParishQueryDTO: the paging and the search rules of the shared query validator and a valid diocese filter when one is given.
+    /// </summary>
+    public class UserRightParishQueryDTOValidator: AbstractValidator<UserRightParishQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the parish selector query.
+        /// </summary>
+        public UserRightParishQueryDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.DioceseId).GreaterThan(0).WithMessage(ParishAcutisMessages.RightDioceseValueInvalid).When(input => input.DioceseId is not null);
         }
     }
 }

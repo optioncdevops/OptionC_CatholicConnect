@@ -3,15 +3,17 @@
 #
 # Prerequisites: the API is running (direct: dotnet run --project Source/Backend/src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http --no-build;
 # behind the gateway: the same project with --launch-profile https plus the gateway, then ACUTIS_API_BASE=http://localhost:5080/parish-acutis/api/v1),
-# scripts 019 to 027 are applied. No account or password of the system is needed: the script creates its own temporary fictional accounts (e-mail ending
-# @e2e.catholicconnect.local, a random password made in the script) and removes everything it created in the finally block (accounts, rights, and every
+# scripts 019 to 027, 050, 051 and 052 are applied. No account or password of the system is needed: the script creates its own temporary fictional accounts (e-mail ending
+# @e2e.catholicconnect.local, a random password made in the script, stored through dbo.usp_Password_Encrypt as PasswordEncrypted, script 050) in ParishAcutis.UserDetails
+# (script 051; two cases also use a Diocese or Parish style account row of dbo.UserDetails as the holder of a role) and removes everything it created in the finally block (accounts, rights, and every
 # role, country and state whose name starts with "E2E"). Secrets are never written in this file: the database comes from the environment of the shell
 # that runs it.
 #   $env:SQLCMDSERVER, $env:SQLCMDDBNAME, $env:SQLCMDUSER, $env:SQLCMDPASSWORD   the development database (temporary accounts, checks of stored values, plan check)
 # Optional: $env:ACUTIS_API_BASE (default http://localhost:5081/api/v1)
 #
-# What it touches besides its own rows, and puts back in the finally block: the rights of role 37 (Read Only) and 38 (Read/Write) on the Data Acquisition
-# feature (8) are added for the run and removed afterwards (marked by CreatedBy = -99999). The last block (DB-2) inserts 100,000 roles, countries and
+# What it touches besides its own rows, and puts back in the finally block: the rights rows of the Acutis roles 2 to 5 are snapshotted first, role 2 (Read Only) and
+# role 3 (Read/Write) get the Data Acquisition feature (8) for the run (marked by CreatedBy = -99999) and everything is put back afterwards.
+# Acutis roles (script 051): 1 Acutis Admin, 2 Member Service, 3 Developer PM, 4 Developer, 5 Clerical (the legacy 36 to 40). The last block (DB-2) inserts 100,000 roles, countries and
 # states inside a transaction, times every list call of the procedure and rolls the transaction back.
 # Result: one line per case (PASS / FAIL) and a count; the exit code is the number of failures.
 
@@ -56,14 +58,6 @@ function SqlValue([string]$Query) {
     return ((Sql $Query) | Select-Object -First 1)
 }
 
-function NewHash([string]$Plain) {
-    $salt = New-Object byte[] 16
-    [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($salt)
-    $p = New-Object Security.Cryptography.Rfc2898DeriveBytes($Plain, $salt, 600000, [Security.Cryptography.HashAlgorithmName]::SHA256)
-    $h = $p.GetBytes(32)
-    return ('v1.600000.{0}.{1}' -f [Convert]::ToBase64String($salt), [Convert]::ToBase64String($h))
-}
-
 # Title Case: every word starts with a capital letter or a digit, and the message ends with a period.
 function IsTitleCase([string]$Message) {
     if (-not $Message -or -not $Message.EndsWith('.')) { return $false }
@@ -77,12 +71,29 @@ function Names($Response) { return @($Response.Json.resultData.items | ForEach-O
 
 $suffix = '@e2e.catholicconnect.local'
 $tempPassword = 'E2e#Temp' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + 'a1'
-$tempHash = NewHash $tempPassword
 $grantedRights = $false
+$baseline = @()
 $messages = New-Object System.Collections.Generic.List[string]
 
+function Column([string]$Query) { return @(Sql $Query | Where-Object { $_ -ne '' }) }
+
+# The rights rows of roles 2 to 5 as they were before the run (rows added by the run are removed, changed rights are restored).
+function RestoreAcutisRights() {
+    $ids = if ($baseline.Count -gt 0) { (($baseline | ForEach-Object { ($_ -split '\|')[0] }) -join ',') } else { '-1' }
+    Sql "DELETE FROM ParishAcutis.ModuleRight WHERE RoleId IN (2, 3, 4, 5) AND Id NOT IN ($ids);" | Out-Null
+    foreach ($line in $baseline) {
+        $p = $line -split '\|'
+        Sql "UPDATE ParishAcutis.ModuleRight SET AccessRight = $($p[2]) WHERE Id = $($p[0]) AND AccessRight <> $($p[2]);" | Out-Null
+    }
+}
+
 function Cleanup() {
-    Sql "DELETE p FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserDetails u ON u.Id = p.UserId WHERE u.Email LIKE N'%$suffix';
+    Sql "DELETE FROM Parish.Family WHERE ParishId IN (SELECT Id FROM dbo.Parish WHERE Code LIKE N'E2E2-P%');
+         DELETE FROM Parish.ModuleRight WHERE RoleId IN (SELECT Id FROM dbo.Role WHERE Name LIKE N'E2E%');
+         DELETE FROM dbo.Role WHERE ParishId IN (SELECT Id FROM dbo.Parish WHERE Code LIKE N'E2E2-P%');
+         DELETE FROM dbo.Parish WHERE Code LIKE N'E2E2-P%';
+         DELETE FROM dbo.Diocese WHERE Code LIKE N'E2E2-D%';
+         DELETE FROM ParishAcutis.UserDetails WHERE Email LIKE N'%$suffix';
          DELETE FROM dbo.UserDetails WHERE Email LIKE N'%$suffix';
          DELETE FROM dbo.State WHERE Name LIKE N'E2E%';
          DELETE FROM dbo.Country WHERE Name LIKE N'E2E%' OR Name LIKE N'%DROP TABLE%';
@@ -92,20 +103,25 @@ function Cleanup() {
 
 try {
     Cleanup
-    # Rights for the access cases: role 37 Read Only, role 38 Read/Write on Data Acquisition (feature 8); role 39 has none.
-    Sql "INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight, CreatedBy) SELECT v.RoleId, 8, v.AccessRight, -99999 FROM (VALUES (37, 2), (38, 1)) AS v (RoleId, AccessRight) WHERE NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight m WHERE m.RoleId = v.RoleId AND m.FeatureId = 8);" | Out-Null
+    $baseline = @(Column "SELECT CAST(Id AS varchar(10)) + '|' + CAST(FeatureId AS varchar(10)) + '|' + CAST(AccessRight AS varchar(3)) FROM ParishAcutis.ModuleRight WHERE RoleId IN (2, 3, 4, 5) ORDER BY Id")
+    # Rights for the access cases: role 2 Read Only, role 3 Read/Write on Data Acquisition (feature 8); role 4 has none (a row it already has on this feature is removed for the run and put back).
+    Sql "UPDATE ParishAcutis.ModuleRight SET AccessRight = CASE RoleId WHEN 2 THEN 2 ELSE 1 END WHERE FeatureId = 8 AND RoleId IN (2, 3);
+         DELETE FROM ParishAcutis.ModuleRight WHERE FeatureId = 8 AND RoleId = 4;
+         INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight, CreatedBy) SELECT v.RoleId, 8, v.AccessRight, -99999 FROM (VALUES (2, 2), (3, 1)) AS v (RoleId, AccessRight) WHERE NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight m WHERE m.RoleId = v.RoleId AND m.FeatureId = 8);" | Out-Null
     $grantedRights = $true
-    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
-         (N'e2e-admin$suffix', '$tempHash', N'Admin', N'A', 36, 1), (N'e2e-readonly$suffix', '$tempHash', N'Read', N'Only', 37, 1),
-         (N'e2e-readwrite$suffix', '$tempHash', N'Read', N'Write', 38, 1), (N'e2e-noright$suffix', '$tempHash', N'No', N'Right', 39, 1);" | Out-Null
+    # The password is stored reversibly encrypted (script 050: PasswordEncrypted, no hash): dbo.usp_Password_Encrypt makes the value.
+    Sql "DECLARE @pw varbinary(512); EXEC dbo.usp_Password_Encrypt @Password = N'$tempPassword', @PasswordEncrypted = @pw OUTPUT;
+         INSERT INTO ParishAcutis.UserDetails (Email, PasswordEncrypted, FirstName, LastName, RoleId, IsActive, IsLocked) VALUES
+         (N'e2e-admin$suffix', @pw, N'Admin', N'A', 1, 1, 0), (N'e2e-readonly$suffix', @pw, N'Read', N'Only', 2, 1, 0),
+         (N'e2e-readwrite$suffix', @pw, N'Read', N'Write', 3, 1, 0), (N'e2e-noright$suffix', @pw, N'No', N'Right', 4, 1, 0);" | Out-Null
 
     function SignIn([string]$Email) { $s = Call 'POST' 'Authentication/SignIn' @{ email = $Email; password = $tempPassword }; return $s.Json.resultData.token }
     $tokA = SignIn "e2e-admin$suffix"
     $tokRO = SignIn "e2e-readonly$suffix"
     $tokRW = SignIn "e2e-readwrite$suffix"
     $tokNo = SignIn "e2e-noright$suffix"
-    $idA = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-admin$suffix'")
-    $idRW = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-readwrite$suffix'")
+    $idA = [int](SqlValue "SELECT Id FROM ParishAcutis.UserDetails WHERE Email = N'e2e-admin$suffix'")
+    $idRW = [int](SqlValue "SELECT Id FROM ParishAcutis.UserDetails WHERE Email = N'e2e-readwrite$suffix'")
     Check 'SETUP' 'Four temporary accounts signed in (administrator, Read Only, Read/Write, no right)' ($tokA -and $tokRO -and $tokRW -and $tokNo) ''
 
     # ===================== Access (API-3) =====================
@@ -251,15 +267,15 @@ try {
     $sysDel = @((Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=1&id=6' $null $tokA), (Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=2&id=7' $null $tokA), (Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=1&id=4' $null $tokA), (Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=1&id=1' $null $tokA))
     Check 'API-3.7' 'A system role cannot be deleted (Pastor, Staff, Bishop, Admin): 403 each; all four rows still exist and are not deleted' (@($sysDel | Where-Object { $_.Status -ne 403 }).Count -eq 0 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Role WHERE Id IN (1, 4, 6, 7) AND IsDeleted = 0") -eq 4) (($sysDel | ForEach-Object { $_.Status }) -join ' ')
     $oth1 = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 1; id = 22; name = 'E2E Hacked' } $tokA
-    $oth2 = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 2; id = 36; name = 'E2E Hacked' } $tokA
+    $oth2 = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 2; id = 15; name = 'E2E Hacked' } $tokA
     $oth3 = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 2; id = 4; name = 'E2E Hacked' } $tokA
     $pRole = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 2; name = 'E2E Parish Only' } $tokA
     $pRoleId = [int]$pRole.Json.resultData
     $oth4 = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 1; id = $pRoleId; name = 'E2E Hacked' } $tokA
     $oth5 = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=1&id=$pRoleId" $null $tokA
     $messages.Add($oth1.Json.statusMessage)
-    Check 'API-3.8' 'A role of another type cannot be renamed or deleted through a node: ministry role 22 and parish role through node 1, Acutis role 36 and diocese role Bishop through node 2: 422 "This Role Belongs To Another Role Type And Cannot Be Changed Here."; nothing changed' (@($oth1, $oth2, $oth3, $oth4, $oth5 | Where-Object { $_.Status -ne 422 }).Count -eq 0 -and $oth1.Json.statusMessage -eq 'This Role Belongs To Another Role Type And Cannot Be Changed Here.' -and (SqlValue "SELECT Name FROM dbo.Role WHERE Id = $pRoleId") -eq 'E2E Parish Only' -and (SqlValue "SELECT Name FROM dbo.Role WHERE Id = 22") -eq 'Member') "$($oth1.Status) $($oth2.Status) $($oth3.Status) $($oth4.Status) $($oth5.Status)"
-    $othGet = @((Call 'GET' 'SupportData/GetSupportDataById?supportDataId=1&id=22' $null $tokA), (Call 'GET' 'SupportData/GetSupportDataById?supportDataId=2&id=36' $null $tokA), (Call 'GET' "SupportData/GetSupportDataById?supportDataId=1&id=$pRoleId" $null $tokA))
+    Check 'API-3.8' 'A role of another type cannot be renamed or deleted through a node: ministry role 22 and parish role through node 1, ministry role 15 and diocese role Bishop through node 2: 422 "This Role Belongs To Another Role Type And Cannot Be Changed Here."; nothing changed' (@($oth1, $oth2, $oth3, $oth4, $oth5 | Where-Object { $_.Status -ne 422 }).Count -eq 0 -and $oth1.Json.statusMessage -eq 'This Role Belongs To Another Role Type And Cannot Be Changed Here.' -and (SqlValue "SELECT Name FROM dbo.Role WHERE Id = $pRoleId") -eq 'E2E Parish Only' -and (SqlValue "SELECT Name FROM dbo.Role WHERE Id = 22") -eq 'Member') "$($oth1.Status) $($oth2.Status) $($oth3.Status) $($oth4.Status) $($oth5.Status)"
+    $othGet = @((Call 'GET' 'SupportData/GetSupportDataById?supportDataId=1&id=22' $null $tokA), (Call 'GET' 'SupportData/GetSupportDataById?supportDataId=2&id=15' $null $tokA), (Call 'GET' "SupportData/GetSupportDataById?supportDataId=1&id=$pRoleId" $null $tokA))
     Check 'API-3.9' 'GetSupportDataById does not show a role of another type (404)' (@($othGet | Where-Object { $_.Status -ne 404 }).Count -eq 0) (($othGet | ForEach-Object { $_.Status }) -join ' ')
     $sysGet = Call 'GET' 'SupportData/GetSupportDataById?supportDataId=1&id=6' $null $tokA
     Check 'API-3.10' 'GetSupportDataById of a system role returns it with isSystem true (the screen shows it read only)' ($sysGet.Status -eq 200 -and $sysGet.Json.resultData.isSystem -eq $true -and $sysGet.Json.resultData.name -eq 'Pastor') ''
@@ -268,7 +284,8 @@ try {
     # ===================== In use (API-4) =====================
     $uRole = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 1; name = 'E2E Role In Use' } $tokA
     $uRoleId = [int]$uRole.Json.resultData
-    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES (N'e2e-holder$suffix', '$tempHash', N'Role', N'Holder', $uRoleId, 0);" | Out-Null
+    Sql "DECLARE @pw varbinary(512); EXEC dbo.usp_Password_Encrypt @Password = N'$tempPassword', @PasswordEncrypted = @pw OUTPUT;
+         INSERT INTO dbo.UserDetails (Email, PasswordEncrypted, FirstName, LastName, PrimaryRoleId) VALUES (N'e2e-holder$suffix', @pw, N'Role', N'Holder', $uRoleId);" | Out-Null
     $uList = Call 'GET' 'SupportData/GetSupportData?supportDataId=1&search=E2E Role In' $null $tokA
     $uDel = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=1&id=$uRoleId" $null $tokA
     $messages.Add($uDel.Json.statusMessage)
@@ -284,20 +301,65 @@ try {
     Check 'API-4.4' 'A country that has a state is in use: the list shows InUse and the delete is refused with 409 "This Country Is In Use And Cannot Be Deleted."' ($cDel.Status -eq 409 -and $cDel.Json.statusMessage -eq 'This Country Is In Use And Cannot Be Deleted.' -and (Call 'GET' 'SupportData/GetSupportData?supportDataId=3&search=E2E Country Uno' $null $tokA).Json.resultData.items[0].inUse -eq $true) "status=$($cDel.Status)"
     $usDel = Call 'DELETE' 'SupportData/DeleteSupportData?supportDataId=3&id=1' $null $tokA
     Check 'API-4.5' 'A seeded country that states refer to (United States) cannot be deleted by a direct call (the legacy had no server check)' ($usDel.Status -eq 409 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Country WHERE Id = 1") -eq 1) "status=$($usDel.Status)"
-    # a user profile that refers to the state and the country
-    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES (N'e2e-addr$suffix', '$tempHash', N'Addr', N'Holder', 39, 1);
-         INSERT INTO ParishAcutis.UserProfile (UserId, CellPhone, OfficePhone, Address1, City, StateId, CountryId, ZipCode) SELECT Id, N'1', N'1', N'1', N'1', $s1Id, $c1Id, N'1' FROM dbo.UserDetails WHERE Email = N'e2e-addr$suffix';" | Out-Null
+    # an Acutis user (ParishAcutis.UserDetails, script 051 merged the profile into it) whose address refers to the state and the country
+    Sql "DECLARE @pw varbinary(512); EXEC dbo.usp_Password_Encrypt @Password = N'$tempPassword', @PasswordEncrypted = @pw OUTPUT;
+         INSERT INTO ParishAcutis.UserDetails (Email, PasswordEncrypted, FirstName, LastName, RoleId, CellPhone, OfficePhone, Address1, City, StateId, CountryId, ZipCode) VALUES (N'e2e-addr$suffix', @pw, N'Addr', N'Holder', 4, N'1', N'1', N'1', N'1', $s1Id, $c1Id, N'1');" | Out-Null
     $sUse = Call 'GET' 'SupportData/GetSupportData?supportDataId=4&search=E2E State Uno' $null $tokA
     $sDelUse = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=4&id=$s1Id" $null $tokA
     $messages.Add($sDelUse.Json.statusMessage)
-    Check 'API-4.6' 'A state a user profile refers to shows InUse and its delete is refused: 409 "This State Is In Use And Cannot Be Deleted."' ($sUse.Json.resultData.items[0].inUse -eq $true -and $sDelUse.Status -eq 409 -and $sDelUse.Json.statusMessage -eq 'This State Is In Use And Cannot Be Deleted.' -and [int](SqlValue "SELECT COUNT(*) FROM dbo.State WHERE Id = $s1Id") -eq 1) "status=$($sDelUse.Status)"
+    Check 'API-4.6' 'A state an Acutis user refers to shows InUse and its delete is refused: 409 "This State Is In Use And Cannot Be Deleted."' ($sUse.Json.resultData.items[0].inUse -eq $true -and $sDelUse.Status -eq 409 -and $sDelUse.Json.statusMessage -eq 'This State Is In Use And Cannot Be Deleted.' -and [int](SqlValue "SELECT COUNT(*) FROM dbo.State WHERE Id = $s1Id") -eq 1) "status=$($sDelUse.Status)"
     $sMoveUse = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 4; id = $s1Id; name = 'E2E State Uno'; countryId = $c2Id } $tokA
     $messages.Add($sMoveUse.Json.statusMessage)
     Check 'API-4.7' 'A state in use cannot move to another country (409 "The Country Of A State That Is In Use Cannot Be Changed.") but can be renamed (200)' ($sMoveUse.Status -eq 409 -and $sMoveUse.Json.statusMessage -eq 'The Country Of A State That Is In Use Cannot Be Changed.' -and (Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 4; id = $s1Id; name = 'E2E State Uno Renamed'; countryId = $c1Id } $tokA).Status -eq 200) "status=$($sMoveUse.Status)"
-    Sql "DELETE p FROM ParishAcutis.UserProfile p INNER JOIN dbo.UserDetails u ON u.Id = p.UserId WHERE u.Email = N'e2e-addr$suffix'; DELETE FROM dbo.UserDetails WHERE Email = N'e2e-addr$suffix';" | Out-Null
+    Sql "DELETE FROM ParishAcutis.UserDetails WHERE Email = N'e2e-addr$suffix';" | Out-Null
     $sDelFree = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=4&id=$s1Id" $null $tokA
     $cDelFree = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=3&id=$c1Id" $null $tokA
     Check 'API-4.8' 'Once nothing refers to them, the state and then its country can be deleted (200, 200)' ($sDelFree.Status -eq 200 -and $cDelFree.Status -eq 200) "$($sDelFree.Status) $($cDelFree.Status)"
+
+    # ===================== The Parish portal's data in the Acutis grid (API-9; script 069) =====================
+    Sql "INSERT INTO dbo.Diocese (Code, Name, StartedOn, EstablishedOn, Mobile, AddressLine1, City, Email) VALUES (N'E2E2-D1', N'E2E2 Diocese', '2000-01-01', '2000-01-01', N'(555) 000-0000', N'1 Test Street', N'Testville', N'e2e2d$suffix');
+         INSERT INTO dbo.Parish (DioceseId, Code, Name, Patron, StartedOn, EstablishedOn, AddressLine1, City, ZipCode, CountryId, Mobile, Email)
+         SELECT Id, N'E2E2-P1', N'E2E2 Parish', N'Patron', '2000-01-01', '2000-01-01', N'1 Test Street', N'Testville', N'12345', 1, N'(555) 000-0000', N'e2e2p$suffix' FROM dbo.Diocese WHERE Code = N'E2E2-D1';
+         INSERT INTO dbo.Role (Name, RoleType, ParishId) SELECT N'E2E Parish Added Role', 2, Id FROM dbo.Parish WHERE Code = N'E2E2-P1';" | Out-Null
+    $pRoleId = [int](SqlValue "SELECT Id FROM dbo.Role WHERE Name = N'E2E Parish Added Role'")
+    $pl1 = Call 'GET' 'SupportData/GetSupportData?supportDataId=2&search=E2E Parish Added&pageSize=100' $null $tokA
+    $pl2 = Call 'GET' 'SupportData/GetSupportData?supportDataId=1&search=E2E Parish Added&pageSize=100' $null $tokA
+    $pg1 = Call 'GET' "SupportData/GetSupportDataById?supportDataId=2&id=$pRoleId" $null $tokA
+    $pu1 = Call 'PUT' 'SupportData/UpdateSupportData' @{ supportDataId = 2; id = $pRoleId; name = 'E2E Parish Renamed' } $tokA
+    $pd1 = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=2&id=$pRoleId" $null $tokA
+    $pRoleRow = SqlValue "SELECT Name + '/' + CAST(IsDeleted AS varchar(2)) FROM dbo.Role WHERE Id = $pRoleId"
+    foreach ($x in @($pg1, $pu1, $pd1)) { $messages.Add($x.Json.statusMessage) }
+    Check 'API-9.1' 'A role a PARISH added in the Parish portal (RoleType 2 with a ParishId) is not listed in the Parish Role or the Diocese Role node, is not found by id, and can be neither renamed nor deleted from the Acutis screen (404 "No Record Found."): the row is untouched' (@($pl1.Json.resultData.items).Count -eq 0 -and $pl1.Json.resultData.totalCount -eq 0 -and @($pl2.Json.resultData.items).Count -eq 0 -and $pg1.Status -eq 404 -and $pu1.Status -eq 404 -and $pd1.Status -eq 404 -and $pRoleRow -eq 'E2E Parish Added Role/0') "list=$(@($pl1.Json.resultData.items).Count)/$($pl1.Json.resultData.totalCount) byId=$($pg1.Status) rename=$($pu1.Status) delete=$($pd1.Status) row=$pRoleRow"
+    $pn = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 2; name = 'E2E Parish Added Role' } $tokA
+    $pnId = [int]$pn.Json.resultData
+    Check 'API-9.2' 'The name of a parish role no longer blocks a global role of the same name: the Acutis screen creates it (201) and the parish role is still there' ($pn.Status -eq 201 -and $pnId -gt 0 -and $pnId -ne $pRoleId -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Role WHERE Name = N'E2E Parish Added Role' AND IsDeleted = 0") -eq 2 -and (SqlValue "SELECT ISNULL(CAST(ParishId AS varchar(10)), 'NULL') FROM dbo.Role WHERE Id = $pnId") -eq 'NULL') "status=$($pn.Status) new=$pnId"
+
+    $rf = [int](SqlValue 'SELECT TOP 1 Id FROM Parish.ModuleFeature ORDER BY Id')
+    $rr = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 2; name = 'E2E Role Parish Right' } $tokA
+    $rrId = [int]$rr.Json.resultData
+    Sql "INSERT INTO Parish.ModuleRight (ParishId, RoleId, FeatureId, AccessRight, CreatedBy) VALUES (NULL, $rrId, $rf, 1, -99999);" | Out-Null
+    $rrList = Call 'GET' 'SupportData/GetSupportData?supportDataId=2&search=E2E Role Parish Right' $null $tokA
+    $rrDel = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=2&id=$rrId" $null $tokA
+    $messages.Add($rrDel.Json.statusMessage)
+    Sql "DELETE FROM Parish.ModuleRight WHERE RoleId = $rrId;" | Out-Null
+    $rrDel2 = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=2&id=$rrId" $null $tokA
+    Check 'API-9.3' 'A role that the Parish portal grants rights to (Parish.ModuleRight) is in use: the list shows InUse and the delete is refused with 409 "This Role Is In Use And Cannot Be Deleted."; once the rights are gone the delete succeeds' ($rrList.Json.resultData.items[0].inUse -eq $true -and $rrDel.Status -eq 409 -and $rrDel.Json.statusMessage -eq 'This Role Is In Use And Cannot Be Deleted.' -and $rrDel2.Status -eq 200) "inUse=$($rrList.Json.resultData.items[0].inUse) refused=$($rrDel.Status) after=$($rrDel2.Status)"
+
+    $fc = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 3; name = 'E2E Country Family' } $tokA
+    $fcId = [int]$fc.Json.resultData
+    $fs = Call 'POST' 'SupportData/SaveSupportData' @{ supportDataId = 4; name = 'E2E State Family'; countryId = 1 } $tokA
+    $fsId = [int]$fs.Json.resultData
+    Sql "INSERT INTO Parish.Family (ParishId, Code, Name, HomePhone, Email, AddressLine1, City, ZipCode, CountryId, StateId)
+         SELECT Id, N'E2E2-F1', N'E2E2 Family', N'5550000000', N'e2e2f$suffix', N'1 Test Street', N'Testville', N'12345', $fcId, $fsId FROM dbo.Parish WHERE Code = N'E2E2-P1';" | Out-Null
+    $fcList = Call 'GET' 'SupportData/GetSupportData?supportDataId=3&search=E2E Country Family' $null $tokA
+    $fsList = Call 'GET' 'SupportData/GetSupportData?supportDataId=4&search=E2E State Family' $null $tokA
+    $fcDel = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=3&id=$fcId" $null $tokA
+    $fsDel = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=4&id=$fsId" $null $tokA
+    foreach ($x in @($fcDel, $fsDel)) { $messages.Add($x.Json.statusMessage) }
+    Sql "DELETE FROM Parish.Family WHERE Code = N'E2E2-F1';" | Out-Null
+    $fsDel2 = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=4&id=$fsId" $null $tokA
+    $fcDel2 = Call 'DELETE' "SupportData/DeleteSupportData?supportDataId=3&id=$fcId" $null $tokA
+    Check 'API-9.4' 'A country and a state that a family of the Parish portal (Parish.Family) lives in are in use: the lists show InUse and both deletes are refused with 409; once the family is gone both deletes succeed' ($fcList.Json.resultData.items[0].inUse -eq $true -and $fsList.Json.resultData.items[0].inUse -eq $true -and $fcDel.Status -eq 409 -and $fcDel.Json.statusMessage -eq 'This Country Is In Use And Cannot Be Deleted.' -and $fsDel.Status -eq 409 -and $fsDel2.Status -eq 200 -and $fcDel2.Status -eq 200) "country inUse=$($fcList.Json.resultData.items[0].inUse) state inUse=$($fsList.Json.resultData.items[0].inUse) refused=$($fcDel.Status)/$($fsDel.Status) after=$($fcDel2.Status)/$($fsDel2.Status)"
 
     # ===================== Injection (API-5) =====================
     $inj1 = "'; DROP TABLE dbo.Role; --"
@@ -374,12 +436,12 @@ try {
     $messages.Add($no[0].Json.statusMessage)
     Check 'API-8.1' 'Every message the API sent in this run is Title Case and ends with a period' (@($messages | Where-Object { -not (IsTitleCase $_) }).Count -eq 0) (($messages | Where-Object { -not (IsTitleCase $_) }) -join ' | ')
     $text = $allRaw.ToString()
-    Check 'API-8.2' 'No password, password hash or stack trace appears in any answer of this run' ($text -notmatch 'v1\.600000' -and $text -notmatch '"passwordHash"' -and $text -notmatch [regex]::Escape($tempPassword) -and $text -notmatch 'System\.' -and $text -notmatch 'at CatholicConnect') ''
+    Check 'API-8.2' 'No password, encrypted password or hash, or stack trace appears in any answer of this run' ($text -notmatch '"passwordEncrypted"' -and $text -notmatch '"passwordHash"' -and $text -notmatch [regex]::Escape($tempPassword) -and $text -notmatch 'System\.' -and $text -notmatch 'at CatholicConnect') ''
     $docs = Call 'GET' '../../swagger/docs.json'
     Check 'API-8.3' 'The Swagger document list answers 200' ($docs.Status -eq 200) "status=$($docs.Status)"
 
     # ===================== Database: no dynamic SQL, plan on 100,000 rows (DB-1, DB-2) =====================
-    $script = Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))) 'Source\Database\2.Script\027_ParishAcutis_SupportData.sql'
+    $script = Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))) 'Source\Database\2.Script\052_ParishAcutis_SupportData_V2.sql'
     if (Test-Path $script) {
         $code = (Get-Content $script) | Where-Object { $_ -notmatch '^\s*--' }
         $dyn = @($code | Select-String -Pattern 'sp_executesql|EXEC\s*\(|EXECUTE\s*\(|EXEC\s+@|EXECUTE\s+@')
@@ -424,7 +486,7 @@ SELECT N'ROWS ' + CAST((SELECT COUNT(*) FROM dbo.Role) - @r0 AS nvarchar(10)) + 
     Check 'DB-3' 'The rolled-back seed left nothing behind (no "Seed" role, country or state)' ([int](SqlValue "SELECT (SELECT COUNT(*) FROM dbo.Role WHERE Name LIKE N'Seed%') + (SELECT COUNT(*) FROM dbo.Country WHERE Name LIKE N'Seed%') + (SELECT COUNT(*) FROM dbo.State WHERE Name LIKE N'Seed%')") -eq 0) ''
 }
 finally {
-    try { Cleanup } catch { Write-Output "cleanup failed: $($_.Exception.Message)" }
+    try { Cleanup; if ($grantedRights) { RestoreAcutisRights } } catch { Write-Output "cleanup failed: $($_.Exception.Message)" }
 }
 
 $failed = @($results | Where-Object { -not $_.Ok }).Count

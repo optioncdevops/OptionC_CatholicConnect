@@ -344,17 +344,26 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>A parish with accounts other than its administrator cannot be deleted.</summary>
         public const string ParishHasUsers = "This Parish Still Has Users Other Than Its Administrator And Cannot Be Deleted.";
 
+        /// <summary>A parish that still has families or members cannot be deleted.</summary>
+        public const string ParishHasRecords = "This Parish Still Has Families Or Members And Cannot Be Deleted.";
+
         /// <summary>The new password given for a change equals the current password.</summary>
         public const string NewPasswordSameAsCurrent = "The New Password Must Be Different From The Current Password.";
 
-        /// <summary>Validation: the User Rights portal is not 1 (Acutis) or 2 (Diocese).</summary>
-        public const string RightPortalInvalid = "Portal Must Be Acutis Or Diocese.";
+        /// <summary>Validation: the User Rights portal is not 1 (Acutis), 2 (Diocese) or 3 (Parish).</summary>
+        public const string RightPortalInvalid = "Portal Must Be Acutis, Diocese Or Parish.";
 
         /// <summary>Validation: the diocese of the User Rights screen is given but not a valid identifier.</summary>
         public const string RightDioceseValueInvalid = "Diocese Is Invalid.";
 
         /// <summary>Validation: the Diocese portal needs a diocese.</summary>
         public const string RightDioceseRequired = "Diocese Is Required For The Diocese Portal.";
+
+        /// <summary>Validation: the parish of the User Rights screen is given but not a valid identifier.</summary>
+        public const string RightParishValueInvalid = "Parish Is Invalid.";
+
+        /// <summary>Validation: the Parish portal needs a parish.</summary>
+        public const string RightParishRequired = "Parish Is Required For The Parish Portal.";
 
         /// <summary>Validation: a right has no valid feature.</summary>
         public const string RightFeatureRequired = "Feature Is Required.";
@@ -380,6 +389,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>The diocese of the User Rights screen does not exist or is deleted.</summary>
         public const string RightDioceseInvalid = "The Selected Diocese Is Not Valid.";
 
+        /// <summary>The parish of the User Rights screen does not exist, is deleted or is a mission parish.</summary>
+        public const string RightParishInvalid = "The Selected Parish Is Not Valid.";
+
         /// <summary>A feature of a save is not a page of the portal (unknown, inactive, a header or a group).</summary>
         public const string RightFeatureInvalid = "One Or More Features Are Not Valid For This Portal.";
 
@@ -388,6 +400,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>A save would lower the Acutis Admin role below Read/Write on User Rights.</summary>
         public const string RightAdminFloor = "The Acutis Admin Role Must Keep Read/Write Access To User Rights.";
+
+        /// <summary>A save would lower the Admin role below Read/Write on the User Rights page of a parish.</summary>
+        public const string RightParishAdminFloor = "The Admin Role Must Keep Read/Write Access To User Rights In Every Parish.";
 
         /// <summary>Validation: the date of a reading is missing.</summary>
         public const string ReadingDateRequired = "Date Is Required.";
@@ -454,6 +469,81 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>A reading that is not deleted already exists for the date of a save.</summary>
         public const string ReadingDateExists = "A Reading Already Exists For This Date.";
+
+        /// <summary>Import: no file was sent.</summary>
+        public const string ImportFileRequired = "File Is Required.";
+
+        /// <summary>Import: the file has no content.</summary>
+        public const string ImportFileEmpty = "File Is Empty.";
+
+        /// <summary>Import: the file is larger than 2 MB.</summary>
+        public const string ImportFileTooLarge = "File Must Be At Most 2 MB.";
+
+        /// <summary>Import: the file is not an .xlsx workbook (wrong extension or not a zip package).</summary>
+        public const string ImportFileType = "File Must Be An Excel Workbook (.xlsx).";
+
+        /// <summary>Import: the file is a zip package but not a readable Excel workbook.</summary>
+        public const string ImportFileInvalid = "File Is Not A Valid Excel Workbook.";
+
+        /// <summary>Import: a heading of the first worksheet is not the one of the template. {0} is the column letter, {1} the expected heading.</summary>
+        public static readonly System.Text.CompositeFormat ImportHeadingWrong = System.Text.CompositeFormat.Parse("Heading Of Column {0} Must Be {1}.");
+
+        /// <summary>Import: the first worksheet has a heading row but no reading.</summary>
+        public const string ImportNoRows = "The File Has No Data Rows.";
+
+        /// <summary>Import: the file has more than 1,000 readings, or a worksheet too large to read.</summary>
+        public const string ImportTooManyRows = "The File Has More Than 1,000 Rows.";
+
+        /// <summary>Import: the date cell is not an Excel date and not text in the format yyyy-MM-dd.</summary>
+        public const string ImportDateInvalid = "Date Must Be A Valid Date In The Format yyyy-MM-dd.";
+
+        /// <summary>Import: the date is already used by an earlier row of the file. {0} is that row number.</summary>
+        public static readonly System.Text.CompositeFormat ImportDateRepeated = System.Text.CompositeFormat.Parse("Date Is Already Used In Row {0} Of This File.");
+
+        /// <summary>Import: closing note of an error list that was cut at 200 entries.</summary>
+        public const string ImportErrorsCapped = "Only The First 200 Errors Are Listed.";
+
+        /// <summary>Import: the file has errors, so nothing was saved (422).</summary>
+        public const string ImportHasErrors = "The File Has Errors. Nothing Was Saved.";
+
+        /// <summary>Import: the file was checked and has no error.</summary>
+        public const string ImportValidated = "Data Validated Successfully.";
+
+        /// <summary>Import: the file was checked and has errors (the counts and the list are in the answer).</summary>
+        public const string ImportValidatedWithErrors = "Data Validated With Errors.";
+
+        /// <summary>Import: every row was saved.</summary>
+        public const string ImportSaved = "Imported Successfully.";
+
+        /// <summary>Forgot password: the one answer to every request, whether or not the e-mail belongs to an account (so the answer never says which e-mails exist).</summary>
+        public const string ForgotPasswordNeutral = "If The E-Mail Belongs To An Account, A Reset Link Has Been Sent.";
+
+        /// <summary>Reset password: the one refusal for an unknown, used or expired token.</summary>
+        public const string ResetLinkInvalid = "The Reset Link Is Invalid Or Has Expired.";
+
+        /// <summary>Reset password: the token is still usable.</summary>
+        public const string ResetLinkValid = "The Reset Link Is Valid.";
+
+        /// <summary>Reset password: the new password was saved.</summary>
+        public const string PasswordResetSuccessful = "Password Reset Successfully.";
+
+        /// <summary>Sign in as: the transfer was created.</summary>
+        public const string LoginTransferCreated = "Transfer Created Successfully.";
+
+        /// <summary>Sign in as: the diocese is closed.</summary>
+        public const string LoginTransferDioceseClosed = "A Closed Diocese Cannot Be Signed In To.";
+
+        /// <summary>Sign in as: the diocese or parish has no administrator account.</summary>
+        public const string LoginTransferNoAdministrator = "There Is No Administrator Account To Sign In As.";
+
+        /// <summary>Sign in as: the administrator account cannot sign in now.</summary>
+        public const string LoginTransferAdministratorBlocked = "The Administrator Account Cannot Sign In Now.";
+
+        /// <summary>Reset password: the token is missing.</summary>
+        public const string ResetTokenRequired = "Reset Token Is Required.";
+
+        /// <summary>Reset password: the token is longer than any real token.</summary>
+        public const string ResetTokenTooLong = "Reset Token Is Too Long.";
     }
 
     /// <summary>
@@ -466,6 +556,15 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Reading the session failed with an exception.</summary>
         public const string GetSessionFailed = "Error while reading the session of user {UserId}";
+
+        /// <summary>Reading the profile of the signed-in user failed with an exception.</summary>
+        public const string GetProfileFailed = "Error while reading the profile of user {UserId}";
+
+        /// <summary>Reading the own photo of the signed-in user failed with an exception.</summary>
+        public const string GetMyPhotoFailed = "Error while reading the own photo of user {UserId}";
+
+        /// <summary>The photo file of the signed-in user is recorded but missing from the file root.</summary>
+        public const string MyPhotoFileMissing = "The photo file of user {UserId} is recorded but not found";
 
         /// <summary>Changing a password failed with an exception.</summary>
         public const string ChangePasswordFailed = "Error while changing the password of user {UserId}";
@@ -590,6 +689,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Reading the diocese selector of the User Rights screen failed with an exception.</summary>
         public const string GetRightDiocesesFailed = "Error while reading the diocese selector of the User Rights screen for user {UserId}";
 
+        /// <summary>Reading the parish selector of the User Rights screen failed with an exception.</summary>
+        public const string GetRightParishesFailed = "Error while reading the parish selector of the User Rights screen for user {UserId}";
+
         /// <summary>Reading the rights of a role failed with an exception.</summary>
         public const string GetRightsFailed = "Error while reading the rights of role {RoleId} of portal {PortalId} for user {UserId}";
 
@@ -613,5 +715,47 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>Deleting a liturgy reading failed with an exception.</summary>
         public const string DeleteReadingFailed = "Error while deleting liturgy reading {Id} by user {UserId}";
+
+        /// <summary>Building the import template failed with an exception.</summary>
+        public const string ImportTemplateFailed = "Error while building the liturgy reading import template for user {UserId}";
+
+        /// <summary>Validating an import file failed with an exception.</summary>
+        public const string ImportValidateFailed = "Error while validating a liturgy reading import file for user {UserId}";
+
+        /// <summary>Saving an import file failed with an exception.</summary>
+        public const string ImportCommitFailed = "Error while importing liturgy readings by user {UserId}";
+
+        /// <summary>Starting a password reset failed with an exception (the same 500 for every e-mail).</summary>
+        public const string ForgotPasswordFailed = "Error while starting a password reset";
+
+        /// <summary>The reset link cannot be built because PasswordReset:ResetUrl is empty.</summary>
+        public const string PasswordResetUrlMissing = "PasswordReset:ResetUrl is not set, so no reset mail was sent";
+
+        /// <summary>The reset mail of an account was not sent (mail is switched off or the send failed).</summary>
+        public const string PasswordResetMailNotSent = "The reset mail of user {UserId} was not sent (mail is off or the send failed)";
+
+        /// <summary>Sending the reset mail raised an exception (logged, the answer does not change).</summary>
+        public const string PasswordResetMailFailed = "Error while sending the reset mail of user {UserId}";
+
+        /// <summary>Resetting a password with a token failed with an exception.</summary>
+        public const string ResetPasswordFailed = "Error while resetting a password with a reset token";
+
+        /// <summary>A reset was refused because the token is unknown, used or expired (the token is never logged).</summary>
+        public const string ResetTokenRefused = "A password reset was refused: the token is unknown, used or expired";
+
+        /// <summary>Checking a reset token failed with an exception.</summary>
+        public const string ValidateResetTokenFailed = "Error while checking a reset token";
+
+        /// <summary>Creating a sign-in-as transfer failed with an exception.</summary>
+        public const string CreateLoginTransferFailed = "Error while creating a sign-in transfer to portal {Portal} id {Id} by user {UserId}";
+
+        /// <summary>A sign-in-as transfer was created (the audit line; the transfer id is never logged).</summary>
+        public const string LoginTransferCreated = "User {UserId} created a sign-in transfer to portal {Portal} id {Id}";
+
+        /// <summary>A sign-in-as transfer was refused.</summary>
+        public const string LoginTransferRefused = "User {UserId} was refused a sign-in transfer to portal {Portal} id {Id} (status {Status})";
+
+        /// <summary>The auto-login address of a portal is not configured.</summary>
+        public const string LoginTransferUrlMissing = "LoginTransfer URL of portal {Portal} is not set, so no transfer was made";
     }
 }

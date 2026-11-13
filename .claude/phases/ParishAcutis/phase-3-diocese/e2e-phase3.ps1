@@ -3,19 +3,21 @@
 #
 # Prerequisites: the API is running (direct: dotnet run --project Source/Backend/src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http --no-build;
 # behind the gateway: the same project with --launch-profile https plus the gateway, then ACUTIS_API_BASE=http://localhost:5080/parish-acutis/api/v1),
-# scripts 019 to 030 are applied, and ApplicationFilePath:Doc_BasePath of the API points at the folder given by $env:ACUTIS_DOC_BASE (default
+# scripts 019 to 030, 050 and 051 are applied, and ApplicationFilePath:Doc_BasePath of the API points at the folder given by $env:ACUTIS_DOC_BASE (default
 # D:\CatholicConnectData\ParishAcutis, the development value). No account or password of the system is needed: the script creates its own temporary fictional
-# accounts (e-mail ending @e2e.catholicconnect.local, a random password made in the script, the PBKDF2 hash made like NewHash in e2e-phase0.ps1), its own
+# accounts (e-mail ending @e2e.catholicconnect.local, a random password made in the script, stored through dbo.usp_Password_Encrypt as PasswordEncrypted, script 050; the
+# Acutis accounts are rows of ParishAcutis.UserDetails, script 051, the Diocese accounts rows of dbo.UserDetails), its own
 # temporary dioceses (code and name starting with "E2E") and removes everything it created in the finally block (dioceses, their accounts, settings, rights,
-# vicariates and parishes, the logo files, the rights of roles 37 and 38 on the Diocese feature). Secrets are never written in this file: the database comes
+# vicariates and parishes, the logo files, the rights of the Acutis roles 2 and 3 on the Diocese feature). Secrets are never written in this file: the database comes
 # from the environment of the shell that runs it.
 #   $env:SQLCMDSERVER, $env:SQLCMDDBNAME, $env:SQLCMDUSER, $env:SQLCMDPASSWORD   the development database (temporary accounts, checks of stored values, plan check)
 # Optional: $env:ACUTIS_API_BASE (default http://localhost:5081/api/v1), $env:ACUTIS_DOC_BASE, $env:E2E_SKIP_DIOCESE_API=1 (do not start the Diocese API on port 5083
 # for the Diocese portal sign-in case; the Diocese API is started with the connection string read from the SQLCMD variables, in the environment of that
 # process only, and stopped again).
 #
-# What it touches besides its own rows, and puts back in the finally block: the rights of role 37 (Read Only) and 38 (Read/Write) on the Diocese feature (3) are
-# added for the run and removed afterwards (marked by CreatedBy = -99999). The last block (DB-1) inserts 100,000 dioceses and 100,000 users of one diocese inside
+# What it touches besides its own rows, and puts back in the finally block: the rights rows of the Acutis roles 2 to 5 are snapshotted first, role 2 (Read Only) and
+# role 3 (Read/Write) get the Diocese feature (3) for the run (marked by CreatedBy = -99999) and everything is put back afterwards. Acutis roles (script 051): 1 Acutis Admin,
+# 2 Member Service, 3 Developer PM, 4 Developer, 5 Clerical (the legacy 36 to 40). The last block (DB-1) inserts 100,000 dioceses and 100,000 users of one diocese inside
 # a transaction, times every list call of the procedure and rolls the transaction back.
 # Result: one line per case (PASS / FAIL) and a count; the exit code is the number of failures.
 
@@ -122,14 +124,6 @@ function Row([string]$Query) {
     return @($line -split '\|')
 }
 
-function NewHash([string]$Plain) {
-    $salt = New-Object byte[] 16
-    [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($salt)
-    $p = New-Object Security.Cryptography.Rfc2898DeriveBytes($Plain, $salt, 600000, [Security.Cryptography.HashAlgorithmName]::SHA256)
-    $h = $p.GetBytes(32)
-    return ('v1.600000.{0}.{1}' -f [Convert]::ToBase64String($salt), [Convert]::ToBase64String($h))
-}
-
 # Title Case: every word starts with a capital letter or a digit, and the message ends with a period.
 function IsTitleCase([string]$Message) {
     if (-not $Message -or -not $Message.EndsWith('.')) { return $false }
@@ -147,7 +141,6 @@ function Logo([string]$Name, [byte[]]$Bytes, [string]$Type) { return @{ Name = $
 
 $suffix = '@e2e.catholicconnect.local'
 $tempPassword = 'E2e#Temp' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + 'a1'
-$tempHash = NewHash $tempPassword
 $strongPassword = 'Str#' + [Guid]::NewGuid().ToString('N').Substring(0, 10) + 'Aa1'
 $newPassword = 'New#' + [Guid]::NewGuid().ToString('N').Substring(0, 10) + 'Bb2'
 $messages = New-Object System.Collections.Generic.List[string]
@@ -166,6 +159,20 @@ function DioceseForm([string]$Code, [string]$Name, [string]$AdminEmail, [hashtab
     return $f
 }
 
+function Column([string]$Query) { return @(Sql $Query | Where-Object { $_ -ne '' }) }
+$baseline = @()
+$grantedRights = $false
+
+# The rights rows of roles 2 to 5 as they were before the run (rows added by the run are removed, changed rights are restored).
+function RestoreAcutisRights() {
+    $ids = if ($baseline.Count -gt 0) { (($baseline | ForEach-Object { ($_ -split '\|')[0] }) -join ',') } else { '-1' }
+    Sql "DELETE FROM ParishAcutis.ModuleRight WHERE RoleId IN (2, 3, 4, 5) AND Id NOT IN ($ids);" | Out-Null
+    foreach ($line in $baseline) {
+        $p = $line -split '\|'
+        Sql "UPDATE ParishAcutis.ModuleRight SET AccessRight = $($p[2]) WHERE Id = $($p[0]) AND AccessRight <> $($p[2]);" | Out-Null
+    }
+}
+
 function Cleanup() {
     $in = "(SELECT Id FROM dbo.Diocese WHERE Name LIKE N'E2E%' OR Code LIKE N'E2E%')"
     Sql "UPDATE dbo.Diocese SET AdminUserId = NULL, BishopId = NULL WHERE Id IN $in;
@@ -176,6 +183,7 @@ function Cleanup() {
          DELETE FROM dbo.Vicariate WHERE DioceseId IN $in;
          DELETE FROM dbo.UserRole WHERE UserId IN (SELECT Id FROM dbo.UserDetails WHERE Email LIKE N'%$suffix');
          DELETE FROM dbo.UserDetails WHERE Email LIKE N'%$suffix';
+         DELETE FROM ParishAcutis.UserDetails WHERE Email LIKE N'%$suffix';
          DELETE FROM dbo.Diocese WHERE Name LIKE N'E2E%' OR Code LIKE N'E2E%';
          DELETE FROM ParishAcutis.ModuleRight WHERE CreatedBy = -99999;" | Out-Null
     foreach ($name in (LogoFiles)) { Remove-Item (Join-Path $logoFolder $name) -Force -ErrorAction SilentlyContinue }
@@ -184,19 +192,30 @@ function Cleanup() {
 $dioceseApi = $null
 try {
     Cleanup
-    # Rights for the access cases: role 37 Read Only, role 38 Read/Write on the Diocese feature (3); role 39 has none.
-    Sql "INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight, CreatedBy) SELECT v.RoleId, 3, v.AccessRight, -99999 FROM (VALUES (37, 2), (38, 1)) AS v (RoleId, AccessRight) WHERE NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight m WHERE m.RoleId = v.RoleId AND m.FeatureId = 3);" | Out-Null
-    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
-         (N'e2e-admin$suffix', '$tempHash', N'Admin', N'A', 36, 1), (N'e2e-readonly$suffix', '$tempHash', N'Read', N'Only', 37, 1),
-         (N'e2e-readwrite$suffix', '$tempHash', N'Read', N'Write', 38, 1), (N'e2e-noright$suffix', '$tempHash', N'No', N'Right', 39, 1);" | Out-Null
+    $baseline = @(Column "SELECT CAST(Id AS varchar(10)) + '|' + CAST(FeatureId AS varchar(10)) + '|' + CAST(AccessRight AS varchar(3)) FROM ParishAcutis.ModuleRight WHERE RoleId IN (2, 3, 4, 5) ORDER BY Id")
+    # Rights for the access cases: role 2 Read Only, role 3 Read/Write on the Diocese feature (3); role 4 has none (a row it already has on this feature is removed for the run and put back).
+    Sql "UPDATE ParishAcutis.ModuleRight SET AccessRight = CASE RoleId WHEN 2 THEN 2 ELSE 1 END WHERE FeatureId = 3 AND RoleId IN (2, 3);
+         DELETE FROM ParishAcutis.ModuleRight WHERE FeatureId = 3 AND RoleId = 4;
+         INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight, CreatedBy) SELECT v.RoleId, 3, v.AccessRight, -99999 FROM (VALUES (2, 2), (3, 1)) AS v (RoleId, AccessRight) WHERE NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight m WHERE m.RoleId = v.RoleId AND m.FeatureId = 3);" | Out-Null
+    $grantedRights = $true
+    # The password is stored reversibly encrypted (script 050: PasswordEncrypted, no hash): dbo.usp_Password_Encrypt makes the value. The Acutis accounts are rows of
+    # ParishAcutis.UserDetails (script 051). Two rows of dbo.UserDetails (a Parish portal style account without a diocese, and an account of another diocese) are the
+    # "e-mail already taken" cases of API-3.1.
+    Sql "DECLARE @pw varbinary(512); EXEC dbo.usp_Password_Encrypt @Password = N'$tempPassword', @PasswordEncrypted = @pw OUTPUT;
+         INSERT INTO ParishAcutis.UserDetails (Email, PasswordEncrypted, FirstName, LastName, RoleId, IsActive, IsLocked) VALUES
+         (N'e2e-admin$suffix', @pw, N'Admin', N'A', 1, 1, 0), (N'e2e-readonly$suffix', @pw, N'Read', N'Only', 2, 1, 0),
+         (N'e2e-readwrite$suffix', @pw, N'Read', N'Write', 3, 1, 0), (N'e2e-noright$suffix', @pw, N'No', N'Right', 4, 1, 0);
+         DECLARE @OtherDiocese int = (SELECT TOP (1) Id FROM dbo.Diocese WHERE IsDeleted = 0 AND Code NOT LIKE N'E2E%' ORDER BY Id);
+         INSERT INTO dbo.UserDetails (DioceseId, Email, PasswordEncrypted, FirstName, LastName, PrimaryRoleId) VALUES
+         (NULL, N'e2e-parishacct$suffix', @pw, N'Parish', N'Account', 7), (@OtherDiocese, N'e2e-otherdiocese$suffix', @pw, N'Other', N'Diocese', 7);" | Out-Null
 
     function SignIn([string]$Email) { $s = Call 'POST' 'Authentication/SignIn' @{ email = $Email; password = $tempPassword }; return $s.Json.resultData.token }
     $tokA = SignIn "e2e-admin$suffix"
     $tokRO = SignIn "e2e-readonly$suffix"
     $tokRW = SignIn "e2e-readwrite$suffix"
     $tokNo = SignIn "e2e-noright$suffix"
-    $idA = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-admin$suffix'")
-    $idRW = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-readwrite$suffix'")
+    $idA = [int](SqlValue "SELECT Id FROM ParishAcutis.UserDetails WHERE Email = N'e2e-admin$suffix'")
+    $idRW = [int](SqlValue "SELECT Id FROM ParishAcutis.UserDetails WHERE Email = N'e2e-readwrite$suffix'")
     Check 'SETUP' 'Four temporary accounts signed in (administrator, Read Only, Read/Write, no right)' ($tokA -and $tokRO -and $tokRW -and $tokNo) ''
     $dioceseCount0 = [int](SqlValue 'SELECT COUNT(*) FROM dbo.Diocese')
     $accountCount0 = [int](SqlValue 'SELECT COUNT(*) FROM dbo.UserDetails')
@@ -227,7 +246,7 @@ try {
     Check 'API-6.5' 'Read Only cannot write: SaveDiocese, UpdateDiocese, DeleteDiocese answer 403; nothing changed' ($roSave.Status -eq 403 -and $roUpdate.Status -eq 403 -and $roDelete.Status -eq 403 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Code = N'E2E-RO'") -eq 0 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Id = 1 AND IsDeleted = 0") -eq 1) "$($roSave.Status) $($roUpdate.Status) $($roDelete.Status)"
 
     # ===================== Create with the administrator (API-2) =====================
-    $form1 = DioceseForm 'E2E-001' 'E2E Diocese One' "e2e-d1-admin$suffix" @{ createdBy = '99999'; adminUserId = '1'; userId = '1'; roleId = '36'; dioceseId = '1'; hasDiocesePortalAccess = 'false'; isDeleted = 'true'; passwordHash = 'x' }
+    $form1 = DioceseForm 'E2E-001' 'E2E Diocese One' "e2e-d1-admin$suffix" @{ createdBy = '99999'; adminUserId = '1'; userId = '1'; roleId = '2'; dioceseId = '1'; hasDiocesePortalAccess = 'false'; isDeleted = 'true'; passwordEncrypted = 'x' }
     $logo1 = PngBytes 200
     $c1 = CallForm 'POST' 'Diocese/SaveDiocese' $form1 (Logo 'my crest.PNG' $logo1 'image/png') $tokA
     $d1 = [int]$c1.Json.resultData
@@ -235,9 +254,9 @@ try {
     $row = Row "SELECT Code, Name, Motto, CONVERT(varchar(10), StartedOn, 23), CONVERT(varchar(10), EstablishedOn, 23), AddressLine1, AddressLine2, City, StateId, ZipCode, CountryId, Email, Mobile, Phone, Fax, Website, IsClosed, CASE WHEN LogoFileName IS NULL THEN 0 ELSE 1 END, CreatedBy, IsDeleted, ISNULL(CAST(AdminUserId AS varchar(10)), 'NULL') FROM dbo.Diocese WHERE Id = $d1"
     $adminId1 = [int]$row[20]
     Check 'API-2.1' 'Create a diocese with its administrator and a logo: 201 "Saved Successfully." with the new id; every form column stored, CreatedBy = the signed-in user (forged createdBy, adminUserId, userId, roleId, dioceseId, isDeleted in the body ignored), AdminUserId set' ($c1.Status -eq 201 -and $c1.Json.statusMessage -eq 'Saved Successfully.' -and $d1 -gt 0 -and $row[0] -eq 'E2E-001' -and $row[1] -eq 'E2E Diocese One' -and $row[2] -eq 'Ut Unum Sint' -and $row[3] -eq '2000-01-15' -and $row[4] -eq '2001-06-01' -and $row[5] -eq '1 Cathedral Square' -and $row[6] -eq 'Suite 2' -and $row[7] -eq 'Springfield' -and $row[8] -eq '5' -and $row[9] -eq '95014-1234' -and $row[10] -eq '1' -and $row[11] -eq "office$suffix" -and $row[12] -eq '(555) 123-4567' -and $row[13] -eq '(555) 123-4568' -and $row[14] -eq '5551234569' -and $row[15] -eq 'https://e2e.catholicconnect.local' -and $row[16] -eq '0' -and $row[17] -eq '1' -and $row[18] -eq "$idA" -and $row[19] -eq '0' -and $adminId1 -gt 0) "status=$($c1.Status) id=$d1 row=$($row -join '|')"
-    $acc = Row "SELECT Email, LEFT(PasswordHash, 3), CASE WHEN PasswordHash = N'$strongPassword' THEN 1 ELSE 0 END, PrimaryRoleId, IsActive, IsLocked, IsDeleted, HasDiocesePortalAccess, HasAcutisPortalAccess, DioceseId, ISNULL(CAST(ParishId AS varchar(10)), 'NULL'), CreatedBy, Gender, FirstName, LastName, LEN(PasswordHash) FROM dbo.UserDetails WHERE Id = $adminId1"
-    Check 'API-2.2' 'The administrator account: role 1, active, not locked, Diocese portal access, no Acutis access, no parish, DioceseId = the new diocese, CreatedBy = the signed-in user, name and gender from the form; the password is stored as a v1 hash (never the typed text)' ($acc[0] -eq "e2e-d1-admin$suffix" -and $acc[1] -eq 'v1.' -and $acc[2] -eq '0' -and $acc[3] -eq '1' -and $acc[4] -eq '1' -and $acc[5] -eq '0' -and $acc[6] -eq '0' -and $acc[7] -eq '1' -and $acc[8] -eq '0' -and $acc[9] -eq "$d1" -and $acc[10] -eq 'NULL' -and $acc[11] -eq "$idA" -and $acc[12] -eq '1' -and $acc[13] -eq 'Ada' -and $acc[14] -eq 'Admin' -and [int]$acc[15] -gt 60) "row=$($acc -join '|')"
-    $hash1 = SqlValue "SELECT PasswordHash FROM dbo.UserDetails WHERE Id = $adminId1"
+    $acc = Row "SELECT u.Email, CAST(dbo.fn_PasswordMatches(u.PasswordEncrypted, N'$strongPassword') AS int), CASE WHEN u.PasswordEncrypted = CAST(N'$strongPassword' AS varbinary(512)) THEN 1 ELSE 0 END, u.PrimaryRoleId, u.IsActive, u.IsLocked, u.IsDeleted, u.HasDiocesePortalAccess, (SELECT COUNT(*) FROM ParishAcutis.UserDetails a WHERE a.Email = u.Email), u.DioceseId, ISNULL(CAST(u.ParishId AS varchar(10)), 'NULL'), u.CreatedBy, u.Gender, u.FirstName, u.LastName, DATALENGTH(u.PasswordEncrypted) FROM dbo.UserDetails u WHERE u.Id = $adminId1"
+    Check 'API-2.2' 'The administrator account: role 1, active, not locked, Diocese portal access, no Acutis user with that e-mail, no parish, DioceseId = the new diocese, CreatedBy = the signed-in user, name and gender from the form; the password is stored only as PasswordEncrypted (dbo.fn_PasswordMatches confirms the typed password; the stored value is not the typed text)' ($acc[0] -eq "e2e-d1-admin$suffix" -and $acc[1] -eq '1' -and $acc[2] -eq '0' -and $acc[3] -eq '1' -and $acc[4] -eq '1' -and $acc[5] -eq '0' -and $acc[6] -eq '0' -and $acc[7] -eq '1' -and $acc[8] -eq '0' -and $acc[9] -eq "$d1" -and $acc[10] -eq 'NULL' -and $acc[11] -eq "$idA" -and $acc[12] -eq '1' -and $acc[13] -eq 'Ada' -and $acc[14] -eq 'Admin' -and [int]$acc[15] -gt 60) "row=$($acc -join '|')"
+    $hash1 = SqlValue "SELECT CONVERT(varchar(64), HASHBYTES('SHA2_256', PasswordEncrypted), 2) FROM dbo.UserDetails WHERE Id = $adminId1"
     $defaultRows = [int](SqlValue 'SELECT COUNT(*) FROM ParishAcutis.DioceseDefaultRight')
     $rights = Row "SELECT COUNT(*), SUM(CASE WHEN RoleId = 1 AND AccessRight = 1 THEN 1 ELSE 0 END), SUM(CASE WHEN RoleId IN (11, 12) AND AccessRight = 2 THEN 1 ELSE 0 END), COUNT(DISTINCT RoleId), SUM(CASE WHEN CreatedBy = $idA THEN 1 ELSE 0 END) FROM Diocese.ModuleRight WHERE DioceseId = $d1"
     $missing = [int](SqlValue "SELECT COUNT(*) FROM ParishAcutis.DioceseDefaultRight d WHERE NOT EXISTS (SELECT 1 FROM Diocese.ModuleRight m WHERE m.DioceseId = $d1 AND m.RoleId = d.RoleId AND m.FeatureId = d.FeatureId AND m.AccessRight = d.AccessRight)")
@@ -251,13 +270,13 @@ try {
     Check 'API-2.4' 'The logo is stored under Doc_BasePath\Dioceses\Logos with a server-chosen name (32 hex characters + the validated extension, nothing of the client name) and the stored bytes equal the upload' ($logoName1 -match '^[0-9a-f]{32}\.png$' -and $null -ne $stored -and $stored.Length -eq 200 -and $stored[0] -eq 0x89 -and $stored[199] -eq $logo1[199]) "name=$logoName1"
 
     # The Diocese portal accepts the new administrator: the Diocese sign-in procedure finds the account with its role, its diocese and its menu rows.
-    $out = @(& sqlcmd -C -I -b -h -1 -W -s '|' -Q "SET NOCOUNT ON; EXEC Diocese.usp_Authentication_GetUser @Email = N'e2e-d1-admin$suffix'")
+    $out = @(& sqlcmd -C -I -b -h -1 -W -s '|' -Q "SET NOCOUNT ON; EXEC Diocese.usp_Authentication_GetUser @Email = N'e2e-d1-admin$suffix', @Password = N'$strongPassword'")
     $first = @($out | Where-Object { $_ -match '^\d+\|' })[0]
     $menuLines = @($out | Where-Object { ($_.ToCharArray() | Where-Object { $_ -eq '|' }).Count -eq 7 -and $_ -match '^\d+\|' })
     $expectedMenu = [int](SqlValue "SELECT COUNT(*) FROM Diocese.ModuleFeature f LEFT JOIN Diocese.ModuleRight mr ON mr.FeatureId = f.Id AND mr.DioceseId = $d1 AND mr.RoleId = 1 WHERE f.IsActive = 1 AND (f.RoutePath IS NULL OR mr.AccessRight IN (1, 2))")
     $fields = @($first -split '\|')
     $accessRow = SqlValue "EXEC Diocese.usp_ModuleRight_GetAccess @DioceseId = $d1, @UserId = $adminId1, @RoleId = 1, @FeatureId = 8"
-    Check 'API-2.5' 'The Diocese portal accepts the new administrator: Diocese.usp_Authentication_GetUser finds the account by its e-mail (user, new diocese, e-mail, hash, role Admin, active, not locked) and returns its whole menu (header, group and routed rows), and the access check of the Diocese feature "Diocese" answers Read/Write (1)' ($fields[0] -eq "$adminId1" -and $fields[1] -eq "$d1" -and $fields[3] -eq "e2e-d1-admin$suffix" -and $fields[6] -eq $hash1 -and $fields[7] -eq '1' -and $fields[8] -eq 'Admin' -and $fields[9] -eq '1' -and $fields[10] -eq '0' -and $menuLines.Count -eq $expectedMenu -and $expectedMenu -gt 34 -and $accessRow -eq '1') "menuRows=$($menuLines.Count) expected=$expectedMenu access=$accessRow"
+    Check 'API-2.5' 'The Diocese portal accepts the new administrator: Diocese.usp_Authentication_GetUser finds the account by its e-mail (user, new diocese, e-mail, the typed password matches, role Admin, active, not locked) and returns its whole menu (header, group and routed rows), and the access check of the Diocese feature "Diocese" answers Read/Write (1)' ($fields[0] -eq "$adminId1" -and $fields[1] -eq "$d1" -and $fields[3] -eq "e2e-d1-admin$suffix" -and $fields[6] -eq '1' -and $fields[7] -eq '1' -and $fields[8] -eq 'Admin' -and $fields[9] -eq '1' -and $fields[10] -eq '0' -and $menuLines.Count -eq $expectedMenu -and $expectedMenu -gt 34 -and $accessRow -eq '1') "menuRows=$($menuLines.Count) expected=$expectedMenu access=$accessRow"
     if (-not $env:E2E_SKIP_DIOCESE_API) {
         $connectionString = "Server=$($env:SQLCMDSERVER);Database=$($env:SQLCMDDBNAME);User Id=$($env:SQLCMDUSER);Password=$($env:SQLCMDPASSWORD);MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=true;"
         $env:ConnectionStrings__ConnString = $connectionString
@@ -278,7 +297,7 @@ try {
             try { $dbad = Invoke-WebRequest -Uri 'http://localhost:5083/api/v1/Authentication/SignIn' -Method POST -ContentType 'application/json' -Body (@{ email = "e2e-d1-admin$suffix"; password = 'Wrong#Password1' } | ConvertTo-Json -Compress) -UseBasicParsing } catch { $dbad = $_.Exception.Response }
         }
         $dj = if ($dsign) { $dsign.Content | ConvertFrom-Json } else { $null }
-        Check 'API-2.6' 'The Diocese API (port 5083) signs the new administrator in with the typed password (hash made by ParishAcutis, verified by the Diocese service): 200 with a token, the diocese and the menu; a wrong password is refused' ($up -and $dsign.StatusCode -eq 200 -and $dj.resultData.token -and $null -ne $dbad -and [int]$dbad.StatusCode -eq 401) "up=$up status=$(if ($dsign) { $dsign.StatusCode })"
+        Check 'API-2.6' 'The Diocese API (port 5083) signs the new administrator in with the typed password (password encrypted by ParishAcutis, checked by the Diocese service): 200 with a token, the diocese and the menu; a wrong password is refused' ($up -and $dsign.StatusCode -eq 200 -and $dj.resultData.token -and $null -ne $dbad -and [int]$dbad.StatusCode -eq 401) "up=$up status=$(if ($dsign) { $dsign.StatusCode })"
     }
 
     # The form refusals leave nothing behind.
@@ -286,10 +305,10 @@ try {
     $dup1 = CallForm 'POST' 'Diocese/SaveDiocese' (DioceseForm 'e2e-001' 'E2E Diocese Other' "e2e-d1b-admin$suffix") (Logo 'x.png' (PngBytes 100) 'image/png') $tokA
     $dup2 = CallForm 'POST' 'Diocese/SaveDiocese' (DioceseForm 'E2E-002' 'e2e diocese one' "e2e-d1c-admin$suffix") (Logo 'x.png' (PngBytes 100) 'image/png') $tokA
     $dup3 = CallForm 'POST' 'Diocese/SaveDiocese' (DioceseForm 'E2E-003' 'E2E Diocese Three' "E2E-D1-ADMIN$suffix") (Logo 'x.png' (PngBytes 100) 'image/png') $tokA
-    $dup4 = CallForm 'POST' 'Diocese/SaveDiocese' (DioceseForm 'E2E-004' 'E2E Diocese Four' "e2e-admin$suffix") $null $tokA
-    $dup5 = CallForm 'POST' 'Diocese/SaveDiocese' (DioceseForm 'E2E-005' 'E2E Diocese Five' 'admin@dev.catholicconnect.local') $null $tokA
+    $dup4 = CallForm 'POST' 'Diocese/SaveDiocese' (DioceseForm 'E2E-004' 'E2E Diocese Four' "e2e-parishacct$suffix") $null $tokA
+    $dup5 = CallForm 'POST' 'Diocese/SaveDiocese' (DioceseForm 'E2E-005' 'E2E Diocese Five' "e2e-otherdiocese$suffix") $null $tokA
     foreach ($d in @($dup1, $dup2, $dup3, $dup4, $dup5)) { $messages.Add($d.Json.statusMessage) }
-    Check 'API-3.1' 'Duplicate code (any letter case), duplicate name (any case) and duplicate administrator e-mail (any case, an Acutis account, an account of another diocese) answer 409 with the catalog message' ($dup1.Status -eq 409 -and $dup1.Json.statusMessage -eq 'A Diocese With This Code Already Exists.' -and $dup2.Status -eq 409 -and $dup2.Json.statusMessage -eq 'A Diocese With This Name Already Exists.' -and $dup3.Status -eq 409 -and $dup3.Json.statusMessage -eq 'A User With This Email Already Exists.' -and $dup4.Status -eq 409 -and $dup4.Json.statusMessage -eq 'A User With This Email Already Exists.' -and $dup5.Status -eq 409 -and $dup5.Json.statusMessage -eq 'A User With This Email Already Exists.') "$($dup1.Status) $($dup2.Status) $($dup3.Status) $($dup4.Status) $($dup5.Status)"
+    Check 'API-3.1' 'Duplicate code (any letter case), duplicate name (any case) and duplicate administrator e-mail (any case, a Parish portal style account of dbo.UserDetails without a diocese, an account of another diocese; an Acutis user is not a conflict since script 051: each portal has its own logins) answer 409 with the catalog message' ($dup1.Status -eq 409 -and $dup1.Json.statusMessage -eq 'A Diocese With This Code Already Exists.' -and $dup2.Status -eq 409 -and $dup2.Json.statusMessage -eq 'A Diocese With This Name Already Exists.' -and $dup3.Status -eq 409 -and $dup3.Json.statusMessage -eq 'A User With This Email Already Exists.' -and $dup4.Status -eq 409 -and $dup4.Json.statusMessage -eq 'A User With This Email Already Exists.' -and $dup5.Status -eq 409 -and $dup5.Json.statusMessage -eq 'A User With This Email Already Exists.') "$($dup1.Status) $($dup2.Status) $($dup3.Status) $($dup4.Status) $($dup5.Status)"
     Check 'API-3.2' 'The refused saves left no half-created rows: no new diocese, account, settings or rights row for them, and the logo files they stored were removed' ([int](SqlValue 'SELECT COUNT(*) FROM dbo.Diocese') -eq ($dioceseCount0 + 1) -and [int](SqlValue 'SELECT COUNT(*) FROM dbo.UserDetails') -eq ($accountCount0 + 1) -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Code IN (N'E2E-002', N'E2E-003', N'E2E-004', N'E2E-005')") -eq 0 -and @(LogoFiles).Count -eq $files1) "logo files=$(@(LogoFiles).Count) expected=$files1"
 
     # Concurrent double submit: two identical saves at the same moment; exactly one wins, the other is a 409, nothing is duplicated.
@@ -410,13 +429,14 @@ try {
     Check 'API-1.9' 'A new diocese with only its administrator is not InUse (the grid may offer Delete)' ($inUseList.Json.resultData.items[0].inUse -eq $false -and $inUseList.Json.resultData.items[0].id -eq $d1) ''
 
     # ===================== Users of a diocese (API-1, API-5) =====================
-    Sql "INSERT INTO dbo.UserDetails (DioceseId, Email, PasswordHash, FirstName, LastName, PrimaryRoleId, IsActive, IsLocked, HasDiocesePortalAccess, IsDeleted) VALUES
-         ($d1, N'e2e-u-bravo$suffix', '$tempHash', N'Bravo', N'Beta', 6, 1, 0, 1, 0), ($d1, N'e2e-u-alpha$suffix', '$tempHash', N'Alpha', N'Zeta', 7, 0, 1, 1, 0),
-         ($d1, N'e2e-u-noportal$suffix', '$tempHash', N'No', N'Portal', 7, 1, 0, 0, 0), ($d1, N'e2e-u-deleted$suffix', '$tempHash', N'Del', N'Eted', 7, 1, 0, 1, 1);" | Out-Null
+    Sql "DECLARE @pw varbinary(512); EXEC dbo.usp_Password_Encrypt @Password = N'$tempPassword', @PasswordEncrypted = @pw OUTPUT;
+         INSERT INTO dbo.UserDetails (DioceseId, Email, PasswordEncrypted, FirstName, LastName, PrimaryRoleId, IsActive, IsLocked, HasDiocesePortalAccess, IsDeleted) VALUES
+         ($d1, N'e2e-u-bravo$suffix', @pw, N'Bravo', N'Beta', 6, 1, 0, 1, 0), ($d1, N'e2e-u-alpha$suffix', @pw, N'Alpha', N'Zeta', 7, 0, 1, 1, 0),
+         ($d1, N'e2e-u-noportal$suffix', @pw, N'No', N'Portal', 7, 1, 0, 0, 0), ($d1, N'e2e-u-deleted$suffix', @pw, N'Del', N'Eted', 7, 1, 0, 1, 1);" | Out-Null
     $u = Call 'GET' "Diocese/GetDioceseUsers?id=$d1&pageSize=100" $null $tokRO
     $uItems = @($u.Json.resultData.items)
     $adminItem = @($uItems | Where-Object { $_.isAdministrator -eq $true })
-    Check 'API-1.10' 'GetDioceseUsers: the portal users of the diocese only (the administrator, Bravo and Alpha; not the account without portal access and not the deleted one), the administrator is flagged, with name, role, e-mail, active and locked; the diocese name is returned; NO password or hash column in any row' ($u.Status -eq 200 -and $u.Json.resultData.dioceseName -eq 'E2E Diocese One' -and $u.Json.resultData.totalCount -eq 3 -and $uItems.Count -eq 3 -and $adminItem.Count -eq 1 -and $adminItem[0].email -eq "e2e-d1-admin$suffix" -and $adminItem[0].roleName -eq 'Admin' -and $u.Raw -notmatch '(?i)password|hash|v1\.' -and $null -eq $uItems[0].passwordDecryp) "total=$($u.Json.resultData.totalCount)"
+    Check 'API-1.10' 'GetDioceseUsers: the portal users of the diocese only (the administrator, Bravo and Alpha; not the account without portal access and not the deleted one), the administrator is flagged, with name, role, e-mail, active and locked; the diocese name is returned; NO password or hash column in any row' ($u.Status -eq 200 -and $u.Json.resultData.dioceseName -eq 'E2E Diocese One' -and $u.Json.resultData.totalCount -eq 3 -and $uItems.Count -eq 3 -and $adminItem.Count -eq 1 -and $adminItem[0].email -eq "e2e-d1-admin$suffix" -and $adminItem[0].roleName -eq 'Admin' -and $u.Raw -notmatch '(?i)password|hash' -and $null -eq $uItems[0].passwordDecryp) "total=$($u.Json.resultData.totalCount)"
     function UserNames($r) { return (@($r.Json.resultData.items | ForEach-Object { $_.firstName }) -join '|') }
     $us1 = Call 'GET' "Diocese/GetDioceseUsers?id=$d1" $null $tokA
     $us2 = Call 'GET' "Diocese/GetDioceseUsers?id=$d1&sortBy=email&sortDescending=true" $null $tokA
@@ -435,15 +455,15 @@ try {
     $u1 = CallForm 'PUT' 'Diocese/UpdateDiocese' (DioceseForm 'E2E-001B' 'E2E Diocese One Renamed' "e2e-d1-admin$suffix" @{ id = "$d1"; motto = 'Changed'; city = 'Shelbyville'; isClosed = 'true'; adminFirstName = 'Eva'; adminLastName = 'Edited'; adminGender = '0'; password = $null; confirmPassword = $null; createdBy = '5'; updatedBy = '6'; adminUserId = '1'; userId = '1' }) $null $tokRW
     $messages.Add($u1.Json.statusMessage)
     $uRow = Row "SELECT Code, Name, Motto, City, IsClosed, CreatedBy, UpdatedBy, CASE WHEN UpdatedAt IS NULL THEN 0 ELSE 1 END, Category, History, Notes, CASE WHEN BishopId IS NULL THEN 0 ELSE 1 END, CASE WHEN LogoFileName IS NULL THEN 0 ELSE 1 END, AdminUserId FROM dbo.Diocese WHERE Id = $d1"
-    $uAcc = Row "SELECT Email, FirstName, LastName, Gender, PasswordHash, UpdatedBy, PrimaryRoleId, HasDiocesePortalAccess, IsActive FROM dbo.UserDetails WHERE Id = $adminId1"
+    $uAcc = Row "SELECT Email, FirstName, LastName, Gender, CONVERT(varchar(64), HASHBYTES('SHA2_256', PasswordEncrypted), 2), UpdatedBy, PrimaryRoleId, HasDiocesePortalAccess, IsActive FROM dbo.UserDetails WHERE Id = $adminId1"
     Check 'API-4.1' 'Update as the Read/Write user: 200 "Updated Successfully."; the form columns changed, UpdatedBy = that user (forged createdBy / updatedBy ignored), CreatedBy unchanged, the logo kept (none sent), and the columns the form does not edit (category, history, notes, bishop) untouched' ($u1.Status -eq 200 -and $u1.Json.statusMessage -eq 'Updated Successfully.' -and $uRow[0] -eq 'E2E-001B' -and $uRow[1] -eq 'E2E Diocese One Renamed' -and $uRow[2] -eq 'Changed' -and $uRow[3] -eq 'Shelbyville' -and $uRow[4] -eq '1' -and $uRow[5] -eq "$idA" -and $uRow[6] -eq "$idRW" -and $uRow[7] -eq '1' -and $uRow[8] -eq '3' -and $uRow[9] -eq 'E2E history' -and $uRow[10] -eq 'E2E notes' -and $uRow[11] -eq '1' -and $uRow[12] -eq '1' -and $uRow[13] -eq "$adminId1") "status=$($u1.Status) row=$($uRow -join '|')"
-    Check 'API-4.2' 'The administrator account is changed THROUGH the diocese (same account id, forged adminUserId / userId ignored): name and gender updated, UpdatedBy = the signed-in user, role and portal access kept; the password hash is UNCHANGED because no new password was typed' ($uAcc[0] -eq "e2e-d1-admin$suffix" -and $uAcc[1] -eq 'Eva' -and $uAcc[2] -eq 'Edited' -and $uAcc[3] -eq '0' -and $uAcc[4] -eq $hash1 -and $uAcc[5] -eq "$idRW" -and $uAcc[6] -eq '1' -and $uAcc[7] -eq '1' -and $uAcc[8] -eq '1') "row=$($uAcc[0..3] -join '|') sameHash=$($uAcc[4] -eq $hash1)"
+    Check 'API-4.2' 'The administrator account is changed THROUGH the diocese (same account id, forged adminUserId / userId ignored): name and gender updated, UpdatedBy = the signed-in user, role and portal access kept; the stored encrypted password is UNCHANGED because no new password was typed' ($uAcc[0] -eq "e2e-d1-admin$suffix" -and $uAcc[1] -eq 'Eva' -and $uAcc[2] -eq 'Edited' -and $uAcc[3] -eq '0' -and $uAcc[4] -eq $hash1 -and $uAcc[5] -eq "$idRW" -and $uAcc[6] -eq '1' -and $uAcc[7] -eq '1' -and $uAcc[8] -eq '1') "row=$($uAcc[0..3] -join '|') sameHash=$($uAcc[4] -eq $hash1)"
     $u2 = CallForm 'PUT' 'Diocese/UpdateDiocese' (DioceseForm 'E2E-001B' 'E2E Diocese One Renamed' "e2e-d1-new-admin$suffix" @{ id = "$d1"; password = $newPassword; confirmPassword = $newPassword }) $null $tokA
-    $hash2 = SqlValue "SELECT PasswordHash FROM dbo.UserDetails WHERE Id = $adminId1"
-    $acc2 = Row "SELECT Email, CASE WHEN PasswordHash = N'$newPassword' THEN 1 ELSE 0 END, LEFT(PasswordHash, 3) FROM dbo.UserDetails WHERE Id = $adminId1"
+    $hash2 = SqlValue "SELECT CONVERT(varchar(64), HASHBYTES('SHA2_256', PasswordEncrypted), 2) FROM dbo.UserDetails WHERE Id = $adminId1"
+    $acc2 = Row "SELECT Email, CASE WHEN PasswordEncrypted = CAST(N'$newPassword' AS varbinary(512)) THEN 1 ELSE 0 END, CAST(dbo.fn_PasswordMatches(PasswordEncrypted, N'$newPassword') AS int) FROM dbo.UserDetails WHERE Id = $adminId1"
     $accCount = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE DioceseId = $d1 AND PrimaryRoleId = 1 AND IsDeleted = 0")
     $oldMail = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email = N'e2e-d1-admin$suffix' AND IsDeleted = 0")
-    Check 'API-4.3' 'A new password typed (twice) changes only the hash (a new v1 hash, never the typed text); the e-mail change updates the same account (no second administrator, the old e-mail is free)' ($u2.Status -eq 200 -and $hash2 -ne $hash1 -and $hash2 -like 'v1.*' -and $acc2[0] -eq "e2e-d1-new-admin$suffix" -and $acc2[1] -eq '0' -and $accCount -eq 1 -and $oldMail -eq 0) "status=$($u2.Status) hashChanged=$($hash2 -ne $hash1)"
+    Check 'API-4.3' 'A new password typed (twice) changes only the encrypted password (the new typed password matches through dbo.fn_PasswordMatches, the stored value is never the typed text); the e-mail change updates the same account (no second administrator, the old e-mail is free)' ($u2.Status -eq 200 -and $hash2 -ne $hash1 -and $acc2[0] -eq "e2e-d1-new-admin$suffix" -and $acc2[1] -eq '0' -and $acc2[2] -eq '1' -and $accCount -eq 1 -and $oldMail -eq 0) "status=$($u2.Status) hashChanged=$($hash2 -ne $hash1)"
     if ($up) {
         $dsign2 = Invoke-WebRequest -Uri 'http://localhost:5083/api/v1/Authentication/SignIn' -Method POST -ContentType 'application/json' -Body (@{ email = "e2e-d1-new-admin$suffix"; password = $newPassword } | ConvertTo-Json -Compress) -UseBasicParsing
         $dold = $null
@@ -453,9 +473,9 @@ try {
     $uDupCode = CallForm 'PUT' 'Diocese/UpdateDiocese' (DioceseForm 'E2E-C1' 'E2E Diocese One Renamed' "e2e-d1-new-admin$suffix" @{ id = "$d1"; password = $null; confirmPassword = $null }) $null $tokA
     $uDupName = CallForm 'PUT' 'Diocese/UpdateDiocese' (DioceseForm 'E2E-001B' 'e2e concurrent 1' "e2e-d1-new-admin$suffix" @{ id = "$d1"; password = $null; confirmPassword = $null }) $null $tokA
     $uDupMail = CallForm 'PUT' 'Diocese/UpdateDiocese' (DioceseForm 'E2E-001B' 'E2E Diocese One Renamed' "e2e-c1-admin$suffix" @{ id = "$d1"; password = $null; confirmPassword = $null }) $null $tokA
-    $uDupAcutis = CallForm 'PUT' 'Diocese/UpdateDiocese' (DioceseForm 'E2E-001B' 'E2E Diocese One Renamed' "e2e-admin$suffix" @{ id = "$d1"; password = $null; confirmPassword = $null }) $null $tokA
+    $uDupAcutis = CallForm 'PUT' 'Diocese/UpdateDiocese' (DioceseForm 'E2E-001B' 'E2E Diocese One Renamed' "e2e-parishacct$suffix" @{ id = "$d1"; password = $null; confirmPassword = $null }) $null $tokA
     foreach ($x in @($uDupCode, $uDupName, $uDupMail, $uDupAcutis)) { $messages.Add($x.Json.statusMessage) }
-    Check 'API-4.5' 'Update with the code, the name or the administrator e-mail of ANOTHER diocese or account answers 409 with the catalog message; saving the same values again is fine; nothing changed' ($uDupCode.Status -eq 409 -and $uDupCode.Json.statusMessage -eq 'A Diocese With This Code Already Exists.' -and $uDupName.Status -eq 409 -and $uDupName.Json.statusMessage -eq 'A Diocese With This Name Already Exists.' -and $uDupMail.Status -eq 409 -and $uDupMail.Json.statusMessage -eq 'A User With This Email Already Exists.' -and $uDupAcutis.Status -eq 409 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Id = $d1 AND Code = N'E2E-001B' AND Name = N'E2E Diocese One Renamed'") -eq 1) "$($uDupCode.Status) $($uDupName.Status) $($uDupMail.Status) $($uDupAcutis.Status)"
+    Check 'API-4.5' 'Update with the code, the name or the administrator e-mail of ANOTHER diocese or account answers 409 with the catalog message (the account of the third case is a Parish portal style account of dbo.UserDetails; an Acutis user is not a conflict since script 051); saving the same values again is fine; nothing changed' ($uDupCode.Status -eq 409 -and $uDupCode.Json.statusMessage -eq 'A Diocese With This Code Already Exists.' -and $uDupName.Status -eq 409 -and $uDupName.Json.statusMessage -eq 'A Diocese With This Name Already Exists.' -and $uDupMail.Status -eq 409 -and $uDupMail.Json.statusMessage -eq 'A User With This Email Already Exists.' -and $uDupAcutis.Status -eq 409 -and [int](SqlValue "SELECT COUNT(*) FROM dbo.Diocese WHERE Id = $d1 AND Code = N'E2E-001B' AND Name = N'E2E Diocese One Renamed'") -eq 1) "$($uDupCode.Status) $($uDupName.Status) $($uDupMail.Status) $($uDupAcutis.Status)"
     $logo2 = JpegBytes 150
     $oldLogoPath = Join-Path $logoFolder (SqlValue "SELECT LogoFileName FROM dbo.Diocese WHERE Id = $d1")
     $uLogo = CallForm 'PUT' 'Diocese/UpdateDiocese' (DioceseForm 'E2E-001B' 'E2E Diocese One Renamed' "e2e-d1-new-admin$suffix" @{ id = "$d1"; password = $null; confirmPassword = $null }) (Logo 'new.jpeg' $logo2 'image/jpeg') $tokA
@@ -532,12 +552,12 @@ try {
     $messages.Add($c1.Json.statusMessage)
     Check 'API-7.1' 'Every message the API sent in this run is Title Case and ends with a period' (@($messages | Where-Object { -not (IsTitleCase $_) }).Count -eq 0) ((($messages | Where-Object { -not (IsTitleCase $_) }) | Select-Object -Unique) -join ' | ')
     $text = $allRaw.ToString()
-    Check 'API-7.2' 'No password, password hash or stack trace appears in any answer of this run (the typed passwords, "passwordHash", a v1 hash)' ($text -notmatch 'v1\.600000' -and $text -notmatch '"passwordHash"' -and $text -notmatch [regex]::Escape($tempPassword) -and $text -notmatch [regex]::Escape($strongPassword) -and $text -notmatch [regex]::Escape($newPassword) -and $text -notmatch 'System\.' -and $text -notmatch 'at CatholicConnect') ''
+    Check 'API-7.2' 'No password, encrypted password or hash, or stack trace appears in any answer of this run (the typed passwords, "passwordHash", "passwordEncrypted")' ($text -notmatch '"passwordEncrypted"' -and $text -notmatch '"passwordHash"' -and $text -notmatch [regex]::Escape($tempPassword) -and $text -notmatch [regex]::Escape($strongPassword) -and $text -notmatch [regex]::Escape($newPassword) -and $text -notmatch 'System\.' -and $text -notmatch 'at CatholicConnect') ''
     $docs = Call 'GET' '../../swagger/docs.json'
     Check 'API-7.3' 'The Swagger document list answers 200' ($docs.Status -eq 200) "status=$($docs.Status)"
 
     # ===================== Database: no dynamic SQL, plan on 100,000 rows (DB-1) =====================
-    $script = Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))) 'Source\Database\2.Script\030_ParishAcutis_Diocese.sql'
+    $script = Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))) 'Source\Database\2.Script\047_ParishAcutis_Diocese_PasswordEncrypted.sql'
     if (Test-Path $script) {
         $code = (Get-Content $script) | Where-Object { $_ -notmatch '^\s*--' }
         $dyn = @($code | Select-String -Pattern 'sp_executesql|EXEC\s*\(|EXECUTE\s*\(|EXEC\s+@|EXECUTE\s+@')
@@ -554,8 +574,8 @@ INSERT INTO dbo.Diocese (Code, Name, StartedOn, EstablishedOn, Mobile, AddressLi
 SELECT N'SEED/' + CAST(i AS nvarchar(10)), N'Seed Diocese ' + CAST(i AS nvarchar(10)), DATEADD(DAY, i % 20000, '1900-01-01'), DATEADD(DAY, (i * 7) % 20000, '1900-01-01'), N'(555) 000-0000', N'1 Seed Street', N'Seedville', N'seed@seed.local', CASE WHEN i % 10 = 0 THEN 1 ELSE 0 END FROM n;
 DECLARE @sd int = (SELECT Id FROM dbo.Diocese WHERE Code = N'SEED/50000');
 ;WITH n AS (SELECT TOP (100000) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS i FROM sys.all_objects a CROSS JOIN sys.all_objects b CROSS JOIN sys.all_objects c)
-INSERT INTO dbo.UserDetails (DioceseId, Email, PasswordHash, FirstName, LastName, PrimaryRoleId, IsActive, HasDiocesePortalAccess)
-SELECT @sd, N'seed' + CAST(i AS nvarchar(10)) + N'@seed.local', NULL, N'First' + CAST(i % 5000 AS nvarchar(10)), N'Last' + CAST(i % 7000 AS nvarchar(10)), CASE WHEN i % 3 = 0 THEN 6 ELSE 7 END, CASE WHEN i % 9 = 0 THEN 0 ELSE 1 END, 1 FROM n;
+INSERT INTO dbo.UserDetails (DioceseId, Email, PasswordEncrypted, FirstName, LastName, PrimaryRoleId, IsActive, HasDiocesePortalAccess)
+SELECT @sd, N'seed' + CAST(i AS nvarchar(10)) + N'@seed.local', 0x00, N'First' + CAST(i % 5000 AS nvarchar(10)), N'Last' + CAST(i % 7000 AS nvarchar(10)), CASE WHEN i % 3 = 0 THEN 6 ELSE 7 END, CASE WHEN i % 9 = 0 THEN 0 ELSE 1 END, 1 FROM n;
 UPDATE STATISTICS dbo.Diocese; UPDATE STATISTICS dbo.UserDetails;
 CREATE TABLE #t (Label nvarchar(40), Ms int);
 DECLARE @s datetime2;
@@ -595,7 +615,7 @@ finally {
         foreach ($listener in @(Get-NetTCPConnection -LocalPort 5083 -State Listen -ErrorAction SilentlyContinue)) { Stop-Process -Id $listener.OwningProcess -Force -ErrorAction SilentlyContinue }
         Stop-Process -Id $dioceseApi.Id -Force -ErrorAction SilentlyContinue
     }
-    try { Cleanup } catch { Write-Output "cleanup failed: $($_.Exception.Message)" }
+    try { Cleanup; if ($grantedRights) { RestoreAcutisRights } } catch { Write-Output "cleanup failed: $($_.Exception.Message)" }
 }
 
 $failed = @($results | Where-Object { -not $_.Ok }).Count

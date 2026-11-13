@@ -88,6 +88,21 @@ namespace CatholicConnect.Parish.Application.Contracts.Authentication
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> ChangePasswordAsync(ChangePasswordDTO input);
 
+        /// <summary>
+        /// Signs in with the one-time transfer an Acutis administrator made, as the administrator of a parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The auto-login page of the Parish portal, opened from the Acutis portal ("Sign In As").
+        /// Request Flow: AuthenticationController.ConsumeLoginTransfer() -> AuthenticationService.ConsumeLoginTransferAsync() -> IAuthenticationRepository.
+        /// Validation Details: ConsumeLoginTransferDTOValidator ran before the action (the id must not be empty).
+        /// Business Logic: The transfer is consumed first (single use, two minutes, this portal only); the account must then exist, belong to this portal, be active and unlocked; the answer is the same as the sign-in (token, user, roles, menu). Every failure gives the same UnAuthorized answer, so nothing is revealed.
+        /// Repository Interaction: Calls IAuthenticationRepository.ConsumeLoginTransferAsync() and GetAccountByIdAsync().
+        /// Response Details: Success with a SignInResult; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The transfer id.</param>
+        /// <returns>ResultArgs with the session and the access token.</returns>
+        Task<ResultArgs> ConsumeLoginTransferAsync(ConsumeLoginTransferDTO input);
+
         #endregion POST Methods
     }
 }

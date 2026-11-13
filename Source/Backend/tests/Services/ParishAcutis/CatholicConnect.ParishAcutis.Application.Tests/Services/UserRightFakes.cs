@@ -11,6 +11,9 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
         /// <summary>Gets or sets the page answered by GetRightDioceseListAsync.</summary>
         public PagedResult<UserRightDioceseResult> Page { get; set; } = new();
 
+        /// <summary>Gets or sets the page answered by GetRightParishListAsync.</summary>
+        public PagedResult<UserRightParishResult> ParishPage { get; set; } = new();
+
         /// <summary>Gets or sets the read answered by GetRightsAsync.</summary>
         public UserRightsReadResult Read { get; set; } = new() { Result = (int)UserRightStatus.Done, RoleName = "Member Service" };
 
@@ -44,6 +47,16 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
             Calls++;
             ReceivedArgument = query;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Page);
+        }
+
+        /// <summary>Records the query and returns the configured parish page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured parish page.</returns>
+        public Task<PagedResult<UserRightParishResult>> GetRightParishListAsync(UserRightParishQueryDTO query)
+        {
+            Calls++;
+            ReceivedArgument = query;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(ParishPage);
         }
 
         /// <summary>Records the query and returns the configured read.</summary>

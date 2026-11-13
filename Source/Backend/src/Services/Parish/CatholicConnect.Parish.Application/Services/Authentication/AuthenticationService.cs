@@ -263,6 +263,54 @@ namespace CatholicConnect.Parish.Application.Services.Authentication
             return result;
         }
 
+        /// <summary>
+        /// Signs in with the one-time transfer an Acutis administrator made, as the administrator of a parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The auto-login page of the Parish portal, opened from the Acutis portal ("Sign In As").
+        /// Request Flow: AuthenticationController.ConsumeLoginTransfer() -> AuthenticationService.ConsumeLoginTransferAsync() -> IAuthenticationRepository.
+        /// Validation Details: ConsumeLoginTransferDTOValidator ran before the action (the id must not be empty).
+        /// Business Logic: The transfer is consumed first (single use, two minutes, this portal only); the account must then exist, belong to this portal, be active and unlocked, and signs in with its primary role; the answer is the same as the sign-in (token, user, roles, menu). Every failure gives the same UnAuthorized answer, so nothing is revealed.
+        /// Repository Interaction: Calls IAuthenticationRepository.ConsumeLoginTransferAsync() and GetAccountByIdAsync().
+        /// Response Details: Success with a SignInResult; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The transfer id.</param>
+        /// <returns>ResultArgs with the session and the access token.</returns>
+        public async Task<ResultArgs> ConsumeLoginTransferAsync(ConsumeLoginTransferDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                int userId = await repository.ConsumeLoginTransferAsync(input.TransferId);
+                var lookup = userId > 0 ? await repository.GetAccountByIdAsync(userId, (int)DefaultNumber.Zero) : new AccountLookupResult();
+                var account = lookup.Account;
+                if (account is null || !account.IsActive || account.IsLocked)
+                {
+                    AppLogger.LogWarning(logger, null, ParishLogMessages.LoginTransferRefused);
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var user = new AccountBaseResult { UserId = account.UserId, DioceseId = account.DioceseId, DioceseName = account.DioceseName, ParishId = account.ParishId, ParishName = account.ParishName, Email = account.Email, FirstName = account.FirstName, LastName = account.LastName, RoleId = account.RoleId, RoleName = account.RoleName };
+                    var token = tokenGenerator.CreateToken(user);
+                    AppLogger.LogInformation(logger, null, ParishLogMessages.LoginTransferSignedIn, user.UserId);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ParishMessages.SignedInSuccessfully;
+                    result.ResultData = new SignInResult { User = user, Roles = lookup.Roles, Menu = lookup.Menu, Token = token.Token, ExpiresAt = token.ExpiresAt };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.ConsumeLoginTransferFailed);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion POST Methods
     }
 }

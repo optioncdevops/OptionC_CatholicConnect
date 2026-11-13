@@ -133,7 +133,7 @@ namespace CatholicConnect.ParishAcutis.Application.Contracts.Parish
         /// Purpose: The delete action of the list.
         /// Request Flow: ParishController.DeleteParish() -> IParishService.DeleteParishAsync() -> IParishRepository.DeleteParishAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Answers the truth: Success when deleted, NotFound when there is no such parish, Conflict while it has mission parishes, a pastor or clergy, or other users.
+        /// Business Logic: Answers the truth: Success when deleted, NotFound when there is no such parish, Conflict while it has mission parishes, a pastor or clergy, families or members, or other users.
         /// Repository Interaction: Calls IParishRepository.DeleteParishAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError.
         /// </remarks>

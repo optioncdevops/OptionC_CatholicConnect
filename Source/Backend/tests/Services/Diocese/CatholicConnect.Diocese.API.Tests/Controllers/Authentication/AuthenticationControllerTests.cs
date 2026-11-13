@@ -2,7 +2,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Authentication
 {
     /// <summary>
     /// Tests for <see cref="AuthenticationController"/>: each action calls its service method once with the bound body, maps the status of
-    /// the ResultArgs to the HTTP answer, and only SignIn is anonymous.
+    /// the ResultArgs to the HTTP answer, and the sign-in and the sign-in-as actions are the only anonymous ones.
     /// </summary>
     public class AuthenticationControllerTests
     {
@@ -15,7 +15,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Authentication
         }
 
         [Fact]
-        public void SignIn_IsTheOnlyAnonymousPostAction()
+        public void SignIn_IsAnonymousAndTheSessionActionsAreNot()
         {
             Assert.Single(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(AuthenticationController), nameof(AuthenticationController.SignIn)));
             Assert.Empty(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(AuthenticationController), nameof(AuthenticationController.SwitchRole)));

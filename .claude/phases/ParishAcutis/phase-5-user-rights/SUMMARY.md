@@ -54,3 +54,7 @@ Anonymous rights editing (S-15); rights rows inserted without the diocese and wi
 ## Next phase
 
 Phase 6, Liturgy Calendar: backend in progress.
+
+## Update 2026-11-12
+
+The end-to-end script was stale after the owner decisions of scripts 050 and 051 (roles 36 to 40 became 1 to 5, Acutis users moved to `ParishAcutis.UserDetails`, passwords are `PasswordEncrypted`). It was fixed and re-run by the coordinator: **49 / 49** direct, no leftover (see `LOG.md` and `TEST.md` section 8). No product code changed.

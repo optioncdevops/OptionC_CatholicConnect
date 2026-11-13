@@ -90,3 +90,15 @@ Backend and database: **Tested** (build 0 / 0, 127 + 261 unit tests, 75 / 75 end
 ## Addendum 2026-11-10: frontend rework
 
 **Frontend rework (2026-11-10).** On the owner's instruction the frontend tests and the feature mock files created in this phase were deleted, and the module was rebuilt to `frontend-standards` F-1 to F-27 (feature layout with `types`, `validators`, `utils`, `services`, `hooks`, `routes/index.tsx`, `index.ts`; limits as validator constants; shared converters and hooks; stable ids; Cancel then Save; routes `/add-x`, `/edit-x` with the id in `location.state`; `//#region` blocks; title-only page header). Test counts, mock files and route names quoted above for the frontend are superseded; `npm run check` passes (zero warnings) in the app; the browser click-through is still open. See `.claude/phases/ParishAcutis/FRONTEND-REWORK-BRIEF.md` and `.claude/architecture/ParishAcutis/frontend/SKILL.md`.
+
+## 7. Re-run of `e2e-phase2.ps1` on the current model (2026-11-12)
+
+The script of the first runs was stale after the owner decisions of scripts 050 (passwords reversibly encrypted as `PasswordEncrypted`, no hash) and 051 (Acutis users and roles in `ParishAcutis.UserDetails` and `ParishAcutis.Role`, roles 1 to 5; the profile columns, so also the address that makes a state or country "in use", moved into `ParishAcutis.UserDetails`; the Acutis roles left `dbo.Role`) and 052 (`ParishAcutis.usp_SupportData_Manage` version 2). It was brought to the current model (stale expectations only; no product defect): see the LOG entry of 2026-11-12. One case changed meaning slightly: API-3.8 and API-3.9 used the Acutis role 36 as an example of a "role of another type", which no longer exists in `dbo.Role`; they now use ministry role 15 (type 3) through node 2 (the rule under test, a role of another type is refused with 422 and hidden with 404, is unchanged).
+
+| Item | Result |
+|---|---|
+| Script | `e2e-phase2.ps1`, direct on `http://localhost:5081/api/v1`, development database `optionccom_parish` |
+| Date | 2026-11-12 |
+| Result | **75 cases, 75 passed, 0 failed** (same ids and intent; the count equals SUMMARY.md) |
+| Cleanup | no leftover row (no `@e2e.catholicconnect.local` account, no "E2E" or "Seed" role, country or state; rights rows unchanged) |
+| Defects | none in the product (section 5 unchanged) |

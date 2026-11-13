@@ -4,9 +4,10 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
-import { useDioceseUsers } from '../hooks/useDioceses'
+import { loadAllDioceseUsers, useDioceseUsers } from '../hooks/useDioceses'
 import type { DioceseUser } from '../types/Diocese.types'
 import { DIOCESE_PATHS, dioceseIdFromState } from '../utils/dioceseUtils'
 
@@ -87,6 +88,7 @@ export default function DioceseUsersPage() {
         emptyTitle="No Users Found"
         emptyDescription="Try a different search."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        exportAll={{ load: () => loadAllDioceseUsers(id ?? 0, query), onError: (e) => { notify.failure(PAGE_TITLE, e) } }}
       />
     </Stack>
   )

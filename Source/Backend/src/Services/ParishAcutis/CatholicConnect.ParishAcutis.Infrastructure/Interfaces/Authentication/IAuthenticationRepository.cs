@@ -56,6 +56,20 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Authentication
         /// <returns>The access right value.</returns>
         Task<int> GetAccessRightAsync(int featureId);
 
+        /// <summary>
+        /// Reads the profile of the signed-in Acutis user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the profile page and find the photo of the signed-in user.
+        /// Request Flow: IAuthenticationService.GetProfileAsync() or GetMyPhotoAsync() -> IAuthenticationRepository.GetProfileAsync() -> SQL Server.
+        /// Validation Details: None; the user is the one in the token.
+        /// Business Logic: Passes UserContextData.UserId, never an identifier of the request, so a user can only read his own profile.
+        /// Repository Interaction: Runs StoredProcedure.AuthenticationGetProfile with @UserId through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The profile (null when the user does not exist or is deleted); the photo file name is read but never sent to the client.
+        /// </remarks>
+        /// <returns>The profile.</returns>
+        Task<UserProfileResult?> GetProfileAsync();
+
         #endregion GET Methods
 
         #region POST Methods

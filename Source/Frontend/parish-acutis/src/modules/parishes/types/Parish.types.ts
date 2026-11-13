@@ -9,6 +9,12 @@ export interface ParishListQuery extends PageQuery {
 }
 
 /** A row of the parish list (`Parish/GetParishes`): no administrator, password or file name is ever in a row. Dates are `yyyy-MM-ddT00:00:00`. */
+/** The answer of `Parish/CreateLoginTransfer`: the single-use transfer id and the address of the Parish portal that exchanges it for a session. */
+export interface LoginTransfer {
+  transferId: string
+  portalUrl: string
+}
+
 export interface ParishSummary {
   id: number
   dioceseId: number

@@ -49,6 +49,20 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers
             return Record(nameof(SignInAsync), input);
         }
 
+        /// <summary>Records GetProfileAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetProfileAsync()
+        {
+            return Record(nameof(GetProfileAsync));
+        }
+
+        /// <summary>Records GetMyPhotoAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMyPhotoAsync()
+        {
+            return Record(nameof(GetMyPhotoAsync));
+        }
+
         /// <summary>Records ChangePasswordAsync.</summary>
         /// <param name="input">The body.</param>
         /// <returns>The configured answer.</returns>

@@ -10,10 +10,11 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
 
         private readonly FakeAuthenticationRepository _repository = new() { AccountPassword = Password };
         private readonly FakeJwtTokenGenerator _tokens = new();
+        private readonly FakeFileHandlerService _files = new();
 
         private AuthenticationService Service(UserContextData? user = null)
         {
-            return new AuthenticationService(_repository, _tokens, user ?? TestUsers.SignedIn(), NullLogger<AuthenticationService>.Instance);
+            return new AuthenticationService(_repository, _tokens, _files, user ?? TestUsers.SignedIn(), NullLogger<AuthenticationService>.Instance);
         }
 
         private static AccountLookupResult Account(bool isActive = true, bool isLocked = false, int roleId = 1)
@@ -331,6 +332,148 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
             var result = await Service().ChangePasswordAsync(new ChangePasswordDTO { CurrentPassword = Password, NewPassword = "N3w!Password", ConfirmPassword = "N3w!Password" });
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        private static UserProfileResult Profile(string? photo = null)
+        {
+            return new UserProfileResult { FirstName = "First", LastName = "Last", Email = "user@example.org", RoleName = "Admin", CellPhone = "5551234567", PhotoFileName = photo };
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_ActiveAccount_ReturnsTheProfileOfTheSignedInUser()
+        {
+            _repository.Lookup = Account();
+            _repository.Profile = Profile();
+
+            var result = await Service().GetProfileAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Profile, result.ResultData);
+            Assert.Equal(1, _repository.ProfileCalls);
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_NoUser_ReturnsUnAuthorizedWithoutReadingTheProfile()
+        {
+            _repository.Profile = Profile();
+
+            var result = await Service(TestUsers.Anonymous()).GetProfileAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.ProfileCalls);
+        }
+
+        [Theory]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        public async Task GetProfileAsync_InactiveOrLockedAccount_ReturnsUnAuthorized(bool inactive, bool locked)
+        {
+            _repository.Lookup = Account(isActive: !inactive, isLocked: locked);
+            _repository.Profile = Profile();
+
+            var result = await Service().GetProfileAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.ProfileCalls);
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_NoProfileRow_ReturnsNotFound()
+        {
+            _repository.Lookup = Account();
+
+            var result = await Service().GetProfileAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Lookup = Account();
+            _repository.Throws = true;
+
+            var result = await Service().GetProfileAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public void UserProfileResult_Json_ShowsHasPhotoAndNeverTheFileName()
+        {
+            string json = System.Text.Json.JsonSerializer.Serialize(Profile("photo.png"));
+
+            Assert.Contains("\"HasPhoto\":true", json, StringComparison.Ordinal);
+            Assert.DoesNotContain("PhotoFileName", json, StringComparison.Ordinal);
+            Assert.DoesNotContain("photo.png", json, StringComparison.Ordinal);
+            Assert.DoesNotContain("assword", json, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("photo.png", "image/png")]
+        [InlineData("photo.jpg", "image/jpeg")]
+        public async Task GetMyPhotoAsync_PhotoStored_ReturnsTheFileWithItsContentType(string fileName, string contentType)
+        {
+            _repository.Lookup = Account();
+            _repository.Profile = Profile(fileName);
+            _files.Files[$"{UserFilePaths.PhotoFolder}/{fileName}"] = [1, 2, 3];
+
+            var result = await Service().GetMyPhotoAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var file = Assert.IsType<FileDownloadResult>(result.ResultData);
+            Assert.Equal(contentType, file.ContentType);
+            Assert.Equal(new byte[] { 1, 2, 3 }, file.Content);
+        }
+
+        [Fact]
+        public async Task GetMyPhotoAsync_NoPhoto_ReturnsNotFound()
+        {
+            _repository.Lookup = Account();
+            _repository.Profile = Profile();
+
+            var result = await Service().GetMyPhotoAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetMyPhotoAsync_FileRecordedButMissing_ReturnsNotFound()
+        {
+            _repository.Lookup = Account();
+            _repository.Profile = Profile("gone.png");
+
+            var result = await Service().GetMyPhotoAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetMyPhotoAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetMyPhotoAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.ProfileCalls);
+        }
+
+        [Fact]
+        public async Task GetMyPhotoAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Lookup = Account();
+            _repository.Throws = true;
+
+            var result = await Service().GetMyPhotoAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
     }
 }

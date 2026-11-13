@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
 import { userService } from '../services/userService'
-import type { UserCreateInput, UserUpdateInput } from '../types/User.types'
+import type { UserCreateInput, UserSummary, UserUpdateInput } from '../types/User.types'
 
 /** Query keys of the user module: one place, so a mutation invalidates exactly what it changed. */
 export const userKeys = {
@@ -50,3 +51,7 @@ export function useDeleteUser() {
     onSuccess: () => client.invalidateQueries({ queryKey: userKeys.all }),
   })
 }
+
+/** Every user that matches the current search and sort, for the export of the whole filtered list (all pages, 100 rows at a time). */
+export const loadAllUsers = (query: PageQuery): Promise<UserSummary[]> =>
+  fetchAllPages(async (pageNumber, pageSize) => (await userService.list({ ...query, pageNumber, pageSize })).data)

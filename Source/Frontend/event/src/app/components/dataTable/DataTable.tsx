@@ -24,8 +24,8 @@ import { Button } from '@app/components/ui/Button'
 import { EmptyState } from '@app/components/ui/EmptyState'
 import { Skeleton } from '@app/components/ui/Skeleton'
 import { DataTablePagination } from './DataTablePagination'
-import { columnTitle, downloadCsv, toCsv } from './exportCsv'
-import type { ServerSideConfig } from './types'
+import { columnTitle, downloadCsv, toCsv, toCsvFromItems } from './exportCsv'
+import type { ExportAllConfig, ServerSideConfig } from './types'
 
 export interface DataTableProps<T> {
   /**
@@ -58,6 +58,8 @@ export interface DataTableProps<T> {
   initialPageSize?: number
   /** Omit for client-side paging, sorting and search over `data`. */
   server?: ServerSideConfig
+  /** Server mode only: the export button then writes EVERY matching row (fetched through `load`), not only the page on screen. */
+  exportAll?: ExportAllConfig<T>
 }
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
@@ -71,13 +73,14 @@ const isInteractiveTarget = (target: EventTarget): boolean => target instanceof 
 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, columnMenu = true,
-  onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing to show', emptyDescription, emptyAction, initialPageSize = appConfig.defaultPageSize, server,
+  onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing to show', emptyDescription, emptyAction, initialPageSize = appConfig.defaultPageSize, server, exportAll,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
   const [globalFilter, setGlobalFilter] = useState('')
   const [visibility, setVisibility] = useState<VisibilityState>({})
   const [selection, setSelection] = useState<RowSelectionState>({})
+  const [exporting, setExporting] = useState(false)
   const [searchText, setSearchText] = useState(server?.state.search ?? '')
   const debouncedSearch = useDebounce(searchText, appConfig.searchDebounceMs)
 
@@ -154,7 +157,18 @@ export function DataTable<T>({
   const rows = table.getRowModel().rows
   const visibleColumnCount = table.getVisibleLeafColumns().length
 
-  const exportCsv = () => {
+  const exportCsv = async () => {
+    if (server && exportAll) {
+      setExporting(true)
+      try {
+        downloadCsv(toCsvFromItems(table.getVisibleLeafColumns(), await exportAll.load()), exportFileName ?? 'export')
+      } catch (error) {
+        exportAll.onError(error)
+      } finally {
+        setExporting(false)
+      }
+      return
+    }
     const exportRows = server ? table.getRowModel().rows : table.getSortedRowModel().rows
     downloadCsv(toCsv(table.getVisibleLeafColumns(), exportRows), exportFileName ?? 'export')
   }
@@ -181,7 +195,7 @@ export function DataTable<T>({
             {selectedRows.length > 0 && bulkActions?.(selectedRows)}
             {toolbarActions}
             {columnMenu && <ColumnMenu id={id} columns={table.getAllLeafColumns().filter((c) => c.getCanHide() && !c.columnDef.meta?.system)} />}
-            {exportFileName && <Button id={id ? `${id}Export` : undefined} variant="outline" size="sm" startIcon={<Download className="size-4" />} onClick={exportCsv} disabled={rows.length === 0}>Export CSV</Button>}
+            {exportFileName && <Button id={id ? `${id}Export` : undefined} variant="outline" size="sm" startIcon={<Download className="size-4" />} loading={exporting} onClick={() => { void exportCsv() }} disabled={rows.length === 0}>Export CSV</Button>}
           </div>
         </div>
       )}

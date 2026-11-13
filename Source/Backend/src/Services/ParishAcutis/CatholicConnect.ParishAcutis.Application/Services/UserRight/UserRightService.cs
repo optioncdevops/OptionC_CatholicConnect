@@ -123,18 +123,60 @@ namespace CatholicConnect.ParishAcutis.Application.Services.UserRight
                     {
                         UserRightStatus.Done => (ErrorCodes.Success, ErrorMessages.DataRetrievedSuccessfully),
                         UserRightStatus.InvalidDiocese => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.RightDioceseInvalid),
+                        UserRightStatus.InvalidParish => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.RightParishInvalid),
                         UserRightStatus.InvalidRole => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.RightRoleInvalid),
-                        UserRightStatus.InvalidFeature or UserRightStatus.InvalidAccess or UserRightStatus.OwnAccess or UserRightStatus.AdminFloor => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
+                        UserRightStatus.InvalidFeature or UserRightStatus.InvalidAccess or UserRightStatus.OwnAccess or UserRightStatus.AdminFloor or UserRightStatus.ParishAdminFloor => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                     };
                     result.ResultData = read.Result == (int)UserRightStatus.Done
-                        ? new UserRightsResult { PortalId = query.PortalId, RoleId = query.RoleId, RoleName = read.RoleName ?? string.Empty, DioceseId = query.PortalId == (int)UserRightPortal.Diocese ? query.DioceseId : null, DioceseName = read.DioceseName, Features = read.Features }
+                        ? new UserRightsResult { PortalId = query.PortalId, RoleId = query.RoleId, RoleName = read.RoleName ?? string.Empty, DioceseId = query.PortalId == (int)UserRightPortal.Diocese ? query.DioceseId : null, DioceseName = read.DioceseName, ParishId = query.PortalId == (int)UserRightPortal.Parish ? query.ParishId : null, ParishName = read.ParishName, Features = read.Features }
                         : null;
                 }
             }
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, ParishAcutisLogMessages.GetRightsFailed, query.RoleId, query.PortalId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns one page of the main parishes for the parish selector.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the searchable Parish select of the Parish portal.
+        /// Request Flow: UserRightController.GetRightParishes() -> UserRightService.GetRightParishListAsync() -> IUserRightRepository.GetRightParishListAsync().
+        /// Validation Details: UserRightParishQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Passes the paging, the search and the diocese filter on as given (the validator owns the limits).
+        /// Repository Interaction: Calls IUserRightRepository.GetRightParishListAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The paging, search and diocese values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetRightParishListAsync(UserRightParishQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetRightParishListAsync(query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishAcutisLogMessages.GetRightParishesFailed, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
@@ -179,10 +221,12 @@ namespace CatholicConnect.ParishAcutis.Application.Services.UserRight
                         UserRightStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         UserRightStatus.InvalidRole => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.RightRoleInvalid),
                         UserRightStatus.InvalidDiocese => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.RightDioceseInvalid),
+                        UserRightStatus.InvalidParish => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.RightParishInvalid),
                         UserRightStatus.InvalidFeature => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.RightFeatureInvalid),
                         UserRightStatus.InvalidAccess => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.RightAccessInvalid),
                         UserRightStatus.OwnAccess => (ErrorCodes.Conflict, ParishAcutisMessages.RightOwnAccess),
                         UserRightStatus.AdminFloor => (ErrorCodes.Conflict, ParishAcutisMessages.RightAdminFloor),
+                        UserRightStatus.ParishAdminFloor => (ErrorCodes.Conflict, ParishAcutisMessages.RightParishAdminFloor),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result == (int)UserRightStatus.Done ? saved.Changed : null;

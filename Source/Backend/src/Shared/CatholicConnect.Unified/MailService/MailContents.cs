@@ -76,6 +76,31 @@ namespace CatholicConnect.Unified.MailService
             return body.ToString();
         }
 
+        /// <summary>The subject of the forgot-password mail that carries the reset link.</summary>
+        public const string PasswordResetSubject = "Reset Your Catholic Connect Password";
+
+        /// <summary>
+        /// Builds the mail that carries the reset link of the "Forgot password" flow (the link holds a one-time token; the mail is the only place it is ever sent).
+        /// </summary>
+        /// <param name="firstName">First name of the recipient, or null.</param>
+        /// <param name="resetLink">The full address of the reset page with the token.</param>
+        /// <param name="expiryMinutes">Minutes the link stays valid.</param>
+        /// <returns>The HTML body.</returns>
+        public static string PasswordResetLink(string? firstName, string resetLink, int expiryMinutes)
+        {
+            ArgumentNullException.ThrowIfNull(resetLink);
+
+            var body = new StringBuilder();
+            body.Append("<h2>Reset your password</h2>");
+            body.Append("<p>Hello").Append(string.IsNullOrWhiteSpace(firstName) ? string.Empty : $" {HtmlEncode(firstName.Trim())}").Append(",</p>");
+            body.Append("<p>We received a request to reset the password of your Catholic Connect account. Use the link below to choose a new password.</p>");
+            body.Append("<p><a href=\"").Append(HtmlEncode(resetLink.Trim())).Append("\">Reset my password</a></p>");
+            body.Append("<p>The link expires in ").Append(expiryMinutes).Append(" minutes and can only be used once. Never share it with anyone.</p>");
+            body.Append("<p>If you did not ask to reset your password, you can ignore this email - your password has not changed.</p>");
+            body.Append("<p>- Catholic Connect</p>");
+            return body.ToString();
+        }
+
         private static string HtmlEncode(string? value)
         {
             return WebUtility.HtmlEncode(value ?? string.Empty);

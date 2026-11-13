@@ -118,6 +118,29 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Authentication
             return rows;
         }
 
+        /// <summary>
+        /// Consumes a sign-in-as transfer: marks it used and returns the account it signs in.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The auto-login page opened by an Acutis administrator.
+        /// Request Flow: IAuthenticationService.ConsumeLoginTransferAsync() -> IAuthenticationRepository.ConsumeLoginTransferAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The procedure consumes the transfer in one UPDATE, so it works once; a transfer made for another portal is not consumed.
+        /// Repository Interaction: Runs StoredProcedure.LoginTransferManage (dbo.usp_LoginTransfer_Manage, ActionId Three) with @TransferId and the Parish portal.
+        /// Response Details: The id of the account to sign in, or 0 when the transfer is unknown, used, expired or for another portal.
+        /// </remarks>
+        /// <param name="transferId">The id of the transfer.</param>
+        /// <returns>The id of the account, or 0.</returns>
+        public async Task<int> ConsumeLoginTransferAsync(Guid transferId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
+            parameters.Add(Params.Authentication.TransferId, transferId, DbType.Guid);
+            parameters.Add(Params.Authentication.TargetPortal, (byte)LoginTransferPortal.Parish, DbType.Byte);
+            int userId = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.LoginTransferManage, parameters, CommandType.StoredProcedure);
+            return userId;
+        }
+
         #endregion POST Methods
     }
 }

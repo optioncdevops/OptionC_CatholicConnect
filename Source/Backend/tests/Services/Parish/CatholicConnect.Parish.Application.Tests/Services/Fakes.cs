@@ -51,6 +51,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         public Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId)
         {
             RequestedRoleId = roleId;
+            RequestedUserId = userId;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Lookup);
         }
 
@@ -81,6 +82,24 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             }
 
             return Task.FromResult(matches ? 1 : 0);
+        }
+
+        /// <summary>Gets or sets the account id ConsumeLoginTransferAsync answers (0 = the transfer is unknown, used, expired or for another portal).</summary>
+        public int TransferUserId { get; set; }
+
+        /// <summary>Gets the transfer id of the last ConsumeLoginTransferAsync call.</summary>
+        public Guid? ConsumedTransferId { get; private set; }
+
+        /// <summary>Gets the user id of the last GetAccountByIdAsync call.</summary>
+        public int RequestedUserId { get; private set; }
+
+        /// <summary>Records the consumption of a transfer.</summary>
+        /// <param name="transferId">The transfer id.</param>
+        /// <returns>The configured account id.</returns>
+        public Task<int> ConsumeLoginTransferAsync(Guid transferId)
+        {
+            ConsumedTransferId = transferId;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(TransferUserId);
         }
     }
 

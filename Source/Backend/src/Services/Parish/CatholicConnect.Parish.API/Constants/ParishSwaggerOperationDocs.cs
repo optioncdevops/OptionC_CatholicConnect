@@ -43,6 +43,12 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of ChangePassword.</summary>
             public const string ChangePasswordDescription = "Changes the signed-in user's password after checking the current one.";
+
+            /// <summary>Summary of ConsumeLoginTransfer.</summary>
+            public const string ConsumeLoginTransferSummary = "Sign in with a transfer";
+
+            /// <summary>Description of ConsumeLoginTransfer.</summary>
+            public const string ConsumeLoginTransferDescription = "Signs in as the administrator of a parish with the one-time transfer an Acutis administrator made; the transfer works once, expires after two minutes and is only valid for this portal.";
         }
 
         /// <summary>
