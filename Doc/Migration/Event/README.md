@@ -1,0 +1,63 @@
+# Event and Donor migration (legacy EcoSystem MVC)
+
+One migration, two target services. Source: the legacy EcoSystem solution (`D:\Catholic soft\Backend\EcoSystem`: `ECOSystem` MVC web with `Areas/EMS` and `Areas/DonorManagement`, `ECOSystem.API` web API with `EMS_*` and `DMS_*` controllers, `ECOSystem.Framework`). Target: services `Event` (port 5085, `/event`, schema `Event`, app `event`) and `Donor` (port 5086, `/donor`, schema `Donor`, app `donor`), shared objects in `dbo`, scripts in `Source/Database/2.Script` (next free number: **080**), database `optionccom_parish`. Rules: `.claude/skills/legacy-migration/SKILL.md`. Plan and status: `.claude/phases/Event/PHASES.md` (Event phases 0 to 11) and `.claude/phases/Donor/PHASES.md` (Donor phases 0 to 8); each service numbers its phases from 0, and the dependencies between them are written in both files. The same decisions apply to both services, so `Doc/Migration/Donor/README.md` points here.
+
+## 1. Scope
+
+| Legacy area | Verdict |
+|---|---|
+| `EMS` area + `EMS_*` API (Event Management) | **In scope** -> service `Event` |
+| `DonorManagement` area + `DMS_*` API (Donor Management) | **In scope** -> service `Donor` |
+| `VMS` area + `VMS_*` API (Volunteer) | **Excluded completely** (owner instruction). Where an Event or Donor page reads volunteer data it is rebuilt on the Catholic Connect user (`dbo.UserDetails`) or dropped (decisions V1 to V4) |
+| `eForms`, `ParentAlerts` | Out of scope: school and communication product, no link to Event or Donor (analysis D-B.37, to be confirmed by the owner) |
+| `SuperAdmin` | Organisation, access-rights and default-survey setup shared by EMS, DMS and VMS: organisation management belongs to the Diocese/Parish services and is **not** rebuilt here; the default survey is rebuilt in Event phase 9 |
+| `Samples` | Demo only: dropped |
+
+## 2. Analysis (the legacy facts)
+
+| File | Covers | Items |
+|---|---|---|
+| `Event/Inventory/A_event_registration_orders.md` | events, tickets, discounts, registration, participant portal, orders, attendees, badges, invitations | E-A.1 to E-A.117 |
+| `Event/Inventory/B_event_support_modules.md` | speakers, sponsors, budget, checklist, contacts, event donations and in-kind, live stream, organisation profile, gallery, post-event survey, 10 support-data lookups, dashboard, layout and menu | E-B.1 to E-B.157 |
+| `Donor/Inventory/A_donor_donations_account.md` | sign-in, roles, donors, groups, import, donations, pledges, online giving, wishlist, subscription, rights | D-A.1 to D-A.48 |
+| `Donor/Inventory/B_donor_events_feedback_reports_and_shared.md` | donor-side events, feedback, surveys, reports, trees, shared infrastructure | D-B.1 to D-B.40 |
+
+362 items in all. `Event/MAPPING.md` (274 items) and `Donor/MAPPING.md` (88 items) map every one to a phase or to a reason it has none.
+
+**Facts that shape the design**
+- **No `.sql` exists in the legacy repository.** 35 + 33 `EMS` and 71 + 45 `Donor` procedures are known only by their callers. Business rules that live only in procedure bodies (ticket capacity, discount maths, donation status codes, recurrence generation, cheque states) are **re-specified** in each phase's `PHASE.md` from the calling code and the UI, recorded as a decision, and checked with the owner at the phase's close. Nothing is ported line by line (skill section 7).
+- **Donor "events" are the EMS events** (D-B.6): the legacy Donor event editor is dead (hard-coded ids, no view). Events have one owner, the Event service.
+- **Event donations and in-kind items share tables with the Donor donations** (E-B.53 to E-B.67 vs D-A.22 to D-A.28), so they are built together.
+- **Surveys exist twice** (EMS post-event survey, Donor survey) with the same shape and a defective answer encoding (option position): one survey engine in `dbo`, answers by option id.
+- Every legacy API trusts the ids the browser sends (organisation, event, user, created-by): the new code takes them from the token (`UserContextData`).
+
+## 3. Decisions (defaults; the owner confirms or changes them at the first phase that depends on one)
+
+| # | Decision | Default |
+|---|---|---|
+| EV1 | **Tenant** (legacy `OrgId`) | the **Parish**: `ParishId` in the token, as the Parish service does (`SessionField.ParishId`). A diocese-level view of events or donors is a later extension. *Owner question 1* |
+| EV2 | **Who signs in** | staff of the Event and Donor apps are `dbo.UserDetails` with a portal flag per service (the pattern of scripts 053 and 055), each service issues its own staff tokens (`JwtTokenGenerator` as Diocese and Parish). *Owner question 1* |
+| EV3 | **Participants and donors** (legacy participant JWT, donor role 3) | separate public identities: `Event.Participant` (sign-up with e-mail verification) and donors as `Donor.Donor` rows with their own sign-in, never the organiser token. The participant token carries a `Participant` role that no staff endpoint accepts |
+| EV4 | **Shared master data** | `dbo.Event` (id, parish, status, dates, venue, cover, flags) is common to Event and Donor (rule 0.25); everything else in the service schema. Countries and states reuse `dbo.Country` / `dbo.State` |
+| EV5 | **Support data (10 lookups)** | per parish with a seeded default set; one generic structure where the lookups are identical (id, name, active, sort), separate tables only where a lookup has extra columns |
+| EV6 | **Payment gateway (MattMoney)** | an integration: **deferred**. The payment model (booking, donation, status, recurrence, failure record) and a `IPaymentGateway` interface are built; the provider stays a stub until the owner supplies the gateway and its callback contract (signed, verified server-side). Until then a paid booking or online gift stays `Pending` and the manual (cash, cheque, in-hand) paths work. *Owner question 2* |
+| EV7 | **Zoom** | **link-only**: a meeting row stores the join link and time; the Zoom API (key and secret in the legacy code and browser) is not reproduced |
+| EV8 | **Mail** | stays off (`SMTPMailConfig:SendMailFlag = 0`); every mail point is built behind the shared mail service and logged as "would send" |
+| EV9 | **Volunteer coupling** | checklist assignment and contact directory use users of the parish (`dbo.UserDetails`) instead of volunteers; the volunteer availability check and merged volunteer contacts are dropped (V1 to V4 in the log) |
+| EV10 | **Passwords** | the owner's rule (2026-11-10) applies: AES-256 in SQL Server (`dbo.usp_Password_Encrypt`, `dbo.fn_PasswordMatches`), no password in any result, no password in a URL, no browser-side check, no universal or static-token bypass |
+| EV11 | **Reports, receipts, tax statements** | the 13 legacy reports are rebuilt with server paging and a real server export (XLSX through the shared BSoft.XlsxForge helper). Receipts and tax statements do not exist in the legacy code: deferred, the owner specifies them |
+| EV12 | **Files** | each service's `ApplicationFilePath:Doc_BasePath`, validated for type, size and name; the legacy `Attachment/...` files are not copied (start empty) |
+| EV13 | **Data** | legacy data is not copied (decision D3 of the other migrations); lookup lists are re-seeded in a script |
+| EV14 | **Dropped** | mock and prototype pages, stubs and dead actions, demo actions, `Samples`, the open error-log file reader, the session-writing helpers (see `MAPPING.md`, disposition `Dropped`) |
+
+**Confirmed by the owner on 2026-11-13:** EV1 and EV2 (the tenant is the parish, each service issues its own staff tokens) and EV6 (payment provider deferred, interface and stub built). The other defaults stand until the owner changes them.
+
+**Owner questions** (blocking only where stated; defaults apply meanwhile; questions 1 and 2 are answered, see above)
+1. Tenant and identity (EV1, EV2): is the organisation of an event or a donation a parish, a diocese, or both? This is needed before phase 0 is built.
+2. Payment (EV6): which gateway replaces MattMoney, and is online payment in scope for the first release? Needed before phases 5 and 11 are closed.
+3. Legacy database access: a read-only copy of the EcoSystem database would settle the unknown procedure rules (status codes, frequency ids, discount maths). Without it the re-specified rules are confirmed by the owner in each phase.
+4. Receipts and tax statements (EV11) and the "Revert last import" rule (D-A.18): confirm they are required.
+
+## 4. Process
+
+The phases of `.claude/phases/Event/PHASES.md` run in order. Each phase writes `PHASE.md` first (scope, design, checklist), keeps `LOG.md`, and closes with `TEST.md` (the coverage check of skill section 11 against the inventory items of the phase) and `SUMMARY.md`; the `MAPPING.md` states change with the code. A discovery that changes the plan is written to `PHASES.md` ("Plan changes") the same day.
