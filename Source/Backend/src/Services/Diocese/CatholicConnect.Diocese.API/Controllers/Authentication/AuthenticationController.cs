@@ -2,7 +2,7 @@ namespace CatholicConnect.Diocese.API.Controllers.Authentication
 {
     /// <summary>
     /// API controller for the sign-in of diocese users in the Diocese microservice: access token, session, role switch and password change.
-    /// Every action needs a valid token except SignIn, which must be reachable before sign-in.
+    /// Every action needs a valid token except SignIn and ConsumeLoginTransfer, which must be reachable before sign-in.
     /// Service Responsibility:
     /// - IAuthenticationService checks passwords and roles, issues tokens and returns ResultArgs.
     /// </summary>
@@ -117,6 +117,32 @@ namespace CatholicConnect.Diocese.API.Controllers.Authentication
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDTO input)
         {
             return ApiResultArgs(await service.ChangePasswordAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Signs in with the one-time transfer an Acutis administrator made. Anonymous on purpose: it is an action that issues the token.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The auto-login page of the Diocese portal, opened from the Acutis portal ("Sign In As").
+        /// Request Flow: Client API POST -> AuthenticationController.ConsumeLoginTransfer() -> IAuthenticationService.ConsumeLoginTransferAsync() -> Database.
+        /// Validation Details: ConsumeLoginTransferDTOValidator runs before the action.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IAuthenticationService.ConsumeLoginTransferAsync().
+        /// Response Details: Standard ResultArgs holding a SignInResult with status 200, or 400, 401, 500.
+        /// </remarks>
+        /// <param name="input">The transfer id.</param>
+        /// <returns>The session and the access token.</returns>
+        /// <response code="200">Signed in as the administrator.</response>
+        /// <response code="400">The body is invalid.</response>
+        /// <response code="401">The transfer is unknown, used, expired or for another portal, or the account cannot sign in.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [AllowAnonymous]
+        [HttpPost]
+        [ActionName(ApiActionName.Diocese.ConsumeLoginTransfer)]
+        [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Authentication.ConsumeLoginTransferSummary, Description = DioceseSwaggerOperationDocs.Authentication.ConsumeLoginTransferDescription)]
+        public async Task<IActionResult> ConsumeLoginTransfer([FromBody] ConsumeLoginTransferDTO input)
+        {
+            return ApiResultArgs(await service.ConsumeLoginTransferAsync(input), APIHttpType.HttpPost);
         }
 
         #endregion POST Methods

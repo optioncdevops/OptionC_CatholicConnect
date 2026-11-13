@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { usePageTitle } from '@app/hooks/usePageTitle'
 import { toPascalCase } from '@app/utilities/valueConvert'
 
 export interface Crumb {
@@ -20,6 +21,7 @@ export interface PageHeaderProps {
 
 /** The page title with the actions on the right of the same row; breadcrumbs sit above it and the description below. */
 export function PageHeader({ id, title, description, breadcrumbs, actions }: PageHeaderProps) {
+  usePageTitle(title)
   return (
     <div className="space-y-1">
       {breadcrumbs && breadcrumbs.length > 0 && (

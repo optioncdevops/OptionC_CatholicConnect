@@ -48,4 +48,15 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.Authentication
         /// </summary>
         public string ConfirmPassword { get; set; } = string.Empty;
     }
+
+    /// <summary>
+    /// The body of AuthenticationController.ConsumeLoginTransfer: the one-time transfer an Acutis administrator made to sign in as the administrator of a diocese.
+    /// </summary>
+    public class ConsumeLoginTransferDTO
+    {
+        /// <summary>
+        /// Gets or sets the id of the transfer (dbo.LoginTransfer.Id), a random one-time value that works once and expires after two minutes.
+        /// </summary>
+        public Guid TransferId { get; set; }
+    }
 }

@@ -9,7 +9,7 @@ import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { idToText } from '@app/utilities/valueConvert'
-import { useDeleteUser, useUserList } from '../hooks/useUsers'
+import { loadAllUsers, useDeleteUser, useUserList } from '../hooks/useUsers'
 import type { UserSummary } from '../types/User.types'
 import { USER_PATHS, userFullName } from '../utils/userUtils'
 
@@ -97,6 +97,7 @@ export default function UserListPage() {
         emptyTitle="No Users Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first user.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        exportAll={{ load: () => loadAllUsers(query), onError: (e) => { notify.failure(PAGE_TITLE, e) } }}
       />
       <ConfirmDialog
         id="dlgDeleteUser"

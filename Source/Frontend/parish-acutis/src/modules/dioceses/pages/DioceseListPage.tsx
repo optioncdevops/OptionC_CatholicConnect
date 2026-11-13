@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
+import { LogIn, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
@@ -9,9 +9,10 @@ import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
-import { useDeleteDiocese, useDioceseList } from '../hooks/useDioceses'
+import { openInNewTab } from '@app/utilities/openInNewTab'
+import { loadAllDioceses, useCreateDioceseLoginTransfer, useDeleteDiocese, useDioceseList } from '../hooks/useDioceses'
 import type { DioceseSummary } from '../types/Diocese.types'
-import { DIOCESE_PATHS, dioceseAddress } from '../utils/dioceseUtils'
+import { DIOCESE_PATHS, dioceseAddress, toAutoLoginUrl } from '../utils/dioceseUtils'
 
 const PAGE_TITLE = 'Diocese Details'
 
@@ -24,6 +25,7 @@ export default function DioceseListPage() {
   const navigate = useNavigate()
   const access = useFeatureAccess(DIOCESE_PATHS.list)
   const remove = useDeleteDiocese()
+  const signIn = useCreateDioceseLoginTransfer()
   //#endregion
 
   //#region States
@@ -43,6 +45,15 @@ export default function DioceseListPage() {
   //#endregion
 
   //#region Handlers
+  /** Sign in as the administrator of the diocese: the API makes a single-use transfer and the Diocese portal opens in a new tab (no toast: the tab is the feedback). */
+  const createTransfer = signIn.mutate
+  const handleSignIn = useCallback((id: number) => {
+    createTransfer(id, {
+      onSuccess: (result) => { openInNewTab(toAutoLoginUrl(result.data)) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e) },
+    })
+  }, [createTransfer])
+
   const handleConfirmDelete = () => {
     if (deleteId === null) return
     remove.mutate(deleteId, {
@@ -71,11 +82,14 @@ export default function DioceseListPage() {
     actionsColumn<DioceseSummary>((diocese) => [
       { key: 'edit', id: 'menuItemEditDiocese', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(DIOCESE_PATHS.edit, { state: { id: diocese.id } }) } },
       { key: 'users', id: 'menuItemUsersDiocese', label: 'Users', icon: <Icon as={Users} />, onSelect: () => { void navigate(DIOCESE_PATHS.users, { state: { id: diocese.id } }) } },
+      ...(access.canWrite && !diocese.isClosed
+        ? [{ key: 'signIn', id: 'menuItemSignInDiocese', label: 'Sign In', icon: <Icon as={LogIn} />, onSelect: () => { handleSignIn(diocese.id) } }]
+        : []),
       ...(access.canWrite
         ? [{ key: 'delete', id: 'menuItemDeleteDiocese', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: diocese.inUse, onSelect: () => { setDeleteId(diocese.id) } }]
         : []),
     ]),
-  ], [navigate, access.canWrite])
+  ], [navigate, access.canWrite, handleSignIn])
   //#endregion
 
   //#region Render
@@ -100,6 +114,7 @@ export default function DioceseListPage() {
         emptyTitle="No Dioceses Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first diocese.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        exportAll={{ load: () => loadAllDioceses(query), onError: (e) => { notify.failure(PAGE_TITLE, e) } }}
       />
       <ConfirmDialog
         id="dlgDeleteDiocese"

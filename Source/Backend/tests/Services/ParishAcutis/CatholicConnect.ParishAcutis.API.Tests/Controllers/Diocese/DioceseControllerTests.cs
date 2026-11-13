@@ -7,10 +7,43 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.Diocese
     public class DioceseControllerTests
     {
         private readonly FakeDioceseService _service = new();
+        private readonly FakeLoginTransferService _transfers = new();
 
         private DioceseController Controller()
         {
-            return new DioceseController(_service) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+            return new DioceseController(_service, _transfers) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+        }
+
+        [Fact]
+        public void CreateLoginTransfer_IsAPostWithTheCatalogNameAndAnIdFromTheQuery()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(DioceseController), nameof(DioceseController.CreateLoginTransfer)));
+            Assert.Equal(ApiActionName.ParishAcutis.CreateLoginTransfer, Assert.Single(ActionResults.AttributesOf<ActionNameAttribute>(typeof(DioceseController), nameof(DioceseController.CreateLoginTransfer))).Name);
+            Assert.NotNull(typeof(DioceseController).GetMethod(nameof(DioceseController.CreateLoginTransfer))!.GetParameters().Single().GetCustomAttribute<FromQueryAttribute>());
+        }
+
+        [Fact]
+        public async Task CreateLoginTransfer_ServiceSucceeds_ReturnsOkAndAsksForTheDiocesePortalWithTheId()
+        {
+            var result = await Controller().CreateLoginTransfer(12);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ILoginTransferService.CreateTransferAsync)], _transfers.Calls);
+            Assert.Equal(LoginTransferPortal.Diocese, _transfers.LastPortal);
+            Assert.Equal(12, _transfers.LastTargetId);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task CreateLoginTransfer_ServiceRefuses_ReturnsTheMatchingStatus(int code, int http)
+        {
+            _transfers.Answer = new ResultArgs { StatusCode = code, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().CreateLoginTransfer(12);
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
         }
 
         [Fact]

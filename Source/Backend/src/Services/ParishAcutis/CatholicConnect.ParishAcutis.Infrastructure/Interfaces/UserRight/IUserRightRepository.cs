@@ -16,11 +16,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.UserRight
         /// Purpose: Fill the Role select of the screen.
         /// Request Flow: IUserRightService.GetRightRoleListAsync() -> IUserRightRepository.GetRightRoleListAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: The Acutis portal lists the Acutis roles; the Diocese portal lists the global roles of the diocese role types plus those the diocese added.
+        /// Business Logic: The Acutis portal lists the Acutis roles; the Diocese portal lists the global roles of the diocese role types plus those the diocese added; the Parish portal lists the global roles plus those the parish added.
         /// Repository Interaction: Runs StoredProcedure.UserRightManage with ActionId DefaultNumber.One (roles of a portal) through IDapperHandler.QueryAsync.
         /// Response Details: The roles by name.
         /// </remarks>
-        /// <param name="query">The portal and, for the Diocese portal, the diocese.</param>
+        /// <param name="query">The portal and, for the Diocese and Parish portals, the diocese or the parish.</param>
         /// <returns>The roles.</returns>
         Task<List<UserRightOptionResult>> GetRightRoleListAsync(UserRightPortalDTO query);
 
@@ -40,17 +40,32 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.UserRight
         Task<PagedResult<UserRightDioceseResult>> GetRightDioceseListAsync(UserRightDioceseQueryDTO query);
 
         /// <summary>
+        /// Reads one page of the main parishes for the parish selector.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the searchable Parish select of the Parish portal.
+        /// Request Flow: IUserRightService.GetRightParishListAsync() -> IUserRightRepository.GetRightParishListAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: Passes the paging, the search and the diocese filter as given; the page and the total count are read in one round trip.
+        /// Repository Interaction: Runs StoredProcedure.UserRightManage with ActionId DefaultNumber.Five (parishes) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of UserRightParishResult.
+        /// </remarks>
+        /// <param name="query">The paging, search and diocese values.</param>
+        /// <returns>The page and the total count.</returns>
+        Task<PagedResult<UserRightParishResult>> GetRightParishListAsync(UserRightParishQueryDTO query);
+
+        /// <summary>
         /// Reads the feature tree of a portal with the effective access of one role.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the feature tree of the screen.
         /// Request Flow: IUserRightService.GetRightsAsync() -> IUserRightRepository.GetRightsAsync() -> SQL Server.
         /// Validation Details: None; the scope DTO was validated before the action ran.
-        /// Business Logic: A feature with no stored right has the access 0 (Deny); the outcome says whether the role and the diocese are valid for the portal.
+        /// Business Logic: A feature with no stored right has the access 0 (Deny); the outcome says whether the role, the diocese and the parish are valid for the portal.
         /// Repository Interaction: Runs StoredProcedure.UserRightManage with ActionId DefaultNumber.Two (get the rights) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The outcome, the names and the features.
         /// </remarks>
-        /// <param name="query">The portal, the diocese and the role.</param>
+        /// <param name="query">The portal, the diocese or parish and the role.</param>
         /// <returns>The header and the features.</returns>
         Task<UserRightsReadResult> GetRightsAsync(UserRightScopeDTO query);
 

@@ -1,12 +1,31 @@
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Parish, ParishAdminGender, ParishCreateInput, ParishFormValues, ParishInput, ParishUpdateInput } from '../types/Parish.types'
+import type { LoginTransfer, Parish, ParishAdminGender, ParishCreateInput, ParishFormValues, ParishInput, ParishUpdateInput } from '../types/Parish.types'
 import { PARISH_UNITED_STATES_COUNTRY_ID } from '../validators/Parish.validator'
 
 /** The two genders of the administrator, as the radio group lists them (the value is the API's 0 / 1). */
 export const PARISH_GENDER_OPTIONS = [{ value: '0', label: 'Male' }, { value: '1', label: 'Female' }]
 
 /** The id a screen received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
+/** The path of the auto-login page of the Parish portal, used when the API sends only the address of the portal. */
+const AUTO_LOGIN_PATH = '/auto-login'
+
+/**
+ * The address the new tab opens: the portal address of the API with the transfer id in the query string (`?transferId=`). An address that is only the
+ * portal root gets the `/auto-login` page of the Parish portal; an address with a path is used as it is. An address that is not a URL is returned unchanged
+ * (the shared `openInNewTab` then refuses it).
+ */
+export const toAutoLoginUrl = (transfer: LoginTransfer): string => {
+  try {
+    const url = new URL(transfer.portalUrl)
+    if (url.pathname === '/') url.pathname = AUTO_LOGIN_PATH
+    url.searchParams.set('transferId', transfer.transferId)
+    return url.href
+  } catch {
+    return transfer.portalUrl
+  }
+}
+
 export const parishIdFromState = (state: unknown): number | undefined => {
   if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
   return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined

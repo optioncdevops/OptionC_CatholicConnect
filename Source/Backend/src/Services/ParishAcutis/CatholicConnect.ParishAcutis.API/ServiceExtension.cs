@@ -23,9 +23,12 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<IDioceseRepository, DioceseRepository>();
             services.AddScoped<ILiturgyReadingRepository, LiturgyReadingRepository>();
+            services.AddScoped<ILiturgyReadingImportRepository, LiturgyReadingImportRepository>();
+            services.AddScoped<ILoginTransferRepository, LoginTransferRepository>();
             services.AddScoped<ILookupRepository, LookupRepository>();
             services.AddScoped<IParishRepository, ParishRepository>();
             services.AddScoped<IParishAcutisRepository, ParishAcutisRepository>();
+            services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
             services.AddScoped<ISupportDataRepository, SupportDataRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IUserRightRepository, UserRightRepository>();
@@ -34,9 +37,12 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IDioceseService, DioceseService>();
             services.AddScoped<ILiturgyReadingService, LiturgyReadingService>();
+            services.AddScoped<ILiturgyReadingImportService, LiturgyReadingImportService>();
+            services.AddScoped<ILoginTransferService, LoginTransferService>();
             services.AddScoped<ILookupService, LookupService>();
             services.AddScoped<IParishService, ParishService>();
             services.AddScoped<IParishAcutisService, ParishAcutisService>();
+            services.AddScoped<IPasswordResetService, PasswordResetService>();
             services.AddScoped<ISupportDataService, SupportDataService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IUserRightService, UserRightService>();
@@ -57,8 +63,15 @@ namespace CatholicConnect.ParishAcutis.API
             // Mail (SMTPMailConfig)
             services.AddMailServiceSetup(configuration);
 
+            // Forgot / reset password: the address of the reset page (PasswordReset:ResetUrl); sign in as: the auto-login pages of the portals (LoginTransfer)
+            services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
+            services.Configure<LoginTransferSetting>(configuration.GetSection(LoginTransferSetting.SectionName));
+
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);
+
+            // Excel templates and uploads (BSoft.XlsxForge, in memory: no file is stored)
+            services.AddExcelWorkbookSetup();
 
             return services;
         }

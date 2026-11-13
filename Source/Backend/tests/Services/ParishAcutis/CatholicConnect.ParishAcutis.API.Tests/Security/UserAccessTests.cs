@@ -22,6 +22,13 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
             throw new NotSupportedException();
         }
 
+        /// <summary>Not used by the access check.</summary>
+        /// <returns>Nothing: this fake does not support the call.</returns>
+        public Task<UserProfileResult?> GetProfileAsync()
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Answers the configured access right.</summary>
         /// <param name="featureId">The feature asked for.</param>
         /// <returns>The access right.</returns>
@@ -62,7 +69,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
             var http = new DefaultHttpContext();
             http.Request.Method = method.GetCustomAttributes(true).Any(attribute => attribute is HttpGetAttribute) ? HttpMethods.Get : method.GetCustomAttributes(true).Any(attribute => attribute is HttpPutAttribute) ? HttpMethods.Put : method.GetCustomAttributes(true).Any(attribute => attribute is HttpDeleteAttribute) ? HttpMethods.Delete : HttpMethods.Post;
             var context = new ActionExecutingContext(new ActionContext(http, new RouteData(), new ActionDescriptor { EndpointMetadata = metadata }), [], new Dictionary<string, object?>(), new object());
-            var service = new AuthenticationService(new FakeAccessRepository(accessRight), new FakeTokenGenerator(), new UserContextData { UserId = userId, RoleId = 37 }, Microsoft.Extensions.Logging.Abstractions.NullLogger<AuthenticationService>.Instance);
+            var service = new AuthenticationService(new FakeAccessRepository(accessRight), new FakeTokenGenerator(), new UnusedFileHandlerService(), new UserContextData { UserId = userId, RoleId = 37 }, Microsoft.Extensions.Logging.Abstractions.NullLogger<AuthenticationService>.Instance);
             bool ran = false;
 
             await new FeatureAccessFilter(service).OnActionExecutionAsync(context, () =>

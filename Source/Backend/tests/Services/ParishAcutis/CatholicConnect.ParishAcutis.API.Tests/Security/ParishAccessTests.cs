@@ -24,6 +24,13 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
             throw new NotSupportedException();
         }
 
+        /// <summary>Not used by the access check.</summary>
+        /// <returns>Nothing: this fake does not support the call.</returns>
+        public Task<UserProfileResult?> GetProfileAsync()
+        {
+            throw new NotSupportedException();
+        }
+
         /// <summary>Records the feature and answers the configured access right.</summary>
         /// <param name="featureId">The feature asked for.</param>
         /// <returns>The access right.</returns>
@@ -50,7 +57,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
     public class ParishAccessTests
     {
         private static readonly string[] _readActions = [nameof(ParishController.GetParishes), nameof(ParishController.GetParish), nameof(ParishController.GetParishOptions), nameof(ParishController.GetParishUsers), nameof(ParishController.GetLogo)];
-        private static readonly string[] _writeActions = [nameof(ParishController.SaveParish), nameof(ParishController.UpdateParish), nameof(ParishController.DeleteParish)];
+        private static readonly string[] _writeActions = [nameof(ParishController.SaveParish), nameof(ParishController.UpdateParish), nameof(ParishController.DeleteParish), nameof(ParishController.CreateLoginTransfer)];
 
         /// <summary>Gets every read action of the ParishController.</summary>
         public static TheoryData<string> ReadActions { get; } = [.. _readActions];
@@ -67,7 +74,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
             http.Request.Method = method.GetCustomAttributes(true).Any(attribute => attribute is HttpGetAttribute) ? HttpMethods.Get : method.GetCustomAttributes(true).Any(attribute => attribute is HttpPutAttribute) ? HttpMethods.Put : method.GetCustomAttributes(true).Any(attribute => attribute is HttpDeleteAttribute) ? HttpMethods.Delete : HttpMethods.Post;
             var context = new ActionExecutingContext(new ActionContext(http, new RouteData(), new ActionDescriptor { EndpointMetadata = metadata }), [], new Dictionary<string, object?>(), new object());
             var repository = new FakeFeatureRecordingRepository(accessRight);
-            var service = new AuthenticationService(repository, new FakeTokenGenerator(), new UserContextData { UserId = userId, RoleId = 37 }, Microsoft.Extensions.Logging.Abstractions.NullLogger<AuthenticationService>.Instance);
+            var service = new AuthenticationService(repository, new FakeTokenGenerator(), new UnusedFileHandlerService(), new UserContextData { UserId = userId, RoleId = 37 }, Microsoft.Extensions.Logging.Abstractions.NullLogger<AuthenticationService>.Instance);
             bool ran = false;
 
             await new FeatureAccessFilter(service).OnActionExecutionAsync(context, () =>

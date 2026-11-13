@@ -273,6 +273,20 @@ namespace CatholicConnect.Core.Tests
         }
 
         [Fact]
+        public void ApiFileResultArgs_SuccessWithFileName_ReturnsTheFileWithItsDownloadName()
+        {
+            var controller = new TestController { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+            byte[] content = [1, 2, 3];
+            var result = new ResultArgs { StatusCode = ErrorCodes.Success, ResultData = new FileDownloadResult { Content = content, ContentType = "application/octet-stream", FileName = "Template.xlsx" } };
+
+            var action = controller.ApiFileResultArgs(result);
+
+            var file = Assert.IsType<FileContentResult>(action);
+            Assert.Equal(content, file.FileContents);
+            Assert.Equal("Template.xlsx", file.FileDownloadName);
+        }
+
+        [Fact]
         public void ApiFileResultArgs_NotFound_ReturnsTheEnvelopeWithStatus404()
         {
             var controller = new TestController { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };

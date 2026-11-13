@@ -30,6 +30,9 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @DioceseId, @UserId, @RoleId, @FeatureId.</summary>
         public const string ModuleRightGetAccess = "Diocese.usp_ModuleRight_GetAccess";
 
+        /// <summary>Consumes a sign-in-as transfer made by an Acutis administrator (dbo.usp_LoginTransfer_Manage ActionId 3; script 076, shared by the Acutis, Diocese and Parish APIs).</summary>
+        public const string LoginTransferManage = "dbo.usp_LoginTransfer_Manage";
+
         /// <summary>The diocese row. Parameters: @DioceseId.</summary>
         public const string DioceseGetProfile = "Diocese.usp_Diocese_GetProfile";
 

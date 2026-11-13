@@ -21,6 +21,8 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.UserRight
         [InlineData(1, 9)]
         [InlineData(2, null)]
         [InlineData(2, 9)]
+        [InlineData(3, null)]
+        [InlineData(3, 9)]
         public void Portal_ValidPortal_IsValid(int portal, int? diocese)
         {
             Assert.True(new UserRightPortalDTOValidator().Validate(new UserRightPortalDTO { PortalId = portal, DioceseId = diocese }).IsValid);
@@ -28,7 +30,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.UserRight
 
         [Theory]
         [InlineData(0)]
-        [InlineData(3)]
+        [InlineData(4)]
         [InlineData(-1)]
         public void Portal_OutOfRange_FailsWithPortalInvalid(int portal)
         {
@@ -45,6 +47,57 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.UserRight
             var result = new UserRightPortalDTOValidator().Validate(new UserRightPortalDTO { PortalId = 2, DioceseId = diocese });
 
             Assert.Equal([ParishAcutisMessages.RightDioceseValueInvalid], result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-2)]
+        public void Portal_ParishGivenButNotPositive_FailsWithParishInvalid(int parish)
+        {
+            var result = new UserRightPortalDTOValidator().Validate(new UserRightPortalDTO { PortalId = 3, ParishId = parish });
+
+            Assert.Equal([ParishAcutisMessages.RightParishValueInvalid], result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
+        public void Scope_ParishPortalWithParish_IsValid()
+        {
+            Assert.True(new UserRightScopeDTOValidator().Validate(new UserRightScopeDTO { PortalId = 3, RoleId = 7, ParishId = 4 }).IsValid);
+        }
+
+        [Fact]
+        public void Scope_ParishPortalWithoutParish_FailsWithParishRequired()
+        {
+            var result = new UserRightScopeDTOValidator().Validate(new UserRightScopeDTO { PortalId = 3, RoleId = 7 });
+
+            Assert.Equal([ParishAcutisMessages.RightParishRequired], result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
+        public void Scope_AcutisPortalIgnoresTheParish_IsValid()
+        {
+            Assert.True(new UserRightScopeDTOValidator().Validate(new UserRightScopeDTO { PortalId = 1, RoleId = 2, ParishId = 4 }).IsValid);
+        }
+
+        [Fact]
+        public void ParishQuery_PagingAndDioceseValid_IsValid()
+        {
+            Assert.True(new UserRightParishQueryDTOValidator().Validate(new UserRightParishQueryDTO { PageNumber = 1, PageSize = 10, Search = "Sa", DioceseId = 3 }).IsValid);
+            Assert.True(new UserRightParishQueryDTOValidator().Validate(new UserRightParishQueryDTO()).IsValid);
+        }
+
+        [Fact]
+        public void ParishQuery_DioceseNotPositive_FailsWithDioceseInvalid()
+        {
+            var result = new UserRightParishQueryDTOValidator().Validate(new UserRightParishQueryDTO { DioceseId = 0 });
+
+            Assert.Equal([ParishAcutisMessages.RightDioceseValueInvalid], result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
+        public void ParishQuery_PageSizeOverTheLimit_Fails()
+        {
+            Assert.False(new UserRightParishQueryDTOValidator().Validate(new UserRightParishQueryDTO { PageSize = 101 }).IsValid);
         }
 
         [Fact]

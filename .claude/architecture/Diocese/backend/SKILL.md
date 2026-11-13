@@ -51,7 +51,7 @@ The Diocese Portal migration (`Doc/Migration/DiocesePortal`) is under way: phase
 
 ## 4. Endpoints
 
-All through the gateway at `/diocese/api/v1/{Controller}/{Action}`; ids in the query string. Every controller is `[Authorize]`; only `SignIn` is anonymous.
+All through the gateway at `/diocese/api/v1/{Controller}/{Action}`; ids in the query string. Every controller is `[Authorize]`; only `SignIn` and `ConsumeLoginTransfer` are anonymous.
 
 | Controller | Action | Verb | Request | Response (`ResultData`) | Procedure / ActionId | Right | Tests |
 |---|---|---|---|---|---|---|---|
@@ -59,6 +59,7 @@ All through the gateway at `/diocese/api/v1/{Controller}/{Action}`; ids in the q
 | Authentication | `SwitchRole` | POST | `SwitchRoleDTO` (roleId) | `SignInResult` for the new role (403 when the role is not held) | `Diocese.usp_Authentication_GetUser` | signed in | controller, validator, service |
 | Authentication | `GetSession` | GET | - | `SessionResult` (user, roles, menu) | `Diocese.usp_Authentication_GetUser` | signed in | controller, service |
 | Authentication | `ChangePassword` | POST | `ChangePasswordDTO` (current, new, confirm) | - (422 when the current password is wrong) | `Diocese.usp_Authentication_GetUser`, `Diocese.usp_Authentication_ChangePassword` | signed in | controller, validator, service |
+| Authentication | `ConsumeLoginTransfer` (anonymous, phase 9 of the Acutis migration) | POST | `ConsumeLoginTransferDTO` (transferId, a guid) | `SignInResult` exactly as SignIn (token, administrator of the diocese, roles, menu) or 401 "Unauthorized Access." for every failure (unknown, used, expired, made for the Parish portal, account that cannot sign in) | `dbo.usp_LoginTransfer_Manage` ActionId 3 (single use, portal 2; the row stays as the audit trail), then `Diocese.usp_Authentication_GetUser` with the primary role | none (the transfer is the proof; made by an Acutis Read/Write user) | `ConsumeLoginTransferServiceTests`, `ConsumeLoginTransferControllerTests`, `ConsumeLoginTransferValidatorTests`, Acutis e2e-phase9 HTTP-4.x |
 | Diocese | `GetDiocese` | GET | - | `DioceseResult` | `Diocese.usp_Diocese_GetProfile` | feature 8 read | controller, service |
 | Diocese | `GetDioceseOptions` | GET | - | `DioceseOptionsResult` (bishops, priests, countries, states) | `Diocese.usp_Diocese_GetOptions` | feature 8 read | controller, service |
 | Diocese | `UpdateDiocese` | PUT | `DioceseDTO` | - (409 another diocese has this name, 422 invalid person or state) | `Diocese.usp_Diocese_UpdateProfile` | feature 8 write | controller, validator, service |

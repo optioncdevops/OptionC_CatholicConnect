@@ -64,6 +64,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         {
             return Record(nameof(ChangePasswordAsync), input);
         }
+
+        /// <summary>Records a call of ConsumeLoginTransferAsync.</summary>
+        /// <param name="input">The transfer id body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ConsumeLoginTransferAsync(ConsumeLoginTransferDTO input)
+        {
+            return Record(nameof(ConsumeLoginTransferAsync), input);
+        }
     }
 
     /// <summary>

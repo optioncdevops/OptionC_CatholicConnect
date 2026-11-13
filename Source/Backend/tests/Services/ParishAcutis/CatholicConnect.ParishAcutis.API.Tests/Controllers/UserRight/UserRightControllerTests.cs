@@ -25,6 +25,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.UserRight
         {
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(UserRightController), nameof(UserRightController.GetRightRoles)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(UserRightController), nameof(UserRightController.GetRightDioceses)));
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(UserRightController), nameof(UserRightController.GetRightParishes)));
             Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(UserRightController), nameof(UserRightController.GetRights)));
             Assert.Single(ActionResults.AttributesOf<HttpPutAttribute>(typeof(UserRightController), nameof(UserRightController.SaveRights)));
         }
@@ -32,7 +33,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.UserRight
         [Fact]
         public void Actions_DoNotAcceptAnAuditOrUserValueFromTheRequest()
         {
-            foreach (var type in new[] { typeof(UserRightPortalDTO), typeof(UserRightScopeDTO), typeof(UserRightItemDTO), typeof(UserRightDTO), typeof(UserRightDioceseQueryDTO) })
+            foreach (var type in new[] { typeof(UserRightPortalDTO), typeof(UserRightScopeDTO), typeof(UserRightItemDTO), typeof(UserRightDTO), typeof(UserRightDioceseQueryDTO), typeof(UserRightParishQueryDTO) })
             {
                 string[] names = [.. type.GetProperties().Select(property => property.Name)];
 
@@ -75,6 +76,39 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.UserRight
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IUserRightService.GetRightDioceseListAsync)], _service.Calls);
             Assert.Same(query, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task GetRightParishes_ServiceSucceeds_ReturnsOkAndPassesTheQuery()
+        {
+            var query = new UserRightParishQueryDTO { PageNumber = 2, PageSize = 5, Search = "St", DioceseId = 3 };
+
+            var result = await Controller().GetRightParishes(query);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IUserRightService.GetRightParishListAsync)], _service.Calls);
+            Assert.Same(query, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task GetRightRoles_ParishPortal_PassesTheParishToTheService()
+        {
+            var query = new UserRightPortalDTO { PortalId = 3, ParishId = 11 };
+
+            var result = await Controller().GetRightRoles(query);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Same(query, _service.LastArgument);
+        }
+
+        [Fact]
+        public async Task SaveRights_ParishPortalAdminFloor_Returns409()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = ParishAcutisMessages.RightParishAdminFloor };
+
+            var result = await Controller().SaveRights(new UserRightDTO { PortalId = 3, ParishId = 11, RoleId = 1 });
+
+            Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
         }
 
         [Fact]

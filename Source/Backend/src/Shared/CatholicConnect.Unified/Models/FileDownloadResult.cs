@@ -15,5 +15,10 @@ namespace CatholicConnect.Unified.Models
         /// Gets or sets the media type the file is served with, for example image/png.
         /// </summary>
         public string ContentType { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the download file name sent in Content-Disposition (for example a generated template); empty for a file the browser shows inline, such as an image.
+        /// </summary>
+        public string FileName { get; set; } = string.Empty;
     }
 }

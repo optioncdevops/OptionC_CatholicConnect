@@ -11,7 +11,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Diocese
     [FeatureAccess(ParishAcutisFeature.Diocese)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.ParishAcutis)]
     [SwaggerTag(ParishAcutisSwaggerOperationDocs.Diocese.ControllerDescription)]
-    public class DioceseController(IDioceseService service): BaseController
+    public class DioceseController(IDioceseService service, ILoginTransferService loginTransferService): BaseController
     {
         #region GET Methods
 
@@ -168,6 +168,32 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Diocese
         public async Task<IActionResult> SaveDiocese([FromForm] DioceseDTO input)
         {
             return ApiResultArgs(await service.AddDioceseAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Creates the one-time transfer that signs the Acutis administrator in as the administrator of a diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Sign In action of the diocese grid.
+        /// Request Flow: Client API POST -> DioceseController.CreateLoginTransfer() -> ILoginTransferService.CreateTransferAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on the feature (a Read Only role is refused).
+        /// Business Logic: None at the controller level; delegates to the service layer. The creator is the signed-in user, never a value of the request.
+        /// Service Interaction: Calls ILoginTransferService.CreateTransferAsync().
+        /// Response Details: Standard ResultArgs holding a LoginTransferCreatedResult (transferId, portalUrl) with status 200, or 401, 403, 404, 409, 500.
+        /// </remarks>
+        /// <param name="id">The diocese identifier.</param>
+        /// <returns>The transfer.</returns>
+        /// <response code="200">The transfer was created; open portalUrl with ?transferId= and transferId within two minutes.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">No such diocese.</response>
+        /// <response code="409">The diocese is closed, has no administrator account, or the administrator cannot sign in.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.ParishAcutis.CreateLoginTransfer)]
+        [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.Diocese.CreateLoginTransferSummary, Description = ParishAcutisSwaggerOperationDocs.Diocese.CreateLoginTransferDescription)]
+        public async Task<IActionResult> CreateLoginTransfer([FromQuery] int id)
+        {
+            return ApiResultArgs(await loginTransferService.CreateTransferAsync(LoginTransferPortal.Diocese, id), APIHttpType.HttpPost);
         }
 
         #endregion POST Methods

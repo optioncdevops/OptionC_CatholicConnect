@@ -4,14 +4,14 @@
 # Prerequisites: the ParishAcutis API is running (direct: dotnet run --project Source/Backend/src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http --no-build;
 # behind the gateway: the same project with --launch-profile https plus the gateway, then ACUTIS_API_BASE=http://localhost:5080/parish-acutis/api/v1),
 # scripts 019 to 036 and 040 and 041 are applied. No account or password of the system is needed: the script creates its own temporary fictional accounts (e-mail ending
-# @e2e.catholicconnect.local, a random password made in the script, the PBKDF2 hash made like NewHash in e2e-phase0.ps1) and its own temporary readings (title starting with "E2E6",
+# @e2e.catholicconnect.local, a random password made in the script, stored through dbo.usp_Password_Encrypt as PasswordEncrypted, script 050) and its own temporary readings (title starting with "E2E6",
 # dates in 1901 and 2095 to 2099), and removes everything it created in the finally block. Secrets are never written in this file: the database comes from the environment of the shell
 # that runs it.
 #   $env:SQLCMDSERVER, $env:SQLCMDDBNAME, and for a SQL login $env:SQLCMDUSER, $env:SQLCMDPASSWORD (without them sqlcmd uses the Windows account)
 # Optional: $env:ACUTIS_API_BASE (default http://localhost:5081/api/v1).
 #
-# What it touches besides its own rows, and puts back in the finally block: the rights rows of roles 37 to 40 of the Acutis portal (a snapshot is taken first; the rights of role 38
-# (Read/Write) and role 39 (Read Only) on the Liturgy Calendar (feature 9) that the access cases need are added for the run, marked CreatedBy = -99999). The last block (DB-1) inserts
+# What it touches besides its own rows, and puts back in the finally block: the rights rows of roles 2 to 5 of the Acutis portal (a snapshot is taken first; the rights of role 3
+# (Read/Write) and role 4 (Read Only) on the Liturgy Calendar (feature 9) that the access cases need are added for the run, marked CreatedBy = -99999). The last block (DB-1) inserts
 # 100,000 readings inside a transaction, times every call of the procedure and rolls the transaction back.
 # The answers to the deliberately malformed bodies (API-3.11, API-3.13) are not collected for the leak check API-7.2: the framework (CatholicConnect.Core) puts the .NET type name of a body
 # that does not parse into its 400 answer (defect of shared code, reported in the phase 6 TEST.md section 5).
@@ -71,14 +71,6 @@ function Sql([string]$Query) { & sqlcmd -C -I -b -h -1 -W -Q "SET NOCOUNT ON; $Q
 function SqlValue([string]$Query) { return ((Sql $Query) | Select-Object -First 1) }
 function Column([string]$Query) { return @(Sql $Query | Where-Object { $_ -ne '' }) }
 
-function NewHash([string]$Plain) {
-    $salt = New-Object byte[] 16
-    [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($salt)
-    $p = New-Object Security.Cryptography.Rfc2898DeriveBytes($Plain, $salt, 600000, [Security.Cryptography.HashAlgorithmName]::SHA256)
-    $h = $p.GetBytes(32)
-    return ('v1.600000.{0}.{1}' -f [Convert]::ToBase64String($salt), [Convert]::ToBase64String($h))
-}
-
 function IsTitleCase([string]$Message) {
     if (-not $Message -or -not $Message.EndsWith('.')) { return $false }
     foreach ($word in ($Message.TrimEnd('.') -split ' ')) {
@@ -99,19 +91,17 @@ function Field($Response, [string]$Name) { return @($Response.Json.errors | Wher
 
 $suffix = '@e2e.catholicconnect.local'
 $tempPassword = 'E2e#Temp' + [Guid]::NewGuid().ToString('N').Substring(0, 8) + 'a1'
-$tempHash = NewHash $tempPassword
 $messages = New-Object System.Collections.Generic.List[string]
 $baseline = @()
 
 function Cleanup() {
-    Sql "DELETE FROM ParishAcutis.LiturgyReading WHERE LiturgyTitle LIKE N'E2E6%' OR CreatedBy IN (SELECT Id FROM dbo.UserDetails WHERE Email LIKE N'%$suffix') OR UpdatedBy IN (SELECT Id FROM dbo.UserDetails WHERE Email LIKE N'%$suffix');
-         DELETE FROM dbo.UserRole WHERE UserId IN (SELECT Id FROM dbo.UserDetails WHERE Email LIKE N'%$suffix');
-         DELETE FROM dbo.UserDetails WHERE Email LIKE N'%$suffix';" | Out-Null
+    Sql "DELETE FROM ParishAcutis.LiturgyReading WHERE LiturgyTitle LIKE N'E2E6%' OR CreatedBy IN (SELECT Id FROM ParishAcutis.UserDetails WHERE Email LIKE N'%$suffix') OR UpdatedBy IN (SELECT Id FROM ParishAcutis.UserDetails WHERE Email LIKE N'%$suffix');
+         DELETE FROM ParishAcutis.UserDetails WHERE Email LIKE N'%$suffix';" | Out-Null
 }
 
 function RestoreAcutisRights() {
     $ids = if ($baseline.Count -gt 0) { (($baseline | ForEach-Object { ($_ -split '\|')[0] }) -join ',') } else { '-1' }
-    Sql "DELETE FROM ParishAcutis.ModuleRight WHERE RoleId IN (37, 38, 39, 40) AND Id NOT IN ($ids);" | Out-Null
+    Sql "DELETE FROM ParishAcutis.ModuleRight WHERE RoleId IN (2, 3, 4, 5) AND Id NOT IN ($ids);" | Out-Null
     foreach ($line in $baseline) {
         $p = $line -split '\|'
         Sql "UPDATE ParishAcutis.ModuleRight SET AccessRight = $($p[2]) WHERE Id = $($p[0]) AND AccessRight <> $($p[2]);" | Out-Null
@@ -121,22 +111,24 @@ function RestoreAcutisRights() {
 try {
     Cleanup
     Sql 'DELETE FROM ParishAcutis.ModuleRight WHERE CreatedBy = -99999;' | Out-Null
-    $baseline = @(Column "SELECT CAST(Id AS varchar(10)) + '|' + CAST(FeatureId AS varchar(10)) + '|' + CAST(AccessRight AS varchar(3)) FROM ParishAcutis.ModuleRight WHERE RoleId IN (37, 38, 39, 40) ORDER BY Id")
-    $adminRows0 = SqlValue "SELECT CAST(COUNT(*) AS varchar(10)) + '/' + CAST(ISNULL(SUM(AccessRight * FeatureId), 0) AS varchar(20)) FROM ParishAcutis.ModuleRight WHERE RoleId = 36"
+    $baseline = @(Column "SELECT CAST(Id AS varchar(10)) + '|' + CAST(FeatureId AS varchar(10)) + '|' + CAST(AccessRight AS varchar(3)) FROM ParishAcutis.ModuleRight WHERE RoleId IN (2, 3, 4, 5) ORDER BY Id")
+    $adminRows0 = SqlValue "SELECT CAST(COUNT(*) AS varchar(10)) + '/' + CAST(ISNULL(SUM(AccessRight * FeatureId), 0) AS varchar(20)) FROM ParishAcutis.ModuleRight WHERE RoleId = 1"
     $readingsBefore = [int](SqlValue 'SELECT COUNT(*) FROM ParishAcutis.LiturgyReading')
-    # Rights for the access cases: role 38 Read/Write and role 39 Read Only on the Liturgy Calendar (feature 9); role 36 (seeded, Read/Write) and role 40 (none) complete the set.
-    Sql "INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight, CreatedBy) SELECT v.RoleId, 9, v.AccessRight, -99999 FROM (VALUES (38, 1), (39, 2)) AS v (RoleId, AccessRight) WHERE NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight m WHERE m.RoleId = v.RoleId AND m.FeatureId = 9);" | Out-Null
-    Sql "INSERT INTO dbo.UserDetails (Email, PasswordHash, FirstName, LastName, PrimaryRoleId, HasAcutisPortalAccess) VALUES
-         (N'e2e-admin$suffix', '$tempHash', N'Admin', N'A', 36, 1), (N'e2e-readwrite$suffix', '$tempHash', N'Read', N'Write', 38, 1),
-         (N'e2e-readonly$suffix', '$tempHash', N'Read', N'Only', 39, 1), (N'e2e-noright$suffix', '$tempHash', N'No', N'Right', 40, 1);" | Out-Null
+    # Rights for the access cases: role 3 Read/Write and role 4 Read Only on the Liturgy Calendar (feature 9); role 1 (Acutis Admin, seeded Read/Write) and role 5 (none) complete the set.
+    Sql "INSERT INTO ParishAcutis.ModuleRight (RoleId, FeatureId, AccessRight, CreatedBy) SELECT v.RoleId, 9, v.AccessRight, -99999 FROM (VALUES (3, 1), (4, 2)) AS v (RoleId, AccessRight) WHERE NOT EXISTS (SELECT 1 FROM ParishAcutis.ModuleRight m WHERE m.RoleId = v.RoleId AND m.FeatureId = 9);" | Out-Null
+    # The password is stored reversibly encrypted (script 050: PasswordEncrypted, no hash): dbo.usp_Password_Encrypt makes the value.
+    Sql "DECLARE @pw varbinary(512); EXEC dbo.usp_Password_Encrypt @Password = N'$tempPassword', @PasswordEncrypted = @pw OUTPUT;
+         INSERT INTO ParishAcutis.UserDetails (Email, PasswordEncrypted, FirstName, LastName, RoleId, IsActive, IsLocked) VALUES
+         (N'e2e-admin$suffix', @pw, N'Admin', N'A', 1, 1, 0), (N'e2e-readwrite$suffix', @pw, N'Read', N'Write', 3, 1, 0),
+         (N'e2e-readonly$suffix', @pw, N'Read', N'Only', 4, 1, 0), (N'e2e-noright$suffix', @pw, N'No', N'Right', 5, 1, 0);" | Out-Null
 
     function SignIn([string]$Email) { $s = Call 'POST' 'Authentication/SignIn' @{ email = $Email; password = $tempPassword }; return $s.Json.resultData.token }
     $tokA = SignIn "e2e-admin$suffix"
     $tokRW = SignIn "e2e-readwrite$suffix"
     $tokRO = SignIn "e2e-readonly$suffix"
     $tokNo = SignIn "e2e-noright$suffix"
-    $idA = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-admin$suffix'")
-    $idRW = [int](SqlValue "SELECT Id FROM dbo.UserDetails WHERE Email = N'e2e-readwrite$suffix'")
+    $idA = [int](SqlValue "SELECT Id FROM ParishAcutis.UserDetails WHERE Email = N'e2e-admin$suffix'")
+    $idRW = [int](SqlValue "SELECT Id FROM ParishAcutis.UserDetails WHERE Email = N'e2e-readwrite$suffix'")
     Check 'SETUP' 'Four temporary accounts signed in (Acutis Admin, Read/Write and Read Only on the Liturgy Calendar, no right)' ($tokA -and $tokRW -and $tokRO -and $tokNo -and $idA -gt 0 -and $idRW -gt 0) ''
 
     # ===================== Access (API-5) =====================
@@ -163,7 +155,7 @@ try {
     $stillThere = Call 'GET' "LiturgyReading/GetReading?id=$seedRoId" $null $tokA
     Check 'API-5.4' 'Read Only can read all three read actions (200) but SaveReading, UpdateReading and DeleteReading answer 403 and change nothing' (@($ro | Where-Object { $_.Status -ne 200 }).Count -eq 0 -and @($roW | Where-Object { $_.Status -ne 403 }).Count -eq 0 -and $stillThere.Json.resultData.liturgyTitle -eq 'E2E6 Read Only Target' -and [int](SqlValue "SELECT COUNT(*) FROM ParishAcutis.LiturgyReading WHERE LiturgyTitle = N'E2E6 Read Only Write' OR (LiturgyTitle LIKE N'E2E6%' AND IsDeleted = 1)") -eq 0) "read=$(($ro | ForEach-Object { $_.Status }) -join ' ') write=$(($roW | ForEach-Object { $_.Status }) -join ' ')"
     $rwCreate = Call 'POST' 'LiturgyReading/SaveReading' (Reading '2095-01-12' 'E2E6 Read Write Created') $tokRW
-    Check 'API-5.5' 'Read/Write (role 38) and the Acutis Admin (role 36) can both add a reading (201)' ($rwCreate.Status -eq 201 -and $seedRO.Status -eq 201) "rw=$($rwCreate.Status) admin=$($seedRO.Status)"
+    Check 'API-5.5' 'Read/Write (role 3) and the Acutis Admin (role 1) can both add a reading (201)' ($rwCreate.Status -eq 201 -and $seedRO.Status -eq 201) "rw=$($rwCreate.Status) admin=$($seedRO.Status)"
     [void](Call 'DELETE' "LiturgyReading/DeleteReading?id=$seedRoId" $null $tokA)
 
     # ===================== Create, get, update, delete (API-1) =====================
@@ -467,9 +459,9 @@ finally {
 
 # What the run must leave behind: nothing of the test (checked after the cleanup, outside the try so a failure of the cleanup is a failed case).
 $leftReadings = [int](SqlValue "SELECT COUNT(*) FROM ParishAcutis.LiturgyReading WHERE LiturgyTitle LIKE N'E2E6%'")
-$leftAccounts = [int](SqlValue "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE N'%$suffix'")
+$leftAccounts = [int](SqlValue "SELECT COUNT(*) FROM ParishAcutis.UserDetails WHERE Email LIKE N'%$suffix'")
 $leftRights = [int](SqlValue 'SELECT COUNT(*) FROM ParishAcutis.ModuleRight WHERE CreatedBy = -99999')
-$adminRows1 = SqlValue "SELECT CAST(COUNT(*) AS varchar(10)) + '/' + CAST(ISNULL(SUM(AccessRight * FeatureId), 0) AS varchar(20)) FROM ParishAcutis.ModuleRight WHERE RoleId = 36"
+$adminRows1 = SqlValue "SELECT CAST(COUNT(*) AS varchar(10)) + '/' + CAST(ISNULL(SUM(AccessRight * FeatureId), 0) AS varchar(20)) FROM ParishAcutis.ModuleRight WHERE RoleId = 1"
 Check 'CLEAN' 'After the run no temporary reading, account or right is left, and the rights of the Acutis Admin role are as they were' ($leftReadings -eq 0 -and $leftAccounts -eq 0 -and $leftRights -eq 0 -and $adminRows1 -eq $adminRows0 -and [int](SqlValue 'SELECT COUNT(*) FROM ParishAcutis.LiturgyReading') -eq $readingsBefore) "readings=$leftReadings accounts=$leftAccounts rights=$leftRights admin=$adminRows0->$adminRows1"
 
 $failed = @($results | Where-Object { -not $_.Ok }).Count

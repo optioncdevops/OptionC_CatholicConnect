@@ -56,6 +56,11 @@ export function addMonths(date: Date, count: number): Date {
   return first
 }
 
+/** The first day of the month of `now` (the month a calendar page opens on); `now` is for tests. */
+export function currentMonth(now: Date = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth(), 1)
+}
+
 /** "November 2026". */
 export function monthTitle(date: Date): string {
   return `${MONTH_NAMES[date.getMonth()] ?? ''} ${String(date.getFullYear())}`

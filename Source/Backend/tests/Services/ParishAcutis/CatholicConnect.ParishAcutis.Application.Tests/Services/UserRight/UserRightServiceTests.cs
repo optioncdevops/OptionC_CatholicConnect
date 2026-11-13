@@ -93,6 +93,104 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.UserRight
         }
 
         [Fact]
+        public async Task GetRightParishListAsync_Page_ReturnsSuccessWithThePage()
+        {
+            _repository.ParishPage = new PagedResult<UserRightParishResult> { Items = [new UserRightParishResult { Id = 4, Code = "P/1", Name = "Saint Mary", DioceseName = "Alpha" }], TotalCount = 1 };
+            var query = new UserRightParishQueryDTO { PageNumber = 2, PageSize = 5, Search = "Sa", DioceseId = 2 };
+
+            var result = await Service().GetRightParishListAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.ParishPage, result.ResultData);
+            Assert.Same(query, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task GetRightParishListAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetRightParishListAsync(new UserRightParishQueryDTO());
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetRightParishListAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetRightParishListAsync(new UserRightParishQueryDTO());
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetRightsAsync_ParishRole_ReturnsTheParishAndItsName()
+        {
+            _repository.Read = new UserRightsReadResult { Result = 1, RoleName = "Staff", ParishName = "Saint Mary" };
+
+            var result = await Service().GetRightsAsync(new UserRightScopeDTO { PortalId = 3, RoleId = 7, ParishId = 12 });
+
+            var tree = Assert.IsType<UserRightsResult>(result.ResultData);
+            Assert.Equal(3, tree.PortalId);
+            Assert.Equal(12, tree.ParishId);
+            Assert.Equal("Saint Mary", tree.ParishName);
+            Assert.Null(tree.DioceseId);
+            Assert.Equal("Staff", tree.RoleName);
+        }
+
+        [Fact]
+        public async Task GetRightsAsync_ParishNotValid_ReturnsUnprocessableEntity()
+        {
+            _repository.Read = new UserRightsReadResult { Result = (int)UserRightStatus.InvalidParish };
+
+            var result = await Service().GetRightsAsync(new UserRightScopeDTO { PortalId = 3, RoleId = 7, ParishId = 99 });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.RightParishInvalid, result.StatusMessage);
+            Assert.Equal("The Selected Parish Is Not Valid.", result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task SaveRightsAsync_ParishNotValid_ReturnsUnprocessableEntity()
+        {
+            _repository.Outcome = Outcome(UserRightStatus.InvalidParish);
+
+            var result = await Service().SaveRightsAsync(new UserRightDTO { PortalId = (int)UserRightPortal.Parish, ParishId = 99, RoleId = 7, Rights = [new UserRightItemDTO { FeatureId = 16, AccessRight = 1 }] });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.RightParishInvalid, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task SaveRightsAsync_ParishAdminWouldBeLowered_ReturnsConflict()
+        {
+            _repository.Outcome = Outcome(UserRightStatus.ParishAdminFloor);
+
+            var result = await Service().SaveRightsAsync(new UserRightDTO { PortalId = (int)UserRightPortal.Parish, ParishId = 12, RoleId = 1, Rights = [new UserRightItemDTO { FeatureId = 16, AccessRight = 2 }] });
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(ParishAcutisMessages.RightParishAdminFloor, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task SaveRightsAsync_ParishDone_PassesTheParishToTheRepository()
+        {
+            var input = new UserRightDTO { PortalId = (int)UserRightPortal.Parish, ParishId = 12, RoleId = 7, Rights = [new UserRightItemDTO { FeatureId = 16, AccessRight = 1 }] };
+
+            var result = await Service().SaveRightsAsync(input);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Same(input, _repository.ReceivedArgument);
+        }
+
+        [Fact]
         public async Task GetRightsAsync_AcutisRole_ReturnsTheTreeWithoutADiocese()
         {
             _repository.Read = new UserRightsReadResult { Result = 1, RoleName = "Member Service", Features = [new UserRightFeatureResult { FeatureId = 5, Title = "User Details", Kind = 1, CanGrant = true, AccessRight = 2 }] };
@@ -317,7 +415,8 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.UserRight
                 ParishAcutisMessages.RightRoleInvalid, ParishAcutisMessages.RightDioceseInvalid, ParishAcutisMessages.RightFeatureInvalid, ParishAcutisMessages.RightAccessInvalid,
                 ParishAcutisMessages.RightOwnAccess, ParishAcutisMessages.RightAdminFloor, ParishAcutisMessages.RightPortalInvalid, ParishAcutisMessages.RightDioceseValueInvalid,
                 ParishAcutisMessages.RightDioceseRequired, ParishAcutisMessages.RightFeatureRequired, ParishAcutisMessages.RightsRequired, ParishAcutisMessages.RightsTooMany,
-                ParishAcutisMessages.RightsDuplicate, ParishAcutisMessages.RightsItemMissing, ParishAcutisMessages.NewPasswordSameAsCurrent
+                ParishAcutisMessages.RightsDuplicate, ParishAcutisMessages.RightsItemMissing, ParishAcutisMessages.NewPasswordSameAsCurrent,
+                ParishAcutisMessages.RightParishValueInvalid, ParishAcutisMessages.RightParishRequired, ParishAcutisMessages.RightParishInvalid, ParishAcutisMessages.RightParishAdminFloor
             ];
 
             foreach (string message in messages)

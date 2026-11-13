@@ -1,0 +1,5 @@
+export { passwordResetRoutes } from './routes'
+export * from './types/PasswordReset.types'
+export * from './services/passwordResetService'
+export * from './utils/passwordResetUtils'
+export * from './validators/PasswordReset.validator'

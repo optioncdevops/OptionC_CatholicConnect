@@ -13,7 +13,7 @@ The Acutis administrators can administer parishes across all dioceses. The list 
 | Scripts | 3 | `033_dbo_Parish_AcutisAdmin.sql` (`IsMemberRegistrationEnabled`, narrow list indexes `IX_Parish_AcutisList*`, `IX_UserAccount_ParishUsers`), `034_ParishAcutis_Parish.sql` (`usp_Parish_Manage`, ActionId 1 to 8), `035_Diocese_DioceseProfile_NameConflict.sql` (`Diocese.usp_Diocese_UpdateProfile` v2) |
 | Endpoints | 8 | `Parish/GetParishes, GetParish, GetParishOptions, GetParishUsers, GetLogo, SaveParish, UpdateParish, DeleteParish` |
 | Backend tests | ParishAcutis API 564 (was 403), Application 242 (was 182), Diocese API 126 (was 125), Diocese Application 135 (was 132) | all pass (agent-reported; the coordinator's independent run is the next phase agent's step 0) |
-| End-to-end | 58 cases | **58 / 58 direct and 58 / 58 through the gateway on the development database** (run by the coordinator on 2026-11-10 after the scripts were applied there; no leftover rows) |
+| End-to-end | 60 cases | **60 / 60 direct on the development database** (the figure was 58 / 58, run by the coordinator on 2026-11-10 after the scripts were applied there; the two cases API-3.11 and API-3.12 of the addendum 2026-11-10 made it 60; re-run 2026-11-12 on the current model: 60 / 60 direct; no leftover rows) |
 | Frontend | `parishService` (+ test), mock, module `parishes` (list, form, users), 78 new tests | `npm run check`: 322 tests in 29 files (coordinator-verified) |
 
 ## Commands and results
@@ -23,7 +23,7 @@ The Acutis administrators can administer parishes across all dioceses. The list 
 | scripts 033 to 035 on `optionccom_parish`, `sqlcmd -C -I -b`, twice each | exit 0 (coordinator; the agent had first built them on a local SQL Server copy because the development server was unreachable at that time) |
 | `dotnet build CatholicConnect.slnx --no-incremental` | 0 errors, 0 warnings (agent-reported) |
 | `dotnet test CatholicConnect.slnx` | zero failures (agent-reported counts above) |
-| `e2e-phase4.ps1` | 58 / 58 direct and through the gateway on the development database (coordinator) |
+| `e2e-phase4.ps1` | 60 / 60 direct on the development database (2026-11-12, after the script was brought to the model of scripts 050 and 051; it was 58 / 58 before the two cases of the 2026-11-10 addendum) |
 | plan check on 100,000 parishes / 100,000 users of a parish (rolled back) | every call 1 to 84 ms; the sort by diocese name reads the whole narrow index (about 80 ms) |
 | `npm run check` (parish-acutis) | pass: 322 tests in 29 files (coordinator) |
 

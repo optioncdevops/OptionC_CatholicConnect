@@ -288,6 +288,12 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The new password of a password change, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
             public const string NewPassword = "@NewPassword";
+
+            /// <summary>The id of a sign-in-as transfer (dbo.LoginTransfer.Id).</summary>
+            public const string TransferId = "@TransferId";
+
+            /// <summary>The portal that consumes the transfer (a LoginTransferPortal value); a transfer made for another portal is neither consumed nor burned.</summary>
+            public const string TargetPortal = "@TargetPortal";
         }
 
         /// <summary>

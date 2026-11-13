@@ -1,6 +1,6 @@
 import { idToText, emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import { isoDatePart } from '@app/utilities/dateFormat'
-import type { Diocese, DioceseAdminGender, DioceseCreateInput, DioceseFormValues, DioceseInput, DioceseSummary, DioceseUpdateInput } from '../types/Diocese.types'
+import type { Diocese, DioceseAdminGender, LoginTransfer, DioceseCreateInput, DioceseFormValues, DioceseInput, DioceseSummary, DioceseUpdateInput } from '../types/Diocese.types'
 
 /** The routes of the diocese screens (rule F-22): the list, the add and edit form (the id travels in `location.state`) and the users of one diocese. */
 export const DIOCESE_PATHS = Object.freeze({
@@ -18,6 +18,25 @@ export const dioceseIdFromState = (state: unknown): number | undefined => {
   if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
   const { id } = state
   return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : undefined
+}
+
+/** The path of the auto-login page of the Diocese portal, used when the API sends only the address of the portal. */
+const AUTO_LOGIN_PATH = '/auto-login'
+
+/**
+ * The address the new tab opens: the portal address of the API with the transfer id in the query string (`?transferId=`). An address that is only the
+ * portal root gets the `/auto-login` page of the Diocese portal; an address with a path is used as it is. An address that is not a URL is returned unchanged
+ * (the shared `openInNewTab` then refuses it).
+ */
+export const toAutoLoginUrl = (transfer: LoginTransfer): string => {
+  try {
+    const url = new URL(transfer.portalUrl)
+    if (url.pathname === '/') url.pathname = AUTO_LOGIN_PATH
+    url.searchParams.set('transferId', transfer.transferId)
+    return url.href
+  } catch {
+    return transfer.portalUrl
+  }
 }
 
 /** The address of a list row on one line: line 1, line 2 and city, without the empty parts. */

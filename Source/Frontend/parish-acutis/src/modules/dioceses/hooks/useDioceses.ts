@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
 import { dioceseService } from '../services/dioceseService'
-import type { DioceseCreateInput, DioceseUpdateInput } from '../types/Diocese.types'
+import type { DioceseCreateInput, DioceseSummary, DioceseUpdateInput, DioceseUser } from '../types/Diocese.types'
 
 /** Query keys of the diocese module: one place, so a mutation invalidates exactly what it changed. */
 export const dioceseKeys = {
@@ -56,3 +57,15 @@ export function useDeleteDiocese() {
     onSuccess: () => client.invalidateQueries({ queryKey: dioceseKeys.all }),
   })
 }
+
+/** Creates the single-use login transfer of a diocese; the page opens the portal address of the answer in a new tab. */
+export const useCreateDioceseLoginTransfer = () =>
+  useMutation({ mutationFn: (id: number) => dioceseService.createLoginTransfer(id) })
+
+/** Every diocese that matches the current search and sort, for the export of the whole filtered list (all pages, 100 rows at a time). */
+export const loadAllDioceses = (query: PageQuery): Promise<DioceseSummary[]> =>
+  fetchAllPages(async (pageNumber, pageSize) => (await dioceseService.list({ ...query, pageNumber, pageSize })).data)
+
+/** Every user of one diocese that matches the current search and sort, for the export of the whole filtered list. */
+export const loadAllDioceseUsers = (id: number, query: PageQuery): Promise<DioceseUser[]> =>
+  fetchAllPages(async (pageNumber, pageSize) => (await dioceseService.users(id, { ...query, pageNumber, pageSize })).data)

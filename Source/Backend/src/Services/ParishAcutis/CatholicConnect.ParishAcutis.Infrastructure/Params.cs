@@ -34,6 +34,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The action the stored procedure performs; pass a DefaultNumber member, for example (int)DefaultNumber.One for an insert.</summary>
             public const string ActionId = "@ActionId";
 
+            /// <summary>The id of the diocese or parish a sign-in-as transfer is made for (dbo.usp_LoginTransfer_Manage ActionId 1 and 2).</summary>
+            public const string TargetId = "@TargetId";
+
+            /// <summary>The minutes a reset token or a sign-in-as transfer stays valid, passed from PasswordResetLimits and LoginTransferLimits.</summary>
+            public const string ExpiryMinutes = "@ExpiryMinutes";
+
             /// <summary>The page to return, starting at 1 (PagedQueryDTO.PageNumber).</summary>
             public const string PageNumber = "@PageNumber";
 
@@ -141,6 +147,15 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The new password of a password change, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
             public const string NewPassword = "@NewPassword";
+
+            /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset token; the token itself is never sent to the database.</summary>
+            public const string TokenHash = "@TokenHash";
+
+            /// <summary>The most reset tokens one account can be sent within the request window.</summary>
+            public const string MaxRequests = "@MaxRequests";
+
+            /// <summary>The length of the reset request window, in minutes.</summary>
+            public const string WindowMinutes = "@WindowMinutes";
         }
 
         /// <summary>
@@ -248,8 +263,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// </summary>
         public static class UserRight
         {
-            /// <summary>The portal: 1 Acutis, 2 Diocese (UserRightPortal).</summary>
+            /// <summary>The portal: 1 Acutis, 2 Diocese, 3 Parish (UserRightPortal).</summary>
             public const string PortalId = "@PortalId";
+
+            /// <summary>The parish of the Parish portal (a main parish).</summary>
+            public const string ParishId = "@ParishId";
 
             /// <summary>The rights to save: a table-valued parameter of the table type ParishAcutis.UserRightType (FeatureId, AccessRight).</summary>
             public const string Rights = "@Rights";
@@ -293,6 +311,15 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The last date of the calendar window, or of the optional date range of the list (inclusive, a typed date).</summary>
             public const string ToDate = "@ToDate";
+        }
+
+        /// <summary>
+        /// Parameters of the liturgy reading import procedure that no other controller uses (@ActionId and @CreatedBy are in <see cref="Common"/>).
+        /// </summary>
+        public static class LiturgyReadingImport
+        {
+            /// <summary>The rows of the import file (a ParishAcutis.LiturgyReadingImportType table-valued parameter).</summary>
+            public const string Rows = "@Rows";
         }
 
         /// <summary>

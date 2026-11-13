@@ -30,6 +30,9 @@ namespace CatholicConnect.Parish.Infrastructure
         /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @ParishId, @UserId, @RoleId, @FeatureId.</summary>
         public const string ModuleRightGetAccess = "Parish.usp_ModuleRight_GetAccess";
 
+        /// <summary>Consumes a sign-in-as transfer made by an Acutis administrator (dbo.usp_LoginTransfer_Manage ActionId 3; script 076, shared by the Acutis, Diocese and Parish APIs).</summary>
+        public const string LoginTransferManage = "dbo.usp_LoginTransfer_Manage";
+
         /// <summary>
         /// User Rights operations of the signed-in user's parish selected by @ActionId (1 roles of the parish, 2 get the rights of a role, 3 save the rights of a role).
         /// Parameters: @ActionId, @ParishId, @RoleId, @Rights (table type <see cref="UserRightType"/>), @UpdatedBy, @CreatedBy.
