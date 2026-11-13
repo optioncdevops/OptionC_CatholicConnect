@@ -1,0 +1,5 @@
+export { confirmationRoutes } from './routes'
+export * from './types/Confirmation.types'
+export * from './services/confirmationService'
+export * from './utils/confirmationUtils'
+export * from './validators/Confirmation.validator'

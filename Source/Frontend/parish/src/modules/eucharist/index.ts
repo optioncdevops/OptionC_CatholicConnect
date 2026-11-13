@@ -1,0 +1,5 @@
+export { eucharistRoutes } from './routes'
+export * from './types/Eucharist.types'
+export * from './services/eucharistService'
+export * from './utils/eucharistUtils'
+export * from './validators/Eucharist.validator'

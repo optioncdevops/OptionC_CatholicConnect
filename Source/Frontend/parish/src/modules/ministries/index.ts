@@ -1,0 +1,6 @@
+export { ministryRoutes } from './routes'
+export * from './types/Ministry.types'
+export * from './services/ministryService'
+export * from './services/ministryMemberService'
+export * from './utils/ministryUtils'
+export * from './validators/Ministry.validator'

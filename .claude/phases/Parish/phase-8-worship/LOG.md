@@ -1,0 +1,3 @@
+# Phase 8 - log
+
+2026-11-13        [plan]  Phase 8 started after phase 7 moved to Testing. Read Inventory D part II and sections 4 to 8; the menu rows of features 56 to 63, 89, 92, 93 in `Parish.ModuleFeature` (57, 58, 60 to 63, 89, 92, 93 active with routes; 59 a heading without a route); the new database has no `dbo.Language` (the legacy `optionccom_chms.dbo.Language` has 8 rows), `Parish.SongCategory` exists (script 058), `ParishAcutis.LiturgyReading` exists (script 040). The legacy `Parish.MassType` (5) and `Parish.MassDays` (10) read for the seeds. Five steps planned (A daily readings and songs, B mass schedule, C liturgy calendar, D the worship planner, E mass requests); defaults P46 to P50 recorded in the README with questions 30 to 34.

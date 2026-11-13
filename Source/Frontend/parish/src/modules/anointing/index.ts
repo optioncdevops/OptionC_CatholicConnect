@@ -1,0 +1,5 @@
+export { anointingRoutes } from './routes'
+export * from './types/Anointing.types'
+export * from './services/anointingService'
+export * from './utils/anointingUtils'
+export * from './validators/Anointing.validator'

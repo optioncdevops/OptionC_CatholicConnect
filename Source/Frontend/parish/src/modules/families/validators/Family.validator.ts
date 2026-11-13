@@ -79,6 +79,7 @@ export const familySchema = (codeRequired: boolean, stateRequired: (countryId: s
       homePhone: z.string().trim().min(1, FAMILY_MESSAGES.homePhoneRequired).refine(validPhone, FAMILY_MESSAGES.homePhoneInvalid),
       email: z.string().trim().min(1, FAMILY_MESSAGES.emailRequired).max(FAMILY_FIELD_LIMITS.email, FAMILY_MESSAGES.emailInvalid).pipe(z.email(FAMILY_MESSAGES.emailInvalid)),
       missionParishId: z.string(),
+      baseCommunityId: z.string(),
       headMemberId: z.string(),
       addressLine1: z.string().trim().min(1, FAMILY_MESSAGES.address1Required).max(FAMILY_FIELD_LIMITS.address, FAMILY_MESSAGES.addressTooLong),
       addressLine2: z.string().trim().max(FAMILY_FIELD_LIMITS.address, FAMILY_MESSAGES.addressTooLong),

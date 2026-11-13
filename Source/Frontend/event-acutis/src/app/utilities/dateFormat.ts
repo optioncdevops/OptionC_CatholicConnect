@@ -24,6 +24,12 @@ export const toInputDate = (value: string | Date | null | undefined): string => 
   return date ? format(date, 'yyyy-MM-dd') : ''
 }
 
+/** Matches the `yyyy-MM-ddTHH:mm` start of an API date-time (`2026-11-13T09:30:00`). */
+const ISO_DATE_TIME_START = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/
+
+/** `yyyy-MM-ddTHH:mm`, the value of a native date-time input, taken from the text of an API date-time (never shifted by a time zone); `''` when there is none. */
+export const toInputDateTime = (value: string | null | undefined): string => ISO_DATE_TIME_START.exec(value?.trim() ?? '')?.[1] ?? ''
+
 /** Matches the `yyyy-MM-dd` start of an API date (`2026-11-10`) or date-time (`2026-11-10T09:30:00Z`). */
 const ISO_DATE_START = /^(\d{4}-\d{2}-\d{2})/
 

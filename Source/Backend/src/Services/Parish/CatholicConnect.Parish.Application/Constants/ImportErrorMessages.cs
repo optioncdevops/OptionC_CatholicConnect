@@ -142,6 +142,8 @@ namespace CatholicConnect.Parish.Application.Constants
                 {
                     StaffImportTemplate.SheetName => ParishMessages.ImportTooManyStaffRows,
                     FamilyImportTemplate.FamilySheetName => ParishMessages.ImportTooManyFamilyRows,
+                    SacramentImportTemplates.BaptismSheet or SacramentImportTemplates.EucharistSheet or SacramentImportTemplates.ConfirmationSheet
+                        or SacramentImportTemplates.MatrimonySheet => ParishMessages.ImportTooManySacramentRows,
                     _ => ParishMessages.ImportTooManyMemberRows
                 }),
                 ExcelReadStatus.Read => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError),

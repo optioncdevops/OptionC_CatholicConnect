@@ -39,6 +39,25 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IInstitutionMemberRepository, InstitutionMemberRepository>();
             services.AddScoped<IStaffImportRepository, StaffImportRepository>();
             services.AddScoped<IFamilyImportRepository, FamilyImportRepository>();
+            services.AddScoped<IBaptismRepository, BaptismRepository>();
+            services.AddScoped<IEucharistRepository, EucharistRepository>();
+            services.AddScoped<IConfirmationRepository, ConfirmationRepository>();
+            services.AddScoped<IMatrimonyRepository, MatrimonyRepository>();
+            services.AddScoped<IAnointingRepository, AnointingRepository>();
+            services.AddScoped<IFuneralRepository, FuneralRepository>();
+            services.AddScoped<ISacramentImportRepository, SacramentImportRepository>();
+            services.AddScoped<INotificationRepository, NotificationRepository>();
+            services.AddScoped<ISacramentRequestRepository, SacramentRequestRepository>();
+            services.AddScoped<IRegistrationRepository, RegistrationRepository>();
+            services.AddScoped<IMinistryRepository, MinistryRepository>();
+            services.AddScoped<IBaseCommunityRepository, BaseCommunityRepository>();
+            services.AddScoped<IParishProgramRepository, ParishProgramRepository>();
+            services.AddScoped<IActivityRepository, ActivityRepository>();
+            services.AddScoped<IMeetingRepository, MeetingRepository>();
+            services.AddScoped<IMyMinistryRepository, MyMinistryRepository>();
+            services.AddScoped<IDailyReadingRepository, DailyReadingRepository>();
+            services.AddScoped<ISongRepository, SongRepository>();
+            services.AddScoped<ISacramentMemberRepository, SacramentMemberRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -60,11 +79,34 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IInstitutionMemberService, InstitutionMemberService>();
             services.AddScoped<IStaffImportService, StaffImportService>();
             services.AddScoped<IFamilyImportService, FamilyImportService>();
+            services.AddScoped<IBaptismService, BaptismService>();
+            services.AddScoped<IEucharistService, EucharistService>();
+            services.AddScoped<IConfirmationService, ConfirmationService>();
+            services.AddScoped<IMatrimonyService, MatrimonyService>();
+            services.AddScoped<IAnointingService, AnointingService>();
+            services.AddScoped<IFuneralService, FuneralService>();
+            services.AddScoped<ISacramentImportService, SacramentImportService>();
+            services.AddScoped<INotificationService, NotificationService>();
+            services.AddScoped<ISacramentRequestService, SacramentRequestService>();
+            services.AddScoped<IPublicRegistrationService, PublicRegistrationService>();
+            services.AddScoped<IRegistrationService, RegistrationService>();
+            services.AddScoped<IMinistryService, MinistryService>();
+            services.AddScoped<IBaseCommunityService, BaseCommunityService>();
+            services.AddScoped<IParishProgramService, ParishProgramService>();
+            services.AddScoped<IActivityService, ActivityService>();
+            services.AddScoped<IMeetingService, MeetingService>();
+            services.AddScoped<IMyMinistryService, MyMinistryService>();
+            services.AddScoped<IDailyReadingService, DailyReadingService>();
+            services.AddScoped<ISongService, SongService>();
+            services.AddScoped<ISacramentMemberService, SacramentMemberService>();
 
             // Security: the Parish service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
             services.AddScoped<FeatureAccessFilter>();
             services.Configure<MvcOptions>(options => options.Filters.AddService<FeatureAccessFilter>());
+
+            // The anonymous endpoints (the public registration) are rate limited per client address
+            services.AddPublicRateLimit();
 
             // Shared library of the Diocese and Parish services (CatholicConnect.DPCommon): its repositories and services
             services.AddDPCommonSetup();

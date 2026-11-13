@@ -3,7 +3,7 @@ import type { BadgeTone } from '@app/components/ui'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Family, FamilyBulkFormValues, FamilyBulkUpdateInput, FamilyFormValues, FamilyInput, FamilyMemberFormValues, FamilyMemberInput, FamilyQuery,
-  FamilySetting, FamilyTransferFormValues, FamilyTransferInput, FamilyUpdateInput,
+  FamilySetting, FamilyTransferFormValues, FamilyTransferInput, FamilyUpdateInput, LookupOption,
 } from '../types/Family.types'
 
 /** The id the edit and history screens received in `location.state` (`{ id }`), or `undefined` when the state is missing or holds no positive id. */
@@ -26,7 +26,7 @@ export const familyStatusTone = (isActive: boolean): BadgeTone => (isActive ? 's
 
 /** A new family form: nothing typed, the country and state of the parish chosen (the legacy showed the parish's), the mailing address the physical one, active. */
 export const emptyFamily = (setting?: FamilySetting): FamilyFormValues => ({
-  code: '', name: '', homePhone: '', email: '', missionParishId: '', headMemberId: '',
+  code: '', name: '', homePhone: '', email: '', missionParishId: '', baseCommunityId: '', headMemberId: '',
   addressLine1: '', addressLine2: '', city: '', countryId: idToText(setting?.parishCountryId), stateId: idToText(setting?.parishStateId), zipCode: '',
   isMailingSameAsPhysical: true, mailingAddressLine1: '', mailingAddressLine2: '', mailingCity: '', mailingCountryId: '', mailingStateId: '', mailingZipCode: '',
   isActive: true,
@@ -39,6 +39,7 @@ export const toFamilyFormValues = (family: Family): FamilyFormValues => ({
   homePhone: family.homePhone,
   email: family.email,
   missionParishId: idToText(family.missionParishId),
+  baseCommunityId: idToText(family.baseCommunityId),
   headMemberId: idToText(family.headMemberId),
   addressLine1: family.addressLine1,
   addressLine2: family.addressLine2 ?? '',
@@ -62,6 +63,7 @@ const toFamilyBaseInput = (v: FamilyFormValues) => ({
   homePhone: v.homePhone.trim(),
   email: v.email.trim(),
   missionParishId: toPositiveInt(v.missionParishId),
+  baseCommunityId: toPositiveInt(v.baseCommunityId),
   addressLine1: v.addressLine1.trim(),
   addressLine2: emptyToUndefined(v.addressLine2),
   city: v.city.trim(),
@@ -145,3 +147,11 @@ export const toFamilyTransferInput = (familyId: number, v: FamilyTransferFormVal
   toMissionParishId: toPositiveInt(v.toMissionParishId),
   pastorFeedback: v.pastorFeedback.trim(),
 })
+
+/** The Base Community choices: the active communities of the parish, plus the family's own when it has become inactive (it may keep it, decision P20). */
+export const baseCommunityOptions = (active: LookupOption[], family?: Family): { value: string; label: string }[] => {
+  const choices = active.map((item) => ({ value: idToText(item.id), label: item.name }))
+  const ownId = idToText(family?.baseCommunityId)
+  if (ownId === '' || choices.some((choice) => choice.value === ownId)) return choices
+  return [{ value: ownId, label: family?.baseCommunityName ?? ownId }, ...choices]
+}

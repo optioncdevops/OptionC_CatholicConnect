@@ -29,7 +29,7 @@ The owner stopped the work here and will continue from this point. **Nothing is 
 | Phase 6 | **Backend and database done and tested** (scripts 040, 041; 6 endpoints; 108 tests; e2e 54 / 54 agent-reported); `LOG.md`, `PHASE.md`, `SUMMARY.md`, the status row, the notes and the script README were completed by the coordinator at the stop. **Frontend not started.** |
 | Phase 7 | Not started (backend and frontend) |
 | Frontend standards | `.claude/skills/frontend-standards/SKILL.md` was rewritten on 2026-11-10 (F-1 to F-15 kept, F-16 to F-27 added from the SaaS standard). Shared code was extended in all six apps (id forwarding, converters, hooks, `FormRequiredNote`, `formErrors`, `multipart`, `public/web.config`, `MonthCalendar`, a `DataTable` row-click fix). The five finished `parish-acutis` modules and the new `user-rights` module follow it; feature tests and feature mock files were removed on the owner's instruction (no test files and no mock data in feature modules) |
-| Database | Scripts 019 to 041 are applied to `optionccom_parish` (048 and 051 since; 069 adds the family refusal to the parish delete, 2026-11-12); next free number **076** on 2026-11-12 (one flat sequence shared with the Diocese and Parish work: take the highest file in `Source/Database/2.Script` + 1); the development Acutis administrator `acutis.admin@dev.catholicconnect.local` exists (account 9; its password is not in any file: set your own with `New-PasswordHash.ps1` and an `UPDATE`) |
+| Database | Scripts 019 to 041 are applied to `optionccom_parish` (048 and 051 since; 069 adds the family refusal to the parish delete, 2026-11-12); next free number **088** on 2026-11-13 (one flat sequence shared with the Diocese and Parish work: take the highest file in `Source/Database/2.Script` + 1); the development Acutis administrator `acutis.admin@dev.catholicconnect.local` exists (account 9; its password is not in any file: set your own with `New-PasswordHash.ps1` and an `UPDATE`) |
 
 ### Next steps, in order
 
@@ -45,7 +45,7 @@ Order rationale: phase 0 gives every later controller its token and its right ch
 ## Rules in force
 
 - One phase at a time; a later phase does not start while an earlier phase has a failing gate unless the owner says so and the log records it.
-- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **076** on 2026-11-12; always the highest file in `Source/Database/2.Script` + 1), applied twice and checked with `sqlcmd -C -I -b`.
+- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **088** on 2026-11-13; always the highest file in `Source/Database/2.Script` + 1), applied twice and checked with `sqlcmd -C -I -b`.
 - No secret in any file (the connection string is in the API user-secrets); no legacy data is copied (D3).
 - Backend: `dotnet build CatholicConnect.slnx --no-incremental` 0 errors / 0 warnings, `dotnet test` all pass. Frontend: `npm run check` in `parish-acutis`; shared files untouched (they are byte-identical in the six apps, rule F-15).
 - Architecture notes in both places and `Doc/` in the same change (CLAUDE.md "Working agreements").

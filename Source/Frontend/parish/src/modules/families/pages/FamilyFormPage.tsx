@@ -17,7 +17,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
 import { useCreateFamily, useFamily, useFamilyOptions, useUpdateFamily } from '../hooks/useFamilies'
 import type { FamilyFormValues, FamilyMemberDraft, FamilyMemberFormValues, FamilyMemberRow } from '../types/Family.types'
-import { emptyFamily, familyIdFromState, familyStatusTone, toFamilyFormValues, toFamilyInput, toFamilyUpdateInput } from '../utils/familyUtils'
+import { baseCommunityOptions, emptyFamily, familyIdFromState, familyStatusTone, toFamilyFormValues, toFamilyInput, toFamilyUpdateInput } from '../utils/familyUtils'
 import { FAMILY_FIELD_LIMITS, FAMILY_MESSAGES, familySchema } from '../validators/Family.validator'
 import { FamilyMemberDialog } from './partials/FamilyMemberDialog'
 
@@ -70,6 +70,7 @@ export default function FamilyFormPage() {
   const mailingHasStates = stateRequired(mailingCountryId)
   const mailingCountryStates = useMemo(() => (allStates ?? []).filter((item) => idToText(item.countryId) === mailingCountryId), [allStates, mailingCountryId])
   const countryOptions = useMemo(() => (countries ?? []).map((country) => ({ value: idToText(country.countryId), label: country.countryName })), [countries])
+  const communityOptions = useMemo(() => baseCommunityOptions(options.data?.baseCommunities ?? [], existing.data?.family), [options.data, existing.data])
   const liveMembers = useMemo(() => (existing.data?.members ?? []).filter((member) => member.isActive && !member.isArchived), [existing.data])
   //#endregion
 
@@ -175,6 +176,7 @@ export default function FamilyFormPage() {
             <FormTextField control={control} id="txtFamilyName" name="name" label="Family Name" required autoFocus placeholder="Enter family name" maxLength={FAMILY_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtHomePhone" name="homePhone" label="Home Phone" type="tel" required placeholder="Enter home phone" maxLength={FAMILY_FIELD_LIMITS.phone} />
             <FormTextField control={control} id="txtFamilyEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={FAMILY_FIELD_LIMITS.email} autoComplete="off" />
+            <FormSelect control={control} id="ddlBaseCommunity" name="baseCommunityId" label="Base Community" placeholder="Select base community" options={communityOptions} />
             <FormSelect control={control} id="ddlMissionParish" name="missionParishId" label="Mission Parish" placeholder="Select mission parish" options={options.data.missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <Show when={isEdit}>
               <FormSelect control={control} id="ddlHeadMember" name="headMemberId" label="Head Of The Family" placeholder="Select head of the family" options={liveMembers.map((member) => ({ value: idToText(member.id), label: member.fullName }))} />

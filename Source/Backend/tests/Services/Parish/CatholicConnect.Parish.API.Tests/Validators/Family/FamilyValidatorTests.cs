@@ -129,6 +129,32 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Family
             Assert.Equal([ParishMessages.HeadInvalid], Messages(input));
         }
 
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void Form_BaseCommunityNotPositive_FailsWithBaseCommunityInvalid(int baseCommunityId)
+        {
+            var family = Family();
+            family.BaseCommunityId = baseCommunityId;
+            var update = Update();
+            update.BaseCommunityId = baseCommunityId;
+
+            Assert.Equal([ParishMessages.BaseCommunityInvalid], Messages(family));
+            Assert.Equal([ParishMessages.BaseCommunityInvalid], Messages(update));
+        }
+
+        [Fact]
+        public void Form_BaseCommunityNullOrPositive_IsValid()
+        {
+            var family = Family();
+            family.BaseCommunityId = 3;
+            var update = Update();
+            update.BaseCommunityId = null;
+
+            Assert.Empty(Messages(family));
+            Assert.Empty(Messages(update));
+        }
+
         [Fact]
         public void Family_NoMember_FailsWithNoMember()
         {

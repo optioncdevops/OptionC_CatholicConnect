@@ -8,7 +8,7 @@ import {
 } from '@app/components/form'
 import { Divider, Fact, Grid, PageHeader, Row, Stack, Text } from '@app/components/layout'
 import {
-  Alert, Avatar, Badge, type BadgeTone, Button, Card, ConfirmDialog, EmptyState, Icon, IconButton, MenuDropdown, Modal, ProgressBar, Skeleton, Spinner, Stepper, Tabs, Tooltip, type TabItem,
+  Alert, Avatar, Badge, type BadgeTone, Button, Card, ConfirmDialog, EmptyState, Icon, IconButton, MenuDropdown, Modal, PrintableDocument, ProgressBar, Skeleton, Spinner, Stepper, Tabs, Tooltip, type TabItem,
 } from '@app/components/ui'
 import { useDisclosure } from '@app/hooks/useDisclosure'
 import { DEMO_ROWS, LANGUAGES, type DemoRow, type DemoStatus } from '@mocks/showcase'
@@ -85,6 +85,18 @@ function BasicsTab() {
           <Divider />
           <EmptyState title="No Donations Yet" description="Donations appear here once the first gift is recorded." action={<Button size="sm">Record A Donation</Button>} />
         </Stack>
+      </Card>
+      <Card title="Printable Document" description="A certificate or letter: only the sheet is printed, in black on white.">
+        <PrintableDocument
+          id="docSample"
+          printButtonId="btnPrintSample"
+          title="Certificate Of Membership"
+          letterhead={['Saint Example Parish', '1 Church Street, Springfield']}
+          intro="This is to certify that the person named below is registered in this parish."
+          fields={[{ label: 'Name', value: 'Jane Example' }, { label: 'Registered On', value: '01 Jan 2020' }, { label: 'Family', value: 'Example' }, { label: 'Id', value: 'M-1' }]}
+          issued="Issued On 12 Nov 2026"
+          signatures={[{ label: 'Parish Priest' }, { label: 'Parish Seal' }]}
+        />
       </Card>
     </Stack>
   )

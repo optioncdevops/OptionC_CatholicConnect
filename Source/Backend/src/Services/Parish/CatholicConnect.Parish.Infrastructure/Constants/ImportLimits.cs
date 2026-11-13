@@ -31,6 +31,9 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The most member rows one upload stages.</summary>
         public const int MemberMaxRows = 10_000;
 
+        /// <summary>The most rows a register import (baptism, eucharist, confirmation, matrimony) accepts in one upload.</summary>
+        public const int SacramentMaxRows = 2_000;
+
         /// <summary>The kind of a staff upload (Parish.ImportBatch.Kind).</summary>
         public const byte StaffKind = 1;
 

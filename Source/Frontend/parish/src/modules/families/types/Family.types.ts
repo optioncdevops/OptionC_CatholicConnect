@@ -24,6 +24,8 @@ export interface Family {
   headName: string
   missionParishId: number | null
   missionParishName: string | null
+  baseCommunityId: number | null
+  baseCommunityName: string | null
   registeredOn: string
   addressLine1: string
   addressLine2: string | null
@@ -113,6 +115,8 @@ export interface FamilyOptions {
   ethnicities: LookupOption[]
   bloodGroups: BloodGroupOption[]
   relationshipTypes: LookupOption[]
+  /** The active base communities of the parish (an inactive one the family already has comes from the family row). */
+  baseCommunities: LookupOption[]
 }
 
 /** The query of the grid: the shared paging, search (prefix of the code or name) and sort (`code`, `name`, `headName`, `registeredOn`, `status`). */
@@ -124,6 +128,7 @@ export interface FamilyBaseInput {
   homePhone: string
   email: string
   missionParishId?: number
+  baseCommunityId?: number
   addressLine1: string
   addressLine2?: string
   city: string
@@ -194,6 +199,7 @@ export interface FamilyFormValues {
   homePhone: string
   email: string
   missionParishId: string
+  baseCommunityId: string
   headMemberId: string
   addressLine1: string
   addressLine2: string

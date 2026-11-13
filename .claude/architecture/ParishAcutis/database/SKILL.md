@@ -48,7 +48,7 @@ Created by the logger at startup when `AuditLogDB` is reachable (not yet verifie
 ## 5. Open items
 
 - The domain of this service is the legacy Acutis portal; the tables of the next phases (user profile, liturgy readings, rights procedures, the cross-diocese procedures) are designed in `.claude/phases/ParishAcutis/phase-*/PHASE.md`. The decisions are defaults taken, not confirmed by the owner (`Doc/Migration/ParishAcutis/README.md` section 3).
-- Scripts are applied with `sqlcmd -C -I -b` (the `-I` flag is needed for the filtered indexes); the next free script number is the highest file in `Source/Database/2.Script` + 1 (076 on 2026-11-12; the sequence is shared with the Diocese and Parish work). Scripts 036 to 039 were applied to the development database on 2026-11-10, twice each. `dbo.Parish.StateId` is nullable since script 037 (a parish of a country without states has no state); the Diocese procedure `Diocese.usp_Parish_Manage` (script 039) therefore reads the state with a `LEFT JOIN`.
+- Scripts are applied with `sqlcmd -C -I -b` (the `-I` flag is needed for the filtered indexes); the next free script number is the highest file in `Source/Database/2.Script` + 1 (088 on 2026-11-13; the sequence is shared with the Diocese and Parish work). Scripts 036 to 039 were applied to the development database on 2026-11-10, twice each. `dbo.Parish.StateId` is nullable since script 037 (a parish of a country without states has no state); the Diocese procedure `Diocese.usp_Parish_Manage` (script 039) therefore reads the state with a `LEFT JOIN`.
 
 ## 6. Keep this note current
 

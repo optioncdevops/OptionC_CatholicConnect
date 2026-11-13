@@ -149,4 +149,86 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(DiscardAsync));
         }
     }
+
+    /// <summary>
+    /// Hand-written fake of ISacramentImportService: every method answers with the same configured ResultArgs and records its name, the register and the argument.
+    /// </summary>
+    public sealed class FakeSacramentImportService: ISacramentImportService
+    {
+        /// <summary>Gets or sets the answer of every method.</summary>
+        public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
+
+        /// <summary>Gets the names of the methods called, in order.</summary>
+        public List<string> Calls { get; } = [];
+
+        /// <summary>Gets the register of the last call.</summary>
+        public SacramentImportKind? Kind { get; private set; }
+
+        /// <summary>Gets the last argument received.</summary>
+        public object? LastArgument { get; private set; }
+
+        /// <summary>Records a call and returns the configured answer.</summary>
+        /// <param name="name">The method name.</param>
+        /// <param name="kind">The register.</param>
+        /// <param name="argument">The argument received.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> Record(string name, SacramentImportKind kind, object? argument = null)
+        {
+            Calls.Add(name);
+            Kind = kind;
+            LastArgument = argument;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records GetTemplateAsync.</summary>
+        /// <param name="kind">The register.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetTemplateAsync(SacramentImportKind kind)
+        {
+            return Record(nameof(GetTemplateAsync), kind);
+        }
+
+        /// <summary>Records GetSummaryAsync.</summary>
+        /// <param name="kind">The register.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetSummaryAsync(SacramentImportKind kind)
+        {
+            return Record(nameof(GetSummaryAsync), kind);
+        }
+
+        /// <summary>Records GetRowsAsync.</summary>
+        /// <param name="kind">The register.</param>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetRowsAsync(SacramentImportKind kind, ImportRowQueryDTO query)
+        {
+            return Record(nameof(GetRowsAsync), kind, query);
+        }
+
+        /// <summary>Records UploadAsync.</summary>
+        /// <param name="kind">The register.</param>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UploadAsync(SacramentImportKind kind, ImportFileDTO input)
+        {
+            return Record(nameof(UploadAsync), kind, input);
+        }
+
+        /// <summary>Records ConfirmAsync.</summary>
+        /// <param name="kind">The register.</param>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ConfirmAsync(SacramentImportKind kind, ImportConfirmDTO input)
+        {
+            return Record(nameof(ConfirmAsync), kind, input);
+        }
+
+        /// <summary>Records DiscardAsync.</summary>
+        /// <param name="kind">The register.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DiscardAsync(SacramentImportKind kind)
+        {
+            return Record(nameof(DiscardAsync), kind);
+        }
+    }
 }
