@@ -11,8 +11,9 @@ The notes of **this one service**. The databases, the script folders and the rul
 
 | Item | Value |
 |---|---|
-| Database | `CatholicConnect` through `ConnectionStrings:ConnString` (`IDapperHandler`, stored procedures only, no Entity Framework) |
-| Schema | `Donor` (created by `Source/Database/2.Script/001_dbo_Schemas.sql`; applied to the development database on 2026-11-09, no object of this schema yet) |
+| Database | **`optionccom_ed`** on the development server (owner decision 2026-11-14), through `ConnectionStrings:ConnString` (`IDapperHandler`, stored procedures only, no Entity Framework). Donor has nothing to do with `optionccom_parish` and reads nothing from it; the committed name `CatholicConnect` stays a placeholder and the real value comes from user secrets or the environment |
+| Legacy database | `optionccom_catholicsoft` (the EcoSystem / EDV database of the legacy DonorManagement area), read only |
+| Schema | `Donor`. Script `001_dbo_Schemas.sql` created it in `optionccom_parish` on 2026-11-09; it still has to be created in `optionccom_ed` (no object of this schema exists yet) |
 | Common objects | an object shared by all services is created in `dbo`, never in `Donor` |
 | Script names | `{NNN}_{Donor}_{Topic}.sql` in `Source/Database/2.Script/` (one flat number sequence for the whole database; never edit an applied script) |
 
@@ -45,6 +46,7 @@ Created by the logger at startup when `AuditLogDB` is reachable (not yet verifie
 
 - The domain objects of this service (what it carries, who owns it) are to be supplied by the owner before any table is designed.
 - Which objects are common to all services (and so go in `dbo`) is still to be decided.
+- Own database `optionccom_ed`, unrelated to `optionccom_parish` (owner 2026-11-14): every object Donor needs, its `dbo` objects included, is created there. Donor is a separate system with its own users and organisations; its only link is users shared with Event (owner 2026-11-14). The script folder and numbering for `optionccom_ed` are open (`.claude/phases/Donor/PHASES.md`, open item 6).
 
 ## 6. Keep this note current
 

@@ -1,6 +1,6 @@
 # Event and Donor migration (legacy EcoSystem MVC)
 
-One migration, two target services. Source: the legacy EcoSystem solution (`D:\Catholic soft\Backend\EcoSystem`: `ECOSystem` MVC web with `Areas/EMS` and `Areas/DonorManagement`, `ECOSystem.API` web API with `EMS_*` and `DMS_*` controllers, `ECOSystem.Framework`). Target: services `Event` (port 5085, `/event`, schema `Event`, app `event`) and `Donor` (port 5086, `/donor`, schema `Donor`, app `donor`), shared objects in `dbo`, scripts in `Source/Database/2.Script` (next free number: **080**), database `optionccom_parish`. Rules: `.claude/skills/legacy-migration/SKILL.md`. Plan and status: `.claude/phases/Event/PHASES.md` (Event phases 0 to 11) and `.claude/phases/Donor/PHASES.md` (Donor phases 0 to 8); each service numbers its phases from 0, and the dependencies between them are written in both files. The same decisions apply to both services, so `Doc/Migration/Donor/README.md` points here.
+One migration, two target services. Source: the legacy EcoSystem solution (`D:\Catholic soft\Backend\EcoSystem`: `ECOSystem` MVC web with `Areas/EMS` and `Areas/DonorManagement`, `ECOSystem.API` web API with `EMS_*` and `DMS_*` controllers, `ECOSystem.Framework`). Target: services `Event` (port 5085, `/event`, schema `Event`, app `event`) and `Donor` (port 5086, `/donor`, schema `Donor`, app `donor`), shared objects in `dbo`, scripts in `Source/Database/2.Script` (next free number: **080**), database `optionccom_parish` for Event and **`optionccom_ed` for Donor** (owner decision 2026-11-14; the questions it opens are open item 6 of `.claude/phases/Donor/PHASES.md`). Legacy database: `optionccom_catholicsoft` (read only). Rules: `.claude/skills/legacy-migration/SKILL.md`. Plan and status: `.claude/phases/Event/PHASES.md` (Event phases 0 to 11) and `.claude/phases/Donor/PHASES.md` (Donor phases 0 to 8); each service numbers its phases from 0, and the dependencies between them are written in both files. The same decisions apply to both services, so `Doc/Migration/Donor/README.md` points here.
 
 ## 1. Scope
 
@@ -50,12 +50,14 @@ One migration, two target services. Source: the legacy EcoSystem solution (`D:\C
 | EV13 | **Data** | legacy data is not copied (decision D3 of the other migrations); lookup lists are re-seeded in a script |
 | EV14 | **Dropped** | mock and prototype pages, stubs and dead actions, demo actions, `Samples`, the open error-log file reader, the session-writing helpers (see `MAPPING.md`, disposition `Dropped`) |
 
+**Changed by the owner on 2026-11-14 for Donor:** Donor is a separate system with its own users and organisations in `optionccom_ed`, no link to the other projects, its own users (added in the Donor app), its **own events** and its own surveys; nothing is shared with Event. EV1, EV2 and EV4 below apply to Event only, the "Donor events are the EMS events" fact no longer holds for the new system, and Event phase 8 (event donations on the Donor tables) and the survey engine shared with Donor need re-planning on the Event side. Details and the open points: `.claude/phases/Donor/PHASES.md`, "Owner decision 2026-11-14" and open items 6 and 7.
+
 **Confirmed by the owner on 2026-11-13:** EV1 and EV2 (the tenant is the parish, each service issues its own staff tokens) and EV6 (payment provider deferred, interface and stub built). The other defaults stand until the owner changes them.
 
 **Owner questions** (blocking only where stated; defaults apply meanwhile; questions 1 and 2 are answered, see above)
 1. Tenant and identity (EV1, EV2): is the organisation of an event or a donation a parish, a diocese, or both? This is needed before phase 0 is built.
 2. Payment (EV6): which gateway replaces MattMoney, and is online payment in scope for the first release? Needed before phases 5 and 11 are closed.
-3. Legacy database access: a read-only copy of the EcoSystem database would settle the unknown procedure rules (status codes, frequency ids, discount maths). Without it the re-specified rules are confirmed by the owner in each phase.
+3. Legacy database access (partly answered 2026-11-14: the database is `optionccom_catholicsoft`; the server and a read-only login are still needed): read-only access to the EcoSystem database would settle the unknown procedure rules (status codes, frequency ids, discount maths). Without it the re-specified rules are confirmed by the owner in each phase.
 4. Receipts and tax statements (EV11) and the "Revert last import" rule (D-A.18): confirm they are required.
 
 ## 4. Process

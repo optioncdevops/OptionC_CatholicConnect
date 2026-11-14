@@ -56,7 +56,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-B.2 | Upcoming events screen (`upcoming-events`): 5-column grid, API `get-upcoming-event-details` -> `Donor.GetUpComingEventDetails`; double-ca... | 4 | Build | Analyzed |  |
 | D-B.3 | Event settings (`eventsetting`): per-event Show raised amount and Event or Default survey switches, API `GetAllevents` + `SaveEventFundst... | 4 | Build | Analyzed |  |
 | D-B.4 | Event share/invite page (`event-share`): unfinished prototype, Invite not wired. | 4 | Build | Analyzed |  |
-| D-B.5 | Legacy event add/edit/delete/image upload (`event-add`, `SaveEventDetails`, `DeleteEventDetails`, `UploadFiles`): view missing, hard-code... | - | Dropped | Dropped | Legacy event editor, replaced by Event service events |
+| D-B.5 | Legacy event add/edit/delete/image upload (`event-add`, `SaveEventDetails`, `DeleteEventDetails`, `UploadFiles`): view missing, hard-code... | 2 | Build | Analyzed | Rebuilt as Donor's own events (owner 2026-11-14) |
 | D-B.6 | Event cards and exploring (events.js, explore-event.js): APIs `GetEventInformation`, `GetExploreEventDetails`, `AddWishList`; events are ... | 4 | Build | Analyzed |  |
 | D-B.7 | Event sharing via groups (`GetGroupsByEvent`, `SaveSharedEventsViaGroup` share one proc) and via e-mail/social (EndUser actions, other sl... | 4 | Build | Analyzed |  |
 | D-B.8 | Event donation API: `get-event-info`, `get-donation-info`, `save-donation-details` (frequencies 1 to 5, schedule rules, gateway token), `... | 3 | Build | Analyzed |  |

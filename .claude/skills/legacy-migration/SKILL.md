@@ -29,7 +29,8 @@ If one of those and the repo's code disagree, mirror the code and tell the user.
 | Legacy frontends | `Frontend/optionc-{acutis,diocese,parish}/src` (React 18, Redux Toolkit, MUI / antd / Tailwind 3, axios, Formik); the API host is a hard-coded `Config.jsx`, every call is `axiosInstance.{verb}("/Controller/Action")` |
 | Legacy backend | `Backend/OptionC_CHMS`: `CHMS.API/Areas/{Area}/*Controller.cs` -> `CHMS.Service` -> `CHMS.Repository` -> `CHMS.DBEngine` (ADO.NET); procedure names in `CHMS.Framework/StroredProc.cs`; DTOs in `CHMS.Models`; messages in `MessageCatalog.cs` |
 | Legacy database | `optionccom_chms` on the legacy server, **read only**: `OBJECT_DEFINITION`, `sys.columns`, `sys.indexes`, row counts. Older definitions are in `Scripts/optionccom_chms/{old,new}` |
-| New database | `optionccom_parish` on the development server (one database for all services here; the committed placeholder name `CatholicConnect` is a deployment value). All objects of the new system are created **only** in it, by numbered scripts |
+| Legacy database (EcoSystem: Event and Donor) | `optionccom_catholicsoft`, **read only**, the same way |
+| New database | `optionccom_parish` on the development server, except **Donor, which uses `optionccom_ed`** (owner decision 2026-11-14; `.claude/phases/Donor/PHASES.md` open item 6) (`optionccom_parish` is one database for the other services; the committed placeholder name `CatholicConnect` is a deployment value). All objects of the new system are created **only** in these databases, by numbered scripts |
 | New code | `Source/Backend/src/Services/{S}`, `Source/Frontend/{kebab}`, `Source/Database/2.Script` |
 | Legacy analysis and checklist | `Doc/Migration/{Module}/` (`README.md`, `MAPPING.md`, `Inventory/`) |
 | Phase control files | `.claude/phases/{S}/` (section 3) |

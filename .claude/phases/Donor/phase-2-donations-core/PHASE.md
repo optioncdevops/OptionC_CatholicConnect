@@ -1,6 +1,6 @@
 ﻿# Phase 2 - Donor Donations Core
 
-State: Not Started | Depends on: 1, Event phase 2 | Scope: charitable categories, in-hand donations, in-kind items and pledges, donation list, cheque approve and reject; creates the donation tables Event phase 8 also uses | Items: 7 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
+State: Not Started | Depends on: 1 | Scope: Donor's own events (D-B.5 rebuilt), charitable categories, in-hand donations, in-kind items and pledges, donation list, cheque approve and reject | Items: 8 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
 
 Planning file only. The design (tables, procedures, endpoints, pages), the optimisations and the work breakdown are written when the phase starts, after the legacy pages and procedures of its items are read again (skill `legacy-migration`, sections 3 and 4). Nothing is built.
 
@@ -15,6 +15,7 @@ Planning file only. The design (tables, procedures, endpoints, pages), the optim
 | D-A.26 | Single donor donations view. | Build | Analyzed |  |
 | D-A.28 | In-kind commitment (pledge) by donor: per-gift quantity and date, individual or group. | Build | Analyzed |  |
 | D-A.32 | My Commitments: list, delete in-kind or money pledge, edit amount detail load. | Build | Analyzed |  |
+| D-B.5 | Legacy event add/edit/delete/image upload (`event-add`, `SaveEventDetails`, `DeleteEventDetails`, `UploadFiles`): view missing, hard-code... | Build | Analyzed | Rebuilt as Donor's own events (owner 2026-11-14); the legacy editor was dead, so its fields are re-specified from its procedures and the event screens that read them |
 
 ## 2. Design
 

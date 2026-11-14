@@ -1,6 +1,6 @@
 ﻿# Phase 4 - Donor Donor Events
 
-State: Not Started | Depends on: Event phase 2, 2 | Scope: event list for donors and admin, upcoming events, event settings, explore and share, invitation and giving trees | Items: 10 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
+State: Not Started | Depends on: 2 (Donor's own events) | Scope: event list for donors and admin, upcoming events, event settings, explore and share, invitation and giving trees | Items: 10 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
 
 Planning file only. The design (tables, procedures, endpoints, pages), the optimisations and the work breakdown are written when the phase starts, after the legacy pages and procedures of its items are read again (skill `legacy-migration`, sections 3 and 4). Nothing is built.
 
