@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { isoTimePart, joinDateTime, monthEndIsoDate, monthName, monthStartIsoDate, shiftIsoDate, toApiTime, toInputDateTime, toInputTime } from './dateFormat'
 
 describe('shiftIsoDate, monthStartIsoDate and monthEndIsoDate', () => {
@@ -36,6 +37,7 @@ describe('toInputDateTime', () => {
     expect(toInputDateTime('13/11/2026 09:30')).toBe('')
   })
 })
+
 describe('toInputTime and toApiTime', () => {
   it('keeps the hours and minutes of an API time and gives the API time of an input', () => {
     expect(toInputTime('07:30:00')).toBe('07:30')
@@ -66,6 +68,7 @@ describe('monthName', () => {
     expect(monthName(2.5)).toBe('')
   })
 })
+
 
 describe('isoTimePart', () => {
   it('takes the hour and minute from the text of an API date-time', () => {

@@ -1302,5 +1302,74 @@ namespace CatholicConnect.Diocese.API.Constants
             /// <summary>Description of DeleteCustomReport.</summary>
             public const string DeleteCustomReportDescription = "Deletes a custom report of the diocese.";
         }
+
+        /// <summary>
+        /// Swagger text of ReligiousMenController, ReligiousWomenController and SeminariansController (the shared DPCommon religious person service).
+        /// </summary>
+        public static class ReligiousPerson
+        {
+            /// <summary>Text shown under the ReligiousMen controller name on the Swagger and Scalar pages.</summary>
+            public const string ReligiousMenControllerDescription = "The religious men of the signed-in user's diocese with their sacraments, education, formation, contact details, sign-in account and photo.";
+
+            /// <summary>Text shown under the ReligiousWomen controller name on the Swagger and Scalar pages.</summary>
+            public const string ReligiousWomenControllerDescription = "The religious women of the signed-in user's diocese with their sacraments, education, formation, contact details, sign-in account and photo.";
+
+            /// <summary>Text shown under the Seminarians controller name on the Swagger and Scalar pages.</summary>
+            public const string SeminariansControllerDescription = "The seminarians of the signed-in user's diocese with their sacraments, education, formation, contact details, sign-in account and photo.";
+
+            /// <summary>Summary of GetPeople.</summary>
+            public const string GetPeopleSummary = "Get the people";
+
+            /// <summary>Description of GetPeople.</summary>
+            public const string GetPeopleDescription = "Returns one page of the live people of the controller's type in the signed-in user's diocese (server-side paging, search by the prefix of the last name, first name or e-mail, sort by name, designation, parishName or email).";
+
+            /// <summary>Summary of GetPerson.</summary>
+            public const string GetPersonSummary = "Get a person";
+
+            /// <summary>Description of GetPerson.</summary>
+            public const string GetPersonDescription = "Returns one person of the controller's type in the signed-in user's diocese with the sacraments, the education and the formation; the password is never returned.";
+
+            /// <summary>Summary of GetPersonOptions.</summary>
+            public const string GetPersonOptionsSummary = "Get the form lists";
+
+            /// <summary>Description of GetPersonOptions.</summary>
+            public const string GetPersonOptionsDescription = "Returns the prefixes, designations, blood groups, parishes, mission parishes, countries, states, education levels and programs, and formation stages of the controller's type.";
+
+            /// <summary>Summary of GetPhoto.</summary>
+            public const string GetPhotoSummary = "Get the photo";
+
+            /// <summary>Description of GetPhoto.</summary>
+            public const string GetPhotoDescription = "Returns the photo of a person of the controller's type in the signed-in user's diocese as an image file.";
+
+            /// <summary>Summary of SavePerson.</summary>
+            public const string SavePersonSummary = "Add a person";
+
+            /// <summary>Description of SavePerson.</summary>
+            public const string SavePersonDescription = "Adds a person of the controller's type with the sacraments, the education, the formation and, with sign-in access, an account.";
+
+            /// <summary>Summary of UploadPhoto.</summary>
+            public const string UploadPhotoSummary = "Upload the photo";
+
+            /// <summary>Description of UploadPhoto.</summary>
+            public const string UploadPhotoDescription = "Stores the photo (PNG or JPEG, at most 1 MB) of a person of the controller's type in the signed-in user's diocese, replacing the previous one.";
+
+            /// <summary>Summary of UpdatePerson.</summary>
+            public const string UpdatePersonSummary = "Update a person";
+
+            /// <summary>Description of UpdatePerson.</summary>
+            public const string UpdatePersonDescription = "Updates a person of the controller's type in the signed-in user's diocese; an empty password keeps the current one.";
+
+            /// <summary>Summary of RemovePhoto.</summary>
+            public const string RemovePhotoSummary = "Remove the photo";
+
+            /// <summary>Description of RemovePhoto.</summary>
+            public const string RemovePhotoDescription = "Removes the photo of a person of the controller's type in the signed-in user's diocese.";
+
+            /// <summary>Summary of DeletePerson.</summary>
+            public const string DeletePersonSummary = "Delete a person";
+
+            /// <summary>Description of DeletePerson.</summary>
+            public const string DeletePersonDescription = "Deletes (soft delete) a person of the controller's type in the signed-in user's diocese with the sign-in account and the photo.";
+        }
     }
 }

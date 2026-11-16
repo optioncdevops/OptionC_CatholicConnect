@@ -595,16 +595,16 @@ namespace CatholicConnect.Unified
             /// <summary>Reads the countries and states of the Contact Details dialog (ProfileController).</summary>
             public const string GetProfileOptions = nameof(GetProfileOptions);
 
-            /// <summary>Returns the photo of the signed-in user (ProfileController).</summary>
+            /// <summary>Returns the photo of the signed-in user (ProfileController) or of a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string GetPhoto = nameof(GetPhoto);
 
-            /// <summary>Uploads the photo of the signed-in user (ProfileController).</summary>
+            /// <summary>Uploads the photo of the signed-in user (ProfileController) or of a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string UploadPhoto = nameof(UploadPhoto);
 
             /// <summary>Saves the contact details of the signed-in user (ProfileController).</summary>
             public const string UpdateContact = nameof(UpdateContact);
 
-            /// <summary>Removes the photo of the signed-in user (ProfileController).</summary>
+            /// <summary>Removes the photo of the signed-in user (ProfileController) or of a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string RemovePhoto = nameof(RemovePhoto);
 
             /// <summary>Returns a page of the announcements the user may see (AnnouncementController).</summary>
@@ -681,6 +681,23 @@ namespace CatholicConnect.Unified
 
             /// <summary>Runs a custom report, saved or as a builder preview (CustomReportController).</summary>
             public const string RunCustomReport = nameof(RunCustomReport);
+            /// <summary>Returns one page of the religious men, religious women or seminarians (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPeople = nameof(GetPeople);
+
+            /// <summary>Returns one religious person with the sacraments, education and formation (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPerson = nameof(GetPerson);
+
+            /// <summary>Returns the lists of the religious person form (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPersonOptions = nameof(GetPersonOptions);
+
+            /// <summary>Adds a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string SavePerson = nameof(SavePerson);
+
+            /// <summary>Updates a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string UpdatePerson = nameof(UpdatePerson);
+
+            /// <summary>Deletes a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string DeletePerson = nameof(DeletePerson);
         }
 
         /// <summary>

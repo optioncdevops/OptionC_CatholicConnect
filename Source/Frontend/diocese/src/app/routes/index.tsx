@@ -22,6 +22,7 @@ import { pastorTransferRoutes } from '@modules/pastor-transfer'
 import { placeholderRoutes } from '@modules/placeholder/routes'
 import { priestRoutes } from '@modules/priests'
 import { profileRoutes } from '@modules/profile'
+import { religiousPeopleRoutes } from '@modules/religious-people'
 import { reportRoutes } from '@modules/reports'
 import { staffRoutes } from '@modules/staff'
 import { userRightRoutes } from '@modules/user-rights'
@@ -39,7 +40,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...priestRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...bishopMessageRoutes, ...reportRoutes, ...placeholderRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...bishopMessageRoutes, ...reportRoutes, ...placeholderRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },
