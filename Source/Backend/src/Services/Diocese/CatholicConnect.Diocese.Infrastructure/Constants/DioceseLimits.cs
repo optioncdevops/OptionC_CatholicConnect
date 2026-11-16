@@ -85,6 +85,26 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
     }
 
     /// <summary>
+    /// Field limits and formats of the institute form; the lengths equal the columns of Diocese.Institute.
+    /// </summary>
+    public static class InstituteLimits
+    {
+        /// <summary>Maximum length of the institute code (Institute Id on the form).</summary>
+        public const int CodeMaxLength = 15;
+
+        /// <summary>Maximum length of the institute name.</summary>
+        public const int NameMaxLength = 250;
+
+        /// <summary>The legacy keypress rule of the name: letters, spaces and punctuation, no digit.</summary>
+        public const string NamePattern = @"^\D+$";
+
+        /// <summary>Managed by Religious Men.</summary>
+        public const int ManageByMen = 1;
+
+        /// <summary>Managed by Religious Women.</summary>
+        public const int ManageByWomen = 2;
+    }
+    /// <summary>
     /// Field limits and formats of the parish and mission parish forms; the lengths equal the columns of dbo.Parish and dbo.UserDetails.
     /// </summary>
     public static class ParishLimits

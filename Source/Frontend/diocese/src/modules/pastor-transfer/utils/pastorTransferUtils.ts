@@ -1,0 +1,62 @@
+import type { TableState } from '@app/components/dataTable'
+import type { Option } from '@app/components/form'
+import { emptyToUndefined, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
+import type { PastorTransferMove, PastorTransferQuery, TransferChoice, TransferParish, TransferPastor } from '../types/PastorTransfer.types'
+
+/** The route of the transfer screen (rule F-22): one page, no add or edit form. */
+export const PASTOR_TRANSFER_PATHS = Object.freeze({ list: '/pastor-transfer' } as const)
+
+/** The roles a person may hold in the parish he is moved to, as the Role select offers them (the value is the API code as text). */
+export const PASTOR_TRANSFER_ROLE_OPTIONS: Option[] = [{ value: '6', label: 'Pastor' }, { value: '11', label: 'Associate Pastor' }, { value: '12', label: 'Assistant Pastor' }]
+
+/** The first option of the Transfer To select: no move for this person. */
+export const SAME_PARISH_LABEL = 'Same As Current Parish'
+
+/** The first option of the parish filter: every parish. */
+export const ALL_PARISHES_LABEL = 'All Parishes'
+
+/** The list query of the transfer grid from the table state and the parish filter (`''` = every parish). */
+export const toPastorTransferQuery = (state: TableState, parishFilter: string): PastorTransferQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
+  parishId: toPositiveInt(parishFilter),
+})
+
+/** The parishes as select options (the id as text, the label "Name, City"). */
+export const toParishOptions = (parishes: readonly TransferParish[]): Option[] => parishes.map((parish) => ({ value: String(parish.id), label: joinFilled([parish.name, parish.city]) }))
+
+/** The full name of a person as the grid shows it. */
+export const personName = (pastor: TransferPastor): string => joinFilled([pastor.firstName, pastor.lastName], ' ')
+
+/** The parish a person serves now as the id text of the selects (`''` when he is not posted). */
+const currentParishText = (pastor: TransferPastor): string => (pastor.parishId === null ? '' : String(pastor.parishId))
+
+/** The choices of the page, kept across paging, sorting, searching and filtering: the person's id and what was chosen for him. */
+export type TransferSelection = ReadonlyMap<number, TransferChoice>
+
+/**
+ * The selection after the Transfer To select of one row changed: an empty value (Same As Current Parish) removes the person's choice; a parish adds it
+ * with the role he holds now (the Role select is then enabled).
+ */
+export const withTransferTarget = (selection: TransferSelection, pastor: TransferPastor, parishId: string): TransferSelection => {
+  const next = new Map(selection)
+  if (parishId === '') next.delete(pastor.id)
+  else next.set(pastor.id, { parishId, roleId: selection.get(pastor.id)?.roleId ?? String(pastor.roleId), currentParishId: currentParishText(pastor), currentRoleId: String(pastor.roleId) })
+  return next
+}
+
+/** The selection after the Role select of one row changed (only a person with a chosen parish has one). */
+export const withTransferRole = (selection: TransferSelection, pastor: TransferPastor, roleId: string): TransferSelection => {
+  const choice = selection.get(pastor.id)
+  if (!choice) return selection
+  return new Map(selection).set(pastor.id, { ...choice, roleId })
+}
+
+/** The moves of a transfer from the selection: a choice that keeps the person in his parish and role changes nothing and is left out. */
+export const toTransferMoves = (selection: TransferSelection): PastorTransferMove[] =>
+  [...selection.entries()]
+    .filter(([, choice]) => choice.parishId !== choice.currentParishId || choice.roleId !== choice.currentRoleId)
+    .map(([userId, choice]) => ({ userId, targetParishId: toPositiveInt(choice.parishId) ?? 0, targetRoleId: toPositiveInt(choice.roleId) ?? 0 }))

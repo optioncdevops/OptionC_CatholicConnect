@@ -128,8 +128,8 @@ export function AppLayout() {
     : []
 
   return (
-    <div className="flex min-h-dvh flex-col lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-gradient-to-b from-surface via-surface to-primary-50 lg:flex dark:to-surface">
+    <div className="flex min-h-dvh flex-col lg:pl-64 print:pl-0">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 print:hidden flex-col border-r border-line bg-gradient-to-b from-surface via-surface to-primary-50 lg:flex dark:to-surface">
         <div className="flex h-16 shrink-0 items-center px-5"><Brand place="Side" /></div>
         <SideNav place="Side" />
       </aside>
@@ -147,7 +147,7 @@ export function AppLayout() {
         </div>
       )}
 
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-20 print:hidden flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6">
         <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
         <div className="hidden min-w-0 max-w-72 items-center gap-2 rounded-xl border border-line bg-surface px-3 py-1 text-sm font-semibold text-fg shadow-card sm:flex">
           <Church className="size-5 shrink-0 text-primary-600 dark:text-primary-300" aria-hidden />
@@ -192,7 +192,7 @@ export function AppLayout() {
           </Suspense>
         )}
       </main>
-      <AppFooter className="border-t border-line" />
+      <AppFooter className="border-t border-line print:hidden" />
     </div>
   )
 }

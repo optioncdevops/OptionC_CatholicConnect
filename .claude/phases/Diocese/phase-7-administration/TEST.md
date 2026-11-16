@@ -1,0 +1,61 @@
+# Phase 7 - test plan and results, backend and database half (items 5.1 User Rights, 5.5 / 5.6 Data Acquisition, 5.7 My Profile, 0.8 Forgot / reset password)
+
+The frontend half (`npm run check`, the browser cases) is written by the frontend agent and the orchestrator; every browser case stays `Not Run` for the owner.
+
+## Scope and environment
+
+Scripts 094 to 099 and the Diocese API features `UserRight`, `SupportData`, `Profile` and the two `Authentication` actions `ForgotPassword`, `ResetPassword`, tested 2026-11-16 against the shared development database `optionccom_parish` (connection string only in the user-secrets of the Diocese API project; the password is never in a file) with the Diocese API run directly on port 5083 in the Development environment and a scratch `ApplicationFilePath__Doc_BasePath`. Not run through the gateway. Mail stays off (`SMTPMailConfig:SendMailFlag = 0`): reset tokens are never returned, so the end-to-end script plants a token row with a hash it computes itself. No secret is in any file of this phase.
+
+## Automated tests (commands, counts)
+
+| Command (from `Source/Backend`) | Result |
+|---|---|
+| `dotnet build CatholicConnect.slnx --no-incremental` | 0 warnings, 0 errors |
+| `dotnet test CatholicConnect.slnx --no-build` | every project passes: Diocese API 1,378 (`Passed!`), Diocese Application 988, Parish 598 + 327, ParishAcutis 826 + 439, Core 231, Unified 649, Gateway 85, DPCommon 2, EDCommon 2, the three skeleton services 1 each |
+| the same two Diocese projects filtered to UserRight, SupportData, Profile and PasswordReset | 203 API + 135 Application tests (about 338 new) |
+
+New test files, in the mirrored folders: `Controllers/{UserRight,SupportData,Profile}/*ControllerTests.cs` and `Controllers/Authentication/PasswordResetControllerTests.cs` (verbs, `[Authorize]`, `[FeatureAccess]`, anonymous reset actions, no diocese / user / audit value in a body, status to HTTP); `Validators/{UserRight,SupportData,Profile,PasswordReset}/*Tests.cs` (every rule with its message, limits at the column size); `Security/{UserRight,SupportData,Profile}AccessTests.cs` (the real `FeatureAccessFilter` and `AuthenticationService`: no user 401, no right 403, Read Only cannot write, Read/Write runs, Profile needs no feature); `Services/{UserRight,SupportData,Profile,PasswordReset}/*ServiceTests.cs` with hand-written fakes (every outcome with its status and exact message, the refusal of a write on a global list before any data is touched, the photo folder by role, the neutral reset answer, only the hash of the token reaches the repository). The two existing `AuthenticationController` test files were changed only for the new constructor argument.
+
+## Database
+
+| Check | Result |
+|---|---|
+| Scripts 094, 095, 096, 097, 098, 099 applied twice each to the shared development database | exit 0 each time (099 was edited twice on the day it was written, before anyone else could have applied it, and applied twice after each edit) |
+| Plan check `db-plan-094-administration.sql` at 100,000 rows (one diocese with 100,000 roles, 3,000 dioceses with 102,034 `Diocese.ModuleRight` rows in all, 100,003 accounts, 100,000 people, 100,000 reset tokens; rolled back) | rights tree 3 + 3 + 3 reads, save 102 + 102 + 68 reads; role list 216 to 269 ms in the one diocese that owns 100,000 roles (page 1, page 10,000, descending, search 45 ms), 71 ms for a diocese with none; the in-use test 3 reads of `dbo.UserDetails`; role by id and the delete guards a few reads; the four global lists 10 reads; profile get, photo name, contact save 3 to 12 reads; forgot password 6 + 15 reads and reset 24 reads on 100,000 tokens. After the rollback: 0 plan dioceses, roles, users, tokens |
+
+**Defects found by the plan check, fixed (scripts 098 and 099):** (1) the User Role list of script 095 computed `InUse` for every role before it cut the page, so page 2,000 of 20,000 roles read 100,000 pages and the 100,000-role call ran for 17 minutes (stopped, rolled back, counts verified): 098 cuts the page of ids first from the two name-ordered ranges; (2) the in-use probe of a role planned as a scan of the clustered index of `dbo.UserDetails` (1,589 reads for one role, 6,356 for a page): 099 names the diocese and the existing filtered index (3 reads), and `InUse` of a global role is false without a probe (a global role can be held by every account and can never be deleted by a diocese).
+
+## End to end through the API
+
+`e2e-phase7.ps1 -UseUserSecrets -FileRoot <scratch>`: **83 of 83** on the shared development database. It makes two temporary fictional dioceses (`E2E Phase7 Diocese A` and `B`, the first administrators with `1.GoLiveScript/001_dbo_FirstDioceseAdministrator.sql`) and eleven accounts (e-mail ending `@e2e.catholicconnect.local`, random passwords kept in the process), and removes everything in one guarded transaction; the counts dioceses / accounts / roles / rights / people / reset tokens / added roles were 1/2/19/34/0/0/0 before and after (case CLN-1), the scratch photo folders were empty, the API was stopped.
+
+| Ids | Required | Cases (all Pass) |
+|---|---|---|
+| SET-1 | Yes | the dioceses, the accounts and seven sign-ins |
+| UR-01 to UR-19 | Yes | anonymous 401 on every endpoint; Deny 403; Read Only reads and cannot save; the roles offered (global types 0 and 1, Pastor and Member included, no ministry position); the tree (43 features, 34 grantable, a header cannot take a right); a save inserts grants only, a Deny with no row writes nothing, audit columns from the token, the same save changes 0, a Deny on an existing row updates it; a header or unknown feature refuses the whole save; validation 400 (access 3, no rights, a feature twice, no role, no feature); an unknown role, a ministry position, role 0; lock-out: own User Rights (409), the Admin floor (409), the other rights of a refused save not applied, keeping Read/Write allowed; another diocese's role not offered, not readable, not writable, and its rights are its own; no audit column or diocese in the answer |
+| SD-01 to SD-20, SD-L2 to SD-L5, SD-L4b | Yes | anonymous 401, Deny 403, Read Only cannot add or delete; the User Role list with the global roles `isSystem`; add 201 (RoleType 1, diocese of the token, no rights, creator); duplicate (case, global name, spaces) 409; the same name in another diocese 201; validation (empty, 51, list 6, exactly 50 accepted); get by id (own, global, another diocese 404, unknown 404, list 7 400); rename and its audit, to a global name 409, a global role 403, another diocese 404; delete refused while a live account holds the role (primary and added role), allowed once the holder is deleted, soft delete removing the diocese's rights, the name usable again, a global role 403, another diocese 404; paging, prefix search, descending sort, SQL characters in the sort column 400, page size 0 400; the four global lists read with the right totals and `isSystem`, and add, rename and delete answer 403 and change nothing; the Program list with its education level |
+| PR-01 to PR-21 | Yes | anonymous 401 on six endpoints; a role with no right owns a profile; the profile has the account, role, diocese and no stored file name; the options (232 countries, 69 states); a minimal `Diocese.Person` row inserted for an account with none; read back with the names; a different mailing address updates the one row; mailing same as address clears it; a pastor's Person row keeps every other column; wrong country, state of another country, state required (address and mailing) 422; a country without states needs none; contact validation 400; photo upload with a server-chosen name, same bytes back, replaced and the old file removed, bad uploads refused (text named .png, .txt, over 1 MB, none, .gif), admin account in `Staff/Photos`, pastor account in `Priests/Photos`, the photo shows on the Pastors form and the reverse, remove and a second remove 404 |
+| FP-01 to FP-06, RP-01 to RP-09 | Yes | forgot password: neutral 200, a token row with a 64-character hash, nothing about the token in the answer, unknown / locked / disabled / no-access accounts get the same answer and no row, validation 400, rate limit 3 per 15 minutes and only the newest token usable; reset: validation 400 does not consume the token, unknown 422, valid 200 (old password stops, new one signs in, every token spent), reuse 422, expired 422, locked / disabled / no-access / deleted account 422, two simultaneous resets: one 200 and one 422, the session action still needs a token |
+| FIN-01, CLN-1 | Yes | the rights of role 4 unchanged; cleanup counts equal the baseline |
+
+## Not run
+
+The browser click-through of the four pages and the gateway run are not done by the backend agent. Parish and ParishAcutis behaviour: their unit tests pass unchanged (598 + 327 and 826 + 439); `ApiActionName.cs` only gained members in the Diocese nested class; their e2e scripts were not re-run.
+
+## Coverage check (backend)
+
+Legacy endpoints of the phase: `UserRights/GetRoleAndModuleAsync`, `GetUserRightsAsync`, `SaveUserRightsAsync` -> `UserRight/GetRightRoles`, `GetRights`, `SaveRights`; `UserRole/*` (anonymous, rename of any role, delete over GET) -> Dropped as a duplicate of Data Acquisition > User Role; `DioceseDataAcquisition/*` and `SupportData/*` -> `SupportData/*` (one editable list, four read only global lists); `Profile/GetUserProfile`, `UpdateUserProfile`, `UpdateUserImage` -> `Profile/GetProfile`, `UpdateContact`, `UploadPhoto` (+ `GetProfileOptions`, `GetPhoto`, `RemovePhoto`); `Profile/ChangeUserPasswordById` (anonymous) -> not reproduced; `UserAuthentication/SendResetEmail`, `CheckMailLink` -> `Authentication/ForgotPassword`, `ResetPassword` (no check-link call). Every user-visible message has a catalog constant (`DioceseMessages`, Title Case).
+
+## Differences from the frontend's assumptions (Parish-shaped) and open questions
+
+See the final report of the backend agent and `API-CONTRACT.md`: the contact fields use the `Diocese.Person` names (address + mailing) instead of the Parish `mailing*` + `physical*` shape, the upload field is `image`, the support data row carries `educationLevelId` / `educationLevelName` (not study level) and `isDefault` equal to `isSystem`, `ValidateResetToken` does not exist. Open question for the owner: making Designation, Education Level, Program and Ministries Role editable per diocese needs a `DioceseId` column and a change to every picker.
+
+## Frontend half (written by the orchestrator, 2026-11-16)
+
+| Check | Result |
+|---|---|
+| `npm run check` in `Source/Frontend/diocese` (PowerShell) | exit 0: tsc, ESLint with `--max-warnings 0`, vitest 19 files / 70 tests, vite build |
+| Review greps of frontend-standards section F over the four new modules | no `className` / `style`, no suppression, no `any`, no mock or `Save Changes`; every page and partial of the new modules has `//#region` blocks |
+| Shared files | none changed by this half (the four modules and the app-own files `app/routes/index.tsx`, `app/config/app.config.ts` (`profilePath`, `accountPhoto`), `modules/placeholder/routes.tsx`, `modules/authentication`) |
+
+Browser cases for the owner (all `Not Run`, never `Pass` until the owner runs them): UI-1 User Rights: choose a role, change one page to Read Only and a group to Deny (the children follow), Save, reload and see the values; the signed-in role cannot lower its own User Rights (409 message shown). UI-2 Data Acquisition: User Role tab adds, renames and deletes a diocese role (a global role and a role in use have no Edit / Delete); the Designation, Education Level, Program and Ministries Role tabs have no Add and no row actions. UI-3 Profile: upload a PNG or JPEG under 1 MB (the header avatar updates), reject a text file, edit the contact card with the mailing address same and different, change the password. UI-4 Forgot password: any e-mail gives the same message; with mail off no mail arrives (the token row is recorded). UI-5 Reset password: open a link with a valid token (from a database read by the owner), set a new password, sign in; the same link a second time says it is invalid. UI-6 The menu entries User Rights and Data Acquisition open the new pages (no "Coming Soon").

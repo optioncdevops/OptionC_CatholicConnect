@@ -1,0 +1,5 @@
+export { vicariateRoutes } from './routes'
+export * from './types/Vicariate.types'
+export * from './services/vicariateService'
+export * from './utils/vicariateUtils'
+export * from './validators/Vicariate.validator'

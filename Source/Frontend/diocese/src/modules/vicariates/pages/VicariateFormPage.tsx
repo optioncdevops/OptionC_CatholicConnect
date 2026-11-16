@@ -1,94 +1,123 @@
 import { useState } from 'react'
 import { Save, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useForm, type FieldErrors } from 'react-hook-form'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Form, FormActions, FormGrid, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { notify } from '@app/components/feedback'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PageSpinner, Icon } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { VicariateParishGrid } from '@modules/parishes/components/VicariateParishGrid'
+import { todayIsoDate } from '@app/utilities/dateFormat'
+import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSaveVicariate, useVicariate, useVicariateOptions } from '../hooks/useVicariates'
-import { emptyVicariate, toFormValues, toInput, vicariateSchema, type VicariateFormValues } from '../schema'
+import type { VicariateFormValues } from '../types/Vicariate.types'
+import { VICARIATE_PARISH_PATHS, VICARIATE_PATHS, emptyVicariate, toFormValues, toInput, toVicarOptions, vicariateIdFromState } from '../utils/vicariateUtils'
+import { VICARIATE_FIELD_LIMITS, vicariateSchema } from '../validators/Vicariate.validator'
+import { VicariateParishGrid } from './partials/VicariateParishGrid'
 
-/** Add (`/vicariates/new`) and edit (`/vicariates/:id/edit`) a vicariate (legacy `/add-vicariate-profile[/:id]`). */
+const PAGE_TITLE = 'Vicariate Details'
+
+/** Add (`/add-vicariate`) and edit (`/edit-vicariate`, the id in `location.state`) a vicariate (legacy `/add-vicariate-profile[/:id]`). */
 export default function VicariateFormPage() {
-  const params = useParams()
-  const id = params.id ? Number(params.id) : undefined
+  //#region Hooks
   const navigate = useNavigate()
-  const access = useFeatureAccess('/vicariates')
-  const parishAccess = useFeatureAccess('/parishes')
+  const location = useLocation()
+  const isEdit = location.pathname === VICARIATE_PATHS.edit
+  const id = isEdit ? vicariateIdFromState(location.state) : undefined
+  const access = useFeatureAccess(VICARIATE_PATHS.list)
+  const parishAccess = useFeatureAccess(VICARIATE_PARISH_PATHS.list)
   const existing = useVicariate(id)
   const options = useVicariateOptions()
   const save = useSaveVicariate(id)
-  const pageTitle = id ? 'Edit Vicariate Details' : 'Add Vicariate Details'
-  const [formError, setFormError] = useState<string>()
+  //#endregion
 
+  //#region States
+  const [formError, setFormError] = useState<string>()
+  //#endregion
+
+  //#region Form
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<VicariateFormValues>({
     resolver: zodResolver(vicariateSchema),
     defaultValues: emptyVicariate(),
     values: existing.data ? toFormValues(existing.data) : undefined,
   })
+  //#endregion
 
-  const submit = handleSubmit(async (values) => {
+  //#region Functions
+  const today = todayIsoDate()
+  //#endregion
+
+  //#region Handlers
+  const handleValid = async (values: VicariateFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(pageTitle, await save.mutateAsync(toInput(values, !id)))
-      void navigate('/vicariates')
+      notify.result(PAGE_TITLE, await save.mutateAsync(toInput(values, !isEdit)))
+      void navigate(VICARIATE_PATHS.list)
     } catch (e) {
       setFormError(errorMessage(e))
     }
-  })
+  }
 
-  if ((id && existing.isLoading) || options.isLoading) return <PageSpinner />
-  if (id && existing.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(existing.error)}</Alert>
-  if (options.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(options.error)}</Alert>
+  const handleInvalid = (errors: FieldErrors<VicariateFormValues>) => {
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+  }
+
+  const submit = handleSubmit(handleValid, handleInvalid)
+  //#endregion
+
+  //#region Render
+  if (isEdit && id === undefined) return <Navigate to={VICARIATE_PATHS.list} replace />
+  if ((isEdit && existing.isLoading) || options.isLoading) return <PageSpinner />
+  if (isEdit && existing.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
+  if (options.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>
   const { vicars = [], isAutoCode = false } = options.data ?? {}
-  const showCode = Boolean(id) || !isAutoCode
+  const showCode = isEdit || !isAutoCode
 
   return (
     <Stack gap={6}>
-      <PageHeader title={pageTitle} breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Vicariate Details', to: '/vicariates' }, { label: id ? 'Edit' : 'New' }]} />
-      <Form onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
-        <FormSection title="Basic Information" description={isAutoCode && !id ? 'The Id is generated when the vicariate is saved.' : undefined}>
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <Form id="formVicariate" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+        <FormRequiredNote id="txtRequiredNote" />
+        <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the vicariate is saved.' : undefined}>
           <FormGrid>
             <Show when={showCode}>
-              <FormTextField control={control} name="code" label="Id" required={!id} disabled={Boolean(id)} maxLength={20} />
+              <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={showCode && !isEdit} placeholder="Enter id" maxLength={VICARIATE_FIELD_LIMITS.code} />
             </Show>
-            <FormTextField control={control} name="name" label="Name" required maxLength={100} />
-            <FormSelect control={control} name="vicarId" label="Vicar General" required placeholder="Select a pastor" options={vicars.map((vicar) => ({ value: String(vicar.id), label: vicar.name }))} />
-            <FormTextField control={control} name="startedOn" label="Start Date" type="date" required />
-            <FormTextField control={control} name="establishedOn" label="Establishment Date" type="date" required />
+            <FormTextField id="txtName" control={control} name="name" label="Name" required autoFocus={!(showCode && !isEdit)} placeholder="Enter name" maxLength={VICARIATE_FIELD_LIMITS.name} />
+            <FormSelect id="ddlVicarGeneral" control={control} name="vicarId" label="Vicar General" required placeholder="Select vicar general" options={toVicarOptions(vicars)} />
+            <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
+            <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
           </FormGrid>
         </FormSection>
 
-        <FormSection title="Contact Details">
+        <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={3}>
-            <FormTextField control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" maxLength={14} />
-            <FormTextField control={control} name="landline" label="Phone (Landline)" type="tel" maxLength={20} />
-            <FormTextField control={control} name="email" label="Email" type="email" required maxLength={50} />
+            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" maxLength={VICARIATE_FIELD_LIMITS.mobile} />
+            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone" maxLength={VICARIATE_FIELD_LIMITS.landline} />
+            <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={VICARIATE_FIELD_LIMITS.email} />
           </FormGrid>
         </FormSection>
 
-        <FormSection title="Notes">
-          <FormSpan><FormTextarea control={control} name="notes" label="Notes" rows={5} /></FormSpan>
+        <FormSection id="sectionNotes" title="Notes">
+          <FormSpan><FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" rows={5} /></FormSpan>
         </FormSection>
 
-        <Show when={id && parishAccess.canRead}>
-          <FormSection title="Parish Details">
-            <VicariateParishGrid vicariateId={id ?? 0} title={pageTitle} />
+        <Show when={isEdit && id !== undefined && parishAccess.canRead}>
+          <FormSection id="sectionParishDetails" title="Parish Details">
+            <VicariateParishGrid vicariateId={id ?? 0} title={PAGE_TITLE} />
           </FormSection>
         </Show>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate('/vicariates') }}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelVicariate" variant="outline" onClick={() => { void navigate(VICARIATE_PATHS.list) }}>Cancel</Button>
           <Show when={access.canWrite}>
-            <Button startIcon={<Icon as={Save} />} type="submit" loading={isSubmitting}>{id ? 'Save Changes' : 'Save'}</Button>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveVicariate" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
         </FormActions>
       </Form>
     </Stack>
   )
+  //#endregion
 }

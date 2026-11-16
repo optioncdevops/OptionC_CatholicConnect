@@ -45,7 +45,7 @@ The phase contents and the legacy menu features of each phase are in `Doc/Migrat
 ## Rules in force
 
 - One phase at a time; a later phase does not start while an earlier phase has a failing gate unless the owner says so and the log records it.
-- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **063**), applied twice and checked with `sqlcmd -C -I -b`.
+- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **094** (checked 2026-11-14; the one flat sequence is shared with every service)), applied twice and checked with `sqlcmd -C -I -b`.
 - No secret in any file (the connection string is in the Parish API user-secrets, `ConnectionStrings:ConnString`); no legacy data is copied (D3).
 - Backend: `dotnet build CatholicConnect.slnx --no-incremental` 0 errors / 0 warnings, `dotnet test` all pass. Frontend: `npm run check` in `parish`; a shared file changes in all six apps and stays byte-identical (rule F-15).
 - Architecture notes in both places and `Doc/` in the same change (CLAUDE.md "Working agreements").

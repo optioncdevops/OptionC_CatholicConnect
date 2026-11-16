@@ -1,0 +1,68 @@
+/** The counts of the diocese (`DashboardCountsResult`): `families` and `members` are `null` when the Parish portal tables do not exist (the card shows "-", never zero). */
+export interface DashboardCounts {
+  parishes: number
+  missionParishes: number
+  vicariates: number
+  pastors: number
+  staff: number
+  religiousMen: number
+  religiousWomen: number
+  seminarians: number
+  institutes: number
+  ministryBodies: number
+  programs: number
+  families: number | null
+  members: number | null
+}
+
+/** One upcoming birthday (the "Wishes" card): the date of the next occurrence and the age reached that day. */
+export interface DashboardBirthday {
+  name: string
+  roleName: string
+  birthDate: string
+  nextBirthday: string
+  turningAge: number
+}
+
+/** One ordination jubilee of a pastor this year: 25 years (Silver), 40 (Ruby) or 50 (Golden). */
+export interface DashboardJubilee {
+  name: string
+  roleName: string
+  ordinationDate: string
+  anniversaryDate: string
+  years: number
+  jubileeName: string
+}
+
+/** The diocese's current Bishop's Message, plain text (never HTML); `postedOn` is UTC. */
+export interface DashboardBishopMessage {
+  message: string
+  postedOn: string
+}
+
+/** One of the latest announcements the user may see; `content` is plain text, `dateTo` is `null` for no end, `postTo` is the audience names joined. */
+export interface DashboardAnnouncement {
+  id: number
+  title: string
+  content: string
+  dateFrom: string
+  dateTo: string | null
+  postTo: string
+}
+
+/** What `Dashboard/GetDashboard` answers. When `canSeePeople` is false, `birthdays` and `jubilees` are empty arrays (the role may not see people). */
+export interface Dashboard {
+  counts: DashboardCounts
+  canSeePeople: boolean
+  birthdays: DashboardBirthday[]
+  jubilees: DashboardJubilee[]
+  bishopMessage: DashboardBishopMessage | null
+  announcements: DashboardAnnouncement[]
+}
+
+/** One card of the count grid: the label, the figure as text and the icon key. */
+export interface DashboardStat {
+  key: keyof DashboardCounts
+  label: string
+  value: string
+}

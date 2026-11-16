@@ -1,117 +1,146 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Save, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, useWatch } from 'react-hook-form'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Form, FormActions, FormGrid, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { notify } from '@app/components/feedback'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PageSpinner, Tabs, Icon } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { asOptions, useStateOptions } from '@modules/parishes/hooks/usePlaceOptions'
+import { todayIsoDate } from '@app/utilities/dateFormat'
+import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { idToText } from '@app/utilities/valueConvert'
 import { useMissionParish, useMissionParishOptions, useSaveMissionParish } from '../hooks/useMissionParishes'
-import { emptyMissionParish, missionParishSchema, toFormValues, toInput, type MissionParishFormValues } from '../schema'
+import type { MissionParishFormValues } from '../types/MissionParish.types'
+import { MISSION_PARISH_PATHS, emptyMissionParish, missionParishIdFromState, missionParishOriginFromState, toFormValues, toInput, toSelectOptions, toStateOptions } from '../utils/missionParishUtils'
+import { MISSION_PARISH_FIELD_LIMITS, missionParishSchema } from '../validators/MissionParish.validator'
 
-/** What the parish edit page passes when it opens a new mission parish: the parish to preselect and the page to return to. */
-const fromState = (state: unknown) => {
-  const value = typeof state === 'object' && state !== null ? (state as Record<string, unknown>) : {}
-  return {
-    mainParishId: typeof value.mainParishId === 'number' ? String(value.mainParishId) : '',
-    back: typeof value.returnTo === 'string' && value.returnTo.startsWith('/') ? value.returnTo : '/mission-parishes',
-  }
-}
+const PAGE_TITLE = 'Mission Parish Details'
 
 /**
- * Add (`/mission-parishes/new`) and edit (`/mission-parishes/:id/edit`) a mission parish (legacy `/add-sub-parish`, `/sub-parish/:id`).
- * The mission parish keeps its own address: choosing a parish no longer overwrites the state and country (a legacy defect).
+ * Add (`/add-mission-parish`) and edit (`/edit-mission-parish`, the id in `location.state`) a mission parish (legacy `/add-sub-parish`,
+ * `/sub-parish/:id`). The mission parish keeps its own address: choosing a parish no longer overwrites the state and country (a legacy
+ * defect). Opened from a parish, the parish is chosen and Save or Cancel returns to that parish.
  */
 export default function MissionParishFormPage() {
-  const params = useParams()
-  const id = params.id ? Number(params.id) : undefined
+  //#region Hooks
   const navigate = useNavigate()
-  const { mainParishId, back } = fromState(useLocation().state)
-  const access = useFeatureAccess('/mission-parishes')
+  const location = useLocation()
+  const isEdit = location.pathname === MISSION_PARISH_PATHS.edit
+  const id = isEdit ? missionParishIdFromState(location.state) : undefined
+  const origin = missionParishOriginFromState(location.state)
+  const access = useFeatureAccess(MISSION_PARISH_PATHS.list)
   const existing = useMissionParish(id)
   const options = useMissionParishOptions()
   const save = useSaveMissionParish(id)
-  const pageTitle = id ? 'Edit Mission Parish' : 'Add Mission Parish'
+  //#endregion
+
+  //#region States
   const [formError, setFormError] = useState<string>()
   const [tab, setTab] = useState<'notes' | 'history'>('notes')
+  //#endregion
 
+  //#region Form
   const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<MissionParishFormValues>({
     resolver: zodResolver(missionParishSchema),
-    defaultValues: emptyMissionParish(mainParishId),
+    defaultValues: emptyMissionParish(origin.mainParishId),
     values: existing.data ? toFormValues(existing.data) : undefined,
   })
-  const countryId = useWatch({ control, name: 'countryId' })
-  const stateId = useWatch({ control, name: 'stateId' })
-  const clearState = useCallback(() => { setValue('stateId', '', { shouldDirty: true }) }, [setValue])
-  const stateOptions = useStateOptions(options.data?.states, countryId, stateId, clearState)
+  const [countryId, stateId] = useWatch({ control, name: ['countryId', 'stateId'] })
+  //#endregion
 
-  const submit = handleSubmit(async (values) => {
+  //#region Functions
+  const today = todayIsoDate()
+  const allStates = options.data?.states
+  const countryStates = useMemo(() => (allStates ?? []).filter((state) => idToText(state.countryId) === countryId), [allStates, countryId])
+  const stateIsStale = allStates !== undefined && !countryStates.some((state) => idToText(state.id) === stateId)
+  const clearState = useCallback(() => { setValue('stateId', '', { shouldDirty: true }) }, [setValue])
+  //#endregion
+
+  //#region Effects
+  // A state belongs to one country: when the country changes, a state of another country is cleared.
+  useClearStaleValue(stateIsStale, stateId !== '', clearState)
+  //#endregion
+
+  //#region Handlers
+  const handleValid = async (values: MissionParishFormValues) => {
     setFormError(undefined)
     try {
-      notify.result(pageTitle, await save.mutateAsync(toInput(values, !id)))
-      void navigate(back)
+      notify.result(PAGE_TITLE, await save.mutateAsync(toInput(values, !isEdit)))
+      void navigate(origin.returnPath, { state: origin.returnState })
     } catch (e) {
       setFormError(errorMessage(e))
     }
-  })
+  }
 
-  if ((id && existing.isLoading) || options.isLoading) return <PageSpinner />
-  if (id && existing.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(existing.error)}</Alert>
-  if (options.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(options.error)}</Alert>
+  const handleInvalid = (errors: FieldErrors<MissionParishFormValues>) => {
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+  }
+
+  const submit = handleSubmit(handleValid, handleInvalid)
+  //#endregion
+
+  //#region Render
+  if (isEdit && id === undefined) return <Navigate to={MISSION_PARISH_PATHS.list} replace />
+  if ((isEdit && existing.isLoading) || options.isLoading) return <PageSpinner />
+  if (isEdit && existing.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
+  if (options.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>
   const { parishes = [], countries = [], isAutoCode = false } = options.data ?? {}
-  const showCode = Boolean(id) || !isAutoCode
+  const showCode = isEdit || !isAutoCode
+  const codeIsFirst = showCode && !isEdit
 
   return (
     <Stack gap={6}>
-      <PageHeader title={pageTitle} breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Mission Parish Details', to: '/mission-parishes' }, { label: id ? 'Edit' : 'New' }]} />
-      <Form onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
-        <FormSection title="Basic Information" description={isAutoCode && !id ? 'The Id is generated when the mission parish is saved.' : undefined}>
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <Form id="formMissionParish" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+        <FormRequiredNote id="txtRequiredNote" />
+        <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the mission parish is saved.' : undefined}>
           <FormGrid>
             <Show when={showCode}>
-              <FormTextField control={control} name="code" label="Id" required={!id} disabled={Boolean(id)} maxLength={20} />
+              <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={codeIsFirst} placeholder="Enter id" maxLength={MISSION_PARISH_FIELD_LIMITS.code} />
             </Show>
-            <FormTextField control={control} name="name" label="Name" required maxLength={250} />
-            <FormSelect control={control} name="mainParishId" label="Parish" required searchable placeholder="Select a parish" options={asOptions(parishes)} />
-            <FormTextField control={control} name="patron" label="Patron" required maxLength={250} />
-            <FormTextField control={control} name="startedOn" label="Start Date" type="date" required />
-            <FormTextField control={control} name="establishedOn" label="Establishment Date" type="date" required />
+            <FormTextField id="txtName" control={control} name="name" label="Name" required autoFocus={!codeIsFirst} placeholder="Enter name" maxLength={MISSION_PARISH_FIELD_LIMITS.name} />
+            <FormSelect id="ddlParish" control={control} name="mainParishId" label="Parish" required searchable placeholder="Select parish" options={toSelectOptions(parishes)} />
+            <FormTextField id="txtPatron" control={control} name="patron" label="Patron" required placeholder="Enter patron" maxLength={MISSION_PARISH_FIELD_LIMITS.patron} />
+            <FormTextField id="dtpStartDate" control={control} name="startedOn" label="Start Date" type="date" required placeholder="Select start date" max={today} />
+            <FormTextField id="dtpEstablishmentDate" control={control} name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
           </FormGrid>
         </FormSection>
 
-        <FormSection title="Contact Details">
+        <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid>
-            <FormSpan><FormTextField control={control} name="addressLine1" label="Address Line 1" required maxLength={255} /></FormSpan>
-            <FormSpan><FormTextField control={control} name="addressLine2" label="Address Line 2" maxLength={255} /></FormSpan>
-            <FormTextField control={control} name="city" label="City" required maxLength={100} />
-            <FormSelect control={control} name="countryId" label="Country" required placeholder="Select a country" options={asOptions(countries)} />
-            <FormSelect control={control} name="stateId" label="State" required placeholder="Select a state" options={stateOptions} />
-            <FormTextField control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" maxLength={10} />
-            <FormTextField control={control} name="mobile" label="Mobile Number" type="tel" required maxLength={20} />
-            <FormTextField control={control} name="landline" label="Phone (Landline)" type="tel" maxLength={20} />
-            <FormTextField control={control} name="email" label="Email" type="email" required maxLength={255} />
-            <FormTextField control={control} name="website" label="Website" type="url" placeholder="https://" maxLength={255} />
+            <FormSpan><FormTextField id="txtAddressLine1" control={control} name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={MISSION_PARISH_FIELD_LIMITS.address} /></FormSpan>
+            <FormSpan><FormTextField id="txtAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={MISSION_PARISH_FIELD_LIMITS.address} /></FormSpan>
+            <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={MISSION_PARISH_FIELD_LIMITS.city} />
+            <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toSelectOptions(countries)} />
+            <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={toStateOptions(allStates ?? [], countryId)} />
+            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" maxLength={MISSION_PARISH_FIELD_LIMITS.zip} />
+            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={MISSION_PARISH_FIELD_LIMITS.phone} />
+            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone" maxLength={MISSION_PARISH_FIELD_LIMITS.phone} />
+            <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={MISSION_PARISH_FIELD_LIMITS.email} />
+            <FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={MISSION_PARISH_FIELD_LIMITS.website} />
           </FormGrid>
         </FormSection>
 
-        <FormSection title="Notes And History">
+        <FormSection id="sectionNotesAndHistory" title="Notes And History">
           <Stack gap={3}>
-            <Tabs items={[{ key: 'notes', label: 'Notes' }, { key: 'history', label: 'History' }]} value={tab} onChange={setTab} />
-            <Show when={tab === 'notes'}><FormTextarea control={control} name="notes" label="Notes" rows={6} /></Show>
-            <Show when={tab === 'history'}><FormTextarea control={control} name="history" label="History" rows={6} /></Show>
+            <Tabs id="tabsNotesAndHistory" items={[{ key: 'notes', id: 'tabNotes', label: 'Notes' }, { key: 'history', id: 'tabHistory', label: 'History' }]} value={tab} onChange={setTab} />
+            <Show when={tab === 'notes'}><FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" rows={6} /></Show>
+            <Show when={tab === 'history'}><FormTextarea id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" rows={6} /></Show>
           </Stack>
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate(back) }}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelMissionParish" variant="outline" onClick={() => { void navigate(origin.returnPath, { state: origin.returnState }) }}>Cancel</Button>
           <Show when={access.canWrite}>
-            <Button startIcon={<Icon as={Save} />} type="submit" loading={isSubmitting}>{id ? 'Save Changes' : 'Save'}</Button>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveMissionParish" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
         </FormActions>
       </Form>
     </Stack>
   )
+  //#endregion
 }

@@ -5,7 +5,7 @@ Control files of the migration of the legacy OptionC CHMS apps (`D:\Project\CHMS
 | Service | Legacy source | Plan and status board | Analysis and checklist |
 |---|---|---|---|
 | `ParishAcutis` | `Frontend/optionc-acutis` + `Backend/OptionC_CHMS/CHMS.API/Areas/Acutis` | [`ParishAcutis/PHASES.md`](ParishAcutis/PHASES.md) | `Doc/Migration/ParishAcutis/` |
-| `Diocese` | `Frontend/optionc-diocese` | phases are kept in `Doc/Migration/DiocesePortal/README.md` (started before this folder existed) | `Doc/Migration/DiocesePortal/` |
+| `Diocese` | `Frontend/optionc-diocese` + `Backend/OptionC_CHMS/CHMS.API/Areas/Diocese` (and the shared controllers) | [`Diocese/PHASES.md`](Diocese/PHASES.md) | `Doc/Migration/DiocesePortal/` |
 | `Parish` | `Frontend/optionc-parish` + `Backend/OptionC_CHMS/CHMS.API/Areas/Parish` (and the shared controllers) | [`Parish/PHASES.md`](Parish/PHASES.md) | `Doc/Migration/ParishPortal/` |
 
 ## Layout of a service folder

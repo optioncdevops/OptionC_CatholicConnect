@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { dioceseService } from '@app/services/dioceseService'
-import type { DioceseInput } from '@app/types/diocese'
+import type { ApiResult } from '@app/api/unwrapEnvelope'
+import { dioceseService } from '../services/dioceseService'
+import type { DioceseInput } from '../types/Diocese.types'
 
 /** Query keys of the diocese module. */
 export const dioceseKeys = {
@@ -17,7 +18,7 @@ export const useDioceseOptions = () => useQuery({ queryKey: dioceseKeys.options,
 export function useUpdateDiocese() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: DioceseInput) => dioceseService.update(input),
+    mutationFn: (input: DioceseInput): Promise<ApiResult<null>> => dioceseService.update(input),
     onSuccess: () => client.invalidateQueries({ queryKey: dioceseKeys.profile }),
   })
 }

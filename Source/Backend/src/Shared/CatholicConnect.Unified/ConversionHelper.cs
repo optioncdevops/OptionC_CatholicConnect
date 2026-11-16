@@ -4,7 +4,7 @@ namespace CatholicConnect.Unified
     /// Forgiving type conversions (bad input gives a default value, never an exception) and invariant-culture date formatting.
     /// All parsing and formatting uses the invariant culture so results do not depend on the server's regional settings.
     /// </summary>
-    public static class ConversionHelper
+    public static partial class ConversionHelper
     {
         /// <summary>
         /// Converts any value to text.
