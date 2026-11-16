@@ -17,8 +17,11 @@ namespace CatholicConnect.DPCommon.Application
             ArgumentNullException.ThrowIfNull(services);
 
             // Infrastructure
+            services.AddScoped<IReligiousPersonRepository, ReligiousPersonRepository>();
 
             // Application
+            services.AddScoped<IReligiousPersonService, ReligiousPersonService>();
+            services.AddValidatorsFromAssembly(typeof(DPCommonExtension).Assembly);
 
             return services;
         }

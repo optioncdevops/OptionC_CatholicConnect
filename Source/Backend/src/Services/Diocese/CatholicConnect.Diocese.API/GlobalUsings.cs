@@ -42,6 +42,9 @@ global using CatholicConnect.Diocese.Infrastructure.Models.Output.Authentication
 global using CatholicConnect.Diocese.Infrastructure.Repositories.Authentication;
 global using CatholicConnect.Diocese.Infrastructure.Repositories.Diocese;
 global using CatholicConnect.DPCommon.Application;
+global using CatholicConnect.DPCommon.Application.Contracts.ReligiousPerson;
+global using CatholicConnect.DPCommon.Infrastructure.Constants;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.ReligiousPerson;
 global using CatholicConnect.Diocese.Infrastructure.Repositories.MissionParish;
 global using CatholicConnect.Diocese.Infrastructure.Repositories.Parish;
 global using CatholicConnect.Diocese.Infrastructure.Repositories.Vicariate;

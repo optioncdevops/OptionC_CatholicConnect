@@ -1,0 +1,5 @@
+export { matrimonyRoutes } from './routes'
+export * from './types/Matrimony.types'
+export * from './services/matrimonyService'
+export * from './utils/matrimonyUtils'
+export * from './validators/Matrimony.validator'

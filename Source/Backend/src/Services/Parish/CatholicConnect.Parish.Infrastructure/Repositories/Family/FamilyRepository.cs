@@ -76,10 +76,11 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Family
         /// Reads the lists of the family form.
         /// </summary>
         /// <remarks>
-        /// Purpose: Fill the Mission Parish, Country and State selects, decide whether the Id fields are shown, and fill the selects of the Add Member dialog.
+        /// Purpose: Fill the Mission Parish, Base Community, Country and State selects, decide whether the Id fields are shown, and fill the selects of the Add
+        /// Member dialog.
         /// Request Flow: IFamilyService.GetOptionsAsync() -> IFamilyRepository.GetOptionsAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Eight result sets read in one round trip.
+        /// Business Logic: Nine result sets read in one round trip (the active base communities last, since script 084).
         /// Repository Interaction: Runs StoredProcedure.FamilyManage with ActionId DefaultNumber.Six (options) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The lists and the setting.
         /// </remarks>
@@ -98,7 +99,8 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Family
                 Prefixes = [.. await grid.ReadAsync<LookupResult>()],
                 Ethnicities = [.. await grid.ReadAsync<LookupResult>()],
                 BloodGroups = [.. await grid.ReadAsync<BloodGroupResult>()],
-                RelationshipTypes = [.. await grid.ReadAsync<LookupResult>()]
+                RelationshipTypes = [.. await grid.ReadAsync<LookupResult>()],
+                BaseCommunities = [.. await grid.ReadAsync<LookupResult>()]
             }, CommandType.StoredProcedure);
             return options;
         }
@@ -262,6 +264,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Family
             parameters.Add(Params.Family.HomePhone, input.HomePhone, DbType.String, size: FamilyLimits.PhoneMaxLength);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: FamilyLimits.EmailMaxLength);
             parameters.Add(Params.Family.MissionParishId, input.MissionParishId, DbType.Int32);
+            parameters.Add(Params.Family.BaseCommunityId, input.BaseCommunityId, DbType.Int32);
             parameters.Add(Params.Common.AddressLine1, input.AddressLine1, DbType.String, size: FamilyLimits.AddressMaxLength);
             parameters.Add(Params.Common.AddressLine2, input.AddressLine2, DbType.String, size: FamilyLimits.AddressMaxLength);
             parameters.Add(Params.Common.City, input.City, DbType.String, size: FamilyLimits.CityMaxLength);

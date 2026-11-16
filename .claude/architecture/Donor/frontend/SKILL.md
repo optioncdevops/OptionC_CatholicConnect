@@ -51,6 +51,7 @@ npm run check    # typecheck + lint + tests + build, zero warnings
 
 - No screen is specified for this service yet.
 - The shared `src/app` code is copied into every app: a change to it must be made in all of them (rule F-15).
+- The shared code of this app is behind `parish` (found 2026-11-12): the brand-theme commit `1faf9e8` was never applied here (layout pieces, `sessionNotice`, the brand logo, `ForgotPasswordPage`, the `font-heading` token; about 24 shared files differ). See the Platform frontend open items. The shared changes of 2026-11-13 (`IconButton` `badge`, `AppLayout` `headerActions`, `IconButton.test.tsx`) were made here as the same edits in the drifted copies (`IconButton.tsx` keeps `size-10`, `AppLayout.tsx` its un-branded shell).
 - Every message shown comes from the API (rule F-11): when a service exists it returns `ApiResult` (`data`, `statusCode`, `statusMessage`) and the page calls `notify.result(pageTitle, result)` / `notify.failure(pageTitle, error)`.
 
 ## 6. Keep this note current

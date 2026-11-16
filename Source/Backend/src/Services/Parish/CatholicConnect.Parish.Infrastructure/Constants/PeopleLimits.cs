@@ -101,4 +101,47 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
         /// <summary>The longest note text kept by the validator (the column is nvarchar(max)).</summary>
         public const int NotesMaxLength = 4000;
     }
+
+    /// <summary>
+    /// Limits of the staff form (phase 4). The lengths equal the Parish.Staff and dbo.UserDetails columns (script 070); the contact details use ProfileLimits
+    /// (Parish.UserProfile).
+    /// </summary>
+    public static class StaffLimits
+    {
+        /// <summary>The longest staff code (nvarchar(20)).</summary>
+        public const int CodeMaxLength = 20;
+
+        /// <summary>The longest first, middle or last name (nvarchar(100)).</summary>
+        public const int NameMaxLength = 100;
+
+        /// <summary>The longest e-mail address, contact or sign-in (nvarchar(255)).</summary>
+        public const int EmailMaxLength = 255;
+
+        /// <summary>The shortest sign-in password.</summary>
+        public const int PasswordMinLength = 8;
+
+        /// <summary>The longest sign-in password (dbo.usp_Password_Encrypt takes nvarchar(40)).</summary>
+        public const int PasswordMaxLength = 40;
+
+        /// <summary>The largest photo in bytes (1 MB).</summary>
+        public const int PhotoMaxBytes = 1_048_576;
+
+        /// <summary>The longest stored photo file name (Parish.UserProfile.PhotoFileName nvarchar(255)).</summary>
+        public const int PhotoFileNameMaxLength = 255;
+
+        /// <summary>The most roles a staff member holds.</summary>
+        public const int MaxRoles = 20;
+    }
+
+    /// <summary>
+    /// Limits of the staff notes. The lengths equal the Parish.StaffNote columns (script 070).
+    /// </summary>
+    public static class StaffNoteLimits
+    {
+        /// <summary>The longest title (nvarchar(100)).</summary>
+        public const int TitleMaxLength = 100;
+
+        /// <summary>The longest note text kept by the validator (the column is nvarchar(max)).</summary>
+        public const int NotesMaxLength = 4000;
+    }
 }

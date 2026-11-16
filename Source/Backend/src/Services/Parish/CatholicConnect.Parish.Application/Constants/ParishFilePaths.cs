@@ -18,6 +18,21 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The folder of the member photos under the service file root.</summary>
         public const string MemberPhotoFolder = "Members/Photos";
 
+        /// <summary>The folder of the meeting attachments (PDF files) under the service file root.</summary>
+        public const string MeetingAttachmentFolder = "Meetings/Attachments";
+
+        /// <summary>The folder of the newsletter files (PDF, JPEG or PNG) under the service file root.</summary>
+        public const string NewsletterFolder = "Newsletters";
+
+        /// <summary>The folder of the connect card images (the backgrounds and the gallery images, JPEG or PNG) under the service file root.</summary>
+        public const string ConnectCardFolder = "ConnectCards";
+
+        /// <summary>The folder of the blog post images (JPEG or PNG) under the service file root.</summary>
+        public const string PostFolder = "Posts";
+
+        /// <summary>The media type a PDF file is served with.</summary>
+        public const string PdfContentType = "application/pdf";
+
         /// <summary>The media type a PNG image is served with.</summary>
         public const string PngContentType = "image/png";
 

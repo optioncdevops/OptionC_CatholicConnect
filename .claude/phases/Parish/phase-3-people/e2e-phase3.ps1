@@ -317,6 +317,10 @@ SELECT CAST(@DioceseId AS varchar(12)) + '|' + CAST(@ParishId AS varchar(12)) + 
     $r = Invoke-Api 'DELETE' 'Family' 'DeleteFamily' $null $adminToken "?id=$familyA"
     $w = Invoke-Api 'DELETE' 'Family' 'DeleteFamily' $null $staffToken "?id=$familyA"
     Add-Case 'E3-21' 'DeleteFamily while members live; as staff with Read Only' '409 This Family Has Members And Cannot Be Deleted., 403' "$($r.Status) $($r.Message), $($w.Status)" ($r.Status -eq 409 -and $r.Message -eq 'This Family Has Members And Cannot Be Deleted.' -and $w.Status -eq 403)
+
+    $r = Invoke-Api 'DELETE' 'MissionParish' 'DeleteMissionParish' $null $adminToken "?id=$mission1"
+    $kept = Get-Scalar "SELECT CAST(IsDeleted AS varchar(1)) FROM dbo.Parish WHERE Id = $mission1;"
+    Add-Case 'E3-22' 'DeleteMissionParish while families point at it (script 067)' '409 This Mission Parish Has Families And Cannot Be Deleted.; the mission parish not deleted' "$($r.Status) $($r.Message); IsDeleted $kept" ($r.Status -eq 409 -and $r.Message -eq 'This Mission Parish Has Families And Cannot Be Deleted.' -and $kept -eq '0')
     #endregion
 
     #region Family transfer

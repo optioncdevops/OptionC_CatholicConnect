@@ -1,5 +1,6 @@
 import axios, { AxiosError, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import { env } from '@app/config/env'
+import { readJsonBlob } from '@app/utilities/fileDownload'
 import { useSession } from '@app/stores/sessionStore'
 
 /**
@@ -53,12 +54,14 @@ const serverMessage = (body: unknown): string | undefined => {
   return typeof text === 'string' && text.trim() ? text : undefined
 }
 
-const toApiError = (error: AxiosError): ApiError => {
+/** The error of a failed call; a refused download carries the API's envelope as a Blob, read back so its message is shown (rule F-11). */
+const toApiError = async (error: AxiosError): Promise<ApiError> => {
   const { response } = error
   const timedOut = error.code === AxiosError.ETIMEDOUT || error.code === AxiosError.ECONNABORTED
   if (!response) return new ApiError(0, timedOut ? statusText(408) : 'Could not reach the server. Check the connection and try again.')
   const header: unknown = response.headers['x-correlation-id']
-  return new ApiError(response.status, serverMessage(response.data) ?? statusText(response.status), response.data, typeof header === 'string' ? header : undefined)
+  const body = await readJsonBlob(response.data)
+  return new ApiError(response.status, serverMessage(body) ?? statusText(response.status), body, typeof header === 'string' ? header : undefined)
 }
 
 const instance: AxiosInstance = axios.create({
@@ -86,7 +89,7 @@ instance.interceptors.response.use(undefined, async (error: unknown) => {
     await sleep(300)
     return instance.request(config)
   }
-  const apiError = toApiError(error)
+  const apiError = await toApiError(error)
   if (apiError.status === 401 && !config?.skipAuthRedirect) useSession.getState().logout()
   return Promise.reject(apiError)
 })

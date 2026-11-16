@@ -10,6 +10,7 @@ global using System.Security.Claims;
 global using System.Security.Cryptography;
 global using System.Text;
 global using System.Text.Json;
+global using System.Text.RegularExpressions;
 
 global using BSoft.XlsxForge.WorkbookObjectModel;
 
@@ -21,5 +22,13 @@ global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Options;
 
 global using Newtonsoft.Json;
+
+global using BSoft.XlsxForge.TemplateDataSource;
+
+global using DocumentFormat.OpenXml.Packaging;
+
+global using Ganss.Xss;
+
+global using OpenXml = DocumentFormat.OpenXml.Spreadsheet;
 
 global using CatholicConnect.Unified.Models;

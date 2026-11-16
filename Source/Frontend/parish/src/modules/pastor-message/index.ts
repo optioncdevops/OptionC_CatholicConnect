@@ -1,0 +1,5 @@
+export { pastorMessageRoutes } from './routes'
+export * from './types/PastorMessage.types'
+export * from './services/pastorMessageService'
+export * from './utils/pastorMessageUtils'
+export * from './validators/PastorMessage.validator'

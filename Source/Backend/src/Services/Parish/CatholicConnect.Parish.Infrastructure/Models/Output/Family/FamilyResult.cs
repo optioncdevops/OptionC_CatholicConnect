@@ -66,6 +66,12 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Family
         /// <summary>Gets or sets the mission parish name, or null.</summary>
         public string? MissionParishName { get; set; }
 
+        /// <summary>Gets or sets the base community, or null.</summary>
+        public int? BaseCommunityId { get; set; }
+
+        /// <summary>Gets or sets the base community name, or null.</summary>
+        public string? BaseCommunityName { get; set; }
+
         /// <summary>Gets or sets the registration date.</summary>
         public DateTime RegisteredOn { get; set; }
 
@@ -215,8 +221,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Family
     }
 
     /// <summary>
-    /// The lists of the family form in one call (Parish.usp_Family_Manage ActionId 6): the mission parishes, the countries and states, the setting, and the lookups of
-    /// the Add Member dialog.
+    /// The lists of the family form in one call (Parish.usp_Family_Manage ActionId 6): the mission parishes, the countries and states, the setting, the lookups of
+    /// the Add Member dialog and the base communities.
     /// </summary>
     public class FamilyOptionsResult
     {
@@ -243,6 +249,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Family
 
         /// <summary>Gets or sets the relationship types.</summary>
         public List<LookupResult> RelationshipTypes { get; set; } = [];
+
+        /// <summary>Gets or sets the active base communities of the parish.</summary>
+        public List<LookupResult> BaseCommunities { get; set; } = [];
     }
 
     /// <summary>
@@ -261,6 +270,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Family
     {
         /// <summary>The family code is used by another family of the parish.</summary>
         CodeExists = -99,
+
+        /// <summary>The base community is not a live one of the parish, or an inactive one the family does not already belong to.</summary>
+        BaseCommunityInvalid = -16,
 
         /// <summary>A sign-in e-mail is used by another account, or twice in the request.</summary>
         LoginEmailExists = -98,
