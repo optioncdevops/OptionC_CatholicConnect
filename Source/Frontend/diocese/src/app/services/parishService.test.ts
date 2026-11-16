@@ -1,9 +1,16 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import type * as EnvModule from '@app/config/env'
 import type { MissionParishInput } from '@app/types/missionParish'
 import type { ParishInput } from '@app/types/parish'
 import { missionParishService } from './missionParishService'
 import { parishService } from './parishService'
+
+/** The data source defaults to the API; these cases run the services against the prototype data (`VITE_DATA_SOURCE=mock`). */
+vi.mock('@app/config/env', async (importOriginal) => {
+  const actual = await importOriginal<typeof EnvModule>()
+  return { ...actual, env: { ...actual.env, useMockApi: true } }
+})
 
 const place = {
   patron: 'St. Clare', startedOn: '1990-01-01', establishedOn: '1990-06-01', addressLine1: '1 Test Road', addressLine2: null, city: 'Testville', stateId: 5,

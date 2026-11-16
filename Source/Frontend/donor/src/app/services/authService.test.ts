@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import type * as EnvModule from '@app/config/env'
 import { authService, toLoginResult } from './authService'
 
 /** The data source defaults to the API; these cases run the prototype sign-in (`VITE_DATA_SOURCE=mock`). */
 vi.mock('@app/config/env', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@app/config/env')>()
+  const actual = await importOriginal<typeof EnvModule>()
   return { ...actual, env: { ...actual.env, useMockApi: true } }
 })
 
