@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { authService, toLoginResult } from './authService'
+
+/** The data source defaults to the API; these cases run the prototype sign-in (`VITE_DATA_SOURCE=mock`). */
+vi.mock('@app/config/env', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@app/config/env')>()
+  return { ...actual, env: { ...actual.env, useMockApi: true } }
+})
 
 /** The prototype sign-in (mock mode) refuses a short password the way the API refuses an unauthorised call. */
 describe('authService (mock mode)', () => {
