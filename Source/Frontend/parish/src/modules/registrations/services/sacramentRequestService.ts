@@ -1,9 +1,12 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { SacramentRequestDecisionInput, SacramentRequestInput, SacramentRequestKind, SacramentRequestQuery, SacramentRequestRow } from '../types/Registration.types'
+import type {
+  MySacramentRequestRow, SacramentRequestDecisionInput, SacramentRequestInput, SacramentRequestKind, SacramentRequestQuery, SacramentRequestRow,
+} from '../types/Registration.types'
 
 const route = (action: string) => apiPath('parish', 'SacramentRequest', action)
+const myRoute = (action: string) => apiPath('parish', 'MySacramentRequest', action)
 
 /** The request action of each register: the API checks the right of that register (Read Only is enough) and, for a parishioner, the own family. */
 const REQUEST_ACTION: Record<SacramentRequestKind, string> = {
@@ -22,6 +25,10 @@ const REQUEST_ACTION: Record<SacramentRequestKind, string> = {
 export const sacramentRequestService = {
   list: async (query: SacramentRequestQuery): Promise<ApiResult<PagedResult<SacramentRequestRow>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<SacramentRequestRow>>>(route('GetSacramentRequests'), { params: query })),
+
+  /** The signed-in user's own requests with the decision and the corrected entry (`MySacramentRequestController`; no menu right, the rows are the caller's). */
+  mine: async (query: SacramentRequestQuery): Promise<ApiResult<PagedResult<MySacramentRequestRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<MySacramentRequestRow>>>(myRoute('GetMySacramentRequests'), { params: query })),
 
   /** Answers the id of the new request. */
   request: async (kind: SacramentRequestKind, input: SacramentRequestInput): Promise<ApiResult<number>> =>

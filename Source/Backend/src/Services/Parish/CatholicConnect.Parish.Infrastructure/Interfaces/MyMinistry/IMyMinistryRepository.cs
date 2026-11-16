@@ -2,7 +2,7 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.MyMinistry
 {
     /// <summary>
     /// Data access of the signed-in user's ministries (Parish.usp_MyMinistry_Get) for the parish and the user of UserContextData; every read of one ministry
-    /// answers as if it did not exist unless the user holds an active member row of it.
+    /// answers as if it did not exist unless the user holds an active member row of it, and the edit right of Groups only for an active office bearer (P64).
     /// </summary>
     public interface IMyMinistryRepository
     {
@@ -37,5 +37,11 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.MyMinistry
         /// <param name="attachmentId">The attachment.</param>
         /// <returns>The file names, or null.</returns>
         Task<MeetingAttachmentFileResult?> GetAttachmentFileAsync(int ministryId, int meetingId, int attachmentId);
+
+        /// <summary>Reads the edit right of Groups: the ministry and its kind when the user is an active office bearer of that live ministry of the parish.</summary>
+        /// <param name="ministryId">The ministry, or null when the member row names it.</param>
+        /// <param name="ministryMemberId">The member row whose ministry is meant, or null when the ministry is given.</param>
+        /// <returns>The ministry and its kind, or null.</returns>
+        Task<MyMinistryEditRightResult?> GetEditRightAsync(int? ministryId, int? ministryMemberId);
     }
 }

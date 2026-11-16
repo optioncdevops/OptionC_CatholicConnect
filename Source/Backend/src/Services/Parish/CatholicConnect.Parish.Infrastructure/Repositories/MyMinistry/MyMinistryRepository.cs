@@ -19,7 +19,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.MyMinistry
         /// Validation Details: None.
         /// Business Logic: The ministries of the parish in which the user holds an active member row (as the parishioner the user is, or as a pastor).
         /// Repository Interaction: Runs StoredProcedure.MyMinistryGet with ActionId DefaultNumber.One (the cards) through IDapperHandler.QueryAsync.
-        /// Response Details: The cards, by kind and name (a handful, unpaged).
+        /// Response Details: The cards, by kind and name (a handful, unpaged), each with CanEdit (the user is an active office bearer of it).
         /// </remarks>
         /// <returns>The cards.</returns>
         public async Task<List<MyMinistryCardResult>> GetListAsync()
@@ -37,7 +37,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.MyMinistry
         /// Validation Details: None.
         /// Business Logic: A ministry that is not the user's returns no result set.
         /// Repository Interaction: Runs StoredProcedure.MyMinistryGet with ActionId DefaultNumber.Two through IDapperHandler.QueryMultipleAsync.
-        /// Response Details: The ministry with its member rows, or null.
+        /// Response Details: The ministry with CanEdit and its member rows, or null.
         /// </remarks>
         /// <param name="id">The ministry identifier.</param>
         /// <returns>The ministry, or null.</returns>
@@ -166,6 +166,29 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.MyMinistry
             parameters.Add(Params.Meeting.AttachmentId, attachmentId, DbType.Int32);
             var file = await dapperHandler.QueryFirstOrDefaultAsync<MeetingAttachmentFileResult>(StoredProcedure.MyMinistryGet, parameters, CommandType.StoredProcedure);
             return file;
+        }
+
+        /// <summary>
+        /// Reads the edit right of Groups for a ministry, or for the ministry of a member row.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Decide whether the signed-in user may change a ministry from Groups (P64), and of which kind it is, before every change and edit read.
+        /// Request Flow: IMyMinistryService (the edit methods) -> IMyMinistryRepository.GetEditRightAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The procedure answers the ministry and its kind only when the user (as the parishioner the user is, or as a pastor) holds an active
+        /// member row of that live ministry of the parish with a management role other than Member; @Id wins over @MinistryMemberId.
+        /// Repository Interaction: Runs StoredProcedure.MyMinistryGet with ActionId DefaultNumber.Seven through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The ministry and its kind, or null.
+        /// </remarks>
+        /// <param name="ministryId">The ministry, or null when the member row names it.</param>
+        /// <param name="ministryMemberId">The member row whose ministry is meant, or null when the ministry is given.</param>
+        /// <returns>The ministry and its kind, or null.</returns>
+        public async Task<MyMinistryEditRightResult?> GetEditRightAsync(int? ministryId, int? ministryMemberId)
+        {
+            var parameters = Scope(DefaultNumber.Seven, ministryId);
+            parameters.Add(Params.MyMinistry.MinistryMemberId, ministryMemberId, DbType.Int32);
+            var right = await dapperHandler.QueryFirstOrDefaultAsync<MyMinistryEditRightResult>(StoredProcedure.MyMinistryGet, parameters, CommandType.StoredProcedure);
+            return right;
         }
 
         #endregion GET Methods

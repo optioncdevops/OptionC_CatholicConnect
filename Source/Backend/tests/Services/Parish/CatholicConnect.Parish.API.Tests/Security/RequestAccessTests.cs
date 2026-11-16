@@ -152,15 +152,27 @@ namespace CatholicConnect.Parish.API.Tests.Security
         }
 
         [Fact]
+        public async Task GetMySacramentRequests_RoleWithoutAnyRight_RunsWithoutAFeatureCheck()
+        {
+            var (ran, refusal, checkedFeature) = await Run(typeof(MySacramentRequestController), nameof(MySacramentRequestController.GetMySacramentRequests), ParishFeature.Dashboard, (int)AccessRight.Deny);
+
+            Assert.True(ran);
+            Assert.Null(refusal);
+            Assert.Null(checkedFeature);
+        }
+
+        [Fact]
         public void Controllers_EveryPublicActionIsCoveredAndNoneIsAnonymous()
         {
             string[] requestActions = [.. typeof(SacramentRequestController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
             string[] notificationActions = [.. typeof(NotificationController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
+            string[] myRequestActions = [.. typeof(MySacramentRequestController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
             string[] coveredRequests = [nameof(SacramentRequestController.GetSacramentRequests), .. _decisionActions, .. _requestActions.Select(item => item.Action)];
 
             Assert.Equal(coveredRequests.Order(), requestActions.Order());
             Assert.Equal(_notificationActions.Order(), notificationActions.Order());
-            foreach (var controller in new[] { typeof(SacramentRequestController), typeof(NotificationController) })
+            Assert.Equal([nameof(MySacramentRequestController.GetMySacramentRequests)], myRequestActions);
+            foreach (var controller in new[] { typeof(SacramentRequestController), typeof(NotificationController), typeof(MySacramentRequestController) })
             {
                 Assert.Null(controller.GetCustomAttribute<AllowAnonymousAttribute>());
                 Assert.NotNull(controller.GetCustomAttribute<AuthorizeAttribute>());

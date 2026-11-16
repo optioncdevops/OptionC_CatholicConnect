@@ -7,6 +7,8 @@ export interface MyMinistryBase {
   name: string
   description: string | null
   isActive: boolean
+  /** True when the signed-in user is an active office bearer of it (any role but Member) and may edit it from Groups (P64). */
+  canEdit: boolean
 }
 
 /** One card of the Groups page (`MyMinistryCardResult`). */

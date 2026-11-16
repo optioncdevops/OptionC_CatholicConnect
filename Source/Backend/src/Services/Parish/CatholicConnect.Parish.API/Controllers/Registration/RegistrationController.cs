@@ -126,16 +126,17 @@ namespace CatholicConnect.Parish.API.Controllers.Registration
         /// Validation Details: RegistrationApproveDTOValidator runs before the action; FeatureAccessFilter checks the Read/Write right on New Registrations.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IRegistrationService.ApproveAsync().
-        /// Response Details: Standard ResultArgs holding the family identifier with status 200, or 400, 401, 403, 404, 409, 422, 500.
+        /// Response Details: Standard ResultArgs holding the family identifier with status 200, or 400, 401, 403, 404, 409, 422, 500. The family is optional for a
+        /// member registration: without it the member becomes the head of a one-person family named after the member (P61).
         /// </remarks>
-        /// <param name="input">The registration and the family of a member.</param>
-        /// <returns>The outcome and the family identifier.</returns>
+        /// <param name="input">The registration and the family of a member (none makes a one-person family).</param>
+        /// <returns>The outcome and the family identifier (joined or made).</returns>
         /// <response code="200">Approved.</response>
         /// <response code="400">The body is invalid.</response>
         /// <response code="403">No Read/Write right on New Registrations.</response>
         /// <response code="404">No such registration in the parish.</response>
         /// <response code="409">Already decided, the e-mail or a generated id is used, or the family is inactive.</response>
-        /// <response code="422">The family is not of the parish.</response>
+        /// <response code="422">The family is not of the parish, or a member registration without an address is approved without a family.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
         [ActionName(ApiActionName.Parish.ApproveRegistration)]

@@ -23,8 +23,14 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets or sets the file names answered by GetAttachmentFileAsync.</summary>
         public MeetingAttachmentFileResult? AttachmentFile { get; set; }
 
+        /// <summary>Gets or sets the edit right answered by GetEditRightAsync (an office bearer of council 3 by default), or null for no right.</summary>
+        public MyMinistryEditRightResult? EditRight { get; set; } = new() { MinistryId = 3, Kind = (byte)MinistryKind.Council };
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
+
+        /// <summary>Gets the member row received by the last edit right read, or null.</summary>
+        public int? ReceivedMinistryMemberId { get; private set; }
 
         /// <summary>Gets the names of the methods called, in order.</summary>
         public List<string> Calls { get; } = [];
@@ -94,10 +100,21 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AttachmentFile);
         }
 
+        /// <summary>Records the ministry or the member row and returns the configured edit right.</summary>
+        /// <param name="ministryId">The ministry, or null.</param>
+        /// <param name="ministryMemberId">The member row, or null.</param>
+        /// <returns>The configured edit right.</returns>
+        public Task<MyMinistryEditRightResult?> GetEditRightAsync(int? ministryId, int? ministryMemberId)
+        {
+            Record(nameof(GetEditRightAsync), ministryMemberId, ministryId);
+            ReceivedMinistryMemberId = ministryMemberId;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(EditRight);
+        }
+
         /// <summary>Records a call.</summary>
         /// <param name="name">The method name.</param>
         /// <param name="argument">The argument received.</param>
-        /// <param name="ministryId">The ministry of a meeting or attachment read, or null.</param>
+        /// <param name="ministryId">The ministry of a meeting or attachment read or of an edit right, or null.</param>
         /// <param name="meetingId">The meeting of an attachment read, or null.</param>
         public void Record(string name, object? argument, int? ministryId = null, int? meetingId = null)
         {
@@ -105,6 +122,144 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             ReceivedArgument = argument;
             ReceivedMinistryId = ministryId;
             ReceivedMeetingId = meetingId;
+        }
+    }
+
+    /// <summary>
+    /// Hand-written fake of IMinistryService for the edit from Groups: every method answers with the same configured ResultArgs and records its name, the kind
+    /// it received and its argument.
+    /// </summary>
+    public sealed class FakeMinistryService: IMinistryService
+    {
+        /// <summary>Gets or sets the answer of every method.</summary>
+        public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully };
+
+        /// <summary>Gets the names of the methods called, in order.</summary>
+        public List<string> Calls { get; } = [];
+
+        /// <summary>Gets the kind of the last call, or null for a call without a kind.</summary>
+        public MinistryKind? ReceivedKind { get; private set; }
+
+        /// <summary>Gets the last argument received.</summary>
+        public object? ReceivedArgument { get; private set; }
+
+        /// <summary>Records a call and returns the configured answer.</summary>
+        /// <param name="name">The method name.</param>
+        /// <param name="kind">The kind, or null.</param>
+        /// <param name="argument">The argument received.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> Record(string name, MinistryKind? kind, object? argument)
+        {
+            Calls.Add(name);
+            ReceivedKind = kind;
+            ReceivedArgument = argument;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records GetMinistriesAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMinistriesAsync(MinistryKind kind, MinistryQueryDTO query)
+        {
+            return Record(nameof(GetMinistriesAsync), kind, query);
+        }
+
+        /// <summary>Records GetMinistryAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMinistryAsync(MinistryKind kind, int id)
+        {
+            return Record(nameof(GetMinistryAsync), kind, id);
+        }
+
+        /// <summary>Records GetOptionsAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetOptionsAsync(MinistryKind kind)
+        {
+            return Record(nameof(GetOptionsAsync), kind, null);
+        }
+
+        /// <summary>Records AddMinistryAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddMinistryAsync(MinistryKind kind, MinistryDTO input)
+        {
+            return Record(nameof(AddMinistryAsync), kind, input);
+        }
+
+        /// <summary>Records UpdateMinistryAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateMinistryAsync(MinistryKind kind, MinistryUpdateDTO input)
+        {
+            return Record(nameof(UpdateMinistryAsync), kind, input);
+        }
+
+        /// <summary>Records DeleteMinistryAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteMinistryAsync(MinistryKind kind, int id)
+        {
+            return Record(nameof(DeleteMinistryAsync), kind, id);
+        }
+
+        /// <summary>Records GetMembersAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="ministryId">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMembersAsync(MinistryKind kind, int ministryId)
+        {
+            return Record(nameof(GetMembersAsync), kind, ministryId);
+        }
+
+        /// <summary>Records GetMemberAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMemberAsync(MinistryKind kind, int id)
+        {
+            return Record(nameof(GetMemberAsync), kind, id);
+        }
+
+        /// <summary>Records SearchPeopleAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SearchPeopleAsync(PersonSearchQueryDTO query)
+        {
+            return Record(nameof(SearchPeopleAsync), null, query);
+        }
+
+        /// <summary>Records AddMemberAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddMemberAsync(MinistryKind kind, MinistryMemberDTO input)
+        {
+            return Record(nameof(AddMemberAsync), kind, input);
+        }
+
+        /// <summary>Records UpdateMemberAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateMemberAsync(MinistryKind kind, MinistryMemberUpdateDTO input)
+        {
+            return Record(nameof(UpdateMemberAsync), kind, input);
+        }
+
+        /// <summary>Records DeleteMemberAsync.</summary>
+        /// <param name="kind">The kind.</param>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteMemberAsync(MinistryKind kind, int id)
+        {
+            return Record(nameof(DeleteMemberAsync), kind, id);
         }
     }
 }

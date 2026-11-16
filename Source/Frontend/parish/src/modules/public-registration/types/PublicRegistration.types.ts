@@ -11,6 +11,13 @@ export interface RegistrationBloodGroup {
   name: string
 }
 
+/** A program of the parish with its study level (the Program select follows the chosen study level). */
+export interface RegistrationProgram {
+  id: number
+  name: string
+  studyLevelId: number | null
+}
+
 /** A country with whether it has states. */
 export interface RegistrationCountry {
   countryId: number
@@ -49,6 +56,10 @@ export interface RegistrationForm {
   ethnicities: RegistrationLookup[]
   bloodGroups: RegistrationBloodGroup[]
   relationshipTypes: RegistrationLookup[]
+  /** The parish's Data Acquisition lists of the member registration (P62). */
+  studyLevels: RegistrationLookup[]
+  programs: RegistrationProgram[]
+  occupations: RegistrationLookup[]
 }
 
 /** One person of a registration as the API takes it (the profile of the Add Member dialog). */
@@ -91,9 +102,19 @@ export interface FamilyRegistrationInput {
   members: RegistrationPersonInput[]
 }
 
-/** The body of `PublicRegistration/RegisterMember`: the key and the person. */
+/** The body of `PublicRegistration/RegisterMember`: the key, the person, the member's own address and the profile fields of the legacy form (P62). */
 export interface MemberRegistrationInput extends RegistrationPersonInput {
   key: string
+  addressLine1: string
+  addressLine2?: string
+  city: string
+  stateId?: number
+  zipCode: string
+  countryId: number
+  studyLevelId?: number
+  programId?: number
+  occupationId?: number
+  annualIncome?: number
 }
 
 /** The values of a person (the selects as id text; gender `'0'` / `'1'`; Hispanic `''` not stated, `'1'`, `'0'`). */
@@ -112,6 +133,17 @@ export interface PersonFormValues {
   bloodGroupId: string
   maritalStatus: string
   isHead: boolean
+  /** The member registration only (P62): the member's own address and profile; empty and unused for a person of a family registration. */
+  addressLine1: string
+  addressLine2: string
+  city: string
+  countryId: string
+  stateId: string
+  zipCode: string
+  studyLevelId: string
+  programId: string
+  occupationId: string
+  annualIncome?: number
 }
 
 /** One person added to a family registration before it is sent, under a stable key for the table. */

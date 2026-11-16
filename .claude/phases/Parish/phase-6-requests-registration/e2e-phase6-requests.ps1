@@ -224,6 +224,23 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST((SELECT Id FROM Parish.Member
     $a6 = Invoke-Api $BaseUrl 'PUT' 'Notification' 'MarkAllNotificationsRead' $null $tokens.admin
     Add-Case 'E6A-08' 'After the decision the parishioner asks for a correction; the pastor rejects it with a reason; the parishioner is told; the pastor has two unread, marks all read, the bell, the unread list, the whole list, mark all again' '201; 200 Request Rejected Successfully.; Your Correction Request For Baptism Was Rejected / The entry matches the register book.; 2; 200 2; 0; 0; 2; 200 0' "$($s1.Status); $($s2.Status) $($s2.Message); $(@($m5.Data.latest)[0].title) / $(@($m5.Data.latest)[0].content); $($a1.Data.unreadCount); $($a2.Status) $($a2.Data); $($a3.Data.unreadCount); $($a4.Data.totalCount); $($a5.Data.totalCount); $($a6.Status) $($a6.Data)" ($s1.Status -eq 201 -and $s2.Status -eq 200 -and $s2.Message -eq 'Request Rejected Successfully.' -and @($m5.Data.latest)[0].title -eq 'Your Correction Request For Baptism Was Rejected' -and @($m5.Data.latest)[0].content -eq 'The entry matches the register book.' -and $a1.Data.unreadCount -eq 2 -and $a2.Status -eq 200 -and $a2.Data -eq 2 -and $a3.Data.unreadCount -eq 0 -and $a4.Data.totalCount -eq 0 -and $a5.Data.totalCount -eq 2 -and $a6.Status -eq 200 -and $a6.Data -eq 0)
     #endregion
+
+    #region My Requests (P60)
+    $c1 = Invoke-Api $BaseUrl 'POST' 'SacramentRequest' 'RequestBaptismEntry' @{ entryId = $zackBaptism; requestFor = 2; reason = 'The minister name is wrong.' } $tokens.member
+    $c2 = Invoke-Api $BaseUrl 'PUT' 'SacramentRequest' 'ApproveSacramentRequest' @{ id = [int]$c1.Data; note = 'Corrected in the register.' } $tokens.admin
+    $fix = New-Baptism @{ memberId = $zackMember; firstName = 'Zack'; lastName = "Zed$tag"; dateOfBirth = '2019-03-02'; ministerName = 'Fr. Corrected' }
+    $fix['id'] = $zackBaptism
+    $c3 = Invoke-Api $BaseUrl 'PUT' 'Baptism' 'UpdateBaptism' $fix $tokens.admin
+    $y0 = Invoke-Api $BaseUrl 'GET' 'MySacramentRequest' 'GetMySacramentRequests' $null ''
+    $y1 = Invoke-Api $BaseUrl 'GET' 'MySacramentRequest' 'GetMySacramentRequests' $null $tokens.member '?pageNumber=1&pageSize=10'
+    $y2 = Invoke-Api $BaseUrl 'GET' 'MySacramentRequest' 'GetMySacramentRequests' $null $tokens.member '?status=2'
+    $y3 = Invoke-Api $BaseUrl 'GET' 'MySacramentRequest' 'GetMySacramentRequests' $null $tokens.member '?kind=6'
+    $y4 = Invoke-Api $BaseUrl 'GET' 'MySacramentRequest' 'GetMySacramentRequests' $null $tokens.admin
+    $y5 = Invoke-Api $BaseUrl 'GET' 'Notification' 'GetNotificationSummary' $null $tokens.member
+    $newest = @($y1.Data.items)[0]
+    $rejected = @($y1.Data.items) | Where-Object { $_.status -eq 3 } | Select-Object -First 1
+    Add-Case 'E6A-09' 'My Requests (P60): the parishioner asks for a correction, the pastor approves it and corrects the minister; no token; the parishioner''s list (newest: approved, the corrected minister, EntryChanged; the rejected one without entry values); approved only; a register 6; the pastor''s own list; the decision notification links to /my-requests' "201; 200; 200; 401; 3: 2 Fr. Corrected True Corrected in the register., rejected entry none; 2; 400; 0; /my-requests" "$($c1.Status); $($c2.Status); $($c3.Status); $($y0.Status); $($y1.Data.totalCount): $($newest.status) $($newest.entryMinister) $($newest.entryChanged) $($newest.decisionNote), rejected entry $(if ($null -eq $rejected.entryMinister -and $null -eq $rejected.entryDate) { 'none' } else { $rejected.entryMinister }); $($y2.Data.totalCount); $($y3.Status); $($y4.Data.totalCount); $(@($y5.Data.latest)[0].linkPath)" ($c1.Status -eq 201 -and $c2.Status -eq 200 -and $c3.Status -eq 200 -and $y0.Status -eq 401 -and $y1.Status -eq 200 -and $y1.Data.totalCount -eq 3 -and $newest.status -eq 2 -and $newest.entryMinister -eq 'Fr. Corrected' -and $newest.entryChanged -eq $true -and $newest.decisionNote -eq 'Corrected in the register.' -and $null -ne $rejected -and $null -eq $rejected.entryMinister -and $null -eq $rejected.entryDate -and $y2.Data.totalCount -eq 2 -and $y3.Status -eq 400 -and $y4.Status -eq 200 -and $y4.Data.totalCount -eq 0 -and @($y5.Data.latest)[0].linkPath -eq '/my-requests')
+    #endregion
 }
 finally
 {

@@ -47,6 +47,40 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.SacramentRequest
     }
 
     /// <summary>
+    /// One of the signed-in user's own register requests (Parish.usp_SacramentRequest_Manage ActionId 4, decision P60): the columns of SacramentRequestResult and, for
+    /// an approved request, the entry's current values (the corrected entry); every entry value is null for a pending or rejected request or a deleted entry.
+    /// </summary>
+    public class MySacramentRequestResult: SacramentRequestResult
+    {
+        /// <summary>Gets or sets the date of the entry (the baptism, eucharist, confirmation, marriage or burial date), or null.</summary>
+        public DateTime? EntryDate { get; set; }
+
+        /// <summary>Gets or sets the place of the entry, or null.</summary>
+        public string? EntryPlace { get; set; }
+
+        /// <summary>Gets or sets the minister of the entry, or null.</summary>
+        public string? EntryMinister { get; set; }
+
+        /// <summary>Gets or sets the book number of the entry, or null.</summary>
+        public string? BookNumber { get; set; }
+
+        /// <summary>Gets or sets the page of the book, or null.</summary>
+        public string? BookPage { get; set; }
+
+        /// <summary>Gets or sets the entry number in the book, or null.</summary>
+        public string? EntryNumber { get; set; }
+
+        /// <summary>Gets or sets the notations of the entry, or null.</summary>
+        public string? Notations { get; set; }
+
+        /// <summary>Gets or sets when the entry was last changed (UTC), or null.</summary>
+        public DateTime? EntryUpdatedAt { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the entry was changed after the request was made (an approved correction done).</summary>
+        public bool EntryChanged { get; set; }
+    }
+
+    /// <summary>
     /// The outcome row of the insert and decide actions.
     /// </summary>
     public class SacramentRequestSaveResult

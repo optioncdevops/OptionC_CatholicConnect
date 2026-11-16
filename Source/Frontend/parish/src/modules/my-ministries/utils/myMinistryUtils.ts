@@ -22,6 +22,10 @@ const UNKNOWN: MyMinistryKindConfig = { label: 'Group', listPath: '/ministry-gro
 /** The word, the list and the edit route of an API ministry kind. */
 export const myMinistryKind = (kind: number): MyMinistryKindConfig => KINDS[kind] ?? UNKNOWN
 
+/** The edit form a card opens: the form of the kind for a role with its write right, else the Groups edit form of an office bearer (P64; the API kind number in the state). */
+export const editTarget = (ministry: { id: number; kind: number }, canWriteKind: boolean): { path: string; state: { id: number; kind?: number } } =>
+  (canWriteKind ? { path: myMinistryKind(ministry.kind).editPath, state: { id: ministry.id } } : { path: '/edit-my-ministry', state: { id: ministry.id, kind: ministry.kind } })
+
 const positive = (value: unknown): number | undefined => (typeof value === 'number' ? toPositiveInt(String(value)) : undefined)
 
 /** The state the detail and the meeting page received (`{ ministryId, meetingId }`), or `undefined` when it is missing or broken. */

@@ -13,6 +13,13 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.SacramentRequest
         Task<PagedResult<SacramentRequestResult>> GetListAsync(SacramentRequestQueryDTO query);
 
         /// <summary>
+        /// Reads one page of the caller's own requests in the parish, with the corrected entry of each approved request.
+        /// </summary>
+        /// <param name="query">The paging, the search and the filters.</param>
+        /// <returns>The page and the total count.</returns>
+        Task<PagedResult<MySacramentRequestResult>> GetMyListAsync(SacramentRequestQueryDTO query);
+
+        /// <summary>
         /// Saves a request of the caller about an entry of a register.
         /// </summary>
         /// <param name="kind">The register.</param>

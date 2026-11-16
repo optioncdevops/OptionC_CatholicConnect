@@ -21,8 +21,10 @@ namespace CatholicConnect.Parish.API.Validators.Registration
     }
 
     /// <summary>
-    /// FluentValidation validator for PublicMemberRegistrationDTO: the registration key, the profile rules of the Add Member dialog and a required e-mail (the
-    /// parish answers by it).
+    /// FluentValidation validator for PublicMemberRegistrationDTO: the registration key, the profile rules of the Add Member dialog, a required e-mail (the
+    /// parish answers by it), the physical address rules of the family form (PhysicalAddressDTOValidator), a positive study level, program and occupation when
+    /// given and the annual income range of the member form. Whether the country, state, study level, program and occupation are valid for the parish is a
+    /// business rule of the procedure.
     /// </summary>
     public class PublicMemberRegistrationDTOValidator: AbstractValidator<PublicMemberRegistrationDTO>
     {
@@ -35,6 +37,11 @@ namespace CatholicConnect.Parish.API.Validators.Registration
             RuleFor(input => input.Key).NotEmpty().WithMessage(ParishMessages.RegistrationLinkInvalid);
             Include(new FamilyMemberProfileDTOValidator());
             RuleFor(input => input.Email).NotEmpty().WithMessage(ParishMessages.RegistrationEmailRequired);
+            Include(new PhysicalAddressDTOValidator());
+            RuleFor(input => input.StudyLevelId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.StudyLevelId is not null);
+            RuleFor(input => input.ProgramId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.ProgramId is not null);
+            RuleFor(input => input.OccupationId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.OccupationId is not null);
+            RuleFor(input => input.AnnualIncome).InclusiveBetween(0, MemberLimits.AnnualIncomeMax).WithMessage(ParishMessages.AnnualIncomeInvalid).When(input => input.AnnualIncome is not null);
         }
     }
 
@@ -71,8 +78,9 @@ namespace CatholicConnect.Parish.API.Validators.Registration
     }
 
     /// <summary>
-    /// FluentValidation validator for RegistrationApproveDTO: the registration and, when given, a valid family. Whether a member registration has a family of the
-    /// parish is a business rule of the procedure (a family registration ignores it).
+    /// FluentValidation validator for RegistrationApproveDTO: the registration and, when given, a valid family. The family is optional (without it a member
+    /// registration becomes a one-person family, P61); whether the family is of the parish, and whether a member registration without a family has an address,
+    /// are business rules of the procedure (a family registration ignores the family).
     /// </summary>
     public class RegistrationApproveDTOValidator: AbstractValidator<RegistrationApproveDTO>
     {

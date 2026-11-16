@@ -51,6 +51,47 @@ namespace CatholicConnect.Parish.Application.Services.SacramentRequest
             return result;
         }
 
+        /// <summary>
+        /// Returns one page of the signed-in user's own requests with the decision and the corrected entry.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The My Requests page (decision P60: the requester sees the decision and, for an approved request, the corrected entry).
+        /// Request Flow: MySacramentRequestController.GetMySacramentRequests() -> SacramentRequestService.GetMyRequestsAsync() -> ISacramentRequestRepository.GetMyListAsync().
+        /// Validation Details: SacramentRequestQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: The rows are the caller's own (the user of the token), so no menu right is asked; the newest first (sortBy "requestedAt" ascending reverses it).
+        /// Repository Interaction: Calls ISacramentRequestRepository.GetMyListAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The paging, the search and the filters.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetMyRequestsAsync(SacramentRequestQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetMyListAsync(query);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishLogMessages.GetMySacramentRequestsFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods

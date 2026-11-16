@@ -328,9 +328,10 @@ namespace CatholicConnect.Parish.Infrastructure
 
         /// <summary>
         /// The signed-in user's ministries, reads only, selected by @ActionId (1 the cards, 2 one ministry with its members, 3 one page of its activities then the
-        /// count, 4 one page of its meetings then the count, 5 one meeting with its action items and attachments, 6 the file of one attachment); every read of one
-        /// ministry only for a caller who holds an active member row of it. Parameters: @ActionId, @ParishId, @UserId, @Id, @MeetingId, @AttachmentId, @PageNumber,
-        /// @PageSize, @Search, @SortBy, @SortDescending.
+        /// count, 4 one page of its meetings then the count, 5 one meeting with its action items and attachments, 6 the file of one attachment, 7 the edit right:
+        /// MinistryId and Kind of the ministry @Id or of the member row @MinistryMemberId when the caller is an active office bearer of it, P64); every read of one
+        /// ministry only for a caller who holds an active member row of it; 1 and 2 also return CanEdit. Parameters: @ActionId, @ParishId, @UserId, @Id, @MeetingId,
+        /// @AttachmentId, @MinistryMemberId, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
         /// </summary>
         public const string MyMinistryGet = "Parish.usp_MyMinistry_Get";
 
@@ -347,5 +348,233 @@ namespace CatholicConnect.Parish.Infrastructure
         /// @SortBy, @SortDescending.
         /// </summary>
         public const string SongManage = "Parish.usp_Song_Manage";
+
+        /// <summary>
+        /// The mass schedules of the parish and its mission parishes selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id with the days and times, 5 the
+        /// churches with their schedule counts, 6 the schedule of one church, 7 options). Parameters: @ActionId, @ParishId, @ChurchId, @Id, @TypeId, @ScheduleDate,
+        /// @Description, @Days (<see cref="MassScheduleDayType"/>), @Times (<see cref="MassScheduleTimeType"/>), @CreatedBy, @UpdatedBy.
+        /// </summary>
+        public const string MassScheduleManage = "Parish.usp_MassSchedule_Manage";
+
+        /// <summary>The table type of the days of a mass schedule (DayId).</summary>
+        public const string MassScheduleDayType = "Parish.MassScheduleDayType";
+
+        /// <summary>The table type of the times of a mass schedule (RowNo, StartsAt, PlaceId, LanguageId, Note).</summary>
+        public const string MassScheduleTimeType = "Parish.MassScheduleTimeType";
+
+        /// <summary>
+        /// The places of the mass schedule selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 list with InUse). Parameters: @ActionId, @ParishId,
+        /// @Id, @Name, @CreatedBy, @UpdatedBy.
+        /// </summary>
+        public const string MassPlaceManage = "Parish.usp_MassPlace_Manage";
+
+        /// <summary>The readings of the liturgy calendar (ParishAcutis.LiturgyReading) between two dates. Parameters: @FromDate, @ToDate.</summary>
+        public const string LiturgyCalendarGet = "Parish.usp_LiturgyCalendar_Get";
+
+        /// <summary>
+        /// The worship settings of the parish (the twelve default times) selected by @ActionId (1 save: insert or update the row of the parish, 2 get).
+        /// Parameters: @ActionId, @ParishId, the twelve @...StartsAt / @...EndsAt times, @UpdatedBy.
+        /// </summary>
+        public const string WorshipSettingManage = "Parish.usp_WorshipSetting_Manage";
+
+        /// <summary>
+        /// The worship services and templates of the parish selected by @ActionId (1 insert, 2 update with @IsTemplate, 3 delete, 4 get by id, 5 one page then the
+        /// count (@IsTemplate 1 the templates only), 6 clone @Id with its teams, members, items, songs and rehearsals in one transaction, 7 remove the template flag).
+        /// Parameters: @ActionId, @ParishId, @Id, @Title, @ServiceDate, @StartsAt, @EndsAt, @Place, @ScheduleMemo, @IsTemplate, @CreatedBy, @UpdatedBy,
+        /// @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string WorshipServiceManage = "Parish.usp_WorshipService_Manage";
+
+        /// <summary>
+        /// The schedule items of a worship service selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id with the song ids, 5 the items of a service,
+        /// 6 options: the teams of the service and the songs of the parish). Parameters: @ActionId, @ParishId, @ServiceId, @Id, @Title, @Duration, @OrderNo,
+        /// @TeamId, @LedBy, @StatusId, @Songs (<see cref="WorshipItemSongType"/>), @CreatedBy, @UpdatedBy.
+        /// </summary>
+        public const string WorshipServiceItemManage = "Parish.usp_WorshipServiceItem_Manage";
+
+        /// <summary>The table type of the songs of a schedule item (SongId).</summary>
+        public const string WorshipItemSongType = "Parish.WorshipItemSongType";
+
+        /// <summary>
+        /// The rehearsals of a worship service selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 the rehearsals of a service, 6 the items of the
+        /// service). Parameters: @ActionId, @ParishId, @ServiceId, @Id, @ItemId, @Title, @RehearsalDate, @StartsAt, @EndsAt, @StatusId, @Description, @CreatedBy,
+        /// @UpdatedBy.
+        /// </summary>
+        public const string RehearsalManage = "Parish.usp_Rehearsal_Manage";
+
+        /// <summary>
+        /// The worship teams of the parish (@ServiceId NULL) or of one service selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id with the members,
+        /// 5 the teams of the scope, 6 options: the worship roles and the sign-in roles, 7 the active users of the parish, filtered by @RoleId). Parameters:
+        /// @ActionId, @ParishId, @ServiceId, @Id, @Name, @Description, @RoleId, @Members (<see cref="WorshipTeamMemberType"/>), @CreatedBy, @UpdatedBy.
+        /// </summary>
+        public const string WorshipTeamManage = "Parish.usp_WorshipTeam_Manage";
+
+        /// <summary>The table type of the members of a worship team (UserId, RoleId, IsActive).</summary>
+        public const string WorshipTeamMemberType = "Parish.WorshipTeamMemberType";
+
+        /// <summary>
+        /// The worship roles of the parish selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 list with InUse). Parameters: @ActionId, @ParishId,
+        /// @Id, @Name, @CreatedBy, @UpdatedBy.
+        /// </summary>
+        public const string WorshipRoleManage = "Parish.usp_WorshipRole_Manage";
+
+        /// <summary>
+        /// The pastor message of the parish selected by @ActionId (1 save: insert or update the row of the parish, 2 get the message with its last change).
+        /// Parameters: @ActionId, @ParishId, @Message, @UpdatedBy.
+        /// </summary>
+        public const string PastorMessageManage = "Parish.usp_PastorMessage_Manage";
+
+        /// <summary>
+        /// The announcements of the parish and the diocese announcements addressed to it, selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id with
+        /// the audience, 5 one page then the count, 6 the audiences a parish may address). Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id, @Title,
+        /// @Content, @DateFrom, @DateTo, @Audiences (<see cref="AnnouncementAudienceType"/>), @FromDate, @ToDate, @PageNumber, @PageSize, @Search, @SortBy,
+        /// @SortDescending.
+        /// </summary>
+        public const string AnnouncementManage = "Parish.usp_Announcement_Manage";
+
+        /// <summary>The table type of the audience of an announcement (AudienceId).</summary>
+        public const string AnnouncementAudienceType = "dbo.AnnouncementAudienceType";
+
+        /// <summary>
+        /// The newsletters of the parish selected by @ActionId (1 insert, 2 update: Result and PreviousFileName, the file columns change only when
+        /// @StoredFileName is given, 3 delete, 4 get by id, 5 one page then the count, 6 the file of one newsletter). Parameters: @ActionId, @ParishId, @Id,
+        /// @Name, @DateFrom, @DateTo, @OriginalFileName, @StoredFileName, @ContentType, @SizeBytes, @FromDate, @ToDate, @CreatedBy, @UpdatedBy, @PageNumber,
+        /// @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string NewsletterManage = "Parish.usp_Newsletter_Manage";
+
+        /// <summary>
+        /// The connect cards of the parish selected by @ActionId (1 insert, 2 update: Result and PreviousFileName, 3 delete, 4 get by id: the card, its audience,
+        /// its gallery images, 5 one page of the cards the caller may see then the count, 6 options: the card types and the roles, 7 add a gallery image, 8 remove
+        /// a gallery image: Result and StoredFileName, 9 the file of one gallery image, 10 the file of the background). Parameters: @ActionId, @ParishId,
+        /// @UserId, @RoleId, @Id, @TypeId, @Name, @DateFrom, @DateTo, @Link, @Content, @Footer, @BackgroundOriginalName, @BackgroundStoredName,
+        /// @RemoveBackground, @Audiences (<see cref="ConnectCardAudienceType"/>), @ImageId, @OriginalFileName, @StoredFileName, @SizeBytes, @PageNumber,
+        /// @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string ConnectCardManage = "Parish.usp_ConnectCard_Manage";
+
+        /// <summary>The table type of the roles a connect card is shown to (RoleId).</summary>
+        public const string ConnectCardAudienceType = "Parish.ConnectCardAudienceType";
+
+        /// <summary>
+        /// The blog (@Kind 1) and forum (@Kind 2) posts of the parish selected by @ActionId (1 insert, 2 update: Result and PreviousFileName, the image changes
+        /// only when @ImageStoredName is given or @RemoveImage is set, 3 delete, 4 get by id: the post, its tags, its live comments, 5 one page then the count,
+        /// 6 options: the categories and the tags with their post counts, 7 the image file of one post). Parameters: @ActionId, @ParishId, @Kind, @UserId,
+        /// @RoleId, @Id, @Title, @PostDate, @Content, @MediaLink, @CategoryId, @IsActive, @ImageOriginalName, @ImageStoredName, @RemoveImage, @Tags
+        /// (<see cref="PostTagType"/>), @TagId, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string PostManage = "Parish.usp_Post_Manage";
+
+        /// <summary>
+        /// The comments of a blog or forum post selected by @ActionId (1 insert, 2 update by the author, 3 delete by the author, the Admin or the Pastor).
+        /// Parameters: @ActionId, @ParishId, @Kind, @UserId, @RoleId, @PostId, @Id, @Comment.
+        /// </summary>
+        public const string PostCommentManage = "Parish.usp_PostComment_Manage";
+
+        /// <summary>
+        /// The caller's like or dislike of a blog or forum post selected by @ActionId (1 set, 2 clear). Parameters: @ActionId, @ParishId, @Kind, @UserId, @PostId,
+        /// @IsLike.
+        /// </summary>
+        public const string PostReactionManage = "Parish.usp_PostReaction_Manage";
+
+        /// <summary>The table type of the tags of a post (TagId).</summary>
+        public const string PostTagType = "Parish.PostTagType";
+
+        /// <summary>
+        /// The surveys of the parish selected by @ActionId (1 insert, 2 update, 3 delete with its questions, 4 get by id with the question count, 5 one page then
+        /// the count). Parameters: @ActionId, @ParishId, @UserId, @Id, @Name, @Description, @IsActive, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string SurveyManage = "Parish.usp_Survey_Manage";
+
+        /// <summary>
+        /// The questions of a survey of the parish selected by @ActionId (1 insert, 2 update with the options matched by text, 3 delete, 4 get by id: the question
+        /// then its options, 5 the questions of one survey). Parameters: @ActionId, @ParishId, @UserId, @SurveyId, @Id, @QuestionText, @FieldType, @IsRequired,
+        /// @SortOrder, @Options (<see cref="SurveyOptionType"/>).
+        /// </summary>
+        public const string SurveyQuestionManage = "Parish.usp_SurveyQuestion_Manage";
+
+        /// <summary>The table type of the options of a survey question (SortOrder, OptionText).</summary>
+        public const string SurveyOptionType = "Parish.SurveyOptionType";
+
+        /// <summary>
+        /// The answers to the surveys of the parish selected by @ActionId (1 one page of the open surveys with the caller's answered flag then the count, 2 the
+        /// form of one open survey: the survey, its questions, their options, 3 save the caller's answers once, 4 the results of a survey: the survey with its
+        /// response count, its questions with their answer counts, the options with their counts, 5 one page of the text answers of a question then the count).
+        /// Parameters: @ActionId, @ParishId, @UserId, @SurveyId, @QuestionId, @PageNumber, @PageSize, @Search, @Answers (<see cref="SurveyAnswerType"/>).
+        /// </summary>
+        public const string SurveyResponseManage = "Parish.usp_SurveyResponse_Manage";
+
+        /// <summary>The table type of the answers of one response (QuestionId, OptionId, AnswerText).</summary>
+        public const string SurveyAnswerType = "Parish.SurveyAnswerType";
+
+        /// <summary>
+        /// The audit report of the parish: one row per year with the families registered, the baptisms, the confirmations and the matrimonies (a category not
+        /// asked is NULL; a wrong range answers no row). Parameters: @ParishId, @FromYear, @ToYear, @Category.
+        /// </summary>
+        public const string AuditReportYearly = "Parish.usp_AuditReport_Yearly";
+
+        /// <summary>
+        /// The dashboard of the parish, gated by the role's rights: seven result sets (the parish header, the access row, the figures, the banners, the current
+        /// connect cards, the councils and associations with their member counts, the institutions), each empty when the parish is gone or the role may not
+        /// read it. Parameters: @ParishId, @UserId, @RoleId.
+        /// </summary>
+        public const string DashboardGet = "Parish.usp_Dashboard_Get";
+
+        /// <summary>
+        /// The letterhead of a printed or exported report: the parish name and address, the diocese, the pastor, the logo file name and the caller's name
+        /// (PrintedBy); no row when the parish is gone. Parameters: @ParishId, @UserId.
+        /// </summary>
+        public const string ReportHeader = "Parish.usp_Report_Header";
+
+        /// <summary>
+        /// The member reports of the parish, selected by @ActionId (1 birthdays, 2 registered members, 3 parish members, 4 member notes): one page of rows, then
+        /// the total count. Parameters: @ActionId, @ParishId, @FromDate, @ToDate, @BirthFromDate, @BirthToDate, @Gender, @MaritalStatus, the paging parameters.
+        /// </summary>
+        public const string ReportMember = "Parish.usp_Report_Member";
+
+        /// <summary>
+        /// The member directory of the parish, selected by @ActionId (1 one page of a directory type, then the total count; 2 a family and its members).
+        /// Parameters: @ActionId, @ParishId, @DirectoryType, @FamilyId, the paging parameters.
+        /// </summary>
+        public const string ReportDirectory = "Parish.usp_Report_Directory";
+
+        /// <summary>
+        /// The family statistics of the parish, selected by @ActionId (1 the options: the years, then the parish and its mission parishes; 2 the church row, then
+        /// one row per month of @Year that has started). Parameters: @ActionId, @ParishId, @Year, @ChurchId.
+        /// </summary>
+        public const string ReportFamilyStatistics = "Parish.usp_Report_FamilyStatistics";
+
+        /// <summary>
+        /// The ministry reports of the parish, selected by @ActionId (1 the ministries of a kind; 2 one page of ministry members, then the total count; 3 one page
+        /// of ministries with their heads, then the total count). Parameters: @ActionId, @ParishId, @Kind, @MinistryId, the paging parameters.
+        /// </summary>
+        public const string ReportMinistry = "Parish.usp_Report_Ministry";
+
+        /// <summary>
+        /// The sacramental reports of the parish, selected by @ActionId (1 baptism, 2 holy eucharist, 3 confirmation, 4 matrimony, 5 bereavement and funeral):
+        /// one page of the live entries dated in the range, then the total count. Parameters: @ActionId, @ParishId, @FromDate, @ToDate, the paging parameters.
+        /// </summary>
+        public const string ReportSacrament = "Parish.usp_Report_Sacrament";
+
+        /// <summary>
+        /// The mailing labels of the parish (no @ActionId): the labels of a target (1 families, 2 members, 3 staff, 4 clergy, 5 religious men, 6 religious women)
+        /// in a format (1 to 5), sorted by the name, at most @MaxRows + 1. Parameters: @ParishId, @Target, @Format, @MaxRows.
+        /// </summary>
+        public const string ReportMailingLabel = "Parish.usp_Report_MailingLabel";
+
+        /// <summary>
+        /// The custom reports of the parish, selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id with the columns, 5 list, 6 the catalogue of a type).
+        /// Parameters: @ActionId, @ParishId, @Id, @ReportType, @Name, @Description, @Columns (table type <see cref="CustomReportColumnType"/>), @UserId, the paging.
+        /// </summary>
+        public const string CustomReportManage = "Parish.usp_CustomReport_Manage";
+
+        /// <summary>
+        /// Runs a custom report (decision P73): the chosen columns that are catalogue columns of the type, one page of rows and the count. Parameters: @ParishId,
+        /// @ReportType, @Columns, @PageNumber, @PageSize.
+        /// </summary>
+        public const string CustomReportRun = "Parish.usp_CustomReport_Run";
+
+        /// <summary>The table type of the chosen columns of a custom report (ColumnId, SortOrder).</summary>
+        public const string CustomReportColumnType = "Parish.CustomReportColumnType";
     }
 }

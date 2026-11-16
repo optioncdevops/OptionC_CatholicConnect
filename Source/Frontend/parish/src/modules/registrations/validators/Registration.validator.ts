@@ -35,19 +35,17 @@ export const REGISTRATION_DECISION_LIMITS = Object.freeze({ reason: 500 } as con
 
 /** The texts of the registration decision rules (the same as the API, `ParishMessages`). */
 export const REGISTRATION_DECISION_MESSAGES = Object.freeze({
-  familyRequired: 'The Selected Family Is Not Valid.',
   reasonRequired: 'A Reason For The Rejection Is Required.',
   reasonTooLong: 'The Reason Must Be 500 Characters Or Fewer.',
 } as const)
 
 /**
- * The schema of a registration decision: an approval of a member registration needs the family the member joins (`familyRequired`); a rejection needs the reason,
- * at most 500 characters. The server checks everything again.
+ * The schema of a registration decision: a rejection needs the reason, at most 500 characters. The family of a member registration is optional (P61): without
+ * one the approval creates a one-person family. The server checks everything again.
  */
-export const registrationDecisionSchema = (reject: boolean, familyRequired: boolean) =>
+export const registrationDecisionSchema = (reject: boolean) =>
   z
     .object({ familyId: z.string(), reason: z.string().trim().max(REGISTRATION_DECISION_LIMITS.reason, REGISTRATION_DECISION_MESSAGES.reasonTooLong) })
     .superRefine((v, ctx) => {
       if (reject && v.reason === '') ctx.addIssue({ code: 'custom', path: ['reason'], message: REGISTRATION_DECISION_MESSAGES.reasonRequired })
-      if (!reject && familyRequired && v.familyId === '') ctx.addIssue({ code: 'custom', path: ['familyId'], message: REGISTRATION_DECISION_MESSAGES.familyRequired })
     })

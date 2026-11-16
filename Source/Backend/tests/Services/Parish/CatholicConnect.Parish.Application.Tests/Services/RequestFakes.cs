@@ -75,6 +75,9 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         /// <summary>Gets or sets the page answered by GetListAsync.</summary>
         public PagedResult<SacramentRequestResult> Page { get; set; } = new();
 
+        /// <summary>Gets or sets the page answered by GetMyListAsync.</summary>
+        public PagedResult<MySacramentRequestResult> MyPage { get; set; } = new();
+
         /// <summary>Gets or sets the outcome answered by AddAsync and DecideAsync.</summary>
         public SacramentRequestSaveResult Outcome { get; set; } = new() { Result = 1 };
 
@@ -100,6 +103,15 @@ namespace CatholicConnect.Parish.Application.Tests.Services
         {
             Record(query);
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Page);
+        }
+
+        /// <summary>Records the query and returns the configured page of the caller's own requests.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured page.</returns>
+        public Task<PagedResult<MySacramentRequestResult>> GetMyListAsync(SacramentRequestQueryDTO query)
+        {
+            Record(query);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(MyPage);
         }
 
         /// <summary>Records the register and the form and returns the configured outcome.</summary>

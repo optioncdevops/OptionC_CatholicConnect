@@ -8,7 +8,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Registration
         /// <summary>A family with its members.</summary>
         Family = 1,
 
-        /// <summary>One member who joins a family the approver chooses.</summary>
+        /// <summary>One member who joins a family the approver chooses, or becomes a one-person family when the approver chooses none (P61).</summary>
         Member = 2
     }
 
@@ -42,13 +42,44 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Registration
     }
 
     /// <summary>
-    /// Input DTO of the public member registration: the registration key of the parish's link and the profile of the person (the e-mail is required, so the parish
-    /// can answer). Bound from the JSON body of PublicRegistrationController.RegisterMember.
+    /// Input DTO of the public member registration: the registration key of the parish's link, the profile of the person (the e-mail is required, so the parish
+    /// can answer), the person's own physical address (IPhysicalAddressDTO, used when the approval makes a one-person family, P61) and the study level, program,
+    /// occupation and annual income of the legacy form (P62). Bound from the JSON body of PublicRegistrationController.RegisterMember.
     /// </summary>
-    public class PublicMemberRegistrationDTO: FamilyMemberProfileDTO
+    public class PublicMemberRegistrationDTO: FamilyMemberProfileDTO, IPhysicalAddressDTO
     {
         /// <summary>Gets or sets the registration key of the parish (the public link).</summary>
         public Guid Key { get; set; }
+
+        /// <summary>Gets or sets the first line of the person's physical address (required).</summary>
+        public string AddressLine1 { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the second line of the person's physical address.</summary>
+        public string? AddressLine2 { get; set; }
+
+        /// <summary>Gets or sets the city of the person's physical address (required).</summary>
+        public string City { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the state of the person's physical address (dbo.State.Id); required when the country has states.</summary>
+        public int? StateId { get; set; }
+
+        /// <summary>Gets or sets the zip code of the person's physical address (required; the United States format for that country).</summary>
+        public string ZipCode { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the country of the person's physical address (dbo.Country.Id, required).</summary>
+        public int CountryId { get; set; }
+
+        /// <summary>Gets or sets the study level (Parish.StudyLevel.Id of the parish), or null.</summary>
+        public int? StudyLevelId { get; set; }
+
+        /// <summary>Gets or sets the program (Parish.Program.Id of the parish, of the study level when both are given), or null.</summary>
+        public int? ProgramId { get; set; }
+
+        /// <summary>Gets or sets the occupation (Parish.Occupation.Id of the parish), or null.</summary>
+        public int? OccupationId { get; set; }
+
+        /// <summary>Gets or sets the annual income (0 or more), or null.</summary>
+        public decimal? AnnualIncome { get; set; }
     }
 
     /// <summary>
@@ -73,15 +104,18 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.Registration
     }
 
     /// <summary>
-    /// Input DTO of the approval of a registration: the registration and, for a member registration, the family the member joins. Bound from the JSON body of
-    /// RegistrationController.ApproveRegistration.
+    /// Input DTO of the approval of a registration: the registration and, for a member registration, the family the member joins (optional: without it the
+    /// approval makes a one-person family named after the member, P61). Bound from the JSON body of RegistrationController.ApproveRegistration.
     /// </summary>
     public class RegistrationApproveDTO
     {
         /// <summary>Gets or sets the identifier of the registration.</summary>
         public int Id { get; set; }
 
-        /// <summary>Gets or sets the family of a member registration (Parish.Family.Id); ignored for a family registration.</summary>
+        /// <summary>
+        /// Gets or sets the family a member registration joins (Parish.Family.Id), or null to make a one-person family from the member's own name, contacts and
+        /// address (P61; a registration sent without an address then needs a family); ignored for a family registration.
+        /// </summary>
         public int? FamilyId { get; set; }
     }
 

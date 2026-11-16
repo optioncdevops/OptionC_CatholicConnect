@@ -24,6 +24,25 @@ export interface SacramentRequestRow {
   decisionNote: string | null
 }
 
+/**
+ * One of the signed-in user's own requests (`MySacramentRequest/GetMySacramentRequests`, decision P60): the request and, for an approved one, the entry's current
+ * values (the corrected entry); every entry value is null for a pending or rejected request or a deleted entry.
+ */
+export interface MySacramentRequestRow extends SacramentRequestRow {
+  /** The date of the entry (baptism, eucharist, confirmation, marriage or burial date). */
+  entryDate: string | null
+  entryPlace: string | null
+  entryMinister: string | null
+  bookNumber: string | null
+  bookPage: string | null
+  entryNumber: string | null
+  notations: string | null
+  /** When the entry was last changed (UTC). */
+  entryUpdatedAt: string | null
+  /** True when the entry was changed after the request was made. */
+  entryChanged: boolean
+}
+
 /** The query of the grid: the shared paging, the search (prefix of the entry code or of the requester's name), the sort (`requestedAt`) and the optional register and status. */
 export interface SacramentRequestQuery extends PageQuery {
   kind?: number
@@ -129,6 +148,11 @@ export interface RegistrationPerson {
   maritalStatus: number | null
   memberId: number | null
   memberCode: string | null
+  /** The profile of a member registration (P62); null for a family registration's people. */
+  studyLevelName: string | null
+  programName: string | null
+  occupationName: string | null
+  annualIncome: number | null
 }
 
 /** The answer of `Registration/GetRegistration`. */

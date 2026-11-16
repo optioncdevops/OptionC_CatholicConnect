@@ -1025,6 +1025,9 @@ namespace CatholicConnect.Parish.Infrastructure
         {
             /// <summary>The meeting of the ministry.</summary>
             public const string MeetingId = "@MeetingId";
+
+            /// <summary>The member row whose ministry the edit right (ActionId 7) is read for, instead of the ministry @Id.</summary>
+            public const string MinistryMemberId = "@MinistryMemberId";
         }
 
         /// <summary>
@@ -1070,6 +1073,310 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of MassScheduleController's procedure (Parish.usp_MassSchedule_Manage) that no other controller uses; the place name of MassPlaceController is
+        /// `Common.Name`.
+        /// </summary>
+        public static class MassSchedule
+        {
+            /// <summary>The church: the parish or one of its mission parishes.</summary>
+            public const string ChurchId = "@ChurchId";
+
+            /// <summary>The type (tinyint).</summary>
+            public const string TypeId = "@TypeId";
+
+            /// <summary>The date of a feast or special service (date).</summary>
+            public const string ScheduleDate = "@ScheduleDate";
+
+            /// <summary>The description (nvarchar(150)).</summary>
+            public const string Description = "@Description";
+
+            /// <summary>The days: a table-valued parameter of Parish.MassScheduleDayType.</summary>
+            public const string Days = "@Days";
+
+            /// <summary>The times: a table-valued parameter of Parish.MassScheduleTimeType.</summary>
+            public const string Times = "@Times";
+        }
+
+        /// <summary>
+        /// Parameters of LiturgyCalendarController's procedure (Parish.usp_LiturgyCalendar_Get).
+        /// </summary>
+        public static class LiturgyCalendar
+        {
+            /// <summary>The first day.</summary>
+            public const string FromDate = "@FromDate";
+
+            /// <summary>The last day.</summary>
+            public const string ToDate = "@ToDate";
+        }
+
+        /// <summary>
+        /// Parameters of the worship planner controllers' procedures (WorshipServiceController and WorshipTemplateController: Parish.usp_WorshipService_Manage;
+        /// WorshipSettingController: Parish.usp_WorshipSetting_Manage; WorshipServiceItemController: Parish.usp_WorshipServiceItem_Manage; RehearsalController:
+        /// Parish.usp_Rehearsal_Manage; WorshipTeamController and WorshipServiceTeamController: Parish.usp_WorshipTeam_Manage) that no other controller uses; the
+        /// identifier, the team and role names, the sign-in role filter and the audit users are those of <see cref="Common"/>.
+        /// </summary>
+        public static class WorshipPlanner
+        {
+            /// <summary>The worship service (Parish.WorshipService) of an item, a rehearsal or a service team; NULL for the parish-level teams.</summary>
+            public const string ServiceId = "@ServiceId";
+
+            /// <summary>The title of a service (nvarchar(50)), a schedule item or a rehearsal (nvarchar(100)).</summary>
+            public const string Title = "@Title";
+
+            /// <summary>The date of a service (date).</summary>
+            public const string ServiceDate = "@ServiceDate";
+
+            /// <summary>The start time of a service or a rehearsal (time(0)).</summary>
+            public const string StartsAt = "@StartsAt";
+
+            /// <summary>The end time of a service or a rehearsal (time(0)).</summary>
+            public const string EndsAt = "@EndsAt";
+
+            /// <summary>The place of a service (nvarchar(50)).</summary>
+            public const string Place = "@Place";
+
+            /// <summary>The schedule memo of a service (nvarchar(max)).</summary>
+            public const string ScheduleMemo = "@ScheduleMemo";
+
+            /// <summary>1 when the service is a template (the update), or 1 to list the templates only (the list).</summary>
+            public const string IsTemplate = "@IsTemplate";
+
+            /// <summary>The default start of a weekday mass (time(0)).</summary>
+            public const string WeekdayMassStartsAt = "@WeekdayMassStartsAt";
+
+            /// <summary>The default end of a weekday mass (time(0)).</summary>
+            public const string WeekdayMassEndsAt = "@WeekdayMassEndsAt";
+
+            /// <summary>The default start of a weekday rehearsal (time(0)).</summary>
+            public const string WeekdayRehearsalStartsAt = "@WeekdayRehearsalStartsAt";
+
+            /// <summary>The default end of a weekday rehearsal (time(0)).</summary>
+            public const string WeekdayRehearsalEndsAt = "@WeekdayRehearsalEndsAt";
+
+            /// <summary>The default start of a Sunday mass (time(0)).</summary>
+            public const string SundayMassStartsAt = "@SundayMassStartsAt";
+
+            /// <summary>The default end of a Sunday mass (time(0)).</summary>
+            public const string SundayMassEndsAt = "@SundayMassEndsAt";
+
+            /// <summary>The default start of a Sunday rehearsal (time(0)).</summary>
+            public const string SundayRehearsalStartsAt = "@SundayRehearsalStartsAt";
+
+            /// <summary>The default end of a Sunday rehearsal (time(0)).</summary>
+            public const string SundayRehearsalEndsAt = "@SundayRehearsalEndsAt";
+
+            /// <summary>The default start of a mass on a special or festival day (time(0)).</summary>
+            public const string SpecialMassStartsAt = "@SpecialMassStartsAt";
+
+            /// <summary>The default end of a mass on a special or festival day (time(0)).</summary>
+            public const string SpecialMassEndsAt = "@SpecialMassEndsAt";
+
+            /// <summary>The default start of a rehearsal on a special or festival day (time(0)).</summary>
+            public const string SpecialRehearsalStartsAt = "@SpecialRehearsalStartsAt";
+
+            /// <summary>The default end of a rehearsal on a special or festival day (time(0)).</summary>
+            public const string SpecialRehearsalEndsAt = "@SpecialRehearsalEndsAt";
+
+            /// <summary>The duration of a schedule item (nvarchar(50)).</summary>
+            public const string Duration = "@Duration";
+
+            /// <summary>The order number of a schedule item (smallint).</summary>
+            public const string OrderNo = "@OrderNo";
+
+            /// <summary>The team of a schedule item (Parish.WorshipTeam of the service).</summary>
+            public const string TeamId = "@TeamId";
+
+            /// <summary>Who leads a schedule item (nvarchar(100)).</summary>
+            public const string LedBy = "@LedBy";
+
+            /// <summary>The status of a schedule item or a rehearsal (tinyint).</summary>
+            public const string StatusId = "@StatusId";
+
+            /// <summary>The songs of a schedule item: a table-valued parameter of Parish.WorshipItemSongType.</summary>
+            public const string Songs = "@Songs";
+
+            /// <summary>The schedule item of a rehearsal (Parish.WorshipServiceItem of the service).</summary>
+            public const string ItemId = "@ItemId";
+
+            /// <summary>The date of a rehearsal (date).</summary>
+            public const string RehearsalDate = "@RehearsalDate";
+
+            /// <summary>The description of a rehearsal or a team (nvarchar(500)).</summary>
+            public const string Description = "@Description";
+
+            /// <summary>The members of a team: a table-valued parameter of Parish.WorshipTeamMemberType.</summary>
+            public const string Members = "@Members";
+        }
+
+        /// <summary>
+        /// Parameters of PastorMessageController's procedure (Parish.usp_PastorMessage_Manage) that no other controller uses; the parish and the updater are those of
+        /// <see cref="Common"/>.
+        /// </summary>
+        public static class PastorMessage
+        {
+            /// <summary>The message (nvarchar(max)).</summary>
+            public const string Message = "@Message";
+        }
+
+        /// <summary>
+        /// Parameters of AnnouncementController's procedure (Parish.usp_Announcement_Manage) that no other controller uses; the parish, the role, the identifier
+        /// and the paging are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class Announcement
+        {
+            /// <summary>The title (nvarchar(200)).</summary>
+            public const string Title = "@Title";
+
+            /// <summary>The content (nvarchar(max)).</summary>
+            public const string Content = "@Content";
+
+            /// <summary>The first day the announcement is shown (date).</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day the announcement is shown (date), or NULL.</summary>
+            public const string DateTo = "@DateTo";
+
+            /// <summary>The audience: a table-valued parameter of dbo.AnnouncementAudienceType (empty for the actions that do not use it).</summary>
+            public const string Audiences = "@Audiences";
+
+            /// <summary>The first day of the list filter (date), or NULL for the current announcements.</summary>
+            public const string FromDate = "@FromDate";
+
+            /// <summary>The last day of the list filter (date), or NULL for the current announcements.</summary>
+            public const string ToDate = "@ToDate";
+        }
+
+        /// <summary>
+        /// Parameters of NewsletterController's procedure (Parish.usp_Newsletter_Manage) that no other controller uses; the parish, the identifier, the name,
+        /// the audit columns and the paging are those of <see cref="Common"/>.
+        /// </summary>
+        public static class Newsletter
+        {
+            /// <summary>The first day of the newsletter (date).</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day of the newsletter (date), or NULL.</summary>
+            public const string DateTo = "@DateTo";
+
+            /// <summary>The client's file name (nvarchar(255)), or NULL on an update that keeps the file.</summary>
+            public const string OriginalFileName = "@OriginalFileName";
+
+            /// <summary>The file name the server chose (nvarchar(100)), or NULL on an update that keeps the file.</summary>
+            public const string StoredFileName = "@StoredFileName";
+
+            /// <summary>The content type taken from the file's signature (nvarchar(50)), or NULL on an update that keeps the file.</summary>
+            public const string ContentType = "@ContentType";
+
+            /// <summary>The size of the file in bytes (int), or NULL on an update that keeps the file.</summary>
+            public const string SizeBytes = "@SizeBytes";
+
+            /// <summary>The first day of the list filter (date), or NULL for all the newsletters.</summary>
+            public const string FromDate = "@FromDate";
+
+            /// <summary>The last day of the list filter (date), or NULL for all the newsletters.</summary>
+            public const string ToDate = "@ToDate";
+        }
+
+        /// <summary>
+        /// Parameters of ConnectCardController's procedure (Parish.usp_ConnectCard_Manage) that no other controller uses; the parish, the role, the identifier,
+        /// the name and the paging are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class ConnectCard
+        {
+            /// <summary>The card type (tinyint): the type of an add, or the list filter (NULL for every type).</summary>
+            public const string TypeId = "@TypeId";
+
+            /// <summary>The first day the card is shown (date).</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day the card is shown (date).</summary>
+            public const string DateTo = "@DateTo";
+
+            /// <summary>The link of a Link Card (nvarchar(250)), or NULL.</summary>
+            public const string Link = "@Link";
+
+            /// <summary>The content of a Page or Quote Card (nvarchar(max)), or NULL.</summary>
+            public const string Content = "@Content";
+
+            /// <summary>The footer of a Quote Card (nvarchar(50)), or NULL.</summary>
+            public const string Footer = "@Footer";
+
+            /// <summary>The client's file name of a new background (nvarchar(255)), or NULL.</summary>
+            public const string BackgroundOriginalName = "@BackgroundOriginalName";
+
+            /// <summary>The file name the server chose for a new background (nvarchar(100)), or NULL to keep the current one.</summary>
+            public const string BackgroundStoredName = "@BackgroundStoredName";
+
+            /// <summary>1 to remove the current background on an update.</summary>
+            public const string RemoveBackground = "@RemoveBackground";
+
+            /// <summary>The roles the card is shown to: a table-valued parameter of Parish.ConnectCardAudienceType (empty for the actions that do not use it).</summary>
+            public const string Audiences = "@Audiences";
+
+            /// <summary>The gallery image (Parish.ConnectCardImage.Id) read or removed.</summary>
+            public const string ImageId = "@ImageId";
+
+            /// <summary>The client's file name of a gallery image (nvarchar(255)).</summary>
+            public const string OriginalFileName = "@OriginalFileName";
+
+            /// <summary>The file name the server chose for a gallery image (nvarchar(100)).</summary>
+            public const string StoredFileName = "@StoredFileName";
+
+            /// <summary>The size of a gallery image in bytes (int).</summary>
+            public const string SizeBytes = "@SizeBytes";
+        }
+
+        /// <summary>
+        /// Parameters of the blog and forum controllers' procedures (Parish.usp_Post_Manage, Parish.usp_PostComment_Manage and Parish.usp_PostReaction_Manage)
+        /// that no other controller uses; the parish, the role, the identifier, the status and the paging are those of <see cref="Common"/>, the caller is
+        /// <see cref="Authentication.UserId"/>.
+        /// </summary>
+        public static class Post
+        {
+            /// <summary>The kind of the post (tinyint): 1 blog, 2 forum; the controller's.</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The title of a post (nvarchar(100)).</summary>
+            public const string Title = "@Title";
+
+            /// <summary>The date of a post (date).</summary>
+            public const string PostDate = "@PostDate";
+
+            /// <summary>The content of a post (nvarchar(max)).</summary>
+            public const string Content = "@Content";
+
+            /// <summary>The media link of a post (nvarchar(250)), or NULL.</summary>
+            public const string MediaLink = "@MediaLink";
+
+            /// <summary>The category of a post (Parish.PostCategory.Id), or the list filter (NULL for every category).</summary>
+            public const string CategoryId = "@CategoryId";
+
+            /// <summary>The client's file name of a new image (nvarchar(255)), or NULL.</summary>
+            public const string ImageOriginalName = "@ImageOriginalName";
+
+            /// <summary>The file name the server chose for a new image (nvarchar(100)), or NULL to keep the current one.</summary>
+            public const string ImageStoredName = "@ImageStoredName";
+
+            /// <summary>1 to remove the current image on an update.</summary>
+            public const string RemoveImage = "@RemoveImage";
+
+            /// <summary>The tags of a post: a table-valued parameter of Parish.PostTagType (sent by the add and the update only).</summary>
+            public const string Tags = "@Tags";
+
+            /// <summary>The tag the list is filtered by (Parish.PostTag.Id), or NULL for every tag.</summary>
+            public const string TagId = "@TagId";
+
+            /// <summary>The post a comment is added to or a reaction is about (Parish.Post.Id).</summary>
+            public const string PostId = "@PostId";
+
+            /// <summary>The text of a comment (nvarchar(500)).</summary>
+            public const string Comment = "@Comment";
+
+            /// <summary>1 for a like, 0 for a dislike.</summary>
+            public const string IsLike = "@IsLike";
+        }
+
+        /// <summary>
         /// Parameters of the ParishProgramController procedure (Parish.usp_ParishProgram_Manage) that no other controller uses.
         /// </summary>
         public static class ParishProgram
@@ -1085,6 +1392,115 @@ namespace CatholicConnect.Parish.Infrastructure
 
             /// <summary>The description (nvarchar(500)).</summary>
             public const string Description = "@Description";
+        }
+
+        /// <summary>
+        /// Parameters of the SurveyController procedures (Parish.usp_Survey_Manage, Parish.usp_SurveyQuestion_Manage) that no other controller uses.
+        /// </summary>
+        public static class Survey
+        {
+            /// <summary>The description of a survey (nvarchar(500)).</summary>
+            public const string Description = "@Description";
+
+            /// <summary>The survey a question belongs to (Parish.Survey.Id).</summary>
+            public const string SurveyId = "@SurveyId";
+
+            /// <summary>The question text (nvarchar(200)).</summary>
+            public const string QuestionText = "@QuestionText";
+
+            /// <summary>The field type (tinyint: 1 Text, 2 Single Choice, 3 Multiple Choice).</summary>
+            public const string FieldType = "@FieldType";
+
+            /// <summary>1 when an answer is required.</summary>
+            public const string IsRequired = "@IsRequired";
+
+            /// <summary>The order of the question within the survey, or NULL for the next one.</summary>
+            public const string SortOrder = "@SortOrder";
+
+            /// <summary>The options of a question: a table-valued parameter of Parish.SurveyOptionType (sent by the add and the update only).</summary>
+            public const string Options = "@Options";
+
+            /// <summary>The question whose text answers are read (Parish.SurveyQuestion.Id; Parish.usp_SurveyResponse_Manage ActionId 5).</summary>
+            public const string QuestionId = "@QuestionId";
+        }
+
+        /// <summary>
+        /// Parameters of the AuditReportController procedure (Parish.usp_AuditReport_Yearly) that no other controller uses.
+        /// </summary>
+        public static class AuditReport
+        {
+            /// <summary>The first year of the report.</summary>
+            public const string FromYear = "@FromYear";
+
+            /// <summary>The last year of the report.</summary>
+            public const string ToYear = "@ToYear";
+
+            /// <summary>The category counted (0 all, 1 families, 2 baptisms, 3 confirmations, 4 matrimonies).</summary>
+            public const string Category = "@Category";
+        }
+
+        /// <summary>
+        /// Parameters of the report procedures (Parish.usp_Report_Member, Parish.usp_Report_Directory, Parish.usp_Report_FamilyStatistics,
+        /// Parish.usp_Report_Ministry) that no other controller uses; the gender and the marital status are <see cref="Member.Gender"/> and
+        /// <see cref="Member.MaritalStatus"/>, the family is <see cref="Common.FamilyId"/>, the ministry kind and the ministry are <see cref="Ministry.Kind"/> and
+        /// <see cref="Ministry.MinistryId"/>.
+        /// </summary>
+        public static class Report
+        {
+            /// <summary>The first day of the report range (date), or NULL.</summary>
+            public const string FromDate = "@FromDate";
+
+            /// <summary>The last day of the report range (date), or NULL.</summary>
+            public const string ToDate = "@ToDate";
+
+            /// <summary>The first date of birth of the parish member report, or NULL.</summary>
+            public const string BirthFromDate = "@BirthFromDate";
+
+            /// <summary>The last date of birth of the parish member report, or NULL.</summary>
+            public const string BirthToDate = "@BirthToDate";
+
+            /// <summary>The directory type: 1 active members, 2 inactive members, 3 religious men, 4 religious women, 5 clergy, 6 families.</summary>
+            public const string DirectoryType = "@DirectoryType";
+
+            /// <summary>The year of the family statistics.</summary>
+            public const string Year = "@Year";
+
+            /// <summary>The church of the family statistics: NULL all, the parish's own id its families without a mission parish, a mission parish id its families.</summary>
+            public const string ChurchId = "@ChurchId";
+
+            /// <summary>Who gets a mailing label: 1 families, 2 members, 3 staff, 4 clergy, 5 religious men, 6 religious women.</summary>
+            public const string Target = "@Target";
+
+            /// <summary>What a mailing label says: 1 to 5 (the legacy formats).</summary>
+            public const string Format = "@Format";
+
+            /// <summary>The most rows the caller accepts (the procedure answers at most one more).</summary>
+            public const string MaxRows = "@MaxRows";
+        }
+
+        /// <summary>
+        /// Parameters of the custom report procedures.
+        /// </summary>
+        public static class CustomReport
+        {
+            /// <summary>The report type: 1 Member, 2 Staff, 3 Family, 6 Religious Men, 7 Religious Women.</summary>
+            public const string ReportType = "@ReportType";
+
+            /// <summary>The description of a report.</summary>
+            public const string Description = "@Description";
+
+            /// <summary>The chosen columns (table type Parish.CustomReportColumnType).</summary>
+            public const string Columns = "@Columns";
+        }
+
+        /// <summary>
+        /// Parameters of the SurveyResponseController procedure (Parish.usp_SurveyResponse_Manage) that no other controller uses; the survey is
+        /// <see cref="Survey.SurveyId"/>.
+        /// </summary>
+        public static class SurveyResponse
+        {
+            /// <summary>The answers of one response: a table-valued parameter of Parish.SurveyAnswerType (sent by the save only).</summary>
+            public const string Answers = "@Answers";
         }
 
         /// <summary>

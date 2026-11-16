@@ -111,6 +111,8 @@ export interface MinistryMemberUpdateInput extends Omit<MinistryMemberInput, 'mi
 /** The query of the person picker (`SearchMinistryPeople`). */
 export interface MinistryPersonQuery extends PageQuery {
   personType: number
+  /** The ministry, sent only by an office bearer's search from Groups (`MyMinistry/SearchMyMinistryPeople`, P64). */
+  ministryId?: number
 }
 
 /** One person of the picker (`PersonSearchResult`). */

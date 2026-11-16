@@ -2,8 +2,8 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Registration
 {
     /// <summary>
     /// Tests for <see cref="RegistrationService"/>: the list, the detail (found, not found, an id 0 without a database call), the link, the family picker, the
-    /// approval (the family id answered) and the rejection with every outcome of MapDecisionRefusal, the unauthenticated refusal, the exception paths and the null
-    /// inputs.
+    /// approval (the family id answered, also for a member without a family, P61; a registration without an address answered 422 with its message) and the
+    /// rejection with every outcome of MapDecisionRefusal, the unauthenticated refusal, the exception paths and the null inputs.
     /// </summary>
     public class RegistrationServiceTests
     {
@@ -118,6 +118,34 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Registration
         }
 
         [Fact]
+        public async Task ApproveAsync_MemberWithoutFamily_ReturnsSuccessWithTheNewFamilyId()
+        {
+            _repository.Outcome = new RegistrationSaveResult { Result = 70150 };
+            var input = new RegistrationApproveDTO { Id = 5 };
+
+            var result = await Service().ApproveAsync(input);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ParishMessages.RegistrationApproved, result.StatusMessage);
+            Assert.Equal(70150, result.ResultData);
+            Assert.Same(input, _repository.ReceivedArgument);
+            Assert.Null(input.FamilyId);
+        }
+
+        [Fact]
+        public async Task ApproveAsync_AddressMissing_ReturnsUnprocessableEntityWithTheAddressMessage()
+        {
+            _repository.Outcome = new RegistrationSaveResult { Result = (int)RegistrationSaveStatus.AddressMissing };
+
+            var result = await Service().ApproveAsync(new RegistrationApproveDTO { Id = 5 });
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(ParishMessages.RegistrationAddressMissing, result.StatusMessage);
+            Assert.Equal("This Registration Has No Address. Choose A Family For The Member.", result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
         public async Task RejectAsync_Done_ReturnsSuccess()
         {
             var input = new RegistrationRejectDTO { Id = 3, Reason = "Not of this parish." };
@@ -195,6 +223,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Registration
         [InlineData(RegistrationSaveStatus.MemberCodeExists, ErrorCodes.Conflict, ParishMessages.RegistrationCodeTaken)]
         [InlineData(RegistrationSaveStatus.FamilyInactive, ErrorCodes.Conflict, ParishMessages.FamilyInactive)]
         [InlineData(RegistrationSaveStatus.FamilyInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.FamilyInvalid)]
+        [InlineData(RegistrationSaveStatus.AddressMissing, ErrorCodes.UnprocessableEntity, ParishMessages.RegistrationAddressMissing)]
         [InlineData(RegistrationSaveStatus.Closed, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         [InlineData(RegistrationSaveStatus.Done, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         [InlineData((RegistrationSaveStatus)(-50), ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]

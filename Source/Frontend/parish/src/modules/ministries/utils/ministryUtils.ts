@@ -44,6 +44,23 @@ export const ministryIdFromState = (state: unknown): number | undefined => {
   return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
 }
 
+/** The edit route of a ministry opened from Groups by one of its office bearers (P64): the id and the API kind number travel in `location.state`. */
+export const GROUPS_EDIT_PATH = '/edit-my-ministry'
+
+/** The Groups page the office bearer's form returns to. */
+export const GROUPS_PATH = '/ministry-groups'
+
+/** The API kind numbers of the three pages (1 association, 2 council, 4 community). */
+const API_KINDS: Readonly<Partial<Record<number, MinistryKind>>> = Object.freeze({ 1: 'association', 2: 'council', 4: 'community' })
+
+/** The ministry the Groups edit route received in `location.state` (`{ id, kind }`, the kind as the API number), or `undefined`. */
+export const groupsEditFromState = (state: unknown): { id: number; kind: MinistryKind } | undefined => {
+  const id = ministryIdFromState(state)
+  if (id === undefined || typeof state !== 'object' || state === null || !('kind' in state) || typeof state.kind !== 'number') return undefined
+  const kind = API_KINDS[state.kind]
+  return kind === undefined ? undefined : { id, kind }
+}
+
 /** The query of the grid from the table state: the page, the sort and the search. */
 export const toMinistryQuery = (state: TableState): MinistryQuery => ({
   pageNumber: state.pageIndex + 1,

@@ -15,3 +15,16 @@ export function saveFile(content: Blob, fileName: string): void {
     URL.revokeObjectURL(url)
   }
 }
+
+/**
+ * The JSON held by a Blob, or the value unchanged. A download (`responseType: 'blob'`) that the API refuses receives its JSON envelope as a Blob; reading it
+ * back lets the API's message reach the user (rule F-11). A value that is not a JSON Blob, or a Blob whose text is not JSON, is returned as it came.
+ */
+export async function readJsonBlob(value: unknown): Promise<unknown> {
+  if (!(value instanceof Blob) || !value.type.toLowerCase().includes('json')) return value
+  try {
+    return JSON.parse(await value.text()) as unknown
+  } catch {
+    return value
+  }
+}

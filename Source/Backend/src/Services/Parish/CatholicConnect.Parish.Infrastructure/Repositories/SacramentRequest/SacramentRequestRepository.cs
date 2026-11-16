@@ -43,6 +43,41 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.SacramentRequest
             return page;
         }
 
+        /// <summary>
+        /// Reads one page of the caller's own requests in the parish, with the corrected entry of each approved request.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The My Requests page of a parishioner (decision P60).
+        /// Request Flow: ISacramentRequestService.GetMyRequestsAsync() -> ISacramentRequestRepository.GetMyListAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: The rows are those of UserContextData.UserId in UserContextData.ParishId (the procedure filters on both); the filters, the search and the
+        /// paging are passed; the page and the count come in one round trip.
+        /// Repository Interaction: Runs StoredProcedure.SacramentRequestManage with ActionId DefaultNumber.Four (my requests) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of MySacramentRequestResult.
+        /// </remarks>
+        /// <param name="query">The paging, the search and the filters.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<MySacramentRequestResult>> GetMyListAsync(SacramentRequestQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = Scope(DefaultNumber.Four);
+            parameters.Add(Params.SacramentRequest.Kind, query.Kind, DbType.Byte);
+            parameters.Add(Params.SacramentRequest.Status, query.Status, DbType.Byte);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.SacramentRequestManage, parameters, async grid => new PagedResult<MySacramentRequestResult>
+            {
+                Items = [.. await grid.ReadAsync<MySacramentRequestResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
+        }
+
         #endregion GET Methods
 
         #region POST Methods

@@ -19,6 +19,22 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.MyMinistry
 
         /// <summary>Gets or sets a value indicating whether the ministry is active.</summary>
         public bool IsActive { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the caller is an active office bearer of the ministry and may edit it from Groups (P64).</summary>
+        public bool CanEdit { get; set; }
+    }
+
+    /// <summary>
+    /// The edit right of Groups (Parish.usp_MyMinistry_Get ActionId 7): the ministry and its kind when the caller is an active office bearer of that live ministry
+    /// of the parish; no row otherwise.
+    /// </summary>
+    public class MyMinistryEditRightResult
+    {
+        /// <summary>Gets or sets the ministry identifier.</summary>
+        public int MinistryId { get; set; }
+
+        /// <summary>Gets or sets the kind (1 association, 2 council, 4 community).</summary>
+        public byte Kind { get; set; }
     }
 
     /// <summary>

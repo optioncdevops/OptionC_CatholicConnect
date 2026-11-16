@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Send, X } from 'lucide-react'
+import { ListChecks, Send, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -19,7 +19,7 @@ const PAGE_TITLE = 'Sacramental Request'
 /**
  * A request for a certificate or a correction of a register entry (`/sacrament-request`, the entry in `location.state` from the Request item of a register list;
  * legacy "Request" dialog of the register screens for a parishioner). The API checks the right of the register (Read Only is enough), the own family of a
- * parishioner and that no request of the entry is still open; the pastor of the parish is notified. Cancel and a sent request return to the register list.
+ * parishioner and that no request of the entry is still open; the pastor of the parish is notified. Cancel and a sent request return to the register list;
  */
 export default function SacramentRequestFormPage() {
   //#region Hooks
@@ -62,7 +62,7 @@ export default function SacramentRequestFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={<Button startIcon={<Icon as={ListChecks} />} id="btnMyRequests" variant="outline" onClick={() => { void navigate('/my-requests') }}>My Requests</Button>} />
       <Form id="formSacramentRequest" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionEntry" title={`${registerLabel(target.kind)} Entry`}>

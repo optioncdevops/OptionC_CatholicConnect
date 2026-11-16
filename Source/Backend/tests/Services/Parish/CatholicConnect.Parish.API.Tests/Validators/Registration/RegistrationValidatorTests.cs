@@ -2,8 +2,9 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Registration
 {
     /// <summary>
     /// Tests for the online registration validators: a valid family and member registration, query, approval and rejection pass, and each failing rule gives its
-    /// catalog message (the key, the family contact rules, the people count and head, the person profile rules, the member e-mail, the kind and status ranges, the
-    /// registration and family ids, the reason required and within the column size).
+    /// catalog message (the key, the family contact rules, the people count and head, the person profile rules, the member e-mail, the member address with the
+    /// family address rules, the member study level, program, occupation and income, the kind and status ranges, the registration and family ids, the reason
+    /// required and within the column size).
     /// </summary>
     public class RegistrationValidatorTests
     {
@@ -53,7 +54,12 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Registration
                 RelationshipTypeId = 8,
                 Mobile = "5551110003",
                 BloodGroupId = 1,
-                Email = "john@plan.local"
+                Email = "john@plan.local",
+                AddressLine1 = "4 Lane",
+                City = "Town",
+                StateId = 1,
+                ZipCode = "12345",
+                CountryId = 1
             };
         }
 
@@ -184,6 +190,106 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Registration
             input.Email = "not-an-email";
 
             Assert.Equal([ParishMessages.GenderRequired, ParishMessages.EthnicityRequired, ParishMessages.ParishEmailInvalid, ParishMessages.BloodGroupRequired, ParishMessages.MaritalStatusInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Member_NoAddress_GivesTheAddressRequiredMessagesOfTheFamilyForm()
+        {
+            var input = Member();
+            input.AddressLine1 = string.Empty;
+            input.City = string.Empty;
+            input.StateId = null;
+            input.ZipCode = string.Empty;
+            input.CountryId = 0;
+
+            Assert.Equal([ParishMessages.Address1Required, ParishMessages.CityRequired, ParishMessages.CountryRequired, ParishMessages.ZipRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Member_AddressAtTheFamilyColumnSizes_IsValid()
+        {
+            var input = Member();
+            input.AddressLine1 = new string('a', FamilyLimits.AddressMaxLength);
+            input.AddressLine2 = new string('b', FamilyLimits.AddressMaxLength);
+            input.City = new string('c', FamilyLimits.CityMaxLength);
+            input.StateId = null;
+            input.ZipCode = new string('9', FamilyLimits.ZipMaxLength);
+            input.CountryId = 2;
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Member_AddressAboveTheFamilyColumnSizesAndStateZero_GiveTheFamilyMessages()
+        {
+            var input = Member();
+            input.AddressLine1 = new string('a', FamilyLimits.AddressMaxLength + 1);
+            input.AddressLine2 = new string('b', FamilyLimits.AddressMaxLength + 1);
+            input.City = new string('c', FamilyLimits.CityMaxLength + 1);
+            input.StateId = 0;
+            input.ZipCode = new string('9', FamilyLimits.ZipMaxLength + 1);
+            input.CountryId = 2;
+
+            Assert.Equal([ParishMessages.ParishAddressTooLong, ParishMessages.ParishAddressTooLong, ParishMessages.ParishCityTooLong, ParishMessages.StateInvalidValue, ParishMessages.ParishZipTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Member_UnitedStatesZipNotInItsFormat_GivesTheUnitedStatesZipMessage()
+        {
+            var input = Member();
+            input.ZipCode = "1";
+
+            Assert.Equal([ParishMessages.ZipInvalidUnitedStates], Messages(input));
+        }
+
+        [Fact]
+        public void Member_StudyLevelProgramOccupationAndIncomeGiven_IsValid()
+        {
+            var input = Member();
+            input.StudyLevelId = 3;
+            input.ProgramId = 7;
+            input.OccupationId = 5;
+            input.AnnualIncome = MemberLimits.AnnualIncomeMax;
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Member_IncomeZero_IsValid()
+        {
+            var input = Member();
+            input.AnnualIncome = 0;
+
+            Assert.Empty(Messages(input));
+        }
+
+        [Fact]
+        public void Member_StudyLevelProgramAndOccupationZero_GiveTheSelectionMessage()
+        {
+            var input = Member();
+            input.StudyLevelId = 0;
+            input.ProgramId = 0;
+            input.OccupationId = 0;
+
+            Assert.Equal([ParishMessages.ParishSelectionInvalid, ParishMessages.ParishSelectionInvalid, ParishMessages.ParishSelectionInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Member_IncomeNegative_GivesTheIncomeMessage()
+        {
+            var input = Member();
+            input.AnnualIncome = -1;
+
+            Assert.Equal([ParishMessages.AnnualIncomeInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Member_IncomeAboveTheMaximum_GivesTheIncomeMessage()
+        {
+            var input = Member();
+            input.AnnualIncome = MemberLimits.AnnualIncomeMax + 0.01m;
+
+            Assert.Equal([ParishMessages.AnnualIncomeInvalid], Messages(input));
         }
 
         [Theory]

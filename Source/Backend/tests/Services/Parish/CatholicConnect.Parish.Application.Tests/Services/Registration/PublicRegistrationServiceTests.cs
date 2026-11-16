@@ -1,7 +1,8 @@
 namespace CatholicConnect.Parish.Application.Tests.Services.Registration
 {
     /// <summary>
-    /// Tests for <see cref="PublicRegistrationService"/>: the page of a key (found, unknown, empty key without a database call), the family and member submissions
+    /// Tests for <see cref="PublicRegistrationService"/>: the page of a key (found with the parish's study levels, programs and occupations, unknown, empty key
+    /// without a database call), the family and member submissions
     /// (Created without the id, every refusal of MapSubmitRefusal with its status and message), the exception paths and the null inputs.
     /// </summary>
     public class PublicRegistrationServiceTests
@@ -24,6 +25,25 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Registration
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             Assert.Same(_repository.Form, result.ResultData);
             Assert.Equal(key, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task GetFormAsync_KnownKey_ReturnsTheMemberFormListsOfTheParish()
+        {
+            _repository.Form = new RegistrationFormResult
+            {
+                StudyLevels = [new LookupResult { Id = 3, Name = "Graduate" }],
+                Programs = [new ProgramOptionResult { Id = 7, Name = "Engineering", StudyLevelId = 3 }],
+                Occupations = [new LookupResult { Id = 5, Name = "Teacher" }]
+            };
+
+            var result = await Service().GetFormAsync(Guid.NewGuid());
+
+            var form = Assert.IsType<RegistrationFormResult>(result.ResultData);
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(3, Assert.Single(form.StudyLevels).Id);
+            Assert.Equal(3, Assert.Single(form.Programs).StudyLevelId);
+            Assert.Equal("Teacher", Assert.Single(form.Occupations).Name);
         }
 
         [Fact]
@@ -135,6 +155,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Registration
         [InlineData(RegistrationSaveStatus.MemberCountInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.NoMember)]
         [InlineData(RegistrationSaveStatus.LookupInvalid, ErrorCodes.UnprocessableEntity, ParishMessages.ParishSelectionInvalid)]
         [InlineData(RegistrationSaveStatus.AlreadyDecided, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        [InlineData(RegistrationSaveStatus.AddressMissing, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         [InlineData(RegistrationSaveStatus.Done, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         [InlineData((RegistrationSaveStatus)(-50), ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public void MapSubmitRefusal_EveryOutcome_MapsToItsStatusAndMessage(RegistrationSaveStatus status, int code, string message)

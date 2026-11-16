@@ -182,11 +182,13 @@ namespace CatholicConnect.Parish.Application.Services.Registration
         /// Purpose: The Approve action of the Family Requests and Member Requests tabs.
         /// Request Flow: RegistrationController.ApproveRegistration() -> RegistrationService.ApproveAsync() -> IRegistrationRepository.ApproveAsync().
         /// Validation Details: RegistrationApproveDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: A family registration becomes a family with its members, a member registration a member of the chosen family, with codes from the
-        /// counters and no sign-in account (P35: the staff gives portal access on the member page); the legacy created accounts and mailed random passwords.
+        /// Business Logic: A family registration becomes a family with its members, a member registration a member of the chosen family or, without a family, the
+        /// head of a one-person family named after the member (P61), with codes from the counters and no sign-in account (P35: the staff gives portal access on the
+        /// member page); the legacy created accounts and mailed random passwords. Maps the refusals with MapDecisionRefusal.
         /// Repository Interaction: Calls IRegistrationRepository.ApproveAsync().
-        /// Response Details: Success with "Registration Approved Successfully." and the family id; UnAuthorized; NotFound; Conflict; UnprocessableEntity;
-        /// InternalServerError (logged).
+        /// Response Details: Success with "Registration Approved Successfully." and the family id; UnAuthorized; NotFound; Conflict; UnprocessableEntity (a family
+        /// not of the parish, or "This Registration Has No Address. Choose A Family For The Member." for a member registration without an address approved without
+        /// a family); InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The registration and the family of a member.</param>
         /// <returns>ResultArgs with the outcome and the family identifier.</returns>
@@ -287,6 +289,7 @@ namespace CatholicConnect.Parish.Application.Services.Registration
                 RegistrationSaveStatus.FamilyCodeExists or RegistrationSaveStatus.MemberCodeExists => (ErrorCodes.Conflict, ParishMessages.RegistrationCodeTaken),
                 RegistrationSaveStatus.FamilyInactive => (ErrorCodes.Conflict, ParishMessages.FamilyInactive),
                 RegistrationSaveStatus.FamilyInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyInvalid),
+                RegistrationSaveStatus.AddressMissing => (ErrorCodes.UnprocessableEntity, ParishMessages.RegistrationAddressMissing),
                 RegistrationSaveStatus.LookupInvalid or RegistrationSaveStatus.MemberCountInvalid or RegistrationSaveStatus.StateRequired or RegistrationSaveStatus.StateNotInCountry
                     or RegistrationSaveStatus.Closed or RegistrationSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)

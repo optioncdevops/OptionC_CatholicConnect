@@ -11,6 +11,10 @@ export interface PersonFieldOptions {
   ethnicities: { value: string; label: string }[]
   relationships: { value: string; label: string }[]
   bloodGroups: { value: string; label: string }[]
+  /** The parish's lists of the member registration (P62); each program keeps its study level as id text. */
+  studyLevels: { value: string; label: string }[]
+  programs: { value: string; label: string; studyLevelId: string }[]
+  occupations: { value: string; label: string }[]
 }
 
 export interface PersonFieldsProps {

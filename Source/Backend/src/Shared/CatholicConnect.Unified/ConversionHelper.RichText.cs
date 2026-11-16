@@ -1,0 +1,94 @@
+namespace CatholicConnect.Unified
+{
+    /// <summary>
+    /// Conversions of the rich text written with the shared editor of the apps (owner decision P67: announcements, the pastor message, blog and forum posts,
+    /// connect cards): the HTML is reduced to an allow-list before it is stored, and its text is read for the required rules.
+    /// </summary>
+    public static partial class ConversionHelper
+    {
+        /// <summary>
+        /// The tags the stored rich text may keep: the formatting of the editor's tools (paragraphs, headings, bold, italic, underline, lists, quotes, links,
+        /// line breaks). Every other tag is removed with its attributes; script, style and their content go entirely.
+        /// </summary>
+        public static readonly IReadOnlyCollection<string> RichTextTags = ["p", "br", "h1", "h2", "h3", "strong", "b", "em", "i", "u", "ul", "ol", "li", "blockquote", "a"];
+
+        /// <summary>
+        /// The attributes the stored rich text may keep: the address of a link only (no style, class or event attribute).
+        /// </summary>
+        public static readonly IReadOnlyCollection<string> RichTextAttributes = ["href"];
+
+        /// <summary>
+        /// The address schemes a link may use (no javascript: or data:).
+        /// </summary>
+        public static readonly IReadOnlyCollection<string> RichTextSchemes = ["http", "https", "mailto"];
+
+        /// <summary>
+        /// The tags removed together with their content (their text is code, a style sheet or a form control, never text of the page).
+        /// </summary>
+        public static readonly IReadOnlyCollection<string> RichTextDroppedWithContent = new HashSet<string>(["script", "style", "noscript", "template", "iframe", "object", "embed", "svg", "math", "textarea", "select", "button"], StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The sanitizer of the rich text, built once with the allow-lists above (a configured HtmlSanitizer is safe to share between threads).
+        /// </summary>
+        public static readonly HtmlSanitizer RichTextSanitizer = CreateRichTextSanitizer();
+
+        /// <summary>
+        /// Builds the sanitizer of the rich text: only the tags, attributes and schemes of the allow-lists; the CSS properties, at-rules and classes stay empty (none is kept).
+        /// </summary>
+        /// <returns>The configured sanitizer.</returns>
+        public static HtmlSanitizer CreateRichTextSanitizer()
+        {
+            var options = new HtmlSanitizerOptions
+            {
+                AllowedTags = new HashSet<string>(RichTextTags, StringComparer.OrdinalIgnoreCase),
+                AllowedAttributes = new HashSet<string>(RichTextAttributes, StringComparer.OrdinalIgnoreCase),
+                AllowedSchemes = new HashSet<string>(RichTextSchemes, StringComparer.OrdinalIgnoreCase),
+                UriAttributes = new HashSet<string>(RichTextAttributes, StringComparer.OrdinalIgnoreCase),
+            };
+
+            // A tag outside the allow-list (a pasted div or span) keeps its text; a tag whose content is code or a control (script, style, ...) goes with it.
+            var sanitizer = new HtmlSanitizer(options) { KeepChildNodes = true };
+            sanitizer.RemovingTag += (sender, e) =>
+            {
+                if (RichTextDroppedWithContent.Contains(e.Tag.LocalName))
+                {
+                    e.Tag.InnerHtml = string.Empty;
+                }
+            };
+            return sanitizer;
+        }
+
+        /// <summary>
+        /// Converts rich text from the browser to the HTML that may be stored: everything outside the allow-lists is removed (a script, an event attribute, a
+        /// javascript: link, a style), and text without any tag is kept as text with its characters encoded.
+        /// </summary>
+        /// <param name="html">The HTML of the editor, or null.</param>
+        /// <returns>The safe HTML; null when the input is null or holds no text after sanitising.</returns>
+        public static string? ToSafeRichText(string? html)
+        {
+            if (string.IsNullOrWhiteSpace(html))
+            {
+                return null;
+            }
+
+            string safe = RichTextSanitizer.Sanitize(html).Trim();
+            return RichTextHasText(safe) ? safe : null;
+        }
+
+        /// <summary>
+        /// Tells whether rich text holds any text once its tags are removed (an emptied editor leaves "&lt;p&gt;&lt;br&gt;&lt;/p&gt;"): the required rule of a
+        /// rich-text field.
+        /// </summary>
+        /// <param name="html">The HTML, or null.</param>
+        /// <returns>True when some visible text is left.</returns>
+        public static bool RichTextHasText(string? html)
+        {
+            if (string.IsNullOrWhiteSpace(html))
+            {
+                return false;
+            }
+
+            string text = WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]*>", " ", RegexOptions.None, TimeSpan.FromSeconds(1)));
+            return !string.IsNullOrWhiteSpace(text);
+        }
+    }
+}

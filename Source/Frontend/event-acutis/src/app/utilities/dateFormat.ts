@@ -1,4 +1,4 @@
-import { format, isValid, parseISO } from 'date-fns'
+import { addDays, addMonths, endOfMonth, format, isValid, parseISO } from 'date-fns'
 
 const toDate = (value: string | Date | null | undefined): Date | null => {
   if (!value) return null
@@ -30,6 +30,21 @@ const ISO_DATE_TIME_START = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/
 /** `yyyy-MM-ddTHH:mm`, the value of a native date-time input, taken from the text of an API date-time (never shifted by a time zone); `''` when there is none. */
 export const toInputDateTime = (value: string | null | undefined): string => ISO_DATE_TIME_START.exec(value?.trim() ?? '')?.[1] ?? ''
 
+/** Matches the `HH:mm` start of an API time (`07:30:00`) or of a time input (`07:30`). */
+const TIME_START = /^([01]\d|2[0-3]):([0-5]\d)/
+
+/** `HH:mm`, the value of a native time input (and the display of a time), from an API time (`07:30:00`); `''` when there is none. */
+export const toInputTime = (value: string | null | undefined): string => {
+  const match = TIME_START.exec(value?.trim() ?? '')
+  return match ? `${match[1]}:${match[2]}` : ''
+}
+
+/** `HH:mm:00`, the time the API reads, from a time input (`07:30`); `''` when there is none. */
+export const toApiTime = (value: string | null | undefined): string => {
+  const time = toInputTime(value)
+  return time === '' ? '' : `${time}:00`
+}
+
 /** Matches the `yyyy-MM-dd` start of an API date (`2026-11-10`) or date-time (`2026-11-10T09:30:00Z`). */
 const ISO_DATE_START = /^(\d{4}-\d{2}-\d{2})/
 
@@ -41,6 +56,31 @@ export const isoDatePart = (value: string | null | undefined): string => {
   const part = ISO_DATE_START.exec(value?.trim() ?? '')?.[1] ?? ''
   return part !== '' && isValid(parseISO(part)) ? part : ''
 }
+
+/**
+ * The `yyyy-MM-dd` date some months and days after (negative: before) an ISO date, months first; a day past the end of a shorter month is clamped
+ * (`2026-01-31` + 1 month = `2026-02-28`); `''` when the date is empty or not a real date.
+ */
+export const shiftIsoDate = (value: string | null | undefined, months: number, days = 0): string => {
+  const part = isoDatePart(value)
+  return part === '' ? '' : format(addDays(addMonths(parseISO(part), months), days), 'yyyy-MM-dd')
+}
+
+/** The first day of the month of an ISO date (`2026-11-15` gives `2026-11-01`); `''` when the date is empty or not a real date. */
+export const monthStartIsoDate = (value: string | null | undefined): string => {
+  const part = isoDatePart(value)
+  return part === '' ? '' : `${part.slice(0, 8)}01`
+}
+
+/** The last day of the month of an ISO date (`2026-02-10` gives `2026-02-28`); `''` when the date is empty or not a real date. */
+export const monthEndIsoDate = (value: string | null | undefined): string => {
+  const part = isoDatePart(value)
+  return part === '' ? '' : format(endOfMonth(parseISO(part)), 'yyyy-MM-dd')
+}
+
+/** The English name of a month number (`1` gives `January`, short `Jan`); `''` for a number that is not a whole number from 1 to 12. */
+export const monthName = (month: number, style: 'long' | 'short' = 'long'): string =>
+  Number.isInteger(month) && month >= 1 && month <= 12 ? format(new Date(2000, month - 1, 1), style === 'long' ? 'MMMM' : 'MMM') : ''
 
 /** True when the date (or the date part of a date-time) is after today in the local time zone; false when it is today, earlier or empty. */
 export const isFutureIsoDate = (value: string, now: Date = new Date()): boolean => {

@@ -1,9 +1,32 @@
 namespace CatholicConnect.Parish.API.Validators.Family
 {
     /// <summary>
+    /// FluentValidation validator for IPhysicalAddressDTO: the physical address rules of the family form, the public family registration and the public member
+    /// registration (the first line, the city, the zip code and the country required, the column sizes of FamilyLimits, a positive state when given, the United
+    /// States zip format for country 1). Whether a state belongs to the country and is required is a business rule of the procedures.
+    /// </summary>
+    public class PhysicalAddressDTOValidator: AbstractValidator<IPhysicalAddressDTO>
+    {
+        /// <summary>
+        /// Declares the physical address rules.
+        /// </summary>
+        public PhysicalAddressDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.AddressLine1).NotEmpty().WithMessage(ParishMessages.Address1Required).MaximumLength(FamilyLimits.AddressMaxLength).WithMessage(ParishMessages.ParishAddressTooLong);
+            RuleFor(input => input.AddressLine2).MaximumLength(FamilyLimits.AddressMaxLength).WithMessage(ParishMessages.ParishAddressTooLong);
+            RuleFor(input => input.City).NotEmpty().WithMessage(ParishMessages.CityRequired).MaximumLength(FamilyLimits.CityMaxLength).WithMessage(ParishMessages.ParishCityTooLong);
+            RuleFor(input => input.StateId).GreaterThan(0).WithMessage(ParishMessages.StateInvalidValue).When(input => input.StateId is not null);
+            RuleFor(input => input.CountryId).GreaterThan(0).WithMessage(ParishMessages.CountryRequired);
+            RuleFor(input => input.ZipCode).NotEmpty().WithMessage(ParishMessages.ZipRequired).MaximumLength(FamilyLimits.ZipMaxLength).WithMessage(ParishMessages.ParishZipTooLong);
+            RuleFor(input => input.ZipCode).Matches(ProfileLimits.UnitedStatesZipPattern).WithMessage(ParishMessages.ZipInvalidUnitedStates).When(input => input.CountryId == ProfileLimits.UnitedStatesCountryId && !string.IsNullOrEmpty(input.ZipCode));
+        }
+    }
+
+    /// <summary>
     /// FluentValidation validator for FamilyContactDTO: the contact rules of the family form and the public family registration (name, home phone with at least
-    /// 10 digits, e-mail, the physical address, the mailing address when it differs; the United States zip format for country 1). Whether a state belongs to the
-    /// country and is required, and whether the e-mail is free, are business rules of the procedures.
+    /// 10 digits, e-mail, the physical address of PhysicalAddressDTOValidator, the mailing address when it differs; the United States zip format for country 1).
+    /// Whether a state belongs to the country and is required, and whether the e-mail is free, are business rules of the procedures.
     /// </summary>
     public class FamilyContactDTOValidator: AbstractValidator<FamilyContactDTO>
     {
@@ -16,13 +39,7 @@ namespace CatholicConnect.Parish.API.Validators.Family
             RuleFor(input => input.Name).NotEmpty().WithMessage(ParishMessages.FamilyNameRequired).MaximumLength(FamilyLimits.NameMaxLength).WithMessage(ParishMessages.FamilyNameTooLong);
             RuleFor(input => input.HomePhone).NotEmpty().WithMessage(ParishMessages.HomePhoneRequired).MaximumLength(FamilyLimits.PhoneMaxLength).WithMessage(ParishMessages.HomePhoneInvalid).Matches(ProfileLimits.PhonePattern).WithMessage(ParishMessages.HomePhoneInvalid).Must(phone => phone.Count(char.IsDigit) >= ProfileLimits.PhoneMinDigits).WithMessage(ParishMessages.HomePhoneInvalid);
             RuleFor(input => input.Email).NotEmpty().WithMessage(ParishMessages.ParishEmailRequired).MaximumLength(FamilyLimits.EmailMaxLength).WithMessage(ParishMessages.ParishEmailInvalid).EmailAddress().WithMessage(ParishMessages.ParishEmailInvalid);
-            RuleFor(input => input.AddressLine1).NotEmpty().WithMessage(ParishMessages.Address1Required).MaximumLength(FamilyLimits.AddressMaxLength).WithMessage(ParishMessages.ParishAddressTooLong);
-            RuleFor(input => input.AddressLine2).MaximumLength(FamilyLimits.AddressMaxLength).WithMessage(ParishMessages.ParishAddressTooLong);
-            RuleFor(input => input.City).NotEmpty().WithMessage(ParishMessages.CityRequired).MaximumLength(FamilyLimits.CityMaxLength).WithMessage(ParishMessages.ParishCityTooLong);
-            RuleFor(input => input.StateId).GreaterThan(0).WithMessage(ParishMessages.StateInvalidValue).When(input => input.StateId is not null);
-            RuleFor(input => input.CountryId).GreaterThan(0).WithMessage(ParishMessages.CountryRequired);
-            RuleFor(input => input.ZipCode).NotEmpty().WithMessage(ParishMessages.ZipRequired).MaximumLength(FamilyLimits.ZipMaxLength).WithMessage(ParishMessages.ParishZipTooLong);
-            RuleFor(input => input.ZipCode).Matches(ProfileLimits.UnitedStatesZipPattern).WithMessage(ParishMessages.ZipInvalidUnitedStates).When(input => input.CountryId == ProfileLimits.UnitedStatesCountryId && !string.IsNullOrEmpty(input.ZipCode));
+            Include(new PhysicalAddressDTOValidator());
             RuleFor(input => input.MailingAddressLine1).NotEmpty().WithMessage(ParishMessages.Address1Required).MaximumLength(FamilyLimits.AddressMaxLength).WithMessage(ParishMessages.ParishAddressTooLong).When(input => !input.IsMailingSameAsPhysical);
             RuleFor(input => input.MailingAddressLine2).MaximumLength(FamilyLimits.AddressMaxLength).WithMessage(ParishMessages.ParishAddressTooLong).When(input => !input.IsMailingSameAsPhysical);
             RuleFor(input => input.MailingCity).NotEmpty().WithMessage(ParishMessages.CityRequired).MaximumLength(FamilyLimits.CityMaxLength).WithMessage(ParishMessages.ParishCityTooLong).When(input => !input.IsMailingSameAsPhysical);

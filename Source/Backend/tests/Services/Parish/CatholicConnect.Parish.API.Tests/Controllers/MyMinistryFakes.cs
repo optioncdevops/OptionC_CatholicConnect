@@ -84,5 +84,76 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
         {
             return Record(nameof(GetAttachmentAsync), attachmentId, ministryId, meetingId);
         }
+
+        /// <summary>Records GetMinistryForEditAsync.</summary>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMinistryForEditAsync(int id)
+        {
+            return Record(nameof(GetMinistryForEditAsync), id);
+        }
+
+        /// <summary>Records GetOptionsAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetOptionsAsync()
+        {
+            return Record(nameof(GetOptionsAsync), null);
+        }
+
+        /// <summary>Records GetMembersAsync.</summary>
+        /// <param name="ministryId">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMembersAsync(int ministryId)
+        {
+            return Record(nameof(GetMembersAsync), ministryId);
+        }
+
+        /// <summary>Records GetMemberAsync.</summary>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMemberAsync(int id)
+        {
+            return Record(nameof(GetMemberAsync), id);
+        }
+
+        /// <summary>Records SearchPeopleAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SearchPeopleAsync(MyMinistryPeopleQueryDTO query)
+        {
+            return Record(nameof(SearchPeopleAsync), query);
+        }
+
+        /// <summary>Records UpdateMinistryAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateMinistryAsync(MinistryUpdateDTO input)
+        {
+            return Record(nameof(UpdateMinistryAsync), input);
+        }
+
+        /// <summary>Records AddMemberAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddMemberAsync(MinistryMemberDTO input)
+        {
+            return Record(nameof(AddMemberAsync), input);
+        }
+
+        /// <summary>Records UpdateMemberAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateMemberAsync(MinistryMemberUpdateDTO input)
+        {
+            return Record(nameof(UpdateMemberAsync), input);
+        }
+
+        /// <summary>Records DeleteMemberAsync.</summary>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteMemberAsync(int id)
+        {
+            return Record(nameof(DeleteMemberAsync), id);
+        }
     }
 }

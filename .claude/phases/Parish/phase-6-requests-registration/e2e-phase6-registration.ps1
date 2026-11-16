@@ -80,6 +80,14 @@ function New-Person([string]$first, [string]$last, [bool]$isHead = $false, [hash
     return $person
 }
 
+function New-MemberRegistration([string]$first, [string]$last, [hashtable]$changes = @{})
+{
+    # The member registration with the member's own address (P62); the profile fields are added by the caller.
+    $member = New-Person $first $last $false @{ key = $key; addressLine1 = '7 Member Lane'; city = 'Town'; stateId = $stateId; zipCode = '12345'; countryId = 1 }
+    foreach ($k in $changes.Keys) { $member[$k] = $changes[$k] }
+    return $member
+}
+
 function New-Family([string]$key, [hashtable]$changes = @{})
 {
     $family = @{ key = $key; name = "Newcomers$tag"; homePhone = '5552220000'; email = "$tag.newcomers$domain"; addressLine1 = '9 Road'; city = 'Town'; stateId = $stateId;
@@ -122,11 +130,22 @@ UPDATE dbo.Parish SET PastorId = (SELECT Id FROM dbo.UserDetails WHERE Email = N
 INSERT INTO Parish.ModuleRight (ParishId, RoleId, FeatureId, AccessRight) VALUES (@ParishId, @ReaderRoleId, 3, 2);
 INSERT INTO Parish.Family (ParishId, Code, Name, HomePhone, Email, AddressLine1, City, StateId, ZipCode, CountryId) VALUES
  (@Parish2Id, N'$tag-F9', N'Far$tag', N'5559990000', N'$tag.f9$domain', N'9 Far Road', N'Otherville', @StateId, N'12346', 1);
+-- The Data Acquisition lists of the member registration (P62): a study level with a program and an occupation of parish one, an occupation of parish two.
+INSERT INTO Parish.StudyLevel (ParishId, Name) VALUES (@ParishId, N'Graduate $tag');
+DECLARE @StudyLevelId int = CAST(SCOPE_IDENTITY() AS int);
+INSERT INTO Parish.Program (ParishId, StudyLevelId, Name) VALUES (@ParishId, @StudyLevelId, N'Nursing $tag');
+DECLARE @ProgramId int = CAST(SCOPE_IDENTITY() AS int);
+INSERT INTO Parish.Occupation (ParishId, Name) VALUES (@ParishId, N'Nurse $tag');
+DECLARE @OccupationId int = CAST(SCOPE_IDENTITY() AS int);
+INSERT INTO Parish.Occupation (ParishId, Name) VALUES (@Parish2Id, N'Far Job $tag');
+DECLARE @FarOccupationId int = CAST(SCOPE_IDENTITY() AS int);
 SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@StateId AS varchar(12)) + '|' + CAST((SELECT Id FROM Parish.Family WHERE Code = N'$tag-F9') AS varchar(12))
-     + '|' + CAST((SELECT TOP (1) Id FROM dbo.State WHERE CountryId <> 1 AND IsActive = 1 ORDER BY Id) AS varchar(12));
+     + '|' + CAST((SELECT TOP (1) Id FROM dbo.State WHERE CountryId <> 1 AND IsActive = 1 ORDER BY Id) AS varchar(12))
+     + '|' + CAST(@StudyLevelId AS varchar(12)) + '|' + CAST(@ProgramId AS varchar(12)) + '|' + CAST(@OccupationId AS varchar(12)) + '|' + CAST(@FarOccupationId AS varchar(12));
 "@
     $ids = (Get-Scalar $setup).Split('|')
     $parishId = [int]$ids[0]; $stateId = [int]$ids[1]; $farFamily = [int]$ids[2]; $foreignState = [int]$ids[3]
+    $studyLevelId = [int]$ids[4]; $programId = [int]$ids[5]; $occupationId = [int]$ids[6]; $farOccupationId = [int]$ids[7]
 
     $tokens = @{}
     $signIns = @()
@@ -163,7 +182,7 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@StateId AS varchar(12)) + '|
     Invoke-Sql "UPDATE dbo.Parish SET IsMemberRegistrationEnabled = 1 WHERE Id = $parishId;" | Out-Null
     $c2 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterFamily' (New-Family $key @{ members = @() }) ''
     $c3 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterFamily' (New-Family $key @{ stateId = $foreignState; email = "$tag.state$domain" }) ''
-    $c4 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterMember' (New-Person 'John' "Single$tag" $false @{ key = $key }) ''
+    $c4 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterMember' (New-MemberRegistration 'John' "Single$tag") ''
     $c5 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterFamily' (New-Family $key2) ''
     Add-Case 'E6B-04' 'RegisterFamily while the switch is off; then (switch on) no member; a state of another country; RegisterMember without an e-mail; a family to parish two (its switch off)' '409 Online Registration Is Closed For This Parish.; 400; 422; 400 Email Is Required.; 409' "$($c1.Status) $($c1.Message); $($c2.Status); $($c3.Status) $($c3.Message); $($c4.Status) $($c4.Body.errors[0].errorMessage); $($c5.Status)" ($c1.Status -eq 409 -and $c1.Message -eq 'Online Registration Is Closed For This Parish.' -and $c2.Status -eq 400 -and $c3.Status -eq 422 -and $c4.Status -eq 400 -and $c4.Raw.Contains('Email Is Required.') -and $c5.Status -eq 409)
     #endregion
@@ -171,8 +190,8 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@StateId AS varchar(12)) + '|
     #region E6B-05 the submissions
     $s1 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterFamily' (New-Family $key) ''
     $s2 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterFamily' (New-Family $key @{ name = "Again$tag" }) ''
-    $s3 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterMember' (New-Person 'John' "Single$tag" $false @{ key = $key; email = "$tag.john$domain"; relationshipTypeId = 8 }) ''
-    $s4 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterMember' (New-Person 'Jane' "Single$tag" $false @{ key = $key; email = "$tag.jane$domain" }) ''
+    $s3 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterMember' (New-MemberRegistration 'John' "Single$tag" @{ email = "$tag.john$domain"; relationshipTypeId = 8 }) ''
+    $s4 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterMember' (New-MemberRegistration 'Jane' "Single$tag" @{ email = "$tag.jane$domain" }) ''
     $bell = Invoke-Api $BaseUrl 'GET' 'Notification' 'GetNotificationSummary' $null $tokens.admin
     $titles = @($bell.Data.latest | ForEach-Object { $_.title })
     Add-Case 'E6B-05' 'RegisterFamily (two people, the second head): created without an id; the same e-mail again; RegisterMember John and Jane; the pastor''s bell' "201 Registration Sent Successfully. The Parish Will Contact You. / no data; 409; 201; 201; 3 unread incl. New Family Registration: Newcomers$tag -> /registrations" "$($s1.Status) $($s1.Message) / data $($s1.Data); $($s2.Status) $($s2.Message); $($s3.Status); $($s4.Status); $($bell.Data.unreadCount) unread: $($titles -join ' | ') -> $(@($bell.Data.latest)[-1].linkPath)" ($s1.Status -eq 201 -and $s1.Message -eq 'Registration Sent Successfully. The Parish Will Contact You.' -and $null -eq $s1.Data -and $s2.Status -eq 409 -and $s2.Message -eq 'A Family Or A Waiting Registration With This Email Already Exists.' -and $s3.Status -eq 201 -and $s4.Status -eq 201 -and $bell.Data.unreadCount -eq 3 -and $titles -contains "New Family Registration: Newcomers$tag" -and $titles -contains "New Member Registration: Single$tag, John" -and @($bell.Data.latest | Where-Object { $_.linkPath -ne '/registrations' }).Count -eq 0)
@@ -213,8 +232,8 @@ SELECT CONCAT((SELECT COUNT(*) FROM Parish.Family WHERE Id = $newFamily AND Pari
     $jane = $members | Where-Object { $_.name -eq "Single$tag, Jane" }; $john = $members | Where-Object { $_.name -eq "Single$tag, John" }
     $p1 = Invoke-Api $BaseUrl 'GET' 'Registration' 'SearchRegistrationFamilies' $null $tokens.reader "?search=Newcomers$tag"
     $p2 = Invoke-Api $BaseUrl 'GET' 'Registration' 'SearchRegistrationFamilies' $null $tokens.admin2 "?search=Newcomers$tag"
-    $m1 = Invoke-Api $BaseUrl 'PUT' 'Registration' 'ApproveRegistration' @{ id = $john.id } $tokens.admin
-    $m2 = Invoke-Api $BaseUrl 'PUT' 'Registration' 'ApproveRegistration' @{ id = $john.id; familyId = $farFamily } $tokens.admin
+    $m1 = Invoke-Api $BaseUrl 'PUT' 'Registration' 'ApproveRegistration' @{ id = $john.id; familyId = $farFamily } $tokens.admin
+    $m2 = Invoke-Api $BaseUrl 'PUT' 'Registration' 'ApproveRegistration' @{ id = $john.id; familyId = 0 } $tokens.admin
     $m3 = Invoke-Api $BaseUrl 'PUT' 'Registration' 'ApproveRegistration' @{ id = $john.id; familyId = $newFamily } $tokens.admin
     $joined = Get-Scalar "SELECT COUNT(*) FROM Parish.Member WHERE FamilyId = $newFamily AND FirstName = N'John' AND LastName = N'Single$tag' AND RelationshipTypeId = 8;"
     $r1 = Invoke-Api $BaseUrl 'PUT' 'Registration' 'RejectRegistration' @{ id = $jane.id; reason = '' } $tokens.admin
@@ -222,7 +241,38 @@ SELECT CONCAT((SELECT COUNT(*) FROM Parish.Family WHERE Id = $newFamily AND Pari
     $r3 = Invoke-Api $BaseUrl 'PUT' 'Registration' 'RejectRegistration' @{ id = $jane.id; reason = 'Again.' } $tokens.admin
     $r4 = Invoke-Api $BaseUrl 'PUT' 'Registration' 'ApproveRegistration' @{ id = $jane.id; familyId = $newFamily } $tokens.admin
     $g5 = Invoke-Api $BaseUrl 'GET' 'Registration' 'GetRegistrations' $null $tokens.reader '?status=3'
-    Add-Case 'E6B-08' 'SearchRegistrationFamilies (the reader; parish two); approve John without a family, with a family of parish two, with the new family (he joins it); reject Jane without a reason, with one, again; approve her after; the rejected list' '200 1; 0; 422 The Selected Family Is Not Valid.; 422; 200 the family id, 1; 400; 200 Registration Rejected Successfully.; 409; 409; 1 with the reason' "$($p1.Status) $($p1.Data.totalCount); $($p2.Data.totalCount); $($m1.Status) $($m1.Message); $($m2.Status); $($m3.Status) $($m3.Data), $joined; $($r1.Status); $($r2.Status) $($r2.Message); $($r3.Status); $($r4.Status); $($g5.Data.totalCount) $(@($g5.Data.items)[0].reason)" ($p1.Status -eq 200 -and $p1.Data.totalCount -eq 1 -and $p2.Data.totalCount -eq 0 -and $m1.Status -eq 422 -and $m1.Message -eq 'The Selected Family Is Not Valid.' -and $m2.Status -eq 422 -and $m3.Status -eq 200 -and [int]$m3.Data -eq $newFamily -and $joined -eq '1' -and $r1.Status -eq 400 -and $r2.Status -eq 200 -and $r2.Message -eq 'Registration Rejected Successfully.' -and $r3.Status -eq 409 -and $r4.Status -eq 409 -and $g5.Data.totalCount -eq 1 -and @($g5.Data.items)[0].reason -eq 'Please register with your family.')
+    Add-Case 'E6B-08' 'SearchRegistrationFamilies (the reader; parish two); approve John with a family of parish two, with a family id 0, with the new family (he joins it); reject Jane without a reason, with one, again; approve her after; the rejected list' '200 1; 0; 422 The Selected Family Is Not Valid.; 400; 200 the family id, 1; 400; 200 Registration Rejected Successfully.; 409; 409; 1 with the reason' "$($p1.Status) $($p1.Data.totalCount); $($p2.Data.totalCount); $($m1.Status) $($m1.Message); $($m2.Status); $($m3.Status) $($m3.Data), $joined; $($r1.Status); $($r2.Status) $($r2.Message); $($r3.Status); $($r4.Status); $($g5.Data.totalCount) $(@($g5.Data.items)[0].reason)" ($p1.Status -eq 200 -and $p1.Data.totalCount -eq 1 -and $p2.Data.totalCount -eq 0 -and $m1.Status -eq 422 -and $m1.Message -eq 'The Selected Family Is Not Valid.' -and $m2.Status -eq 400 -and $m3.Status -eq 200 -and [int]$m3.Data -eq $newFamily -and $joined -eq '1' -and $r1.Status -eq 400 -and $r2.Status -eq 200 -and $r2.Message -eq 'Registration Rejected Successfully.' -and $r3.Status -eq 409 -and $r4.Status -eq 409 -and $g5.Data.totalCount -eq 1 -and @($g5.Data.items)[0].reason -eq 'Please register with your family.')
+    #endregion
+
+    #region E6B-10 the member registration with its address and profile, approved without a family (P61, P62)
+    $f3 = Invoke-Api $BaseUrl 'GET' 'PublicRegistration' 'GetRegistrationForm' $null '' "?key=$key"
+    $program = @($f3.Data.programs) | Where-Object { $_.id -eq $programId } | Select-Object -First 1
+    $n1 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterMember' (New-Person 'Ann' "Solo$tag" $false @{ key = $key; email = "$tag.ann$domain" }) ''
+    $n2 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterMember' (New-MemberRegistration 'Ann' "Solo$tag" @{ email = "$tag.ann$domain"; occupationId = $farOccupationId }) ''
+    $n3 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterMember' (New-MemberRegistration 'Ann' "Solo$tag" @{ email = "$tag.ann$domain"; annualIncome = -5 }) ''
+    $n4 = Invoke-Api $BaseUrl 'POST' 'PublicRegistration' 'RegisterMember' (New-MemberRegistration 'Ann' "Solo$tag" @{ email = "$tag.ann$domain"; studyLevelId = $studyLevelId; programId = $programId; occupationId = $occupationId; annualIncome = 41000.5 }) ''
+    $annRow = @((Invoke-Api $BaseUrl 'GET' 'Registration' 'GetRegistrations' $null $tokens.admin "?kind=2&status=1&search=Solo$tag").Data.items)[0]
+    $n5 = Invoke-Api $BaseUrl 'GET' 'Registration' 'GetRegistration' $null $tokens.admin "?id=$($annRow.id)"
+    $annPerson = @($n5.Data.members)[0]
+    $n6 = Invoke-Api $BaseUrl 'PUT' 'Registration' 'ApproveRegistration' @{ id = $annRow.id } $tokens.admin
+    $soloFamily = [int]$n6.Data
+    $solo = Get-Scalar @"
+SELECT CONCAT((SELECT COUNT(*) FROM Parish.Family AS f INNER JOIN Parish.Member AS m ON m.Id = f.HeadMemberId
+               WHERE f.Id = $soloFamily AND f.ParishId = $parishId AND f.Name = N'Solo$tag' AND f.AddressLine1 = N'7 Member Lane' AND f.HomePhone = N'5551110002'
+                 AND f.Email = N'$tag.ann$domain' AND m.FirstName = N'Ann' AND m.FamilyId = $soloFamily AND m.StudyLevelId = $studyLevelId AND m.ProgramId = $programId
+                 AND m.OccupationId = $occupationId AND m.AnnualIncome = 41000.50), '|', (SELECT COUNT(*) FROM Parish.Member WHERE FamilyId = $soloFamily));
+"@
+    # A member registration sent before script 099 has no address: approving it without a family is refused, choosing a family still works.
+    $oldId = Get-Scalar @"
+INSERT INTO Parish.Registration (ParishId, Kind, Name, HomePhone, Email) VALUES ($parishId, 2, N'Old$tag, Reg', N'5550003333', N'$tag.old$domain');
+DECLARE @OldId int = CAST(SCOPE_IDENTITY() AS int);
+INSERT INTO Parish.RegistrationMember (RegistrationId, RowNo, FirstName, LastName, DateOfBirth, Gender, EthnicityId, RelationshipTypeId, Mobile, BloodGroupId)
+VALUES (@OldId, 1, N'Reg', N'Old$tag', '1980-01-01', 0, 1, 2, N'5550003333', 1);
+SELECT CAST(@OldId AS varchar(12));
+"@
+    $n7 = Invoke-Api $BaseUrl 'PUT' 'Registration' 'ApproveRegistration' @{ id = [int]$oldId } $tokens.admin
+    $n8 = Invoke-Api $BaseUrl 'PUT' 'Registration' 'ApproveRegistration' @{ id = [int]$oldId; familyId = $soloFamily } $tokens.admin
+    Add-Case 'E6B-10' 'P61 / P62: the form lists the study level, program (with its level) and occupation; RegisterMember without an address; with an occupation of parish two; a negative income; with the address and the four fields; the detail (address, profile names); approved without a family (a one-person family named after her, her address, mobile and e-mail, she is head, her profile kept); an old registration without an address approved without a family, then into her family' "1 1 1, level ok; 400 Address Line 1 Is Required.; 422; 400 Enter A Valid Annual Income.; 201; 7 Member Lane, Graduate $tag / Nursing $tag / Nurse $tag / 41000.5; 200 Registration Approved Successfully., 1|1; 422 This Registration Has No Address. Choose A Family For The Member.; 200" "$(@($f3.Data.studyLevels).Count) $(@($f3.Data.programs).Count) $(@($f3.Data.occupations).Count), level $(if ($program.studyLevelId -eq $studyLevelId) { 'ok' } else { $program.studyLevelId }); $($n1.Status) $(if ($n1.Raw -like '*Address Line 1 Is Required.*') { 'Address Line 1 Is Required.' }); $($n2.Status); $($n3.Status) $(if ($n3.Raw -like '*Enter A Valid Annual Income.*') { 'Enter A Valid Annual Income.' }); $($n4.Status); $($n5.Data.registration.addressLine1), $($annPerson.studyLevelName) / $($annPerson.programName) / $($annPerson.occupationName) / $($annPerson.annualIncome); $($n6.Status) $($n6.Message), $solo; $($n7.Status) $($n7.Message); $($n8.Status)" (@($f3.Data.studyLevels).Count -eq 1 -and @($f3.Data.programs).Count -eq 1 -and @($f3.Data.occupations).Count -eq 1 -and $program.studyLevelId -eq $studyLevelId -and $n1.Status -eq 400 -and $n1.Raw -like '*Address Line 1 Is Required.*' -and $n2.Status -eq 422 -and $n3.Status -eq 400 -and $n3.Raw -like '*Enter A Valid Annual Income.*' -and $n4.Status -eq 201 -and $n5.Data.registration.addressLine1 -eq '7 Member Lane' -and $annPerson.studyLevelName -eq "Graduate $tag" -and $annPerson.programName -eq "Nursing $tag" -and $annPerson.occupationName -eq "Nurse $tag" -and [decimal]$annPerson.annualIncome -eq 41000.5 -and $n6.Status -eq 200 -and $n6.Message -eq 'Registration Approved Successfully.' -and $soloFamily -gt 0 -and $solo -eq '1|1' -and $n7.Status -eq 422 -and $n7.Message -eq 'This Registration Has No Address. Choose A Family For The Member.' -and $n8.Status -eq 200)
     #endregion
 
     #region E6B-09 the rate limit of the public endpoints
@@ -250,6 +300,9 @@ DELETE ms FROM Parish.MemberSacrament AS ms INNER JOIN Parish.Member AS m ON m.I
 DELETE m FROM Parish.Member AS m INNER JOIN dbo.Parish AS p ON p.Id = m.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE f FROM Parish.Family AS f INNER JOIN dbo.Parish AS p ON p.Id = f.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE c FROM Parish.CodeCounter AS c INNER JOIN dbo.Parish AS p ON p.Id = c.ParishId WHERE p.DioceseId = @DioceseId;
+DELETE x FROM Parish.Program AS x INNER JOIN dbo.Parish AS p ON p.Id = x.ParishId WHERE p.DioceseId = @DioceseId;
+DELETE x FROM Parish.StudyLevel AS x INNER JOIN dbo.Parish AS p ON p.Id = x.ParishId WHERE p.DioceseId = @DioceseId;
+DELETE x FROM Parish.Occupation AS x INNER JOIN dbo.Parish AS p ON p.Id = x.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE s FROM Parish.ParishSetting AS s INNER JOIN dbo.Parish AS p ON p.Id = s.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE mr FROM Parish.ModuleRight AS mr INNER JOIN dbo.Parish AS p ON p.Id = mr.ParishId WHERE p.DioceseId = @DioceseId;
 UPDATE dbo.Parish SET PastorId = NULL WHERE DioceseId = @DioceseId;

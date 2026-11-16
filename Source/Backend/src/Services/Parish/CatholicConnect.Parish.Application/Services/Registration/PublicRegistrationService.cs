@@ -94,13 +94,14 @@ namespace CatholicConnect.Parish.Application.Services.Registration
         /// <remarks>
         /// Purpose: The member form of the public registration page.
         /// Request Flow: PublicRegistrationController.RegisterMember() -> PublicRegistrationService.SubmitMemberAsync() -> IRegistrationRepository.SubmitMemberAsync().
-        /// Validation Details: PublicMemberRegistrationDTOValidator ran before the action (the e-mail is required).
-        /// Business Logic: Maps the procedure outcome (MapSubmitRefusal); the identifier of the saved registration is not answered.
+        /// Validation Details: PublicMemberRegistrationDTOValidator ran before the action (the e-mail and the address are required).
+        /// Business Logic: Maps the procedure outcome (MapSubmitRefusal: a country, study level, program or occupation not valid is UnprocessableEntity, as a
+        /// state not of its country or missing); the identifier of the saved registration is not answered.
         /// Repository Interaction: Calls IRegistrationRepository.SubmitMemberAsync().
         /// Response Details: Created with "Registration Sent Successfully. The Parish Will Contact You."; NotFound; Conflict; UnprocessableEntity;
         /// InternalServerError (logged).
         /// </remarks>
-        /// <param name="input">The key and the person.</param>
+        /// <param name="input">The key, the person and the person's address.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         public async Task<ResultArgs> SubmitMemberAsync(PublicMemberRegistrationDTO input)
         {
@@ -142,7 +143,7 @@ namespace CatholicConnect.Parish.Application.Services.Registration
                 RegistrationSaveStatus.MemberCountInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.NoMember),
                 RegistrationSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.ParishSelectionInvalid),
                 RegistrationSaveStatus.FamilyCodeExists or RegistrationSaveStatus.AlreadyDecided or RegistrationSaveStatus.MemberCodeExists or RegistrationSaveStatus.FamilyInactive
-                    or RegistrationSaveStatus.FamilyInvalid or RegistrationSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                    or RegistrationSaveStatus.FamilyInvalid or RegistrationSaveStatus.AddressMissing or RegistrationSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
             };
         }

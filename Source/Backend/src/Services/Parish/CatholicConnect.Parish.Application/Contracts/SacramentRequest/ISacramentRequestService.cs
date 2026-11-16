@@ -13,6 +13,13 @@ namespace CatholicConnect.Parish.Application.Contracts.SacramentRequest
         Task<ResultArgs> GetRequestsAsync(SacramentRequestQueryDTO query);
 
         /// <summary>
+        /// Returns one page of the signed-in user's own requests with the decision and the corrected entry.
+        /// </summary>
+        /// <param name="query">The paging, the search and the filters.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        Task<ResultArgs> GetMyRequestsAsync(SacramentRequestQueryDTO query);
+
+        /// <summary>
         /// Saves a request of the caller about an entry of a register.
         /// </summary>
         /// <param name="kind">The register.</param>

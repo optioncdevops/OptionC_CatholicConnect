@@ -110,12 +110,15 @@ INSERT INTO Parish.Member (ParishId, FamilyId, Code, FirstName, LastName, DateOf
  (@ParishId, @FamilyId, N'$tag-M1', N'Anna', N'Act$tag', '1980-01-01', 1, 1, 1, N'5551110001', 1);
 DECLARE @Anna int = CAST(SCOPE_IDENTITY() AS int);
 UPDATE Parish.Family SET HeadMemberId = @Anna WHERE Id = @FamilyId;
-INSERT INTO Parish.Ministry (ParishId, Kind, Name, EstablishedOn) VALUES (@ParishId, 2, N'Council $tag', '2010-01-01');
+INSERT INTO Parish.MinistryKey (Kind) VALUES (2);
 DECLARE @Council int = CAST(SCOPE_IDENTITY() AS int);
-INSERT INTO Parish.Ministry (ParishId, Kind, Name, EstablishedOn) VALUES (@Parish2Id, 2, N'Other Council $tag', '2010-01-01');
+INSERT INTO Parish.Council (Id, ParishId, Name, EstablishedOn) VALUES (@Council, @ParishId, N'Council $tag', '2010-01-01');
+INSERT INTO Parish.MinistryKey (Kind) VALUES (2);
 DECLARE @OtherCouncil int = CAST(SCOPE_IDENTITY() AS int);
-INSERT INTO Parish.MinistryMember (MinistryId, PersonType, MemberId, ManagementRoleId, DateFrom, Status) VALUES (@Council, 10, @Anna, 1, '2011-01-01', 1);
+INSERT INTO Parish.Council (Id, ParishId, Name, EstablishedOn) VALUES (@OtherCouncil, @Parish2Id, N'Other Council $tag', '2010-01-01');
+INSERT INTO Parish.MinistryMemberKey (Kind) VALUES (2);
 DECLARE @AnnaRow int = CAST(SCOPE_IDENTITY() AS int);
+INSERT INTO Parish.CouncilMember (Id, CouncilId, PersonType, MemberId, ManagementRoleId, DateFrom, Status) VALUES (@AnnaRow, @Council, 10, @Anna, 1, '2011-01-01', 1);
 INSERT INTO Parish.ParishProgram (ParishId, Name, EstablishedOn, Status) VALUES (@ParishId, N'Program $tag', '2020-01-01', 2);
 DECLARE @Program int = CAST(SCOPE_IDENTITY() AS int);
 SELECT CONCAT(@Bec, '|', @Anna, '|', @Council, '|', @OtherCouncil, '|', @AnnaRow, '|', @Program);
@@ -176,11 +179,11 @@ SELECT CONCAT(@Bec, '|', @Anna, '|', @Council, '|', @OtherCouncil, '|', @AnnaRow
     #endregion
 
     #region E7C-06 an inactive council
-    Invoke-Sql "UPDATE Parish.Ministry SET IsActive = 0 WHERE Id = $council;" | Out-Null
+    Invoke-Sql "UPDATE Parish.Council SET IsActive = 0 WHERE Id = $council;" | Out-Null
     $i1 = Invoke-Api $BaseUrl 'PUT' 'CouncilActivity' 'UpdateActivity' @{ id = $councilActivity; title = "Retreat $tag"; startsAt = '2024-09-01T09:00:00'; organizerIds = @($annaRow) } $tokens.admin
     $i2 = Invoke-Api $BaseUrl 'DELETE' 'CouncilActivity' 'DeleteActivity' $null $tokens.admin "?id=$councilActivity"
     $i3 = Invoke-Api $BaseUrl 'GET' 'CouncilActivity' 'GetActivity' $null $tokens.admin "?id=$councilActivity"
-    Invoke-Sql "UPDATE Parish.Ministry SET IsActive = 1 WHERE Id = $council;" | Out-Null
+    Invoke-Sql "UPDATE Parish.Council SET IsActive = 1 WHERE Id = $council;" | Out-Null
     Add-Case 'E7C-06' 'The council made inactive: update and delete its activity; read it' '409 This Group Is Inactive, So Its Activities Cannot Be Changed.; 409; 200 parent inactive' "$($i1.Status) $($i1.Message); $($i2.Status); $($i3.Status) parent $(if ($i3.Data.parentIsActive) { 'active' } else { 'inactive' })" ($i1.Status -eq 409 -and $i1.Message -eq 'This Group Is Inactive, So Its Activities Cannot Be Changed.' -and $i2.Status -eq 409 -and $i3.Status -eq 200 -and -not $i3.Data.parentIsActive)
     #endregion
 
@@ -210,8 +213,12 @@ finally
 DECLARE @DioceseId int = (SELECT Id FROM dbo.Diocese WHERE Code = N'$tag');
 DELETE o FROM Parish.ActivityOrganizer AS o INNER JOIN Parish.Activity AS a ON a.Id = o.ActivityId INNER JOIN dbo.Parish AS p ON p.Id = a.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE a FROM Parish.Activity AS a INNER JOIN dbo.Parish AS p ON p.Id = a.ParishId WHERE p.DioceseId = @DioceseId;
-DELETE mm FROM Parish.MinistryMember AS mm INNER JOIN Parish.Ministry AS g ON g.Id = mm.MinistryId INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
-DELETE g FROM Parish.Ministry AS g INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
+DECLARE @GoneMinistries TABLE (Id int PRIMARY KEY); INSERT INTO @GoneMinistries SELECT g.Id FROM Parish.vw_Ministry AS g INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
+DECLARE @GoneMembers TABLE (Id int PRIMARY KEY); INSERT INTO @GoneMembers SELECT mm.Id FROM Parish.vw_MinistryMember AS mm WHERE mm.MinistryId IN (SELECT Id FROM @GoneMinistries);
+DELETE FROM Parish.AssociationMember WHERE Id IN (SELECT Id FROM @GoneMembers); DELETE FROM Parish.CouncilMember WHERE Id IN (SELECT Id FROM @GoneMembers); DELETE FROM Parish.CommunityMember WHERE Id IN (SELECT Id FROM @GoneMembers);
+DELETE FROM Parish.MinistryMemberKey WHERE Id IN (SELECT Id FROM @GoneMembers);
+DELETE FROM Parish.Association WHERE Id IN (SELECT Id FROM @GoneMinistries); DELETE FROM Parish.Council WHERE Id IN (SELECT Id FROM @GoneMinistries); DELETE FROM Parish.Community WHERE Id IN (SELECT Id FROM @GoneMinistries);
+DELETE FROM Parish.MinistryKey WHERE Id IN (SELECT Id FROM @GoneMinistries);
 DELETE g FROM Parish.ParishProgram AS g INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
 UPDATE f SET BaseCommunityId = NULL, HeadMemberId = NULL FROM Parish.Family AS f INNER JOIN dbo.Parish AS p ON p.Id = f.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE b FROM Parish.BaseCommunity AS b INNER JOIN dbo.Parish AS p ON p.Id = b.ParishId WHERE p.DioceseId = @DioceseId;
@@ -224,7 +231,7 @@ DELETE FROM dbo.Role WHERE ParishId IN (SELECT Id FROM dbo.Parish WHERE DioceseI
 DELETE FROM dbo.Parish WHERE DioceseId = @DioceseId;
 DELETE FROM dbo.Diocese WHERE Id = @DioceseId;
 SELECT CAST((SELECT COUNT(*) FROM dbo.Diocese WHERE Code = N'$tag') + (SELECT COUNT(*) FROM dbo.Parish WHERE Code LIKE N'$tag%') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE N'$tag.%$domain')
-     + (SELECT COUNT(*) FROM Parish.Activity WHERE Title LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.Ministry WHERE Name LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.Member WHERE Code LIKE N'$tag%') AS varchar(12));
+     + (SELECT COUNT(*) FROM Parish.Activity WHERE Title LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.vw_Ministry WHERE Name LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.Member WHERE Code LIKE N'$tag%') AS varchar(12));
 "@
     $left = Get-Scalar $cleanup
     Add-Case 'E7C-99' 'Cleanup: the test diocese, parishes, role, rights, family, member, community, councils, program, activities and accounts are removed' '0 rows left' "$left rows left" ($left -eq '0')

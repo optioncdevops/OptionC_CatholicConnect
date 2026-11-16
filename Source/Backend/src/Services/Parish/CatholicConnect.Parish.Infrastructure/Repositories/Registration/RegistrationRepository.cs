@@ -17,7 +17,8 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
         /// Purpose: The parish card and the selects of the public registration page.
         /// Request Flow: IPublicRegistrationService.GetFormAsync() -> IRegistrationRepository.GetFormAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Passes the key only; the procedure answers one empty card for an unknown key and nothing else.
+        /// Business Logic: Passes the key only; the procedure answers one empty card for an unknown key and nothing else; after the card come the countries, states,
+        /// prefixes, ethnicities, blood groups, relationship types and the parish's study levels, programs and occupations, read in that order.
         /// Repository Interaction: Runs StoredProcedure.RegistrationManage with ActionId DefaultNumber.Six (public form) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The card and the lists, or null.
         /// </remarks>
@@ -39,7 +40,10 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
                     Prefixes = [.. await grid.ReadAsync<LookupResult>()],
                     Ethnicities = [.. await grid.ReadAsync<LookupResult>()],
                     BloodGroups = [.. await grid.ReadAsync<BloodGroupResult>()],
-                    RelationshipTypes = [.. await grid.ReadAsync<LookupResult>()]
+                    RelationshipTypes = [.. await grid.ReadAsync<LookupResult>()],
+                    StudyLevels = [.. await grid.ReadAsync<LookupResult>()],
+                    Programs = [.. await grid.ReadAsync<ProgramOptionResult>()],
+                    Occupations = [.. await grid.ReadAsync<LookupResult>()]
                 };
             }, CommandType.StoredProcedure);
             return form;
@@ -197,19 +201,26 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
         /// <remarks>
         /// Purpose: The member form of the public registration page.
         /// Request Flow: IPublicRegistrationService.SubmitMemberAsync() -> IRegistrationRepository.SubmitMemberAsync() -> SQL Server.
-        /// Validation Details: Parameter mapping only; the person goes as one row of the table type StoredProcedure.RegistrationMemberType.
-        /// Business Logic: No user: the parish is the key's; the procedure refuses a closed parish, a lookup not valid and the e-mail of a waiting member
-        /// registration, and notifies the pastor.
+        /// Validation Details: Parameter mapping only; the person goes as one row of the table type StoredProcedure.RegistrationMemberType with the study level,
+        /// program, occupation and annual income; the address goes as the physical address parameters of the family submission (no mailing address).
+        /// Business Logic: No user: the parish is the key's; the procedure refuses a closed parish, a lookup not valid (a country, or a study level, program or
+        /// occupation not of the parish), a state not of its country or missing, and the e-mail of a waiting member registration, and notifies the pastor.
         /// Repository Interaction: Runs StoredProcedure.RegistrationManage with ActionId DefaultNumber.One (submit) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row.
         /// </remarks>
-        /// <param name="input">The key and the person.</param>
+        /// <param name="input">The key, the person and the person's address.</param>
         /// <returns>The outcome.</returns>
         public async Task<RegistrationSaveResult> SubmitMemberAsync(PublicMemberRegistrationDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
-            using var members = ToMemberTable([input]);
+            using var members = ToMemberTable(input);
             var parameters = Submission(input.Key, RegistrationKind.Member, members);
+            parameters.Add(Params.Common.AddressLine1, input.AddressLine1, DbType.String, size: FamilyLimits.AddressMaxLength);
+            parameters.Add(Params.Common.AddressLine2, input.AddressLine2, DbType.String, size: FamilyLimits.AddressMaxLength);
+            parameters.Add(Params.Common.City, input.City, DbType.String, size: FamilyLimits.CityMaxLength);
+            parameters.Add(Params.Common.StateId, input.StateId, DbType.Int32);
+            parameters.Add(Params.Common.ZipCode, input.ZipCode, DbType.String, size: FamilyLimits.ZipMaxLength);
+            parameters.Add(Params.Common.CountryId, input.CountryId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<RegistrationSaveResult>(StoredProcedure.RegistrationManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -225,8 +236,9 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
         /// Purpose: The Approve action of the Family Requests and Member Requests tabs.
         /// Request Flow: IRegistrationService.ApproveAsync() -> IRegistrationRepository.ApproveAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.UserId as the approver; the procedure creates the family and its members (or adds the member to the family) with
-        /// codes from the counters, in one transaction; no sign-in account is created (P35).
+        /// Business Logic: Passes UserContextData.UserId as the approver; the procedure creates the family and its members (or adds the member to the chosen family,
+        /// or, without a family, makes a one-person family from the member's name, contacts and address, P61) with codes from the counters, in one transaction; no
+        /// sign-in account is created (P35).
         /// Repository Interaction: Runs StoredProcedure.RegistrationManage with ActionId DefaultNumber.Two (approve) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row.
         /// </remarks>
@@ -319,6 +331,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
 
         /// <summary>
         /// Builds the table-valued parameter of the people of a submission (the columns in the order of Parish.RegistrationMemberType; a missing value is DBNull).
+        /// The study level, program, occupation and annual income are DBNull here: a family registration does not ask for them.
         /// </summary>
         /// <param name="members">The people of the form.</param>
         /// <returns>The table to pass as StoredProcedure.RegistrationMemberType.</returns>
@@ -341,13 +354,36 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.Registration
             table.Columns.Add(nameof(FamilyMemberProfileDTO.BloodGroupId), typeof(int));
             table.Columns.Add(nameof(FamilyMemberProfileDTO.MaritalStatus), typeof(byte));
             table.Columns.Add(nameof(FamilyMemberProfileDTO.IsHead), typeof(bool));
+            table.Columns.Add(nameof(PublicMemberRegistrationDTO.StudyLevelId), typeof(int));
+            table.Columns.Add(nameof(PublicMemberRegistrationDTO.ProgramId), typeof(int));
+            table.Columns.Add(nameof(PublicMemberRegistrationDTO.OccupationId), typeof(int));
+            table.Columns.Add(nameof(PublicMemberRegistrationDTO.AnnualIncome), typeof(decimal));
             for (int index = 0; index < members.Count; index++)
             {
                 var member = members[index];
                 table.Rows.Add(index + 1, Value(member.PrefixId), member.FirstName, Value(member.MiddleName), member.LastName, Value(member.DateOfBirth), Value(member.Gender), Value(member.IsHispanic),
-                    member.EthnicityId, member.RelationshipTypeId, Value(member.Email), member.Mobile, member.BloodGroupId, Value(member.MaritalStatus), member.IsHead);
+                    member.EthnicityId, member.RelationshipTypeId, Value(member.Email), member.Mobile, member.BloodGroupId, Value(member.MaritalStatus), member.IsHead, DBNull.Value, DBNull.Value, DBNull.Value,
+                    DBNull.Value);
             }
 
+            return table;
+        }
+
+        /// <summary>
+        /// Builds the table-valued parameter of a member registration: the one row of the person (ToMemberTable of the profile) with the study level, program,
+        /// occupation and annual income of the form filled in (DBNull when not given).
+        /// </summary>
+        /// <param name="member">The person of the member form.</param>
+        /// <returns>The table to pass as StoredProcedure.RegistrationMemberType.</returns>
+        public static DataTable ToMemberTable(PublicMemberRegistrationDTO member)
+        {
+            ArgumentNullException.ThrowIfNull(member);
+            var table = ToMemberTable([member]);
+            var row = table.Rows[0];
+            row[nameof(PublicMemberRegistrationDTO.StudyLevelId)] = Value(member.StudyLevelId);
+            row[nameof(PublicMemberRegistrationDTO.ProgramId)] = Value(member.ProgramId);
+            row[nameof(PublicMemberRegistrationDTO.OccupationId)] = Value(member.OccupationId);
+            row[nameof(PublicMemberRegistrationDTO.AnnualIncome)] = Value(member.AnnualIncome);
             return table;
         }
 

@@ -4,11 +4,12 @@ import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, Button, Card, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { MyMinistryCard } from '../../types/MyMinistry.types'
-import { myMinistryKind } from '../../utils/myMinistryUtils'
+import { editTarget, myMinistryKind } from '../../utils/myMinistryUtils'
 
 /**
  * One card of the Groups page (legacy card of `MinistriesGroups`): the kind, the status, the name, the user's roles, the description and the counts; View
- * opens the read-only detail; Edit opens the ministry form only for a role with the write right on that kind and an active ministry (the form checks again).
+ * opens the read-only detail; Edit opens the ministry form of an active ministry for a role with the write right on that kind, else for an office bearer of it
+ * (P64) the Groups edit form (/edit-my-ministry); the API checks again.
  */
 export function MyMinistryCardView({ card }: { card: MyMinistryCard }) {
   //#region Hooks
@@ -26,8 +27,8 @@ export function MyMinistryCardView({ card }: { card: MyMinistryCard }) {
       footer={
         <Row gap={2} justify="end">
           <Button id={`btnViewGroup${String(card.id)}`} variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { void navigate('/ministry-group', { state: { ministryId: card.id } }) }}>View</Button>
-          <Show when={access.canWrite && card.isActive}>
-            <Button id={`btnEditGroup${String(card.id)}`} startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(kind.editPath, { state: { id: card.id } }) }}>Edit</Button>
+          <Show when={(access.canWrite || card.canEdit) && card.isActive}>
+            <Button id={`btnEditGroup${String(card.id)}`} startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(editTarget(card, access.canWrite).path, { state: editTarget(card, access.canWrite).state }) }}>Edit</Button>
           </Show>
         </Row>
       }

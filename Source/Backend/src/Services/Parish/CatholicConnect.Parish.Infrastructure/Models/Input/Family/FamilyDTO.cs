@@ -1,10 +1,47 @@
 namespace CatholicConnect.Parish.Infrastructure.Models.Input.Family
 {
     /// <summary>
-    /// The contact columns of a family: the name, the home phone, the e-mail, the physical address and the mailing address or the "same" switch. The family form
-    /// (FamilyBaseDTO) and the public family registration (PublicFamilyRegistrationDTO) share them.
+    /// The physical address of a form: the two lines, the city, the state, the zip code and the country. The family contact columns (FamilyContactDTO) and the
+    /// public member registration (PublicMemberRegistrationDTO, which already inherits the person profile) implement it, so one validator holds the address rules.
     /// </summary>
-    public class FamilyContactDTO
+    public interface IPhysicalAddressDTO
+    {
+        /// <summary>
+        /// Gets or sets the first line of the physical address (required).
+        /// </summary>
+        string AddressLine1 { get; set; }
+
+        /// <summary>
+        /// Gets or sets the second line of the physical address.
+        /// </summary>
+        string? AddressLine2 { get; set; }
+
+        /// <summary>
+        /// Gets or sets the city of the physical address (required).
+        /// </summary>
+        string City { get; set; }
+
+        /// <summary>
+        /// Gets or sets the state of the physical address (dbo.State.Id); required when the country has states.
+        /// </summary>
+        int? StateId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the zip code of the physical address (required; the United States format for that country).
+        /// </summary>
+        string ZipCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the country of the physical address (dbo.Country.Id, required).
+        /// </summary>
+        int CountryId { get; set; }
+    }
+
+    /// <summary>
+    /// The contact columns of a family: the name, the home phone, the e-mail, the physical address (IPhysicalAddressDTO) and the mailing address or the "same"
+    /// switch. The family form (FamilyBaseDTO) and the public family registration (PublicFamilyRegistrationDTO) share them.
+    /// </summary>
+    public class FamilyContactDTO: IPhysicalAddressDTO
     {
         /// <summary>
         /// Gets or sets the family name (required, at most 100 characters).

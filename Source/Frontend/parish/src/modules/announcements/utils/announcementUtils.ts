@@ -1,0 +1,48 @@
+import type { TableState } from '@app/components/dataTable'
+import { isoDatePart } from '@app/utilities/dateFormat'
+import { emptyToUndefined, intToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
+import type { Announcement, AnnouncementFormValues, AnnouncementInput, AnnouncementLookup, AnnouncementQuery, AnnouncementUpdateInput } from '../types/Announcement.types'
+
+/** The id the edit screen received in `location.state` (`{ id }`), or `undefined`. */
+export const announcementIdFromState = (state: unknown): number | undefined => {
+  if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
+  return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+}
+
+/** The query of the grid: the table state and, when both dates are chosen, the range of the previous announcements. */
+export const toAnnouncementQuery = (state: TableState, range: { from: string; to: string } | undefined): AnnouncementQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
+  fromDate: range && range.from !== '' && range.to !== '' ? range.from : undefined,
+  toDate: range && range.from !== '' && range.to !== '' ? range.to : undefined,
+})
+
+/** The options of the Post To select. The audience ids may be negative (All -1, Family Head -4, Ministries Head -6). */
+export const audienceOptions = (items: AnnouncementLookup[]) => items.map((item) => ({ value: intToText(item.id), label: item.name }))
+
+/** A new form. */
+export const emptyAnnouncement = (): AnnouncementFormValues => ({ audienceIds: [], title: '', dateFrom: '', dateTo: '', content: '' })
+
+/** Fills the edit form from the API row. */
+export const toAnnouncementFormValues = (announcement: Announcement): AnnouncementFormValues => ({
+  audienceIds: announcement.audiences.map((audience) => intToText(audience.id)),
+  title: announcement.title,
+  dateFrom: isoDatePart(announcement.dateFrom),
+  dateTo: isoDatePart(announcement.dateTo),
+  content: announcement.content,
+})
+
+/** The JSON body of an add. */
+export const toAnnouncementInput = (v: AnnouncementFormValues): AnnouncementInput => ({
+  title: v.title.trim(),
+  content: v.content.trim(),
+  dateFrom: v.dateFrom,
+  dateTo: emptyToUndefined(v.dateTo),
+  audienceIds: v.audienceIds.map((id) => toNumberOrUndefined(id)).filter((id): id is number => id !== undefined && id !== 0),
+})
+
+/** The JSON body of an update. */
+export const toAnnouncementUpdateInput = (id: number, v: AnnouncementFormValues): AnnouncementUpdateInput => ({ ...toAnnouncementInput(v), id })

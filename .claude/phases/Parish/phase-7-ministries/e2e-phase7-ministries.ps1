@@ -189,7 +189,7 @@ SELECT CAST((SELECT Id FROM Parish.Member WHERE Code = N'$tag-M1') AS varchar(12
     $d2 = Invoke-Api $BaseUrl 'DELETE' 'Association' 'DeleteMinistry' $null $tokens.admin "?id=$council"
     $d3 = Invoke-Api $BaseUrl 'DELETE' 'Council' 'DeleteMinistry' $null $tokens.admin "?id=$council"
     $d4 = Invoke-Api $BaseUrl 'GET' 'Council' 'GetMinistry' $null $tokens.admin "?id=$council"
-    $d5 = Get-Scalar "SELECT COUNT(*) FROM Parish.MinistryMember WHERE MinistryId = $council AND IsDeleted = 0;"
+    $d5 = Get-Scalar "SELECT COUNT(*) FROM Parish.vw_MinistryMember WHERE MinistryId = $council AND IsDeleted = 0;"
     $d6 = Invoke-Api $BaseUrl 'DELETE' 'Community' 'DeleteMinistry' $null $tokens.admin "?id=$association"
     Add-Case 'E7A-08' 'DeleteMinistry: the reader; the council through the association controller; the admin; GetMinistry after; its live members; the association through the community controller' '403; 404; 200 Deleted Successfully.; 404; 0; 404' "$($d1.Status); $($d2.Status); $($d3.Status) $($d3.Message); $($d4.Status); $d5; $($d6.Status)" ($d1.Status -eq 403 -and $d2.Status -eq 404 -and $d3.Status -eq 200 -and $d3.Message -eq 'Deleted Successfully.' -and $d4.Status -eq 404 -and $d5 -eq '0' -and $d6.Status -eq 404)
     #endregion
@@ -199,8 +199,12 @@ finally
     #region Cleanup
     $cleanup = @"
 DECLARE @DioceseId int = (SELECT Id FROM dbo.Diocese WHERE Code = N'$tag');
-DELETE mm FROM Parish.MinistryMember AS mm INNER JOIN Parish.Ministry AS g ON g.Id = mm.MinistryId INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
-DELETE g FROM Parish.Ministry AS g INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
+DECLARE @GoneMinistries TABLE (Id int PRIMARY KEY); INSERT INTO @GoneMinistries SELECT g.Id FROM Parish.vw_Ministry AS g INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
+DECLARE @GoneMembers TABLE (Id int PRIMARY KEY); INSERT INTO @GoneMembers SELECT mm.Id FROM Parish.vw_MinistryMember AS mm WHERE mm.MinistryId IN (SELECT Id FROM @GoneMinistries);
+DELETE FROM Parish.AssociationMember WHERE Id IN (SELECT Id FROM @GoneMembers); DELETE FROM Parish.CouncilMember WHERE Id IN (SELECT Id FROM @GoneMembers); DELETE FROM Parish.CommunityMember WHERE Id IN (SELECT Id FROM @GoneMembers);
+DELETE FROM Parish.MinistryMemberKey WHERE Id IN (SELECT Id FROM @GoneMembers);
+DELETE FROM Parish.Association WHERE Id IN (SELECT Id FROM @GoneMinistries); DELETE FROM Parish.Council WHERE Id IN (SELECT Id FROM @GoneMinistries); DELETE FROM Parish.Community WHERE Id IN (SELECT Id FROM @GoneMinistries);
+DELETE FROM Parish.MinistryKey WHERE Id IN (SELECT Id FROM @GoneMinistries);
 DELETE m FROM Parish.Member AS m INNER JOIN dbo.Parish AS p ON p.Id = m.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE f FROM Parish.Family AS f INNER JOIN dbo.Parish AS p ON p.Id = f.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE mr FROM Parish.ModuleRight AS mr INNER JOIN dbo.Parish AS p ON p.Id = mr.ParishId WHERE p.DioceseId = @DioceseId;
@@ -210,7 +214,7 @@ DELETE FROM dbo.Role WHERE ParishId IN (SELECT Id FROM dbo.Parish WHERE DioceseI
 DELETE FROM dbo.Parish WHERE DioceseId = @DioceseId;
 DELETE FROM dbo.Diocese WHERE Id = @DioceseId;
 SELECT CAST((SELECT COUNT(*) FROM dbo.Diocese WHERE Code = N'$tag') + (SELECT COUNT(*) FROM dbo.Parish WHERE Code LIKE N'$tag%') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE N'$tag.%$domain')
-     + (SELECT COUNT(*) FROM Parish.Ministry WHERE Name LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.Member WHERE Code LIKE N'$tag%') AS varchar(12));
+     + (SELECT COUNT(*) FROM Parish.vw_Ministry WHERE Name LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.Member WHERE Code LIKE N'$tag%') AS varchar(12));
 "@
     $left = Get-Scalar $cleanup
     Add-Case 'E7A-99' 'Cleanup: the test diocese, parishes, role, rights, family, member, ministries, members and accounts are removed' '0 rows left' "$left rows left" ($left -eq '0')

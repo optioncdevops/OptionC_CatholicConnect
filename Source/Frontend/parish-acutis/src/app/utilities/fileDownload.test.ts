@@ -1,5 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { saveFile } from './fileDownload'
+import { readJsonBlob, saveFile } from './fileDownload'
+
+describe('readJsonBlob', () => {
+  it('reads the JSON of a JSON blob (the envelope of a refused download)', async () => {
+    const body = new Blob([JSON.stringify({ statusCode: 422, statusMessage: 'Too Many Rows To Export. Narrow The Filters.' })], { type: 'application/json; charset=utf-8' })
+    expect(await readJsonBlob(body)).toEqual({ statusCode: 422, statusMessage: 'Too Many Rows To Export. Narrow The Filters.' })
+  })
+
+  it('returns any other value as it came', async () => {
+    const file = new Blob(['PK'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    const broken = new Blob(['{not json'], { type: 'application/json' })
+    const envelope = { statusCode: 404 }
+    expect(await readJsonBlob(file)).toBe(file)
+    expect(await readJsonBlob(broken)).toBe(broken)
+    expect(await readJsonBlob(envelope)).toBe(envelope)
+    expect(await readJsonBlob(undefined)).toBeUndefined()
+  })
+})
 
 describe('saveFile', () => {
   const original = { create: URL.createObjectURL.bind(URL), revoke: URL.revokeObjectURL.bind(URL) }

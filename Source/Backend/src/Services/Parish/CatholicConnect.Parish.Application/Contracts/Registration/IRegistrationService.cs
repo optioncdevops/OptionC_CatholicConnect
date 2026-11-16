@@ -36,7 +36,7 @@ namespace CatholicConnect.Parish.Application.Contracts.Registration
         /// <summary>
         /// Approves a waiting registration.
         /// </summary>
-        /// <param name="input">The registration and the family of a member.</param>
+        /// <param name="input">The registration and the family of a member (none makes a one-person family).</param>
         /// <returns>ResultArgs with the outcome and the family identifier.</returns>
         Task<ResultArgs> ApproveAsync(RegistrationApproveDTO input);
 

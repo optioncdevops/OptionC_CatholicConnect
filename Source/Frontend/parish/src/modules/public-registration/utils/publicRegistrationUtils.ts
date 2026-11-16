@@ -19,18 +19,22 @@ export const REGISTRATION_KINDS = [{ value: 'family', label: 'Family Registratio
 export const parishAddress = (parish: RegistrationParish): string =>
   joinFilled([parish.addressLine1, parish.addressLine2, parish.city, parish.stateName, parish.zipCode, parish.countryName])
 
-/** The select options of the person form from the lists of the page. */
+/** The select options of the person form from the lists of the page (the study levels, programs and occupations are the member registration's, P62). */
 export const personOptions = (form: RegistrationForm) => ({
   prefixes: form.prefixes.map((item) => ({ value: idToText(item.id), label: item.name })),
   ethnicities: form.ethnicities.map((item) => ({ value: idToText(item.id), label: item.name })),
   relationships: form.relationshipTypes.map((item) => ({ value: idToText(item.id), label: item.name })),
   bloodGroups: form.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code })),
+  studyLevels: form.studyLevels.map((item) => ({ value: idToText(item.id), label: item.name })),
+  programs: form.programs.map((item) => ({ value: idToText(item.id), label: item.name, studyLevelId: idToText(item.studyLevelId) })),
+  occupations: form.occupations.map((item) => ({ value: idToText(item.id), label: item.name })),
 })
 
-/** A new person form: nothing typed, not the head. */
-export const emptyPerson = (): PersonFormValues => ({
+/** A new person form: nothing typed, not the head; for a member registration the country and state of the parish are chosen (`parish` given). */
+export const emptyPerson = (parish?: RegistrationParish): PersonFormValues => ({
   prefixId: '', firstName: '', middleName: '', lastName: '', dateOfBirth: '', gender: '', isHispanic: '', ethnicityId: '', relationshipTypeId: '', email: '', mobile: '',
-  bloodGroupId: '', maritalStatus: '', isHead: false,
+  bloodGroupId: '', maritalStatus: '', isHead: false, addressLine1: '', addressLine2: '', city: '', countryId: idToText(parish?.parishCountryId),
+  stateId: idToText(parish?.parishStateId), zipCode: '', studyLevelId: '', programId: '', occupationId: '', annualIncome: undefined,
 })
 
 /** A new family form: nothing typed, the country and state of the parish chosen, the mailing address the physical one. */
@@ -79,5 +83,19 @@ export const toFamilyRegistrationInput = (key: string, v: FamilyRegistrationForm
   members: people.map(toPersonInput),
 })
 
-/** The body of a member registration: the key and the person (never the head). */
-export const toMemberRegistrationInput = (key: string, v: PersonFormValues): MemberRegistrationInput => ({ ...toPersonInput(v), isHead: false, key })
+/** The body of a member registration: the key, the person (never the head), the member's own address and the profile fields (P62). */
+export const toMemberRegistrationInput = (key: string, v: PersonFormValues): MemberRegistrationInput => ({
+  ...toPersonInput(v),
+  isHead: false,
+  key,
+  addressLine1: v.addressLine1.trim(),
+  addressLine2: emptyToUndefined(v.addressLine2),
+  city: v.city.trim(),
+  stateId: toPositiveInt(v.stateId),
+  zipCode: v.zipCode.trim(),
+  countryId: toPositiveInt(v.countryId) ?? 0,
+  studyLevelId: toPositiveInt(v.studyLevelId),
+  programId: toPositiveInt(v.programId),
+  occupationId: toPositiveInt(v.occupationId),
+  annualIncome: v.annualIncome,
+})

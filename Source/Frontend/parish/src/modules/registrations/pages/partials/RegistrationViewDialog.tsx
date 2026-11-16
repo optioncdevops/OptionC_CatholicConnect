@@ -13,6 +13,7 @@ import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
+import { formatCurrency } from '@app/utilities/format'
 import { emptyToUndefined } from '@app/utilities/valueConvert'
 import { useApproveRegistration, useRegistration, useRegistrationFamilies, useRejectRegistration } from '../../hooks/useRegistrations'
 import type { RegistrationDecisionFormValues, RegistrationDetail, RegistrationPerson } from '../../types/Registration.types'
@@ -32,7 +33,10 @@ interface DecisionFormProps {
   onCancel: () => void
 }
 
-/** The approval (with the family of a member registration) or the rejection (with its reason) of a waiting registration. A refused decision stays in the form. */
+/**
+ * The approval (with the family of a member registration, optional: without one a one-person family is created, P61) or the rejection (with its reason) of a
+ * waiting registration. A refused decision stays in the form.
+ */
 function DecisionForm({ detail, reject, pageTitle, onDone, onCancel }: DecisionFormProps) {
   //#region Hooks
   const approve = useApproveRegistration()
@@ -46,11 +50,11 @@ function DecisionForm({ detail, reject, pageTitle, onDone, onCancel }: DecisionF
 
   //#region Form
   const { registration } = detail
-  const familyRequired = registration.kind === 2
-  const schema = useMemo(() => registrationDecisionSchema(reject, familyRequired), [reject, familyRequired])
+  const isMember = registration.kind === 2
+  const schema = useMemo(() => registrationDecisionSchema(reject), [reject])
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<RegistrationDecisionFormValues>({ resolver: zodResolver(schema), defaultValues: emptyRegistrationDecision() })
   const search = useDebounce(searchText, appConfig.searchDebounceMs)
-  const families = useRegistrationFamilies({ search: emptyToUndefined(search), pageNumber: 1, pageSize: FAMILY_PAGE_SIZE }, !reject && familyRequired)
+  const families = useRegistrationFamilies({ search: emptyToUndefined(search), pageNumber: 1, pageSize: FAMILY_PAGE_SIZE }, !reject && isMember)
   const familyOptions = useMemo(() => toFamilyOptions(families.data?.items ?? []), [families.data])
   //#endregion
 
@@ -73,13 +77,13 @@ function DecisionForm({ detail, reject, pageTitle, onDone, onCancel }: DecisionF
   //#region Render
   return (
     <Form id={reject ? 'formRejectRegistration' : 'formApproveRegistration'} onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <Show when={reject || familyRequired}>
+      <Show when={reject}>
         <FormRequiredNote id="txtDecisionRequiredNote" />
       </Show>
-      <Show when={!reject && familyRequired}>
-        <FormSelect control={control} id="ddlRegistrationFamily" name="familyId" label="Family" required placeholder="Select family" options={familyOptions} loading={families.isFetching} onSearch={setSearchText} hint="Type the beginning of the family name or id; the member joins this family." />
+      <Show when={!reject && isMember}>
+        <FormSelect control={control} id="ddlRegistrationFamily" name="familyId" label="Family" placeholder="Select family" options={familyOptions} loading={families.isFetching} onSearch={setSearchText} hint="Type the beginning of the family name or id; the member joins this family. Leave it empty to create a new family named after the member, at the member's address, with the member as head." />
       </Show>
-      <Show when={!reject && !familyRequired}>
+      <Show when={!reject && !isMember}>
         <Alert tone="info" title="Approve Registration">The family and its members are added to the parish with new ids. No sign-in account is created.</Alert>
       </Show>
       <Show when={reject}>
@@ -125,7 +129,15 @@ export function RegistrationViewDialog({ id, canWrite, pageTitle, onClose }: Reg
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
     { id: 'head', header: 'Head', enableSorting: false, cell: ({ row }) => (row.original.isHead ? <Badge tone="gold">Head</Badge> : '-') },
     { id: 'memberCode', header: 'Member Id', accessorFn: (row) => row.memberCode ?? '-', enableSorting: false },
-  ], [])
+    ...(detail.data?.registration.kind === 2
+      ? [
+        { id: 'studyLevel', header: 'Study Level', accessorFn: (row: RegistrationPerson) => row.studyLevelName ?? '-', enableSorting: false },
+        { id: 'program', header: 'Program', accessorFn: (row: RegistrationPerson) => row.programName ?? '-', enableSorting: false },
+        { id: 'occupation', header: 'Occupation', accessorFn: (row: RegistrationPerson) => row.occupationName ?? '-', enableSorting: false },
+        { id: 'annualIncome', header: 'Annual Income', accessorFn: (row: RegistrationPerson) => (row.annualIncome === null ? '-' : formatCurrency(row.annualIncome)), enableSorting: false },
+      ]
+      : []),
+  ], [detail.data?.registration.kind])
   //#endregion
 
   //#region Render
@@ -148,8 +160,8 @@ export function RegistrationViewDialog({ id, canWrite, pageTitle, onClose }: Reg
             <Fact id="txtRegistrationEmail" label="Email" value={record.email} />
             <Fact id="txtRegistrationPhone" label={record.kind === 1 ? 'Home Phone' : 'Mobile Number'} value={record.homePhone} />
             <Fact id="txtRegistrationDate" label="Registration Date" value={formatDateTime(record.submittedAt)} />
-            <Show when={record.kind === 1}>
-              <Fact id="txtRegistrationAddress" label="Physical Address" value={registrationAddress([record.addressLine1, record.addressLine2, record.city, record.stateName, record.zipCode, record.countryName])} />
+            <Show when={record.kind === 1 || record.addressLine1 !== null}>
+              <Fact id="txtRegistrationAddress" label={record.kind === 1 ? 'Physical Address' : 'Address'} value={registrationAddress([record.addressLine1, record.addressLine2, record.city, record.stateName, record.zipCode, record.countryName])} />
             </Show>
             <Show when={record.kind === 1 && !record.isMailingSameAsPhysical}>
               <Fact id="txtRegistrationMailingAddress" label="Mailing Address" value={registrationAddress([record.mailingAddressLine1, record.mailingAddressLine2, record.mailingCity, record.mailingStateName, record.mailingZipCode, record.mailingCountryName])} />

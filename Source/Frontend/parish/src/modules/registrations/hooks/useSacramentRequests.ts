@@ -7,11 +7,16 @@ import type { SacramentRequestDecisionInput, SacramentRequestInput, SacramentReq
 export const sacramentRequestKeys = {
   all: ['sacrament-requests'] as const,
   list: (query: SacramentRequestQuery) => ['sacrament-requests', 'list', query] as const,
+  mine: (query: SacramentRequestQuery) => ['sacrament-requests', 'mine', query] as const,
 }
 
 /** One page of the grid; the previous rows stay on screen while the next page loads. */
 export const useSacramentRequests = (query: SacramentRequestQuery) =>
   useQuery({ queryKey: sacramentRequestKeys.list(query), queryFn: () => sacramentRequestService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** One page of the signed-in user's own requests (My Requests); the previous rows stay on screen while the next page loads. */
+export const useMySacramentRequests = (query: SacramentRequestQuery) =>
+  useQuery({ queryKey: sacramentRequestKeys.mine(query), queryFn: () => sacramentRequestService.mine(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
 /** Every change answers with the `ApiResult` for the toast and refreshes the grid and the notifications (a request and a decision each send one). */
 function useSacramentRequestMutation<TInput, TResult>(action: (input: TInput) => Promise<ApiResult<TResult>>) {

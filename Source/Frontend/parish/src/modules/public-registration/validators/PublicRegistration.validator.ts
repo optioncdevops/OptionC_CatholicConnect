@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 
 /** The column sizes of Parish.Registration and Parish.RegistrationMember (the family and member columns of phase 3; `FamilyLimits`, `MemberLimits`); the API validators are authoritative. */
-export const REGISTRATION_FIELD_LIMITS = Object.freeze({ name: 100, phone: 20, phoneMinDigits: 10, email: 255, address: 255, city: 100, zip: 10, maxPeople: 50 } as const)
+export const REGISTRATION_FIELD_LIMITS = Object.freeze({ name: 100, phone: 20, phoneMinDigits: 10, email: 255, address: 255, city: 100, zip: 10, maxPeople: 50, annualIncomeMax: 999_999_999_999.99 } as const)
 
 /** The United States is country 1 in the API; its zip code is `12345` or `12345-6789` (other countries: free text). */
 export const REGISTRATION_UNITED_STATES_ID = '1'
@@ -38,6 +38,7 @@ export const REGISTRATION_MESSAGES = Object.freeze({
   oneHeadOnly: 'Choose At Most One Head Of The Family.',
   noMember: 'Add At Least One Member To The Family.',
   tooManyMembers: 'A New Family Can Have At Most 50 Members.',
+  annualIncomeInvalid: 'Enter A Valid Annual Income.',
 } as const)
 
 const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
@@ -91,9 +92,10 @@ export const familyRegistrationSchema = (stateRequired: (countryId: string) => b
 
 /**
  * The schema of a person (the Add Member dialog of a family registration and the member registration): a preview of the API validator with the same texts.
- * `emailRequired` is true for a member registration (the parish answers by it); `headTaken` is true when another person of the family is already the head.
+ * `emailRequired` is true for a member registration (the parish answers by it); `headTaken` is true when another person of the family is already the head;
+ * `memberAddress` (the member registration only, P62) says whether a country has states and makes the member's own address required, checked like a family's.
  */
-export const personSchema = (emailRequired: boolean, headTaken: boolean) =>
+export const personSchema = (emailRequired: boolean, headTaken: boolean, memberAddress?: (countryId: string) => boolean) =>
   z
     .object({
       prefixId: z.string(),
@@ -110,10 +112,27 @@ export const personSchema = (emailRequired: boolean, headTaken: boolean) =>
       bloodGroupId: z.string().min(1, REGISTRATION_MESSAGES.bloodGroupRequired),
       maritalStatus: z.string(),
       isHead: z.boolean(),
+      addressLine1: z.string().trim().max(REGISTRATION_FIELD_LIMITS.address, REGISTRATION_MESSAGES.addressTooLong),
+      addressLine2: z.string().trim().max(REGISTRATION_FIELD_LIMITS.address, REGISTRATION_MESSAGES.addressTooLong),
+      city: z.string().trim().max(REGISTRATION_FIELD_LIMITS.city, REGISTRATION_MESSAGES.cityTooLong),
+      countryId: z.string(),
+      stateId: z.string(),
+      zipCode: z.string().trim().max(REGISTRATION_FIELD_LIMITS.zip, REGISTRATION_MESSAGES.zipTooLong),
+      studyLevelId: z.string(),
+      programId: z.string(),
+      occupationId: z.string(),
+      annualIncome: z.number().min(0, REGISTRATION_MESSAGES.annualIncomeInvalid).max(REGISTRATION_FIELD_LIMITS.annualIncomeMax, REGISTRATION_MESSAGES.annualIncomeInvalid).optional(),
     })
     .superRefine((v, ctx) => {
       if (isFutureIsoDate(v.dateOfBirth)) ctx.addIssue({ code: 'custom', path: ['dateOfBirth'], message: REGISTRATION_MESSAGES.dateOfBirthInFuture })
       if (v.email === '' && emailRequired) ctx.addIssue({ code: 'custom', path: ['email'], message: REGISTRATION_MESSAGES.emailRequired })
       else if (v.email !== '' && !validEmail(v.email)) ctx.addIssue({ code: 'custom', path: ['email'], message: REGISTRATION_MESSAGES.emailInvalid })
       if (v.isHead && headTaken) ctx.addIssue({ code: 'custom', path: ['isHead'], message: REGISTRATION_MESSAGES.oneHeadOnly })
+      if (!memberAddress) return
+      if (v.addressLine1 === '') ctx.addIssue({ code: 'custom', path: ['addressLine1'], message: REGISTRATION_MESSAGES.address1Required })
+      if (v.city === '') ctx.addIssue({ code: 'custom', path: ['city'], message: REGISTRATION_MESSAGES.cityRequired })
+      if (v.countryId === '') ctx.addIssue({ code: 'custom', path: ['countryId'], message: REGISTRATION_MESSAGES.countryRequired })
+      else if (memberAddress(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: REGISTRATION_MESSAGES.stateRequired })
+      if (v.zipCode === '') ctx.addIssue({ code: 'custom', path: ['zipCode'], message: REGISTRATION_MESSAGES.zipRequired })
+      else if (v.countryId === REGISTRATION_UNITED_STATES_ID && !UNITED_STATES_ZIP.test(v.zipCode)) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: REGISTRATION_MESSAGES.zipInvalidUnitedStates })
     })

@@ -70,7 +70,7 @@ export default function PublicRegistrationPage() {
             />
             {form.data && options && (kind === 'family'
               ? <FamilyRegistrationForm key={`family-${String(round)}`} registrationKey={key} form={form.data} options={options} pageTitle={PAGE_TITLE} onSent={() => { setSent(true) }} />
-              : <MemberRegistrationForm key={`member-${String(round)}`} registrationKey={key} options={options} pageTitle={PAGE_TITLE} onSent={() => { setSent(true) }} />)}
+              : <MemberRegistrationForm key={`member-${String(round)}`} registrationKey={key} form={form.data} options={options} pageTitle={PAGE_TITLE} onSent={() => { setSent(true) }} />)}
           </Show>
         </Show>
         <TextLink id="lnkSignIn" to="/login">Already Registered? Sign In</TextLink>

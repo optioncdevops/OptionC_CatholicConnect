@@ -1,8 +1,9 @@
 namespace CatholicConnect.Parish.API.Tests.Validators.Family
 {
     /// <summary>
-    /// Tests for <see cref="FamilyBaseDTOValidator"/> (through the forms that include it), <see cref="FamilyMemberDTOValidator"/>, <see cref="FamilyDTOValidator"/>,
-    /// <see cref="FamilyUpdateDTOValidator"/> and <see cref="FamilyBulkUpdateDTOValidator"/>: a valid form passes and each failing rule gives its catalog message.
+    /// Tests for <see cref="PhysicalAddressDTOValidator"/>, <see cref="FamilyBaseDTOValidator"/> (through the forms that include it), <see cref="FamilyMemberDTOValidator"/>,
+    /// <see cref="FamilyDTOValidator"/>, <see cref="FamilyUpdateDTOValidator"/> and <see cref="FamilyBulkUpdateDTOValidator"/>: a valid form passes and each failing
+    /// rule gives its catalog message.
     /// </summary>
     public class FamilyValidatorTests
     {
@@ -72,6 +73,22 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Family
         public void Update_ValidForm_IsValid()
         {
             Assert.Empty(Messages(Update()));
+        }
+
+        [Fact]
+        public void PhysicalAddress_ValidAddress_IsValid()
+        {
+            var input = Update();
+
+            Assert.True(new PhysicalAddressDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void PhysicalAddress_EmptyAddress_ReportsOnlyTheAddressFields()
+        {
+            var errors = new PhysicalAddressDTOValidator().Validate(new FamilyUpdateDTO()).Errors.Select(error => error.ErrorMessage);
+
+            Assert.Equal([ParishMessages.Address1Required, ParishMessages.CityRequired, ParishMessages.CountryRequired, ParishMessages.ZipRequired], errors);
         }
 
         [Fact]

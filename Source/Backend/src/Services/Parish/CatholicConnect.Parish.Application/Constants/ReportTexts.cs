@@ -1,0 +1,534 @@
+namespace CatholicConnect.Parish.Application.Constants
+{
+    /// <summary>
+    /// The texts of the printed and exported reports of phase 13 (decision P74): the report titles, the column headers of the Excel exports, the filter and
+    /// footer lines, and the words of the coded values. The print page of the app writes its own headers; the export uses these.
+    /// </summary>
+    public static class ReportTexts
+    {
+        /// <summary>Title of the birthday report (feature 72).</summary>
+        public const string BirthdayTitle = "Birthday Report";
+
+        /// <summary>Title of the registered member report (feature 74, the legacy "Member Statistics").</summary>
+        public const string RegisteredMembersTitle = "Member Statistics Report";
+
+        /// <summary>Title of the parish member report (feature 96).</summary>
+        public const string ParishMembersTitle = "Parish Member Report";
+
+        /// <summary>Title of the member notes report (feature 77).</summary>
+        public const string MemberNotesTitle = "Member Notes Report";
+
+        /// <summary>Title of the active member directory.</summary>
+        public const string ActiveMembersTitle = "Active Members";
+
+        /// <summary>Title of the inactive member directory.</summary>
+        public const string InactiveMembersTitle = "Inactive Members";
+
+        /// <summary>Title of the religious men directory.</summary>
+        public const string ReligiousMenTitle = "Religious Men";
+
+        /// <summary>Title of the religious women directory.</summary>
+        public const string ReligiousWomenTitle = "Religious Women";
+
+        /// <summary>Title of the clergy directory.</summary>
+        public const string ClergyTitle = "Clergy";
+
+        /// <summary>Title of the family directory.</summary>
+        public const string FamiliesTitle = "Families";
+
+        /// <summary>Title of the family statistics (feature 73).</summary>
+        public const string FamilyStatisticsTitle = "Family Statistics Report";
+
+        /// <summary>Title of the ministry members report (feature 95, the legacy "Tags").</summary>
+        public const string MinistryMembersTitle = "Ministry Members Report";
+
+        /// <summary>Title of the parish ministries report (feature 97).</summary>
+        public const string ParishMinistriesTitle = "Parish Ministries Report";
+
+        /// <summary>Header: the member or family code.</summary>
+        public const string IdHeader = "Id";
+
+        /// <summary>Header: the name of a person or a family.</summary>
+        public const string NameHeader = "Name";
+
+        /// <summary>Header: the member's name.</summary>
+        public const string MemberNameHeader = "Member Name";
+
+        /// <summary>Header: the family code.</summary>
+        public const string FamilyIdHeader = "Family Id";
+
+        /// <summary>Header: the family name.</summary>
+        public const string FamilyNameHeader = "Family Name";
+
+        /// <summary>Header: the head of a family.</summary>
+        public const string HeadOfFamilyHeader = "Head Of Family";
+
+        /// <summary>Header: the date of birth.</summary>
+        public const string DateOfBirthHeader = "Date Of Birth";
+
+        /// <summary>Header: the mobile number.</summary>
+        public const string MobileHeader = "Mobile Number";
+
+        /// <summary>Header: the home phone of a family.</summary>
+        public const string HomePhoneHeader = "Home Phone";
+
+        /// <summary>Header: the e-mail.</summary>
+        public const string EmailHeader = "Email";
+
+        /// <summary>Header: the gender.</summary>
+        public const string GenderHeader = "Gender";
+
+        /// <summary>Header: the marital status.</summary>
+        public const string MaritalStatusHeader = "Marital Status";
+
+        /// <summary>Header: the date a member or a family was registered.</summary>
+        public const string RegisteredOnHeader = "Registered Date";
+
+        /// <summary>Header: the city of the family.</summary>
+        public const string CityHeader = "City";
+
+        /// <summary>Header: the active or inactive status.</summary>
+        public const string StatusHeader = "Status";
+
+        /// <summary>Header: the date of a note.</summary>
+        public const string NoteDateHeader = "Note Date";
+
+        /// <summary>Header: the title of a note.</summary>
+        public const string TitleHeader = "Title";
+
+        /// <summary>Header: the text of a note.</summary>
+        public const string NotesHeader = "Notes";
+
+        /// <summary>Header: the designation of a religious person or the role of a clergy member.</summary>
+        public const string PositionHeader = "Position";
+
+        /// <summary>Header: the number of members of a family.</summary>
+        public const string TotalMembersHeader = "Total Members";
+
+        /// <summary>Header: the month of the family statistics.</summary>
+        public const string MonthHeader = "Month";
+
+        /// <summary>Header: the families registered in the month.</summary>
+        public const string NewFamiliesHeader = "New Families";
+
+        /// <summary>Header: the families active at the end of the month.</summary>
+        public const string ActiveFamiliesHeader = "Active Families";
+
+        /// <summary>Header: the families made inactive in the month.</summary>
+        public const string InactiveFamiliesHeader = "Inactive Families";
+
+        /// <summary>Header: the families deleted in the month.</summary>
+        public const string DeletedFamiliesHeader = "Deleted Families";
+
+        /// <summary>Header: the families transferred to another parish in the month.</summary>
+        public const string TransferredFamiliesHeader = "Transferred Families";
+
+        /// <summary>Header: the kind of a ministry.</summary>
+        public const string MinistryTypeHeader = "Ministry Type";
+
+        /// <summary>Header: the name of a ministry.</summary>
+        public const string MinistryNameHeader = "Ministry Name";
+
+        /// <summary>Header: the active directors of a ministry.</summary>
+        public const string MinistryHeadHeader = "Ministry Head";
+
+        /// <summary>Header: the establishment date of a ministry.</summary>
+        public const string DateEstablishedHeader = "Date Established";
+
+        /// <summary>Header: the number of active members of a ministry.</summary>
+        public const string ActiveMembersHeader = "Active Members";
+
+        /// <summary>Header: the person type of a ministry member (Member, Pastor, Religious Men, Religious Women).</summary>
+        public const string PersonTypeHeader = "Person Type";
+
+        /// <summary>Header: the management role of a ministry member.</summary>
+        public const string RoleHeader = "Role";
+
+        /// <summary>Header: the date a ministry member joined.</summary>
+        public const string DateOfJoiningHeader = "Date Of Joining";
+
+        /// <summary>Header: the date a ministry member left.</summary>
+        public const string DateOfExitHeader = "Date Of Exit";
+        /// <summary>Title of the baptism report (feature 79).</summary>
+        public const string BaptismReportTitle = "Baptism Report";
+
+        /// <summary>Title of the holy eucharist report (feature 80).</summary>
+        public const string EucharistReportTitle = "Holy Eucharist Report";
+
+        /// <summary>Title of the confirmation report (feature 81).</summary>
+        public const string ConfirmationReportTitle = "Confirmation Report";
+
+        /// <summary>Title of the matrimony report (feature 82).</summary>
+        public const string MatrimonyReportTitle = "Matrimony Report";
+
+        /// <summary>Title of the bereavement and funeral report (feature 83).</summary>
+        public const string FuneralReportTitle = "Bereavement And Funeral Report";
+
+        /// <summary>Header: the code of a baptism entry.</summary>
+        public const string BaptismIdHeader = "Baptism Id";
+
+        /// <summary>Header: the code of a holy eucharist entry.</summary>
+        public const string EucharistIdHeader = "Holy Eucharist Id";
+
+        /// <summary>Header: the code of a confirmation entry.</summary>
+        public const string ConfirmationIdHeader = "Confirmation Id";
+
+        /// <summary>Header: the code of a matrimony entry.</summary>
+        public const string MatrimonyIdHeader = "Matrimony Id";
+
+        /// <summary>Header: the code of a funeral entry.</summary>
+        public const string FuneralIdHeader = "Funeral Id";
+
+        /// <summary>Header: the Christian name given at baptism.</summary>
+        public const string BaptismNameHeader = "Baptism Name";
+
+        /// <summary>Header: the father's name.</summary>
+        public const string FatherNameHeader = "Father Name";
+
+        /// <summary>Header: the mother's name.</summary>
+        public const string MotherNameHeader = "Mother Name";
+
+        /// <summary>Header: the godfather's name.</summary>
+        public const string GodfatherNameHeader = "Godfather Name";
+
+        /// <summary>Header: the godmother's name.</summary>
+        public const string GodmotherNameHeader = "Godmother Name";
+
+        /// <summary>Header and range label: the baptism date.</summary>
+        public const string BaptismDateHeader = "Baptism Date";
+
+        /// <summary>Header and range label: the date of the first holy communion.</summary>
+        public const string EucharistDateHeader = "Holy Eucharist Date";
+
+        /// <summary>Header: the date of the first reconciliation.</summary>
+        public const string ReconciliationDateHeader = "First Reconciliation Date";
+
+        /// <summary>Header: the confirmation name.</summary>
+        public const string ConfirmationNameHeader = "Confirmation Name";
+
+        /// <summary>Header: the confirmation sponsor's name.</summary>
+        public const string SponsorNameHeader = "Sponsor Name";
+
+        /// <summary>Header and range label: the confirmation date.</summary>
+        public const string ConfirmationDateHeader = "Confirmation Date";
+
+        /// <summary>Header: the bridegroom.</summary>
+        public const string GroomNameHeader = "Bridegroom";
+
+        /// <summary>Header: the bridegroom's father's name.</summary>
+        public const string GroomFatherNameHeader = "Bridegroom Father Name";
+
+        /// <summary>Header: the bridegroom's mother's name.</summary>
+        public const string GroomMotherNameHeader = "Bridegroom Mother Name";
+
+        /// <summary>Header: the bride.</summary>
+        public const string BrideNameHeader = "Bride";
+
+        /// <summary>Header: the bride's father's name.</summary>
+        public const string BrideFatherNameHeader = "Bride Father Name";
+
+        /// <summary>Header: the bride's mother's name.</summary>
+        public const string BrideMotherNameHeader = "Bride Mother Name";
+
+        /// <summary>Header and range label: the marriage date.</summary>
+        public const string MarriageDateHeader = "Marriage Date";
+
+        /// <summary>Header: the first witness of a marriage.</summary>
+        public const string FirstWitnessHeader = "First Witness";
+
+        /// <summary>Header: the second witness of a marriage.</summary>
+        public const string SecondWitnessHeader = "Second Witness";
+
+        /// <summary>Header and range label: the date of death.</summary>
+        public const string DateOfDeathHeader = "Date Of Death";
+
+        /// <summary>Header: the place of death.</summary>
+        public const string PlaceOfDeathHeader = "Place Of Death";
+
+        /// <summary>Header: the cause of death.</summary>
+        public const string CauseOfDeathHeader = "Cause Of Death";
+
+        /// <summary>Header: the name of the spouse of the deceased.</summary>
+        public const string SpouseNameHeader = "Spouse Name";
+
+        /// <summary>Header: the burial date.</summary>
+        public const string BurialDateHeader = "Burial Date";
+
+        /// <summary>Header: the burial place.</summary>
+        public const string BurialPlaceHeader = "Burial Place";
+
+        /// <summary>Header: the place of the funeral service.</summary>
+        public const string FuneralPlaceHeader = "Funeral Place";
+
+        /// <summary>Header: the place of a sacrament.</summary>
+        public const string PlaceHeader = "Place";
+
+        /// <summary>Header: the minister of a sacrament.</summary>
+        public const string MinisterHeader = "Minister";
+
+        /// <summary>Header: the register book number.</summary>
+        public const string BookNumberHeader = "Book Number";
+
+        /// <summary>Header: the page of the register book.</summary>
+        public const string BookPageHeader = "Book Page";
+
+        /// <summary>Header: the entry number on the page.</summary>
+        public const string EntryNumberHeader = "Entry Number";
+
+        /// <summary>Filter label of the year of the family statistics.</summary>
+        public const string YearLabel = "Year";
+
+        /// <summary>Filter label of the church of the family statistics.</summary>
+        public const string ChurchLabel = "Parish Or Mission Parish";
+
+        /// <summary>Filter label of the ministry kind.</summary>
+        public const string MinistryTypeLabel = "Ministry Type";
+
+        /// <summary>Filter label of the ministry.</summary>
+        public const string MinistryLabel = "Ministry";
+
+        /// <summary>The word of an association.</summary>
+        public const string AssociationText = "Association";
+
+        /// <summary>The word of a council.</summary>
+        public const string CouncilText = "Council";
+
+        /// <summary>The word of a community.</summary>
+        public const string CommunityText = "Community";
+
+        /// <summary>The word of an active ministry member.</summary>
+        public const string ActiveText = "Active";
+
+        /// <summary>The word of an inactive ministry member.</summary>
+        public const string InactiveText = "Inactive";
+
+        /// <summary>The word of a ministry member who left.</summary>
+        public const string ExitText = "Exit";
+
+        /// <summary>Filter label of the birthday range (the month and the day of the two dates).</summary>
+        public const string BirthdayLabel = "Birthday";
+
+        /// <summary>Filter label of the custom report type.</summary>
+        public const string ReportTypeLabel = "Report Type";
+
+        /// <summary>The word of the member custom report type.</summary>
+        public const string MemberTypeText = "Member";
+
+        /// <summary>The word of the staff custom report type.</summary>
+        public const string StaffTypeText = "Staff";
+
+        /// <summary>The word of the family custom report type.</summary>
+        public const string FamilyTypeText = "Family";
+
+        /// <summary>The word of the religious men custom report type.</summary>
+        public const string ReligiousMenTypeText = "Religious Men";
+
+        /// <summary>The word of the religious women custom report type.</summary>
+        public const string ReligiousWomenTypeText = "Religious Women";
+
+        /// <summary>The value of a filter that is not applied.</summary>
+        public const string AllValue = "All";
+
+        /// <summary>
+        /// The filter line of a date range ("Date From 01/11/2026 To 30/11/2026", "Date From 01/11/2026", "Date To 30/11/2026"), or null when neither day is given.
+        /// </summary>
+        /// <param name="label">The name of the range ("Date", "Date Of Birth", "Registered Date").</param>
+        /// <param name="fromDate">The first day, or null.</param>
+        /// <param name="toDate">The last day, or null.</param>
+        /// <returns>The line, or null.</returns>
+        public static string? RangeLine(string label, DateTime? fromDate, DateTime? toDate)
+        {
+            if (fromDate is null)
+            {
+                return toDate is null ? null : $"{label} To {ConversionHelper.FormatDate(toDate)}";
+            }
+
+            return toDate is null ? $"{label} From {ConversionHelper.FormatDate(fromDate)}" : $"{label} From {ConversionHelper.FormatDate(fromDate)} To {ConversionHelper.FormatDate(toDate)}";
+        }
+
+        /// <summary>
+        /// The lines above an exported report: the parish name, its address, the diocese, the report title and the filter lines (empty ones are skipped by the
+        /// writer).
+        /// </summary>
+        /// <param name="header">The letterhead of the parish.</param>
+        /// <param name="title">The report title.</param>
+        /// <param name="filters">The filter lines (null entries are skipped).</param>
+        /// <returns>The lines, in order.</returns>
+        public static IReadOnlyList<string?> TitleLines(ReportHeaderResult header, string title, IEnumerable<string?> filters)
+        {
+            ArgumentNullException.ThrowIfNull(header);
+            ArgumentNullException.ThrowIfNull(filters);
+            string address = string.Join(", ", new[] { header.AddressLine1, header.AddressLine2, header.City, header.StateName, header.ZipCode, header.CountryName }.Where(part => !string.IsNullOrWhiteSpace(part)));
+            return [header.ParishName, address, header.DioceseName, title, .. filters];
+        }
+
+        /// <summary>
+        /// The filter line of the search text ("Search: Smith"), or null when there is none.
+        /// </summary>
+        /// <param name="search">The search text, or null.</param>
+        /// <returns>The line, or null.</returns>
+        public static string? SearchLine(string? search)
+        {
+            return string.IsNullOrWhiteSpace(search) ? null : $"Search: {search.Trim()}";
+        }
+
+        /// <summary>
+        /// The line under a printed or exported report ("Printed On 15/11/2026 10:30 AM (UTC) By Jane Doe").
+        /// </summary>
+        /// <param name="printedOn">The time the report was read (UTC).</param>
+        /// <param name="printedBy">The name of the caller, or null.</param>
+        /// <returns>The line.</returns>
+        public static string FooterLine(DateTime printedOn, string? printedBy)
+        {
+            string time = $"Printed On {ConversionHelper.FormatDateTime(printedOn)} (UTC)";
+            return string.IsNullOrWhiteSpace(printedBy) ? time : $"{time} By {printedBy}";
+        }
+
+        /// <summary>
+        /// The word of a gender value (0 Male, 1 Female).
+        /// </summary>
+        /// <param name="gender">The value, or null.</param>
+        /// <returns>The word, or null for no or an unknown value.</returns>
+        public static string? GenderText(byte? gender)
+        {
+            return gender switch
+            {
+                0 => ImportChoices.Male,
+                1 => ImportChoices.Female,
+                _ => null
+            };
+        }
+
+        /// <summary>
+        /// The word of a marital status value (1 Single, 2 Married).
+        /// </summary>
+        /// <param name="maritalStatus">The value, or null.</param>
+        /// <returns>The word, or null for no or an unknown value.</returns>
+        public static string? MaritalStatusText(byte? maritalStatus)
+        {
+            return maritalStatus switch
+            {
+                1 => ImportChoices.Single,
+                2 => ImportChoices.Married,
+                _ => null
+            };
+        }
+
+        /// <summary>
+        /// The title of a member directory type.
+        /// </summary>
+        /// <param name="type">The directory type.</param>
+        /// <returns>The title.</returns>
+        public static string DirectoryTitle(DirectoryType type)
+        {
+            return type switch
+            {
+                DirectoryType.ActiveMembers => ActiveMembersTitle,
+                DirectoryType.InactiveMembers => InactiveMembersTitle,
+                DirectoryType.ReligiousMen => ReligiousMenTitle,
+                DirectoryType.ReligiousWomen => ReligiousWomenTitle,
+                DirectoryType.Clergy => ClergyTitle,
+                DirectoryType.Families => FamiliesTitle,
+                _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+            };
+        }
+
+        /// <summary>
+        /// The filter line of one coded filter ("Gender: Female", "Gender: All").
+        /// </summary>
+        /// <param name="label">The name of the filter.</param>
+        /// <param name="value">The word of the chosen value, or null for all.</param>
+        /// <returns>The line.</returns>
+        public static string ChoiceLine(string label, string? value)
+        {
+            return $"{label}: {value ?? AllValue}";
+        }
+
+        /// <summary>
+        /// The filter line of the year of the family statistics ("Year: 2025").
+        /// </summary>
+        /// <param name="year">The year.</param>
+        /// <returns>The line.</returns>
+        public static string YearLine(int year)
+        {
+            return $"{YearLabel}: {year}";
+        }
+
+        /// <summary>
+        /// The word of a ministry kind.
+        /// </summary>
+        /// <param name="kind">The ministry kind.</param>
+        /// <returns>The word.</returns>
+        public static string MinistryKindText(MinistryKind kind)
+        {
+            return kind switch
+            {
+                MinistryKind.Association => AssociationText,
+                MinistryKind.Council => CouncilText,
+                MinistryKind.Community => CommunityText,
+                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
+            };
+        }
+
+        /// <summary>
+        /// The word of a custom report type.
+        /// </summary>
+        /// <param name="reportType">The report type.</param>
+        /// <returns>The word.</returns>
+        public static string CustomReportTypeText(CustomReportType reportType)
+        {
+            return reportType switch
+            {
+                CustomReportType.Member => MemberTypeText,
+                CustomReportType.Staff => StaffTypeText,
+                CustomReportType.Family => FamilyTypeText,
+                CustomReportType.ReligiousMen => ReligiousMenTypeText,
+                CustomReportType.ReligiousWomen => ReligiousWomenTypeText,
+                _ => throw new ArgumentOutOfRangeException(nameof(reportType), reportType, null)
+            };
+        }
+
+        /// <summary>
+        /// The lines under the title of a printed or exported custom report: the type ("Report Type: Member") and the description when there is one.
+        /// </summary>
+        /// <param name="reportType">The report type.</param>
+        /// <param name="description">The description, or null.</param>
+        /// <returns>The lines.</returns>
+        public static IReadOnlyList<string> CustomReportLines(CustomReportType reportType, string? description)
+        {
+            string type = ChoiceLine(ReportTypeLabel, CustomReportTypeText(reportType));
+            return string.IsNullOrWhiteSpace(description) ? [type] : [type, description.Trim()];
+        }
+
+        /// <summary>
+        /// The Excel kind of a catalogue value kind (1 date, 2 number, else text).
+        /// </summary>
+        /// <param name="valueKind">The value kind of Parish.CustomReportColumn.</param>
+        /// <returns>The kind of the export column.</returns>
+        public static ExcelListValueKind CustomReportValueKind(byte valueKind)
+        {
+            return valueKind switch
+            {
+                1 => ExcelListValueKind.Date,
+                2 => ExcelListValueKind.Number,
+                _ => ExcelListValueKind.Text
+            };
+        }
+
+        /// <summary>
+        /// The word of a ministry member status (1 Active, 2 Inactive, 3 Exit).
+        /// </summary>
+        /// <param name="status">The status.</param>
+        /// <returns>The word, or null for an unknown value.</returns>
+        public static string? MinistryMemberStatusText(byte status)
+        {
+            return status switch
+            {
+                MinistryMemberStatus.Active => ActiveText,
+                MinistryMemberStatus.Inactive => InactiveText,
+                MinistryMemberStatus.Exit => ExitText,
+                _ => null
+            };
+        }
+    }
+}

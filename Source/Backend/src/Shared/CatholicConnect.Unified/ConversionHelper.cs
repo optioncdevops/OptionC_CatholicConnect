@@ -200,6 +200,16 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Formats a month number as its English name (1 January to 12 December).
+        /// </summary>
+        /// <param name="month">The month number.</param>
+        /// <returns>The name, or an empty string when the number is not 1 to 12.</returns>
+        public static string FormatMonthName(int month)
+        {
+            return month is < 1 or > 12 ? string.Empty : CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month);
+        }
+
+        /// <summary>
         /// Formats a date and time as dd/MM/yyyy hh:mm tt.
         /// </summary>
         /// <param name="value">The date and time (UTC when a time zone is given).</param>

@@ -10,4 +10,14 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Input.MyMinistry
         /// <summary>Gets or sets the ministry (a council, association or community the caller is an active member of).</summary>
         public int Id { get; set; }
     }
+
+    /// <summary>
+    /// Query of the person picker of the member dialog opened from Groups: the ministry the office bearer edits, the kind of person, and the shared paging and
+    /// search. Bound from the query string of MyMinistryController.SearchMyMinistryPeople.
+    /// </summary>
+    public class MyMinistryPeopleQueryDTO: PersonSearchQueryDTO
+    {
+        /// <summary>Gets or sets the ministry (a council, association or community the caller is an active office bearer of).</summary>
+        public int MinistryId { get; set; }
+    }
 }

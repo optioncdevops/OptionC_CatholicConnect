@@ -64,6 +64,60 @@ namespace CatholicConnect.Parish.Application.Tests.Services.SacramentRequest
             await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetRequestsAsync(null!));
         }
 
+        [Fact]
+        public async Task GetMyRequestsAsync_Page_ReturnsSuccessWithThePageAndTheCorrectedEntry()
+        {
+            _repository.MyPage = new PagedResult<MySacramentRequestResult>
+            {
+                Items = [new MySacramentRequestResult { Id = 4, Status = 2, EntryPlace = "St. Mary", EntryChanged = true }],
+                TotalCount = 1
+            };
+            var query = new SacramentRequestQueryDTO { Status = 2 };
+
+            var result = await Service().GetMyRequestsAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var page = Assert.IsType<PagedResult<MySacramentRequestResult>>(result.ResultData);
+            Assert.Same(_repository.MyPage, page);
+            Assert.True(Assert.Single(page.Items).EntryChanged);
+            Assert.Same(query, _repository.ReceivedArgument);
+            Assert.Equal(1, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetMyRequestsAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetMyRequestsAsync(new SacramentRequestQueryDTO());
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetMyRequestsAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetMyRequestsAsync(new SacramentRequestQueryDTO());
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetMyRequestsAsync_NullQuery_Throws()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetMyRequestsAsync(null!));
+        }
+
+        [Fact]
+        public void GetMySacramentRequestsFailed_NamesTheUser()
+        {
+            Assert.Equal("Error while reading the register requests of user {UserId}", ParishLogMessages.GetMySacramentRequestsFailed);
+        }
+
         [Theory]
         [InlineData(SacramentRequestKind.Baptism)]
         [InlineData(SacramentRequestKind.Funeral)]

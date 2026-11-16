@@ -5,7 +5,8 @@ const formPage = async () => ({ Component: (await import('../pages/MinistryFormP
 
 /**
  * The councils, associations and communities screens (features 40, 42, 43): one list, add and edit route per page; the pages read the kind from the path and
- * the edit routes take the id from `location.state`.
+ * the edit routes take the id from `location.state`. `/edit-my-ministry` is the edit form an office bearer opens from Groups (P64; the id and the API kind
+ * number in `location.state`).
  */
 export const ministryRoutes: RouteObject[] = [
   { path: 'councils', lazy: listPage },
@@ -17,4 +18,5 @@ export const ministryRoutes: RouteObject[] = [
   { path: 'communities', lazy: listPage },
   { path: 'add-community', lazy: formPage },
   { path: 'edit-community', lazy: formPage },
+  { path: 'edit-my-ministry', lazy: formPage },
 ]

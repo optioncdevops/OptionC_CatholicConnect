@@ -163,13 +163,16 @@ INSERT INTO Parish.Member (ParishId, FamilyId, UserId, Code, FirstName, LastName
  (@ParishId, @FamilyId, @BenUser, N'$tag-M2', N'Ben', N'Grp$tag', '1982-01-01', 0, 1, 2, N'5551110002', 1, 1);
 DECLARE @Anna int = (SELECT Id FROM Parish.Member WHERE Code = N'$tag-M1');
 UPDATE Parish.Family SET HeadMemberId = @Anna WHERE Id = @FamilyId;
-INSERT INTO Parish.Ministry (ParishId, Kind, Name, EstablishedOn, Description) VALUES (@ParishId, 2, N'Council $tag', '2010-01-01', N'Our council');
+INSERT INTO Parish.MinistryKey (Kind) VALUES (2);
 DECLARE @Council int = CAST(SCOPE_IDENTITY() AS int);
-INSERT INTO Parish.Ministry (ParishId, Kind, Name, EstablishedOn) VALUES (@ParishId, 1, N'Association $tag', '2010-01-01');
+INSERT INTO Parish.Council (Id, ParishId, Name, EstablishedOn, Description) VALUES (@Council, @ParishId, N'Council $tag', '2010-01-01', N'Our council');
+INSERT INTO Parish.MinistryKey (Kind) VALUES (1);
 DECLARE @Association int = CAST(SCOPE_IDENTITY() AS int);
-INSERT INTO Parish.MinistryMember (MinistryId, PersonType, MemberId, ManagementRoleId, DateFrom, Status) VALUES (@Council, 10, @Anna, 1, '2011-01-01', 1);
+INSERT INTO Parish.Association (Id, ParishId, Name, EstablishedOn) VALUES (@Association, @ParishId, N'Association $tag', '2010-01-01');
+INSERT INTO Parish.MinistryMemberKey (Kind) VALUES (2);
 DECLARE @AnnaRow int = CAST(SCOPE_IDENTITY() AS int);
-INSERT INTO Parish.MinistryMember (MinistryId, PersonType, MemberId, ManagementRoleId, DateFrom, Status) VALUES (@Association, 10, @Anna, 1, '2011-01-01', 2);
+INSERT INTO Parish.CouncilMember (Id, CouncilId, PersonType, MemberId, ManagementRoleId, DateFrom, Status) VALUES (@AnnaRow, @Council, 10, @Anna, 1, '2011-01-01', 1);
+INSERT INTO Parish.MinistryMemberKey (Kind) VALUES (1); INSERT INTO Parish.AssociationMember (Id, AssociationId, PersonType, MemberId, ManagementRoleId, DateFrom, Status) VALUES (SCOPE_IDENTITY(), @Association, 10, @Anna, 1, '2011-01-01', 2);
 INSERT INTO Parish.Activity (ParishId, ParentKind, ParentId, Title, StartsAt, SponsoredBy, Expenses) VALUES
  (@ParishId, 2, @Council, N'Retreat $tag', '2024-09-01 09:00:00', N'Parish', 125.50), (@ParishId, 2, @Council, N'Picnic $tag', '2024-10-01 09:00:00', NULL, NULL);
 INSERT INTO Parish.ActivityOrganizer (ActivityId, MinistryMemberId) SELECT Id, @AnnaRow FROM Parish.Activity WHERE ParentKind = 2 AND ParentId = @Council AND Title = N'Retreat $tag';
@@ -240,6 +243,30 @@ SELECT CONCAT(@Council, '|', @Association, '|', @Meeting);
     $f3 = Invoke-MyDownload $BaseUrl $association $meeting $attachment $tokens.anna
     Add-Case 'E7E-07' 'GetMyMinistryAttachment: Anna; Ben; Anna through the association' '200 application/pdf 1024 bytes; 404; 404' "$($f1.Status) $($f1.Type) $($f1.Bytes.Length) bytes; $($f2.Status); $($f3.Status)" ($f1.Status -eq 200 -and $f1.Type -eq 'application/pdf' -and $f1.Bytes.Length -eq 1024 -and $f2.Status -eq 404 -and $f3.Status -eq 404)
     #endregion
+
+    #region E7E-08 office bearers edit from Groups (P64)
+    $benMember = [int](Get-Scalar "SELECT CAST(Id AS varchar(12)) FROM Parish.Member WHERE Code = N'$tag-M2';")
+    $e0 = @((Invoke-Api $BaseUrl 'GET' 'MyMinistry' 'GetMyMinistries' $null $tokens.anna).Data)[0]
+    $e1 = Invoke-Api $BaseUrl 'GET' 'MyMinistry' 'GetMyMinistryForEdit' $null $tokens.anna "?id=$council"
+    $e2 = Invoke-Api $BaseUrl 'GET' 'MyMinistry' 'GetMyMinistryForEdit' $null $tokens.ben "?id=$council"
+    $e3 = Invoke-Api $BaseUrl 'GET' 'MyMinistry' 'GetMyMinistryForEdit' $null $tokens.anna "?id=$association"
+    $edit = @{ id = $council; name = "Council $tag"; establishedOn = '2010-01-01'; isActive = $true; description = 'Edited by the director' }
+    $e4 = Invoke-Api $BaseUrl 'PUT' 'MyMinistry' 'UpdateMyMinistry' $edit $tokens.anna
+    $e5 = Invoke-Api $BaseUrl 'PUT' 'Council' 'UpdateMinistry' $edit $tokens.anna
+    $e6 = Invoke-Api $BaseUrl 'GET' 'MyMinistry' 'GetMyMinistryOptions' $null $tokens.anna
+    $e7 = Invoke-Api $BaseUrl 'GET' 'MyMinistry' 'SearchMyMinistryPeople' $null $tokens.anna "?ministryId=$council&personType=10&search=Grp&pageNumber=1&pageSize=10"
+    $e8 = Invoke-Api $BaseUrl 'POST' 'MyMinistry' 'SaveMyMinistryMember' @{ ministryId = $council; personType = 10; personId = $benMember; managementRoleId = 8; dateFrom = '2012-01-01'; status = 1 } $tokens.anna
+    $benRow = [int]$e8.Data
+    $e9 = Invoke-Api $BaseUrl 'GET' 'MyMinistry' 'GetMyMinistryMembers' $null $tokens.anna "?ministryId=$council"
+    $e10 = @((Invoke-Api $BaseUrl 'GET' 'MyMinistry' 'GetMyMinistries' $null $tokens.ben).Data)[0]
+    $e11 = Invoke-Api $BaseUrl 'PUT' 'MyMinistry' 'UpdateMyMinistry' $edit $tokens.ben
+    $e12 = Invoke-Api $BaseUrl 'PUT' 'MyMinistry' 'UpdateMyMinistryMember' @{ id = $benRow; personType = 10; personId = $benMember; managementRoleId = 8; dateFrom = '2013-01-01'; status = 1 } $tokens.anna
+    $e13 = Invoke-Api $BaseUrl 'GET' 'MyMinistry' 'GetMyMinistryMember' $null $tokens.anna "?id=$benRow"
+    $e14 = Invoke-Api $BaseUrl 'DELETE' 'MyMinistry' 'DeleteMyMinistryMember' $null $tokens.ben "?id=$benRow"
+    $e15 = Invoke-Api $BaseUrl 'DELETE' 'MyMinistry' 'DeleteMyMinistryMember' $null $tokens.anna "?id=$benRow"
+    $e16 = (Invoke-Api $BaseUrl 'GET' 'MyMinistry' 'GetMyMinistry' $null $tokens.anna "?id=$council").Data
+    Add-Case 'E7E-08' 'P64: Anna (Director) sees Edit; reads the council for the form; Ben (no row) and Anna on the association (inactive row) are refused; Anna updates it from Groups but not through the Council page; the options; the person search; adds Ben as a Member; the members; Ben''s card (a Member is no office bearer) and his update refused; Anna updates and reads Ben''s row; Ben deletes it (refused), Anna deletes it; the detail after' "canEdit True; 200 Council $tag; 403 Only An Office Bearer Of This Ministry Can Change It From Groups.; 403; 200 Updated Successfully.; 403; 200 roles; 200 2+ people; 201; 2 members; canEdit False; 403; 200; 2013-01-01; 403; 200 Deleted Successfully.; Edited by the director, canEdit True, 1 member" "canEdit $($e0.canEdit); $($e1.Status) $($e1.Data.name); $($e2.Status) $($e2.Message); $($e3.Status); $($e4.Status) $($e4.Message); $($e5.Status); $($e6.Status) $(if (@($e6.Data.managementRoles).Count -gt 0) { 'roles' }); $($e7.Status) $($e7.Data.totalCount) people; $($e8.Status); $(@($e9.Data).Count) members; canEdit $($e10.canEdit); $($e11.Status); $($e12.Status); $(([string]$e13.Data.dateFrom).Substring(0, 10)); $($e14.Status); $($e15.Status) $($e15.Message); $($e16.description), canEdit $($e16.canEdit), $(@($e16.members).Count) member" ($e0.canEdit -eq $true -and $e1.Status -eq 200 -and $e1.Data.name -eq "Council $tag" -and $e2.Status -eq 403 -and $e2.Message -eq 'Only An Office Bearer Of This Ministry Can Change It From Groups.' -and $e3.Status -eq 403 -and $e4.Status -eq 200 -and $e4.Message -eq 'Updated Successfully.' -and $e5.Status -eq 403 -and $e6.Status -eq 200 -and @($e6.Data.managementRoles).Count -gt 0 -and $e7.Status -eq 200 -and $e7.Data.totalCount -ge 2 -and $e8.Status -eq 201 -and $benRow -gt 0 -and @($e9.Data).Count -eq 2 -and $e10.canEdit -eq $false -and $e11.Status -eq 403 -and $e12.Status -eq 200 -and ([string]$e13.Data.dateFrom).StartsWith('2013-01-01') -and $e14.Status -eq 403 -and $e15.Status -eq 200 -and $e15.Message -eq 'Deleted Successfully.' -and $e16.description -eq 'Edited by the director' -and $e16.canEdit -eq $true -and @($e16.members).Count -eq 1)
+    #endregion
 }
 finally
 {
@@ -248,7 +275,7 @@ finally
     if ($tokens.admin)
     {
         $pending = Invoke-Sql @"
-SELECT CONCAT(a.MeetingId, '|', a.Id) FROM Parish.MeetingAttachment AS a INNER JOIN Parish.Meeting AS m ON m.Id = a.MeetingId INNER JOIN Parish.Ministry AS g ON g.Id = m.MinistryId
+SELECT CONCAT(a.MeetingId, '|', a.Id) FROM Parish.MeetingAttachment AS a INNER JOIN Parish.Meeting AS m ON m.Id = a.MeetingId INNER JOIN Parish.vw_Ministry AS g ON g.Id = m.MinistryId
 INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId INNER JOIN dbo.Diocese AS d ON d.Id = p.DioceseId WHERE d.Code = N'$tag';
 "@
         foreach ($entry in @($pending | Where-Object { $_ -and $_.Trim() }))
@@ -260,14 +287,18 @@ INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId INNER JOIN dbo.Diocese AS d ON d
 
     $cleanup = @"
 DECLARE @DioceseId int = (SELECT Id FROM dbo.Diocese WHERE Code = N'$tag');
-DECLARE @Files int = (SELECT COUNT(*) FROM Parish.MeetingAttachment AS a INNER JOIN Parish.Meeting AS m ON m.Id = a.MeetingId INNER JOIN Parish.Ministry AS g ON g.Id = m.MinistryId INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId);
-DELETE a FROM Parish.MeetingAttachment AS a INNER JOIN Parish.Meeting AS m ON m.Id = a.MeetingId INNER JOIN Parish.Ministry AS g ON g.Id = m.MinistryId INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
-DELETE i FROM Parish.MeetingActionItem AS i INNER JOIN Parish.Meeting AS m ON m.Id = i.MeetingId INNER JOIN Parish.Ministry AS g ON g.Id = m.MinistryId INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
-DELETE m FROM Parish.Meeting AS m INNER JOIN Parish.Ministry AS g ON g.Id = m.MinistryId INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
+DECLARE @Files int = (SELECT COUNT(*) FROM Parish.MeetingAttachment AS a INNER JOIN Parish.Meeting AS m ON m.Id = a.MeetingId INNER JOIN Parish.vw_Ministry AS g ON g.Id = m.MinistryId INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId);
+DELETE a FROM Parish.MeetingAttachment AS a INNER JOIN Parish.Meeting AS m ON m.Id = a.MeetingId INNER JOIN Parish.vw_Ministry AS g ON g.Id = m.MinistryId INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
+DELETE i FROM Parish.MeetingActionItem AS i INNER JOIN Parish.Meeting AS m ON m.Id = i.MeetingId INNER JOIN Parish.vw_Ministry AS g ON g.Id = m.MinistryId INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
+DELETE m FROM Parish.Meeting AS m INNER JOIN Parish.vw_Ministry AS g ON g.Id = m.MinistryId INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE o FROM Parish.ActivityOrganizer AS o INNER JOIN Parish.Activity AS a ON a.Id = o.ActivityId INNER JOIN dbo.Parish AS p ON p.Id = a.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE a FROM Parish.Activity AS a INNER JOIN dbo.Parish AS p ON p.Id = a.ParishId WHERE p.DioceseId = @DioceseId;
-DELETE mm FROM Parish.MinistryMember AS mm INNER JOIN Parish.Ministry AS g ON g.Id = mm.MinistryId INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
-DELETE g FROM Parish.Ministry AS g INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
+DECLARE @GoneMinistries TABLE (Id int PRIMARY KEY); INSERT INTO @GoneMinistries SELECT g.Id FROM Parish.vw_Ministry AS g INNER JOIN dbo.Parish AS p ON p.Id = g.ParishId WHERE p.DioceseId = @DioceseId;
+DECLARE @GoneMembers TABLE (Id int PRIMARY KEY); INSERT INTO @GoneMembers SELECT mm.Id FROM Parish.vw_MinistryMember AS mm WHERE mm.MinistryId IN (SELECT Id FROM @GoneMinistries);
+DELETE FROM Parish.AssociationMember WHERE Id IN (SELECT Id FROM @GoneMembers); DELETE FROM Parish.CouncilMember WHERE Id IN (SELECT Id FROM @GoneMembers); DELETE FROM Parish.CommunityMember WHERE Id IN (SELECT Id FROM @GoneMembers);
+DELETE FROM Parish.MinistryMemberKey WHERE Id IN (SELECT Id FROM @GoneMembers);
+DELETE FROM Parish.Association WHERE Id IN (SELECT Id FROM @GoneMinistries); DELETE FROM Parish.Council WHERE Id IN (SELECT Id FROM @GoneMinistries); DELETE FROM Parish.Community WHERE Id IN (SELECT Id FROM @GoneMinistries);
+DELETE FROM Parish.MinistryKey WHERE Id IN (SELECT Id FROM @GoneMinistries);
 UPDATE f SET HeadMemberId = NULL FROM Parish.Family AS f INNER JOIN dbo.Parish AS p ON p.Id = f.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE m FROM Parish.Member AS m INNER JOIN dbo.Parish AS p ON p.Id = m.ParishId WHERE p.DioceseId = @DioceseId;
 DELETE f FROM Parish.Family AS f INNER JOIN dbo.Parish AS p ON p.Id = f.ParishId WHERE p.DioceseId = @DioceseId;
@@ -278,7 +309,7 @@ DELETE FROM dbo.Role WHERE ParishId IN (SELECT Id FROM dbo.Parish WHERE DioceseI
 DELETE FROM dbo.Parish WHERE DioceseId = @DioceseId;
 DELETE FROM dbo.Diocese WHERE Id = @DioceseId;
 SELECT CONCAT(@Files, '|', (SELECT COUNT(*) FROM dbo.Diocese WHERE Code = N'$tag') + (SELECT COUNT(*) FROM dbo.Parish WHERE Code LIKE N'$tag%') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE N'$tag.%$domain')
-     + (SELECT COUNT(*) FROM Parish.Meeting WHERE Name LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.Ministry WHERE Name LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.Member WHERE Code LIKE N'$tag%'));
+     + (SELECT COUNT(*) FROM Parish.Meeting WHERE Name LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.vw_Ministry WHERE Name LIKE N'%$tag') + (SELECT COUNT(*) FROM Parish.Member WHERE Code LIKE N'$tag%'));
 "@
     $left = (Get-Scalar $cleanup).Split('|')
     Add-Case 'E7E-99' 'Cleanup: the attachment removed through the API (its file deleted), then the test diocese, parishes, rights, family, members, ministries, activities, meeting and accounts' "files removed by the API ($($files.Count)); 0 attachment rows left before the row cleanup; 0 rows left" "removed $(@($files | Where-Object { $_ -eq 200 }).Count) of $($files.Count); $($left[0]) attachment rows; $($left[1]) rows left" ($left[0] -eq '0' -and $left[1] -eq '0' -and @($files | Where-Object { $_ -ne 200 }).Count -eq 0)

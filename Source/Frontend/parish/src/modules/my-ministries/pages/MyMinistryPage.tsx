@@ -1,11 +1,11 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Pencil } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
+import { Fact, Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Card, Icon, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useMyMinistry } from '../hooks/useMyMinistries'
-import { myMinistryKind, myMinistryStateFrom } from '../utils/myMinistryUtils'
+import { editTarget, myMinistryKind, myMinistryStateFrom } from '../utils/myMinistryUtils'
 import { MyMinistryActivitiesTable, MyMinistryMeetingsTable, MyMinistryMembersTable } from './partials/MyMinistryTables'
 
 /** The read-only detail of one of the user's ministries (`/ministry-group`, the ministry in `location.state`; legacy `View-Ministries-Group-Details`). */
@@ -37,7 +37,14 @@ function MyMinistryDetail({ ministryId }: { ministryId: number }) {
       <PageHeader
         id="txtPageTitle"
         title={pageTitle}
-        actions={<Button id="btnBackToGroups" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/ministry-groups') }}>Back</Button>}
+        actions={
+          <Row gap={2}>
+            <Button id="btnBackToGroups" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/ministry-groups') }}>Back</Button>
+            <Show when={data.canEdit && data.isActive}>
+              <Button id="btnEditGroup" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(editTarget(data, false).path, { state: editTarget(data, false).state }) }}>Edit</Button>
+            </Show>
+          </Row>
+        }
       />
       <Card title="About" actions={<Badge tone={data.isActive ? 'success' : 'danger'} dot>{data.isActive ? 'Active' : 'Inactive'}</Badge>}>
         <Grid cols={3}>

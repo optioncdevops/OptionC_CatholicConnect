@@ -57,7 +57,32 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IMyMinistryRepository, MyMinistryRepository>();
             services.AddScoped<IDailyReadingRepository, DailyReadingRepository>();
             services.AddScoped<ISongRepository, SongRepository>();
+            services.AddScoped<IMassScheduleRepository, MassScheduleRepository>();
+            services.AddScoped<ILiturgyCalendarRepository, LiturgyCalendarRepository>();
             services.AddScoped<ISacramentMemberRepository, SacramentMemberRepository>();
+            services.AddScoped<IWorshipSettingRepository, WorshipSettingRepository>();
+            services.AddScoped<IWorshipServiceRepository, WorshipServiceRepository>();
+            services.AddScoped<IWorshipServiceItemRepository, WorshipServiceItemRepository>();
+            services.AddScoped<IRehearsalRepository, RehearsalRepository>();
+            services.AddScoped<IWorshipTeamRepository, WorshipTeamRepository>();
+            services.AddScoped<IWorshipRoleRepository, WorshipRoleRepository>();
+            services.AddScoped<IPastorMessageRepository, PastorMessageRepository>();
+            services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
+            services.AddScoped<INewsletterRepository, NewsletterRepository>();
+            services.AddScoped<IConnectCardRepository, ConnectCardRepository>();
+            services.AddScoped<IPostRepository, PostRepository>();
+            services.AddScoped<IPostInteractionRepository, PostInteractionRepository>();
+            services.AddScoped<ISurveyRepository, SurveyRepository>();
+            services.AddScoped<ISurveyResponseRepository, SurveyResponseRepository>();
+            services.AddScoped<IAuditReportRepository, AuditReportRepository>();
+            services.AddScoped<IDashboardRepository, DashboardRepository>();
+            services.AddScoped<IReportRepository, ReportRepository>();
+            services.AddScoped<IMemberReportRepository, MemberReportRepository>();
+            services.AddScoped<IDirectoryReportRepository, DirectoryReportRepository>();
+            services.AddScoped<IParishReportRepository, ParishReportRepository>();
+            services.AddScoped<ISacramentReportRepository, SacramentReportRepository>();
+            services.AddScoped<IMailingLabelRepository, MailingLabelRepository>();
+            services.AddScoped<ICustomReportRepository, CustomReportRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -98,7 +123,32 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IMyMinistryService, MyMinistryService>();
             services.AddScoped<IDailyReadingService, DailyReadingService>();
             services.AddScoped<ISongService, SongService>();
+            services.AddScoped<IMassScheduleService, MassScheduleService>();
+            services.AddScoped<ILiturgyCalendarService, LiturgyCalendarService>();
             services.AddScoped<ISacramentMemberService, SacramentMemberService>();
+            services.AddScoped<IWorshipSettingService, WorshipSettingService>();
+            services.AddScoped<IWorshipServiceService, WorshipServiceService>();
+            services.AddScoped<IWorshipTemplateService, WorshipTemplateService>();
+            services.AddScoped<IWorshipServiceItemService, WorshipServiceItemService>();
+            services.AddScoped<IRehearsalService, RehearsalService>();
+            services.AddScoped<IWorshipTeamService, WorshipTeamService>();
+            services.AddScoped<IWorshipRoleService, WorshipRoleService>();
+            services.AddScoped<IPastorMessageService, PastorMessageService>();
+            services.AddScoped<IAnnouncementService, AnnouncementService>();
+            services.AddScoped<INewsletterService, NewsletterService>();
+            services.AddScoped<IConnectCardService, ConnectCardService>();
+            services.AddScoped<IPostService, PostService>();
+            services.AddScoped<IPostInteractionService, PostInteractionService>();
+            services.AddScoped<ISurveyService, SurveyService>();
+            services.AddScoped<ISurveyResponseService, SurveyResponseService>();
+            services.AddScoped<IAuditReportService, AuditReportService>();
+            services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IMemberReportService, MemberReportService>();
+            services.AddScoped<IDirectoryReportService, DirectoryReportService>();
+            services.AddScoped<IParishReportService, ParishReportService>();
+            services.AddScoped<ISacramentReportService, SacramentReportService>();
+            services.AddScoped<IMailingLabelService, MailingLabelService>();
+            services.AddScoped<ICustomReportService, CustomReportService>();
 
             // Security: the Parish service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

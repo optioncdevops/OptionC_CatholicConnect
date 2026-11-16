@@ -13,13 +13,24 @@ import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateMinistry, useMinistry, useUpdateMinistry } from '../hooks/useMinistries'
 import type { MinistryFormValues, MinistryKind } from '../types/Ministry.types'
-import { MINISTRY_KINDS, emptyMinistry, ministryIdFromState, ministryKindFromPath, toMinistryFormValues, toMinistryInput, toMinistryUpdateInput } from '../utils/ministryUtils'
+import {
+  GROUPS_EDIT_PATH, GROUPS_PATH, MINISTRY_KINDS, emptyMinistry, groupsEditFromState, ministryIdFromState, ministryKindFromPath, toMinistryFormValues, toMinistryInput,
+  toMinistryUpdateInput,
+} from '../utils/ministryUtils'
 import { MINISTRY_FIELD_LIMITS, ministrySchema } from '../validators/Ministry.validator'
 import { MinistryMembersCard } from './partials/MinistryMembersCard'
 
-/** Add (`/add-council`, ...) and edit (`/edit-council`, ..., the id in `location.state`) one ministry of the page's kind. */
+/**
+ * Add (`/add-council`, ...) and edit (`/edit-council`, ..., the id in `location.state`) one ministry of the page's kind; `/edit-my-ministry` is the edit an
+ * office bearer opens from Groups (P64: the id and the API kind number in `location.state`; the API checks the office bearer).
+ */
 export default function MinistryFormPage() {
   const { pathname, state } = useLocation()
+  if (pathname === GROUPS_EDIT_PATH) {
+    const target = groupsEditFromState(state)
+    if (!target) return <Navigate to={GROUPS_PATH} replace />
+    return <MinistryForm key={`groups-${String(target.id)}`} kind={target.kind} id={target.id} viaGroups />
+  }
   const kind = ministryKindFromPath(pathname)
   const isEdit = pathname === MINISTRY_KINDS[kind].editPath
   const id = isEdit ? ministryIdFromState(state) : undefined
@@ -30,17 +41,19 @@ export default function MinistryFormPage() {
 /**
  * The ministry form (legacy "Add/Edit Council", "... Group And Association", "... Community"): the name, the establishment date, the status and the vision,
  * mission and description, saved as one JSON body; on an edit the Members card holds the members, each saved on its own and read only while the stored
- * ministry is inactive (the server refuses the change too). Cancel and a saved form return to the list.
+ * ministry is inactive (the server refuses the change too). Cancel and a saved form return to the list. From Groups (`viaGroups`) an office bearer edits
+ * through the Groups actions without the page right (the API checks the office bearer) and returns to Groups.
  */
-function MinistryForm({ kind, id }: { kind: MinistryKind; id: number | undefined }) {
+function MinistryForm({ kind, id, viaGroups = false }: { kind: MinistryKind; id: number | undefined; viaGroups?: boolean }) {
   //#region Hooks
   const navigate = useNavigate()
   const config = MINISTRY_KINDS[kind]
   const isEdit = id !== undefined
   const access = useFeatureAccess(config.listPath)
-  const existing = useMinistry(kind, id)
+  const existing = useMinistry(kind, id, viaGroups)
   const create = useCreateMinistry(kind)
-  const update = useUpdateMinistry(kind)
+  const update = useUpdateMinistry(kind, viaGroups)
+  const canWrite = viaGroups || access.canWrite
   //#endregion
 
   //#region States
@@ -58,7 +71,7 @@ function MinistryForm({ kind, id }: { kind: MinistryKind; id: number | undefined
 
   //#region Functions
   const today = todayIsoDate()
-  const goToList = () => { void navigate(config.listPath) }
+  const goToList = () => { void navigate(viaGroups ? GROUPS_PATH : config.listPath) }
   //#endregion
 
   //#region Handlers
@@ -105,7 +118,7 @@ function MinistryForm({ kind, id }: { kind: MinistryKind; id: number | undefined
 
         <FormActions>
           <Button startIcon={<Icon as={X} />} id={`btnCancel${config.idPart}`} variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
-          <Show when={access.canWrite}>
+          <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id={`btnSave${config.idPart}`} type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
         </FormActions>
@@ -120,7 +133,8 @@ function MinistryForm({ kind, id }: { kind: MinistryKind; id: number | undefined
             kind={kind}
             ministryId={id ?? 0}
             establishedOn={isoDatePart(existing.data?.establishedOn)}
-            canWrite={access.canWrite && existing.data?.isActive === true}
+            canWrite={canWrite && existing.data?.isActive === true}
+            viaGroups={viaGroups}
             pageTitle={config.formTitle}
           />
         </FormSection>

@@ -22,7 +22,7 @@ namespace CatholicConnect.Parish.Application.Contracts.Registration
         /// <summary>
         /// Saves a public member registration.
         /// </summary>
-        /// <param name="input">The key and the person.</param>
+        /// <param name="input">The key, the person and the person's address.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> SubmitMemberAsync(PublicMemberRegistrationDTO input);
     }

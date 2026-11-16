@@ -19,14 +19,16 @@ export interface MinistryMembersCardProps {
   establishedOn: string
   /** The role may write and the stored ministry is active. */
   canWrite: boolean
+  /** True when an office bearer edits from Groups (P64): the Groups actions are called. */
+  viaGroups?: boolean
   pageTitle: string
 }
 
 /** The Members card of the ministry form (edit only): the members, the active first, with the add and edit dialog and the removal. */
-export function MinistryMembersCard({ kind, ministryId, establishedOn, canWrite, pageTitle }: MinistryMembersCardProps) {
+export function MinistryMembersCard({ kind, ministryId, establishedOn, canWrite, viaGroups = false, pageTitle }: MinistryMembersCardProps) {
   //#region Hooks
-  const members = useMinistryMembers(kind, ministryId)
-  const remove = useDeleteMinistryMember(kind)
+  const members = useMinistryMembers(kind, ministryId, viaGroups)
+  const remove = useDeleteMinistryMember(kind, viaGroups)
   //#endregion
 
   //#region States
@@ -87,7 +89,7 @@ export function MinistryMembersCard({ kind, ministryId, establishedOn, canWrite,
         }
       />
       <Show when={dialogOpen}>
-        <MinistryMemberDialog kind={kind} ministryId={ministryId} establishedOn={establishedOn} open={dialogOpen} editId={editId} pageTitle={pageTitle} onClose={() => { setDialogOpen(false); setEditId(undefined) }} />
+        <MinistryMemberDialog kind={kind} ministryId={ministryId} establishedOn={establishedOn} open={dialogOpen} editId={editId} viaGroups={viaGroups} pageTitle={pageTitle} onClose={() => { setDialogOpen(false); setEditId(undefined) }} />
       </Show>
       <ConfirmDialog
         id="dlgDeleteMember"

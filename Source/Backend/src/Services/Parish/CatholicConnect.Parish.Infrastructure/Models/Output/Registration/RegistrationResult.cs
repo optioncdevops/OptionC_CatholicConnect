@@ -41,7 +41,8 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
     }
 
     /// <summary>
-    /// The public registration page in one call (Parish.usp_Registration_Manage ActionId 6): the parish card and the lists of the form.
+    /// The public registration page in one call (Parish.usp_Registration_Manage ActionId 6): the parish card and the lists of the forms (the study levels, programs
+    /// and occupations are the parish's own, for the member form).
     /// </summary>
     public class RegistrationFormResult
     {
@@ -65,6 +66,15 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
 
         /// <summary>Gets or sets the relationship types.</summary>
         public List<LookupResult> RelationshipTypes { get; set; } = [];
+
+        /// <summary>Gets or sets the study levels of the parish (the member form).</summary>
+        public List<LookupResult> StudyLevels { get; set; } = [];
+
+        /// <summary>Gets or sets the programs of the parish with their study level (the member form).</summary>
+        public List<ProgramOptionResult> Programs { get; set; } = [];
+
+        /// <summary>Gets or sets the occupations of the parish (the member form).</summary>
+        public List<LookupResult> Occupations { get; set; } = [];
     }
 
     /// <summary>
@@ -128,7 +138,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
     /// </summary>
     public class RegistrationResult: RegistrationBaseResult
     {
-        /// <summary>Gets or sets the first line of the physical address, or null (a member registration).</summary>
+        /// <summary>Gets or sets the first line of the physical address, or null (a member registration sent before the member address existed).</summary>
         public string? AddressLine1 { get; set; }
 
         /// <summary>Gets or sets the second line of the physical address, or null.</summary>
@@ -233,6 +243,18 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
         /// <summary>Gets or sets the marital status (1 Single, 2 Married), or null.</summary>
         public byte? MaritalStatus { get; set; }
 
+        /// <summary>Gets or sets the study level name, or null (a family registration, or none given).</summary>
+        public string? StudyLevelName { get; set; }
+
+        /// <summary>Gets or sets the program name, or null.</summary>
+        public string? ProgramName { get; set; }
+
+        /// <summary>Gets or sets the occupation name, or null.</summary>
+        public string? OccupationName { get; set; }
+
+        /// <summary>Gets or sets the annual income, or null.</summary>
+        public decimal? AnnualIncome { get; set; }
+
         /// <summary>Gets or sets the member created by the approval, or null.</summary>
         public int? MemberId { get; set; }
 
@@ -287,7 +309,7 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
     /// </summary>
     public class RegistrationSaveResult
     {
-        /// <summary>Gets or sets the result: the new registration id after a submission, the family id after an approval, 1 after a rejection, or a RegistrationSaveStatus.</summary>
+        /// <summary>Gets or sets the result: the new registration id after a submission, the family id (joined or made) after an approval, 1 after a rejection, or a RegistrationSaveStatus.</summary>
         public int Result { get; set; }
     }
 
@@ -305,7 +327,16 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.Registration
         /// <summary>A live family or a waiting registration has the e-mail.</summary>
         EmailExists = -97,
 
-        /// <summary>A lookup value (prefix, ethnicity, relationship, blood group, country) is not valid.</summary>
+        /// <summary>
+        /// A member registration without an address (sent before the member address existed) is approved without a family, so a one-person family cannot be made:
+        /// choose a family.
+        /// </summary>
+        AddressMissing = -16,
+
+        /// <summary>
+        /// A lookup value (prefix, ethnicity, relationship, blood group, country, or the parish's study level, program of that study level and occupation) is not
+        /// valid, or the annual income is negative.
+        /// </summary>
         LookupInvalid = -15,
 
         /// <summary>A generated member code is already used.</summary>

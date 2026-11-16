@@ -100,6 +100,14 @@ namespace CatholicConnect.Parish.API.Tests.Controllers
             return Record(nameof(GetRequestsAsync), query);
         }
 
+        /// <summary>Records GetMyRequestsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMyRequestsAsync(SacramentRequestQueryDTO query)
+        {
+            return Record(nameof(GetMyRequestsAsync), query);
+        }
+
         /// <summary>Records AddRequestAsync and its register.</summary>
         /// <param name="kind">The register.</param>
         /// <param name="input">The argument.</param>

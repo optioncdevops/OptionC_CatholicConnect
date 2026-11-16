@@ -1,8 +1,9 @@
 namespace CatholicConnect.Parish.API.Tests.Validators.MyMinistry
 {
     /// <summary>
-    /// Tests for <see cref="MyMinistryQueryDTOValidator"/>: a query of a ministry passes, a non-positive ministry gives the catalog message, and the shared paging,
-    /// search and sort rules included from PagedQueryDTOValidator give their shared messages.
+    /// Tests for <see cref="MyMinistryQueryDTOValidator"/> and <see cref="MyMinistryPeopleQueryDTOValidator"/>: a query of a ministry passes, a non-positive
+    /// ministry gives the catalog message, the shared paging, search and sort rules included from PagedQueryDTOValidator give their shared messages, and the
+    /// person picker query of Groups also keeps the kind-of-person rule of PersonSearchQueryDTOValidator.
     /// </summary>
     public class MyMinistryValidatorTests
     {
@@ -77,6 +78,54 @@ namespace CatholicConnect.Parish.API.Tests.Validators.MyMinistry
         public void Query_SharedRules_RunWithTheMinistry()
         {
             Assert.Equal([ValidationMessages.PageNumberInvalid, ValidationMessages.PageSizeInvalid, ParishMessages.MyMinistryInvalid], Messages(new MyMinistryQueryDTO { Id = 0, PageNumber = 0, PageSize = 0 }));
+        }
+
+        /// <summary>The messages of the person picker query validator.</summary>
+        /// <param name="input">The query.</param>
+        /// <returns>The messages in order.</returns>
+        private static string[] PeopleMessages(MyMinistryPeopleQueryDTO input)
+        {
+            return [.. new MyMinistryPeopleQueryDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+        }
+
+        /// <summary>A person picker query of a ministry with a known kind of person is valid, with the defaults or every value set.</summary>
+        [Fact]
+        public void PeopleQuery_AMinistryAndAKnownPersonType_IsValid()
+        {
+            Assert.Empty(PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = InstitutionPersonType.Member }));
+            Assert.Empty(PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = InstitutionPersonType.ReligiousWoman, Search = "Sm", PageNumber = 2, PageSize = 25 }));
+        }
+
+        /// <summary>A non-positive ministry gives the ministry message.</summary>
+        /// <param name="ministryId">The ministry.</param>
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void PeopleQuery_ANonPositiveMinistry_GivesTheMinistryMessage(int ministryId)
+        {
+            Assert.Equal([ParishMessages.MyMinistryInvalid], PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = ministryId, PersonType = InstitutionPersonType.Member }));
+        }
+
+        /// <summary>An unknown kind of person gives the included person type message.</summary>
+        [Fact]
+        public void PeopleQuery_AnUnknownPersonType_GivesThePersonTypeMessage()
+        {
+            Assert.Equal([ParishMessages.PersonTypeInvalid], PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = 1 }));
+        }
+
+        /// <summary>The included paging and search rules give their shared messages.</summary>
+        [Fact]
+        public void PeopleQuery_PagingAndSearchOutOfBounds_AreRefused()
+        {
+            Assert.Equal([ValidationMessages.PageSizeInvalid], PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = InstitutionPersonType.Member, PageSize = Constant.Paging.MaxPageSize + 1 }));
+            Assert.Equal([ValidationMessages.SearchTooLong], PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 4, PersonType = InstitutionPersonType.Member, Search = new string('a', Constant.Paging.MaxSearchLength + 1) }));
+        }
+
+        /// <summary>The included rules run with the ministry rule.</summary>
+        [Fact]
+        public void PeopleQuery_IncludedRules_RunWithTheMinistry()
+        {
+            Assert.Equal([ValidationMessages.PageNumberInvalid, ParishMessages.PersonTypeInvalid, ParishMessages.MyMinistryInvalid], PeopleMessages(new MyMinistryPeopleQueryDTO { MinistryId = 0, PersonType = 1, PageNumber = 0 }));
         }
     }
 }

@@ -23,7 +23,7 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Registration
         /// <summary>
         /// Saves a public member registration.
         /// </summary>
-        /// <param name="input">The key and the person.</param>
+        /// <param name="input">The key, the person and the person's address.</param>
         /// <returns>The outcome.</returns>
         Task<RegistrationSaveResult> SubmitMemberAsync(PublicMemberRegistrationDTO input);
 
@@ -57,8 +57,8 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Registration
         /// <summary>
         /// Approves a waiting registration of the parish.
         /// </summary>
-        /// <param name="input">The registration and the family of a member.</param>
-        /// <returns>The outcome (the family id when done).</returns>
+        /// <param name="input">The registration and the family of a member (none makes a one-person family).</param>
+        /// <returns>The outcome (the family id, joined or made, when done).</returns>
         Task<RegistrationSaveResult> ApproveAsync(RegistrationApproveDTO input);
 
         /// <summary>

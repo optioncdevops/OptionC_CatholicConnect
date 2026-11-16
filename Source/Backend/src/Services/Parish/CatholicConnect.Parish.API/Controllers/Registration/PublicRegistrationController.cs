@@ -78,12 +78,13 @@ namespace CatholicConnect.Parish.API.Controllers.Registration
         /// <remarks>
         /// Purpose: The member form of the public registration page.
         /// Request Flow: Client API POST -> PublicRegistrationController.RegisterMember() -> IPublicRegistrationService.SubmitMemberAsync() -> Database.
-        /// Validation Details: PublicMemberRegistrationDTOValidator runs before the action.
+        /// Validation Details: PublicMemberRegistrationDTOValidator runs before the action (the profile, the e-mail, the person's address, the study level, program,
+        /// occupation and annual income).
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IPublicRegistrationService.SubmitMemberAsync().
         /// Response Details: Standard ResultArgs with status 201, or 400, 404, 409, 422, 429, 500.
         /// </remarks>
-        /// <param name="input">The key and the person.</param>
+        /// <param name="input">The key, the person and the person's address.</param>
         /// <returns>The outcome.</returns>
         /// <response code="201">The registration was sent.</response>
         /// <response code="400">The body is invalid.</response>
