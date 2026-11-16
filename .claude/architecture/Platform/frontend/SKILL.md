@@ -125,7 +125,7 @@ Pages in `src/modules` compose components only: no `className`/`style`, no raw H
 
 ## Environments and commands
 
-Vite mode = environment (`.env.development`, `.env.staging`, `.env.pilot` (the `parish` app only so far), `.env.live`; public values only; `APP_ENVIRONMENTS` in `config/env.ts` = Development, Staging, Pilot, Live). `VITE_DATA_SOURCE` defaults to `api` (changed from `mock` on 2026-11-16); `mock` must be set explicitly for the prototype sign-in. Dev ports 5181 to 5186 (see "One app per API"); install dependencies in each app (`npm install`). `npm run dev | build | check | test | lint`. `check` = tsc + eslint + vitest + build.
+Vite mode = environment (`.env.development`, `.env.staging`, `.env.pilot` (the `parish` and `parish-acutis` apps so far, `npm run dev:pilot` / `build:pilot`), `.env.live`; public values only; `APP_ENVIRONMENTS` in `config/env.ts` = Development, Staging, Pilot, Live). `VITE_DATA_SOURCE` defaults to `api` (changed from `mock` on 2026-11-16); `mock` must be set explicitly for the prototype sign-in. Dev ports 5181 to 5186 (see "One app per API"); install dependencies in each app (`npm install`). `npm run dev | build | check | test | lint`. `check` = tsc + eslint + vitest + build.
 
 ## Open items
 

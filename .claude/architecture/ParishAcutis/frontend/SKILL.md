@@ -61,6 +61,7 @@ Checked: `npm run check` (typecheck, ESLint with zero warnings, the shared tests
 cd Source/Frontend/parish-acutis
 npm install
 npm run dev      # http://localhost:5181 (set VITE_DATA_SOURCE=api in .env.development.local: the feature services call the API only; run the API with the https profile behind the gateway)
+npm run dev:pilot   # the pilot environment (.env.pilot: VITE_API_BASE_URL of the pilot API); npm run build:pilot builds it
 npm run check    # typecheck + lint + tests + build, zero warnings
 ```
 
