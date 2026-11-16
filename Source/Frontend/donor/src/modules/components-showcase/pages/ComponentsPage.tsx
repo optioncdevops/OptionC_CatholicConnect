@@ -4,11 +4,13 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import {
-  Checkbox, CheckboxGroup, DateRangeField, FileUpload, MultiSelect, NativeSelect, RadioGroup, SegmentedControl, Select, Switch, TagInput, TextField, TextareaField, type DateRange,
+  Checkbox, CheckboxGroup, DateRangeField, FileUpload, MultiSelect, NativeSelect, RadioGroup, RichTextEditor, SegmentedControl, Select, Switch, TagInput, TextField, TextareaField,
+  type DateRange,
 } from '@app/components/form'
 import { Divider, Fact, Grid, PageHeader, Row, Stack, Text } from '@app/components/layout'
 import {
-  Alert, Avatar, Badge, type BadgeTone, Button, Card, ConfirmDialog, EmptyState, Icon, IconButton, MenuDropdown, Modal, ProgressBar, Skeleton, Spinner, Stepper, Tabs, Tooltip, type TabItem,
+  Alert, Avatar, Badge, type BadgeTone, Button, Card, ConfirmDialog, EmptyState, Icon, IconButton, LabelSheet, MenuDropdown, Modal, PrintableDocument, PrintableTable, ProgressBar, RichTextView, Skeleton, Spinner, Stepper,
+  Tabs, Tooltip, type TabItem,
 } from '@app/components/ui'
 import { useDisclosure } from '@app/hooks/useDisclosure'
 import { DEMO_ROWS, LANGUAGES, type DemoRow, type DemoStatus } from '@mocks/showcase'
@@ -86,6 +88,43 @@ function BasicsTab() {
           <EmptyState title="No Donations Yet" description="Donations appear here once the first gift is recorded." action={<Button size="sm">Record A Donation</Button>} />
         </Stack>
       </Card>
+      <Card title="Printable Document" description="A certificate or letter: only the sheet is printed, in black on white.">
+        <PrintableDocument
+          id="docSample"
+          printButtonId="btnPrintSample"
+          title="Certificate Of Membership"
+          letterhead={['Saint Example Parish', '1 Church Street, Springfield']}
+          intro="This is to certify that the person named below is registered in this parish."
+          fields={[{ label: 'Name', value: 'Jane Example' }, { label: 'Registered On', value: '01 Jan 2020' }, { label: 'Family', value: 'Example' }, { label: 'Id', value: 'M-1' }]}
+          issued="Issued On 12 Nov 2026"
+          signatures={[{ label: 'Parish Priest' }, { label: 'Parish Seal' }]}
+        />
+      </Card>
+      <Card title="Printable Table" description="A report: the letterhead, the title, the filters, the rows and the printed-on line; only the sheet is printed.">
+        <PrintableTable
+          id="docSampleReport"
+          printButtonId="btnPrintSampleReport"
+          title="Sample Report"
+          letterhead={['Saint Example Parish', '1 Church Street, Springfield']}
+          subtitle={['Date From 01/11/2026 To 30/11/2026']}
+          columns={[{ key: 'name', header: 'Name', cell: (row: { id: string; name: string; total: string }) => row.name }, { key: 'total', header: 'Total', align: 'end', cell: (row) => row.total }]}
+          rows={[{ id: 'a', name: 'Example Family', total: '4' }, { id: 'b', name: 'Sample Family', total: '2' }]}
+          getRowKey={(row) => row.id}
+          footer="Printed On 15 Nov 2026 10:30 By Jane Example"
+        />
+      </Card>
+      <Card title="Label Sheet" description="Address labels on Avery 5160 sheets (30 labels of 2.625 x 1 in per Letter page); only the sheets are printed.">
+        <LabelSheet
+          id="docSampleLabels"
+          printButtonId="btnPrintSampleLabels"
+          title="Sample Labels"
+          labels={[
+            { key: 'a', lines: ['To the Example Family', '1 Church Street', 'Springfield, Illinois 62701'] },
+            { key: 'b', lines: ['Jane Example', '2 Church Street', 'Springfield, Illinois 62701'] },
+            { key: 'c', lines: ['Sample'] },
+          ]}
+        />
+      </Card>
     </Stack>
   )
 }
@@ -101,6 +140,7 @@ function FormsTab() {
   const [range, setRange] = useState<DateRange>({ from: '', to: '' })
   const [files, setFiles] = useState<File[]>([])
   const [bio, setBio] = useState('')
+  const [richText, setRichText] = useState('<p>Welcome to the <strong>parish</strong>. Mass is at <em>nine</em>.</p>')
 
   return (
     <Stack gap={6}>
@@ -136,6 +176,12 @@ function FormsTab() {
           <DateRangeField label="Mass Schedule Period" value={range} onChange={setRange} />
           <TextareaField label="Bio" value={bio} onChange={(e) => { setBio(e.target.value) }} maxLength={200} showCount />
           <FileUpload label="Attachments" multiple value={files} onChange={setFiles} onReject={(m) => { notify.error('Components', m) }} />
+        </Grid>
+      </Card>
+      <Card title="Rich Text">
+        <Grid cols={2}>
+          <RichTextEditor label="Announcement" placeholder="Enter announcement" value={richText} onChange={setRichText} />
+          <RichTextView value={richText} />
         </Grid>
       </Card>
     </Stack>

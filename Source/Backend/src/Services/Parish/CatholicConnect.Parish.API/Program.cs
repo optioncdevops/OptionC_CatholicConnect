@@ -15,6 +15,7 @@ var app = builder.Build();
 var swaggerGenOptions = app.Services.GetRequiredService<IOptions<SwaggerGenOptions>>().Value;
 app.UseCustomMiddlewareSetup();
 app.UseCommonAppSetup(SwaggerModuleDoc.Parish, swaggerGenOptions);
+app.UseRateLimiter();
 app.MapControllers();
 app.MapApiHomeSetup(SwaggerModuleDoc.Parish, swaggerGenOptions);
 

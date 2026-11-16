@@ -1,0 +1,5 @@
+export { funeralRoutes } from './routes'
+export * from './types/Funeral.types'
+export * from './services/funeralService'
+export * from './utils/funeralUtils'
+export * from './validators/Funeral.validator'

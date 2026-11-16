@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from 'react'
+import { Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router-dom'
 import { Church, ChevronDown, LogOut, Menu, Moon, Repeat, Sun, UserRound, X } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
@@ -98,8 +98,13 @@ function SideNav({ place, onNavigate }: { place: string; onNavigate?: () => void
   )
 }
 
-/** App shell: fixed sidebar on a large screen, slide-over menu on a phone, top bar with theme switch, role switch and user menu. */
-export function AppLayout() {
+export interface AppLayoutProps {
+  /** Controls of the app shown in the top bar before the theme switch (the router passes them; the Parish app passes its notification bell). */
+  headerActions?: ReactNode
+}
+
+/** App shell: fixed sidebar on a large screen, slide-over menu on a phone, top bar with the app's own controls, theme switch, role switch and user menu. */
+export function AppLayout({ headerActions }: AppLayoutProps) {
   const mobile = useDisclosure()
   const navigate = useNavigate()
   const navigation = useNavigation()
@@ -157,6 +162,7 @@ export function AppLayout() {
           </span>
         </div>
         <div className="ml-auto flex items-center gap-2">
+          {headerActions}
           <IconButton id="ibtnToggleTheme" label={mode === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} />
           <MenuDropdown
             id="menuAccount"

@@ -297,6 +297,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Users are attached to the mission parish.</summary>
         public const string MissionParishInUse = "This Mission Parish Has Users And Cannot Be Deleted.";
 
+        /// <summary>Live families point at the mission parish.</summary>
+        public const string MissionParishHasFamilies = "This Mission Parish Has Families And Cannot Be Deleted.";
+
         /// <summary>The family name of the family form is empty.</summary>
         public const string FamilyNameRequired = "Family Name Is Required.";
 
@@ -423,6 +426,33 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A member was restored from the archive.</summary>
         public const string RestoredSuccessfully = "Restored Successfully.";
 
+        /// <summary>A staff save is refused: the staff code is used by another staff member of the parish.</summary>
+        public const string StaffCodeExists = "A Staff Member With This Id Already Exists.";
+
+        /// <summary>A staff save is refused: the parish types its ids and none was given.</summary>
+        public const string StaffCodeRequired = "Staff Id Is Required.";
+
+        /// <summary>The staff code of the add form is longer than the column.</summary>
+        public const string StaffCodeTooLong = "Staff Id Must Be 20 Characters Or Fewer.";
+
+        /// <summary>A staff save is refused: a role is not one the signed-in user may give (decision P24).</summary>
+        public const string StaffRoleNotAllowed = "One Or More Of The Selected Roles Cannot Be Given.";
+
+        /// <summary>A staff change is refused: the signed-in user's own roles or status cannot change, and the own account cannot be deleted or archived.</summary>
+        public const string StaffOwnAccount = "You Cannot Change The Roles Or Status Of Your Own Account, Or Delete Or Archive It.";
+
+        /// <summary>A staff change is refused: an Admin account is changed by a user who is not Admin.</summary>
+        public const string StaffAdminProtected = "Only An Administrator Can Change An Administrator Account.";
+
+        /// <summary>The primary role of the staff form is empty.</summary>
+        public const string PrimaryRoleRequired = "Primary Role Is Required.";
+
+        /// <summary>The staff form lists too many roles.</summary>
+        public const string StaffTooManyRoles = "Select At Most 20 Roles.";
+
+        /// <summary>A staff note is refused: the staff member is not one of the parish.</summary>
+        public const string StaffInvalid = "The Selected Staff Member Is Not Valid.";
+
         /// <summary>A name in the sacrament details is longer than the column.</summary>
         public const string SacramentNameTooLong = "A Name In The Sacrament Details Must Be 50 Characters Or Fewer.";
 
@@ -479,6 +509,1419 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The same note already exists on the same date.</summary>
         public const string NoteDuplicate = "The Same Note Already Exists On This Date.";
+
+        /// <summary>The institution code is empty.</summary>
+        public const string InstitutionCodeRequired = "Institution Id Is Required.";
+
+        /// <summary>The institution code is longer than its column.</summary>
+        public const string InstitutionCodeTooLong = "Institution Id Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The institution name is empty.</summary>
+        public const string InstitutionNameRequired = "Institution Name Is Required.";
+
+        /// <summary>The institution name is longer than its column.</summary>
+        public const string InstitutionNameTooLong = "Institution Name Must Be 200 Characters Or Fewer.";
+
+        /// <summary>The motto is longer than its column.</summary>
+        public const string MottoTooLong = "Motto Must Be 200 Characters Or Fewer.";
+
+        /// <summary>The vision is longer than its column.</summary>
+        public const string VisionTooLong = "Vision Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The mission is longer than its column.</summary>
+        public const string MissionTooLong = "Mission Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The additional notes are longer than the validator allows.</summary>
+        public const string InstitutionNotesTooLong = "Additional Notes Must Be 4000 Characters Or Fewer.";
+
+        /// <summary>The institution code is used by another live institution of the parish.</summary>
+        public const string InstitutionCodeExists = "An Institution With This Id Already Exists.";
+
+        /// <summary>The institution e-mail is used by another live institution of the parish.</summary>
+        public const string InstitutionEmailExists = "An Institution With This Email Already Exists.";
+
+        /// <summary>The institution identifier is missing or not of the parish.</summary>
+        public const string InstitutionInvalid = "The Selected Institution Is Not Valid.";
+
+        /// <summary>The office bearer identifier is missing.</summary>
+        public const string InstitutionMemberInvalid = "The Selected Office Bearer Is Not Valid.";
+
+        /// <summary>The member type is not one of pastor, religious man, religious woman or member.</summary>
+        public const string PersonTypeInvalid = "The Selected Member Type Is Not Valid.";
+
+        /// <summary>No person was chosen.</summary>
+        public const string PersonRequired = "Member Is Required.";
+
+        /// <summary>The person is not of the member type in the parish (a pastor: in the diocese).</summary>
+        public const string InstitutionPersonInvalid = "The Selected Member Is Not Valid For The Member Type.";
+
+        /// <summary>No office was chosen.</summary>
+        public const string ManagementRoleRequired = "Role Is Required.";
+
+        /// <summary>The office is not an active management role.</summary>
+        public const string ManagementRoleInvalid = "The Selected Role Is Not Valid.";
+
+        /// <summary>Date From is empty.</summary>
+        public const string DateFromRequired = "Date From Is Required.";
+
+        /// <summary>Date From is in the future.</summary>
+        public const string DateFromInFuture = "Date From Cannot Be In The Future.";
+
+        /// <summary>Date To is in the future.</summary>
+        public const string DateToInFuture = "Date To Cannot Be In The Future.";
+
+        /// <summary>Date To is before Date From.</summary>
+        public const string DateToBeforeDateFrom = "Date To Cannot Be Before Date From.";
+
+        /// <summary>Date From is before the establishment date of the institution.</summary>
+        public const string DateFromBeforeEstablishment = "Date From Cannot Be Before The Establishment Date Of The Institution.";
+
+        /// <summary>The person already holds this office in the institution (the legacy text).</summary>
+        public const string InstitutionRoleTaken = "Member Already Assigned To This Role.";
+
+        /// <summary>An import upload without a file.</summary>
+        public const string ImportFileRequired = "An Excel File Is Required.";
+
+        /// <summary>An import upload above ImportLimits.FileMaxBytes.</summary>
+        public const string ImportFileTooLarge = "The File Must Be 5 MB Or Smaller.";
+
+        /// <summary>An import upload that is not an .xlsx workbook by its extension or its signature.</summary>
+        public const string ImportFileInvalidType = "The File Must Be An Excel Workbook (.xlsx).";
+
+        /// <summary>An import upload whose file name is longer than ImportLimits.FileNameMaxLength.</summary>
+        public const string ImportFileNameTooLong = "The File Name Must Be 255 Characters Or Fewer.";
+
+        /// <summary>An import upload that cannot be opened as a workbook.</summary>
+        public const string ImportFileUnreadable = "The File Is Not A Valid Excel Workbook.";
+
+        /// <summary>An import upload with a sheet of the template missing or its headers changed.</summary>
+        public const string ImportTemplateMismatch = "The File Does Not Match The Template. Download The Template And Fill It In.";
+
+        /// <summary>An import upload without a filled row.</summary>
+        public const string ImportNoRows = "The File Has No Rows To Import.";
+
+        /// <summary>A staff upload above ImportLimits.StaffMaxRows.</summary>
+        public const string ImportTooManyStaffRows = "An Upload Can Have At Most 1,000 Staff Rows.";
+
+        /// <summary>A families upload above ImportLimits.FamilyMaxRows.</summary>
+        public const string ImportTooManyFamilyRows = "An Upload Can Have At Most 2,000 Families.";
+
+        /// <summary>A families upload above ImportLimits.MemberMaxRows.</summary>
+        public const string ImportTooManyMemberRows = "An Upload Can Have At Most 10,000 Members.";
+
+        /// <summary>An upload staged and checked.</summary>
+        public const string ImportUploaded = "Uploaded Successfully.";
+
+        /// <summary>The rows without an error of an upload saved.</summary>
+        public const string ImportConfirmed = "Imported Successfully.";
+
+        /// <summary>A confirm of a batch that is no longer the pending upload.</summary>
+        public const string ImportNotPending = "This Upload Was Replaced Or Removed. Review The Latest Upload.";
+
+        /// <summary>A confirm of an upload in which every row has an error.</summary>
+        public const string ImportNothingValid = "Every Row Has An Error. Correct The File And Upload It Again.";
+
+        /// <summary>A confirm without a valid upload identifier.</summary>
+        public const string ImportBatchInvalid = "The Upload Is Not Valid.";
+
+        /// <summary>An import row whose prefix is not in the list.</summary>
+        public const string ImportPrefixUnknown = "Prefix Is Not In The List.";
+
+        /// <summary>An import row whose gender is empty or not Male or Female.</summary>
+        public const string ImportGenderInvalid = "Gender Must Be Male Or Female.";
+
+        /// <summary>An import row whose date of birth is not a yyyy-MM-dd date.</summary>
+        public const string ImportDateOfBirthInvalid = "Date Of Birth Must Be A Date In The Format YYYY-MM-DD.";
+
+        /// <summary>An import row whose blood group is not in the list.</summary>
+        public const string ImportBloodGroupUnknown = "Blood Group Is Not In The List.";
+
+        /// <summary>An import row whose ethnicity is not in the list.</summary>
+        public const string ImportEthnicityUnknown = "Ethnicity Is Not In The List.";
+
+        /// <summary>An import row whose relationship is not in the list.</summary>
+        public const string ImportRelationshipUnknown = "Relationship Is Not In The List.";
+
+        /// <summary>An import row whose marital status is not Single or Married.</summary>
+        public const string ImportMaritalStatusInvalid = "Marital Status Must Be Single Or Married.";
+
+        /// <summary>A member row whose head, Hispanic or sign-in access flag is not Yes or No.</summary>
+        public const string ImportYesNoInvalid = "Head Of The Family, Hispanic And Sign-In Access Must Be Yes Or No.";
+
+        /// <summary>A staff row without a sign-in e-mail.</summary>
+        public const string ImportLoginEmailRequired = "Sign-In Email Is Required.";
+
+        /// <summary>A family or member row without a family ref.</summary>
+        public const string ImportFamilyRefRequired = "Family Ref Is Required.";
+
+        /// <summary>A family row whose family ref is longer than 50 characters.</summary>
+        public const string ImportFamilyRefTooLong = "Family Ref Must Be 50 Characters Or Fewer.";
+
+        /// <summary>A family row whose family ref is on another family row of the file.</summary>
+        public const string ImportFamilyRefRepeated = "Another Family Row Has The Same Family Ref.";
+
+        /// <summary>A member row whose family ref no family row has.</summary>
+        public const string ImportFamilyRefUnknown = "No Family Row Has This Family Ref.";
+
+        /// <summary>A family row with a member row in error (a family is imported whole or not at all).</summary>
+        public const string ImportMemberHasError = "A Member Of This Family Has An Error.";
+
+        /// <summary>A member row of a family that is not imported.</summary>
+        public const string ImportFamilyHasError = "The Family Or Another Member Of It Has An Error.";
+
+        /// <summary>The parish types its codes and no baptism id was given.</summary>
+        public const string BaptismCodeRequired = "Baptism Id Is Required.";
+
+        /// <summary>The baptism id is longer than its column.</summary>
+        public const string BaptismCodeTooLong = "Baptism Id Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The baptism id is used by a live entry of the parish.</summary>
+        public const string BaptismCodeExists = "A Baptism With This Id Already Exists.";
+
+        /// <summary>The member already has a live baptism entry.</summary>
+        public const string BaptismMemberTaken = "This Member Already Has A Baptism Entry.";
+
+        /// <summary>The baptism identifier is missing.</summary>
+        public const string BaptismInvalid = "The Selected Baptism Is Not Valid.";
+
+        /// <summary>The Christian name is empty.</summary>
+        public const string BaptismNameRequired = "Baptism Name Is Required.";
+
+        /// <summary>The Christian name is longer than its column.</summary>
+        public const string BaptismNameTooLong = "Baptism Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The baptism date is empty.</summary>
+        public const string BaptismDateRequired = "Date Of Baptism Is Required.";
+
+        /// <summary>The baptism date is after today.</summary>
+        public const string BaptismDateInFuture = "Date Of Baptism Cannot Be In The Future.";
+
+        /// <summary>The baptism date is before the date of birth.</summary>
+        public const string BaptismBeforeBirth = "Date Of Baptism Cannot Be Before The Date Of Birth.";
+
+        /// <summary>The father's name is empty.</summary>
+        public const string FatherNameRequired = "Father Name Is Required.";
+
+        /// <summary>The mother's name is empty.</summary>
+        public const string MotherNameRequired = "Mother Name Is Required.";
+
+        /// <summary>Neither a godfather nor a godmother was given.</summary>
+        public const string GodparentRequired = "God Father Name Or God Mother Name Is Required.";
+
+        /// <summary>A parent, godparent or minister name of a register entry is longer than its column.</summary>
+        public const string SacramentPersonNameTooLong = "A Parent, Godparent Or Minister Name Must Be 150 Characters Or Fewer.";
+
+        /// <summary>The place of birth is longer than its column.</summary>
+        public const string PlaceOfBirthTooLong = "Place Of Birth Must Be 150 Characters Or Fewer.";
+
+        /// <summary>The place of the sacrament is empty.</summary>
+        public const string SacramentPlaceRequired = "Place Is Required.";
+
+        /// <summary>The place of the sacrament is longer than its column.</summary>
+        public const string RegisterPlaceTooLong = "Place Must Be 150 Characters Or Fewer.";
+
+        /// <summary>The minister's name is empty.</summary>
+        public const string MinisterNameRequired = "Minister Name Is Required.";
+
+        /// <summary>A register book number, page or entry number is longer than its column.</summary>
+        public const string RegisterBookTooLong = "Book, Page And Entry Numbers Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The notations are longer than their column.</summary>
+        public const string NotationsTooLong = "Notations Must Be 1000 Characters Or Fewer.";
+
+        /// <summary>The remarks are longer than their column.</summary>
+        public const string RemarksTooLong = "Remarks Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The member of a eucharist, confirmation or matrimony entry has no baptism (neither a live entry nor a baptism date on the sacrament summary).</summary>
+        public const string BaptismRequired = "This Member Has No Baptism Entry Or Baptism Date.";
+
+        /// <summary>The baptism's member has a live later sacrament entry: the baptism cannot be deleted or moved to another person.</summary>
+        public const string BaptismInUse = "This Baptism Cannot Be Deleted Or Moved While The Member Has A Later Sacrament Entry.";
+
+        /// <summary>The parish types its codes and no eucharist id was given.</summary>
+        public const string EucharistCodeRequired = "Eucharist Id Is Required.";
+
+        /// <summary>The eucharist id is longer than its column.</summary>
+        public const string EucharistCodeTooLong = "Eucharist Id Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The eucharist id is used by a live entry of the parish.</summary>
+        public const string EucharistCodeExists = "A Holy Eucharist Entry With This Id Already Exists.";
+
+        /// <summary>The member already has a live holy eucharist entry.</summary>
+        public const string EucharistMemberTaken = "This Member Already Has A Holy Eucharist Entry.";
+
+        /// <summary>The holy eucharist identifier is missing.</summary>
+        public const string EucharistInvalid = "The Selected Holy Eucharist Entry Is Not Valid.";
+
+        /// <summary>The date of the first holy eucharist is empty.</summary>
+        public const string EucharistDateRequired = "Date Of Holy Eucharist Is Required.";
+
+        /// <summary>The date of the first holy eucharist is after today.</summary>
+        public const string EucharistDateInFuture = "Date Of Holy Eucharist Cannot Be In The Future.";
+
+        /// <summary>The date of the first reconciliation is after the date of the holy eucharist.</summary>
+        public const string ReconciliationAfterEucharist = "Date Of Reconciliation Cannot Be After The Date Of Holy Eucharist.";
+
+        /// <summary>The parish types its codes and no confirmation id was given.</summary>
+        public const string ConfirmationCodeRequired = "Confirmation Id Is Required.";
+
+        /// <summary>The confirmation id is longer than its column.</summary>
+        public const string ConfirmationCodeTooLong = "Confirmation Id Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The confirmation id is used by a live entry of the parish.</summary>
+        public const string ConfirmationCodeExists = "A Confirmation With This Id Already Exists.";
+
+        /// <summary>The member already has a live confirmation entry.</summary>
+        public const string ConfirmationMemberTaken = "This Member Already Has A Confirmation Entry.";
+
+        /// <summary>The confirmation identifier is missing.</summary>
+        public const string ConfirmationInvalid = "The Selected Confirmation Is Not Valid.";
+
+        /// <summary>The date of the confirmation is empty.</summary>
+        public const string ConfirmationDateRequired = "Date Of Confirmation Is Required.";
+
+        /// <summary>The date of the confirmation is after today.</summary>
+        public const string ConfirmationDateInFuture = "Date Of Confirmation Cannot Be In The Future.";
+
+        /// <summary>The confirmation name is longer than its column.</summary>
+        public const string ConfirmationNameTooLong = "Confirmation Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The sponsor's name is longer than its column.</summary>
+        public const string SponsorNameTooLong = "Sponsor Name Must Be 150 Characters Or Fewer.";
+
+        /// <summary>The parish types its codes and no matrimony id was given.</summary>
+        public const string MatrimonyCodeRequired = "Matrimony Id Is Required.";
+
+        /// <summary>The typed matrimony id is longer than its column.</summary>
+        public const string MatrimonyCodeTooLong = "Matrimony Id Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The matrimony id is used by a live entry of the parish.</summary>
+        public const string MatrimonyCodeExists = "A Matrimony Entry With This Id Already Exists.";
+
+        /// <summary>The groom or the bride already has a live matrimony entry with the same marriage date.</summary>
+        public const string MatrimonyMemberTaken = "The Groom Or The Bride Already Has A Matrimony Entry On This Date.";
+
+        /// <summary>The matrimony identifier is not valid.</summary>
+        public const string MatrimonyInvalid = "The Selected Matrimony Entry Is Not Valid.";
+
+        /// <summary>The same member was chosen as the groom and the bride.</summary>
+        public const string MatrimonySameMember = "The Groom And The Bride Cannot Be The Same Member.";
+
+        /// <summary>A spouse linked to a member has no baptism (neither a live entry nor a baptism date on the sacrament summary).</summary>
+        public const string SpouseBaptismRequired = "The Groom Or The Bride Has No Baptism Entry Or Baptism Date.";
+
+        /// <summary>The date of the marriage is missing.</summary>
+        public const string MarriageDateRequired = "Date Of Marriage Is Required.";
+
+        /// <summary>The date of the marriage is after today.</summary>
+        public const string MarriageDateInFuture = "Date Of Marriage Cannot Be In The Future.";
+
+        /// <summary>The groom's first name is missing.</summary>
+        public const string GroomFirstNameRequired = "Groom First Name Is Required.";
+
+        /// <summary>The groom's last name is missing.</summary>
+        public const string GroomLastNameRequired = "Groom Last Name Is Required.";
+
+        /// <summary>The bride's first name is missing.</summary>
+        public const string BrideFirstNameRequired = "Bride First Name Is Required.";
+
+        /// <summary>The bride's last name is missing.</summary>
+        public const string BrideLastNameRequired = "Bride Last Name Is Required.";
+
+        /// <summary>A spouse's date of birth is not before the date of the marriage.</summary>
+        public const string SpouseBirthAfterMarriage = "A Date Of Birth Must Be Before The Date Of Marriage.";
+
+        /// <summary>The first witness's name is missing.</summary>
+        public const string FirstWitnessRequired = "Witness 1 Is Required.";
+
+        /// <summary>The second witness's name is missing.</summary>
+        public const string SecondWitnessRequired = "Witness 2 Is Required.";
+
+        /// <summary>The parish types its codes and no anointing id was given.</summary>
+        public const string AnointingCodeRequired = "Anointing Id Is Required.";
+
+        /// <summary>The typed anointing id is longer than its column.</summary>
+        public const string AnointingCodeTooLong = "Anointing Id Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The anointing id is used by a live entry of the parish.</summary>
+        public const string AnointingCodeExists = "An Anointing Of The Sick Entry With This Id Already Exists.";
+
+        /// <summary>The member already has a live anointing entry on the date.</summary>
+        public const string AnointingMemberTaken = "This Member Already Has An Anointing Of The Sick Entry On This Date.";
+
+        /// <summary>The anointing identifier is not valid.</summary>
+        public const string AnointingInvalid = "The Selected Anointing Of The Sick Entry Is Not Valid.";
+
+        /// <summary>The date of the anointing is missing.</summary>
+        public const string AnointingDateRequired = "Date Of Anointing Is Required.";
+
+        /// <summary>The date of the anointing is after today.</summary>
+        public const string AnointingDateInFuture = "Date Of Anointing Cannot Be In The Future.";
+
+        /// <summary>The date of the Mass is after today.</summary>
+        public const string MassDateInFuture = "Date Of The Mass Cannot Be In The Future.";
+
+        /// <summary>The parish or hospital is longer than its column.</summary>
+        public const string AnointingLocationTooLong = "Parish Or Hospital Must Be 150 Characters Or Fewer.";
+
+        /// <summary>The parish types its codes and no funeral id was given.</summary>
+        public const string FuneralCodeRequired = "Funeral Id Is Required.";
+
+        /// <summary>The typed funeral id is longer than its column.</summary>
+        public const string FuneralCodeTooLong = "Funeral Id Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The funeral id is used by a live entry of the parish.</summary>
+        public const string FuneralCodeExists = "A Funeral Entry With This Id Already Exists.";
+
+        /// <summary>The member already has a live funeral entry.</summary>
+        public const string FuneralMemberTaken = "This Member Already Has A Funeral Entry.";
+
+        /// <summary>The funeral identifier is not valid.</summary>
+        public const string FuneralInvalid = "The Selected Funeral Entry Is Not Valid.";
+
+        /// <summary>The date of death is missing.</summary>
+        public const string DeathDateRequired = "Date Of Death Is Required.";
+
+        /// <summary>The date of death is after today.</summary>
+        public const string DeathDateInFuture = "Date Of Death Cannot Be In The Future.";
+
+        /// <summary>The place of death is missing.</summary>
+        public const string PlaceOfDeathRequired = "Place Of Death Is Required.";
+
+        /// <summary>The date of burial is missing.</summary>
+        public const string BurialDateRequired = "Date Of Burial Is Required.";
+
+        /// <summary>The date of burial is after today.</summary>
+        public const string BurialDateInFuture = "Date Of Burial Cannot Be In The Future.";
+
+        /// <summary>The date of burial is before the date of death.</summary>
+        public const string BurialBeforeDeath = "Date Of Burial Cannot Be Before The Date Of Death.";
+
+        /// <summary>The place of death, cause of death, spouse or burial place is longer than its column.</summary>
+        public const string FuneralTextTooLong = "Place, Cause, Spouse And Burial Place Must Be 150 Characters Or Fewer.";
+
+        /// <summary>A register upload has more rows than the limit.</summary>
+        public const string ImportTooManySacramentRows = "An Upload Can Have At Most 2,000 Rows.";
+
+        /// <summary>The member id of an import row is not a live member of the parish.</summary>
+        public const string ImportMemberCodeUnknown = "No Live Member Of The Parish Has This Member Id.";
+
+        /// <summary>The bride's member id of a matrimony import row is not a live member of the parish.</summary>
+        public const string ImportBrideMemberCodeUnknown = "No Live Member Of The Parish Has The Bride Member Id.";
+
+        /// <summary>The member of an import row already has an entry of the register, or is on another row of the file.</summary>
+        public const string ImportMemberTaken = "The Member Already Has An Entry Of This Register, Or Appears On Another Row Of The File.";
+
+        /// <summary>The date of the sacrament of an import row is not a date.</summary>
+        public const string ImportSacramentDateInvalid = "The Date Of The Sacrament Must Be A Date In The Format YYYY-MM-DD.";
+
+        /// <summary>The date of reconciliation of an eucharist import row is not a date, or is after the eucharist.</summary>
+        public const string ImportReconciliationDateInvalid = "Date Of Reconciliation Must Be A Date In The Format YYYY-MM-DD, Not After The Date Of Holy Eucharist.";
+
+        /// <summary>The father or the mother of a baptism import row is missing.</summary>
+        public const string ImportParentsRequired = "Father Name And Mother Name Are Required.";
+
+        /// <summary>A value of an import row is longer than its column.</summary>
+        public const string ImportTextTooLong = "A Value Is Longer Than Its Column Allows.";
+
+        /// <summary>A witness of a matrimony import row is missing.</summary>
+        public const string ImportWitnessRequired = "Witness 1 And Witness 2 Are Required.";
+
+        /// <summary>The bride's first or last name of a matrimony import row is missing.</summary>
+        public const string ImportBrideNameRequired = "Bride First Name And Last Name Are Required.";
+
+        /// <summary>The notification identifier is not valid.</summary>
+        public const string NotificationInvalid = "The Selected Notification Is Not Valid.";
+
+        /// <summary>A register request was saved.</summary>
+        public const string SacramentRequestSent = "Request Sent Successfully.";
+
+        /// <summary>A register request was approved.</summary>
+        public const string SacramentRequestApproved = "Request Approved Successfully.";
+
+        /// <summary>A register request was rejected.</summary>
+        public const string SacramentRequestRejected = "Request Rejected Successfully.";
+
+        /// <summary>An open request exists for the entry.</summary>
+        public const string SacramentRequestOpen = "A Request For This Entry Is Already Open.";
+
+        /// <summary>The request was already approved or rejected.</summary>
+        public const string SacramentRequestDecided = "This Request Was Already Approved Or Rejected.";
+
+        /// <summary>The request identifier is not valid.</summary>
+        public const string SacramentRequestInvalid = "The Selected Request Is Not Valid.";
+
+        /// <summary>The entry identifier of a request is not valid.</summary>
+        public const string SacramentRequestEntryInvalid = "The Selected Entry Is Not Valid.";
+
+        /// <summary>What a request asks for is not a certificate or a correction.</summary>
+        public const string RequestForInvalid = "Request For Must Be Certificate Or Correction.";
+
+        /// <summary>The reason of a request is missing.</summary>
+        public const string RequestReasonRequired = "Request Reason Is Required.";
+
+        /// <summary>The reason of a request is longer than its column.</summary>
+        public const string RequestReasonTooLong = "Request Reason Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The reason of a rejection is missing.</summary>
+        public const string RejectionReasonRequired = "A Reason For The Rejection Is Required.";
+
+        /// <summary>The note of a decision is longer than its column.</summary>
+        public const string DecisionNoteTooLong = "The Note Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The register filter is not 1 to 5.</summary>
+        public const string RequestKindInvalid = "The Register Is Not Valid.";
+
+        /// <summary>The status filter is not 1 to 3.</summary>
+        public const string RequestStatusInvalid = "The Status Is Not Valid.";
+
+        /// <summary>A public registration was saved.</summary>
+        public const string RegistrationSubmitted = "Registration Sent Successfully. The Parish Will Contact You.";
+
+        /// <summary>The registration key is missing or unknown.</summary>
+        public const string RegistrationLinkInvalid = "This Registration Link Is Not Valid.";
+
+        /// <summary>The parish's registration switch is off.</summary>
+        public const string RegistrationClosed = "Online Registration Is Closed For This Parish.";
+
+        /// <summary>A live family or a waiting registration has the e-mail.</summary>
+        public const string RegistrationEmailExists = "A Family Or A Waiting Registration With This Email Already Exists.";
+
+        /// <summary>The e-mail of a member registration is missing.</summary>
+        public const string RegistrationEmailRequired = "Email Is Required.";
+
+        /// <summary>A registration was approved.</summary>
+        public const string RegistrationApproved = "Registration Approved Successfully.";
+
+        /// <summary>A registration was rejected.</summary>
+        public const string RegistrationRejected = "Registration Rejected Successfully.";
+
+        /// <summary>The registration was already approved or rejected.</summary>
+        public const string RegistrationDecided = "This Registration Was Already Approved Or Rejected.";
+
+        /// <summary>The registration identifier is not valid.</summary>
+        public const string RegistrationInvalid = "The Selected Registration Is Not Valid.";
+
+        /// <summary>The generated family or member id of an approval is already used by a typed one.</summary>
+        public const string RegistrationCodeTaken = "The Next Generated Id Is Already Used. Approve Again To Use The Following Id.";
+
+        /// <summary>The reason of a rejection is longer than its column.</summary>
+        public const string RegistrationReasonTooLong = "The Reason Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The kind filter is not 1 or 2.</summary>
+        public const string RegistrationKindInvalid = "The Registration Type Is Not Valid.";
+
+        /// <summary>A member registration sent without an address is approved without a family (a one-person family cannot be made).</summary>
+        public const string RegistrationAddressMissing = "This Registration Has No Address. Choose A Family For The Member.";
+
+        /// <summary>The public page was asked too often from one address.</summary>
+        public const string TooManyRequests = "Too Many Requests. Try Again In A Minute.";
+
+        /// <summary>The name of a ministry is missing.</summary>
+        public const string MinistryNameRequired = "Name Is Required.";
+
+        /// <summary>The name of a ministry is longer than its column.</summary>
+        public const string MinistryNameTooLong = "Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The description of a ministry is longer than its column.</summary>
+        public const string DescriptionTooLong = "Description Must Be 500 Characters Or Fewer.";
+
+        /// <summary>A council of the parish has the name.</summary>
+        public const string CouncilNameExists = "Council Name Already Exists.";
+
+        /// <summary>An association of the parish has the name.</summary>
+        public const string AssociationNameExists = "Association Name Already Exists.";
+
+        /// <summary>A community of the parish has the name.</summary>
+        public const string CommunityNameExists = "Community Name Already Exists.";
+
+        /// <summary>The ministry identifier is not valid.</summary>
+        public const string MinistryInvalid = "The Selected Ministry Is Not Valid.";
+
+        /// <summary>The member row identifier is not valid.</summary>
+        public const string MinistryMemberInvalid = "The Selected Ministry Member Is Not Valid.";
+
+        /// <summary>The members of an inactive ministry are read only.</summary>
+        public const string MinistryInactive = "This Ministry Is Inactive, So Its Members Cannot Be Changed.";
+
+        /// <summary>The date of joining is missing.</summary>
+        public const string JoiningDateRequired = "Date Of Joining Is Required.";
+
+        /// <summary>The date of joining is in the future.</summary>
+        public const string JoiningDateInFuture = "Date Of Joining Cannot Be In The Future.";
+
+        /// <summary>The date of joining is before the establishment date of the ministry.</summary>
+        public const string JoiningBeforeEstablishment = "Date Of Joining Cannot Be Before The Establishment Date.";
+
+        /// <summary>The exit date is in the future.</summary>
+        public const string ExitDateInFuture = "Date Of Exit Cannot Be In The Future.";
+
+        /// <summary>The exit date is before the date of joining.</summary>
+        public const string ExitBeforeJoining = "Date Of Exit Cannot Be Before The Date Of Joining.";
+
+        /// <summary>The Exit status needs the exit date.</summary>
+        public const string ExitDateRequired = "Date Of Exit Is Required When The Status Is Exit.";
+
+        /// <summary>An exit date is given with another status.</summary>
+        public const string ExitDateNotAllowed = "Date Of Exit Is Allowed Only When The Status Is Exit.";
+
+        /// <summary>The name of a base community is missing.</summary>
+        public const string BaseCommunityNameRequired = "Name Is Required.";
+
+        /// <summary>The name of a base community is longer than its column.</summary>
+        public const string BaseCommunityNameTooLong = "Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>A base community of the parish has the name.</summary>
+        public const string BaseCommunityNameExists = "Base Community Name Already Exists.";
+
+        /// <summary>The area covered is missing.</summary>
+        public const string AreaCoveredRequired = "Area Covered Is Required.";
+
+        /// <summary>The area covered is longer than its column.</summary>
+        public const string AreaCoveredTooLong = "Area Covered Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The president is not the head of a family of the base community.</summary>
+        public const string BaseCommunityPresidentInvalid = "The President Must Be The Head Of A Family Of This Base Community.";
+
+        /// <summary>A base community still has families.</summary>
+        public const string BaseCommunityHasFamilies = "This Base Community Cannot Be Deleted While Families Belong To It.";
+
+        /// <summary>The base community identifier is not valid, or the community cannot be chosen.</summary>
+        public const string BaseCommunityInvalid = "The Selected Base Community Is Not Valid.";
+
+        /// <summary>The name of a program is missing.</summary>
+        public const string ProgramNameRequired = "Name Is Required.";
+
+        /// <summary>The name of a program is longer than its column.</summary>
+        public const string ProgramNameTooLong = "Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>A program of the parish has the name.</summary>
+        public const string ProgramNameExists = "Program Name Already Exists.";
+
+        /// <summary>The program identifier is not valid.</summary>
+        public const string ProgramInvalid = "The Selected Program Is Not Valid.";
+
+        /// <summary>The title of an activity is missing.</summary>
+        public const string ActivityTitleRequired = "Title Is Required.";
+
+        /// <summary>The title of an activity is longer than its column.</summary>
+        public const string ActivityTitleTooLong = "Title Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The date and start time of an activity are missing.</summary>
+        public const string ActivityStartRequired = "Date And Start Time Is Required.";
+
+        /// <summary>The scope or objective is longer than its column.</summary>
+        public const string ActivityScopeTooLong = "Scope Or Objective Must Be 2000 Characters Or Fewer.";
+
+        /// <summary>The sponsor is longer than its column.</summary>
+        public const string ActivitySponsorTooLong = "Sponsored By Must Be 50 Characters Or Fewer.";
+
+        /// <summary>A number of participants is out of range.</summary>
+        public const string ActivityParticipantsInvalid = "Participants Must Be A Number From 0 To 9999.";
+
+        /// <summary>The expenses are out of range.</summary>
+        public const string ActivityExpensesInvalid = "Expenses Must Be An Amount From 0 With At Most 14 Digits And 2 Decimals.";
+
+        /// <summary>The results are longer than their column.</summary>
+        public const string ActivityResultsTooLong = "Results Achieved Must Be 2000 Characters Or Fewer.";
+
+        /// <summary>No organiser was chosen.</summary>
+        public const string ActivityOrganizerRequired = "Headed By Is Required.";
+
+        /// <summary>Too many organisers were chosen.</summary>
+        public const string ActivityOrganizersTooMany = "At Most 50 Organizers Can Be Chosen.";
+
+        /// <summary>An organiser id is not valid or does not belong to the parent.</summary>
+        public const string ActivityOrganizerInvalid = "A Selected Organizer Does Not Belong To This Activity.";
+
+        /// <summary>The parent has an activity with the title on that day.</summary>
+        public const string ActivityExists = "An Activity With This Title Already Exists On This Day.";
+
+        /// <summary>The parent is inactive, so its activities are read only.</summary>
+        public const string ActivityParentInactive = "This Group Is Inactive, So Its Activities Cannot Be Changed.";
+
+        /// <summary>The activity starts before the parent's establishment date.</summary>
+        public const string ActivityBeforeEstablishment = "The Activity Cannot Start Before The Establishment Date.";
+
+        /// <summary>The parent identifier of an activity is not valid.</summary>
+        public const string ActivityParentInvalid = "The Selected Group Is Not Valid.";
+
+        /// <summary>The activity identifier is not valid.</summary>
+        public const string ActivityInvalid = "The Selected Activity Is Not Valid.";
+
+        /// <summary>The calendar range is missing, reversed or too long.</summary>
+        public const string ActivityCalendarRangeInvalid = "Choose A Date Range Of At Most 62 Days.";
+
+        /// <summary>The meeting name is missing.</summary>
+        public const string MeetingNameRequired = "Meeting Name Is Required.";
+
+        /// <summary>The meeting name is longer than its column.</summary>
+        public const string MeetingNameTooLong = "Meeting Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The venue is longer than its column.</summary>
+        public const string MeetingVenueTooLong = "Venue Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The number of attendees is missing.</summary>
+        public const string MeetingAttendeesRequired = "Attendees Is Required.";
+
+        /// <summary>The number of attendees is out of range.</summary>
+        public const string MeetingAttendeesInvalid = "Attendees Must Be A Number From 0 To 9999.";
+
+        /// <summary>The start of a meeting is missing.</summary>
+        public const string MeetingStartRequired = "Start Date And Time Is Required.";
+
+        /// <summary>The end of a meeting is missing.</summary>
+        public const string MeetingEndRequired = "End Date And Time Is Required.";
+
+        /// <summary>The end of a meeting is before its start.</summary>
+        public const string MeetingEndBeforeStart = "End Date And Time Cannot Be Before The Start Date And Time.";
+
+        /// <summary>The agenda is too long.</summary>
+        public const string MeetingAgendaTooLong = "Agenda Must Be 20000 Characters Or Fewer.";
+
+        /// <summary>The proceedings are too long.</summary>
+        public const string MeetingProceedingsTooLong = "Proceedings Must Be 20000 Characters Or Fewer.";
+
+        /// <summary>The remarks are too long.</summary>
+        public const string MeetingRemarksTooLong = "Remarks Must Be 20000 Characters Or Fewer.";
+
+        /// <summary>A meeting has too many action items.</summary>
+        public const string MeetingActionItemsTooMany = "At Most 50 Action Items Can Be Added.";
+
+        /// <summary>An action item has no text.</summary>
+        public const string MeetingActionItemRequired = "Action Item Is Required.";
+
+        /// <summary>An action item is longer than its column.</summary>
+        public const string MeetingActionItemTooLong = "Action Item Must Be 100 Characters Or Fewer.";
+
+        /// <summary>An action item has no responsible person.</summary>
+        public const string MeetingResponsibleRequired = "Responsible Person Is Required.";
+
+        /// <summary>An action item has no deadline.</summary>
+        public const string MeetingDeadlineRequired = "Deadline Is Required.";
+
+        /// <summary>A responsible person is not an active member of the ministry.</summary>
+        public const string MeetingResponsibleInvalid = "A Responsible Person Is Not An Active Member Of This Group.";
+
+        /// <summary>The ministry has a meeting with the name.</summary>
+        public const string MeetingExists = "A Meeting With This Name Already Exists.";
+
+        /// <summary>The ministry is inactive: its meetings are read only.</summary>
+        public const string MeetingMinistryInactive = "This Group Is Inactive, So Its Meetings Cannot Be Changed.";
+
+        /// <summary>The meeting starts before the establishment date of the ministry.</summary>
+        public const string MeetingBeforeEstablishment = "The Meeting Cannot Start Before The Establishment Date.";
+
+        /// <summary>The ministry identifier of a meeting is not valid.</summary>
+        public const string MeetingMinistryInvalid = "The Selected Group Is Not Valid.";
+
+        /// <summary>The meeting identifier is not valid.</summary>
+        public const string MeetingInvalid = "The Selected Meeting Is Not Valid.";
+
+        /// <summary>No attachment file was sent.</summary>
+        public const string MeetingAttachmentRequired = "A PDF File Is Required.";
+
+        /// <summary>The attachment is larger than allowed.</summary>
+        public const string MeetingAttachmentTooLarge = "A PDF File Must Be 3 MB Or Smaller.";
+
+        /// <summary>The attachment is not a PDF file.</summary>
+        public const string MeetingAttachmentInvalidType = "Please Upload Only PDF Files.";
+
+        /// <summary>The attachment's file name is longer than its column.</summary>
+        public const string MeetingAttachmentNameTooLong = "The File Name Must Be 255 Characters Or Fewer.";
+
+        /// <summary>The meeting already has the most attachments allowed.</summary>
+        public const string MeetingAttachmentLimitReached = "A Meeting Can Have At Most 5 PDF Files.";
+
+        /// <summary>The attachment identifier is not valid.</summary>
+        public const string MeetingAttachmentInvalid = "The Selected Attachment Is Not Valid.";
+
+        /// <summary>The ministry identifier of a Groups query is not valid.</summary>
+        public const string MyMinistryInvalid = "The Selected Group Is Not Valid.";
+
+        /// <summary>A change made from Groups by a caller who is not an active office bearer of the ministry (P64).</summary>
+        public const string MinistryNotOfficeBearer = "Only An Office Bearer Of This Ministry Can Change It From Groups.";
+
+        /// <summary>The title of a daily reading is missing.</summary>
+        public const string DailyReadingTitleRequired = "Title Is Required.";
+
+        /// <summary>The title of a daily reading is longer than its column.</summary>
+        public const string DailyReadingTitleTooLong = "Title Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The date of a daily reading is missing.</summary>
+        public const string DailyReadingDateRequired = "Date Of Reading Is Required.";
+
+        /// <summary>The book of a daily reading is missing.</summary>
+        public const string DailyReadingBookRequired = "Book Name Is Required.";
+
+        /// <summary>The book of a daily reading is longer than its column.</summary>
+        public const string DailyReadingBookTooLong = "Book Name Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The Bible verse of a daily reading is missing.</summary>
+        public const string DailyReadingVerseRequired = "Bible Verse Is Required.";
+
+        /// <summary>The Bible verse of a daily reading is longer than its column.</summary>
+        public const string DailyReadingVerseTooLong = "Bible Verse Must Be 15 Characters Or Fewer.";
+
+        /// <summary>The reference of a daily reading is longer than its column.</summary>
+        public const string DailyReadingReferenceTooLong = "Reference Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The content of a daily reading is missing.</summary>
+        public const string DailyReadingContentRequired = "Content Is Required.";
+
+        /// <summary>The content of a daily reading is too long.</summary>
+        public const string DailyReadingContentTooLong = "Content Must Be 20000 Characters Or Fewer.";
+
+        /// <summary>The daily reading identifier is not valid.</summary>
+        public const string DailyReadingInvalid = "The Selected Reading Is Not Valid.";
+
+        /// <summary>The parish has a daily reading with the title.</summary>
+        public const string DailyReadingTitleExists = "A Reading With This Title Already Exists.";
+
+        /// <summary>The song name is missing.</summary>
+        public const string SongTitleRequired = "Song Name Is Required.";
+
+        /// <summary>The song name is longer than its column.</summary>
+        public const string SongTitleTooLong = "Song Name Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The song category is missing.</summary>
+        public const string SongCategoryRequired = "Category Is Required.";
+
+        /// <summary>The song link is missing.</summary>
+        public const string SongLinkRequired = "Song Link Is Required.";
+
+        /// <summary>The song link is not an absolute http or https address.</summary>
+        public const string SongLinkInvalid = "Song Link Must Be A Valid Web Address.";
+
+        /// <summary>The song link is longer than its column.</summary>
+        public const string SongLinkTooLong = "Song Link Must Be 1000 Characters Or Fewer.";
+
+        /// <summary>The lyrics are too long.</summary>
+        public const string SongLyricsTooLong = "Lyrics Must Be 20000 Characters Or Fewer.";
+
+        /// <summary>The new category name is missing.</summary>
+        public const string SongCategoryNameRequired = "Category Name Is Required.";
+
+        /// <summary>The new category name is longer than its column.</summary>
+        public const string SongCategoryNameTooLong = "Category Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The song identifier is not valid.</summary>
+        public const string SongInvalid = "The Selected Song Is Not Valid.";
+
+        /// <summary>The parish has a song with the name.</summary>
+        public const string SongTitleExists = "A Song With This Name Already Exists.";
+
+        /// <summary>The parish has a song category with the name.</summary>
+        public const string SongCategoryExists = "This Category Already Exists.";
+
+        /// <summary>The song category is not of the parish.</summary>
+        public const string SongCategoryInvalid = "The Selected Category Is Not Valid.";
+
+        /// <summary>A worship schedule item uses the song.</summary>
+        public const string SongInUse = "This Song Is Used By A Worship Schedule And Cannot Be Deleted.";
+
+        /// <summary>The church of a mass schedule is not valid.</summary>
+        public const string MassScheduleChurchInvalid = "The Selected Parish Is Not Valid.";
+
+        /// <summary>The type of a mass schedule is missing or not valid.</summary>
+        public const string MassScheduleTypeInvalid = "Type Is Required.";
+
+        /// <summary>The mass schedule identifier is not valid.</summary>
+        public const string MassScheduleInvalid = "The Selected Schedule Is Not Valid.";
+
+        /// <summary>A weekly or monthly schedule has no day.</summary>
+        public const string MassScheduleDaysRequired = "Days Are Required.";
+
+        /// <summary>A feast or special service has no date.</summary>
+        public const string MassScheduleDateRequired = "Date Is Required.";
+
+        /// <summary>A feast or special service has no description.</summary>
+        public const string MassScheduleDescriptionRequired = "Description Is Required.";
+
+        /// <summary>The description is longer than its column.</summary>
+        public const string MassScheduleDescriptionTooLong = "Description Must Be 150 Characters Or Fewer.";
+
+        /// <summary>A mass schedule has no time.</summary>
+        public const string MassScheduleNoTime = "Add At Least One Mass Schedule Time.";
+
+        /// <summary>A mass schedule has too many times.</summary>
+        public const string MassScheduleTimesTooMany = "At Most 20 Times Can Be Added.";
+
+        /// <summary>A time row has no start.</summary>
+        public const string MassScheduleTimeRequired = "Time Is Required.";
+
+        /// <summary>A time row has no place.</summary>
+        public const string MassSchedulePlaceRequired = "Place Is Required.";
+
+        /// <summary>A time row has no language.</summary>
+        public const string MassScheduleLanguageRequired = "Language Is Required.";
+
+        /// <summary>A note is longer than its column.</summary>
+        public const string MassScheduleNoteTooLong = "Note Must Be 150 Characters Or Fewer.";
+
+        /// <summary>The schedule exists for the church.</summary>
+        public const string MassScheduleExists = "This Mass Schedule Already Exists.";
+
+        /// <summary>The days do not fit the schedule type.</summary>
+        public const string MassScheduleDaysInvalid = "The Selected Days Do Not Fit The Schedule Type.";
+
+        /// <summary>A place is not a live place of the parish.</summary>
+        public const string MassSchedulePlaceInvalid = "A Selected Place Is Not Valid.";
+
+        /// <summary>A language is not active.</summary>
+        public const string MassScheduleLanguageInvalid = "A Selected Language Is Not Valid.";
+
+        /// <summary>The place name is missing.</summary>
+        public const string MassPlaceNameRequired = "Place Name Is Required.";
+
+        /// <summary>The place name is longer than its column.</summary>
+        public const string MassPlaceNameTooLong = "Place Name Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The parish has a place with the name.</summary>
+        public const string MassPlaceExists = "Place Name Already Exists.";
+
+        /// <summary>A live schedule uses the place.</summary>
+        public const string MassPlaceInUse = "This Place Is Used By A Mass Schedule And Cannot Be Deleted.";
+
+        /// <summary>The liturgy calendar range is missing, reversed or too long.</summary>
+        public const string LiturgyCalendarRangeInvalid = "Choose A Date Range Of At Most 62 Days.";
+
+        /// <summary>The end time of a service, a rehearsal or a pair of default times is not after the start.</summary>
+        public const string WorshipEndTimeInvalid = "End Time Must Be After Start Time.";
+
+        /// <summary>The status of a schedule item or a rehearsal is missing or out of range.</summary>
+        public const string WorshipStatusRequired = "Status Is Required.";
+
+        /// <summary>The service title is missing.</summary>
+        public const string WorshipServiceTitleRequired = "Service Title Is Required.";
+
+        /// <summary>The service title is longer than its column.</summary>
+        public const string WorshipServiceTitleTooLong = "Service Title Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The service date is missing.</summary>
+        public const string WorshipServiceDateRequired = "Service Date Is Required.";
+
+        /// <summary>The start time of a service is missing.</summary>
+        public const string WorshipServiceStartRequired = "Start Time Is Required.";
+
+        /// <summary>The end time of a service is missing.</summary>
+        public const string WorshipServiceEndRequired = "End Time Is Required.";
+
+        /// <summary>The place of a service is missing.</summary>
+        public const string WorshipServicePlaceRequired = "Place Is Required.";
+
+        /// <summary>The place of a service is longer than its column.</summary>
+        public const string WorshipServicePlaceTooLong = "Place Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The schedule memo is longer than the request bound.</summary>
+        public const string WorshipServiceMemoTooLong = "Schedule Memo Must Be 20000 Characters Or Fewer.";
+
+        /// <summary>The worship service (or the source of a clone, or the service of an item, rehearsal or team) is not a valid identifier.</summary>
+        public const string WorshipServiceInvalid = "The Selected Worship Service Is Not Valid.";
+
+        /// <summary>The parish has a live service with the title.</summary>
+        public const string WorshipServiceTitleExists = "Service Title Already Exists.";
+
+        /// <summary>Another live service of the parish starts at the same date and time (P52).</summary>
+        public const string WorshipServiceStartTaken = "Another Worship Service Starts At This Date And Time.";
+
+        /// <summary>The title of a schedule item is missing.</summary>
+        public const string WorshipItemTitleRequired = "Title Is Required.";
+
+        /// <summary>The title of a schedule item is longer than its column.</summary>
+        public const string WorshipItemTitleTooLong = "Title Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The duration of a schedule item is missing.</summary>
+        public const string WorshipItemDurationRequired = "Duration Is Required.";
+
+        /// <summary>The duration of a schedule item is longer than its column.</summary>
+        public const string WorshipItemDurationTooLong = "Duration Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The order number of a schedule item is out of range.</summary>
+        public const string WorshipItemOrderInvalid = "Order No Must Be Between 1 And 999.";
+
+        /// <summary>The team of a schedule item is missing.</summary>
+        public const string WorshipItemTeamRequired = "Team Is Required.";
+
+        /// <summary>Led By of a schedule item is missing.</summary>
+        public const string WorshipItemLedByRequired = "Led By Is Required.";
+
+        /// <summary>Led By of a schedule item is longer than its column.</summary>
+        public const string WorshipItemLedByTooLong = "Led By Must Be 100 Characters Or Fewer.";
+
+        /// <summary>A schedule item has more songs than allowed.</summary>
+        public const string WorshipItemSongsTooMany = "At Most 20 Songs Can Be Added.";
+
+        /// <summary>A song is given twice for a schedule item.</summary>
+        public const string WorshipItemSongDuplicate = "A Song Can Be Added Only Once.";
+
+        /// <summary>The schedule item is not a valid identifier.</summary>
+        public const string WorshipItemInvalid = "The Selected Schedule Item Is Not Valid.";
+
+        /// <summary>The service has a live item with the order number.</summary>
+        public const string WorshipItemOrderExists = "This Order No Already Exists In The Service.";
+
+        /// <summary>The team of a schedule item is not a live team of the item's service.</summary>
+        public const string WorshipItemTeamInvalid = "The Selected Team Is Not A Team Of This Service.";
+
+        /// <summary>A song of a schedule item is not a live song of the parish (or not a valid identifier).</summary>
+        public const string WorshipItemSongInvalid = "A Selected Song Is Not A Song Of The Parish.";
+
+        /// <summary>A live rehearsal uses the schedule item.</summary>
+        public const string WorshipItemInUse = "This Schedule Item Is Used By A Rehearsal And Cannot Be Deleted.";
+
+        /// <summary>The schedule item of a rehearsal is missing.</summary>
+        public const string RehearsalItemRequired = "Schedule Is Required.";
+
+        /// <summary>The title of a rehearsal is missing.</summary>
+        public const string RehearsalTitleRequired = "Title Is Required.";
+
+        /// <summary>The title of a rehearsal is longer than its column.</summary>
+        public const string RehearsalTitleTooLong = "Title Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The date of a rehearsal is missing.</summary>
+        public const string RehearsalDateRequired = "Rehearsal Date Is Required.";
+
+        /// <summary>The description of a rehearsal is longer than its column.</summary>
+        public const string RehearsalDescriptionTooLong = "Description Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The rehearsal is not a valid identifier.</summary>
+        public const string RehearsalInvalid = "The Selected Rehearsal Is Not Valid.";
+
+        /// <summary>The schedule item of a rehearsal is not a live item of the rehearsal's service.</summary>
+        public const string RehearsalItemInvalid = "The Selected Schedule Is Not An Item Of This Service.";
+
+        /// <summary>The team name is missing.</summary>
+        public const string WorshipTeamNameRequired = "Team Name Is Required.";
+
+        /// <summary>The team name is longer than its column.</summary>
+        public const string WorshipTeamNameTooLong = "Team Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The description of a team is longer than its column.</summary>
+        public const string WorshipTeamDescriptionTooLong = "Description Must Be 500 Characters Or Fewer.";
+
+        /// <summary>A team has more members than allowed.</summary>
+        public const string WorshipTeamMembersTooMany = "At Most 100 Members Can Be Added.";
+
+        /// <summary>A user is given twice for a team.</summary>
+        public const string WorshipTeamMemberDuplicate = "A Member Can Be Added Only Once.";
+
+        /// <summary>The user of a member row is missing.</summary>
+        public const string WorshipTeamMemberRequired = "Member Is Required.";
+
+        /// <summary>The worship role of a member row is missing.</summary>
+        public const string WorshipTeamMemberRoleRequired = "Role Is Required.";
+
+        /// <summary>The team is not a valid identifier.</summary>
+        public const string WorshipTeamInvalid = "The Selected Team Is Not Valid.";
+
+        /// <summary>The scope has a live team with the name.</summary>
+        public const string WorshipTeamExists = "Team Name Already Exists.";
+
+        /// <summary>A member of a team is not an active user of the parish.</summary>
+        public const string WorshipTeamMemberInvalid = "A Selected Member Is Not An Active User Of The Parish.";
+
+        /// <summary>The role of a member is not a live worship role of the parish.</summary>
+        public const string WorshipTeamRoleInvalid = "A Selected Role Is Not A Worship Role Of The Parish.";
+
+        /// <summary>A live schedule item of a live service uses the team.</summary>
+        public const string WorshipTeamInUse = "This Team Is Used By A Schedule Item And Cannot Be Deleted.";
+
+        /// <summary>The worship role name is missing.</summary>
+        public const string WorshipRoleNameRequired = "Role Name Is Required.";
+
+        /// <summary>The worship role name is longer than its column.</summary>
+        public const string WorshipRoleNameTooLong = "Role Name Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The worship role is not a valid identifier.</summary>
+        public const string WorshipRoleInvalid = "The Selected Role Is Not Valid.";
+
+        /// <summary>The parish has a live worship role with the name.</summary>
+        public const string WorshipRoleExists = "Role Already Exists.";
+
+        /// <summary>A member of a live team uses the worship role.</summary>
+        public const string WorshipRoleInUse = "This Role Is Used By A Team And Cannot Be Deleted.";
+
+        /// <summary>The pastor message is missing.</summary>
+        public const string PastorMessageRequired = "Message Is Required.";
+
+        /// <summary>The pastor message is longer than the request bound.</summary>
+        public const string PastorMessageTooLong = "Message Must Be 20000 Characters Or Fewer.";
+
+        /// <summary>The title of an announcement is missing.</summary>
+        public const string AnnouncementTitleRequired = "Announcement Title Is Required.";
+
+        /// <summary>The title of an announcement is longer than its column.</summary>
+        public const string AnnouncementTitleTooLong = "Announcement Title Must Be 200 Characters Or Fewer.";
+
+        /// <summary>The content of an announcement is missing.</summary>
+        public const string AnnouncementContentRequired = "Announcement Is Required.";
+
+        /// <summary>The content of an announcement is longer than the request bound.</summary>
+        public const string AnnouncementContentTooLong = "Announcement Must Be 20000 Characters Or Fewer.";
+
+        /// <summary>The first day of an announcement is missing.</summary>
+        public const string AnnouncementDateFromRequired = "Date From Is Required.";
+
+        /// <summary>The last day of an announcement, or of the list range, is before the first.</summary>
+        public const string AnnouncementDateToBeforeDateFrom = "Date To Must Be On Or After Date From.";
+
+        /// <summary>The audience of an announcement is empty.</summary>
+        public const string AnnouncementAudienceRequired = "Post To Is Required.";
+
+        /// <summary>An audience of an announcement is not one a parish may address (or the list is too long, repeats one, or holds a zero).</summary>
+        public const string AnnouncementAudienceInvalid = "A Selected Audience Is Not Valid.";
+
+        /// <summary>The announcement is not a valid identifier.</summary>
+        public const string AnnouncementInvalid = "The Selected Announcement Is Not Valid.";
+
+        /// <summary>The parish has a live announcement with the title.</summary>
+        public const string AnnouncementTitleExists = "Announcement Title Already Exists.";
+
+        /// <summary>The caller is neither the author of the announcement nor the Pastor (P66).</summary>
+        public const string AnnouncementNotAuthor = "Only The Author Or The Pastor Can Change Or Delete This Announcement.";
+
+        /// <summary>Only one date of the list range is given.</summary>
+        public const string AnnouncementRangeIncomplete = "Choose Both Dates Of The Range.";
+
+        /// <summary>The list range is longer than allowed.</summary>
+        public const string AnnouncementRangeTooLong = "Choose A Date Range Of At Most One Year.";
+
+        /// <summary>The newsletter name is empty.</summary>
+        public const string NewsletterNameRequired = "Newsletter Name Is Required.";
+
+        /// <summary>The newsletter name is longer than its column.</summary>
+        public const string NewsletterNameTooLong = "Newsletter Name Must Be 200 Characters Or Fewer.";
+
+        /// <summary>The first day of the newsletter is missing.</summary>
+        public const string NewsletterDateFromRequired = "Date From Is Required.";
+
+        /// <summary>The last day is before the first (the form or the list range).</summary>
+        public const string NewsletterDateToBeforeDateFrom = "Date To Must Be On Or After Date From.";
+
+        /// <summary>An add has no file, or an empty one.</summary>
+        public const string NewsletterFileRequired = "File Is Required.";
+
+        /// <summary>The file is larger than NewsletterLimits.MaxFileBytes.</summary>
+        public const string NewsletterFileTooLarge = "The File Must Be 5 MB Or Smaller.";
+
+        /// <summary>The client's file name is longer than its column.</summary>
+        public const string NewsletterFileNameTooLong = "The File Name Must Be 255 Characters Or Fewer.";
+
+        /// <summary>The file is not a PDF, JPEG or PNG file (by its extension in the validator, by its signature in the service).</summary>
+        public const string NewsletterFileInvalid = "Choose A PDF, JPEG Or PNG File.";
+
+        /// <summary>The newsletter identifier of an update is not valid.</summary>
+        public const string NewsletterInvalid = "The Selected Newsletter Is Not Valid.";
+
+        /// <summary>The parish has a live newsletter with the name.</summary>
+        public const string NewsletterNameExists = "Newsletter Name Already Exists.";
+
+        /// <summary>Only one date of the list range is given.</summary>
+        public const string NewsletterRangeIncomplete = "Choose Both Dates Of The Range.";
+
+        /// <summary>The list range is longer than allowed.</summary>
+        public const string NewsletterRangeTooLong = "Choose A Date Range Of At Most One Year.";
+
+        /// <summary>The type of a connect card is missing or not one of the four card types.</summary>
+        public const string ConnectCardTypeRequired = "Card Type Is Required.";
+
+        /// <summary>The name of a connect card is empty.</summary>
+        public const string ConnectCardNameRequired = "Card Name Is Required.";
+
+        /// <summary>The name of a connect card is longer than its column.</summary>
+        public const string ConnectCardNameTooLong = "Card Name Must Be 150 Characters Or Fewer.";
+
+        /// <summary>A connect card is shown to no role.</summary>
+        public const string ConnectCardRolesRequired = "Show To Is Required.";
+
+        /// <summary>A connect card is shown to more roles than allowed.</summary>
+        public const string ConnectCardRolesTooMany = "At Most 20 Roles Can Be Chosen.";
+
+        /// <summary>A role of a connect card is not one a parish may address (or is repeated, or not positive).</summary>
+        public const string ConnectCardRoleInvalid = "A Selected Role Is Not Valid.";
+
+        /// <summary>The first day of a connect card is missing.</summary>
+        public const string ConnectCardDateFromRequired = "Date From Is Required.";
+
+        /// <summary>The last day of a connect card is missing.</summary>
+        public const string ConnectCardDateToRequired = "Date To Is Required.";
+
+        /// <summary>The last day of a connect card is before the first.</summary>
+        public const string ConnectCardDateToBeforeDateFrom = "Date To Must Be On Or After Date From.";
+
+        /// <summary>The link of a connect card is longer than its column.</summary>
+        public const string ConnectCardLinkTooLong = "Link Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The link of a connect card is not an absolute http or https address.</summary>
+        public const string ConnectCardLinkInvalid = "Please Enter A Valid URL (http://www.example.com/index.html).";
+
+        /// <summary>A Link Card has no link.</summary>
+        public const string ConnectCardLinkRequired = "Link Is Required.";
+
+        /// <summary>The content of a connect card is longer than the request bound.</summary>
+        public const string ConnectCardContentTooLong = "Content Must Be 20000 Characters Or Fewer.";
+
+        /// <summary>A Page or Quote Card has no content.</summary>
+        public const string ConnectCardContentRequired = "Content Is Required.";
+
+        /// <summary>The footer of a connect card is longer than its column.</summary>
+        public const string ConnectCardFooterTooLong = "Footer Must Be 50 Characters Or Fewer.";
+
+        /// <summary>A new card of a type other than the Quote Card has no background image.</summary>
+        public const string ConnectCardBackgroundRequired = "Background Image Is Required.";
+
+        /// <summary>A connect card image (a background or a gallery image) is larger than ConnectCardLimits.MaxImageBytes.</summary>
+        public const string ConnectCardImageTooLarge = "The Image Must Be 2 MB Or Smaller.";
+
+        /// <summary>The client's file name of a connect card image is longer than its column.</summary>
+        public const string ConnectCardImageNameTooLong = "The File Name Must Be 255 Characters Or Fewer.";
+
+        /// <summary>A connect card image is not a JPEG or PNG image (by its extension in the validator, by its signature in the service).</summary>
+        public const string ConnectCardImageInvalid = "Choose A JPEG Or PNG Image.";
+
+        /// <summary>A gallery image upload has no file, or an empty one.</summary>
+        public const string ConnectCardImageRequired = "Image Is Required.";
+
+        /// <summary>The connect card identifier of an update or an image upload is not valid.</summary>
+        public const string ConnectCardInvalid = "The Selected Card Is Not Valid.";
+
+        /// <summary>The caller is neither the author of the connect card nor the Pastor (P68).</summary>
+        public const string ConnectCardNotAuthor = "Only The Author Or The Pastor Can Change Or Delete This Card.";
+
+        /// <summary>The link, content, footer or background of a connect card do not fit its type.</summary>
+        public const string ConnectCardTypeFieldsInvalid = "The Fields Do Not Fit The Card Type.";
+
+        /// <summary>The parish has a live connect card with the name.</summary>
+        public const string ConnectCardNameExists = "Card Name Already Exists.";
+
+        /// <summary>The Gallery Card already has the most images.</summary>
+        public const string ConnectCardImagesTooMany = "A Gallery Card Can Have At Most 10 Images.";
+
+        /// <summary>The title of a blog or forum post is empty.</summary>
+        public const string PostTitleRequired = "Title Is Required.";
+
+        /// <summary>The title of a post is longer than its column.</summary>
+        public const string PostTitleTooLong = "Title Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The date of a post is missing.</summary>
+        public const string PostDateRequired = "Date Is Required.";
+
+        /// <summary>The category of a post is missing.</summary>
+        public const string PostCategoryRequired = "Category Is Required.";
+
+        /// <summary>A post carries more tags than allowed.</summary>
+        public const string PostTagsTooMany = "At Most 20 Tags Can Be Chosen.";
+
+        /// <summary>A tag of a post is not one of the parish (or is repeated, or not positive).</summary>
+        public const string PostTagInvalid = "A Selected Tag Is Not Valid.";
+
+        /// <summary>The media link of a post is longer than its column.</summary>
+        public const string PostMediaLinkTooLong = "Media Link Must Be 250 Characters Or Fewer.";
+
+        /// <summary>The media link of a post is not an absolute http or https address.</summary>
+        public const string PostMediaLinkInvalid = "Media Link Must Be A Valid Web Address.";
+
+        /// <summary>The content of a post is empty.</summary>
+        public const string PostContentRequired = "Content Is Required.";
+
+        /// <summary>The content of a post is longer than the request bound.</summary>
+        public const string PostContentTooLong = "Content Must Be 5000 Characters Or Fewer.";
+
+        /// <summary>The image of a blog post is larger than PostLimits.MaxImageBytes.</summary>
+        public const string PostImageTooLarge = "The Image Must Be 2 MB Or Smaller.";
+
+        /// <summary>The client's file name of a post image is longer than its column.</summary>
+        public const string PostImageNameTooLong = "The File Name Must Be 255 Characters Or Fewer.";
+
+        /// <summary>The image of a post is not a JPEG or PNG image (by its extension in the validator, by its signature in the service).</summary>
+        public const string PostImageInvalid = "Choose A JPEG Or PNG Image.";
+
+        /// <summary>A forum post was sent with an image.</summary>
+        public const string PostImageNotAllowed = "A Forum Post Cannot Have An Image.";
+
+        /// <summary>The post identifier of an update, a comment or a reaction is not valid.</summary>
+        public const string PostInvalid = "The Selected Post Is Not Valid.";
+
+        /// <summary>The category of a post is not one of the parish.</summary>
+        public const string PostCategoryInvalid = "The Selected Category Is Not Valid.";
+
+        /// <summary>The parish has a live post of the kind with the title.</summary>
+        public const string PostTitleExists = "Post Title Already Exists.";
+
+        /// <summary>A comment is empty.</summary>
+        public const string PostCommentRequired = "Comment Is Required.";
+
+        /// <summary>A comment is longer than its column.</summary>
+        public const string PostCommentTooLong = "Comment Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The comment identifier of an update is not valid.</summary>
+        public const string PostCommentInvalid = "The Selected Comment Is Not Valid.";
+
+        /// <summary>The caller is not the author of the comment to change.</summary>
+        public const string PostCommentNotAuthor = "Only The Author Can Change This Comment.";
+
+        /// <summary>The caller is not the author of the comment to delete, nor the Admin or the Pastor.</summary>
+        public const string PostCommentCannotDelete = "Only The Author, The Admin Or The Pastor Can Delete This Comment.";
+
+        /// <summary>The name of a survey is empty.</summary>
+        public const string SurveyNameRequired = "Survey Name Is Required.";
+
+        /// <summary>The name of a survey is longer than its column.</summary>
+        public const string SurveyNameTooLong = "Survey Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The description of a survey is longer than its column.</summary>
+        public const string SurveyDescriptionTooLong = "Description Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The survey identifier of an update or of a question is not valid.</summary>
+        public const string SurveyInvalid = "The Selected Survey Is Not Valid.";
+
+        /// <summary>The parish has a live survey with the name.</summary>
+        public const string SurveyNameExists = "Survey Name Already Exists.";
+
+        /// <summary>The text of a question is empty.</summary>
+        public const string SurveyQuestionRequired = "Question Is Required.";
+
+        /// <summary>The text of a question is longer than its column.</summary>
+        public const string SurveyQuestionTooLong = "Question Must Be 200 Characters Or Fewer.";
+
+        /// <summary>The field type of a question is not Text, Single Choice or Multiple Choice.</summary>
+        public const string SurveyFieldTypeInvalid = "Field Type Is Required.";
+
+        /// <summary>The order of a question is not a positive number.</summary>
+        public const string SurveySortOrderInvalid = "Order Must Be A Positive Number.";
+
+        /// <summary>A choice question has fewer than two options, a text question has options, or two options are the same.</summary>
+        public const string SurveyOptionsMisfit = "The Options Do Not Fit The Field Type.";
+
+        /// <summary>A question has more options than the request bound.</summary>
+        public const string SurveyOptionsTooMany = "A Question Can Have At Most 20 Options.";
+
+        /// <summary>An option of a question is empty.</summary>
+        public const string SurveyOptionRequired = "Option Is Required.";
+
+        /// <summary>An option of a question is longer than its column.</summary>
+        public const string SurveyOptionTooLong = "Option Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The survey has a live question with the text.</summary>
+        public const string SurveyQuestionExists = "This Question Already Exists In The Survey.";
+
+        /// <summary>The question identifier of an update is not valid.</summary>
+        public const string SurveyQuestionInvalid = "The Selected Question Is Not Valid.";
+
+        /// <summary>The survey of the Survey Form is not open (not active, deleted, of another parish, or without questions).</summary>
+        public const string SurveyNotOpen = "This Survey Is Not Open For Answers.";
+
+        /// <summary>The caller answered the survey already (one response per user and survey).</summary>
+        public const string SurveyAlreadyAnswered = "You Have Already Answered This Survey.";
+
+        /// <summary>The answers do not fit the questions of the survey.</summary>
+        public const string SurveyAnswersMisfit = "The Answers Do Not Fit The Questions.";
+
+        /// <summary>A required question has no answer.</summary>
+        public const string SurveyRequiredMissing = "Answer Every Required Question.";
+
+        /// <summary>No answer was sent.</summary>
+        public const string SurveyNoAnswer = "Answer At Least One Question.";
+
+        /// <summary>A text answer is longer than its column.</summary>
+        public const string SurveyAnswerTooLong = "Answer Must Be 1000 Characters Or Fewer.";
+
+        /// <summary>A response has more answer rows than the request bound.</summary>
+        public const string SurveyAnswersTooMany = "A Response Can Have At Most 1000 Answers.";
+
+        /// <summary>The first year of the audit report is outside the years a report may cover.</summary>
+        public const string AuditReportFromYearInvalid = "From Year Must Be Between 1800 And 2200.";
+
+        /// <summary>The last year of the audit report is outside the years a report may cover.</summary>
+        public const string AuditReportToYearInvalid = "To Year Must Be Between 1800 And 2200.";
+
+        /// <summary>The last year of the audit report is before the first.</summary>
+        public const string AuditReportToYearBeforeFromYear = "To Year Cannot Be Before From Year.";
+
+        /// <summary>The audit report covers more years than allowed.</summary>
+        public const string AuditReportTooManyYears = "The Report Can Cover At Most 50 Years.";
+
+        /// <summary>The category of the audit report is not one of the list.</summary>
+        public const string AuditReportCategoryInvalid = "The Selected Category Is Not Valid.";
+
+        /// <summary>A print would hold more rows than ReportLimits.PrintRowsMax (decision P74).</summary>
+        public const string ReportTooManyRowsToPrint = "Too Many Rows To Print. Narrow The Filters Or Export To Excel.";
+
+        /// <summary>An export would hold more rows than ReportLimits.ExportRowsMax (decision P74).</summary>
+        public const string ReportTooManyRowsToExport = "Too Many Rows To Export. Narrow The Filters.";
+
+        /// <summary>A report range has no first day.</summary>
+        public const string ReportFromDateRequired = "Date From Is Required.";
+
+        /// <summary>A report range has no last day.</summary>
+        public const string ReportToDateRequired = "Date To Is Required.";
+
+        /// <summary>The last date of birth of the parish member report is before the first.</summary>
+        public const string ReportBirthToBeforeBirthFrom = "Date Of Birth To Cannot Be Before Date Of Birth From.";
+
+        /// <summary>The gender filter is neither male (0) nor female (1).</summary>
+        public const string ReportGenderInvalid = "The Selected Gender Is Not Valid.";
+
+        /// <summary>The marital status filter is neither single (1) nor married (2).</summary>
+        public const string ReportMaritalStatusInvalid = "The Selected Marital Status Is Not Valid.";
+
+        /// <summary>The directory type is not one of the six.</summary>
+        public const string DirectoryTypeInvalid = "The Selected Directory Is Not Valid.";
+
+        /// <summary>The year of the family statistics is outside ReportLimits.YearMin to ReportLimits.YearMax.</summary>
+        public const string ReportYearInvalid = "Year Must Be Between 1800 And 2200.";
+
+        /// <summary>The church of the family statistics is not an identifier.</summary>
+        public const string ReportChurchInvalid = "The Selected Parish Or Mission Parish Is Not Valid.";
+
+        /// <summary>The ministry kind of a ministry report is not association, council or community.</summary>
+        public const string ReportMinistryKindInvalid = "The Selected Ministry Type Is Not Valid.";
+
+        /// <summary>The ministry of the ministry members report is not an identifier.</summary>
+        public const string ReportMinistryInvalid = "The Selected Ministry Is Not Valid.";
+
+        /// <summary>The mailing label target is not one of the six.</summary>
+        public const string MailingLabelTargetInvalid = "The Selected Target Is Not Valid.";
+
+        /// <summary>The mailing label format is not one of the five.</summary>
+        public const string MailingLabelFormatInvalid = "The Selected Label Format Is Not Valid.";
+
+        /// <summary>A family format was asked for the staff, the clergy or the religious people, who have no family.</summary>
+        public const string MailingLabelFormatNotForTarget = "The Selected Label Format Is Only Available For Families And Members.";
+
+        /// <summary>More labels than ReportLimits.LabelRowsMax (decision P75).</summary>
+        public const string MailingLabelTooMany = "Too Many Labels To Print At Once (More Than 3,000). Choose A Smaller Group.";
+
+        /// <summary>The custom report type is not one of the five of a parish.</summary>
+        public const string CustomReportTypeInvalid = "The Selected Report Type Is Not Valid.";
+
+        /// <summary>The custom report has no name.</summary>
+        public const string CustomReportNameRequired = "Report Name Is Required.";
+
+        /// <summary>The custom report name is longer than CustomReportLimits.NameMaxLength.</summary>
+        public const string CustomReportNameTooLong = "Report Name Cannot Exceed 50 Characters.";
+
+        /// <summary>The custom report description is longer than CustomReportLimits.DescriptionMaxLength.</summary>
+        public const string CustomReportDescriptionTooLong = "Report Description Cannot Exceed 500 Characters.";
+
+        /// <summary>No column was chosen.</summary>
+        public const string CustomReportColumnsRequired = "Choose At Least One Column.";
+
+        /// <summary>More columns than CustomReportLimits.ColumnsMax.</summary>
+        public const string CustomReportColumnsTooMany = "A Report Can Hold At Most 60 Columns.";
+
+        /// <summary>A column id is not an identifier or is chosen twice.</summary>
+        public const string CustomReportColumnRepeated = "Each Column Can Be Chosen Only Once.";
+
+        /// <summary>A chosen column is not a catalogue column of the report type (Parish.usp_CustomReport_Manage -2).</summary>
+        public const string CustomReportColumnsInvalid = "A Selected Column Is Not Valid For The Report Type.";
+
+        /// <summary>The custom report of an edit or a run is not an identifier.</summary>
+        public const string CustomReportInvalid = "The Selected Report Is Not Valid.";
+
+        /// <summary>The name is used by another live report of the parish (-99).</summary>
+        public const string CustomReportNameUsed = "A Report With This Name Already Exists.";
     }
 
     /// <summary>
@@ -696,6 +2139,57 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A stored member photo file could not be removed after a replacement, a removal or a refused save.</summary>
         public const string MemberPhotoCleanupFailed = "The photo file {FileName} could not be removed";
 
+        /// <summary>Log text: the staff list could not be read.</summary>
+        public const string GetStaffListFailed = "Error while reading the staff of parish {ParishId}";
+
+        /// <summary>Log text: the archived staff list could not be read.</summary>
+        public const string GetArchivedStaffFailed = "Error while reading the archived staff of parish {ParishId}";
+
+        /// <summary>Log text: a staff member could not be read.</summary>
+        public const string GetStaffFailed = "Error while reading staff member {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the staff options could not be read.</summary>
+        public const string GetStaffOptionsFailed = "Error while reading the staff options of parish {ParishId}";
+
+        /// <summary>Log text: the photo of a staff member could not be read.</summary>
+        public const string GetStaffPhotoFailed = "Error while reading the photo of staff member {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the stored photo file of a staff member is missing.</summary>
+        public const string StaffPhotoMissing = "The photo file of staff member {Id} is missing from the file folder";
+
+        /// <summary>Log text: a staff member could not be added.</summary>
+        public const string SaveStaffFailed = "Error while adding a staff member to parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a staff member could not be updated.</summary>
+        public const string UpdateStaffFailed = "Error while updating staff member {Id} by user {UserId}";
+
+        /// <summary>Log text: a staff member could not be deleted.</summary>
+        public const string DeleteStaffFailed = "Error while deleting staff member {Id} by user {UserId}";
+
+        /// <summary>Log text: a staff member could not be archived.</summary>
+        public const string ArchiveStaffFailed = "Error while archiving staff member {Id} by user {UserId}";
+
+        /// <summary>Log text: a staff member could not be restored.</summary>
+        public const string RestoreStaffFailed = "Error while restoring staff member {Id} by user {UserId}";
+
+        /// <summary>Log text: a stale staff photo file could not be removed.</summary>
+        public const string StaffPhotoCleanupFailed = "The staff photo file {FileName} could not be removed";
+
+        /// <summary>Log text: the notes of a staff member could not be read.</summary>
+        public const string GetStaffNotesFailed = "Error while reading the notes of staff member {StaffId} of parish {ParishId}";
+
+        /// <summary>Log text: a staff note could not be read.</summary>
+        public const string GetStaffNoteFailed = "Error while reading staff note {Id} of parish {ParishId}";
+
+        /// <summary>Log text: a staff note could not be added.</summary>
+        public const string SaveStaffNoteFailed = "Error while adding a note on staff member {StaffId} by user {UserId}";
+
+        /// <summary>Log text: a staff note could not be updated.</summary>
+        public const string UpdateStaffNoteFailed = "Error while updating staff note {Id} by user {UserId}";
+
+        /// <summary>Log text: a staff note could not be deleted.</summary>
+        public const string DeleteStaffNoteFailed = "Error while deleting staff note {Id} by user {UserId}";
+
         /// <summary>The notes of a member could not be read.</summary>
         public const string GetNotesFailed = "Error while reading the notes of member {MemberId} of parish {ParishId}";
 
@@ -710,5 +2204,485 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>A note could not be deleted.</summary>
         public const string DeleteNoteFailed = "Error while deleting note {Id} by user {UserId}";
+
+        /// <summary>Log text: the institutions could not be read.</summary>
+        public const string GetInstitutionsFailed = "Error while reading the institutions of parish {ParishId}";
+
+        /// <summary>Log text: an institution could not be read.</summary>
+        public const string GetInstitutionFailed = "Error while reading institution {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the institution options could not be read.</summary>
+        public const string GetInstitutionOptionsFailed = "Error while reading the institution options of parish {ParishId}";
+
+        /// <summary>Log text: an institution could not be added.</summary>
+        public const string SaveInstitutionFailed = "Error while adding an institution to parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: an institution could not be updated.</summary>
+        public const string UpdateInstitutionFailed = "Error while updating institution {Id} by user {UserId}";
+
+        /// <summary>Log text: an institution could not be deleted.</summary>
+        public const string DeleteInstitutionFailed = "Error while deleting institution {Id} by user {UserId}";
+
+        /// <summary>Log text: the office bearers could not be read.</summary>
+        public const string GetInstitutionMembersFailed = "Error while reading the office bearers of institution {InstitutionId} of parish {ParishId}";
+
+        /// <summary>Log text: an office bearer could not be read.</summary>
+        public const string GetInstitutionMemberFailed = "Error while reading office bearer {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the person picker could not be read.</summary>
+        public const string SearchPeopleFailed = "Error while searching people of type {PersonType} of parish {ParishId}";
+
+        /// <summary>Log text: an office bearer could not be added.</summary>
+        public const string SaveInstitutionMemberFailed = "Error while adding an office bearer to institution {InstitutionId} by user {UserId}";
+
+        /// <summary>Log text: an office bearer could not be updated.</summary>
+        public const string UpdateInstitutionMemberFailed = "Error while updating office bearer {Id} by user {UserId}";
+
+        /// <summary>Log text: an office bearer could not be removed.</summary>
+        public const string DeleteInstitutionMemberFailed = "Error while removing office bearer {Id} by user {UserId}";
+
+        /// <summary>Log text: an import template could not be built.</summary>
+        public const string ImportTemplateFailed = "Error while building the {Import} import template of parish {ParishId}";
+
+        /// <summary>Log text: the pending upload or its rows could not be read.</summary>
+        public const string GetImportFailed = "Error while reading the pending {Import} import of parish {ParishId}";
+
+        /// <summary>Log text: an upload could not be read or staged.</summary>
+        public const string UploadImportFailed = "Error while staging a {Import} import of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a pending upload could not be confirmed.</summary>
+        public const string ConfirmImportFailed = "Error while confirming {Import} import {BatchId} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a pending upload could not be discarded.</summary>
+        public const string DiscardImportFailed = "Error while discarding the pending {Import} import of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the baptism register could not be read.</summary>
+        public const string GetBaptismsFailed = "Error while reading the baptism register of parish {ParishId}";
+
+        /// <summary>Log text: a baptism entry could not be read.</summary>
+        public const string GetBaptismFailed = "Error while reading baptism {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the defaults of the baptism form could not be read.</summary>
+        public const string GetBaptismOptionsFailed = "Error while reading the baptism options of parish {ParishId}";
+
+        /// <summary>Log text: the data of a baptism certificate could not be read.</summary>
+        public const string GetBaptismCertificateFailed = "Error while reading the certificate of baptism {Id} of parish {ParishId}";
+
+        /// <summary>Log text: a baptism entry could not be added.</summary>
+        public const string SaveBaptismFailed = "Error while adding a baptism to parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a baptism entry could not be updated.</summary>
+        public const string UpdateBaptismFailed = "Error while updating baptism {Id} by user {UserId}";
+
+        /// <summary>Log text: a baptism entry could not be deleted.</summary>
+        public const string DeleteBaptismFailed = "Error while deleting baptism {Id} by user {UserId}";
+
+        /// <summary>Log text: the member picker of a register form could not be read.</summary>
+        public const string SearchSacramentMembersFailed = "Error while searching the members of parish {ParishId} for a register form";
+
+        /// <summary>Log text: the member of a register form could not be read.</summary>
+        public const string GetSacramentMemberFailed = "Error while reading member {MemberId} of parish {ParishId} for a register form";
+
+        /// <summary>Log text: the holy eucharist register could not be read.</summary>
+        public const string GetEucharistsFailed = "Error while reading the holy eucharist register of parish {ParishId}";
+
+        /// <summary>Log text: a holy eucharist entry could not be read.</summary>
+        public const string GetEucharistFailed = "Error while reading holy eucharist {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the holy eucharist form defaults could not be read.</summary>
+        public const string GetEucharistOptionsFailed = "Error while reading the holy eucharist options of parish {ParishId}";
+
+        /// <summary>Log text: a holy eucharist certificate could not be read.</summary>
+        public const string GetEucharistCertificateFailed = "Error while reading the certificate of holy eucharist {Id} of parish {ParishId}";
+
+        /// <summary>Log text: a holy eucharist entry could not be added.</summary>
+        public const string SaveEucharistFailed = "Error while adding a holy eucharist entry to parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a holy eucharist entry could not be updated.</summary>
+        public const string UpdateEucharistFailed = "Error while updating holy eucharist {Id} by user {UserId}";
+
+        /// <summary>Log text: a holy eucharist entry could not be deleted.</summary>
+        public const string DeleteEucharistFailed = "Error while deleting holy eucharist {Id} by user {UserId}";
+
+        /// <summary>Log text: the confirmation register could not be read.</summary>
+        public const string GetConfirmationsFailed = "Error while reading the confirmation register of parish {ParishId}";
+
+        /// <summary>Log text: a confirmation entry could not be read.</summary>
+        public const string GetConfirmationFailed = "Error while reading confirmation {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the confirmation form defaults could not be read.</summary>
+        public const string GetConfirmationOptionsFailed = "Error while reading the confirmation options of parish {ParishId}";
+
+        /// <summary>Log text: a confirmation certificate could not be read.</summary>
+        public const string GetConfirmationCertificateFailed = "Error while reading the certificate of confirmation {Id} of parish {ParishId}";
+
+        /// <summary>Log text: a confirmation entry could not be added.</summary>
+        public const string SaveConfirmationFailed = "Error while adding a confirmation entry to parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a confirmation entry could not be updated.</summary>
+        public const string UpdateConfirmationFailed = "Error while updating confirmation {Id} by user {UserId}";
+
+        /// <summary>Log text: a confirmation entry could not be deleted.</summary>
+        public const string DeleteConfirmationFailed = "Error while deleting confirmation {Id} by user {UserId}";
+
+        /// <summary>Log text: the matrimony register could not be read.</summary>
+        public const string GetMatrimoniesFailed = "Error while reading the matrimony register of parish {ParishId}";
+
+        /// <summary>Log text: a matrimony entry could not be read.</summary>
+        public const string GetMatrimonyFailed = "Error while reading matrimony {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the matrimony form defaults could not be read.</summary>
+        public const string GetMatrimonyOptionsFailed = "Error while reading the matrimony options of parish {ParishId}";
+
+        /// <summary>Log text: a matrimony certificate could not be read.</summary>
+        public const string GetMatrimonyCertificateFailed = "Error while reading the certificate of matrimony {Id} of parish {ParishId}";
+
+        /// <summary>Log text: a matrimony entry could not be added.</summary>
+        public const string SaveMatrimonyFailed = "Error while adding a matrimony entry to parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a matrimony entry could not be updated.</summary>
+        public const string UpdateMatrimonyFailed = "Error while updating matrimony {Id} by user {UserId}";
+
+        /// <summary>Log text: a matrimony entry could not be deleted.</summary>
+        public const string DeleteMatrimonyFailed = "Error while deleting matrimony {Id} by user {UserId}";
+
+        /// <summary>Log text: the anointing of the sick register could not be read.</summary>
+        public const string GetAnointingsFailed = "Error while reading the anointing of the sick register of parish {ParishId}";
+
+        /// <summary>Log text: a anointing of the sick entry could not be read.</summary>
+        public const string GetAnointingFailed = "Error while reading anointing of the sick {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the anointing of the sick form defaults could not be read.</summary>
+        public const string GetAnointingOptionsFailed = "Error while reading the anointing of the sick options of parish {ParishId}";
+
+        /// <summary>Log text: a anointing of the sick entry could not be added.</summary>
+        public const string SaveAnointingFailed = "Error while adding a anointing of the sick entry to parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a anointing of the sick entry could not be updated.</summary>
+        public const string UpdateAnointingFailed = "Error while updating anointing of the sick {Id} by user {UserId}";
+
+        /// <summary>Log text: a anointing of the sick entry could not be deleted.</summary>
+        public const string DeleteAnointingFailed = "Error while deleting anointing of the sick {Id} by user {UserId}";
+
+        /// <summary>Log text: the funeral register could not be read.</summary>
+        public const string GetFuneralsFailed = "Error while reading the funeral register of parish {ParishId}";
+
+        /// <summary>Log text: a funeral entry could not be read.</summary>
+        public const string GetFuneralFailed = "Error while reading funeral {Id} of parish {ParishId}";
+
+        /// <summary>Log text: the funeral form defaults could not be read.</summary>
+        public const string GetFuneralOptionsFailed = "Error while reading the funeral options of parish {ParishId}";
+
+        /// <summary>Log text: a death and burial certificate could not be read.</summary>
+        public const string GetFuneralCertificateFailed = "Error while reading the certificate of funeral {Id} of parish {ParishId}";
+
+        /// <summary>Log text: a funeral entry could not be added.</summary>
+        public const string SaveFuneralFailed = "Error while adding a funeral entry to parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a funeral entry could not be updated.</summary>
+        public const string UpdateFuneralFailed = "Error while updating funeral {Id} by user {UserId}";
+
+        /// <summary>Log text: a funeral entry could not be deleted.</summary>
+        public const string DeleteFuneralFailed = "Error while deleting funeral {Id} by user {UserId}";
+
+        /// <summary>Log text: the notifications of a user could not be read.</summary>
+        public const string GetNotificationsFailed = "Error while reading the notifications of user {UserId} of parish {ParishId}";
+
+        /// <summary>Log text: notifications could not be marked read.</summary>
+        public const string MarkNotificationReadFailed = "Error while marking notification {Id} read for user {UserId}";
+
+        /// <summary>Log text: a notification could not be deleted.</summary>
+        public const string DeleteNotificationFailed = "Error while deleting notification {Id} of user {UserId}";
+
+        /// <summary>Log text: the register requests could not be read.</summary>
+        public const string GetSacramentRequestsFailed = "Error while reading the register requests of parish {ParishId}";
+
+        /// <summary>Log text: the signed-in user's own register requests could not be read.</summary>
+        public const string GetMySacramentRequestsFailed = "Error while reading the register requests of user {UserId}";
+
+        /// <summary>Log text: a register request could not be saved.</summary>
+        public const string SaveSacramentRequestFailed = "Error while saving a request about entry {EntryId} by user {UserId}";
+
+        /// <summary>Log text: a register request could not be decided.</summary>
+        public const string DecideSacramentRequestFailed = "Error while deciding request {Id} by user {UserId}";
+
+        /// <summary>Log text: the public registration page could not be read.</summary>
+        public const string GetRegistrationFormFailed = "Error while reading the public registration page of a key";
+
+        /// <summary>Log text: a public registration could not be saved.</summary>
+        public const string SubmitRegistrationFailed = "Error while saving a public registration of kind {Kind}";
+
+        /// <summary>Log text: the registrations of a parish could not be read.</summary>
+        public const string GetRegistrationsFailed = "Error while reading the registrations of parish {ParishId}";
+
+        /// <summary>Log text: a registration could not be decided.</summary>
+        public const string DecideRegistrationFailed = "Error while deciding registration {Id} by user {UserId}";
+
+        /// <summary>Log text: the ministries of a kind could not be read.</summary>
+        public const string GetMinistriesFailed = "Error while reading the ministries of kind {Kind} of parish {ParishId}";
+
+        /// <summary>Log text: a ministry could not be saved.</summary>
+        public const string SaveMinistryFailed = "Error while saving a ministry of kind {Kind} by user {UserId}";
+
+        /// <summary>Log text: a ministry could not be deleted.</summary>
+        public const string DeleteMinistryFailed = "Error while deleting ministry {Id} of kind {Kind} by user {UserId}";
+
+        /// <summary>Log text: the members of a ministry could not be read.</summary>
+        public const string GetMinistryMembersFailed = "Error while reading the members of ministry {MinistryId} of kind {Kind}";
+
+        /// <summary>Log text: a member of a ministry could not be saved.</summary>
+        public const string SaveMinistryMemberFailed = "Error while saving a member of a ministry of kind {Kind} by user {UserId}";
+
+        /// <summary>Log text: a member of a ministry could not be deleted.</summary>
+        public const string DeleteMinistryMemberFailed = "Error while deleting member {Id} of a ministry of kind {Kind} by user {UserId}";
+
+        /// <summary>Log text: the base communities could not be read.</summary>
+        public const string GetBaseCommunitiesFailed = "Error while reading the base communities of parish {ParishId}";
+
+        /// <summary>Log text: the families, members or presidents of a base community could not be read.</summary>
+        public const string GetBaseCommunityPeopleFailed = "Error while reading the people of base community {Id} of parish {ParishId}";
+
+        /// <summary>Log text: a base community could not be saved.</summary>
+        public const string SaveBaseCommunityFailed = "Error while saving a base community of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a base community could not be deleted.</summary>
+        public const string DeleteBaseCommunityFailed = "Error while deleting base community {Id} by user {UserId}";
+
+        /// <summary>Log text: the programs could not be read.</summary>
+        public const string GetProgramsFailed = "Error while reading the programs of parish {ParishId}";
+
+        /// <summary>Log text: a program could not be saved.</summary>
+        public const string SaveProgramFailed = "Error while saving a program of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a program could not be deleted.</summary>
+        public const string DeleteProgramFailed = "Error while deleting program {Id} by user {UserId}";
+
+        /// <summary>Log text: the activities, an activity, its options or the calendar could not be read.</summary>
+        public const string GetActivitiesFailed = "Error while reading the activities of kind {Kind} of parish {ParishId}";
+
+        /// <summary>Log text: an activity could not be saved.</summary>
+        public const string SaveActivityFailed = "Error while saving an activity of kind {Kind} by user {UserId}";
+
+        /// <summary>Log text: an activity could not be deleted.</summary>
+        public const string DeleteActivityFailed = "Error while deleting activity {Id} of kind {Kind} by user {UserId}";
+
+        /// <summary>Log text: the meetings, a meeting or its options could not be read.</summary>
+        public const string GetMeetingsFailed = "Error while reading the meetings of kind {Kind} of parish {ParishId}";
+
+        /// <summary>Log text: a meeting could not be saved.</summary>
+        public const string SaveMeetingFailed = "Error while saving a meeting of kind {Kind} by user {UserId}";
+
+        /// <summary>Log text: a meeting could not be deleted.</summary>
+        public const string DeleteMeetingFailed = "Error while deleting meeting {Id} of kind {Kind} by user {UserId}";
+
+        /// <summary>Log text: an attachment of a meeting could not be read.</summary>
+        public const string GetMeetingAttachmentFailed = "Error while reading attachment {AttachmentId} of meeting {MeetingId}";
+
+        /// <summary>Log text: an attachment of a meeting could not be saved.</summary>
+        public const string SaveMeetingAttachmentFailed = "Error while saving an attachment of meeting {MeetingId} by user {UserId}";
+
+        /// <summary>Log text: an attachment of a meeting could not be removed.</summary>
+        public const string DeleteMeetingAttachmentFailed = "Error while removing attachment {AttachmentId} of meeting {MeetingId} by user {UserId}";
+
+        /// <summary>Log text: the file of an attachment is missing from the file folder.</summary>
+        public const string MeetingAttachmentMissing = "The file of attachment {AttachmentId} of meeting {MeetingId} is missing from the file folder";
+
+        /// <summary>Log text: a meeting attachment file could not be removed.</summary>
+        public const string MeetingAttachmentCleanupFailed = "The meeting attachment file {FileName} could not be removed";
+
+        /// <summary>Log text: the user's ministries, one of them, its activities, its meetings or a meeting could not be read.</summary>
+        public const string GetMyMinistriesFailed = "Error while reading the ministries of user {UserId} of parish {ParishId}";
+
+        /// <summary>Log text: the edit right of a ministry (or of the ministry of a member row) could not be read for a change made from Groups.</summary>
+        public const string GetMyMinistryEditRightFailed = "Error while reading the edit right of ministry {MinistryId} or member row {MinistryMemberId} for user {UserId}";
+
+        /// <summary>Log text: the daily readings or one reading could not be read.</summary>
+        public const string GetDailyReadingsFailed = "Error while reading the daily readings of parish {ParishId}";
+
+        /// <summary>Log text: a daily reading could not be saved.</summary>
+        public const string SaveDailyReadingFailed = "Error while saving a daily reading of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a daily reading could not be deleted.</summary>
+        public const string DeleteDailyReadingFailed = "Error while deleting daily reading {Id} by user {UserId}";
+
+        /// <summary>Log text: the songs, one song or the categories could not be read.</summary>
+        public const string GetSongsFailed = "Error while reading the songs of parish {ParishId}";
+
+        /// <summary>Log text: a song or a song category could not be saved.</summary>
+        public const string SaveSongFailed = "Error while saving a song of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a song could not be deleted.</summary>
+        public const string DeleteSongFailed = "Error while deleting song {Id} by user {UserId}";
+
+        /// <summary>Log text: the churches, a schedule, the options or the places could not be read.</summary>
+        public const string GetMassScheduleFailed = "Error while reading the mass schedule of parish {ParishId}";
+
+        /// <summary>Log text: a mass schedule or a place could not be saved.</summary>
+        public const string SaveMassScheduleFailed = "Error while saving the mass schedule of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a mass schedule or a place could not be deleted.</summary>
+        public const string DeleteMassScheduleFailed = "Error while deleting mass schedule item {Id} by user {UserId}";
+
+        /// <summary>Log text: the liturgy calendar could not be read.</summary>
+        public const string GetLiturgyCalendarFailed = "Error while reading the liturgy calendar for parish {ParishId}";
+
+        /// <summary>Log text: a list, a row or the options of the worship planner (services, templates, settings, items, rehearsals, teams, roles) could not be read.</summary>
+        public const string GetWorshipPlannerFailed = "Error while reading the worship planner of parish {ParishId}";
+
+        /// <summary>Log text: a worship service, template, setting, item, rehearsal, team or role could not be saved.</summary>
+        public const string SaveWorshipPlannerFailed = "Error while saving the worship planner of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a worship service, template, item, rehearsal, team or role could not be deleted or removed.</summary>
+        public const string DeleteWorshipPlannerFailed = "Error while deleting worship planner item {Id} by user {UserId}";
+
+        /// <summary>Log text: the pastor message could not be read.</summary>
+        public const string GetPastorMessageFailed = "Error while reading the pastor message of parish {ParishId}";
+
+        /// <summary>Log text: the pastor message could not be saved.</summary>
+        public const string SavePastorMessageFailed = "Error while saving the pastor message of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: the announcements, one announcement or the audiences could not be read.</summary>
+        public const string GetAnnouncementsFailed = "Error while reading the announcements of parish {ParishId}";
+
+        /// <summary>Log text: an announcement could not be saved.</summary>
+        public const string SaveAnnouncementFailed = "Error while saving an announcement of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: an announcement could not be deleted.</summary>
+        public const string DeleteAnnouncementFailed = "Error while deleting announcement {Id} by user {UserId}";
+
+        /// <summary>Log text: the newsletters or one newsletter could not be read.</summary>
+        public const string GetNewslettersFailed = "Error while reading the newsletters of parish {ParishId}";
+
+        /// <summary>Log text: the file of a newsletter could not be read.</summary>
+        public const string GetNewsletterFileFailed = "Error while reading the file of newsletter {Id}";
+
+        /// <summary>Log text: the file of a live newsletter is missing from the file folder.</summary>
+        public const string NewsletterFileMissing = "The file of newsletter {Id} is missing from the file folder";
+
+        /// <summary>Log text: a newsletter could not be saved.</summary>
+        public const string SaveNewsletterFailed = "Error while saving a newsletter of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a newsletter could not be deleted.</summary>
+        public const string DeleteNewsletterFailed = "Error while deleting newsletter {Id} by user {UserId}";
+
+        /// <summary>Log text: a stored newsletter file (a refused or failed save, or a replaced file) could not be removed.</summary>
+        public const string NewsletterFileCleanupFailed = "The newsletter file {FileName} could not be removed";
+
+        /// <summary>Log text: the connect cards, one card or the options could not be read.</summary>
+        public const string GetConnectCardsFailed = "Error while reading the connect cards of parish {ParishId}";
+
+        /// <summary>Log text: the background or a gallery image of a connect card could not be read.</summary>
+        public const string GetConnectCardFileFailed = "Error while reading an image of connect card {Id}";
+
+        /// <summary>Log text: the background or a gallery image of a live connect card is missing from the file folder.</summary>
+        public const string ConnectCardFileMissing = "An image of connect card {Id} is missing from the file folder";
+
+        /// <summary>Log text: a connect card could not be saved.</summary>
+        public const string SaveConnectCardFailed = "Error while saving a connect card of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a connect card could not be deleted.</summary>
+        public const string DeleteConnectCardFailed = "Error while deleting connect card {Id} by user {UserId}";
+
+        /// <summary>Log text: an image could not be added to a Gallery Card.</summary>
+        public const string SaveConnectCardImageFailed = "Error while adding an image to connect card {Id} by user {UserId}";
+
+        /// <summary>Log text: an image of a Gallery Card could not be removed.</summary>
+        public const string DeleteConnectCardImageFailed = "Error while removing image {ImageId} of connect card {Id} by user {UserId}";
+
+        /// <summary>Log text: a stored connect card image (a refused or failed save, a replaced background or a removed image) could not be removed.</summary>
+        public const string ConnectCardFileCleanupFailed = "The connect card file {FileName} could not be removed";
+
+        /// <summary>Log text: the posts, one post or the options of a kind could not be read.</summary>
+        public const string GetPostsFailed = "Error while reading the {Kind} posts of parish {ParishId}";
+
+        /// <summary>Log text: the image of a post could not be read.</summary>
+        public const string GetPostImageFailed = "Error while reading the image of {Kind} post {Id}";
+
+        /// <summary>Log text: the image of a live post is missing from the file folder.</summary>
+        public const string PostImageMissing = "The image of {Kind} post {Id} is missing from the file folder";
+
+        /// <summary>Log text: a post could not be saved.</summary>
+        public const string SavePostFailed = "Error while saving a {Kind} post of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a post could not be deleted.</summary>
+        public const string DeletePostFailed = "Error while deleting {Kind} post {Id} by user {UserId}";
+
+        /// <summary>Log text: a stored post image (a refused or failed save, or a replaced or removed image) could not be removed.</summary>
+        public const string PostFileCleanupFailed = "The post image {FileName} could not be removed";
+
+        /// <summary>Log text: a comment could not be added to a post.</summary>
+        public const string SavePostCommentFailed = "Error while adding a comment to {Kind} post {PostId} by user {UserId}";
+
+        /// <summary>Log text: a comment of a post could not be changed.</summary>
+        public const string UpdatePostCommentFailed = "Error while changing comment {Id} of a {Kind} post by user {UserId}";
+
+        /// <summary>Log text: a comment of a post could not be deleted.</summary>
+        public const string DeletePostCommentFailed = "Error while deleting comment {Id} of a {Kind} post by user {UserId}";
+
+        /// <summary>Log text: the reaction of a user to a post could not be saved.</summary>
+        public const string SavePostReactionFailed = "Error while saving the reaction of user {UserId} to {Kind} post {PostId}";
+
+        /// <summary>Log text: the reaction of a user to a post could not be removed.</summary>
+        public const string DeletePostReactionFailed = "Error while removing the reaction of user {UserId} to {Kind} post {PostId}";
+
+        /// <summary>Log text: the surveys or the questions of a survey could not be read.</summary>
+        public const string GetSurveysFailed = "Error while reading the surveys of parish {ParishId}";
+
+        /// <summary>Log text: a survey could not be saved.</summary>
+        public const string SaveSurveyFailed = "Error while saving a survey of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a survey could not be deleted.</summary>
+        public const string DeleteSurveyFailed = "Error while deleting survey {Id} by user {UserId}";
+
+        /// <summary>Log text: a question of a survey could not be saved.</summary>
+        public const string SaveSurveyQuestionFailed = "Error while saving a survey question of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a question of a survey could not be deleted.</summary>
+        public const string DeleteSurveyQuestionFailed = "Error while deleting survey question {Id} by user {UserId}";
+
+        /// <summary>Log text: the open surveys or the form of a survey could not be read for a user.</summary>
+        public const string GetSurveyFormFailed = "Error while reading the survey form of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: the answers of a user to a survey could not be saved.</summary>
+        public const string SaveSurveyResponseFailed = "Error while saving the answers of user {UserId} to survey {SurveyId}";
+
+        /// <summary>Log text: the results of a survey could not be read.</summary>
+        public const string GetSurveyResultsFailed = "Error while reading the results of a survey of parish {ParishId}";
+
+        /// <summary>Log text: the audit report could not be read.</summary>
+        public const string GetAuditReportFailed = "Error while reading the audit report of parish {ParishId}";
+
+        /// <summary>Log text: the dashboard could not be read.</summary>
+        public const string GetDashboardFailed = "Error while reading the dashboard of parish {ParishId}";
+
+        /// <summary>Log text: a banner of the dashboard could not be read.</summary>
+        public const string GetDashboardBannerFailed = "Error while reading banner {BannerId} of parish {ParishId} for the dashboard";
+
+        /// <summary>Log text: a member report could not be read, printed or exported.</summary>
+        public const string MemberReportFailed = "Error while reading the {Report} member report of parish {ParishId}";
+
+        /// <summary>Log text: the member directory could not be read, printed or exported.</summary>
+        public const string DirectoryReportFailed = "Error while reading member directory {DirectoryType} of parish {ParishId}";
+
+        /// <summary>Log text: a family of the member directory could not be read.</summary>
+        public const string DirectoryFamilyFailed = "Error while reading family {FamilyId} of parish {ParishId} for the member directory";
+
+        /// <summary>Log text: the lists of the family statistics filters could not be read.</summary>
+        public const string FamilyStatisticsOptionsFailed = "Error while reading the family statistics filters of parish {ParishId}";
+
+        /// <summary>Log text: the family statistics could not be read, printed or exported.</summary>
+        public const string FamilyStatisticsFailed = "Error while reading the family statistics of year {Year} of parish {ParishId}";
+
+        /// <summary>Log text: a ministry report or its ministry list could not be read, printed or exported.</summary>
+        public const string MinistryReportFailed = "Error while reading the {Report} of parish {ParishId}";
+
+        /// <summary>Log text: a sacramental report could not be read, printed or exported.</summary>
+        public const string SacramentReportFailed = "Error while reading the sacramental report {Report} of parish {ParishId}";
+
+        /// <summary>Log text: the mailing labels could not be read.</summary>
+        public const string MailingLabelFailed = "Error while reading the mailing labels of target {Target} in format {Format} of parish {ParishId}";
+
+        /// <summary>Log text: a custom report could not be read, saved, run, printed or exported (report 0 for the list, a new report or a preview).</summary>
+        public const string CustomReportFailed = "Error while working on custom report {ReportId} of parish {ParishId}";
     }
 }

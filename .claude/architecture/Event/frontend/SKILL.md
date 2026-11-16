@@ -52,6 +52,7 @@ npm run check    # typecheck + lint + tests + build, zero warnings
 - The screens come with the phases of `.claude/phases/Event/PHASES.md`; the checklist is `Doc/Migration/Event/MAPPING.md`. The browser click-through of sign-in, role switch and the Coming Soon pages is for the owner (`.claude/phases/Event/phase-0-foundation/TEST.md`, `Not Run`).
 - The shared `src/app` code of this app is older than the one of `parish` and `diocese` (audit of 2026-11-13, `Platform/frontend/SKILL.md`): the forgot-password and auto-login pieces the Parish app has are not in this app.
 - The shared `src/app` code is copied into every app: a change to it must be made in all of them (rule F-15).
+- The shared code of this app is behind `parish` (found 2026-11-12): the brand-theme commit `1faf9e8` was never applied here (layout pieces, `sessionNotice`, the brand logo, `ForgotPasswordPage`, the `font-heading` token; about 24 shared files differ). See the Platform frontend open items. The shared changes of 2026-11-13 (`IconButton` `badge`, `AppLayout` `headerActions`, `IconButton.test.tsx`) were made here as the same edits in the drifted copies (`IconButton.tsx` keeps `size-10`, `AppLayout.tsx` its un-branded shell).
 - Every message shown comes from the API (rule F-11): when a service exists it returns `ApiResult` (`data`, `statusCode`, `statusMessage`) and the page calls `notify.result(pageTitle, result)` / `notify.failure(pageTitle, error)`.
 
 ## 6. Keep this note current

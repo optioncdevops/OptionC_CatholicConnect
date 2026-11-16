@@ -1,22 +1,18 @@
 namespace CatholicConnect.Parish.API.Validators.Family
 {
     /// <summary>
-    /// FluentValidation validator for FamilyBaseDTO: the rules a family add and update share (name, home phone with at least 10 digits, e-mail, the physical
-    /// address, the mailing address when it differs; the United States zip format for country 1). Whether a state belongs to the country and is required, and
-    /// whether the e-mail and the code are free, are business rules of the procedure.
+    /// FluentValidation validator for IPhysicalAddressDTO: the physical address rules of the family form, the public family registration and the public member
+    /// registration (the first line, the city, the zip code and the country required, the column sizes of FamilyLimits, a positive state when given, the United
+    /// States zip format for country 1). Whether a state belongs to the country and is required is a business rule of the procedures.
     /// </summary>
-    public class FamilyBaseDTOValidator: AbstractValidator<FamilyBaseDTO>
+    public class PhysicalAddressDTOValidator: AbstractValidator<IPhysicalAddressDTO>
     {
         /// <summary>
-        /// Declares the shared family rules.
+        /// Declares the physical address rules.
         /// </summary>
-        public FamilyBaseDTOValidator()
+        public PhysicalAddressDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Name).NotEmpty().WithMessage(ParishMessages.FamilyNameRequired).MaximumLength(FamilyLimits.NameMaxLength).WithMessage(ParishMessages.FamilyNameTooLong);
-            RuleFor(input => input.HomePhone).NotEmpty().WithMessage(ParishMessages.HomePhoneRequired).MaximumLength(FamilyLimits.PhoneMaxLength).WithMessage(ParishMessages.HomePhoneInvalid).Matches(ProfileLimits.PhonePattern).WithMessage(ParishMessages.HomePhoneInvalid).Must(phone => phone.Count(char.IsDigit) >= ProfileLimits.PhoneMinDigits).WithMessage(ParishMessages.HomePhoneInvalid);
-            RuleFor(input => input.Email).NotEmpty().WithMessage(ParishMessages.ParishEmailRequired).MaximumLength(FamilyLimits.EmailMaxLength).WithMessage(ParishMessages.ParishEmailInvalid).EmailAddress().WithMessage(ParishMessages.ParishEmailInvalid);
-            RuleFor(input => input.MissionParishId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.MissionParishId is not null);
             RuleFor(input => input.AddressLine1).NotEmpty().WithMessage(ParishMessages.Address1Required).MaximumLength(FamilyLimits.AddressMaxLength).WithMessage(ParishMessages.ParishAddressTooLong);
             RuleFor(input => input.AddressLine2).MaximumLength(FamilyLimits.AddressMaxLength).WithMessage(ParishMessages.ParishAddressTooLong);
             RuleFor(input => input.City).NotEmpty().WithMessage(ParishMessages.CityRequired).MaximumLength(FamilyLimits.CityMaxLength).WithMessage(ParishMessages.ParishCityTooLong);
@@ -24,6 +20,26 @@ namespace CatholicConnect.Parish.API.Validators.Family
             RuleFor(input => input.CountryId).GreaterThan(0).WithMessage(ParishMessages.CountryRequired);
             RuleFor(input => input.ZipCode).NotEmpty().WithMessage(ParishMessages.ZipRequired).MaximumLength(FamilyLimits.ZipMaxLength).WithMessage(ParishMessages.ParishZipTooLong);
             RuleFor(input => input.ZipCode).Matches(ProfileLimits.UnitedStatesZipPattern).WithMessage(ParishMessages.ZipInvalidUnitedStates).When(input => input.CountryId == ProfileLimits.UnitedStatesCountryId && !string.IsNullOrEmpty(input.ZipCode));
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for FamilyContactDTO: the contact rules of the family form and the public family registration (name, home phone with at least
+    /// 10 digits, e-mail, the physical address of PhysicalAddressDTOValidator, the mailing address when it differs; the United States zip format for country 1).
+    /// Whether a state belongs to the country and is required, and whether the e-mail is free, are business rules of the procedures.
+    /// </summary>
+    public class FamilyContactDTOValidator: AbstractValidator<FamilyContactDTO>
+    {
+        /// <summary>
+        /// Declares the contact rules of a family.
+        /// </summary>
+        public FamilyContactDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.Name).NotEmpty().WithMessage(ParishMessages.FamilyNameRequired).MaximumLength(FamilyLimits.NameMaxLength).WithMessage(ParishMessages.FamilyNameTooLong);
+            RuleFor(input => input.HomePhone).NotEmpty().WithMessage(ParishMessages.HomePhoneRequired).MaximumLength(FamilyLimits.PhoneMaxLength).WithMessage(ParishMessages.HomePhoneInvalid).Matches(ProfileLimits.PhonePattern).WithMessage(ParishMessages.HomePhoneInvalid).Must(phone => phone.Count(char.IsDigit) >= ProfileLimits.PhoneMinDigits).WithMessage(ParishMessages.HomePhoneInvalid);
+            RuleFor(input => input.Email).NotEmpty().WithMessage(ParishMessages.ParishEmailRequired).MaximumLength(FamilyLimits.EmailMaxLength).WithMessage(ParishMessages.ParishEmailInvalid).EmailAddress().WithMessage(ParishMessages.ParishEmailInvalid);
+            Include(new PhysicalAddressDTOValidator());
             RuleFor(input => input.MailingAddressLine1).NotEmpty().WithMessage(ParishMessages.Address1Required).MaximumLength(FamilyLimits.AddressMaxLength).WithMessage(ParishMessages.ParishAddressTooLong).When(input => !input.IsMailingSameAsPhysical);
             RuleFor(input => input.MailingAddressLine2).MaximumLength(FamilyLimits.AddressMaxLength).WithMessage(ParishMessages.ParishAddressTooLong).When(input => !input.IsMailingSameAsPhysical);
             RuleFor(input => input.MailingCity).NotEmpty().WithMessage(ParishMessages.CityRequired).MaximumLength(FamilyLimits.CityMaxLength).WithMessage(ParishMessages.ParishCityTooLong).When(input => !input.IsMailingSameAsPhysical);
@@ -35,18 +51,34 @@ namespace CatholicConnect.Parish.API.Validators.Family
     }
 
     /// <summary>
-    /// FluentValidation validator for FamilyMemberDTO (one member of a new family): the profile rules of the Add Member dialog and, with sign-in access, the
-    /// sign-in e-mail and the password policy. Whether the codes and e-mails are free is a business rule of the procedure.
+    /// FluentValidation validator for FamilyBaseDTO: the rules a family add and update share (the contact rules, the mission parish and the base community).
+    /// Whether the mission parish and the base community belong to the parish is a business rule of the procedure.
     /// </summary>
-    public class FamilyMemberDTOValidator: AbstractValidator<FamilyMemberDTO>
+    public class FamilyBaseDTOValidator: AbstractValidator<FamilyBaseDTO>
     {
         /// <summary>
-        /// Declares the rules of one member row.
+        /// Declares the shared family rules.
         /// </summary>
-        public FamilyMemberDTOValidator()
+        public FamilyBaseDTOValidator()
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
-            RuleFor(input => input.Code).MaximumLength(MemberLimits.CodeMaxLength).WithMessage(ParishMessages.MemberCodeTooLong);
+            Include(new FamilyContactDTOValidator());
+            RuleFor(input => input.MissionParishId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.MissionParishId is not null);
+            RuleFor(input => input.BaseCommunityId).GreaterThan(0).WithMessage(ParishMessages.BaseCommunityInvalid).When(input => input.BaseCommunityId is not null);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for FamilyMemberProfileDTO: the profile rules of the Add Member dialog, shared by the family form and the public registration.
+    /// </summary>
+    public class FamilyMemberProfileDTOValidator: AbstractValidator<FamilyMemberProfileDTO>
+    {
+        /// <summary>
+        /// Declares the profile rules of one person.
+        /// </summary>
+        public FamilyMemberProfileDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.PrefixId).GreaterThan(0).WithMessage(ParishMessages.ParishSelectionInvalid).When(input => input.PrefixId is not null);
             RuleFor(input => input.FirstName).NotEmpty().WithMessage(ParishMessages.FirstNameRequired).MaximumLength(MemberLimits.NameMaxLength).WithMessage(ParishMessages.PersonNameTooLong);
             RuleFor(input => input.MiddleName).MaximumLength(MemberLimits.NameMaxLength).WithMessage(ParishMessages.PersonNameTooLong);
@@ -59,6 +91,23 @@ namespace CatholicConnect.Parish.API.Validators.Family
             RuleFor(input => input.Mobile).NotEmpty().WithMessage(ParishMessages.MobileRequired).MaximumLength(MemberLimits.PhoneMaxLength).WithMessage(ParishMessages.MobileInvalid).Matches(ProfileLimits.PhonePattern).WithMessage(ParishMessages.MobileInvalid).Must(phone => phone.Count(char.IsDigit) >= ProfileLimits.PhoneMinDigits).WithMessage(ParishMessages.MobileInvalid);
             RuleFor(input => input.BloodGroupId).GreaterThan(0).WithMessage(ParishMessages.BloodGroupRequired);
             RuleFor(input => input.MaritalStatus).InclusiveBetween((byte)1, MemberLimits.MaritalStatusMax).WithMessage(ParishMessages.MaritalStatusInvalid).When(input => input.MaritalStatus is not null);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for FamilyMemberDTO (one member of a new family): the profile rules and, with sign-in access, the sign-in e-mail and the password
+    /// policy. Whether the codes and e-mails are free is a business rule of the procedure.
+    /// </summary>
+    public class FamilyMemberDTOValidator: AbstractValidator<FamilyMemberDTO>
+    {
+        /// <summary>
+        /// Declares the rules of one member row.
+        /// </summary>
+        public FamilyMemberDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new FamilyMemberProfileDTOValidator());
+            RuleFor(input => input.Code).MaximumLength(MemberLimits.CodeMaxLength).WithMessage(ParishMessages.MemberCodeTooLong);
             RuleFor(input => input.LoginEmail).NotEmpty().WithMessage(ParishMessages.SignInDataRequired).MaximumLength(MemberLimits.EmailMaxLength).WithMessage(ParishMessages.LoginEmailInvalid).EmailAddress().WithMessage(ParishMessages.LoginEmailInvalid).When(input => input.HasPortalAccess);
             RuleFor(input => input.Password).NotEmpty().WithMessage(ParishMessages.SignInDataRequired).MinimumLength(MemberLimits.PasswordMinLength).WithMessage(ParishMessages.PasswordInvalid).MaximumLength(MemberLimits.PasswordMaxLength).WithMessage(ParishMessages.PasswordInvalid).Matches(MemberLimits.PasswordPattern).WithMessage(ParishMessages.PasswordInvalid).When(input => input.HasPortalAccess);
         }

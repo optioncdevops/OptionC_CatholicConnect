@@ -27,7 +27,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.MemberNote
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
-            parameters.Add(Params.MemberNote.MemberId, memberId, DbType.Int32);
+            parameters.Add(Params.Common.MemberId, memberId, DbType.Int32);
             var notes = await dapperHandler.QueryAsync<MemberNoteResult>(StoredProcedure.MemberNoteManage, parameters, CommandType.StoredProcedure);
             return [.. notes];
         }
@@ -78,7 +78,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.MemberNote
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
-            parameters.Add(Params.MemberNote.MemberId, input.MemberId, DbType.Int32);
+            parameters.Add(Params.Common.MemberId, input.MemberId, DbType.Int32);
             AddNoteParameters(parameters, input);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<MemberNoteSaveResult>(StoredProcedure.MemberNoteManage, parameters, CommandType.StoredProcedure);
