@@ -22,7 +22,6 @@
       "@app/*": ["./src/app/*"],
       "@designSystem/*": ["./src/designSystem/*"],
       "@modules/*": ["./src/modules/*"],
-      "@mocks/*": ["./src/mocks/*"],
       "@assets/*": ["./src/assets/*"]
     }
   },

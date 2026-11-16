@@ -1,5 +1,4 @@
 import type { Column, Row } from '@tanstack/react-table'
-import { saveFile } from '@app/utilities/fileDownload'
 
 const escapeCell = (value: unknown): string => {
   const text = value === null || value === undefined ? '' : value instanceof Date ? value.toISOString() : typeof value === 'object' ? JSON.stringify(value) : String(value)
@@ -33,7 +32,17 @@ export function toCsvFromItems<T>(columns: Column<T, unknown>[], items: T[]): st
 }
 
 export function downloadCsv(csv: string, fileName: string) {
-  saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), fileName.endsWith('.csv') ? fileName : `${fileName}.csv`)
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+  try {
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName.endsWith('.csv') ? fileName : `${fileName}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+  } finally {
+    URL.revokeObjectURL(url)
+  }
 }
 
 export { titleOf as columnTitle }

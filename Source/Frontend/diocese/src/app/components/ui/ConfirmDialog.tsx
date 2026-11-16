@@ -12,13 +12,15 @@ export interface ConfirmDialogProps {
   confirmLabel?: string
   cancelLabel?: string
   tone?: 'primary' | 'danger'
+  /** The icon of the confirm button when the default of the tone does not fit (danger: a trash can, otherwise a check mark). */
+  confirmIcon?: ReactNode
   loading?: boolean
   onConfirm: () => void
   onCancel: () => void
 }
 
 /** A yes / no question before an action that cannot be undone. */
-export function ConfirmDialog({ id, open, title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', tone = 'primary', loading, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ id, open, title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', tone = 'primary', confirmIcon, loading, onConfirm, onCancel }: ConfirmDialogProps) {
   return (
     <Modal
       id={id}

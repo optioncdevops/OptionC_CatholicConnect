@@ -5,7 +5,7 @@ The frontend is one web app per backend API in `Source/Frontend/`. Each is React
 | App folder | API | Gateway prefix | Dev port |
 |---|---|---|---|
 | `parish-acutis` | ParishAcutis | `/parish-acutis` | 5181 |
-| `event-acutis` | EventAcutis | `/event-acutis` | 5182 |
+| `event-acutis` | Event (public participant portal: find events, book tickets, my events, notifications; calls the Event API) | `/event` | 5182 |
 | `diocese` | Diocese | `/diocese` | 5183 |
 | `parish` | Parish (reference app) | `/parish` | 5184 |
 | `event` | Event | `/event` | 5185 |

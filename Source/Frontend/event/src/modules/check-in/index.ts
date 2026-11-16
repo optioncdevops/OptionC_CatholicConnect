@@ -1,0 +1,5 @@
+export { checkInRoutes } from './routes'
+export * from './types/CheckIn.types'
+export * from './services/checkInService'
+export * from './utils/checkInUtils'
+export * from './validators/CheckIn.validator'

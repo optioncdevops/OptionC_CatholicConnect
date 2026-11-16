@@ -1,0 +1,185 @@
+namespace CatholicConnect.Event.API.Tests.Validators.OrganizationProfile
+{
+    /// <summary>
+    /// Tests for the organization profile validators: a valid request passes and each failing rule gives its catalog message.
+    /// </summary>
+    public class OrganizationProfileValidatorTests
+    {
+        private static OrganizationProfileDTO Valid()
+        {
+            return new OrganizationProfileDTO { OrganizationName = "St. Mary Parish", CountryId = 1, StateId = 5, Phone = "(555) 123-4567", Email = "office@example.org" };
+        }
+
+        private static string[] Messages(OrganizationProfileDTO input)
+        {
+            return [.. new OrganizationProfileDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+        }
+
+        [Fact]
+        public void Dto_ValidProfile_IsValid()
+        {
+            Assert.True(new OrganizationProfileDTOValidator().Validate(Valid()).IsValid);
+        }
+
+        [Fact]
+        public void Dto_FullProfile_IsValid()
+        {
+            var input = Valid();
+            input.AddressLine1 = new string('a', 100);
+            input.AddressLine2 = new string('b', 100);
+            input.City = new string('c', 50);
+            input.ZipCode = "1234567890";
+            input.WebAddress = "https://example.org";
+            input.Twitter = "https://twitter.com/x";
+            input.Facebook = "https://facebook.com/x";
+
+            Assert.True(new OrganizationProfileDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Dto_BlankName_FailsWithNameRequired()
+        {
+            var input = Valid();
+            input.OrganizationName = " ";
+
+            Assert.Equal([EventMessages.OrganizationNameRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_NameOf251Characters_FailsWithNameTooLong()
+        {
+            var input = Valid();
+            input.OrganizationName = new string('n', 251);
+
+            Assert.Equal([EventMessages.OrganizationNameTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_AddressLineOf101Characters_FailsWithAddressTooLong()
+        {
+            var input = Valid();
+            input.AddressLine1 = new string('a', 101);
+
+            Assert.Equal([EventMessages.OrganizationAddressTooLong], Messages(input));
+            input.AddressLine1 = null;
+            input.AddressLine2 = new string('a', 101);
+            Assert.Equal([EventMessages.OrganizationAddressTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_CityOf51Characters_FailsWithCityTooLong()
+        {
+            var input = Valid();
+            input.City = new string('c', 51);
+
+            Assert.Equal([EventMessages.OrganizationCityTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_StateZero_FailsWithStateInvalid()
+        {
+            var input = Valid();
+            input.StateId = 0;
+
+            Assert.Equal([EventMessages.OrganizationStateInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_NoState_IsValidHere()
+        {
+            var input = Valid();
+            input.StateId = null;
+
+            Assert.True(new OrganizationProfileDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Dto_ZipOf11Characters_FailsWithZipTooLong()
+        {
+            var input = Valid();
+            input.ZipCode = "12345678901";
+
+            Assert.Equal([EventMessages.OrganizationZipTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_NoCountry_FailsWithCountryRequired()
+        {
+            var input = Valid();
+            input.CountryId = 0;
+
+            Assert.Equal([EventMessages.OrganizationCountryRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_BlankPhone_FailsWithPhoneRequired()
+        {
+            var input = Valid();
+            input.Phone = "";
+
+            Assert.Equal([EventMessages.OrganizationPhoneRequired], Messages(input));
+        }
+
+        [Theory]
+        [InlineData("555-CALL-NOW")]
+        [InlineData("1234567890123456")]
+        [InlineData("555;123")]
+        public void Dto_BadPhone_FailsWithPhoneInvalid(string phone)
+        {
+            var input = Valid();
+            input.Phone = phone;
+
+            Assert.Equal([EventMessages.OrganizationPhoneInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_BlankEmail_FailsWithEmailRequired()
+        {
+            var input = Valid();
+            input.Email = "";
+
+            Assert.Equal([EventMessages.EmailRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_NotAnEmail_FailsWithEmailInvalid()
+        {
+            var input = Valid();
+            input.Email = "not-an-email";
+
+            Assert.Equal([EventMessages.EmailInvalid], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_EmailOf256Characters_FailsWithEmailTooLong()
+        {
+            var input = Valid();
+            input.Email = new string('a', 250) + "@x.org";
+
+            Assert.Equal([EventMessages.EmailTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Dto_LinksOf256Characters_FailWithLinkTooLong()
+        {
+            var input = Valid();
+            input.WebAddress = new string('w', 256);
+            Assert.Equal([EventMessages.OrganizationLinkTooLong], Messages(input));
+            input.WebAddress = null;
+            input.Twitter = new string('t', 256);
+            Assert.Equal([EventMessages.OrganizationLinkTooLong], Messages(input));
+            input.Twitter = null;
+            input.Facebook = new string('f', 256);
+            Assert.Equal([EventMessages.OrganizationLinkTooLong], Messages(input));
+        }
+
+        [Theory]
+        [InlineData(0, true)]
+        [InlineData(7, true)]
+        [InlineData(-1, false)]
+        public void OptionsQuery_CountryId_IsCheckedForSign(int countryId, bool valid)
+        {
+            Assert.Equal(valid, new OrganizationProfileOptionsQueryDTOValidator().Validate(new OrganizationProfileOptionsQueryDTO { CountryId = countryId }).IsValid);
+        }
+    }
+}

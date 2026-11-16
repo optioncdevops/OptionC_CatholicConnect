@@ -4,7 +4,7 @@ import { Spinner } from '@app/components/ui/Spinner'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
-import { FieldShell, fieldBase, fieldBorder, fieldMinHeight } from './FieldShell'
+import { FieldShell, fieldBase, fieldBorder } from './FieldShell'
 import type { Option } from './NativeSelect'
 
 export interface OptionPickerProps {
@@ -26,12 +26,10 @@ export interface OptionPickerProps {
   /** Id of the picker button (`ddlCountry`); the search box gets `{id}Search`, the clear button `{id}Clear`, each option `{id}Option` plus its value and each chip's remove button `{id}Remove` plus its value. */
   id?: string
   footer?: ReactNode
-  /** Icon at the start of the field, as in `TextField`. */
-  startIcon?: ReactNode
 }
 
 /** Shared engine of `Select` and `MultiSelect`: a button that opens a searchable, keyboard-navigable listbox. */
-export function OptionPicker({ label, hint, error, required, placeholder = 'Select...', options, selected, multiple, searchable = true, clearable = true, disabled, loading, onSearch, onChange, id, footer, startIcon }: OptionPickerProps) {
+export function OptionPicker({ label, hint, error, required, placeholder = 'Select...', options, selected, multiple, searchable = true, clearable = true, disabled, loading, onSearch, onChange, id, footer }: OptionPickerProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
   const [open, setOpen] = useState(false)
@@ -75,9 +73,8 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
           aria-controls={`${fieldId}-list`}
           aria-invalid={error ? true : undefined}
           onClick={() => { setOpen((v) => !v) }}
-          className={cn(fieldBase, fieldBorder(error), cn(fieldMinHeight, 'flex items-center justify-between gap-2 py-1 text-left'))}
+          className={cn(fieldBase, fieldBorder(error), 'flex min-h-10 items-center justify-between gap-2 py-1.5 text-left')}
         >
-          {startIcon && <span className="shrink-0 text-fg-subtle">{startIcon}</span>}
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
             {!hasValue && <span className="text-fg-subtle">{placeholder}</span>}
             {hasValue && !multiple && <span className="truncate">{labelOf(selected[0] ?? '')}</span>}

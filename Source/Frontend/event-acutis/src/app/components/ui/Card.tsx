@@ -1,29 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '@app/utilities/cn'
 
-/** The three layers of a screen: a primary card holds a whole section, a secondary card a group inside it, a tertiary card one item inside that. */
-export type CardLevel = 'primary' | 'secondary' | 'tertiary'
-
-/**
- * Surface of each level (the form section and the data table use the same looks, so every screen layers the same way): primary is the white raised
- * surface, secondary a soft tint without a shadow, tertiary a white tile with a lighter border.
- */
-export const CARD_SURFACE: Record<CardLevel, string> = {
-  primary: 'rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised',
-  secondary: 'rounded-xl border border-line bg-surface-muted dark:bg-surface',
-  tertiary: 'rounded-lg border border-line/70 bg-surface dark:bg-surface-raised',
-}
-
-/** Inner spacing of each level: the padding of the body, the padding of the header and the title style. */
-export const CARD_SPACING: Record<CardLevel, { body: string; header: string; title: string }> = {
-  primary: { body: 'px-5 py-4', header: 'px-5 py-3.5', title: 'text-base font-semibold text-fg' },
-  secondary: { body: 'p-4', header: 'px-4 py-3', title: 'text-sm font-semibold text-fg' },
-  tertiary: { body: 'p-3', header: 'px-3 py-2', title: 'text-sm font-medium text-fg' },
-}
-
 export interface CardProps {
-  /** Id of the card (`cardParishSummary`). */
-  id?: string
   title?: ReactNode
   description?: ReactNode
   /** Right side of the header: buttons, a badge, a menu. */
@@ -35,42 +13,21 @@ export interface CardProps {
   className?: string
 }
 
-interface CardShellProps extends CardProps {
-  level: CardLevel
-}
-
-function CardShell({ level, id, title, description, actions, footer, flush, children, className }: CardShellProps) {
+export function Card({ title, description, actions, footer, flush, children, className }: CardProps) {
   const hasHeader = title || description || actions
-  const space = CARD_SPACING[level]
-  const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
   return (
-    <section id={id} className={cn('min-w-0', CARD_SURFACE[level], className)}>
+    <section className={cn('rounded-xl border border-line bg-surface shadow-card', className)}>
       {hasHeader && (
-        <header className={cn('flex items-start justify-between gap-3 border-b border-line', space.header)}>
+        <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div className="min-w-0">
-            {title && <Heading className={space.title}>{title}</Heading>}
+            {title && <h2 className="text-base font-semibold text-fg">{title}</h2>}
             {description && <p className="mt-0.5 text-sm text-fg-muted">{description}</p>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className={cn(!flush && space.body)}>{children}</div>
-      {footer && <footer className={cn('border-t border-line', space.header)}>{footer}</footer>}
+      <div className={cn(!flush && 'p-5')}>{children}</div>
+      {footer && <footer className="border-t border-line px-5 py-3">{footer}</footer>}
     </section>
   )
-}
-
-/** The card of a whole section of a screen (a form, a list, a chart). Never put it inside another card. */
-export function PrimaryCard(props: CardProps) {
-  return <CardShell level="primary" {...props} />
-}
-
-/** A group inside a primary card (a block of related fields, a side panel). */
-export function SecondaryCard(props: CardProps) {
-  return <CardShell level="secondary" {...props} />
-}
-
-/** One item inside a secondary card (a summary tile, a list entry, a small fact box). */
-export function TertiaryCard(props: CardProps) {
-  return <CardShell level="tertiary" {...props} />
 }
