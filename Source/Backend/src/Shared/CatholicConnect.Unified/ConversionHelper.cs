@@ -123,6 +123,19 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Converts text in an exact format to a time of day.
+        /// </summary>
+        /// <param name="value">The text.</param>
+        /// <param name="format">The exact format, for example "HH:mm".</param>
+        /// <returns>The time, or null when the text is empty or does not match the format (never a default time: a caller that validates input must see the failure).</returns>
+        public static TimeOnly? ToTimeOnlyNull(string? value, string format)
+        {
+            ArgumentNullException.ThrowIfNull(format);
+
+            return TimeOnly.TryParseExact(value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var result) ? result : null;
+        }
+
+        /// <summary>
         /// Converts a value to a date and time.
         /// </summary>
         /// <param name="value">A DateTime or text that parses as a date.</param>

@@ -1,0 +1,187 @@
+namespace CatholicConnect.Event.Infrastructure.Repositories.Booking
+{
+    /// <summary>
+    /// Dapper (SQL Server) implementation of IBookingRepository for the Event microservice.
+    /// Infrastructure Responsibility:
+    /// - Calls Event.usp_Booking_Manage through IDapperHandler; the participant (participant token) and the parish (staff token) come from UserContextData; only
+    ///   Result DTOs leave this layer.
+    /// </summary>
+    public class BookingRepository(IDapperHandler dapperHandler, UserContextData userContext): IBookingRepository
+    {
+        #region GET Methods
+
+        /// <summary>
+        /// Reads one page of the participant's bookings, newest first.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The My Events page of the portal.
+        /// Request Flow: IBookingService.GetMyBookingListAsync() -> BookingRepository.GetMyBookingListAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: The participant is UserContextData.UserId; the page and the total count are read in one round trip.
+        /// Repository Interaction: Runs StoredProcedure.BookingManage with ActionId DefaultNumber.Two (my bookings) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of MyBookingResult.
+        /// </remarks>
+        /// <param name="query">The page.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<MyBookingResult>> GetMyBookingListAsync(ParticipantPageQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
+            parameters.Add(Params.Common.ParticipantId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.BookingManage, parameters, async grid => new PagedResult<MyBookingResult>
+            {
+                Items = [.. await grid.ReadAsync<MyBookingResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
+        }
+
+        /// <summary>
+        /// Reads one booking of the participant with its lines, attendees, answers and the questions of the event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The booking confirmation, a booking of My Events and the Edit My Details form.
+        /// Request Flow: IBookingService.GetMyBookingAsync() -> BookingRepository.GetMyBookingAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The participant is UserContextData.UserId; the five result sets are read in one round trip and the answers attached to their attendees; no
+        /// header row answers null.
+        /// Repository Interaction: Runs StoredProcedure.BookingManage with ActionId DefaultNumber.Three (my booking) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A BookingDetailResult, or null.
+        /// </remarks>
+        /// <param name="id">The booking identifier.</param>
+        /// <returns>The booking, or null.</returns>
+        public async Task<BookingDetailResult?> GetMyBookingAsync(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
+            parameters.Add(Params.Common.ParticipantId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.BookingId, id, DbType.Int32);
+            var booking = await dapperHandler.QueryMultipleAsync(StoredProcedure.BookingManage, parameters, async grid =>
+            {
+                var header = await grid.ReadFirstOrDefaultAsync<BookingDetailResult>();
+                List<BookingItemResult> items = [.. await grid.ReadAsync<BookingItemResult>()];
+                List<AttendeeResult> attendees = [.. await grid.ReadAsync<AttendeeResult>()];
+                List<AttendeeAnswerResult> answers = [.. await grid.ReadAsync<AttendeeAnswerResult>()];
+                List<RegistrationQuestionResult> questions = [.. await grid.ReadAsync<RegistrationQuestionResult>()];
+                foreach (var attendee in attendees)
+                {
+                    attendee.Answers = [.. answers.Where(answer => answer.AttendeeId == attendee.Id)];
+                }
+
+                header?.Items = items;
+                header?.Attendees = attendees;
+                header?.Questions = questions;
+                return header;
+            }, CommandType.StoredProcedure);
+            return booking;
+        }
+
+        /// <summary>
+        /// Reads one page of the bookings of an event of the signed-in staff user's parish with the event header.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The staff Orders page.
+        /// Request Flow: IBookingService.GetOrderListAsync() -> BookingRepository.GetOrderListAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: The parish is UserContextData.ParishId; passes the paging, search and sort as given; no header row answers null.
+        /// Repository Interaction: Runs StoredProcedure.BookingManage with ActionId DefaultNumber.Five (orders) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: An OrderPage, or null.
+        /// </remarks>
+        /// <param name="query">The event, paging, search and sort values.</param>
+        /// <returns>The page, or null.</returns>
+        public async Task<OrderPage?> GetOrderListAsync(EventContentQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, query.EventId, DbType.Int32);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.AnsiString, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.BookingManage, parameters, async grid =>
+            {
+                var header = await grid.ReadFirstOrDefaultAsync<OrderPage>();
+                var items = await grid.ReadAsync<OrderResult>();
+                int total = await grid.ReadSingleAsync<int>();
+                header?.Items = [.. items];
+                header?.TotalCount = total;
+                header?.PageNumber = query.PageNumber;
+                header?.PageSize = query.PageSize;
+                return header;
+            }, CommandType.StoredProcedure);
+            return page;
+        }
+
+        #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Creates a booking of an event for the signed-in participant.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Complete Registration of the checkout.
+        /// Request Flow: IBookingService.SaveBookingAsync() -> BookingRepository.AddBookingAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The participant is UserContextData.UserId; the lines and the attendees are serialised to JSON (CommonMethods.SerializeObject, the names
+        /// the procedure's OPENJSON paths read); no amount, discount or ticket number is sent.
+        /// Repository Interaction: Runs StoredProcedure.BookingManage with ActionId DefaultNumber.One (create) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: the new booking identifier, or a BookingSaveStatus.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="input">The ticket lines and the attendees.</param>
+        /// <returns>The outcome row.</returns>
+        public async Task<TicketingSaveResult> AddBookingAsync(int eventId, BookingDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Common.ParticipantId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
+            parameters.Add(Params.ParticipantBooking.Items, CommonMethods.SerializeObject(input.Items), DbType.String, size: -1);
+            parameters.Add(Params.ParticipantBooking.Attendees, CommonMethods.SerializeObject(input.Attendees), DbType.String, size: -1);
+            var outcome = await dapperHandler.QuerySingleAsync<TicketingSaveResult>(StoredProcedure.BookingManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        #endregion POST Methods
+
+        #region PUT Methods
+
+        /// <summary>
+        /// Replaces the names and answers of the attendees of a booking of the participant.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Edit My Details.
+        /// Request Flow: IBookingService.UpdateAttendeesAsync() -> BookingRepository.UpdateAttendeesAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The participant is UserContextData.UserId; the attendees are serialised to JSON; tickets and amounts never change.
+        /// Repository Interaction: Runs StoredProcedure.BookingManage with ActionId DefaultNumber.Four (update attendees) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1, or a BookingSaveStatus.
+        /// </remarks>
+        /// <param name="id">The booking identifier.</param>
+        /// <param name="input">Every attendee of the booking.</param>
+        /// <returns>The outcome row.</returns>
+        public async Task<TicketingSaveResult> UpdateAttendeesAsync(int id, BookingAttendeesDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
+            parameters.Add(Params.Common.ParticipantId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.BookingId, id, DbType.Int32);
+            parameters.Add(Params.ParticipantBooking.Attendees, CommonMethods.SerializeObject(input.Attendees), DbType.String, size: -1);
+            var outcome = await dapperHandler.QuerySingleAsync<TicketingSaveResult>(StoredProcedure.BookingManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        #endregion PUT Methods
+    }
+}

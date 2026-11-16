@@ -1,0 +1,5 @@
+export { contactRoutes } from './routes'
+export * from './types/Contact.types'
+export * from './services/contactService'
+export * from './utils/contactUtils'
+export * from './validators/Contact.validator'

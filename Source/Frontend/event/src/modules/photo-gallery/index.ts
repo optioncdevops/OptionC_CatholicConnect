@@ -1,0 +1,5 @@
+export { photoGalleryRoutes } from './routes'
+export * from './types/PhotoGallery.types'
+export * from './services/photoGalleryService'
+export * from './utils/photoGalleryUtils'
+export * from './validators/PhotoGallery.validator'

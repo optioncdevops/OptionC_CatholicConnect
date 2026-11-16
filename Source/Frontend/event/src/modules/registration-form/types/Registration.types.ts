@@ -1,0 +1,108 @@
+import type { PageQuery } from '@app/api/unwrapEnvelope'
+
+/** The event header of the registration reads: the name and whether the event is Completed (every write refused, 409). */
+export interface RegistrationEventHeader {
+  eventName: string
+  isCompleted: boolean
+}
+
+/** The registration settings of an event (`Registration/GetRegistrationSettings`); the defaults when nothing was saved. */
+export interface RegistrationSettings extends RegistrationEventHeader {
+  eventStartDate: string
+  /** The registration period may not end after this date (`yyyy-MM-dd`). */
+  eventEndDate: string
+  isRegistrationEnabled: boolean
+  startDate: string | null
+  endDate: string | null
+  /** 0 is no limit. */
+  maxRegistrations: number
+}
+
+/** The body of `Registration/SaveRegistrationSettings`; the dates are `null` when registration is off. */
+export interface RegistrationSettingsInput {
+  isRegistrationEnabled: boolean
+  startDate: string | null
+  endDate: string | null
+  maxRegistrations: number
+}
+
+/** The values of the settings form; an empty date is `''`. */
+export interface RegistrationSettingsFormValues {
+  isRegistrationEnabled: boolean
+  startDate: string
+  endDate: string
+  maxRegistrations?: number
+}
+
+/** A custom question of the registration form. */
+export interface RegistrationQuestion {
+  id: number
+  label: string
+  /** 1 Text, 2 Radio Button, 3 Dropdown, 4 Date. */
+  inputType: number
+  /** The comma separated values of a radio button or a dropdown; `null` for the other types. */
+  options: string | null
+  isRequired: boolean
+  sortOrder: number
+}
+
+/** The registration form of an event (`Registration/GetRegistrationForm`): the header, the title, the description and the questions in their order. */
+export interface RegistrationForm extends RegistrationEventHeader {
+  /** False when the Registration Form module is switched off in the Event Settings of the event: every write is refused (409). */
+  isModuleEnabled: boolean
+  title: string | null
+  description: string | null
+  questions: RegistrationQuestion[]
+}
+
+/** A question of the body of `Registration/SaveRegistrationForm`: a kept question sends its id, a new one 0. */
+export interface RegistrationQuestionInput {
+  id: number
+  label: string
+  inputType: number
+  options: string | null
+  isRequired: boolean
+}
+
+/** The body of `Registration/SaveRegistrationForm`: the whole form, the questions in their order (a question not sent is removed). */
+export interface RegistrationFormInput {
+  title: string | null
+  description: string | null
+  questions: RegistrationQuestionInput[]
+}
+
+/** One question row of the form editor; `questionId` is the saved id (0 for a new row: `id` is the field-array key of react-hook-form). */
+export interface RegistrationQuestionFormValues {
+  questionId: number
+  label: string
+  inputType: string
+  options: string
+  isRequired: boolean
+}
+
+/** The values of the form editor. */
+export interface RegistrationFormValues {
+  title: string
+  description: string
+  questions: RegistrationQuestionFormValues[]
+}
+
+/** One choice of a fixed list of the API (input type): the value as text and its label. */
+export interface RegistrationChoice {
+  value: string
+  label: string
+}
+
+/** The tabs of the page. */
+export type RegistrationTab = 'form' | 'settings'
+
+/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
+export interface RegistrationEventPick {
+  id: number
+  name: string
+}
+
+/** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */
+export interface RegistrationEventPickQuery extends PageQuery {
+  tab: 0
+}

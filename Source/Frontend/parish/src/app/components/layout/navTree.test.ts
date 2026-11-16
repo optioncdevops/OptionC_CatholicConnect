@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MenuEntry } from '@app/types/session'
-import { buildNav } from './navTree'
+import { buildNav, buildSections, isTopNav } from './navTree'
 
 const entry = (featureId: number, kind: MenuEntry['kind'], title: string, sortOrder: number, routePath: string | null = null, parentId: number | null = null): MenuEntry => ({
   featureId, parentId, title, kind, routePath, icon: kind === 1 ? 'Circle' : null, sortOrder, accessRight: 1,
@@ -35,5 +35,32 @@ describe('buildNav', () => {
 
   it('gives an empty sidebar for an empty menu', () => {
     expect(buildNav([])).toEqual([])
+  })
+})
+
+/** The top bar groups the tree by section header. */
+describe('buildSections', () => {
+  it('puts each link under its header, flattens groups, and keeps leading links in a section without a label', () => {
+    const sections = buildSections(buildNav([
+      entry(1, 1, 'Dashboard', 1, '/'),
+      entry(7, 0, 'Church Profile', 8),
+      entry(8, 1, 'Diocese', 9, '/diocese'),
+      entry(13, 1, 'Members', 14),
+      entry(14, 2, 'Pastors Details', 15, '/priests', 13),
+      entry(20, 0, 'Reports', 20),
+      entry(21, 1, 'Event Evaluations', 21, '/event-evaluations'),
+    ]))
+    expect(sections.map((section) => `${section.label}:${section.links.map((link) => link.to).join(',')}`)).toEqual([':/', 'Church Profile:/diocese,/priests', 'Reports:/event-evaluations'])
+  })
+
+  it('gives no section for an empty tree', () => {
+    expect(buildSections([])).toEqual([])
+  })
+})
+
+/** The layout setting picks the top bar only for 'top'. */
+describe('isTopNav', () => {
+  it('is true for top and false for side', () => {
+    expect([isTopNav('top'), isTopNav('side')]).toEqual([true, false])
   })
 })

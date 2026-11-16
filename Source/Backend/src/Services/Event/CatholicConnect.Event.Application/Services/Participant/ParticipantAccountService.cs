@@ -1,0 +1,284 @@
+namespace CatholicConnect.Event.Application.Services.Participant
+{
+    /// <summary>
+    /// Business-logic implementation of IParticipantAccountService for the Event microservice.
+    /// Service Responsibility:
+    /// - Owns the ResultArgs responses of the participant accounts: sign-up and sign-in issue a participant token (IParticipantTokenGenerator, its own audience,
+    ///   decision P5-1); passwords are checked in SQL Server (EV10); the e-mail verification code is random, stored hashed and only mailed (P5-3); the participant of
+    ///   a signed-in call is UserContextData.UserId of the participant token.
+    /// </summary>
+    public class ParticipantAccountService(IParticipantRepository repository, IParticipantTokenGenerator tokenGenerator, ISmtpMailService mailService, UserContextData userContext, ILogger<ParticipantAccountService> logger): IParticipantAccountService
+    {
+        #region GET Methods
+
+        /// <summary>
+        /// Returns the profile of the signed-in participant.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The header of the portal and the checkout pre-fill.
+        /// Request Flow: ParticipantAccountController.GetProfile() -> ParticipantAccountService.GetProfileAsync() -> IParticipantRepository.GetProfileAsync().
+        /// Validation Details: The request must carry a participant (UserContextData.UserId above 0).
+        /// Business Logic: An inactive or unknown participant answers UnAuthorized.
+        /// Repository Interaction: Calls IParticipantRepository.GetProfileAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and a ParticipantProfileResult; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs containing the profile.</returns>
+        public async Task<ResultArgs> GetProfileAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                var profile = userContext.UserId <= 0 ? null : await repository.GetProfileAsync();
+                result.StatusCode = profile is null ? ErrorCodes.UnAuthorized : ErrorCodes.Success;
+                result.StatusMessage = profile is null ? ErrorMessages.UnAuthorized : ErrorMessages.DataRetrievedSuccessfully;
+                result.ResultData = profile;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.ParticipantAccountFailed, nameof(GetProfileAsync), userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Creates a participant account and signs it in.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The sign-up form.
+        /// Request Flow: ParticipantAccountController.SignUp() -> ParticipantAccountService.SignUpAsync() -> IParticipantRepository.AddParticipantAsync(), IParticipantTokenGenerator.
+        /// Validation Details: ParticipantSignUpDTOValidator ran before the action.
+        /// Business Logic: An e-mail already used (-1) answers Conflict with "An Account With This Email Address Already Exists."; a new account (not verified) is
+        /// signed in at once with a participant token.
+        /// Repository Interaction: Calls IParticipantRepository.AddParticipantAsync().
+        /// Response Details: Created with "Registered Successfully." and a ParticipantSignInResult; Conflict; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The sign-up form.</param>
+        /// <returns>ResultArgs containing the token and the participant.</returns>
+        public async Task<ResultArgs> SignUpAsync(ParticipantSignUpDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                var saved = await repository.AddParticipantAsync(input);
+                if (saved.Result > 0)
+                {
+                    var participant = new ParticipantAccountResult { Id = saved.Result, Email = input.Email.Trim(), FirstName = input.FirstName.Trim(), LastName = input.LastName.Trim(), IsEmailVerified = false };
+                    var token = tokenGenerator.CreateToken(participant);
+                    result.StatusCode = ErrorCodes.Created;
+                    result.StatusMessage = EventMessages.ParticipantSignedUp;
+                    result.ResultData = new ParticipantSignInResult { Token = token.Token, ExpiresAt = token.ExpiresAt, Participant = participant };
+                }
+                else
+                {
+                    result.StatusCode = saved.Result == (int)ParticipantSaveStatus.Exists ? ErrorCodes.Conflict : ErrorCodes.InternalServerError;
+                    result.StatusMessage = saved.Result == (int)ParticipantSaveStatus.Exists ? EventMessages.ParticipantEmailExists : ErrorMessages.SaveFailed;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.ParticipantSignUpFailed);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Signs a participant in.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The sign-in form.
+        /// Request Flow: ParticipantAccountController.SignIn() -> ParticipantAccountService.SignInAsync() -> IParticipantRepository.GetSignInAsync(), IParticipantTokenGenerator.
+        /// Validation Details: SignInDTOValidator ran before the action.
+        /// Business Logic: An unknown e-mail and a wrong password answer the same UnAuthorized text "Invalid Email Or Password." (P5-4); a disabled account answers
+        /// Forbidden; no password is returned.
+        /// Repository Interaction: Calls IParticipantRepository.GetSignInAsync().
+        /// Response Details: Success with "Signed In Successfully." and a ParticipantSignInResult; UnAuthorized; Forbidden; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The e-mail and the password.</param>
+        /// <returns>ResultArgs containing the token and the participant.</returns>
+        public async Task<ResultArgs> SignInAsync(SignInDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                var row = await repository.GetSignInAsync(input);
+                if (row is null || !row.PasswordMatches)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = EventMessages.SignInFailed;
+                }
+                else if (!row.IsActive)
+                {
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = EventMessages.ParticipantDisabled;
+                }
+                else
+                {
+                    var participant = new ParticipantAccountResult { Id = row.Id, Email = row.Email, FirstName = row.FirstName, LastName = row.LastName, IsEmailVerified = row.IsEmailVerified };
+                    var token = tokenGenerator.CreateToken(participant);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = EventMessages.SignedInSuccessfully;
+                    result.ResultData = new ParticipantSignInResult { Token = token.Token, ExpiresAt = token.ExpiresAt, Participant = participant };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.ParticipantSignInFailed);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Changes the password of the signed-in participant.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The participant Change Password page.
+        /// Request Flow: ParticipantAccountController.ChangePassword() -> ParticipantAccountService.ChangePasswordAsync() -> IParticipantRepository.ChangePasswordAsync().
+        /// Validation Details: ChangePasswordDTOValidator ran before the action; the request must carry a participant.
+        /// Business Logic: The current password is required (P5-5): -3 answers UnprocessableEntity "The Current Password Is Incorrect."; 0 (no active account)
+        /// answers UnAuthorized.
+        /// Repository Interaction: Calls IParticipantRepository.ChangePasswordAsync().
+        /// Response Details: Success with "Password Changed Successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The current and the new password.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> ChangePasswordAsync(ChangePasswordDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                int outcome = userContext.UserId <= 0 ? (int)ParticipantSaveStatus.NotFound : (await repository.ChangePasswordAsync(input)).Result;
+                (result.StatusCode, result.StatusMessage) = (ParticipantSaveStatus)outcome switch
+                {
+                    ParticipantSaveStatus.Done => (ErrorCodes.Success, EventMessages.PasswordChanged),
+                    ParticipantSaveStatus.WrongPassword => (ErrorCodes.UnprocessableEntity, EventMessages.CurrentPasswordIncorrect),
+                    ParticipantSaveStatus.NotFound => (ErrorCodes.UnAuthorized, ErrorMessages.UnAuthorized),
+                    ParticipantSaveStatus.Exists or ParticipantSaveStatus.CodeExpired or ParticipantSaveStatus.CodeWrong or ParticipantSaveStatus.TooManyTries => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                    _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                };
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.ParticipantAccountFailed, nameof(ChangePasswordAsync), userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Makes a new e-mail verification code of the signed-in participant and mails it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Send Verification Code.
+        /// Request Flow: ParticipantAccountController.SendVerificationCode() -> ParticipantAccountService.SendVerificationCodeAsync() -> IParticipantRepository, ISmtpMailService.
+        /// Validation Details: The request must carry a participant.
+        /// Business Logic: No active account answers UnAuthorized; a verified address answers Conflict; otherwise six random digits (CommonMethods.GenerateOtp,
+        /// RandomNumberGenerator) are stored as a hash (valid ParticipantLimits.CodeMinutes) and handed to the mail service (EventMailContents.VerificationBody); the
+        /// code is never returned. When the mail is not sent (mail off) the answer says so and the miss is logged.
+        /// Repository Interaction: Calls IParticipantRepository.GetProfileAsync() and SaveCodeAsync().
+        /// Response Details: Success with "A Verification Code Is Sent To Your Email Address."; CustomMessage (HTTP 200) with "The Verification Code Could Not Be Sent.
+        /// Please Try Again Later."; UnAuthorized; Conflict; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SendVerificationCodeAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                var profile = userContext.UserId <= 0 ? null : await repository.GetProfileAsync();
+                if (profile is null)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (profile.IsEmailVerified)
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = EventMessages.EmailAlreadyVerified;
+                }
+                else
+                {
+                    string code = CommonMethods.GenerateOtp(ParticipantLimits.CodeLength);
+                    await repository.SaveCodeAsync(code);
+                    string body = string.Format(CultureInfo.InvariantCulture, EventMailContents.VerificationBody, WebUtility.HtmlEncode(profile.FirstName), code, ParticipantLimits.CodeMinutes);
+                    bool sent = await mailService.SendMailAsync(EventMailContents.VerificationSubject, body, profile.Email);
+                    if (!sent)
+                    {
+                        AppLogger.LogWarning(logger, null, EventLogMessages.VerificationMailNotSent, profile.Id);
+                    }
+
+                    result.StatusCode = sent ? ErrorCodes.Success : ErrorCodes.CustomMessage;
+                    result.StatusMessage = sent ? EventMessages.VerificationCodeSent : EventMessages.VerificationCodeNotSent;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.ParticipantAccountFailed, nameof(SendVerificationCodeAsync), userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Verifies the e-mail address of the signed-in participant with a code.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Verify E-mail.
+        /// Request Flow: ParticipantAccountController.VerifyEmail() -> ParticipantAccountService.VerifyEmailAsync() -> IParticipantRepository.VerifyCodeAsync().
+        /// Validation Details: VerifyEmailDTOValidator ran before the action; the request must carry a participant.
+        /// Business Logic: -4 (no live code or expired), -5 (wrong) and -7 (too many tries) answer UnprocessableEntity with their message; 0 answers UnAuthorized.
+        /// Repository Interaction: Calls IParticipantRepository.VerifyCodeAsync().
+        /// Response Details: Success with "Email Address Verified Successfully."; UnAuthorized; UnprocessableEntity; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The code.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> VerifyEmailAsync(VerifyEmailDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                int outcome = userContext.UserId <= 0 ? (int)ParticipantSaveStatus.NotFound : (await repository.VerifyCodeAsync(input.Code.Trim())).Result;
+                (result.StatusCode, result.StatusMessage) = (ParticipantSaveStatus)outcome switch
+                {
+                    ParticipantSaveStatus.Done => (ErrorCodes.Success, EventMessages.EmailVerified),
+                    ParticipantSaveStatus.CodeExpired => (ErrorCodes.UnprocessableEntity, EventMessages.VerificationCodeExpired),
+                    ParticipantSaveStatus.CodeWrong => (ErrorCodes.UnprocessableEntity, EventMessages.VerificationCodeWrong),
+                    ParticipantSaveStatus.TooManyTries => (ErrorCodes.UnprocessableEntity, EventMessages.VerificationTooManyTries),
+                    ParticipantSaveStatus.NotFound => (ErrorCodes.UnAuthorized, ErrorMessages.UnAuthorized),
+                    ParticipantSaveStatus.Exists or ParticipantSaveStatus.WrongPassword => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                    _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                };
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.ParticipantAccountFailed, nameof(VerifyEmailAsync), userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion POST Methods
+    }
+}

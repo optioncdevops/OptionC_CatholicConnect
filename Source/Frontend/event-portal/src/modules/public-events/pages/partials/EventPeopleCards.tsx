@@ -1,0 +1,58 @@
+import { Badge, Card } from '@app/components/ui'
+import { Grid, Heading, Row, Show, Stack, Text } from '@app/components/layout'
+import { PUBLIC_FILE_KIND, type PublicEventDetail } from '../../types/PublicEvent.types'
+import { isTitleSponsor, speakerName, speakerRole } from '../../utils/publicEventUtils'
+import { PublicEventImage } from './PublicEventImage'
+
+export interface EventPeopleCardsProps {
+  event: PublicEventDetail
+}
+
+/** The Speakers card and the Sponsors card of the landing page; each shows only when the event has any (the API leaves them out when the module is off). */
+export function EventPeopleCards({ event }: EventPeopleCardsProps) {
+  //#region Render
+  return (
+    <>
+      <Show when={event.speakers.length > 0}>
+        <Card title="Speakers">
+          <Grid cols={3}>
+            {event.speakers.map((speaker) => (
+              <Stack key={speaker.id} gap={2}>
+                <Show when={speaker.hasLogo}>
+                  <PublicEventImage id={`imgSpeaker${String(speaker.id)}`} eventId={event.id} kind={PUBLIC_FILE_KIND.speaker} fileId={speaker.id} alt={speakerName(speaker)} aspect="square" />
+                </Show>
+                <Heading id={`txtSpeakerName${String(speaker.id)}`} level={3}>{speakerName(speaker)}</Heading>
+                <Show when={speakerRole(speaker) !== ''}>
+                  <Text id={`txtSpeakerRole${String(speaker.id)}`} tone="muted">{speakerRole(speaker)}</Text>
+                </Show>
+                <Show when={speaker.profile}>
+                  <Text id={`txtSpeakerProfile${String(speaker.id)}`}>{speaker.profile}</Text>
+                </Show>
+              </Stack>
+            ))}
+          </Grid>
+        </Card>
+      </Show>
+      <Show when={event.sponsors.length > 0}>
+        <Card title="Sponsors">
+          <Grid cols={4}>
+            {event.sponsors.map((sponsor) => (
+              <Stack key={sponsor.id} gap={2}>
+                <Show when={sponsor.hasLogo}>
+                  <PublicEventImage id={`imgSponsor${String(sponsor.id)}`} eventId={event.id} kind={PUBLIC_FILE_KIND.sponsor} fileId={sponsor.id} alt={sponsor.name} aspect="square" fit="contain" />
+                </Show>
+                <Row gap={2} wrap>
+                  <Text id={`txtSponsorName${String(sponsor.id)}`} weight="medium">{sponsor.name}</Text>
+                  <Show when={isTitleSponsor(sponsor)}>
+                    <Badge tone="gold">Title Sponsor</Badge>
+                  </Show>
+                </Row>
+              </Stack>
+            ))}
+          </Grid>
+        </Card>
+      </Show>
+    </>
+  )
+  //#endregion
+}

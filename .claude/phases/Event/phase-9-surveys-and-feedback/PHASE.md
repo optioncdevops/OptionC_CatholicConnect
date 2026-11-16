@@ -1,45 +1,95 @@
-﻿# Phase 9 - Event Surveys and Feedback (Event side)
+# Phase 9 - Event Surveys and Feedback (Event side)
 
-State: Not Started | Depends on: 2 | Scope: the shared survey engine (reused by Donor phase 5), event and default surveys, post-event evaluation and feedback | Items: 17 to build (rows of `Doc/Migration/Event/MAPPING.md` with this phase number)
+State: In Progress (design, database, backend and end-to-end script done, `e2e-phase9.ps1` 62 / 62 direct and through the gateway on 2026-11-16; next: the frontend; defaults in force until the owner answers P9-1 to P9-14) | Depends on: 2 (and 5 for the participant side, 6 for the share recipients) | Scope: the shared survey engine (reused by Donor phase 5), event and default surveys, the participant answers, the staff post-event evaluation | Items: 17 (rows of `Doc/Migration/Event/MAPPING.md` with this phase number) | New objects (planned): 5 `dbo` tables and 1 `Event` table, 2 procedures, 1 menu feature, 21 endpoints in 3 controllers, 3 pages in `event` and 1 in `event-portal`
 
-Planning file only. The design (tables, procedures, endpoints, pages), the optimisations and the work breakdown are written when the phase starts, after the legacy pages and procedures of its items are read again (skill `legacy-migration`, sections 3 and 4). Nothing is built.
+Started on 2026-11-14 by the owner's instruction ("start next phase", then "check which phase doesn't need the donor tables and do that"): Event phase 8 needs the donation tables of Donor phase 2 (not started), phase 10 reads phase 8 and phase 11 needs every phase, so phase 9 is the only Event phase that can start. Phase 7 still needs `e2e-phase7.ps1` and its frontend; the rule "one phase at a time" is waived again (as for phases 3 to 7). The legacy pages and API were read again from `Inventory/B_event_support_modules.md` 2.10 (post-event survey), section 3 procedures 15 to 17, defects 2, 4, 6, 10, 11, 21 and open question 8, `Inventory/A_event_registration_orders.md` 2.6 (event evaluation, procedure 6 `[EMS].[EventFeedBack]`, defect 27) and, for the shape the engine must also serve, `Doc/Migration/Donor/Inventory/B_donor_events_feedback_reports_and_shared.md` 2.3. The procedure bodies are not available (open question 1 of the inventory): every rule that lived only in SQL is re-specified from the callers and recorded as a decision P9-n. Module decisions in force: "one survey engine in `dbo`, answers by option id" (`Doc/Migration/Event/README.md`, analysis summary), EV1 (parish tenant), EV3 (participants are their own identity), EV8 (mail off), EV12 (files under `Doc_BasePath`), EV13 (start empty).
 
 ## 1. Scope (items)
 
 | Item | Legacy item (shortened in the mapping; full text in `Inventory/`) | Disposition | State | Note |
 |---|---|---|---|---|
-| E-A.8 | Add event evaluation (`add-event-summary`, event dropdown + free-text answers). | Build | Analyzed |  |
-| E-A.9 | View events evaluation (`view-events-summary`). | Build | Analyzed |  |
-| E-A.59 | `get-event-feedback-by-id`. | Build | Analyzed |  |
-| E-A.60 | `get-event-feedback`. | Build | Analyzed |  |
-| E-A.61 | `save-event-feedback` (POST). | Build | Analyzed |  |
-| E-B.88 | MVC page Post Event Survey list `/event-survey` (event and default tabs, share modal). | Build | Analyzed |  |
-| E-B.89 | MVC page Survey builder `/admin-event-survey`. | Build | Analyzed |  |
-| E-B.90 | MVC page Survey answers `/event-survey-question-details` (data from Donor API). | Build | Analyzed |  |
-| E-B.91 | MVC public page `/participant-survey`. | Build | Analyzed |  |
-| E-B.92 | MVC `/add-post-evaluation` static mock (orphan). | Build | Analyzed |  |
-| E-B.93 | MVC `SurveyImageUpload` survey picture upload to `EventSurvey\<org>` (and `SaveSuveyImageFile`). | Build | Analyzed |  |
-| E-B.94 | API `save-admin-event-survey` (POST) `[EMS].[SaveEventSurveyDetails]` 2. | Build | Analyzed |  |
-| E-B.95 | API `fetch-event-survey` 1 (DataSet). | Build | Analyzed |  |
-| E-B.96 | API `delete-event-survey` (DELETE) 3 (survey or question). | Build | Analyzed |  |
-| E-B.97 | API `fetch-admin-event-survey` (POST, anonymous) `[EMS].[FetchEventSurvey]`. | Build | Analyzed |  |
-| E-B.98 | API `share-event-survey` sends email per recipient. | Build | Analyzed |  |
-| E-B.99 | API `save-participant-survey` (POST, anonymous) `[EMS].[SaveParticipantSurvey]`. | Build | Analyzed |  |
+| E-A.8 | Add event evaluation (`add-event-summary`, event dropdown + free-text answers). | Build | In Progress | `/event-evaluations` form; `Evaluation/GetEvaluationForm`, `SaveEvaluation` (P9-10) |
+| E-A.9 | View events evaluation (`view-events-summary`). | Build | In Progress | `/event-evaluations` list; `Evaluation/GetEvaluations`, `GetEventEvaluation` |
+| E-A.59 | `get-event-feedback-by-id`. | Build | Migrated | `Evaluation/GetEventEvaluation` (the event id is sent: legacy defect 27) |
+| E-A.60 | `get-event-feedback`. | Build | Migrated | `Evaluation/GetEvaluations` (paged, not every event's answers at once) |
+| E-A.61 | `save-event-feedback` (POST). | Build | Migrated | `Evaluation/SaveEvaluation` (the user from the token, not `hdnUserId`) |
+| E-B.88 | MVC page Post Event Survey list `/event-survey` (event and default tabs, share modal). | Build | In Progress | `/surveys` with the tabs Event Surveys / Default Surveys and the Share dialog |
+| E-B.89 | MVC page Survey builder `/admin-event-survey`. | Build | In Progress | `/add-survey`, `/edit-survey` |
+| E-B.90 | MVC page Survey answers `/event-survey-question-details` (data from Donor API). | Build | In Progress | `/survey-results`: per question counts and text answers, the respondent list |
+| E-B.91 | MVC public page `/participant-survey`. | Build | In Progress | `event-portal` `/my-events` -> Surveys of a Confirmed booking (P9-7: no anonymous answer) |
+| E-B.92 | MVC `/add-post-evaluation` static mock (orphan). | Build | In Progress | merged: the mock has no data; its purpose is the builder (E-B.89) and the evaluation (E-A.8) |
+| E-B.93 | MVC `SurveyImageUpload` survey picture upload to `EventSurvey\<org>` (and `SaveSuveyImageFile`). | Build | Migrated | `Survey/UploadSurveyImage` (P9-6) |
+| E-B.94 | API `save-admin-event-survey` (POST) `[EMS].[SaveEventSurveyDetails]` 2. | Build | Migrated | `Survey/SaveSurvey`, `UpdateSurvey` (the duplicate-title check of the Donor API `check-exist-survey` is in the procedure) |
+| E-B.95 | API `fetch-event-survey` 1 (DataSet). | Build | Migrated | `Survey/GetSurveys` (paged per tab) |
+| E-B.96 | API `delete-event-survey` (DELETE) 3 (survey or question). | Build | Migrated | `Survey/DeleteSurvey`; a question is removed by saving the survey without it (P9-4) |
+| E-B.97 | API `fetch-admin-event-survey` (POST, anonymous) `[EMS].[FetchEventSurvey]`. | Build | Migrated | `Survey/GetSurveyById` (staff) and `ParticipantSurvey/GetMySurvey` (participant); no anonymous read (defect 2) |
+| E-B.98 | API `share-event-survey` sends email per recipient. | Build | Migrated | `Survey/ShareSurvey`: attendees of the event only, recipients recorded Not Sent while mail is off (P9-9, defect 6) |
+| E-B.99 | API `save-participant-survey` (POST, anonymous) `[EMS].[SaveParticipantSurvey]`. | Build | Migrated | `ParticipantSurvey/SaveMySurvey` (participant token, once per survey and event, P9-7) |
 
 ## 2. Design
 
-To be written when the phase starts.
+### 2.1 Decisions (defaults in force until the owner changes them)
 
-## 3. Work breakdown
+| Id | Decision | Why |
+|---|---|---|
+| P9-1 | **One survey engine in `dbo`** (module decision; Event and Donor both use it): `dbo.Survey`, `dbo.SurveyQuestion`, `dbo.SurveyOption`, `dbo.SurveyResponse`, `dbo.SurveyAnswer` and the procedure `dbo.usp_Survey_Manage`. A survey belongs to **one parish** (EV1, the legacy `OrgId`) and has an **audience**: 1 Participants (Event, this phase), 2 Donors (Donor phase 5, the column and the code exist, no Donor screen yet), 3 Staff evaluation (P9-10). The Event-only parts (the share recipients, the menu feature) stay in the `Event` schema | the module decision "one survey engine in `dbo`, answers by option id"; the legacy Event and Donor surveys have the same shape |
+| P9-2 | **Event survey and default survey**: a survey with an event is an event survey; a survey without an event is a **default survey of the parish**, offered for every event of the parish (the legacy "default survey" of the super admin with `OrgId 0` becomes the parish's own: there is no cross-parish super admin in this system, the `SuperAdmin` rebuild is out of scope, `README.md`). The event is chosen when the survey is created and cannot change once it has a response | legacy tabs "Event Surveys" / "Default Survey"; EV1 |
+| P9-3 | **Survey**: title 1 to 100, unique among the parish's live surveys of the same audience in any letter case (-1, the legacy Donor API `check-exist-survey`); status 1 Draft, 2 Published, 3 Closed (the legacy sent `StatusId` but the draft button was disabled: a participant sees Published surveys only, Closed ones stop taking answers); optional cover image (P9-6); 1 to 50 questions | legacy builder; draft defect 21 |
+| P9-4 | **Questions and options**: text 1 to 200, type 1 Text, 2 Single Choice, 3 Multiple Choice, required flag (the legacy marked every textarea required: default **required = true**), order = the order sent; choice questions 2 to 20 options, option text 1 to 100, unique within the question in any letter case (the legacy "This option already exist."). The save sends the **whole survey** (questions and options with their ids, new ones without); questions and options missing from the save are removed. **Once a survey has a response its questions and options are locked** (only the title, the image and the status change, -28): removing or retyping an answered question would corrupt the results (legacy `delete-event-survey` with `QuestionId` deleted answered questions) | legacy builder and delete; answers by option id |
+| P9-5 | **Delete**: soft delete (`IsDeleted`) of the survey; its responses stay for the history; the image file is kept (as phase 3 speakers). A Completed event does **not** lock its surveys (the survey is after the event by nature); a deleted event hides its event surveys | legacy delete; P3-8 pattern |
+| P9-6 | **Cover image**: optional, `.png`, `.jpg`, `.jpeg` by extension and first bytes, at most 1 MB, declared name at most 100, stored under `Doc_BasePath` `Events/Surveys` with a server-chosen name, served with the token (`GetSurveyImage`, and to the participant by `ParticipantSurvey/GetMySurveyImage`); the legacy saved any file into a public folder by the session `OrgId` (defects 4, 21) | EV12, security |
+| P9-7 | **Who answers a participant survey**: a **participant with a Confirmed booking** of the event, through the participant portal (participant token), **once per survey and event** (P9-8). The legacy public link had no token, took any `ParticipantId` and accepted repeated answers (defect 2, open question 8). A default survey is answered for one event (the event of the booking) and its results are read per event or for all events | security; open question 8 answered with the default |
+| P9-8 | **Answers**: one `dbo.SurveyResponse` per survey, event and respondent (`RespondentType` 1 Participant, 2 Donor, 3 Staff user; `RespondentId` the id of that identity; unique index, -1 a second answer); one `dbo.SurveyAnswer` row per text answer (1 to 1000 characters) and **one row per chosen option** (the option id, never its position: the legacy `$`-joined options were answered by position). Required questions must be answered (-29 with the question), a single-choice question takes one option, every option must belong to its question (-2) | answers by option id |
+| P9-9 | **Share** (the legacy modal): the staff picks 1 to 200 **attendees of the event** (phase 6 `Attendee` ids; the server resolves the e-mail addresses, the browser sends no address) and writes a subject (1 to 150) and a message (1 to 2000); the recipients are recorded in `Event.SurveyInvitation` with the status **Not Sent** (EV8, mail off, as the phase 4 invitations); the link in the mail is the participant portal page (`EventPortal:PublicBaseUrl` + `my-events`), never a hard-coded host (defect 10). Only a Published survey can be shared (-30). The legacy relay to any address list (defect 6) is not reproduced | EV8, security |
+| P9-10 | **Event evaluation** (E-A.8, E-A.9; legacy `[EMS].[EventFeedBack]`): built **on the same engine** as a survey of audience 3 Staff: the parish keeps its evaluation questionnaire as a default staff survey (no event), or an event-specific one. The evaluation form of an event is the newest Published staff survey of that event, else of the parish (none: 404 "No Evaluation Form Is Published For This Parish."). Each staff user answers once per event and may update their own answers (the legacy saved again); the user comes from the token (the legacy took `hdnUserId` from the page). No evaluation question is seeded (EV13: the legacy questions are in the database, not in the code; the owner writes the questionnaire with the builder) | one engine instead of a second answer store |
+| P9-11 | **Results** (E-B.90): per question the number of responses, per option the number of answers (single and multiple choice), and the text answers paged (newest first); the respondent list paged (participant name and e-mail, or staff user name, submitted at); filter by event for a default survey. The legacy read them from the Donor API (`get-survey-questions`) | legacy answers page |
+| P9-12 | **Rights**: a new menu feature **40 Surveys** (`/surveys`, icon `ClipboardList`) in the group "During & After Event" after Badges; default rights as script 078 (roles 1, 6, 7, 11, 12 Read/Write); the evaluation pages keep feature **27 Event Evaluations** (`/event-evaluations`, already in the menu since script 078); GET needs Read, every other verb Read/Write. A staff user without Read/Write on 27 can still read the evaluations with Read Only but not answer | legacy menus (`_GetEventMenuNavaigation`, `_LayoutEMSMenu`) |
+| P9-13 | **Limits**: at most 50 questions per survey, 20 options per question, 200 live surveys per parish and audience (-8), 200 recipients per share; answer text 1000; every list is paged on the server except the questions of one survey (bounded) | rule 0.28 |
+| P9-14 | The Donor survey settings (event survey vs default survey per event, `IsEventSurvey`) and the post-donation survey are **Donor phase 5**; this phase leaves `Audience = 2` and `RespondentType = 2` ready and builds no Donor screen | phase split |
 
-- [ ] Design written and confirmed by the owner (defaults in `Doc/Migration/Event/README.md`)
-- [ ] Database: numbered scripts applied twice; plan check on realistic volume
-- [ ] Backend, tests, build 0 / 0
-- [ ] End to end: `e2e-phase9.ps1` direct and through the gateway
-- [ ] Frontend: the pages of the phase in the `event` app, `npm run check`
+### 2.2 Database (scripts 102 and 103)
+
+- **`102_dbo_Survey.sql`** (shared engine, rule 0.25: common to Event and Donor):
+  - `dbo.Survey` (Id, ParishId FK `dbo.Parish`, EventId NULL FK `dbo.Event`, Audience tinyint `CK` 1 to 3, Title nvarchar(100), Status tinyint `CK` 1 to 3, ImageFile nvarchar(260) NULL, IsDeleted bit, audit columns; `IX_Survey_ParishId_Audience_EventId` (ParishId, Audience, IsDeleted, EventId, Id) INCLUDE (Title, Status, ImageFile) for the two tabs, `IX_Survey_EventId`); the unique title is checked in the procedure under `UPDLOCK, HOLDLOCK` (a filtered unique index cannot ignore case beyond the collation).
+  - `dbo.SurveyQuestion` (Id, SurveyId FK, Text nvarchar(200), QuestionType tinyint `CK` 1 to 3, IsRequired bit, SortOrder int; `IX_SurveyQuestion_SurveyId_SortOrder`).
+  - `dbo.SurveyOption` (Id, QuestionId FK, Text nvarchar(100), SortOrder int; `IX_SurveyOption_QuestionId_SortOrder`).
+  - `dbo.SurveyResponse` (Id, SurveyId FK, EventId FK `dbo.Event`, RespondentType tinyint `CK` 1 to 3, RespondentId int, SubmittedAt, UpdatedAt; `UX_SurveyResponse_Survey_Event_Respondent` (SurveyId, EventId, RespondentType, RespondentId), `IX_SurveyResponse_SurveyId_EventId_SubmittedAt`). No foreign key on `RespondentId` (three identities in three tables: `Event.Participant`, `Donor.Donor`, `dbo.UserDetails`); the procedure checks the identity.
+  - `dbo.SurveyAnswer` (Id bigint, ResponseId FK (cascade), QuestionId FK, OptionId NULL FK, AnswerText nvarchar(1000) NULL, `CK` exactly one of OptionId / AnswerText; `IX_SurveyAnswer_QuestionId_OptionId` for the counts, `IX_SurveyAnswer_ResponseId`).
+  - **`dbo.usp_Survey_Manage`**: 1 insert survey (with the questions and options as one JSON document), 2 update survey (merge the questions and options by id; -28 when it has responses and the structure changed), 3 delete (soft), 4 by id (the survey, the questions, the options; `@Id = 0`: the blank form with the events of the parish), 5 list (one tab: `@EventScope` 1 event surveys / 2 default surveys, audience, page, count, sort title / created, prefix search on the title), 6 set status, 7 set image (returns the previous file), 8 save response (`@RespondentType`, `@RespondentId`, the answers as JSON; insert, or update for audience 3), 9 response of a respondent (the form with its answers), 10 results (per question and option counts), 11 text answers of a question (page, count), 12 respondents (page, count; names from `Event.Participant` or `dbo.UserDetails`), 13 the surveys a participant may answer for a booking (Published participant surveys of the event and default ones of its parish, answered flag). Codes: > 0 new id, 1 done, 0 not found, -1 title used / already answered, -2 an option not of its question, -8 limit, -28 locked by responses, -29 a required question not answered, -30 not Published. Writes: `SET XACT_ABORT ON`, one transaction, `UPDLOCK` on the survey row (as 093).
+- **`103_Event_Survey.sql`** (Event side): the menu feature 40 Surveys with its rights and the restated menu order; `Event.SurveyInvitation` (Id, SurveyId FK `dbo.Survey`, EventId, AttendeeId FK `Event.Attendee`, Email nvarchar(255), Subject nvarchar(150), Message nvarchar(2000), Status tinyint (1 Not Sent, 2 Sent, 3 Failed), audit columns; `IX_SurveyInvitation_SurveyId_EventId`); **`Event.usp_EventSurvey_Manage`** (named `usp_SurveyShare_Manage` in the first design; changed when written, `LOG.md`): 1 share (the attendee ids as JSON, only attendees of the event, the e-mail resolved from the attendee row, attendees without e-mail skipped; returns the recipients for the mail point), 2 the surveys of a participant's Confirmed booking, 3 the participant form and 4 the participant answer (both check the booking and then run `dbo.usp_Survey_Manage` 9 / 8, so the dbo engine reads no table of a service schema), 5 the image of a survey of the booking. The invitations list of the first design is not built (no endpoint used it).
+- As written (2026-11-14): `dbo.SurveyResponse` also stores `RespondentName` and `RespondentEmail` at answer time (the results and respondents need no join to a service table); ActionId 13 of the engine is the evaluations list (the participant list moved to ActionId 2 of the Event procedure); an extra index `IX_Survey_ParishId_Audience_Title` serves the title search.
+- Plan checks on the scratch database with 100,000 responses of one survey (the counts, the respondents page, the text answers page) and 100,000 surveys of one parish (the tab pages); figures in the script headers (backend 0.28). Scripts applied twice to the scratch database, then to `optionccom_parish` when the owner applies the waiting scripts 088 to 101.
+
+### 2.3 Backend (Event service)
+
+| Controller | Feature (right) | Actions |
+|---|---|---|
+| `SurveyController` | Surveys (40) | `GET GetSurveys` (`eventScope` 1 / 2, `eventId` filter, paged), `GET GetSurveyById?id` (`id=0` blank form), `GET GetSurveyImage?id` (file), `GET GetSurveyResults?id&eventId`, `GET GetSurveyTextAnswers?id&questionId&eventId` (paged), `GET GetSurveyRespondents?id&eventId` (paged), `POST SaveSurvey`, `POST UploadSurveyImage?id` (multipart `file`), `POST ShareSurvey?id&eventId` (body `{ attendeeIds, subject, message }`), `PUT UpdateSurvey?id`, `PUT SetSurveyStatus?id&status`, `DELETE DeleteSurvey?id`, `DELETE DeleteSurveyImage?id` |
+| `EvaluationController` | Event Evaluations (27) | `GET GetEvaluations` (events of the parish with their evaluation count, paged), `GET GetEventEvaluation?eventId` (the results of the event's evaluation), `GET GetEvaluationForm?eventId` (the form with the user's own answers), `POST SaveEvaluation?eventId` (insert or update the user's answers) |
+| `ParticipantSurveyController` | Participant token | `GET GetMySurveys?bookingId`, `GET GetMySurvey?bookingId&surveyId`, `GET GetMySurveyImage?bookingId&surveyId` (file), `POST SaveMySurvey?bookingId&surveyId` |
+
+21 endpoints. Layers as phase 7: the engine's repository `Survey` (procedure `dbo.usp_Survey_Manage`, listed in `StoredProcedure.cs` of the Event service now and of the Donor service in its phase 5), the share repository on `Event.usp_SurveyShare_Manage`; messages in `EventMessageCatalog`, limits in `SurveyLimits`; tests with the code (controller, validator, service).
+
+As built (2026-11-16): the repositories are `SurveyRepository` (`dbo.usp_Survey_Manage`) and `EventSurveyRepository` (`Event.usp_EventSurvey_Manage`, the procedure's real name); the services are `SurveyService`, `EvaluationService` and `ParticipantSurveyService`; `SetSurveyStatus` takes the query string through a `SurveyStatusDTO` so the status is validated (400) before the action. Script changes found while writing the code (scripts only on the scratch database, re-applied twice there): `dbo.usp_Survey_Manage` **ActionId 14** (the file name of the survey image: the staff download had no way to read it) and `Event.usp_EventSurvey_Manage` share **Result -3** ("None Of The Selected Attendees Has An Email Address.": 0 recorded and 0 not found were the same answer). The share records the invitations Not Sent and sends no mail (no action marks an invitation Sent; the mail point comes with the SMTP values, EV8). `GetEventEvaluation` reads the form (ActionId 9), the results (10) and at most 100 respondents (12) and answers `respondents: [{ name, submittedAt }]` only.
+
+### 2.4 Frontend
+
+`event` app: module `surveys` (`/surveys`: tabs Event Surveys / Default Surveys with an event filter, cards with the cover image, status, Edit, Results, Share, Delete; `/add-survey`, `/edit-survey`: title, event (or Default), status, image, the question list with add / remove / up / down, the type and the options; `/survey-results`: per question bars of the option counts and the paged text answers, the respondent list, the event filter of a default survey; the Share dialog: attendee multi-select (paged search), subject, message) and module `evaluations` (`/event-evaluations`: the paged list of events with their evaluation count, the evaluation form of an event, the event's results). `event-portal`: on `/my-events` a Surveys button per Confirmed booking, the list of its surveys and the answer form (once; read-only afterwards). To the frontend standards F-1 to F-27.
+
+## 3. Optimisations
+
+The legacy loaded every survey of the organisation in one DataSet (two tables), kept options as one `$`-joined string answered by position, read the answers through a second API, and answered the participant survey anonymously and repeatedly; here the two tabs are paged and searched in SQL, options and answers are rows answered by option id, the result counts are one grouped query over `IX_SurveyAnswer_QuestionId_OptionId`, text answers and respondents are paged, the whole survey is saved in one call as one JSON document merged set-based in one transaction, and each respondent answers once under a unique index.
+
+## 4. Work breakdown
+
+- [x] Design written (defaults in force; owner to confirm P9-1 to P9-14) (2026-11-14)
+- [x] API contract (`API-CONTRACT.md`) (2026-11-14)
+- [x] Database: scripts 102 and 103 applied twice to the scratch database; hand tests; plan checks on 100,000 rows (2026-11-14; not yet on `optionccom_parish`)
+- [x] Backend: 3 controllers (21 endpoints), 3 services, 2 repositories, validators; tests (Event API 1,179 and Application 961 in all, build 0 / 0) (2026-11-16)
+- [x] End to end: `e2e-phase9.ps1` direct 62 / 62 and through the gateway 62 / 62 on the scratch database; regression phases 0 to 4 pass (2026-11-16)
+- [ ] Frontend: modules `surveys` and `evaluations` in `event`, the participant surveys in `event-portal`, `npm run check`
 - [ ] Notes in both places, `MAPPING.md`, `LOG.md`, `TEST.md`, `SUMMARY.md`
 
-## 4. Definition of done
+## 5. Definition of done
 
 The gates of skill section 6 for every item above; the owner's click-through stays `Not Run` until the owner runs it.
-

@@ -20,7 +20,7 @@ Doc/                            README.md index, Frontend/{README,ARCHITECTURE}.
     EventAcutis/   {backend,database,frontend}/SKILL.md     port 5082  /event-acutis
     Diocese/       {backend,database,frontend}/SKILL.md     port 5083  /diocese
     Parish/        {backend,database,frontend}/SKILL.md     port 5084  /parish
-    Event/         {backend,database,frontend}/SKILL.md     port 5085  /event
+    Event/         {backend,database,frontend}/SKILL.md     port 5085  /event   (frontend: the staff app `event` 5185 and, since phase 5, the public participant app `event-portal` 5187, described in the same frontend note)
     Donor/         {backend,database,frontend}/SKILL.md     port 5086  /donor
   skills/
     backend-api-standards/      coding rules for every backend change
@@ -38,7 +38,7 @@ The gateway (`CatholicConnect.Gateway`, port 5080) has no folder of its own: it 
 |---|---|
 | `{S}/backend/SKILL.md` | `Source/Backend/src/Services/{S}/` and `Source/Backend/tests/Services/{S}/`: identity (port, gateway prefix, Swagger document, log name, schema, file folder), projects and namespaces, the feature skeleton, registrations, the endpoint table, settings, tests, run commands, open items |
 | `{S}/database/SKILL.md` | the SQL side of the service: schema `{S}`, its tables, stored procedures, functions and seed rows, `QueryText.cs` / `StoredProcedure.cs` / `Params.cs` of its Infrastructure project, its numbered scripts in `Source/Database/2.Script/`, its audit and log tables, open items |
-| `{S}/frontend/SKILL.md` | the service's own React app (`Source/Frontend/{kebab}`): its dev port, its `API_PREFIX` key in `app/config/apiRoutes.ts`, module, pages, routes, service, types, mock data, gaps |
+| `{S}/frontend/SKILL.md` | the service's own React app (`Source/Frontend/{kebab}`; for Event also the seventh app `event-portal`, outside the six-app rule F-15): its dev port, its `API_PREFIX` key in `app/config/apiRoutes.ts`, module, pages, routes, service, types, mock data, gaps |
 
 | Platform (overall) layer | Code it covers (paths from the repo root) | Notes file |
 |---|---|---|

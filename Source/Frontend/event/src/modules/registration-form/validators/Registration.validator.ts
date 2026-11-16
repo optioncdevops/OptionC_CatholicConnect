@@ -1,0 +1,121 @@
+import { z } from 'zod'
+
+/** The column sizes and ranges of Event.RegistrationSetting, Event.RegistrationForm and Event.RegistrationQuestion (`RegistrationLimits` of the Event API); the API validator is authoritative. */
+export const REGISTRATION_FIELD_LIMITS = Object.freeze({
+  title: 100,
+  description: 150,
+  questions: 30,
+  label: 100,
+  options: 1000,
+  optionCountMin: 2,
+  optionCountMax: 20,
+  optionValue: 50,
+  maxRegistrationsMin: 0,
+  maxRegistrationsMax: 99999,
+  maxRegistrationsStep: 1,
+} as const)
+
+/** The input types of the API as the form holds them (text): 1 Text, 2 Radio Button, 3 Dropdown, 4 Date. */
+export const REGISTRATION_INPUT_TYPES = Object.freeze({
+  text: '1',
+  radio: '2',
+  dropdown: '3',
+  date: '4',
+} as const)
+
+/** The separator of the input values of a radio button or a dropdown. */
+export const REGISTRATION_OPTION_SEPARATOR = ','
+
+/** The texts of the form rules: the same as the API validators (`RegistrationSettingDTOValidator`, `RegistrationFormDTOValidator`, `RegistrationQuestionDTOValidator`). */
+export const REGISTRATION_MESSAGES = Object.freeze({
+  startDateInvalid: 'Registration Start Date Is Not A Valid Date.',
+  endDateInvalid: 'Registration End Date Is Not A Valid Date.',
+  endBeforeStart: 'Registration End Date Cannot Be Before The Start Date.',
+  endAfterEvent: 'The Registration Period Must End No Later Than The End Date Of The Event.',
+  maxRegistrationsRange: 'Max Registration Count Must Be Between 0 And 99,999.',
+  titleTooLong: 'Form Title Must Be At Most 100 Characters.',
+  descriptionTooLong: 'Form Description Must Be At Most 150 Characters.',
+  questionsTooMany: 'A Registration Form Can Have At Most 30 Questions.',
+  labelDuplicate: 'Each Field Name Can Be Used Only Once In The Form.',
+  labelRequired: 'Field Name Is Required.',
+  labelTooLong: 'Field Name Must Be At Most 100 Characters.',
+  inputTypeInvalid: 'Input Type Must Be Text, Radio Button, Dropdown Or Date.',
+  optionsRequired: 'Input Values Are Required For A Radio Button Or Dropdown.',
+  optionsInvalid: 'Input Values Must Be 2 To 20 Comma Separated Values Of At Most 50 Characters Each.',
+} as const)
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+
+/** True for a radio button or a dropdown: the input types that need input values. */
+export const needsOptions = (inputType: string): boolean => inputType === REGISTRATION_INPUT_TYPES.radio || inputType === REGISTRATION_INPUT_TYPES.dropdown
+
+/** True when the input values are 2 to 20 comma separated values of 1 to 50 characters and at most 1000 characters in all (the API rule). */
+const areValidOptions = (text: string): boolean => {
+  if (text.length > REGISTRATION_FIELD_LIMITS.options) return false
+  const values = text.split(REGISTRATION_OPTION_SEPARATOR).map((value) => value.trim())
+  return values.length >= REGISTRATION_FIELD_LIMITS.optionCountMin
+    && values.length <= REGISTRATION_FIELD_LIMITS.optionCountMax
+    && values.every((value) => value.length > 0 && value.length <= REGISTRATION_FIELD_LIMITS.optionValue)
+}
+
+const questionSchema = z
+  .object({
+    questionId: z.number(),
+    label: z.string().trim().min(1, REGISTRATION_MESSAGES.labelRequired).max(REGISTRATION_FIELD_LIMITS.label, REGISTRATION_MESSAGES.labelTooLong),
+    inputType: z.string().refine((value) => Object.values(REGISTRATION_INPUT_TYPES).some((code) => code === value), REGISTRATION_MESSAGES.inputTypeInvalid),
+    options: z.string().trim(),
+    isRequired: z.boolean(),
+  })
+  .superRefine((v, ctx) => {
+    if (!needsOptions(v.inputType)) return
+    if (v.options === '') ctx.addIssue({ code: 'custom', path: ['options'], message: REGISTRATION_MESSAGES.optionsRequired })
+    else if (!areValidOptions(v.options)) ctx.addIssue({ code: 'custom', path: ['options'], message: REGISTRATION_MESSAGES.optionsInvalid })
+  })
+
+/**
+ * Form rules of the registration form editor, a preview of the API validator with the same texts: the title and the description, at most 30
+ * questions with field names unique in the form (any letter case), each with a field name, an input type and, for a radio button or a dropdown,
+ * its input values.
+ */
+export const registrationFormSchema = z
+  .object({
+    title: z.string().trim().max(REGISTRATION_FIELD_LIMITS.title, REGISTRATION_MESSAGES.titleTooLong),
+    description: z.string().trim().max(REGISTRATION_FIELD_LIMITS.description, REGISTRATION_MESSAGES.descriptionTooLong),
+    questions: z.array(questionSchema).max(REGISTRATION_FIELD_LIMITS.questions, REGISTRATION_MESSAGES.questionsTooMany),
+  })
+  .superRefine((v, ctx) => {
+    const seen = new Set<string>()
+    v.questions.forEach((question, index) => {
+      const key = question.label.trim().toLowerCase()
+      if (key === '') return
+      if (seen.has(key)) ctx.addIssue({ code: 'custom', path: ['questions', index, 'label'], message: REGISTRATION_MESSAGES.labelDuplicate })
+      seen.add(key)
+    })
+  })
+
+/**
+ * Form rules of the registration settings, a preview of the API validator with the same texts. When registration is on, both dates are required,
+ * the end not before the start and not after the end date of the event (`eventEndDate`, `yyyy-MM-dd`); when it is off the dates are not checked
+ * (the API clears them). The max registration count is 0 (no limit) to 99,999.
+ */
+export const registrationSettingsSchema = (eventEndDate: string) =>
+  z
+    .object({
+      isRegistrationEnabled: z.boolean(),
+      startDate: z.string(),
+      endDate: z.string(),
+      maxRegistrations: z.number().optional(),
+    })
+    .superRefine((v, ctx) => {
+      const max = v.maxRegistrations
+      if (max === undefined || !Number.isInteger(max) || max < REGISTRATION_FIELD_LIMITS.maxRegistrationsMin || max > REGISTRATION_FIELD_LIMITS.maxRegistrationsMax) {
+        ctx.addIssue({ code: 'custom', path: ['maxRegistrations'], message: REGISTRATION_MESSAGES.maxRegistrationsRange })
+      }
+      if (!v.isRegistrationEnabled) return
+      const startOk = DATE_PATTERN.test(v.startDate)
+      const endOk = DATE_PATTERN.test(v.endDate)
+      if (!startOk) ctx.addIssue({ code: 'custom', path: ['startDate'], message: REGISTRATION_MESSAGES.startDateInvalid })
+      if (!endOk) ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endDateInvalid })
+      if (startOk && endOk && v.endDate < v.startDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endBeforeStart })
+      else if (endOk && DATE_PATTERN.test(eventEndDate) && v.endDate > eventEndDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endAfterEvent })
+    })

@@ -1,0 +1,5 @@
+export { promotionRoutes } from './routes'
+export * from './types/Promotion.types'
+export * from './services/promotionService'
+export * from './utils/promotionUtils'
+export * from './validators/Promotion.validator'

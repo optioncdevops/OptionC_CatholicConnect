@@ -1,0 +1,5 @@
+export { speakerRoutes } from './routes'
+export * from './types/Speaker.types'
+export * from './services/speakerService'
+export * from './utils/speakerUtils'
+export * from './validators/Speaker.validator'

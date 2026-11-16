@@ -1,0 +1,5 @@
+export { discountRoutes } from './routes'
+export * from './types/Discount.types'
+export * from './services/discountService'
+export * from './utils/discountUtils'
+export * from './validators/Discount.validator'

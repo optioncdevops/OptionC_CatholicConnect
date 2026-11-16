@@ -1,52 +1,139 @@
 ﻿# Phase 4 - Event Ticketing and Registration Setup
 
-State: Not Started | Depends on: 1, 2 | Scope: tickets, discounts, registration form builder and settings, marketing and invitations | Items: 24 to build (rows of `Doc/Migration/Event/MAPPING.md` with this phase number)
+State: backend Tested on the scratch database (2026-11-14: scripts 088 to 091, 4 controllers and 21 endpoints, `e2e-phase4.ps1` 69 / 69 direct and through the gateway); frontend pages built (2026-11-14, `npm run check` passes, agent click-through against the API passed); open: scripts on `optionccom_parish`, the owner click-through, owner decisions P4-1 to P4-22 (recommended defaults in force) | Depends on: 1 (the Ticket Types lookup, node 8), 2 (`dbo.Event`, `Event.EventDetail.NumberOfParticipants`, `Event.EventSetting` with the Registration Form and Discounts switches, `Event.fn_EventIsCompleted`) | Scope: tickets with their codes, discounts and the price preview, registration settings, registration form (custom questions), marketing share links and invitations (mail off) | Items: 24 (rows of `Doc/Migration/Event/MAPPING.md` with this phase number) | New objects: 4 scripts (088 to 091), 8 tables, 5 procedures, 4 controllers (21 actions), 1 shared setting class (`EventPortalSetting`)
 
-Planning file only. The design (tables, procedures, endpoints, pages), the optimisations and the work breakdown are written when the phase starts, after the legacy pages and procedures of its items are read again (skill `legacy-migration`, sections 3 and 4). Nothing is built.
+Started on 2026-11-13 by the owner's instruction (phases 3 and 4 one after the other, `PHASES.md` "Plan changes"). Decisions in force (`Doc/Migration/Event/README.md`): EV1 tenant is the parish, EV6 payment deferred, EV8 mail off, EV13 no legacy data copied; phase 2: P2-11 (no anonymous endpoint; the public portal is phase 5); phase 3: P3-9 / P3-10 (Completed lock and module switches on the server). The legacy procedure bodies are not available (`Inventory/A_event_registration_orders.md` section 3: `SaveTicketing`, `FetchTicketingBarcodeList`, `GetTickets`, `ApplyTicketDiscountDetails`, `DiscountCodeDetails`, `SaveCustomQuestions`, `GetCustomQuestions`, `SaveSendInvitation`, and `SaveRegistrationSettings` of `Inventory/B_event_support_modules.md`): every rule below is re-specified from the callers (`EMS_RegistrationController`, `EMS_DiscountsController`, `EMS_SettingsController`, `EMS_SendInvitationsController`, `ticketing.js`, `registration.js`, `discount-codes.js`, `sent-invitations.js`, the cshtml pages) and the inventories (part A sections 2.7, 2.8, 2.13, 2.14; part B "Settings API"); a rule the callers do not state is a decision P4-n of section 2.6.
 
 ## 1. Scope (items)
 
-| Item | Legacy item (shortened in the mapping; full text in `Inventory/`) | Disposition | State | Note |
+| Item | Legacy item | Disposition | New | State |
 |---|---|---|---|---|
-| E-A.13 | Registration settings (`registration-settings`, enable, window, max count). | Build | Analyzed |  |
-| E-A.15 | Create registration form wizard: tickets + registration questions + greetings (`create-registration-form`). | Build | Analyzed |  |
-| E-A.20 | View discounts with add/edit modal (`view-discounts`). | Build | Analyzed |  |
-| E-A.22 | Marketing: share link, Facebook, Twitter (`marketing`). | Build | Analyzed |  |
-| E-A.23 | Send invitations (`send-invitation`, mail + history). | Build | Analyzed |  |
-| E-A.24 | Public sharing landing (`sharing`, invitation link target). | Build | Analyzed |  |
-| E-A.62 | `get-ticketing-details` (anonymous). | Build | Analyzed |  |
-| E-A.63 | `applyDiscountDetail` price/discount preview (anonymous). | Build | Analyzed |  |
-| E-A.64 | `get-tickets` tickets, discounts, registration flag (anonymous). | Build | Analyzed |  |
-| E-A.65 | `save-ticket` with barcode generation. | Build | Analyzed |  |
-| E-A.66 | `delete-ticket`. | Build | Analyzed |  |
-| E-A.67 | `get-ticketing-by-id`. | Build | Analyzed |  |
-| E-A.69 | `save-custom-question` (POST). | Build | Analyzed |  |
-| E-A.70 | `get-custom-question`. | Build | Analyzed |  |
-| E-A.71 | `Delete-custom-question`. | Build | Analyzed |  |
-| E-A.87 | `get-discounts-details`. | Build | Analyzed |  |
-| E-A.88 | `get-discounts-details-by-id`. | Build | Analyzed |  |
-| E-A.89 | `save-discounts`. | Build | Analyzed |  |
-| E-A.90 | `delete-discounts`. | Build | Analyzed |  |
-| E-A.110 | `mail-sent-invitations`. | Build | Analyzed |  |
-| E-A.111 | `save-send-invitations`. | Build | Analyzed |  |
-| E-A.112 | `get-send-invitations-details`. | Build | Analyzed |  |
-| E-B.149 | API `save-registration-settings` `EMS.SaveRegistrationSettings` 2 (consumer is part A). | Build | Analyzed |  |
-| E-B.150 | API `get-registration-settings` 1. | Build | Analyzed |  |
+| E-A.13 | Page Registration settings (`registration-settings`, enable, window, max count). | Build | page (frontend) on `Registration/GetRegistrationSettings`, `SaveRegistrationSettings` | Migrated (page built 2026-11-14) |
+| E-A.15 | Page Create registration form wizard: tickets + questions + greetings. | Build (greetings are phase 2 `UpdateGreetings`) | pages (frontend) on `Ticket/*` and `Registration/GetRegistrationForm`, `SaveRegistrationForm`, `DeleteRegistrationQuestion` | Migrated (page built 2026-11-14) |
+| E-A.20 | Page View discounts with add/edit modal. | Build | page (frontend) on `Discount/*` | Migrated (page built 2026-11-14) |
+| E-A.22 | Page Marketing: share link, Facebook, Twitter. | Build (links only, P4-19) | page (frontend) on `Invitation/GetShareLinks` | Migrated (page built 2026-11-14) |
+| E-A.23 | Page Send invitations (mail + history). | Build (mail off, P4-18) | page (frontend) on `Invitation/SendInvitation`, `GetInvitations` | Migrated (page built 2026-11-14) |
+| E-A.24 | Public sharing landing (`sharing`). | Deferred to phase 5 (public portal, P4-20) | the link target `{EventPortal:PublicBaseUrl}sharing?eventId=` | Deferred |
+| E-A.62 | `get-ticketing-details` (anonymous). | Build as staff (anonymous part: phase 5, P4-20) | `Ticket/GetTickets` | Tested (API) |
+| E-A.63 | `applyDiscountDetail` price/discount preview (anonymous). | Build as staff (anonymous part: phase 5) | `Discount/GetPricePreview` | Tested (API) |
+| E-A.64 | `get-tickets` tickets, discounts, registration flag (anonymous). | Deferred to phase 5 (the public ticket picker); the staff reads exist | `Ticket/GetTickets`, `Discount/GetDiscounts`, `Registration/GetRegistrationSettings` | Deferred |
+| E-A.65 | `save-ticket` with barcode generation. | Build (server code, no image, P4-3) | `Ticket/SaveTicket`, `UpdateTicket`, `GetTicketTypes` | Tested (API) |
+| E-A.66 | `delete-ticket`. | Build (soft, with its discounts, P4-6) | `Ticket/DeleteTicket` | Tested (API) |
+| E-A.67 | `get-ticketing-by-id`. | Build | `Ticket/GetTicketById` | Tested (API) |
+| E-A.69 | `save-custom-question` (POST). | Build (whole form, P4-14) | `Registration/SaveRegistrationForm` | Tested (API) |
+| E-A.70 | `get-custom-question`. | Build | `Registration/GetRegistrationForm` | Tested (API) |
+| E-A.71 | `Delete-custom-question`. | Build | `Registration/DeleteRegistrationQuestion` | Tested (API) |
+| E-A.87 | `get-discounts-details`. | Build (paged; the ticket list of the form separately) | `Discount/GetDiscounts`, `GetDiscountTickets` | Tested (API) |
+| E-A.88 | `get-discounts-details-by-id`. | Build | `Discount/GetDiscountById` | Tested (API) |
+| E-A.89 | `save-discounts`. | Build (POST / PUT) | `Discount/SaveDiscount`, `UpdateDiscount` | Tested (API) |
+| E-A.90 | `delete-discounts`. | Build (soft) | `Discount/DeleteDiscount` | Tested (API) |
+| E-A.110 | `mail-sent-invitations`. | Build (one call with E-A.111; mail off, P4-18) | `Invitation/SendInvitation` | Tested (API) |
+| E-A.111 | `save-send-invitations`. | Build | `Invitation/SendInvitation` | Tested (API) |
+| E-A.112 | `get-send-invitations-details`. | Build (paged) | `Invitation/GetInvitations` | Tested (API) |
+| E-B.149 | API `save-registration-settings` 2. | Build | `Registration/SaveRegistrationSettings` | Tested (API) |
+| E-B.150 | API `get-registration-settings` 1. | Build | `Registration/GetRegistrationSettings` | Tested (API) |
+
+Not in scope (already Dropped or other phases in `MAPPING.md`): E-A.14, E-A.16, E-A.18, E-A.19, E-A.21 (mocks), E-A.68 (dead unrouted actions), E-A.72 to E-A.74 (booking and participant questions: phase 5).
 
 ## 2. Design
 
-To be written when the phase starts.
+### 2.1 Tables (schema `Event`, rule 0.25: only the Event service uses them)
 
-## 3. Work breakdown
+- **`Event.Ticket`** (script `088_Event_Ticket.sql`): Id; EventId FK `dbo.Event`; TicketTypeId FK `Event.SupportData` (node 8 of the parish, checked by the procedure, P1-4); IsPaid bit; Price decimal(18,2) (`CK_Ticket_Price`: free = 0, paid > 0); Quantity int 0 to 99,999 (0 = unlimited); Description nvarchar(500) NULL; SalesStartUtc, SalesEndUtc datetime2(0) (`CK_Ticket_SalesPeriod`); MinPerOrder, MaxPerOrder smallint 1 to 100 (`CK_Ticket_PerOrder`); Barcode varchar(12) (`UX_Ticket_Barcode`); IsDeleted; audit columns. Indexes: `UX_Ticket_EventId_TicketTypeId (EventId, TicketTypeId) INCLUDE (...) WHERE IsDeleted = 0` (one live ticket per type, and every read of the tickets of one event), `IX_Ticket_TicketTypeId` (the foreign key).
+- **`Event.Discount`** and **`Event.DiscountRange`** (script `089_Event_Discount.sql`): Discount: Id; EventId FK; TicketId FK `Event.Ticket`; Code nvarchar(30); OfferType tinyint (1 Buy X Get Y Free, 2 Reduction, 3 Percentage); BuyQuantity, GetQuantity smallint NULL; Value decimal(18,2) NULL; AppliesTo tinyint NULL (1 all, 2 specific numbers, 3 range); TicketNumbers nvarchar(30) NULL; ValidFrom, ValidTo date NULL; UsageLimit int NULL; IsDeleted; audit columns; `CK_Discount_Offer` (the fields of the other offers NULL), `CK_Discount_Percentage`, `CK_Discount_Validity`, `CK_Discount_UsageLimit`. Indexes `UX_Discount_EventId_Code (EventId, Code) WHERE IsDeleted = 0` (narrow on purpose: list, search, duplicate rule, count) and `IX_Discount_TicketId (TicketId, IsDeleted) INCLUDE (...)`. DiscountRange: (DiscountId FK, FromNumber, ToNumber), PK `(DiscountId, FromNumber)`: the ticket numbers of a discount as ranges (all = 1 to 2147483647).
+- **`Event.RegistrationSetting`**, **`Event.RegistrationForm`**, **`Event.RegistrationQuestion`** (script `090_Event_Registration.sql`): RegistrationSetting (EventId PK FK; IsRegistrationEnabled; StartDate, EndDate date NULL; MaxRegistrations int 0 to 99,999; `CK_RegistrationSetting_Period`: off = no dates, on = both dates in order); RegistrationForm (EventId PK FK; Title nvarchar(100), Description nvarchar(150)); RegistrationQuestion (Id; EventId FK; Label nvarchar(100); InputType tinyint 1 Text, 2 Radio Button, 3 Dropdown, 4 Date; Options nvarchar(1000) NULL (`CK_RegistrationQuestion_InputType`); IsRequired; SortOrder smallint; audit columns; `IX_RegistrationQuestion_EventId_SortOrder (EventId, SortOrder, Id) INCLUDE (...)`).
+- **`Event.Invitation`**, **`Event.InvitationRecipient`** (script `091_Event_Invitation.sql`): Invitation (Id; EventId FK; Subject nvarchar(150); Message nvarchar(2000) NULL; CreatedBy, CreatedAt; `IX_Invitation_EventId`); InvitationRecipient (Id; InvitationId FK; EventId FK; Email nvarchar(255); Status tinyint 1 Not Sent, 2 Sent; SentAt; `UX_InvitationRecipient_EventId_Email` (once per event, the e-mail sort and search), `IX_InvitationRecipient_EventId_Id` (newest first), `IX_InvitationRecipient_InvitationId`).
 
-- [ ] Design written and confirmed by the owner (defaults in `Doc/Migration/Event/README.md`)
-- [ ] Database: numbered scripts applied twice; plan check on realistic volume
-- [ ] Backend, tests, build 0 / 0
-- [ ] End to end: `e2e-phase4.ps1` direct and through the gateway
-- [ ] Frontend: the pages of the phase in the `event` app, `npm run check`
-- [ ] Notes in both places, `MAPPING.md`, `LOG.md`, `TEST.md`, `SUMMARY.md`
+No legacy data is copied (EV13). No `dbo` object (rule 0.25: only the Event service uses them).
 
-## 4. Definition of done
+### 2.2 Procedures and result codes
 
-The gates of skill section 6 for every item above; the owner's click-through stays `Not Run` until the owner runs it.
+`@ActionId` first, in ascending order with no gap (a `DefaultNumber` member in the repository); `@ParishId` and `@UserId` always from the token. Every write locks the event row (`UPDLOCK`) and checks, in this order: event of the parish and not deleted (0), not Completed (`Event.fn_EventIsCompleted`, -6), module switch on where the feature has one (-9). Every write returns exactly one result set with one row `Result` (checked by the hand tests and the end-to-end run). Unknown ActionId: `THROW 50001`.
 
+| Procedure | ActionIds | Codes |
+|---|---|---|
+| `Event.usp_Ticket_Manage` | 1 insert (generates the code), 2 update (code kept), 3 delete (soft, with the live discounts of the ticket), 4 get by id, 5 list (header: EventName, IsCompleted, IsModuleEnabled, NumberOfParticipants, EventEndDate, EventEndTime, TimeZoneId; page; count), 6 ticket types (seeds node 8 once, at most 500) | 0, -1 type used, -2 type not of the parish, -5 sales period, -6, -8 50 tickets, -9 Registration Form switch, -10 capacity |
+| `Event.usp_Discount_Manage` | 1 insert, 2 update (ranges replaced), 3 delete (soft), 4 get by id, 5 list (header, page, count), 6 ticket options (at most 50), 7 price preview (one row) | 0, -1 code used, -2 ticket not of the event, -6, -9 Discounts switch, -11 overlap, -12 not below the price, -13 above the quantity, -14 preview quantity outside the tickets per order |
+| `Event.usp_RegistrationSetting_Manage` | 1 get (defaults when no row), 2 save (insert or update) | 0, -5 period after the event's end date, -6 |
+| `Event.usp_RegistrationForm_Manage` | 1 get (header, questions: two result sets), 2 save the whole form (`@Questions` JSON array, `OPENJSON`), 3 delete a question | 0, -2 question not of the event, -6, -9 Registration Form switch |
+| `Event.usp_Invitation_Manage` | 1 insert (invitation and recipients, all Not Sent; `@Recipients` comma separated, `STRING_SPLIT`, duplicates removed), 2 mark sent, 3 list of the recipients (header, page, count), 4 share header | 0, -1 a recipient already invited, -6 |
+
+Lists (backend 0.28): paged, sorted and searched in SQL with the total count in the same call. Tickets: sort `name` (ticket type name; default), `price`, `salesStart`; prefix search on the name; an event holds at most 50 tickets, so the page sorts at most 50 rows. Discounts: sort by code (unique, its own tie-breaker), one statement per direction; prefix search on the code. Invitations: newest first (Id descending; `sortBy=createdAt&sortDescending=false` oldest first) or `email`; prefix search on the e-mail. The registration form is bounded (30 questions) and not paged. Plan checks on 100,000 rolled-back rows: script headers and `TEST.md` section 4.
+
+### 2.3 Backend (Event service)
+
+| Controller (feature) | Actions | DTO in -> Result out |
+|---|---|---|
+| `TicketController` (`EventFeature.Tickets` 6) | `GET GetTickets`, `GET GetTicketById?eventId&id`, `GET GetTicketTypes`, `POST SaveTicket?eventId`, `PUT UpdateTicket?eventId&id`, `DELETE DeleteTicket?eventId&id` | `EventContentQueryDTO` -> `TicketPage : EventContentPage<TicketResult>`; `TicketDTO` -> new id; `TicketResult : TicketOptionResult : EventLookupResult` |
+| `DiscountController` (`Discounts` 7) | `GET GetDiscounts`, `GET GetDiscountById?eventId&id`, `GET GetDiscountTickets?eventId`, `GET GetPricePreview?eventId&ticketId&quantity`, `POST SaveDiscount?eventId`, `PUT UpdateDiscount?eventId&id`, `DELETE DeleteDiscount?eventId&id` | `EventContentPage<DiscountResult>`; `DiscountDTO`; `TicketOptionResult` list; `PricePreviewQueryDTO` -> `PricePreviewResult` |
+| `RegistrationController` (`RegistrationForm` 5) | `GET GetRegistrationSettings?eventId`, `GET GetRegistrationForm?eventId`, `PUT SaveRegistrationSettings?eventId`, `PUT SaveRegistrationForm?eventId`, `DELETE DeleteRegistrationQuestion?eventId&id` | `RegistrationSettingDTO` / `RegistrationSettingResult : EventHeaderResult`; `RegistrationFormDTO` (`RegistrationQuestionDTO` list) / `RegistrationFormResult : EventHeaderResult` |
+| `InvitationController` (`Events` 3) | `GET GetInvitations`, `GET GetShareLinks?eventId`, `POST SendInvitation?eventId` | `EventContentPage<InvitationResult>`; `ShareLinksResult : EventHeaderResult`; `InvitationDTO` -> `InvitationSendResult` |
+
+Every controller `[Authorize]` and `[FeatureAccess]` (GET needs Read Only or Read/Write, any other verb Read/Write), one return line, ids in the query string, Swagger text in `EventSwaggerOperationDocs.{Ticket,Discount,Registration,Invitation}`, action names in `ApiActionName.Event` (+21). Services own the only try/catch, `ResultArgs`, `AppLogger`; the outcome codes are `TicketingSaveStatus` (numbers aligned with `EventSaveStatus` / `ContentSaveStatus`) mapped to: 0 -> 404 "No Record Found."; -1 -> 409 ("This Event Already Has A Ticket Of This Ticket Type." / "A Discount With This Code Already Exists For This Event." / "Some Recipients Have Already Been Invited To This Event."); -2 -> 422 ("The Selected Ticket Type Is Not Valid." / "The Selected Ticket Is Not Valid." / "A Question Of The Form Does Not Belong To This Event."); -5 -> 422 ("The Sales Period Must End In The Future And No Later Than The End Of The Event." / "The Registration Period Must End No Later Than The End Date Of The Event."); -6 -> 409 "This Event Is Completed And Cannot Be Changed."; -8 -> 422 "An Event Can Have At Most 50 Tickets."; -9 -> 409 ("The Registration Form Module Is Switched Off For This Event." / "The Discounts Module Is Switched Off For This Event."); -10 -> 422 "The Ticket Quantities Cannot Exceed The Number Of Participants Of The Event."; -11 -> 409 "Some Of These Tickets Already Have Another Discount."; -12 -> 422 "The Discount Must Be Less Than The Ticket Price."; -13 -> 422 "The Ticket Numbers Cannot Exceed The Ticket Quantity."; -14 -> 422 "The Quantity Must Be Between The Minimum And Maximum Tickets Per Order Of The Ticket."; success "Saved Successfully." (201 for an add, 200 for the settings and the form), "Updated Successfully.", "Deleted Successfully.", and for an invitation 201 with "Sent Successfully." / "The Invitation Is Saved But Some Mails Were Not Sent." / "The Invitation Is Saved But The Mails Were Not Sent.". Validators (authoritative; limits in `TicketLimits`, `DiscountLimits`, `RegistrationLimits`, `InvitationLimits` of `EventLimits.cs`): `TicketDTOValidator`, `DiscountDTOValidator`, `PricePreviewQueryDTOValidator`, `RegistrationSettingDTOValidator`, `RegistrationQuestionDTOValidator`, `RegistrationFormDTOValidator`, `InvitationDTOValidator`; the lists reuse `EventContentQueryDTOValidator`. `Params.Common` now also holds `Description` (moved from `Params.Event`; the event, ticket and form procedures use it) and `Quantity`; new `Params.Ticket`, `Params.Discount`, `Params.Registration`, `Params.Invitation`. `StoredProcedure.TicketManage`, `DiscountManage`, `RegistrationSettingManage`, `RegistrationFormManage`, `InvitationManage`. Shared: `CatholicConnect.Unified/EventPortal/EventPortalSetting.cs` (`EventPortal:PublicBaseUrl`, trimmed; Development `http://localhost:5185/`, empty in Pilot, Staging, Live) with its Unified test, bound in the Event `ServiceExtension`. Mail: `InvitationService` calls the shared `ISmtpMailService.SendMailAsync` per recipient (it answers false and logs "skipped" while `SendMailFlag` is 0); the body is `EventMailContents.InvitationBody` with the message HTML-encoded. The user and the parish come from `UserContextData`; no DTO carries a parish, an event of the body, an audit field or the ticket code.
+
+### 2.4 Price preview (P4-12)
+
+For a live ticket of an event of the parish and a quantity Q within its tickets per order: the amount is price x Q; the discounts that apply are the live discounts of the ticket valid today (the event's time zone), when the Discounts switch is on and the ticket is paid. The ticket numbers of the order are 1 to Q (no ticket is sold before phase 5; phase 5 passes the numbers after the tickets already sold). A reduction (offer 2) gives min(value, price) per ticket number it covers, a percentage (offer 3) round(price x value / 100, 2); at most UsageLimit numbers per discount. Buy X Get Y Free (offer 1): for every X + Y tickets of the order, Y are free (at most UsageLimit free tickets). The result is ticketAmount, discountAmount, totalAmount and the codes that applied. Computed in one set-based statement (constant rows for the numbers, no loop).
+
+### 2.5 Frontend (from `API-CONTRACT.md`, not built in this step)
+
+Pages in the `event` app, each scoped to one event (`?eventId=` or the event picker, as phase 3): Tickets (grid: name, quantity or "Unlimited", price or "Free", sales period, per order, code; add / edit form with the ticket type, free / paid, price, quantity, description, the sales dates and times in the event's time zone, min / max per order), Registration Form (title, description, the question repeater with field name, input type, input values, required, order, delete), Discounts (grid and modal: ticket, code, offer type with its fields, applies to with the numbers or the range, validity, usage limit; a price preview box), Registration Settings (enable, start and end dates bounded by the event end date, max count), Marketing (the registration link with copy, Facebook and Twitter buttons), Send Invitations (subject, message, recipients, the history). Write controls hidden for a Read Only role, a Completed event (`isCompleted`) and a switched-off module (`isModuleEnabled`).
+
+### 2.6 Decisions of this phase (defaults, owner to confirm)
+
+| Id | Decision | Why |
+|---|---|---|
+| P4-1 | A ticket is identified by its ticket type (the legacy "Ticket Category", support data node 8 of the parish): one live ticket per type per event (-1); its name is the type's name; the legacy free-text name box (never sent by the page) is dropped | the legacy duplicate rule (-2) and the grid showed the category name |
+| P4-2 | Free or paid: a paid price is above 0 and at most 999,999.99, a free ticket stores 0; the available quantity is 0 to 99,999 with 0 = unlimited (legacy); the sum of the limited quantities of the live tickets may not exceed the event's number of participants (-10); an unlimited ticket is not counted | the legacy "You have only N Tickets" capacity rule; the bookings of phase 5 enforce the event capacity on sales |
+| P4-3 | The ticket code ("barcode") is a server-generated text, `TK` and 10 characters of the Crockford base-32 alphabet from `CRYPT_GEN_RANDOM`, unique in the table, set on insert and never changed; no image is made (no imaging package; the legacy wrote a CODE128 image per seat and only on the first save); the per-ticket codes of a booking (the legacy `Ticketing_Ref`) are phase 5 and phase 6 (check-in) | the brief; the legacy dynamic SQL (`sQuery`) and folder rewrite are not reproduced |
+| P4-4 | The sales period is a date and a time in the event's time zone, stored UTC; it ends after it starts, in the future (on create, or when the end changes) and no later than the event's end (-5) | the legacy required future dates; the event form of phase 2 works the same way |
+| P4-5 | Tickets per order 1 to 100 (the legacy had 5 digits but built a dropdown of every number from min to max), min not above max, max not above a limited quantity; an event holds at most 50 live tickets (-8) | bounded lists and dropdowns |
+| P4-6 | Deleting a ticket soft-deletes it and its live discounts in one transaction; tickets, discounts, settings, questions and invitations do not block deleting an event (the bookings of phase 5 will) | no orphan discount; P3-13 |
+| P4-7 | Discount offer types are the fixed legacy list (1 Buy X Get Y Free, 2 Reduction, 3 Percentage), not the Offer Types lookup (its seeded values "Cash", "In Kind" are not offers) | the calculation needs known semantics |
+| P4-8 | Offers 2 and 3 apply to all tickets, specific ticket numbers ("1,2,5", at most 30 characters) or a range ("1-10"); the number of a ticket is its place in the sale of its ticket type (1 = first sold, the early-bird use); a ticket number has at most one live discount of the ticket, whatever the validity (-11, legacy -9999); offer 1 covers every number | the legacy fields and rule; the ranges table makes the rule one set-based test |
+| P4-9 | No discount on a free ticket and a reduction must be below the price (-12, legacy "@Price"); ticket numbers may not exceed a limited quantity (-13, legacy "@Count") | legacy rules |
+| P4-10 | A code is 1 to 30 letters, digits, hyphens or underscores, unique among the live discounts of the event in any letter case (-1) | legacy maxlength 30 and "exists" |
+| P4-11 | Added (brief): an optional validity window (dates in the event's time zone, inclusive) and an optional usage limit (1 to 99,999 discounted tickets); until phase 5 counts the tickets sold, the usage limit caps one order only | brief; documented gap |
+| P4-12 | The price preview is a staff endpoint on the Discounts feature, computed in SQL (section 2.4); with the Discounts switch off no discount applies; the anonymous variant of the participant portal is phase 5 | the brief; the legacy `applyDiscountDetail` was anonymous |
+| P4-13 | Registration settings: no row = registration off; turning registration off clears the period (legacy); the end date may not be after the event's end date (-5); max registrations 0 to 99,999 (0 = no limit); no module switch (the legacy Registrations menu had none); on the Registration Form right (5) | legacy page |
+| P4-14 | Registration form: title 100 and description 150 (legacy), at most 30 questions, field name 1 to 100 unique in the form, input types 1 Text, 2 Radio Button, 3 Dropdown, 4 Date (legacy), input values of a radio button or dropdown 2 to 20 comma separated values of 1 to 50 characters; the form is saved whole (a question not sent is removed; the kept ones keep their ids); a single question can also be deleted | the legacy page saved the whole repeater; the legacy POST read element [0] only (a defect) |
+| P4-15 | No locked system questions (legacy `IsLocked`): the participant's own fields (names, e-mail) are part of the participant record of phase 5 | no hidden rows |
+| P4-16 | Questions are deleted for good (no answer exists before phase 5); phase 5 adds the rule that a question with answers is kept (legacy `hideQuestions`) | |
+| P4-17 | The tickets and the registration form are refused when the event's Registration Form switch is off; the discounts when the Discounts switch is off (-9); reads stay allowed and return `isModuleEnabled` | the legacy menu showed Ticketing (`create-registration-form`) by the Registration Form flag and Discounts by its flag (hidden only) |
+| P4-18 | Invitations: subject 1 to 150, message up to 2000 (plain text, HTML-encoded into the mail), 1 to 50 recipients in the legacy e-mail form, each invited to an event once (-1, the legacy page check); the invitation is stored first, then each mail goes through the shared mail service; with `SendMailFlag = 0` nothing is sent and every recipient stays Not Sent (status 1), the answer says so; no resend action (Deferred: mail) | EV8; the legacy reported success even when every send failed |
+| P4-19 | Share links are built from the setting `EventPortal:PublicBaseUrl` (no secret): `registration?eventId=`, `sharing?eventId=`, and the Facebook / Twitter share URLs of the registration link; the legacy tracking parameters (`Sharedthrough`, `SharedBy`, ...) are dropped; an empty setting answers 500 and is logged | the brief; those pages are phase 5 |
+| P4-20 | No anonymous endpoint: `get-ticketing-details`, `get-tickets`, `applyDiscountDetail` (anonymous) and the `sharing` landing are phase 5 (published events only) | P2-11, P3-11 |
+| P4-21 | Marketing and invitations are checked on the Events right (3): the menu has no Marketing or Invitations feature (the legacy Promotions group of the event menu) | no new menu feature without the frontend |
+| P4-22 | A Completed event locks every write of the phase (-6), reads stay allowed; reopening unlocks | the legacy disabled the pages at status 3 in the browser only and hid Promotions |
+
+## 3. Optimisations (legacy -> new) and legacy defects fixed
+
+| Legacy | New |
+|---|---|
+| `get-ticketing-details`, `get-discounts-details`, `get-send-invitations-details` returned every row as a DataTable string, anonymous or any event id | paged, sorted, searched in SQL, scoped to the token's parish, plan-checked |
+| `save-ticket`, `save-discounts`, `save-registration-settings`, `mail-sent-invitations` as GET with JSON in the URL | POST / PUT with a body, ids in the query string |
+| Barcode by dynamic SQL (`sQuery`) building UPDATE statements and image files rewritten under the static folder | one server code per ticket in the insert, no dynamic SQL, no file |
+| Discount overlap and price checks returned strings like `"-9999@..."`, `"<n>@Price"` parsed by the page | typed result codes -11, -12, -13 mapped to catalog messages |
+| `save-custom-question` read element [0] of the list only; questions joined with `#` and `|` | the whole form in one transaction from a JSON array |
+| `mail-sent-invitations` sent raw HTML from the user to any address with a JWT of a participant; success shown when every send failed | authenticated staff right, encoded message, the result counts what was sent, mail off by default |
+| Completed lock and module switches in the browser only | enforced by the procedures (-6, -9) |
+| Price computed in an anonymous procedure that the booking trusted | computed on the server; the booking of phase 5 recomputes it |
+
+Dropped (logged): the ticket free-text name box (never sent), the legacy tracking parameters of the share links, the barcode image files, locked system questions, `GenerateBarcode` / `Process` helper actions.
+
+## 4. Work breakdown
+
+- [x] Design written (this file); owner confirmation of P4-1 to P4-22 open
+- [x] Database: scripts 088 to 091 applied twice to `CcEventScratch` (exit 0 each time); every ActionId hand-tested; plan check on 100,000 rolled-back rows (headers and `TEST.md`)
+- [x] Backend: limits, messages (69 `EventMessages`, 23 `EventLogMessages`, `EventMailContents`), `ApiActionName.Event` (+21), `StoredProcedure` (+5), `Params` (`Common.Description` moved, `Common.Quantity`, `Ticket`, `Discount`, `Registration`, `Invitation`), DTOs and Results with inheritance, 4 repositories, 4 services, 7 validators, 4 controllers, DI, Swagger text, `EventPortalSetting` and the `EventPortal` section in the four environment files
+- [x] Tests in the mirrored folders: Event API.Tests 567 -> 805, Application.Tests 319 -> 443, Unified.Tests 647 -> 651; build 0 / 0; style greps clean
+- [x] End to end: `e2e-phase4.ps1` 69 / 69 direct and through the gateway; regression `e2e-phase3.ps1` 80 / 80, `e2e-phase2.ps1` 154 / 154, `e2e-phase1.ps1` 86 / 86, `e2e-phase0.ps1` 36 / 36 direct
+- [x] `API-CONTRACT.md` for the frontend
+- [x] Frontend: the pages in the `event` app (modules `tickets`, `discounts`, `registration-form` with the form and settings tabs, `promotions` with Marketing and Send Invitations), `npm run check` passes and the agent click-through against the API on the scratch database passed (2026-11-14); owner click-through open
+- [x] Notes in both places (Event and Platform backend and database notes, `Source/Database/2.Script/README.md`), `MAPPING.md` API rows, `LOG.md`, `TEST.md`
+- [ ] `SUMMARY.md`, `PHASES.md` (the lead)
+- [ ] Scripts 088 to 091 on `optionccom_parish` (not reachable from the session) and the end-to-end run there; owner click-through
+
+## 5. Definition of done
+
+The gates of skill section 6 for every item above: every API row of section 1 Tested and the pages built and checked by `npm run check`; scripts 088 to 091 applied twice to `optionccom_parish` (compatibility level 130 or later for `OPENJSON` / `STRING_SPLIT`) with the plan figures confirmed there; build 0 / 0 and every test passing; `e2e-phase4.ps1` passing against the development database through the gateway; the Completed lock and the module switches proven (E4-80 to E4-93); no anonymous endpoint; no secret in a file; the owner's click-through stays `Not Run` until the owner runs it.

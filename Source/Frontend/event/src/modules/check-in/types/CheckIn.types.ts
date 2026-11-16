@@ -1,0 +1,50 @@
+import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
+
+/** An attendee of an event as the check-in list shows it (`AttendeeRow` of `CheckIn/GetCheckIns`); the times are UTC without a zone suffix. */
+export interface CheckInAttendee {
+  id: number
+  attendeeCode: string
+  ticketId: number
+  ticketName: string
+  ticketNumber: number
+  isPaid: boolean
+  firstName: string
+  lastName: string
+  email: string | null
+  /** 1 booked by a participant, 2 added by staff, 3 imported. */
+  source: number
+  /** Null: not checked in. */
+  checkedInAt: string | null
+  createdAt: string
+}
+
+/** One page of the attendees of an event with the event header the page needs (`AttendeePage`). */
+export interface CheckInPage extends PagedResult<CheckInAttendee> {
+  eventName: string
+  /** True when the event is Completed: check in and undo are refused (409), the page is read only. */
+  isCompleted: boolean
+  totalPages: number
+}
+
+/** The query of the check-in list: the event, the page, sort (`name`, `ticket`, `email`, `checkedInAt`), search (start of name, e-mail or code) and the status filter. */
+export interface CheckInQuery extends PageQuery {
+  eventId: number
+  /** True: checked in; false: not checked in; missing: all. */
+  checkedIn?: boolean
+}
+
+/** The body of `CheckIn/CheckIn`; the event travels in the query string. */
+export interface CheckInCodeInput {
+  attendeeCode: string
+}
+
+/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
+export interface CheckInEventPick {
+  id: number
+  name: string
+}
+
+/** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */
+export interface CheckInEventPickQuery extends PageQuery {
+  tab: 0
+}

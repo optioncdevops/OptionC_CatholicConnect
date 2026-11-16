@@ -1,0 +1,81 @@
+namespace CatholicConnect.Event.API.Validators.SupportData
+{
+    /// <summary>
+    /// FluentValidation validator for SupportDataKeyDTO (get by id and delete): the node is one of the eight lists and the identifier is given.
+    /// </summary>
+    public class SupportDataKeyDTOValidator: AbstractValidator<SupportDataKeyDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the key.
+        /// </summary>
+        public SupportDataKeyDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.NodeId).InclusiveBetween((int)SupportDataNode.Location, (int)SupportDataNode.TicketType).WithMessage(EventMessages.SupportDataNodeInvalid);
+            RuleFor(input => input.Id).GreaterThan(0).WithMessage(EventMessages.SupportDataIdRequired);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for SupportDataDTO (add and update): the node and the name (required, at most the column size, letters, spaces and
+    /// the apostrophe, hyphen, ampersand and period). Whether the name is free is a business rule of the procedure.
+    /// </summary>
+    public class SupportDataDTOValidator: AbstractValidator<SupportDataDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the form.
+        /// </summary>
+        public SupportDataDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.NodeId).InclusiveBetween((int)SupportDataNode.Location, (int)SupportDataNode.TicketType).WithMessage(EventMessages.SupportDataNodeInvalid);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(EventMessages.SupportDataNameRequired).MaximumLength(SupportDataLimits.NameMaxLength).WithMessage(EventMessages.SupportDataNameTooLong).Matches(SupportDataLimits.NamePattern).WithMessage(EventMessages.SupportDataNameInvalid);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for SupportDataQueryDTO: the shared paging, search and sort rules (PagedQueryDTOValidator) and the node.
+    /// </summary>
+    public class SupportDataQueryDTOValidator: AbstractValidator<SupportDataQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the list query.
+        /// </summary>
+        public SupportDataQueryDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.NodeId).InclusiveBetween((int)SupportDataNode.Location, (int)SupportDataNode.TicketType).WithMessage(EventMessages.SupportDataNodeInvalid);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for CountryQueryDTO: the shared paging, search and sort rules (PagedQueryDTOValidator).
+    /// </summary>
+    public class CountryQueryDTOValidator: AbstractValidator<CountryQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the country list query.
+        /// </summary>
+        public CountryQueryDTOValidator()
+        {
+            Include(new PagedQueryDTOValidator());
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for StateQueryDTO: the shared paging, search and sort rules (PagedQueryDTOValidator) and the optional country filter.
+    /// </summary>
+    public class StateQueryDTOValidator: AbstractValidator<StateQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the state list query.
+        /// </summary>
+        public StateQueryDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.CountryId).GreaterThan(0).WithMessage(EventMessages.CountryIdInvalid).When(input => input.CountryId is not null);
+        }
+    }
+}
