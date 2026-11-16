@@ -12,7 +12,7 @@ const accountPhoto: AccountPhotoSource | null = null
 
 /** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */
 export const appConfig = {
-  appName: 'Catholic Connect',
+  appName: 'Catholic Manager',
   /** The page title of the one module of this app (the Event API). */
   moduleTitle: 'Events',
   pageSizes: [10, 25, 50, 100],
@@ -23,4 +23,6 @@ export const appConfig = {
   authApi,
   profilePath,
   accountPhoto,
+  /** Footer links of the sign-in page (Privacy, Terms, Accessibility, Help). Fill in for production; the footer shows only when there are links. */
+  supportLinks: [] as readonly { label: string; href: string }[],
 } as const

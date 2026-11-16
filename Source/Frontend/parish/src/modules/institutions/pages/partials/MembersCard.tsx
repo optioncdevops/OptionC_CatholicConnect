@@ -68,7 +68,7 @@ export function MembersCard({ institutionId, establishedOn, options, canWrite, p
       <Show when={members.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(members.error)}</Alert>
       </Show>
-      <DataTable
+      <DataTable level="secondary"
         id="tblInstitutionMembers"
         columns={columns}
         data={members.data ?? []}

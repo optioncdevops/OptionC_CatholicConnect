@@ -65,7 +65,7 @@ export function SurveyQuestionsCard({ surveyId, canWrite, pageTitle }: SurveyQue
       <Show when={questions.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(questions.error)}</Alert>
       </Show>
-      <DataTable
+      <DataTable level="secondary"
         id="tblSurveyQuestions"
         columns={columns}
         data={questions.data ?? []}

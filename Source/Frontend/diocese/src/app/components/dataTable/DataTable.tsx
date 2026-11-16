@@ -18,6 +18,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Download, Search } from 'luc
 import { appConfig } from '@app/config/app.config'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { useDebounce } from '@app/hooks/useDebounce'
+import { CARD_SURFACE, type CardLevel } from '@app/components/ui/Card'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { Button } from '@app/components/ui/Button'
@@ -60,6 +61,8 @@ export interface DataTableProps<T> {
   server?: ServerSideConfig
   /** Server mode only: the export button then writes EVERY matching row (fetched through `load`), not only the page on screen. */
   exportAll?: ExportAllConfig<T>
+  /** The card level the table is drawn as: `primary` on a page (the default), `secondary` inside a primary card or form section, `tertiary` one level deeper. */
+  level?: CardLevel
 }
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
@@ -73,7 +76,7 @@ const isInteractiveTarget = (target: EventTarget): boolean => target instanceof 
 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, columnMenu = true,
-  onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing to show', emptyDescription, emptyAction, initialPageSize = appConfig.defaultPageSize, server, exportAll,
+  onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing to show', emptyDescription, emptyAction, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
@@ -174,7 +177,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+    <div className={cn('min-w-0 overflow-hidden', CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised')}>
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-3">
           {searchable ? (

@@ -27,7 +27,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Authentication
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.Email, email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
-            parameters.Add(Params.Authentication.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
+            parameters.Add(Params.Common.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             var account = await dapperHandler.QueryMultipleAsync(StoredProcedure.AuthenticationGetUser, parameters, async grid => new AccountLookupResult
             {
                 Account = await grid.ReadFirstOrDefaultAsync<AccountCredentialResult>(),
@@ -55,7 +55,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Authentication
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Authentication.UserId, userId, DbType.Int32);
-            parameters.Add(Params.Authentication.RoleId, roleId, DbType.Int32);
+            parameters.Add(Params.Common.RoleId, roleId, DbType.Int32);
             var account = await dapperHandler.QueryMultipleAsync(StoredProcedure.AuthenticationGetUser, parameters, async grid => new AccountLookupResult
             {
                 Account = await grid.ReadFirstOrDefaultAsync<AccountCredentialResult>(),
@@ -83,7 +83,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Authentication
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
             parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Authentication.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
             parameters.Add(Params.Authentication.FeatureId, featureId, DbType.Int32);
             int accessRight = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.ModuleRightGetAccess, parameters, CommandType.StoredProcedure);
             return accessRight;

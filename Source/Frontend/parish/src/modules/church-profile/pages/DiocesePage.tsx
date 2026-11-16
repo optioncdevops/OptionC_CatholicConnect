@@ -1,7 +1,7 @@
 import { Church, House, Map } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Show, Stack, StatCard, Text } from '@app/components/layout'
-import { Alert, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDiocese } from '../hooks/useChurchProfile'
 import { dioceseAddressLine } from '../utils/churchProfileUtils'
@@ -31,7 +31,7 @@ export default function DiocesePage() {
         <StatCard label="Mission Parishes" value={String(data.missionParishCount)} tone="info" icon={<Icon as={House} size="md" />} />
         <StatCard label="Vicariates" value={String(data.vicariateCount)} tone="warning" icon={<Icon as={Map} size="md" />} />
       </Grid>
-      <Card title="Diocese Information">
+      <PrimaryCard title="Diocese Information">
         <Grid cols={3}>
           <Fact id="txtDioceseName" label="Name" value={data.name} />
           <Fact id="txtDioceseCode" label="Id" value={data.code} />
@@ -41,8 +41,8 @@ export default function DiocesePage() {
           <Fact id="txtDioceseStartDate" label="Start Date" value={formatDate(data.startedOn)} />
           <Fact id="txtDioceseEstablishmentDate" label="Establishment Date" value={formatDate(data.establishedOn)} />
         </Grid>
-      </Card>
-      <Card title="Contact Details">
+      </PrimaryCard>
+      <PrimaryCard title="Contact Details">
         <Grid cols={3}>
           <Fact id="txtDioceseAddress" label="Address" value={dioceseAddressLine(data)} />
           <Fact id="txtDioceseEmail" label="Email" value={data.email} />
@@ -51,11 +51,11 @@ export default function DiocesePage() {
           <Fact id="txtDioceseFax" label="Fax" value={data.fax} />
           <Fact id="txtDioceseWebsite" label="Website" value={data.website} />
         </Grid>
-      </Card>
+      </PrimaryCard>
       <Show when={data.history}>
-        <Card title="History">
+        <PrimaryCard title="History">
           <Text id="txtDioceseHistory">{data.history}</Text>
-        </Card>
+        </PrimaryCard>
       </Show>
     </Stack>
   )

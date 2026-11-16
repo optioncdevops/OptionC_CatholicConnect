@@ -1,0 +1,185 @@
+namespace CatholicConnect.Diocese.Application.Tests.Services
+{
+    /// <summary>
+    /// Hand-written fake of IAnnouncementRepository: answers with the configured values, counts the calls, remembers the last query and can throw.
+    /// </summary>
+    public sealed class FakeAnnouncementRepository: IAnnouncementRepository
+    {
+        /// <summary>Gets or sets the announcement answered by GetAnnouncementByIdAsync.</summary>
+        public AnnouncementResult? Announcement { get; set; }
+
+        /// <summary>Gets or sets the value answered by AddAnnouncementAsync (new id or negative status).</summary>
+        public int AddResult { get; set; } = 1;
+
+        /// <summary>Gets or sets the status answered by UpdateAnnouncementAsync and DeleteAnnouncementAsync.</summary>
+        public AnnouncementSaveStatus Status { get; set; } = AnnouncementSaveStatus.Done;
+
+        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Gets the number of calls.</summary>
+        public int Calls { get; private set; }
+
+        /// <summary>Gets the last list query.</summary>
+        public AnnouncementQueryDTO? LastQuery { get; private set; }
+
+        /// <summary>Returns an empty page with the query's paging.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>An empty page.</returns>
+        public Task<PagedResult<AnnouncementSummaryResult>> GetAnnouncementListAsync(AnnouncementQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            Calls++;
+            LastQuery = query;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<AnnouncementSummaryResult> { PageNumber = query.PageNumber, PageSize = query.PageSize });
+        }
+
+        /// <summary>Returns the configured announcement.</summary>
+        /// <param name="id">Ignored.</param>
+        /// <returns>The configured announcement.</returns>
+        public Task<AnnouncementResult?> GetAnnouncementByIdAsync(int id)
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Announcement);
+        }
+
+        /// <summary>Returns two options.</summary>
+        /// <returns>Two options.</returns>
+        public Task<List<AnnouncementOptionResult>> GetAnnouncementOptionsAsync()
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult<List<AnnouncementOptionResult>>([new AnnouncementOptionResult { Id = -1, Name = "All" }, new AnnouncementOptionResult { Id = 7, Name = "Staff" }]);
+        }
+
+        /// <summary>Returns the configured add result.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>The configured add result.</returns>
+        public Task<int> AddAnnouncementAsync(AnnouncementDTO input)
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
+        }
+
+        /// <summary>Returns the configured status.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>The configured status.</returns>
+        public Task<AnnouncementSaveStatus> UpdateAnnouncementAsync(AnnouncementUpdateDTO input)
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
+        }
+
+        /// <summary>Returns the configured status.</summary>
+        /// <param name="id">Ignored.</param>
+        /// <returns>The configured status.</returns>
+        public Task<AnnouncementSaveStatus> DeleteAnnouncementAsync(int id)
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
+        }
+    }
+
+    /// <summary>
+    /// Hand-written fake of IAuthenticationService for the announcement service tests: only CheckFeatureAccessAsync is used, and it answers the configured result and records its arguments.
+    /// </summary>
+    public sealed class FakeFeatureAccessService: IAuthenticationService
+    {
+        /// <summary>Gets or sets the answer of CheckFeatureAccessAsync.</summary>
+        public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
+
+        /// <summary>Gets the last feature asked for.</summary>
+        public DioceseFeature? LastFeature { get; private set; }
+
+        /// <summary>Gets a value indicating whether the last check required the write right.</summary>
+        public bool LastRequiresWrite { get; private set; }
+
+        /// <summary>Gets the number of access checks.</summary>
+        public int Checks { get; private set; }
+
+        /// <summary>Not used by the announcement tests.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetSessionAsync()
+        {
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records the check and answers the configured result.</summary>
+        /// <param name="feature">The feature.</param>
+        /// <param name="requiresWrite">Whether write is required.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> CheckFeatureAccessAsync(DioceseFeature feature, bool requiresWrite)
+        {
+            Checks++;
+            LastFeature = feature;
+            LastRequiresWrite = requiresWrite;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Not used by the announcement tests.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SignInAsync(SignInDTO input)
+        {
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Not used by the announcement tests.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SwitchRoleAsync(SwitchRoleDTO input)
+        {
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Not used by the announcement tests.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ChangePasswordAsync(ChangePasswordDTO input)
+        {
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Not used by the announcement tests.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ConsumeLoginTransferAsync(ConsumeLoginTransferDTO input)
+        {
+            return Task.FromResult(Answer);
+        }
+    }
+
+    /// <summary>
+    /// Hand-written fake of IBishopMessageRepository: answers with the configured values, counts the calls and can throw.
+    /// </summary>
+    public sealed class FakeBishopMessageRepository: IBishopMessageRepository
+    {
+        /// <summary>Gets or sets the message answered by GetMessageAsync, or null for none.</summary>
+        public BishopMessageResult? Message { get; set; }
+
+        /// <summary>Gets or sets the value answered by SaveMessageAsync.</summary>
+        public int SaveResult { get; set; } = 1;
+
+        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Gets the number of calls.</summary>
+        public int Calls { get; private set; }
+
+        /// <summary>Returns the configured message.</summary>
+        /// <returns>The configured message.</returns>
+        public Task<BishopMessageResult?> GetMessageAsync()
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Message);
+        }
+
+        /// <summary>Returns the configured save result.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>The configured save result.</returns>
+        public Task<int> SaveMessageAsync(BishopMessageDTO input)
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(SaveResult);
+        }
+    }
+}

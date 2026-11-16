@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Card } from '@app/components/ui'
+import { Alert, PrimaryCard } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useSurveyTextAnswers } from '../../hooks/useSurveys'
 import type { SurveyTextAnswer } from '../../types/Survey.types'
@@ -33,12 +33,12 @@ export function SurveyTextAnswersCard({ questionId, title, description, pageTitl
 
   //#region Render
   return (
-    <Card title={title} description={description}>
+    <PrimaryCard title={title} description={description}>
       <Stack gap={4}>
         <Show when={error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
         </Show>
-        <DataTable
+        <DataTable level="secondary"
           id={`tblTextAnswers${questionId}`}
           columns={columns}
           data={data?.items ?? []}
@@ -51,7 +51,7 @@ export function SurveyTextAnswersCard({ questionId, title, description, pageTitl
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         />
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

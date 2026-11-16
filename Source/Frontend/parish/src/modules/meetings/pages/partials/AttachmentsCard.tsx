@@ -83,7 +83,7 @@ export function AttachmentsCard({ kind, meetingId, attachments, files, onFilesCh
   return (
     <Stack gap={4}>
       <Show when={attachments.length > 0}>
-        <DataTable id="tblAttachments" columns={columns} data={attachments} getRowId={(row) => String(row.id)} searchable={false} columnMenu={false} emptyTitle="No Attachments" />
+        <DataTable level="secondary" id="tblAttachments" columns={columns} data={attachments} getRowId={(row) => String(row.id)} searchable={false} columnMenu={false} emptyTitle="No Attachments" />
       </Show>
       <Show when={canWrite && room > 0}>
         <FileUpload

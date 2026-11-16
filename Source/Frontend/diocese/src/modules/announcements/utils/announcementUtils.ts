@@ -1,0 +1,54 @@
+import type { TableState } from '@app/components/dataTable'
+import { isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
+import { emptyToUndefined, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
+import type { Announcement, AnnouncementAudience, AnnouncementDateRange, AnnouncementFormValues, AnnouncementInput, AnnouncementQuery } from '../types/Announcement.types'
+
+/** The page title and toast title of the Announcements screens. */
+export const ANNOUNCEMENT_TITLE = 'Announcements'
+
+/** The routes of the Announcements screens (rule F-22): the list (also the menu route that carries the feature right), and the add and edit form (the id travels in `location.state`). */
+export const ANNOUNCEMENT_PATHS = Object.freeze({ list: '/announcements', add: '/add-announcement', edit: '/edit-announcement' } as const)
+
+/** An empty Previous Announcements range. */
+export const EMPTY_ANNOUNCEMENT_RANGE: AnnouncementDateRange = Object.freeze({ from: '', to: '' })
+
+/** The id an edit screen received in `location.state` (`navigate(path, { state: { id } })`), or `undefined` when there is none or it is not a positive whole number. */
+export const announcementIdFromState = (state: unknown): number | undefined => {
+  if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
+  return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+}
+
+/** The list query from the table state and the applied range of the previous announcements (`undefined` for the current announcements): the page, the sort, the search and the two dates. */
+export const toAnnouncementQuery = (state: TableState, range: AnnouncementDateRange | undefined): AnnouncementQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
+  fromDate: range?.from,
+  toDate: range?.to,
+})
+
+/** The options of the Post To select: the value is the audience id as text (a role is positive, a special audience negative). */
+export const toAudienceOptions = (audiences: AnnouncementAudience[]) => audiences.map((audience) => ({ value: String(audience.id), label: audience.name }))
+
+/** A new announcement form: starting today, no end, no audience, empty texts. */
+export const emptyAnnouncement = (): AnnouncementFormValues => ({ title: '', content: '', dateFrom: todayIsoDate(), dateTo: '', audienceIds: [] })
+
+/** Fills the edit form from the API record: the dates `yyyy-MM-dd` (no end is an empty field) and the audiences as the ids of the options. */
+export const toAnnouncementFormValues = (announcement: Announcement): AnnouncementFormValues => ({
+  title: announcement.title,
+  content: announcement.content,
+  dateFrom: isoDatePart(announcement.dateFrom),
+  dateTo: isoDatePart(announcement.dateTo),
+  audienceIds: announcement.audiences.map((audience) => String(audience.id)),
+})
+
+/** The body of an add or update call: the texts trimmed, an empty Date To becomes `null`, the audience ids become numbers. */
+export const toAnnouncementInput = (values: AnnouncementFormValues): AnnouncementInput => ({
+  title: values.title.trim(),
+  content: values.content.trim(),
+  dateFrom: values.dateFrom,
+  dateTo: emptyToUndefined(values.dateTo) ?? null,
+  audienceIds: values.audienceIds.map((id) => toNumberOrUndefined(id)).filter((id): id is number => id !== undefined),
+})

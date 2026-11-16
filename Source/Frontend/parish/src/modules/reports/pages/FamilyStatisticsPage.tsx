@@ -5,7 +5,7 @@ import { AreaChartCard, BarChartCard } from '@app/components/charts'
 import { DataTable } from '@app/components/dataTable'
 import { NativeSelect } from '@app/components/form'
 import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, PageSpinner } from '@app/components/ui'
+import { Alert, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { monthName } from '@app/utilities/dateFormat'
 import { intToText, toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { useFamilyStatistics, useFamilyStatisticsOptions } from '../hooks/useReports'
@@ -56,10 +56,12 @@ export default function FamilyStatisticsPage() {
       <Show when={options.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>
       </Show>
-      <Grid cols={2}>
-        <NativeSelect id="ddlYear" label="Year" value={intToText(appliedYear)} options={yearOptions} onChange={(e) => { setYear(toNumberOrUndefined(e.target.value)) }} />
-        <NativeSelect id="ddlChurch" label="Parish Or Mission Parish" value={churchId} placeholder="All" options={churchOptions} onChange={(e) => { setChurchId(e.target.value) }} />
-      </Grid>
+      <PrimaryCard>
+        <Grid cols={2}>
+          <NativeSelect id="ddlYear" label="Year" value={intToText(appliedYear)} options={yearOptions} onChange={(e) => { setYear(toNumberOrUndefined(e.target.value)) }} />
+          <NativeSelect id="ddlChurch" label="Parish Or Mission Parish" value={churchId} placeholder="All" options={churchOptions} onChange={(e) => { setChurchId(e.target.value) }} />
+        </Grid>
+      </PrimaryCard>
       <Show when={statistics.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(statistics.error)}</Alert>
       </Show>

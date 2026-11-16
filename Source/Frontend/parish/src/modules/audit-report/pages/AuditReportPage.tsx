@@ -9,7 +9,7 @@ import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormTextField } from '@app/components/form'
 import { Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
-import { Alert, Button, Icon, Skeleton } from '@app/components/ui'
+import { Alert, Button, Icon, Skeleton, PrimaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { intToText } from '@app/utilities/valueConvert'
 import { useAuditReport } from '../hooks/useAuditReport'
@@ -52,17 +52,19 @@ export default function AuditReportPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formAuditReport" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }}>
-        <FormRequiredNote id="txtRequiredNote" />
-        <FormGrid>
-          <FormTextField control={control} id="txtFromYear" name="fromYear" label="From Year" required autoFocus inputMode="numeric" placeholder="Enter from year" maxLength={AUDIT_REPORT_LIMITS.yearDigits} />
-          <FormTextField control={control} id="txtToYear" name="toYear" label="To Year" required inputMode="numeric" placeholder="Enter to year" maxLength={AUDIT_REPORT_LIMITS.yearDigits} hint="At most 50 years in one report." />
-          <FormNativeSelect control={control} id="ddlAuditCategory" name="category" label="Category" required placeholder="Select category" options={[...AUDIT_REPORT_CATEGORY_OPTIONS]} />
-        </FormGrid>
-        <FormActions>
-          <Button startIcon={<Icon as={ChartColumn} />} id="btnShowAuditReport" type="submit" variant="primary" loading={report.isFetching}>Show Report</Button>
-        </FormActions>
-      </Form>
+      <PrimaryCard>
+        <Form id="formAuditReport" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }}>
+          <FormRequiredNote id="txtRequiredNote" />
+          <FormGrid>
+            <FormTextField control={control} id="txtFromYear" name="fromYear" label="From Year" required autoFocus inputMode="numeric" placeholder="Enter from year" maxLength={AUDIT_REPORT_LIMITS.yearDigits} />
+            <FormTextField control={control} id="txtToYear" name="toYear" label="To Year" required inputMode="numeric" placeholder="Enter to year" maxLength={AUDIT_REPORT_LIMITS.yearDigits} hint="At most 50 years in one report." />
+            <FormNativeSelect control={control} id="ddlAuditCategory" name="category" label="Category" required placeholder="Select category" options={[...AUDIT_REPORT_CATEGORY_OPTIONS]} />
+          </FormGrid>
+          <FormActions>
+            <Button startIcon={<Icon as={ChartColumn} />} id="btnShowAuditReport" type="submit" variant="primary" loading={report.isFetching}>Show Report</Button>
+          </FormActions>
+        </Form>
+      </PrimaryCard>
       <Show when={report.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(report.error)}</Alert>
       </Show>

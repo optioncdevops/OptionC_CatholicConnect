@@ -2,7 +2,7 @@ import { ArrowLeft, Pencil } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Badge, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useMyMinistry } from '../hooks/useMyMinistries'
 import { editTarget, myMinistryKind, myMinistryStateFrom } from '../utils/myMinistryUtils'
@@ -46,7 +46,7 @@ function MyMinistryDetail({ ministryId }: { ministryId: number }) {
           </Row>
         }
       />
-      <Card title="About" actions={<Badge tone={data.isActive ? 'success' : 'danger'} dot>{data.isActive ? 'Active' : 'Inactive'}</Badge>}>
+      <PrimaryCard title="About" actions={<Badge tone={data.isActive ? 'success' : 'danger'} dot>{data.isActive ? 'Active' : 'Inactive'}</Badge>}>
         <Grid cols={3}>
           <Fact id="txtGroupKind" label="Kind" value={myMinistryKind(data.kind).label} />
           <Fact id="txtGroupEstablishedOn" label="Date Established" value={formatDate(data.establishedOn)} />
@@ -54,16 +54,16 @@ function MyMinistryDetail({ ministryId }: { ministryId: number }) {
           <Fact id="txtGroupMission" label="Mission" value={data.mission} />
           <Fact id="txtGroupDescription" label="Description" value={data.description} />
         </Grid>
-      </Card>
-      <Card title="Group Members">
+      </PrimaryCard>
+      <PrimaryCard title="Group Members">
         <MyMinistryMembersTable members={data.members} />
-      </Card>
-      <Card title="Group Activities">
+      </PrimaryCard>
+      <PrimaryCard title="Group Activities">
         <MyMinistryActivitiesTable ministryId={ministryId} pageTitle={pageTitle} />
-      </Card>
-      <Card title="Minutes Of Meeting">
+      </PrimaryCard>
+      <PrimaryCard title="Minutes Of Meeting">
         <MyMinistryMeetingsTable ministryId={ministryId} pageTitle={pageTitle} />
-      </Card>
+      </PrimaryCard>
     </Stack>
   )
   //#endregion

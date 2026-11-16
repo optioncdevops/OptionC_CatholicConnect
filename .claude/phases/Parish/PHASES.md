@@ -71,7 +71,7 @@ The alerts stay deferred (P55, "will do it later").
 ## Rules in force
 
 - One phase at a time; a later phase does not start while an earlier phase has a failing gate unless the owner says so and the log records it.
-- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **108**; 106 and 107 are phase 13 steps B and C (not yet applied), 105 is phase 13 step A, 102 to 104 phase 12, 101 is rework R6; 096 to 100 are reworks R1, R7, R8, R2, R3 / R4 and R5; 070 to 075 are phase 4, 076 to 080 phase 5, 081 and 082 phase 6, 083 to 087 phase 7, 088 onward phase 8), applied twice and checked with `sqlcmd -C -I -b`.
+- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **094** (checked 2026-11-14; the one flat sequence is shared with every service)), applied twice and checked with `sqlcmd -C -I -b`.
 - No secret in any file (the connection string is in the Parish API user-secrets, `ConnectionStrings:ConnString`); no legacy data is copied (D3).
 - Backend: `dotnet build CatholicConnect.slnx --no-incremental` 0 errors / 0 warnings, `dotnet test` all pass. Frontend: `npm run check` in `parish`; a shared file changes in all six apps and stays byte-identical (rule F-15).
 - Architecture notes in both places and `Doc/` in the same change (CLAUDE.md "Working agreements").

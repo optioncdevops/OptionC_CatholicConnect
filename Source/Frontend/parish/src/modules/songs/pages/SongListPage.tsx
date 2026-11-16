@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteSong, useSongCategories, useSongs } from '../hooks/useSongs'
 import type { SongRow } from '../types/Song.types'
@@ -82,15 +82,17 @@ export default function SongListPage() {
       <Show when={error ?? categories.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? categories.error)}</Alert>
       </Show>
-      <Select
-        id="filterSongCategory"
-        label="Category"
-        placeholder="All"
-        value={categoryId}
-        onChange={changeCategory}
-        options={songCategoryOptions(categories.data ?? [])}
-        hint="Clear the category to show every song."
-      />
+      <PrimaryCard>
+        <Select
+          id="filterSongCategory"
+          label="Category"
+          placeholder="All"
+          value={categoryId}
+          onChange={changeCategory}
+          options={songCategoryOptions(categories.data ?? [])}
+          hint="Clear the category to show every song."
+        />
+      </PrimaryCard>
       <DataTable
         id="tblSongs"
         columns={columns}

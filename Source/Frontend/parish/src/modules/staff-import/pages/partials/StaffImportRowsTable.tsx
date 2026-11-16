@@ -43,7 +43,7 @@ export function StaffImportRowsTable({ filter, showCode, rows, total, loading, s
 
   //#region Render
   return (
-    <DataTable
+    <DataTable level="secondary"
       id={filter === 'errors' ? 'tblStaffImportErrors' : 'tblStaffImportValid'}
       columns={columns}
       data={rows}

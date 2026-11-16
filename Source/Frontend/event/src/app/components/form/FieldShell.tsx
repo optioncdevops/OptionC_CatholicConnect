@@ -3,9 +3,11 @@ import { cn } from '@app/utilities/cn'
 
 /** Classes every text-like control shares, so inputs, selects and pickers look alike. */
 export const fieldBase =
-  'block w-full rounded-md border bg-surface px-3 text-sm text-fg shadow-xs placeholder:text-fg-subtle transition-colors focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-60'
+  'block w-full rounded-md border bg-field px-3 text-fg shadow-xs placeholder:text-fg-subtle transition-colors focus:border-primary-500 focus:ring-2 focus:ring-primary-500/35 dark:focus:ring-primary-400/50 focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-60'
 export const fieldBorder = (error?: string) => (error ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/25' : 'border-line-strong hover:border-primary-400')
-export const fieldHeight = 'h-10'
+/** Height and text size of a single-line field: 36 px in the app, 48 px (`lg`) where a bigger target helps, as on the sign-in page. */
+export const fieldHeight = (size: 'md' | 'lg' = 'md') => (size === 'lg' ? 'h-12 text-base' : 'h-9 text-[15px]')
+export const fieldMinHeight = 'min-h-9 text-[15px]'
 
 export interface FieldShellProps {
   id: string
@@ -15,25 +17,35 @@ export interface FieldShellProps {
   error?: string
   /** Hide the label visually (still read by a screen reader), for a field inside a table cell. */
   hideLabel?: boolean
+  /** Larger label, for a `lg` field. */
+  large?: boolean
+  /** A control on the same line as the hint or error, at the end (for example a "Forgot Password?" link). */
+  action?: ReactNode
   className?: string
   children: ReactNode
 }
 
 /** Label, control slot, hint and error line of one form field. Every control renders inside it. */
-export function FieldShell({ id, label, required, hint, error, hideLabel, className, children }: FieldShellProps) {
+export function FieldShell({ id, label, required, hint, error, hideLabel, large, action, className, children }: FieldShellProps) {
+  const message = error ? (
+    <p id={`${id}-error`} role="alert" className="text-sm text-danger-600 dark:text-danger-500">{error}</p>
+  ) : hint ? (
+    <p id={`${id}-hint`} className="text-sm text-fg-muted">{hint}</p>
+  ) : null
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={id} className={cn('text-sm font-medium text-fg', hideLabel && 'sr-only')}>
+        <label htmlFor={id} className={cn(large ? 'text-base' : 'text-[15px]', 'font-medium text-fg', hideLabel && 'sr-only')}>
           {label}
           {required && <span className="ml-0.5 text-danger-600" aria-hidden>*</span>}
         </label>
       )}
       {children}
-      {error ? (
-        <p id={`${id}-error`} role="alert" className="text-xs text-danger-600">{error}</p>
-      ) : (
-        hint && <p id={`${id}-hint`} className="text-xs text-fg-muted">{hint}</p>
+      {(message || action) && (
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">{message}</div>
+          {action}
+        </div>
       )}
     </div>
   )

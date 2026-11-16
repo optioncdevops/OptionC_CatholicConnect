@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { notify } from '@app/components/feedback'
 import { RadioGroup } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteLiturgyReading } from '../hooks/useLiturgyReadings'
 import type { LiturgyView } from '../types/LiturgyReading.types'
@@ -67,7 +67,9 @@ export default function LiturgyReadingListPage() {
           </>
         ) : undefined}
       />
-      <RadioGroup id="rdoChooseView" name="chooseView" legend="Choose View" inline options={[...LITURGY_VIEW_OPTIONS]} value={view} onChange={handleViewChange} />
+      <PrimaryCard>
+        <RadioGroup id="rdoChooseView" name="chooseView" legend="Choose View" inline options={[...LITURGY_VIEW_OPTIONS]} value={view} onChange={handleViewChange} />
+      </PrimaryCard>
       <Show when={view === 'calendar'}>
         <LiturgyCalendarView canWrite={access.canWrite} onOpen={setOpenId} onAddDay={handleAddDay} />
       </Show>

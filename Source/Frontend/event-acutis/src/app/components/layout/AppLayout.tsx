@@ -1,6 +1,6 @@
 import { Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router-dom'
-import { ChevronDown, LogOut, Menu, Moon, Repeat, Sun, UserRound, X } from 'lucide-react'
+import { Church, ChevronDown, LogOut, Menu, Moon, Repeat, Sun, UserRound, X } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDisclosure } from '@app/hooks/useDisclosure'
@@ -11,6 +11,8 @@ import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { Avatar, IconButton, MenuDropdown, PageSpinner, type MenuItemDef } from '@app/components/ui'
 import { notify } from '@app/components/feedback'
+import { AppFooter } from './AppFooter'
+import { BrandLogo } from './BrandLogo'
 import { NAV_ITEMS } from './nav'
 import { navIcon } from './navIcons'
 import { buildNav, type NavGroupNode, type NavLinkNode, type NavNode } from './navTree'
@@ -18,16 +20,13 @@ import { buildNav, type NavGroupNode, type NavLinkNode, type NavNode } from './n
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
     'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-    isActive ? 'bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-200' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+    isActive ? 'bg-primary-100 font-semibold text-primary-700 dark:bg-primary-950 dark:text-primary-200' : 'text-fg-muted hover:bg-surface-muted hover:text-fg',
   )
 
 function Brand({ place }: { place: string }) {
   return (
-    <Link id={`lnk${place}Brand`} to="/" className="flex items-center gap-2.5 font-bold tracking-tight text-fg">
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary-700 text-white">
-        <svg viewBox="0 0 32 32" className="size-5" aria-hidden><path d="M14 5h4v7h7v4h-7v11h-4V16H7v-4h7z" fill="currentColor" /></svg>
-      </span>
-      {appConfig.appName}
+    <Link id={`lnk${place}Brand`} to="/" aria-label={appConfig.appName}>
+      <BrandLogo />
     </Link>
   )
 }
@@ -70,7 +69,12 @@ function SideGroup({ place, node, onNavigate }: { place: string; node: NavGroupN
 function SideNav({ place, onNavigate }: { place: string; onNavigate?: () => void }) {
   const menu = useSession((state) => state.menu)
   const nodes = useMemo<NavNode[]>(
-    () => (menu.length > 0 ? buildNav(menu) : NAV_ITEMS.map(({ label, to }) => ({ type: 'link', key: to, label, to, icon: null }))),
+    () => (menu.length > 0
+      ? buildNav(menu)
+      : NAV_ITEMS.flatMap(({ label, to, section }, index): NavNode[] => [
+        ...(section && section !== NAV_ITEMS[index - 1]?.section ? [{ type: 'header' as const, key: `section-${section}`, label: section }] : []),
+        { type: 'link', key: to, label, to, icon: null },
+      ])),
     [menu],
   )
   const staticIcons = new Map(NAV_ITEMS.map(({ to, icon }) => [to, icon]))
@@ -94,7 +98,6 @@ function SideNav({ place, onNavigate }: { place: string; onNavigate?: () => void
   )
 }
 
-/** App shell: fixed sidebar on a large screen, slide-over menu on a phone, top bar with theme switch, role switch and user menu. */
 export interface AppLayoutProps {
   /** Controls of the app shown in the top bar before the theme switch (the router passes them; the Parish app passes its notification bell). */
   headerActions?: ReactNode
@@ -130,9 +133,9 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
     : []
 
   return (
-    <div className="min-h-dvh lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface lg:flex">
-        <div className="flex h-16 shrink-0 items-center border-b border-line px-5"><Brand place="Side" /></div>
+    <div className="flex min-h-dvh flex-col lg:pl-64 print:pl-0">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 print:hidden flex-col border-r border-line bg-gradient-to-b from-surface via-surface to-primary-50 lg:flex dark:to-surface">
+        <div className="flex h-16 shrink-0 items-center px-5"><Brand place="Side" /></div>
         <SideNav place="Side" />
       </aside>
 
@@ -149,23 +152,37 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         </div>
       )}
 
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-20 print:hidden flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6 lg:px-8">
         <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
-        <div className="ml-auto flex items-center gap-1">
+        <div className="hidden min-w-0 max-w-72 items-center gap-2 rounded-xl border border-line bg-surface px-3 py-1 text-sm font-semibold text-fg shadow-card sm:flex">
+          <Church className="size-5 shrink-0 text-primary-600 dark:text-primary-300" aria-hidden />
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="text-xs font-medium text-fg-muted">Organization</span>
+            <span className="truncate">{user?.parishName ?? user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>
+          </span>
+        </div>
+        <div className="ml-auto flex items-center gap-2">
           {headerActions}
-          <IconButton id="ibtnToggleTheme" label={mode === 'dark' ? 'Switch To Light Theme' : 'Switch To Dark Theme'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} />
+          <IconButton id="ibtnToggleTheme" label={mode === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} />
           <MenuDropdown
             id="menuAccount"
             header={user && (
               <>
                 <p className="text-sm font-semibold text-fg">{user.name}</p>
                 <p className="text-xs text-fg-muted">{user.email}</p>
-                {(user.parishName ?? user.dioceseName) && <p className="text-xs text-fg-muted">{user.role} - {user.parishName ?? user.dioceseName}</p>}
+                <dl className="mt-2 space-y-0.5 text-xs">
+                  <div className="flex gap-1.5"><dt className="text-fg-muted">Role</dt><dd className="font-medium text-fg">{user.role}</dd></div>
+                  {(user.parishName ?? user.dioceseName) && <div className="flex gap-1.5"><dt className="text-fg-muted">Organization</dt><dd className="font-medium text-fg">{user.parishName ?? user.dioceseName}</dd></div>}
+                </dl>
               </>
             )}
             items={[...profileItems, ...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
             render={(props) => (
-              <button id="btnAccountMenu" type="button" aria-label="Account Menu" className="rounded-full" {...props}>
+              <button id="btnAccountMenu" type="button" aria-label="Account Menu" className="flex items-center gap-2 rounded-full" {...props}>
+                <span className="hidden text-right leading-tight md:block">
+                  <span className="block text-sm font-semibold text-fg">{user?.name ?? 'Guest'}</span>
+                  {user?.role && <span className="block text-xs text-fg-muted">{user.role}</span>}
+                </span>
                 <Avatar name={user?.name ?? 'Guest'} src={photo} size="sm" />
               </button>
             )}
@@ -173,7 +190,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6">
+      <main className="w-full min-w-0 flex-1 space-y-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
         {/* The shared loader shows while the next page chunk loads and while a page suspends. */}
         {navigation.state === 'loading' ? <PageSpinner /> : (
           <Suspense fallback={<PageSpinner />}>
@@ -181,6 +198,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           </Suspense>
         )}
       </main>
+      <AppFooter className="border-t border-line print:hidden" />
     </div>
   )
 }

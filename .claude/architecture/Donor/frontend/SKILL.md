@@ -54,6 +54,8 @@ npm run check    # typecheck + lint + tests + build, zero warnings
 - The shared code of this app is behind `parish` (found 2026-11-12): the brand-theme commit `1faf9e8` was never applied here (layout pieces, `sessionNotice`, the brand logo, `ForgotPasswordPage`, the `font-heading` token; about 24 shared files differ). See the Platform frontend open items. The shared changes of 2026-11-13 (`IconButton` `badge`, `AppLayout` `headerActions`, `IconButton.test.tsx`) were made here as the same edits in the drifted copies (`IconButton.tsx` keeps `size-10`, `AppLayout.tsx` its un-branded shell).
 - Every message shown comes from the API (rule F-11): when a service exists it returns `ApiResult` (`data`, `statusCode`, `statusMessage`) and the page calls `notify.result(pageTitle, result)` / `notify.failure(pageTitle, error)`.
 
+- Cards and page width (2026-11-16, rule F-28): the shell uses the full width and every screen is layered with `PrimaryCard` / `SecondaryCard` / `TertiaryCard` (`FormSection` and `DataTable` take a `level`); filter bars sit in a `PrimaryCard`. Shared files are identical to `parish`.
+
 ## 6. Keep this note current
 
 Update it in the same change as the frontend code of this app: a new module, route, service, hook, type or a settled or new open item. **Also update the Platform note**: `../../Platform/frontend/SKILL.md` section "API usage per service" (the row of this app) and, for a change to the shared code, the same change in every other app and its note.

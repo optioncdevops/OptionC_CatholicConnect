@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
-import { missionParishService } from '@app/services/missionParishService'
-import type { MissionParishInput, MissionParishQuery } from '@app/types/missionParish'
+import { missionParishService } from '../services/missionParishService'
+import type { MissionParishInput, MissionParishQuery } from '../types/MissionParish.types'
 
 /** Query keys of the mission parish module: one place, so a mutation invalidates exactly what it changed. */
 export const missionParishKeys = {
@@ -10,6 +10,9 @@ export const missionParishKeys = {
   detail: (id: number) => ['missionParishes', 'detail', id] as const,
   options: ['missionParishes', 'options'] as const,
 }
+
+/** The query key prefix of the parish module: a change of a mission parish also refreshes the parishes (their detail lists the mission parishes). */
+const PARISH_KEYS_ROOT = ['parishes'] as const
 
 export const useMissionParishList = (query: MissionParishQuery) =>
   useQuery({ queryKey: missionParishKeys.list(query), queryFn: () => missionParishService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
@@ -25,7 +28,7 @@ export function useSaveMissionParish(id?: number) {
   return useMutation({
     mutationFn: (input: MissionParishInput): Promise<ApiResult<number | null>> => (id ? missionParishService.update(id, input) : missionParishService.create(input)),
     onSuccess: async () => {
-      await Promise.all([client.invalidateQueries({ queryKey: missionParishKeys.all }), client.invalidateQueries({ queryKey: ['parishes'] })])
+      await Promise.all([client.invalidateQueries({ queryKey: missionParishKeys.all }), client.invalidateQueries({ queryKey: PARISH_KEYS_ROOT })])
     },
   })
 }
@@ -35,7 +38,7 @@ export function useDeleteMissionParish() {
   return useMutation({
     mutationFn: (id: number) => missionParishService.remove(id),
     onSuccess: async () => {
-      await Promise.all([client.invalidateQueries({ queryKey: missionParishKeys.all }), client.invalidateQueries({ queryKey: ['parishes'] })])
+      await Promise.all([client.invalidateQueries({ queryKey: missionParishKeys.all }), client.invalidateQueries({ queryKey: PARISH_KEYS_ROOT })])
     },
   })
 }

@@ -8,7 +8,7 @@ import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, RadioGroup, Select, type Option } from '@app/components/form'
 import { Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon } from '@app/components/ui'
+import { Alert, Button, Icon, PrimaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -185,38 +185,40 @@ export default function UserRightPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formUserRights" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
-        <Grid cols={3}>
-          <Select id="ddlPortal" label="Portal" required clearable={false} searchable={false} placeholder="Select portal" options={[...USER_RIGHT_PORTAL_OPTIONS]} value={portalId} onChange={selectPortal} />
-          <Show when={dioceseMode}>
-            <Select
-              id="ddlDiocese"
-              label="Diocese"
-              required
-              placeholder="Select diocese"
-              options={dioceseChoices}
-              value={dioceseId}
-              loading={dioceses.isFetching}
-              onSearch={setDioceseSearch}
-              onChange={selectDiocese}
-              footer={dioceseHint ? <Text size="xs" tone="muted">{dioceseHint}</Text> : undefined}
-            />
-          </Show>
-          <Show when={parishMode}>
-            <Select
-              id="ddlParish"
-              label="Parish"
-              required
-              placeholder="Select parish"
-              options={parishChoices}
-              value={parishId}
-              loading={parishes.isFetching}
-              onSearch={setParishSearch}
-              onChange={selectParish}
-              footer={parishHint ? <Text size="xs" tone="muted">{parishHint}</Text> : undefined}
-            />
-          </Show>
-          <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} disabled={!rolesEnabled} loading={roles.isFetching} onChange={selectRole} />
-        </Grid>
+        <PrimaryCard>
+          <Grid cols={3}>
+            <Select id="ddlPortal" label="Portal" required clearable={false} searchable={false} placeholder="Select portal" options={[...USER_RIGHT_PORTAL_OPTIONS]} value={portalId} onChange={selectPortal} />
+            <Show when={dioceseMode}>
+              <Select
+                id="ddlDiocese"
+                label="Diocese"
+                required
+                placeholder="Select diocese"
+                options={dioceseChoices}
+                value={dioceseId}
+                loading={dioceses.isFetching}
+                onSearch={setDioceseSearch}
+                onChange={selectDiocese}
+                footer={dioceseHint ? <Text size="xs" tone="muted">{dioceseHint}</Text> : undefined}
+              />
+            </Show>
+            <Show when={parishMode}>
+              <Select
+                id="ddlParish"
+                label="Parish"
+                required
+                placeholder="Select parish"
+                options={parishChoices}
+                value={parishId}
+                loading={parishes.isFetching}
+                onSearch={setParishSearch}
+                onChange={selectParish}
+                footer={parishHint ? <Text size="xs" tone="muted">{parishHint}</Text> : undefined}
+              />
+            </Show>
+            <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} disabled={!rolesEnabled} loading={roles.isFetching} onChange={selectRole} />
+          </Grid>
+        </PrimaryCard>
         <Show when={treeError}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(treeError)}</Alert>
         </Show>

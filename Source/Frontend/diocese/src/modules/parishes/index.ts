@@ -1,0 +1,5 @@
+export { parishRoutes } from './routes'
+export * from './types/Parish.types'
+export * from './services/parishService'
+export * from './utils/parishUtils'
+export * from './validators/Parish.validator'

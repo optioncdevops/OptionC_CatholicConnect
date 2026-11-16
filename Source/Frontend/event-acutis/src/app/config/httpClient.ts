@@ -1,6 +1,7 @@
 import axios, { AxiosError, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import { env } from '@app/config/env'
 import { readJsonBlob } from '@app/utilities/fileDownload'
+import { setSessionNotice } from '@app/utilities/sessionNotice'
 import { useSession } from '@app/stores/sessionStore'
 
 /**
@@ -90,7 +91,10 @@ instance.interceptors.response.use(undefined, async (error: unknown) => {
     return instance.request(config)
   }
   const apiError = await toApiError(error)
-  if (apiError.status === 401 && !config?.skipAuthRedirect) useSession.getState().logout()
+  if (apiError.status === 401 && !config?.skipAuthRedirect) {
+    setSessionNotice(apiError.message)
+    useSession.getState().logout()
+  }
   return Promise.reject(apiError)
 })
 

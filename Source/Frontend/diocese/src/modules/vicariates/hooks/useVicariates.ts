@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
-import { vicariateService } from '@app/services/vicariateService'
-import type { VicariateInput } from '@app/types/vicariate'
+import { vicariateService } from '../services/vicariateService'
+import type { VicariateImportCommitResult, VicariateImportResult, VicariateInput, VicariateParishQuery } from '../types/Vicariate.types'
 
 /** Query keys of the vicariate module: one place, so a mutation invalidates exactly what it changed. */
 export const vicariateKeys = {
@@ -9,6 +9,7 @@ export const vicariateKeys = {
   list: (query: PageQuery) => ['vicariates', 'list', query] as const,
   detail: (id: number) => ['vicariates', 'detail', id] as const,
   options: ['vicariates', 'options'] as const,
+  parishes: (query: VicariateParishQuery) => ['vicariates', 'parishes', query] as const,
 }
 
 export const useVicariateList = (query: PageQuery) =>
@@ -18,6 +19,10 @@ export const useVicariate = (id: number | undefined) =>
   useQuery({ queryKey: vicariateKeys.detail(id ?? 0), queryFn: () => vicariateService.get(id ?? 0), select: (result) => result.data, enabled: Boolean(id) })
 
 export const useVicariateOptions = () => useQuery({ queryKey: vicariateKeys.options, queryFn: () => vicariateService.options(), select: (result) => result.data })
+
+/** The parishes of one vicariate (paged on the server); `enabled` is false when the user may not read parishes. */
+export const useVicariateParishes = (query: VicariateParishQuery, enabled: boolean) =>
+  useQuery({ queryKey: vicariateKeys.parishes(query), queryFn: () => vicariateService.parishes(query), select: (result) => result.data, placeholderData: keepPreviousData, enabled })
 
 /** An add or update answers with the `ApiResult` (and, for an add, the new id) for the page's toast. */
 export function useSaveVicariate(id?: number) {
@@ -32,6 +37,23 @@ export function useDeleteVicariate() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => vicariateService.remove(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: vicariateKeys.all }),
+  })
+}
+
+/** Downloads the import template; the page saves the returned file. */
+export const useDownloadVicariateTemplate = () =>
+  useMutation({ mutationFn: (): Promise<Blob> => vicariateService.importTemplate() })
+
+/** Checks the workbook on the server without saving anything. */
+export const useValidateVicariateImport = () =>
+  useMutation({ mutationFn: (file: File): Promise<ApiResult<VicariateImportResult>> => vicariateService.importValidate(file) })
+
+/** Saves the workbook (all rows or none); the vicariate lists refetch. */
+export function useCommitVicariateImport() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (file: File): Promise<ApiResult<VicariateImportCommitResult>> => vicariateService.importCommit(file),
     onSuccess: () => client.invalidateQueries({ queryKey: vicariateKeys.all }),
   })
 }

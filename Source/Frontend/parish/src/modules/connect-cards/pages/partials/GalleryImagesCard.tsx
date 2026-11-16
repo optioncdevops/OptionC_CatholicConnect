@@ -3,7 +3,7 @@ import { Trash2, UploadCloud } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
-import { Button, Card, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { Button, PrimaryCard, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { useAddConnectCardImage, useRemoveConnectCardImage } from '../../hooks/useConnectCards'
 import type { ConnectCardImage } from '../../types/ConnectCard.types'
 import { CONNECT_CARD_FILE_LIMITS } from '../../validators/ConnectCard.validator'
@@ -54,7 +54,7 @@ export function GalleryImagesCard({ cardId, images, canWrite, pageTitle }: Galle
 
   //#region Render
   return (
-    <Card title="Gallery Images" description={`Up to ${String(CONNECT_CARD_FILE_LIMITS.maxImages)} images; ${String(Math.max(room, 0))} more can be added.`}>
+    <PrimaryCard title="Gallery Images" description={`Up to ${String(CONNECT_CARD_FILE_LIMITS.maxImages)} images; ${String(Math.max(room, 0))} more can be added.`}>
       <Stack gap={4}>
         <Show when={images.length === 0}>
           <Text id="txtNoGalleryImages" tone="muted">No Gallery Images Yet.</Text>
@@ -99,7 +99,7 @@ export function GalleryImagesCard({ cardId, images, canWrite, pageTitle }: Galle
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

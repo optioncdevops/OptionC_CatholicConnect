@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { RotateCcw } from 'lucide-react'
 import { Alert, Button } from '@app/components/ui'
 
 interface State {
@@ -22,7 +23,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <div className="mx-auto max-w-lg space-y-3 p-8">
         <Alert tone="danger" title="Something Went Wrong">{this.state.error.message}</Alert>
-        <Button id="btnTryAgain" onClick={() => { this.setState({ error: null }) }}>Try Again</Button>
+        <Button id="btnTryAgain" startIcon={<RotateCcw className="size-4" />} onClick={() => { this.setState({ error: null }) }}>Try Again</Button>
       </div>
     )
   }

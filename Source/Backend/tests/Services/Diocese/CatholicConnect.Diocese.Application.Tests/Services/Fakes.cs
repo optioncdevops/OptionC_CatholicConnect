@@ -169,6 +169,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets or sets the value answered by AddVicariateAsync (new id or negative status).</summary>
         public int AddResult { get; set; } = 1;
 
+        /// <summary>Gets or sets the options answered by GetVicariateOptionsAsync (the vicars and the id format).</summary>
+        public VicariateOptionsResult Options { get; set; } = new();
+
         /// <summary>Gets or sets the status answered by UpdateVicariateAsync and DeleteVicariateAsync.</summary>
         public VicariateSaveStatus Status { get; set; } = VicariateSaveStatus.Done;
 
@@ -196,7 +199,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <returns>Empty lists.</returns>
         public Task<VicariateOptionsResult> GetVicariateOptionsAsync()
         {
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new VicariateOptionsResult());
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Options);
         }
 
         /// <summary>Returns the configured add result.</summary>

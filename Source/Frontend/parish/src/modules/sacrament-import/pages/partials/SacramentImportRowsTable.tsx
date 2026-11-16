@@ -53,7 +53,7 @@ export function SacramentImportRowsTable({ register, filter, showCode, rows, tot
 
   //#region Render
   return (
-    <DataTable
+    <DataTable level="secondary"
       id={filter === 'errors' ? 'tblSacramentImportErrors' : 'tblSacramentImportValid'}
       columns={columns}
       data={rows}

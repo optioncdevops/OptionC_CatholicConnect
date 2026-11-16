@@ -1,7 +1,7 @@
 import { LayoutDashboard, UserRound } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { PageHeader, Stack, WelcomeBanner } from '@app/components/layout'
-import { Button, Card, EmptyState, Icon } from '@app/components/ui'
+import { Button, PrimaryCard, EmptyState, Icon } from '@app/components/ui'
 
 const PAGE_TITLE = 'Dashboard'
 
@@ -26,9 +26,9 @@ export default function DashboardPage() {
         title={PAGE_TITLE}
         actions={<Button id="btnMyProfile" variant="outline" startIcon={<Icon as={UserRound} />} onClick={openProfile}>My Profile</Button>}
       />
-      <Card>
+      <PrimaryCard>
         <EmptyState icon={<Icon as={LayoutDashboard} size="lg" />} title="No Data Yet" description="The dashboard fills in when the Parish Acutis service has endpoints." />
-      </Card>
+      </PrimaryCard>
     </Stack>
   )
   //#endregion
