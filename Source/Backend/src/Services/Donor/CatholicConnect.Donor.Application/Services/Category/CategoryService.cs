@@ -155,6 +155,9 @@ namespace CatholicConnect.Donor.Application.Services.Category
                     case DonationOutcome.NotFound:
                     case DonationOutcome.ImageLimit:
                     case DonationOutcome.InvalidReference:
+                    case DonationOutcome.ExistingDonor:
+                    case DonationOutcome.InvalidState:
+                    case DonationOutcome.AccountUnavailable:
                     default:
                         result.StatusCode = ErrorCodes.InternalServerError;
                         result.StatusMessage = ErrorMessages.SaveFailed;
@@ -212,6 +215,9 @@ namespace CatholicConnect.Donor.Application.Services.Category
                         break;
                     case DonationOutcome.ImageLimit:
                     case DonationOutcome.InvalidReference:
+                    case DonationOutcome.ExistingDonor:
+                    case DonationOutcome.InvalidState:
+                    case DonationOutcome.AccountUnavailable:
                     default:
                         result.StatusCode = ErrorCodes.InternalServerError;
                         result.StatusMessage = ErrorMessages.SaveFailed;
@@ -265,6 +271,9 @@ namespace CatholicConnect.Donor.Application.Services.Category
                     case DonationOutcome.NameInUse:
                     case DonationOutcome.ImageLimit:
                     case DonationOutcome.InvalidReference:
+                    case DonationOutcome.ExistingDonor:
+                    case DonationOutcome.InvalidState:
+                    case DonationOutcome.AccountUnavailable:
                     default:
                         result.StatusCode = ErrorCodes.InternalServerError;
                         result.StatusMessage = ErrorMessages.DeleteFailed;

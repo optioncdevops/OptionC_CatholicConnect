@@ -436,6 +436,9 @@ namespace CatholicConnect.Donor.Application.Services.Event
                     result.StatusMessage = DonorMessages.EventItemsInvalid;
                     break;
                 case DonationOutcome.Done:
+                case DonationOutcome.ExistingDonor:
+                case DonationOutcome.InvalidState:
+                case DonationOutcome.AccountUnavailable:
                 default:
                     result.StatusCode = ErrorCodes.InternalServerError;
                     result.StatusMessage = failedMessage;

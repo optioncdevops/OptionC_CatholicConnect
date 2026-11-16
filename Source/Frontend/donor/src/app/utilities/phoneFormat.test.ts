@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPhoneMask, toPhoneDigits } from './phoneFormat'
+import { formatPhoneDisplay, formatPhoneMask, toPhoneDigits } from './phoneFormat'
 
 describe('toPhoneDigits', () => {
   it('keeps only the digits, at most ten', () => {
@@ -34,5 +34,24 @@ describe('formatPhoneMask', () => {
     expect(formatPhoneMask(null)).toBe('')
     expect(formatPhoneMask(undefined)).toBe('')
     expect(formatPhoneMask('(')).toBe('')
+  })
+})
+
+describe('formatPhoneDisplay', () => {
+  it('masks a number of exactly ten digits', () => {
+    expect(formatPhoneDisplay('5551234567')).toBe('(555) 123-4567')
+    expect(formatPhoneDisplay(' 5551234567 ')).toBe('(555) 123-4567')
+  })
+
+  it('keeps any other text as it is', () => {
+    expect(formatPhoneDisplay('12345')).toBe('12345')
+    expect(formatPhoneDisplay('555123456789')).toBe('555123456789')
+    expect(formatPhoneDisplay('(555) 123-4567')).toBe('(555) 123-4567')
+  })
+
+  it('gives an empty text for nothing', () => {
+    expect(formatPhoneDisplay(null)).toBe('')
+    expect(formatPhoneDisplay(undefined)).toBe('')
+    expect(formatPhoneDisplay('  ')).toBe('')
   })
 })

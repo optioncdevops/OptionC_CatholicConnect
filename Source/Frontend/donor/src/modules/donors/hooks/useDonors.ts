@@ -4,7 +4,7 @@ import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
 import { donorService } from '../services/donorService'
 import type {
   DonorCreateInput, DonorCreated, DonorImportCommitInput, DonorImportCommitted, DonorImportPreview, DonorImportReverted, DonorListQuery, DonorPasswordInput, DonorProfileInput, DonorRightsInput,
-  DonorRoleInput, DonorSummary, DonorUpdateInput,
+  DonorRoleInput, DonorSummary, DonorUpdateInput, GroupDonationQuery,
 } from '../types/Donor.types'
 
 /** Query keys of the donor module: one place, so a mutation invalidates exactly what it changed. */
@@ -15,6 +15,7 @@ export const donorKeys = {
   photo: (id: number) => ['donors', 'photo', id] as const,
   groups: (query: PageQuery) => ['donors', 'groups', query] as const,
   groupMembers: (groupId: number) => ['donors', 'group-members', groupId] as const,
+  groupDonations: (query: GroupDonationQuery) => ['donors', 'group-donations', query] as const,
   rights: (query: PageQuery) => ['donors', 'rights', query] as const,
   myProfile: ['donors', 'my-profile'] as const,
   myPhoto: ['donors', 'my-profile', 'photo'] as const,
@@ -40,6 +41,10 @@ export const useDonorGroups = (query: PageQuery) =>
 
 export const useDonorGroupMembers = (groupId: number | undefined) =>
   useQuery({ queryKey: donorKeys.groupMembers(groupId ?? 0), queryFn: () => donorService.groupMembers(groupId ?? 0), select: (result) => result.data, enabled: Boolean(groupId) })
+
+/** One page of the donations made for a group; idle while no group is chosen. */
+export const useGroupDonations = (query: GroupDonationQuery) =>
+  useQuery({ queryKey: donorKeys.groupDonations(query), queryFn: () => donorService.groupDonations(query), select: (result) => result.data, placeholderData: keepPreviousData, enabled: query.groupId > 0 })
 
 export const useDonorRights = (query: PageQuery) =>
   useQuery({ queryKey: donorKeys.rights(query), queryFn: () => donorService.rights(query), select: (result) => result.data, placeholderData: keepPreviousData })

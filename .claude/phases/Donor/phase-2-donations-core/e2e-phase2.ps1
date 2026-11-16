@@ -1,10 +1,11 @@
-# End-to-end checks of Donor phase 2 (slice A: Event, Category) against a running Donor API and the development database optionccom_ed.
+# End-to-end checks of Donor phase 2 (slice A: Event, Category; slice B: InHand, Donation) against a running Donor API and the development database optionccom_ed.
 # Usage (the API must be running; direct: http://localhost:5086, through the gateway: http://localhost:5080/donor):
 #   powershell -File e2e-phase2.ps1 [-BaseUrl http://localhost:5086]
 # The connection string is read from the user-secrets of the Donor API project (ConnectionStrings:ConnString) and the file root from its
 # appsettings.Development.json (ApplicationFilePath:Doc_BasePath); nothing secret is printed or written. The script creates fictional
 # organisations and accounts (e-mails ending @e2e.catholicconnect.local, organisation names 'E2E Org ... <tag>', random passwords generated
-# here and encrypted with dbo.usp_Password_Encrypt), events, items, images and categories of those organisations through the API, and removes
+# here and encrypted with dbo.usp_Password_Encrypt), events, items, images, categories, groups and in-hand donations (cash, gifts, cheques, a
+# new donor without a password) of those organisations through the API, and removes
 # everything it created, the uploaded event images included, in the finally block. Legacy rows (Event.*, EMS.*, dbo.Event, the legacy rows of
 # Donor.Event / Donor.EventItem copied by script 013 and of Donor.OrgDonationPurposeCategory) are only read.
 # One region per controller; later slices of phase 2 append their regions before the cleanup and extend the cleanup with their rows.
@@ -349,7 +350,186 @@ SELECT CONCAT(
     Add-Case 'D2-C10' 'Category picker of Admin A: General and the not-deleted categories of A, by name; not the deleted one, not the one of B' "200 3 rows, General first" "$($p.Status) $($picked.Count) [$((@($p.Data) | ForEach-Object { $_.categoryName }) -join ', ')]" ($p.Status -eq 200 -and $picked.Count -eq 3 -and $picked -contains $globalId -and $picked -contains $cat1 -and -not ($picked -contains $cat2) -and -not ($picked -contains $catB))
     #endregion
 
-    # Later slices of phase 2 append their regions here (InHand, Donation, Commitment, Pledge), before the cleanup.
+    #region InHand
+    $donorId = [int](Get-SqlValue "SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.donor)'")
+    $group = Get-SqlValue @"
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+INSERT INTO Donor.GroupsDetails (GroupName, CreatedBy, CreatedDate, OrgId, IsDeleted, IsFamilyGroup, IsOptionCGroup) VALUES ('E2E Family $tag', $donorId, GETDATE(), $orgA, 0, 1, 0), ('E2E Friends $tag', $adminBId, GETDATE(), $orgB, 0, 0, 0);
+DECLARE @GA int = (SELECT GroupId FROM Donor.GroupsDetails WHERE GroupName = 'E2E Family $tag'), @GB int = (SELECT GroupId FROM Donor.GroupsDetails WHERE GroupName = 'E2E Friends $tag');
+INSERT INTO Donor.DonorGroupMembers (GroupId, DonorId, IsGroupAdmin, StatusId, InvitedDate, AcceptedDate, IsDeleted, Email, InvitedBy, IsSuperAdmin) VALUES
+ (@GA, $donorId, 1, 2, GETDATE(), GETDATE(), 0, '$($mail.donor)', $donorId, 1), (@GB, $adminBId, 1, 2, GETDATE(), GETDATE(), 0, '$($mail.adminB)', $adminBId, 1);
+COMMIT TRANSACTION;
+SELECT CONCAT(@GA, '|', @GB);
+"@
+    $groupA = [int]$group.Split('|')[0]; $groupB = [int]$group.Split('|')[1]
+
+    $giftForm = [ordered]@{ eventName = "E2E Gifts $tag"; description = 'Fictional in-kind event'; startDate = (& $day 3); startTime = '10:00:00'; endDate = (& $day 4); endTime = '12:00:00'; location = 'Parish Hall'; isFundRaising = $true; targetAmount = 1000; statusId = 2; isGlobalShare = $false
+        items = @([ordered]@{ itemName = 'Blankets'; requiredQuantity = 50; isActive = $true }, [ordered]@{ itemName = 'Rice Bags'; requiredQuantity = 20; isActive = $true }, [ordered]@{ itemName = 'Retired Item'; requiredQuantity = 5; isActive = $false }) }
+    $giftEvent = [int](Invoke-Api 'POST' 'Event/Create' $giftForm $adminToken).Data.eventId
+    $plainForm = [ordered]@{}; foreach ($k in $giftForm.Keys) { $plainForm[$k] = $giftForm[$k] }; $plainForm.eventName = "E2E Plain $tag"; $plainForm.items = @()
+    $plainEvent = [int](Invoke-Api 'POST' 'Event/Create' $plainForm $adminToken).Data.eventId
+    $otherForm = [ordered]@{}; foreach ($k in $giftForm.Keys) { $otherForm[$k] = $giftForm[$k] }; $otherForm.eventName = "E2E Other $tag"; $otherForm.items = @([ordered]@{ itemName = 'Lamps'; requiredQuantity = 3; isActive = $true })
+    $otherEvent = [int](Invoke-Api 'POST' 'Event/Create' $otherForm $adminToken).Data.eventId
+    $nfForm = [ordered]@{}; foreach ($k in $giftForm.Keys) { $nfForm[$k] = $giftForm[$k] }; $nfForm.eventName = "E2E NoFund $tag"; $nfForm.isFundRaising = $false; $nfForm.targetAmount = 0; $nfForm.items = @()
+    $nfEvent = [int](Invoke-Api 'POST' 'Event/Create' $nfForm $adminToken).Data.eventId
+    $items = @((Invoke-Api 'GET' "Event/GetById?eventId=$giftEvent" $null $adminToken).Data.items)
+    $blankets = [int]($items | Where-Object { $_.itemName -eq 'Blankets' }).itemId; $rice = [int]($items | Where-Object { $_.itemName -eq 'Rice Bags' }).itemId; $retired = [int]($items | Where-Object { $_.itemName -eq 'Retired Item' }).itemId
+    $lamps = [int]@((Invoke-Api 'GET' "Event/GetById?eventId=$otherEvent" $null $adminToken).Data.items)[0].itemId
+    Add-Case 'D2-H00' 'Setup of slice B: a family group of A with the donor joined, a group of B, events of A (with items, without items, another with items, not fund raising)' 'ids' "groups $groupA/$groupB events $giftEvent/$plainEvent/$otherEvent/$nfEvent items $blankets/$rice/$retired/$lamps" ($groupA -gt 0 -and $groupB -gt 0 -and $giftEvent -gt 0 -and $plainEvent -gt 0 -and $otherEvent -gt 0 -and $nfEvent -gt 0 -and $blankets -gt 0 -and $rice -gt 0 -and $retired -gt 0 -and $lamps -gt 0)
+
+    $r = Invoke-Api 'GET' 'InHand/GetFormData' $null ''
+    $d = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 1; amount = 5 } $donorToken
+    $s = Invoke-Api 'GET' 'InHand/GetFormData' $null $saToken
+    Add-Case 'D2-H01' 'In-hand form lists without a token; a save as a Donor; the form lists as the SuperAdmin' '401; 403; 403' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403)
+
+    $f = Invoke-Api 'GET' 'InHand/GetFormData' $null $adminToken
+    $fd = @($f.Data.donors | ForEach-Object { $_.userId }); $fg = @($f.Data.groups | ForEach-Object { $_.groupId }); $fe = @($f.Data.events | ForEach-Object { $_.eventId }); $fc = @($f.Data.categories | ForEach-Object { $_.categoryId })
+    Add-Case 'D2-H02' 'Form lists of Admin A: the donor (not the Admin), the group of A (not of B), the fund-raising events of A (not the non-fund-raising one, not B''s), General and the category of A' '200 with those rows' "$($f.Status) donors=$($fd -join ',') groups=$($fg -join ',') events=$($fe -join ',') categories=$($fc -join ',')" ($f.Status -eq 200 -and $fd -contains $donorId -and -not ($fd -contains $adminA) -and $fg -contains $groupA -and -not ($fg -contains $groupB) -and $fe -contains $giftEvent -and -not ($fe -contains $nfEvent) -and -not ($fe -contains $eventB) -and $fc -contains $globalId -and $fc -contains $cat1 -and -not ($fc -contains $catB))
+
+    $m = Invoke-Api 'GET' "InHand/GetGroupMembers?groupId=$groupA" $null $adminToken
+    $mb = Invoke-Api 'GET' "InHand/GetGroupMembers?groupId=$groupB" $null $adminToken
+    Add-Case 'D2-H03' 'Group members of the group of A; the group of B as Admin A' '200 the donor; 404' "$($m.Status) $((@($m.Data) | ForEach-Object { $_.userId }) -join ','); $($mb.Status)" ($m.Status -eq 200 -and @($m.Data).Count -eq 1 -and @($m.Data)[0].userId -eq $donorId -and $mb.Status -eq 404)
+
+    $i = Invoke-Api 'GET' "InHand/GetEventItems?eventId=$giftEvent" $null $adminToken
+    $ip = Invoke-Api 'GET' "InHand/GetEventItems?eventId=$plainEvent" $null $adminToken
+    $ib = Invoke-Api 'GET' "InHand/GetEventItems?eventId=$eventB" $null $adminToken
+    $inf = Invoke-Api 'GET' "InHand/GetEventItems?eventId=$nfEvent" $null $adminToken
+    $offered = @($i.Data | ForEach-Object { $_.itemId })
+    Add-Case 'D2-H04' 'Offered items: the event with items (the deactivated one left out); the event without items; an event of B; a non-fund-raising event' '200 2 items; 200 0 items; 404; 404' "$($i.Status) $($offered -join ','); $($ip.Status) $(@($ip.Data).Count); $($ib.Status); $($inf.Status)" ($i.Status -eq 200 -and $offered.Count -eq 2 -and $offered -contains $blankets -and $offered -contains $rice -and $ip.Status -eq 200 -and @($ip.Data).Count -eq 0 -and $ib.Status -eq 404 -and $inf.Status -eq 404)
+
+    $r = Invoke-Api 'POST' 'InHand/Create' @{ isNewDonor = $false; donorTypeId = 1; donorId = $donorId; isOrgDonation = $false; eventId = $plainEvent; donationTypeId = 1; amount = 125.50; description = 'E2E cash' } $adminToken
+    $cashId = [int]$r.Data.inHandId
+    $row = Get-SqlValue "SELECT CONCAT(h.OrganizationId, '|', h.ReceivedBy, '|', h.DonatedDonorId, '|', h.DonorTypeId, '|', h.DonatedByGroup, '|', h.EventId, '|', h.DonationType, '|', CAST(h.FromInHand AS int), '|', CAST(h.IsOrgDonation AS int), '|', h.OrgDonationCategoryId, '|', c.Amount) FROM Donor.InKindOrCashInHand AS h INNER JOIN Donor.Ref_InHandCashDetails AS c ON c.Ref_InHandId = h.InHandId WHERE h.InHandId = $cashId"
+    Add-Case 'D2-H05' 'Cash of the donor of A for an event: organisation and receiver from the token, the legacy row shape' "201 Saved Successfully., $orgA|$adminA|$donorId|1|0|$plainEvent|1|1|0|0|125.50" "$($r.Status) $($r.Message), $row" ($r.Status -eq 201 -and $r.Message -eq 'Saved Successfully.' -and $row -eq "$orgA|$adminA|$donorId|1|0|$plainEvent|1|1|0|0|125.50")
+
+    $x1 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $adminBId; eventId = $plainEvent; donationTypeId = 1; amount = 5 } $adminToken
+    $x2 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $donorId; eventId = $eventB; donationTypeId = 1; amount = 5 } $adminToken
+    $x3 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $donorId; isOrgDonation = $true; categoryId = $catB; donationTypeId = 1; amount = 5 } $adminToken
+    $x4 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 2; groupId = $groupB; donorId = $adminBId; eventId = $plainEvent; donationTypeId = 1; amount = 5 } $adminToken
+    $x5 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $adminA; eventId = $plainEvent; donationTypeId = 1; amount = 5 } $adminToken
+    $x6 = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 1; donorId = $donorId; eventId = $nfEvent; donationTypeId = 1; amount = 5 } $adminToken
+    Add-Case 'D2-H06' 'Save as Admin A with a donor of B, an event of B, a category of B, a group of B, an Admin as donor, a non-fund-raising event' '404 x6' "$($x1.Status); $($x2.Status); $($x3.Status); $($x4.Status); $($x5.Status); $($x6.Status)" ($x1.Status -eq 404 -and $x2.Status -eq 404 -and $x3.Status -eq 404 -and $x4.Status -eq 404 -and $x5.Status -eq 404 -and $x6.Status -eq 404)
+
+    $a1 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 1; amount = 0.99 } $adminToken
+    $a2 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 1; amount = 100000000 } $adminToken
+    $a3 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 1; amount = 10.555 } $adminToken
+    $a4 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $giftEvent; donationTypeId = 2; lines = @(@{ itemId = $blankets; quantity = 10000; estimatedAmount = 1 }) } $adminToken
+    $a5 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 2; giftType = 'Books'; giftQuantity = 0; amount = 1 } $adminToken
+    $a6 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $giftEvent; donationTypeId = 2; lines = @(@{ itemId = $blankets; quantity = 1; estimatedAmount = -1 }) } $adminToken
+    $msgs = @($a1, $a2, $a3, $a4, $a5, $a6 | ForEach-Object { @($_.Body.errors | ForEach-Object { $_.message }) -join '/' })
+    $count = Get-SqlValue "SELECT COUNT(*) FROM Donor.InKindOrCashInHand WHERE OrganizationId = $orgA"
+    Add-Case 'D2-H07' 'Amounts and quantities outside the limits: cash 0.99, 100,000,000, three decimals; item quantity 10,000; gift quantity 0; negative estimate' '400 x6, nothing saved (1 header)' "$($a1.Status) $($a2.Status) $($a3.Status) $($a4.Status) $($a5.Status) $($a6.Status) [$($msgs -join '; ')] headers=$count" ($a1.Status -eq 400 -and $a2.Status -eq 400 -and $a3.Status -eq 400 -and $a4.Status -eq 400 -and $a5.Status -eq 400 -and $a6.Status -eq 400 -and $msgs[0] -eq 'Amount Must Be Between 1.00 And 99,999,999.99.' -and $msgs[2] -eq 'Amount Can Have At Most Two Decimals.' -and $msgs[3] -eq 'Quantity Must Be Between 1 And 9,999.' -and $msgs[5] -eq 'Estimate Must Be Between 0.00 And 99,999,999.99.' -and $count -eq '1')
+
+    $r = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $giftEvent; donationTypeId = 2; lines = @(@{ itemId = $rice; quantity = 7; estimatedAmount = 70.25 }) } $adminToken
+    $giftId = [int]$r.Data.inHandId
+    $lines = Get-SqlValue "SELECT CONCAT(CAST(h.IsInkindEvent AS int), '|', COUNT(*), '|', MAX(g.InkindItemId), '|', MAX(g.InkindQuantity), '|', MAX(g.EstimatedAmount), '|', CAST(MAX(CAST(g.IsInkind AS int)) AS varchar(1)), '|', ISNULL(MAX(g.GiftType), '-')) FROM Donor.InKindOrCashInHand AS h INNER JOIN Donor.Ref_InKindOrGiftDetails AS g ON g.Ref_InHandId = h.InHandId WHERE h.InHandId = $giftId GROUP BY h.IsInkindEvent"
+    Add-Case 'D2-H08' 'In-kind gift with only the second item given: the line keeps its own item id (legacy shifted it onto the first item, defect 4)' "201, 1|1|$rice|7|70.25|0|-" "$($r.Status), $lines" ($r.Status -eq 201 -and $lines -eq "1|1|$rice|7|70.25|0|-")
+
+    $l1 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $giftEvent; donationTypeId = 2; lines = @(@{ itemId = $lamps; quantity = 1; estimatedAmount = 5 }) } $adminToken
+    $l2 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $giftEvent; donationTypeId = 2; lines = @(@{ itemId = $retired; quantity = 1; estimatedAmount = 5 }) } $adminToken
+    $l3 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $giftEvent; donationTypeId = 2; giftType = 'Books'; giftQuantity = 2; amount = 3 } $adminToken
+    $l4 = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 2; lines = @(@{ itemId = $blankets; quantity = 1; estimatedAmount = 5 }) } $adminToken
+    $count = Get-SqlValue "SELECT COUNT(*) FROM Donor.InKindOrCashInHand WHERE OrganizationId = $orgA"
+    Add-Case 'D2-H09' 'Gift lines refused: an item of another event, a deactivated item, a free-text gift on an event with items, lines on an event without items' '422 x4 "The In-Kind Items Are Not Valid For This Event.", nothing saved (2 headers)' "$($l1.Status) $($l2.Status) $($l3.Status) $($l4.Status) $($l1.Message) headers=$count" ($l1.Status -eq 422 -and $l2.Status -eq 422 -and $l3.Status -eq 422 -and $l4.Status -eq 422 -and $l1.Message -eq 'The In-Kind Items Are Not Valid For This Event.' -and $count -eq '2')
+
+    $r = Invoke-Api 'POST' 'InHand/Create' @{ donorId = $donorId; isOrgDonation = $true; categoryId = $globalId; donationTypeId = 2; giftType = 'Books'; giftQuantity = 12; amount = 0 } $adminToken
+    $freeId = [int]$r.Data.inHandId
+    $row = Get-SqlValue "SELECT CONCAT(h.EventId, '|', CAST(h.IsOrgDonation AS int), '|', h.OrgDonationCategoryId, '|', CAST(h.IsInkindEvent AS int), '|', g.GiftType, '|', g.GiftQuantity, '|', g.EstimatedAmount) FROM Donor.InKindOrCashInHand AS h INNER JOIN Donor.Ref_InKindOrGiftDetails AS g ON g.Ref_InHandId = h.InHandId WHERE h.InHandId = $freeId"
+    Add-Case 'D2-H10' 'Free-text gift for the organisation (the global category), estimate $0 (legacy)' "201, 0|1|$globalId|0|Books|12|0.00" "$($r.Status), $row" ($r.Status -eq 201 -and $row -eq "0|1|$globalId|0|Books|12|0.00")
+
+    $newMail = "$tag.newdonor$domain"
+    $r = Invoke-Api 'POST' 'InHand/Create' @{ isNewDonor = $true; firstName = 'Fiona'; lastName = 'Fictional'; email = $newMail; phoneNumber = '5559876543'; eventId = $plainEvent; donationTypeId = 1; amount = 40 } $adminToken
+    $acct = Get-SqlValue "SELECT CONCAT(u.OrgId, '|', u.DMSRoleId, '|', CAST(u.IsDMSAccess AS int), '|', CASE WHEN u.PasswordEncrypted IS NULL THEN 'nopwd' ELSE 'pwd' END, '|', CASE WHEN u.JoinedDate IS NULL THEN 'nojoin' ELSE 'join' END, '|', u.PhoneNumber, '|', (SELECT COUNT(*) FROM Donor.InKindOrCashInHand AS h WHERE h.DonatedDonorId = u.UserId AND h.InHandId = $([int]$r.Data.inHandId))) FROM dbo.UserDetails AS u WHERE u.Email = '$newMail'"
+    $login = Invoke-Api 'POST' 'Authentication/SignIn' @{ email = $newMail; password = 'Anything1!' } ''
+    Add-Case 'D2-H11' 'New donor with a new e-mail: an account of A with role Donor and access, no usable password (owner decision 3), the donation on it; it cannot sign in' "201, $orgA|3|1|nopwd|nojoin|5559876543|1; sign-in 401" "$($r.Status) $($r.Message), $acct; sign-in $($login.Status)" ($r.Status -eq 201 -and $acct -eq "$orgA|3|1|nopwd|nojoin|5559876543|1" -and $login.Status -eq 401)
+
+    $before = Get-SqlValue "SELECT CONVERT(varchar(64), HASHBYTES('SHA2_256', PasswordEncrypted), 2) FROM dbo.UserDetails WHERE UserId = $adminBId"
+    $r = Invoke-Api 'POST' 'InHand/Create' @{ isNewDonor = $true; firstName = 'Other'; lastName = 'Name'; email = $mail.adminB; phoneNumber = '5550001111'; eventId = $plainEvent; donationTypeId = 1; amount = 15 } $adminToken
+    $after = Get-SqlValue "SELECT CONCAT(CONVERT(varchar(64), HASHBYTES('SHA2_256', u.PasswordEncrypted), 2), '|', u.FirstName, '|', (SELECT COUNT(*) FROM Donor.Ref_DonorDetails AS r WHERE r.DonorId = u.UserId AND r.OrgId = $orgA AND r.IsDeleted = 0 AND r.DMSRoleId = 3), '|', (SELECT COUNT(*) FROM Donor.InKindOrCashInHand AS h WHERE h.DonatedDonorId = u.UserId AND h.InHandId = $([int]$r.Data.inHandId))) FROM dbo.UserDetails AS u WHERE u.UserId = $adminBId"
+    $signIn = Get-Token $mail.adminB $pass.adminB
+    Add-Case 'D2-H12' 'New donor with an e-mail that already has an account (the Admin of B): recorded on that account, membership of A added, the message says so, no password or profile change' "200 Saved Successfully. This Email Already Has An Account, So The Donation Was Recorded On It.; $before|E2E|1|1; still signs in" "$($r.Status) $($r.Message); $after; signs in $([bool]$signIn)" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully. This Email Already Has An Account, So The Donation Was Recorded On It.' -and $r.Data.donorId -eq $adminBId -and $after -eq "$before|E2E|1|1" -and [bool]$signIn)
+
+    $cq = @{ donorId = $donorId; eventId = $plainEvent; donationTypeId = 3; amount = 250; chequeNumber = '000123'; accountNumber = '12345678901234567'; chequeDate = (& $day 2) }
+    $c1 = Invoke-Api 'POST' 'InHand/Create' $cq $adminToken
+    $c2 = Invoke-Api 'POST' 'InHand/Create' $cq $adminToken
+    $past = @{}; foreach ($k in $cq.Keys) { $past[$k] = $cq[$k] }; $past.chequeDate = (& $day -1); $past.chequeNumber = '12a'
+    $cp = Invoke-Api 'POST' 'InHand/Create' $past $adminToken
+    $cheques = @(Invoke-Sql "SELECT q.Ref_InHandChequeId FROM Donor.Ref_InHandChequeDetails AS q INNER JOIN Donor.InKindOrCashInHand AS h ON h.InHandId = q.Ref_InHandId WHERE h.OrganizationId = $orgA ORDER BY q.Ref_InHandChequeId" | Where-Object { $_ -and $_.Trim() } | ForEach-Object { [int]$_.Trim() })
+    $crow = Get-SqlValue "SELECT CONCAT(q.IsChequeStatus, '|', q.ChequeNumber, '|', CONVERT(char(10), q.ChequeDate, 23), '|', CONVERT(char(10), h.ReceivedOn, 23), '|', CONVERT(char(10), q.SubmittedOn, 23)) FROM Donor.Ref_InHandChequeDetails AS q INNER JOIN Donor.InKindOrCashInHand AS h ON h.InHandId = q.Ref_InHandId WHERE q.Ref_InHandChequeId = $($cheques[0])"
+    $cpm = @($cp.Body.errors | ForEach-Object { $_.message })
+    Add-Case 'D2-H13' 'Two cheques of A (Submitted, received on the cheque date, submitted today); a cheque dated yesterday with a letter in the number' "201 201, 0|000123|$(& $day 2)|$(& $day 2)|$(& $day 0); 400 two messages" "$($c1.Status) $($c2.Status), $crow; $($cp.Status) [$($cpm -join '; ')]" ($c1.Status -eq 201 -and $c2.Status -eq 201 -and $cheques.Count -eq 2 -and $crow -eq "0|000123|$(& $day 2)|$(& $day 2)|$(& $day 0)" -and $cp.Status -eq 400 -and $cpm -contains 'Check Date Cannot Be Before Today.' -and $cpm -contains 'Check Number Must Be 1 To 20 Digits.')
+
+    $r = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 2; groupId = $groupA; donorId = $donorId; eventId = $plainEvent; donationTypeId = 1; amount = 60 } $adminToken
+    $g = Get-SqlValue "SELECT CONCAT(DonorTypeId, '|', DonatedByGroup, '|', DonatedDonorId) FROM Donor.InKindOrCashInHand WHERE InHandId = $([int]$r.Data.inHandId)"
+    $gm = Invoke-Api 'POST' 'InHand/Create' @{ donorTypeId = 2; groupId = $groupA; donorId = $adminA; eventId = $plainEvent; donationTypeId = 1; amount = 60 } $adminToken
+    Add-Case 'D2-H14' 'Group donation by a joined member of the group of A; a person who is not a joined member of the group' "201 2|$groupA|$donorId; 404" "$($r.Status) $g; $($gm.Status)" ($r.Status -eq 201 -and $g -eq "2|$groupA|$donorId" -and $gm.Status -eq 404)
+    #endregion
+
+    #region Donation
+    $r = Invoke-Api 'GET' 'Donation/GetInHand' $null ''
+    $d = Invoke-Api 'GET' 'Donation/GetCheques' $null $donorToken
+    $s = Invoke-Api 'PUT' 'Donation/SetChequeStatus' @{ chequeId = $cheques[0]; approve = $true } $saToken
+    Add-Case 'D2-D01' 'In-hand list without a token; cheque list as a Donor; cheque approve as the SuperAdmin' '401; 403; 403' "$($r.Status); $($d.Status); $($s.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403)
+
+    $ih = Invoke-Api 'GET' 'Donation/GetInHand?pageSize=100' $null $adminToken
+    $names = @($ih.Data.items | ForEach-Object { $_.giftName })
+    Add-Case 'D2-D02' 'In-hand list of A, individuals: the cash rows, the item line and the free-text gift; the Submitted cheques are not counted yet' '200 5 rows, total 250.75 (cash 125.50, item line 70.25, free-text gift 0, new donor 40, existing-account donor 15)' "$($ih.Status) $($ih.Data.totalCount) rows, total $($ih.Data.totalAmount) [$($names -join ', ')]" ($ih.Status -eq 200 -and $ih.Data.totalCount -eq 5 -and [decimal]$ih.Data.totalAmount -eq 250.75 -and $names -contains 'Rice Bags' -and $names -contains 'Books' -and $names -contains 'By Cash' -and -not ($names -contains 'By Check'))
+
+    $cl = Invoke-Api 'GET' 'Donation/GetCheques' $null $adminToken
+    $clB = Invoke-Api 'GET' 'Donation/GetCheques' $null $adminBToken
+    Add-Case 'D2-D03' 'Cheque list of A (all statuses) and of B' '200 2 Submitted, total 500.00; 200 0' "$($cl.Status) $($cl.Data.totalCount) [$((@($cl.Data.items) | ForEach-Object { $_.statusId }) -join ',')] $($cl.Data.totalAmount); $($clB.Status) $($clB.Data.totalCount)" ($cl.Status -eq 200 -and $cl.Data.totalCount -eq 2 -and [decimal]$cl.Data.totalAmount -eq 500 -and @($cl.Data.items | Where-Object { $_.statusId -ne 0 }).Count -eq 0 -and $clB.Data.totalCount -eq 0)
+
+    $xb = Invoke-Api 'PUT' 'Donation/SetChequeStatus' @{ chequeId = $cheques[0]; approve = $true } $adminBToken
+    $legacyCheque = Get-SqlValue "SELECT TOP (1) Ref_InHandChequeId FROM Donor.Ref_InHandChequeDetails WHERE IsChequeStatus = 0 ORDER BY Ref_InHandChequeId"
+    $xl = Invoke-Api 'PUT' 'Donation/SetChequeStatus' @{ chequeId = [int]$legacyCheque; approve = $true } $adminToken
+    $nr = Invoke-Api 'PUT' 'Donation/SetChequeStatus' @{ chequeId = $cheques[0]; approve = $false; reason = '  ' } $adminToken
+    $state = Get-SqlValue "SELECT CONCAT((SELECT IsChequeStatus FROM Donor.Ref_InHandChequeDetails WHERE Ref_InHandChequeId = $($cheques[0])), '|', (SELECT IsChequeStatus FROM Donor.Ref_InHandChequeDetails WHERE Ref_InHandChequeId = $legacyCheque))"
+    Add-Case 'D2-D04' 'Approve the cheque of A as Admin B; approve a legacy cheque of another organisation as Admin A; reject without a reason' "404; 404; 400 Reason Is Required.; both still 0" "$($xb.Status); $($xl.Status); $($nr.Status) $(@($nr.Body.errors | ForEach-Object { $_.message }) -join '/'); $state" ($xb.Status -eq 404 -and $xl.Status -eq 404 -and $nr.Status -eq 400 -and (@($nr.Body.errors | ForEach-Object { $_.message }) -contains 'Reason Is Required.') -and $state -eq '0|0')
+
+    $ap = Invoke-Api 'PUT' 'Donation/SetChequeStatus' @{ chequeId = $cheques[0]; approve = $true } $adminToken
+    $again = Invoke-Api 'PUT' 'Donation/SetChequeStatus' @{ chequeId = $cheques[0]; approve = $false; reason = 'Too late' } $adminToken
+    $rj = Invoke-Api 'PUT' 'Donation/SetChequeStatus' @{ chequeId = $cheques[1]; approve = $false; reason = 'Signature missing' } $adminToken
+    $rj2 = Invoke-Api 'PUT' 'Donation/SetChequeStatus' @{ chequeId = $cheques[1]; approve = $true } $adminToken
+    $state = Get-SqlValue "SELECT CONCAT((SELECT CONCAT(IsChequeStatus, ':', Reason) FROM Donor.Ref_InHandChequeDetails WHERE Ref_InHandChequeId = $($cheques[0])), '|', (SELECT CONCAT(IsChequeStatus, ':', Reason) FROM Donor.Ref_InHandChequeDetails WHERE Ref_InHandChequeId = $($cheques[1])))"
+    Add-Case 'D2-D05' 'Approve cheque 1; reject the approved one; reject cheque 2 with a reason; approve the rejected one (only a Submitted cheque changes)' '200 Approved Successfully.; 422; 200 Rejected Successfully.; 422; 1:|2:Signature missing' "$($ap.Status) $($ap.Message); $($again.Status) $($again.Message); $($rj.Status) $($rj.Message); $($rj2.Status); $state" ($ap.Status -eq 200 -and $ap.Message -eq 'Approved Successfully.' -and $again.Status -eq 422 -and $again.Message -eq 'Only A Submitted Check Can Be Approved Or Rejected.' -and $rj.Status -eq 200 -and $rj.Message -eq 'Rejected Successfully.' -and $rj2.Status -eq 422 -and $state -eq '1:|2:Signature missing')
+
+    $ih = Invoke-Api 'GET' "Donation/GetInHand?pageSize=100&sortBy=amount&sortDescending=true" $null $adminToken
+    $first = @($ih.Data.items)[0]
+    $org = Invoke-Api 'GET' 'Donation/GetInHand?eventId=0' $null $adminToken
+    $evt = Invoke-Api 'GET' "Donation/GetInHand?eventId=$giftEvent" $null $adminToken
+    $st = Invoke-Api 'GET' 'Donation/GetInHand?eventStatusId=1' $null $adminToken
+    $grp = Invoke-Api 'GET' "Donation/GetInHand?donorTypeId=2&donatedBy=$groupA" $null $adminToken
+    Add-Case 'D2-D06' 'In-hand list after the approval (the approved cheque counts, sorted by amount); filters organisation only, one event, status Planning (none), the group of A' '6 rows first By Check 250; 1; 1; 0; 1 group row' "$($ih.Data.totalCount) first $($first.giftName) $($first.amount); $($org.Data.totalCount); $($evt.Data.totalCount); $($st.Data.totalCount); $($grp.Data.totalCount) $(@($grp.Data.items)[0].groupName)" ($ih.Data.totalCount -eq 6 -and $first.giftName -eq 'By Check' -and [decimal]$first.amount -eq 250 -and $org.Data.totalCount -eq 1 -and $evt.Data.totalCount -eq 1 -and $st.Data.totalCount -eq 0 -and $grp.Data.totalCount -eq 1 -and @($grp.Data.items)[0].groupName -eq "E2E Family $tag")
+
+    $on = Invoke-Api 'GET' 'Donation/GetOnline' $null $adminToken
+    $bad = Invoke-Api 'GET' 'Donation/GetOnline?donorTypeId=3&eventStatusId=9' $null $adminToken
+    $dates = Invoke-Api 'GET' "Donation/GetCheques?dateFrom=$(& $day 1)&dateTo=$(& $day 0)" $null $adminToken
+    Add-Case 'D2-D07' 'Online list of A (no online donation); an invalid donor type and status; an end date before the start date' '200 0 rows total 0; 400 two messages; 400' "$($on.Status) $($on.Data.totalCount) $($on.Data.totalAmount); $($bad.Status) [$(@($bad.Body.errors | ForEach-Object { $_.message }) -join '; ')]; $($dates.Status)" ($on.Status -eq 200 -and $on.Data.totalCount -eq 0 -and [decimal]$on.Data.totalAmount -eq 0 -and $bad.Status -eq 400 -and (@($bad.Body.errors | ForEach-Object { $_.message }) -contains 'Select A Valid Donor Type.') -and (@($bad.Body.errors | ForEach-Object { $_.message }) -contains 'Select A Valid Status.') -and $dates.Status -eq 400)
+
+    $lo = Get-SqlValue 'EXEC Donor.usp_Donation_Manage @ActionId = 2, @OrgId = 1030, @UserId = 0, @DonorTypeId = 1, @PageSize = 100'
+    $li = Get-SqlValue 'EXEC Donor.usp_Donation_Manage @ActionId = 4, @OrgId = 1030, @UserId = 0, @DonorTypeId = 1, @PageSize = 100'
+    $lc = Get-SqlValue 'EXEC Donor.usp_Donation_Manage @ActionId = 5, @OrgId = 1030, @UserId = 0, @DonorTypeId = 1, @PageSize = 100'
+    $lg = Get-SqlValue 'EXEC Donor.usp_Donation_Manage @ActionId = 4, @OrgId = 1040, @UserId = 0, @DonorTypeId = 2, @PageSize = 100'
+    $legacy = "$lo; $li; $lc; $lg"
+    Add-Case 'D2-D08' 'Legacy organisation 1030 (not in dbo.Organizations, rows without foreign keys) read by the procedure: online and in-hand lists do not break, paid online only' 'online 8|29.83; in-hand, cheque and group in-hand totals listed' $legacy ($lo -eq '8|29.83' -and [int]$li.Split('|')[0] -gt 0 -and [int]$lc.Split('|')[0] -gt 0 -and [int]$lg.Split('|')[0] -gt 0)
+
+    $dd = Invoke-Api 'GET' "Donation/GetDonorDonations?donorId=$donorId&pageSize=100" $null $adminToken
+    $types = @($dd.Data.donations.items | ForEach-Object { $_.donationTypeName })
+    $ddB = Invoke-Api 'GET' "Donation/GetDonorDonations?donorId=$donorId" $null $adminBToken
+    $ddU = Invoke-Api 'GET' 'Donation/GetDonorDonations?donorId=1396' $null $adminToken
+    Add-Case 'D2-D09' 'Single donor view of the donor of A: profile without a New York default, every counted donation (cash, gift line, free-text gift, approved cheque, group cash); as Admin B; a member of another organisation' '200 state "" country "" 5 rows total 505.75; 404; 404' "$($dd.Status) state '$($dd.Data.donor.physicalStateName)' country '$($dd.Data.donor.physicalCountryName)' $($dd.Data.donations.totalCount) rows $($dd.Data.donations.totalAmount) [$($types -join ',')]; $($ddB.Status); $($ddU.Status)" ($dd.Status -eq 200 -and $dd.Data.donor.physicalStateName -eq '' -and $dd.Data.donor.physicalCountryName -eq '' -and $dd.Data.donations.totalCount -eq 5 -and [decimal]$dd.Data.donations.totalAmount -eq 505.75 -and $types -contains 'By Check' -and $ddB.Status -eq 404 -and $ddU.Status -eq 404)
+
+    $gd = Invoke-Api 'GET' "Donation/GetGroupDonations?groupId=$groupA" $null $adminToken
+    $gdB = Invoke-Api 'GET' "Donation/GetGroupDonations?groupId=$groupA" $null $adminBToken
+    Add-Case 'D2-D10' 'Group donations of the group of A; the same group as Admin B' '200 1 row 60.00 by the donor; 404' "$($gd.Status) $($gd.Data.totalCount) $($gd.Data.totalAmount) $(@($gd.Data.items)[0].donorId); $($gdB.Status)" ($gd.Status -eq 200 -and $gd.Data.totalCount -eq 1 -and [decimal]$gd.Data.totalAmount -eq 60 -and @($gd.Data.items)[0].donorId -eq $donorId -and $gdB.Status -eq 404)
+
+    $hi = Invoke-Api 'GET' "Donation/GetOnlineHistory?donorTypeId=1&donorId=1273&eventId=0" $null $adminToken
+    $hn = Invoke-Api 'GET' 'Donation/GetOnlineHistory?donorTypeId=2&donorId=1389&eventId=27' $null $adminToken
+    Add-Case 'D2-D11' 'Online history as Admin A of a legacy donor of another organisation (nothing of A); a group row without the group' '200 0 rows total 0; 400 Group Is Required.' "$($hi.Status) $(@($hi.Data.items).Count) $($hi.Data.totalAmount); $($hn.Status) $(@($hn.Body.errors | ForEach-Object { $_.message }) -join '/')" ($hi.Status -eq 200 -and @($hi.Data.items).Count -eq 0 -and [decimal]$hi.Data.totalAmount -eq 0 -and $hn.Status -eq 400 -and (@($hn.Body.errors | ForEach-Object { $_.message }) -contains 'Group Is Required.'))
+    #endregion
+
+    # Later slices of phase 2 append their regions here (Commitment, Pledge), before the cleanup.
 }
 finally
 {
@@ -363,6 +543,14 @@ SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 DECLARE @Orgs TABLE (OrganizationId int PRIMARY KEY);
 INSERT INTO @Orgs SELECT OrganizationId FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag';
+DECLARE @Headers TABLE (InHandId int PRIMARY KEY);
+INSERT INTO @Headers SELECT InHandId FROM Donor.InKindOrCashInHand WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
+DELETE FROM Donor.Ref_InHandCashDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers);
+DELETE FROM Donor.Ref_InHandChequeDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers);
+DELETE FROM Donor.Ref_InKindOrGiftDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers);
+DELETE FROM Donor.InKindOrCashInHand WHERE InHandId IN (SELECT InHandId FROM @Headers);
+DELETE gm FROM Donor.DonorGroupMembers AS gm INNER JOIN Donor.GroupsDetails AS g ON g.GroupId = gm.GroupId WHERE g.OrgId IN (SELECT OrganizationId FROM @Orgs);
+DELETE FROM Donor.GroupsDetails WHERE OrgId IN (SELECT OrganizationId FROM @Orgs);
 DELETE m FROM Donor.EventImage AS m INNER JOIN Donor.Event AS e ON e.EventId = m.EventId WHERE e.OrgId IN (SELECT OrganizationId FROM @Orgs);
 DELETE t FROM Donor.EventItem AS t INNER JOIN Donor.Event AS e ON e.EventId = t.EventId WHERE e.OrgId IN (SELECT OrganizationId FROM @Orgs);
 DELETE FROM Donor.Event WHERE OrgId IN (SELECT OrganizationId FROM @Orgs);
@@ -371,11 +559,11 @@ DELETE r FROM Donor.Ref_DonorDetails AS r INNER JOIN dbo.UserDetails AS u ON u.U
 DELETE FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain';
 DELETE FROM dbo.Organizations WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 COMMIT TRANSACTION;
-SELECT CAST((SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.OrgDonationPurposeCategory WHERE CategoryName LIKE '%$tag%') + (SELECT COUNT(*) FROM Donor.Event AS e WHERE e.EventId IN ($(if ($testEvents.Count) { $testEvents -join ',' } else { '0' }))) AS varchar(12));
+SELECT CAST((SELECT COUNT(*) FROM Donor.InKindOrCashInHand WHERE InHandId IN (SELECT InHandId FROM @Headers) OR OrganizationId IN (SELECT OrganizationId FROM @Orgs)) + (SELECT COUNT(*) FROM Donor.Ref_InHandCashDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers)) + (SELECT COUNT(*) FROM Donor.Ref_InHandChequeDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers)) + (SELECT COUNT(*) FROM Donor.Ref_InKindOrGiftDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers)) + (SELECT COUNT(*) FROM Donor.GroupsDetails WHERE GroupName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.OrgDonationPurposeCategory WHERE CategoryName LIKE '%$tag%') + (SELECT COUNT(*) FROM Donor.Event AS e WHERE e.EventId IN ($(if ($testEvents.Count) { $testEvents -join ',' } else { '0' }))) AS varchar(12));
 "@
     $left = Get-SqlValue $cleanup
     $leftFiles = 0; foreach ($id in $testEvents) { $leftFiles += (Get-EventFiles $id).Count }
-    Add-Case 'D2-99' 'Cleanup: the test organisations, accounts, events (items, images) and categories, and the uploaded event images are removed' '0 rows, 0 files left' "$left rows, $leftFiles files left" ($left -eq '0' -and $leftFiles -eq 0)
+    Add-Case 'D2-99' 'Cleanup: the test organisations, accounts, groups, events (items, images), categories, in-hand headers and their cash, cheque and gift rows, and the uploaded event images are removed' '0 rows, 0 files left' "$left rows, $leftFiles files left" ($left -eq '0' -and $leftFiles -eq 0)
     $env:SQLCMDPASSWORD = $null
     $http.Dispose()
     #endregion

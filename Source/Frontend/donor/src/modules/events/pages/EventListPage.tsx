@@ -10,7 +10,7 @@ import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
-import { formatCurrency } from '@app/utilities/format'
+import { formatMoney } from '@app/utilities/money'
 import { emptyToUndefined, idToText } from '@app/utilities/valueConvert'
 import { useDeleteEvent, useEventList } from '../hooks/useEvents'
 import type { EventListQuery, EventSummary } from '../types/Event.types'
@@ -88,7 +88,7 @@ export default function EventListPage() {
       accessorFn: (row) => (row.isFundRaising ? 'Yes' : 'No'),
       cell: ({ row }) => <Badge tone={row.original.isFundRaising ? 'success' : 'neutral'} dot>{row.original.isFundRaising ? 'Yes' : 'No'}</Badge>,
     },
-    { id: 'targetAmount', header: 'Target Amount', accessorFn: (row) => (row.isFundRaising ? formatCurrency(row.targetAmount) : '-'), enableSorting: false, meta: { align: 'right' } },
+    { id: 'targetAmount', header: 'Target Amount', accessorFn: (row) => (row.isFundRaising ? formatMoney(row.targetAmount) : '-'), enableSorting: false, meta: { align: 'right' } },
     {
       id: 'status',
       header: 'Status',

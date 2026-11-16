@@ -66,8 +66,17 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>Charitable organisation donation categories of the Admin's organisation selected by @ActionId: 1 create, 2 update, 3 delete, 4 get, 5 list, 6 picker (script 014).</summary>
         public const string CategoryManage = "Donor.usp_Category_Manage";
 
+        /// <summary>In-hand donations of the Admin's organisation selected by @ActionId: 1 create (optional new donor, header and child rows), 2 form lists (donors, groups), 3 joined members of a group (script 015).</summary>
+        public const string InHandManage = "Donor.usp_InHand_Manage";
+
+        /// <summary>Donation lists of the Admin's organisation selected by @ActionId: 1 cheque status, 2 online list, 3 online history, 4 in-hand list, 5 cheque list, 6 single donor, 7 group donations (script 016).</summary>
+        public const string DonationManage = "Donor.usp_Donation_Manage";
+
         /// <summary>The table type of the items of an event save (ItemId int NULL, ItemName nvarchar(50), RequiredQuantity int, Purpose nvarchar(500) NULL, DateFrom date NULL, DateTo date NULL, IsActive bit; script 013).</summary>
         public const string EventItemListType = "Donor.EventItemList";
+
+        /// <summary>The table type of the item lines of an in-kind gift (ItemId int, Quantity int, EstimatedAmount decimal(18,2); script 015).</summary>
+        public const string InKindLineListType = "Donor.InKindLineList";
 
         /// <summary>The table type of the rows of an import (the 19 typed columns of the template; script 008).</summary>
         public const string DonorImportRowType = "Donor.DonorImportRow";

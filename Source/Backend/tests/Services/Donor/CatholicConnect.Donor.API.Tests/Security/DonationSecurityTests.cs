@@ -9,7 +9,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
     /// </summary>
     public class DonationSecurityTests
     {
-        private static readonly Type[] _controllers = [typeof(EventController), typeof(CategoryController)];
+        private static readonly Type[] _controllers = [typeof(EventController), typeof(CategoryController), typeof(InHandController), typeof(DonationController)];
 
         private static async Task<(bool Ran, ObjectResult? Refusal)> Run(Type controller, UserContextData user)
         {
@@ -48,6 +48,8 @@ namespace CatholicConnect.Donor.API.Tests.Security
         [Theory]
         [InlineData(typeof(EventController))]
         [InlineData(typeof(CategoryController))]
+        [InlineData(typeof(InHandController))]
+        [InlineData(typeof(DonationController))]
         public async Task Filter_Anonymous_IsRefusedWith401(Type controller)
         {
             var (ran, refusal) = await Run(controller, new UserContextData());
@@ -61,6 +63,10 @@ namespace CatholicConnect.Donor.API.Tests.Security
         [InlineData(typeof(EventController), DonorRole.Donor)]
         [InlineData(typeof(CategoryController), DonorRole.SuperAdmin)]
         [InlineData(typeof(CategoryController), DonorRole.Donor)]
+        [InlineData(typeof(InHandController), DonorRole.SuperAdmin)]
+        [InlineData(typeof(InHandController), DonorRole.Donor)]
+        [InlineData(typeof(DonationController), DonorRole.SuperAdmin)]
+        [InlineData(typeof(DonationController), DonorRole.Donor)]
         public async Task Filter_WrongRole_IsRefusedWith403(Type controller, DonorRole role)
         {
             var (ran, refusal) = await Run(controller, User(role));
@@ -72,6 +78,8 @@ namespace CatholicConnect.Donor.API.Tests.Security
         [Theory]
         [InlineData(typeof(EventController))]
         [InlineData(typeof(CategoryController))]
+        [InlineData(typeof(InHandController))]
+        [InlineData(typeof(DonationController))]
         public async Task Filter_Admin_RunsTheAction(Type controller)
         {
             var (ran, refusal) = await Run(controller, User(DonorRole.Admin));

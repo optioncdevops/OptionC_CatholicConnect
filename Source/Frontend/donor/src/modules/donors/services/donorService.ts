@@ -3,7 +3,7 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
-  DonorCreateInput, DonorCreated, DonorGroup, DonorGroupMember, DonorImportCommitInput, DonorImportCommitted, DonorImportPreview, DonorImportReverted, DonorListQuery,
+  DonorCreateInput, DonorCreated, DonorGroup, DonorGroupMember, GroupDonationPage, GroupDonationQuery, DonorImportCommitInput, DonorImportCommitted, DonorImportPreview, DonorImportReverted, DonorListQuery,
   DonorPasswordInput, DonorProfile, DonorProfileInput, DonorRevertItem, DonorRight, DonorRightsInput, DonorRoleInput, DonorSummary, DonorUpdateInput, LookupItem,
 } from '../types/Donor.types'
 
@@ -11,6 +11,7 @@ const route = (action: string) => apiPath('donor', 'Donor', action)
 const profileRoute = (action: string) => apiPath('donor', 'Profile', action)
 const lookupRoute = (action: string) => apiPath('donor', 'Lookup', action)
 const importRoute = (action: string) => apiPath('donor', 'DonorImport', action)
+const donationRoute = (action: string) => apiPath('donor', 'Donation', action)
 
 /**
  * The donors of the signed-in Admin's organisation (Donor API, `DonorController`, Admin only; the organisation is the token's) and the signed-in
@@ -56,6 +57,10 @@ export const donorService = {
 
   groupMembers: async (groupId: number): Promise<ApiResult<DonorGroupMember[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<DonorGroupMember[]>>(route('GetGroupMembers'), { params: { groupId } })),
+
+  /** The donations made for a group of the organisation (`DonationController`, paged, sorted by `date`), with the total. */
+  groupDonations: async (query: GroupDonationQuery): Promise<ApiResult<GroupDonationPage>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<GroupDonationPage>>(donationRoute('GetGroupDonations'), { params: query })),
 
   rights: async (query: PageQuery): Promise<ApiResult<PagedResult<DonorRight>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DonorRight>>>(route('GetRights'), { params: query })),

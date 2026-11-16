@@ -369,4 +369,70 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The longest category name.</summary>
         public const int NameMaxLength = 100;
     }
+
+    /// <summary>
+    /// Limits of the in-hand donations and the donation lists (PHASE.md 2.2; legacy form rules of Inhands.cshtml and ChequeRejectStatus.js, now
+    /// checked on the server, defect 27). Columns: Donor.Ref_InHandCashDetails.Amount / Ref_InHandChequeDetails.ChequeAmount /
+    /// Ref_InKindOrGiftDetails.EstimatedAmount decimal(18,2), GiftType varchar(100), ChequeNumber / AccountNumber varchar(30), Reason varchar(500),
+    /// Donor.InKindOrCashInHand.Description varchar(1000) (the form takes 500).
+    /// </summary>
+    public static class DonationLimits
+    {
+        /// <summary>The smallest cash or cheque amount (legacy "Please enter minimum amount of $1.").</summary>
+        public const decimal AmountMin = 1m;
+
+        /// <summary>The smallest gift estimate (a gift may be worth $0, legacy).</summary>
+        public const decimal EstimateMin = 0m;
+
+        /// <summary>The largest amount or estimate (legacy: at most 8 digits before the point).</summary>
+        public const decimal AmountMax = 99_999_999.99m;
+
+        /// <summary>The decimals of an amount.</summary>
+        public const int MoneyDecimals = 2;
+
+        /// <summary>The smallest gift or item quantity.</summary>
+        public const int QuantityMin = 1;
+
+        /// <summary>The largest gift or item quantity (PHASE.md 2.2).</summary>
+        public const int QuantityMax = 9_999;
+
+        /// <summary>The most item lines of one in-kind gift (as EventLimits.ItemsMax, the most items an event has).</summary>
+        public const int LinesMax = 50;
+
+        /// <summary>The longest free-text gift type (Ref_InKindOrGiftDetails.GiftType varchar(100)).</summary>
+        public const int GiftTypeMaxLength = 100;
+
+        /// <summary>The cheque number: 1 to 20 digits (legacy form).</summary>
+        public const string ChequeNumberPattern = @"^\d{1,20}$";
+
+        /// <summary>The account number: 1 to 17 digits (legacy form).</summary>
+        public const string AccountNumberPattern = @"^\d{1,17}$";
+
+        /// <summary>The column length of the cheque and account numbers (varchar(30)).</summary>
+        public const int ChequeColumnLength = 30;
+
+        /// <summary>The longest description of an in-hand donation (the legacy form).</summary>
+        public const int DescriptionMaxLength = 500;
+
+        /// <summary>The column length of the description (Donor.InKindOrCashInHand.Description varchar(1000)).</summary>
+        public const int DescriptionColumnLength = 1000;
+
+        /// <summary>The longest reason of a rejected cheque (Ref_InHandChequeDetails.Reason varchar(500)).</summary>
+        public const int ReasonMaxLength = 500;
+
+        /// <summary>Donor type Individual.</summary>
+        public const int DonorTypeIndividual = 1;
+
+        /// <summary>Donor type Group.</summary>
+        public const int DonorTypeGroup = 2;
+
+        /// <summary>Donation type Cash.</summary>
+        public const int DonationTypeCash = 1;
+
+        /// <summary>Donation type Gift.</summary>
+        public const int DonationTypeGift = 2;
+
+        /// <summary>Donation type Check (cheque).</summary>
+        public const int DonationTypeCheque = 3;
+    }
 }

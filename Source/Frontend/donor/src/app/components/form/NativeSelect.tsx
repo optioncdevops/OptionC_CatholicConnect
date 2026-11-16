@@ -10,6 +10,8 @@ export interface Option<V extends string = string> {
   label: string
   disabled?: boolean
   description?: string
+  /** `NativeSelect` only: the heading of the option group (`<optgroup>`) the option is listed under; options of one group are kept together in their order. */
+  group?: string
 }
 
 export interface NativeSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'className'> {
@@ -22,6 +24,19 @@ export interface NativeSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectE
   startIcon?: ReactNode
   ref?: Ref<HTMLSelectElement>
 }
+
+/** The options split into runs that share a `group` (an option without one stays ungrouped), in their order. */
+const groupOptions = (options: Option[]): { group: string | undefined; options: Option[] }[] => {
+  const parts: { group: string | undefined; options: Option[] }[] = []
+  for (const option of options) {
+    const last = parts[parts.length - 1]
+    if (last && last.group === option.group) last.options.push(option)
+    else parts.push({ group: option.group, options: [option] })
+  }
+  return parts
+}
+
+const renderOption = (o: Option) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
 
 /** The browser's own select, styled: best on a phone and for short lists. Use `Select` for search and long lists. */
 export function NativeSelect({ label, hint, error, options, placeholder, startIcon, id, required, ref, ...rest }: NativeSelectProps) {
@@ -41,7 +56,9 @@ export function NativeSelect({ label, hint, error, options, placeholder, startIc
           {...rest}
         >
           {placeholder && <option value="">{placeholder}</option>}
-          {options.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
+          {groupOptions(options).flatMap((part) => (part.group === undefined
+            ? part.options.map(renderOption)
+            : [<optgroup key={`group-${part.group}`} label={part.group}>{part.options.map(renderOption)}</optgroup>]))}
         </select>
         <ChevronDown className="pointer-events-none absolute inset-y-0 right-3 my-auto size-4 text-fg-subtle" aria-hidden />
       </div>

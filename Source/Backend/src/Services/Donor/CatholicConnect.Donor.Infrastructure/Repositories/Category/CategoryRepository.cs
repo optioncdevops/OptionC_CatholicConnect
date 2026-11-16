@@ -49,7 +49,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Category
         public async Task<CategoryResult?> GetByIdAsync(int categoryId)
         {
             var parameters = Scoped(DefaultNumber.Four);
-            parameters.Add(Params.Category.CategoryId, categoryId, DbType.Int32);
+            parameters.Add(Params.Common.CategoryId, categoryId, DbType.Int32);
             // Read through a grid like the list (ActionId 5): Dapper caches a row read and the first grid read of the same procedure and type under
             // one key, and the grid's entry carries no parameter reader, so QueryFirstOrDefaultAsync after a list call would send no parameters.
             var row = await dapperHandler.QueryMultipleAsync(StoredProcedure.CategoryManage, parameters, async grid => await grid.ReadFirstOrDefaultAsync<CategoryResult>(), CommandType.StoredProcedure);
@@ -121,7 +121,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Category
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scoped(DefaultNumber.Two);
-            parameters.Add(Params.Category.CategoryId, input.CategoryId, DbType.Int32);
+            parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
             parameters.Add(Params.Category.CategoryName, input.CategoryName.Trim(), DbType.AnsiString, size: CategoryLimits.NameMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<CategorySaveResult>(StoredProcedure.CategoryManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -147,7 +147,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Category
         public async Task<CategorySaveResult> DeleteAsync(int categoryId)
         {
             var parameters = Scoped(DefaultNumber.Three);
-            parameters.Add(Params.Category.CategoryId, categoryId, DbType.Int32);
+            parameters.Add(Params.Common.CategoryId, categoryId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<CategorySaveResult>(StoredProcedure.CategoryManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

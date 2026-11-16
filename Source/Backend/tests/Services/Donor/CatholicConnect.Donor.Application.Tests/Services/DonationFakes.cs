@@ -202,4 +202,136 @@ namespace CatholicConnect.Donor.Application.Tests.Services
             }
         }
     }
+
+    /// <summary>
+    /// In-memory IInHandRepository: answers the configured lists and outcome, records the last input and can throw.
+    /// </summary>
+    public sealed class FakeInHandRepository: IInHandRepository
+    {
+        /// <summary>Gets or sets the group members (null: the group is not the organisation's).</summary>
+        public List<InHandPersonResult>? Members { get; set; } = [new InHandPersonResult { UserId = 1389, Name = "Jose, Sumi" }];
+
+        /// <summary>Gets or sets the outcome code of a save.</summary>
+        public int Outcome { get; set; } = (int)DonationOutcome.Done;
+
+        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Gets the last input.</summary>
+        public object? LastInput { get; private set; }
+
+        /// <inheritdoc/>
+        public Task<(List<InHandPersonResult> Donors, List<InHandGroupResult> Groups)> GetPeopleAsync()
+        {
+            Check(null);
+            return Task.FromResult<(List<InHandPersonResult>, List<InHandGroupResult>)>(([new InHandPersonResult { UserId = 1396, Name = "Boscosoft, QC" }], [new InHandGroupResult { GroupId = 17, GroupName = "Star Group", IsFamilyGroup = true }]));
+        }
+
+        /// <inheritdoc/>
+        public Task<List<InHandPersonResult>?> GetGroupMembersAsync(int groupId)
+        {
+            Check(groupId);
+            return Task.FromResult(Members);
+        }
+
+        /// <inheritdoc/>
+        public Task<InHandSaveResult> CreateAsync(InHandCreateDTO input)
+        {
+            Check(input);
+            bool saved = Outcome is (int)DonationOutcome.Done or (int)DonationOutcome.ExistingDonor;
+            return Task.FromResult(new InHandSaveResult { Outcome = Outcome, InHandId = saved ? 82 : 0, DonorId = saved ? 2200 : 0 });
+        }
+
+        private void Check(object? input)
+        {
+            LastInput = input;
+            if (Throws)
+            {
+                throw new InvalidOperationException("test");
+            }
+        }
+    }
+
+    /// <summary>
+    /// In-memory IDonationRepository: answers the configured pages, views and outcome, records the last input and can throw.
+    /// </summary>
+    public sealed class FakeDonationRepository: IDonationRepository
+    {
+        /// <summary>Gets or sets the single donor view (null: not a member).</summary>
+        public DonorDonationsResult? DonorView { get; set; }
+
+        /// <summary>Gets or sets the group page (null: not the organisation's group).</summary>
+        public DonationPagedResult<DonationRowResult>? GroupPage { get; set; }
+
+        /// <summary>Gets or sets the history rows.</summary>
+        public List<OnlineHistoryItemResult> History { get; set; } = [];
+
+        /// <summary>Gets or sets the outcome code of a cheque status change.</summary>
+        public int Outcome { get; set; } = (int)DonationOutcome.Done;
+
+        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Gets the last input.</summary>
+        public object? LastInput { get; private set; }
+
+        /// <inheritdoc/>
+        public Task<DonationPagedResult<OnlineDonationResult>> GetOnlineAsync(DonationQueryDTO query)
+        {
+            Check(query);
+            return Task.FromResult(new DonationPagedResult<OnlineDonationResult> { Items = [new OnlineDonationResult { DonorId = 1273, Amount = 8.20m }], TotalCount = 1, TotalAmount = 8.20m, PageNumber = 1, PageSize = 10 });
+        }
+
+        /// <inheritdoc/>
+        public Task<List<OnlineHistoryItemResult>> GetOnlineHistoryAsync(DonationHistoryQueryDTO query)
+        {
+            Check(query);
+            return Task.FromResult(History);
+        }
+
+        /// <inheritdoc/>
+        public Task<DonationPagedResult<InHandDonationResult>> GetInHandAsync(DonationQueryDTO query)
+        {
+            Check(query);
+            return Task.FromResult(new DonationPagedResult<InHandDonationResult> { Items = [new InHandDonationResult { InHandId = 87, Amount = 50m }], TotalCount = 1, TotalAmount = 50m, PageNumber = 1, PageSize = 10 });
+        }
+
+        /// <inheritdoc/>
+        public Task<DonationPagedResult<ChequeResult>> GetChequesAsync(DonationQueryDTO query)
+        {
+            Check(query);
+            return Task.FromResult(new DonationPagedResult<ChequeResult> { Items = [new ChequeResult { ChequeId = 5, StatusId = 0 }], TotalCount = 1, TotalAmount = 4m, PageNumber = 1, PageSize = 10 });
+        }
+
+        /// <inheritdoc/>
+        public Task<DonorDonationsResult?> GetDonorDonationsAsync(DonorDonationQueryDTO query)
+        {
+            Check(query);
+            return Task.FromResult(DonorView);
+        }
+
+        /// <inheritdoc/>
+        public Task<DonationPagedResult<DonationRowResult>?> GetGroupDonationsAsync(GroupDonationQueryDTO query)
+        {
+            Check(query);
+            return Task.FromResult(GroupPage);
+        }
+
+        /// <inheritdoc/>
+        public Task<ChequeStatusSaveResult> SetChequeStatusAsync(ChequeStatusDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            Check(input);
+            return Task.FromResult(new ChequeStatusSaveResult { Outcome = Outcome, ChequeId = input.ChequeId });
+        }
+
+        private void Check(object? input)
+        {
+            LastInput = input;
+            if (Throws)
+            {
+                throw new InvalidOperationException("test");
+            }
+        }
+    }
 }

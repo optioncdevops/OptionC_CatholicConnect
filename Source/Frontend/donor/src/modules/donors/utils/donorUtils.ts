@@ -7,6 +7,7 @@ import { isoDatePart } from '@app/utilities/dateFormat'
 import { toPhoneDigits } from '@app/utilities/phoneFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
+  GroupDonation,
   DonorCreateInput, DonorFormValues, DonorImportFields, DonorImportPreview, DonorImportPreviewRow, DonorImportRow, DonorProfile, DonorProfileInput, DonorRightItem,
   DonorRouteState, DonorSummary, DonorUpdateInput, LookupItem,
 } from '../types/Donor.types'
@@ -19,6 +20,8 @@ export const DONOR_PATHS = Object.freeze({
   import: '/donors/import',
   rights: '/donor-rights',
   profile: '/profile',
+  /** The single donor view of the donation screens (the donor id in `location.state` as `{ donorId }`). */
+  donations: '/donations/donor',
 } as const)
 
 /** The roles a donor row can hold (`roleId`). */
@@ -41,6 +44,19 @@ export const genderLabel = (gender: number | null | undefined): string | undefin
 export const roleLabel = (roleId: number): string => (roleId === DONOR_ROLE.admin ? 'Admin' : 'Donor')
 
 /** "Last, First" as the legacy lists show a person. */
+/** The gift-type id of a donation (`donationTypeId` 2). */
+const GIFT_DONATION_TYPE = 2
+
+/** The stable row key of a group donation (its source, record and line). */
+export const groupDonationRowKey = (row: GroupDonation): string => `${String(row.sourceId)}-${String(row.recordId)}-${idToText(row.lineId)}`
+
+/** The event of a group donation, or its category for an organisation donation (legacy EventName / CategoryName). */
+export const groupDonationFor = (row: GroupDonation): string => (row.isOrgDonation ? row.categoryName : row.eventName) || '-'
+
+/** The legacy Gift Type of a group donation: the item or gift text of a gift, else "By Cash", "By Check", "By CC" or "By eCheck". */
+export const groupDonationGiftType = (row: GroupDonation): string =>
+  (row.donationTypeId === GIFT_DONATION_TYPE ? row.giftName || row.donationTypeName : row.donationTypeName || row.giftName) || '-'
+
 export const donorName = (donor: Pick<DonorSummary, 'firstName' | 'lastName'>): string => joinFilled([donor.lastName, donor.firstName])
 
 /** The legacy row rules of the donor list (the server enforces them again): only a donor can be deleted or promoted. */

@@ -56,7 +56,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Donor.DonorId, donorId, DbType.Int32);
+            parameters.Add(Params.Common.DonorId, donorId, DbType.Int32);
             var row = await dapperHandler.QueryFirstOrDefaultAsync<DonorProfileResult>(StoredProcedure.DonorManage, parameters, CommandType.StoredProcedure);
             return row;
         }
@@ -80,7 +80,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Donor.DonorId, donorId, DbType.Int32);
+            parameters.Add(Params.Common.DonorId, donorId, DbType.Int32);
             var row = await dapperHandler.QueryFirstOrDefaultAsync<StoredFileResult>(StoredProcedure.DonorManage, parameters, CommandType.StoredProcedure);
             return row;
         }
@@ -211,7 +211,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Eleven, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Donor.DonorId, donorId, DbType.Int32);
+            parameters.Add(Params.Common.DonorId, donorId, DbType.Int32);
             parameters.Add(Params.Common.Image, fileName, DbType.AnsiString, size: ProfileLimits.ImageFileNameLength);
             var outcome = await dapperHandler.QuerySingleAsync<DonorPhotoResult>(StoredProcedure.DonorManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -241,7 +241,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Donor.DonorId, input.DonorId, DbType.Int32);
+            parameters.Add(Params.Common.DonorId, input.DonorId, DbType.Int32);
             ProfileRepository.AddProfileParameters(parameters, input);
             var outcome = await dapperHandler.QuerySingleAsync<DonorSaveResult>(StoredProcedure.DonorManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -267,7 +267,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Twelve, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Donor.DonorId, input.DonorId, DbType.Int32);
+            parameters.Add(Params.Common.DonorId, input.DonorId, DbType.Int32);
             parameters.Add(Params.Common.Password, input.NewPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<DonorSaveResult>(StoredProcedure.DonorManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -293,7 +293,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Six, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Donor.DonorId, input.DonorId, DbType.Int32);
+            parameters.Add(Params.Common.DonorId, input.DonorId, DbType.Int32);
             parameters.Add(Params.Common.RoleId, input.RoleId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<DonorSaveResult>(StoredProcedure.DonorManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -355,7 +355,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Donor.DonorId, donorId, DbType.Int32);
+            parameters.Add(Params.Common.DonorId, donorId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<DonorSaveResult>(StoredProcedure.DonorManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

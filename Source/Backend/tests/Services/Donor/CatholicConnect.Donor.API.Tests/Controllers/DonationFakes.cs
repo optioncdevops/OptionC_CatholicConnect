@@ -159,4 +159,82 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
             return Record(nameof(DeleteAsync), categoryId);
         }
     }
+
+    /// <summary>
+    /// Records the calls of InHandController and answers the configured ResultArgs.
+    /// </summary>
+    public sealed class FakeInHandService: RecordingFake, IInHandService
+    {
+        /// <inheritdoc/>
+        public Task<ResultArgs> GetFormDataAsync()
+        {
+            return Record(nameof(GetFormDataAsync));
+        }
+
+        /// <inheritdoc/>
+        public Task<ResultArgs> GetGroupMembersAsync(int groupId)
+        {
+            return Record(nameof(GetGroupMembersAsync), groupId);
+        }
+
+        /// <inheritdoc/>
+        public Task<ResultArgs> GetEventItemsAsync(int eventId)
+        {
+            return Record(nameof(GetEventItemsAsync), eventId);
+        }
+
+        /// <inheritdoc/>
+        public Task<ResultArgs> CreateAsync(InHandCreateDTO input)
+        {
+            return Record(nameof(CreateAsync), input);
+        }
+    }
+
+    /// <summary>
+    /// Records the calls of DonationController and answers the configured ResultArgs.
+    /// </summary>
+    public sealed class FakeDonationService: RecordingFake, IDonationService
+    {
+        /// <inheritdoc/>
+        public Task<ResultArgs> GetOnlineAsync(DonationQueryDTO query)
+        {
+            return Record(nameof(GetOnlineAsync), query);
+        }
+
+        /// <inheritdoc/>
+        public Task<ResultArgs> GetOnlineHistoryAsync(DonationHistoryQueryDTO query)
+        {
+            return Record(nameof(GetOnlineHistoryAsync), query);
+        }
+
+        /// <inheritdoc/>
+        public Task<ResultArgs> GetInHandAsync(DonationQueryDTO query)
+        {
+            return Record(nameof(GetInHandAsync), query);
+        }
+
+        /// <inheritdoc/>
+        public Task<ResultArgs> GetChequesAsync(DonationQueryDTO query)
+        {
+            return Record(nameof(GetChequesAsync), query);
+        }
+
+        /// <inheritdoc/>
+        public Task<ResultArgs> GetDonorDonationsAsync(DonorDonationQueryDTO query)
+        {
+            return Record(nameof(GetDonorDonationsAsync), query);
+        }
+
+        /// <inheritdoc/>
+        public Task<ResultArgs> GetGroupDonationsAsync(GroupDonationQueryDTO query)
+        {
+            return Record(nameof(GetGroupDonationsAsync), query);
+        }
+
+        /// <inheritdoc/>
+        public Task<ResultArgs> SetChequeStatusAsync(ChequeStatusDTO input)
+        {
+            return Record(nameof(SetChequeStatusAsync), input);
+        }
+    }
 }

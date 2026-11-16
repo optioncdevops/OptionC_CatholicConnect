@@ -509,6 +509,81 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A category rename refused: the name is in use (the legacy text, in Title Case).</summary>
         public const string CategoryUpdateExists = "Could Not Update, Category Already Exists.";
+
+        /// <summary>A new-donor e-mail of an in-hand donation already had an account: the donation was recorded on it (legacy DonorRegister did it silently, defect 5).</summary>
+        public const string InHandExistingDonor = "Saved Successfully. This Email Already Has An Account, So The Donation Was Recorded On It.";
+
+        /// <summary>An in-hand gift whose item lines do not fit the event.</summary>
+        public const string InHandItemsInvalid = "The In-Kind Items Are Not Valid For This Event.";
+
+        /// <summary>Validation: the donor type is not 1 or 2.</summary>
+        public const string DonorTypeInvalid = "Select A Valid Donor Type.";
+
+        /// <summary>Validation: the donation type is not 1 to 3.</summary>
+        public const string DonationTypeInvalid = "Select A Valid Donation Type.";
+
+        /// <summary>Validation: a cash or cheque amount outside the limits.</summary>
+        public const string AmountRange = "Amount Must Be Between 1.00 And 99,999,999.99.";
+
+        /// <summary>Validation: a gift estimate outside the limits.</summary>
+        public const string EstimateRange = "Estimate Must Be Between 0.00 And 99,999,999.99.";
+
+        /// <summary>Validation: an amount or estimate with more than two decimals.</summary>
+        public const string AmountDecimals = "Amount Can Have At Most Two Decimals.";
+
+        /// <summary>Validation: the free-text gift type is missing.</summary>
+        public const string GiftTypeRequired = "Gift Type Is Required.";
+
+        /// <summary>Validation: the free-text gift type is longer than Ref_InKindOrGiftDetails.GiftType (100).</summary>
+        public const string GiftTypeTooLong = "Gift Type Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: a gift or item quantity outside 1 to 9,999.</summary>
+        public const string QuantityRange = "Quantity Must Be Between 1 And 9,999.";
+
+        /// <summary>Validation: more item lines than an event has items.</summary>
+        public const string InKindLinesTooMany = "At Most 50 Items Can Be Given At Once.";
+
+        /// <summary>Validation: the same item twice in one gift.</summary>
+        public const string InKindLinesDuplicate = "Each Item Can Be Given Only Once.";
+
+        /// <summary>Validation: the cheque number is not 1 to 20 digits.</summary>
+        public const string ChequeNumberInvalid = "Check Number Must Be 1 To 20 Digits.";
+
+        /// <summary>Validation: the account number is not 1 to 17 digits.</summary>
+        public const string AccountNumberInvalid = "Account Number Must Be 1 To 17 Digits.";
+
+        /// <summary>Validation: the cheque date is missing.</summary>
+        public const string ChequeDateRequired = "Check Date Is Required.";
+
+        /// <summary>Validation: the cheque date is before today (the legacy picker allowed today and later).</summary>
+        public const string ChequeDateInPast = "Check Date Cannot Be Before Today.";
+
+        /// <summary>Validation: the description is longer than the form allows (500).</summary>
+        public const string InHandDescriptionTooLong = "Description Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: the event filter is negative.</summary>
+        public const string EventFilterInvalid = "Select A Valid Event.";
+
+        /// <summary>Validation: the donor or group filter is not a valid id.</summary>
+        public const string DonatedByInvalid = "Select A Valid Donor Or Group.";
+
+        /// <summary>Validation: the cheque id is missing (0).</summary>
+        public const string ChequeRequired = "Check Is Required.";
+
+        /// <summary>Validation: a reject without a reason.</summary>
+        public const string ReasonRequired = "Reason Is Required.";
+
+        /// <summary>Validation: the reason is longer than Ref_InHandChequeDetails.Reason (500).</summary>
+        public const string ReasonTooLong = "Reason Must Be At Most 500 Characters.";
+
+        /// <summary>A cheque was approved (the legacy text).</summary>
+        public const string ChequeApproved = "Approved Successfully.";
+
+        /// <summary>A cheque was rejected (the legacy text).</summary>
+        public const string ChequeRejected = "Rejected Successfully.";
+
+        /// <summary>A cheque that is not Submitted cannot change (defect 6).</summary>
+        public const string ChequeNotSubmitted = "Only A Submitted Check Can Be Approved Or Rejected.";
     }
 
     /// <summary>
@@ -656,5 +731,17 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A category write failed with an exception.</summary>
         public const string SaveCategoryFailed = "Saving category {CategoryId} of organisation {OrganizationId} failed.";
+
+        /// <summary>An in-hand form list, group member list or item list could not be read.</summary>
+        public const string GetInHandFormFailed = "Reading the in-hand form lists of organisation {OrganizationId} failed.";
+
+        /// <summary>An in-hand save failed with an exception (nothing was saved).</summary>
+        public const string SaveInHandFailed = "Saving an in-hand donation of organisation {OrganizationId} failed.";
+
+        /// <summary>A donation list, history, single donor or group donations read failed.</summary>
+        public const string GetDonationsFailed = "Reading the donations of organisation {OrganizationId} failed.";
+
+        /// <summary>A cheque approve or reject failed with an exception.</summary>
+        public const string ChequeStatusFailed = "Changing the status of cheque {ChequeId} of organisation {OrganizationId} failed.";
     }
 }

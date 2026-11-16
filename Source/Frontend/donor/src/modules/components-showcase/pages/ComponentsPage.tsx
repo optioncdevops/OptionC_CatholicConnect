@@ -8,7 +8,7 @@ import {
 } from '@app/components/form'
 import { Divider, Fact, Grid, PageHeader, Row, Stack, Text } from '@app/components/layout'
 import {
-  Alert, Avatar, Badge, type BadgeTone, Button, Card, ConfirmDialog, EmptyState, Icon, IconButton, MenuDropdown, Modal, ProgressBar, Skeleton, Spinner, Stepper, Tabs, Tooltip, type TabItem,
+  Alert, Avatar, Badge, type BadgeTone, Button, Card, ConfirmDialog, EmptyState, Icon, IconButton, LinkButton, MenuDropdown, Modal, ProgressBar, Skeleton, Spinner, Stepper, Tabs, Tooltip, type TabItem,
 } from '@app/components/ui'
 import { useDisclosure } from '@app/hooks/useDisclosure'
 import { DEMO_ROWS, LANGUAGES, type DemoRow, type DemoStatus } from '@mocks/showcase'
@@ -46,6 +46,7 @@ function BasicsTab() {
             <Button startIcon={<Icon as={Plus} />}>With Icon</Button>
             <IconButton label="Notifications" icon={<Icon as={Bell} size="md" />} />
             <Tooltip text="Tooltip on hover or focus"><Button variant="outline">Hover Me</Button></Tooltip>
+            <LinkButton onClick={() => { notify.info('Link Button', 'Opened.') }}>Link Button</LinkButton>
           </Row>
         </Stack>
       </Card>
@@ -121,6 +122,7 @@ function FormsTab() {
           <Select label="Language (Searchable)" options={options(LANGUAGES)} value={language} onChange={setLanguage} />
           <MultiSelect label="Languages (Multiple)" options={options(LANGUAGES)} value={languages} onChange={setLanguages} />
           <NativeSelect label="Native Select" placeholder="Choose..." options={[{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }]} />
+          <NativeSelect label="Grouped Native Select" placeholder="Choose..." options={[{ value: 'f', label: 'Family A', group: 'Family Groups' }, { value: 'g', label: 'Friends B', group: 'Friends Groups' }]} />
           <CheckboxGroup legend="Services" options={options(['Daily Mass', 'Confession', 'Baptism'])} value={services} onChange={setServices} />
           <RadioGroup name="contact" legend="Preferred Contact" options={[{ value: 'email', label: 'Email' }, { value: 'phone', label: 'Phone' }]} value={contact} onChange={setContact} />
           <Stack gap={4}>

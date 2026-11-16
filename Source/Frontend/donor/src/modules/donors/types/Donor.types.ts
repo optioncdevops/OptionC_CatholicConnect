@@ -1,4 +1,4 @@
-import type { PageQuery } from '@app/api/unwrapEnvelope'
+import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
 
 /** The role ids the donor screens use: an Admin of the organisation (2) and a donor (3). */
 export type DonorRoleId = 2 | 3
@@ -129,6 +129,37 @@ export interface DonorGroup {
   createdDate: string | null
   purpose: string | null
   activeMemberCount: number
+}
+
+/** A donation made for a group (`Donation/GetGroupDonations`): online paid, cash, gifts with their estimate and approved checks. */
+export interface GroupDonation {
+  sourceId: number
+  recordId: number
+  lineId: number | null
+  donorId: number
+  donorName: string
+  email: string
+  eventId: number
+  eventName: string
+  isOrgDonation: boolean
+  categoryName: string
+  donatedOn: string | null
+  donationTypeId: number
+  donationTypeName: string
+  isInKind: boolean
+  giftName: string
+  quantity: number | null
+  amount: number
+}
+
+/** A page of the group donations with the sum of `amount` over every donation of the group. */
+export interface GroupDonationPage extends PagedResult<GroupDonation> {
+  totalAmount: number
+}
+
+/** The query of `Donation/GetGroupDonations` (sorted by `date`, newest first by default). */
+export interface GroupDonationQuery extends PageQuery {
+  groupId: number
 }
 
 /** A member of a group (`Donor/GetGroupMembers`); `name` is "Last, First", empty for an invitation of an unknown e-mail. */

@@ -163,6 +163,21 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>1 also lists the deleted rows (Event picker, Category list).</summary>
             public const string IncludeDeleted = "@IncludeDeleted";
+
+            /// <summary>A member of the organisation (dbo.UserDetails.UserId): the member the Admin acts on (Donor), the donor of an in-hand donation (InHand), the donor of a history or single donor view (Donation).</summary>
+            public const string DonorId = "@DonorId";
+
+            /// <summary>An event (Donor.Event.EventId; 0 = an organisation donation for InHand and Donation).</summary>
+            public const string EventId = "@EventId";
+
+            /// <summary>A description: of an event (Donor.Event.Description nvarchar(500)), of an in-hand donation (Donor.InKindOrCashInHand.Description).</summary>
+            public const string Description = "@Description";
+
+            /// <summary>A charitable donation category (Donor.OrgDonationPurposeCategory.CategoryId; Category, InHand).</summary>
+            public const string CategoryId = "@CategoryId";
+
+            /// <summary>1 individual, 2 group (Donor.InKindOrCashInHand.DonorTypeId, Donor.Donations.DonorTypeId; InHand, Donation).</summary>
+            public const string DonorTypeId = "@DonorTypeId";
         }
 
         /// <summary>
@@ -232,13 +247,6 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>
         /// Parameters of the DonorController procedure (Donor.usp_Donor_Manage) that no other controller uses.
         /// </summary>
-        public static class Donor
-        {
-            /// <summary>The member the Admin acts on (dbo.UserDetails.UserId).</summary>
-            public const string DonorId = "@DonorId";
-
-        }
-
         /// <summary>
         /// Parameters of the GroupController procedure (Donor.usp_Group_Manage) that no other controller uses.
         /// </summary>
@@ -292,14 +300,8 @@ namespace CatholicConnect.Donor.Infrastructure
         /// </summary>
         public static class Event
         {
-            /// <summary>The event (Donor.Event.EventId).</summary>
-            public const string EventId = "@EventId";
-
             /// <summary>The event name (Donor.Event.EventName nvarchar(50)).</summary>
             public const string EventName = "@EventName";
-
-            /// <summary>The description (Donor.Event.Description nvarchar(500)).</summary>
-            public const string Description = "@Description";
 
             /// <summary>The start date (date).</summary>
             public const string StartDate = "@StartDate";
@@ -343,11 +345,65 @@ namespace CatholicConnect.Donor.Infrastructure
         /// </summary>
         public static class Category
         {
-            /// <summary>The category (Donor.OrgDonationPurposeCategory.CategoryId).</summary>
-            public const string CategoryId = "@CategoryId";
-
             /// <summary>The category name (Donor.OrgDonationPurposeCategory.CategoryName varchar(100)).</summary>
             public const string CategoryName = "@CategoryName";
+        }
+
+        /// <summary>
+        /// Parameters of the InHandController procedure (Donor.usp_InHand_Manage) that no other controller uses.
+        /// </summary>
+        public static class InHand
+        {
+            /// <summary>1 when the donor is typed in (a new donor, or an e-mail that already has an account).</summary>
+            public const string IsNewDonor = "@IsNewDonor";
+
+            /// <summary>1 for an organisation donation (a category), 0 for an event donation.</summary>
+            public const string IsOrgDonation = "@IsOrgDonation";
+
+            /// <summary>1 cash, 2 gift, 3 cheque (Donor.InKindOrCashInHand.DonationType).</summary>
+            public const string DonationType = "@DonationType";
+
+            /// <summary>The cash or cheque amount, or the estimate of a free-text gift (decimal(18,2)).</summary>
+            public const string Amount = "@Amount";
+
+            /// <summary>The free-text gift type (varchar(100)).</summary>
+            public const string GiftType = "@GiftType";
+
+            /// <summary>The free-text gift quantity.</summary>
+            public const string GiftQuantity = "@GiftQuantity";
+
+            /// <summary>The item lines of an in-kind gift (table type Donor.InKindLineList).</summary>
+            public const string Lines = "@Lines";
+
+            /// <summary>The cheque number (varchar(30), digits).</summary>
+            public const string ChequeNumber = "@ChequeNumber";
+
+            /// <summary>The account number (varchar(30), digits).</summary>
+            public const string AccountNumber = "@AccountNumber";
+
+            /// <summary>The cheque date (date).</summary>
+            public const string ChequeDate = "@ChequeDate";
+        }
+
+        /// <summary>
+        /// Parameters of the DonationController procedure (Donor.usp_Donation_Manage) that no other controller uses.
+        /// </summary>
+        public static class Donation
+        {
+            /// <summary>The cheque (Donor.Ref_InHandChequeDetails.Ref_InHandChequeId).</summary>
+            public const string ChequeId = "@ChequeId";
+
+            /// <summary>1 approves a Submitted cheque, 0 rejects it.</summary>
+            public const string Approve = "@Approve";
+
+            /// <summary>The reason of a rejected cheque (varchar(500)).</summary>
+            public const string Reason = "@Reason";
+
+            /// <summary>The donor or the group a list is filtered on (by @DonorTypeId).</summary>
+            public const string DonatedBy = "@DonatedBy";
+
+            /// <summary>The shown status of the event a list is filtered on (1 to 4).</summary>
+            public const string EventStatusId = "@EventStatusId";
         }
 
         /// <summary>

@@ -2,7 +2,7 @@ namespace CatholicConnect.Donor.Application.Constants
 {
     /// <summary>
     /// The outcome codes of the Donor phase 2 procedures (column Outcome of Donor.usp_Event_Manage, script 013, and Donor.usp_Category_Manage,
-    /// script 014; later slices of the phase add their codes after these). The values are written by the procedures and never change; each
+    /// script 014; slice B adds 6 to 8 for Donor.usp_InHand_Manage, script 015, and Donor.usp_Donation_Manage, script 016). The values are written by the procedures and never change; each
     /// service maps the codes its action can return to a status and a DonorMessages text. Kept apart from DirectoryOutcome and GroupOutcome so
     /// the phase 1 mappings stay as they are.
     /// </summary>
@@ -21,6 +21,15 @@ namespace CatholicConnect.Donor.Application.Constants
         ImageLimit = 4,
 
         /// <summary>A referenced row is not valid: an item id that is not a not-deleted item of the event, an item id on a create, or two items with the same name.</summary>
-        InvalidReference = 5
+        InvalidReference = 5,
+
+        /// <summary>A new-donor e-mail of an in-hand donation already had an account: the donation was recorded on it (script 015).</summary>
+        ExistingDonor = 6,
+
+        /// <summary>The cheque is not Submitted, so it can no longer be approved or rejected (script 016).</summary>
+        InvalidState = 7,
+
+        /// <summary>The e-mail of a new donor belongs to an account deleted in its home organisation, which is another one (script 015).</summary>
+        AccountUnavailable = 8
     }
 }

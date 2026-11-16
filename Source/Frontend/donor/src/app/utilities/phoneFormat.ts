@@ -20,3 +20,12 @@ export const formatPhoneMask = (text: string | null | undefined): string => {
   if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`
   return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`
 }
+
+/**
+ * A stored phone number for reading: a text of exactly 10 digits in the mask `(###) ###-####` (`'5551234567'` becomes `'(555) 123-4567'`),
+ * any other text as it is, trimmed (`'12345'` stays `'12345'`); `''` for `null`, `undefined` or blank (legacy lists format only a 10-digit number).
+ */
+export const formatPhoneDisplay = (text: string | null | undefined): string => {
+  const trimmed = text?.trim() ?? ''
+  return /^\d{10}$/.test(trimmed) ? formatPhoneMask(trimmed) : trimmed
+}

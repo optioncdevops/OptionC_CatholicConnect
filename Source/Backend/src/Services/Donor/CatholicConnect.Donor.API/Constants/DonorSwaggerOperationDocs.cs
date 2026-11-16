@@ -596,5 +596,89 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of GetPicker.</summary>
             public const string GetPickerDescription = "Returns the organisation's and the global categories that are not deleted, by name.";
         }
+
+        /// <summary>
+        /// Swagger text of InHandController.
+        /// </summary>
+        public static class InHand
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "In-hand cash, gifts and cheques of the Admin's organisation: the form lists, the group members, the offered items of an event and the save.";
+
+            /// <summary>Summary of GetFormData.</summary>
+            public const string GetFormDataSummary = "Get in-hand form lists";
+
+            /// <summary>Description of GetFormData.</summary>
+            public const string GetFormDataDescription = "Returns the donors, the groups with joined members, the fund-raising events and the categories of the organisation.";
+
+            /// <summary>Summary of GetGroupMembers.</summary>
+            public const string GetGroupMembersSummary = "Get group members";
+
+            /// <summary>Description of GetGroupMembers.</summary>
+            public const string GetGroupMembersDescription = "Returns the joined members of a group of the organisation.";
+
+            /// <summary>Summary of GetEventItems.</summary>
+            public const string GetEventItemsSummary = "Get event items";
+
+            /// <summary>Description of GetEventItems.</summary>
+            public const string GetEventItemsDescription = "Returns the offered (active, not deleted) items of a fund-raising event of the organisation; an empty list means a free-text gift.";
+
+            /// <summary>Summary of Create.</summary>
+            public const string CreateSummary = "Save in-hand donation";
+
+            /// <summary>Description of Create.</summary>
+            public const string CreateDescription = "Records a cash, gift or cheque donation received by hand, for an existing donor, a group member or a new donor, in one transaction.";
+        }
+
+        /// <summary>
+        /// Swagger text of DonationController.
+        /// </summary>
+        public static class Donation
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Donation Details of the Admin's organisation: online, in-hand and cheque lists, cheque approve and reject, the single donor view and the group donations.";
+
+            /// <summary>Summary of GetOnline.</summary>
+            public const string GetOnlineSummary = "Get online donations";
+
+            /// <summary>Description of GetOnline.</summary>
+            public const string GetOnlineDescription = "Returns one page of the paid online donations summed per donor (or group and member) and event, with the total.";
+
+            /// <summary>Summary of GetOnlineHistory.</summary>
+            public const string GetOnlineHistorySummary = "Get online donation history";
+
+            /// <summary>Description of GetOnlineHistory.</summary>
+            public const string GetOnlineHistoryDescription = "Returns the paid online donations of one row of the online list and their grand total.";
+
+            /// <summary>Summary of GetInHand.</summary>
+            public const string GetInHandSummary = "Get in-hand donations";
+
+            /// <summary>Description of GetInHand.</summary>
+            public const string GetInHandDescription = "Returns one page of the in-hand cash donations, gift lines and approved cheques, with the total.";
+
+            /// <summary>Summary of GetCheques.</summary>
+            public const string GetChequesSummary = "Get cheques";
+
+            /// <summary>Description of GetCheques.</summary>
+            public const string GetChequesDescription = "Returns one page of the cheques of any status, with the total.";
+
+            /// <summary>Summary of SetChequeStatus.</summary>
+            public const string SetChequeStatusSummary = "Approve or reject cheque";
+
+            /// <summary>Description of SetChequeStatus.</summary>
+            public const string SetChequeStatusDescription = "Approves or rejects a Submitted cheque of the organisation; a reject needs a reason.";
+
+            /// <summary>Summary of GetDonorDonations.</summary>
+            public const string GetDonorDonationsSummary = "Get donor donations";
+
+            /// <summary>Description of GetDonorDonations.</summary>
+            public const string GetDonorDonationsDescription = "Returns the profile and one page of the donations of a member of the organisation.";
+
+            /// <summary>Summary of GetGroupDonations.</summary>
+            public const string GetGroupDonationsSummary = "Get group donations";
+
+            /// <summary>Description of GetGroupDonations.</summary>
+            public const string GetGroupDonationsDescription = "Returns one page of the donations made for a group of the organisation.";
+        }
     }
 }

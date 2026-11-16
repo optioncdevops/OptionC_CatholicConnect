@@ -542,7 +542,7 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one page of the groups of the organisation (DonorController).</summary>
             public const string GetGroups = nameof(GetGroups);
 
-            /// <summary>Returns the members of a group of the organisation (DonorController).</summary>
+            /// <summary>Returns the members of a group of the organisation (DonorController, InHandController).</summary>
             public const string GetGroupMembers = nameof(GetGroupMembers);
 
             /// <summary>Returns one page of the donor access rights (DonorController).</summary>
@@ -622,6 +622,33 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns a bounded picker list (EventController, CategoryController).</summary>
             public const string GetPicker = nameof(GetPicker);
+
+            /// <summary>Returns the lists of the in-hand form: donors, groups, events and categories (InHandController).</summary>
+            public const string GetFormData = nameof(GetFormData);
+
+            /// <summary>Returns the offered items of an event (InHandController).</summary>
+            public const string GetEventItems = nameof(GetEventItems);
+
+            /// <summary>Returns one page of the paid online donations (DonationController).</summary>
+            public const string GetOnline = nameof(GetOnline);
+
+            /// <summary>Returns the online donations of one row of the online list (DonationController).</summary>
+            public const string GetOnlineHistory = nameof(GetOnlineHistory);
+
+            /// <summary>Returns one page of the in-hand donations (DonationController).</summary>
+            public const string GetInHand = nameof(GetInHand);
+
+            /// <summary>Returns one page of the cheques (DonationController).</summary>
+            public const string GetCheques = nameof(GetCheques);
+
+            /// <summary>Approves or rejects a Submitted cheque (DonationController).</summary>
+            public const string SetChequeStatus = nameof(SetChequeStatus);
+
+            /// <summary>Returns the donations of one donor of the organisation (DonationController).</summary>
+            public const string GetDonorDonations = nameof(GetDonorDonations);
+
+            /// <summary>Returns the donations made for one group of the organisation (DonationController).</summary>
+            public const string GetGroupDonations = nameof(GetGroupDonations);
         }
     }
 }

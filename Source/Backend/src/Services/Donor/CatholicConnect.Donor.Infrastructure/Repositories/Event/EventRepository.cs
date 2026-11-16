@@ -51,7 +51,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
         public async Task<EventDetailResult?> GetByIdAsync(int eventId)
         {
             var parameters = Scoped(DefaultNumber.Four);
-            parameters.Add(Params.Event.EventId, eventId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             var detail = await dapperHandler.QueryMultipleAsync(StoredProcedure.EventManage, parameters, async grid =>
             {
                 var header = await grid.ReadFirstOrDefaultAsync<EventDetailResult>();
@@ -85,7 +85,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
         public async Task<StoredFileResult?> GetImageFileNameAsync(int eventId, int imageId)
         {
             var parameters = Scoped(DefaultNumber.Eight);
-            parameters.Add(Params.Event.EventId, eventId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             parameters.Add(Params.Event.EventImageId, imageId, DbType.Int32);
             var row = await dapperHandler.QueryFirstOrDefaultAsync<StoredFileResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return row;
@@ -155,7 +155,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
         public async Task<EventImageSaveResult> AddImageAsync(int eventId, string fileName)
         {
             var parameters = Scoped(DefaultNumber.Six);
-            parameters.Add(Params.Event.EventId, eventId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             parameters.Add(Params.Event.FileName, fileName, DbType.AnsiString, size: EventLimits.ImageFileNameLength);
             var outcome = await dapperHandler.QuerySingleAsync<EventImageSaveResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -182,7 +182,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scoped(DefaultNumber.Two);
-            parameters.Add(Params.Event.EventId, input.EventId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, input.EventId, DbType.Int32);
             using var items = AddEventParameters(parameters, input);
             var outcome = await dapperHandler.QuerySingleAsync<EventSaveResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -208,7 +208,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
         public async Task<EventSaveResult> DeleteAsync(int eventId)
         {
             var parameters = Scoped(DefaultNumber.Three);
-            parameters.Add(Params.Event.EventId, eventId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<EventSaveResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -230,7 +230,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
         public async Task<EventImageDeleteResult> DeleteImageAsync(int eventId, int imageId)
         {
             var parameters = Scoped(DefaultNumber.Seven);
-            parameters.Add(Params.Event.EventId, eventId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             parameters.Add(Params.Event.EventImageId, imageId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<EventImageDeleteResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -263,7 +263,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
         private static DataTable AddEventParameters(DynamicParameters parameters, EventBaseDTO input)
         {
             parameters.Add(Params.Event.EventName, input.EventName.Trim(), DbType.String, size: EventLimits.NameMaxLength);
-            parameters.Add(Params.Event.Description, input.Description.Trim(), DbType.String, size: EventLimits.DescriptionMaxLength);
+            parameters.Add(Params.Common.Description, input.Description.Trim(), DbType.String, size: EventLimits.DescriptionMaxLength);
             parameters.Add(Params.Event.StartDate, input.StartDate, DbType.Date);
             parameters.Add(Params.Event.StartTime, input.StartTime, DbType.Time);
             parameters.Add(Params.Event.EndDate, input.EndDate, DbType.Date);
