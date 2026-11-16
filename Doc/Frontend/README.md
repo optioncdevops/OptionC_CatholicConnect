@@ -11,7 +11,7 @@ The frontend is one web app per backend API in `Source/Frontend/`. Each is React
 | `event` | Event | `/event` | 5185 |
 | `donor` | Donor | `/donor` | 5186 |
 
-Commands (from an app folder): `npm install`, `npm run dev` (mock data by default; any email and a password of 8+ characters signs in), `npm run check` (typecheck, lint, tests, build; must be clean). The apps call the gateway at `VITE_API_BASE_URL` (default `http://localhost:5080`) when `VITE_DATA_SOURCE=api`.
+Commands (from an app folder): `npm install`, `npm run dev` (every app except `event-acutis` calls its API through the gateway in Development, `VITE_DATA_SOURCE=api`; in mock mode any email and a password of 8+ characters signs in), `npm run check` (typecheck, lint, tests, build; must be clean). The apps call the gateway at `VITE_API_BASE_URL` (default `http://localhost:5080`) when `VITE_DATA_SOURCE=api`.
 
 A release is the `dist` folder of `npm run build` behind IIS: `public/web.config` makes the browser revalidate `index.html` (a new build shows without Ctrl+F5), cache the hashed `/assets` files for a year and send client-side routes to `index.html`.
 

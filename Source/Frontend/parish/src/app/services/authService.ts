@@ -26,6 +26,8 @@ export const toLoginResult = (answer: SignInAnswer): LoginResult => ({
     dioceseName: answer.user.dioceseName,
     parishId: answer.user.parishId,
     parishName: answer.user.parishName,
+    organizationId: answer.user.organizationId,
+    organizationName: answer.user.organizationName,
   },
   roles: answer.roles,
   menu: answer.menu,

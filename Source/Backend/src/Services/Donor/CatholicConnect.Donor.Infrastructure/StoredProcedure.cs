@@ -10,7 +10,7 @@ namespace CatholicConnect.Donor.Infrastructure
     ///   for a distinct job is Donor.usp_{Feature}_{Purpose}.
     /// - One constant per procedure, named {Feature}Manage or {Feature}{Purpose} (for example DonorManage), with the feature's XML doc that lists the
     ///   ActionId values it handles.
-    /// - The procedure itself is a numbered script in Source/Database/2.Script.
+    /// - The procedure itself is a numbered script in Source/Database/Optionccom_ed (the Donor database optionccom_ed).
     /// </summary>
     /// <example>
     /// <code>
@@ -21,5 +21,19 @@ namespace CatholicConnect.Donor.Infrastructure
     /// </example>
     public static class StoredProcedure
     {
+        /// <summary>One account with its held roles, the organisations to choose from and the menu of the active role, in four result sets (script 005).</summary>
+        public const string AuthenticationGetUser = "Donor.usp_Authentication_GetUser";
+
+        /// <summary>Whether the signed-in user still holds the role of the token in the organisation of the token with an active licence (script 005).</summary>
+        public const string AuthenticationGetAccess = "Donor.usp_Authentication_GetAccess";
+
+        /// <summary>Changes the signed-in user's password when the current one matches (script 005).</summary>
+        public const string AuthenticationChangePassword = "Donor.usp_Authentication_ChangePassword";
+
+        /// <summary>Forgot / reset password selected by @ActionId: 1 create a token, 2 read a token, 3 reset the password (script 004).</summary>
+        public const string PasswordResetManage = "Donor.usp_PasswordReset_Manage";
+
+        /// <summary>Public sign-up selected by @ActionId: 1 organisations open for sign-up, 2 check an e-mail, 3 sign up (script 005).</summary>
+        public const string RegistrationManage = "Donor.usp_Registration_Manage";
     }
 }

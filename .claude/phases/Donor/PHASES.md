@@ -12,7 +12,7 @@ Updated: 2026-11-14. State words: skill section 3.1. "Closed" means every gate o
 
 | Phase | Name | Items (MAPPING) | Depends on | State | Started | Closed | Folder |
 |---|---|---|---|---|---|---|---|
-| 0 | Foundation: donor-app sign-in (staff and donor identities, no browser-side password check, no bypass), roles SuperAdmin / Admin / Donor (Donor's own users and organisations), session and organisation scope, forgot / reset / change password (mail off), menu rights, access filter, link-share protocol, layout and menu of the app (D-A.1, D-A.2, D-A.6, D-A.8 to D-A.11, D-A.13, D-A.14, D-B.31) | 10 | - | Not Started | - | - | [phase-0-foundation](phase-0-foundation) |
+| 0 | Foundation: donor-app sign-in (staff and donor identities, no browser-side password check, no bypass), roles SuperAdmin / Admin / Donor (Donor's own users and organisations), session and organisation scope, forgot / reset / change password (mail off), menu rights, access filter, link-share protocol, layout and menu of the app (D-A.1, D-A.2, D-A.6, D-A.8 to D-A.11, D-A.13, D-A.14, D-B.31) | 10 | - | **Testing**: scripts 001 to 006 applied twice to `optionccom_ed`, 10 endpoints, 55 + 74 unit tests, `e2e-phase0.ps1` 52 / 52; `donor` app synced and wired; open: the 100,000-row plan check and the owner click-through (`TEST.md`) | 2026-11-14 | - | [phase-0-foundation](phase-0-foundation) |
 | 1 | Directory: donor list (individual, group), add and profile (39 fields), groups (family, friends), organisations, import wizard (template, validate, batches, duplicates, welcome mail off) and revert, subscription, donor rights, promote / demote (D-A.18 to D-A.20, D-A.34, D-A.35, D-A.39, D-A.40, D-A.44, D-B.29) | 8 | 0 | Not Started | - | - | [phase-1-directory](phase-1-directory) |
 | 2 | Donations Core: **Donor's own events** (create, edit, delete, cover image: the donation target, owner decision 2026-11-14, D-B.5 rebuilt), charitable categories, in-hand donations (cash, gift, cheque), in-kind items and pledges / commitments, donation list with cheque approve / reject, donor's own donations and commitments (D-A.22 to D-A.26, D-A.28, D-A.32, D-B.5) | 8 | 1 | Not Started | - | - | [phase-2-donations-core](phase-2-donations-core) |
 | 3 | Online Giving and Payments: make donation (5 frequencies, authorised-until, prayer intention, pay-as individual / group / organisation), wishlist, my giving, stop recurring, failed donations, payment model and `IPaymentGateway` (provider deferred: signed callbacks, server-side amounts) (D-A.3, D-A.4, D-A.27, D-A.30, D-A.31, D-A.41, D-B.8, D-B.9) | 8 | 2 | Not Started | - | - | [phase-3-online-giving-and-payments](phase-3-online-giving-and-payments) |
@@ -22,13 +22,15 @@ Updated: 2026-11-14. State words: skill section 3.1. "Closed" means every gate o
 | 7 | Dashboards: donor dashboard and admin dashboard (D-A.15, D-A.16) | 2 | 1 to 6 | Not Started | - | - | [phase-7-dashboards](phase-7-dashboards) |
 | 8 | Parity Review and Close-out: coverage check of every Donor row of `MAPPING.md`, security list (D-B.38), re-run of every Donor end-to-end script, owner click-through collection, final notes | - | all Donor phases | Not Started | - | - | [phase-8-parity-review-and-close-out](phase-8-parity-review-and-close-out) |
 
-Deferred rows (in `MAPPING.md`): D-A.7 CHMS SSO, D-A.17 organisation management, D-A.29 and D-B.34 MattMoney provider, D-A.45 receipts and tax statements. Dropped: the mock, stub, dead and demo rows are listed in `MAPPING.md`.
+Deferred rows (in `MAPPING.md`): D-A.29 and D-B.34 MattMoney provider, D-A.45 receipts and tax statements. Dropped: the mock, stub, dead and demo rows are listed in `MAPPING.md`.
 
 ## Owner decision 2026-11-14: Donor is a separate system
 
 Donor is a system of its own, with no connection to the other Catholic Connect projects (no parish database, no parish users, no shared `dbo` objects of `optionccom_parish`, no dependency on the Event service). Everything Donor needs (its users, its organisations, sign-in, lookups, **its own events**, its own surveys) is its own, in `optionccom_ed`, as in the legacy system (own `dbo.UserDetails` and `dbo.Organizations` in `optionccom_catholicsoft`, tenant `OrgId`). This overrides EV1 and EV2 of `Doc/Migration/Event/README.md` for Donor.
 
 **Scope (owner, 2026-11-14):** the task is to convert the legacy **Donor** area to the new stack, completely. The legacy EcoSystem also has Event and Volunteer: **Volunteer is ignored completely**, and Event is not part of this work. **Users are added in the Donor app itself** (a Donor user administration), not pushed from CHMS, from the OptionC API or from another service as in the legacy system.
+
+**The database already holds the legacy (found 2026-11-14):** `optionccom_ed` is a full copy of `optionccom_catholicsoft`, data included. **Owner decision 2026-11-14: where a table already exists (for example `Donor.Feedback`), the new code uses it** instead of creating another; new procedures are always `Donor.usp_*`, legacy rows stay, other schemas (Volunteer, EMS, ...) are left alone. The full rule is `.claude/architecture/Donor/database/SKILL.md` section 1.1.
 
 **Own events (owner, 2026-11-14):** Donor keeps its own event record (`Donor` schema in `optionccom_ed`), built in phase 2 because donations are made to an event or to a charitable category; phase 4 adds the donor-facing event screens on it. Surveys (phase 5) are built in Donor itself, with answers stored by option id (the legacy positional encoding is a defect). Nothing is read from the Event service; the plan's earlier links to Event phases 2, 8 and 9 are removed.
 
@@ -38,15 +40,14 @@ Donor is a system of its own, with no connection to the other Catholic Connect p
 
 ## Where work stands (2026-11-14) and how to resume
 
-- **Inventories:** the Donor inventories (D-A 48, D-B 40 items) are read and `Doc/Migration/Donor/MAPPING.md` has a row for every item; no Donor phase is started and nothing is built.
-- **The `donor` app and the Donor API are still empty skeletons.** The sign-in pattern to copy is the one on `master`: Parish phase 0 (`.claude/phases/Parish/phase-0-foundation`: controller, service, repository, `JwtTokenGenerator`, feature access filter, scripts for the menu and rights, an end-to-end script, the app wired to the API), adapted to Donor's own users and organisations. (The Event phase 0 code that the earlier plan named is not on `master`.)
+- **Phase 0 is Testing (2026-11-14):** sign-in, organisation chooser, role switch, passwords and public sign-up are built and tested through the API (`phase-0-foundation/SUMMARY.md`). Open: the 100,000-row plan check and the owner's browser click-through.
+- **Phase 1 is next:** donors, groups, organisations (with D-A.17, SuperAdmin creates organisations and their first Admin), import, subscription. Scripts continue at `007` in `Source/Database/Optionccom_ed/`; the Donor API user-secrets already hold the connection string.
 - **Branch:** `dev_donor`, created from `master` on 2026-11-14.
 
 ### Next steps, in order
 
-1. Settle open item 6 (the script folder and numbering for `optionccom_ed`) and get read-only access to `optionccom_catholicsoft`.
-2. Donor phase 0: write `phase-0-foundation/PHASE.md` first (design of users, organisations, roles, sign-in), then build it.
-3. Close-out of each phase: the owner's browser click-through, confirmation of the defaults, then `Closed` only when the gates of the skill (section 6) hold.
+1. Owner: run the browser cases of `phase-0-foundation/TEST.md` (a test organisation needs current licence dates); run the 100,000-row plan check (DB-6).
+2. Phase 1: write `phase-1-directory/PHASE.md` (re-read the legacy pages and procedures first), then build it.
 
 ## Plan changes
 
@@ -58,12 +59,15 @@ Donor is a system of its own, with no connection to the other Catholic Connect p
 | 2026-11-14 | Donor is a separate system: own users and organisations, no link to other projects, one link to Event (users). EV1 and EV2 no longer apply to Donor; open item 7 added. | Owner decision. |
 | 2026-11-14 | Scope: convert Donor only, Volunteer ignored, users added in the Donor app itself (own user administration). | Owner decision. |
 | 2026-11-14 | Own events in Donor: D-B.5 (event editor) rebuilt in phase 2 (8 items); phase 4 and 5 on Donor's own events and surveys; every dependency on Event phases removed; the cross-service table and build order replaced by a Donor-only order; phase 0 copies the Parish phase 0 pattern. | Owner decision. |
+| 2026-11-14 | `optionccom_ed` found to be a full copy of the legacy database; existing tables are reused, legacy data is kept (replaces EV13 for Donor). | Owner decision. |
+| 2026-11-14 | Donor scripts go to `Source/Database/Optionccom_ed/`, numbered from `001` (open item 6 settled). | Owner decision. |
+| 2026-11-14 | Phase 0 rechecked against the legacy code and database: D-A.7 Dropped; D-A.47, D-B.30, D-B.32 marked Merged in `MAPPING.md`; corrections and gaps in `phase-0-foundation/PHASE.md` section 1.1; open item 8 added. | Owner request. |
 
 ## Rules in force
 
 - One phase at a time; a later phase does not start while an earlier phase has a failing gate unless the owner says so and the log records it.
-- Every new Donor object goes into **`optionccom_ed`** through a numbered script (numbering and folder for this database: open item 6), applied twice and checked with `sqlcmd -C -I -b`; objects common to both services in `dbo`, the rest in `Donor` (rule 0.25).
-- No secret in any file; no legacy data copied; no password check in the browser, no bypass token, no ids taken from the client.
+- Every new Donor object goes into **`optionccom_ed`** through a numbered script in `Source/Database/Optionccom_ed/` (own sequence from `001`), applied twice and checked with `sqlcmd -C -I -b`; objects common to both services in `dbo`, the rest in `Donor` (rule 0.25).
+- No secret in any file; existing legacy tables and rows in `optionccom_ed` are reused, never dropped; nothing is written to `optionccom_catholicsoft`; no password check in the browser, no bypass token, no ids taken from the client.
 - Backend: build 0 / 0, `dotnet test` all pass. Frontend: `npm run check` in `donor`; a shared file changes in all six apps and stays byte-identical (rule F-15).
 - Architecture notes in both places and `Doc/` in the same change.
 
@@ -74,6 +78,12 @@ Donor is a system of its own, with no connection to the other Catholic Connect p
 3. The legacy procedure bodies are not in the legacy source code, but the legacy database is now named: `optionccom_catholicsoft` (owner 2026-11-14). Read it read-only (`OBJECT_DEFINITION`, `sys.columns`) to settle the rules that lived only in SQL; the server and a read-only login are still to be supplied. Until then every such rule is re-specified per phase and confirmed by the owner.
 4. Mail is off (welcome mail of the import, forgot / reset password, share by e-mail): needs SMTP values.
 5. ~~The split of the shared areas with Event~~ settled 2026-11-14: Donor owns its events, donations and surveys; nothing is shared with Event.
-6. **Own database `optionccom_ed` (owner 2026-11-14): Donor has nothing to do with `optionccom_parish`.** Every object Donor uses, including its `dbo` objects (accounts, countries and states, the password key, events), is created in `optionccom_ed`; nothing is read from `optionccom_parish`. Donor has its own users and organisations (see "Owner decision 2026-11-14" above). Still open: the script folder and number sequence for `optionccom_ed`. Settle before phase 0 is designed.
-7. **Users:** users are added in Donor itself (owner 2026-11-14), so Donor needs its own user administration (staff and donors); which phase builds it (0 or 1) is set when phase 0 is designed.
+6. **Own database `optionccom_ed` (owner 2026-11-14): Donor has nothing to do with `optionccom_parish`.** Every object Donor uses, including its `dbo` objects (accounts, countries and states, the password key, events), is created in `optionccom_ed`; nothing is read from `optionccom_parish`. Donor has its own users and organisations (see "Owner decision 2026-11-14" above). Scripts: `Source/Database/Optionccom_ed/`, own sequence from `001` (owner 2026-11-14). Settled.
+7. **Users:** users are added in Donor itself (owner 2026-11-14): the legacy ways stay (admin adds donors in phase 1, public sign-up in phase 0, SuperAdmin adds organisations and their Admin, see 8b).
+8. **Phase 0 points from the legacy recheck: settled 2026-11-14 by the owner's rule "follow the legacy"** (`phase-0-foundation/PHASE.md` section 1.1). The legacy behaviour is kept; only the security fixes already decided (server-side checks, no bypass, no ids or roles from the client, single-use tokens, mail off) change it.
+   - (a) **Licence:** kept as in the legacy. An organisation gives Donor access only while `IsDMSAccess = 1` and today is between `DMSStartDate` and `DMSEndDate`. The legacy switch-off at sign-in becomes a read-time check, so no row is changed by a sign-in. Every licence in `optionccom_ed` has expired, so development tests set future dates on test organisations.
+   - (b) **Organisations and their first Admin:** created by the SuperAdmin, as in the legacy menu (Add Organization, Access Rights). D-A.17 moves from Deferred to Build, phase 1.
+   - (c) **Public self sign-up and "join an organisation by e-mail":** kept as in the legacy (phase 0). The role is always Donor, never taken from the client, and a deleted account is not reactivated. The generated password is replaced by a password the user sets, because mail is off.
+   - (d) **Existing passwords:** kept. The legacy values are reversible (`EncryptByPassPhrase`), so phase 0 converts them into the new SQL Server encryption (EV10), and every user keeps their password. Users without one (the 13 OptionC admins) get the default-password rule of script `050` of `optionccom_parish`.
+   - (e) **Donor in several organisations:** as in the legacy. Admins choose an organisation; a donor works in the home `UserDetails.OrgId`.
 

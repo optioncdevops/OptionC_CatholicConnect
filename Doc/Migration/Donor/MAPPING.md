@@ -4,23 +4,23 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 
 | Item | Legacy item | Phase | Disposition | State | Reason / note |
 |---|---|---|---|---|---|
-| D-A.1 | Sign-in page validates the password in the browser against a password returned by the API; universal fallback password in script. Replace... | 0 | Build | Analyzed |  |
-| D-A.2 | `ecosystem-auth` token bypass via static configured token; hard-coded header literals and GemBox licence in source. Remove; use secrets s... | 0 | Build | Analyzed |  |
+| D-A.1 | Sign-in page validates the password in the browser against a password returned by the API; universal fallback password in script. Replace... | 0 | Build | Tested |  |
+| D-A.2 | `ecosystem-auth` token bypass via static configured token; hard-coded header literals and GemBox licence in source. Remove; use secrets s... | 0 | Build | Tested |  |
 | D-A.3 | Payment return handled by `Make_Donation` GET query string; `UpdatePaymentInfo` trusted. Need signed gateway callback and server-side ver... | 3 | Build | Analyzed |  |
 | D-A.4 | `api/UpdatePaymentStatus` and `api/MattMoneySettings` anonymous POST endpoints (ACH settlement and MM org settings). Need signed webhook ... | 3 | Build | Analyzed |  |
 | D-A.5 | MVC session forgery: anonymous `SetSessionStorage` and `AutoLogin`; no `[Authorize]`, no antiforgery. | 0 | Dropped | Dropped | Session forgery action: replaced by token |
-| D-A.6 | Anonymous mail relay (`SentPasswordTo*`, `ShareEventsToEmail`) and plain-password emails. | 0 | Build | Analyzed | Mail relay removed; mail off until SMTP supplied |
-| D-A.7 | `CHMSAutoLogin` SSO: TLS validation disabled, ~30 session values including password and Zoom key/secret. | 0 | Deferred | Deferred | CHMS SSO hand-over (integration) |
-| D-A.8 | State-changing GET endpoints with secrets in URLs (list in section 4 item 8). | 0 | Build | Analyzed |  |
-| D-A.9 | No authorisation/ownership checks on any `DMS_*` API (IDOR); JWT only carries Name; no role guard on super-admin actions. | 0 | Build | Analyzed |  |
-| D-A.10 | Role model: 1 SuperAdmin / 2 Admin / 3 Donor, `RoleId 9 -> 2` remap, `HaveDMSOrgAccess`, `IsOptionCOrgEVDEnable`, per-org EMS/VMS/DMS acc... | 0 | Build | Analyzed |  |
-| D-A.11 | Dual identity: OptionC external auth plus local non-OptionC users; `UserAuthentication`, `IsNonOptionCUser`, `ValidatePublicUser`, `Valid... | 0 | Build | Analyzed |  |
+| D-A.6 | Anonymous mail relay (`SentPasswordTo*`, `ShareEventsToEmail`) and plain-password emails. | 0 | Build | Tested | Mail relay removed; mail off until SMTP supplied |
+| D-A.7 | `CHMSAutoLogin` SSO: TLS validation disabled, ~30 session values including password and Zoom key/secret. | 0 | Dropped | Dropped | CHMS SSO: no CHMS link (owner 2026-11-14); `dbo.GetUserDetailsbyTransferId` does not exist, the route was already broken |
+| D-A.8 | State-changing GET endpoints with secrets in URLs (list in section 4 item 8). | 0 | Build | Tested |  |
+| D-A.9 | No authorisation/ownership checks on any `DMS_*` API (IDOR); JWT only carries Name; no role guard on super-admin actions. | 0 | Build | Tested |  |
+| D-A.10 | Role model: 1 SuperAdmin / 2 Admin / 3 Donor, `RoleId 9 -> 2` remap, `HaveDMSOrgAccess`, `IsOptionCOrgEVDEnable`, per-org EMS/VMS/DMS acc... | 0 | Build | Tested |  |
+| D-A.11 | Dual identity: OptionC external auth plus local non-OptionC users; `UserAuthentication`, `IsNonOptionCUser`, `ValidatePublicUser`, `Valid... | 0 | Build | Tested |  |
 | D-A.12 | Share/invite link protocol (encrypted Sharedthrough/SharedBy/SharedOn/SharedEventId/SharedOrgId/IsDMSAccess) and referral tree (`SaveEven... | 4 | Build | Analyzed |  |
-| D-A.13 | Forgot/reset/change password flow (`UserPasswordUpdation` ActionIds 1/3, 24 h token, strength rule: min 8 chars with number, letter, spec... | 0 | Build | Analyzed |  |
-| D-A.14 | Organisation chooser/landing (`Check-Admin-Access`, `auto-login` redirects, SuperAdmin/Admin/Donor/VMS/EMS/eForms targets). | 0 | Build | Analyzed |  |
+| D-A.13 | Forgot/reset/change password flow (`UserPasswordUpdation` ActionIds 1/3, 24 h token, strength rule: min 8 chars with number, letter, spec... | 0 | Build | Tested |  |
+| D-A.14 | Organisation chooser/landing (`Check-Admin-Access`, `auto-login` redirects, SuperAdmin/Admin/Donor/VMS/EMS/eForms targets). | 0 | Build | Tested |  |
 | D-A.15 | Donor dashboard: funds given YTD/overall, commitment count, active event count, recent commitments, recent donations, group and event inv... | 7 | Build | Analyzed |  |
 | D-A.16 | Admin dashboard: upcoming events, top donors, donor counts, event counts, immediate event, exceed donations, donor retention, chart, fund... | 7 | Build | Analyzed |  |
-| D-A.17 | Super admin dashboard and organisation management (OptionC vs non-OptionC, EVD access dates and flags, MM registration at create, chat-de... | 7 | Deferred | Deferred | Super-admin organisation management: owner decision (Diocese/Platform) |
+| D-A.17 | Super admin dashboard and organisation management (OptionC vs non-OptionC, EVD access dates and flags, MM registration at create, chat-de... | 1 | Build | Analyzed | SuperAdmin creates organisations and their first Admin, as in the legacy (owner 2026-11-14) |
 | D-A.18 | Donor List (individual / group / OptionC group), filters, detail modal, delete, promote/demote admin, revert last import. | 1 | Build | Analyzed |  |
 | D-A.19 | Add Donor and donor profile (39 fields, physical/mailing address, photo, phone masks) incl. new-donor password mail. | 1 | Build | Analyzed |  |
 | D-A.20 | Import Donors wizard: 19-column .xlsx template, header validation, preview/edit/validate, 300-row batches, duplicate-email check, OptionC... | 1 | Build | Analyzed |  |
@@ -50,7 +50,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-A.44 | No server-side paging/sorting/search anywhere; all grids client-side over full result sets. | 1 | Merged | Analyzed | Server paging applied everywhere (rule 0.28) |
 | D-A.45 | Receipts, tax statements, PDF output: not found in this slice; need requirements from other sources. | 6 | Deferred | Deferred | Receipts and tax statements: not in legacy code, owner to specify |
 | D-A.46 | Exports are client-side only (print, Excel, Word via HTML); only server export is the donor import template download. | 6 | Merged | Analyzed | Server export built in the reports phase |
-| D-A.47 | Message catalogue: all user messages are hard-coded in page JS with typos ("Falied", "Stoped", "Anually"); the API returns only Success/F... | 0 | Merged | Analyzed | Message catalogue in each phase |
+| D-A.47 | Message catalogue: all user messages are hard-coded in page JS with typos ("Falied", "Stoped", "Anually"); the API returns only Success/F... | 0 | Merged | Merged | Message catalogue in each phase |
 | D-A.48 | Sample, scaffold and diagnostic actions to drop: `Testfordata`, `UpdatePaymentStatus` GET/PUT/DELETE stubs, demo repositories, `Exception... | - | Dropped | Dropped | Samples / scaffolds / diagnostics |
 | D-B.1 | Event list admin screen (`event-list`): status, start/end filter, 9-column client grid, links to `event-info`; API `GetEventListByAdmin` ... | 4 | Build | Analyzed |  |
 | D-B.2 | Upcoming events screen (`upcoming-events`): 5-column grid, API `get-upcoming-event-details` -> `Donor.GetUpComingEventDetails`; double-ca... | 4 | Build | Analyzed |  |
@@ -81,9 +81,9 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-B.27 | Group details report (`group-details-report`): family vs friends groups, active/inactive members; `Donor.GetGroupReport`. | 6 | Build | Analyzed |  |
 | D-B.28 | Client-side export (print, Excel HTML, Word HTML) shared by all reports; no server export, no PDF, no paging. | 6 | Build | Analyzed |  |
 | D-B.29 | Group screens (`group-add`, `group-list`, `org-view`, `organization-add`) and `MailSentForNewMembers` group invitation mail with encrypte... | 1 | Build | Analyzed |  |
-| D-B.30 | Shared infrastructure: Framework (ConversionHelper, DataValue, ResultArgs, EnumCommand, CommonVariable, MessageCatalog), SQLServerHandler... | 0 | Merged | Analyzed | Shared infrastructure: replaced by existing Catholic Connect shared projects |
-| D-B.31 | Authentication: login -> `ecosystem-auth` JWT (HS256, 1 h, name claim only), session keys, DMS/VMS/EMS access flags and role ids, DB-driv... | 0 | Build | Analyzed |  |
-| D-B.32 | Mail sending: `MailService.SendMail` SMTP (Office 365), `SendMailFlag`, HTML template with "URL" button replacement; callers survey share... | 0 | Merged | Analyzed | Mail: existing shared mail service, off |
+| D-B.30 | Shared infrastructure: Framework (ConversionHelper, DataValue, ResultArgs, EnumCommand, CommonVariable, MessageCatalog), SQLServerHandler... | 0 | Merged | Merged | Shared infrastructure: replaced by existing Catholic Connect shared projects |
+| D-B.31 | Authentication: login -> `ecosystem-auth` JWT (HS256, 1 h, name claim only), session keys, DMS/VMS/EMS access flags and role ids, DB-driv... | 0 | Build | Tested |  |
+| D-B.32 | Mail sending: `MailService.SendMail` SMTP (Office 365), `SendMailFlag`, HTML template with "URL" button replacement; callers survey share... | 0 | Merged | Merged | Mail: existing shared mail service, off |
 | D-B.33 | File upload folders: Donor/EventImages, EcoSystem/Survey/{org}, EcoSystem/DefaultSurvey, EMSCoverImage, NonOptionCOrganizationLogo; no va... | 3 | Merged | Analyzed | File folders: ApplicationFilePath per service |
 | D-B.34 | Payment gateway Matt Money (MM/ACH/Fuze): MMAccessToken and MMAutoPayment REST calls, local settings procs, public callback endpoints `ap... | 3 | Deferred | Deferred | MattMoney integration |
 | D-B.35 | Configuration keys (appsettings and ConfigurationSettings.json sections and key names), plaintext secrets in static-served wwwroot (value... | - | Merged | Analyzed | Config keys: not copied |

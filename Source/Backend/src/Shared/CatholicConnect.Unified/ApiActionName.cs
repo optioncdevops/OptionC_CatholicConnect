@@ -461,6 +461,35 @@ namespace CatholicConnect.Unified
         /// </summary>
         public static class Donor
         {
+            /// <summary>Signs a donor-app user in and issues the access token, or a token limited to choosing an organisation (AuthenticationController); anonymous.</summary>
+            public const string SignIn = nameof(SignIn);
+
+            /// <summary>Issues a new token for the organisation an Admin chooses (AuthenticationController).</summary>
+            public const string SelectOrganization = nameof(SelectOrganization);
+
+            /// <summary>Issues a new token for another role the signed-in user holds (AuthenticationController).</summary>
+            public const string SwitchRole = nameof(SwitchRole);
+
+            /// <summary>Returns the signed-in user, roles and menu (AuthenticationController).</summary>
+            public const string GetSession = nameof(GetSession);
+
+            /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
+            public const string ChangePassword = nameof(ChangePassword);
+
+            /// <summary>Starts the forgot-password flow for an e-mail; anonymous, always the same neutral answer (AuthenticationController).</summary>
+            public const string ForgotPassword = nameof(ForgotPassword);
+
+            /// <summary>Sets a new password with a reset-password token; anonymous (AuthenticationController).</summary>
+            public const string ResetPassword = nameof(ResetPassword);
+
+            /// <summary>Returns the organisations open for public sign-up; anonymous (RegistrationController).</summary>
+            public const string GetOrganizations = nameof(GetOrganizations);
+
+            /// <summary>Tells whether an e-mail is new, an existing account or already a member of an organisation; anonymous (RegistrationController).</summary>
+            public const string CheckEmail = nameof(CheckEmail);
+
+            /// <summary>Signs a donor up to an organisation, with the role Donor; anonymous (RegistrationController).</summary>
+            public const string SignUp = nameof(SignUp);
         }
     }
 }

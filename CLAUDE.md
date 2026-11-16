@@ -11,7 +11,7 @@ Doc/                 documents of the frontend and the backend (Doc/README.md is
 .claude/architecture/  knowledge base: the overall notes in `Platform/{backend,database,frontend}`, plus one folder per service ({S}/{backend,database,frontend}/SKILL.md)
 Source/Frontend/     one React app per API ({parish-acutis,event-acutis,diocese,parish,event,donor}/), each with src/app shared and src/modules features
 Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified,Common/{DPCommon,EDCommon}}}, tests
-Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL)
+Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL, optionccom_parish)   Optionccom_ed/ (Donor only, own numbering, optionccom_ed)
 ```
 
 ## Mandatory standards (read before writing code)

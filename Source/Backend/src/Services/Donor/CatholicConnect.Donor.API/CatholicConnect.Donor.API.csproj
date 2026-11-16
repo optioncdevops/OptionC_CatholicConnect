@@ -6,6 +6,7 @@
     <RootNamespace>CatholicConnect.Donor.API</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <UserSecretsId>898dd158-358c-458a-aa65-b37f70bd9ed0</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

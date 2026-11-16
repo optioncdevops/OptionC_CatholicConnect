@@ -1,8 +1,8 @@
 import type { AccountPhotoSource } from '@app/hooks/useAccountPhoto'
 import type { ApiService } from './apiRoutes'
 
-/** The API that issues the sign-in token of this app, or null while it issues none (only the prototype can sign in). */
-const authApi: ApiService | null = null
+/** The API that issues the sign-in token of this app: the Donor API (`Authentication/SignIn`, Donor phase 0). */
+const authApi: ApiService | null = 'donor'
 
 /** The route of the signed-in user's own profile page, or null when the app has none (the account menu then has no Profile entry). */
 const profilePath: string | null = null
@@ -14,12 +14,14 @@ const accountPhoto: AccountPhotoSource | null = null
 export const appConfig = {
   appName: 'Catholic Connect',
   /** The page title of the one module of this app (the Donor API). */
-  moduleTitle: 'Donors',
+  moduleTitle: 'Donor',
   pageSizes: [10, 25, 50, 100],
   defaultPageSize: 10,
   maxFileSizeMb: 10,
   allowedFileExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'csv'],
   searchDebounceMs: 350,
+  /** Footer links of the sign-in page (Privacy, Terms, Accessibility, Help). Fill in for production; the footer shows only when there are links. */
+  supportLinks: [] as readonly { label: string; href: string }[],
   authApi,
   profilePath,
   accountPhoto,

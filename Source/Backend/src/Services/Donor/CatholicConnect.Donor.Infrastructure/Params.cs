@@ -26,8 +26,8 @@ namespace CatholicConnect.Donor.Infrastructure
     public static class Params
     {
         /// <summary>
-        /// Parameters shared by every controller of the Donor microservice: the action selector and the server-side list parameters
-        /// (the fields of PagedQueryDTO).
+        /// Parameters shared by every controller of the Donor microservice: the action selector, the server-side list parameters
+        /// (the fields of PagedQueryDTO), and the e-mail, password and organisation that the Authentication and Registration procedures both take.
         /// </summary>
         public static class Common
         {
@@ -48,6 +48,58 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>1 for a descending sort, 0 for ascending (PagedQueryDTO.SortDescending).</summary>
             public const string SortDescending = "@SortDescending";
+
+            /// <summary>The e-mail address of an account (varchar(50)).</summary>
+            public const string Email = "@Email";
+
+            /// <summary>The password typed by the user (nvarchar(50)); encrypted and compared in SQL Server, never stored as given.</summary>
+            public const string Password = "@Password";
+
+            /// <summary>The organisation (dbo.Organizations.OrganizationId).</summary>
+            public const string OrgId = "@OrgId";
+        }
+
+        /// <summary>
+        /// Parameters of the AuthenticationController procedures (Donor.usp_Authentication_GetUser, _GetAccess, _ChangePassword and
+        /// Donor.usp_PasswordReset_Manage) that no other controller uses.
+        /// </summary>
+        public static class Authentication
+        {
+            /// <summary>The account (dbo.UserDetails.UserId).</summary>
+            public const string UserId = "@UserId";
+
+            /// <summary>The role: 1 SuperAdmin, 2 Admin, 3 Donor.</summary>
+            public const string RoleId = "@RoleId";
+
+            /// <summary>The current password of a password change.</summary>
+            public const string CurrentPassword = "@CurrentPassword";
+
+            /// <summary>The new password of a password change or reset.</summary>
+            public const string NewPassword = "@NewPassword";
+
+            /// <summary>The SHA-256 of a reset token as lower-case hexadecimal (char(64)).</summary>
+            public const string TokenHash = "@TokenHash";
+
+            /// <summary>Minutes a reset token stays valid (PasswordResetLimits.ExpiryMinutes).</summary>
+            public const string ExpiryMinutes = "@ExpiryMinutes";
+
+            /// <summary>The most reset requests in the window (PasswordResetLimits.MaxRequests).</summary>
+            public const string MaxRequests = "@MaxRequests";
+
+            /// <summary>The window of the reset rate limit in minutes (PasswordResetLimits.WindowMinutes).</summary>
+            public const string WindowMinutes = "@WindowMinutes";
+        }
+
+        /// <summary>
+        /// Parameters of the RegistrationController procedure (Donor.usp_Registration_Manage) that no other controller uses.
+        /// </summary>
+        public static class Registration
+        {
+            /// <summary>The first name of a new account (varchar(50)).</summary>
+            public const string FirstName = "@FirstName";
+
+            /// <summary>The last name of a new account (varchar(50)).</summary>
+            public const string LastName = "@LastName";
         }
 
         /// <summary>

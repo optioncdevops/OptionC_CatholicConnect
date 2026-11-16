@@ -28,6 +28,11 @@ namespace CatholicConnect.Unified.Models
         public int ParishId { get; set; }
 
         /// <summary>
+        /// Gets or sets the identifier of the organisation the user works in; 0 when the token carries no organisation (a token of another portal, or a Donor SuperAdmin).
+        /// </summary>
+        public int OrganizationId { get; set; }
+
+        /// <summary>
         /// Gets or sets the identifier of the role the user signed in with; 0 when the request carries no valid token.
         /// </summary>
         public int RoleId { get; set; }
@@ -57,6 +62,7 @@ namespace CatholicConnect.Unified.Models
                 UserId = userId,
                 DioceseId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.DioceseId)?.Value),
                 ParishId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.ParishId)?.Value),
+                OrganizationId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.OrganizationId)?.Value),
                 RoleId = roleId,
                 UserDetails =
                 [

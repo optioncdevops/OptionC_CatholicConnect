@@ -51,6 +51,7 @@ npm run check    # typecheck + lint + tests + build, zero warnings
 
 - No screen is specified for this service yet.
 - The shared `src/app` code is copied into every app: a change to it must be made in all of them (rule F-15).
+- Shared change of 2026-11-14 (Donor phase 0): the session user may carry `organizationId` / `organizationName` (`types/session.ts`, `authService.toLoginResult` and its test, identical to `parish`), and this app's own `AppLayout` shows the organisation name first in the account menu (the same one-line change as the other apps; see `Platform/frontend/SKILL.md`, Auth).
 - Every message shown comes from the API (rule F-11): when a service exists it returns `ApiResult` (`data`, `statusCode`, `statusMessage`) and the page calls `notify.result(pageTitle, result)` / `notify.failure(pageTitle, error)`.
 
 ## 6. Keep this note current

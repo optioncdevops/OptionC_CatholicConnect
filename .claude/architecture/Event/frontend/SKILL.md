@@ -52,6 +52,7 @@ npm run check    # typecheck + lint + tests + build, zero warnings
 - The screens come with the phases of `.claude/phases/Event/PHASES.md`; the checklist is `Doc/Migration/Event/MAPPING.md`. The browser click-through of sign-in, role switch and the Coming Soon pages is for the owner (`.claude/phases/Event/phase-0-foundation/TEST.md`, `Not Run`).
 - The shared `src/app` code of this app is older than the one of `parish` and `diocese` (audit of 2026-11-13, `Platform/frontend/SKILL.md`): the forgot-password and auto-login pieces the Parish app has are not in this app.
 - The shared `src/app` code is copied into every app: a change to it must be made in all of them (rule F-15).
+- Shared change of 2026-11-14 (Donor phase 0): the session user may carry `organizationId` / `organizationName` (`types/session.ts`, `authService.toLoginResult` and its test, identical to `parish`), and this app's own `AppLayout` shows the organisation name first in the account menu (the same one-line change as the other apps; see `Platform/frontend/SKILL.md`, Auth).
 - Every message shown comes from the API (rule F-11): when a service exists it returns `ApiResult` (`data`, `statusCode`, `statusMessage`) and the page calls `notify.result(pageTitle, result)` / `notify.failure(pageTitle, error)`.
 
 ## 6. Keep this note current
