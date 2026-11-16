@@ -14,7 +14,7 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 | App folder | `Source/Frontend/parish` (one of the six API apps: the shared app code plus this API's own modules; **the reference app for the shared code**, F-15) |
 | Package | `catholic-connect-parish-web` |
 | Dev server | `http://localhost:5184` (`npm run dev`, strict port) |
-| API | `Parish` through the gateway: `API_PREFIX.parish = 'parish'` in `src/app/config/apiRoutes.ts` (the only key this app has); `.env.development` has `VITE_DATA_SOURCE=api` and `VITE_API_BASE_URL=https://localhost:5080` (the gateway) |
+| API | `Parish` through the gateway: `API_PREFIX.parish = 'parish'` in `src/app/config/apiRoutes.ts` (the only key this app has); the env files set only `VITE_API_BASE_URL` (`VITE_DATA_SOURCE` is left out: the shared default is `api`): `.env.development` `https://localhost:5080` (the gateway), `.env.staging`, `.env.pilot` (`npm run dev:pilot`, `npm run build:pilot`) and `.env.live` with placeholder hosts |
 | Sign-in | `appConfig.authApi = 'parish'` (`src/app/config/app.config.ts`): the shared `authService` calls `Authentication/SignIn` and `SwitchRole` of the Parish API; `moduleTitle` is `Parish` |
 | Backend | `Source/Backend/src/Services/Parish` |
 
