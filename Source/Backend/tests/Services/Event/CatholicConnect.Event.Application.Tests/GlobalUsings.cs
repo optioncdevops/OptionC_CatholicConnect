@@ -120,3 +120,6 @@ global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.Services;
 
 global using Xunit;
+global using CatholicConnect.Event.Application.Services.Dashboard;
+global using CatholicConnect.Event.Infrastructure.Interfaces.Dashboard;
+global using CatholicConnect.Event.Infrastructure.Models.Output.Dashboard;

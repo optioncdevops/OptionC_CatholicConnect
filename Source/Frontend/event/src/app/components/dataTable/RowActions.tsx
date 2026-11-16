@@ -1,27 +1,43 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { MoreHorizontal } from 'lucide-react'
 import { IconButton } from '@app/components/ui/IconButton'
-import { MenuDropdown, type MenuItemDef } from '@app/components/ui/MenuDropdown'
+import type { MenuItemDef } from '@app/components/ui/MenuDropdown'
+
+/** The text of an id part for an action key: letters and digits only, first letter capital (`view` -> `View`). */
+const idPart = (key: string): string => {
+  const clean = key.replace(/[^A-Za-z0-9]/g, '')
+  return clean.charAt(0).toUpperCase() + clean.slice(1)
+}
 
 /**
- * A trailing "..." column whose menu is built per row. Excluded from the column menu and the CSV. When the table has an `id`
- * (`tblUsers`) the trigger is `{id}Row{rowId}Actions` and the open menu `{id}Row{rowId}Menu`; the items carry the ids of their definitions.
+ * The "Actions" column: one icon button per action of the row (built per row), shown as the first column of the table (the table moves it
+ * there). An action without an icon shows the "more" icon; a `danger` action is red; a disabled action is dimmed. Excluded from the column
+ * menu and the CSV. When the table has an `id` (`tblEvents`) each button is `ibtn{Action}{Table}{rowId}` (`ibtnEditEvents12`).
  */
 export function actionsColumn<T>(items: (row: T) => MenuItemDef[]): ColumnDef<T> {
   return {
     id: 'actions',
-    header: () => <span className="sr-only">Actions</span>,
+    header: 'Actions',
     enableSorting: false,
     enableHiding: false,
-    meta: { align: 'right', system: true },
+    meta: { align: 'left', system: true },
     cell: ({ row, table }) => {
-      const rowId = table.options.meta?.tableId ? `${table.options.meta.tableId}Row${row.id}` : undefined
+      const tableName = table.options.meta?.tableId?.replace(/^tbl/, '')
       return (
-        <MenuDropdown
-          id={rowId ? `${rowId}Menu` : undefined}
-          items={items(row.original)}
-          render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label="Row Actions" size="sm" icon={<MoreHorizontal className="size-4" />} {...props} />}
-        />
+        <div className="flex items-center gap-1">
+          {items(row.original).map((item) => (
+            <IconButton
+              key={item.key}
+              id={tableName ? `ibtn${idPart(item.key)}${tableName}${row.id}` : undefined}
+              label={item.label}
+              size="sm"
+              tone={item.tone === 'danger' ? 'danger' : 'primary'}
+              icon={item.icon ?? <MoreHorizontal className="size-4" />}
+              disabled={item.disabled}
+              onClick={item.onSelect}
+            />
+          ))}
+        </div>
       )
     },
   }

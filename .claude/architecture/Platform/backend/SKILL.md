@@ -194,7 +194,7 @@ Development connection strings use Windows authentication on `localhost`; Pilot,
 
 ## 3. Endpoints
 
-The Diocese (200 endpoints), ParishAcutis (55), Parish (540) and Event (170) services have endpoints (see each service note, section 4). EventAcutis and Donor remain empty skeletons, with empty feature constants and no endpoints.
+The Diocese (200 endpoints), ParishAcutis (55), Parish (540) and Event (171) services have endpoints (see each service note, section 4). EventAcutis and Donor remain empty skeletons, with empty feature constants and no endpoints.
 
 ### 3.1 Service index (keep in step with the service notes)
 

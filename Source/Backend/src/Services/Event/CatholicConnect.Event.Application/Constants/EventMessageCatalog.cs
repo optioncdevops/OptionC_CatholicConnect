@@ -1344,6 +1344,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The attendee list failed with an exception.</summary>
         public const string GetAttendeesFailed = "Error while reading the attendees of event {EventId} for user {UserId}";
 
+        /// <summary>The dashboard read failed with an exception.</summary>
+        public const string GetDashboardFailed = "Error while reading the dashboard for user {UserId}";
+
         /// <summary>The attendee detail failed with an exception.</summary>
         public const string GetAttendeeByIdFailed = "Error while reading attendee {Id} of event {EventId}";
 

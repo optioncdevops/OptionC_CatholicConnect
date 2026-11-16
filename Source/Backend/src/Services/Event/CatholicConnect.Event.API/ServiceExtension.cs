@@ -41,6 +41,7 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IBadgeRepository, BadgeRepository>();
             services.AddScoped<IBudgetRepository, BudgetRepository>();
             services.AddScoped<IChecklistRepository, ChecklistRepository>();
+            services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IContactRepository, ContactRepository>();
             services.AddScoped<ILiveStreamRepository, LiveStreamRepository>();
             services.AddScoped<ISurveyRepository, SurveyRepository>();
@@ -71,6 +72,7 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IBadgeService, BadgeService>();
             services.AddScoped<IBudgetService, BudgetService>();
             services.AddScoped<IChecklistService, ChecklistService>();
+            services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<ILiveStreamService, LiveStreamService>();
             services.AddScoped<ISurveyService, SurveyService>();
