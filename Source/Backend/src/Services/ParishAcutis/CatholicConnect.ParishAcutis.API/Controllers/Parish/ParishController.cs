@@ -11,7 +11,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Parish
     [FeatureAccess(ParishAcutisFeature.Parish)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.ParishAcutis)]
     [SwaggerTag(ParishAcutisSwaggerOperationDocs.Parish.ControllerDescription)]
-    public class ParishController(IParishService service): BaseController
+    public class ParishController(IParishService service, ILoginTransferService loginTransferService): BaseController
     {
         #region GET Methods
 
@@ -171,6 +171,32 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Parish
             return ApiResultArgs(await service.AddParishAsync(input), APIHttpType.HttpPost);
         }
 
+        /// <summary>
+        /// Creates the one-time transfer that signs the Acutis administrator in as the administrator of a parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Sign In action of the parish grid.
+        /// Request Flow: Client API POST -> ParishController.CreateLoginTransfer() -> ILoginTransferService.CreateTransferAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on the feature (a Read Only role is refused).
+        /// Business Logic: None at the controller level; delegates to the service layer. The creator is the signed-in user, never a value of the request.
+        /// Service Interaction: Calls ILoginTransferService.CreateTransferAsync().
+        /// Response Details: Standard ResultArgs holding a LoginTransferCreatedResult (transferId, portalUrl) with status 200, or 401, 403, 404, 409, 500.
+        /// </remarks>
+        /// <param name="id">The parish identifier.</param>
+        /// <returns>The transfer.</returns>
+        /// <response code="200">The transfer was created; open portalUrl with ?transferId= and transferId within two minutes.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="404">No such parish.</response>
+        /// <response code="409">The parish has no administrator account, or the administrator cannot sign in.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.ParishAcutis.CreateLoginTransfer)]
+        [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.Parish.CreateLoginTransferSummary, Description = ParishAcutisSwaggerOperationDocs.Parish.CreateLoginTransferDescription)]
+        public async Task<IActionResult> CreateLoginTransfer([FromQuery] int id)
+        {
+            return ApiResultArgs(await loginTransferService.CreateTransferAsync(LoginTransferPortal.Parish, id), APIHttpType.HttpPost);
+        }
+
         #endregion POST Methods
 
         #region PUT Methods
@@ -223,7 +249,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.Parish
         /// <response code="200">Deleted.</response>
         /// <response code="403">No Read/Write right on the feature.</response>
         /// <response code="404">No such parish.</response>
-        /// <response code="409">The parish still has mission parishes, a pastor or clergy, or other users.</response>
+        /// <response code="409">The parish still has mission parishes, a pastor or clergy, other users, or families or members.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpDelete]
         [ActionName(ApiActionName.ParishAcutis.DeleteParish)]

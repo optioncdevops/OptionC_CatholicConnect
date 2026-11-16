@@ -21,6 +21,12 @@ export interface DioceseSummary {
 }
 
 /** One diocese with the fields the form edits and the administrator account (`Diocese/GetDiocese`); the admin fields are null when it has none. */
+/** The answer of `Diocese/CreateLoginTransfer`: the single-use transfer id and the address of the Diocese portal that exchanges it for a session. */
+export interface LoginTransfer {
+  transferId: string
+  portalUrl: string
+}
+
 export interface Diocese {
   id: number
   code: string

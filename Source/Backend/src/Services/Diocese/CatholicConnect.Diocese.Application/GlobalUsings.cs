@@ -21,4 +21,5 @@ global using CatholicConnect.Diocese.Infrastructure.Models.Output.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.Parish;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.Vicariate;
 global using CatholicConnect.Unified;
+global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Models;

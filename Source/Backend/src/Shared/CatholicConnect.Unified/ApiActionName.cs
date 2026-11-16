@@ -18,8 +18,26 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the signed-in user, the roles and the menu (AuthenticationController).</summary>
             public const string GetSession = nameof(GetSession);
 
+            /// <summary>Returns the profile of the signed-in user (AuthenticationController).</summary>
+            public const string GetProfile = nameof(GetProfile);
+
+            /// <summary>Returns the photo of the signed-in user as a file (AuthenticationController).</summary>
+            public const string GetMyPhoto = nameof(GetMyPhoto);
+
             /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
             public const string ChangePassword = nameof(ChangePassword);
+
+            /// <summary>Starts the forgot-password flow for an e-mail; anonymous, always the same neutral answer (AuthenticationController).</summary>
+            public const string ForgotPassword = nameof(ForgotPassword);
+
+            /// <summary>Checks that a reset-password link is still valid; anonymous (AuthenticationController).</summary>
+            public const string ValidateResetToken = nameof(ValidateResetToken);
+
+            /// <summary>Sets a new password with a reset-password token; anonymous (AuthenticationController).</summary>
+            public const string ResetPassword = nameof(ResetPassword);
+
+            /// <summary>Creates the one-time transfer that signs an Acutis administrator in as the administrator of a diocese or a parish (DioceseController, ParishController).</summary>
+            public const string CreateLoginTransfer = nameof(CreateLoginTransfer);
 
             /// <summary>Returns a page of Acutis users (UserController).</summary>
             public const string GetUsers = nameof(GetUsers);
@@ -117,6 +135,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one page of the dioceses for the diocese selector of the User Rights screen (UserRightController).</summary>
             public const string GetRightDioceses = nameof(GetRightDioceses);
 
+            /// <summary>Returns one page of the parishes for the parish selector of the User Rights screen (UserRightController).</summary>
+            public const string GetRightParishes = nameof(GetRightParishes);
+
             /// <summary>Returns the feature tree of a portal with the access of one role (UserRightController).</summary>
             public const string GetRights = nameof(GetRights);
 
@@ -134,6 +155,12 @@ namespace CatholicConnect.Unified
             public const string UpdateReading = nameof(UpdateReading);
             /// <summary>Deletes a liturgy reading (LiturgyReadingController).</summary>
             public const string DeleteReading = nameof(DeleteReading);
+            /// <summary>Returns the Excel template of the liturgy reading import (LiturgyReadingController).</summary>
+            public const string GetTemplate = nameof(GetTemplate);
+            /// <summary>Checks an uploaded Excel workbook of liturgy readings without saving it (LiturgyReadingController).</summary>
+            public const string ImportValidate = nameof(ImportValidate);
+            /// <summary>Saves the readings of an uploaded Excel workbook, all or none (LiturgyReadingController).</summary>
+            public const string ImportCommit = nameof(ImportCommit);
         }
 
         /// <summary>
@@ -159,6 +186,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
             public const string ChangePassword = nameof(ChangePassword);
+
+            /// <summary>Signs in with the one-time transfer made by an Acutis administrator (AuthenticationController); anonymous.</summary>
+            public const string ConsumeLoginTransfer = nameof(ConsumeLoginTransfer);
 
             /// <summary>Returns the signed-in user's diocese (DioceseController).</summary>
             public const string GetDiocese = nameof(GetDiocese);
@@ -267,6 +297,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
             public const string ChangePassword = nameof(ChangePassword);
+
+            /// <summary>Signs in with the one-time transfer made by an Acutis administrator (AuthenticationController); anonymous.</summary>
+            public const string ConsumeLoginTransfer = nameof(ConsumeLoginTransfer);
 
             /// <summary>Returns the roles the signed-in user's parish can grant rights to (UserRightController).</summary>
             public const string GetRightRoles = nameof(GetRightRoles);

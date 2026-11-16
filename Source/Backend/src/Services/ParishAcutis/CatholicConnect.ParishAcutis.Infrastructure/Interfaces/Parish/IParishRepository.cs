@@ -138,7 +138,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Parish
         /// Purpose: The delete action of the list.
         /// Request Flow: IParishService.DeleteParishAsync() -> IParishRepository.DeleteParishAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Passes UserContextData.UserId as UpdatedBy; the procedure refuses while mission parishes, a pastor or clergy, or other accounts exist.
+        /// Business Logic: Passes UserContextData.UserId as UpdatedBy; the procedure refuses while mission parishes, a pastor or clergy, other accounts, or families or members exist.
         /// Repository Interaction: Runs StoredProcedure.ParishManage with ActionId DefaultNumber.Three (delete) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: a ParishSaveStatus and the logo file to remove.
         /// </remarks>

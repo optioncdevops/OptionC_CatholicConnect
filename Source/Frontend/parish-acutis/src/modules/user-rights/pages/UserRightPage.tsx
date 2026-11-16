@@ -16,22 +16,23 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
-import { useRightDioceses, useRightRoles, useRights, useSaveRights } from '../hooks/useUserRights'
+import { useRightDioceses, useRightParishes, useRightRoles, useRights, useSaveRights } from '../hooks/useUserRights'
 import type { UserRightFormValues, UserRightRow } from '../types/UserRight.types'
 import {
   USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, USER_RIGHT_PORTAL_OPTIONS, accessGroupId, accessGroupName, accessOptions, accessText, applyAccess, canLoadRoles, commitChanges, dioceseListHint,
-  dioceseOptions, discardChanges, emptyUserRights, hasLockedRow, isDiocesePortal, textToAccess, toDioceseQuery, toRightsQuery, toRolesQuery, toRows, toSaveInput,
+  dioceseOptions, discardChanges, emptyUserRights, hasLockedRow, isDiocesePortal, isParishPortal, parishListHint, parishOptions, textToAccess, toDioceseQuery, toParishQuery, toRightsQuery,
+  toRolesQuery, toRows, toSaveInput,
 } from '../utils/userRightUtils'
 import { USER_RIGHT_LIMITS, userRightSchema } from '../validators/UserRight.validator'
 
 const PAGE_TITLE = 'User Rights'
 
 /**
- * User Rights (legacy `/user-rights`): choose the portal (Acutis or Diocese), the diocese (Diocese portal only, a searchable select bound to the
- * server) and the role, then set Read/Write, Read Only or Deny for every page of the portal menu. Choosing a value on a group row sets it on
+ * User Rights (legacy `/user-rights`): choose the portal (Acutis, Diocese or Parish), the diocese (Diocese portal) or the parish (Parish portal), each a
+ * searchable select bound to the server, and the role, then set Read/Write, Read Only or Deny for every page of the portal menu. Choosing a value on a group row sets it on
  * the pages under it (a UI helper only). A save sends the changed pages in one transaction and the grid is read again afterwards. The User
- * Rights row of the signed-in user's own role and of the Acutis Admin role cannot be lowered (the API refuses it too). The Parish portal is
- * not offered: the Parish service has no rights table yet.
+ * Rights row of the signed-in user's own role and of the Acutis Admin role (Acutis portal), and of the Admin role (Parish portal), cannot be
+ * lowered (the API refuses it too).
  */
 export default function UserRightPage() {
   //#region Hooks
@@ -43,29 +44,37 @@ export default function UserRightPage() {
   //#region States
   const [dioceseSearch, setDioceseSearch] = useState('')
   const [selectedDiocese, setSelectedDiocese] = useState<Option | null>(null)
+  const [parishSearch, setParishSearch] = useState('')
+  const [selectedParish, setSelectedParish] = useState<Option | null>(null)
   const [formError, setFormError] = useState<string>()
   //#endregion
 
   //#region Form
   const schema = useMemo(() => userRightSchema(), [])
   const { control, handleSubmit, getValues, setValue } = useForm<UserRightFormValues>({ resolver: zodResolver(schema), defaultValues: emptyUserRights() })
-  const [portalId, dioceseId, roleId, rights] = useWatch({ control, name: ['portalId', 'dioceseId', 'roleId', 'rights'] })
+  const [portalId, dioceseId, parishId, roleId, rights] = useWatch({ control, name: ['portalId', 'dioceseId', 'parishId', 'roleId', 'rights'] })
   //#endregion
 
   //#region Functions
   const dioceseMode = isDiocesePortal(portalId)
   const debouncedSearch = useDebounce(dioceseSearch, appConfig.searchDebounceMs)
   const dioceses = useRightDioceses(toDioceseQuery(debouncedSearch, USER_RIGHT_LIMITS.dioceseSearch), dioceseMode)
-  const rolesEnabled = canLoadRoles(portalId, dioceseId)
-  const roles = useRightRoles(toRolesQuery(portalId, dioceseId), rolesEnabled)
+  const parishMode = isParishPortal(portalId)
+  const debouncedParishSearch = useDebounce(parishSearch, appConfig.searchDebounceMs)
+  const parishes = useRightParishes(toParishQuery(debouncedParishSearch, USER_RIGHT_LIMITS.parishSearch), parishMode)
+  const rolesEnabled = canLoadRoles(portalId, dioceseId, parishId)
+  const roles = useRightRoles(toRolesQuery(portalId, dioceseId, parishId), rolesEnabled)
   const rolesReady = rolesEnabled && roles.data !== undefined && !roles.isPlaceholderData
   const roleIsStale = rolesReady && !(roles.data ?? []).some((role) => idToText(role.id) === roleId)
-  const tree = useRights(toRightsQuery(portalId, dioceseId, roleId), rolesReady && roleId !== '' && !roleIsStale)
+  const tree = useRights(toRightsQuery(portalId, dioceseId, parishId, roleId), rolesReady && roleId !== '' && !roleIsStale)
   const dioceseItems = dioceses.data?.items
   const dioceseChoices = useMemo(() => dioceseOptions(dioceseItems ?? [], selectedDiocese), [dioceseItems, selectedDiocese])
+  const parishItems = parishes.data?.items
+  const parishChoices = useMemo(() => parishOptions(parishItems ?? [], selectedParish), [parishItems, selectedParish])
   const roleChoices = useMemo<Option[]>(() => (roles.data ?? []).map((role) => ({ value: idToText(role.id), label: role.name })), [roles.data])
   const clearRole = useCallback(() => { setValue('roleId', '') }, [setValue])
   const dioceseHint = dioceseListHint(dioceseItems?.length ?? 0, dioceses.data?.totalCount ?? 0)
+  const parishHint = parishListHint(parishItems?.length ?? 0, parishes.data?.totalCount ?? 0)
   const isEmpty = rights.length === 0
   const canSave = access.canWrite && !isEmpty
   //#endregion
@@ -84,9 +93,12 @@ export default function UserRightPage() {
   const selectPortal = (value: string | null) => {
     setValue('portalId', value ?? getValues('portalId'))
     setValue('dioceseId', '')
+    setValue('parishId', '')
     setValue('roleId', '')
     setSelectedDiocese(null)
+    setSelectedParish(null)
     setDioceseSearch('')
+    setParishSearch('')
     setFormError(undefined)
   }
 
@@ -94,6 +106,13 @@ export default function UserRightPage() {
     setValue('dioceseId', value ?? '')
     if (value === null) setValue('roleId', '')
     setSelectedDiocese(dioceseChoices.find((option) => option.value === value) ?? null)
+    setFormError(undefined)
+  }
+
+  const selectParish = (value: string | null) => {
+    setValue('parishId', value ?? '')
+    if (value === null) setValue('roleId', '')
+    setSelectedParish(parishChoices.find((option) => option.value === value) ?? null)
     setFormError(undefined)
   }
 
@@ -160,7 +179,7 @@ export default function UserRightPage() {
   //#endregion
 
   //#region Render
-  const treeError = tree.error ?? roles.error ?? dioceses.error
+  const treeError = tree.error ?? roles.error ?? dioceses.error ?? parishes.error
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
@@ -182,6 +201,20 @@ export default function UserRightPage() {
               footer={dioceseHint ? <Text size="xs" tone="muted">{dioceseHint}</Text> : undefined}
             />
           </Show>
+          <Show when={parishMode}>
+            <Select
+              id="ddlParish"
+              label="Parish"
+              required
+              placeholder="Select parish"
+              options={parishChoices}
+              value={parishId}
+              loading={parishes.isFetching}
+              onSearch={setParishSearch}
+              onChange={selectParish}
+              footer={parishHint ? <Text size="xs" tone="muted">{parishHint}</Text> : undefined}
+            />
+          </Show>
           <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} disabled={!rolesEnabled} loading={roles.isFetching} onChange={selectRole} />
         </Grid>
         <Show when={treeError}>
@@ -200,7 +233,7 @@ export default function UserRightPage() {
           emptyDescription="Choose a portal and a role to see its access rights."
         />
         <Show when={hasLockedRow(rights)}>
-          <Text id="txtLockedNote" size="xs" tone="muted">Your own role and the Acutis Admin role must keep Read/Write access to User Rights, so that row cannot be changed.</Text>
+          <Text id="txtLockedNote" size="xs" tone="muted">A role that must keep Read/Write access to User Rights (your own role, or the Admin role) cannot be lowered, so that row cannot be changed.</Text>
         </Show>
         <FormActions>
           <Button startIcon={<Icon as={X} />} id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || save.isPending}>Cancel</Button>

@@ -4,9 +4,10 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
-import { useParishUsers } from '../hooks/useParishes'
+import { loadAllParishUsers, useParishUsers } from '../hooks/useParishes'
 import type { ParishUser } from '../types/Parish.types'
 import { parishIdFromState } from '../utils/parishUtils'
 
@@ -84,6 +85,7 @@ export default function ParishUsersPage() {
         emptyTitle="No Users Found"
         emptyDescription="Try a different search."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        exportAll={{ load: () => loadAllParishUsers(id ?? 0, query), onError: (e) => { notify.failure(PAGE_TITLE, e) } }}
       />
     </Stack>
   )

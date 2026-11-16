@@ -21,8 +21,10 @@ global using OpenXml = DocumentFormat.OpenXml.Spreadsheet;
 
 global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Excel;
+global using CatholicConnect.Unified.LoginTransfer;
 global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
+global using CatholicConnect.Unified.PasswordReset;
 global using CatholicConnect.Unified.Services;
 
 global using Xunit;

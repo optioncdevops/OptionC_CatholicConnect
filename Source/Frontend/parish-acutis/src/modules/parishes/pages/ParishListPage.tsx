@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
+import { LogIn, Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -10,9 +10,11 @@ import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
+import { openInNewTab } from '@app/utilities/openInNewTab'
 import { toPositiveInt } from '@app/utilities/valueConvert'
-import { useDeleteParish, useParishList, useParishOptions } from '../hooks/useParishes'
+import { loadAllParishes, useCreateParishLoginTransfer, useDeleteParish, useParishList, useParishOptions } from '../hooks/useParishes'
 import type { ParishListQuery, ParishSummary } from '../types/Parish.types'
+import { toAutoLoginUrl } from '../utils/parishUtils'
 
 const PAGE_TITLE = 'Parish Details'
 
@@ -26,6 +28,7 @@ export default function ParishListPage() {
   const navigate = useNavigate()
   const access = useFeatureAccess('/parish-details')
   const remove = useDeleteParish()
+  const signIn = useCreateParishLoginTransfer()
   const options = useParishOptions()
   //#endregion
 
@@ -50,6 +53,15 @@ export default function ParishListPage() {
     setDioceseId(value)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
+
+  /** Sign in as the administrator of the parish: the API makes a single-use transfer and the Parish portal opens in a new tab (no toast: the tab is the feedback). */
+  const createTransfer = signIn.mutate
+  const handleSignIn = useCallback((id: number) => {
+    createTransfer(id, {
+      onSuccess: (result) => { openInNewTab(toAutoLoginUrl(result.data)) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e) },
+    })
+  }, [createTransfer])
 
   const handleConfirmDelete = () => {
     if (deleteId === null) return
@@ -80,10 +92,13 @@ export default function ParishListPage() {
       { key: 'edit', id: access.canWrite ? 'menuItemEditParish' : 'menuItemViewParish', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-parish-details', { state: { id: parish.id } }) } },
       { key: 'users', id: 'menuItemParishUsers', label: 'Users', icon: <Icon as={Users} />, onSelect: () => { void navigate('/parish-users', { state: { id: parish.id } }) } },
       ...(access.canWrite
+        ? [{ key: 'signIn', id: 'menuItemSignInParish', label: 'Sign In', icon: <Icon as={LogIn} />, onSelect: () => { handleSignIn(parish.id) } }]
+        : []),
+      ...(access.canWrite
         ? [{ key: 'delete', id: 'menuItemDeleteParish', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: parish.inUse, onSelect: () => { setDeleteId(parish.id) } }]
         : []),
     ]),
-  ], [navigate, access.canWrite])
+  ], [navigate, access.canWrite, handleSignIn])
   //#endregion
 
   //#region Render
@@ -119,6 +134,7 @@ export default function ParishListPage() {
           />
         }
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        exportAll={{ load: () => loadAllParishes(query), onError: (e) => { notify.failure(PAGE_TITLE, e) } }}
       />
       <ConfirmDialog
         id="dlgDeleteParish"

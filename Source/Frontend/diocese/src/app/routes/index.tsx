@@ -4,6 +4,7 @@ import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
 import { forgotPasswordRoute, loginRoute } from '@modules/authentication/routes'
+import { autoLoginRoutes } from '@modules/auto-login'
 import { showcaseRoutes } from '@modules/components-showcase/routes'
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { dioceseRoutes } from '@modules/diocese/routes'
@@ -17,6 +18,7 @@ import { vicariateRoutes } from '@modules/vicariates/routes'
 export const router = createBrowserRouter([
   { ...loginRoute, HydrateFallback: PageSpinner },
   { ...forgotPasswordRoute, HydrateFallback: PageSpinner },
+  ...autoLoginRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   {
     element: <RequireAuth />,
     HydrateFallback: PageSpinner,

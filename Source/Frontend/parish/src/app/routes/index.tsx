@@ -9,6 +9,7 @@ import { archivedMemberRoutes } from '@modules/archived-members'
 import { auditReportRoutes } from '@modules/audit-report'
 import { forgotPasswordRoute, loginRoute } from '@modules/authentication/routes'
 import { announcementRoutes } from '@modules/announcements'
+import { autoLoginRoutes } from '@modules/auto-login'
 import { baptismRoutes } from '@modules/baptism'
 import { baseCommunityRoutes } from '@modules/base-communities'
 import { churchProfileRoutes } from '@modules/church-profile'
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
   { ...loginRoute, HydrateFallback: PageSpinner },
   { ...forgotPasswordRoute, HydrateFallback: PageSpinner },
   { ...publicRegistrationRoute, HydrateFallback: PageSpinner },
+  ...autoLoginRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   {
     element: <RequireAuth />,
     HydrateFallback: PageSpinner,

@@ -4,9 +4,9 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Authentication
     /// Business-logic implementation of IAuthenticationService for the ParishAcutis microservice.
     /// Service Responsibility:
     /// - Acts on the password check made in SQL Server (the password is encrypted and compared in the database), issues tokens through
-    ///   IJwtTokenGenerator, checks rights on the server and owns every ResultArgs.
+    ///   IJwtTokenGenerator, checks rights on the server, reads the own photo of the signed-in user through IFileHandlerService and owns every ResultArgs.
     /// </summary>
-    public class AuthenticationService(IAuthenticationRepository repository, IJwtTokenGenerator tokenGenerator, UserContextData userContext, ILogger<AuthenticationService> logger): IAuthenticationService
+    public class AuthenticationService(IAuthenticationRepository repository, IJwtTokenGenerator tokenGenerator, IFileHandlerService fileHandler, UserContextData userContext, ILogger<AuthenticationService> logger): IAuthenticationService
     {
         #region GET Methods
 
@@ -100,6 +100,109 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Authentication
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, ParishAcutisLogMessages.AccessCheckFailed, userContext.UserId, (int)feature);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the profile of the signed-in user.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The read-only contact panel of the profile page.
+        /// Request Flow: AuthenticationController.GetProfile() -> AuthenticationService.GetProfileAsync() -> IAuthenticationRepository.GetProfileAsync().
+        /// Validation Details: None; the user is the one in the token, never a value of the request.
+        /// Business Logic: The account must be active and unlocked (the same check as the session); only the profile of the signed-in user is read, so no User Details right is needed.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() and GetProfileAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the profile; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> GetProfileAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                var lookup = userContext.UserId > 0 ? await repository.GetAccountByIdAsync() : new AccountLookupResult();
+                var account = lookup.Account;
+                if (account is null || !account.IsActive || account.IsLocked)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var profile = await repository.GetProfileAsync();
+                    result.StatusCode = profile is null ? ErrorCodes.NotFound : ErrorCodes.Success;
+                    result.StatusMessage = profile is null ? ErrorMessages.NoRecordFound : ErrorMessages.DataRetrievedSuccessfully;
+                    result.ResultData = profile;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishAcutisLogMessages.GetProfileFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the photo of the signed-in user as a file.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The photo in the page header and on the profile page.
+        /// Request Flow: AuthenticationController.GetMyPhoto() -> AuthenticationService.GetMyPhotoAsync() -> IAuthenticationRepository.GetProfileAsync().
+        /// Validation Details: None; the user is the one in the token, never a value of the request.
+        /// Business Logic: The account must be active and unlocked; the file is read from the user photo folder under the service file root; no photo or a missing file answers NotFound.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByIdAsync() and GetProfileAsync().
+        /// Response Details: Success with the image file; UnAuthorized; NotFound with "No Record Found."; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> GetMyPhotoAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                var lookup = userContext.UserId > 0 ? await repository.GetAccountByIdAsync() : new AccountLookupResult();
+                var account = lookup.Account;
+                if (account is null || !account.IsActive || account.IsLocked)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var profile = await repository.GetProfileAsync();
+                    string? fileName = profile?.PhotoFileName;
+                    byte[]? content = fileName is null ? null : await fileHandler.GetFileAsync(UserFilePaths.PhotoFolder, fileName);
+                    if (fileName is not null && content is null)
+                    {
+                        AppLogger.LogWarning(logger, null, ParishAcutisLogMessages.MyPhotoFileMissing, userContext.UserId);
+                    }
+
+                    if (fileName is null || content is null)
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ErrorMessages.NoRecordFound;
+                    }
+                    else
+                    {
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                        result.ResultData = new FileDownloadResult
+                        {
+                            Content = content,
+                            ContentType = string.Equals(Path.GetExtension(fileName), UserLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? UserFilePaths.PngContentType : UserFilePaths.JpegContentType
+                        };
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, ParishAcutisLogMessages.GetMyPhotoFailed, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }

@@ -112,3 +112,15 @@ What the unit tests cover (so a reader can judge the gap): sign-in (unknown e-ma
 ## 6. Result
 
 Required cases: all Pass (API-28 closed by phase 1) except the browser cases UI-1 to UI-5, UI-7, UI-8 (owner). Phase 0 therefore stays in state **Testing**, not Closed.
+
+## 7. Re-run of `e2e-phase0.ps1` on the current model (2026-11-12)
+
+The script of the first run was stale after the owner decisions of scripts 050 (passwords stored reversibly encrypted as `PasswordEncrypted`, no hash) and 051 (Acutis users and roles in `ParishAcutis.UserDetails` and `ParishAcutis.Role`, roles 1 to 5, no portal flag). It was brought to the current model (stale expectations only, no product defect): temporary accounts in `ParishAcutis.UserDetails` with `dbo.usp_Password_Encrypt`; a temporary Acutis Admin (role 1) replaces the real administrator, so no password of the system is needed; API-2 and API-25 expect role 1 (was 36); API-12 now proves that an account that exists only in `dbo.UserDetails` (a Diocese or Parish portal account) cannot sign in to the Acutis portal (the flag `HasAcutisPortalAccess` is gone); API-3 and API-26 look for `passwordEncrypted` instead of the PBKDF2 prefix.
+
+| Item | Result |
+|---|---|
+| Script | `e2e-phase0.ps1`, direct on `http://localhost:5081/api/v1`, development database `optionccom_parish` |
+| Date | 2026-11-12 |
+| Result | **27 cases, 27 passed, 0 failed** (same ids and intent as before; the count equals SUMMARY.md) |
+| Cleanup | no leftover row of the run (accounts ending `@e2e.catholicconnect.local` in `ParishAcutis.UserDetails` and `dbo.UserDetails`: 0) |
+| Defects | none (section 5 unchanged) |

@@ -2,17 +2,17 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.UserRight
 {
     /// <summary>
     /// The identifier and the name of a selectable item of the User Rights screen: a role (ParishAcutis.usp_UserRight_Manage ActionId 1). The base of the diocese
-    /// entry.
+    /// and parish entries.
     /// </summary>
     public class UserRightOptionResult
     {
         /// <summary>
-        /// Gets or sets the identifier (ParishAcutis.Role.Id or dbo.Role.Id of a role, or dbo.Diocese.Id).
+        /// Gets or sets the identifier (ParishAcutis.Role.Id or dbo.Role.Id of a role, dbo.Diocese.Id or dbo.Parish.Id).
         /// </summary>
         public int Id { get; set; }
 
         /// <summary>
-        /// Gets or sets the name of the role or diocese.
+        /// Gets or sets the name of the role, diocese or parish.
         /// </summary>
         public string Name { get; set; } = string.Empty;
     }
@@ -29,12 +29,23 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.UserRight
     }
 
     /// <summary>
-    /// The first result set of the get-rights action (ParishAcutis.usp_UserRight_Manage ActionId 2): the outcome and the names of the role and the diocese.
+    /// One entry of the parish selector (ParishAcutis.usp_UserRight_Manage ActionId 5): the name and the code of the parish plus the name of its diocese.
+    /// </summary>
+    public class UserRightParishResult: UserRightDioceseResult
+    {
+        /// <summary>
+        /// Gets or sets the name of the diocese the parish belongs to.
+        /// </summary>
+        public string DioceseName { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The first result set of the get-rights action (ParishAcutis.usp_UserRight_Manage ActionId 2): the outcome and the names of the role, the diocese and the parish.
     /// </summary>
     public class UserRightHeaderResult
     {
         /// <summary>
-        /// Gets or sets the outcome: 1 ok, or a negative UserRightStatus (-1 the role does not belong to the portal, -2 the diocese is not valid).
+        /// Gets or sets the outcome: 1 ok, or a negative UserRightStatus (-1 the role does not belong to the portal, -2 the diocese is not valid, -7 the parish is not valid).
         /// </summary>
         public int Result { get; set; }
 
@@ -47,6 +58,11 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.UserRight
         /// Gets or sets the name of the diocese (Diocese portal), or null.
         /// </summary>
         public string? DioceseName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the parish (Parish portal), or null.
+        /// </summary>
+        public string? ParishName { get; set; }
     }
 
     /// <summary>
@@ -97,12 +113,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.UserRight
     }
 
     /// <summary>
-    /// The answer of the get-rights action: the role (and diocese) the rights belong to and the feature tree with the effective access of the role.
+    /// The answer of the get-rights action: the role (and diocese or parish) the rights belong to and the feature tree with the effective access of the role.
     /// </summary>
     public class UserRightsResult
     {
         /// <summary>
-        /// Gets or sets the portal: 1 Acutis, 2 Diocese.
+        /// Gets or sets the portal: 1 Acutis, 2 Diocese, 3 Parish.
         /// </summary>
         public int PortalId { get; set; }
 
@@ -125,6 +141,16 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.UserRight
         /// Gets or sets the name of the diocese of the Diocese portal, or null.
         /// </summary>
         public string? DioceseName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the parish of the Parish portal, or null for the other portals.
+        /// </summary>
+        public int? ParishId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the parish of the Parish portal, or null.
+        /// </summary>
+        public string? ParishName { get; set; }
 
         /// <summary>
         /// Gets or sets the features of the portal with the effective access of the role, in menu order.
@@ -170,6 +196,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.UserRight
 
         /// <summary>The save would lower the Acutis Admin role below Read/Write on User Rights.</summary>
         AdminFloor = -6,
+
+        /// <summary>The parish does not exist, is deleted, is a mission parish or was not given for the Parish portal.</summary>
+        InvalidParish = -7,
+
+        /// <summary>The save would lower the Admin role below Read/Write on the User Rights page of a parish.</summary>
+        ParishAdminFloor = -8,
 
         /// <summary>The rights were saved (or read).</summary>
         Done = 1

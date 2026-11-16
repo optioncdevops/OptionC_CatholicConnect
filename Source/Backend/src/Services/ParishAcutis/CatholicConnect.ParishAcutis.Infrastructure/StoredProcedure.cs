@@ -24,11 +24,20 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// <summary>One Acutis account (by e-mail or id) with PasswordMatches and the menu of its role, two result sets. Parameters: @Email, @UserId, @Password.</summary>
         public const string AuthenticationGetUser = "ParishAcutis.usp_Authentication_GetUser";
 
+        /// <summary>The profile of the signed-in Acutis user (names, contact data, role name, photo file name), one row. Parameter: @UserId.</summary>
+        public const string AuthenticationGetProfile = "ParishAcutis.usp_Authentication_GetProfile";
+
         /// <summary>Replaces the password when the current one is right (encrypted in SQL). Parameters: @UserId, @CurrentPassword, @NewPassword, @UpdatedBy. Returns RowsAffected.</summary>
         public const string AuthenticationChangePassword = "ParishAcutis.usp_Authentication_ChangePassword";
 
         /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @UserId, @RoleId, @FeatureId.</summary>
         public const string ModuleRightGetAccess = "ParishAcutis.usp_ModuleRight_GetAccess";
+
+        /// <summary>Forgot / reset password: create a token, read a token, reset the password (script 075).</summary>
+        public const string PasswordResetManage = "ParishAcutis.usp_PasswordReset_Manage";
+
+        /// <summary>Sign-in-as transfers shared by the Acutis, Diocese and Parish APIs: create for a diocese, create for a parish, consume (script 076, dbo).</summary>
+        public const string LoginTransferManage = "dbo.usp_LoginTransfer_Manage";
 
         /// <summary>
         /// Acutis user operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 roles, 7 photo file name).
@@ -75,6 +84,14 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// @UpdatedBy and the paging parameters.
         /// </summary>
         public const string LiturgyReadingManage = "ParishAcutis.usp_LiturgyReading_Manage";
+
+        /// <summary>
+        /// The Excel import of the liturgy readings (distinct job), selected by @ActionId: 1 existing dates among the rows of @Rows, 2 commit all rows in one transaction. Parameters: @ActionId, @Rows, @CreatedBy.
+        /// </summary>
+        public const string LiturgyReadingImport = "ParishAcutis.usp_LiturgyReading_Import";
+
+        /// <summary>The table type of the @Rows parameter of <see cref="LiturgyReadingImport"/>: one row per reading of the import file (RowNumber, LiturgyDate and the eight reading columns). A table type is named here because only a procedure call uses it.</summary>
+        public const string LiturgyReadingImportType = "ParishAcutis.LiturgyReadingImportType";
 
         /// <summary>The table type of the @Rights parameter of <see cref="UserRightManage"/>: one row per feature (FeatureId int, AccessRight tinyint). A table type is named here because only a procedure call uses it.</summary>
         public const string UserRightType = "ParishAcutis.UserRightType";

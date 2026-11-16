@@ -18,6 +18,33 @@ namespace CatholicConnect.Unified.Tests
             Assert.Equal(expected, ConversionHelper.ToText(value));
         }
 
+        [Theory]
+        [InlineData("2095-03-04", 2095, 3, 4)]
+        [InlineData("1900-01-01", 1900, 1, 1)]
+        public void ToDateOnlyNull_TextInTheFormat_ReturnsTheDate(string text, int year, int month, int day)
+        {
+            Assert.Equal(new DateOnly(year, month, day), ConversionHelper.ToDateOnlyNull(text, "yyyy-MM-dd"));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        [InlineData("04/03/2095")]
+        [InlineData("2095-13-45")]
+        [InlineData("2095-03-04 10:00")]
+        [InlineData("45000")]
+        public void ToDateOnlyNull_TextNotInTheFormat_ReturnsNullNeverADefaultDate(string? text)
+        {
+            Assert.Null(ConversionHelper.ToDateOnlyNull(text, "yyyy-MM-dd"));
+        }
+
+        [Fact]
+        public void ToDateOnlyNull_NullFormat_Throws()
+        {
+            Assert.Throws<ArgumentNullException>(() => ConversionHelper.ToDateOnlyNull("2095-03-04", null!));
+        }
+
         [Fact]
         public void ToText_CultureWithCommaDecimal_StillUsesDot()
         {

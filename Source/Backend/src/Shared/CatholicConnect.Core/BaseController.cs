@@ -81,14 +81,14 @@ namespace CatholicConnect.Core
         /// </summary>
         /// <param name="resultArgs">Result produced by the service layer; a successful one carries a <see cref="FileDownloadResult"/>.</param>
         /// <param name="type">HTTP verb of the calling action; defaults to HttpGet.</param>
-        /// <returns>A file response with the content type of the file and X-Content-Type-Options nosniff, or the JSON envelope answer for a refusal or a failure.</returns>
+        /// <returns>A file response with the content type of the file, its download name when the service gave one, and X-Content-Type-Options nosniff, or the JSON envelope answer for a refusal or a failure.</returns>
         [ApiExplorerSettings(IgnoreApi = true)]
         public IActionResult ApiFileResultArgs(ResultArgs resultArgs, APIHttpType type = APIHttpType.HttpGet)
         {
             if (resultArgs is { StatusCode: ErrorCodes.Success, ResultData: FileDownloadResult file })
             {
                 Response.Headers.XContentTypeOptions = "nosniff";
-                return File(file.Content, file.ContentType);
+                return string.IsNullOrEmpty(file.FileName) ? File(file.Content, file.ContentType) : File(file.Content, file.ContentType, file.FileName);
             }
 
             return ApiResultArgs(resultArgs, type);

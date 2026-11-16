@@ -15,7 +15,7 @@ The Acutis administrators can administer dioceses across the platform. Creating 
 | Procedures | 1 | `ParishAcutis.usp_Diocese_Manage` (ActionId 1 to 8: insert, update, delete, get by id, paged list, options, users of a diocese, logo file name) |
 | Endpoints | 8 | `Diocese/GetDioceses, GetDiocese, GetDioceseOptions, GetDioceseUsers, GetLogo, SaveDiocese, UpdateDiocese, DeleteDiocese` |
 | Backend tests | ParishAcutis API 403 (was 261), Application 182 (was 127) | Diocese service tests unchanged and passing |
-| End-to-end | 54 cases | 54 / 54 direct and 54 / 54 through the gateway (agent-reported) |
+| End-to-end | 55 cases | 55 / 55 direct and 55 / 55 through the gateway (agent-reported; the figure was 54 before case API-2.10 of the 2026-11-10 addendum; re-run 2026-11-12 on the current model: 55 / 55 direct) |
 | Frontend | `dioceseService` (+ test), mock, module `dioceses` (list, form, users), 69 new tests | `npm run check`: 243 tests in 26 files, then 244 after the shared row-click fix |
 
 ## Commands and results
@@ -25,7 +25,7 @@ The Acutis administrators can administer dioceses across the platform. Creating 
 | scripts 028 to 032, `sqlcmd -C -I -b`, twice each | exit 0 (agent-reported) |
 | `dotnet build CatholicConnect.slnx --no-incremental` | 0 errors, 0 warnings (agent-reported; re-run by the phase 4 agent as its step 0, see phase 4 log) |
 | `dotnet test CatholicConnect.slnx` | all pass (agent-reported: ParishAcutis API 403, Application 182, Diocese API 125, Diocese Application 132, Core 230, Unified 600, Gateway 85) |
-| `e2e-phase3.ps1` | 54 / 54 direct and through the gateway (agent-reported) |
+| `e2e-phase3.ps1` | 55 / 55 direct and through the gateway (agent-reported; 55 / 55 direct again on 2026-11-12 after the script was brought to the model of scripts 050 and 051) |
 | plan check on 100,000 dioceses and 100,000 users of one diocese | every call under 400 ms after the fixes below; the users deep page (offset 50,000) is about 400 ms and the user sorts other than name are not tuned (recorded in `TEST.md`) |
 | `npm run check` (parish-acutis) | pass: 243 tests in 26 files (coordinator-verified), 244 after the shared fix |
 | `npm run check` in all six apps after the shared `DataTable` fix | pass: parish-acutis 244, event-acutis 66, diocese 114, parish 71, event 66, donor 66 (coordinator-verified; `DataTable` files byte-identical) |

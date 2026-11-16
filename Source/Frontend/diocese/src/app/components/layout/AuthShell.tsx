@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Building2, Network, UsersRound } from 'lucide-react'
+import { usePageTitle } from '@app/hooks/usePageTitle'
 import { AppFooter } from './AppFooter'
 import { BrandLogo } from './BrandLogo'
 
@@ -11,6 +12,7 @@ const VALUES = [
 
 /** Split sign-in layout on a light background: the product message on the left (large screens), the form card on the right, optional footer links below. */
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  usePageTitle(title)
   return (
     <div className="relative flex min-h-dvh flex-col overflow-x-hidden bg-gradient-to-b from-primary-50 to-page dark:from-page dark:to-page">
       <svg className="pointer-events-none absolute inset-x-0 bottom-0 w-full text-primary-100 opacity-70 dark:text-primary-900 dark:opacity-35" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden>

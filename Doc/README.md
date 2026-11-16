@@ -12,6 +12,11 @@ All documents of the frontend and the backend are kept in this folder. Claude Co
 | `Migration/DiocesePortal/Inventory/` | The legacy analysis page by page (fields, rules, procedures, permissions, defects) |
 | `Migration/ParishAcutis/README.md` | The migration of the legacy Acutis Portal into the ParishAcutis service and the `parish-acutis` app: sources, decisions, legacy facts, phases, environment, risks (the phase plan, logs, summaries and tests are in `.claude/phases/ParishAcutis/`) |
 | `Migration/ParishAcutis/MAPPING.md` | The Acutis migration checklist: every old page, API and database object mapped to the new ones, with phase and status |
+| `Migration/Event/README.md` | The migration of the legacy EcoSystem Event (EMS) and Donor (DMS) areas into the Event and Donor services: scope (Volunteer excluded), decisions EV1 to EV14, owner questions (the phase plan is in `.claude/phases/Event/PHASES.md`) |
+| `Migration/Event/MAPPING.md`, `Migration/Donor/MAPPING.md` | The Event (274) and Donor (88) checklists: every legacy item mapped to a phase, with disposition and state |
+| `Migration/Event/Inventory/`, `Migration/Donor/Inventory/` | The legacy EcoSystem analysis: Event A and B, Donor A and B |
+| `Migration/Donor/README.md` | Pointer for the Donor side of the same migration |
+| `Migration/ParishPortal/` | The migration of the legacy Parish Portal (README, MAPPING, Inventory 0 to F; the plan is in `.claude/phases/Parish/`) |
 | `Migration/ParishAcutis/Inventory/` | The legacy Acutis analysis: A authentication, users, rights; B diocese, parish, data acquisition; C liturgy calendar and shell |
 
 When code and a document disagree, the code wins: fix the document in the same change. A document that explains a part of the system belongs here (in `Frontend/` or `Backend/`), not next to the code; a migration of a legacy application is tracked in `Migration/`.

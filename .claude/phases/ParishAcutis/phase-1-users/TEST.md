@@ -170,3 +170,15 @@ Result of the coverage check: no legacy field, grid column or validation was los
 ## Addendum 2026-11-10: frontend rework
 
 **Frontend rework (2026-11-10).** On the owner's instruction the frontend tests and the feature mock files created in this phase were deleted, and the module was rebuilt to `frontend-standards` F-1 to F-27 (feature layout with `types`, `validators`, `utils`, `services`, `hooks`, `routes/index.tsx`, `index.ts`; limits as validator constants; shared converters and hooks; stable ids; Cancel then Save; routes `/add-x`, `/edit-x` with the id in `location.state`; `//#region` blocks; title-only page header). Test counts, mock files and route names quoted above for the frontend are superseded; `npm run check` passes (zero warnings) in the app; the browser click-through is still open. See `.claude/phases/ParishAcutis/FRONTEND-REWORK-BRIEF.md` and `.claude/architecture/ParishAcutis/frontend/SKILL.md`.
+
+## 8. Re-run of `e2e-phase1.ps1` on the current model (2026-11-12)
+
+The script of the first runs was stale after the owner decisions of scripts 050 (passwords reversibly encrypted as `PasswordEncrypted`, no hash) and 051 (Acutis users and roles in `ParishAcutis.UserDetails` and `ParishAcutis.Role`, roles 1 to 5 instead of 36 to 40, profile and photo name in the same table, no portal flag, no `ParishAcutis.UserProfile`). It was brought to the current model (stale expectations only; no product defect): see the LOG entry of 2026-11-12 for the list.
+
+| Item | Result |
+|---|---|
+| Script | `e2e-phase1.ps1`, direct on `http://localhost:5081/api/v1`, development database `optionccom_parish` |
+| Date | 2026-11-12 |
+| Result | **73 cases, 73 passed, 0 failed** (same ids and intent; the count equals SUMMARY.md). First run 72 / 73: API-4.4 still expected the old default role 37 (stale expectation, script fixed) |
+| Cleanup | no leftover row (no `@e2e.catholicconnect.local` account in `ParishAcutis.UserDetails` or `dbo.UserDetails`, rights rows unchanged, no photo file left) |
+| Defects | none in the product (section 5 unchanged) |

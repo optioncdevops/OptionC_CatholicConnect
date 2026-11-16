@@ -20,6 +20,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Sign-in succeeded.</summary>
         public const string SignedInSuccessfully = "Signed In Successfully.";
 
+        /// <summary>The transfer id of a sign-in-as request is missing.</summary>
+        public const string TransferIdRequired = "Transfer Id Is Required.";
+
         /// <summary>The account is locked.</summary>
         public const string AccountLocked = "Your Account Is Locked. Contact Your Administrator.";
 
@@ -268,6 +271,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>A password change failed with an exception.</summary>
         public const string ChangePasswordFailed = "Error while changing the password of user {UserId}";
+
+        /// <summary>Consuming a sign-in-as transfer failed with an exception.</summary>
+        public const string ConsumeLoginTransferFailed = "Error while signing in with a sign-in transfer";
+
+        /// <summary>A sign-in-as transfer was refused (unknown, used, expired, for another portal, or its account cannot sign in); neither the transfer id nor the reason is logged.</summary>
+        public const string LoginTransferRefused = "A sign-in transfer was refused";
+
+        /// <summary>A user signed in through a sign-in-as transfer (the audit line; the creator is in dbo.LoginTransfer).</summary>
+        public const string LoginTransferSignedIn = "User {UserId} signed in through a sign-in transfer";
 
         /// <summary>The access check failed with an exception.</summary>
         public const string AccessCheckFailed = "Error while checking the access of user {UserId} to feature {FeatureId}";

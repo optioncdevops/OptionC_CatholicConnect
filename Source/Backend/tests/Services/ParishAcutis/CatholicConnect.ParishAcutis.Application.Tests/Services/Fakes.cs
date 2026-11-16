@@ -55,6 +55,20 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Lookup);
         }
 
+        /// <summary>Gets or sets the profile answered by GetProfileAsync.</summary>
+        public UserProfileResult? Profile { get; set; }
+
+        /// <summary>Gets the number of GetProfileAsync calls.</summary>
+        public int ProfileCalls { get; private set; }
+
+        /// <summary>Counts the call and returns the configured profile.</summary>
+        /// <returns>The configured profile.</returns>
+        public Task<UserProfileResult?> GetProfileAsync()
+        {
+            ProfileCalls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Profile);
+        }
+
         /// <summary>Records the feature and returns the configured access right.</summary>
         /// <param name="featureId">The feature asked for.</param>
         /// <returns>The configured access right.</returns>

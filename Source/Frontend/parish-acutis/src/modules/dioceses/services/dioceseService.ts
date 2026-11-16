@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type 
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData, type FormValue } from '@app/utilities/multipart'
-import type { Diocese, DioceseCreateInput, DioceseInput, DioceseOptions, DioceseSummary, DioceseUpdateInput, DioceseUsersPage } from '../types/Diocese.types'
+import type { Diocese, DioceseCreateInput, DioceseInput, DioceseOptions, DioceseSummary, DioceseUpdateInput, DioceseUsersPage, LoginTransfer } from '../types/Diocese.types'
 
 const route = (action: string) => apiPath('parishAcutis', 'Diocese', action)
 
@@ -69,4 +69,8 @@ export const dioceseService = {
 
   remove: async (id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteDiocese'), { params: { id } })),
+
+  /** Asks for a single-use transfer so a Read/Write user can sign in to the Diocese portal as the administrator of a diocese ("sign in as"); the tab that opens is the feedback. */
+  createLoginTransfer: async (id: number): Promise<ApiResult<LoginTransfer>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<LoginTransfer>>(route('CreateLoginTransfer'), null, { params: { id } })),
 }

@@ -194,6 +194,7 @@ global using CatholicConnect.Parish.Infrastructure.Models.Output.SurveyResponse;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.UserRight;
 global using CatholicConnect.Parish.Infrastructure.Models.Output.WorshipPlanner;
 global using CatholicConnect.Unified.Excel;
+global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.Services;
 global using CatholicConnect.Unified;

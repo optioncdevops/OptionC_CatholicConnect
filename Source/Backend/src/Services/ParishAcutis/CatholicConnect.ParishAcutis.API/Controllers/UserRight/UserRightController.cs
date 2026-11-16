@@ -1,7 +1,7 @@
 namespace CatholicConnect.ParishAcutis.API.Controllers.UserRight
 {
     /// <summary>
-    /// API controller for the User Rights screen of the ParishAcutis microservice (menu feature "User Rights"): the rights of the Acutis and Diocese portals.
+    /// API controller for the User Rights screen of the ParishAcutis microservice (menu feature "User Rights"): the rights of the Acutis, Diocese and Parish portals.
     /// Every action needs a signed-in user with the right on the feature: Read Only may read, Read/Write may also save.
     /// Service Responsibility:
     /// - IUserRightService applies the business rules and returns ResultArgs; the creator and updater are the signed-in user, never a value of the request.
@@ -25,10 +25,10 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.UserRight
         /// Service Interaction: Calls IUserRightService.GetRightRoleListAsync().
         /// Response Details: Standard ResultArgs holding a list of UserRightOptionResult with status 200, or 400, 401, 403, 500.
         /// </remarks>
-        /// <param name="query">The portal and, for the Diocese portal, the diocese.</param>
+        /// <param name="query">The portal and, for the Diocese and Parish portals, the diocese or the parish.</param>
         /// <returns>The roles.</returns>
         /// <response code="200">The roles.</response>
-        /// <response code="400">The portal or diocese is invalid.</response>
+        /// <response code="400">The portal, diocese or parish is invalid.</response>
         /// <response code="403">No right on the feature.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
@@ -88,6 +88,31 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.UserRight
         public async Task<IActionResult> GetRights([FromQuery] UserRightScopeDTO query)
         {
             return ApiResultArgs(await service.GetRightsAsync(query), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
+        /// Returns one page of the main parishes for the parish selector.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the searchable Parish select of the Parish portal.
+        /// Request Flow: Client API GET -> UserRightController.GetRightParishes() -> IUserRightService.GetRightParishListAsync() -> Database.
+        /// Validation Details: UserRightParishQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IUserRightService.GetRightParishListAsync().
+        /// Response Details: Standard ResultArgs holding a PagedResult of UserRightParishResult with status 200, or 400, 401, 403, 500.
+        /// </remarks>
+        /// <param name="query">The paging, search and diocese values.</param>
+        /// <returns>The page of parishes.</returns>
+        /// <response code="200">The page of parishes.</response>
+        /// <response code="400">The paging, the search or the diocese is invalid.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.ParishAcutis.GetRightParishes)]
+        [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.UserRight.GetRightParishesSummary, Description = ParishAcutisSwaggerOperationDocs.UserRight.GetRightParishesDescription)]
+        public async Task<IActionResult> GetRightParishes([FromQuery] UserRightParishQueryDTO query)
+        {
+            return ApiResultArgs(await service.GetRightParishListAsync(query), APIHttpType.HttpGet);
         }
 
         #endregion GET Methods

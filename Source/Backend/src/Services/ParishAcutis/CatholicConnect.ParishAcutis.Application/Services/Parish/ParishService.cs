@@ -283,7 +283,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                         ParishSaveStatus.InvalidState => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry),
                         ParishSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired),
                         ParishSaveStatus.InvalidClergy => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.ParishClergyInvalid),
-                        ParishSaveStatus.AdminPasswordRequired or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasClergy or ParishSaveStatus.HasUsers or ParishSaveStatus.NotFound or ParishSaveStatus.Done or ParishSaveStatus.HasFamilies => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        ParishSaveStatus.AdminPasswordRequired or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasClergy or ParishSaveStatus.HasUsers or ParishSaveStatus.HasRecords or ParishSaveStatus.NotFound or ParishSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -365,7 +365,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                         ParishSaveStatus.InvalidState => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry),
                         ParishSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired),
                         ParishSaveStatus.AdminPasswordRequired => (ErrorCodes.UnprocessableEntity, ParishAcutisMessages.ParishAdminPasswordRequired),
-                        ParishSaveStatus.InvalidDiocese or ParishSaveStatus.InvalidClergy or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasClergy or ParishSaveStatus.HasUsers or ParishSaveStatus.HasFamilies => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        ParishSaveStatus.InvalidDiocese or ParishSaveStatus.InvalidClergy or ParishSaveStatus.HasMissionParishes or ParishSaveStatus.HasClergy or ParishSaveStatus.HasUsers or ParishSaveStatus.HasRecords => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     staleFile = (ParishSaveStatus)saved.Result == ParishSaveStatus.Done ? saved.PreviousLogoFileName : logoName;
@@ -406,7 +406,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
         /// Request Flow: ParishController.DeleteParish() -> ParishService.DeleteParishAsync() -> IParishRepository.DeleteParishAsync().
         /// Validation Details: The request must carry a user.
         /// Business Logic: Answers the truth: Success with "Deleted Successfully." when deleted (only the parish and its administrator), NotFound when there
-        /// is no such parish, Conflict while it still has mission parishes, a pastor or clergy, or other users; the logo file of a deleted parish is removed.
+        /// is no such parish, Conflict while it still has mission parishes, a pastor or clergy, other users, or families or members; the logo file of a deleted parish is removed.
         /// Repository Interaction: Calls IParishRepository.DeleteParishAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -430,10 +430,10 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                     {
                         ParishSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         ParishSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        ParishSaveStatus.HasFamilies => (ErrorCodes.Conflict, ParishAcutisMessages.ParishHasFamilies),
                         ParishSaveStatus.HasMissionParishes => (ErrorCodes.Conflict, ParishAcutisMessages.ParishHasMissionParishes),
                         ParishSaveStatus.HasClergy => (ErrorCodes.Conflict, ParishAcutisMessages.ParishHasClergy),
                         ParishSaveStatus.HasUsers => (ErrorCodes.Conflict, ParishAcutisMessages.ParishHasUsers),
+                        ParishSaveStatus.HasRecords => (ErrorCodes.Conflict, ParishAcutisMessages.ParishHasRecords),
                         ParishSaveStatus.CodeExists or ParishSaveStatus.EmailExists or ParishSaveStatus.AdminEmailExists or ParishSaveStatus.InvalidDiocese or ParishSaveStatus.InvalidCountry or ParishSaveStatus.InvalidState or ParishSaveStatus.StateRequired or ParishSaveStatus.InvalidClergy or ParishSaveStatus.AdminPasswordRequired => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };

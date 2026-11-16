@@ -1,7 +1,8 @@
 import { Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router-dom'
-import { Church, ChevronDown, LogOut, Menu, Moon, Repeat, Sun, X } from 'lucide-react'
+import { Church, ChevronDown, LogOut, Menu, Moon, Repeat, Sun, UserRound, X } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
+import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDisclosure } from '@app/hooks/useDisclosure'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
@@ -109,6 +110,8 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
   const navigation = useNavigation()
   const { user, roles, logout, login } = useSession()
   const { mode, toggle } = useTheme()
+  const photo = useAccountPhoto()
+  const profilePath = appConfig.profilePath
 
   const switchRole = async (roleId: number) => {
     try {
@@ -124,6 +127,10 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
   const roleItems: MenuItemDef[] = roles
     .filter((role) => role.roleId !== user?.roleId)
     .map((role) => ({ key: `role-${String(role.roleId)}`, id: `menuItemSwitchRole${String(role.roleId)}`, label: `Switch To ${role.roleName}`, icon: <Repeat className="size-4" />, onSelect: () => { void switchRole(role.roleId) } }))
+
+  const profileItems: MenuItemDef[] = profilePath
+    ? [{ key: 'profile', id: 'menuItemProfile', label: 'Profile', icon: <UserRound className="size-4" />, onSelect: () => { void navigate(profilePath) } }]
+    : []
 
   return (
     <div className="flex min-h-dvh flex-col lg:pl-64">
@@ -169,14 +176,14 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
                 </dl>
               </>
             )}
-            items={[...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
+            items={[...profileItems, ...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
             render={(props) => (
               <button id="btnAccountMenu" type="button" aria-label="Account Menu" className="flex items-center gap-2 rounded-full" {...props}>
                 <span className="hidden text-right leading-tight md:block">
                   <span className="block text-sm font-semibold text-fg">{user?.name ?? 'Guest'}</span>
                   {user?.role && <span className="block text-xs text-fg-muted">{user.role}</span>}
                 </span>
-                <Avatar name={user?.name ?? 'Guest'} size="sm" />
+                <Avatar name={user?.name ?? 'Guest'} src={photo} size="sm" />
               </button>
             )}
           />

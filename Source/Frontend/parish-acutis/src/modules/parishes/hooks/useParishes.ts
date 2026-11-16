@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
 import { parishService } from '../services/parishService'
-import type { ParishCreateInput, ParishListQuery, ParishUpdateInput } from '../types/Parish.types'
+import type { ParishCreateInput, ParishListQuery, ParishSummary, ParishUpdateInput, ParishUser } from '../types/Parish.types'
 
 /** Query keys of the parish module: one place, so a mutation invalidates exactly what it changed. */
 export const parishKeys = {
@@ -64,3 +65,15 @@ export function useDeleteParish() {
     onSuccess: () => client.invalidateQueries({ queryKey: parishKeys.all }),
   })
 }
+
+/** Creates the single-use login transfer of a parish; the page opens the portal address of the answer in a new tab. */
+export const useCreateParishLoginTransfer = () =>
+  useMutation({ mutationFn: (id: number) => parishService.createLoginTransfer(id) })
+
+/** Every parish that matches the current search, sort and diocese filter, for the export of the whole filtered list (all pages, 100 rows at a time). */
+export const loadAllParishes = (query: ParishListQuery): Promise<ParishSummary[]> =>
+  fetchAllPages(async (pageNumber, pageSize) => (await parishService.list({ ...query, pageNumber, pageSize })).data)
+
+/** Every user of one parish that matches the current search and sort, for the export of the whole filtered list. */
+export const loadAllParishUsers = (id: number, query: PageQuery): Promise<ParishUser[]> =>
+  fetchAllPages(async (pageNumber, pageSize) => (await parishService.users(id, { ...query, pageNumber, pageSize })).data)

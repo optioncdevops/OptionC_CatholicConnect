@@ -39,6 +39,14 @@ namespace CatholicConnect.Parish.API.Tests.Security
         {
             return Task.FromResult(0);
         }
+
+        /// <summary>Answers 0: no transfer is ever consumed by this fake.</summary>
+        /// <param name="transferId">The transfer id.</param>
+        /// <returns>0.</returns>
+        public Task<int> ConsumeLoginTransferAsync(Guid transferId)
+        {
+            return Task.FromResult(0);
+        }
     }
 
     /// <summary>
@@ -83,6 +91,14 @@ namespace CatholicConnect.Parish.API.Tests.Security
         /// <param name="input">Ignored.</param>
         /// <returns>0.</returns>
         public Task<int> ChangePasswordAsync(ChangePasswordDTO input)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Answers 0: no transfer is ever consumed by this fake.</summary>
+        /// <param name="transferId">The transfer id.</param>
+        /// <returns>0.</returns>
+        public Task<int> ConsumeLoginTransferAsync(Guid transferId)
         {
             return Task.FromResult(0);
         }

@@ -10,7 +10,7 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.LiturgyReading
     [FeatureAccess(ParishAcutisFeature.LiturgyCalendar)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.ParishAcutis)]
     [SwaggerTag(ParishAcutisSwaggerOperationDocs.LiturgyReading.ControllerDescription)]
-    public class LiturgyReadingController(ILiturgyReadingService service): BaseController
+    public class LiturgyReadingController(ILiturgyReadingService service, ILiturgyReadingImportService importService): BaseController
     {
         #region GET Methods
 
@@ -89,6 +89,29 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.LiturgyReading
             return ApiResultArgs(await service.GetReadingByIdAsync(id), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Downloads the Excel template of the reading import.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Download Template step of the Import Reading page.
+        /// Request Flow: Client API GET -> LiturgyReadingController.GetTemplate() -> ILiturgyReadingImportService.GetImportTemplate().
+        /// Validation Details: FeatureAccessFilter checks the right on the feature.
+        /// Business Logic: None at the controller level; the service builds the workbook in memory (no file is kept).
+        /// Service Interaction: Calls ILiturgyReadingImportService.GetImportTemplate().
+        /// Response Details: The .xlsx file (LiturgyReadingTemplate.xlsx) with status 200, or the standard ResultArgs with status 401, 403, 500.
+        /// </remarks>
+        /// <returns>The template workbook.</returns>
+        /// <response code="200">The template file.</response>
+        /// <response code="403">No right on the feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.ParishAcutis.GetTemplate)]
+        [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.LiturgyReading.GetTemplateSummary, Description = ParishAcutisSwaggerOperationDocs.LiturgyReading.GetTemplateDescription)]
+        public IActionResult GetTemplate()
+        {
+            return ApiFileResultArgs(importService.GetImportTemplate(), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -117,6 +140,59 @@ namespace CatholicConnect.ParishAcutis.API.Controllers.LiturgyReading
         public async Task<IActionResult> SaveReading([FromBody] LiturgyReadingDTO input)
         {
             return ApiResultArgs(await service.AddReadingAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Checks an uploaded Excel workbook of readings without saving it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Validate Data step of the Import Reading page (multipart form data, field name file).
+        /// Request Flow: Client API POST -> LiturgyReadingController.ImportValidate() -> ILiturgyReadingImportService.ValidateImportAsync() -> Database.
+        /// Validation Details: LiturgyReadingImportDTOValidator runs before the action (file present, not empty, at most 2 MB, .xlsx); FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; the service reads the workbook and checks every row.
+        /// Service Interaction: Calls ILiturgyReadingImportService.ValidateImportAsync().
+        /// Response Details: Standard ResultArgs holding the counts, every row and the errors with status 200 (also when rows have errors), or 400, 401, 403, 422 for a problem with the file, 500.
+        /// </remarks>
+        /// <param name="input">The uploaded workbook.</param>
+        /// <returns>The validation result.</returns>
+        /// <response code="200">The file was read; the data holds the counts and the errors.</response>
+        /// <response code="400">The upload is invalid.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="422">The file is not a readable workbook or has the wrong headings or too many rows.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.ParishAcutis.ImportValidate)]
+        [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.LiturgyReading.ImportValidateSummary, Description = ParishAcutisSwaggerOperationDocs.LiturgyReading.ImportValidateDescription)]
+        public async Task<IActionResult> ImportValidate([FromForm] LiturgyReadingImportDTO input)
+        {
+            return ApiResultArgs(await importService.ValidateImportAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Saves the readings of an uploaded Excel workbook, all or none.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Save Data step of the Import Reading page (multipart form data, field name file).
+        /// Request Flow: Client API POST -> LiturgyReadingController.ImportCommit() -> ILiturgyReadingImportService.CommitImportAsync() -> Database.
+        /// Validation Details: LiturgyReadingImportDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the feature.
+        /// Business Logic: None at the controller level; the service checks the file again and saves it in one transaction.
+        /// Service Interaction: Calls ILiturgyReadingImportService.CommitImportAsync().
+        /// Response Details: Standard ResultArgs holding the number of readings saved with status 201, or 400, 401, 403, 409 (a date is taken), 422 (the file has errors; the data holds them), 500.
+        /// </remarks>
+        /// <param name="input">The uploaded workbook.</param>
+        /// <returns>The number of readings saved.</returns>
+        /// <response code="201">Imported.</response>
+        /// <response code="400">The upload is invalid.</response>
+        /// <response code="403">No Read/Write right on the feature.</response>
+        /// <response code="409">A reading already exists for a date of the file.</response>
+        /// <response code="422">The file has errors; nothing was saved.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.ParishAcutis.ImportCommit)]
+        [SwaggerOperation(Summary = ParishAcutisSwaggerOperationDocs.LiturgyReading.ImportCommitSummary, Description = ParishAcutisSwaggerOperationDocs.LiturgyReading.ImportCommitDescription)]
+        public async Task<IActionResult> ImportCommit([FromForm] LiturgyReadingImportDTO input)
+        {
+            return ApiResultArgs(await importService.CommitImportAsync(input), APIHttpType.HttpPost);
         }
 
         #endregion POST Methods

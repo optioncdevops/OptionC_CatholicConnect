@@ -36,3 +36,12 @@ export interface ServerSideConfig {
   state: TableState
   onStateChange: (state: TableState) => void
 }
+
+/**
+ * Export of the whole filtered list in server mode: `load` returns every row that matches the current search, sort and filters (the page
+ * collects them with `fetchAllPages`), `onError` reports a failed load (the page shows the toast). Without it the export button writes only the page on screen.
+ */
+export interface ExportAllConfig<T> {
+  load: () => Promise<T[]>
+  onError: (error: unknown) => void
+}

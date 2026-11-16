@@ -18,7 +18,7 @@ namespace CatholicConnect.ParishAcutis.API.Constants
         public static class Authentication
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "Sign-in of Acutis users: access token, session and password change.";
+            public const string ControllerDescription = "Sign-in of Acutis users: access token, session, password change and the forgot / reset password flow.";
 
             /// <summary>Summary of SignIn.</summary>
             public const string SignInSummary = "Sign in";
@@ -32,11 +32,41 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             /// <summary>Description of GetSession.</summary>
             public const string GetSessionDescription = "Returns the signed-in user, the role and the menu of the role, read fresh from the database.";
 
+            /// <summary>Summary of GetProfile.</summary>
+            public const string GetProfileSummary = "Get own profile";
+
+            /// <summary>Description of GetProfile.</summary>
+            public const string GetProfileDescription = "Returns the profile of the signed-in user (names, gender, e-mail, role, phones, address and whether a photo exists); any signed-in Acutis user may read it and only his own.";
+
+            /// <summary>Summary of GetMyPhoto.</summary>
+            public const string GetMyPhotoSummary = "Get own photo";
+
+            /// <summary>Description of GetMyPhoto.</summary>
+            public const string GetMyPhotoDescription = "Returns the photo of the signed-in user as an image file, or 404 when the user has none; no User Details right is needed.";
+
             /// <summary>Summary of ChangePassword.</summary>
             public const string ChangePasswordSummary = "Change password";
 
             /// <summary>Description of ChangePassword.</summary>
             public const string ChangePasswordDescription = "Changes the signed-in user's password after checking the current one; the new password must differ from the current one.";
+
+            /// <summary>Summary of ForgotPassword.</summary>
+            public const string ForgotPasswordSummary = "Forgot password";
+
+            /// <summary>Description of ForgotPassword.</summary>
+            public const string ForgotPasswordDescription = "Mails a one-time reset link when the e-mail belongs to an account that may sign in; the answer is the same neutral message either way, and the link is never part of the answer.";
+
+            /// <summary>Summary of ValidateResetToken.</summary>
+            public const string ValidateResetTokenSummary = "Check reset link";
+
+            /// <summary>Description of ValidateResetToken.</summary>
+            public const string ValidateResetTokenDescription = "Tells whether the token of a reset link is still usable (not used, not expired); one message for every kind of failure.";
+
+            /// <summary>Summary of ResetPassword.</summary>
+            public const string ResetPasswordSummary = "Reset password";
+
+            /// <summary>Description of ResetPassword.</summary>
+            public const string ResetPasswordDescription = "Sets a new password with the token of a reset link; the token works once and expires after 30 minutes.";
         }
 
         /// <summary>
@@ -197,6 +227,12 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             /// <summary>Summary of DeleteDiocese.</summary>
             public const string DeleteDioceseSummary = "Delete diocese";
 
+            /// <summary>Summary of CreateLoginTransfer (DioceseController).</summary>
+            public const string CreateLoginTransferSummary = "Sign in as diocese administrator";
+
+            /// <summary>Description of CreateLoginTransfer (DioceseController).</summary>
+            public const string CreateLoginTransferDescription = "Creates a one-time transfer, valid for two minutes, that opens the Diocese portal as the administrator of the diocese; refused for a closed diocese or an administrator who cannot sign in. Read/Write only.";
+
             /// <summary>Description of DeleteDiocese.</summary>
             public const string DeleteDioceseDescription = "Deletes a diocese and its administrator account, refused while the diocese has parishes, vicariates, mission parishes or other users.";
 
@@ -254,8 +290,14 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             /// <summary>Summary of DeleteParish.</summary>
             public const string DeleteParishSummary = "Delete parish";
 
+            /// <summary>Summary of CreateLoginTransfer (ParishController).</summary>
+            public const string CreateLoginTransferSummary = "Sign in as parish administrator";
+
+            /// <summary>Description of CreateLoginTransfer (ParishController).</summary>
+            public const string CreateLoginTransferDescription = "Creates a one-time transfer, valid for two minutes, that opens the Parish portal as the administrator of the parish; refused for an administrator who cannot sign in. Read/Write only.";
+
             /// <summary>Description of DeleteParish.</summary>
-            public const string DeleteParishDescription = "Deletes a parish and its administrator account, refused while the parish has mission parishes, a pastor or clergy, or other users.";
+            public const string DeleteParishDescription = "Deletes a parish and its administrator account, refused while the parish has mission parishes, a pastor or clergy, families or members, or other users.";
 
             /// <summary>Summary of GetParishUsers.</summary>
             public const string GetParishUsersSummary = "Get parish users";
@@ -276,19 +318,25 @@ namespace CatholicConnect.ParishAcutis.API.Constants
         public static class UserRight
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The menu rights of the Acutis and Diocese portals: which roles may open which pages, read only or read and write.";
+            public const string ControllerDescription = "The menu rights of the Acutis, Diocese and Parish portals: which roles may open which pages, read only or read and write.";
 
             /// <summary>Summary of GetRightRoles.</summary>
             public const string GetRightRolesSummary = "Get roles of a portal";
 
             /// <summary>Description of GetRightRoles.</summary>
-            public const string GetRightRolesDescription = "Returns the roles whose rights the screen can edit: the Acutis roles for the Acutis portal, the global roles plus the roles a diocese added for the Diocese portal.";
+            public const string GetRightRolesDescription = "Returns the roles whose rights the screen can edit: the Acutis roles for the Acutis portal, the global roles plus the roles a diocese added for the Diocese portal, the global roles plus the roles a parish added for the Parish portal.";
 
             /// <summary>Summary of GetRightDioceses.</summary>
             public const string GetRightDiocesesSummary = "Get dioceses for the rights screen";
 
             /// <summary>Description of GetRightDioceses.</summary>
             public const string GetRightDiocesesDescription = "Returns one page of the dioceses that are not deleted, searched by the start of the name and sorted by name, for the diocese selector of the Diocese portal.";
+
+            /// <summary>Summary of GetRightParishes.</summary>
+            public const string GetRightParishesSummary = "Get parishes for the rights screen";
+
+            /// <summary>Description of GetRightParishes.</summary>
+            public const string GetRightParishesDescription = "Returns one page of the main parishes that are not deleted, searched by the start of the name or the code, optionally in one diocese, and sorted by name, for the parish selector of the Parish portal.";
 
             /// <summary>Summary of GetRights.</summary>
             public const string GetRightsSummary = "Get rights of a role";
@@ -346,6 +394,24 @@ namespace CatholicConnect.ParishAcutis.API.Constants
 
             /// <summary>Description of DeleteReading.</summary>
             public const string DeleteReadingDescription = "Deletes a reading (a soft delete); its date can be given to a new reading.";
+
+            /// <summary>Summary of GetTemplate.</summary>
+            public const string GetTemplateSummary = "Download the import template";
+
+            /// <summary>Description of GetTemplate.</summary>
+            public const string GetTemplateDescription = "Returns an empty Excel workbook (.xlsx) with the nine reading columns and an instruction sheet, built in memory for the import of readings.";
+
+            /// <summary>Summary of ImportValidate.</summary>
+            public const string ImportValidateSummary = "Validate an import file";
+
+            /// <summary>Description of ImportValidate.</summary>
+            public const string ImportValidateDescription = "Reads an uploaded Excel workbook of readings and reports the row count, every row and every error (required cells, dates, lengths, dates repeated in the file or already taken); nothing is saved.";
+
+            /// <summary>Summary of ImportCommit.</summary>
+            public const string ImportCommitSummary = "Import readings from a file";
+
+            /// <summary>Description of ImportCommit.</summary>
+            public const string ImportCommitDescription = "Checks an uploaded Excel workbook again and saves every reading in one transaction, or none when the file has an error or a date is taken.";
         }
     }
 }

@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { appConfig } from '@app/config/app.config'
+import { usePageTitle } from '@app/hooks/usePageTitle'
 
 /** Centred card on a brand background for sign-in and similar pages that sit outside the app shell. */
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  usePageTitle(title)
   return (
     <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-primary-950 via-primary-900 to-primary-700 p-4">
       <div className="w-full max-w-md space-y-6 rounded-2xl border border-line bg-surface p-8 shadow-pop">

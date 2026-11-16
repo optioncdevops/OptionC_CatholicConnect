@@ -7,8 +7,8 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
     /// </summary>
     public class LiturgyReadingAccessTests
     {
-        private static readonly string[] _readActions = [nameof(LiturgyReadingController.GetReadings), nameof(LiturgyReadingController.GetCalendar), nameof(LiturgyReadingController.GetReading)];
-        private static readonly string[] _writeActions = [nameof(LiturgyReadingController.SaveReading), nameof(LiturgyReadingController.UpdateReading), nameof(LiturgyReadingController.DeleteReading)];
+        private static readonly string[] _readActions = [nameof(LiturgyReadingController.GetReadings), nameof(LiturgyReadingController.GetCalendar), nameof(LiturgyReadingController.GetReading), nameof(LiturgyReadingController.GetTemplate)];
+        private static readonly string[] _writeActions = [nameof(LiturgyReadingController.SaveReading), nameof(LiturgyReadingController.UpdateReading), nameof(LiturgyReadingController.DeleteReading), nameof(LiturgyReadingController.ImportValidate), nameof(LiturgyReadingController.ImportCommit)];
 
         /// <summary>Gets every read action of the LiturgyReadingController.</summary>
         public static TheoryData<string> ReadActions { get; } = [.. _readActions];
@@ -24,7 +24,7 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
             var http = new DefaultHttpContext();
             http.Request.Method = method.GetCustomAttributes(true).Any(attribute => attribute is HttpGetAttribute) ? HttpMethods.Get : method.GetCustomAttributes(true).Any(attribute => attribute is HttpPutAttribute) ? HttpMethods.Put : method.GetCustomAttributes(true).Any(attribute => attribute is HttpDeleteAttribute) ? HttpMethods.Delete : HttpMethods.Post;
             var context = new ActionExecutingContext(new ActionContext(http, new RouteData(), new ActionDescriptor { EndpointMetadata = metadata }), [], new Dictionary<string, object?>(), new object());
-            var service = new AuthenticationService(new FakeAccessRepository(accessRight), new FakeTokenGenerator(), new UserContextData { UserId = userId, RoleId = 37 }, Microsoft.Extensions.Logging.Abstractions.NullLogger<AuthenticationService>.Instance);
+            var service = new AuthenticationService(new FakeAccessRepository(accessRight), new FakeTokenGenerator(), new UnusedFileHandlerService(), new UserContextData { UserId = userId, RoleId = 37 }, Microsoft.Extensions.Logging.Abstractions.NullLogger<AuthenticationService>.Instance);
             bool ran = false;
 
             await new FeatureAccessFilter(service).OnActionExecutionAsync(context, () =>

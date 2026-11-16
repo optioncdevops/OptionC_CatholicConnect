@@ -129,3 +129,15 @@ The cases above were first run on a local SQL Server copy because the developmen
 ## Addendum 2026-11-10: country without states
 
 Cases **API-3.11** and **API-3.12** (Required: Yes) added to `e2e-phase4.ps1`: a parish of a country WITHOUT states (country 3) saves without a state (201, `StateId` NULL), the update keeps it (200), `GetParish` answers a null `stateId`; a state given with that country answers 422 "The Selected State Does Not Belong To The Country."; a country WITH states and no state answers 422 "State Is Required For The Selected Country." (also on update); the refused saves create nothing; the Diocese API still reads the parish (200, script 039). Result: **Pass**; the script is now 60 cases, **60 / 60 direct and 60 / 60 through the gateway** (development database, 2026-11-10). Unit tests: ParishAcutis API 634 (+2), Application 272 (+2). Scripts 037 to 039 applied twice. The first runs failed only `DB-1.2` (timing of the "users role" sort, see the phase 3 LOG).
+
+## 7. Re-run of `e2e-phase4.ps1` on the current model (2026-11-12)
+
+The script of the first runs was stale after the owner decisions of scripts 050 (passwords reversibly encrypted as `PasswordEncrypted`, no hash) and 051 (Acutis users and roles in `ParishAcutis.UserDetails` and `ParishAcutis.Role`, roles 1 to 5; the Diocese and Parish portal accounts stay in `dbo.UserDetails`). It was brought to the current model: see the LOG entry of 2026-11-12 for the list. One expectation was stale because of owner decision 051 (not a product defect): API-3.1 used an Acutis account as an example of an administrator e-mail that is "already taken" (409); since script 051 an Acutis user and a Parish or Diocese account may share an e-mail (each portal has its own logins), so the case uses an account of `dbo.UserDetails` created by the script.
+
+| Item | Result |
+|---|---|
+| Script | `e2e-phase4.ps1`, direct on `http://localhost:5081/api/v1` (the script starts the Diocese API on port 5083 for the Diocese portal cases and stops it again), development database `optionccom_parish` |
+| Date | 2026-11-12 |
+| Result | **60 cases, 60 passed, 0 failed** (SUMMARY.md said 58: it was written before cases API-3.11 and API-3.12; corrected to 60) |
+| Cleanup | no leftover row (no `@e2e.catholicconnect.local` account in `ParishAcutis.UserDetails` or `dbo.UserDetails`, no "E2E4" diocese or parish, rights rows unchanged, no logo file, port 5083 free) |
+| Defects | none in the product (section 5 unchanged) |
