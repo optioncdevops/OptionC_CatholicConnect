@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormTextField, FormTextarea } from '@app/components/form'
 import { Fact, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useCreateGroup, useGroup, useRelationTypes, useUpdateGroup } from '../hooks/useGroups'
@@ -102,7 +102,7 @@ export default function GroupFormPage() {
       </Form>
 
       <Show when={isEdit && group}>
-        <Card
+        <PrimaryCard
           title="Group Members"
           actions={canManage ? <Button id="btnInviteMembers" variant="outline" startIcon={<Icon as={UserPlus} />} onClick={() => { setInviteOpen(true) }}>Invite Members</Button> : undefined}
         >
@@ -112,11 +112,11 @@ export default function GroupFormPage() {
             </Show>
             {group && <GroupMembersEditor group={group} relationTypes={relationTypes.data ?? []} canManage={canManage} pageTitle={pageTitle} />}
           </Stack>
-        </Card>
+        </PrimaryCard>
         <Show when={canManage}>
-          <Card title="Pending Invitations" description="Email addresses without an account; they join the invitation when they sign up.">
+          <PrimaryCard title="Pending Invitations" description="Email addresses without an account; they join the invitation when they sign up.">
             {group && <PendingInvitationsTable groupId={group.groupId} pageTitle={pageTitle} />}
-          </Card>
+          </PrimaryCard>
         </Show>
       </Show>
       {group && (

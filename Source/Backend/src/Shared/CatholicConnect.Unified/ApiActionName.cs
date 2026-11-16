@@ -250,8 +250,454 @@ namespace CatholicConnect.Unified
             /// <summary>Updates a mission parish (MissionParishController).</summary>
             public const string UpdateMissionParish = nameof(UpdateMissionParish);
 
+            /// <summary>Returns the General Settings and the banners of the diocese (DioceseSettingController).</summary>
+            public const string GetSetting = nameof(GetSetting);
+
+            /// <summary>Saves the General Settings of the diocese (DioceseSettingController).</summary>
+            public const string SaveSetting = nameof(SaveSetting);
+
+            /// <summary>Returns one banner image of the diocese (DioceseSettingController).</summary>
+            public const string GetBanner = nameof(GetBanner);
+
+            /// <summary>Uploads a banner image of the diocese (DioceseSettingController).</summary>
+            public const string SaveBanner = nameof(SaveBanner);
+
+            /// <summary>Deletes a banner image of the diocese (DioceseSettingController).</summary>
+            public const string DeleteBanner = nameof(DeleteBanner);
+
+            /// <summary>Returns the logo of the diocese (DioceseSettingController).</summary>
+            public const string GetLogo = nameof(GetLogo);
+
+            /// <summary>Uploads the logo of the diocese (DioceseSettingController).</summary>
+            public const string SaveLogo = nameof(SaveLogo);
+
+            /// <summary>Returns the digital signature of the diocese (DioceseSettingController).</summary>
+            public const string GetSignature = nameof(GetSignature);
+
+            /// <summary>Uploads the digital signature of the diocese (DioceseSettingController).</summary>
+            public const string SaveSignature = nameof(SaveSignature);
+
+            /// <summary>Downloads the Import Vicariate template (VicariateImportController).</summary>
+            public const string GetVicariateTemplate = nameof(GetVicariateTemplate);
+
+            /// <summary>Validates an Import Vicariate workbook (VicariateImportController).</summary>
+            public const string ValidateVicariateImport = nameof(ValidateVicariateImport);
+
+            /// <summary>Saves an Import Vicariate workbook (VicariateImportController).</summary>
+            public const string CommitVicariateImport = nameof(CommitVicariateImport);
+
+            /// <summary>Downloads the Import Parish template (ParishImportController).</summary>
+            public const string GetParishTemplate = nameof(GetParishTemplate);
+
+            /// <summary>Validates an Import Parish workbook (ParishImportController).</summary>
+            public const string ValidateParishImport = nameof(ValidateParishImport);
+
+            /// <summary>Saves an Import Parish workbook (ParishImportController).</summary>
+            public const string CommitParishImport = nameof(CommitParishImport);
+
+            /// <summary>Downloads the Import Staff template (StaffImportController).</summary>
+            public const string GetStaffTemplate = nameof(GetStaffTemplate);
+
+            /// <summary>Validates an Import Staff workbook (StaffImportController).</summary>
+            public const string ValidateStaffImport = nameof(ValidateStaffImport);
+
+            /// <summary>Saves an Import Staff workbook (StaffImportController).</summary>
+            public const string CommitStaffImport = nameof(CommitStaffImport);
+
             /// <summary>Deletes a mission parish (MissionParishController).</summary>
             public const string DeleteMissionParish = nameof(DeleteMissionParish);
+
+            /// <summary>Returns a page of institutes (InstituteController).</summary>
+            public const string GetInstitutes = nameof(GetInstitutes);
+
+            /// <summary>Returns one institute (InstituteController).</summary>
+            public const string GetInstitute = nameof(GetInstitute);
+
+            /// <summary>Adds an institute (InstituteController).</summary>
+            public const string SaveInstitute = nameof(SaveInstitute);
+
+            /// <summary>Updates an institute (InstituteController).</summary>
+            public const string UpdateInstitute = nameof(UpdateInstitute);
+
+            /// <summary>Deletes an institute (InstituteController).</summary>
+            public const string DeleteInstitute = nameof(DeleteInstitute);
+
+            /// <summary>Returns a page of pastors (PriestController).</summary>
+            public const string GetPriests = nameof(GetPriests);
+
+            /// <summary>Returns one pastor with the five detail sets (PriestController).</summary>
+            public const string GetPriest = nameof(GetPriest);
+
+            /// <summary>Returns the form lists of the pastor form (PriestController).</summary>
+            public const string GetPriestOptions = nameof(GetPriestOptions);
+
+            /// <summary>Adds a pastor (PriestController).</summary>
+            public const string SavePriest = nameof(SavePriest);
+
+            /// <summary>Updates a pastor (PriestController).</summary>
+            public const string UpdatePriest = nameof(UpdatePriest);
+
+            /// <summary>Deletes a pastor (PriestController).</summary>
+            public const string DeletePriest = nameof(DeletePriest);
+
+            /// <summary>Returns the photo of a pastor (PriestController).</summary>
+            public const string GetPriestPhoto = nameof(GetPriestPhoto);
+
+            /// <summary>Stores the photo of a pastor (PriestController).</summary>
+            public const string SavePriestPhoto = nameof(SavePriestPhoto);
+
+            /// <summary>Removes the photo of a pastor (PriestController).</summary>
+            public const string DeletePriestPhoto = nameof(DeletePriestPhoto);
+
+            /// <summary>Returns the signature of a pastor (PriestController).</summary>
+            public const string GetPriestSignature = nameof(GetPriestSignature);
+
+            /// <summary>Stores the signature of a pastor (PriestController).</summary>
+            public const string SavePriestSignature = nameof(SavePriestSignature);
+
+            /// <summary>Removes the signature of a pastor (PriestController).</summary>
+            public const string DeletePriestSignature = nameof(DeletePriestSignature);
+
+            /// <summary>Returns one page of the pastors with the parish each serves (PastorTransferController).</summary>
+            public const string GetTransferPastors = nameof(GetTransferPastors);
+
+            /// <summary>Returns the parishes a person may be transferred to (PastorTransferController).</summary>
+            public const string GetTransferParishes = nameof(GetTransferParishes);
+
+            /// <summary>Transfers people between parishes (PastorTransferController).</summary>
+            public const string TransferPastors = nameof(TransferPastors);
+
+            /// <summary>Returns one page of the staff of the diocese (StaffController).</summary>
+            public const string GetStaffMembers = nameof(GetStaffMembers);
+
+            /// <summary>Returns one staff member with the role ids (StaffController).</summary>
+            public const string GetStaff = nameof(GetStaff);
+
+            /// <summary>Returns the lists of the staff form (StaffController).</summary>
+            public const string GetStaffOptions = nameof(GetStaffOptions);
+
+            /// <summary>Returns the photo of a staff member (StaffController).</summary>
+            public const string GetStaffPhoto = nameof(GetStaffPhoto);
+
+            /// <summary>Adds a staff member (StaffController).</summary>
+            public const string SaveStaff = nameof(SaveStaff);
+
+            /// <summary>Updates a staff member (StaffController).</summary>
+            public const string UpdateStaff = nameof(UpdateStaff);
+
+            /// <summary>Stores the photo of a staff member (StaffController).</summary>
+            public const string SaveStaffPhoto = nameof(SaveStaffPhoto);
+
+            /// <summary>Deletes a staff member (StaffController).</summary>
+            public const string DeleteStaff = nameof(DeleteStaff);
+
+            /// <summary>Removes the photo of a staff member (StaffController).</summary>
+            public const string DeleteStaffPhoto = nameof(DeleteStaffPhoto);
+
+            /// <summary>Returns one page of the council bodies of the diocese (CouncilController).</summary>
+            public const string GetCouncils = nameof(GetCouncils);
+
+            /// <summary>Returns one council with its members (CouncilController).</summary>
+            public const string GetCouncil = nameof(GetCouncil);
+
+            /// <summary>Returns the roles and the people a member of a council may be chosen from (CouncilController).</summary>
+            public const string GetCouncilOptions = nameof(GetCouncilOptions);
+
+            /// <summary>Adds a council with its members (CouncilController).</summary>
+            public const string SaveCouncil = nameof(SaveCouncil);
+
+            /// <summary>Updates a council and its members (CouncilController).</summary>
+            public const string UpdateCouncil = nameof(UpdateCouncil);
+
+            /// <summary>Deletes a council with its members (CouncilController).</summary>
+            public const string DeleteCouncil = nameof(DeleteCouncil);
+
+            /// <summary>Returns one page of the commission bodies of the diocese (CommissionController).</summary>
+            public const string GetCommissions = nameof(GetCommissions);
+
+            /// <summary>Returns one commission with its members (CommissionController).</summary>
+            public const string GetCommission = nameof(GetCommission);
+
+            /// <summary>Returns the roles and the people a member of a commission may be chosen from (CommissionController).</summary>
+            public const string GetCommissionOptions = nameof(GetCommissionOptions);
+
+            /// <summary>Adds a commission with its members (CommissionController).</summary>
+            public const string SaveCommission = nameof(SaveCommission);
+
+            /// <summary>Updates a commission and its members (CommissionController).</summary>
+            public const string UpdateCommission = nameof(UpdateCommission);
+
+            /// <summary>Deletes a commission with its members (CommissionController).</summary>
+            public const string DeleteCommission = nameof(DeleteCommission);
+
+            /// <summary>Returns one page of the association bodies of the diocese (AssociationController).</summary>
+            public const string GetAssociations = nameof(GetAssociations);
+
+            /// <summary>Returns one association with its members (AssociationController).</summary>
+            public const string GetAssociation = nameof(GetAssociation);
+
+            /// <summary>Returns the roles and the people a member of a association may be chosen from (AssociationController).</summary>
+            public const string GetAssociationOptions = nameof(GetAssociationOptions);
+
+            /// <summary>Adds a association with its members (AssociationController).</summary>
+            public const string SaveAssociation = nameof(SaveAssociation);
+
+            /// <summary>Updates a association and its members (AssociationController).</summary>
+            public const string UpdateAssociation = nameof(UpdateAssociation);
+
+            /// <summary>Deletes a association with its members (AssociationController).</summary>
+            public const string DeleteAssociation = nameof(DeleteAssociation);
+
+            /// <summary>Returns one page of the community bodies of the diocese (CommunityController).</summary>
+            public const string GetCommunities = nameof(GetCommunities);
+
+            /// <summary>Returns one community with its members (CommunityController).</summary>
+            public const string GetCommunity = nameof(GetCommunity);
+
+            /// <summary>Returns the roles and the people a member of a community may be chosen from (CommunityController).</summary>
+            public const string GetCommunityOptions = nameof(GetCommunityOptions);
+
+            /// <summary>Adds a community with its members (CommunityController).</summary>
+            public const string SaveCommunity = nameof(SaveCommunity);
+
+            /// <summary>Updates a community and its members (CommunityController).</summary>
+            public const string UpdateCommunity = nameof(UpdateCommunity);
+
+            /// <summary>Deletes a community with its members (CommunityController).</summary>
+            public const string DeleteCommunity = nameof(DeleteCommunity);
+
+            /// <summary>Returns the processes of an association (AssociationProcessController).</summary>
+            public const string GetAssociationProcesses = nameof(GetAssociationProcesses);
+
+            /// <summary>Adds a process to an association (AssociationProcessController).</summary>
+            public const string SaveAssociationProcess = nameof(SaveAssociationProcess);
+
+            /// <summary>Updates a process of an association (AssociationProcessController).</summary>
+            public const string UpdateAssociationProcess = nameof(UpdateAssociationProcess);
+
+            /// <summary>Makes a process the active one of its association (AssociationProcessController).</summary>
+            public const string ActivateAssociationProcess = nameof(ActivateAssociationProcess);
+
+            /// <summary>Switches a process of an association off (AssociationProcessController).</summary>
+            public const string DeactivateAssociationProcess = nameof(DeactivateAssociationProcess);
+
+            /// <summary>Deletes a process of an association (AssociationProcessController).</summary>
+            public const string DeleteAssociationProcess = nameof(DeleteAssociationProcess);
+
+            /// <summary>Returns a page of programs (ProgramController).</summary>
+            public const string GetPrograms = nameof(GetPrograms);
+
+            /// <summary>Returns one program (ProgramController).</summary>
+            public const string GetProgram = nameof(GetProgram);
+
+            /// <summary>Adds a program (ProgramController).</summary>
+            public const string SaveProgram = nameof(SaveProgram);
+
+            /// <summary>Updates a program (ProgramController).</summary>
+            public const string UpdateProgram = nameof(UpdateProgram);
+
+            /// <summary>Deletes a program (ProgramController).</summary>
+            public const string DeleteProgram = nameof(DeleteProgram);
+
+            /// <summary>Returns a page of the activities of one owner (the activity controllers).</summary>
+            public const string GetActivities = nameof(GetActivities);
+
+            /// <summary>Returns one activity (the activity controllers).</summary>
+            public const string GetActivity = nameof(GetActivity);
+
+            /// <summary>Returns the owner and the Headed By choices of the activity form (the activity controllers).</summary>
+            public const string GetActivityOptions = nameof(GetActivityOptions);
+
+            /// <summary>Adds an activity (the activity controllers).</summary>
+            public const string SaveActivity = nameof(SaveActivity);
+
+            /// <summary>Updates an activity (the activity controllers).</summary>
+            public const string UpdateActivity = nameof(UpdateActivity);
+
+            /// <summary>Deletes an activity (the activity controllers).</summary>
+            public const string DeleteActivity = nameof(DeleteActivity);
+
+            /// <summary>Returns a page of the meetings of one ministry (the meeting controllers).</summary>
+            public const string GetMeetings = nameof(GetMeetings);
+
+            /// <summary>Returns one meeting (the meeting controllers).</summary>
+            public const string GetMeeting = nameof(GetMeeting);
+
+            /// <summary>Returns the ministry and the Responsible Person choices of the meeting form (the meeting controllers).</summary>
+            public const string GetMeetingOptions = nameof(GetMeetingOptions);
+
+            /// <summary>Adds a meeting (the meeting controllers).</summary>
+            public const string SaveMeeting = nameof(SaveMeeting);
+
+            /// <summary>Updates a meeting (the meeting controllers).</summary>
+            public const string UpdateMeeting = nameof(UpdateMeeting);
+
+            /// <summary>Deletes a meeting (the meeting controllers).</summary>
+            public const string DeleteMeeting = nameof(DeleteMeeting);
+
+            /// <summary>Downloads one attachment of a meeting (the meeting controllers).</summary>
+            public const string GetMeetingAttachment = nameof(GetMeetingAttachment);
+
+            /// <summary>Uploads one PDF attachment to a meeting (the meeting controllers).</summary>
+            public const string SaveMeetingAttachment = nameof(SaveMeetingAttachment);
+
+            /// <summary>Removes one attachment of a meeting (the meeting controllers).</summary>
+            public const string DeleteMeetingAttachment = nameof(DeleteMeetingAttachment);
+
+            /// <summary>Returns a page of the ministries the signed-in user belongs to (MinistryGroupController).</summary>
+            public const string GetMyGroups = nameof(GetMyGroups);
+
+            /// <summary>Returns the header of one group (MinistryGroupController).</summary>
+            public const string GetGroup = nameof(GetGroup);
+
+            /// <summary>Returns a page of the members of a group (MinistryGroupController).</summary>
+            public const string GetGroupMembers = nameof(GetGroupMembers);
+
+            /// <summary>Returns a page of the activities of a group (MinistryGroupController).</summary>
+            public const string GetGroupActivities = nameof(GetGroupActivities);
+
+            /// <summary>Returns a page of the meetings of a group (MinistryGroupController).</summary>
+            public const string GetGroupMeetings = nameof(GetGroupMeetings);
+
+            /// <summary>Starts the forgot-password flow for an e-mail; anonymous, always the same neutral answer (AuthenticationController).</summary>
+            public const string ForgotPassword = nameof(ForgotPassword);
+
+            /// <summary>Sets a new password with a reset-password token; anonymous (AuthenticationController).</summary>
+            public const string ResetPassword = nameof(ResetPassword);
+
+            /// <summary>Lists the roles whose rights the signed-in diocese can edit (UserRightController).</summary>
+            public const string GetRightRoles = nameof(GetRightRoles);
+
+            /// <summary>Reads the feature tree with the access of one role in the signed-in diocese (UserRightController).</summary>
+            public const string GetRights = nameof(GetRights);
+
+            /// <summary>Saves the rights of one role in the signed-in diocese (UserRightController).</summary>
+            public const string SaveRights = nameof(SaveRights);
+
+            /// <summary>Lists one page of a Data Acquisition list (SupportDataController).</summary>
+            public const string GetSupportData = nameof(GetSupportData);
+
+            /// <summary>Reads one row of a Data Acquisition list (SupportDataController).</summary>
+            public const string GetSupportDataById = nameof(GetSupportDataById);
+
+            /// <summary>Adds a role of the signed-in diocese (SupportDataController).</summary>
+            public const string SaveSupportData = nameof(SaveSupportData);
+
+            /// <summary>Renames a role of the signed-in diocese (SupportDataController).</summary>
+            public const string UpdateSupportData = nameof(UpdateSupportData);
+
+            /// <summary>Deletes a role of the signed-in diocese (SupportDataController).</summary>
+            public const string DeleteSupportData = nameof(DeleteSupportData);
+
+            /// <summary>Reads the profile of the signed-in user (ProfileController).</summary>
+            public const string GetProfile = nameof(GetProfile);
+
+            /// <summary>Reads the countries and states of the Contact Details dialog (ProfileController).</summary>
+            public const string GetProfileOptions = nameof(GetProfileOptions);
+
+            /// <summary>Returns the photo of the signed-in user (ProfileController) or of a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPhoto = nameof(GetPhoto);
+
+            /// <summary>Uploads the photo of the signed-in user (ProfileController) or of a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string UploadPhoto = nameof(UploadPhoto);
+
+            /// <summary>Saves the contact details of the signed-in user (ProfileController).</summary>
+            public const string UpdateContact = nameof(UpdateContact);
+
+            /// <summary>Removes the photo of the signed-in user (ProfileController) or of a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string RemovePhoto = nameof(RemovePhoto);
+
+            /// <summary>Returns a page of the announcements the user may see (AnnouncementController).</summary>
+            public const string GetAnnouncements = nameof(GetAnnouncements);
+
+            /// <summary>Returns one announcement with its audience (AnnouncementController).</summary>
+            public const string GetAnnouncement = nameof(GetAnnouncement);
+
+            /// <summary>Returns the audiences the diocese can address (AnnouncementController).</summary>
+            public const string GetAnnouncementOptions = nameof(GetAnnouncementOptions);
+
+            /// <summary>Adds an announcement (AnnouncementController).</summary>
+            public const string SaveAnnouncement = nameof(SaveAnnouncement);
+
+            /// <summary>Updates an announcement (AnnouncementController).</summary>
+            public const string UpdateAnnouncement = nameof(UpdateAnnouncement);
+
+            /// <summary>Deletes an announcement (AnnouncementController).</summary>
+            public const string DeleteAnnouncement = nameof(DeleteAnnouncement);
+
+            /// <summary>Returns the Bishop's message (BishopMessageController).</summary>
+            public const string GetMessage = nameof(GetMessage);
+
+            /// <summary>Saves the Bishop's message (BishopMessageController).</summary>
+            public const string SaveMessage = nameof(SaveMessage);
+
+            /// <summary>Returns the dashboard of the signed-in user's diocese (DashboardController).</summary>
+            public const string GetDashboard = nameof(GetDashboard);
+
+            /// <summary>Returns the parishes of the directory (ReportController).</summary>
+            public const string GetDirectoryParishes = nameof(GetDirectoryParishes);
+
+            /// <summary>Returns the mission parishes of the directory (ReportController).</summary>
+            public const string GetDirectoryMissionParishes = nameof(GetDirectoryMissionParishes);
+
+            /// <summary>Returns the active associations of the directory (ReportController).</summary>
+            public const string GetDirectoryAssociations = nameof(GetDirectoryAssociations);
+
+            /// <summary>Returns the active communities of the directory (ReportController).</summary>
+            public const string GetDirectoryCommunities = nameof(GetDirectoryCommunities);
+
+            /// <summary>Returns the institutes of the report (ReportController).</summary>
+            public const string GetInstituteReport = nameof(GetInstituteReport);
+
+            /// <summary>Returns the institute members of the report (ReportController).</summary>
+            public const string GetInstituteMemberReport = nameof(GetInstituteMemberReport);
+
+            /// <summary>Returns the institutions of the report (ReportController).</summary>
+            public const string GetInstitutionReport = nameof(GetInstitutionReport);
+
+            /// <summary>Returns the postings of the pastor transfer report (ReportController).</summary>
+            public const string GetPastorTransferReport = nameof(GetPastorTransferReport);
+
+            /// <summary>Returns the parishes of the Parish filter of the pastor transfer report (ReportController).</summary>
+            public const string GetPastorTransferReportOptions = nameof(GetPastorTransferReportOptions);
+
+            /// <summary>Returns a page of the custom reports of the diocese (CustomReportController).</summary>
+            public const string GetCustomReports = nameof(GetCustomReports);
+
+            /// <summary>Returns one custom report with its column ids (CustomReportController).</summary>
+            public const string GetCustomReport = nameof(GetCustomReport);
+
+            /// <summary>Returns the column catalogue of a custom report type (CustomReportController).</summary>
+            public const string GetCustomReportColumns = nameof(GetCustomReportColumns);
+
+            /// <summary>Adds a custom report (CustomReportController).</summary>
+            public const string SaveCustomReport = nameof(SaveCustomReport);
+
+            /// <summary>Updates a custom report (CustomReportController).</summary>
+            public const string UpdateCustomReport = nameof(UpdateCustomReport);
+
+            /// <summary>Deletes a custom report (CustomReportController).</summary>
+            public const string DeleteCustomReport = nameof(DeleteCustomReport);
+
+            /// <summary>Runs a custom report, saved or as a builder preview (CustomReportController).</summary>
+            public const string RunCustomReport = nameof(RunCustomReport);
+            /// <summary>Returns one page of the religious men, religious women or seminarians (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPeople = nameof(GetPeople);
+
+            /// <summary>Returns one religious person with the sacraments, education and formation (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPerson = nameof(GetPerson);
+
+            /// <summary>Returns the lists of the religious person form (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPersonOptions = nameof(GetPersonOptions);
+
+            /// <summary>Adds a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string SavePerson = nameof(SavePerson);
+
+            /// <summary>Updates a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string UpdatePerson = nameof(UpdatePerson);
+
+            /// <summary>Deletes a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string DeletePerson = nameof(DeletePerson);
         }
 
         /// <summary>
@@ -322,16 +768,16 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the countries and states of the Contact Details dialog (ProfileController).</summary>
             public const string GetProfileOptions = nameof(GetProfileOptions);
 
-            /// <summary>Returns the photo of the signed-in user (ProfileController).</summary>
+            /// <summary>Returns the photo of the signed-in user or of a religious person (ProfileController; ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string GetPhoto = nameof(GetPhoto);
 
-            /// <summary>Uploads the photo of the signed-in user (ProfileController).</summary>
+            /// <summary>Uploads the photo of the signed-in user or of a religious person (ProfileController; ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string UploadPhoto = nameof(UploadPhoto);
 
             /// <summary>Saves the contact details of the signed-in user (ProfileController).</summary>
             public const string UpdateContact = nameof(UpdateContact);
 
-            /// <summary>Removes the photo of the signed-in user (ProfileController).</summary>
+            /// <summary>Removes the photo of the signed-in user or of a religious person (ProfileController; ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string RemovePhoto = nameof(RemovePhoto);
 
             /// <summary>Returns the diocese of the parish (ChurchProfileController).</summary>
@@ -433,20 +879,1089 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one page of the archived members of the parish (MemberController).</summary>
             public const string GetArchivedMembers = nameof(GetArchivedMembers);
 
-            /// <summary>Returns the notes of a member (MemberNoteController).</summary>
+            /// <summary>Returns the notes of a member or a staff member (MemberNoteController, StaffNoteController).</summary>
             public const string GetNotes = nameof(GetNotes);
 
-            /// <summary>Returns one note of a member (MemberNoteController).</summary>
+            /// <summary>Returns one note of a member or a staff member (MemberNoteController, StaffNoteController).</summary>
             public const string GetNote = nameof(GetNote);
 
-            /// <summary>Adds a note on a member (MemberNoteController).</summary>
+            /// <summary>Adds a note on a member or a staff member (MemberNoteController, StaffNoteController).</summary>
             public const string SaveNote = nameof(SaveNote);
 
-            /// <summary>Updates a note of a member (MemberNoteController).</summary>
+            /// <summary>Updates a note of a member or a staff member (MemberNoteController, StaffNoteController).</summary>
             public const string UpdateNote = nameof(UpdateNote);
 
-            /// <summary>Deletes a note of a member (MemberNoteController).</summary>
+            /// <summary>Deletes a note of a member or a staff member (MemberNoteController, StaffNoteController).</summary>
             public const string DeleteNote = nameof(DeleteNote);
+
+            /// <summary>Returns one page of the staff of the parish (StaffController).</summary>
+            public const string GetStaffList = nameof(GetStaffList);
+
+            /// <summary>Returns one staff member with the roles held (StaffController).</summary>
+            public const string GetStaff = nameof(GetStaff);
+
+            /// <summary>Returns the lists of the staff form (StaffController).</summary>
+            public const string GetStaffOptions = nameof(GetStaffOptions);
+
+            /// <summary>Returns the photo of a staff member as an image file (StaffController).</summary>
+            public const string GetStaffPhoto = nameof(GetStaffPhoto);
+
+            /// <summary>Returns one page of the archived staff of the parish (StaffController).</summary>
+            public const string GetArchivedStaff = nameof(GetArchivedStaff);
+
+            /// <summary>Adds a staff member (StaffController, multipart).</summary>
+            public const string SaveStaff = nameof(SaveStaff);
+
+            /// <summary>Updates a staff member (StaffController, multipart).</summary>
+            public const string UpdateStaff = nameof(UpdateStaff);
+
+            /// <summary>Archives a staff member (StaffController).</summary>
+            public const string ArchiveStaff = nameof(ArchiveStaff);
+
+            /// <summary>Restores an archived staff member (StaffController).</summary>
+            public const string RestoreStaff = nameof(RestoreStaff);
+
+            /// <summary>Deletes a staff member (StaffController).</summary>
+            public const string DeleteStaff = nameof(DeleteStaff);
+
+            /// <summary>Returns one page of the religious men, religious women or seminarians (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPeople = nameof(GetPeople);
+
+            /// <summary>Returns one religious person with the sacraments, education and formation (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPerson = nameof(GetPerson);
+
+            /// <summary>Returns the lists of the religious person form (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string GetPersonOptions = nameof(GetPersonOptions);
+
+            /// <summary>Adds a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string SavePerson = nameof(SavePerson);
+
+            /// <summary>Updates a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string UpdatePerson = nameof(UpdatePerson);
+
+            /// <summary>Deletes a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            public const string DeletePerson = nameof(DeletePerson);
+
+            /// <summary>Returns one page of the institutions of the parish (server-side paging, search by the prefix of the name or the id, sort by code, name, managedBy, establishedOn or city) (InstitutionController).</summary>
+            public const string GetInstitutions = nameof(GetInstitutions);
+
+            /// <summary>Returns one institution of the parish with the state and country names (InstitutionController).</summary>
+            public const string GetInstitution = nameof(GetInstitution);
+
+            /// <summary>Returns the countries, states, management roles, member types and the parish's country and state (InstitutionController).</summary>
+            public const string GetInstitutionOptions = nameof(GetInstitutionOptions);
+
+            /// <summary>Adds an institution to the parish; the id and the e-mail must be free among the live institutions of the parish (InstitutionController).</summary>
+            public const string SaveInstitution = nameof(SaveInstitution);
+
+            /// <summary>Updates an institution of the parish (InstitutionController).</summary>
+            public const string UpdateInstitution = nameof(UpdateInstitution);
+
+            /// <summary>Deletes (soft delete) an institution of the parish with its office bearers (InstitutionController).</summary>
+            public const string DeleteInstitution = nameof(DeleteInstitution);
+
+            /// <summary>Returns the office bearers of one institution of the parish (InstitutionMemberController).</summary>
+            public const string GetInstitutionMembers = nameof(GetInstitutionMembers);
+
+            /// <summary>Returns one office bearer of an institution of the parish (InstitutionMemberController).</summary>
+            public const string GetInstitutionMember = nameof(GetInstitutionMember);
+
+            /// <summary>Returns one page of the members (InstitutionMemberController).</summary>
+            public const string SearchPeople = nameof(SearchPeople);
+
+            /// <summary>Adds an office bearer to an institution of the parish (InstitutionMemberController).</summary>
+            public const string SaveInstitutionMember = nameof(SaveInstitutionMember);
+
+            /// <summary>Updates an office bearer (InstitutionMemberController).</summary>
+            public const string UpdateInstitutionMember = nameof(UpdateInstitutionMember);
+
+            /// <summary>Removes (soft delete) an office bearer (InstitutionMemberController).</summary>
+            public const string DeleteInstitutionMember = nameof(DeleteInstitutionMember);
+
+            /// <summary>Returns the staff import template (.xlsx) with the drop-down lists of the parish (StaffImportController).</summary>
+            public const string GetStaffTemplate = nameof(GetStaffTemplate);
+
+            /// <summary>Returns the pending staff upload of the parish with its counts, or null (StaffImportController).</summary>
+            public const string GetStaffImport = nameof(GetStaffImport);
+
+            /// <summary>Returns one page of the pending staff rows with their errors (filter on errors, search, paging) (StaffImportController).</summary>
+            public const string GetStaffImportRows = nameof(GetStaffImportRows);
+
+            /// <summary>Reads an uploaded staff file and replaces the pending upload with its checked rows (StaffImportController).</summary>
+            public const string UploadStaffFile = nameof(UploadStaffFile);
+
+            /// <summary>Saves the staff rows without an error of the pending upload (StaffImportController).</summary>
+            public const string ConfirmStaffImport = nameof(ConfirmStaffImport);
+
+            /// <summary>Removes the pending staff upload (StaffImportController).</summary>
+            public const string DiscardStaffImport = nameof(DiscardStaffImport);
+
+            /// <summary>Returns the families and members import template (.xlsx) with the drop-down lists of the parish (FamilyImportController).</summary>
+            public const string GetFamilyTemplate = nameof(GetFamilyTemplate);
+
+            /// <summary>Returns the pending families and members upload of the parish with its counts, or null (FamilyImportController).</summary>
+            public const string GetFamilyImport = nameof(GetFamilyImport);
+
+            /// <summary>Returns one page of the pending family rows with their errors (FamilyImportController).</summary>
+            public const string GetFamilyImportRows = nameof(GetFamilyImportRows);
+
+            /// <summary>Returns one page of the pending member rows with their errors (FamilyImportController).</summary>
+            public const string GetMemberImportRows = nameof(GetMemberImportRows);
+
+            /// <summary>Reads an uploaded families and members file and replaces the pending upload with its checked rows (FamilyImportController).</summary>
+            public const string UploadFamilyFile = nameof(UploadFamilyFile);
+
+            /// <summary>Saves the families without an error of the pending upload with their members (FamilyImportController).</summary>
+            public const string ConfirmFamilyImport = nameof(ConfirmFamilyImport);
+
+            /// <summary>Removes the pending families and members upload (FamilyImportController).</summary>
+            public const string DiscardFamilyImport = nameof(DiscardFamilyImport);
+
+            /// <summary>Returns one page of the baptism register (BaptismController).</summary>
+            public const string GetBaptisms = nameof(GetBaptisms);
+
+            /// <summary>Returns one baptism entry (BaptismController).</summary>
+            public const string GetBaptism = nameof(GetBaptism);
+
+            /// <summary>Returns the defaults of the baptism form (BaptismController).</summary>
+            public const string GetBaptismOptions = nameof(GetBaptismOptions);
+
+            /// <summary>Returns one page of the members of the parish for the baptism form (BaptismController).</summary>
+            public const string SearchBaptismMembers = nameof(SearchBaptismMembers);
+
+            /// <summary>Returns one member of the parish to prefill the baptism form (BaptismController).</summary>
+            public const string GetBaptismMember = nameof(GetBaptismMember);
+
+            /// <summary>Returns the data of a baptism certificate with the parish header (BaptismController).</summary>
+            public const string GetBaptismCertificate = nameof(GetBaptismCertificate);
+
+            /// <summary>Adds a baptism entry (BaptismController).</summary>
+            public const string SaveBaptism = nameof(SaveBaptism);
+
+            /// <summary>Updates a baptism entry (BaptismController).</summary>
+            public const string UpdateBaptism = nameof(UpdateBaptism);
+
+            /// <summary>Deletes a baptism entry (BaptismController).</summary>
+            public const string DeleteBaptism = nameof(DeleteBaptism);
+
+            /// <summary>Returns one page of the holy eucharist register (EucharistController).</summary>
+            public const string GetEucharists = nameof(GetEucharists);
+
+            /// <summary>Returns one holy eucharist entry (EucharistController).</summary>
+            public const string GetEucharist = nameof(GetEucharist);
+
+            /// <summary>Returns the defaults of the holy eucharist form (EucharistController).</summary>
+            public const string GetEucharistOptions = nameof(GetEucharistOptions);
+
+            /// <summary>Returns one page of the members of the parish for the holy eucharist form (EucharistController).</summary>
+            public const string SearchEucharistMembers = nameof(SearchEucharistMembers);
+
+            /// <summary>Returns one member of the parish to prefill the holy eucharist form (EucharistController).</summary>
+            public const string GetEucharistMember = nameof(GetEucharistMember);
+
+            /// <summary>Returns the data of a holy eucharist certificate with the parish header (EucharistController).</summary>
+            public const string GetEucharistCertificate = nameof(GetEucharistCertificate);
+
+            /// <summary>Adds a holy eucharist entry (EucharistController).</summary>
+            public const string SaveEucharist = nameof(SaveEucharist);
+
+            /// <summary>Updates a holy eucharist entry (EucharistController).</summary>
+            public const string UpdateEucharist = nameof(UpdateEucharist);
+
+            /// <summary>Deletes a holy eucharist entry (EucharistController).</summary>
+            public const string DeleteEucharist = nameof(DeleteEucharist);
+
+            /// <summary>Returns one page of the confirmation register (ConfirmationController).</summary>
+            public const string GetConfirmations = nameof(GetConfirmations);
+
+            /// <summary>Returns one confirmation entry (ConfirmationController).</summary>
+            public const string GetConfirmation = nameof(GetConfirmation);
+
+            /// <summary>Returns the defaults of the confirmation form (ConfirmationController).</summary>
+            public const string GetConfirmationOptions = nameof(GetConfirmationOptions);
+
+            /// <summary>Returns one page of the members of the parish for the confirmation form (ConfirmationController).</summary>
+            public const string SearchConfirmationMembers = nameof(SearchConfirmationMembers);
+
+            /// <summary>Returns one member of the parish to prefill the confirmation form (ConfirmationController).</summary>
+            public const string GetConfirmationMember = nameof(GetConfirmationMember);
+
+            /// <summary>Returns the data of a confirmation certificate with the parish header (ConfirmationController).</summary>
+            public const string GetConfirmationCertificate = nameof(GetConfirmationCertificate);
+
+            /// <summary>Adds a confirmation entry (ConfirmationController).</summary>
+            public const string SaveConfirmation = nameof(SaveConfirmation);
+
+            /// <summary>Updates a confirmation entry (ConfirmationController).</summary>
+            public const string UpdateConfirmation = nameof(UpdateConfirmation);
+
+            /// <summary>Deletes a confirmation entry (ConfirmationController).</summary>
+            public const string DeleteConfirmation = nameof(DeleteConfirmation);
+
+            /// <summary>Returns one page of the matrimony register (MatrimonyController).</summary>
+            public const string GetMatrimonies = nameof(GetMatrimonies);
+
+            /// <summary>Returns one matrimony entry (MatrimonyController).</summary>
+            public const string GetMatrimony = nameof(GetMatrimony);
+
+            /// <summary>Returns the defaults of the matrimony form (MatrimonyController).</summary>
+            public const string GetMatrimonyOptions = nameof(GetMatrimonyOptions);
+
+            /// <summary>Returns one page of the members of the parish for the matrimony form (MatrimonyController).</summary>
+            public const string SearchMatrimonyMembers = nameof(SearchMatrimonyMembers);
+
+            /// <summary>Returns one member of the parish to prefill a spouse of the matrimony form (MatrimonyController).</summary>
+            public const string GetMatrimonyMember = nameof(GetMatrimonyMember);
+
+            /// <summary>Returns the data of a matrimony certificate with the parish header (MatrimonyController).</summary>
+            public const string GetMatrimonyCertificate = nameof(GetMatrimonyCertificate);
+
+            /// <summary>Adds a matrimony entry (MatrimonyController).</summary>
+            public const string SaveMatrimony = nameof(SaveMatrimony);
+
+            /// <summary>Updates a matrimony entry (MatrimonyController).</summary>
+            public const string UpdateMatrimony = nameof(UpdateMatrimony);
+
+            /// <summary>Deletes a matrimony entry (MatrimonyController).</summary>
+            public const string DeleteMatrimony = nameof(DeleteMatrimony);
+
+            /// <summary>Returns one page of the anointing of the sick register (AnointingController).</summary>
+            public const string GetAnointings = nameof(GetAnointings);
+
+            /// <summary>Returns one anointing of the sick entry (AnointingController).</summary>
+            public const string GetAnointing = nameof(GetAnointing);
+
+            /// <summary>Returns the defaults of the anointing of the sick form (AnointingController).</summary>
+            public const string GetAnointingOptions = nameof(GetAnointingOptions);
+
+            /// <summary>Returns one page of the members of the parish for the anointing of the sick form (AnointingController).</summary>
+            public const string SearchAnointingMembers = nameof(SearchAnointingMembers);
+
+            /// <summary>Returns one member of the parish to prefill the anointing of the sick form (AnointingController).</summary>
+            public const string GetAnointingMember = nameof(GetAnointingMember);
+
+            /// <summary>Adds an anointing of the sick entry (AnointingController).</summary>
+            public const string SaveAnointing = nameof(SaveAnointing);
+
+            /// <summary>Updates an anointing of the sick entry (AnointingController).</summary>
+            public const string UpdateAnointing = nameof(UpdateAnointing);
+
+            /// <summary>Deletes an anointing of the sick entry (AnointingController).</summary>
+            public const string DeleteAnointing = nameof(DeleteAnointing);
+
+            /// <summary>Returns one page of the bereavement and funerals register (FuneralController).</summary>
+            public const string GetFunerals = nameof(GetFunerals);
+
+            /// <summary>Returns one funeral entry (FuneralController).</summary>
+            public const string GetFuneral = nameof(GetFuneral);
+
+            /// <summary>Returns the defaults of the funeral form (FuneralController).</summary>
+            public const string GetFuneralOptions = nameof(GetFuneralOptions);
+
+            /// <summary>Returns one page of the members of the parish for the funeral form (FuneralController).</summary>
+            public const string SearchFuneralMembers = nameof(SearchFuneralMembers);
+
+            /// <summary>Returns one member of the parish to prefill the funeral form (FuneralController).</summary>
+            public const string GetFuneralMember = nameof(GetFuneralMember);
+
+            /// <summary>Returns the data of a death and burial certificate with the parish header (FuneralController).</summary>
+            public const string GetFuneralCertificate = nameof(GetFuneralCertificate);
+
+            /// <summary>Adds a funeral entry (FuneralController).</summary>
+            public const string SaveFuneral = nameof(SaveFuneral);
+
+            /// <summary>Updates a funeral entry (FuneralController).</summary>
+            public const string UpdateFuneral = nameof(UpdateFuneral);
+
+            /// <summary>Deletes a funeral entry (FuneralController).</summary>
+            public const string DeleteFuneral = nameof(DeleteFuneral);
+
+            /// <summary>Returns the Excel template of the baptism import (BaptismImportController).</summary>
+            public const string GetBaptismTemplate = nameof(GetBaptismTemplate);
+
+            /// <summary>Returns the pending baptism upload (BaptismImportController).</summary>
+            public const string GetBaptismImport = nameof(GetBaptismImport);
+
+            /// <summary>Returns one page of the rows of the pending baptism upload (BaptismImportController).</summary>
+            public const string GetBaptismImportRows = nameof(GetBaptismImportRows);
+
+            /// <summary>Uploads a baptism workbook and checks its rows (BaptismImportController).</summary>
+            public const string UploadBaptismFile = nameof(UploadBaptismFile);
+
+            /// <summary>Saves the rows without an error of the pending baptism upload (BaptismImportController).</summary>
+            public const string ConfirmBaptismImport = nameof(ConfirmBaptismImport);
+
+            /// <summary>Deletes the pending baptism upload (BaptismImportController).</summary>
+            public const string DiscardBaptismImport = nameof(DiscardBaptismImport);
+
+            /// <summary>Returns the Excel template of the holy eucharist import (EucharistImportController).</summary>
+            public const string GetEucharistTemplate = nameof(GetEucharistTemplate);
+
+            /// <summary>Returns the pending holy eucharist upload (EucharistImportController).</summary>
+            public const string GetEucharistImport = nameof(GetEucharistImport);
+
+            /// <summary>Returns one page of the rows of the pending holy eucharist upload (EucharistImportController).</summary>
+            public const string GetEucharistImportRows = nameof(GetEucharistImportRows);
+
+            /// <summary>Uploads a holy eucharist workbook and checks its rows (EucharistImportController).</summary>
+            public const string UploadEucharistFile = nameof(UploadEucharistFile);
+
+            /// <summary>Saves the rows without an error of the pending holy eucharist upload (EucharistImportController).</summary>
+            public const string ConfirmEucharistImport = nameof(ConfirmEucharistImport);
+
+            /// <summary>Deletes the pending holy eucharist upload (EucharistImportController).</summary>
+            public const string DiscardEucharistImport = nameof(DiscardEucharistImport);
+
+            /// <summary>Returns the Excel template of the confirmation import (ConfirmationImportController).</summary>
+            public const string GetConfirmationTemplate = nameof(GetConfirmationTemplate);
+
+            /// <summary>Returns the pending confirmation upload (ConfirmationImportController).</summary>
+            public const string GetConfirmationImport = nameof(GetConfirmationImport);
+
+            /// <summary>Returns one page of the rows of the pending confirmation upload (ConfirmationImportController).</summary>
+            public const string GetConfirmationImportRows = nameof(GetConfirmationImportRows);
+
+            /// <summary>Uploads a confirmation workbook and checks its rows (ConfirmationImportController).</summary>
+            public const string UploadConfirmationFile = nameof(UploadConfirmationFile);
+
+            /// <summary>Saves the rows without an error of the pending confirmation upload (ConfirmationImportController).</summary>
+            public const string ConfirmConfirmationImport = nameof(ConfirmConfirmationImport);
+
+            /// <summary>Deletes the pending confirmation upload (ConfirmationImportController).</summary>
+            public const string DiscardConfirmationImport = nameof(DiscardConfirmationImport);
+
+            /// <summary>Returns the Excel template of the matrimony import (MatrimonyImportController).</summary>
+            public const string GetMatrimonyTemplate = nameof(GetMatrimonyTemplate);
+
+            /// <summary>Returns the pending matrimony upload (MatrimonyImportController).</summary>
+            public const string GetMatrimonyImport = nameof(GetMatrimonyImport);
+
+            /// <summary>Returns one page of the rows of the pending matrimony upload (MatrimonyImportController).</summary>
+            public const string GetMatrimonyImportRows = nameof(GetMatrimonyImportRows);
+
+            /// <summary>Uploads a matrimony workbook and checks its rows (MatrimonyImportController).</summary>
+            public const string UploadMatrimonyFile = nameof(UploadMatrimonyFile);
+
+            /// <summary>Saves the rows without an error of the pending matrimony upload (MatrimonyImportController).</summary>
+            public const string ConfirmMatrimonyImport = nameof(ConfirmMatrimonyImport);
+
+            /// <summary>Deletes the pending matrimony upload (MatrimonyImportController).</summary>
+            public const string DiscardMatrimonyImport = nameof(DiscardMatrimonyImport);
+
+            /// <summary>Returns one page of the signed-in user's notifications (NotificationController).</summary>
+            public const string GetNotifications = nameof(GetNotifications);
+
+            /// <summary>Returns the unread count and the newest unread notifications of the signed-in user (NotificationController).</summary>
+            public const string GetNotificationSummary = nameof(GetNotificationSummary);
+
+            /// <summary>Marks one notification of the signed-in user read (NotificationController).</summary>
+            public const string MarkNotificationRead = nameof(MarkNotificationRead);
+
+            /// <summary>Marks every notification of the signed-in user read (NotificationController).</summary>
+            public const string MarkAllNotificationsRead = nameof(MarkAllNotificationsRead);
+
+            /// <summary>Deletes one notification of the signed-in user (NotificationController).</summary>
+            public const string DeleteNotification = nameof(DeleteNotification);
+
+            /// <summary>Returns one page of the register requests of the parish (SacramentRequestController).</summary>
+            public const string GetSacramentRequests = nameof(GetSacramentRequests);
+
+            /// <summary>Returns one page of the signed-in user's own register requests with the decision and the corrected entry (MySacramentRequestController).</summary>
+            public const string GetMySacramentRequests = nameof(GetMySacramentRequests);
+
+            /// <summary>Approves a register request (SacramentRequestController).</summary>
+            public const string ApproveSacramentRequest = nameof(ApproveSacramentRequest);
+
+            /// <summary>Rejects a register request (SacramentRequestController).</summary>
+            public const string RejectSacramentRequest = nameof(RejectSacramentRequest);
+
+            /// <summary>Asks for a certificate or a correction of a baptism entry (SacramentRequestController).</summary>
+            public const string RequestBaptismEntry = nameof(RequestBaptismEntry);
+
+            /// <summary>Asks for a certificate or a correction of a holy eucharist entry (SacramentRequestController).</summary>
+            public const string RequestEucharistEntry = nameof(RequestEucharistEntry);
+
+            /// <summary>Asks for a certificate or a correction of a confirmation entry (SacramentRequestController).</summary>
+            public const string RequestConfirmationEntry = nameof(RequestConfirmationEntry);
+
+            /// <summary>Asks for a certificate or a correction of a matrimony entry (SacramentRequestController).</summary>
+            public const string RequestMatrimonyEntry = nameof(RequestMatrimonyEntry);
+
+            /// <summary>Asks for a certificate or a correction of a funeral entry (SacramentRequestController).</summary>
+            public const string RequestFuneralEntry = nameof(RequestFuneralEntry);
+
+            /// <summary>Returns the public registration page of a registration key (PublicRegistrationController, anonymous).</summary>
+            public const string GetRegistrationForm = nameof(GetRegistrationForm);
+
+            /// <summary>Saves a public family registration (PublicRegistrationController, anonymous).</summary>
+            public const string RegisterFamily = nameof(RegisterFamily);
+
+            /// <summary>Saves a public member registration (PublicRegistrationController, anonymous).</summary>
+            public const string RegisterMember = nameof(RegisterMember);
+
+            /// <summary>Returns one page of the online registrations of the parish (RegistrationController).</summary>
+            public const string GetRegistrations = nameof(GetRegistrations);
+
+            /// <summary>Returns one registration with its people (RegistrationController).</summary>
+            public const string GetRegistration = nameof(GetRegistration);
+
+            /// <summary>Returns the registration key of the parish (RegistrationController).</summary>
+            public const string GetRegistrationLink = nameof(GetRegistrationLink);
+
+            /// <summary>Returns one page of the families of the parish for a member registration (RegistrationController).</summary>
+            public const string SearchRegistrationFamilies = nameof(SearchRegistrationFamilies);
+
+            /// <summary>Approves a registration (RegistrationController).</summary>
+            public const string ApproveRegistration = nameof(ApproveRegistration);
+
+            /// <summary>Rejects a registration (RegistrationController).</summary>
+            public const string RejectRegistration = nameof(RejectRegistration);
+
+            /// <summary>Returns one page of the ministries of the controller's kind (CouncilController, AssociationController, CommunityController); in ParishReportController, one page of the parish ministries report.</summary>
+            public const string GetMinistries = nameof(GetMinistries);
+
+            /// <summary>Returns one ministry of the controller's kind.</summary>
+            public const string GetMinistry = nameof(GetMinistry);
+
+            /// <summary>Returns the lists of the member dialog of a ministry; in ParishReportController, the ministries of a kind for the ministry members report.</summary>
+            public const string GetMinistryOptions = nameof(GetMinistryOptions);
+
+            /// <summary>Adds a ministry of the controller's kind.</summary>
+            public const string SaveMinistry = nameof(SaveMinistry);
+
+            /// <summary>Updates a ministry of the controller's kind.</summary>
+            public const string UpdateMinistry = nameof(UpdateMinistry);
+
+            /// <summary>Deletes a ministry of the controller's kind with its members.</summary>
+            public const string DeleteMinistry = nameof(DeleteMinistry);
+
+            /// <summary>Returns the members of a ministry; in ParishReportController, one page of the ministry members report.</summary>
+            public const string GetMinistryMembers = nameof(GetMinistryMembers);
+
+            /// <summary>Returns one member of a ministry.</summary>
+            public const string GetMinistryMember = nameof(GetMinistryMember);
+
+            /// <summary>Returns one page of the people of one type for a ministry member.</summary>
+            public const string SearchMinistryPeople = nameof(SearchMinistryPeople);
+
+            /// <summary>Adds a member to a ministry.</summary>
+            public const string SaveMinistryMember = nameof(SaveMinistryMember);
+
+            /// <summary>Updates a member of a ministry.</summary>
+            public const string UpdateMinistryMember = nameof(UpdateMinistryMember);
+
+            /// <summary>Removes a member of a ministry.</summary>
+            public const string DeleteMinistryMember = nameof(DeleteMinistryMember);
+
+            /// <summary>Lists the base communities of the parish (paged).</summary>
+            public const string GetBaseCommunities = nameof(GetBaseCommunities);
+
+            /// <summary>Reads one base community.</summary>
+            public const string GetBaseCommunity = nameof(GetBaseCommunity);
+
+            /// <summary>Lists the families of a base community.</summary>
+            public const string GetBaseCommunityFamilies = nameof(GetBaseCommunityFamilies);
+
+            /// <summary>Lists the members of a base community (paged).</summary>
+            public const string GetBaseCommunityMembers = nameof(GetBaseCommunityMembers);
+
+            /// <summary>Lists the heads of the families of a base community (the president choices).</summary>
+            public const string GetBaseCommunityPresidents = nameof(GetBaseCommunityPresidents);
+
+            /// <summary>Adds a base community.</summary>
+            public const string SaveBaseCommunity = nameof(SaveBaseCommunity);
+
+            /// <summary>Updates a base community.</summary>
+            public const string UpdateBaseCommunity = nameof(UpdateBaseCommunity);
+
+            /// <summary>Deletes a base community.</summary>
+            public const string DeleteBaseCommunity = nameof(DeleteBaseCommunity);
+
+            /// <summary>Lists the programs of the parish (paged).</summary>
+            public const string GetPrograms = nameof(GetPrograms);
+
+            /// <summary>Reads one program.</summary>
+            public const string GetProgram = nameof(GetProgram);
+
+            /// <summary>Adds a program.</summary>
+            public const string SaveProgram = nameof(SaveProgram);
+
+            /// <summary>Updates a program.</summary>
+            public const string UpdateProgram = nameof(UpdateProgram);
+
+            /// <summary>Deletes a program.</summary>
+            public const string DeleteProgram = nameof(DeleteProgram);
+
+            /// <summary>Lists the activities of one parent (paged).</summary>
+            public const string GetActivities = nameof(GetActivities);
+
+            /// <summary>Reads one activity with its organisers.</summary>
+            public const string GetActivity = nameof(GetActivity);
+
+            /// <summary>Reads the parent and the Headed By choices of the activity form.</summary>
+            public const string GetActivityOptions = nameof(GetActivityOptions);
+
+            /// <summary>Lists the activities of every kind of a date range (the calendar).</summary>
+            public const string GetActivityCalendar = nameof(GetActivityCalendar);
+
+            /// <summary>Adds an activity.</summary>
+            public const string SaveActivity = nameof(SaveActivity);
+
+            /// <summary>Updates an activity.</summary>
+            public const string UpdateActivity = nameof(UpdateActivity);
+
+            /// <summary>Deletes an activity.</summary>
+            public const string DeleteActivity = nameof(DeleteActivity);
+
+            /// <summary>Lists the meetings of one ministry (paged).</summary>
+            public const string GetMeetings = nameof(GetMeetings);
+
+            /// <summary>Reads one meeting with its action items and attachments.</summary>
+            public const string GetMeeting = nameof(GetMeeting);
+
+            /// <summary>Reads the ministry and the responsible person choices of the meeting form.</summary>
+            public const string GetMeetingOptions = nameof(GetMeetingOptions);
+
+            /// <summary>Returns one attachment of a meeting as a PDF file.</summary>
+            public const string GetMeetingAttachment = nameof(GetMeetingAttachment);
+
+            /// <summary>Adds a meeting.</summary>
+            public const string SaveMeeting = nameof(SaveMeeting);
+
+            /// <summary>Uploads an attachment of a meeting.</summary>
+            public const string SaveMeetingAttachment = nameof(SaveMeetingAttachment);
+
+            /// <summary>Updates a meeting.</summary>
+            public const string UpdateMeeting = nameof(UpdateMeeting);
+
+            /// <summary>Deletes a meeting.</summary>
+            public const string DeleteMeeting = nameof(DeleteMeeting);
+
+            /// <summary>Removes an attachment of a meeting.</summary>
+            public const string DeleteMeetingAttachment = nameof(DeleteMeetingAttachment);
+
+            /// <summary>Lists the signed-in user's ministries (the cards).</summary>
+            public const string GetMyMinistries = nameof(GetMyMinistries);
+
+            /// <summary>Reads one of the signed-in user's ministries with its members.</summary>
+            public const string GetMyMinistry = nameof(GetMyMinistry);
+
+            /// <summary>Lists the activities of one of the signed-in user's ministries (paged).</summary>
+            public const string GetMyMinistryActivities = nameof(GetMyMinistryActivities);
+
+            /// <summary>Lists the meetings of one of the signed-in user's ministries (paged).</summary>
+            public const string GetMyMinistryMeetings = nameof(GetMyMinistryMeetings);
+
+            /// <summary>Reads one meeting of one of the signed-in user's ministries.</summary>
+            public const string GetMyMinistryMeeting = nameof(GetMyMinistryMeeting);
+
+            /// <summary>Returns one attachment of a meeting of one of the signed-in user's ministries as a PDF file.</summary>
+            public const string GetMyMinistryAttachment = nameof(GetMyMinistryAttachment);
+
+            /// <summary>Reads one of the signed-in office bearer's ministries for the edit form of Groups.</summary>
+            public const string GetMyMinistryForEdit = nameof(GetMyMinistryForEdit);
+
+            /// <summary>Returns the lists of the member dialog of Groups.</summary>
+            public const string GetMyMinistryOptions = nameof(GetMyMinistryOptions);
+
+            /// <summary>Lists the members of one of the signed-in office bearer's ministries.</summary>
+            public const string GetMyMinistryMembers = nameof(GetMyMinistryMembers);
+
+            /// <summary>Reads one member row of one of the signed-in office bearer's ministries.</summary>
+            public const string GetMyMinistryMember = nameof(GetMyMinistryMember);
+
+            /// <summary>Searches the people an office bearer may add to the ministry (paged).</summary>
+            public const string SearchMyMinistryPeople = nameof(SearchMyMinistryPeople);
+
+            /// <summary>Updates one of the signed-in office bearer's ministries.</summary>
+            public const string UpdateMyMinistry = nameof(UpdateMyMinistry);
+
+            /// <summary>Adds a member to one of the signed-in office bearer's ministries.</summary>
+            public const string SaveMyMinistryMember = nameof(SaveMyMinistryMember);
+
+            /// <summary>Updates a member row of one of the signed-in office bearer's ministries.</summary>
+            public const string UpdateMyMinistryMember = nameof(UpdateMyMinistryMember);
+
+            /// <summary>Removes a member row of one of the signed-in office bearer's ministries.</summary>
+            public const string DeleteMyMinistryMember = nameof(DeleteMyMinistryMember);
+
+            /// <summary>Lists the daily readings of the parish (paged).</summary>
+            public const string GetDailyReadings = nameof(GetDailyReadings);
+
+            /// <summary>Reads one daily reading.</summary>
+            public const string GetDailyReading = nameof(GetDailyReading);
+
+            /// <summary>Adds a daily reading.</summary>
+            public const string SaveDailyReading = nameof(SaveDailyReading);
+
+            /// <summary>Updates a daily reading.</summary>
+            public const string UpdateDailyReading = nameof(UpdateDailyReading);
+
+            /// <summary>Deletes a daily reading.</summary>
+            public const string DeleteDailyReading = nameof(DeleteDailyReading);
+
+            /// <summary>Lists the songs of the parish (paged).</summary>
+            public const string GetSongs = nameof(GetSongs);
+
+            /// <summary>Reads one song.</summary>
+            public const string GetSong = nameof(GetSong);
+
+            /// <summary>Reads the song categories of the parish.</summary>
+            public const string GetSongOptions = nameof(GetSongOptions);
+
+            /// <summary>Adds a song.</summary>
+            public const string SaveSong = nameof(SaveSong);
+
+            /// <summary>Adds a song category.</summary>
+            public const string SaveSongCategory = nameof(SaveSongCategory);
+
+            /// <summary>Updates a song.</summary>
+            public const string UpdateSong = nameof(UpdateSong);
+
+            /// <summary>Deletes a song.</summary>
+            public const string DeleteSong = nameof(DeleteSong);
+
+            /// <summary>Lists the parish and its mission parishes with their mass schedule counts.</summary>
+            public const string GetMassChurches = nameof(GetMassChurches);
+
+            /// <summary>Lists the mass schedule of one church, one row per time.</summary>
+            public const string GetMassSchedule = nameof(GetMassSchedule);
+
+            /// <summary>Reads one mass schedule with its days and times.</summary>
+            public const string GetMassScheduleEntry = nameof(GetMassScheduleEntry);
+
+            /// <summary>Reads the lists of the mass schedule form.</summary>
+            public const string GetMassScheduleOptions = nameof(GetMassScheduleOptions);
+
+            /// <summary>Lists the places of the mass schedule.</summary>
+            public const string GetMassPlaces = nameof(GetMassPlaces);
+
+            /// <summary>Adds a mass schedule.</summary>
+            public const string SaveMassSchedule = nameof(SaveMassSchedule);
+
+            /// <summary>Adds or renames a place of the mass schedule.</summary>
+            public const string SaveMassPlace = nameof(SaveMassPlace);
+
+            /// <summary>Updates a mass schedule.</summary>
+            public const string UpdateMassSchedule = nameof(UpdateMassSchedule);
+
+            /// <summary>Deletes a mass schedule.</summary>
+            public const string DeleteMassSchedule = nameof(DeleteMassSchedule);
+
+            /// <summary>Deletes a place of the mass schedule.</summary>
+            public const string DeleteMassPlace = nameof(DeleteMassPlace);
+
+            /// <summary>Lists the liturgy readings of a date range.</summary>
+            public const string GetLiturgyCalendar = nameof(GetLiturgyCalendar);
+
+            /// <summary>Lists one page of the worship services.</summary>
+            public const string GetWorshipServices = nameof(GetWorshipServices);
+
+            /// <summary>Reads one worship service.</summary>
+            public const string GetWorshipService = nameof(GetWorshipService);
+
+            /// <summary>Reads the default times that prefill a new worship service.</summary>
+            public const string GetWorshipServiceOptions = nameof(GetWorshipServiceOptions);
+
+            /// <summary>Adds a worship service.</summary>
+            public const string SaveWorshipService = nameof(SaveWorshipService);
+
+            /// <summary>Updates a worship service and its template flag.</summary>
+            public const string UpdateWorshipService = nameof(UpdateWorshipService);
+
+            /// <summary>Clones a worship service with its teams, items and rehearsals.</summary>
+            public const string CloneWorshipService = nameof(CloneWorshipService);
+
+            /// <summary>Deletes a worship service.</summary>
+            public const string DeleteWorshipService = nameof(DeleteWorshipService);
+
+            /// <summary>Lists one page of the worship templates.</summary>
+            public const string GetWorshipTemplates = nameof(GetWorshipTemplates);
+
+            /// <summary>Removes the template flag of a worship template.</summary>
+            public const string RemoveWorshipTemplate = nameof(RemoveWorshipTemplate);
+
+            /// <summary>Reads the worship settings (default times).</summary>
+            public const string GetWorshipSetting = nameof(GetWorshipSetting);
+
+            /// <summary>Saves the worship settings (default times).</summary>
+            public const string SaveWorshipSetting = nameof(SaveWorshipSetting);
+
+            /// <summary>Lists the schedule items of a worship service.</summary>
+            public const string GetWorshipServiceItems = nameof(GetWorshipServiceItems);
+
+            /// <summary>Reads one schedule item with its songs.</summary>
+            public const string GetWorshipServiceItem = nameof(GetWorshipServiceItem);
+
+            /// <summary>Reads the lists of the schedule item form.</summary>
+            public const string GetWorshipServiceItemOptions = nameof(GetWorshipServiceItemOptions);
+
+            /// <summary>Adds a schedule item.</summary>
+            public const string SaveWorshipServiceItem = nameof(SaveWorshipServiceItem);
+
+            /// <summary>Updates a schedule item.</summary>
+            public const string UpdateWorshipServiceItem = nameof(UpdateWorshipServiceItem);
+
+            /// <summary>Deletes a schedule item.</summary>
+            public const string DeleteWorshipServiceItem = nameof(DeleteWorshipServiceItem);
+
+            /// <summary>Lists the rehearsals of a worship service.</summary>
+            public const string GetRehearsals = nameof(GetRehearsals);
+
+            /// <summary>Reads one rehearsal.</summary>
+            public const string GetRehearsal = nameof(GetRehearsal);
+
+            /// <summary>Reads the schedule items of the rehearsal form.</summary>
+            public const string GetRehearsalOptions = nameof(GetRehearsalOptions);
+
+            /// <summary>Adds a rehearsal.</summary>
+            public const string SaveRehearsal = nameof(SaveRehearsal);
+
+            /// <summary>Updates a rehearsal.</summary>
+            public const string UpdateRehearsal = nameof(UpdateRehearsal);
+
+            /// <summary>Deletes a rehearsal.</summary>
+            public const string DeleteRehearsal = nameof(DeleteRehearsal);
+
+            /// <summary>Lists the worship teams of a scope (WorshipTeamController and WorshipServiceTeamController).</summary>
+            public const string GetWorshipTeams = nameof(GetWorshipTeams);
+
+            /// <summary>Reads one worship team with its members.</summary>
+            public const string GetWorshipTeam = nameof(GetWorshipTeam);
+
+            /// <summary>Reads the lists of the team form.</summary>
+            public const string GetWorshipTeamOptions = nameof(GetWorshipTeamOptions);
+
+            /// <summary>Lists the active users of the parish for a team member row.</summary>
+            public const string GetWorshipTeamUsers = nameof(GetWorshipTeamUsers);
+
+            /// <summary>Adds a worship team.</summary>
+            public const string SaveWorshipTeam = nameof(SaveWorshipTeam);
+
+            /// <summary>Updates a worship team.</summary>
+            public const string UpdateWorshipTeam = nameof(UpdateWorshipTeam);
+
+            /// <summary>Deletes a worship team.</summary>
+            public const string DeleteWorshipTeam = nameof(DeleteWorshipTeam);
+
+            /// <summary>Lists the worship roles.</summary>
+            public const string GetWorshipRoles = nameof(GetWorshipRoles);
+
+            /// <summary>Adds or renames a worship role.</summary>
+            public const string SaveWorshipRole = nameof(SaveWorshipRole);
+
+            /// <summary>Deletes a worship role.</summary>
+            public const string DeleteWorshipRole = nameof(DeleteWorshipRole);
+
+            /// <summary>Reads the pastor message of the parish.</summary>
+            public const string GetPastorMessage = nameof(GetPastorMessage);
+
+            /// <summary>Saves the pastor message of the parish.</summary>
+            public const string SavePastorMessage = nameof(SavePastorMessage);
+
+            /// <summary>Lists the announcements the caller may see.</summary>
+            public const string GetAnnouncements = nameof(GetAnnouncements);
+
+            /// <summary>Reads one announcement with its audience.</summary>
+            public const string GetAnnouncement = nameof(GetAnnouncement);
+
+            /// <summary>Reads the audiences a parish announcement may address.</summary>
+            public const string GetAnnouncementOptions = nameof(GetAnnouncementOptions);
+
+            /// <summary>Adds an announcement of the parish.</summary>
+            public const string SaveAnnouncement = nameof(SaveAnnouncement);
+
+            /// <summary>Updates an announcement of the parish.</summary>
+            public const string UpdateAnnouncement = nameof(UpdateAnnouncement);
+
+            /// <summary>Deletes an announcement of the parish.</summary>
+            public const string DeleteAnnouncement = nameof(DeleteAnnouncement);
+
+            /// <summary>Lists the newsletters of the parish.</summary>
+            public const string GetNewsletters = nameof(GetNewsletters);
+
+            /// <summary>Reads one newsletter of the parish.</summary>
+            public const string GetNewsletter = nameof(GetNewsletter);
+
+            /// <summary>Reads the file of one newsletter of the parish.</summary>
+            public const string GetNewsletterFile = nameof(GetNewsletterFile);
+
+            /// <summary>Adds a newsletter of the parish with its file.</summary>
+            public const string SaveNewsletter = nameof(SaveNewsletter);
+
+            /// <summary>Updates a newsletter of the parish, optionally with a new file.</summary>
+            public const string UpdateNewsletter = nameof(UpdateNewsletter);
+
+            /// <summary>Deletes a newsletter of the parish.</summary>
+            public const string DeleteNewsletter = nameof(DeleteNewsletter);
+
+            /// <summary>Lists the connect cards the caller may see.</summary>
+            public const string GetConnectCards = nameof(GetConnectCards);
+
+            /// <summary>Reads one connect card with its audience and gallery images.</summary>
+            public const string GetConnectCard = nameof(GetConnectCard);
+
+            /// <summary>Reads the card types and the roles a connect card may be shown to.</summary>
+            public const string GetConnectCardOptions = nameof(GetConnectCardOptions);
+
+            /// <summary>Reads the background image of one connect card.</summary>
+            public const string GetConnectCardBackground = nameof(GetConnectCardBackground);
+
+            /// <summary>Reads one image of a Gallery Card.</summary>
+            public const string GetConnectCardImage = nameof(GetConnectCardImage);
+
+            /// <summary>Adds a connect card of the parish with its background.</summary>
+            public const string SaveConnectCard = nameof(SaveConnectCard);
+
+            /// <summary>Updates a connect card of the parish, optionally with a new background.</summary>
+            public const string UpdateConnectCard = nameof(UpdateConnectCard);
+
+            /// <summary>Deletes a connect card of the parish.</summary>
+            public const string DeleteConnectCard = nameof(DeleteConnectCard);
+
+            /// <summary>Adds an image to a Gallery Card.</summary>
+            public const string SaveConnectCardImage = nameof(SaveConnectCardImage);
+
+            /// <summary>Removes an image of a Gallery Card.</summary>
+            public const string DeleteConnectCardImage = nameof(DeleteConnectCardImage);
+
+            /// <summary>Reads one page of the blog or forum posts of the parish.</summary>
+            public const string GetPosts = nameof(GetPosts);
+
+            /// <summary>Reads one blog or forum post with its tags and comments.</summary>
+            public const string GetPost = nameof(GetPost);
+
+            /// <summary>Reads the categories and the tags of the parish with their post counts.</summary>
+            public const string GetPostOptions = nameof(GetPostOptions);
+
+            /// <summary>Reads the image of a blog post.</summary>
+            public const string GetPostImage = nameof(GetPostImage);
+
+            /// <summary>Adds a blog or forum post of the parish.</summary>
+            public const string SavePost = nameof(SavePost);
+
+            /// <summary>Updates a blog or forum post of the parish.</summary>
+            public const string UpdatePost = nameof(UpdatePost);
+
+            /// <summary>Deletes a blog or forum post of the parish.</summary>
+            public const string DeletePost = nameof(DeletePost);
+
+            /// <summary>Adds a comment to a blog or forum post.</summary>
+            public const string SavePostComment = nameof(SavePostComment);
+
+            /// <summary>Changes a comment of a blog or forum post.</summary>
+            public const string UpdatePostComment = nameof(UpdatePostComment);
+
+            /// <summary>Deletes a comment of a blog or forum post.</summary>
+            public const string DeletePostComment = nameof(DeletePostComment);
+
+            /// <summary>Sets the caller's like or dislike of a blog or forum post.</summary>
+            public const string SavePostReaction = nameof(SavePostReaction);
+
+            /// <summary>Removes the caller's like or dislike of a blog or forum post.</summary>
+            public const string DeletePostReaction = nameof(DeletePostReaction);
+
+            /// <summary>Returns one page of the surveys of the parish.</summary>
+            public const string GetSurveys = nameof(GetSurveys);
+
+            /// <summary>Returns one survey.</summary>
+            public const string GetSurvey = nameof(GetSurvey);
+
+            /// <summary>Adds a survey.</summary>
+            public const string SaveSurvey = nameof(SaveSurvey);
+
+            /// <summary>Updates a survey.</summary>
+            public const string UpdateSurvey = nameof(UpdateSurvey);
+
+            /// <summary>Deletes a survey with its questions.</summary>
+            public const string DeleteSurvey = nameof(DeleteSurvey);
+
+            /// <summary>Returns the questions of one survey.</summary>
+            public const string GetSurveyQuestions = nameof(GetSurveyQuestions);
+
+            /// <summary>Returns one survey question with its options.</summary>
+            public const string GetSurveyQuestion = nameof(GetSurveyQuestion);
+
+            /// <summary>Adds a question to a survey.</summary>
+            public const string SaveSurveyQuestion = nameof(SaveSurveyQuestion);
+
+            /// <summary>Updates a survey question and its options.</summary>
+            public const string UpdateSurveyQuestion = nameof(UpdateSurveyQuestion);
+
+            /// <summary>Deletes a survey question.</summary>
+            public const string DeleteSurveyQuestion = nameof(DeleteSurveyQuestion);
+
+            /// <summary>Returns the results of a survey.</summary>
+            public const string GetSurveyResults = nameof(GetSurveyResults);
+
+            /// <summary>Returns one page of the text answers of a survey question.</summary>
+            public const string GetSurveyTextAnswers = nameof(GetSurveyTextAnswers);
+
+            /// <summary>Returns one page of the open surveys of the Survey Form.</summary>
+            public const string GetOpenSurveys = nameof(GetOpenSurveys);
+
+            /// <summary>Returns the form of one open survey.</summary>
+            public const string GetSurveyForm = nameof(GetSurveyForm);
+
+            /// <summary>Saves the caller's answers to a survey.</summary>
+            public const string SaveSurveyResponse = nameof(SaveSurveyResponse);
+
+            /// <summary>Returns the audit report of the parish per year.</summary>
+            public const string GetAuditReport = nameof(GetAuditReport);
+
+            /// <summary>Returns the dashboard of the parish.</summary>
+            public const string GetDashboard = nameof(GetDashboard);
+
+            /// <summary>Returns one banner image of the parish for the dashboard.</summary>
+            public const string GetDashboardBanner = nameof(GetDashboardBanner);
+
+            /// <summary>Returns one page of the birthday report.</summary>
+            public const string GetBirthdays = nameof(GetBirthdays);
+
+            /// <summary>Returns the birthday report for printing, with the parish letterhead.</summary>
+            public const string PrintBirthdays = nameof(PrintBirthdays);
+
+            /// <summary>Returns the birthday report as an Excel workbook.</summary>
+            public const string ExportBirthdays = nameof(ExportBirthdays);
+
+            /// <summary>Returns one page of the members registered in a period (Member Statistics).</summary>
+            public const string GetRegisteredMembers = nameof(GetRegisteredMembers);
+
+            /// <summary>Returns the registered members for printing, with the parish letterhead.</summary>
+            public const string PrintRegisteredMembers = nameof(PrintRegisteredMembers);
+
+            /// <summary>Returns the registered members as an Excel workbook.</summary>
+            public const string ExportRegisteredMembers = nameof(ExportRegisteredMembers);
+
+            /// <summary>Returns one page of the parish member report.</summary>
+            public const string GetParishMembers = nameof(GetParishMembers);
+
+            /// <summary>Returns the parish member report for printing, with the parish letterhead.</summary>
+            public const string PrintParishMembers = nameof(PrintParishMembers);
+
+            /// <summary>Returns the parish member report as an Excel workbook.</summary>
+            public const string ExportParishMembers = nameof(ExportParishMembers);
+
+            /// <summary>Returns one page of the member notes report.</summary>
+            public const string GetMemberNotes = nameof(GetMemberNotes);
+
+            /// <summary>Returns the member notes report for printing, with the parish letterhead.</summary>
+            public const string PrintMemberNotes = nameof(PrintMemberNotes);
+
+            /// <summary>Returns the member notes report as an Excel workbook.</summary>
+            public const string ExportMemberNotes = nameof(ExportMemberNotes);
+
+            /// <summary>Returns one page of a member directory type.</summary>
+            public const string GetDirectory = nameof(GetDirectory);
+
+            /// <summary>Returns a member directory type for printing, with the parish letterhead.</summary>
+            public const string PrintDirectory = nameof(PrintDirectory);
+
+            /// <summary>Returns a member directory type as an Excel workbook.</summary>
+            public const string ExportDirectory = nameof(ExportDirectory);
+
+            /// <summary>Returns a family of the parish with its members (the drill-down of the family directory).</summary>
+            public const string GetDirectoryFamily = nameof(GetDirectoryFamily);
+
+            /// <summary>Returns the lists of the family statistics filters (the years and the parish with its mission parishes).</summary>
+            public const string GetFamilyStatisticsOptions = nameof(GetFamilyStatisticsOptions);
+
+            /// <summary>Returns the family statistics of a year, one row per month.</summary>
+            public const string GetFamilyStatistics = nameof(GetFamilyStatistics);
+
+            /// <summary>Returns the family statistics of a year for printing, with the parish letterhead.</summary>
+            public const string PrintFamilyStatistics = nameof(PrintFamilyStatistics);
+
+            /// <summary>Returns the family statistics of a year as an Excel workbook.</summary>
+            public const string ExportFamilyStatistics = nameof(ExportFamilyStatistics);
+
+            /// <summary>Returns the ministry members report for printing, with the parish letterhead.</summary>
+            public const string PrintMinistryMembers = nameof(PrintMinistryMembers);
+
+            /// <summary>Returns the ministry members report as an Excel workbook.</summary>
+            public const string ExportMinistryMembers = nameof(ExportMinistryMembers);
+
+            /// <summary>Returns the parish ministries report for printing, with the parish letterhead.</summary>
+            public const string PrintMinistries = nameof(PrintMinistries);
+
+            /// <summary>Returns the parish ministries report as an Excel workbook.</summary>
+            public const string ExportMinistries = nameof(ExportMinistries);
+            /// <summary>Returns one page of the baptism report (SacramentReportController).</summary>
+            public const string GetBaptismReport = nameof(GetBaptismReport);
+
+            /// <summary>Returns the baptism report for printing, with the parish letterhead.</summary>
+            public const string PrintBaptismReport = nameof(PrintBaptismReport);
+
+            /// <summary>Returns the baptism report as an Excel workbook.</summary>
+            public const string ExportBaptismReport = nameof(ExportBaptismReport);
+
+            /// <summary>Returns one page of the holy eucharist report (SacramentReportController).</summary>
+            public const string GetEucharistReport = nameof(GetEucharistReport);
+
+            /// <summary>Returns the holy eucharist report for printing, with the parish letterhead.</summary>
+            public const string PrintEucharistReport = nameof(PrintEucharistReport);
+
+            /// <summary>Returns the holy eucharist report as an Excel workbook.</summary>
+            public const string ExportEucharistReport = nameof(ExportEucharistReport);
+
+            /// <summary>Returns one page of the confirmation report (SacramentReportController).</summary>
+            public const string GetConfirmationReport = nameof(GetConfirmationReport);
+
+            /// <summary>Returns the confirmation report for printing, with the parish letterhead.</summary>
+            public const string PrintConfirmationReport = nameof(PrintConfirmationReport);
+
+            /// <summary>Returns the confirmation report as an Excel workbook.</summary>
+            public const string ExportConfirmationReport = nameof(ExportConfirmationReport);
+
+            /// <summary>Returns one page of the matrimony report (SacramentReportController).</summary>
+            public const string GetMatrimonyReport = nameof(GetMatrimonyReport);
+
+            /// <summary>Returns the matrimony report for printing, with the parish letterhead.</summary>
+            public const string PrintMatrimonyReport = nameof(PrintMatrimonyReport);
+
+            /// <summary>Returns the matrimony report as an Excel workbook.</summary>
+            public const string ExportMatrimonyReport = nameof(ExportMatrimonyReport);
+
+            /// <summary>Returns one page of the bereavement and funeral report (SacramentReportController).</summary>
+            public const string GetFuneralReport = nameof(GetFuneralReport);
+
+            /// <summary>Returns the bereavement and funeral report for printing, with the parish letterhead.</summary>
+            public const string PrintFuneralReport = nameof(PrintFuneralReport);
+
+            /// <summary>Returns the bereavement and funeral report as an Excel workbook.</summary>
+            public const string ExportFuneralReport = nameof(ExportFuneralReport);
+
+            /// <summary>Returns the mailing labels of a target in a format (MailingLabelController).</summary>
+            public const string GetMailingLabels = nameof(GetMailingLabels);
+            /// <summary>Returns the catalogue columns of a report type (CustomReportController).</summary>
+            public const string GetCustomReportColumns = nameof(GetCustomReportColumns);
+
+            /// <summary>Returns one page of the custom reports of the parish (CustomReportController).</summary>
+            public const string GetCustomReports = nameof(GetCustomReports);
+
+            /// <summary>Returns one custom report with its columns (CustomReportController).</summary>
+            public const string GetCustomReport = nameof(GetCustomReport);
+
+            /// <summary>Returns one page of a report that is not saved yet (CustomReportController).</summary>
+            public const string PreviewCustomReport = nameof(PreviewCustomReport);
+
+            /// <summary>Returns one page of a saved report (CustomReportController).</summary>
+            public const string RunCustomReport = nameof(RunCustomReport);
+
+            /// <summary>Returns a saved report ready to print (CustomReportController).</summary>
+            public const string PrintCustomReport = nameof(PrintCustomReport);
+
+            /// <summary>Returns a saved report as an Excel workbook (CustomReportController).</summary>
+            public const string ExportCustomReport = nameof(ExportCustomReport);
+
+            /// <summary>Saves a new custom report (CustomReportController).</summary>
+            public const string SaveCustomReport = nameof(SaveCustomReport);
+
+            /// <summary>Updates a custom report (CustomReportController).</summary>
+            public const string UpdateCustomReport = nameof(UpdateCustomReport);
+
+            /// <summary>Deletes a custom report (CustomReportController).</summary>
+            public const string DeleteCustomReport = nameof(DeleteCustomReport);
         }
 
         /// <summary>
@@ -454,6 +1969,494 @@ namespace CatholicConnect.Unified
         /// </summary>
         public static class Event
         {
+            /// <summary>Signs an Event portal user in and issues the access token (AuthenticationController).</summary>
+            public const string SignIn = nameof(SignIn);
+
+            /// <summary>Issues a new token for another role the signed-in user holds (AuthenticationController).</summary>
+            public const string SwitchRole = nameof(SwitchRole);
+
+            /// <summary>Returns the signed-in user, roles and menu (AuthenticationController).</summary>
+            public const string GetSession = nameof(GetSession);
+
+            /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
+            public const string ChangePassword = nameof(ChangePassword);
+
+            /// <summary>Returns one page of a support data list (SupportDataController).</summary>
+            public const string GetSupportData = nameof(GetSupportData);
+
+            /// <summary>Returns one row of a support data list (SupportDataController).</summary>
+            public const string GetSupportDataById = nameof(GetSupportDataById);
+
+            /// <summary>Adds a row to a support data list (SupportDataController).</summary>
+            public const string SaveSupportData = nameof(SaveSupportData);
+
+            /// <summary>Renames a row of a support data list (SupportDataController).</summary>
+            public const string UpdateSupportData = nameof(UpdateSupportData);
+
+            /// <summary>Deletes a row of a support data list (SupportDataController).</summary>
+            public const string DeleteSupportData = nameof(DeleteSupportData);
+
+            /// <summary>Returns one page of the country list (SupportDataController).</summary>
+            public const string GetCountries = nameof(GetCountries);
+
+            /// <summary>Returns one page of the state list (SupportDataController).</summary>
+            public const string GetStates = nameof(GetStates);
+
+            /// <summary>Returns one page of the events (EventController).</summary>
+            public const string GetEvents = nameof(GetEvents);
+
+            /// <summary>Returns one event with its images (EventController).</summary>
+            public const string GetEventById = nameof(GetEventById);
+
+            /// <summary>Adds an event (EventController).</summary>
+            public const string SaveEvent = nameof(SaveEvent);
+
+            /// <summary>Updates an event (EventController).</summary>
+            public const string UpdateEvent = nameof(UpdateEvent);
+
+            /// <summary>Deletes an event (EventController).</summary>
+            public const string DeleteEvent = nameof(DeleteEvent);
+
+            /// <summary>Sets the status of an event (EventController).</summary>
+            public const string UpdateEventStatus = nameof(UpdateEventStatus);
+
+            /// <summary>Updates the greetings of an event (EventController).</summary>
+            public const string UpdateGreetings = nameof(UpdateGreetings);
+
+            /// <summary>Returns the lists of the event form (EventController).</summary>
+            public const string GetEventOptions = nameof(GetEventOptions);
+
+            /// <summary>Returns one page of the coordinator candidates (EventController).</summary>
+            public const string GetCoordinators = nameof(GetCoordinators);
+
+            /// <summary>Uploads cover images of an event (EventFileController).</summary>
+            public const string UploadEventImages = nameof(UploadEventImages);
+
+            /// <summary>Deletes a cover image of an event (EventFileController).</summary>
+            public const string DeleteEventImage = nameof(DeleteEventImage);
+
+            /// <summary>Returns a cover image of an event as a file (EventFileController).</summary>
+            public const string GetEventImage = nameof(GetEventImage);
+
+            /// <summary>Uploads the organizer logo of an event (EventFileController).</summary>
+            public const string UploadOrganizerLogo = nameof(UploadOrganizerLogo);
+
+            /// <summary>Returns the organizer logo of an event as a file (EventFileController).</summary>
+            public const string GetOrganizerLogo = nameof(GetOrganizerLogo);
+
+            /// <summary>Returns the module switches of an event (EventSettingController).</summary>
+            public const string GetEventSetting = nameof(GetEventSetting);
+
+            /// <summary>Updates the module switches of an event (EventSettingController).</summary>
+            public const string UpdateEventSetting = nameof(UpdateEventSetting);
+
+            /// <summary>Returns the organization profile of the parish (OrganizationProfileController).</summary>
+            public const string GetOrganizationProfile = nameof(GetOrganizationProfile);
+
+            /// <summary>Returns the countries and states of the profile form (OrganizationProfileController).</summary>
+            public const string GetOrganizationProfileOptions = nameof(GetOrganizationProfileOptions);
+
+            /// <summary>Saves the organization profile of the parish (OrganizationProfileController).</summary>
+            public const string SaveOrganizationProfile = nameof(SaveOrganizationProfile);
+
+            /// <summary>Returns one page of the speakers of an event (SpeakerController).</summary>
+            public const string GetSpeakers = nameof(GetSpeakers);
+
+            /// <summary>Returns one speaker of an event (SpeakerController).</summary>
+            public const string GetSpeakerById = nameof(GetSpeakerById);
+
+            /// <summary>Returns one page of the parish users that can be chosen as speakers (SpeakerController).</summary>
+            public const string GetExistingUsers = nameof(GetExistingUsers);
+
+            /// <summary>Adds a speaker to an event (SpeakerController).</summary>
+            public const string SaveSpeaker = nameof(SaveSpeaker);
+
+            /// <summary>Updates a speaker of an event (SpeakerController).</summary>
+            public const string UpdateSpeaker = nameof(UpdateSpeaker);
+
+            /// <summary>Deletes a speaker of an event (SpeakerController).</summary>
+            public const string DeleteSpeaker = nameof(DeleteSpeaker);
+
+            /// <summary>Uploads the logo of a speaker (SpeakerController).</summary>
+            public const string UploadSpeakerLogo = nameof(UploadSpeakerLogo);
+
+            /// <summary>Returns the logo of a speaker as a file (SpeakerController).</summary>
+            public const string GetSpeakerLogo = nameof(GetSpeakerLogo);
+
+            /// <summary>Removes the logo of a speaker (SpeakerController).</summary>
+            public const string DeleteSpeakerLogo = nameof(DeleteSpeakerLogo);
+
+            /// <summary>Returns one page of the sponsors of an event (SponsorController).</summary>
+            public const string GetSponsors = nameof(GetSponsors);
+
+            /// <summary>Returns one sponsor of an event (SponsorController).</summary>
+            public const string GetSponsorById = nameof(GetSponsorById);
+
+            /// <summary>Adds a sponsor to an event (SponsorController).</summary>
+            public const string SaveSponsor = nameof(SaveSponsor);
+
+            /// <summary>Updates a sponsor of an event (SponsorController).</summary>
+            public const string UpdateSponsor = nameof(UpdateSponsor);
+
+            /// <summary>Deletes a sponsor of an event (SponsorController).</summary>
+            public const string DeleteSponsor = nameof(DeleteSponsor);
+
+            /// <summary>Uploads the logo of a sponsor (SponsorController).</summary>
+            public const string UploadSponsorLogo = nameof(UploadSponsorLogo);
+
+            /// <summary>Returns the logo of a sponsor as a file (SponsorController).</summary>
+            public const string GetSponsorLogo = nameof(GetSponsorLogo);
+
+            /// <summary>Removes the logo of a sponsor (SponsorController).</summary>
+            public const string DeleteSponsorLogo = nameof(DeleteSponsorLogo);
+
+            /// <summary>Returns one page of the photos of an event (PhotoGalleryController).</summary>
+            public const string GetPhotos = nameof(GetPhotos);
+
+            /// <summary>Returns one photo of an event as a file (PhotoGalleryController).</summary>
+            public const string GetPhoto = nameof(GetPhoto);
+
+            /// <summary>Uploads photos to the gallery of an event (PhotoGalleryController).</summary>
+            public const string UploadPhotos = nameof(UploadPhotos);
+
+            /// <summary>Deletes a photo of an event (PhotoGalleryController).</summary>
+            public const string DeletePhoto = nameof(DeletePhoto);
+
+            /// <summary>Returns one page of the tickets of an event (TicketController).</summary>
+            public const string GetTickets = nameof(GetTickets);
+
+            /// <summary>Returns one ticket of an event (TicketController).</summary>
+            public const string GetTicketById = nameof(GetTicketById);
+
+            /// <summary>Returns the ticket types of the parish for the ticket form (TicketController).</summary>
+            public const string GetTicketTypes = nameof(GetTicketTypes);
+
+            /// <summary>Adds a ticket to an event (TicketController).</summary>
+            public const string SaveTicket = nameof(SaveTicket);
+
+            /// <summary>Updates a ticket of an event (TicketController).</summary>
+            public const string UpdateTicket = nameof(UpdateTicket);
+
+            /// <summary>Deletes a ticket of an event with its discounts (TicketController).</summary>
+            public const string DeleteTicket = nameof(DeleteTicket);
+
+            /// <summary>Returns one page of the discounts of an event (DiscountController).</summary>
+            public const string GetDiscounts = nameof(GetDiscounts);
+
+            /// <summary>Returns one discount of an event (DiscountController).</summary>
+            public const string GetDiscountById = nameof(GetDiscountById);
+
+            /// <summary>Returns the tickets of an event for the discount form (DiscountController).</summary>
+            public const string GetDiscountTickets = nameof(GetDiscountTickets);
+
+            /// <summary>Returns the price preview of one order of a ticket (DiscountController).</summary>
+            public const string GetPricePreview = nameof(GetPricePreview);
+
+            /// <summary>Adds a discount to a ticket of an event (DiscountController).</summary>
+            public const string SaveDiscount = nameof(SaveDiscount);
+
+            /// <summary>Updates a discount of an event (DiscountController).</summary>
+            public const string UpdateDiscount = nameof(UpdateDiscount);
+
+            /// <summary>Deletes a discount of an event (DiscountController).</summary>
+            public const string DeleteDiscount = nameof(DeleteDiscount);
+
+            /// <summary>Returns the registration settings of an event (RegistrationController).</summary>
+            public const string GetRegistrationSettings = nameof(GetRegistrationSettings);
+
+            /// <summary>Saves the registration settings of an event (RegistrationController).</summary>
+            public const string SaveRegistrationSettings = nameof(SaveRegistrationSettings);
+
+            /// <summary>Returns the registration form of an event with its questions (RegistrationController).</summary>
+            public const string GetRegistrationForm = nameof(GetRegistrationForm);
+
+            /// <summary>Saves the registration form of an event whole (RegistrationController).</summary>
+            public const string SaveRegistrationForm = nameof(SaveRegistrationForm);
+
+            /// <summary>Deletes one question of the registration form of an event (RegistrationController).</summary>
+            public const string DeleteRegistrationQuestion = nameof(DeleteRegistrationQuestion);
+
+            /// <summary>Returns one page of the invitation recipients of an event (InvitationController).</summary>
+            public const string GetInvitations = nameof(GetInvitations);
+
+            /// <summary>Returns the share links of an event (InvitationController).</summary>
+            public const string GetShareLinks = nameof(GetShareLinks);
+
+            /// <summary>Saves an invitation of an event and sends its mails when mail sending is on (InvitationController).</summary>
+            public const string SendInvitation = nameof(SendInvitation);
+
+            /// <summary>Returns the public page of an event (PublicEventController).</summary>
+            public const string GetEvent = nameof(GetEvent);
+
+            /// <summary>Returns a public image of an event (PublicEventController).</summary>
+            public const string GetEventFile = nameof(GetEventFile);
+
+            /// <summary>Creates a participant account and signs it in (ParticipantAccountController).</summary>
+            public const string SignUp = nameof(SignUp);
+
+            /// <summary>Returns the profile of the signed-in participant (ParticipantAccountController).</summary>
+            public const string GetProfile = nameof(GetProfile);
+
+            /// <summary>Mails a new e-mail verification code to the signed-in participant (ParticipantAccountController).</summary>
+            public const string SendVerificationCode = nameof(SendVerificationCode);
+
+            /// <summary>Verifies the e-mail address of the signed-in participant with a code (ParticipantAccountController).</summary>
+            public const string VerifyEmail = nameof(VerifyEmail);
+
+            /// <summary>Books tickets of an event for the signed-in participant (ParticipantBookingController).</summary>
+            public const string SaveBooking = nameof(SaveBooking);
+
+            /// <summary>Returns one page of the bookings of the signed-in participant (ParticipantBookingController).</summary>
+            public const string GetMyBookings = nameof(GetMyBookings);
+
+            /// <summary>Returns one booking of the signed-in participant (ParticipantBookingController).</summary>
+            public const string GetMyBookingById = nameof(GetMyBookingById);
+
+            /// <summary>Replaces the names and answers of the attendees of a booking (ParticipantBookingController).</summary>
+            public const string UpdateAttendees = nameof(UpdateAttendees);
+
+            /// <summary>Starts the payment of a booking that waits for payment (ParticipantBookingController).</summary>
+            public const string StartPayment = nameof(StartPayment);
+
+            /// <summary>Returns one page of the notifications of the signed-in participant (ParticipantNotificationController).</summary>
+            public const string GetNotifications = nameof(GetNotifications);
+
+            /// <summary>Returns the unread count and the latest notifications (ParticipantNotificationController).</summary>
+            public const string GetNotificationSummary = nameof(GetNotificationSummary);
+
+            /// <summary>Marks a notification of the participant read (ParticipantNotificationController).</summary>
+            public const string MarkNotificationRead = nameof(MarkNotificationRead);
+
+            /// <summary>Returns one page of the orders (bookings) of an event (OrderController).</summary>
+            public const string GetOrders = nameof(GetOrders);
+
+            /// <summary>Returns one page of the attendees of an event (AttendeeController).</summary>
+            public const string GetAttendees = nameof(GetAttendees);
+
+            /// <summary>Returns one attendee with the form's questions and tickets, or the blank add form for id 0 (AttendeeController).</summary>
+            public const string GetAttendeeById = nameof(GetAttendeeById);
+
+            /// <summary>Returns the attendee import template of an event as an Excel file (AttendeeController).</summary>
+            public const string GetImportTemplate = nameof(GetImportTemplate);
+
+            /// <summary>Adds an attendee to an event through a staff booking (AttendeeController).</summary>
+            public const string SaveAttendee = nameof(SaveAttendee);
+
+            /// <summary>Imports the attendees of an Excel file, all or none (AttendeeController).</summary>
+            public const string ImportAttendees = nameof(ImportAttendees);
+
+            /// <summary>Updates the names, e-mail and answers of an attendee (AttendeeController).</summary>
+            public const string UpdateAttendee = nameof(UpdateAttendee);
+
+            /// <summary>Deletes a staff-added or imported attendee (AttendeeController).</summary>
+            public const string DeleteAttendee = nameof(DeleteAttendee);
+
+            /// <summary>Returns one page of the attendees of an event for the check-in page (CheckInController).</summary>
+            public const string GetCheckIns = nameof(GetCheckIns);
+
+            /// <summary>Returns the figures of the staff dashboard of the parish (DashboardController).</summary>
+            public const string GetDashboard = nameof(GetDashboard);
+
+            /// <summary>Checks an attendee in by the attendee code (CheckInController).</summary>
+            public const string CheckIn = nameof(CheckIn);
+
+            /// <summary>Checks an attendee in by the row action (CheckInController).</summary>
+            public const string CheckInAttendee = nameof(CheckInAttendee);
+
+            /// <summary>Undoes the check-in of an attendee (CheckInController).</summary>
+            public const string UndoCheckIn = nameof(UndoCheckIn);
+
+            /// <summary>Returns one page of the people (attendees and speakers) who can get a badge (BadgeController).</summary>
+            public const string GetBadgePeople = nameof(GetBadgePeople);
+
+            /// <summary>Returns the badge templates of an event, the system ones first (BadgeController).</summary>
+            public const string GetBadgeTemplates = nameof(GetBadgeTemplates);
+
+            /// <summary>Returns one badge template (BadgeController).</summary>
+            public const string GetBadgeTemplateById = nameof(GetBadgeTemplateById);
+
+            /// <summary>Returns the background image of a badge template (BadgeController).</summary>
+            public const string GetBadgeTemplateImage = nameof(GetBadgeTemplateImage);
+
+            /// <summary>Returns the printable document of one sample badge (BadgeController).</summary>
+            public const string PreviewBadge = nameof(PreviewBadge);
+
+            /// <summary>Adds a badge template with an optional background image (BadgeController).</summary>
+            public const string SaveBadgeTemplate = nameof(SaveBadgeTemplate);
+
+            /// <summary>Returns the printable document of the badges of the selected people (BadgeController).</summary>
+            public const string PrintBadges = nameof(PrintBadges);
+
+            /// <summary>Deletes a badge template of an event (BadgeController).</summary>
+            public const string DeleteBadgeTemplate = nameof(DeleteBadgeTemplate);
+
+            /// <summary>Returns one page of the budgets of an event with the summary totals (BudgetController).</summary>
+            public const string GetBudgets = nameof(GetBudgets);
+
+            /// <summary>Returns one budget with the form options, or the blank form (BudgetController).</summary>
+            public const string GetBudgetById = nameof(GetBudgetById);
+
+            /// <summary>Adds a budget to an event (BudgetController).</summary>
+            public const string SaveBudget = nameof(SaveBudget);
+
+            /// <summary>Updates a budget (BudgetController).</summary>
+            public const string UpdateBudget = nameof(UpdateBudget);
+
+            /// <summary>Deletes budgets of an event with their expenses (BudgetController).</summary>
+            public const string DeleteBudgets = nameof(DeleteBudgets);
+
+            /// <summary>Returns one page of the expenses of a budget (BudgetController).</summary>
+            public const string GetExpenses = nameof(GetExpenses);
+
+            /// <summary>Returns one expense (BudgetController).</summary>
+            public const string GetExpenseById = nameof(GetExpenseById);
+
+            /// <summary>Adds an expense to a budget (BudgetController).</summary>
+            public const string SaveExpense = nameof(SaveExpense);
+
+            /// <summary>Updates an expense (BudgetController).</summary>
+            public const string UpdateExpense = nameof(UpdateExpense);
+
+            /// <summary>Deletes an expense with its attachment (BudgetController).</summary>
+            public const string DeleteExpense = nameof(DeleteExpense);
+
+            /// <summary>Uploads the attachment of an expense (BudgetController).</summary>
+            public const string UploadExpenseAttachment = nameof(UploadExpenseAttachment);
+
+            /// <summary>Removes the attachment of an expense (BudgetController).</summary>
+            public const string DeleteExpenseAttachment = nameof(DeleteExpenseAttachment);
+
+            /// <summary>Returns the attachment of an expense as a file (BudgetController).</summary>
+            public const string GetExpenseAttachment = nameof(GetExpenseAttachment);
+
+            /// <summary>Returns the whole checklist of an event (ChecklistController).</summary>
+            public const string GetTasks = nameof(GetTasks);
+
+            /// <summary>Returns one task with the form options, or the blank form (ChecklistController).</summary>
+            public const string GetTaskById = nameof(GetTaskById);
+
+            /// <summary>Adds a task to the checklist (ChecklistController).</summary>
+            public const string SaveTask = nameof(SaveTask);
+
+            /// <summary>Updates a task (ChecklistController).</summary>
+            public const string UpdateTask = nameof(UpdateTask);
+
+            /// <summary>Deletes a task (ChecklistController).</summary>
+            public const string DeleteTask = nameof(DeleteTask);
+
+            /// <summary>Marks a task completed or pending (ChecklistController).</summary>
+            public const string SetTaskCompleted = nameof(SetTaskCompleted);
+
+            /// <summary>Marks a task important or not (ChecklistController).</summary>
+            public const string SetTaskImportant = nameof(SetTaskImportant);
+
+            /// <summary>Saves the order of the pending tasks (ChecklistController).</summary>
+            public const string SaveTaskOrder = nameof(SaveTaskOrder);
+
+            /// <summary>Returns one page of the contacts of the parish (ContactController).</summary>
+            public const string GetContacts = nameof(GetContacts);
+
+            /// <summary>Returns one page of the active users of the parish (ContactController).</summary>
+            public const string GetParishUsers = nameof(GetParishUsers);
+
+            /// <summary>Returns one contact with the form options, or the options alone (ContactController).</summary>
+            public const string GetContactById = nameof(GetContactById);
+
+            /// <summary>Adds a contact (ContactController).</summary>
+            public const string SaveContact = nameof(SaveContact);
+
+            /// <summary>Updates a contact (ContactController).</summary>
+            public const string UpdateContact = nameof(UpdateContact);
+
+            /// <summary>Deletes a contact (ContactController).</summary>
+            public const string DeleteContact = nameof(DeleteContact);
+
+            /// <summary>Sets the favourite flag of a contact (ContactController).</summary>
+            public const string SetContactFavourite = nameof(SetContactFavourite);
+
+            /// <summary>Sets the favourite flag of a user of the parish (ContactController).</summary>
+            public const string SetUserFavourite = nameof(SetUserFavourite);
+
+            /// <summary>Returns the live streams of an event (LiveStreamController).</summary>
+            public const string GetLiveStreams = nameof(GetLiveStreams);
+
+            /// <summary>Returns one live stream (LiveStreamController).</summary>
+            public const string GetLiveStreamById = nameof(GetLiveStreamById);
+
+            /// <summary>Adds a live stream to an online event (LiveStreamController).</summary>
+            public const string SaveLiveStream = nameof(SaveLiveStream);
+
+            /// <summary>Updates a live stream (LiveStreamController).</summary>
+            public const string UpdateLiveStream = nameof(UpdateLiveStream);
+
+            /// <summary>Deletes a live stream (LiveStreamController).</summary>
+            public const string DeleteLiveStream = nameof(DeleteLiveStream);
+
+            /// <summary>Returns the live streams of the event of a Confirmed booking of the participant (ParticipantBookingController).</summary>
+            public const string GetMyLiveStreams = nameof(GetMyLiveStreams);
+
+            /// <summary>Returns one page of the surveys of a tab (SurveyController).</summary>
+            public const string GetSurveys = nameof(GetSurveys);
+
+            /// <summary>Returns one survey with its questions, or the blank form (SurveyController).</summary>
+            public const string GetSurveyById = nameof(GetSurveyById);
+
+            /// <summary>Returns the cover image of a survey (SurveyController).</summary>
+            public const string GetSurveyImage = nameof(GetSurveyImage);
+
+            /// <summary>Returns the results of a survey (SurveyController).</summary>
+            public const string GetSurveyResults = nameof(GetSurveyResults);
+
+            /// <summary>Returns one page of the text answers of a question (SurveyController).</summary>
+            public const string GetSurveyTextAnswers = nameof(GetSurveyTextAnswers);
+
+            /// <summary>Returns one page of the respondents of a survey (SurveyController).</summary>
+            public const string GetSurveyRespondents = nameof(GetSurveyRespondents);
+
+            /// <summary>Adds a survey (SurveyController).</summary>
+            public const string SaveSurvey = nameof(SaveSurvey);
+
+            /// <summary>Uploads the cover image of a survey (SurveyController).</summary>
+            public const string UploadSurveyImage = nameof(UploadSurveyImage);
+
+            /// <summary>Shares a survey with attendees of an event (SurveyController).</summary>
+            public const string ShareSurvey = nameof(ShareSurvey);
+
+            /// <summary>Updates a survey (SurveyController).</summary>
+            public const string UpdateSurvey = nameof(UpdateSurvey);
+
+            /// <summary>Sets the status of a survey (SurveyController).</summary>
+            public const string SetSurveyStatus = nameof(SetSurveyStatus);
+
+            /// <summary>Deletes a survey (SurveyController).</summary>
+            public const string DeleteSurvey = nameof(DeleteSurvey);
+
+            /// <summary>Removes the cover image of a survey (SurveyController).</summary>
+            public const string DeleteSurveyImage = nameof(DeleteSurveyImage);
+
+            /// <summary>Returns one page of the events with their evaluation counts (EvaluationController).</summary>
+            public const string GetEvaluations = nameof(GetEvaluations);
+
+            /// <summary>Returns the results of the evaluation of an event (EvaluationController).</summary>
+            public const string GetEventEvaluation = nameof(GetEventEvaluation);
+
+            /// <summary>Returns the evaluation form of an event with the user's answers (EvaluationController).</summary>
+            public const string GetEvaluationForm = nameof(GetEvaluationForm);
+
+            /// <summary>Saves the user's evaluation of an event (EvaluationController).</summary>
+            public const string SaveEvaluation = nameof(SaveEvaluation);
+
+            /// <summary>Returns the surveys of a Confirmed booking of the participant (ParticipantSurveyController).</summary>
+            public const string GetMySurveys = nameof(GetMySurveys);
+
+            /// <summary>Returns one survey of a Confirmed booking with the participant's answers (ParticipantSurveyController).</summary>
+            public const string GetMySurvey = nameof(GetMySurvey);
+
+            /// <summary>Returns the cover image of a survey of a Confirmed booking (ParticipantSurveyController).</summary>
+            public const string GetMySurveyImage = nameof(GetMySurveyImage);
+
+            /// <summary>Saves the participant's answers to a survey (ParticipantSurveyController).</summary>
+            public const string SaveMySurvey = nameof(SaveMySurvey);
         }
 
         /// <summary>

@@ -1,0 +1,49 @@
+import { formatDate } from '@app/utilities/dateFormat'
+import { joinFilled } from '@app/utilities/valueConvert'
+import type { DashboardMinistry, DashboardParish, DashboardTile, DashboardTileDefinition } from '../types/Dashboard.types'
+
+/** The figures of the dashboard in the page order: the menu feature each counts, its label and the page it opens (legacy widget 2, P76). */
+export const DASHBOARD_TILES: readonly DashboardTileDefinition[] = Object.freeze([
+  { featureId: 34, label: 'Mission Parishes', path: '/mission-parishes' },
+  { featureId: 5, label: 'Families', path: '/families' },
+  { featureId: 6, label: 'Members', path: '/members' },
+  { featureId: 40, label: 'Councils', path: '/councils' },
+  { featureId: 42, label: 'Associations', path: '/associations' },
+  { featureId: 43, label: 'Communities', path: '/communities' },
+  { featureId: 100, label: 'Institutions', path: '/institutions' },
+])
+
+/** The pages a section's View All opens. */
+export const DASHBOARD_PATHS = Object.freeze({ announcements: '/announcements', connectCards: '/connect-cards', councils: '/councils', associations: '/associations', institutions: '/institutions' } as const)
+
+/** The ministry kinds of the dashboard list (`DashboardMinistryResult.Kind`). */
+export const DASHBOARD_MINISTRY_KIND = Object.freeze({ council: 1, association: 2 } as const)
+
+/** The figures the server sent, each with its definition, in the page order (a figure the role may not read is not sent). */
+export const dashboardTiles = (tiles: readonly DashboardTile[]): (DashboardTileDefinition & { total: number })[] =>
+  DASHBOARD_TILES.flatMap((definition) => {
+    const tile = tiles.find((item) => item.featureId === definition.featureId)
+    return tile ? [{ ...definition, total: tile.total }] : []
+  })
+
+/** The address of the parish on one line. */
+export const parishAddress = (parish: DashboardParish): string =>
+  joinFilled([parish.addressLine1, parish.addressLine2, parish.city, parish.stateName, parish.zipCode, parish.countryName], ', ')
+
+/** The facts of the parish header: the patron, the diocese, the vicariate, the dates, the phone and e-mail. */
+export const parishFacts = (parish: DashboardParish) => [
+  { id: 'txtDashboardPatron', label: 'Patron', value: parish.patron },
+  { id: 'txtDashboardDiocese', label: 'Diocese', value: parish.dioceseName },
+  { id: 'txtDashboardVicariate', label: 'Vicariate', value: parish.vicariateName ?? undefined },
+  { id: 'txtDashboardStartedOn', label: 'Start Date', value: formatDate(parish.startedOn) },
+  { id: 'txtDashboardEstablishedOn', label: 'Establishment Date', value: formatDate(parish.establishedOn) },
+  { id: 'txtDashboardPhone', label: 'Phone', value: parish.mobile },
+  { id: 'txtDashboardEmail', label: 'Email', value: parish.email },
+]
+
+/** The ministries of one kind, in the order the server sent (by name). */
+export const ministriesOfKind = (ministries: readonly DashboardMinistry[], kind: number): DashboardMinistry[] =>
+  ministries.filter((ministry) => ministry.kind === kind)
+
+/** The date range of a connect card, for its line. */
+export const cardDates = (dateFrom: string, dateTo: string): string => `${formatDate(dateFrom)} To ${formatDate(dateTo)}`

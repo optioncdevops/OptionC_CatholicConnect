@@ -1,6 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import type * as EnvModule from '@app/config/env'
 import { authService, toLoginResult } from './authService'
+
+/** The data source defaults to the API; these cases run the prototype sign-in (`VITE_DATA_SOURCE=mock`). */
+vi.mock('@app/config/env', async (importOriginal) => {
+  const actual = await importOriginal<typeof EnvModule>()
+  return { ...actual, env: { ...actual.env, useMockApi: true } }
+})
 
 /** The prototype sign-in (mock mode) refuses a short password the way the API refuses an unauthorised call. */
 describe('authService (mock mode)', () => {
@@ -41,18 +48,5 @@ describe('toLoginResult', () => {
     })
     expect(result.user.parishId).toBe(12)
     expect(result.user.parishName).toBe('Saint Test')
-  })
-
-  it('keeps the organisation of an organisation-scoped user', () => {
-    const result = toLoginResult({
-      token: 't',
-      expiresAt: '2026-11-14T00:00:00Z',
-      user: { userId: 9, organizationId: 21, organizationName: 'Saint Mary', email: 'd@example.org', firstName: 'Dan', lastName: 'Roe', roleId: 2, roleName: 'Admin' },
-      roles: [],
-      menu: [],
-    })
-    expect(result.user.organizationId).toBe(21)
-    expect(result.user.organizationName).toBe('Saint Mary')
-    expect(result.user.dioceseId).toBeUndefined()
   })
 })

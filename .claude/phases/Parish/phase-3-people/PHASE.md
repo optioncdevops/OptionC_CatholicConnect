@@ -1,20 +1,20 @@
 # Phase 3 - People: families and members
 
-State: In Progress (started 2026-11-12) | Depends on: phase 0 (sign-in, rights), phase 1 (`Parish.ParishSetting` prefixes, the Data Acquisition lookups `StudyLevel`, `Program`, `Occupation`, the photo file pattern), phase 2 (mission parishes) | Legacy pages: Families list, Add / edit family (with the first members), Family transfer, Family history, Families bulk edit, Members list, Add / edit member (photo, sacraments, notes), Archive users (`Doc/Migration/ParishPortal/Inventory/B_profile_people_institutes.md` section 1.F) | New objects (planned): 4 scripts, 3 shared lookups + 6 tables + 2 table types, 5 procedures, 24 endpoints, 9 routes in 3 modules
+State: Testing (started 2026-11-12; built and tested 2026-11-12, the owner's click-through open) | Depends on: phase 0 (sign-in, rights), phase 1 (`Parish.ParishSetting` prefixes, the Data Acquisition lookups `StudyLevel`, `Program`, `Occupation`, the photo file pattern), phase 2 (mission parishes) | Legacy pages: Families list, Add / edit family (with the first members), Family transfer, Family history, Families bulk edit, Members list, Add / edit member (photo, sacraments, notes), Archive users (`Doc/Migration/ParishPortal/Inventory/B_profile_people_institutes.md` section 1.F) | New objects: 4 scripts, 3 shared lookups + 7 tables (the relationship lookup and 6 people tables) + 2 table types, 5 procedures, 25 endpoints, 9 routes in 3 modules
 
 ## 1. Scope (items)
 
 | Item | Old page / API | Old DB | New | State |
 |---|---|---|---|---|
-| 3.1 | Families list `families` -> `FamiliesAndMember/GetFamiliesAndMemberAsync`, `DeleteFamiliesDetails` | `[Parish].[GetParishFamilyDetails]`, `[DeleteFamilyDetails]` | `/families` -> `Family/GetFamilies`, `DeleteFamily`; `Parish.usp_Family_Manage` 5, 3 | In Progress |
-| 3.2 | Add / edit family (+ `add-family-members`) -> `GetFamiliesAndMemberAsyncById`, `GetFamilyandMemberSupportDataAsync`, `SaveFamilyDetails`, `CheckMailExists` | `[GetParishFamilyDetailsbyId]`, `[GetFamilySupportData]`, `[SaveFamilyandMemberDetails]`, `[CheckMailExists]` | `/add-family`, `/edit-family` -> `Family/GetFamily`, `GetFamilyOptions`, `SaveFamily` (members as a table-valued parameter), `UpdateFamily`; `Parish.usp_Family_Manage` 4, 6, 1, 2 | In Progress |
-| 3.3 | Family transfer (dialog) -> `GetFamilyDioceseSupportDataAsync`, `GetFamilyParishSupportDataAsync`, `GetFamilySubParishSupportDataAsync`, `SaveFamilyHistory` | `[GetFamilySwitchSupportData]`, `[GetFamilyParishSupportData]`, `[GetFamilySubParishSupportData]`, `[SaveParishFamilyHistory]` | Transfer Family dialog -> `FamilyTransfer/GetTransferOptions`, `TransferFamily`; `Parish.usp_FamilyTransfer_Manage` 2, 1 (same diocese, P13) | In Progress |
-| 3.4 | Family history `family-history-details/:familyId` -> `GetFamilyHistoryDetails` | `[ViewFamilyHistory]` | `/family-history` (id in state) -> `FamilyTransfer/GetFamilyHistory`; `Parish.usp_FamilyTransfer_Manage` 3 | In Progress |
-| 3.5 | Families bulk edit `families-bulk-edit` -> `BulkUpdate/BulkUpdateSupportDataAsync`, `BulkUpdateAsync` | `[BulkUpdateSupportData]`, `[BulkUpdate]` | `/bulk-edit-families` -> `Family/GetFamilyOptions`, `GetFamilies`, `BulkUpdateFamilies`; `Parish.usp_Family_BulkUpdate` | In Progress |
-| 3.6 | Members list `members` -> `GetMemberAsync`, `DeleteMemberDetails`, `ArchiveMemberDetails` | `[parish].[GetMemberDetails]`, `[DeleteMemberDetails]`, `[ArchiveUserDetails]` | `/members` -> `Member/GetMembers`, `DeleteMember`, `ArchiveMember`; `Parish.usp_Member_Manage` 5, 3, 7 | In Progress |
-| 3.7 | Add / edit member `add-member-details/...` -> `GetMemberAsyncById`, `GetMemberSupportDataAsync`, `SaveMemberDetails` (multipart) | `[GetMemberDetailsbyId]`, `[GetMemberSupportData]`, `[SaveParishMemberDetails]` | `/add-member`, `/edit-member` -> `Member/GetMember`, `GetMemberOptions`, `GetMemberPhoto`, `SaveMember`, `UpdateMember` (multipart); `Parish.usp_Member_Manage` 4, 6, 10, 1, 2 | In Progress |
-| 3.8 | Member notes (dialog) -> `GetUserNotesDetails`, `SaveUserNotesDetails`, `DeleteUserNotesDetails` | `[ManageUserNotesDetails]` | Notes card of the member form -> `MemberNote/GetNotes`, `GetNote`, `SaveNote`, `UpdateNote`, `DeleteNote`; `Parish.usp_MemberNote_Manage` 5, 4, 1, 2, 3 | In Progress |
-| 3.9 | Archive users `archive-users` -> `GetArchiveMembersAsync`, `ArchiveMemberDetails` | `[ArchiveUserDetails]` (1, 0) | `/archived-members` -> `Member/GetArchivedMembers`, `RestoreMember`; `Parish.usp_Member_Manage` 9, 8 | In Progress |
+| 3.1 | Families list `families` -> `FamiliesAndMember/GetFamiliesAndMemberAsync`, `DeleteFamiliesDetails` | `[Parish].[GetParishFamilyDetails]`, `[DeleteFamilyDetails]` | `/families` -> `Family/GetFamilies`, `DeleteFamily`; `Parish.usp_Family_Manage` 5, 3 | Tested |
+| 3.2 | Add / edit family (+ `add-family-members`) -> `GetFamiliesAndMemberAsyncById`, `GetFamilyandMemberSupportDataAsync`, `SaveFamilyDetails`, `CheckMailExists` | `[GetParishFamilyDetailsbyId]`, `[GetFamilySupportData]`, `[SaveFamilyandMemberDetails]`, `[CheckMailExists]` | `/add-family`, `/edit-family` -> `Family/GetFamily`, `GetFamilyOptions`, `SaveFamily` (members as a table-valued parameter), `UpdateFamily`; `Parish.usp_Family_Manage` 4, 6, 1, 2 | Tested |
+| 3.3 | Family transfer (dialog) -> `GetFamilyDioceseSupportDataAsync`, `GetFamilyParishSupportDataAsync`, `GetFamilySubParishSupportDataAsync`, `SaveFamilyHistory` | `[GetFamilySwitchSupportData]`, `[GetFamilyParishSupportData]`, `[GetFamilySubParishSupportData]`, `[SaveParishFamilyHistory]` | Transfer Family dialog -> `FamilyTransfer/GetTransferOptions`, `TransferFamily`; `Parish.usp_FamilyTransfer_Manage` 2, 1 (same diocese, P13) | Tested |
+| 3.4 | Family history `family-history-details/:familyId` -> `GetFamilyHistoryDetails` | `[ViewFamilyHistory]` | `/family-history` (id in state) -> `FamilyTransfer/GetFamilyHistory`; `Parish.usp_FamilyTransfer_Manage` 3 | Tested |
+| 3.5 | Families bulk edit `families-bulk-edit` -> `BulkUpdate/BulkUpdateSupportDataAsync`, `BulkUpdateAsync` | `[BulkUpdateSupportData]`, `[BulkUpdate]` | `/bulk-edit-families` -> `Family/GetFamilyOptions`, `GetFamilies`, `BulkUpdateFamilies`; `Parish.usp_Family_BulkUpdate` | Tested |
+| 3.6 | Members list `members` -> `GetMemberAsync`, `DeleteMemberDetails`, `ArchiveMemberDetails` | `[parish].[GetMemberDetails]`, `[DeleteMemberDetails]`, `[ArchiveUserDetails]` | `/members` -> `Member/GetMembers`, `DeleteMember`, `ArchiveMember`; `Parish.usp_Member_Manage` 5, 3, 7 | Tested |
+| 3.7 | Add / edit member `add-member-details/...` -> `GetMemberAsyncById`, `GetMemberSupportDataAsync`, `SaveMemberDetails` (multipart) | `[GetMemberDetailsbyId]`, `[GetMemberSupportData]`, `[SaveParishMemberDetails]` | `/add-member`, `/edit-member` -> `Member/GetMember`, `GetMemberOptions`, `GetMemberPhoto`, `SaveMember`, `UpdateMember` (multipart); `Parish.usp_Member_Manage` 4, 6, 10, 1, 2 | Tested |
+| 3.8 | Member notes (dialog) -> `GetUserNotesDetails`, `SaveUserNotesDetails`, `DeleteUserNotesDetails` | `[ManageUserNotesDetails]` | Notes card of the member form -> `MemberNote/GetNotes`, `GetNote`, `SaveNote`, `UpdateNote`, `DeleteNote`; `Parish.usp_MemberNote_Manage` 5, 4, 1, 2, 3 | Tested |
+| 3.9 | Archive users `archive-users` -> `GetArchiveMembersAsync`, `ArchiveMemberDetails` | `[ArchiveUserDetails]` (1, 0) | `/archived-members` -> `Member/GetArchivedMembers`, `RestoreMember`; `Parish.usp_Member_Manage` 9, 8 | Tested |
 | 3.10 | Tags and sacrament summary endpoints (unused) | - | Dropped (not called by the app) | Dropped |
 
 Dropped: the Staff role on the member form (P17), the Base Community select (P20, phase 7), the Primary Role select (never sent), the separate `add-family-members` page (a dialog on the family form), the cross-diocese transfer (P13, deferred), the "referred" flags of the member list (the sacrament and ministry tables come with their phases), the `CheckMailExists` pre-check (the save reports the duplicate).
@@ -42,11 +42,12 @@ Dropped: the Staff role on the member form (P17), the Base Community select (P20
 
 ## 4. Work breakdown
 
-- [ ] Database: scripts 063 to 066 applied twice; plan check
-- [ ] Backend, tests, build 0 / 0
-- [ ] End to end: `e2e-phase3.ps1` direct and through the gateway
-- [ ] Frontend: the three modules, `npm run check`
-- [ ] Notes in both places, `MAPPING.md`, `TEST.md`, `SUMMARY.md`
+- [x] Database: scripts 063 to 066 applied twice; volume check (`TEST.md` DB-4)
+- [x] Backend, tests, build 0 / 0 (Parish 591 API + 317 Application; solution 3,107)
+- [x] End to end: `e2e-phase3.ps1` direct and through the gateway (40 / 40 each)
+- [x] Frontend: the three modules, `npm run check`
+- [x] Notes in both places, `MAPPING.md`, `TEST.md`, `SUMMARY.md`
+- [ ] Owner: browser click-through (`TEST.md` UI-1 to UI-12) and decisions P12 to P20
 
 ## 5. Definition of done
 

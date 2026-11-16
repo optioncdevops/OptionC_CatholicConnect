@@ -1,7 +1,7 @@
 import { Hammer } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { PageHeader, Stack } from '@app/components/layout'
-import { Card, EmptyState, Icon } from '@app/components/ui'
+import { PrimaryCard, EmptyState, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useSession } from '@app/stores/sessionStore'
 
@@ -12,9 +12,9 @@ export default function ComingSoonPage() {
   return (
     <Stack gap={6}>
       <PageHeader title={title} />
-      <Card>
+      <PrimaryCard>
         <EmptyState icon={<Icon as={Hammer} size="lg" />} title="Coming Soon" description="This screen is being migrated from the legacy Diocese portal." />
-      </Card>
+      </PrimaryCard>
     </Stack>
   )
 }

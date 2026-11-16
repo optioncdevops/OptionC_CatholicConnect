@@ -181,6 +181,9 @@ namespace CatholicConnect.Parish.Infrastructure.Models.Output.MissionParish
         /// <summary>The e-mail address is used by another parish or mission parish.</summary>
         EmailExists = -97,
 
+        /// <summary>Live families point at the mission parish.</summary>
+        HasFamilies = -9,
+
         /// <summary>The country has states and none was chosen.</summary>
         StateRequired = -8,
 

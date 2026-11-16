@@ -1,0 +1,197 @@
+import { useMemo, useState } from 'react'
+import { Save, Trash2, X } from 'lucide-react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { notify } from '@app/components/feedback'
+import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Grid, Show } from '@app/components/layout'
+import { Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { appConfig } from '@app/config/app.config'
+import { useDebounce } from '@app/hooks/useDebounce'
+import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { SpeakerLogoTile } from '../../components/SpeakerLogo'
+import { useCreateSpeaker, useDeleteSpeakerLogo, useExistingUsers, useUpdateSpeaker, useUploadSpeakerLogo } from '../../hooks/useSpeakers'
+import type { Speaker, SpeakerFormState, SpeakerFormValues } from '../../types/Speaker.types'
+import { SPEAKER_KINDS, emptySpeaker, speakerListPath, toExistingUserOptions, toExistingUserQuery, toFormValues, toInput } from '../../utils/speakerUtils'
+import { SPEAKER_FIELD_LIMITS, SPEAKER_FILE_LIMITS, speakerSchema, validateSpeakerLogo } from '../../validators/Speaker.validator'
+
+export interface SpeakerFormProps {
+  eventId: number
+  /** The speaker to edit; undefined for an add. */
+  speaker?: Speaker
+  /** False for a Read Only role, a Completed event or a switched-off module: every field is read only, no Save and no logo change. */
+  canChange: boolean
+  /** The title of the page: the title of every toast and of the error alert (rule F-11). */
+  pageTitle: string
+}
+
+/**
+ * The speaker form, one for an add and an edit: "New" (typed names and e-mail) or "Existing User" (a user of the parish, searched on the server;
+ * a user who is already a speaker of the event cannot be chosen), the job title, organization and profile, and the logo (PNG or JPEG, at most
+ * 1 MB). The speaker is saved first and the chosen logo uploaded with its id; a saved speaker returns to the list. The API checks every rule again.
+ */
+export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerFormProps) {
+  //#region Hooks
+  const navigate = useNavigate()
+  const create = useCreateSpeaker()
+  const update = useUpdateSpeaker()
+  const uploadLogo = useUploadSpeakerLogo()
+  const removeLogo = useDeleteSpeakerLogo()
+  //#endregion
+
+  //#region States
+  const [formError, setFormError] = useState<string>()
+  const [userText, setUserText] = useState('')
+  const [files, setFiles] = useState<File[]>([])
+  const [confirmRemoveLogo, setConfirmRemoveLogo] = useState(false)
+  //#endregion
+
+  //#region Form
+  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SpeakerFormValues>({
+    resolver: zodResolver(speakerSchema),
+    defaultValues: speaker ? toFormValues(speaker) : emptySpeaker(),
+  })
+  const kind = useWatch({ control, name: 'kind' })
+  //#endregion
+
+  //#region Functions
+  const isExisting = kind === 'existing'
+  const userSearch = useDebounce(userText, appConfig.searchDebounceMs)
+  const users = useExistingUsers(toExistingUserQuery(eventId, userSearch), isExisting && canChange)
+  const userOptions = useMemo(() => toExistingUserOptions(users.data, speaker), [users.data, speaker])
+  const kindOptions = useMemo(() => SPEAKER_KINDS.map((option) => ({ ...option, disabled: !canChange })), [canChange])
+  const goToList = () => { void navigate(speakerListPath(eventId)) }
+  //#endregion
+
+  //#region Handlers
+  const onValid = async (values: SpeakerFormValues) => {
+    setFormError(undefined)
+    const file = files[0]
+    const fileProblem = file ? validateSpeakerLogo(file) : undefined
+    if (fileProblem) {
+      notify.warning(pageTitle, fileProblem)
+      return
+    }
+    let id = speaker?.id
+    try {
+      if (speaker) {
+        notify.result(pageTitle, await update.mutateAsync({ eventId, id: speaker.id, input: toInput(values) }))
+      } else {
+        const result = await create.mutateAsync({ eventId, input: toInput(values) })
+        notify.result(pageTitle, result)
+        id = result.data
+      }
+    } catch (e) {
+      setFormError(errorMessage(e))
+      return
+    }
+    if (file && id !== undefined) {
+      try {
+        notify.result(pageTitle, await uploadLogo.mutateAsync({ eventId, id, file }))
+      } catch (e) {
+        notify.failure(pageTitle, e)
+        const editState: SpeakerFormState = { eventId, id }
+        if (!speaker) void navigate('/edit-speaker', { replace: true, state: editState })
+        return
+      }
+    }
+    goToList()
+  }
+
+  const onInvalid = (errors: FieldErrors<SpeakerFormValues>) => {
+    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+  }
+
+  const confirmLogoRemoval = () => {
+    if (!speaker) return
+    removeLogo.mutate({ eventId, id: speaker.id }, {
+      onSuccess: (result) => { notify.result(pageTitle, result); setConfirmRemoveLogo(false) },
+      onError: (e) => { notify.failure(pageTitle, e); setConfirmRemoveLogo(false) },
+    })
+  }
+  //#endregion
+
+  //#region Render
+  return (
+    <Form id="formSpeaker" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <FormRequiredNote id="txtSpeakerRequiredNote" />
+      <FormSection id="sectionSpeaker" title="Speaker">
+        <FormGrid>
+          <FormSpan>
+            <FormRadioGroup control={control} id="rdoSpeakerKind" name="kind" legend="Speaker Type" inline options={kindOptions} />
+          </FormSpan>
+          <Show when={isExisting}>
+            <FormSelect
+              control={control}
+              id="ddlSpeakerUser"
+              name="userId"
+              label="Existing User"
+              required
+              clearable={false}
+              placeholder="Select existing user"
+              hint="The name and the email are taken from the user."
+              options={userOptions}
+              onSearch={setUserText}
+              loading={users.isFetching}
+              disabled={!canChange}
+            />
+          </Show>
+          <Show when={!isExisting}>
+            <FormTextField control={control} id="txtSpeakerFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={SPEAKER_FIELD_LIMITS.firstName} disabled={!canChange} autoComplete="off" />
+            <FormTextField control={control} id="txtSpeakerLastName" name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={SPEAKER_FIELD_LIMITS.lastName} disabled={!canChange} autoComplete="off" />
+            <FormTextField control={control} id="txtSpeakerEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={SPEAKER_FIELD_LIMITS.email} disabled={!canChange} autoComplete="off" />
+          </Show>
+          <FormTextField control={control} id="txtSpeakerJobTitle" name="jobTitle" label="Job Title" placeholder="Enter job title" maxLength={SPEAKER_FIELD_LIMITS.jobTitle} disabled={!canChange} />
+          <FormTextField control={control} id="txtSpeakerOrganization" name="organization" label="Organization" placeholder="Enter organization" maxLength={SPEAKER_FIELD_LIMITS.organization} disabled={!canChange} />
+          <FormSpan>
+            <FormTextarea control={control} id="txtaSpeakerProfile" name="profile" label="Profile" placeholder="Enter profile" rows={4} maxLength={SPEAKER_FIELD_LIMITS.profile} showCount disabled={!canChange} />
+          </FormSpan>
+        </FormGrid>
+      </FormSection>
+
+      <FormSection id="sectionSpeakerLogo" title="Logo">
+        {speaker && (
+          <Grid cols={3}>
+            <SpeakerLogoTile
+              eventId={eventId}
+              speaker={speaker}
+              actions={canChange && speaker.logoFileName ? <IconButton id="btnRemoveSpeakerLogo" label="Remove Logo" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { setConfirmRemoveLogo(true) }} /> : undefined}
+            />
+          </Grid>
+        )}
+        <Show when={canChange}>
+          <FileUpload
+            id="fileSpeakerLogo"
+            label={speaker?.logoFileName ? 'Replace Logo' : 'Upload Logo'}
+            value={files}
+            onChange={setFiles}
+            extensions={SPEAKER_FILE_LIMITS.extensions}
+            maxSizeMb={SPEAKER_FILE_LIMITS.logoMaxSizeMb}
+            onReject={(message) => { notify.warning(pageTitle, message) }}
+          />
+        </Show>
+      </FormSection>
+
+      <FormActions>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSpeaker" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Show when={canChange}>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveSpeaker" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        </Show>
+      </FormActions>
+      <ConfirmDialog
+        id="dlgRemoveSpeakerLogo"
+        open={confirmRemoveLogo}
+        title="Remove Logo"
+        message="The Logo Of This Speaker Will Be Removed. This Cannot Be Undone."
+        confirmLabel="Remove"
+        tone="danger"
+        loading={removeLogo.isPending}
+        onConfirm={confirmLogoRemoval}
+        onCancel={() => { setConfirmRemoveLogo(false) }}
+      />
+    </Form>
+  )
+  //#endregion
+}

@@ -31,7 +31,7 @@ The owner stopped the work here and will continue from this point. **Nothing is 
 | Phase 6 | **Backend and database done and tested** (scripts 040, 041; 6 endpoints; 108 tests; e2e 54 / 54 agent-reported); `LOG.md`, `PHASE.md`, `SUMMARY.md`, the status row, the notes and the script README were completed by the coordinator at the stop. **Frontend built on 2026-11-12** (see the status row above and its `SUMMARY.md`). |
 | Phase 7 | Not started (backend and frontend) |
 | Frontend standards | `.claude/skills/frontend-standards/SKILL.md` was rewritten on 2026-11-10 (F-1 to F-15 kept, F-16 to F-27 added from the SaaS standard). Shared code was extended in all six apps (id forwarding, converters, hooks, `FormRequiredNote`, `formErrors`, `multipart`, `public/web.config`, `MonthCalendar`, a `DataTable` row-click fix). The five finished `parish-acutis` modules and the new `user-rights` module follow it; feature tests and feature mock files were removed on the owner's instruction (no test files and no mock data in feature modules) |
-| Database | Scripts through 076 are applied to `optionccom_parish` (one flat number sequence shared with the Diocese and Parish scripts; ParishAcutis users and roles live in `ParishAcutis.UserDetails` / `ParishAcutis.Role` since script 051, passwords are `PasswordEncrypted` since 050); next free number **077**; the account ids of Acutis users changed with script 051 (no id was kept), and no password of any account is in a file (the first administrator is made by `1.GoLiveScript/002_ParishAcutis_FirstAdministrator.sql`) |
+| Database | Scripts through 076 are applied to `optionccom_parish` (one flat number sequence shared with the Diocese and Parish scripts; ParishAcutis users and roles live in `ParishAcutis.UserDetails` / `ParishAcutis.Role` since script 051, passwords are `PasswordEncrypted` since 050); next free number **111** (2026-11-16, after the merge of master into rea_diocese; always the highest file in `Source/Database/2.Script` + 1); the account ids of Acutis users changed with script 051 (no id was kept), and no password of any account is in a file (the first administrator is made by `1.GoLiveScript/002_ParishAcutis_FirstAdministrator.sql`) |
 
 ### Next steps, in order
 
@@ -47,7 +47,7 @@ Order rationale: phase 0 gives every later controller its token and its right ch
 ## Rules in force
 
 - One phase at a time; a later phase does not start while an earlier phase has a failing gate unless the owner says so and the log records it.
-- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **077**), applied twice and checked with `sqlcmd -C -I -b`.
+- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **094**), applied twice and checked with `sqlcmd -C -I -b`.
 - No secret in any file (the connection string is in the API user-secrets); no legacy data is copied (D3).
 - Backend: `dotnet build CatholicConnect.slnx --no-incremental` 0 errors / 0 warnings, `dotnet test` all pass. Frontend: `npm run check` in `parish-acutis`; shared files untouched (they are byte-identical in the six apps, rule F-15).
 - Architecture notes in both places and `Doc/` in the same change (CLAUDE.md "Working agreements").

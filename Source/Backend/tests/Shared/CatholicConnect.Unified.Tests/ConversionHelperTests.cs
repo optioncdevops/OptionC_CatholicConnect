@@ -19,6 +19,25 @@ namespace CatholicConnect.Unified.Tests
         }
 
         [Theory]
+        [InlineData("00:00", 0, 0)]
+        [InlineData("09:30", 9, 30)]
+        [InlineData("23:59", 23, 59)]
+        public void ToTimeOnlyNull_TextInTheFormat_ReturnsTheTime(string text, int hour, int minute)
+        {
+            Assert.Equal(new TimeOnly(hour, minute), ConversionHelper.ToTimeOnlyNull(text, "HH:mm"));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("24:00")]
+        [InlineData("9:30 PM")]
+        [InlineData("12:60")]
+        public void ToTimeOnlyNull_BadText_ReturnsNull(string? text)
+        {
+            Assert.Null(ConversionHelper.ToTimeOnlyNull(text, "HH:mm"));
+        }
+        [Theory]
         [InlineData("2095-03-04", 2095, 3, 4)]
         [InlineData("1900-01-01", 1900, 1, 1)]
         public void ToDateOnlyNull_TextInTheFormat_ReturnsTheDate(string text, int year, int month, int day)
@@ -380,6 +399,16 @@ namespace CatholicConnect.Unified.Tests
             var utc = new DateTime(2024, 12, 31, 20, 0, 0, DateTimeKind.Utc);
 
             Assert.Equal("01-January 2025", ConversionHelper.FormatDateWithMonth(utc, _plusFiveThirty));
+        }
+
+        [Theory]
+        [InlineData(1, "January")]
+        [InlineData(12, "December")]
+        [InlineData(0, "")]
+        [InlineData(13, "")]
+        public void FormatMonthName_Number_ReturnsTheEnglishNameOrEmpty(int month, string expected)
+        {
+            Assert.Equal(expected, ConversionHelper.FormatMonthName(month));
         }
 
         [Fact]

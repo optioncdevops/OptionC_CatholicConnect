@@ -1,0 +1,62 @@
+namespace CatholicConnect.Diocese.API.Tests.Security
+{
+    /// <summary>
+    /// Tests of the server-side rights of the Bishop's Message page at the filter level: the real FeatureAccessFilter runs against the attributes of the real BishopMessageController actions and must
+    /// ask the access check for the Bishop's Message feature, with write required for the save only, and must stop the action when the check refuses.
+    /// </summary>
+    public class BishopMessageAccessTests
+    {
+        private static readonly string[] _readActions = [nameof(BishopMessageController.GetMessage)];
+        private static readonly string[] _writeActions = [nameof(BishopMessageController.SaveMessage)];
+
+        private readonly FakeServices _service = new();
+
+        /// <summary>Gets every read action of the BishopMessageController.</summary>
+        public static TheoryData<string> ReadActions { get; } = [.. _readActions];
+
+        /// <summary>Gets every write action of the BishopMessageController.</summary>
+        public static TheoryData<string> WriteActions { get; } = [.. _writeActions];
+
+        [Theory]
+        [MemberData(nameof(ReadActions))]
+        public async Task ReadAction_AsksForTheBishopMessageFeatureWithoutWrite(string action)
+        {
+            bool ran = await FeatureAccessHarness.RunAsync(_service, typeof(BishopMessageController), action);
+
+            Assert.True(ran);
+            Assert.Equal((DioceseFeature.BishopMessage, false), _service.LastArgument);
+        }
+
+        [Theory]
+        [MemberData(nameof(WriteActions))]
+        public async Task WriteAction_AsksForTheBishopMessageFeatureWithWrite(string action)
+        {
+            bool ran = await FeatureAccessHarness.RunAsync(_service, typeof(BishopMessageController), action);
+
+            Assert.True(ran);
+            Assert.Equal((DioceseFeature.BishopMessage, true), _service.LastArgument);
+        }
+
+        [Theory]
+        [MemberData(nameof(ReadActions))]
+        [MemberData(nameof(WriteActions))]
+        public async Task Action_AccessCheckRefuses_TheActionDoesNotRun(string action)
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = ErrorMessages.Forbidden };
+
+            bool ran = await FeatureAccessHarness.RunAsync(_service, typeof(BishopMessageController), action);
+
+            Assert.False(ran);
+        }
+
+        [Fact]
+        public void BishopMessageController_EveryPublicActionIsCoveredAndNoneIsAnonymous()
+        {
+            string[] actions = [.. typeof(BishopMessageController).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name)];
+
+            Assert.Equal(_readActions.Concat(_writeActions).Order(), actions.Order());
+            Assert.Null(typeof(BishopMessageController).GetCustomAttribute<AllowAnonymousAttribute>());
+            Assert.NotNull(typeof(BishopMessageController).GetCustomAttribute<AuthorizeAttribute>());
+        }
+    }
+}

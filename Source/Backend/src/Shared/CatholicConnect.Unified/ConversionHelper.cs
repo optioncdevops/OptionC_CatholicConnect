@@ -4,7 +4,7 @@ namespace CatholicConnect.Unified
     /// Forgiving type conversions (bad input gives a default value, never an exception) and invariant-culture date formatting.
     /// All parsing and formatting uses the invariant culture so results do not depend on the server's regional settings.
     /// </summary>
-    public static class ConversionHelper
+    public static partial class ConversionHelper
     {
         /// <summary>
         /// Converts any value to text.
@@ -123,6 +123,19 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Converts text in an exact format to a time of day.
+        /// </summary>
+        /// <param name="value">The text.</param>
+        /// <param name="format">The exact format, for example "HH:mm".</param>
+        /// <returns>The time, or null when the text is empty or does not match the format (never a default time: a caller that validates input must see the failure).</returns>
+        public static TimeOnly? ToTimeOnlyNull(string? value, string format)
+        {
+            ArgumentNullException.ThrowIfNull(format);
+
+            return TimeOnly.TryParseExact(value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var result) ? result : null;
+        }
+
+        /// <summary>
         /// Converts a value to a date and time.
         /// </summary>
         /// <param name="value">A DateTime or text that parses as a date.</param>
@@ -210,6 +223,16 @@ namespace CatholicConnect.Unified
         public static string FormatDateWithMonth(DateTime? value, TimeZoneInfo? timeZone = null)
         {
             return value is null ? string.Empty : ToZone(value.Value, timeZone).ToString("dd-MMMM yyyy", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// Formats a month number as its English name (1 January to 12 December).
+        /// </summary>
+        /// <param name="month">The month number.</param>
+        /// <returns>The name, or an empty string when the number is not 1 to 12.</returns>
+        public static string FormatMonthName(int month)
+        {
+            return month is < 1 or > 12 ? string.Empty : CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month);
         }
 
         /// <summary>

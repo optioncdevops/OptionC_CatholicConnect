@@ -1,0 +1,48 @@
+import { useState } from 'react'
+import { PageHeader, Stack } from '@app/components/layout'
+import { Tabs } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { RegistrationLinkCard } from './partials/RegistrationLinkCard'
+import { RegistrationsTable } from './partials/RegistrationsTable'
+import { SacramentRequestsTable } from './partials/SacramentRequestsTable'
+
+const PAGE_TITLE = 'Registrations'
+
+/** The tabs of the page (legacy order; the Mass Request and Facility Request tabs come with phases 8 and 10). */
+type RegistrationTab = 'families' | 'members' | 'sacraments'
+
+/**
+ * Registrations (legacy `registers`, "New Registrations", feature 3): the public registration link, the Family Requests and Member Requests of the online
+ * registration with their approval and rejection, and the Sacramental Requests. A Read Only role sees the grids without the decisions.
+ */
+export default function RegistrationListPage() {
+  //#region Hooks
+  const access = useFeatureAccess('/registrations')
+  //#endregion
+
+  //#region States
+  const [tab, setTab] = useState<RegistrationTab>('families')
+  //#endregion
+
+  //#region Render
+  return (
+    <Stack gap={6}>
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <RegistrationLinkCard pageTitle={PAGE_TITLE} />
+      <Tabs<RegistrationTab>
+        id="tabsRegistrations"
+        items={[
+          { key: 'families', id: 'tabFamilyRequests', label: 'Family Requests' },
+          { key: 'members', id: 'tabMemberRequests', label: 'Member Requests' },
+          { key: 'sacraments', id: 'tabSacramentalRequests', label: 'Sacramental Requests' },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      {tab === 'families' && <RegistrationsTable key="families" kind={1} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+      {tab === 'members' && <RegistrationsTable key="members" kind={2} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+      {tab === 'sacraments' && <SacramentRequestsTable canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+    </Stack>
+  )
+  //#endregion
+}

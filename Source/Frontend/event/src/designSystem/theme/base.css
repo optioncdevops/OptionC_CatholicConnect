@@ -2,10 +2,29 @@
   html { color-scheme: light; -webkit-text-size-adjust: 100%; }
   html.dark { color-scheme: dark; }
   body { @apply bg-page font-sans text-fg antialiased; margin: 0; min-height: 100dvh; }
+  h1, h2, h3, h4, h5, h6 { @apply font-heading; }
+  /* Browser autofill keeps the field's own colours instead of the browser's yellow or blue. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--field) inset;
+    -webkit-text-fill-color: var(--fg);
+    caret-color: var(--fg);
+    transition: background-color 9999s ease-in-out 0s;
+  }
   *:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   ::selection { background: var(--color-primary-200); color: var(--color-primary-950); }
   .dark ::selection { background: var(--color-primary-700); color: #fff; }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 }
 
-@media print { .no-print { display: none !important; } }
+@media print {
+  .no-print { display: none !important; }
+  /* A page with a .print-area (a certificate) prints that area only, from the top of the sheet, without the app shell. */
+  body:has(.print-area) * { visibility: hidden; }
+  body:has(.print-area) .print-area, body:has(.print-area) .print-area * { visibility: visible; }
+  body:has(.print-area) .print-area { position: absolute; top: 0; left: 0; width: 100%; }
+  /* A label sheet (LabelSheet) prints on Letter pages with no browser margin: the sheet places the labels itself (Avery 5160). */
+  .label-sheet { page: labels; }
+  @page labels { size: letter; margin: 0; }
+}

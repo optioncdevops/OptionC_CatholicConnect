@@ -7,6 +7,18 @@ namespace CatholicConnect.Diocese.Application.Constants
     /// </summary>
     public enum DioceseFeature
     {
+        /// <summary>The Dashboard (menu "Dashboard", the landing page: any right reads it).</summary>
+        Dashboard = 1,
+
+        /// <summary>The User Rights screen (menu "Administration" > "User Rights").</summary>
+        UserRights = 3,
+
+        /// <summary>The Announcements screens (menu "Communication" > "Announcements").</summary>
+        Announcements = 5,
+
+        /// <summary>The Bishop's Message screen (menu "Communication" > "Bishop's Message").</summary>
+        BishopMessage = 6,
+
         /// <summary>The diocese details screen (menu "Diocese").</summary>
         Diocese = 8,
 
@@ -17,7 +29,64 @@ namespace CatholicConnect.Diocese.Application.Constants
         Parish = 10,
 
         /// <summary>The mission parish screens (menu "Mission Parish").</summary>
-        MissionParish = 11
+        MissionParish = 11,
+
+        /// <summary>The institute screens (menu "Institutes").</summary>
+        Institutes = 12,
+
+        /// <summary>The religious men screens (menu "Members" > "Religious Men").</summary>
+        ReligiousMen = 15,
+
+        /// <summary>The religious women screens (menu "Members" > "Religious Women").</summary>
+        ReligiousWomen = 16,
+
+        /// <summary>The pastor screens (menu "Members" > "Pastors Details").</summary>
+        Pastors = 14,
+
+        /// <summary>The staff screens (menu "Members" > "Staff Details").</summary>
+        Staff = 17,
+
+        /// <summary>The council screens (menu "Ministries" > "Council").</summary>
+        Council = 19,
+
+        /// <summary>The commission screens (menu "Ministries" > "Commissions").</summary>
+        Commissions = 20,
+
+        /// <summary>The association screens and their process tracking (menu "Ministries" > "Associations").</summary>
+        Associations = 21,
+
+        /// <summary>The community screens (menu "Ministries" > "Communities").</summary>
+        Communities = 22,
+
+        /// <summary>The Groups pages (menu "Ministries" > "Groups": the ministries the user belongs to).</summary>
+        Groups = 39,
+
+        /// <summary>The program screens (menu "Ministries" > "Programs").</summary>
+        Programs = 41,
+
+        /// <summary>The Pastor Transfer screen (menu "Members" > "Transfer").</summary>
+        Transfer = 33,
+
+        /// <summary>The Parish Details report, the Directory (menu "Reports" > "Parish Details").</summary>
+        DirectoryReport = 32,
+
+        /// <summary>The Institute Report (menu "Reports" > "Institute Report").</summary>
+        InstituteReport = 37,
+
+        /// <summary>The Custom Report pages (menu "Reports" > "Custom Report").</summary>
+        CustomReport = 42,
+
+        /// <summary>The Seminarians screens (menu "Members" > "Seminarians").</summary>
+        Seminarians = 43,
+
+        /// <summary>The Pastor Transfer report (menu "Reports" > "Pastor Transfer").</summary>
+        PastorTransferReport = 44,
+
+        /// <summary>The General Settings page (menu "General Settings").</summary>
+        GeneralSettings = 35,
+
+        /// <summary>The Data Acquisition page (menu "Settings" > "Data Acquisition").</summary>
+        DataAcquisition = 36
     }
 
     /// <summary>

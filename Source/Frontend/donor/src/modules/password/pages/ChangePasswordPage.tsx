@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormTextField } from '@app/components/form'
 import { PageHeader, Stack } from '@app/components/layout'
-import { Button, Card, Icon } from '@app/components/ui'
+import { Button, Icon, PrimaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useChangePassword } from '../hooks/usePassword'
 import type { ChangePasswordFormValues } from '../types/Password.types'
@@ -55,7 +55,7 @@ export default function ChangePasswordPage() {
   return (
     <Stack gap={6}>
       <PageHeader title={PAGE_TITLE} />
-      <Card description={PASSWORD_HINT}>
+      <PrimaryCard description={PASSWORD_HINT}>
         <Form id="formChangePassword" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
           <FormRequiredNote id="txtPasswordRequiredNote" />
           <FormGrid cols={3}>
@@ -68,7 +68,7 @@ export default function ChangePasswordPage() {
             <Button id="btnChangePassword" startIcon={<Icon as={KeyRound} />} type="submit" variant="primary" loading={isSubmitting}>Change Password</Button>
           </FormActions>
         </Form>
-      </Card>
+      </PrimaryCard>
     </Stack>
   )
   //#endregion

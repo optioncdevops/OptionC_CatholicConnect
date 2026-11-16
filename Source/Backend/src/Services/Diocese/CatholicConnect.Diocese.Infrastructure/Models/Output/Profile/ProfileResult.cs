@@ -1,0 +1,261 @@
+namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Profile
+{
+    /// <summary>
+    /// The profile of the signed-in user (Diocese.usp_Profile_Manage ActionId 1): the account from dbo.UserDetails (read only on the page), the contact details of Diocese.Person
+    /// (null when nothing was saved yet) with the state and country names, and whether a photo is stored. The stored photo file name never leaves the server.
+    /// </summary>
+    public class ProfileResult
+    {
+        /// <summary>
+        /// Gets or sets the user identifier.
+        /// </summary>
+        public int UserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the first name.
+        /// </summary>
+        public string FirstName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the last name.
+        /// </summary>
+        public string? LastName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the e-mail address.
+        /// </summary>
+        public string Email { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the name of the primary role.
+        /// </summary>
+        public string RoleName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the name of the diocese.
+        /// </summary>
+        public string DioceseName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the mobile number.
+        /// </summary>
+        public string? Mobile { get; set; }
+
+        /// <summary>
+        /// Gets or sets the first line of the address.
+        /// </summary>
+        public string? AddressLine1 { get; set; }
+
+        /// <summary>
+        /// Gets or sets the second line of the address.
+        /// </summary>
+        public string? AddressLine2 { get; set; }
+
+        /// <summary>
+        /// Gets or sets the city of the address.
+        /// </summary>
+        public string? City { get; set; }
+
+        /// <summary>
+        /// Gets or sets the state of the address.
+        /// </summary>
+        public int? StateId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the state name of the address.
+        /// </summary>
+        public string? StateName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the zip code of the address.
+        /// </summary>
+        public string? ZipCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the country of the address.
+        /// </summary>
+        public int? CountryId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the country name of the address.
+        /// </summary>
+        public string? CountryName { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the mailing address is the address.
+        /// </summary>
+        public bool MailingSameAsAddress { get; set; }
+
+        /// <summary>
+        /// Gets or sets the first line of the mailing address.
+        /// </summary>
+        public string? MailingAddressLine1 { get; set; }
+
+        /// <summary>
+        /// Gets or sets the second line of the mailing address.
+        /// </summary>
+        public string? MailingAddressLine2 { get; set; }
+
+        /// <summary>
+        /// Gets or sets the city of the mailing address.
+        /// </summary>
+        public string? MailingCity { get; set; }
+
+        /// <summary>
+        /// Gets or sets the state of the mailing address.
+        /// </summary>
+        public int? MailingStateId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the state name of the mailing address.
+        /// </summary>
+        public string? MailingStateName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the zip code of the mailing address.
+        /// </summary>
+        public string? MailingZipCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the country of the mailing address.
+        /// </summary>
+        public int? MailingCountryId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the country name of the mailing address.
+        /// </summary>
+        public string? MailingCountryName { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether a photo is stored (the page fetches it through GetPhoto).
+        /// </summary>
+        public bool HasPhoto { get; set; }
+    }
+
+    /// <summary>
+    /// A country of the Contact Details dialog (Diocese.usp_Profile_Manage ActionId 5, first result set).
+    /// </summary>
+    public class ProfileCountryOptionResult
+    {
+        /// <summary>
+        /// Gets or sets the country identifier.
+        /// </summary>
+        public int CountryId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the country name.
+        /// </summary>
+        public string CountryName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the country has states (a state is then required).
+        /// </summary>
+        public bool HasStates { get; set; }
+    }
+
+    /// <summary>
+    /// A state of the Contact Details dialog (Diocese.usp_Profile_Manage ActionId 5, second result set).
+    /// </summary>
+    public class ProfileStateOptionResult
+    {
+        /// <summary>
+        /// Gets or sets the state identifier.
+        /// </summary>
+        public int StateId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the country of the state.
+        /// </summary>
+        public int CountryId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the state name.
+        /// </summary>
+        public string StateName { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The answer of ProfileController.GetProfileOptions: the countries and the states of the Contact Details dialog in one call.
+    /// </summary>
+    public class ProfileOptionsResult
+    {
+        /// <summary>
+        /// Gets or sets the active countries by name.
+        /// </summary>
+        public List<ProfileCountryOptionResult> Countries { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the active states by name, each with its country.
+        /// </summary>
+        public List<ProfileStateOptionResult> States { get; set; } = [];
+    }
+
+    /// <summary>
+    /// The stored photo of the signed-in user and the primary role of the account (Diocese.usp_Profile_Manage ActionId 4): the role decides the folder the photo is stored in, so
+    /// the same photo shows on the Pastors or the Staff form.
+    /// </summary>
+    public class ProfilePhotoFileResult
+    {
+        /// <summary>
+        /// Gets or sets the stored file name of the photo, or null when there is none.
+        /// </summary>
+        public string? PhotoFileName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the primary role of the account (dbo.UserDetails.PrimaryRoleId).
+        /// </summary>
+        public int RoleId { get; set; }
+    }
+
+    /// <summary>
+    /// The outcome row of the contact save (Diocese.usp_Profile_Manage ActionId 2).
+    /// </summary>
+    public class ProfileSaveResult
+    {
+        /// <summary>
+        /// Gets or sets the result: a ProfileSaveStatus.
+        /// </summary>
+        public int Result { get; set; }
+    }
+
+    /// <summary>
+    /// The outcome row of the photo set and remove (Diocese.usp_Profile_Manage ActionId 3 and 6): the result and the file the service removes.
+    /// </summary>
+    public class ProfilePhotoSaveResult: ProfileSaveResult
+    {
+        /// <summary>
+        /// Gets or sets the stored file name of the photo that was replaced or removed, or null.
+        /// </summary>
+        public string? PreviousPhotoFileName { get; set; }
+    }
+
+    /// <summary>
+    /// The result codes of the save actions of Diocese.usp_Profile_Manage.
+    /// </summary>
+    public enum ProfileSaveStatus
+    {
+        /// <summary>The mailing state is required for the selected mailing country.</summary>
+        MailingStateRequired = -8,
+
+        /// <summary>The mailing state does not belong to the mailing country.</summary>
+        MailingStateNotInCountry = -7,
+
+        /// <summary>The mailing country is not valid.</summary>
+        MailingCountryInvalid = -6,
+
+        /// <summary>The state is required for the selected country.</summary>
+        StateRequired = -5,
+
+        /// <summary>The state does not belong to the country.</summary>
+        StateNotInCountry = -4,
+
+        /// <summary>The country is not valid.</summary>
+        CountryInvalid = -3,
+
+        /// <summary>The user does not exist, or has no photo to remove.</summary>
+        NotFound = 0,
+
+        /// <summary>Done.</summary>
+        Done = 1
+    }
+}

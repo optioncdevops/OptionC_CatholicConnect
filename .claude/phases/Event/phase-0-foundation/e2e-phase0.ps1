@@ -1,4 +1,4 @@
-﻿# End-to-end checks of Event phase 0 (sign-in, session, role switch, password change, rights) against a running Event API and the
+# End-to-end checks of Event phase 0 (sign-in, session, role switch, password change, rights) against a running Event API and the
 # database it uses. Usage (the API must be running; direct: http://localhost:5085, through the gateway: http://localhost:5080/event):
 #   powershell -File e2e-phase0.ps1 [-BaseUrl http://localhost:5085]
 # Database access: when the environment variables E2E_SQL_SERVER and E2E_SQL_DATABASE are set the script uses them with Windows
@@ -139,9 +139,9 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@DioceseId AS varchar(12)) + 
     $r = Invoke-Api 'POST' 'SignIn' @{ email = $mail.admin; password = $passAdmin } ''
     $adminToken = $r.Data.token
     $routes = @($r.Data.menu | Where-Object { $_.routePath } | ForEach-Object { $_.routePath })
-    Add-Case 'E0-05' 'Sign-in, parish administrator (no portal flag, AdminUserId)' '200, token, parish, role 1, menu with /events and 22 pages' "$($r.Status) $($r.Message) parish=$($r.Data.user.parishId) role=$($r.Data.user.roleId) pages=$($routes.Count)" ($r.Status -eq 200 -and $adminToken -and $r.Data.user.parishId -eq $parishId -and $r.Data.user.roleId -eq 1 -and $routes -contains '/events' -and $routes.Count -eq 22 -and $r.Message -eq 'Signed In Successfully.')
+    Add-Case 'E0-05' 'Sign-in, parish administrator (no portal flag, AdminUserId)' '200, token, parish, role 1, menu with /events and 32 pages' "$($r.Status) $($r.Message) parish=$($r.Data.user.parishId) role=$($r.Data.user.roleId) pages=$($routes.Count)" ($r.Status -eq 200 -and $adminToken -and $r.Data.user.parishId -eq $parishId -and $r.Data.user.roleId -eq 1 -and $routes -contains '/events' -and $routes.Count -eq 32 -and $r.Message -eq 'Signed In Successfully.')
     Add-Case 'E0-06' 'Sign-in answer carries no password' 'no "password" in the body' "contains=$($r.Raw -match '(?i)password')" (-not ($r.Raw -match '(?i)password'))
-    Add-Case 'E0-07' 'Menu has section headers and no feature of another service' '6 headers, no /families, no /giving' "headers=$(@($r.Data.menu | Where-Object { -not $_.routePath }).Count) families=$($routes -contains '/families') giving=$($routes -contains '/giving')" (@($r.Data.menu | Where-Object { -not $_.routePath }).Count -eq 6 -and -not ($routes -contains '/families') -and -not ($routes -contains '/giving'))
+    Add-Case 'E0-07' 'Menu has section headers and no feature of another service' '8 headers, no /families, no /giving' "headers=$(@($r.Data.menu | Where-Object { -not $_.routePath }).Count) families=$($routes -contains '/families') giving=$($routes -contains '/giving')" (@($r.Data.menu | Where-Object { -not $_.routePath }).Count -eq 8 -and -not ($routes -contains '/families') -and -not ($routes -contains '/giving'))
 
     $claims = Get-Claims $adminToken
     Add-Case 'E0-08' 'Token claims' "ParishId $parishId, DioceseId $dioceseId, RoleId 1" "ParishId $($claims.ParishId), DioceseId $($claims.DioceseId), RoleId $($claims.RoleId)" ("$($claims.ParishId)" -eq "$parishId" -and "$($claims.DioceseId)" -eq "$dioceseId" -and "$($claims.RoleId)" -eq '1')
@@ -220,28 +220,28 @@ SELECT CAST(@ParishId AS varchar(12)) + '|' + CAST(@DioceseId AS varchar(12)) + 
         return (Invoke-Sql "EXEC Event.usp_ModuleRight_GetAccess @ParishId = $parish, @UserId = $userId, @RoleId = $role, @FeatureId = $feature" | Select-Object -Last 1).Trim()
     }
 
-    $a = Get-Access $parishId $staffId 7 2
+    $a = Get-Access $parishId $staffId 7 3
     Add-Case 'E0-27' 'Access: Staff on Events (default right)' '1' $a ($a -eq '1')
-    $a = Get-Access $parishId $staffId 12 2
+    $a = Get-Access $parishId $staffId 12 3
     Add-Case 'E0-28' 'Access: Assistant Pastor on Events (default right)' '1' $a ($a -eq '1')
-    $a = Get-Access $parishId $memberId 10 2
+    $a = Get-Access $parishId $memberId 10 3
     Add-Case 'E0-29' 'Access: Member on Events (no default)' '0' $a ($a -eq '0')
-    $a = Get-Access $parishId $staffId 1 2
+    $a = Get-Access $parishId $staffId 1 3
     Add-Case 'E0-30' 'Access: a role the user does not hold' '0' $a ($a -eq '0')
-    $a = Get-Access ($parishId + 100000) $staffId 7 2
+    $a = Get-Access ($parishId + 100000) $staffId 7 3
     Add-Case 'E0-31' 'Access: another parish id' '0' $a ($a -eq '0')
 
-    Invoke-Sql "INSERT INTO Event.ModuleRight (ParishId, RoleId, FeatureId, AccessRight) VALUES ($parishId, 7, 2, 0), ($parishId, 10, 6, 2);" | Out-Null
-    $a = Get-Access $parishId $staffId 7 2
+    Invoke-Sql "INSERT INTO Event.ModuleRight (ParishId, RoleId, FeatureId, AccessRight) VALUES ($parishId, 7, 3, 0), ($parishId, 10, 8, 2);" | Out-Null
+    $a = Get-Access $parishId $staffId 7 3
     Add-Case 'E0-32' 'Access: the parish row (Deny) wins over the default' '0' $a ($a -eq '0')
-    $a = Get-Access $parishId $memberId 10 6
+    $a = Get-Access $parishId $memberId 10 8
     Add-Case 'E0-33' 'Access: a parish row grants what the default does not (Read Only)' '2' $a ($a -eq '2')
     $r = Invoke-Api 'GET' 'GetSession' $null $new.Data.token
     $staffRoutes = @($r.Data.menu | Where-Object { $_.routePath } | ForEach-Object { $_.routePath })
     Add-Case 'E0-34' 'Menu follows the parish row at once (fresh from the database)' 'no /events, still /speakers' "events=$($staffRoutes -contains '/events') speakers=$($staffRoutes -contains '/speakers')" (-not ($staffRoutes -contains '/events') -and ($staffRoutes -contains '/speakers'))
 
     Invoke-Sql "UPDATE dbo.UserDetails SET IsActive = 0 WHERE Id = $staffId;" | Out-Null
-    $a = Get-Access $parishId $staffId 7 6
+    $a = Get-Access $parishId $staffId 7 8
     $r = Invoke-Api 'GET' 'GetSession' $null $new.Data.token
     Add-Case 'E0-35' 'A disabled account loses access with a still valid token' 'access 0, GetSession 401' "access $a, GetSession $($r.Status)" ($a -eq '0' -and $r.Status -eq 401)
     Invoke-Sql "UPDATE dbo.UserDetails SET IsActive = 1 WHERE Id = $staffId;" | Out-Null

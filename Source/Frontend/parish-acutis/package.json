@@ -14,6 +14,8 @@
     "preview": "vite preview",
     "dev:staging": "vite --mode staging",
     "build:staging": "tsc -b && vite build --mode staging",
+    "dev:pilot": "vite --mode pilot",
+    "build:pilot": "tsc -b && vite build --mode pilot",
     "build:live": "tsc -b && vite build --mode live"
   },
   "engines": {
@@ -29,6 +31,8 @@
     "axios": "^1.21.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
+    "jodit": "4.18.12",
+    "jodit-react": "5.8.10",
     "lucide-react": "^1.70.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

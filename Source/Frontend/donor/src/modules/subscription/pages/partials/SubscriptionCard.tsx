@@ -1,6 +1,6 @@
 import { BellOff, BellRing, History } from 'lucide-react'
 import { Row, Stack, Text } from '@app/components/layout'
-import { Avatar, Badge, Button, Card, Icon } from '@app/components/ui'
+import { Avatar, Badge, Button, Icon, PrimaryCard } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { idToText } from '@app/utilities/valueConvert'
 import { useSubscriptionLogo } from '../../hooks/useSubscriptions'
@@ -30,7 +30,7 @@ export function SubscriptionCard({ target, description, hasLogo = false, canWrit
 
   //#region Render
   return (
-    <Card
+    <PrimaryCard
       title={target.name}
       description={description}
       actions={<Badge tone={target.isSubscribed ? 'success' : 'neutral'}>{target.isSubscribed ? 'Subscribed' : 'Unsubscribed'}</Badge>}
@@ -47,7 +47,7 @@ export function SubscriptionCard({ target, description, hasLogo = false, canWrit
           )}
         </Row>
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

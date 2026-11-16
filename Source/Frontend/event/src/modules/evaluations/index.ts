@@ -1,0 +1,5 @@
+export { evaluationRoutes } from './routes'
+export * from './types/Evaluation.types'
+export * from './services/evaluationService'
+export * from './utils/evaluationUtils'
+export * from './validators/Evaluation.validator'

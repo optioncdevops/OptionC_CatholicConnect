@@ -1,0 +1,5 @@
+export { bishopMessageRoutes } from './routes'
+export * from './types/BishopMessage.types'
+export * from './services/bishopMessageService'
+export * from './utils/bishopMessageUtils'
+export * from './validators/BishopMessage.validator'

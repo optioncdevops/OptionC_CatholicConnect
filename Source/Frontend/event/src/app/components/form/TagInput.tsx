@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
-import { FieldShell, fieldBase, fieldBorder } from './FieldShell'
+import { FieldShell, fieldBase, fieldBorder, fieldMinHeight } from './FieldShell'
 
 export interface TagInputProps {
   /** Id of the text box (`txtTags`); each remove button gets `{id}Remove` plus the tag. */
@@ -32,7 +32,7 @@ export function TagInput({ id: givenId, label, hint = 'Press Enter to add', erro
 
   return (
     <FieldShell id={id} label={label} required={required} hint={hint} error={error}>
-      <div className={cn(fieldBase, fieldBorder(error), 'flex min-h-10 flex-wrap items-center gap-1.5 py-1.5 focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/25')}>
+      <div className={cn(fieldBase, fieldBorder(error), fieldMinHeight, 'flex flex-wrap items-center gap-1.5 py-1 focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/25')}>
         {value.map((tag) => (
           <span key={tag} className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-200">
             {tag}

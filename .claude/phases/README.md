@@ -5,7 +5,7 @@ Control files of the migration of the legacy OptionC CHMS apps (`D:\Project\CHMS
 | Service | Legacy source | Plan and status board | Analysis and checklist |
 |---|---|---|---|
 | `ParishAcutis` | `Frontend/optionc-acutis` + `Backend/OptionC_CHMS/CHMS.API/Areas/Acutis` | [`ParishAcutis/PHASES.md`](ParishAcutis/PHASES.md) | `Doc/Migration/ParishAcutis/` |
-| `Diocese` | `Frontend/optionc-diocese` | phases are kept in `Doc/Migration/DiocesePortal/README.md` (started before this folder existed) | `Doc/Migration/DiocesePortal/` |
+| `Diocese` | `Frontend/optionc-diocese` + `Backend/OptionC_CHMS/CHMS.API/Areas/Diocese` (and the shared controllers) | [`Diocese/PHASES.md`](Diocese/PHASES.md) | `Doc/Migration/DiocesePortal/` |
 | `Parish` | `Frontend/optionc-parish` + `Backend/OptionC_CHMS/CHMS.API/Areas/Parish` (and the shared controllers) | [`Parish/PHASES.md`](Parish/PHASES.md) | `Doc/Migration/ParishPortal/` |
 | `Event` and `Donor` | legacy EcoSystem MVC (`D:\Catholic soft\Backend\EcoSystem`: `Areas/EMS`, `Areas/DonorManagement`, `EMS_*` and `DMS_*` API; Volunteer excluded) | two lists, each numbered from 0 like Parish: [`Event/PHASES.md`](Event/PHASES.md) (phases 0 to 11) and [`Donor/PHASES.md`](Donor/PHASES.md) (phases 0 to 8); the dependencies between them are in both files | `Doc/Migration/Event/`, `Doc/Migration/Donor/` |
 

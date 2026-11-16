@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Card, Icon, Skeleton, Stepper } from '@app/components/ui'
+import { Alert, Button, Icon, PrimaryCard, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { useCommitDonorImport, useDonorStates, useDownloadDonorImportTemplate, useValidateDonorImport } from '../hooks/useDonors'
@@ -142,7 +142,7 @@ export default function DonorImportPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Stepper steps={[...DONOR_IMPORT_STEPS]} current={step} />
-      <Card>
+      <PrimaryCard>
         <Stack gap={4}>
           <Show when={step === STEP_DOWNLOAD}>
             <Text id="txtImportDownloadHint" tone="muted">Download the template, fill one donor per row and keep the columns marked with * filled. Dates are mm/dd/yyyy.</Text>
@@ -200,7 +200,7 @@ export default function DonorImportPage() {
             </Show>
           </Show>
         </Stack>
-      </Card>
+      </PrimaryCard>
       <Row justify="between" wrap>
         <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(DONOR_PATHS.list) }}>Cancel</Button>
         <Row>

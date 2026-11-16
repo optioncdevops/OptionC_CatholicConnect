@@ -73,6 +73,9 @@ npm run check    # typecheck + lint + tests + build, zero warnings
 - `SwitchRole` goes through the shared layout, which keeps the answer as it is: if the API ever answers a role switch with `requiresOrganization` (an Admin of several organisations switching back from Donor), the layout cannot show the chooser; the user would have to sign in again. Settle with the backend (keep the current organisation on the switch).
 - The return URL after sign-in covers the paths of this app (deep links of the link-share protocol, D-A.12, are phase 4).
 - The shared `src/app` code is copied into every app (rule F-15), but for Donor the owner forbids changes to the other apps (2026-11-16): `donor`'s shared files may drift from `parish`; list every such file here.
+- **Merge of `master` (2026-11-16):** `master` had re-synced this app's shared code (card levels `PrimaryCard` / `SecondaryCard` / `TertiaryCard`, `Card` no longer exported, rich-text editor with `jodit-react`, `httpClient` reading refused downloads). The merge takes `master`'s shared files and re-adds only the Donor-only pieces: the organisation name in `AppLayout`, `LinkButton` (export and showcase demo), the grouped `NativeSelect` option. The Donor screens moved from `Card` to `PrimaryCard`; `app.config.ts` keeps `authApi = 'donor'` and `moduleTitle: 'Donor'` (`master`'s copy had `null` / `'Donors'`).
+
+- Cards and page width (2026-11-16, rule F-28): the shell uses the full width and every screen is layered with `PrimaryCard` / `SecondaryCard` / `TertiaryCard` (`FormSection` and `DataTable` take a `level`); filter bars sit in a `PrimaryCard`. Shared files are identical to `parish`.
 
 ## 6. Keep this note current
 

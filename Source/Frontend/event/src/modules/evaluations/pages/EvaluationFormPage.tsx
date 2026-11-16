@@ -1,0 +1,38 @@
+import { Navigate, useLocation } from 'react-router-dom'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { Heading, PageHeader, Stack } from '@app/components/layout'
+import { Alert, PageSpinner } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { useEvaluationForm } from '../hooks/useEvaluations'
+import { toEvaluationState } from '../utils/evaluationUtils'
+import { EvaluationAnswerForm } from './partials/EvaluationAnswerForm'
+
+const PAGE_TITLE = 'Event Evaluation'
+
+/**
+ * Evaluate an event (`/evaluate-event`): the evaluation form of the parish with the user's own answers; the event travels in the router state
+ * (rule F-22), a page opened without it returns to the list. When no evaluation form is published the API answers 404 and its message is shown.
+ */
+export default function EvaluationFormPage() {
+  //#region Hooks
+  const location = useLocation()
+  const access = useFeatureAccess('/event-evaluations')
+  const evaluationState = toEvaluationState(location.state)
+  const eventId = evaluationState?.eventId ?? 0
+  const form = useEvaluationForm(eventId)
+  //#endregion
+
+  //#region Render
+  if (!evaluationState) return <Navigate to="/event-evaluations" replace />
+  if (form.isLoading) return <PageSpinner />
+  if (form.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(form.error)}</Alert>
+  if (!form.data) return <PageSpinner />
+  return (
+    <Stack gap={6}>
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <Heading id="txtEvaluationEventName" level={3}>{form.data.eventName}</Heading>
+      <EvaluationAnswerForm key={form.data.survey.id} eventId={eventId} form={form.data} canChange={access.canWrite} pageTitle={PAGE_TITLE} />
+    </Stack>
+  )
+  //#endregion
+}

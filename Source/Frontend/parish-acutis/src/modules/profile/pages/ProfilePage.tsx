@@ -1,6 +1,6 @@
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Card, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, PrimaryCard, PageSpinner } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { useSession } from '@app/stores/sessionStore'
 import { useProfileDetails, useProfilePhoto } from '../hooks/useProfile'
@@ -36,7 +36,7 @@ export default function ProfilePage() {
       <Show when={details.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(details.error)}</Alert>
       </Show>
-      <Card title="Account Information">
+      <PrimaryCard title="Account Information">
         <Row gap={4} wrap>
           <Avatar name={name || 'User'} src={photoUrl} size="lg" />
           <Stack gap={1}>
@@ -45,12 +45,12 @@ export default function ProfilePage() {
             <Text id="txtProfileRole" tone="muted">{role}</Text>
           </Stack>
         </Row>
-      </Card>
+      </PrimaryCard>
       <Show when={details.isLoading}>
         <PageSpinner />
       </Show>
       <Show when={profile}>
-        <Card title="Personal Details">
+        <PrimaryCard title="Personal Details">
           <Grid cols={3}>
             <Fact id="txtProfileFirstName" label="First Name" value={profile?.firstName} />
             <Fact id="txtProfileMiddleName" label="Middle Name" value={profile?.middleName} />
@@ -67,7 +67,7 @@ export default function ProfilePage() {
             <Fact id="txtProfileCountry" label="Country" value={profile?.countryName} />
             <Fact id="txtProfileZipCode" label="Zip Code" value={profile?.zipCode} />
           </Grid>
-        </Card>
+        </PrimaryCard>
       </Show>
       <ChangePasswordCard pageTitle={PAGE_TITLE} />
     </Stack>

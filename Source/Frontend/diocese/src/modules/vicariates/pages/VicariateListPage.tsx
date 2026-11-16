@@ -1,91 +1,104 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
-import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
+import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import type { VicariateSummary } from '@app/types/vicariate'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteVicariate, useVicariateList } from '../hooks/useVicariates'
+import type { VicariateSummary } from '../types/Vicariate.types'
+import { VICARIATE_PATHS, toVicariateQuery } from '../utils/vicariateUtils'
 
 const PAGE_TITLE = 'Vicariate Details'
 
 /** The vicariates of the diocese (legacy `/vicariate-details`): paged, sorted and searched on the server. */
 export default function VicariateListPage() {
+  //#region Hooks
   const navigate = useNavigate()
-  const access = useFeatureAccess('/vicariates')
+  const access = useFeatureAccess(VICARIATE_PATHS.list)
+  const remove = useDeleteVicariate()
+  //#endregion
+
+  //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [toDelete, setToDelete] = useState<VicariateSummary | null>(null)
-  const remove = useDeleteVicariate()
+  //#endregion
 
-  const query: PageQuery = {
-    pageNumber: state.pageIndex + 1,
-    pageSize: state.pageSize,
-    search: state.search || undefined,
-    sortBy: state.sorting[0]?.id,
-    sortDescending: state.sorting[0]?.desc,
-  }
-  const { data, isLoading, isFetching, error } = useVicariateList(query)
+  //#region Functions
+  const { data, isLoading, isFetching, error } = useVicariateList(toVicariateQuery(state))
+  //#endregion
 
-  const columns = useMemo<ColumnDef<VicariateSummary>[]>(() => [
-    { accessorKey: 'code', header: 'Id' },
-    { accessorKey: 'name', header: 'Name' },
-    { accessorKey: 'vicarName', header: 'Vicar General', cell: ({ getValue }) => getValue<string | null>() ?? '-' },
-    { accessorKey: 'establishedOn', header: 'Establishment Date', cell: ({ getValue }) => formatDate(getValue<string>()) },
-    { accessorKey: 'email', header: 'Email' },
-    ...(access.canWrite
-      ? [actionsColumn<VicariateSummary>((vicariate) => [
-          { key: 'edit', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(`/vicariates/${String(vicariate.id)}/edit`) } },
-          { key: 'delete', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(vicariate) } },
-        ])]
-      : []),
-  ], [navigate, access.canWrite])
-
-  const confirmDelete = () => {
+  //#region Handlers
+  const handleConfirmDelete = () => {
     if (!toDelete) return
     remove.mutate(toDelete.id, {
       onSuccess: (result) => { notify.result(PAGE_TITLE, result); setToDelete(null) },
       onError: (e) => { notify.failure(PAGE_TITLE, e); setToDelete(null) },
     })
   }
+  //#endregion
 
+  //#region Columns
+  const columns = useMemo<ColumnDef<VicariateSummary>[]>(() => [
+    { id: 'code', header: 'Id', accessorKey: 'code' },
+    { id: 'name', header: 'Name', accessorKey: 'name' },
+    { id: 'vicarName', header: 'Vicar General', accessorFn: (vicariate) => vicariate.vicarName ?? '-' },
+    { id: 'establishedOn', header: 'Establishment Date', accessorFn: (vicariate) => formatDate(vicariate.establishedOn) },
+    { id: 'email', header: 'Email', accessorKey: 'email' },
+    ...(access.canWrite
+      ? [actionsColumn<VicariateSummary>((vicariate) => [
+          { key: 'edit', id: 'menuItemEditVicariate', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(VICARIATE_PATHS.edit, { state: { id: vicariate.id } }) } },
+          { key: 'delete', id: 'menuItemDeleteVicariate', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(vicariate) } },
+        ])]
+      : []),
+  ], [navigate, access.canWrite])
+  //#endregion
+
+  //#region Render
   return (
     <Stack gap={6}>
       <PageHeader
+        id="txtPageTitle"
         title={PAGE_TITLE}
-        description="The vicariates of your diocese. Search, sort and export the list, or open a record."
-        breadcrumbs={[{ label: 'Home', to: '/' }, { label: PAGE_TITLE }]}
-        actions={access.canWrite ? <Button startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/vicariates/new') }}>Add Vicariate</Button> : undefined}
+        actions={access.canWrite ? (
+          <Row gap={2}>
+            <Button id="btnImportVicariates" variant="outline" startIcon={<Icon as={Upload} />} onClick={() => { void navigate(VICARIATE_PATHS.import) }}>Import</Button>
+            <Button id="btnAddVicariate" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(VICARIATE_PATHS.add) }}>Add Vicariate</Button>
+          </Row>
+        ) : undefined}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        id="tblVicariates"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         searchPlaceholder="Search by name or id..."
         exportFileName="vicariate-details"
-        onRowClick={access.canWrite ? (row) => { void navigate(`/vicariates/${String(row.id)}/edit`) } : undefined}
-        emptyTitle="No vicariates found"
+        onRowClick={access.canWrite ? (row) => { void navigate(VICARIATE_PATHS.edit, { state: { id: row.id } }) } : undefined}
+        emptyTitle="No Vicariates Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first vicariate.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <ConfirmDialog
+        id="dlgDeleteVicariate"
         open={toDelete !== null}
         title="Delete Vicariate"
-        message={`Delete ${toDelete?.name ?? 'this vicariate'}? This cannot be undone.`}
+        message={`Delete ${toDelete?.name ?? 'This Vicariate'}? This Cannot Be Undone.`}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}
-        onConfirm={confirmDelete}
+        onConfirm={handleConfirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
     </Stack>
   )
+  //#endregion
 }

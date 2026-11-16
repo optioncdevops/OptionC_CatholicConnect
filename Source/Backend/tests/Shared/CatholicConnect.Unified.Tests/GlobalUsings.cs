@@ -13,7 +13,14 @@ global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Options;
 
+global using BSoft.XlsxForge.WorkbookObjectModel;
+
+global using DocumentFormat.OpenXml.Packaging;
+
+global using OpenXml = DocumentFormat.OpenXml.Spreadsheet;
+
 global using CatholicConnect.Unified.Enums;
+global using CatholicConnect.Unified.EventPortal;
 global using CatholicConnect.Unified.Excel;
 global using CatholicConnect.Unified.LoginTransfer;
 global using CatholicConnect.Unified.MailService;

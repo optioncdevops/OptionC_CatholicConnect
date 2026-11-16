@@ -1,7 +1,7 @@
 import { Hammer } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { NotFoundPage, PageHeader, Stack } from '@app/components/layout'
-import { Card, EmptyState, Icon } from '@app/components/ui'
+import { EmptyState, Icon, PrimaryCard } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 
 /** Stands in for a menu entry of the Donor portal whose screen is not migrated yet (the title is the entry's menu title); a path outside the menu is "Not Found". */
@@ -16,9 +16,9 @@ export default function ComingSoonPage() {
   return (
     <Stack gap={6}>
       <PageHeader title={title} />
-      <Card>
+      <PrimaryCard>
         <EmptyState icon={<Icon as={Hammer} size="lg" />} title="Coming Soon" description="This screen is being migrated from the legacy Donor portal." />
-      </Card>
+      </PrimaryCard>
     </Stack>
   )
   //#endregion

@@ -1,0 +1,166 @@
+import { useMemo, useState } from 'react'
+import { ArrowRightLeft } from 'lucide-react'
+import type { ColumnDef } from '@tanstack/react-table'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { notify } from '@app/components/feedback'
+import { NativeSelect, Select } from '@app/components/form'
+import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { usePastorTransferList, useTransferParishes, useTransferPastors } from '../hooks/usePastorTransfer'
+import type { TransferPastor } from '../types/PastorTransfer.types'
+import {
+  ALL_PARISHES_LABEL,
+  PASTOR_TRANSFER_PATHS,
+  PASTOR_TRANSFER_ROLE_OPTIONS,
+  SAME_PARISH_LABEL,
+  personName,
+  toParishOptions,
+  toPastorTransferQuery,
+  toTransferMoves,
+  withTransferRole,
+  withTransferTarget,
+  type TransferSelection,
+} from '../utils/pastorTransferUtils'
+import { validatePastorTransfer } from '../validators/PastorTransfer.validator'
+
+const PAGE_TITLE = 'Pastor Transfer'
+
+/**
+ * Pastor Transfer (legacy `/pastor-transfer`): the diocese's pastors, associate pastors and assistant pastors with the parish each serves, paged, sorted and
+ * searched on the server and limited to one parish by the filter. A person is moved by choosing the parish (and the role) in his row; the choices are kept
+ * while the list is paged, sorted, searched or filtered, and one Transfer button sends them all, or none when any move is refused. Read/Write only.
+ */
+export default function PastorTransferPage() {
+  //#region Hooks
+  const access = useFeatureAccess(PASTOR_TRANSFER_PATHS.list)
+  const transfer = useTransferPastors()
+  //#endregion
+
+  //#region States
+  const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [parishFilter, setParishFilter] = useState('')
+  const [selection, setSelection] = useState<TransferSelection>(new Map())
+  const [confirming, setConfirming] = useState(false)
+  //#endregion
+
+  //#region Functions
+  const { data, isLoading, isFetching, error } = usePastorTransferList(toPastorTransferQuery(state, parishFilter))
+  const { data: parishes, error: parishError } = useTransferParishes()
+  const parishOptions = useMemo(() => toParishOptions(parishes ?? []), [parishes])
+  const moves = toTransferMoves(selection)
+  //#endregion
+
+  //#region Handlers
+  const handleFilterChange = (value: string | null) => {
+    setParishFilter(value ?? '')
+    setState((current) => ({ ...current, pageIndex: 0 }))
+  }
+
+  const handleTransferClick = () => {
+    const problem = validatePastorTransfer(moves)
+    if (problem) notify.error(PAGE_TITLE, problem)
+    else setConfirming(true)
+  }
+
+  const handleConfirmTransfer = () => {
+    transfer.mutate({ moves }, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setSelection(new Map()); setConfirming(false) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e); setConfirming(false) },
+    })
+  }
+  //#endregion
+
+  //#region Columns
+  const columns = useMemo<ColumnDef<TransferPastor>[]>(() => [
+    { id: 'firstName', header: 'First Name', accessorKey: 'firstName' },
+    { id: 'lastName', header: 'Last Name', accessorFn: (pastor) => pastor.lastName ?? '-' },
+    { id: 'parishName', header: 'Current Parish', accessorFn: (pastor) => pastor.parishName ?? '-' },
+    { id: 'roleName', header: 'Current Role', accessorKey: 'roleName' },
+    { id: 'dateFrom', header: 'Years In Post', accessorFn: (pastor) => pastor.yearsInPost || '-' },
+    ...(access.canWrite
+      ? [
+          {
+            id: 'transferTo',
+            header: 'Transfer To',
+            enableSorting: false,
+            meta: { system: true },
+            cell: ({ row }) => (
+              <NativeSelect
+                id={`ddlTransferTo${String(row.original.id)}`}
+                aria-label={`Transfer ${personName(row.original)} To`}
+                options={[{ value: '', label: SAME_PARISH_LABEL }, ...parishOptions]}
+                value={selection.get(row.original.id)?.parishId ?? ''}
+                onChange={(event) => { setSelection((current) => withTransferTarget(current, row.original, event.target.value)) }}
+              />
+            ),
+          } satisfies ColumnDef<TransferPastor>,
+          {
+            id: 'transferRole',
+            header: 'Role',
+            enableSorting: false,
+            meta: { system: true },
+            cell: ({ row }) => (
+              <NativeSelect
+                id={`ddlTransferRole${String(row.original.id)}`}
+                aria-label={`Role Of ${personName(row.original)}`}
+                options={PASTOR_TRANSFER_ROLE_OPTIONS}
+                value={selection.get(row.original.id)?.roleId ?? String(row.original.roleId)}
+                disabled={!selection.has(row.original.id)}
+                onChange={(event) => { setSelection((current) => withTransferRole(current, row.original, event.target.value)) }}
+              />
+            ),
+          } satisfies ColumnDef<TransferPastor>,
+        ]
+      : []),
+  ], [access.canWrite, parishOptions, selection])
+  //#endregion
+
+  //#region Render
+  return (
+    <Stack gap={6}>
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={access.canWrite ? (
+          <Button id="btnTransferPastors" startIcon={<Icon as={ArrowRightLeft} />} disabled={moves.length === 0} loading={transfer.isPending} onClick={handleTransferClick}>Transfer</Button>
+        ) : undefined}
+      />
+      <Show when={error ?? parishError}>
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? parishError)}</Alert>
+      </Show>
+      <PrimaryCard>
+        <Row gap={4} wrap>
+          <Select id="ddlFilterParish" label="Parish" placeholder={ALL_PARISHES_LABEL} options={parishOptions} value={parishFilter} onChange={handleFilterChange} />
+          <Show when={access.canWrite}>
+            <Text id="txtTransferSelected" tone="muted">{`${String(moves.length)} Selected`}</Text>
+          </Show>
+        </Row>
+      </PrimaryCard>
+      <DataTable
+        id="tblPastorTransfer"
+        columns={columns}
+        data={data?.items ?? []}
+        getRowId={(row) => String(row.id)}
+        loading={isLoading || isFetching}
+        searchPlaceholder="Search by first or last name..."
+        exportFileName="pastor-transfer"
+        emptyTitle="No Pastors Found"
+        emptyDescription="Try a different search or parish."
+        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+      />
+      <ConfirmDialog
+        id="dlgTransferPastors"
+        open={confirming}
+        title="Transfer Pastors"
+        message={`Transfer ${String(moves.length)} ${moves.length === 1 ? 'Person' : 'People'} To The Chosen Parishes?`}
+        confirmLabel="Transfer"
+        loading={transfer.isPending}
+        onConfirm={handleConfirmTransfer}
+        onCancel={() => { setConfirming(false) }}
+      />
+    </Stack>
+  )
+  //#endregion
+}

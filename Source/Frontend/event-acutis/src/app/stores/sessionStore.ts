@@ -1,34 +1,31 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { MenuEntry, SessionRole, SessionUser } from '@app/types/session'
+import type { SessionUser } from '@app/types/session'
 
 export type { SessionUser } from '@app/types/session'
 
 interface SessionState {
   token: string | null
   user: SessionUser | null
-  /** The roles the user can switch to (empty when the API sends none, for example in prototype mode). */
-  roles: SessionRole[]
-  /** The menu and rights sent by the API with the session; empty means the app shows its static menu with full access. */
-  menu: MenuEntry[]
-  login: (token: string, user: SessionUser, roles?: SessionRole[], menu?: MenuEntry[]) => void
+  login: (token: string, user: SessionUser) => void
+  /** Marks the e-mail address of the signed-in participant verified (after Verify Email). */
+  markVerified: () => void
   logout: () => void
 }
 
 /**
- * Signed-in user, token, roles and menu (persisted in this browser). The backend validates the JWT and checks every right on the
- * server; the UI only mirrors them to hide what the user may not use.
+ * The signed-in participant and the participant token (persisted in this browser). The Event API validates the token on every participant
+ * call and refuses it on every staff endpoint; the portal only mirrors who is signed in.
  */
 export const useSession = create<SessionState>()(
   persist(
     (set) => ({
       token: null,
       user: null,
-      roles: [],
-      menu: [],
-      login: (token, user, roles = [], menu = []) => { set({ token, user, roles, menu }) },
-      logout: () => { set({ token: null, user: null, roles: [], menu: [] }) },
+      login: (token, user) => { set({ token, user }) },
+      markVerified: () => { set((state) => ({ user: state.user ? { ...state.user, emailVerified: true } : null })) },
+      logout: () => { set({ token: null, user: null }) },
     }),
-    { name: 'cc-session' },
+    { name: 'cc-portal-session' },
   ),
 )

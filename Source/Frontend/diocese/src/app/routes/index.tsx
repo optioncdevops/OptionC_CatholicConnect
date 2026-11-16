@@ -3,20 +3,35 @@ import { AppLayout } from '@app/components/layout/AppLayout'
 import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
-import { forgotPasswordRoute, loginRoute } from '@modules/authentication/routes'
+import { loginRoute } from '@modules/authentication/routes'
+import { announcementRoutes } from '@modules/announcements'
 import { autoLoginRoutes } from '@modules/auto-login'
+import { bishopMessageRoutes } from '@modules/bishop-message'
 import { showcaseRoutes } from '@modules/components-showcase/routes'
 import { dashboardRoutes } from '@modules/dashboard/routes'
-import { dioceseRoutes } from '@modules/diocese/routes'
-import { missionParishRoutes } from '@modules/mission-parishes/routes'
-import { parishRoutes } from '@modules/parishes/routes'
+import { dataAcquisitionRoutes } from '@modules/data-acquisition'
+import { dioceseRoutes } from '@modules/diocese'
+import { generalSettingRoutes } from '@modules/general-settings'
+import { instituteRoutes } from '@modules/institutes'
+import { ministryRoutes } from '@modules/ministries'
+import { ministryGroupRoutes } from '@modules/ministry-groups'
+import { missionParishRoutes } from '@modules/mission-parishes'
+import { parishRoutes } from '@modules/parishes'
+import { passwordResetRoutes } from '@modules/password-reset'
+import { pastorTransferRoutes } from '@modules/pastor-transfer'
 import { placeholderRoutes } from '@modules/placeholder/routes'
-import { vicariateRoutes } from '@modules/vicariates/routes'
+import { priestRoutes } from '@modules/priests'
+import { profileRoutes } from '@modules/profile'
+import { religiousPeopleRoutes } from '@modules/religious-people'
+import { reportRoutes } from '@modules/reports'
+import { staffRoutes } from '@modules/staff'
+import { userRightRoutes } from '@modules/user-rights'
+import { vicariateRoutes } from '@modules/vicariates'
 
-/** The router only assembles: each module owns its routes (`modules/{feature}/routes.tsx`) and lazy-loads its pages. */
+/** The router only assembles: each module owns its routes (`modules/{feature}/routes/index.tsx`, exported by its barrel) and lazy-loads its pages. */
 export const router = createBrowserRouter([
   { ...loginRoute, HydrateFallback: PageSpinner },
-  { ...forgotPasswordRoute, HydrateFallback: PageSpinner },
+  ...passwordResetRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...autoLoginRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   {
     element: <RequireAuth />,
@@ -25,7 +40,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...placeholderRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...bishopMessageRoutes, ...reportRoutes, ...placeholderRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },

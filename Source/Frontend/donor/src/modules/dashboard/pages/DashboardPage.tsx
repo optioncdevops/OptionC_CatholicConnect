@@ -3,7 +3,7 @@ import { KeyRound, LayoutDashboard } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Show, Stack, WelcomeBanner } from '@app/components/layout'
-import { Alert, Button, Card, EmptyState, Icon } from '@app/components/ui'
+import { Alert, Button, EmptyState, Icon, PrimaryCard } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { useSessionRefresh } from '../hooks/useDashboard'
 import { DASHBOARD_PATHS, toRefreshedSession } from '../utils/dashboardUtils'
@@ -45,9 +45,9 @@ export default function DashboardPage() {
       <Show when={session.isError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(session.error)}</Alert>
       </Show>
-      <Card>
+      <PrimaryCard>
         <EmptyState icon={<Icon as={LayoutDashboard} size="lg" />} title="No Data Yet" description="The dashboard fills in with the donor figures of a later migration phase." />
-      </Card>
+      </PrimaryCard>
     </Stack>
   )
   //#endregion

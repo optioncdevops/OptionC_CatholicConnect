@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@app/utilities/cn'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
@@ -65,7 +65,7 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
         <h3 aria-live="polite" className="text-base font-semibold text-fg">{monthTitle(month)}</h3>
         <div className="flex items-center gap-1">
           <IconButton id={id ? `${id}Previous` : undefined} size="sm" label="Previous Month" icon={<Icon as={ChevronLeft} />} onClick={() => { onMonthChange(addMonths(month, -1)) }} />
-          <Button id={id ? `${id}Today` : undefined} size="sm" variant="outline" onClick={() => { onMonthChange(new Date(now.getFullYear(), now.getMonth(), 1)) }}>Today</Button>
+          <Button id={id ? `${id}Today` : undefined} size="sm" startIcon={<CalendarDays className="size-4" />} variant="outline" onClick={() => { onMonthChange(new Date(now.getFullYear(), now.getMonth(), 1)) }}>Today</Button>
           <IconButton id={id ? `${id}Next` : undefined} size="sm" label="Next Month" icon={<Icon as={ChevronRight} />} onClick={() => { onMonthChange(addMonths(month, 1)) }} />
         </div>
       </div>

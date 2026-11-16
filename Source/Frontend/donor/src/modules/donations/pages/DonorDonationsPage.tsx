@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Fact, Grid, Heading, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
@@ -75,7 +75,7 @@ export default function DonorDonationsPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       {donor && (
-        <Card title="Donor Info">
+        <PrimaryCard title="Donor Info">
           <Stack gap={4}>
             <Row gap={4}>
               <Avatar name={name} src={photoUrl} size="lg" />
@@ -92,7 +92,7 @@ export default function DonorDonationsPage() {
               <Fact id="txtDonorCountry" label="Country" value={donor.physicalCountryName} />
             </Grid>
           </Stack>
-        </Card>
+        </PrimaryCard>
       )}
       <Stack gap={4}>
         <Heading level={3}>Donation Details</Heading>

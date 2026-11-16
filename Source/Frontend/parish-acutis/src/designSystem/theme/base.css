@@ -18,4 +18,13 @@
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 }
 
-@media print { .no-print { display: none !important; } }
+@media print {
+  .no-print { display: none !important; }
+  /* A page with a .print-area (a certificate) prints that area only, from the top of the sheet, without the app shell. */
+  body:has(.print-area) * { visibility: hidden; }
+  body:has(.print-area) .print-area, body:has(.print-area) .print-area * { visibility: visible; }
+  body:has(.print-area) .print-area { position: absolute; top: 0; left: 0; width: 100%; }
+  /* A label sheet (LabelSheet) prints on Letter pages with no browser margin: the sheet places the labels itself (Avery 5160). */
+  .label-sheet { page: labels; }
+  @page labels { size: letter; margin: 0; }
+}

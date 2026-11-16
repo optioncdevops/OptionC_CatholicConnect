@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSwitch, FormTextField, FormTextarea } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -133,9 +133,9 @@ export default function EventFormPage() {
       </Form>
 
       <Show when={isEdit && event}>
-        <Card title="Event Images">
+        <PrimaryCard title="Event Images">
           {event && <EventImagesSection eventId={event.eventId} images={event.images} canWrite={access.canWrite} pageTitle={pageTitle} />}
-        </Card>
+        </PrimaryCard>
       </Show>
     </Stack>
   )

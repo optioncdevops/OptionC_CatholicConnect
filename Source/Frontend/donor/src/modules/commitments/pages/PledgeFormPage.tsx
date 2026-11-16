@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormNativeSelect, FormRadioGroup, FormRequiredNote, FormSection, NativeSelect } from '@app/components/form'
 import { Fact, Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -111,7 +111,7 @@ export default function PledgeFormPage() {
       </Show>
       {loaded && (
         <>
-          <Card title="Event Info">
+          <PrimaryCard title="Event Info">
             <Grid cols={3}>
               <Fact id="txtEventName" label="Event Name" value={loaded.event.eventName} />
               <Fact id="txtOrganizationName" label="Organization" value={orDash(loaded.event.organizationName)} />
@@ -119,7 +119,7 @@ export default function PledgeFormPage() {
               <Fact id="txtEventStartDate" label="Start Date" value={formatDate(loaded.event.startDate)} />
               <Fact id="txtEventEndDate" label="End Date" value={formatDate(loaded.event.endDate)} />
             </Grid>
-          </Card>
+          </PrimaryCard>
           <Form id="formPledge" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
             <FormRequiredNote id="txtRequiredNote" />
             <FormSection id="sectionCommittedAs" title="Committed As">

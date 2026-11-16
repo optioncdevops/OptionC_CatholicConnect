@@ -1,0 +1,5 @@
+export { attendeeRoutes } from './routes'
+export * from './types/Attendee.types'
+export * from './services/attendeeService'
+export * from './utils/attendeeUtils'
+export * from './validators/Attendee.validator'

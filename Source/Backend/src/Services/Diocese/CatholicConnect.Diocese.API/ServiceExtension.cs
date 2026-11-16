@@ -23,19 +23,66 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<IDioceseRepository, DioceseRepository>();
             services.AddScoped<IVicariateRepository, VicariateRepository>();
+            services.AddScoped<IInstituteRepository, InstituteRepository>();
+            services.AddScoped<IProgramRepository, ProgramRepository>();
+            services.AddScoped<IActivityRepository, ActivityRepository>();
+            services.AddScoped<IMeetingRepository, MeetingRepository>();
+            services.AddScoped<IMinistryGroupRepository, MinistryGroupRepository>();
+            services.AddScoped<IPriestRepository, PriestRepository>();
+            services.AddScoped<IStaffRepository, StaffRepository>();
+            services.AddScoped<IPastorTransferRepository, PastorTransferRepository>();
+            services.AddScoped<IMinistryRepository, MinistryRepository>();
+            services.AddScoped<IAssociationProcessRepository, AssociationProcessRepository>();
             services.AddScoped<IParishRepository, ParishRepository>();
             services.AddScoped<IMissionParishRepository, MissionParishRepository>();
+            services.AddScoped<IDioceseSettingRepository, DioceseSettingRepository>();
+            services.AddScoped<IVicariateImportRepository, VicariateImportRepository>();
+            services.AddScoped<IParishImportRepository, ParishImportRepository>();
+            services.AddScoped<IStaffImportRepository, StaffImportRepository>();
+            services.AddScoped<IUserRightRepository, UserRightRepository>();
+            services.AddScoped<ISupportDataRepository, SupportDataRepository>();
+            services.AddScoped<IProfileRepository, ProfileRepository>();
+            services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
+            services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
+            services.AddScoped<IBishopMessageRepository, BishopMessageRepository>();
+            services.AddScoped<IDashboardRepository, DashboardRepository>();
+            services.AddScoped<IReportRepository, ReportRepository>();
+            services.AddScoped<ICustomReportRepository, CustomReportRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IDioceseService, DioceseService>();
             services.AddScoped<IVicariateService, VicariateService>();
+            services.AddScoped<IInstituteService, InstituteService>();
+            services.AddScoped<IProgramService, ProgramService>();
+            services.AddScoped<IActivityService, ActivityService>();
+            services.AddScoped<IMeetingService, MeetingService>();
+            services.AddScoped<IMinistryGroupService, MinistryGroupService>();
+            services.AddScoped<IPriestService, PriestService>();
+            services.AddScoped<IStaffService, StaffService>();
+            services.AddScoped<IPastorTransferService, PastorTransferService>();
+            services.AddScoped<IMinistryService, MinistryService>();
+            services.AddScoped<IAssociationProcessService, AssociationProcessService>();
             services.AddScoped<IParishService, ParishService>();
             services.AddScoped<IMissionParishService, MissionParishService>();
+            services.AddScoped<IDioceseSettingService, DioceseSettingService>();
+            services.AddScoped<IVicariateImportService, VicariateImportService>();
+            services.AddScoped<IParishImportService, ParishImportService>();
+            services.AddScoped<IStaffImportService, StaffImportService>();
+            services.AddScoped<IUserRightService, UserRightService>();
+            services.AddScoped<ISupportDataService, SupportDataService>();
+            services.AddScoped<IProfileService, ProfileService>();
+            services.AddScoped<IPasswordResetService, PasswordResetService>();
+            services.AddScoped<IAnnouncementService, AnnouncementService>();
+            services.AddScoped<IBishopMessageService, BishopMessageService>();
+            services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IReportService, ReportService>();
+            services.AddScoped<ICustomReportService, CustomReportService>();
 
             // Security: the Diocese service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
             services.AddScoped<FeatureAccessFilter>();
+            services.AddExcelWorkbookSetup();
             services.Configure<MvcOptions>(options => options.Filters.AddService<FeatureAccessFilter>());
 
             // Shared library of the Diocese and Parish services (CatholicConnect.DPCommon): its repositories and services
@@ -46,6 +93,9 @@ namespace CatholicConnect.Diocese.API
 
             // Mail (SMTPMailConfig)
             services.AddMailServiceSetup(configuration);
+
+            // Forgot / reset password: the address of the reset page (PasswordReset:ResetUrl)
+            services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);

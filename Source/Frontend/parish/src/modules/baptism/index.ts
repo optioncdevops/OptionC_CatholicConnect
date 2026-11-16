@@ -1,0 +1,5 @@
+export { baptismRoutes } from './routes'
+export * from './types/Baptism.types'
+export * from './services/baptismService'
+export * from './utils/baptismUtils'
+export * from './validators/Baptism.validator'

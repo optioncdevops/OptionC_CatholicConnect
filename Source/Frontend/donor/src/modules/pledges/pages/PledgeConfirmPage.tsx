@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions } from '@app/components/form'
 import { Fact, Grid, Heading, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { useSession } from '@app/stores/sessionStore'
@@ -90,7 +90,7 @@ export default function PledgeConfirmPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(confirmation.error)}</Alert>
       </Show>
       {donor && (
-        <Card title="Donor Profile">
+        <PrimaryCard title="Donor Profile">
           <Stack gap={4}>
             <Row gap={4}>
               <Avatar name={donorName} src={photoUrl} size="lg" />
@@ -108,10 +108,10 @@ export default function PledgeConfirmPage() {
               <Fact id="txtDonorCountry" label="Country" value={orDash(donor.physicalCountryName)} />
             </Grid>
           </Stack>
-        </Card>
+        </PrimaryCard>
       )}
       {data && (
-        <Card title="Event Info">
+        <PrimaryCard title="Event Info">
           <Stack gap={4}>
             <Grid cols={3}>
               <Fact id="txtEventName" label="Event Name" value={orDash(data.event.eventName)} />
@@ -129,7 +129,7 @@ export default function PledgeConfirmPage() {
               </Grid>
             </Show>
           </Stack>
-        </Card>
+        </PrimaryCard>
       )}
       {data && (
         <Form id="formConfirmDonation" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
