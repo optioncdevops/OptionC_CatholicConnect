@@ -152,7 +152,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         </div>
       )}
 
-      <header className="sticky top-0 z-20 print:hidden flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-20 print:hidden flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6 lg:px-8">
         <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
         <div className="hidden min-w-0 max-w-72 items-center gap-2 rounded-xl border border-line bg-surface px-3 py-1 text-sm font-semibold text-fg shadow-card sm:flex">
           <Church className="size-5 shrink-0 text-primary-600 dark:text-primary-300" aria-hidden />
@@ -190,7 +190,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6">
+      <main className="w-full min-w-0 flex-1 space-y-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
         {/* The shared loader shows while the next page chunk loads and while a page suspends. */}
         {navigation.state === 'loading' ? <PageSpinner /> : (
           <Suspense fallback={<PageSpinner />}>

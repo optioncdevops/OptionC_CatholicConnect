@@ -3,7 +3,7 @@ import { Trash2, UploadCloud } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
-import { Button, Card, ConfirmDialog, Icon, IconButton, ImagePreview } from '@app/components/ui'
+import { Button, PrimaryCard, ConfirmDialog, Icon, IconButton, ImagePreview } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { useBannerImage, useDeleteBanner, useUploadBanner } from '../../hooks/useGeneralSettings'
 import type { BannerImage } from '../../types/GeneralSetting.types'
@@ -86,7 +86,7 @@ export function BannerImagesCard({ banners, canWrite, pageTitle }: BannerImagesC
 
   //#region Render
   return (
-    <Card title="Banner Images" description={`Up to ${String(BANNER_FILE_LIMITS.maxCount)} images shown on the diocese pages; ${String(room)} more can be added.`}>
+    <PrimaryCard title="Banner Images" description={`Up to ${String(BANNER_FILE_LIMITS.maxCount)} images shown on the diocese pages; ${String(room)} more can be added.`}>
       <Stack gap={4}>
         <Show when={banners.length === 0}>
           <Text id="txtNoBanners" tone="muted">No Banner Images Yet.</Text>
@@ -123,7 +123,7 @@ export function BannerImagesCard({ banners, canWrite, pageTitle }: BannerImagesC
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

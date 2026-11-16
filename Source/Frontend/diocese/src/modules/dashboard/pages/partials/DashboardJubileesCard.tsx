@@ -1,6 +1,6 @@
 import { Award } from 'lucide-react'
 import { Row, Stack, Text } from '@app/components/layout'
-import { Badge, Card, EmptyState, Icon } from '@app/components/ui'
+import { Badge, PrimaryCard, EmptyState, Icon } from '@app/components/ui'
 import type { DashboardJubilee } from '../../types/Dashboard.types'
 import { jubileeBadge, jubileeDetail } from '../../utils/dashboardUtils'
 
@@ -12,7 +12,7 @@ export interface DashboardJubileesCardProps {
 export function DashboardJubileesCard({ jubilees }: DashboardJubileesCardProps) {
   //#region Render
   return (
-    <Card title="Jubilees This Year">
+    <PrimaryCard title="Jubilees This Year">
       {jubilees.length === 0 ? (
         <EmptyState icon={<Icon as={Award} size="lg" />} title="No Jubilees This Year" description="No pastor reaches 25, 40 or 50 years of ordination this year." />
       ) : (
@@ -28,7 +28,7 @@ export function DashboardJubileesCard({ jubilees }: DashboardJubileesCardProps) 
           ))}
         </Stack>
       )}
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

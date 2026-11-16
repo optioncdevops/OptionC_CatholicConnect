@@ -99,6 +99,8 @@ A parish account for the development database: an account with `dbo.UserDetails.
 - The legacy banner upload refused images smaller than 100 x 50 pixels in the browser; the new page checks the type and size only (the API checks them again). A pixel-size rule, if wanted, belongs in the shared `FileUpload`.
 - The public registration link (legacy: a read-only box with a Copy button) is shown once the online registration of phase 6 exists; the switch is saved now.
 
+- Cards and page width (2026-11-16, rule F-28): the shell uses the full width and every screen is layered with `PrimaryCard` / `SecondaryCard` / `TertiaryCard` (`FormSection` and `DataTable` take a `level`); filter bars sit in a `PrimaryCard`. Shared files are identical to `parish`.
+
 ## 6. Keep this note current
 
 Update it in the same change as the frontend code of this app: a page, route, service call, type or a settled or new open item. **Also update the Platform note**: `../../Platform/frontend/SKILL.md` section "API usage per service" (the row of this app) and, for a change to the shared code, the same change in every other app and its note.

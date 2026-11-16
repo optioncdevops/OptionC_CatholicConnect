@@ -170,7 +170,7 @@ export default function CustomReportFormPage() {
           <Show when={preview.error}>
             <Alert tone="danger" title={pageTitle}>{errorMessage(preview.error)}</Alert>
           </Show>
-          <DataTable
+          <DataTable level="secondary"
             id="tblCustomReportPreview"
             searchable={false}
             columns={tableColumns}

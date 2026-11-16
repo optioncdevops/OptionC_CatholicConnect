@@ -44,7 +44,7 @@ export function VicariateParishGrid({ vicariateId, title }: { vicariateId: numbe
       <Show when={error}>
         <Alert tone="danger" title={title}>{errorMessage(error)}</Alert>
       </Show>
-      <DataTable
+      <DataTable level="secondary"
         id="tblVicariateParishes"
         columns={columns}
         data={data?.items ?? []}

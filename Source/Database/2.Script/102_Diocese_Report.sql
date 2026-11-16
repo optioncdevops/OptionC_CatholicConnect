@@ -24,7 +24,7 @@
 --                                            @FromDate); both dates NULL = the last 12 months ending @Today. Sort dateFrom (default, newest first), pastor, role, parish, dateTo.
 --   9 = pastor transfer filters (Nine)       Id, Name ("Name, City"): the diocese's main parishes by name, the Parish filter of action 8 (a bounded list, returned whole).
 -- @Today is for the database tests only (the API never sends it; NULL = the UTC date). An unknown ActionId throws 50001.
--- Depends on: 004_dbo_Role.sql, 005_dbo_UserDetails.sql, 006_dbo_Vicariate.sql, 013_dbo_Parish.sql, 080_Diocese_Institute.sql, 082_Diocese_Person.sql, 088_dbo_ManagementRole.sql, 089_Diocese_Ministry.sql,
+-- Depends on: 004_dbo_Role.sql, 005_dbo_UserDetails.sql, 006_dbo_Vicariate.sql, 013_dbo_Parish.sql, 080_Diocese_Institute.sql, 082_Diocese_Person.sql, 073_dbo_ManagementRole.sql, 089_Diocese_Ministry.sql,
 -- 101_Diocese_Dashboard.sql (IX_Parish_MissionList). Parish.Institution / Parish.InstitutionMember (Parish portal) are read only when they exist. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes relied on: IX_Parish_List (directory parishes), IX_Parish_MissionList (mission parishes), UX_Ministry_DioceseId_Kind_Name and IX_MinistryMember_MinistryId (associations, communities),
 -- UX_Institute_DioceseId_Name / _Code and IX_Person_InstituteId (institutes and their members), IX_Institution_List and IX_InstitutionMember_InstitutionId (institutions),

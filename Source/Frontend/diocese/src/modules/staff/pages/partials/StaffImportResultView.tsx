@@ -41,7 +41,7 @@ export function StaffImportResultView({ result }: StaffImportResultViewProps) {
         <Fact id="txtImportErrorRows" label="Rows With Errors" value={result.errorRows} />
       </Grid>
       <Show when={result.errors.length > 0}>
-        <DataTable
+        <DataTable level="secondary"
           id="tblImportErrors"
           columns={errorColumns}
           data={result.errors}
@@ -51,7 +51,7 @@ export function StaffImportResultView({ result }: StaffImportResultViewProps) {
           emptyTitle="No Errors Found"
         />
       </Show>
-      <DataTable
+      <DataTable level="secondary"
         id="tblImportRows"
         columns={rowColumns}
         data={result.rows}

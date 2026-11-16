@@ -80,7 +80,7 @@ export function MeetingAttachmentsCard({ owner, meetingId, attachments, pageTitl
   //#region Render
   return (
     <Stack gap={3}>
-      <DataTable id="tblMeetingAttachments" columns={columns} data={[...attachments]} getRowId={(attachment) => String(attachment.id)} loading={upload.isPending || remove.isPending || isDownloading} searchable={false} columnMenu={false} emptyTitle="No Attachments Added" />
+      <DataTable level="secondary" id="tblMeetingAttachments" columns={columns} data={[...attachments]} getRowId={(attachment) => String(attachment.id)} loading={upload.isPending || remove.isPending || isDownloading} searchable={false} columnMenu={false} emptyTitle="No Attachments Added" />
       <Show when={canWrite && attachments.length < MEETING_FILE_LIMITS.maxFiles}>
         <FileUpload id="fileMeetingAttachment" label="Attach PDF" value={[]} onChange={handleFiles} extensions={MEETING_FILE_LIMITS.extensions} maxSizeMb={MEETING_FILE_LIMITS.maxSizeMb} onReject={(message) => { notify.error(pageTitle, message) }} />
       </Show>

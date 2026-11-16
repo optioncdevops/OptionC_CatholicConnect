@@ -1,6 +1,6 @@
 import { Megaphone } from 'lucide-react'
 import { Fact, Stack, Text } from '@app/components/layout'
-import { Card, EmptyState, Icon } from '@app/components/ui'
+import { PrimaryCard, EmptyState, Icon } from '@app/components/ui'
 import type { DashboardAnnouncement } from '../../types/Dashboard.types'
 import { announcementPeriod } from '../../utils/dashboardUtils'
 
@@ -12,7 +12,7 @@ export interface DashboardAnnouncementsCardProps {
 export function DashboardAnnouncementsCard({ announcements }: DashboardAnnouncementsCardProps) {
   //#region Render
   return (
-    <Card title="Latest Announcements">
+    <PrimaryCard title="Latest Announcements">
       {announcements.length === 0 ? (
         <EmptyState icon={<Icon as={Megaphone} size="lg" />} title="No Announcements" description="There is no announcement for you right now." />
       ) : (
@@ -25,7 +25,7 @@ export function DashboardAnnouncementsCard({ announcements }: DashboardAnnouncem
           ))}
         </Stack>
       )}
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

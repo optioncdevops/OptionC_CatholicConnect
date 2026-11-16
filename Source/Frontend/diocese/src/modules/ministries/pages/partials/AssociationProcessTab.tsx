@@ -96,7 +96,7 @@ export function AssociationProcessTab({ associationId, pageTitle, canWrite }: As
       <Show when={processes.isLoading}>
         <Skeleton height="lg" />
       </Show>
-      <DataTable id="tblAssociationProcesses" columns={columns} data={processes.data ?? []} getRowId={(process) => String(process.id)} loading={processes.isFetching} searchable={false} columnMenu={false} emptyTitle="No Processes Added" />
+      <DataTable level="secondary" id="tblAssociationProcesses" columns={columns} data={processes.data ?? []} getRowId={(process) => String(process.id)} loading={processes.isFetching} searchable={false} columnMenu={false} emptyTitle="No Processes Added" />
       <Show when={canWrite}>
         <Button id="btnAddAssociationProcess" variant="outline" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Association Process</Button>
       </Show>

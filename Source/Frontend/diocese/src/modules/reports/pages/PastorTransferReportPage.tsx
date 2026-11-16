@@ -5,7 +5,7 @@ import type { TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DateRangeField, Select } from '@app/components/form'
 import { PageHeader, Row, Stack } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, Icon, PrimaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { ReportTable } from '../components/ReportTable'
 import { usePastorTransferReport, useReportParishOptions } from '../hooks/useReports'
@@ -78,20 +78,22 @@ export default function PastorTransferReportPage() {
         title={REPORT_TITLES.pastorTransfer}
         actions={<Button id="btnPrintPastorTransferReport" variant="outline" startIcon={<Icon as={Printer} />} onClick={() => { window.print() }}>Print</Button>}
       />
-      <Row gap={4} align="end" wrap>
-        <Select
-          id="ddlReportParish"
-          label="Parish"
-          placeholder={ALL_REPORT_PARISHES_LABEL}
-          options={parishOptions}
-          value={draft.parishId}
-          loading={parishes.isLoading}
-          onChange={(value) => { setDraft({ ...draft, parishId: value ?? '' }) }}
-        />
-        <DateRangeField id="dtpReportPeriod" value={toTransferRange(draft)} onChange={(range) => { setDraft({ ...draft, from: range.from, to: range.to }) }} />
-        <Button id="btnFilterPastorTransferReport" variant="outline" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
-        <Button id="btnResetPastorTransferReport" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={handleReset}>Reset</Button>
-      </Row>
+      <PrimaryCard>
+        <Row gap={4} align="end" wrap>
+          <Select
+            id="ddlReportParish"
+            label="Parish"
+            placeholder={ALL_REPORT_PARISHES_LABEL}
+            options={parishOptions}
+            value={draft.parishId}
+            loading={parishes.isLoading}
+            onChange={(value) => { setDraft({ ...draft, parishId: value ?? '' }) }}
+          />
+          <DateRangeField id="dtpReportPeriod" value={toTransferRange(draft)} onChange={(range) => { setDraft({ ...draft, from: range.from, to: range.to }) }} />
+          <Button id="btnFilterPastorTransferReport" variant="outline" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
+          <Button id="btnResetPastorTransferReport" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={handleReset}>Reset</Button>
+        </Row>
+      </PrimaryCard>
       <ReportTable
         id="tblPastorTransferReport"
         pageTitle={REPORT_TITLES.pastorTransfer}

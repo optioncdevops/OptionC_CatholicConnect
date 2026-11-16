@@ -36,7 +36,7 @@ export function BaseCommunityFamiliesCard({ baseCommunityId, pageTitle }: BaseCo
       <Show when={families.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(families.error)}</Alert>
       </Show>
-      <DataTable
+      <DataTable level="secondary"
         id="tblBaseCommunityFamilies"
         columns={columns}
         data={families.data ?? []}

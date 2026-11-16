@@ -3,7 +3,7 @@ import { Tags } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { NativeSelect } from '@app/components/form'
 import { Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Card, Icon, LabelSheet } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon, LabelSheet } from '@app/components/ui'
 import { useMailingLabels } from '../hooks/useReports'
 import type { MailingLabelQuery } from '../types/Report.types'
 import { MAILING_LABEL_TARGET_OPTIONS, mailingLabelFormatOptions, mailingLabelItems, toMailingLabelFormat, toMailingLabelTarget } from '../utils/reportUtils'
@@ -38,7 +38,7 @@ export default function MailingLabelsPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Card>
+      <PrimaryCard>
         <Stack gap={4}>
           <Grid cols={2}>
             <NativeSelect id="ddlTarget" label="Target" value={target} options={[...MAILING_LABEL_TARGET_OPTIONS]} onChange={(e) => { changeTarget(e.target.value) }} />
@@ -48,7 +48,7 @@ export default function MailingLabelsPage() {
             <Button id="btnGenerateLabels" variant="primary" startIcon={<Icon as={Tags} />} loading={isFetching} onClick={generate}>Generate Labels</Button>
           </Row>
         </Stack>
-      </Card>
+      </PrimaryCard>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

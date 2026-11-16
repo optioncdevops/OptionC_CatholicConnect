@@ -127,7 +127,7 @@ export function PriestEducationTab({ rows, onChange, levels, programs, canWrite 
   //#region Render
   return (
     <Stack gap={3}>
-      <DataTable id="tblPriestEducation" columns={columns} data={[...rows]} getRowId={(education) => education.key} searchable={false} columnMenu={false} emptyTitle="No Education Added" />
+      <DataTable level="secondary" id="tblPriestEducation" columns={columns} data={[...rows]} getRowId={(education) => education.key} searchable={false} columnMenu={false} emptyTitle="No Education Added" />
       <Show when={canWrite}>
         <Button id="btnAddEducation" variant="outline" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Education</Button>
       </Show>

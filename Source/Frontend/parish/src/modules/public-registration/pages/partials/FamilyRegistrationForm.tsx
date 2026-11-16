@@ -154,7 +154,7 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
           </Stack>
         </FormSection>
         <FormSection id="sectionMembers" title="Members">
-          <DataTable
+          <DataTable level="secondary"
             id="tblRegistrationPeople"
             columns={columns}
             data={drafts}

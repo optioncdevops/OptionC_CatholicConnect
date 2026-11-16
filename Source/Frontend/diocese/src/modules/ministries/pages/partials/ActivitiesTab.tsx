@@ -82,7 +82,7 @@ export function ActivitiesTab({ owner, ownerId, pageTitle, canWrite, ownerIsActi
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <DataTable
+      <DataTable level="secondary"
         id={`tbl${owner.label}Activities`}
         columns={columns}
         data={data?.items ?? []}

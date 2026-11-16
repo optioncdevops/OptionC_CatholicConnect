@@ -5,6 +5,8 @@ export interface NavItem {
   label: string
   to: string
   icon: LucideIcon
+  /** Section title shown above the first item of the section in the sidebar. */
+  section?: string
 }
 
 /** The sidebar of the Event Acutis app. A module adds its entry here when it gets a route. */

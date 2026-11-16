@@ -1,6 +1,6 @@
 import { MessageSquareText } from 'lucide-react'
 import { Fact, Stack } from '@app/components/layout'
-import { Card, EmptyState, Icon } from '@app/components/ui'
+import { PrimaryCard, EmptyState, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { DashboardBishopMessage } from '../../types/Dashboard.types'
 
@@ -12,7 +12,7 @@ export interface DashboardBishopMessageCardProps {
 export function DashboardBishopMessageCard({ message }: DashboardBishopMessageCardProps) {
   //#region Render
   return (
-    <Card title="Bishop's Message">
+    <PrimaryCard title="Bishop's Message">
       {message === null ? (
         <EmptyState icon={<Icon as={MessageSquareText} size="lg" />} title="No Bishop Message" />
       ) : (
@@ -21,7 +21,7 @@ export function DashboardBishopMessageCard({ message }: DashboardBishopMessageCa
           <Fact id="txtDashboardBishopMessageDate" label="Posted On" value={formatDate(message.postedOn)} />
         </Stack>
       )}
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

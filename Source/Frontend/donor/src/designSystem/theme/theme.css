@@ -6,36 +6,44 @@
 
 :root {
   --surface: #ffffff;
-  --surface-muted: #f6f5fa;
+  --surface-muted: #f5f3ff;
   --surface-raised: #ffffff;
-  --page: #f3f2f8;
-  --fg: #1c1b29;
-  --fg-muted: #5b5a70;
-  --fg-subtle: #8a8aa0;
-  --line: #e2e1ee;
+  --page: #f8f7fc;
+  --fg: #0f172a;
+  --fg-muted: #4b4a62;
+  --fg-subtle: #6b6b85;
+  --line: #e5e7eb;
   --line-strong: #c9c8dc;
   --ring: #7c3aed;
-  --shadow-color: 28 27 41;
+  --field: #ffffff;
+  --grid: #ececf3;
+  --shadow-color: 15 23 42;
 }
 
 .dark {
-  --surface: #17162a;
-  --surface-muted: #1f1e36;
-  --surface-raised: #1d1c33;
-  --page: #100f1f;
-  --fg: #f1f0fa;
-  --fg-muted: #b4b3cc;
-  --fg-subtle: #8381a3;
-  --line: #2e2c4b;
-  --line-strong: #44416b;
+  --surface: #1f2437;
+  --surface-muted: #2a3048;
+  --surface-raised: #272e47;
+  --page: #161a29;
+  --fg: #f3f4fa;
+  --fg-muted: #d9deee;
+  --fg-subtle: #adb4cd;
+  --line: #363d5a;
+  --line-strong: #646d94;
   --ring: #a78bfa;
+  --field: #161a29;
+  --grid: #4b5478;
   --shadow-color: 0 0 0;
 }
 
 @theme {
+  /* Font roles; change a family here only. sans: interface and data. heading: headings and the brand name. display: selective editorial titles. */
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Public Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Merriweather Variable', ui-serif, Georgia, serif;
 
   --color-surface: var(--surface);
+  --color-field: var(--field);
   --color-surface-muted: var(--surface-muted);
   --color-surface-raised: var(--surface-raised);
   --color-page: var(--page);
@@ -59,7 +67,7 @@
   --color-primary-950: #2e1065;
 
   --color-gold-400: #e5b94e;
-  --color-gold-500: #d4a22a;
+  --color-gold-500: #d4a72c;
   --color-gold-600: #b8861a;
 
   --color-success-50: #ecfdf5;

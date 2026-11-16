@@ -14,7 +14,7 @@ export function PriestSacramentsTab({ control }: PriestSacramentsTabProps) {
   const today = todayIsoDate()
   return (
     <Stack gap={5}>
-      <FormSection id="sectionBaptism" title="Baptism">
+      <FormSection level="secondary" id="sectionBaptism" title="Baptism">
         <FormGrid>
           <FormTextField id="dtpBaptismDate" control={control} name="sacrament.baptismDate" label="Date Of Baptism" type="date" placeholder="Select date of baptism" max={today} />
           <FormTextField id="txtBaptismGodFather" control={control} name="sacrament.baptismGodFather" label="Name Of God Father" placeholder="Enter name of god father" maxLength={PRIEST_FIELD_LIMITS.sacramentPerson} />
@@ -24,7 +24,7 @@ export function PriestSacramentsTab({ control }: PriestSacramentsTabProps) {
           <FormTextField id="txtBaptismPlace" control={control} name="sacrament.baptismPlace" label="Name Of The Place" placeholder="Enter name of the place" maxLength={PRIEST_FIELD_LIMITS.sacramentText} />
         </FormGrid>
       </FormSection>
-      <FormSection id="sectionEucharist" title="Holy Eucharist">
+      <FormSection level="secondary" id="sectionEucharist" title="Holy Eucharist">
         <FormGrid>
           <FormTextField id="dtpEucharistDate" control={control} name="sacrament.eucharistDate" label="Date Of Holy Eucharist" type="date" placeholder="Select date of holy eucharist" max={today} />
           <FormTextField id="txtEucharistParish" control={control} name="sacrament.eucharistParish" label="Name Of The Parish" placeholder="Enter name of the parish" maxLength={PRIEST_FIELD_LIMITS.sacramentText} />
@@ -32,7 +32,7 @@ export function PriestSacramentsTab({ control }: PriestSacramentsTabProps) {
           <FormTextField id="txtEucharistPlace" control={control} name="sacrament.eucharistPlace" label="Name Of The Place" placeholder="Enter name of the place" maxLength={PRIEST_FIELD_LIMITS.sacramentText} />
         </FormGrid>
       </FormSection>
-      <FormSection id="sectionConfirmation" title="Confirmation">
+      <FormSection level="secondary" id="sectionConfirmation" title="Confirmation">
         <FormGrid>
           <FormTextField id="dtpConfirmationDate" control={control} name="sacrament.confirmationDate" label="Date Of Confirmation" type="date" placeholder="Select date of confirmation" max={today} />
           <FormTextField id="txtConfirmationParish" control={control} name="sacrament.confirmationParish" label="Name Of The Parish" placeholder="Enter name of the parish" maxLength={PRIEST_FIELD_LIMITS.sacramentText} />
@@ -40,7 +40,7 @@ export function PriestSacramentsTab({ control }: PriestSacramentsTabProps) {
           <FormTextField id="txtConfirmationPlace" control={control} name="sacrament.confirmationPlace" label="Name Of The Place" placeholder="Enter name of the place" maxLength={PRIEST_FIELD_LIMITS.sacramentText} />
         </FormGrid>
       </FormSection>
-      <FormSection id="sectionHolyOrders" title="Holy Orders">
+      <FormSection level="secondary" id="sectionHolyOrders" title="Holy Orders">
         <FormGrid>
           <FormTextField id="dtpOrdinationDate" control={control} name="sacrament.ordinationDate" label="Date Of Ordination" type="date" placeholder="Select date of ordination" max={today} />
           <FormTextField id="txtOrdinationParish" control={control} name="sacrament.ordinationParish" label="Name Of The Parish" placeholder="Enter name of the parish" maxLength={PRIEST_FIELD_LIMITS.sacramentText} />
@@ -48,7 +48,7 @@ export function PriestSacramentsTab({ control }: PriestSacramentsTabProps) {
           <FormTextField id="txtOrdinationPlace" control={control} name="sacrament.ordinationPlace" label="Name Of The Place" placeholder="Enter name of the place" maxLength={PRIEST_FIELD_LIMITS.sacramentText} />
         </FormGrid>
       </FormSection>
-      <FormSection id="sectionAnointing" title="Anointing Of The Sick">
+      <FormSection level="secondary" id="sectionAnointing" title="Anointing Of The Sick">
         <FormGrid>
           <FormTextField id="dtpAnointingDate" control={control} name="sacrament.anointingDate" label="Date Of Anointing" type="date" placeholder="Select date of anointing" max={today} />
           <FormTextField id="txtAnointingPlace" control={control} name="sacrament.anointingPlace" label="Name Of The Place" placeholder="Enter name of the place" maxLength={PRIEST_FIELD_LIMITS.anointingPlace} />

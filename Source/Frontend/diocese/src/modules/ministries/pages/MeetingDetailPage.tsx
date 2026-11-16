@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
-import { Alert, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { formatFileSize } from '@app/utilities/fileSize'
@@ -71,7 +71,7 @@ function MeetingDetail({ target }: { target: ActivityLocationState }) {
           </>
         )}
       />
-      <Card title={data.name}>
+      <PrimaryCard title={data.name}>
         <Grid cols={2}>
           <Fact id="txtMeetingMinistry" label="Body" value={data.ministryName} />
           <Fact id="txtMeetingVenue" label="Venue" value={data.venue} />
@@ -82,13 +82,13 @@ function MeetingDetail({ target }: { target: ActivityLocationState }) {
           <Fact id="txtMeetingProceedings" label="Proceedings" value={data.proceedings} multiline />
           <Fact id="txtMeetingRemarks" label="Remarks" value={data.remarks} multiline />
         </Grid>
-      </Card>
-      <Card title="Action Items">
-        <DataTable id="tblMeetingActionItems" columns={itemColumns} data={data.actionItems} getRowId={(row) => String(row.rowNo)} searchable={false} columnMenu={false} emptyTitle="No Action Items Added" />
-      </Card>
-      <Card title="Attachments">
-        <DataTable id="tblMeetingAttachments" columns={fileColumns} data={data.attachments} getRowId={(attachment) => String(attachment.id)} loading={isDownloading} searchable={false} columnMenu={false} emptyTitle="No Attachments Added" />
-      </Card>
+      </PrimaryCard>
+      <PrimaryCard title="Action Items">
+        <DataTable level="secondary" id="tblMeetingActionItems" columns={itemColumns} data={data.actionItems} getRowId={(row) => String(row.rowNo)} searchable={false} columnMenu={false} emptyTitle="No Action Items Added" />
+      </PrimaryCard>
+      <PrimaryCard title="Attachments">
+        <DataTable level="secondary" id="tblMeetingAttachments" columns={fileColumns} data={data.attachments} getRowId={(attachment) => String(attachment.id)} loading={isDownloading} searchable={false} columnMenu={false} emptyTitle="No Attachments Added" />
+      </PrimaryCard>
     </Stack>
   )
   //#endregion

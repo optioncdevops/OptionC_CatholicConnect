@@ -53,7 +53,7 @@ export function MeetingActionItemsCard({ owner, ownerId, rows, onChange, meeting
   //#region Render
   return (
     <Stack gap={3}>
-      <DataTable id="tblMeetingActionItems" columns={columns} data={[...rows]} getRowId={(row) => row.key} searchable={false} columnMenu={false} emptyTitle="No Action Items Added" />
+      <DataTable level="secondary" id="tblMeetingActionItems" columns={columns} data={[...rows]} getRowId={(row) => row.key} searchable={false} columnMenu={false} emptyTitle="No Action Items Added" />
       <Show when={canWrite}>
         <Button id="btnAddMeetingActionItem" variant="outline" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Action Item</Button>
       </Show>

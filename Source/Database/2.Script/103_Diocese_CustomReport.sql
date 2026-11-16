@@ -30,7 +30,7 @@
 -- by RowNo and the position of the column; values are text, dates as yyyy-MM-dd) and TotalCount. A column id that is not an active catalogue column of the type is never read (the service has already
 -- refused it; the procedure ignores it again). The people: type 4 the live accounts of the diocese with role 4, 6, 11 or 12; type 5 the live Diocese.Staff rows; types 6 and 7 the live
 -- dbo.ReligiousPerson rows of role 8 / 9. No dynamic SQL: every projection is written out and the chosen ids only select among its cells.
--- Depends on: 004_dbo_Role.sql, 005_dbo_UserDetails.sql, 013_dbo_Parish.sql, 080_Diocese_Institute.sql, 081_dbo_ReligiousLookups.sql, 082_Diocese_Person.sql, 086_Diocese_Staff.sql, and the Parish portal's
+-- Depends on: 004_dbo_Role.sql, 005_dbo_UserDetails.sql, 013_dbo_Parish.sql, 080_Diocese_Institute.sql, 071_dbo_ReligiousLookups.sql, 082_Diocese_Person.sql, 086_Diocese_Staff.sql, and the Parish portal's
 -- dbo.ReligiousPerson (+ Sacrament / Education / Formation, script 072 of origin/rea_diocese; the script stops at the top when it is missing), dbo.Prefix and dbo.BloodGroup (063).
 -- Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Plan check (2026-11-16, shared development database, rolled back; db-plan-101-103.sql, 100,000 custom reports with 300,000 columns, 100,000 pastors, staff and religious people; ms of one

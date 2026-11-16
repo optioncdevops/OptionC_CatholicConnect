@@ -72,7 +72,7 @@ export function MinistryMembersCard({ kind, ministryId, establishedOn, canWrite,
       <Show when={members.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(members.error)}</Alert>
       </Show>
-      <DataTable
+      <DataTable level="secondary"
         id="tblMinistryMembers"
         columns={columns}
         data={members.data ?? []}

@@ -4,7 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Button, Card, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, PrimaryCard, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { useProfile, useProfilePhoto, useRemovePhoto, useUploadPhoto } from '../hooks/useProfile'
 import { addressLine, profileFullName } from '../utils/profileUtils'
@@ -65,7 +65,7 @@ export default function ProfilePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Card title="Account Information">
+      <PrimaryCard title="Account Information">
         <Stack gap={4}>
           <Row gap={4} wrap>
             <Avatar name={name || 'User'} src={photoUrl} size="lg" />
@@ -88,8 +88,8 @@ export default function ProfilePage() {
             </Show>
           </Row>
         </Stack>
-      </Card>
-      <Card title="Contact Details" actions={<Button id="btnEditContact" variant="outline" startIcon={<Icon as={Pencil} />} onClick={() => { setEditing(true) }}>Edit Contact Details</Button>}>
+      </PrimaryCard>
+      <PrimaryCard title="Contact Details" actions={<Button id="btnEditContact" variant="outline" startIcon={<Icon as={Pencil} />} onClick={() => { setEditing(true) }}>Edit Contact Details</Button>}>
         <Grid cols={2}>
           <Stack gap={1}>
             <Text weight="semibold">Mobile Number</Text>
@@ -104,7 +104,7 @@ export default function ProfilePage() {
             <Text id="txtProfileMailingAddress" tone="muted">{data.mailingSameAsAddress ? 'Same As Address' : addressLine([data.mailingAddressLine1, data.mailingAddressLine2, data.mailingCity, data.mailingStateName, data.mailingZipCode, data.mailingCountryName])}</Text>
           </Stack>
         </Grid>
-      </Card>
+      </PrimaryCard>
       <ChangePasswordCard pageTitle={PAGE_TITLE} />
       <ContactDetailsModal profile={data} open={editing} pageTitle={PAGE_TITLE} onClose={() => { setEditing(false) }} />
       <ConfirmDialog

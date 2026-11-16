@@ -6,7 +6,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { DateRangeField, type DateRange } from '@app/components/form'
 import { Grid, Show, Stack } from '@app/components/layout'
-import { Alert, Icon } from '@app/components/ui'
+import { Alert, Icon, PrimaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { loadAllLiturgyReadings, useLiturgyReadingList } from '../../hooks/useLiturgyReadings'
 import type { LiturgyReadingQuery, LiturgyReadingSummary } from '../../types/LiturgyReading.types'
@@ -82,9 +82,11 @@ export function LiturgyReadingGrid({ canWrite, onOpen, onEdit, onDelete }: Litur
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <Grid cols={2}>
-        <DateRangeField id="dtpReadingRange" label="Filter By Date" value={range} onChange={handleRangeChange} />
-      </Grid>
+      <PrimaryCard>
+        <Grid cols={2}>
+          <DateRangeField id="dtpReadingRange" label="Filter By Date" value={range} onChange={handleRangeChange} />
+        </Grid>
+      </PrimaryCard>
       <DataTable
         id="tblReadings"
         columns={columns}

@@ -3,7 +3,7 @@ import { ArrowLeft, Pencil } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Card, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, PrimaryCard, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useMinistryGroup } from '../hooks/useMinistryGroups'
 import { MINISTRY_GROUP_PATHS, MINISTRY_GROUP_TITLE, groupEditPath, groupIdFromState, groupKindLabel, groupStatusLabel } from '../utils/ministryGroupUtils'
@@ -50,7 +50,7 @@ function MinistryGroupDetail({ id }: { id: number }) {
           </>
         )}
       />
-      <Card title={data.name} actions={<Badge tone={data.isActive ? 'success' : 'neutral'} dot>{groupStatusLabel(data.isActive)}</Badge>}>
+      <PrimaryCard title={data.name} actions={<Badge tone={data.isActive ? 'success' : 'neutral'} dot>{groupStatusLabel(data.isActive)}</Badge>}>
         <Grid cols={2}>
           <Fact id="txtGroupKind" label="Type" value={groupKindLabel(data.kind)} />
           <Fact id="txtGroupEstablishedOn" label="Establishment Date" value={formatDate(data.establishedOn)} />
@@ -58,7 +58,7 @@ function MinistryGroupDetail({ id }: { id: number }) {
           <Fact id="txtGroupMission" label="Mission" value={data.mission} multiline />
           <Fact id="txtGroupDescription" label="Description" value={data.description} multiline />
         </Grid>
-      </Card>
+      </PrimaryCard>
       <Stack gap={3}>
         <Tabs id="tabsGroup" items={TABS} value={tab} onChange={setTab} />
         <Show when={tab === 'members'}>

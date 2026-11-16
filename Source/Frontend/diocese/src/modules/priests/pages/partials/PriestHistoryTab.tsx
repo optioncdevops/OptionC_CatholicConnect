@@ -21,6 +21,6 @@ export function PriestHistoryTab({ rows }: PriestHistoryTabProps) {
   //#endregion
 
   //#region Render
-  return <DataTable id="tblPriestHistory" columns={columns} data={[...rows]} getRowId={(posting) => String(posting.id)} searchable={false} columnMenu={false} emptyTitle="No History Found" />
+  return <DataTable level="secondary" id="tblPriestHistory" columns={columns} data={[...rows]} getRowId={(posting) => String(posting.id)} searchable={false} columnMenu={false} emptyTitle="No History Found" />
   //#endregion
 }

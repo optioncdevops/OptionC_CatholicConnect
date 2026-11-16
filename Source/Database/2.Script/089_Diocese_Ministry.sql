@@ -42,7 +42,7 @@
 --   1 = insert (One)  Result the new Id, 0 association not found, -99 the title exists in the association   2 = update (Two)  1, 0, -99
 --   3 = delete (Three) soft delete; 1, 0, -4 the process is the active one   4 = list (Four) the live processes of the association, the active one first
 --   5 = activate (Five) this one becomes the active process and the others are switched off in one transaction; 1, 0   6 = deactivate (Six)  1, 0
--- Depends on: 003_dbo_Diocese.sql, 005_dbo_UserDetails.sql, 086_Diocese_Staff.sql, 088_dbo_ManagementRole.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 003_dbo_Diocese.sql, 005_dbo_UserDetails.sql, 086_Diocese_Staff.sql, 073_dbo_ManagementRole.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes: UX_Ministry_DioceseId_Kind_Name (the name rule), IX_Ministry_DioceseId_Kind_EstablishedOn (the list and the count), UX_MinistryMember_Live (the duplicate rule),
 -- IX_MinistryMember_MinistryId (the members, the directors, the counts and the cascade), IX_MinistryMember_UserId (a later "person is referred" guard),
 -- UX_AssociationProcess_Active, IX_AssociationProcess_MinistryId.

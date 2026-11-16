@@ -6,7 +6,7 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Card, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, PrimaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -99,23 +99,23 @@ export default function FamilyImportPage() {
           </Row>
         }
       />
-      <Card title="Instructions">
+      <PrimaryCard title="Instructions">
         <Stack gap={2}>
           <Text tone="muted">Download the template. Fill one row per family on the Families sheet with a Family Ref of your choice (unique in the file), and one row per member on the Members sheet with the Family Ref of the member&apos;s family. Keep the header rows as they are.</Text>
           <Text tone="muted">Columns marked * are required. Enter dates as YYYY-MM-DD and pick the listed values from the drop-downs. Mark at most one member of a family as the head; without one, the first member is the head. Fill the Id columns only when your parish types its ids (General Settings).</Text>
           <Text tone="muted">A member signs in only with Sign-In Access set to Yes, and then needs the sign-in email and password. At most {FAMILY_IMPORT_MAX_ROWS.families} families and {FAMILY_IMPORT_MAX_ROWS.members} members per file.</Text>
           <Text tone="muted">A family is imported with all its members or not at all: when the family or one of its members has an error, nothing of that family is imported. Correct the rows in the file and upload it again.</Text>
         </Stack>
-      </Card>
+      </PrimaryCard>
       <Show when={access.canWrite}>
-        <Card title="Upload File" description={pending ? 'A new upload replaces the pending one.' : undefined}>
+        <PrimaryCard title="Upload File" description={pending ? 'A new upload replaces the pending one.' : undefined}>
           <Stack gap={4}>
             <FileUpload id="fileFamilyImport" label="Families And Members File" value={files} onChange={setFiles} extensions={FAMILY_IMPORT_FILE_LIMITS.extensions} maxSizeMb={FAMILY_IMPORT_FILE_LIMITS.maxSizeMb} />
             <Row justify="end">
               <Button id="btnUploadFamilyFile" startIcon={<Icon as={Upload} />} disabled={files.length === 0} loading={upload.isPending} onClick={uploadFile}>Upload</Button>
             </Row>
           </Stack>
-        </Card>
+        </PrimaryCard>
       </Show>
       <Show when={summary.isLoading}>
         <PageSpinner />
@@ -125,7 +125,7 @@ export default function FamilyImportPage() {
       </Show>
       <Show when={pending}>
         {pending && (
-          <Card
+          <PrimaryCard
             title="Pending Upload"
             actions={
               <Show when={access.canWrite}>
@@ -181,7 +181,7 @@ export default function FamilyImportPage() {
                 />
               </Show>
             </Stack>
-          </Card>
+          </PrimaryCard>
         )}
       </Show>
       <ConfirmDialog

@@ -23,4 +23,6 @@ export const appConfig = {
   authApi,
   profilePath,
   accountPhoto,
+  /** Footer links of the sign-in page (Privacy, Terms, Accessibility, Help). Fill in for production; the footer shows only when there are links. */
+  supportLinks: [] as readonly { label: string; href: string }[],
 } as const

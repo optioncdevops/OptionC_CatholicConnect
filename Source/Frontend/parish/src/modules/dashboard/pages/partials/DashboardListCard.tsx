@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Row, Stack, Text } from '@app/components/layout'
-import { Badge, Button, Card, EmptyState } from '@app/components/ui'
+import { Badge, Button, PrimaryCard, EmptyState } from '@app/components/ui'
 
 /** One line of a dashboard list: the main text, a second line and an optional badge. */
 export interface DashboardListItem {
@@ -29,7 +29,7 @@ export function DashboardListCard({ id, title, items, emptyTitle, viewAllPath }:
 
   //#region Render
   return (
-    <Card title={title} actions={<Button id={`btn${id}ViewAll`} variant="ghost" size="sm" onClick={() => { void navigate(viewAllPath) }}>View All</Button>}>
+    <PrimaryCard title={title} actions={<Button id={`btn${id}ViewAll`} variant="ghost" size="sm" onClick={() => { void navigate(viewAllPath) }}>View All</Button>}>
       {items.length === 0 ? (
         <EmptyState title={emptyTitle} />
       ) : (
@@ -45,7 +45,7 @@ export function DashboardListCard({ id, title, items, emptyTitle, viewAllPath }:
           ))}
         </Stack>
       )}
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

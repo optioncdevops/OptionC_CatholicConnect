@@ -60,7 +60,7 @@ export function FormationCard({ control, options, canWrite, pageTitle }: Formati
   //#region Render
   return (
     <Stack gap={4}>
-      <DataTable
+      <DataTable level="secondary"
         id="tblFormation"
         columns={columns}
         data={rows}

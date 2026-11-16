@@ -101,7 +101,7 @@ export function PriestFormationTab({ rows, onChange, stages, canWrite }: PriestF
   //#region Render
   return (
     <Stack gap={3}>
-      <DataTable id="tblPriestFormation" columns={columns} data={[...rows]} getRowId={(formation) => formation.key} searchable={false} columnMenu={false} emptyTitle="No Formation Added" />
+      <DataTable level="secondary" id="tblPriestFormation" columns={columns} data={[...rows]} getRowId={(formation) => formation.key} searchable={false} columnMenu={false} emptyTitle="No Formation Added" />
       <Show when={canWrite}>
         <Button id="btnAddFormation" variant="outline" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Formation</Button>
       </Show>

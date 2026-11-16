@@ -8,7 +8,7 @@ import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, RadioGroup, Select, type Option } from '@app/components/form'
 import { Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon } from '@app/components/ui'
+import { Alert, Button, Icon, PrimaryCard } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
@@ -33,7 +33,7 @@ const PAGE_TITLE = 'User Rights'
 export default function UserRightPage() {
   //#region Hooks
   const access = useFeatureAccess(USER_RIGHTS_PATH)
-  const ownRoleIds = useSession((state) => state.roles.map((role) => role.roleId))
+  const ownRoles = useSession((state) => state.roles)
   const save = useSaveRights()
   //#endregion
 
@@ -52,6 +52,7 @@ export default function UserRightPage() {
   const rolesReady = roles.data !== undefined
   const roleIsStale = rolesReady && roleId !== '' && !(roles.data ?? []).some((role) => idToText(role.id) === roleId)
   const tree = useRights(toRightsQuery(roleId), rolesReady && roleId !== '' && !roleIsStale)
+  const ownRoleIds = useMemo(() => ownRoles.map((role) => role.roleId), [ownRoles])
   const roleChoices = useMemo<Option[]>(() => (roles.data ?? []).map((role) => ({ value: idToText(role.id), label: role.name })), [roles.data])
   const clearRole = useCallback(() => { setValue('roleId', '') }, [setValue])
   const isEmpty = rights.length === 0
@@ -139,9 +140,11 @@ export default function UserRightPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formUserRights" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
-        <Grid cols={3}>
-          <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} loading={roles.isFetching} onChange={selectRole} />
-        </Grid>
+        <PrimaryCard>
+          <Grid cols={3}>
+            <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} loading={roles.isFetching} onChange={selectRole} />
+          </Grid>
+        </PrimaryCard>
         <Show when={treeError}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(treeError)}</Alert>
         </Show>

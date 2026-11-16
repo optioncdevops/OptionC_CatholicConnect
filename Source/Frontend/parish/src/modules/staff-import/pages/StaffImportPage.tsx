@@ -6,7 +6,7 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Card, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, PrimaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -95,23 +95,23 @@ export default function StaffImportPage() {
           </Row>
         }
       />
-      <Card title="Instructions">
+      <PrimaryCard title="Instructions">
         <Stack gap={2}>
           <Text tone="muted">Download the template, fill one row per staff member on the Staff sheet, keep the header row as it is, and upload the file.</Text>
           <Text tone="muted">Columns marked * are required. Enter dates as YYYY-MM-DD and pick the listed values from the drop-downs. Fill Staff Id only when your parish types its ids (General Settings).</Text>
           <Text tone="muted">Every imported person becomes a staff member with the Staff role and signs in with the sign-in email and password of the row. At most {STAFF_IMPORT_MAX_ROWS} rows per file.</Text>
           <Text tone="muted">Rows with an error are listed with the reason and are not imported; correct them in the file and upload it again.</Text>
         </Stack>
-      </Card>
+      </PrimaryCard>
       <Show when={access.canWrite}>
-        <Card title="Upload File" description={pending ? 'A new upload replaces the pending one.' : undefined}>
+        <PrimaryCard title="Upload File" description={pending ? 'A new upload replaces the pending one.' : undefined}>
           <Stack gap={4}>
             <FileUpload id="fileStaffImport" label="Staff File" value={files} onChange={setFiles} extensions={STAFF_IMPORT_FILE_LIMITS.extensions} maxSizeMb={STAFF_IMPORT_FILE_LIMITS.maxSizeMb} />
             <Row justify="end">
               <Button id="btnUploadStaffFile" startIcon={<Icon as={Upload} />} disabled={files.length === 0} loading={upload.isPending} onClick={uploadFile}>Upload</Button>
             </Row>
           </Stack>
-        </Card>
+        </PrimaryCard>
       </Show>
       <Show when={summary.isLoading}>
         <PageSpinner />
@@ -121,7 +121,7 @@ export default function StaffImportPage() {
       </Show>
       <Show when={pending}>
         {pending && (
-          <Card
+          <PrimaryCard
             title="Pending Upload"
             actions={
               <Show when={access.canWrite}>
@@ -163,7 +163,7 @@ export default function StaffImportPage() {
                 onStateChange={setState}
               />
             </Stack>
-          </Card>
+          </PrimaryCard>
         )}
       </Show>
       <ConfirmDialog

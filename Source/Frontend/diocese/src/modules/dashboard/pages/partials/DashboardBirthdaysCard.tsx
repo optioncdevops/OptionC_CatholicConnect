@@ -1,6 +1,6 @@
 import { Cake } from 'lucide-react'
 import { Row, Stack, Text } from '@app/components/layout'
-import { Badge, Card, EmptyState, Icon } from '@app/components/ui'
+import { Badge, PrimaryCard, EmptyState, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { DashboardBirthday } from '../../types/Dashboard.types'
 import { birthdayDetail } from '../../utils/dashboardUtils'
@@ -13,7 +13,7 @@ export interface DashboardBirthdaysCardProps {
 export function DashboardBirthdaysCard({ birthdays }: DashboardBirthdaysCardProps) {
   //#region Render
   return (
-    <Card title="Birthdays">
+    <PrimaryCard title="Birthdays">
       {birthdays.length === 0 ? (
         <EmptyState icon={<Icon as={Cake} size="lg" />} title="No Upcoming Birthdays" description="No birthday falls in the next 30 days." />
       ) : (
@@ -29,7 +29,7 @@ export function DashboardBirthdaysCard({ birthdays }: DashboardBirthdaysCardProp
           ))}
         </Stack>
       )}
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

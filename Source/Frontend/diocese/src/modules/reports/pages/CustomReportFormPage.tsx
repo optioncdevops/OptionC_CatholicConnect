@@ -8,7 +8,7 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea, NativeSelect } from '@app/components/form'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -156,7 +156,7 @@ function CustomReportForm({ isEdit, id }: { isEdit: boolean; id: number | undefi
         </FormActions>
       </Form>
       <Show when={preview}>
-        <Card title="Preview">
+        <PrimaryCard title="Preview">
           <CustomReportResultTable
             id="tblCustomReportPreview"
             result={run.data}
@@ -165,7 +165,7 @@ function CustomReportForm({ isEdit, id }: { isEdit: boolean; id: number | undefi
             state={previewState}
             onStateChange={setPreviewState}
           />
-        </Card>
+        </PrimaryCard>
       </Show>
     </Stack>
   )

@@ -61,7 +61,7 @@ export function MassPlacesCard({ canWrite, pageTitle }: MassPlacesCardProps) {
       <Show when={places.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(places.error)}</Alert>
       </Show>
-      <DataTable
+      <DataTable level="secondary"
         id="tblMassPlaces"
         columns={columns}
         data={places.data ?? []}

@@ -1,7 +1,7 @@
 import { Eye, Pencil } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, Card, Icon } from '@app/components/ui'
+import { Badge, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import type { MyMinistryCard } from '../../types/MyMinistry.types'
 import { editTarget, myMinistryKind } from '../../utils/myMinistryUtils'
@@ -20,7 +20,7 @@ export function MyMinistryCardView({ card }: { card: MyMinistryCard }) {
 
   //#region Render
   return (
-    <Card
+    <PrimaryCard
       title={card.name}
       description={card.myRoles ? `${kind.label} · ${card.myRoles}` : kind.label}
       actions={<Badge tone={card.isActive ? 'success' : 'danger'} dot>{card.isActive ? 'Active' : 'Inactive'}</Badge>}
@@ -41,7 +41,7 @@ export function MyMinistryCardView({ card }: { card: MyMinistryCard }) {
           <Fact id={`txtGroupMeetings${String(card.id)}`} label="Meetings" value={card.meetingCount} />
         </Grid>
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

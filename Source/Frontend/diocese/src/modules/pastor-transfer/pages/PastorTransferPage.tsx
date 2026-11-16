@@ -6,7 +6,7 @@ import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components
 import { notify } from '@app/components/feedback'
 import { NativeSelect, Select } from '@app/components/form'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { usePastorTransferList, useTransferParishes, useTransferPastors } from '../hooks/usePastorTransfer'
 import type { TransferPastor } from '../types/PastorTransfer.types'
@@ -130,12 +130,14 @@ export default function PastorTransferPage() {
       <Show when={error ?? parishError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? parishError)}</Alert>
       </Show>
-      <Row gap={4} wrap>
-        <Select id="ddlFilterParish" label="Parish" placeholder={ALL_PARISHES_LABEL} options={parishOptions} value={parishFilter} onChange={handleFilterChange} />
-        <Show when={access.canWrite}>
-          <Text id="txtTransferSelected" tone="muted">{`${String(moves.length)} Selected`}</Text>
-        </Show>
-      </Row>
+      <PrimaryCard>
+        <Row gap={4} wrap>
+          <Select id="ddlFilterParish" label="Parish" placeholder={ALL_PARISHES_LABEL} options={parishOptions} value={parishFilter} onChange={handleFilterChange} />
+          <Show when={access.canWrite}>
+            <Text id="txtTransferSelected" tone="muted">{`${String(moves.length)} Selected`}</Text>
+          </Show>
+        </Row>
+      </PrimaryCard>
       <DataTable
         id="tblPastorTransfer"
         columns={columns}

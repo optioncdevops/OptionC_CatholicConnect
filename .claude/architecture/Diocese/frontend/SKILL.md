@@ -79,6 +79,8 @@ npm run check    # typecheck + lint + tests + build, zero warnings
 - Phase 5 (2026-11-14): the four ministry pages and the association Process tab are built in modules/ministries and pass `npm run check` (18 test files, 66 tests, zero warnings); they were exercised through the API only (the API e2e of phase 5), not in a browser and not through the gateway. Religious people still cannot be chosen as members: `dbo.ReligiousPerson` is now in this branch (merge of 2026-11-16, DPCommon), but the `ReligiousPersonId` column and the person-type rule of script 089 are not added yet (open).
 - Religious Men, Religious Women and Seminarians (`modules/religious-people`, merged from `rea_diocese` on 2026-11-16): the owner's browser click-through is open; the module follows F-1 while the older modules keep their services and types in `app/services` and `app/types` (moving them is open).
 
+- Cards and page width (2026-11-16, rule F-28): the shell uses the full width and every screen is layered with `PrimaryCard` / `SecondaryCard` / `TertiaryCard` (`FormSection` and `DataTable` take a `level`); filter bars sit in a `PrimaryCard`. Shared files are identical to `parish`.
+
 ## 6. Keep this note current
 
 Update it in the same change as the frontend code of this app: a new module, route, service, hook, type or a settled or new open item. **Also update the Platform note**: `../../Platform/frontend/SKILL.md` section "API usage per service" (the row of this app) and, for a change to the shared code, the same change in every other app and its note.

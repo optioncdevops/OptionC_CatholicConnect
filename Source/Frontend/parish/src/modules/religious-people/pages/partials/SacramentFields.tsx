@@ -51,7 +51,7 @@ export function SacramentFields({ control }: SacramentFieldsProps) {
   return (
     <Stack gap={4}>
       {BLOCKS.map((block) => (
-        <FormSection key={block.key} id={`section${toPascalCase(block.key)}`} title={block.title}>
+        <FormSection level="secondary" key={block.key} id={`section${toPascalCase(block.key)}`} title={block.title}>
           <FormGrid>
             {block.fields.map((field) => (
               field.date

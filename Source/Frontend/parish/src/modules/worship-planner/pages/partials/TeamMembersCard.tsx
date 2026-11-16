@@ -60,7 +60,7 @@ export function TeamMembersCard({ control, serviceId, options, canWrite, pageTit
   const takenUserIds = fields.filter((_, index) => index !== editIndex).map((field) => field.userId)
   return (
     <Stack gap={4}>
-      <DataTable
+      <DataTable level="secondary"
         id="tblTeamMembers"
         columns={columns}
         data={rows}

@@ -80,7 +80,7 @@ export function MeetingsTab({ owner, ownerId, pageTitle, canWrite, ownerIsActive
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <DataTable
+      <DataTable level="secondary"
         id={`tbl${owner.label}Meetings`}
         columns={columns}
         data={data?.items ?? []}

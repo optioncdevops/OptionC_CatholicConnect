@@ -5,7 +5,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormTextField } from '@app/components/form'
-import { Button, Card, Icon } from '@app/components/ui'
+import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useChangePassword } from '../../hooks/useProfile'
 import type { ChangePasswordFormValues } from '../../types/Profile.types'
@@ -55,7 +55,7 @@ export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
 
   //#region Render
   return (
-    <Card title="Change Password" description={PROFILE_PASSWORD_HINT}>
+    <PrimaryCard title="Change Password" description={PROFILE_PASSWORD_HINT}>
       <Form id="formChangePassword" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormGrid cols={3}>
@@ -68,7 +68,7 @@ export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
           <Button startIcon={<Icon as={KeyRound} />} id="btnChangePassword" type="submit" variant="primary" loading={isSubmitting}>Change Password</Button>
         </FormActions>
       </Form>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

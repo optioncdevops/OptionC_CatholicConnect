@@ -2,7 +2,7 @@ import { ArrowLeft, Pencil } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Badge, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
@@ -45,7 +45,7 @@ export default function ParishProfilePage() {
         }
       />
       <Grid cols="2-1">
-        <Card title={parish.name} actions={<Badge tone="primary">{parish.code}</Badge>}>
+        <PrimaryCard title={parish.name} actions={<Badge tone="primary">{parish.code}</Badge>}>
           <Grid cols={3}>
             <Fact id="factPatron" label="Patron" value={parish.patron} />
             <Fact id="factVicariateName" label="Vicariate Name" value={parish.vicariateName} />
@@ -57,35 +57,35 @@ export default function ParishProfilePage() {
             <Fact id="factEmail" label="Email" value={parish.email} />
             <Fact id="factWebsite" label="Website" value={parish.website} />
           </Grid>
-        </Card>
+        </PrimaryCard>
         <Stack gap={6}>
-          <Card title="Clergy">
+          <PrimaryCard title="Clergy">
             <Stack gap={4}>
               <Fact id="factClergyPastor" label="Pastor" value={parish.pastorName} />
               <Fact id="factAssociatePastors" label="Associate Pastors" value={clergyNames(clergy, CLERGY_ROLE.associatePastor)} />
               <Fact id="factAssistantPastors" label="Assistant Pastors" value={clergyNames(clergy, CLERGY_ROLE.assistantPastor)} />
             </Stack>
-          </Card>
-          <Card title="User Account">
+          </PrimaryCard>
+          <PrimaryCard title="User Account">
             <Stack gap={4}>
               <Fact id="factAdminName" label="Name" value={administrator ? joinFilled([administrator.firstName, administrator.lastName], ' ') : null} />
               <Fact id="factAdminEmail" label="Email" value={administrator?.email} />
             </Stack>
-          </Card>
+          </PrimaryCard>
         </Stack>
       </Grid>
-      <Card title="Address">
+      <PrimaryCard title="Address">
         <Grid cols={2}>
           <Fact id="factAddress" label="Address" value={parishAddress(data)} />
           <Fact id="factLandmark" label="Landmark" value={parish.landmark} />
         </Grid>
-      </Card>
-      <Card title="History">
+      </PrimaryCard>
+      <PrimaryCard title="History">
         <Text tone={parish.history ? 'default' : 'muted'}>{parish.history ?? 'No history recorded.'}</Text>
-      </Card>
-      <Card title="Mission Parish Details" flush>
+      </PrimaryCard>
+      <PrimaryCard title="Mission Parish Details" flush>
         <MissionParishGrid rows={missionParishes} canOpen={missionAccess.canRead} />
-      </Card>
+      </PrimaryCard>
     </Stack>
   )
   //#endregion

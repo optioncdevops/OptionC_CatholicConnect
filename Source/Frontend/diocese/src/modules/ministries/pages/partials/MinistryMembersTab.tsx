@@ -66,7 +66,7 @@ export function MinistryMembersTab({ kind, rows, onChange, roles, establishedOn,
   //#region Render
   return (
     <Stack gap={3}>
-      <DataTable id={`tbl${kind.label}Members`} columns={columns} data={[...rows]} getRowId={(member) => member.key} searchable={false} columnMenu={false} emptyTitle="No Members Added" />
+      <DataTable level="secondary" id={`tbl${kind.label}Members`} columns={columns} data={[...rows]} getRowId={(member) => member.key} searchable={false} columnMenu={false} emptyTitle="No Members Added" />
       <Show when={canWrite}>
         <Button id={`btnAdd${kind.label}Member`} variant="outline" startIcon={<Icon as={Plus} />} disabled={!bodyIsActive} onClick={() => { setEditing('new') }}>Add Member</Button>
         <Show when={!bodyIsActive}>

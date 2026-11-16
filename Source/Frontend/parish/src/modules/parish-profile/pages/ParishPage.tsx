@@ -2,7 +2,7 @@ import { House, Pencil } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Badge, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Badge, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -47,7 +47,7 @@ export default function ParishPage() {
           </Show>
         }
       />
-      <Card title="Parish Information">
+      <PrimaryCard title="Parish Information">
         <Stack gap={5}>
           <Row gap={4} wrap>
             <Avatar name={parish.name} src={logoUrl} size="lg" />
@@ -65,8 +65,8 @@ export default function ParishPage() {
             <Fact id="txtParishEstablishmentDate" label="Establishment Date" value={formatDate(parish.establishedOn)} />
           </Grid>
         </Stack>
-      </Card>
-      <Card title="Contact Details">
+      </PrimaryCard>
+      <PrimaryCard title="Contact Details">
         <Grid cols={3}>
           <Fact id="txtParishAddress" label="Address" value={parishAddressLine(parish)} />
           <Fact id="txtParishLandmark" label="Landmark" value={parish.landmark} />
@@ -75,9 +75,9 @@ export default function ParishPage() {
           <Fact id="txtParishEmail" label="Email" value={parish.email} />
           <Fact id="txtParishWebsite" label="Website" value={parish.website} />
         </Grid>
-      </Card>
+      </PrimaryCard>
       <Grid cols={2}>
-        <Card title="Pastor And Clergy">
+        <PrimaryCard title="Pastor And Clergy">
           <Show when={clergy.length === 0}>
             <Text id="txtNoClergy" tone="muted">No Pastor Or Clergy Assigned.</Text>
           </Show>
@@ -90,8 +90,8 @@ export default function ParishPage() {
               </Row>
             ))}
           </Stack>
-        </Card>
-        <Card
+        </PrimaryCard>
+        <PrimaryCard
           title="Mission Parishes"
           description={`${String(parish.missionParishCount)} mission ${parish.missionParishCount === 1 ? 'parish' : 'parishes'}`}
           actions={
@@ -111,16 +111,16 @@ export default function ParishPage() {
               </Row>
             ))}
           </Stack>
-        </Card>
+        </PrimaryCard>
       </Grid>
       <Show when={parish.history || parish.notes}>
         <Grid cols={2}>
-          <Card title="History">
+          <PrimaryCard title="History">
             <Text id="txtParishHistory">{parish.history ?? '-'}</Text>
-          </Card>
-          <Card title="Notes">
+          </PrimaryCard>
+          <PrimaryCard title="Notes">
             <Text id="txtParishNotes">{parish.notes ?? '-'}</Text>
-          </Card>
+          </PrimaryCard>
         </Grid>
       </Show>
     </Stack>

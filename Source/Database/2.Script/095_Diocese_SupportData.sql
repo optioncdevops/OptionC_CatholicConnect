@@ -19,7 +19,7 @@
 --   3 = delete (Three)                   one row: Result 1 done, 0 not found, -2 a global role, -4 in use by a live account, -6 read only node
 --   4 = get by id (Four)                 the row: Id, Name, EducationLevelId, EducationLevelName, IsSystem, InUse (no row when not found)
 --   5 = get list (Five)                  one page (sort by name, or educationLevel for the Program node; prefix search on the name; unique tie-breaker Id) then the total count
--- Depends on: 004_dbo_Role.sql, 081_dbo_ReligiousLookups.sql, 088_dbo_ManagementRole.sql, 094_Diocese_UserRight.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 004_dbo_Role.sql, 071_dbo_ReligiousLookups.sql, 073_dbo_ManagementRole.sql, 094_Diocese_UserRight.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes: UX_Role_DioceseId_Name (new here: the diocese's roles in name order, the duplicate check), IX_Role_Name (the global roles in name order), IX_UserDetails_PrimaryRoleId and
 -- IX_UserRole_RoleId (the in-use test), IX_ModuleRight_RoleId (the rights removed with a role), PK_Designation / PK_EducationLevel / PK_EducationProgram / PK_ManagementRole and
 -- IX_EducationProgram_EducationLevelId (the small global lookups, a few dozen rows).

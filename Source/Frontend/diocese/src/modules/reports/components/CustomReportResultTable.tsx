@@ -43,7 +43,7 @@ export function CustomReportResultTable({ id, result, loading, error, state, onS
         <Skeleton height="lg" />
       </Show>
       <Show when={result !== undefined}>
-        <DataTable
+        <DataTable level="secondary"
           id={id}
           columns={columns}
           data={result?.rows ?? []}

@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { DateRangeField, Switch } from '@app/components/form'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useAnnouncementList, useDeleteAnnouncement } from '../hooks/useAnnouncements'
@@ -97,13 +97,15 @@ export default function AnnouncementListPage() {
         ) : undefined}
       />
       <Show when={access.canWrite}>
-        <Row gap={4} align="end" wrap>
-          <Switch id="chkPreviousAnnouncements" label="Previous Announcements" checked={showPrevious} onChange={handleTogglePrevious} />
-          <Show when={showPrevious}>
-            <DateRangeField id="dtpPreviousAnnouncements" value={range} onChange={setRange} />
-            <Button id="btnFilterAnnouncements" variant="outline" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
-          </Show>
-        </Row>
+        <PrimaryCard>
+          <Row gap={4} align="end" wrap>
+            <Switch id="chkPreviousAnnouncements" label="Previous Announcements" checked={showPrevious} onChange={handleTogglePrevious} />
+            <Show when={showPrevious}>
+              <DateRangeField id="dtpPreviousAnnouncements" value={range} onChange={setRange} />
+              <Button id="btnFilterAnnouncements" variant="outline" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
+            </Show>
+          </Row>
+        </PrimaryCard>
       </Show>
       <Show when={error}>
         <Alert tone="danger" title={ANNOUNCEMENT_TITLE}>{errorMessage(error)}</Alert>

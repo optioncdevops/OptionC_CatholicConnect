@@ -4,7 +4,7 @@ import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Card, Icon, ImagePreview } from '@app/components/ui'
+import { Button, PrimaryCard, Icon, ImagePreview } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { LOGO_FILE_LIMITS } from '../../validators/GeneralSetting.validator'
 
@@ -52,7 +52,7 @@ export function DioceseImageCard({ title, idStem, image, loading, canWrite, uplo
 
   //#region Render
   return (
-    <Card title={title}>
+    <PrimaryCard title={title}>
       <Stack gap={4}>
         <ImagePreview id={`img${idStem}`} src={url} alt={title} loading={loading} aspect="photo" />
         <Show when={canWrite}>
@@ -70,7 +70,7 @@ export function DioceseImageCard({ title, idStem, image, loading, canWrite, uplo
           </Show>
         </Show>
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }
