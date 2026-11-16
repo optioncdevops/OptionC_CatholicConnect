@@ -1,4 +1,4 @@
-﻿# Smoke test of EVERY page of the Event staff app (Source/Frontend/event) and of the participant portal (Source/Frontend/event-portal): it makes the load calls
+# Smoke test of EVERY page of the Event staff app (Source/Frontend/event) and of the participant portal (Source/Frontend/event-acutis): it makes the load calls
 # (list / get / options) each page makes, with the real client query shape, against the Event API running on the legacy database optionccom_ed, directly
 # (https://localhost:5085) and through the gateway (http://localhost:5080/event), and writes one JSON line per call to -ResultFile.
 # A staff or participant load call is OK when it answers 200 (a body) or 204 (no record); 401, 403, 404, 500 or a transport error is a FAILURE to analyse.

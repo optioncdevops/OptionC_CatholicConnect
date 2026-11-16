@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "parish-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "Source/Frontend/parish", "run", "dev", "--", "--no-open"],
+      "port": 5184
+    }
+  ]
+}

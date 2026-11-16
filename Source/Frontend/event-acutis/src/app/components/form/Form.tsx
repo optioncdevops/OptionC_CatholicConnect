@@ -1,7 +1,5 @@
 import type { FormEventHandler, ReactNode } from 'react'
 import { Alert } from '@app/components/ui/Alert'
-import { CARD_SPACING, CARD_SURFACE, type CardLevel } from '@app/components/ui/Card'
-import { cn } from '@app/utilities/cn'
 
 export interface FormProps {
   /** Id of the form (`formUser`). */
@@ -24,13 +22,10 @@ export function Form({ id, onSubmit, error, errorTitle, children }: FormProps) {
   )
 }
 
-/**
- * A titled group of fields inside a form, drawn as a card of its own level (`primary` on the page, `secondary` inside a primary card, `tertiary` inside
- * a secondary one). `id` is the section id (`sectionAddress`).
- */
-export function FormSection({ id, title, description, level = 'primary', children }: { id?: string; title: string; description?: string; level?: CardLevel; children: ReactNode }) {
+/** A titled group of fields inside a form. `id` is the section id (`sectionAddress`). */
+export function FormSection({ id, title, description, children }: { id?: string; title: string; description?: string; children: ReactNode }) {
   return (
-    <fieldset id={id} className={cn('flex min-w-0 flex-col gap-4', CARD_SURFACE[level], CARD_SPACING[level].body)}>
+    <fieldset id={id} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
       <legend className="px-1 text-sm font-semibold text-fg">{title}</legend>
       {description && <p className="-mt-2 text-sm text-fg-muted">{description}</p>}
       {children}

@@ -12,9 +12,6 @@ export const toPositiveInt = (text: string | null | undefined): number | undefin
 /** The text of an id for a select or an input (`12` becomes `'12'`); `''` when there is none (`null`, `undefined`, zero, negative or not a number). */
 export const idToText = (value: number | null | undefined): string => (typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? String(value) : '')
 
-/** The text of any whole number for a select whose values may be negative codes (`-1` becomes `'-1'`, `7` becomes `'7'`); `''` when there is none (`null`, `undefined` or not a whole number). */
-export const intToText = (value: number | null | undefined): string => (typeof value === 'number' && Number.isSafeInteger(value) ? String(value) : '')
-
 /** The text without the spaces around it, or `undefined` when nothing is left (`null`, `undefined`, `''`, `'   '`). */
 export const emptyToUndefined = (text: string | null | undefined): string | undefined => {
   const trimmed = text?.trim() ?? ''
@@ -33,18 +30,6 @@ export const toNumberOrUndefined = (text: string | null | undefined): number | u
 export const joinFilled = (parts: readonly (string | null | undefined)[], separator = ', '): string => {
   const filled = parts.map((part) => part?.trim() ?? '').filter((part) => part !== '')
   return filled.length > 0 ? filled.join(separator) : '-'
-}
-
-/**
- * The text cut to at most `maxLength` characters for a preview (a grid cell): white space collapsed, cut at the last space before the limit when there is
- * one, with `…` added when anything was cut; `''` for `null`, `undefined` or blank text.
- */
-export const shortenText = (text: string | null | undefined, maxLength: number): string => {
-  const flat = (text ?? '').replace(/\s+/g, ' ').trim()
-  if (flat.length <= maxLength) return flat
-  const cut = flat.slice(0, maxLength)
-  const space = flat.charAt(maxLength) === ' ' ? maxLength : cut.lastIndexOf(' ')
-  return `${(space > 0 ? cut.slice(0, space) : cut).trimEnd()}…`
 }
 
 /** A label or a value turned into the PascalCase part of a control id (`'Mission Parish'` becomes `'MissionParish'`, `'a.pdf'` becomes `'APdf'`); `''` when nothing is left. */
