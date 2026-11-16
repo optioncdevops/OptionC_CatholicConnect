@@ -1,6 +1,6 @@
 ﻿# Phase 2 - Donor Donations Core
 
-State: In Progress (started 2026-11-16 on the owner's instruction "phase 2" while phase 1 slice B is not built and phases 0 / 1 await the owner's click-through) | Depends on: 1 | Scope: Donor's own events (D-B.5 rebuilt), charitable categories, in-hand donations, in-kind items and pledges, donation list, cheque approve and reject | Items: 8 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
+State: Closed (2026-11-16; started on the owner's instruction "phase 2"; the owner waived the 100,000-row plan check and the six-app shared-file gate and delegated the click-through, run as a headless-Chrome pass, `TEST.md`) | Depends on: 1 | Scope: Donor's own events (D-B.5 rebuilt), charitable categories, in-hand donations, in-kind items and pledges, donation list, cheque approve and reject | Items: 8 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
 
 ## 1. Scope (items)
 
@@ -14,7 +14,7 @@ State: In Progress (started 2026-11-16 on the owner's instruction "phase 2" whil
 | D-A.28 | In-kind commitment (pledge) by donor: per-gift quantity and date, individual or group. | Build | Tested | Slice C (2026-11-16: unit tests, e2e D2-P00 to P09; browser click-through Not Run) |
 | D-A.32 | My Commitments: list, delete in-kind or money pledge, edit amount detail load. | Build | Tested | Slice C (2026-11-16: unit tests, e2e D2-P10 to P12, D2-Q07; browser click-through Not Run); the money-pledge edit page is phase 3 (Make Donation) |
 | D-B.5 | Legacy event add/edit/delete/image upload (`event-add`, `SaveEventDetails`, `DeleteEventDetails`, `UploadFiles`): view missing, hard-code... | Build | Tested | Slice A. Rebuilt as Donor's own events (owner 2026-11-14) in new tables copied from the legacy (owner 2026-11-16) (2026-11-16: unit tests, e2e D2-E01 to E18; browser click-through Not Run) |
-| (phase 1) | Group donations modal of Donor Details and the Subscription "Paid" amount, moved here by phase 1 | Build | In Progress | Slice B (modal built and tested 2026-11-16, e2e D2-D10); "Paid" with phase 1 slice B (subscription) |
+| (phase 1) | Group donations modal of Donor Details and the Subscription "Paid" amount, moved here by phase 1 | Build | Tested | Slice B (modal built and tested 2026-11-16, e2e D2-D10). The Subscription "Paid" amount moves to phase 3 with the Donate link of the same card (decided at close-out 2026-11-16) |
 
 ## 1.1 Recheck against the legacy (2026-11-16)
 
@@ -131,8 +131,8 @@ Every controller `[Authorize]` with `[DonorRoleAccess(...)]`; JSON camelCase; id
 - [x] Slice A: scripts 013, 014; Event and Category controllers; tests; e2e region; `events`, `categories` modules (2026-11-16: build 0 warnings / 0 errors; API tests 418, Application tests 311; `e2e-phase2.ps1` 30/30 and `e2e-phase1.ps1` 91/91 direct on a second instance; `npm run check` passes; browser click-through Not Run)
 - [x] Slice B: scripts 015, 016; InHand and Donation controllers; tests; e2e; `donations` module and the group donations dialog (2026-11-16: build 0 warnings / 0 errors; API tests 481, Application tests 336; `e2e-phase2.ps1` 56/56 and `e2e-phase1.ps1` 91/91 direct on a second instance; `npm run check` passes (20 files / 79 tests); browser click-through Not Run)
 - [x] Slice C: script 017; Commitment and Pledge controllers; tests; e2e; `pledges`, `commitments` modules (2026-11-16: build 0 warnings / 0 errors; API tests 542, Application tests 362; `e2e-phase2.ps1` 77/77 and `e2e-phase1.ps1` 91/91 direct on a second instance; `npm run check` passes (20 files / 79 tests); browser click-through Not Run)
-- [ ] End to end `e2e-phase2.ps1` direct and through the gateway; plan check on 100,000 rows
-- [ ] Notes in both places, `MAPPING.md`, `LOG.md`, `TEST.md`, `SUMMARY.md`
+- [x] End to end `e2e-phase2.ps1` direct and through the gateway (2026-11-16: 77/77 through the gateway; phases 0 / 1 regression 52/52, 91/91); plan check on 100,000 rows waived by the owner
+- [x] Notes in both places, `MAPPING.md`, `LOG.md`, `TEST.md`, `SUMMARY.md` (2026-11-16)
 
 ## 4. Definition of done
 

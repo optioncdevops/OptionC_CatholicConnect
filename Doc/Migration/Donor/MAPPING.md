@@ -25,17 +25,17 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-A.19 | Add Donor and donor profile (39 fields, physical/mailing address, photo, phone masks) incl. new-donor password mail. | 1 | Build | Tested |  |
 | D-A.20 | Import Donors wizard: 19-column .xlsx template, header validation, preview/edit/validate, 300-row batches, duplicate-email check, OptionC... | 1 | Build | Tested |  |
 | D-A.21 | Top Donor List. | 6 | Build | Analyzed |  |
-| D-A.22 | Donation List (online, gift, cheque, history), filters by event status/donor type/group/event/date, cheque approve/reject with reason. | 2 | Build | Analyzed |  |
-| D-A.23 | In-hand donation entry (cash, gift, cheque; existing or new donor; event or charitable-organisation category; in-kind items with estimate... | 2 | Build | Analyzed |  |
-| D-A.24 | Pledges admin: commitments list, pledge status per gift, confirmation of received quantity and estimate (`GetCommittmentsForConfirmation`... | 2 | Build | Analyzed |  |
-| D-A.25 | Charitable organisation donation categories (list incl. deleted, add, edit, delete, duplicate-name rule). | 2 | Build | Analyzed |  |
-| D-A.26 | Single donor donations view. | 2 | Build | Analyzed |  |
+| D-A.22 | Donation List (online, gift, cheque, history), filters by event status/donor type/group/event/date, cheque approve/reject with reason. | 2 | Build | Tested |  |
+| D-A.23 | In-hand donation entry (cash, gift, cheque; existing or new donor; event or charitable-organisation category; in-kind items with estimate... | 2 | Build | Tested |  |
+| D-A.24 | Pledges admin: commitments list, pledge status per gift, confirmation of received quantity and estimate (`GetCommittmentsForConfirmation`... | 2 | Build | Tested |  |
+| D-A.25 | Charitable organisation donation categories (list incl. deleted, add, edit, delete, duplicate-name rule). | 2 | Build | Tested |  |
+| D-A.26 | Single donor donations view. | 2 | Build | Tested |  |
 | D-A.27 | Make Donation: online money donation with 5 frequencies (immediate, scheduled, weekly with days, monthly with day, annual), authorised-un... | 3 | Build | Analyzed |  |
-| D-A.28 | In-kind commitment (pledge) by donor: per-gift quantity and date, individual or group. | 2 | Build | Analyzed |  |
+| D-A.28 | In-kind commitment (pledge) by donor: per-gift quantity and date, individual or group. | 2 | Build | Tested |  |
 | D-A.29 | MattMoney integration: access-token redirect, return handler, auto-payment per wishlist item, failed-transaction recording, ACH status ca... | 3 | Deferred | Deferred | MattMoney gateway: interface built, provider integration deferred |
 | D-A.30 | Wishlist (add, remove, edit amount, pay selected, payment summary) and Add-to-Cart mock. | 3 | Build | Analyzed |  |
 | D-A.31 | My Giving: donations, active/inactive recurring, in-hand, filters (online yes/no, type cash/gift/check/CC/eCheck, status processing/funde... | 3 | Build | Analyzed |  |
-| D-A.32 | My Commitments: list, delete in-kind or money pledge, edit amount detail load. | 2 | Build | Analyzed |  |
+| D-A.32 | My Commitments: list, delete in-kind or money pledge, edit amount detail load. | 2 | Build | Tested |  |
 | D-A.33 | Failed donations (online and cheque) with print/Excel/Word client export. | 6 | Build | Analyzed |  |
 | D-A.34 | Subscription (organisation and group subscribe/unsubscribe, history, inverted flag semantics). | 1 | Build | Tested |  |
 | D-A.35 | Donor Rights (DMS access rights list and save) and donor permission promote/demote. | 1 | Build | Tested |  |
@@ -56,7 +56,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-B.2 | Upcoming events screen (`upcoming-events`): 5-column grid, API `get-upcoming-event-details` -> `Donor.GetUpComingEventDetails`; double-ca... | 4 | Build | Analyzed |  |
 | D-B.3 | Event settings (`eventsetting`): per-event Show raised amount and Event or Default survey switches, API `GetAllevents` + `SaveEventFundst... | 4 | Build | Analyzed |  |
 | D-B.4 | Event share/invite page (`event-share`): unfinished prototype, Invite not wired. | 4 | Build | Analyzed |  |
-| D-B.5 | Legacy event add/edit/delete/image upload (`event-add`, `SaveEventDetails`, `DeleteEventDetails`, `UploadFiles`): view missing, hard-code... | 2 | Build | Analyzed | Rebuilt as Donor's own events (owner 2026-11-14) |
+| D-B.5 | Legacy event add/edit/delete/image upload (`event-add`, `SaveEventDetails`, `DeleteEventDetails`, `UploadFiles`): view missing, hard-code... | 2 | Build | Tested | Rebuilt as Donor's own events (owner 2026-11-14) |
 | D-B.6 | Event cards and exploring (events.js, explore-event.js): APIs `GetEventInformation`, `GetExploreEventDetails`, `AddWishList`; events are ... | 4 | Build | Analyzed |  |
 | D-B.7 | Event sharing via groups (`GetGroupsByEvent`, `SaveSharedEventsViaGroup` share one proc) and via e-mail/social (EndUser actions, other sl... | 4 | Build | Analyzed |  |
 | D-B.8 | Event donation API: `get-event-info`, `get-donation-info`, `save-donation-details` (frequencies 1 to 5, schedule rules, gateway token), `... | 3 | Build | Analyzed |  |

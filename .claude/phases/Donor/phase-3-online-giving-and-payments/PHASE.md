@@ -20,6 +20,8 @@ Planning file only. The design (tables, procedures, endpoints, pages), the optim
 | D-B.33 | File upload folders: Donor/EventImages, EcoSystem/Survey/{org}, EcoSystem/DefaultSurvey, EMSCoverImage, NonOptionCOrganizationLogo; no va... | Merged | Merged | File folders: ApplicationFilePath per service |
 | D-B.34 | Payment gateway Matt Money (MM/ACH/Fuze): MMAccessToken and MMAutoPayment REST calls, local settings procs, public callback endpoints `ap... | Deferred | Deferred | MattMoney integration |
 
+**Carried in from phase 2 (2026-11-16):** the Subscription card's "Paid" amount (legacy `Donor.GetDonorOrganizationDetails` ActionId 1: paid online organisation donations + in-hand cash + approved cheques + gift estimates of the organisation), next to the card's Donate link; and the money-pledge edit (My Commitments Edit -> Make Donation with `TransactionId`).
+
 ## 2. Design
 
 To be written when the phase starts.
