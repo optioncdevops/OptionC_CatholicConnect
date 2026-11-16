@@ -25,7 +25,7 @@ export function PriestSacramentsTab({ control }: PriestSacramentsTabProps) {
         </FormGrid>
       </FormSection>
       <FormSection level="secondary" id="sectionEucharist" title="Holy Eucharist">
-        <FormGrid>
+        <FormGrid cols={4}>
           <FormTextField id="dtpEucharistDate" control={control} name="sacrament.eucharistDate" label="Date Of Holy Eucharist" type="date" placeholder="Select date of holy eucharist" max={today} />
           <FormTextField id="txtEucharistParish" control={control} name="sacrament.eucharistParish" label="Name Of The Parish" placeholder="Enter name of the parish" maxLength={PRIEST_FIELD_LIMITS.sacramentText} />
           <FormTextField id="txtEucharistPastor" control={control} name="sacrament.eucharistPastor" label="Name Of The Pastor" placeholder="Enter name of the pastor" maxLength={PRIEST_FIELD_LIMITS.sacramentPerson} />
@@ -33,7 +33,7 @@ export function PriestSacramentsTab({ control }: PriestSacramentsTabProps) {
         </FormGrid>
       </FormSection>
       <FormSection level="secondary" id="sectionConfirmation" title="Confirmation">
-        <FormGrid>
+        <FormGrid cols={4}>
           <FormTextField id="dtpConfirmationDate" control={control} name="sacrament.confirmationDate" label="Date Of Confirmation" type="date" placeholder="Select date of confirmation" max={today} />
           <FormTextField id="txtConfirmationParish" control={control} name="sacrament.confirmationParish" label="Name Of The Parish" placeholder="Enter name of the parish" maxLength={PRIEST_FIELD_LIMITS.sacramentText} />
           <FormTextField id="txtConfirmationPastor" control={control} name="sacrament.confirmationPastor" label="Name Of The Pastor" placeholder="Enter name of the pastor" maxLength={PRIEST_FIELD_LIMITS.sacramentPerson} />
@@ -41,7 +41,7 @@ export function PriestSacramentsTab({ control }: PriestSacramentsTabProps) {
         </FormGrid>
       </FormSection>
       <FormSection level="secondary" id="sectionHolyOrders" title="Holy Orders">
-        <FormGrid>
+        <FormGrid cols={4}>
           <FormTextField id="dtpOrdinationDate" control={control} name="sacrament.ordinationDate" label="Date Of Ordination" type="date" placeholder="Select date of ordination" max={today} />
           <FormTextField id="txtOrdinationParish" control={control} name="sacrament.ordinationParish" label="Name Of The Parish" placeholder="Enter name of the parish" maxLength={PRIEST_FIELD_LIMITS.sacramentText} />
           <FormTextField id="txtOrdinationBishop" control={control} name="sacrament.ordinationBishop" label="Name Of The Bishop" placeholder="Enter name of the bishop" maxLength={PRIEST_FIELD_LIMITS.sacramentPerson} />

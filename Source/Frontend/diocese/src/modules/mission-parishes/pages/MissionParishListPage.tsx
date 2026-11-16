@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -81,6 +81,9 @@ export default function MissionParishListPage() {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
+      <FilterBar>
+        <Select id="filterParish" label="Parish" placeholder="All" clearable searchable options={toSelectOptions(options.data?.parishes ?? [])} value={mainParishId} onChange={handleFilterByParish} loading={options.isLoading} />
+      </FilterBar>
       <DataTable
         id="tblMissionParishes"
         columns={columns}
@@ -89,7 +92,6 @@ export default function MissionParishListPage() {
         loading={isLoading || isFetching}
         searchPlaceholder="Search by name or id..."
         exportFileName="mission-parish-details"
-        toolbarActions={<Select id="filterParish" label="Parish" placeholder="All" clearable searchable options={toSelectOptions(options.data?.parishes ?? [])} value={mainParishId} onChange={handleFilterByParish} loading={options.isLoading} />}
         onRowClick={access.canWrite ? (row) => { void navigate(MISSION_PARISH_PATHS.edit, { state: { id: row.id } }) } : undefined}
         emptyTitle="No Mission Parishes Found"
         emptyDescription={access.canWrite ? 'Try a different search or parish, or add the first mission parish.' : 'Try a different search or parish.'}

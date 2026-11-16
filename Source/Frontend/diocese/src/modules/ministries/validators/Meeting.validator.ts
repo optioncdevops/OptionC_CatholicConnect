@@ -27,6 +27,7 @@ export const MEETING_MESSAGES = Object.freeze({
   nameRequired: 'Meeting Name Is Required.',
   nameTooLong: 'Meeting Name Is Too Long.',
   venueTooLong: 'Venue Is Too Long.',
+  attendeesRequired: 'Attendees Is Required.',
   attendeesInvalid: 'Attendees Must Be Between 0 And 9,999.',
   startRequired: 'Start Date And Time Are Required.',
   startInFuture: 'Start Date And Time Cannot Be In The Future.',
@@ -58,7 +59,10 @@ export const meetingSchema = (establishedOn: string) =>
     .object({
       name: z.string().trim().min(1, MEETING_MESSAGES.nameRequired).max(MEETING_FIELD_LIMITS.name, MEETING_MESSAGES.nameTooLong),
       venue: optionalText(MEETING_FIELD_LIMITS.venue, MEETING_MESSAGES.venueTooLong),
-      attendees: z.number().optional().refine((value) => value !== undefined && Number.isInteger(value) && value >= 0 && value <= MEETING_FIELD_LIMITS.attendeesMax, MEETING_MESSAGES.attendeesInvalid),
+      attendees: z.number().optional().superRefine((value, ctx) => {
+        if (value === undefined) ctx.addIssue({ code: 'custom', message: MEETING_MESSAGES.attendeesRequired })
+        else if (!Number.isInteger(value) || value < 0 || value > MEETING_FIELD_LIMITS.attendeesMax) ctx.addIssue({ code: 'custom', message: MEETING_MESSAGES.attendeesInvalid })
+      }),
       startDate: z.string().min(1, MEETING_MESSAGES.startRequired).refine((value) => !isFutureIsoDate(value), MEETING_MESSAGES.startInFuture),
       startTime: z.string().min(1, MEETING_MESSAGES.startRequired),
       endDate: z.string().min(1, MEETING_MESSAGES.endRequired).refine((value) => !isFutureIsoDate(value), MEETING_MESSAGES.endInFuture),

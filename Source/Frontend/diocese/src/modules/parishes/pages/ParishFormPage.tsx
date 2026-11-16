@@ -9,7 +9,7 @@ import {
   Form, FormActions, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea,
 } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, SecondaryCard, Tabs } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -85,7 +85,7 @@ export default function ParishFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<ParishFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -124,15 +124,15 @@ export default function ParishFormPage() {
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormSpan><FormTextField id="txtAddressLine1" control={control} name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={PARISH_FIELD_LIMITS.address} /></FormSpan>
             <FormSpan><FormTextField id="txtAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={PARISH_FIELD_LIMITS.address} /></FormSpan>
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={PARISH_FIELD_LIMITS.city} />
             <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toSelectOptions(countries)} />
             <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={toStateOptions(allStates ?? [], countryId)} />
-            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" maxLength={PARISH_FIELD_LIMITS.zip} />
-            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={PARISH_FIELD_LIMITS.phone} />
-            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone" maxLength={PARISH_FIELD_LIMITS.phone} />
+            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" inputFormat="zip" />
+            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
+            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone" inputFormat="phone" />
             <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={PARISH_FIELD_LIMITS.email} />
             <FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={PARISH_FIELD_LIMITS.website} />
           </FormGrid>
@@ -160,20 +160,20 @@ export default function ParishFormPage() {
 
         <Show when={isEdit && existing.data}>
           <FormSection id="sectionMissionParishDetails" title="Mission Parish Details">
-            <Stack gap={3}>
+            <SecondaryCard
+              title="Mission Parishes"
+              actions={missionAccess.canWrite ? <Button size="sm" id="btnAddMissionParish" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(PARISH_MISSION_PATHS.add, { state: { mainParishId: id, returnTo: PARISH_PATHS.edit, returnId: id } }) }}>Add Mission Parish</Button> : undefined}
+            >
               <MissionParishGrid rows={existing.data?.missionParishes ?? []} canOpen={missionAccess.canRead} />
-              <Show when={missionAccess.canWrite}>
-                <Button id="btnAddMissionParish" variant="outline" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(PARISH_MISSION_PATHS.add, { state: { mainParishId: id, returnTo: PARISH_PATHS.edit, returnId: id } }) }}>Add Mission Parish</Button>
-              </Show>
-            </Stack>
+            </SecondaryCard>
           </FormSection>
         </Show>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelParish" variant="outline" onClick={() => { void navigate(back.path, { state: back.state }) }}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveParish" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelParish" variant="outline" onClick={() => { void navigate(back.path, { state: back.state }) }}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

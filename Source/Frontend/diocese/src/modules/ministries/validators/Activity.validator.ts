@@ -37,7 +37,9 @@ export const ACTIVITY_MESSAGES = Object.freeze({
   objectiveTooLong: 'Objective Is Too Long.',
   resultsTooLong: 'Results Achieved Is Too Long.',
   sponsorTooLong: 'Sponsored By Is Too Long.',
+  participantsRequired: 'Number Of Participants Is Required.',
   participantsInvalid: 'Participants Must Be Between 0 And 9,999.',
+  expensesRequired: 'Expenses Is Required.',
   expensesInvalid: 'Expenses Must Be Between 0 And 9,999,999.99.',
   organizersRequired: 'Headed By Is Required.',
   organizersTooMany: 'Too Many People Head This Activity.',
@@ -46,7 +48,10 @@ export const ACTIVITY_MESSAGES = Object.freeze({
 const optionalText = (max: number, message: string) => z.string().trim().max(max, message)
 
 const participants = () =>
-  z.number().optional().refine((value) => value !== undefined && Number.isInteger(value) && value >= 0 && value <= ACTIVITY_FIELD_LIMITS.participantsMax, ACTIVITY_MESSAGES.participantsInvalid)
+  z.number().optional().superRefine((value, ctx) => {
+    if (value === undefined) ctx.addIssue({ code: 'custom', message: ACTIVITY_MESSAGES.participantsRequired })
+    else if (!Number.isInteger(value) || value < 0 || value > ACTIVITY_FIELD_LIMITS.participantsMax) ctx.addIssue({ code: 'custom', message: ACTIVITY_MESSAGES.participantsInvalid })
+  })
 
 /**
  * The schema of the activity form. `establishedOn` is the owner's establishment date (`''` while it is not known, or for a program): the activity cannot start before it.
@@ -64,7 +69,10 @@ export const activitySchema = (establishedOn: string) =>
       participantsMen: participants(),
       participantsWomen: participants(),
       participantsChildren: participants(),
-      expenses: z.number().optional().refine((value) => value !== undefined && value >= 0 && value <= ACTIVITY_FIELD_LIMITS.expensesMax, ACTIVITY_MESSAGES.expensesInvalid),
+      expenses: z.number().optional().superRefine((value, ctx) => {
+        if (value === undefined) ctx.addIssue({ code: 'custom', message: ACTIVITY_MESSAGES.expensesRequired })
+        else if (value < 0 || value > ACTIVITY_FIELD_LIMITS.expensesMax) ctx.addIssue({ code: 'custom', message: ACTIVITY_MESSAGES.expensesInvalid })
+      }),
       resultsAchieved: optionalText(ACTIVITY_FIELD_LIMITS.text, ACTIVITY_MESSAGES.resultsTooLong),
       organizerIds: z.array(z.string()).min(1, ACTIVITY_MESSAGES.organizersRequired).max(ACTIVITY_FIELD_LIMITS.maxOrganizers, ACTIVITY_MESSAGES.organizersTooMany),
     })

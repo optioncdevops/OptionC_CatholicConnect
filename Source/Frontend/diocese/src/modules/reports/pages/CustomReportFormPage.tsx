@@ -94,7 +94,7 @@ function CustomReportForm({ isEdit, id }: { isEdit: boolean; id: number | undefi
   }
 
   const handleInvalid = (invalid: FieldErrors<CustomReportFormValues>) => {
-    notify.error(CUSTOM_REPORT_TITLE, collectFieldErrorMessages(invalid).join(' '))
+    notify.error(CUSTOM_REPORT_TITLE, collectFieldErrorMessages(invalid))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -148,11 +148,11 @@ function CustomReportForm({ isEdit, id }: { isEdit: boolean; id: number | undefi
           </Row>
         </FormSection>
 
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelCustomReport" variant="outline" onClick={() => { void navigate(CUSTOM_REPORT_PATHS.list) }}>Cancel</Button>
+        <FormActions variant="inline">
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveCustomReport" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelCustomReport" variant="outline" onClick={() => { void navigate(CUSTOM_REPORT_PATHS.list) }}>Cancel</Button>
         </FormActions>
       </Form>
       <Show when={preview}>

@@ -102,7 +102,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
   }
 
   const handleInvalid = (errors: FieldErrors<ReligiousPersonFormValues>) => {
-    notify.error(config.formTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(config.formTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -130,7 +130,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
             <FormSelect control={control} id="ddlMissionParish" name="missionParishId" label="Name Of Mission Parish" placeholder="Select name of mission parish" options={missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormSelect control={control} id="ddlDesignation" name="designationId" label="Designation" required placeholder="Select designation" options={options.data.designations.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormTextField control={control} id="txtConsecrators" name="consecrators" label="Consecrators" placeholder="Enter consecrators" maxLength={RELIGIOUS_FIELD_LIMITS.consecrators} />
-            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={RELIGIOUS_FIELD_LIMITS.phone} />
+            <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
             <FormTextField control={control} id="txtEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={RELIGIOUS_FIELD_LIMITS.email} autoComplete="off" />
           </FormGrid>
         </FormSection>
@@ -179,11 +179,11 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
           </Stack>
         </FormSection>
 
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelPerson" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <FormActions variant="inline">
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSavePerson" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelPerson" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
       <Show when={isEdit && existing.data}>

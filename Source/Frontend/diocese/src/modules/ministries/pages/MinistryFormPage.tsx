@@ -77,7 +77,7 @@ function MinistryForm({ kind }: { kind: MinistryKindConfig }) {
   }
 
   const handleInvalid = (errors: FieldErrors<MinistryFormValues>) => {
-    notify.error(kind.title, collectFieldErrorMessages(errors).join(' '))
+    notify.error(kind.title, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -136,10 +136,10 @@ function MinistryForm({ kind }: { kind: MinistryKindConfig }) {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id={`btnCancel${kind.label}`} variant="outline" onClick={() => { void navigate(kind.paths.list) }}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id={`btnSave${kind.label}`} type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id={`btnCancel${kind.label}`} variant="outline" onClick={() => { void navigate(kind.paths.list) }}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

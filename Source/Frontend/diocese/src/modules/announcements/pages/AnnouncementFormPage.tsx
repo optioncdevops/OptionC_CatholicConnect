@@ -56,7 +56,7 @@ export default function AnnouncementFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<AnnouncementFormValues>) => {
-    notify.error(ANNOUNCEMENT_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(ANNOUNCEMENT_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -76,7 +76,7 @@ export default function AnnouncementFormPage() {
           <Alert tone="danger" title={ANNOUNCEMENT_TITLE}>{errorMessage(options.error)}</Alert>
         </Show>
         <FormSection id="sectionAnnouncementInformation" title="Announcement Details">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormTextField id="txtAnnouncementTitle" control={control} name="title" label="Announcement Title" required autoFocus placeholder="Enter announcement title" maxLength={ANNOUNCEMENT_FIELD_LIMITS.title} />
             <FormMultiSelect id="ddlAnnouncementPostTo" control={control} name="audienceIds" label="Post To" required placeholder="Select post to" options={toAudienceOptions(options.data ?? [])} loading={options.isLoading} />
             <FormTextField id="dtpAnnouncementDateFrom" control={control} name="dateFrom" label="Date From" type="date" required placeholder="Select date from" />
@@ -88,10 +88,10 @@ export default function AnnouncementFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelAnnouncement" variant="outline" onClick={() => { void navigate(ANNOUNCEMENT_PATHS.list) }}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveAnnouncement" type="submit" variant="primary" loading={save.isPending}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelAnnouncement" variant="outline" onClick={() => { void navigate(ANNOUNCEMENT_PATHS.list) }}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

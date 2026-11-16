@@ -77,7 +77,7 @@ export default function MissionParishFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<MissionParishFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -111,15 +111,15 @@ export default function MissionParishFormPage() {
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormSpan><FormTextField id="txtAddressLine1" control={control} name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={MISSION_PARISH_FIELD_LIMITS.address} /></FormSpan>
             <FormSpan><FormTextField id="txtAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={MISSION_PARISH_FIELD_LIMITS.address} /></FormSpan>
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={MISSION_PARISH_FIELD_LIMITS.city} />
             <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toSelectOptions(countries)} />
             <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={toStateOptions(allStates ?? [], countryId)} />
-            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" maxLength={MISSION_PARISH_FIELD_LIMITS.zip} />
-            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={MISSION_PARISH_FIELD_LIMITS.phone} />
-            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone" maxLength={MISSION_PARISH_FIELD_LIMITS.phone} />
+            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" inputFormat="zip" />
+            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
+            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone" inputFormat="phone" />
             <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={MISSION_PARISH_FIELD_LIMITS.email} />
             <FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={MISSION_PARISH_FIELD_LIMITS.website} />
           </FormGrid>
@@ -134,10 +134,10 @@ export default function MissionParishFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelMissionParish" variant="outline" onClick={() => { void navigate(origin.returnPath, { state: origin.returnState }) }}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveMissionParish" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelMissionParish" variant="outline" onClick={() => { void navigate(origin.returnPath, { state: origin.returnState }) }}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

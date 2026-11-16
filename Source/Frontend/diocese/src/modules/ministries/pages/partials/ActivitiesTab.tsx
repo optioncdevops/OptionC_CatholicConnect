@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { formatAmount } from '@app/utilities/format'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteActivity, useActivityList } from '../../hooks/useActivities'
@@ -82,20 +82,21 @@ export function ActivitiesTab({ owner, ownerId, pageTitle, canWrite, ownerIsActi
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <DataTable level="secondary"
-        id={`tbl${owner.label}Activities`}
-        columns={columns}
-        data={data?.items ?? []}
-        getRowId={(activity) => String(activity.id)}
-        loading={isLoading || isFetching}
-        searchPlaceholder="Search by title..."
-        columnMenu={false}
-        emptyTitle="No Activities Found"
-        emptyDescription={canWrite ? 'Try a different search, or add the first activity.' : 'Try a different search.'}
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
+      <SecondaryCard title="Activities" actions={canWrite ? <Button size="sm" id={`btnAdd${owner.label}Activity`} startIcon={<Icon as={Plus} />} disabled={!ownerIsActive} onClick={() => { void navigate(ACTIVITY_PATHS.add, { state: { owner: owner.key, ownerId } }) }}>Add Activity</Button> : undefined}>
+        <DataTable level="tertiary"
+          id={`tbl${owner.label}Activities`}
+          columns={columns}
+          data={data?.items ?? []}
+          getRowId={(activity) => String(activity.id)}
+          loading={isLoading || isFetching}
+          searchPlaceholder="Search by title..."
+          columnMenu={false}
+          emptyTitle="No Activities Found"
+          emptyDescription={canWrite ? 'Try a different search, or add the first activity.' : 'Try a different search.'}
+          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        />
+      </SecondaryCard>
       <Show when={canWrite}>
-        <Button id={`btnAdd${owner.label}Activity`} variant="outline" startIcon={<Icon as={Plus} />} disabled={!ownerIsActive} onClick={() => { void navigate(ACTIVITY_PATHS.add, { state: { owner: owner.key, ownerId } }) }}>Add Activity</Button>
         <Show when={!ownerIsActive}>
           <Text id={`txt${owner.label}ActivityInactiveHint`} tone="muted">An inactive {owner.noun} cannot get new activities. Set the status to Active first.</Text>
         </Show>

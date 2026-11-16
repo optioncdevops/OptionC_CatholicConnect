@@ -25,7 +25,7 @@ export function MissionParishGrid({ rows, canOpen }: { rows: MissionParishLink[]
 
   //#region Render
   return (
-    <DataTable level="secondary"
+    <DataTable level="tertiary"
       id="tblMissionParishLinks"
       columns={columns}
       data={rows}

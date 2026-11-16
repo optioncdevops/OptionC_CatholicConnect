@@ -120,7 +120,7 @@ export default function StaffImportPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<StaffImportPasswordValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -182,8 +182,7 @@ export default function StaffImportPage() {
           </Show>
         </Stack>
       </PrimaryCard>
-      <Row justify="between" wrap>
-        <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(STAFF_PATHS.list) }}>Cancel</Button>
+      <Row justify="center" wrap>
         <Row>
           <Show when={step > STEP_DOWNLOAD}>
             <Button id="btnBackImport" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={commit.isPending} onClick={handleBack}>Back</Button>
@@ -195,6 +194,7 @@ export default function StaffImportPage() {
             <Button id="btnSaveImport" variant="primary" startIcon={<Icon as={Save} />} loading={commit.isPending} onClick={() => { void submit() }}>Save</Button>
           </Show>
         </Row>
+        <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(STAFF_PATHS.list) }}>Cancel</Button>
       </Row>
     </Stack>
   )

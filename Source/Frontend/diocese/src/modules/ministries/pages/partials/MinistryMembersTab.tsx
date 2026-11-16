@@ -3,7 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, Icon } from '@app/components/ui'
+import { Badge, Button, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { MinistryMemberDialogValues, MinistryMemberRow, MinistryRoleOption } from '../../types/Ministry.types'
 import { memberStatusLabel, nextMemberKey, type MinistryKindConfig } from '../../utils/ministryUtils'
@@ -66,9 +66,10 @@ export function MinistryMembersTab({ kind, rows, onChange, roles, establishedOn,
   //#region Render
   return (
     <Stack gap={3}>
-      <DataTable level="secondary" id={`tbl${kind.label}Members`} columns={columns} data={[...rows]} getRowId={(member) => member.key} searchable={false} columnMenu={false} emptyTitle="No Members Added" />
+      <SecondaryCard title="Members" actions={canWrite ? <Button size="sm" id={`btnAdd${kind.label}Member`} startIcon={<Icon as={Plus} />} disabled={!bodyIsActive} onClick={() => { setEditing('new') }}>Add Member</Button> : undefined}>
+        <DataTable level="tertiary" id={`tbl${kind.label}Members`} columns={columns} data={[...rows]} getRowId={(member) => member.key} searchable={false} columnMenu={false} emptyTitle="No Members Added" />
+      </SecondaryCard>
       <Show when={canWrite}>
-        <Button id={`btnAdd${kind.label}Member`} variant="outline" startIcon={<Icon as={Plus} />} disabled={!bodyIsActive} onClick={() => { setEditing('new') }}>Add Member</Button>
         <Show when={!bodyIsActive}>
           <Text id={`txt${kind.label}MemberInactiveHint`} tone="muted">An inactive {kind.noun} cannot get new members. Set the status to Active first.</Text>
         </Show>
