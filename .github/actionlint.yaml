@@ -1,0 +1,4 @@
+self-hosted-runner:
+  # label of the dedicated production IIS runner (Doc/Deployment/SETUP.md)
+  labels:
+    - optionc-production

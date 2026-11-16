@@ -106,7 +106,7 @@ Every interactive shared control takes an optional `id` and forwards it to the r
 
 ## Release (rule F-26)
 
-`public/web.config` (IIS, copied into `dist`): `Cache-Control: no-cache` for everything by default (so `index.html` and the fallback always revalidate), `public, max-age=31536000, immutable` under `/assets` (Vite hashes the names; `vite.config.ts` sets no output file names, keep `[hash]` if one is ever set), and a rewrite of every request that is not a file, a folder or under `/assets` to `/index.html`. No secret and no `/api` rule: the gateway serves the API. Another host needs the same three rules in its own syntax.
+`public/web.config` (IIS, copied into `dist`): `Cache-Control: no-cache` for everything by default (so `index.html` and the fallback always revalidate), `public, max-age=31536000, immutable` under `/assets` (Vite hashes the names; `vite.config.ts` sets no output file names, keep `[hash]` if one is ever set), and a rewrite of every request that is not a file, a folder or under `/assets` to `/index.html`. No secret and no `/api` rule: the gateway serves the API. Another host needs the same three rules in its own syntax. Production releases are built by CI (`.github/workflows/ci.yml`: `npm run check`, then `npm run build:live` with the gateway URL from the repository variable `PROD_VITE_API_BASE_URL`) and deployed to IIS by the pipeline in `deployment/`, documented in `Doc/Deployment/`.
 
 ## Loaders and server-side lists (rules F-13, F-14)
 

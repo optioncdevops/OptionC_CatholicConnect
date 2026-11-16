@@ -1,0 +1,855 @@
+{
+  "$comment": "Component map of the OptionC Catholic Connect deployment. Repository facts (paths, projects, dependencies, gateway prefixes, Live upstream ports) were read from the code on 2026-11-16. IIS values (site, application, pool, bindings, deployment directory, public URLs) are null until confirmed from Export-IISInventory.ps1 on the production server; a component deploys only when confirmed is true and every IIS value is set. See Doc/Deployment/CONFIGURATION.md.",
+  "schemaVersion": 1,
+  "application": "OptionC Catholic Connect",
+  "repository": {
+    "backendSolution": "Source/Backend/CatholicConnect.slnx",
+    "backendSourceRoot": "Source/Backend/src",
+    "backendTestsRoot": "Source/Backend/tests",
+    "frontendRoot": "Source/Frontend",
+    "databaseRoot": "Source/Database",
+    "dotnetVersion": "10.0.x"
+  },
+  "changeRules": {
+    "backendGlobalPaths": [
+      "Source/Backend/Directory.Build.props",
+      "Source/Backend/.editorconfig",
+      "Source/Backend/CatholicConnect.slnx",
+      "Source/Backend/global.json",
+      "Source/Backend/NuGet.config",
+      "Source/Backend/nuget.config",
+      "Source/Backend/Directory.Packages.props"
+    ],
+    "backendTestOnlyPaths": [
+      "Source/Backend/tests/"
+    ],
+    "databasePaths": [
+      "Source/Database/"
+    ],
+    "toolingPaths": [
+      ".github/",
+      "deployment/"
+    ],
+    "ignoredPaths": [
+      "Doc/",
+      ".claude/",
+      "CLAUDE.md",
+      "README.md",
+      ".gitignore",
+      "Source/Frontend/README.md"
+    ]
+  },
+  "deploymentOrder": [
+    "backend-api",
+    "gateway",
+    "frontend"
+  ],
+  "components": [
+    {
+      "name": "gateway",
+      "type": "gateway",
+      "confirmed": false,
+      "description": "YARP API gateway (routes /{prefix}/** to the services listed in Gateway:Services)",
+      "source": {
+        "projectPath": "Source/Backend/src/Gateway/CatholicConnect.Gateway/CatholicConnect.Gateway.csproj"
+      },
+      "build": {
+        "command": "dotnet build Source/Backend/CatholicConnect.slnx -c Release",
+        "publishCommand": "dotnet publish Source/Backend/src/Gateway/CatholicConnect.Gateway/CatholicConnect.Gateway.csproj -c Release --no-build -o <staging>/gateway"
+      },
+      "artifact": {
+        "name": "gateway",
+        "requiredFiles": [
+          "CatholicConnect.Gateway.dll",
+          "CatholicConnect.Gateway.deps.json",
+          "CatholicConnect.Gateway.runtimeconfig.json"
+        ]
+      },
+      "dependencies": [
+        "CatholicConnect.Core",
+        "CatholicConnect.Unified"
+      ],
+      "consumers": [
+        "frontend-parish-acutis",
+        "frontend-event-acutis",
+        "frontend-diocese",
+        "frontend-parish",
+        "frontend-event",
+        "frontend-donor"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": true,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config",
+          "appsettings.json",
+          "appsettings.*.json"
+        ],
+        "requiredPreservedFiles": [
+          "web.config",
+          "appsettings.json"
+        ],
+        "sharedDirectories": [
+          "serilogs"
+        ]
+      },
+      "health": {
+        "url": null,
+        "expectStatus": 200,
+        "expectJson": false,
+        "gatewayPath": null,
+        "source": "GET / returns the gateway start page (Program.cs MapGet(\"/\")). The production gateway URL is not in the repository: set environment.json gateway.baseUrl and this url after the IIS inventory."
+      },
+      "logs": {
+        "serilogPattern": "serilogs/Gateway_*.log"
+      }
+    },
+    {
+      "name": "api-parish-acutis",
+      "type": "backend-api",
+      "confirmed": false,
+      "description": "ParishAcutis API (gateway prefix /parish-acutis)",
+      "source": {
+        "projectPath": "Source/Backend/src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API/CatholicConnect.ParishAcutis.API.csproj"
+      },
+      "build": {
+        "command": "dotnet build Source/Backend/CatholicConnect.slnx -c Release",
+        "publishCommand": "dotnet publish Source/Backend/src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API/CatholicConnect.ParishAcutis.API.csproj -c Release --no-build -o <staging>/api-parish-acutis"
+      },
+      "artifact": {
+        "name": "api-parish-acutis",
+        "requiredFiles": [
+          "CatholicConnect.ParishAcutis.API.dll",
+          "CatholicConnect.ParishAcutis.API.deps.json",
+          "CatholicConnect.ParishAcutis.API.runtimeconfig.json"
+        ]
+      },
+      "dependencies": [
+        "CatholicConnect.Core",
+        "CatholicConnect.ParishAcutis.Application",
+        "CatholicConnect.ParishAcutis.Infrastructure",
+        "CatholicConnect.Persistence",
+        "CatholicConnect.Unified"
+      ],
+      "consumers": [
+        "frontend-parish-acutis"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": true,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config",
+          "appsettings.json",
+          "appsettings.*.json"
+        ],
+        "requiredPreservedFiles": [
+          "web.config",
+          "appsettings.json"
+        ],
+        "sharedDirectories": [
+          "serilogs"
+        ]
+      },
+      "health": {
+        "url": "http://localhost:5081/swagger/docs.json",
+        "expectStatus": 200,
+        "expectJson": true,
+        "gatewayPath": "/parish-acutis/swagger/docs.json",
+        "source": "Port 5081 from Gateway appsettings.Live.json (Gateway:Services:parish-acutis:UpstreamOrigin); /swagger/docs.json is served anonymously by UseCommonAppSetup (Constant.DocListPath). Confirm against the IIS binding with Test-IISConfiguration.ps1."
+      },
+      "logs": {
+        "serilogPattern": "serilogs/ParishAcutis_*.log"
+      }
+    },
+    {
+      "name": "api-event-acutis",
+      "type": "backend-api",
+      "confirmed": false,
+      "description": "EventAcutis API (gateway prefix /event-acutis)",
+      "source": {
+        "projectPath": "Source/Backend/src/Services/EventAcutis/CatholicConnect.EventAcutis.API/CatholicConnect.EventAcutis.API.csproj"
+      },
+      "build": {
+        "command": "dotnet build Source/Backend/CatholicConnect.slnx -c Release",
+        "publishCommand": "dotnet publish Source/Backend/src/Services/EventAcutis/CatholicConnect.EventAcutis.API/CatholicConnect.EventAcutis.API.csproj -c Release --no-build -o <staging>/api-event-acutis"
+      },
+      "artifact": {
+        "name": "api-event-acutis",
+        "requiredFiles": [
+          "CatholicConnect.EventAcutis.API.dll",
+          "CatholicConnect.EventAcutis.API.deps.json",
+          "CatholicConnect.EventAcutis.API.runtimeconfig.json"
+        ]
+      },
+      "dependencies": [
+        "CatholicConnect.Core",
+        "CatholicConnect.EventAcutis.Application",
+        "CatholicConnect.EventAcutis.Infrastructure",
+        "CatholicConnect.Persistence",
+        "CatholicConnect.Unified"
+      ],
+      "consumers": [
+        "frontend-event-acutis"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": true,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config",
+          "appsettings.json",
+          "appsettings.*.json"
+        ],
+        "requiredPreservedFiles": [
+          "web.config",
+          "appsettings.json"
+        ],
+        "sharedDirectories": [
+          "serilogs"
+        ]
+      },
+      "health": {
+        "url": "http://localhost:5082/swagger/docs.json",
+        "expectStatus": 200,
+        "expectJson": true,
+        "gatewayPath": "/event-acutis/swagger/docs.json",
+        "source": "Port 5082 from Gateway appsettings.Live.json (Gateway:Services:event-acutis:UpstreamOrigin); /swagger/docs.json is served anonymously by UseCommonAppSetup (Constant.DocListPath). Confirm against the IIS binding with Test-IISConfiguration.ps1."
+      },
+      "logs": {
+        "serilogPattern": "serilogs/EventAcutis_*.log"
+      }
+    },
+    {
+      "name": "api-diocese",
+      "type": "backend-api",
+      "confirmed": false,
+      "description": "Diocese API (gateway prefix /diocese)",
+      "source": {
+        "projectPath": "Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API/CatholicConnect.Diocese.API.csproj"
+      },
+      "build": {
+        "command": "dotnet build Source/Backend/CatholicConnect.slnx -c Release",
+        "publishCommand": "dotnet publish Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API/CatholicConnect.Diocese.API.csproj -c Release --no-build -o <staging>/api-diocese"
+      },
+      "artifact": {
+        "name": "api-diocese",
+        "requiredFiles": [
+          "CatholicConnect.Diocese.API.dll",
+          "CatholicConnect.Diocese.API.deps.json",
+          "CatholicConnect.Diocese.API.runtimeconfig.json"
+        ]
+      },
+      "dependencies": [
+        "CatholicConnect.Core",
+        "CatholicConnect.DPCommon.Application",
+        "CatholicConnect.DPCommon.Infrastructure",
+        "CatholicConnect.Diocese.Application",
+        "CatholicConnect.Diocese.Infrastructure",
+        "CatholicConnect.Persistence",
+        "CatholicConnect.Unified"
+      ],
+      "consumers": [
+        "frontend-diocese"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": true,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config",
+          "appsettings.json",
+          "appsettings.*.json"
+        ],
+        "requiredPreservedFiles": [
+          "web.config",
+          "appsettings.json"
+        ],
+        "sharedDirectories": [
+          "serilogs"
+        ]
+      },
+      "health": {
+        "url": "http://localhost:5083/swagger/docs.json",
+        "expectStatus": 200,
+        "expectJson": true,
+        "gatewayPath": "/diocese/swagger/docs.json",
+        "source": "Port 5083 from Gateway appsettings.Live.json (Gateway:Services:diocese:UpstreamOrigin); /swagger/docs.json is served anonymously by UseCommonAppSetup (Constant.DocListPath). Confirm against the IIS binding with Test-IISConfiguration.ps1."
+      },
+      "logs": {
+        "serilogPattern": "serilogs/Diocese_*.log"
+      }
+    },
+    {
+      "name": "api-parish",
+      "type": "backend-api",
+      "confirmed": false,
+      "description": "Parish API (gateway prefix /parish)",
+      "source": {
+        "projectPath": "Source/Backend/src/Services/Parish/CatholicConnect.Parish.API/CatholicConnect.Parish.API.csproj"
+      },
+      "build": {
+        "command": "dotnet build Source/Backend/CatholicConnect.slnx -c Release",
+        "publishCommand": "dotnet publish Source/Backend/src/Services/Parish/CatholicConnect.Parish.API/CatholicConnect.Parish.API.csproj -c Release --no-build -o <staging>/api-parish"
+      },
+      "artifact": {
+        "name": "api-parish",
+        "requiredFiles": [
+          "CatholicConnect.Parish.API.dll",
+          "CatholicConnect.Parish.API.deps.json",
+          "CatholicConnect.Parish.API.runtimeconfig.json"
+        ]
+      },
+      "dependencies": [
+        "CatholicConnect.Core",
+        "CatholicConnect.DPCommon.Application",
+        "CatholicConnect.DPCommon.Infrastructure",
+        "CatholicConnect.Parish.Application",
+        "CatholicConnect.Parish.Infrastructure",
+        "CatholicConnect.Persistence",
+        "CatholicConnect.Unified"
+      ],
+      "consumers": [
+        "frontend-parish"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": true,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config",
+          "appsettings.json",
+          "appsettings.*.json"
+        ],
+        "requiredPreservedFiles": [
+          "web.config",
+          "appsettings.json"
+        ],
+        "sharedDirectories": [
+          "serilogs"
+        ]
+      },
+      "health": {
+        "url": "http://localhost:5084/swagger/docs.json",
+        "expectStatus": 200,
+        "expectJson": true,
+        "gatewayPath": "/parish/swagger/docs.json",
+        "source": "Port 5084 from Gateway appsettings.Live.json (Gateway:Services:parish:UpstreamOrigin); /swagger/docs.json is served anonymously by UseCommonAppSetup (Constant.DocListPath). Confirm against the IIS binding with Test-IISConfiguration.ps1."
+      },
+      "logs": {
+        "serilogPattern": "serilogs/Parish_*.log"
+      }
+    },
+    {
+      "name": "api-event",
+      "type": "backend-api",
+      "confirmed": false,
+      "description": "Event API (gateway prefix /event)",
+      "source": {
+        "projectPath": "Source/Backend/src/Services/Event/CatholicConnect.Event.API/CatholicConnect.Event.API.csproj"
+      },
+      "build": {
+        "command": "dotnet build Source/Backend/CatholicConnect.slnx -c Release",
+        "publishCommand": "dotnet publish Source/Backend/src/Services/Event/CatholicConnect.Event.API/CatholicConnect.Event.API.csproj -c Release --no-build -o <staging>/api-event"
+      },
+      "artifact": {
+        "name": "api-event",
+        "requiredFiles": [
+          "CatholicConnect.Event.API.dll",
+          "CatholicConnect.Event.API.deps.json",
+          "CatholicConnect.Event.API.runtimeconfig.json"
+        ]
+      },
+      "dependencies": [
+        "CatholicConnect.Core",
+        "CatholicConnect.EDCommon.Application",
+        "CatholicConnect.EDCommon.Infrastructure",
+        "CatholicConnect.Event.Application",
+        "CatholicConnect.Event.Infrastructure",
+        "CatholicConnect.Persistence",
+        "CatholicConnect.Unified"
+      ],
+      "consumers": [
+        "frontend-event"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": true,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config",
+          "appsettings.json",
+          "appsettings.*.json"
+        ],
+        "requiredPreservedFiles": [
+          "web.config",
+          "appsettings.json"
+        ],
+        "sharedDirectories": [
+          "serilogs"
+        ]
+      },
+      "health": {
+        "url": "http://localhost:5085/swagger/docs.json",
+        "expectStatus": 200,
+        "expectJson": true,
+        "gatewayPath": "/event/swagger/docs.json",
+        "source": "Port 5085 from Gateway appsettings.Live.json (Gateway:Services:event:UpstreamOrigin); /swagger/docs.json is served anonymously by UseCommonAppSetup (Constant.DocListPath). Confirm against the IIS binding with Test-IISConfiguration.ps1."
+      },
+      "logs": {
+        "serilogPattern": "serilogs/Event_*.log"
+      }
+    },
+    {
+      "name": "api-donor",
+      "type": "backend-api",
+      "confirmed": false,
+      "description": "Donor API (gateway prefix /donor)",
+      "source": {
+        "projectPath": "Source/Backend/src/Services/Donor/CatholicConnect.Donor.API/CatholicConnect.Donor.API.csproj"
+      },
+      "build": {
+        "command": "dotnet build Source/Backend/CatholicConnect.slnx -c Release",
+        "publishCommand": "dotnet publish Source/Backend/src/Services/Donor/CatholicConnect.Donor.API/CatholicConnect.Donor.API.csproj -c Release --no-build -o <staging>/api-donor"
+      },
+      "artifact": {
+        "name": "api-donor",
+        "requiredFiles": [
+          "CatholicConnect.Donor.API.dll",
+          "CatholicConnect.Donor.API.deps.json",
+          "CatholicConnect.Donor.API.runtimeconfig.json"
+        ]
+      },
+      "dependencies": [
+        "CatholicConnect.Core",
+        "CatholicConnect.Donor.Application",
+        "CatholicConnect.Donor.Infrastructure",
+        "CatholicConnect.EDCommon.Application",
+        "CatholicConnect.EDCommon.Infrastructure",
+        "CatholicConnect.Persistence",
+        "CatholicConnect.Unified"
+      ],
+      "consumers": [
+        "frontend-donor"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": true,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config",
+          "appsettings.json",
+          "appsettings.*.json"
+        ],
+        "requiredPreservedFiles": [
+          "web.config",
+          "appsettings.json"
+        ],
+        "sharedDirectories": [
+          "serilogs"
+        ]
+      },
+      "health": {
+        "url": "http://localhost:5086/swagger/docs.json",
+        "expectStatus": 200,
+        "expectJson": true,
+        "gatewayPath": "/donor/swagger/docs.json",
+        "source": "Port 5086 from Gateway appsettings.Live.json (Gateway:Services:donor:UpstreamOrigin); /swagger/docs.json is served anonymously by UseCommonAppSetup (Constant.DocListPath). Confirm against the IIS binding with Test-IISConfiguration.ps1."
+      },
+      "logs": {
+        "serilogPattern": "serilogs/Donor_*.log"
+      }
+    },
+    {
+      "name": "frontend-parish-acutis",
+      "type": "frontend",
+      "confirmed": false,
+      "description": "React/Vite app of the ParishAcutis API",
+      "source": {
+        "appPath": "Source/Frontend/parish-acutis",
+        "nodeVersionFile": "Source/Frontend/parish-acutis/.nvmrc"
+      },
+      "build": {
+        "command": "npm ci && npm run check",
+        "publishCommand": "npm run build:live  (VITE_API_BASE_URL from the GitHub variable PROD_VITE_API_BASE_URL)",
+        "distPath": "dist",
+        "viteMode": "live"
+      },
+      "artifact": {
+        "name": "frontend-parish-acutis",
+        "requiredFiles": [
+          "index.html",
+          "assets/"
+        ],
+        "forbiddenContent": [
+          "https://api.example.org",
+          "https://staging.example.org",
+          "http://localhost:5080",
+          "https://localhost:5080"
+        ],
+        "indexTitle": "Parish Acutis - Catholic Connect"
+      },
+      "dependencies": [],
+      "consumes": [
+        "api-parish-acutis"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": false,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config"
+        ],
+        "requiredPreservedFiles": [],
+        "sharedDirectories": []
+      },
+      "health": {
+        "url": null,
+        "expectStatus": 200,
+        "expectContent": "<div id=\"root\"",
+        "checkAssets": true,
+        "source": "The public URL of this app is not in the repository: take it from the IIS inventory (site binding)."
+      },
+      "logs": {}
+    },
+    {
+      "name": "frontend-event-acutis",
+      "type": "frontend",
+      "confirmed": false,
+      "description": "React/Vite app of the EventAcutis API",
+      "source": {
+        "appPath": "Source/Frontend/event-acutis",
+        "nodeVersionFile": "Source/Frontend/event-acutis/.nvmrc"
+      },
+      "build": {
+        "command": "npm ci && npm run check",
+        "publishCommand": "npm run build:live  (VITE_API_BASE_URL from the GitHub variable PROD_VITE_API_BASE_URL)",
+        "distPath": "dist",
+        "viteMode": "live"
+      },
+      "artifact": {
+        "name": "frontend-event-acutis",
+        "requiredFiles": [
+          "index.html",
+          "assets/"
+        ],
+        "forbiddenContent": [
+          "https://api.example.org",
+          "https://staging.example.org",
+          "http://localhost:5080",
+          "https://localhost:5080"
+        ],
+        "indexTitle": "Event Acutis - Catholic Connect"
+      },
+      "dependencies": [],
+      "consumes": [
+        "api-event-acutis"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": false,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config"
+        ],
+        "requiredPreservedFiles": [],
+        "sharedDirectories": []
+      },
+      "health": {
+        "url": null,
+        "expectStatus": 200,
+        "expectContent": "<div id=\"root\"",
+        "checkAssets": true,
+        "source": "The public URL of this app is not in the repository: take it from the IIS inventory (site binding)."
+      },
+      "logs": {}
+    },
+    {
+      "name": "frontend-diocese",
+      "type": "frontend",
+      "confirmed": false,
+      "description": "React/Vite app of the Diocese API",
+      "source": {
+        "appPath": "Source/Frontend/diocese",
+        "nodeVersionFile": "Source/Frontend/diocese/.nvmrc"
+      },
+      "build": {
+        "command": "npm ci && npm run check",
+        "publishCommand": "npm run build:live  (VITE_API_BASE_URL from the GitHub variable PROD_VITE_API_BASE_URL)",
+        "distPath": "dist",
+        "viteMode": "live"
+      },
+      "artifact": {
+        "name": "frontend-diocese",
+        "requiredFiles": [
+          "index.html",
+          "assets/"
+        ],
+        "forbiddenContent": [
+          "https://api.example.org",
+          "https://staging.example.org",
+          "http://localhost:5080",
+          "https://localhost:5080"
+        ],
+        "indexTitle": "Diocese - Catholic Connect"
+      },
+      "dependencies": [],
+      "consumes": [
+        "api-diocese"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": false,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config"
+        ],
+        "requiredPreservedFiles": [],
+        "sharedDirectories": []
+      },
+      "health": {
+        "url": null,
+        "expectStatus": 200,
+        "expectContent": "<div id=\"root\"",
+        "checkAssets": true,
+        "source": "The public URL of this app is not in the repository: take it from the IIS inventory (site binding)."
+      },
+      "logs": {}
+    },
+    {
+      "name": "frontend-parish",
+      "type": "frontend",
+      "confirmed": false,
+      "description": "React/Vite app of the Parish API",
+      "source": {
+        "appPath": "Source/Frontend/parish",
+        "nodeVersionFile": "Source/Frontend/parish/.nvmrc"
+      },
+      "build": {
+        "command": "npm ci && npm run check",
+        "publishCommand": "npm run build:live  (VITE_API_BASE_URL from the GitHub variable PROD_VITE_API_BASE_URL)",
+        "distPath": "dist",
+        "viteMode": "live"
+      },
+      "artifact": {
+        "name": "frontend-parish",
+        "requiredFiles": [
+          "index.html",
+          "assets/"
+        ],
+        "forbiddenContent": [
+          "https://api.example.org",
+          "https://staging.example.org",
+          "http://localhost:5080",
+          "https://localhost:5080"
+        ],
+        "indexTitle": "Parish - Catholic Connect"
+      },
+      "dependencies": [],
+      "consumes": [
+        "api-parish"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": false,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config"
+        ],
+        "requiredPreservedFiles": [],
+        "sharedDirectories": []
+      },
+      "health": {
+        "url": null,
+        "expectStatus": 200,
+        "expectContent": "<div id=\"root\"",
+        "checkAssets": true,
+        "source": "The public URL of this app is not in the repository: take it from the IIS inventory (site binding)."
+      },
+      "logs": {}
+    },
+    {
+      "name": "frontend-event",
+      "type": "frontend",
+      "confirmed": false,
+      "description": "React/Vite app of the Event API",
+      "source": {
+        "appPath": "Source/Frontend/event",
+        "nodeVersionFile": "Source/Frontend/event/.nvmrc"
+      },
+      "build": {
+        "command": "npm ci && npm run check",
+        "publishCommand": "npm run build:live  (VITE_API_BASE_URL from the GitHub variable PROD_VITE_API_BASE_URL)",
+        "distPath": "dist",
+        "viteMode": "live"
+      },
+      "artifact": {
+        "name": "frontend-event",
+        "requiredFiles": [
+          "index.html",
+          "assets/"
+        ],
+        "forbiddenContent": [
+          "https://api.example.org",
+          "https://staging.example.org",
+          "http://localhost:5080",
+          "https://localhost:5080"
+        ],
+        "indexTitle": "Event - Catholic Connect"
+      },
+      "dependencies": [],
+      "consumes": [
+        "api-event"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": false,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config"
+        ],
+        "requiredPreservedFiles": [],
+        "sharedDirectories": []
+      },
+      "health": {
+        "url": null,
+        "expectStatus": 200,
+        "expectContent": "<div id=\"root\"",
+        "checkAssets": true,
+        "source": "The public URL of this app is not in the repository: take it from the IIS inventory (site binding)."
+      },
+      "logs": {}
+    },
+    {
+      "name": "frontend-donor",
+      "type": "frontend",
+      "confirmed": false,
+      "description": "React/Vite app of the Donor API",
+      "source": {
+        "appPath": "Source/Frontend/donor",
+        "nodeVersionFile": "Source/Frontend/donor/.nvmrc"
+      },
+      "build": {
+        "command": "npm ci && npm run check",
+        "publishCommand": "npm run build:live  (VITE_API_BASE_URL from the GitHub variable PROD_VITE_API_BASE_URL)",
+        "distPath": "dist",
+        "viteMode": "live"
+      },
+      "artifact": {
+        "name": "frontend-donor",
+        "requiredFiles": [
+          "index.html",
+          "assets/"
+        ],
+        "forbiddenContent": [
+          "https://api.example.org",
+          "https://staging.example.org",
+          "http://localhost:5080",
+          "https://localhost:5080"
+        ],
+        "indexTitle": "Donor - Catholic Connect"
+      },
+      "dependencies": [],
+      "consumes": [
+        "api-donor"
+      ],
+      "iis": {
+        "siteName": null,
+        "applicationPath": "/",
+        "appPoolName": null,
+        "expectedBindings": [],
+        "recycleAppPool": false,
+        "allowSharedAppPool": false
+      },
+      "deployment": {
+        "directory": null,
+        "preserveFiles": [
+          "web.config"
+        ],
+        "requiredPreservedFiles": [],
+        "sharedDirectories": []
+      },
+      "health": {
+        "url": null,
+        "expectStatus": 200,
+        "expectContent": "<div id=\"root\"",
+        "checkAssets": true,
+        "source": "The public URL of this app is not in the repository: take it from the IIS inventory (site binding)."
+      },
+      "logs": {}
+    }
+  ]
+}

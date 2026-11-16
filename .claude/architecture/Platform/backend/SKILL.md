@@ -227,7 +227,7 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http
 dotnet test CatholicConnect.slnx
 ```
 
-Launch profiles open a browser tab on the start page `/` (every profile has `"launchUrl": ""`, the key present with an empty value). A restore error that says the assets file has no target for `net10.0` means stale `obj` folders: `dotnet restore CatholicConnect.slnx --force`. A publish copies the four environment appsettings files but never `appsettings.json` or `web.config`; `FolderProfile.pubxml` (`PublishUrl` `C:\wwwroot\CatholicConnect.{S}.API`) is the publish profile. Visual Studio (or another IDE) watching the folder can hold directories open while files are being renamed; create files under their final names instead of renaming folders.
+Launch profiles open a browser tab on the start page `/` (every profile has `"launchUrl": ""`, the key present with an empty value). A restore error that says the assets file has no target for `net10.0` means stale `obj` folders: `dotnet restore CatholicConnect.slnx --force`. A publish copies the four environment appsettings files but never `appsettings.json` or `web.config`; `FolderProfile.pubxml` (`PublishUrl` `C:\wwwroot\CatholicConnect.{S}.API`) is the publish profile for a hand publish; the CI/CD pipeline does not use it (GitHub Actions in `.github/workflows`, scripts and the component map `deployment/config/modules.json` in `deployment/`, documented in `Doc/Deployment/`; a new, renamed or removed service is also changed in `modules.json`). Visual Studio (or another IDE) watching the folder can hold directories open while files are being renamed; create files under their final names instead of renaming folders.
 
 ## 6. Identifier and data rules
 

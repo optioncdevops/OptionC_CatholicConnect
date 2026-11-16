@@ -1,0 +1,32 @@
+{
+  "$comment": "Server-side settings of the production deployment. No secret belongs in this file. Every null value must be confirmed from the production server (Export-IISInventory.ps1) before the first deployment; Deploy-Release.ps1 refuses to run while a required value is null. See Doc/Deployment/CONFIGURATION.md.",
+  "schemaVersion": 1,
+  "environmentName": "production",
+  "githubEnvironment": "production",
+  "runnerLabels": ["self-hosted", "windows", "optionc-production"],
+  "deploymentRoot": null,
+  "logRoot": null,
+  "stateDirectoryName": "_state",
+  "releasesToKeep": 5,
+  "appcmdPath": "%windir%\\System32\\inetsrv\\appcmd.exe",
+  "gateway": {
+    "baseUrl": null,
+    "componentName": "gateway"
+  },
+  "healthCheck": {
+    "timeoutSeconds": 15,
+    "retries": 10,
+    "delaySeconds": 6,
+    "warmupSeconds": 5
+  },
+  "logValidation": {
+    "eventLogProviders": ["IIS AspNetCore Module V2", "IIS AspNetCore Module"],
+    "failOnSerilogFatal": true,
+    "failOnEventLogErrors": true
+  },
+  "prerequisites": {
+    "aspNetCoreRuntimeMajor": 10,
+    "requireUrlRewriteForFrontend": true,
+    "minimumFreeDiskGB": 2
+  }
+}

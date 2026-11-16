@@ -12,6 +12,8 @@ Doc/                 documents of the frontend and the backend (Doc/README.md is
 Source/Frontend/     one React app per API ({parish-acutis,event-acutis,diocese,parish,event,donor}/), each with src/app shared and src/modules features
 Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified,Common/{DPCommon,EDCommon}}}, tests
 Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL)
+.github/workflows/   CI/CD: ci.yml (build, test, package), release.yml, deploy-production.yml (manual, approved, IIS)
+deployment/          pipeline config (config/modules.json, environment.json), PowerShell scripts, off-server tests; documented in Doc/Deployment/
 ```
 
 ## Mandatory standards (read before writing code)
@@ -26,6 +28,7 @@ Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (number
 | Work on **anything in a layer** (structure, settings, auth, data layer, open items) | `.claude/architecture/Platform/{backend,database,frontend}/SKILL.md` (overall: gateway, shared projects, database rules, the React app) |
 | Work on **one service** (ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor): its endpoints, tables, procedures, settings, frontend pages | `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md` first, then the `Platform` note it feeds |
 | Look for a **document** (stack, commands, ports) | `Doc/README.md` |
+| Change the **CI/CD pipeline or production deployment** (`.github/`, `deployment/`), or add, rename or remove a component it deploys | `Doc/Deployment/README.md` and `Doc/Deployment/CONFIGURATION.md` (`deployment/config/modules.json` lists every component) |
 
 Read the skill before writing the first line and use it as the checklist; re-check it before declaring the work done. If a rule conflicts with an established pattern in the repo, mirror the existing code and tell the user about the conflict instead of silently picking one. Where a standard lists this repo's own decision (backend-api-standards section 19), that decision wins.
 

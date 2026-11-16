@@ -1,0 +1,321 @@
+# CI: builds and tests what changed, and on master packages every component into one immutable, checksummed
+# release bundle. It never deploys and never runs on the production runner (GitHub-hosted runners only).
+# Documentation: Doc/Deployment/README.md
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - 'dev_**'
+      - 'rea_**'
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+
+jobs:
+  detect:
+    name: Detect changed components
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      release_build: ${{ steps.mode.outputs.release_build }}
+      version: ${{ steps.mode.outputs.version }}
+      backend_changed: ${{ steps.scope.outputs.backend_changed }}
+      frontend_apps: ${{ steps.scope.outputs.frontend_apps }}
+      database_changed: ${{ steps.detect.outputs.database_changed }}
+      tooling_changed: ${{ steps.detect.outputs.tooling_changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Release mode and version
+        id: mode
+        shell: bash
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" == "refs/heads/master" ]]; then
+            echo "release_build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release_build=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$(date -u +%Y%m%d).${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Choose the comparison base
+        id: base
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          RELEASE_BUILD: ${{ steps.mode.outputs.release_build }}
+        run: |
+          base=""
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            base="$PR_BASE_SHA"
+          elif [[ "$RELEASE_BUILD" == "true" ]]; then
+            # changed components of a release are reported against the previous release tag
+            base="$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD^ 2>/dev/null || true)"
+          elif [[ "$EVENT_NAME" == "push" ]]; then
+            base="$PUSH_BEFORE"
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "Comparison base: ${base:-<none: everything>}"
+
+      - name: Detect changed components
+        id: detect
+        shell: pwsh
+        env:
+          BASE_REF: ${{ steps.base.outputs.base }}
+        run: |
+          ./deployment/powershell/Detect-ChangedModules.ps1 -BaseRef "$env:BASE_REF" -OutputPath changes.json -GitHubOutput | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build scope
+        id: scope
+        shell: bash
+        env:
+          RELEASE_BUILD: ${{ steps.mode.outputs.release_build }}
+          BACKEND_CHANGED: ${{ steps.detect.outputs.backend_changed }}
+          FRONTEND_APPS: ${{ steps.detect.outputs.frontend_apps }}
+        run: |
+          if [[ "$RELEASE_BUILD" == "true" ]]; then
+            # a release packages every component, so production can deploy any of them from one verified bundle
+            apps=$(jq -c '[.components[] | select(.type=="frontend") | .source.appPath | split("/") | last]' deployment/config/modules.json)
+            echo "backend_changed=true" >> "$GITHUB_OUTPUT"
+            echo "frontend_apps=$apps" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend_changed=$BACKEND_CHANGED" >> "$GITHUB_OUTPUT"
+            echo "frontend_apps=$FRONTEND_APPS" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload change detection
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: change-detection
+          path: changes.json
+          retention-days: 30
+
+  backend:
+    name: Backend build and test
+    needs: detect
+    if: needs.detect.outputs.backend_changed == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        working-directory: Source/Backend
+        run: dotnet restore CatholicConnect.slnx
+
+      - name: Build (Release, warnings are errors)
+        working-directory: Source/Backend
+        run: dotnet build CatholicConnect.slnx -c Release --no-restore --nologo "-p:SourceRevisionId=${{ github.sha }}"
+
+      - name: Test
+        working-directory: Source/Backend
+        run: dotnet test CatholicConnect.slnx -c Release --no-build --nologo --logger "trx" --results-directory "${{ github.workspace }}/test-results"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-test-results
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Publish and package backend components
+        if: needs.detect.outputs.release_build == 'true'
+        shell: pwsh
+        run: |
+          ./deployment/powershell/Build-Release.ps1 -Mode Backend -Version "${{ needs.detect.outputs.version }}" -CommitSha "${{ github.sha }}" -OutputDirectory out/packages
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload backend packages
+        if: needs.detect.outputs.release_build == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-backend
+          path: out/packages/*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  frontend:
+    name: Frontend ${{ matrix.app }}
+    needs: detect
+    if: needs.detect.outputs.frontend_apps != '[]' && needs.detect.outputs.frontend_apps != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.detect.outputs.frontend_apps) }}
+    defaults:
+      run:
+        working-directory: Source/Frontend/${{ matrix.app }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js (from .nvmrc)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: Source/Frontend/${{ matrix.app }}/.nvmrc
+          cache: npm
+          cache-dependency-path: Source/Frontend/${{ matrix.app }}/package-lock.json
+
+      - name: Install (npm ci)
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck, lint, unit tests and build (npm run check)
+        run: npm run check
+
+      - name: Production build (vite --mode live)
+        if: needs.detect.outputs.release_build == 'true'
+        env:
+          VITE_API_BASE_URL: ${{ vars.PROD_VITE_API_BASE_URL }}
+        run: |
+          if [ -z "$VITE_API_BASE_URL" ]; then
+            echo "::error::The repository variable PROD_VITE_API_BASE_URL (public gateway URL used by the production frontends) is not set."
+            exit 1
+          fi
+          rm -rf dist
+          npm run build:live
+
+      - name: Validate and package dist
+        if: needs.detect.outputs.release_build == 'true'
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        run: |
+          ./deployment/powershell/Build-Release.ps1 -Mode Frontend -FrontendApp "${{ matrix.app }}" -Version "${{ needs.detect.outputs.version }}" -CommitSha "${{ github.sha }}" -OutputDirectory out/packages
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload frontend package
+        if: needs.detect.outputs.release_build == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-frontend-${{ matrix.app }}
+          path: out/packages/*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  deployment-scripts:
+    name: Deployment scripts (off-server tests)
+    needs: detect
+    if: needs.detect.outputs.tooling_changed == 'true' || needs.detect.outputs.release_build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the off-server test suite
+        run: bash deployment/tests/run-offserver-tests.sh
+
+  package:
+    name: Release bundle
+    needs: [detect, backend, frontend, deployment-scripts]
+    if: needs.detect.outputs.release_build == 'true' && needs.backend.result == 'success' && needs.frontend.result == 'success' && needs.deployment-scripts.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write       # build provenance attestation (only used when ENABLE_ATTESTATIONS is 'true')
+      attestations: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: packages-*
+          path: out/release
+          merge-multiple: true
+
+      - name: Download change detection
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: change-detection
+          path: out/detect
+
+      - name: Write release manifest and checksums
+        shell: pwsh
+        run: |
+          ./deployment/powershell/Build-Release.ps1 -Mode Manifest -Version "${{ needs.detect.outputs.version }}" -CommitSha "${{ github.sha }}" -OutputDirectory out/release -DetectionJson out/detect/changes.json -RequireAllComponents
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Validate release bundle
+        shell: pwsh
+        run: |
+          ./deployment/powershell/Validate-Release.ps1 -ReleaseDirectory out/release -ExpectedCommitSha "${{ github.sha }}" -ExpectedVersion "${{ needs.detect.outputs.version }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Attest build provenance
+        if: vars.ENABLE_ATTESTATIONS == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/release/*.zip
+
+      - name: Upload release bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ needs.detect.outputs.version }}
+          path: out/release/
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
+
+  ci-result:
+    name: CI result
+    needs: [detect, backend, frontend, deployment-scripts, package]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check job results
+        shell: bash
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          RELEASE_BUILD: ${{ needs.detect.outputs.release_build }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          failed=$(echo "$RESULTS" | jq '[.[] | select(.result == "failure" or .result == "cancelled")] | length')
+          if [ "$failed" != "0" ]; then echo "::error::CI failed."; exit 1; fi
+          if [ "$RELEASE_BUILD" == "true" ] && [ "$(echo "$RESULTS" | jq -r '.package.result')" != "success" ]; then
+            echo "::error::A master build must produce the release bundle."; exit 1
+          fi
+          if [ "${{ needs.detect.outputs.database_changed }}" == "true" ]; then
+            echo "::warning::Database scripts changed. They are not applied by any pipeline: use the manual, approved database process."
+          fi

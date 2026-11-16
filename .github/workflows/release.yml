@@ -1,0 +1,113 @@
+# Release: when CI succeeds on a push to master, turns that run's verified bundle into a versioned release
+# candidate (GitHub Release v{yyyyMMdd}.{run}, tagged on the exact commit CI built). It rebuilds nothing.
+# The release stays a pre-release until deploy-production.yml has deployed it.
+# Documentation: Doc/Deployment/README.md
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Create release candidate
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'master' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write       # create the tag and the release
+      actions: read         # download the CI run's artifacts
+    steps:
+      - name: Checkout the built commit (scripts only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Confirm the commit is on master
+        shell: bash
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          git fetch --no-tags origin master
+          git merge-base --is-ancestor "$SHA" origin/master || { echo "::error::$SHA is not on master."; exit 1; }
+
+      - name: Download the CI release bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          path: bundle
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Locate the bundle
+        id: bundle
+        shell: bash
+        run: |
+          count=$(find bundle -mindepth 1 -maxdepth 1 -type d | wc -l)
+          if [ "$count" -ne 1 ]; then echo "::error::Expected one release bundle in the CI run, found $count."; exit 1; fi
+          dir=$(find bundle -mindepth 1 -maxdepth 1 -type d)
+          version=$(jq -r '.version' "$dir/release-manifest.json")
+          if [ "$(basename "$dir")" != "release-$version" ]; then echo "::error::Bundle name and manifest version disagree."; exit 1; fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Validate the bundle against the built commit
+        shell: pwsh
+        env:
+          BUNDLE_DIR: ${{ steps.bundle.outputs.dir }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          VERSION: ${{ steps.bundle.outputs.version }}
+        run: |
+          ./deployment/powershell/Validate-Release.ps1 -ReleaseDirectory $env:BUNDLE_DIR -ExpectedCommitSha $env:SHA -ExpectedVersion $env:VERSION
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Create the release candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUNDLE_DIR: ${{ steps.bundle.outputs.dir }}
+          TAG: ${{ steps.bundle.outputs.tag }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          CI_RUN_URL: ${{ github.event.workflow_run.html_url }}
+          CI_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; releases are immutable, nothing to do."
+            exit 0
+          fi
+          manifest="$BUNDLE_DIR/release-manifest.json"
+          {
+            echo "Release candidate **$TAG** built from commit \`$SHA\` by CI run [$CI_RUN_ID]($CI_RUN_URL)."
+            echo
+            echo "Deploy it with the **Deploy production** workflow (release tag \`$TAG\`); production requires approval."
+            echo
+            echo "| Component | Changed since previous release | SHA-256 |"
+            echo "|---|---|---|"
+            jq -r '.components[] | "| \(.name) | \(if .changed then "yes" else "no" end) | `\(.sha256)` |"' "$manifest"
+            echo
+            if [ "$(jq -r '.databaseChanged' "$manifest")" == "true" ]; then
+              echo "> **Database scripts changed in this release.** They are NOT applied by the pipeline: follow the manual database process before deploying components that need them."
+            fi
+          } > notes.md
+          gh release create "$TAG" "$BUNDLE_DIR"/* \
+            --target "$SHA" \
+            --title "$TAG (candidate)" \
+            --notes-file notes.md \
+            --prerelease
+          echo "### Release candidate $TAG created" >> "$GITHUB_STEP_SUMMARY"

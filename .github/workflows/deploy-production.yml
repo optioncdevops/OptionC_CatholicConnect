@@ -1,0 +1,246 @@
+# Production deployment of a release candidate to the IIS server, after manual approval.
+#   validate  (GitHub-hosted)  the release exists, its commit is on master and passed CI, checksums (and, when enabled,
+#                              build provenance) are verified; the verified bundle is handed to the next job
+#   deploy    (production runner, environment "production" = required reviewers)  Deploy-Release.ps1
+#   record    (GitHub-hosted)  marks the release as deployed
+# It never builds, never runs database scripts and only runs from master.
+# Documentation: Doc/Deployment/DEPLOYMENT.md
+name: Deploy production
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release to deploy (for example v20261116.42)'
+        required: true
+        type: string
+      components:
+        description: 'auto (what differs from production), all, or a comma-separated list (for example api-parish,frontend-parish)'
+        required: true
+        default: auto
+        type: string
+      rollback_scope:
+        description: 'On failure roll back the whole group (recommended) or only the failed component'
+        required: true
+        default: Group
+        type: choice
+        options: [Group, Component]
+      dry_run:
+        description: 'Dry run: run every check on the server but change nothing'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+    outputs:
+      commit_sha: ${{ steps.release.outputs.commit_sha }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Only from master
+        if: github.ref != 'refs/heads/master'
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          echo "::error::Production deployments run only from the master branch (current: $REF_NAME)."
+          exit 1
+
+      - name: Check inputs
+        shell: bash
+        env:
+          TAG: ${{ inputs.release_tag }}
+          COMPONENTS: ${{ inputs.components }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]{8}\.[0-9]+$ ]] || { echo "::error::release_tag must look like v20261116.42"; exit 1; }
+          [[ "$COMPONENTS" =~ ^(auto|all|[a-z0-9-]+(,[a-z0-9-]+)*)$ ]] || { echo "::error::components must be auto, all or a comma-separated list of names"; exit 1; }
+
+      - name: Checkout master (deployment scripts and configuration)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve the release and its commit
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release view "$TAG" --json tagName,isDraft >/dev/null || { echo "::error::Release $TAG not found."; exit 1; }
+          git fetch --tags --force origin >/dev/null 2>&1
+          sha=$(git rev-list -n 1 "refs/tags/$TAG")
+          git merge-base --is-ancestor "$sha" origin/master || { echo "::error::$TAG ($sha) is not on master."; exit 1; }
+          ci=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=$sha&event=push&status=success&per_page=1" --jq '.total_count')
+          [ "$ci" -ge 1 ] || { echo "::error::No successful CI run on push for $sha."; exit 1; }
+          echo "commit_sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Download release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          mkdir -p bundle
+          gh release download "$TAG" --dir bundle
+
+      - name: Validate checksums and contents
+        shell: pwsh
+        env:
+          SHA: ${{ steps.release.outputs.commit_sha }}
+          VERSION: ${{ steps.release.outputs.version }}
+          COMPONENTS: ${{ inputs.components }}
+        run: |
+          $list = if ($env:COMPONENTS -in @('auto', 'all')) { @() } else { $env:COMPONENTS -split ',' }
+          ./deployment/powershell/Validate-Release.ps1 -ReleaseDirectory bundle -ExpectedCommitSha $env:SHA -ExpectedVersion $env:VERSION -Components $list
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify build provenance
+        if: vars.ENABLE_ATTESTATIONS == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for f in bundle/*.zip; do
+            gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --source-ref refs/heads/master
+          done
+
+      - name: Summary
+        shell: bash
+        env:
+          TAG: ${{ inputs.release_tag }}
+          COMPONENTS: ${{ inputs.components }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          {
+            echo "### Release $TAG validated"
+            echo "Commit \`${{ steps.release.outputs.commit_sha }}\` - components: \`$COMPONENTS\` - dry run: $DRY_RUN"
+            echo
+            jq -r '"Changed since the previous release: " + (.changedComponents | join(", "))' bundle/release-manifest.json
+            if [ "$(jq -r '.databaseChanged' bundle/release-manifest.json)" == "true" ]; then
+              echo
+              echo "> **This release contains database script changes.** Confirm the approved manual database change is complete before approving."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand the verified bundle to the deployment job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deploy-bundle
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  deploy:
+    name: Deploy to production IIS
+    needs: validate
+    runs-on: [self-hosted, windows, optionc-production]
+    environment:
+      name: production
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout deployment scripts (master)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            deployment
+          persist-credentials: false
+          clean: true
+
+      - name: Download the verified bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: deploy-bundle
+          path: ${{ runner.temp }}/optionc-bundle
+
+      - name: Deploy
+        id: deploy
+        shell: pwsh
+        env:
+          BUNDLE: ${{ runner.temp }}/optionc-bundle
+          SHA: ${{ needs.validate.outputs.commit_sha }}
+          COMPONENTS: ${{ inputs.components }}
+          ROLLBACK_SCOPE: ${{ inputs.rollback_scope }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # who approved this run in the production environment (recorded in the server audit log)
+          $approvedBy = 'unknown'
+          try {
+            $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
+            $approvals = Invoke-RestMethod -Headers $headers -Uri "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/approvals"
+            $names = @($approvals | Where-Object { $_.state -eq 'approved' } | ForEach-Object { $_.user.login })
+            if ($names.Count) { $approvedBy = $names -join ', ' }
+          } catch { Write-Host "Approvals could not be read: $($_.Exception.Message)" }
+          Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
+          $params = @{
+            ReleaseDirectory  = $env:BUNDLE
+            Components        = $env:COMPONENTS
+            ExpectedCommitSha = $env:SHA
+            RollbackScope     = $env:ROLLBACK_SCOPE
+            DeploymentId      = "gh$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+            GitHubRunUrl      = $env:RUN_URL
+            RequestedBy       = $env:GITHUB_ACTOR
+            ApprovedBy        = $approvedBy
+            DryRun            = ($env:DRY_RUN -eq 'true')
+          }
+          ./deployment/powershell/Deploy-Release.ps1 @params
+          exit $LASTEXITCODE
+
+      - name: Upload deployment log
+        if: always() && steps.deploy.outputs.record_file != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deployment-log-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ steps.deploy.outputs.record_file }}
+            ${{ steps.deploy.outputs.log_file }}
+          retention-days: 90
+
+      - name: Remove the bundle from the runner
+        if: always()
+        shell: pwsh
+        run: Remove-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'optionc-bundle') -Recurse -Force -ErrorAction SilentlyContinue
+
+  record:
+    name: Record the deployment on the release
+    needs: [validate, deploy]
+    if: needs.deploy.result == 'success' && inputs.dry_run == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Mark the release as deployed
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.release_tag }}
+          COMPONENTS: ${{ inputs.components }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh release view "$TAG" --json body --jq '.body' > notes.md
+          echo "" >> notes.md
+          echo "- Deployed to production $(date -u +%Y-%m-%dT%H:%M:%SZ) by ${GITHUB_ACTOR} (components: $COMPONENTS) - [run]($RUN_URL)" >> notes.md
+          gh release edit "$TAG" --prerelease=false --latest --title "$TAG" --notes-file notes.md
