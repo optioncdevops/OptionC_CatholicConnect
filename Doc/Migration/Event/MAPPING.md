@@ -4,7 +4,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 
 | Item | Legacy item | Phase | Disposition | State | Reason / note |
 |---|---|---|---|---|---|
-| E-A.1 | Event dashboard (`event-dashboard`, Event/Index, API get-event-data via RestSharp, 8 result tables). | 10 | Build | Analyzed | Event dashboard |
+| E-A.1 | Event dashboard (`event-dashboard`, Event/Index, API get-event-data via RestSharp, 8 result tables). | 10 | Build | In Progress | `event` `/` Dashboard on `Dashboard/GetDashboard` (`Event.usp_Dashboard_Get`, script 116): events by phase, attendees, bookings, checklist, revenue per currency, next events; the sponsors, speakers and donation income of the legacy tables are not built; script 116 applied 2026-11-16 |
 | E-A.2 | Events list with tabs All/Ongoing/Upcoming/Past, search, server paging 10 (`view-events`). | 2 | Build | Migrated |  |
 | E-A.3 | Event create/edit/view form (`event-basic-info`, 25 fields, save-event, get-event-detail-by-id, delete-event). | 2 | Build | Migrated |  |
 | E-A.4 | Event settings module toggles (`event-settings`, save/get-event-settings in Settings API). | 2 | Build | Migrated | Event settings |
@@ -263,7 +263,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-B.140 | MVC EMS home dashboard view `Event/Index.cshtml` (route `event-dashboard`, data from `get-event-data`). | 10 | Build | Analyzed |  |
 | E-B.141 | MVC Events Calendar `/calendar-events` + `calendars-data.js`. | 10 | Build | Analyzed |  |
 | E-B.142 | MVC Event Settings page `/event-settings` (feature toggles, part-A controller). | 2 | Build | Migrated |  |
-| E-B.143 | API `get-event-dashboard-data` `[EMS].[GetDashboardEventsData_V1]` 1. | 10 | Build | Analyzed |  |
+| E-B.143 | API `get-event-dashboard-data` `[EMS].[GetDashboardEventsData_V1]` 1. | 10 | Build | In Progress | `Dashboard/GetDashboard` (the calendar rows ActionId 1 are not built) |
 | E-B.144 | API `get-event-data` same 2 (returns DataSet). | 10 | Build | Analyzed |  |
 | E-B.145 | API `get-basic-grid-data` `[EMS].[GetBasicData]` (demo, dead). | - | Dropped | Dropped | Demo, dead |
 | E-B.146 | API `ems-access-info` `[EMS].[GetEMSRoleAndAccess]`. | 0 | Build | Analyzed |  |

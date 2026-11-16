@@ -121,3 +121,5 @@ global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified;
 
 global using Xunit;
+global using CatholicConnect.Event.API.Controllers.Dashboard;
+global using CatholicConnect.Event.Application.Contracts.Dashboard;

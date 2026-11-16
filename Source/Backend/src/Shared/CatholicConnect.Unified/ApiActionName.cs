@@ -2254,6 +2254,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one page of the attendees of an event for the check-in page (CheckInController).</summary>
             public const string GetCheckIns = nameof(GetCheckIns);
 
+            /// <summary>Returns the figures of the staff dashboard of the parish (DashboardController).</summary>
+            public const string GetDashboard = nameof(GetDashboard);
+
             /// <summary>Checks an attendee in by the attendee code (CheckInController).</summary>
             public const string CheckIn = nameof(CheckIn);
 

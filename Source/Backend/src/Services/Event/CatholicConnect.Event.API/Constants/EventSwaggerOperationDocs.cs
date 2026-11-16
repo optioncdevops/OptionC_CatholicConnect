@@ -977,6 +977,21 @@ namespace CatholicConnect.Event.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of DashboardController.
+        /// </summary>
+        public static class Dashboard
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The figures of the staff dashboard of the parish: events by phase, attendees, bookings, revenue, checklist tasks and the next events.";
+
+            /// <summary>Summary of GetDashboard.</summary>
+            public const string GetDashboardSummary = "Get the dashboard";
+
+            /// <summary>Description of GetDashboard.</summary>
+            public const string GetDashboardDescription = "Returns the figures of the dashboard for the signed-in user's parish in one answer.";
+        }
+
+        /// <summary>
         /// Swagger text of ChecklistController.
         /// </summary>
         public static class Checklist

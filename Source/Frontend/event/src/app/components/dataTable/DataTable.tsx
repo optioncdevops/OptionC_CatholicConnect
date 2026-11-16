@@ -74,6 +74,9 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
 /** True when a click landed on a control inside a row (a button, link, menu or checkbox): that click belongs to the control, not to the row. */
 const isInteractiveTarget = (target: EventTarget): boolean => target instanceof Element && target.closest('button, a, input, select, textarea, [role="menu"], [role="menuitem"]') !== null
 
+/** The columns with the `actions` column (see `actionsColumn`) moved to the front; the order of the others is kept. */
+const actionsFirst = <T,>(columns: ColumnDef<T>[]): ColumnDef<T>[] => [...columns.filter((c) => c.id === 'actions'), ...columns.filter((c) => c.id !== 'actions')]
+
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, columnMenu = true,
   onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing to show', emptyDescription, emptyAction, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
@@ -126,8 +129,8 @@ export function DataTable<T>({
             <input id={id ? `${id}SelectAll` : undefined} type="checkbox" aria-label="Select All Rows" className="size-4 accent-primary-600" checked={t.getIsAllPageRowsSelected()} ref={(el) => { if (el) el.indeterminate = t.getIsSomePageRowsSelected() }} onChange={t.getToggleAllPageRowsSelectedHandler()} />
           ),
           cell: ({ row }) => <input id={id ? `${id}Row${row.id}Select` : undefined} type="checkbox" aria-label="Select Row" className="size-4 accent-primary-600" checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} onClick={(e) => { e.stopPropagation() }} />,
-        }, ...columns]
-      : columns,
+        }, ...actionsFirst(columns)]
+      : actionsFirst(columns),
     [columns, selectable, id],
   )
 
