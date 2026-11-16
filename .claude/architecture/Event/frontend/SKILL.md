@@ -22,15 +22,15 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 | Piece | State |
 |---|---|
 | `src/app` | the shared code, identical to the other apps (components, config, `httpClient`, `unwrapEnvelope`, stores, hooks, utilities, router) |
-| `modules/authentication` | login page (shared); `appConfig.authApi` is null, so only the prototype (mock mode) can sign in until this API issues tokens. The shared layout shows the menu an API sends with the session, else the static `nav.ts` |
+| `modules/authentication` | login page (shared); `appConfig.authApi = 'event'`: the Event API issues the token (`Authentication/SignIn`, `SwitchRole`, `GetSession`, `ChangePassword`); `.env.development` has `VITE_DATA_SOURCE=api`. The shared layout shows the menu the API sends with the session (28 features: 6 section headers and 22 pages, seeded by script 078) |
 | `modules/dashboard` | `DashboardPage` with an empty state: no figures until the API has endpoints |
-| `modules/placeholder` | one route `/events` with `ComingSoonPage` (title `appConfig.moduleTitle` = "Events"); replace it with the real module |
+| `modules/placeholder` | `PENDING_PATHS` = the 21 menu paths not built (`events`, `calendar`, `event-settings`, `organization-profile`, `speakers`, `sponsors`, `photo-gallery`, `registration`, `discounts`, `marketing`, `orders`, `attendees`, `check-in`, `badges`, `budgets`, `checklist`, `contact-directory`, `live-streaming`, `donations`, `surveys`, `support-data`), each a `ComingSoonPage` titled from the menu entry; remove a path when its module is built (phases 1 to 15 of `.claude/phases/Event/PHASES.md`). `appConfig.moduleTitle` = "Event" |
 | `modules/components-showcase` | `/components`, the component library demo (fictional rows from `mocks/showcase.ts`, no API) |
 | Sidebar (`app/components/layout/nav.ts`) | Dashboard, Events, Components |
-| `app/services` | only `authService.ts`; **no service for this API yet** |
+| `app/services` | only `authService.ts` (sign-in, role switch, session through the Event API); no feature service yet |
 | `mocks` | `messages.ts` (the backend's own texts, so a mock answers like the API, F-11), `auth.ts` (prototype sign-in), `showcase.ts` (demo rows); `app/types` holds the shared `session.ts` |
 
-No page, hook or service calls the Event API yet.
+Only the sign-in calls the Event API; no feature page, hook or service exists yet. `npm run check` on 2026-11-13: typecheck, ESLint (0 warnings), 18 test files / 66 tests, build.
 
 ## 3. When the screen is built
 
@@ -43,14 +43,16 @@ No page, hook or service calls the Event API yet.
 ```powershell
 cd Source/Frontend/event
 npm install
-npm run dev      # http://localhost:5185 (mock data; any email and a password of 8+ characters)
+npm run dev      # http://localhost:5185 (real Event API through the gateway: start the gateway on 5080 and the Event API on 5085)
 npm run check    # typecheck + lint + tests + build, zero warnings
 ```
 
 ## 5. Open items
 
-- No screen is specified for this service yet.
+- The screens come with the phases of `.claude/phases/Event/PHASES.md`; the checklist is `Doc/Migration/Event/MAPPING.md`. The browser click-through of sign-in, role switch and the Coming Soon pages is for the owner (`.claude/phases/Event/phase-0-foundation/TEST.md`, `Not Run`).
+- The shared `src/app` code of this app is older than the one of `parish` and `diocese` (audit of 2026-11-13, `Platform/frontend/SKILL.md`): the forgot-password and auto-login pieces the Parish app has are not in this app.
 - The shared `src/app` code is copied into every app: a change to it must be made in all of them (rule F-15).
+- The shared code of this app is behind `parish` (found 2026-11-12): the brand-theme commit `1faf9e8` was never applied here (layout pieces, `sessionNotice`, the brand logo, `ForgotPasswordPage`, the `font-heading` token; about 24 shared files differ). See the Platform frontend open items. The shared changes of 2026-11-13 (`IconButton` `badge`, `AppLayout` `headerActions`, `IconButton.test.tsx`) were made here as the same edits in the drifted copies (`IconButton.tsx` keeps `size-10`, `AppLayout.tsx` its un-branded shell).
 - Every message shown comes from the API (rule F-11): when a service exists it returns `ApiResult` (`data`, `statusCode`, `statusMessage`) and the page calls `notify.result(pageTitle, result)` / `notify.failure(pageTitle, error)`.
 
 ## 6. Keep this note current

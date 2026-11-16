@@ -183,6 +183,7 @@ namespace CatholicConnect.Parish.Application.Services.Family
                             FamilySaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishMessages.StateRequired),
                             FamilySaveStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, ParishMessages.StateNotInCountry),
                             FamilySaveStatus.MissionParishInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyMissionParishInvalid),
+                            FamilySaveStatus.BaseCommunityInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.BaseCommunityInvalid),
                             FamilySaveStatus.CodeRequired => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyCodeRequired),
                             FamilySaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                             FamilySaveStatus.HasMembers or FamilySaveStatus.HeadInvalid or FamilySaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
@@ -239,6 +240,7 @@ namespace CatholicConnect.Parish.Application.Services.Family
                         FamilySaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         FamilySaveStatus.EmailExists => (ErrorCodes.Conflict, ParishMessages.FamilyEmailExists),
                         FamilySaveStatus.MissionParishInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyMissionParishInvalid),
+                        FamilySaveStatus.BaseCommunityInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.BaseCommunityInvalid),
                         FamilySaveStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, ParishMessages.StateNotInCountry),
                         FamilySaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, ParishMessages.StateRequired),
                         FamilySaveStatus.HeadInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.HeadInvalid),
@@ -297,7 +299,7 @@ namespace CatholicConnect.Parish.Application.Services.Family
                         {
                             FamilySaveStatus.MissionParishInvalid => (ErrorCodes.UnprocessableEntity, ParishMessages.FamilyMissionParishInvalid),
                             FamilySaveStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, ParishMessages.StateNotInCountry),
-                            FamilySaveStatus.CodeExists or FamilySaveStatus.LoginEmailExists or FamilySaveStatus.EmailExists or FamilySaveStatus.MemberCodeExists or FamilySaveStatus.MemberCodeRequired or FamilySaveStatus.PasswordRequired or FamilySaveStatus.NoMember or FamilySaveStatus.StateRequired or FamilySaveStatus.HasMembers or FamilySaveStatus.CodeRequired or FamilySaveStatus.HeadInvalid or FamilySaveStatus.NotFound or FamilySaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                            FamilySaveStatus.CodeExists or FamilySaveStatus.LoginEmailExists or FamilySaveStatus.EmailExists or FamilySaveStatus.MemberCodeExists or FamilySaveStatus.MemberCodeRequired or FamilySaveStatus.PasswordRequired or FamilySaveStatus.NoMember or FamilySaveStatus.StateRequired or FamilySaveStatus.HasMembers or FamilySaveStatus.CodeRequired or FamilySaveStatus.HeadInvalid or FamilySaveStatus.NotFound or FamilySaveStatus.BaseCommunityInvalid or FamilySaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                             _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                         };
                     }
@@ -348,7 +350,7 @@ namespace CatholicConnect.Parish.Application.Services.Family
                         FamilySaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         FamilySaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         FamilySaveStatus.HasMembers => (ErrorCodes.Conflict, ParishMessages.FamilyHasMembers),
-                        FamilySaveStatus.CodeExists or FamilySaveStatus.LoginEmailExists or FamilySaveStatus.EmailExists or FamilySaveStatus.MemberCodeExists or FamilySaveStatus.MemberCodeRequired or FamilySaveStatus.PasswordRequired or FamilySaveStatus.NoMember or FamilySaveStatus.StateRequired or FamilySaveStatus.StateNotInCountry or FamilySaveStatus.MissionParishInvalid or FamilySaveStatus.CodeRequired or FamilySaveStatus.HeadInvalid => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        FamilySaveStatus.CodeExists or FamilySaveStatus.LoginEmailExists or FamilySaveStatus.EmailExists or FamilySaveStatus.MemberCodeExists or FamilySaveStatus.MemberCodeRequired or FamilySaveStatus.PasswordRequired or FamilySaveStatus.NoMember or FamilySaveStatus.StateRequired or FamilySaveStatus.StateNotInCountry or FamilySaveStatus.MissionParishInvalid or FamilySaveStatus.CodeRequired or FamilySaveStatus.HeadInvalid or FamilySaveStatus.BaseCommunityInvalid => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                 }

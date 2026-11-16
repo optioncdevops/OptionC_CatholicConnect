@@ -382,6 +382,16 @@ namespace CatholicConnect.Unified.Tests
             Assert.Equal("01-January 2025", ConversionHelper.FormatDateWithMonth(utc, _plusFiveThirty));
         }
 
+        [Theory]
+        [InlineData(1, "January")]
+        [InlineData(12, "December")]
+        [InlineData(0, "")]
+        [InlineData(13, "")]
+        public void FormatMonthName_Number_ReturnsTheEnglishNameOrEmpty(int month, string expected)
+        {
+            Assert.Equal(expected, ConversionHelper.FormatMonthName(month));
+        }
+
         [Fact]
         public void FormatDateTime_DateTime_ReturnsDateAndTwelveHourTime()
         {

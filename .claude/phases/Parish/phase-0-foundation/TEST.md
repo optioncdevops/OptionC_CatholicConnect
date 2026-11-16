@@ -48,7 +48,7 @@ What the unit tests cover: sign-in (unknown e-mail, wrong password, disabled, lo
 | E0-04 | Yes | Sign-in, invalid body | 400 with field errors | 400, 2 errors | Pass |
 | E0-05 | Yes | Sign-in, the parish administrator (no portal flag, `AdminUserId`) | 200, token, the parish, role 1, menu with `/families` | 200 "Signed In Successfully.", 72 pages | Pass |
 | E0-06 | Yes | No password in the answer | none | none | Pass |
-| E0-07 | Yes | Menu leaves out inactive features | no `/accounts`, `/priests`, `/giving` | as expected | Pass |
+| E0-07 | Yes | Menu leaves out inactive features (extended 2026-11-14: the modules dropped by P51 / P65, script 096) | no `/accounts`, `/priests`, `/giving`, none of `/mass-requests`, `/buildings-rooms`, `/assets`, `/facility-requests`, `/maintenance`, `/budget`, `/mass-request-report`, no Facility Management group | as expected (re-run 2026-11-14: 37 / 37) | Pass |
 | E0-08 | Yes | Token claims | ParishId, DioceseId, RoleId 1 | as expected | Pass |
 | E0-09 | Yes | GetSession with the token | 200, same parish | as expected | Pass |
 | E0-10 | Yes | Sign-in, staff with the portal flag and a second role | 200, role 7, two roles | as expected | Pass |

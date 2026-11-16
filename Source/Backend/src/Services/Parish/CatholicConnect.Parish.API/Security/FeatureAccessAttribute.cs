@@ -3,7 +3,8 @@ namespace CatholicConnect.Parish.API.Security
     /// <summary>
     /// Names the menu feature (Parish.ModuleFeature) a controller or action belongs to. FeatureAccessFilter checks the signed-in user's
     /// right to it on the server before the action runs: reading needs Read Only or Read/Write, any other verb needs Read/Write.
-    /// An action-level attribute wins over the controller-level one.
+    /// An action-level attribute wins over the controller-level one. ReadIsEnough lets a non-reading action run with Read Only (a parishioner's request about
+    /// an entry of the own register, phase 6), the procedure then limiting what the caller may touch.
     /// </summary>
     /// <param name="feature">The feature of the controller or action.</param>
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
@@ -13,6 +14,11 @@ namespace CatholicConnect.Parish.API.Security
         /// Gets the feature whose right is checked.
         /// </summary>
         public ParishFeature Feature { get; } = feature;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether Read Only is enough for the action whatever its verb (false: only GET and HEAD may run with Read Only).
+        /// </summary>
+        public bool ReadIsEnough { get; set; }
     }
 
     /// <summary>
@@ -28,7 +34,7 @@ namespace CatholicConnect.Parish.API.Security
         /// <remarks>
         /// Purpose: Enforce the menu rights on the server, read fresh from the database on every request.
         /// Request Flow: MVC pipeline -> FeatureAccessFilter.OnActionExecutionAsync() -> IAuthenticationService.CheckFeatureAccessAsync() -> action.
-        /// Business Logic: GET and HEAD need Read Only or Read/Write; POST, PUT and DELETE need Read/Write.
+        /// Business Logic: GET and HEAD need Read Only or Read/Write; POST, PUT and DELETE need Read/Write unless the attribute says ReadIsEnough.
         /// Response Details: The action's own answer, or the ResultArgs of the refusal with its status code.
         /// </remarks>
         /// <param name="context">The action about to run.</param>
@@ -46,7 +52,7 @@ namespace CatholicConnect.Parish.API.Security
             }
 
             string method = context.HttpContext.Request.Method;
-            bool requiresWrite = !HttpMethods.IsGet(method) && !HttpMethods.IsHead(method);
+            bool requiresWrite = !access.ReadIsEnough && !HttpMethods.IsGet(method) && !HttpMethods.IsHead(method);
             var result = await service.CheckFeatureAccessAsync(access.Feature, requiresWrite);
             if (result.StatusCode == ErrorCodes.Success)
             {

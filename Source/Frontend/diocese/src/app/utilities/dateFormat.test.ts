@@ -13,6 +13,13 @@ describe('isoTimePart', () => {
     expect(isoTimePart(null)).toBe('')
     expect(isoTimePart(undefined)).toBe('')
   })
+
+  it('gives an empty text without a real date', () => {
+    expect(shiftIsoDate('', 1)).toBe('')
+    expect(shiftIsoDate('2026-02-30', 1)).toBe('')
+    expect(monthStartIsoDate(null)).toBe('')
+    expect(monthEndIsoDate(undefined)).toBe('')
+  })
 })
 
 describe('joinDateTime', () => {

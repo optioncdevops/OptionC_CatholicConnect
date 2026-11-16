@@ -16,7 +16,7 @@ The notes of **this one service**. How the whole backend works (gateway, shared 
 | Gateway prefix | `/event` -> `http://localhost:5080/event/api/v1/{Controller}/{Action}` (the prefix is stripped before forwarding) |
 | Swagger document / `SwaggerModuleDoc` | `Event` (`GET http://localhost:5085/swagger/docs.json` returns `["Event"]`) |
 | Log name / `LogName` | `Event` -> `serilogs/Event_.log` and the audit tables in `AuditLogDB` (see `database/SKILL.md`) |
-| Action names | `ApiActionName.Event` in `CatholicConnect.Unified/ApiActionName.cs` (empty) |
+| Action names | `ApiActionName.Event` in `CatholicConnect.Unified/ApiActionName.cs` (`SignIn`, `SwitchRole`, `GetSession`, `ChangePassword`) |
 | SQL schema | `Event` |
 | Own file folder | `ApplicationFilePath:Doc_BasePath` = `D:\CatholicConnectData\Event\` in Development; empty in Pilot, Staging and Live until the real folder is provided |
 
@@ -34,25 +34,29 @@ Source/Backend/tests/Services/Event/
 
 References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`; Application -> `CatholicConnect.EDCommon.Application` (the group library shared with Donor, `src/Shared/Common/EDCommon/`, no API of its own). Never a reference to another service's project.
 
-## 3. What exists (skeleton, no business code)
+## 3. What exists (the foundation of phase 0 and the empty feature skeleton)
 
-One feature named after the service, in every layer, all empty classes with no constructor parameters:
+The feature `Event` is still an empty skeleton in every layer (no constructor parameters); the feature `Authentication` is built (phase 0, `.claude/phases/Event/phase-0-foundation/`), mirrored from the Parish service:
 
 | Layer | Files |
 |---|---|
 | API | `Controllers/Event/EventController.cs` (`[ApiExplorerSettings(GroupName = SwaggerModuleDoc.Event)]`, `[SwaggerTag]`, derives from `BaseController`), `Validators/Event/EventDTOValidator.cs`, `Constants/EventSwaggerOperationDocs.cs`, `ServiceExtension.cs`, `Program.cs`, `GlobalUsings.cs` |
-| Application | `Contracts/Event/IEventService.cs`, `Services/Event/EventService.cs`, `Constants/EventMessageCatalog.cs` (`EventErrorCodes`, `EventMessages`, `EventLogMessages`, empty) |
-| Infrastructure | `Interfaces/Event/IEventRepository.cs`, `Repositories/Event/EventRepository.cs`, `Models/Input/Event/EventDTO.cs`, `Models/Output/Event/EventResult.cs`, `QueryText.cs`, `StoredProcedure.cs`, `Params.cs` (`Params.Common` and `Params.Event`) |
+| Application | `Contracts/Event/IEventService.cs`, `Services/Event/EventService.cs`, `Contracts/Authentication/{IAuthenticationService,IJwtTokenGenerator}.cs`, `Services/Authentication/AuthenticationService.cs`, `Constants/EventMessageCatalog.cs` (`EventErrorCodes` empty, `EventMessages` 18 sign-in and password texts in Title Case, `EventLogMessages` 6), `Constants/EventFeature.cs` (`EventFeature` ids 1 to 22 and `AccessRight` Deny 0 / ReadWrite 1 / ReadOnly 2) |
+| Infrastructure | `Interfaces/Event/IEventRepository.cs`, `Repositories/Event/EventRepository.cs`, `Models/Input/Event/EventDTO.cs`, `Models/Output/Event/EventResult.cs`, `Interfaces/Authentication/IAuthenticationRepository.cs`, `Repositories/Authentication/AuthenticationRepository.cs`, `Models/Input/Authentication/SignInDTO.cs` (`SignInDTO`, `SwitchRoleDTO`, `ChangePasswordDTO`), `Models/Output/Authentication/AccountBaseResult.cs` (account, roles, menu, session, token and sign-in results), `Constants/AuthenticationLimits.cs`, `QueryText.cs` (empty), `StoredProcedure.cs` (3 names), `Params.cs` (`Params.Common`, `Params.Authentication`, empty `Params.Event`) |
+| API (security) | `Controllers/Authentication/AuthenticationController.cs`, `Security/JwtTokenGenerator.cs` (issues the token with the claims UserId, UserName, Email, FirstName, LastName, RoleId, DioceseId, ParishId; `JWTSetting`), `Security/FeatureAccessAttribute.cs` (`FeatureAccessAttribute` and `FeatureAccessFilter`, registered as a global MVC filter), `Validators/Authentication/{SignIn,SwitchRole,ChangePassword}DTOValidator.cs` |
 
-`AddDIServicesSetup` registers: `IDapperHandler`, `IEventRepository`, `IEventService`, `AddEDCommonSetup()` (the EDCommon library shared with Donor), the FluentValidation validators of the assembly, the mail service (`SMTPMailConfig`, sending off) and the file handler (`ApplicationFilePath`).
+`AddDIServicesSetup` registers: `IDapperHandler`, `IAuthenticationRepository`, `IEventRepository`, `IAuthenticationService`, `IEventService`, `IJwtTokenGenerator`, `FeatureAccessFilter` (and the filter on `MvcOptions`), `AddEDCommonSetup()` (the EDCommon library shared with Donor), the FluentValidation validators of the assembly, the mail service (`SMTPMailConfig`, sending off) and the file handler (`ApplicationFilePath`).
 
 ## 4. Endpoints
 
-None yet. Add a row per action when it is built (controller, action constant, route, verb, request DTO, result, stored procedure, `ActionId`, validator, tests):
+Authentication (`AuthenticationController`, `[Authorize]` except `SignIn`; every other controller of the service carries `[FeatureAccess(EventFeature.X)]`, checked by `FeatureAccessFilter` against `Event.usp_ModuleRight_GetAccess`). Add a row per action when it is built (controller, action constant, route, verb, request DTO, result, stored procedure, `ActionId`, validator, tests):
 
 | Controller | Action | Route | Verb | Request | Response | Procedure / ActionId | Tests |
 |---|---|---|---|---|---|---|---|
-| - | - | - | - | - | - | - | - |
+| Authentication | SignIn | `api/v1/Authentication/SignIn` | POST (anonymous) | `SignInDTO` (email, password) | `SignInResult` (token, user, roles, menu) | `Event.usp_Authentication_GetUser` | `SignInDTOValidator`, controller, service tests |
+| Authentication | SwitchRole | `api/v1/Authentication/SwitchRole` | POST | `SwitchRoleDTO` (roleId) | `SignInResult` (new token, menu of the role) | `Event.usp_Authentication_GetUser` | `SwitchRoleDTOValidator`, controller, service tests |
+| Authentication | GetSession | `api/v1/Authentication/GetSession` | GET | - | `SessionResult` (user, roles, menu, read fresh) | `Event.usp_Authentication_GetUser` | controller, service tests |
+| Authentication | ChangePassword | `api/v1/Authentication/ChangePassword` | POST | `ChangePasswordDTO` | `ResultArgs` | `Event.usp_Authentication_ChangePassword` | `ChangePasswordDTOValidator`, controller, service tests |
 
 ## 5. Settings
 
@@ -60,7 +64,7 @@ None yet. Add a row per action when it is built (controller, action constant, ro
 
 ## 6. Tests
 
-`API.Tests` holds `Controllers/Event/EventControllerSwaggerDocsTests.cs` (fails when a controller or action has no Swagger text). `Application.Tests` is empty until the first service member exists. A new controller, action, service or validator gets its tests in the same change (`API.Tests/Controllers/{Feature}`, `API.Tests/Validators/{Feature}`, `Application.Tests/Services/{Feature}`).
+`API.Tests` (32 tests on 2026-11-13) holds `Controllers/Event/EventControllerSwaggerDocsTests.cs` (fails when a controller or action has no Swagger text), `Controllers/Authentication/AuthenticationControllerTests.cs`, `Validators/Authentication/AuthenticationValidatorTests.cs` and `Security/SecurityTests.cs` (anonymous refused, token claims, Read Only and Deny refused by the filter). `Application.Tests` (29 tests) holds `Services/Authentication/AuthenticationServiceTests.cs`. End to end: `.claude/phases/Event/phase-0-foundation/e2e-phase0.ps1` (36 cases direct against the API and a local database). A new controller, action, service or validator gets its tests in the same change (`API.Tests/Controllers/{Feature}`, `API.Tests/Validators/{Feature}`, `Application.Tests/Services/{Feature}`).
 
 ## 7. Run
 
@@ -72,8 +76,10 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http  
 
 ## 8. Open items
 
-- The purpose, features and endpoints of this service are to be supplied by the owner; nothing is invented here.
-- Token issuing: the Diocese service issues the tokens of diocese users (`JwtTokenGenerator`, decision D1 of `Doc/Migration/DiocesePortal/README.md`); every service validates them with the shared key, and `UserContextData` is filled from their claims in every service. Which service issues the tokens of this service's own users is still open (`.claude/architecture/Platform/backend/SKILL.md` section 7). `[Authorize]` is added with the first endpoint.
+- The features and endpoints of this service are the phases of `.claude/phases/Event/PHASES.md` (checklist `Doc/Migration/Event/MAPPING.md`, decisions `Doc/Migration/Event/README.md`).
+- Token issuing (settled by decision EV2): the Event service issues the tokens of Event portal staff (`JwtTokenGenerator`, same claims as Parish; who may sign in: `dbo.UserDetails.HasEventPortalAccess = 1` or the administrator of the parish). Participants of an event and donors are separate identities (decision EV3) and are not built yet (phases 5 and 8). The gateway route `/event` has not been run through the end-to-end script yet (direct on 5085 only).
+- The scripts 077 to 079 are applied to a local scratch database only; the development database still needs them.
+- Sign-in has no lockout or rate limit (same open item as the other portals).
 
 ## 9. Keep this note current
 

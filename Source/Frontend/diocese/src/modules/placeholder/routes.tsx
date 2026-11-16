@@ -7,8 +7,7 @@ const component = async () => ({ Component: (await import('./pages/ComingSoonPag
  * each shows "Coming Soon" with its menu title, so no menu link leads to "Not Found". Remove a path here when its module is built.
  */
 export const PENDING_PATHS = [
-  'diocese-calendar', 'religious-men',
-  'religious-women', 'seminarians',
+  'diocese-calendar',
   'reports/baptism', 'reports/eucharist', 'reports/confirmation', 'reports/matrimony', 'reports/anointing', 'reports/funerals',
 ] as const
 

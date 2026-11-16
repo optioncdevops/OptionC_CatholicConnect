@@ -249,6 +249,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.MissionParish
         [Theory]
         [InlineData(MissionParishSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
         [InlineData(MissionParishSaveStatus.InUse, ErrorCodes.Conflict, "This Mission Parish Has Users And Cannot Be Deleted.")]
+        [InlineData(MissionParishSaveStatus.HasFamilies, ErrorCodes.Conflict, "This Mission Parish Has Families And Cannot Be Deleted.")]
         public async Task DeleteMissionParishAsync_Refused_ReturnsTheStatusAndMessage(MissionParishSaveStatus status, int code, string message)
         {
             _repository.Outcome = Outcome(status);
