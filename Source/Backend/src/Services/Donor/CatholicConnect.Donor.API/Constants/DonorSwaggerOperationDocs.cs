@@ -488,5 +488,113 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of Revert.</summary>
             public const string RevertDescription = "Marks the accounts and memberships of the last import deleted in one transaction and clears the list.";
         }
+
+        /// <summary>
+        /// Swagger text of EventController.
+        /// </summary>
+        public static class Event
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Donor's own events of the Admin's organisation: list, add, edit and delete with in-kind items, images, and the event picker.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get events";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the organisation's events with the shown status (an Active event past its end date is Completed), filtered by status and start date.";
+
+            /// <summary>Summary of GetById.</summary>
+            public const string GetByIdSummary = "Get event";
+
+            /// <summary>Description of GetById.</summary>
+            public const string GetByIdDescription = "Returns one event of the organisation with its in-kind items and image ids for the edit form.";
+
+            /// <summary>Summary of Create.</summary>
+            public const string CreateSummary = "Add event";
+
+            /// <summary>Description of Create.</summary>
+            public const string CreateDescription = "Creates an event of the organisation with its in-kind items; the name must not be used by another event of the organisation.";
+
+            /// <summary>Summary of Update.</summary>
+            public const string UpdateSummary = "Update event";
+
+            /// <summary>Description of Update.</summary>
+            public const string UpdateDescription = "Changes an event and its whole item list: items with an id are updated, items without one added, missing items removed.";
+
+            /// <summary>Summary of Delete.</summary>
+            public const string DeleteSummary = "Delete event";
+
+            /// <summary>Description of Delete.</summary>
+            public const string DeleteDescription = "Marks an event of the organisation deleted; donations and pledges keep it.";
+
+            /// <summary>Summary of UploadImage.</summary>
+            public const string UploadImageSummary = "Upload event image";
+
+            /// <summary>Description of UploadImage.</summary>
+            public const string UploadImageDescription = "Stores a PNG or JPEG image (at most 1 MB) of an event under a server-generated name; at most 5 images per event.";
+
+            /// <summary>Summary of DeleteImage.</summary>
+            public const string DeleteImageSummary = "Delete event image";
+
+            /// <summary>Description of DeleteImage.</summary>
+            public const string DeleteImageDescription = "Deletes an image of an event: the record, then the file.";
+
+            /// <summary>Summary of GetImage.</summary>
+            public const string GetImageSummary = "Get event image";
+
+            /// <summary>Description of GetImage.</summary>
+            public const string GetImageDescription = "Returns an image of an event as a file; the browser never receives a path.";
+
+            /// <summary>Summary of GetPicker.</summary>
+            public const string GetPickerSummary = "Get event picker";
+
+            /// <summary>Description of GetPicker.</summary>
+            public const string GetPickerDescription = "Returns the organisation's fund-raising events by name for the donation screens, deleted ones only when asked for.";
+        }
+
+        /// <summary>
+        /// Swagger text of CategoryController.
+        /// </summary>
+        public static class Category
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Charitable organisation donation categories of the Admin's organisation: list with the global category, add, rename, delete and the picker.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get categories";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the organisation's charitable donation categories and the global one, deleted ones only when asked for.";
+
+            /// <summary>Summary of GetById.</summary>
+            public const string GetByIdSummary = "Get category";
+
+            /// <summary>Description of GetById.</summary>
+            public const string GetByIdDescription = "Returns one not-deleted category of the organisation or the global one.";
+
+            /// <summary>Summary of Create.</summary>
+            public const string CreateSummary = "Add category";
+
+            /// <summary>Description of Create.</summary>
+            public const string CreateDescription = "Creates a category of the organisation; the name must not be used by another not-deleted category of the organisation or the global one.";
+
+            /// <summary>Summary of Update.</summary>
+            public const string UpdateSummary = "Update category";
+
+            /// <summary>Description of Update.</summary>
+            public const string UpdateDescription = "Renames a category of the organisation; the global category and other organisations' categories cannot be changed.";
+
+            /// <summary>Summary of Delete.</summary>
+            public const string DeleteSummary = "Delete category";
+
+            /// <summary>Description of Delete.</summary>
+            public const string DeleteDescription = "Marks a category of the organisation deleted; donations keep it.";
+
+            /// <summary>Summary of GetPicker.</summary>
+            public const string GetPickerSummary = "Get category picker";
+
+            /// <summary>Description of GetPicker.</summary>
+            public const string GetPickerDescription = "Returns the organisation's and the global categories that are not deleted, by name.";
+        }
     }
 }

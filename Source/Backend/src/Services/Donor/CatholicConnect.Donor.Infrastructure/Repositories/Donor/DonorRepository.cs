@@ -30,8 +30,8 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
-            parameters.Add(Params.Donor.DateFrom, query.DateFrom, DbType.Date);
-            parameters.Add(Params.Donor.DateTo, query.DateTo, DbType.Date);
+            parameters.Add(Params.Common.DateFrom, query.DateFrom, DbType.Date);
+            parameters.Add(Params.Common.DateTo, query.DateTo, DbType.Date);
             OrganizationRepository.AddPaging(parameters, query);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonorManage, parameters, async grid => new PagedResult<DonorListResult> { Items = [.. await grid.ReadAsync<DonorListResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
             return page;

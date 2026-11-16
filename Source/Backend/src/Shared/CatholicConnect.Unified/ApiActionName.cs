@@ -610,6 +610,18 @@ namespace CatholicConnect.Unified
 
             /// <summary>Reverts the last import (DonorImportController).</summary>
             public const string Revert = nameof(Revert);
+
+            /// <summary>Stores an image of an event (EventController).</summary>
+            public const string UploadImage = nameof(UploadImage);
+
+            /// <summary>Deletes an image of an event (EventController).</summary>
+            public const string DeleteImage = nameof(DeleteImage);
+
+            /// <summary>Returns an image of an event as a file (EventController).</summary>
+            public const string GetImage = nameof(GetImage);
+
+            /// <summary>Returns a bounded picker list (EventController, CategoryController).</summary>
+            public const string GetPicker = nameof(GetPicker);
         }
     }
 }

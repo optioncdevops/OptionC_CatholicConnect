@@ -2,9 +2,11 @@ import { createBrowserRouter } from 'react-router-dom'
 import { AppLayout } from '@app/components/layout/AppLayout'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
+import { categoryRoutes } from '@modules/categories'
 import { showcaseRoutes } from '@modules/components-showcase/routes'
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { donorRoutes } from '@modules/donors'
+import { eventRoutes } from '@modules/events'
 import { groupRoutes } from '@modules/groups'
 import { membershipRoutes } from '@modules/organization'
 import { organizationRoutes } from '@modules/organizations'
@@ -30,7 +32,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...showcaseRoutes, ...placeholderRoutes],
+        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...showcaseRoutes, ...placeholderRoutes],
       },
     ],
   },

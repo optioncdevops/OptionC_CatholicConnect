@@ -413,6 +413,102 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>Import validation: an e-mail already used by an earlier row of the file; {0} is that row.</summary>
         public const string ImportEmailRepeated = "This Email Is Already In Row {0}.";
+
+        /// <summary>Validation: the event name is missing.</summary>
+        public const string EventNameRequired = "Event Name Is Required.";
+
+        /// <summary>Validation: the event name is longer than Donor.Event.EventName (50).</summary>
+        public const string EventNameTooLong = "Event Name Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: the description is missing (EMS editor: required).</summary>
+        public const string DescriptionRequired = "Description Is Required.";
+
+        /// <summary>Validation: the description is longer than Donor.Event.Description (500).</summary>
+        public const string DescriptionTooLong = "Description Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: the start time is missing.</summary>
+        public const string StartTimeRequired = "Start Time Is Required.";
+
+        /// <summary>Validation: the end time is missing.</summary>
+        public const string EndTimeRequired = "End Time Is Required.";
+
+        /// <summary>Validation: on the same day the end time is not after the start time.</summary>
+        public const string EndTimeBeforeStartTime = "End Time Must Be After Start Time.";
+
+        /// <summary>Validation: the location is missing.</summary>
+        public const string LocationRequired = "Location Is Required.";
+
+        /// <summary>Validation: the location is longer than Donor.Event.Location (50).</summary>
+        public const string LocationTooLong = "Location Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: the target amount is outside 0 to 999,999,999.99.</summary>
+        public const string TargetAmountRange = "Target Amount Must Be Between 0 And 999,999,999.99.";
+
+        /// <summary>Validation: the target amount has more than two decimals.</summary>
+        public const string TargetAmountDecimals = "Target Amount Can Have At Most Two Decimals.";
+
+        /// <summary>Validation: a fund-raising event without a target amount.</summary>
+        public const string TargetAmountRequired = "Target Amount Is Required For A Fund Raising Event.";
+
+        /// <summary>Validation: the status is not 1 to 4.</summary>
+        public const string StatusInvalid = "Select A Valid Status.";
+
+        /// <summary>Validation: more items than an event takes (EventLimits.ItemsMax).</summary>
+        public const string EventItemsTooMany = "An Event Can Have At Most 50 Items.";
+
+        /// <summary>Validation: two items of the event have the same name.</summary>
+        public const string EventItemsDuplicate = "Each Item Name Can Be Used Only Once In An Event.";
+
+        /// <summary>Validation: an item name is missing.</summary>
+        public const string ItemNameRequired = "Item Name Is Required.";
+
+        /// <summary>Validation: an item name is longer than Donor.EventItem.ItemName (50).</summary>
+        public const string ItemNameTooLong = "Item Name Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: the required quantity is outside 1 to 99,999.</summary>
+        public const string RequiredQuantityInvalid = "Required Quantity Must Be Between 1 And 99,999.";
+
+        /// <summary>Validation: the purpose of an item is longer than Donor.EventItem.Purpose (500).</summary>
+        public const string ItemPurposeTooLong = "Item Purpose Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: the item date range ends before it starts.</summary>
+        public const string ItemDateRangeInvalid = "Item End Date Cannot Be Less Than Item Start Date.";
+
+        /// <summary>Validation: an item id that is zero or negative.</summary>
+        public const string ItemInvalid = "Select A Valid Item.";
+
+        /// <summary>Validation: the event id is missing (0).</summary>
+        public const string EventRequired = "Event Is Required.";
+
+        /// <summary>Validation: the image id is missing (0).</summary>
+        public const string ImageIdInvalid = "Select A Valid Image.";
+
+        /// <summary>Validation: an event image that is not a PNG or JPEG, or whose content does not match its extension.</summary>
+        public const string EventImageInvalidType = "Upload A PNG Or JPG Image.";
+
+        /// <summary>Another not-deleted event of the organisation has the name.</summary>
+        public const string EventNameInUse = "An Event With This Name Already Exists.";
+
+        /// <summary>An item id that is not an item of the event, or two items with the same name (checked again by the procedure).</summary>
+        public const string EventItemsInvalid = "The Items Of The Event Are Not Valid.";
+
+        /// <summary>The event already has 5 images.</summary>
+        public const string EventImageLimit = "An Event Can Have At Most 5 Images.";
+
+        /// <summary>Validation: the category name is missing.</summary>
+        public const string CategoryNameRequired = "Category Name Is Required.";
+
+        /// <summary>Validation: the category name is longer than Donor.OrgDonationPurposeCategory.CategoryName (100).</summary>
+        public const string CategoryNameTooLong = "Category Name Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: the category id is missing (0).</summary>
+        public const string CategoryRequired = "Category Is Required.";
+
+        /// <summary>A category create refused: the name is in use (the legacy text, in Title Case).</summary>
+        public const string CategorySaveExists = "Could Not Save, Category Already Exists.";
+
+        /// <summary>A category rename refused: the name is in use (the legacy text, in Title Case).</summary>
+        public const string CategoryUpdateExists = "Could Not Update, Category Already Exists.";
     }
 
     /// <summary>
@@ -542,5 +638,23 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>The revert list or the revert of the last import failed.</summary>
         public const string RevertFailed = "The revert of the last import of organisation {OrganizationId} failed.";
+
+        /// <summary>An event list, picker or event could not be read.</summary>
+        public const string GetEventsFailed = "Reading the events of organisation {OrganizationId} failed.";
+
+        /// <summary>An event write failed with an exception.</summary>
+        public const string SaveEventFailed = "Saving event {EventId} of organisation {OrganizationId} failed.";
+
+        /// <summary>An event image upload, download or delete failed with an exception.</summary>
+        public const string EventImageFailed = "An image of event {EventId} failed.";
+
+        /// <summary>A stored event image file is not in the folder.</summary>
+        public const string EventImageFileMissing = "The image file {ImageId} of event {EventId} is missing.";
+
+        /// <summary>A category list, picker or category could not be read.</summary>
+        public const string GetCategoriesFailed = "Reading the categories of organisation {OrganizationId} failed.";
+
+        /// <summary>A category write failed with an exception.</summary>
+        public const string SaveCategoryFailed = "Saving category {CategoryId} of organisation {OrganizationId} failed.";
     }
 }

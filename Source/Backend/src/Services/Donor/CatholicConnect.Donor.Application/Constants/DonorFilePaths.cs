@@ -13,6 +13,9 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>The folder of the organisation logos (dbo.Organizations.Logo), relative to the service file root.</summary>
         public const string OrganizationLogoFolder = "OrganizationLogo";
 
+        /// <summary>The folder of the event images (Donor.EventImage.FileName), relative to the service file root.</summary>
+        public const string EventImageFolder = "EventImage";
+
         /// <summary>The media type a PNG image is served with.</summary>
         public const string PngContentType = "image/png";
 

@@ -154,6 +154,15 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>1 accepts an invitation, 0 rejects it (Group, Membership).</summary>
             public const string Accept = "@Accept";
+
+            /// <summary>The first day of a date filter (date): the join date of the donor list (Donor), the start date of the event list (Event).</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day of a date filter (date): the join date of the donor list (Donor), the start date of the event list (Event).</summary>
+            public const string DateTo = "@DateTo";
+
+            /// <summary>1 also lists the deleted rows (Event picker, Category list).</summary>
+            public const string IncludeDeleted = "@IncludeDeleted";
         }
 
         /// <summary>
@@ -228,11 +237,6 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>The member the Admin acts on (dbo.UserDetails.UserId).</summary>
             public const string DonorId = "@DonorId";
 
-            /// <summary>The first day of the join-date filter of the donor list (date).</summary>
-            public const string DateFrom = "@DateFrom";
-
-            /// <summary>The last day of the join-date filter of the donor list (date).</summary>
-            public const string DateTo = "@DateTo";
         }
 
         /// <summary>
@@ -281,6 +285,69 @@ namespace CatholicConnect.Donor.Infrastructure
         {
             /// <summary>The new subscription value (1 subscribed, 0 unsubscribed).</summary>
             public const string IsSubscribed = "@IsSubscribed";
+        }
+
+        /// <summary>
+        /// Parameters of the EventController procedure (Donor.usp_Event_Manage) that no other controller uses.
+        /// </summary>
+        public static class Event
+        {
+            /// <summary>The event (Donor.Event.EventId).</summary>
+            public const string EventId = "@EventId";
+
+            /// <summary>The event name (Donor.Event.EventName nvarchar(50)).</summary>
+            public const string EventName = "@EventName";
+
+            /// <summary>The description (Donor.Event.Description nvarchar(500)).</summary>
+            public const string Description = "@Description";
+
+            /// <summary>The start date (date).</summary>
+            public const string StartDate = "@StartDate";
+
+            /// <summary>The start time (time(0)).</summary>
+            public const string StartTime = "@StartTime";
+
+            /// <summary>The end date (date).</summary>
+            public const string EndDate = "@EndDate";
+
+            /// <summary>The end time (time(0)).</summary>
+            public const string EndTime = "@EndTime";
+
+            /// <summary>The location (Donor.Event.Location nvarchar(50)).</summary>
+            public const string Location = "@Location";
+
+            /// <summary>1 for a fund-raising event.</summary>
+            public const string IsFundRaising = "@IsFundRaising";
+
+            /// <summary>The fund-raising target (decimal(18,2)).</summary>
+            public const string TargetAmount = "@TargetAmount";
+
+            /// <summary>The status: 1 Planning, 2 Active, 3 Completed, 4 Suspended (the stored value on a save, the shown value as a list filter).</summary>
+            public const string StatusId = "@StatusId";
+
+            /// <summary>1 for a global share event.</summary>
+            public const string IsGlobalShare = "@IsGlobalShare";
+
+            /// <summary>The whole item list of the form (table type Donor.EventItemList).</summary>
+            public const string Items = "@Items";
+
+            /// <summary>An image of the event (Donor.EventImage.EventImageId).</summary>
+            public const string EventImageId = "@EventImageId";
+
+            /// <summary>The server-generated file name of a stored image (Donor.EventImage.FileName varchar(100)).</summary>
+            public const string FileName = "@FileName";
+        }
+
+        /// <summary>
+        /// Parameters of the CategoryController procedure (Donor.usp_Category_Manage) that no other controller uses.
+        /// </summary>
+        public static class Category
+        {
+            /// <summary>The category (Donor.OrgDonationPurposeCategory.CategoryId).</summary>
+            public const string CategoryId = "@CategoryId";
+
+            /// <summary>The category name (Donor.OrgDonationPurposeCategory.CategoryName varchar(100)).</summary>
+            public const string CategoryName = "@CategoryName";
         }
 
         /// <summary>

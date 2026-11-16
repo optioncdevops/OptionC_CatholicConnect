@@ -308,4 +308,65 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The column widths of the template in characters, in the order of <see cref="Headers"/>.</summary>
         public static readonly IReadOnlyList<double> ColumnWidths = [16, 16, 18, 30, 26, 28, 22, 28, 28, 18, 22, 18, 16, 16, 20, 22, 24, 20, 30];
     }
+
+    /// <summary>
+    /// Limits of Donor's own events (PHASE.md 2.2, the EMS editor limits now on the server): the columns of Donor.Event (EventName nvarchar(50),
+    /// Description nvarchar(500), Location nvarchar(50), TargetAmount decimal(18,2)) and Donor.EventItem (ItemName nvarchar(50), Purpose
+    /// nvarchar(500)), the status list (EMS.Status 1 Planning, 2 Active, 3 Completed, 4 Suspended), the item and image counts. The validators,
+    /// the repository (parameter sizes) and the frontend form read these values.
+    /// </summary>
+    public static class EventLimits
+    {
+        /// <summary>The longest event name (EMS editor maxlength 50).</summary>
+        public const int NameMaxLength = 50;
+
+        /// <summary>The longest description (EMS editor maxlength 500).</summary>
+        public const int DescriptionMaxLength = 500;
+
+        /// <summary>The longest location (EMS editor maxlength 50).</summary>
+        public const int LocationMaxLength = 50;
+
+        /// <summary>The highest target amount (EMS editor: 9 digits and two decimals).</summary>
+        public const decimal TargetMax = 999_999_999.99m;
+
+        /// <summary>The number of decimals of a money amount.</summary>
+        public const int MoneyDecimals = 2;
+
+        /// <summary>The lowest status: 1 Planning.</summary>
+        public const int StatusMin = 1;
+
+        /// <summary>The highest status: 4 Suspended.</summary>
+        public const int StatusMax = 4;
+
+        /// <summary>The most items of one event.</summary>
+        public const int ItemsMax = 50;
+
+        /// <summary>The longest item name (EMS item form maxlength 50).</summary>
+        public const int ItemNameMaxLength = 50;
+
+        /// <summary>The lowest required quantity of an item.</summary>
+        public const int QuantityMin = 1;
+
+        /// <summary>The highest required quantity of an item (EMS item form: 5 digits).</summary>
+        public const int QuantityMax = 99_999;
+
+        /// <summary>The longest purpose of an item (Donor.EventItem.Purpose nvarchar(500)).</summary>
+        public const int PurposeMaxLength = 500;
+
+        /// <summary>The most images of one event (checked again by the procedure).</summary>
+        public const int ImagesMax = 5;
+
+        /// <summary>The size of the stored image file name (Donor.EventImage.FileName varchar(100)).</summary>
+        public const int ImageFileNameLength = 100;
+    }
+
+    /// <summary>
+    /// Limits of the charitable organisation donation categories (legacy table Donor.OrgDonationPurposeCategory, CategoryName varchar(100); the
+    /// legacy form maxlength 100). The global category of every organisation has OrgId -1.
+    /// </summary>
+    public static class CategoryLimits
+    {
+        /// <summary>The longest category name.</summary>
+        public const int NameMaxLength = 100;
+    }
 }

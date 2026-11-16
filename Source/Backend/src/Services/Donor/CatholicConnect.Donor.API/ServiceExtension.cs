@@ -31,6 +31,8 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<IMembershipRepository, MembershipRepository>();
             services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
             services.AddScoped<IDonorImportRepository, DonorImportRepository>();
+            services.AddScoped<IEventRepository, EventRepository>();
+            services.AddScoped<ICategoryRepository, CategoryRepository>();
 
             // Application
             services.AddScoped<IDonorService, DonorService>();
@@ -44,6 +46,8 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<IMembershipService, MembershipService>();
             services.AddScoped<ISubscriptionService, SubscriptionService>();
             services.AddScoped<IDonorImportService, DonorImportService>();
+            services.AddScoped<IEventService, EventService>();
+            services.AddScoped<ICategoryService, CategoryService>();
 
             // Security: the Donor service issues the donor app's tokens (JWTSetting) and checks the role on the server before every guarded action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -62,7 +66,7 @@ namespace CatholicConnect.Donor.API
             // Forgot / reset password: the address of the reset page of the donor app (PasswordReset:ResetUrl)
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
 
-            // Uploaded files (ApplicationFilePath:Doc_BasePath): donor photos (DonorProfile/) and organisation logos (OrganizationLogo/, also served to donors by Subscription/GetLogo)
+            // Uploaded files (ApplicationFilePath:Doc_BasePath): donor photos (DonorProfile/) and organisation logos (OrganizationLogo/, also served to donors by Subscription/GetLogo) and event images (EventImage/)
             services.AddFileHandlerSetup(configuration);
 
             // Import Donors workbooks (BSoft.XlsxForge through IExcelWorkbookService): the template is built and the upload read in memory, never stored

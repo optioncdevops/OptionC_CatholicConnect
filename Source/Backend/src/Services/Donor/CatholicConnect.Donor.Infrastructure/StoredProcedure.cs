@@ -60,6 +60,15 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>The Import Donors wizard of the Admin's organisation selected by @ActionId: 1 check e-mails, 2 commit, 3 revert list, 4 revert (script 011).</summary>
         public const string DonorImportManage = "Donor.usp_DonorImport_Manage";
 
+        /// <summary>Donor's own events of the Admin's organisation selected by @ActionId: 1 create, 2 update, 3 delete, 4 get, 5 list, 6 add image, 7 delete image, 8 image file name, 9 event picker (script 013).</summary>
+        public const string EventManage = "Donor.usp_Event_Manage";
+
+        /// <summary>Charitable organisation donation categories of the Admin's organisation selected by @ActionId: 1 create, 2 update, 3 delete, 4 get, 5 list, 6 picker (script 014).</summary>
+        public const string CategoryManage = "Donor.usp_Category_Manage";
+
+        /// <summary>The table type of the items of an event save (ItemId int NULL, ItemName nvarchar(50), RequiredQuantity int, Purpose nvarchar(500) NULL, DateFrom date NULL, DateTo date NULL, IsActive bit; script 013).</summary>
+        public const string EventItemListType = "Donor.EventItemList";
+
         /// <summary>The table type of the rows of an import (the 19 typed columns of the template; script 008).</summary>
         public const string DonorImportRowType = "Donor.DonorImportRow";
 
