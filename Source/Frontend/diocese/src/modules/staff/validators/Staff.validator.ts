@@ -50,11 +50,13 @@ export const STAFF_MESSAGES = Object.freeze({
   cityTooLong: 'City Is Too Long.',
   countryRequired: 'Country Is Required.',
   stateRequired: 'State Is Required.',
+  zipRequired: 'Zip Code Is Required.',
   zipInvalid: 'Enter A Valid Zip Code.',
   mailingAddressLine1Required: 'Mailing Address Line 1 Is Required.',
   mailingCityRequired: 'Mailing City Is Required.',
   mailingCountryRequired: 'Mailing Country Is Required.',
   mailingStateRequired: 'Mailing State Is Required.',
+  mailingZipRequired: 'Mailing Zip Code Is Required.',
   mailingZipInvalid: 'Enter A Valid Mailing Zip Code.',
   loginEmailRequired: 'User Name Is Required.',
   loginEmailInvalid: 'Enter A Valid User Name As An Email Address.',
@@ -101,7 +103,7 @@ export const staffSchema = (isNew: boolean, codeRequired: boolean) =>
       city: z.string().trim().min(1, STAFF_MESSAGES.cityRequired).max(STAFF_FIELD_LIMITS.city, STAFF_MESSAGES.cityTooLong),
       countryId: z.string().min(1, STAFF_MESSAGES.countryRequired),
       stateId: z.string().min(1, STAFF_MESSAGES.stateRequired),
-      zipCode: z.string().trim().regex(ZIP_PATTERN, STAFF_MESSAGES.zipInvalid),
+      zipCode: z.string().trim().min(1, STAFF_MESSAGES.zipRequired).regex(ZIP_PATTERN, STAFF_MESSAGES.zipInvalid),
       mailingSameAsAddress: z.boolean(),
       mailingAddressLine1: optionalText(STAFF_FIELD_LIMITS.address, STAFF_MESSAGES.addressLineTooLong),
       mailingAddressLine2: optionalText(STAFF_FIELD_LIMITS.address, STAFF_MESSAGES.addressLineTooLong),
@@ -125,7 +127,8 @@ export const staffSchema = (isNew: boolean, codeRequired: boolean) =>
         if (v.mailingCity === '') ctx.addIssue({ code: 'custom', path: ['mailingCity'], message: STAFF_MESSAGES.mailingCityRequired })
         if (v.mailingCountryId === '') ctx.addIssue({ code: 'custom', path: ['mailingCountryId'], message: STAFF_MESSAGES.mailingCountryRequired })
         if (v.mailingStateId === '') ctx.addIssue({ code: 'custom', path: ['mailingStateId'], message: STAFF_MESSAGES.mailingStateRequired })
-        if (!ZIP_PATTERN.test(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: STAFF_MESSAGES.mailingZipInvalid })
+        if (v.mailingZipCode === '') ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: STAFF_MESSAGES.mailingZipRequired })
+        else if (!ZIP_PATTERN.test(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: STAFF_MESSAGES.mailingZipInvalid })
       }
       if (isNew && v.password === '') ctx.addIssue({ code: 'custom', path: ['password'], message: STAFF_MESSAGES.passwordRequired })
       if (v.password !== '' && (v.password.length < STAFF_FIELD_LIMITS.passwordMin || v.password.length > STAFF_FIELD_LIMITS.passwordMax)) ctx.addIssue({ code: 'custom', path: ['password'], message: STAFF_MESSAGES.passwordLength })

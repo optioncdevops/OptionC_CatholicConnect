@@ -66,7 +66,7 @@ function ActivityForm({ target }: { target: ActivityLocationState }) {
   }
 
   const handleInvalid = (errors: FieldErrors<ActivityFormValues>) => {
-    notify.error(ACTIVITY_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(ACTIVITY_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -82,7 +82,7 @@ function ActivityForm({ target }: { target: ActivityLocationState }) {
       <Form id="formActivity" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={ACTIVITY_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionActivityInformation" title="Basic Information">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormSpan>
               <FormTextField id="txtActivityTitle" control={control} name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={ACTIVITY_FIELD_LIMITS.title} />
             </FormSpan>
@@ -123,10 +123,10 @@ function ActivityForm({ target }: { target: ActivityLocationState }) {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelActivity" variant="outline" onClick={goBack}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveActivity" type="submit" variant="primary" loading={save.isPending}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelActivity" variant="outline" onClick={goBack}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

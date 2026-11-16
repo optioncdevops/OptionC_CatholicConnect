@@ -45,7 +45,7 @@ export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<ChangePasswordFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<ChangePasswordFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
   const handleCancel = () => {
     setFormError(undefined)
@@ -57,15 +57,15 @@ export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
   return (
     <PrimaryCard title="Change Password" description={PROFILE_PASSWORD_HINT}>
       <Form id="formChangePassword" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-        <FormRequiredNote id="txtPasswordRequiredNote" />
+        <FormRequiredNote id="txtPasswordRequiredNote" placement="inline" />
         <FormGrid cols={3}>
           <FormTextField id="txtCurrentPassword" control={control} name="currentPassword" label="Current Password" type="password" required placeholder="Enter current password" maxLength={PROFILE_FIELD_LIMITS.passwordMax} autoComplete="current-password" />
           <FormTextField id="txtNewPassword" control={control} name="newPassword" label="New Password" type="password" required placeholder="Enter new password" maxLength={PROFILE_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
           <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={PROFILE_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
         </FormGrid>
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelPassword" variant="outline" onClick={handleCancel}>Cancel</Button>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={KeyRound} />} id="btnChangePassword" type="submit" variant="primary" loading={isSubmitting}>Change Password</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelPassword" variant="outline" onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
     </PrimaryCard>

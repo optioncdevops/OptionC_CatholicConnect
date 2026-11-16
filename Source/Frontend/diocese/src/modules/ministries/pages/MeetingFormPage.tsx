@@ -68,7 +68,7 @@ function MeetingForm({ target }: { target: ActivityLocationState }) {
   }
 
   const handleInvalid = (errors: FieldErrors<MeetingFormValues>) => {
-    notify.error(MEETING_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(MEETING_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -116,10 +116,10 @@ function MeetingForm({ target }: { target: ActivityLocationState }) {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelMeeting" variant="outline" onClick={goBack}>Cancel</Button>
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveMeeting" type="submit" variant="primary" loading={save.isPending}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelMeeting" variant="outline" onClick={goBack}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

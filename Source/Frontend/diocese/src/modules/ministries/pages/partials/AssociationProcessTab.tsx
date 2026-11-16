@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Skeleton } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, Skeleton, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useAssociationProcesses, useChangeAssociationProcess, useSaveAssociationProcess } from '../../hooks/useMinistries'
 import type { AssociationProcess, AssociationProcessFormValues } from '../../types/Ministry.types'
@@ -96,12 +96,12 @@ export function AssociationProcessTab({ associationId, pageTitle, canWrite }: As
       <Show when={processes.isLoading}>
         <Skeleton height="lg" />
       </Show>
-      <DataTable level="secondary" id="tblAssociationProcesses" columns={columns} data={processes.data ?? []} getRowId={(process) => String(process.id)} loading={processes.isFetching} searchable={false} columnMenu={false} emptyTitle="No Processes Added" />
-      <Show when={canWrite}>
-        <Button id="btnAddAssociationProcess" variant="outline" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Association Process</Button>
-      </Show>
+      <SecondaryCard title="Association Process" actions={canWrite ? <Button size="sm" id="btnAddAssociationProcess" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Association Process</Button> : undefined}>
+        <DataTable level="tertiary" id="tblAssociationProcesses" columns={columns} data={processes.data ?? []} getRowId={(process) => String(process.id)} loading={processes.isFetching} searchable={false} columnMenu={false} emptyTitle="No Processes Added" />
+      </SecondaryCard>
       <Show when={editing !== null}>
         <AssociationProcessDialog
+          pageTitle={pageTitle}
           process={editing === 'new' ? undefined : processes.data?.find((candidate) => candidate.id === editing)}
           saving={save.isPending}
           onSave={handleSave}

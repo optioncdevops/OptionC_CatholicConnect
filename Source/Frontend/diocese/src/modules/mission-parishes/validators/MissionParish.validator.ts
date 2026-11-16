@@ -39,16 +39,19 @@ export const MISSION_PARISH_MESSAGES = Object.freeze({
   cityTooLong: 'City Is Too Long.',
   countryRequired: 'Country Is Required.',
   stateRequired: 'State Is Required.',
+  zipRequired: 'Zip Code Is Required.',
   zipInvalid: 'Enter A Valid Zip Code.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
-  landlineInvalid: 'Enter A Valid Phone Number With At Least 10 Digits.',
+  mobileRequired: 'Mobile Number Is Required.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
+  landlineInvalid: 'Enter A Phone Number As (999) 999-9999.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
   websiteInvalid: 'Enter A Valid Website Address Starting With Http Or Https.',
 } as const)
 
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
-const PHONE_PATTERN = /^[+()\-\s]*(\d[+()\-\s]*){10,}$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const WEBSITE_PATTERN = /^https?:\/\/\S+$/i
 
 /** The schema of the mission parish form (every field is text; `toInput` of the module turns it into the API body). */
@@ -64,8 +67,8 @@ export const missionParishSchema = z
     city: z.string().trim().min(1, MISSION_PARISH_MESSAGES.cityRequired).max(MISSION_PARISH_FIELD_LIMITS.city, MISSION_PARISH_MESSAGES.cityTooLong),
     countryId: z.string().min(1, MISSION_PARISH_MESSAGES.countryRequired),
     stateId: z.string().min(1, MISSION_PARISH_MESSAGES.stateRequired),
-    zipCode: z.string().trim().regex(ZIP_PATTERN, MISSION_PARISH_MESSAGES.zipInvalid),
-    mobile: z.string().trim().max(MISSION_PARISH_FIELD_LIMITS.phone, MISSION_PARISH_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, MISSION_PARISH_MESSAGES.mobileInvalid),
+    zipCode: z.string().trim().min(1, MISSION_PARISH_MESSAGES.zipRequired).regex(ZIP_PATTERN, MISSION_PARISH_MESSAGES.zipInvalid),
+    mobile: z.string().trim().min(1, MISSION_PARISH_MESSAGES.mobileRequired).max(MISSION_PARISH_FIELD_LIMITS.phone, MISSION_PARISH_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, MISSION_PARISH_MESSAGES.mobileInvalid),
     landline: z.string().trim().max(MISSION_PARISH_FIELD_LIMITS.phone, MISSION_PARISH_MESSAGES.landlineInvalid).refine((value) => value === '' || PHONE_PATTERN.test(value), MISSION_PARISH_MESSAGES.landlineInvalid),
     email: z.string().trim().min(1, MISSION_PARISH_MESSAGES.emailRequired).max(MISSION_PARISH_FIELD_LIMITS.email, MISSION_PARISH_MESSAGES.emailInvalid).pipe(z.email(MISSION_PARISH_MESSAGES.emailInvalid)),
     website: z.string().trim().max(MISSION_PARISH_FIELD_LIMITS.website, MISSION_PARISH_MESSAGES.websiteInvalid).refine((value) => value === '' || WEBSITE_PATTERN.test(value), MISSION_PARISH_MESSAGES.websiteInvalid),

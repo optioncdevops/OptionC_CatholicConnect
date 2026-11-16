@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/form'
-import { Stack } from '@app/components/layout'
+import { FilterBar, Stack } from '@app/components/layout'
 import { ReportTable } from '../../components/ReportTable'
 import { useInstituteMemberReport, useInstituteOptions } from '../../hooks/useReports'
 import type { InstituteMemberReportRow } from '../../types/Report.types'
@@ -46,15 +46,17 @@ export function InstituteMembersTab() {
   //#region Render
   return (
     <Stack gap={3}>
-      <Select
-        id="ddlReportInstitute"
-        label="Institute"
-        placeholder={ALL_INSTITUTES_LABEL}
-        options={instituteOptions}
-        value={instituteFilter}
-        loading={institutes.isLoading}
-        onChange={handleInstituteChange}
-      />
+      <FilterBar>
+        <Select
+          id="ddlReportInstitute"
+          label="Institute"
+          placeholder={ALL_INSTITUTES_LABEL}
+          options={instituteOptions}
+          value={instituteFilter}
+          loading={institutes.isLoading}
+          onChange={handleInstituteChange}
+        />
+      </FilterBar>
       <ReportTable
         id="tblReportInstituteMembers"
         pageTitle={REPORT_TITLES.institutes}

@@ -31,7 +31,7 @@ export function Tabs<K extends string>({ id, items, value, onChange, className }
     <div
       id={id}
       role="tablist"
-      className={cn('flex gap-1 overflow-x-auto border-b border-line', className)}
+      className={cn('flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-line)]', className)}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') { e.preventDefault(); move(1) }
         if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1) }
@@ -50,7 +50,7 @@ export function Tabs<K extends string>({ id, items, value, onChange, className }
             disabled={item.disabled}
             onClick={() => { onChange(item.key) }}
             className={cn(
-              '-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-40',
+              'inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-40',
               active ? 'border-primary-600 text-primary-700 dark:border-primary-400 dark:text-primary-300' : 'border-transparent text-fg-muted hover:text-fg',
             )}
           >

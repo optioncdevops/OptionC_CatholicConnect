@@ -137,7 +137,7 @@ export default function PriestFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<PriestFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -195,7 +195,7 @@ export default function PriestFormPage() {
             </Show>
             <FormSelect id="ddlDesignation" control={control} name="designationId" label="Designation" required placeholder="Select designation" options={toSelectOptions(o?.designations ?? [])} />
             <FormTextField id="txtConsecrators" control={control} name="consecrators" label="Consecrators" placeholder="Enter consecrators" maxLength={PRIEST_FIELD_LIMITS.consecrators} />
-            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" maxLength={PRIEST_FIELD_LIMITS.mobile} />
+            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" inputFormat="phone" />
             <FormTextField id="txtContactEmail" control={control} name="contactEmail" label="Email" type="email" required placeholder="Enter email" maxLength={PRIEST_FIELD_LIMITS.email} />
             <FormSpan>
               <PriestImageField
@@ -218,13 +218,13 @@ export default function PriestFormPage() {
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormSpan><FormTextField id="txtAddressLine1" control={control} name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
             <FormSpan><FormTextField id="txtAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={PRIEST_FIELD_LIMITS.city} />
             <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toSelectOptions(o?.countries ?? [])} />
             <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={toStateOptions(states ?? [], countryId)} />
-            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" maxLength={PRIEST_FIELD_LIMITS.zip} />
+            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" inputFormat="zip" />
             <FormSpan><FormCheckbox id="chkMailingSameAsAddress" control={control} name="mailingSameAsAddress" label="Same As Physical Address" /></FormSpan>
             <Show when={!mailingSameAsAddress}>
               <FormSpan><FormTextField id="txtMailingAddressLine1" control={control} name="mailingAddressLine1" label="Mailing Address Line 1" required placeholder="Enter mailing address line 1" maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
@@ -232,13 +232,13 @@ export default function PriestFormPage() {
               <FormTextField id="txtMailingCity" control={control} name="mailingCity" label="Mailing City" required placeholder="Enter mailing city" maxLength={PRIEST_FIELD_LIMITS.city} />
               <FormSelect id="ddlMailingCountry" control={control} name="mailingCountryId" label="Mailing Country" required placeholder="Select mailing country" options={toSelectOptions(o?.countries ?? [])} />
               <FormSelect id="ddlMailingState" control={control} name="mailingStateId" label="Mailing State" required placeholder="Select mailing state" options={toStateOptions(states ?? [], mailingCountryId)} />
-              <FormTextField id="txtMailingZipCode" control={control} name="mailingZipCode" label="Mailing Zip Code" required placeholder="12345 or 12345-6789" maxLength={PRIEST_FIELD_LIMITS.zip} />
+              <FormTextField id="txtMailingZipCode" control={control} name="mailingZipCode" label="Mailing Zip Code" required placeholder="12345 or 12345-6789" inputFormat="zip" />
             </Show>
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionAccessAndSecurity" title="Access And Security" description={isEdit ? 'Leave the password empty to keep the current one.' : undefined}>
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormSpan><FormCheckbox id="chkHasPortalAccess" control={control} name="hasPortalAccess" label="Allow Sign-In Access" /></FormSpan>
             <Show when={hasPortalAccess}>
               <FormTextField id="txtLoginEmail" control={control} name="loginEmail" label="User Name" type="email" required placeholder="Enter user name" maxLength={PRIEST_FIELD_LIMITS.email} autoComplete="off" />
@@ -255,10 +255,10 @@ export default function PriestFormPage() {
             <Tabs id="tabsPriest" items={tabs} value={tab} onChange={setTab} />
             <Show when={tab === 'sacraments'}><PriestSacramentsTab control={control} /></Show>
             <Show when={tab === 'education'}>
-              <PriestEducationTab rows={education} onChange={changeEducation} levels={o?.educationLevels ?? []} programs={o?.educationPrograms ?? []} canWrite={access.canWrite} />
+              <PriestEducationTab pageTitle={PAGE_TITLE} rows={education} onChange={changeEducation} levels={o?.educationLevels ?? []} programs={o?.educationPrograms ?? []} canWrite={access.canWrite} />
             </Show>
             <Show when={tab === 'formation'}>
-              <PriestFormationTab rows={formation} onChange={changeFormation} stages={o?.formationStages ?? []} canWrite={access.canWrite} />
+              <PriestFormationTab pageTitle={PAGE_TITLE} rows={formation} onChange={changeFormation} stages={o?.formationStages ?? []} canWrite={access.canWrite} />
             </Show>
             <Show when={tab === 'history'}><PriestHistoryTab rows={existing.data?.history ?? []} /></Show>
             <Show when={tab === 'notes'}><FormTextarea id="txtaNotes" control={control} name="notes" label="Tags" placeholder="Enter tags" rows={6} /></Show>
@@ -266,10 +266,10 @@ export default function PriestFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelPriest" variant="outline" onClick={() => { void navigate(PRIEST_PATHS.list) }}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSavePriest" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelPriest" variant="outline" onClick={() => { void navigate(PRIEST_PATHS.list) }}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

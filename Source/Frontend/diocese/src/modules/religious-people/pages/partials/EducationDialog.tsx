@@ -52,7 +52,7 @@ export function EducationDialog({ open, row, options, pageTitle, onSave, onClose
   }
 
   const onInvalid = (errors: FieldErrors<ReligiousEducationFormRow>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -67,10 +67,10 @@ export function EducationDialog({ open, row, options, pageTitle, onSave, onClose
         <FormTextField control={control} id="txtEducationInstitution" name="institution" label="Institution" required placeholder="Enter institution" maxLength={RELIGIOUS_FIELD_LIMITS.institution} />
         <FormTextField control={control} id="txtYearOfPassing" name="yearOfPassing" label="Year Of Passing" type="number" required placeholder="Enter year of passing" min={RELIGIOUS_FIELD_LIMITS.earliestYear} max={currentYear()} />
         <FormTextarea control={control} id="txtaEducationNotes" name="notes" label="Other Notes" placeholder="Enter other notes" rows={3} maxLength={RELIGIOUS_FIELD_LIMITS.educationNotes} />
-        <FormRequiredNote id="txtEducationRequiredNote" />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelEducation" variant="outline" onClick={onClose}>Cancel</Button>
+        <FormRequiredNote id="txtEducationRequiredNote" placement="inline" />
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveEducation" type="submit" variant="primary">Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelEducation" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

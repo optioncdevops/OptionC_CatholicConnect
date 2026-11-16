@@ -3,7 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { MeetingActionItemDialogValues, MeetingActionItemRow } from '../../types/Meeting.types'
 import type { ActivityOwnerConfig } from '../../utils/activityUtils'
@@ -53,10 +53,9 @@ export function MeetingActionItemsCard({ owner, ownerId, rows, onChange, meeting
   //#region Render
   return (
     <Stack gap={3}>
-      <DataTable level="secondary" id="tblMeetingActionItems" columns={columns} data={[...rows]} getRowId={(row) => row.key} searchable={false} columnMenu={false} emptyTitle="No Action Items Added" />
-      <Show when={canWrite}>
-        <Button id="btnAddMeetingActionItem" variant="outline" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Action Item</Button>
-      </Show>
+      <SecondaryCard title="Action Items" actions={canWrite ? <Button size="sm" id="btnAddMeetingActionItem" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Action Item</Button> : undefined}>
+        <DataTable level="tertiary" id="tblMeetingActionItems" columns={columns} data={[...rows]} getRowId={(row) => row.key} searchable={false} columnMenu={false} emptyTitle="No Action Items Added" />
+      </SecondaryCard>
       <Show when={editing !== null}>
         <MeetingActionItemDialog
           owner={owner}

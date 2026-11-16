@@ -3,8 +3,9 @@ import { cn } from '@app/utilities/cn'
 
 /** Classes every text-like control shares, so inputs, selects and pickers look alike. */
 export const fieldBase =
-  'block w-full rounded-md border bg-field px-3 text-fg shadow-xs placeholder:text-fg-subtle transition-colors focus:border-primary-500 focus:ring-2 focus:ring-primary-500/35 dark:focus:ring-primary-400/50 focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-60'
-export const fieldBorder = (error?: string) => (error ? 'border-danger-500 focus:border-danger-500 focus:ring-danger-500/25' : 'border-line-strong hover:border-primary-400')
+  'block w-full rounded-lg border bg-field px-3 text-fg shadow-card placeholder:text-fg-subtle transition-[border-color,box-shadow,background-color] focus:border-primary-500 focus:ring-2 focus:ring-primary-500/35 dark:focus:ring-primary-400/50 focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-subtle disabled:opacity-60 disabled:shadow-none read-only:cursor-default read-only:bg-surface-muted/60 read-only:shadow-none read-only:hover:border-line-strong read-only:focus:border-line-strong read-only:focus:ring-0'
+/** Border of a field: a validation error also tints the surface (Unified Directory look), so a wrong field is visible beside the message. */
+export const fieldBorder = (error?: string) => (error ? 'border-danger-500 bg-danger-50/40 focus:border-danger-500 focus:ring-danger-500/25 dark:bg-danger-700/10' : 'border-line-strong hover:border-primary-400')
 /** Height and text size of a single-line field: 36 px in the app, 48 px (`lg`) where a bigger target helps, as on the sign-in page. */
 export const fieldHeight = (size: 'md' | 'lg' = 'md') => (size === 'lg' ? 'h-12 text-base' : 'h-9 text-[15px]')
 export const fieldMinHeight = 'min-h-9 text-[15px]'

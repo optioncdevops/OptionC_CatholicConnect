@@ -49,6 +49,7 @@ export const PRIEST_MESSAGES = Object.freeze({
   bloodGroupRequired: 'Blood Group Is Required.',
   designationRequired: 'Designation Is Required.',
   consecratorsTooLong: 'Consecrators Is Too Long.',
+  mobileRequired: 'Mobile Number Is Required.',
   mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
@@ -58,11 +59,13 @@ export const PRIEST_MESSAGES = Object.freeze({
   cityTooLong: 'City Is Too Long.',
   countryRequired: 'Country Is Required.',
   stateRequired: 'State Is Required.',
+  zipRequired: 'Zip Code Is Required.',
   zipInvalid: 'Enter A Valid Zip Code.',
   mailingAddressLine1Required: 'Mailing Address Line 1 Is Required.',
   mailingCityRequired: 'Mailing City Is Required.',
   mailingCountryRequired: 'Mailing Country Is Required.',
   mailingStateRequired: 'Mailing State Is Required.',
+  mailingZipRequired: 'Mailing Zip Code Is Required.',
   mailingZipInvalid: 'Enter A Valid Mailing Zip Code.',
   loginEmailRequired: 'User Name Is Required For Sign-In Access.',
   loginEmailInvalid: 'Enter A Valid User Name As An Email Address.',
@@ -77,6 +80,7 @@ export const PRIEST_MESSAGES = Object.freeze({
   educationProgramRequired: 'Program Is Required For This Education Level.',
   institutionRequired: 'Institution Is Required.',
   institutionTooLong: 'Institution Is Too Long.',
+  yearRequired: 'Year Of Passing Is Required.',
   yearInvalid: 'Year Of Passing Must Be Between 1900 And This Year.',
   stageRequired: 'Formation Stage Is Required.',
   headRequired: 'Head Of Institution Is Required.',
@@ -166,14 +170,14 @@ export const priestSchema = (isNew: boolean) =>
       designationId: z.string().min(1, PRIEST_MESSAGES.designationRequired),
       consecrators: optionalText(PRIEST_FIELD_LIMITS.consecrators, PRIEST_MESSAGES.consecratorsTooLong),
       missionParishId: z.string(),
-      mobile: z.string().trim().regex(MOBILE_PATTERN, PRIEST_MESSAGES.mobileInvalid),
+      mobile: z.string().trim().min(1, PRIEST_MESSAGES.mobileRequired).regex(MOBILE_PATTERN, PRIEST_MESSAGES.mobileInvalid),
       contactEmail: z.string().trim().min(1, PRIEST_MESSAGES.emailRequired).max(PRIEST_FIELD_LIMITS.email, PRIEST_MESSAGES.emailInvalid).pipe(z.email(PRIEST_MESSAGES.emailInvalid)),
       addressLine1: z.string().trim().min(1, PRIEST_MESSAGES.addressLine1Required).max(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong),
       addressLine2: optionalText(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong),
       city: z.string().trim().min(1, PRIEST_MESSAGES.cityRequired).max(PRIEST_FIELD_LIMITS.city, PRIEST_MESSAGES.cityTooLong),
       countryId: z.string().min(1, PRIEST_MESSAGES.countryRequired),
       stateId: z.string().min(1, PRIEST_MESSAGES.stateRequired),
-      zipCode: z.string().trim().regex(ZIP_PATTERN, PRIEST_MESSAGES.zipInvalid),
+      zipCode: z.string().trim().min(1, PRIEST_MESSAGES.zipRequired).regex(ZIP_PATTERN, PRIEST_MESSAGES.zipInvalid),
       mailingSameAsAddress: z.boolean(),
       mailingAddressLine1: optionalText(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong),
       mailingAddressLine2: optionalText(PRIEST_FIELD_LIMITS.address, PRIEST_MESSAGES.addressLineTooLong),
@@ -199,7 +203,8 @@ export const priestSchema = (isNew: boolean) =>
         if (v.mailingCity === '') ctx.addIssue({ code: 'custom', path: ['mailingCity'], message: PRIEST_MESSAGES.mailingCityRequired })
         if (v.mailingCountryId === '') ctx.addIssue({ code: 'custom', path: ['mailingCountryId'], message: PRIEST_MESSAGES.mailingCountryRequired })
         if (v.mailingStateId === '') ctx.addIssue({ code: 'custom', path: ['mailingStateId'], message: PRIEST_MESSAGES.mailingStateRequired })
-        if (!ZIP_PATTERN.test(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: PRIEST_MESSAGES.mailingZipInvalid })
+        if (v.mailingZipCode === '') ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: PRIEST_MESSAGES.mailingZipRequired })
+        else if (!ZIP_PATTERN.test(v.mailingZipCode)) ctx.addIssue({ code: 'custom', path: ['mailingZipCode'], message: PRIEST_MESSAGES.mailingZipInvalid })
       }
       if (v.hasPortalAccess) {
         if (v.loginEmail === '') ctx.addIssue({ code: 'custom', path: ['loginEmail'], message: PRIEST_MESSAGES.loginEmailRequired })
@@ -230,7 +235,7 @@ export const educationRowSchema = (programRequired: boolean) =>
     educationLevelId: z.string().min(1, PRIEST_MESSAGES.educationLevelRequired),
     educationProgramId: z.string(),
     institution: z.string().trim().min(1, PRIEST_MESSAGES.institutionRequired).max(PRIEST_FIELD_LIMITS.institution, PRIEST_MESSAGES.institutionTooLong),
-    yearOfPassing: z.string().refine((value) => isYearInRange(value), PRIEST_MESSAGES.yearInvalid),
+    yearOfPassing: z.string().min(1, PRIEST_MESSAGES.yearRequired).refine((value) => isYearInRange(value), PRIEST_MESSAGES.yearInvalid),
     notes: z.string(),
   }).superRefine((v, ctx) => {
     if (programRequired && v.educationProgramId === '') ctx.addIssue({ code: 'custom', path: ['educationProgramId'], message: PRIEST_MESSAGES.educationProgramRequired })

@@ -55,7 +55,7 @@ export default function ResetPasswordPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<ResetPasswordFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -73,9 +73,9 @@ export default function ResetPasswordPage() {
           <Form id="formResetPassword" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
             <FormTextField control={control} id="txtNewPassword" name="newPassword" size="lg" label="New Password" type="password" placeholder="Enter new password" autoComplete="new-password" autoCapitalize="none" spellCheck={false} autoFocus startIcon={<Icon as={Lock} />} maxLength={PASSWORD_RESET_FIELD_LIMITS.passwordMax} hint={PASSWORD_RESET_HINT} required />
             <FormTextField control={control} id="txtConfirmPassword" name="confirmPassword" size="lg" label="Confirm Password" type="password" placeholder="Re-enter new password" autoComplete="new-password" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Lock} />} maxLength={PASSWORD_RESET_FIELD_LIMITS.passwordMax} required />
-            <FormActions>
-              <Button id="btnCancelResetPassword" startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate(PASSWORD_RESET_PATHS.login) }}>Cancel</Button>
+            <FormActions variant="inline">
               <Button id="btnResetPassword" startIcon={<Icon as={Save} />} type="submit" variant="primary" loading={isSubmitting}>Reset Password</Button>
+              <Button id="btnCancelResetPassword" startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate(PASSWORD_RESET_PATHS.login) }}>Cancel</Button>
             </FormActions>
           </Form>
           <Text tone="muted" size="sm">After the reset, sign in with the new password.</Text>
