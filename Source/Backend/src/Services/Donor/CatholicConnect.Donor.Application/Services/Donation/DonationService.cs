@@ -175,6 +175,8 @@ namespace CatholicConnect.Donor.Application.Services.Donation
                     case DonationOutcome.InvalidReference:
                     case DonationOutcome.ExistingDonor:
                     case DonationOutcome.AccountUnavailable:
+                    case DonationOutcome.InvalidReceiver:
+                    case DonationOutcome.Paid:
                     default:
                         result.StatusCode = ErrorCodes.InternalServerError;
                         result.StatusMessage = ErrorMessages.SaveFailed;

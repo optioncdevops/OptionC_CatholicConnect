@@ -72,11 +72,20 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>Donation lists of the Admin's organisation selected by @ActionId: 1 cheque status, 2 online list, 3 online history, 4 in-hand list, 5 cheque list, 6 single donor, 7 group donations (script 016).</summary>
         public const string DonationManage = "Donor.usp_Donation_Manage";
 
+        /// <summary>Pledges selected by @ActionId: donor 1 save pledges, 2 event picker, 3 delete own, 4 pledge form, 5 my list; Admin 6 pledges list, 7 pledge status, 8 confirmation load, 9 confirm (script 017).</summary>
+        public const string CommitmentManage = "Donor.usp_Commitment_Manage";
+
         /// <summary>The table type of the items of an event save (ItemId int NULL, ItemName nvarchar(50), RequiredQuantity int, Purpose nvarchar(500) NULL, DateFrom date NULL, DateTo date NULL, IsActive bit; script 013).</summary>
         public const string EventItemListType = "Donor.EventItemList";
 
         /// <summary>The table type of the item lines of an in-kind gift (ItemId int, Quantity int, EstimatedAmount decimal(18,2); script 015).</summary>
         public const string InKindLineListType = "Donor.InKindLineList";
+
+        /// <summary>The table type of the lines of a pledge save (ItemId int, Quantity int, CommittedOn date NULL; script 017).</summary>
+        public const string PledgeLineListType = "Donor.PledgeLineList";
+
+        /// <summary>The table type of the lines of a pledge confirmation (CommitmentId int, Quantity int, EstimatedAmount decimal(18,2), ReceivedBy int; script 017).</summary>
+        public const string ReceiptLineListType = "Donor.ReceiptLineList";
 
         /// <summary>The table type of the rows of an import (the 19 typed columns of the template; script 008).</summary>
         public const string DonorImportRowType = "Donor.DonorImportRow";

@@ -3,6 +3,7 @@ import { AppLayout } from '@app/components/layout/AppLayout'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
 import { categoryRoutes } from '@modules/categories'
+import { commitmentRoutes } from '@modules/commitments'
 import { donationRoutes } from '@modules/donations'
 import { showcaseRoutes } from '@modules/components-showcase/routes'
 import { dashboardRoutes } from '@modules/dashboard/routes'
@@ -13,6 +14,7 @@ import { membershipRoutes } from '@modules/organization'
 import { organizationRoutes } from '@modules/organizations'
 import { passwordPublicRoutes, passwordRoutes } from '@modules/password'
 import { placeholderRoutes } from '@modules/placeholder/routes'
+import { pledgeRoutes } from '@modules/pledges'
 import { signInRoutes } from '@modules/sign-in'
 import { signUpRoutes } from '@modules/sign-up'
 import { subscriptionRoutes } from '@modules/subscription'
@@ -33,7 +35,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...showcaseRoutes, ...placeholderRoutes],
+        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...showcaseRoutes, ...placeholderRoutes],
       },
     ],
   },

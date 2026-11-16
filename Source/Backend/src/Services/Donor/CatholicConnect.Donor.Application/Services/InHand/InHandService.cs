@@ -183,6 +183,8 @@ namespace CatholicConnect.Donor.Application.Services.InHand
                     case DonationOutcome.NameInUse:
                     case DonationOutcome.ImageLimit:
                     case DonationOutcome.InvalidState:
+                    case DonationOutcome.InvalidReceiver:
+                    case DonationOutcome.Paid:
                     default:
                         result.StatusCode = ErrorCodes.InternalServerError;
                         result.StatusMessage = ErrorMessages.SaveFailed;

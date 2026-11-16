@@ -435,4 +435,20 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>Donation type Check (cheque).</summary>
         public const int DonationTypeCheque = 3;
     }
+
+    /// <summary>
+    /// Limits of the pledges (Donor phase 2 slice C, PHASE.md 2.2): the donor's item pledges and the Admin's confirmation. Quantities, money and
+    /// line counts reuse DonationLimits.
+    /// </summary>
+    public static class PledgeLimits
+    {
+        /// <summary>The smallest pledged quantity of a save line: 0 removes the open pledge of the item (PHASE.md 1.1, defect 12).</summary>
+        public const int PledgeQuantityMin = 0;
+
+        /// <summary>A row of the lists that is an item pledge (Donor.Commitments).</summary>
+        public const int KindItem = 1;
+
+        /// <summary>A row of the lists that is a money pledge (Donor.Donations, frequency 2).</summary>
+        public const int KindMoney = 2;
+    }
 }

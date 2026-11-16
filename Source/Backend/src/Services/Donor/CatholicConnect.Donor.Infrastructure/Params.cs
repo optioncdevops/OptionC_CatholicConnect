@@ -407,6 +407,30 @@ namespace CatholicConnect.Donor.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the CommitmentController actions of Donor.usp_Commitment_Manage that no other controller uses.
+        /// </summary>
+        public static class Commitment
+        {
+            /// <summary>The pledge lines of a save (table type Donor.PledgeLineList).</summary>
+            public const string PledgeLines = "@PledgeLines";
+
+            /// <summary>An item pledge of the caller (Donor.Commitments.CommitmentId).</summary>
+            public const string CommitmentId = "@CommitmentId";
+
+            /// <summary>A money pledge of the caller (Donor.Donations.DonationId).</summary>
+            public const string DonationId = "@DonationId";
+        }
+
+        /// <summary>
+        /// Parameters of the PledgeController actions of Donor.usp_Commitment_Manage that no other controller uses.
+        /// </summary>
+        public static class Pledge
+        {
+            /// <summary>The receipt lines of a confirmation (table type Donor.ReceiptLineList).</summary>
+            public const string Receipts = "@Receipts";
+        }
+
+        /// <summary>
         /// Parameters of the DonorImportController procedure (Donor.usp_DonorImport_Manage) that no other controller uses.
         /// </summary>
         public static class DonorImport

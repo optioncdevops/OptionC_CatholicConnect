@@ -1,4 +1,4 @@
-# End-to-end checks of Donor phase 2 (slice A: Event, Category; slice B: InHand, Donation) against a running Donor API and the development database optionccom_ed.
+# End-to-end checks of Donor phase 2 (slice A: Event, Category; slice B: InHand, Donation; slice C: Commitment, Pledge) against a running Donor API and the development database optionccom_ed.
 # Usage (the API must be running; direct: http://localhost:5086, through the gateway: http://localhost:5080/donor):
 #   powershell -File e2e-phase2.ps1 [-BaseUrl http://localhost:5086]
 # The connection string is read from the user-secrets of the Donor API project (ConnectionStrings:ConnString) and the file root from its
@@ -529,7 +529,143 @@ SELECT CONCAT(@GA, '|', @GB);
     Add-Case 'D2-D11' 'Online history as Admin A of a legacy donor of another organisation (nothing of A); a group row without the group' '200 0 rows total 0; 400 Group Is Required.' "$($hi.Status) $(@($hi.Data.items).Count) $($hi.Data.totalAmount); $($hn.Status) $(@($hn.Body.errors | ForEach-Object { $_.message }) -join '/')" ($hi.Status -eq 200 -and @($hi.Data.items).Count -eq 0 -and [decimal]$hi.Data.totalAmount -eq 0 -and $hn.Status -eq 400 -and (@($hn.Body.errors | ForEach-Object { $_.message }) -contains 'Group Is Required.'))
     #endregion
 
-    # Later slices of phase 2 append their regions here (Commitment, Pledge), before the cleanup.
+    #region Commitment
+    $pass.donor2 = New-Password; $mail.donor2 = "$tag.donor2$domain"
+    $setupC = @"
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+DECLARE @p varbinary(512);
+EXEC dbo.usp_Password_Encrypt @Password = N'$($pass.donor2)', @PasswordEncrypted = @p OUTPUT;
+INSERT INTO dbo.UserDetails (OrgId, MasterUserId, FirstName, LastName, Email, PasswordEncrypted, CreatedDate, CreatedBy, DMSRoleId, IsDMSAccess, IsDeleted, IsLastInsertedRow, JoinedDate, PhoneNumber, Gender) VALUES
+ ($orgA, 0, 'E2E', 'DonorTwo', '$($mail.donor2)', @p, GETDATE(), 0, 3, 1, 0, 0, GETDATE(), '5550000005', 1);
+INSERT INTO Donor.Donations (EventId, DonorId, DonorTypeId, DonatedBy, DonationFequency, PaymentMethod, Amount, TransactionOn, PaymentStatusId, FuzeId, IsAutoPayment, IsAutowithdrawalComplete, IsDeleted) VALUES
+ ($giftEvent, $donorId, 1, $donorId, 2, 'Credit Card', 25.00, DATEADD(DAY, 5, CAST(GETDATE() AS date)), 0, NULL, 0, 0, 0),
+ ($giftEvent, $donorId, 1, $donorId, 2, 'Credit Card', 40.00, DATEADD(DAY, 6, CAST(GETDATE() AS date)), 7, NULL, 0, 0, 0),
+ ($giftEvent, $donorId, 1, $donorId, 2, 'Credit Card', 15.00, DATEADD(DAY, 1, CAST(GETDATE() AS date)), 3, NULL, 0, 0, 0);
+COMMIT TRANSACTION;
+SELECT CONCAT((SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.donor2)'), '|', STRING_AGG(DonationId, '|') WITHIN GROUP (ORDER BY DonationId)) FROM Donor.Donations WHERE DonorId = $donorId AND DonationFequency = 2;
+"@
+    $c = (Get-SqlValue $setupC).Split('|')
+    $donor2Id = [int]$c[0]; $moneyOpen = [int]$c[1]; $moneyKeep = [int]$c[2]; $moneyPaid = [int]$c[3]
+    $donor2Token = Get-Token $mail.donor2 $pass.donor2
+    Add-Case 'D2-P00' 'Setup of slice C: a second donor of A; three money pledges of the donor (frequency 2, no FuzeId): two unpaid, one paid' 'ids and a token' "donor2 $donor2Id money $moneyOpen/$moneyKeep/$moneyPaid token=$([bool]$donor2Token)" ($donor2Id -gt 0 -and $moneyOpen -gt 0 -and $moneyKeep -gt 0 -and $moneyPaid -gt 0 -and [bool]$donor2Token)
+
+    $r = Invoke-Api 'GET' 'Commitment/GetMine' $null ''
+    $a = Invoke-Api 'GET' 'Commitment/GetMine' $null $adminToken
+    $s = Invoke-Api 'GET' 'Commitment/GetEventPicker' $null $saToken
+    $p = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; lines = @(@{ itemId = $blankets; quantity = 1; committedOn = (& $day 3) }) } $adminToken
+    Add-Case 'D2-P01' 'My Commitments without a token; as an Admin; event picker as the SuperAdmin; a save as an Admin' '401; 403; 403; 403' "$($r.Status); $($a.Status); $($s.Status); $($p.Status)" ($r.Status -eq 401 -and $a.Status -eq 403 -and $s.Status -eq 403 -and $p.Status -eq 403)
+
+    $p = Invoke-Api 'GET' 'Commitment/GetEventPicker' $null $donorToken
+    $picked = @($p.Data | ForEach-Object { [int]$_.eventId })
+    Add-Case 'D2-P02' 'Event picker of the donor: the fund-raising events of his organisation A; not the non-fund-raising one, not the deleted one, not an event of B' "200 contains $giftEvent and $otherEvent only of these" "$($p.Status) [$($picked -join ',')]" ($p.Status -eq 200 -and $picked -contains $giftEvent -and $picked -contains $otherEvent -and $picked -notcontains $nfEvent -and $picked -notcontains $eventA -and $picked -notcontains $eventB)
+
+    $f = Invoke-Api 'GET' "Commitment/GetPledgeForm?eventId=$giftEvent" $null $donorToken
+    $riceRaised = Get-SqlValue "SELECT CONCAT(ISNULL(SUM(g.InkindQuantity), 0), '') FROM Donor.Ref_InKindOrGiftDetails AS g INNER JOIN Donor.InKindOrCashInHand AS h ON h.InHandId = g.Ref_InHandId WHERE g.InkindItemId = $rice AND h.EventId = $giftEvent AND h.DonationType = 2 AND h.IsInkindEvent = 1"
+    $formRice = @($f.Data.items | Where-Object { $_.itemId -eq $rice })[0]
+    $xb = Invoke-Api 'GET' "Commitment/GetPledgeForm?eventId=$eventB" $null $donorToken
+    $xn = Invoke-Api 'GET' "Commitment/GetPledgeForm?eventId=$nfEvent" $null $donorToken
+    Add-Case 'D2-P03' 'Pledge form of the gift event: the 2 offered items (the deactivated one left out), raised quantity = every receipt of the item, the joined group; an event of B; a non-fund-raising event' "200 2 items rice raised $riceRaised group $groupA; 404; 404" "$($f.Status) $(@($f.Data.items).Count) items rice raised $($formRice.raisedQuantity) group $(@($f.Data.groups | ForEach-Object { $_.groupId }) -join ','); $($xb.Status); $($xn.Status)" ($f.Status -eq 200 -and @($f.Data.items).Count -eq 2 -and [string]$formRice.raisedQuantity -eq $riceRaised -and @($f.Data.groups | ForEach-Object { [int]$_.groupId }) -contains $groupA -and $xb.Status -eq 404 -and $xn.Status -eq 404)
+
+    $r = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; lines = @(@{ itemId = $blankets; quantity = 5; committedOn = (& $day -1) }) } $donorToken
+    $none = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.Commitments WHERE EventId = $giftEvent"
+    Add-Case 'D2-P04' 'A pledge dated yesterday' '400 Committed Date Cannot Be Before Today., nothing saved' "$($r.Status) [$((@($r.Body.errors) | ForEach-Object { $_.message }) -join '; ')], $none rows" ($r.Status -eq 400 -and @($r.Body.errors | ForEach-Object { $_.message }) -contains 'Committed Date Cannot Be Before Today.' -and $none -eq '0')
+
+    $r = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; groupId = $groupB; lines = @(@{ itemId = $blankets; quantity = 5; committedOn = (& $day 3) }, @{ itemId = $rice; quantity = 2; committedOn = (& $day 4) }) } $donorToken
+    $rows = Get-SqlValue "SELECT STRING_AGG(CONCAT(ItemId, ':', CommittedQuantity, ':', DonorTypeId, ':', DonatedByGroup, ':', DonatedDonorId, ':', IsItemReceived, ':', CONVERT(char(10), CommittedOn, 23)), ',') WITHIN GROUP (ORDER BY ItemId) FROM Donor.Commitments WHERE EventId = $giftEvent"
+    $expected = "$($blankets):5:1:0:$($donorId):0:$(& $day 3),$($rice):2:1:0:$($donorId):0:$(& $day 4)"
+    Add-Case 'D2-P05' 'Individual pledges of the donor (the group sent with an individual pledge is ignored): the donor from the token, open, the typed dates' "200 Saved Successfully. saved 2, $expected" "$($r.Status) $($r.Message) saved $($r.Data.savedCount), $rows" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.' -and [int]$r.Data.savedCount -eq 2 -and $rows -eq $expected)
+
+    $blanketPledge = [int](Get-SqlValue "SELECT CONCAT(CommitmentId, '') FROM Donor.Commitments WHERE EventId = $giftEvent AND ItemId = $blankets")
+    $r = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; lines = @(@{ itemId = $blankets; quantity = 8; committedOn = (& $day 5) }) } $donorToken
+    $after = Get-SqlValue "SELECT CONCAT(COUNT(*), '|', MAX(CASE WHEN ItemId = $blankets THEN CONCAT(CommitmentId, ':', CommittedQuantity) END)) FROM Donor.Commitments WHERE EventId = $giftEvent"
+    Add-Case 'D2-P06' 'The same item again is edited in place (one open pledge per donor, event and item); the item not sent is left as it is' "200, 2|$($blanketPledge):8" "$($r.Status), $after" ($r.Status -eq 200 -and $after -eq "2|$($blanketPledge):8")
+
+    $x1 = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; lines = @(@{ itemId = $lamps; quantity = 1; committedOn = (& $day 3) }) } $donorToken
+    $x2 = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; lines = @(@{ itemId = $retired; quantity = 1; committedOn = (& $day 3) }) } $donorToken
+    $x3 = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 2; groupId = $groupB; lines = @(@{ itemId = $rice; quantity = 1; committedOn = (& $day 3) }) } $donorToken
+    $x4 = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $eventB; donorTypeId = 1; lines = @(@{ itemId = $rice; quantity = 1; committedOn = (& $day 3) }) } $donorToken
+    $same = Get-SqlValue "SELECT STRING_AGG(CONCAT(ItemId, ':', CommittedQuantity, ':', DonorTypeId), ',') WITHIN GROUP (ORDER BY ItemId) FROM Donor.Commitments WHERE EventId IN ($giftEvent, $eventB)"
+    Add-Case 'D2-P07' 'Refused: an item of another event; a deactivated item; a group the donor has not joined (the group of B); an event of B' "422 The Items Are Not Valid For This Event.; 422; 404; 404; unchanged" "$($x1.Status) $($x1.Message); $($x2.Status); $($x3.Status); $($x4.Status); $same" ($x1.Status -eq 422 -and $x1.Message -eq 'The Items Are Not Valid For This Event.' -and $x2.Status -eq 422 -and $x3.Status -eq 404 -and $x4.Status -eq 404 -and $same -eq "$($blankets):8:1,$($rice):2:1")
+
+    $r = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 2; groupId = $groupA; lines = @(@{ itemId = $rice; quantity = 3; committedOn = (& $day 4) }) } $donorToken
+    $g = Get-SqlValue "SELECT CONCAT(COUNT(*), '|', MAX(CONCAT(CommittedQuantity, ':', DonorTypeId, ':', DonatedByGroup))) FROM Donor.Commitments WHERE EventId = $giftEvent AND ItemId = $rice"
+    Add-Case 'D2-P08' 'A pledge for the joined group of A: the open pledge of the item turns into a group pledge in place' "200, 1|3:2:$groupA" "$($r.Status), $g" ($r.Status -eq 200 -and $g -eq "1|3:2:$groupA")
+
+    $r = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; lines = @(@{ itemId = $rice; quantity = 0; committedOn = $null }) } $donorToken
+    $g = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.Commitments WHERE EventId = $giftEvent AND ItemId = $rice"
+    Add-Case 'D2-P09' 'Quantity 0 removes the open pledge (the legacy kept a 0 pledge, defect 12)' '200 removed 1, 0 rows' "$($r.Status) removed $($r.Data.removedCount), $g rows" ($r.Status -eq 200 -and [int]$r.Data.removedCount -eq 1 -and $g -eq '0')
+
+    $m = Invoke-Api 'GET' 'Commitment/GetMine?pageSize=50' $null $donorToken
+    $kinds = @($m.Data.items | ForEach-Object { "$($_.kindId):$($_.commitmentId):$($_.donationId)" })
+    $d2 = Invoke-Api 'GET' 'Commitment/GetMine' $null $donor2Token
+    Add-Case 'D2-P10' 'My Commitments of the donor: the open item pledge and the two unpaid money pledges (not the paid one); of the second donor: nothing' "200 3 rows [1:$($blanketPledge):0, 2:0:$moneyOpen, 2:0:$moneyKeep]; 0" "$($m.Status) $($m.Data.totalCount) rows [$($kinds -join ', ')]; $($d2.Data.totalCount)" ($m.Status -eq 200 -and [int]$m.Data.totalCount -eq 3 -and $kinds -contains "1:$($blanketPledge):0" -and $kinds -contains "2:0:$moneyOpen" -and $kinds -contains "2:0:$moneyKeep" -and $kinds -notcontains "2:0:$moneyPaid" -and [int]$d2.Data.totalCount -eq 0)
+
+    $x1 = Invoke-Api 'DELETE' "Commitment/DeleteMine?commitmentId=$blanketPledge" $null $donor2Token
+    $x2 = Invoke-Api 'DELETE' "Commitment/DeleteMine?donationId=$moneyOpen" $null $donor2Token
+    $x3 = Invoke-Api 'PUT' 'Commitment/SavePledges' @{ eventId = $giftEvent; donorTypeId = 1; lines = @(@{ itemId = $blankets; quantity = 0 }) } $donor2Token
+    $x4 = Invoke-Api 'DELETE' "Commitment/DeleteMine?commitmentId=$blanketPledge&donationId=$moneyOpen" $null $donorToken
+    $kept = Get-SqlValue "SELECT CONCAT((SELECT CONCAT(CommittedQuantity, '') FROM Donor.Commitments WHERE CommitmentId = $blanketPledge), '|', (SELECT CONCAT(ISNULL(IsDeleted, 0), '') FROM Donor.Donations WHERE DonationId = $moneyOpen))"
+    Add-Case 'D2-P11' 'The second donor deletes the donor''s item pledge and money pledge, and saves 0 for the same item (only his own pledges are touched); a delete naming both' '404; 404; 200 removed 0; 400 Select One Pledge To Delete.; both unchanged' "$($x1.Status); $($x2.Status); $($x3.Status) removed $($x3.Data.removedCount); $($x4.Status) $(@($x4.Body.errors)[0].message); $kept" ($x1.Status -eq 404 -and $x2.Status -eq 404 -and $x3.Status -eq 200 -and [int]$x3.Data.removedCount -eq 0 -and $x4.Status -eq 400 -and @($x4.Body.errors)[0].message -eq 'Select One Pledge To Delete.' -and $kept -eq '8|0')
+
+    $pp = Invoke-Api 'DELETE' "Commitment/DeleteMine?donationId=$moneyPaid" $null $donorToken
+    $po = Invoke-Api 'DELETE' "Commitment/DeleteMine?donationId=$moneyOpen" $null $donorToken
+    $again = Invoke-Api 'DELETE' "Commitment/DeleteMine?donationId=$moneyOpen" $null $donorToken
+    $flags = Get-SqlValue "SELECT STRING_AGG(CONCAT(DonationId, ':', ISNULL(IsDeleted, 0)), ',') WITHIN GROUP (ORDER BY DonationId) FROM Donor.Donations WHERE DonationId IN ($moneyOpen, $moneyPaid)"
+    Add-Case 'D2-P12' 'Delete the paid money pledge; the unpaid one (marked deleted, the row stays, defect 13); the same again' "422 A Paid Pledge Cannot Be Deleted.; 200 Deleted Successfully.; 404; $($moneyOpen):1,$($moneyPaid):0" "$($pp.Status) $($pp.Message); $($po.Status) $($po.Message); $($again.Status); $flags" ($pp.Status -eq 422 -and $pp.Message -eq 'A Paid Pledge Cannot Be Deleted.' -and $po.Status -eq 200 -and $po.Message -eq 'Deleted Successfully.' -and $again.Status -eq 404 -and $flags -eq "$($moneyOpen):1,$($moneyPaid):0")
+    #endregion
+
+    #region Pledge
+    $r = Invoke-Api 'GET' 'Pledge/GetList' $null ''
+    $d = Invoke-Api 'GET' 'Pledge/GetList' $null $donorToken
+    $s = Invoke-Api 'GET' 'Pledge/GetStatus' $null $saToken
+    $c = Invoke-Api 'POST' 'Pledge/Confirm' @{ eventId = $giftEvent; lines = @(@{ commitmentId = $blanketPledge; quantity = 1; estimatedAmount = 0; receivedBy = $adminA }) } $donorToken
+    Add-Case 'D2-Q01' 'Pledges list without a token; as a Donor; status as the SuperAdmin; a confirm as a Donor' '401; 403; 403; 403' "$($r.Status); $($d.Status); $($s.Status); $($c.Status)" ($r.Status -eq 401 -and $d.Status -eq 403 -and $s.Status -eq 403 -and $c.Status -eq 403)
+
+    $l = Invoke-Api 'GET' "Pledge/GetList?eventId=$giftEvent&donorTypeId=1" $null $adminToken
+    $rowsA = @($l.Data.items | ForEach-Object { "$($_.kindId):$($_.giftName):$($_.committedQuantity):$($_.amount)" })
+    $lb = Invoke-Api 'GET' 'Pledge/GetList?donorTypeId=1' $null $adminBToken
+    $lg = Invoke-Api 'GET' "Pledge/GetList?eventId=$giftEvent&donorTypeId=2" $null $adminToken
+    Add-Case 'D2-Q02' 'Pledges of A for the gift event, individuals: the open item pledge and the unpaid money pledge (not the deleted or the paid one); the list of B; the group type' "200 2 [1:Blankets:8:, 2:Cash::40.00]; 0; 0" "$($l.Status) $($l.Data.totalCount) [$($rowsA -join ', ')]; $($lb.Data.totalCount); $($lg.Data.totalCount)" ($l.Status -eq 200 -and [int]$l.Data.totalCount -eq 2 -and $rowsA -contains '1:Blankets:8:' -and $rowsA -contains '2:Cash::40.00' -and [int]$lb.Data.totalCount -eq 0 -and [int]$lg.Data.totalCount -eq 0)
+
+    $cf = Invoke-Api 'GET' "Pledge/GetConfirmation?donorId=$donorId&eventId=$giftEvent&donorTypeId=1" $null $adminToken
+    $cb = Invoke-Api 'GET' "Pledge/GetConfirmation?donorId=$donorId&eventId=$giftEvent&donorTypeId=1" $null $adminBToken
+    $receivers = @($cf.Data.receivers | ForEach-Object { [int]$_.userId })
+    Add-Case 'D2-Q03' 'Confirm Donation page as Admin A: the donor, the event, the open pledge, the Admins of A as receivers (not the donor); as Admin B' "200 $($mail.donor) 1 pledge 8, receivers contain $adminA not $donorId; 404" "$($cf.Status) $($cf.Data.donor.email) $(@($cf.Data.pledges).Count) pledge $(@($cf.Data.pledges)[0].committedQuantity), receivers [$($receivers -join ',')]; $($cb.Status)" ($cf.Status -eq 200 -and $cf.Data.donor.email -eq $mail.donor -and @($cf.Data.pledges).Count -eq 1 -and [int]@($cf.Data.pledges)[0].committedQuantity -eq 8 -and $receivers -contains $adminA -and $receivers -notcontains $donorId -and $cb.Status -eq 404)
+
+    $headersBefore = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.InKindOrCashInHand WHERE OrganizationId IN ($orgA, $orgB) AND FromInHand = 0"
+    $xb = Invoke-Api 'POST' 'Pledge/Confirm' @{ eventId = $giftEvent; lines = @(@{ commitmentId = $blanketPledge; quantity = 3; estimatedAmount = 30; receivedBy = $adminBId }) } $adminBToken
+    $xr = Invoke-Api 'POST' 'Pledge/Confirm' @{ eventId = $giftEvent; lines = @(@{ commitmentId = $blanketPledge; quantity = 3; estimatedAmount = 30; receivedBy = $donorId }) } $adminToken
+    $xe = Invoke-Api 'POST' 'Pledge/Confirm' @{ eventId = $otherEvent; lines = @(@{ commitmentId = $blanketPledge; quantity = 3; estimatedAmount = 30; receivedBy = $adminA }) } $adminToken
+    $legacyOpen = Get-SqlValue "SELECT TOP (1) CONCAT(CommitmentId, '|', EventId) FROM Donor.Commitments WHERE ISNULL(IsItemReceived, 0) = 0 AND CommitmentId < 100 ORDER BY CommitmentId"
+    $xl = Invoke-Api 'POST' 'Pledge/Confirm' @{ eventId = [int]$legacyOpen.Split('|')[1]; lines = @(@{ commitmentId = [int]$legacyOpen.Split('|')[0]; quantity = 1; estimatedAmount = 1; receivedBy = $adminA }) } $adminToken
+    $headersAfter = Get-SqlValue "SELECT CONCAT(COUNT(*), '|', (SELECT CONCAT(CommittedQuantity, ':', ISNULL(IsItemReceived, 0)) FROM Donor.Commitments WHERE CommitmentId = $blanketPledge)) FROM Donor.InKindOrCashInHand WHERE OrganizationId IN ($orgA, $orgB) AND FromInHand = 0"
+    Add-Case 'D2-Q04' 'Confirm refused: as Admin B (another organisation''s pledge); Received By the donor (not an Admin); the pledge under another event; a legacy pledge of another organisation; nothing written' "404; 422 Received By Must Be An Admin Of The Organization.; 404; 404; $headersBefore|8:0" "$($xb.Status); $($xr.Status) $($xr.Message); $($xe.Status); $($xl.Status); $headersAfter" ($xb.Status -eq 404 -and $xr.Status -eq 422 -and $xr.Message -eq 'Received By Must Be An Admin Of The Organization.' -and $xe.Status -eq 404 -and $xl.Status -eq 404 -and $headersAfter -eq "$headersBefore|8:0")
+
+    $r = Invoke-Api 'POST' 'Pledge/Confirm' @{ eventId = $giftEvent; lines = @(@{ commitmentId = $blanketPledge; quantity = 3; estimatedAmount = 30.25; receivedBy = $adminA }) } $adminToken
+    $state = Get-SqlValue "SELECT STRING_AGG(CONCAT(CommittedQuantity, ':', ISNULL(IsItemReceived, 0), ':', CASE WHEN ReceivedOn IS NULL THEN '-' ELSE 'd' END, ':', DonatedDonorId), ',') WITHIN GROUP (ORDER BY IsItemReceived, CommitmentId) FROM Donor.Commitments WHERE EventId = $giftEvent AND ItemId = $blankets"
+    $receipt = Get-SqlValue "SELECT CONCAT(h.FromInHand, '|', h.DonorTypeId, '|', h.DonatedByGroup, '|', h.DonatedDonorId, '|', h.DonationType, '|', h.OrganizationId, '|', h.ReceivedBy, '|', h.IsInkindEvent, '|', h.IsOrgDonation, '|', g.InkindItemId, '|', g.InkindQuantity, '|', g.IsInkind, '|', g.EstimatedAmount) FROM Donor.InKindOrCashInHand AS h INNER JOIN Donor.Ref_InKindOrGiftDetails AS g ON g.Ref_InHandId = h.InHandId WHERE h.OrganizationId = $orgA AND h.FromInHand = 0"
+    Add-Case 'D2-Q05' 'Partial receipt of 3 of 8: the rest (5) stays open and a received pledge of 3 is added (the legacy closed the pledge, defect 10); one header and one gift line as the legacy confirmed rows' "200 Saved Successfully. receipts 1 closed 0; 5:0:-:$donorId,3:1:d:$donorId; 0|1|0|$donorId|2|$orgA|$adminA|1|0|$blankets|3|1|30.25" "$($r.Status) $($r.Message) receipts $($r.Data.receiptCount) closed $($r.Data.closedCount); $state; $receipt" ($r.Status -eq 200 -and $r.Message -eq 'Saved Successfully.' -and [int]$r.Data.receiptCount -eq 1 -and [int]$r.Data.closedCount -eq 0 -and $state -eq "5:0:-:$donorId,3:1:d:$donorId" -and $receipt -eq "0|1|0|$donorId|2|$orgA|$adminA|1|0|$blankets|3|1|30.25")
+
+    $st = Invoke-Api 'GET' "Pledge/GetStatus?eventId=$giftEvent" $null $adminToken
+    $bl = @($st.Data.items | Where-Object { $_.itemId -eq $blankets })[0]
+    $ri = @($st.Data.items | Where-Object { $_.itemId -eq $rice })[0]
+    $blReceived = [int](Get-SqlValue "SELECT CONCAT(ISNULL(SUM(g.InkindQuantity), 0), '') FROM Donor.Ref_InKindOrGiftDetails AS g INNER JOIN Donor.InKindOrCashInHand AS h ON h.InHandId = g.Ref_InHandId WHERE g.InkindItemId = $blankets AND h.EventId = $giftEvent AND h.DonationType = 2 AND h.IsInkindEvent = 1")
+    $blYet = [Math]::Max(8 - $blReceived, 0)
+    $stb = Invoke-Api 'GET' 'Pledge/GetStatus' $null $adminBToken
+    Add-Case 'D2-Q06' 'Pledge Status of the gift event: Blankets committed 8 (open 5 + received 3), received = every receipt, yet to receive never below 0; Rice (receipts, no pledge) listed with 0 yet to receive (defect 9); the status of B' "200 Blankets 50/8/$blReceived/$blYet; Rice 0/>0/0; 0" "$($st.Status) Blankets $($bl.requiredQuantity)/$($bl.committedQuantity)/$($bl.receivedQuantity)/$($bl.yetToReceive); Rice $($ri.committedQuantity)/$($ri.receivedQuantity)/$($ri.yetToReceive); $($stb.Data.totalCount)" ($st.Status -eq 200 -and [int]$bl.requiredQuantity -eq 50 -and [int]$bl.committedQuantity -eq 8 -and [int]$bl.receivedQuantity -eq $blReceived -and [int]$bl.yetToReceive -eq $blYet -and $null -ne $ri -and [int]$ri.committedQuantity -eq 0 -and [int]$ri.receivedQuantity -gt 0 -and [int]$ri.yetToReceive -eq 0 -and [int]$stb.Data.totalCount -eq 0)
+
+    $r = Invoke-Api 'POST' 'Pledge/Confirm' @{ eventId = $giftEvent; lines = @(@{ commitmentId = $blanketPledge; quantity = 6; estimatedAmount = 0; receivedBy = $adminA }) } $adminToken
+    $open = Get-SqlValue "SELECT CONCAT(COUNT(*), '') FROM Donor.Commitments WHERE EventId = $giftEvent AND ISNULL(IsItemReceived, 0) = 0"
+    $cf = Invoke-Api 'GET' "Pledge/GetConfirmation?donorId=$donorId&eventId=$giftEvent&donorTypeId=1" $null $adminToken
+    $dm = Invoke-Api 'DELETE' "Commitment/DeleteMine?commitmentId=$blanketPledge" $null $donorToken
+    $mine = Invoke-Api 'GET' 'Commitment/GetMine' $null $donorToken
+    Add-Case 'D2-Q07' 'A receipt above the rest (6 of 5) closes the pledge; nothing left to confirm; the received pledge cannot be deleted by the donor; My Commitments keeps only the unpaid money pledge' '200 closed 1; 0 open; 404; 404; 1 row' "$($r.Status) closed $($r.Data.closedCount); $open open; $($cf.Status); $($dm.Status); $($mine.Data.totalCount) row" ($r.Status -eq 200 -and [int]$r.Data.closedCount -eq 1 -and $open -eq '0' -and $cf.Status -eq 404 -and $dm.Status -eq 404 -and [int]$mine.Data.totalCount -eq 1)
+
+    $ih = Invoke-Api 'GET' "Donation/GetInHand?eventId=$giftEvent&pageSize=100" $null $adminToken
+    $confirmedRows = @($ih.Data.items | Where-Object { $_.giftName -eq 'Blankets' -and $_.isInKind -and ([int]$_.quantity -eq 3 -or [int]$_.quantity -eq 6) }).Count
+    Add-Case 'D2-Q08' 'The confirmed receipts count as in-kind gifts in the In-Hand list of A (as the legacy views counted them)' '2 Blankets rows (3 and 6)' "$confirmedRows rows" ($confirmedRows -eq 2)
+    #endregion
 }
 finally
 {
@@ -545,6 +681,10 @@ DECLARE @Orgs TABLE (OrganizationId int PRIMARY KEY);
 INSERT INTO @Orgs SELECT OrganizationId FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag';
 DECLARE @Headers TABLE (InHandId int PRIMARY KEY);
 INSERT INTO @Headers SELECT InHandId FROM Donor.InKindOrCashInHand WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
+DECLARE @Users TABLE (UserId int PRIMARY KEY);
+INSERT INTO @Users SELECT UserId FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain';
+DELETE FROM Donor.Commitments WHERE EventId IN (SELECT e.EventId FROM Donor.Event AS e WHERE e.OrgId IN (SELECT OrganizationId FROM @Orgs)) OR DonatedDonorId IN (SELECT UserId FROM @Users);
+DELETE FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users);
 DELETE FROM Donor.Ref_InHandCashDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers);
 DELETE FROM Donor.Ref_InHandChequeDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers);
 DELETE FROM Donor.Ref_InKindOrGiftDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers);
@@ -559,11 +699,11 @@ DELETE r FROM Donor.Ref_DonorDetails AS r INNER JOIN dbo.UserDetails AS u ON u.U
 DELETE FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain';
 DELETE FROM dbo.Organizations WHERE OrganizationId IN (SELECT OrganizationId FROM @Orgs);
 COMMIT TRANSACTION;
-SELECT CAST((SELECT COUNT(*) FROM Donor.InKindOrCashInHand WHERE InHandId IN (SELECT InHandId FROM @Headers) OR OrganizationId IN (SELECT OrganizationId FROM @Orgs)) + (SELECT COUNT(*) FROM Donor.Ref_InHandCashDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers)) + (SELECT COUNT(*) FROM Donor.Ref_InHandChequeDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers)) + (SELECT COUNT(*) FROM Donor.Ref_InKindOrGiftDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers)) + (SELECT COUNT(*) FROM Donor.GroupsDetails WHERE GroupName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.OrgDonationPurposeCategory WHERE CategoryName LIKE '%$tag%') + (SELECT COUNT(*) FROM Donor.Event AS e WHERE e.EventId IN ($(if ($testEvents.Count) { $testEvents -join ',' } else { '0' }))) AS varchar(12));
+SELECT CAST((SELECT COUNT(*) FROM Donor.Commitments WHERE DonatedDonorId IN (SELECT UserId FROM @Users) OR EventId IN ($(if ($testEvents.Count) { $testEvents -join ',' } else { '0' }))) + (SELECT COUNT(*) FROM Donor.Donations WHERE DonorId IN (SELECT UserId FROM @Users)) + (SELECT COUNT(*) FROM Donor.InKindOrCashInHand WHERE InHandId IN (SELECT InHandId FROM @Headers) OR OrganizationId IN (SELECT OrganizationId FROM @Orgs)) + (SELECT COUNT(*) FROM Donor.Ref_InHandCashDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers)) + (SELECT COUNT(*) FROM Donor.Ref_InHandChequeDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers)) + (SELECT COUNT(*) FROM Donor.Ref_InKindOrGiftDetails WHERE Ref_InHandId IN (SELECT InHandId FROM @Headers)) + (SELECT COUNT(*) FROM Donor.GroupsDetails WHERE GroupName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM dbo.Organizations WHERE OrganizationName LIKE 'E2E Org % $tag') + (SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE '$tag.%$domain') + (SELECT COUNT(*) FROM Donor.Event WHERE EventName LIKE 'E2E % $tag') + (SELECT COUNT(*) FROM Donor.OrgDonationPurposeCategory WHERE CategoryName LIKE '%$tag%') + (SELECT COUNT(*) FROM Donor.Event AS e WHERE e.EventId IN ($(if ($testEvents.Count) { $testEvents -join ',' } else { '0' }))) AS varchar(12));
 "@
     $left = Get-SqlValue $cleanup
     $leftFiles = 0; foreach ($id in $testEvents) { $leftFiles += (Get-EventFiles $id).Count }
-    Add-Case 'D2-99' 'Cleanup: the test organisations, accounts, groups, events (items, images), categories, in-hand headers and their cash, cheque and gift rows, and the uploaded event images are removed' '0 rows, 0 files left' "$left rows, $leftFiles files left" ($left -eq '0' -and $leftFiles -eq 0)
+    Add-Case 'D2-99' 'Cleanup: the test organisations, accounts, groups, events (items, images), categories, pledges, money pledges, in-hand headers (confirmed receipts included) and their cash, cheque and gift rows, and the uploaded event images are removed' '0 rows, 0 files left' "$left rows, $leftFiles files left" ($left -eq '0' -and $leftFiles -eq 0)
     $env:SQLCMDPASSWORD = $null
     $http.Dispose()
     #endregion

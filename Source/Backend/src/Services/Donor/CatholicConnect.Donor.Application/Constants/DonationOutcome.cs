@@ -2,7 +2,7 @@ namespace CatholicConnect.Donor.Application.Constants
 {
     /// <summary>
     /// The outcome codes of the Donor phase 2 procedures (column Outcome of Donor.usp_Event_Manage, script 013, and Donor.usp_Category_Manage,
-    /// script 014; slice B adds 6 to 8 for Donor.usp_InHand_Manage, script 015, and Donor.usp_Donation_Manage, script 016). The values are written by the procedures and never change; each
+    /// script 014; slice B adds 6 to 8 for Donor.usp_InHand_Manage, script 015, and Donor.usp_Donation_Manage, script 016; slice C adds 9 and 10 for Donor.usp_Commitment_Manage, script 017). The values are written by the procedures and never change; each
     /// service maps the codes its action can return to a status and a DonorMessages text. Kept apart from DirectoryOutcome and GroupOutcome so
     /// the phase 1 mappings stay as they are.
     /// </summary>
@@ -30,6 +30,12 @@ namespace CatholicConnect.Donor.Application.Constants
         InvalidState = 7,
 
         /// <summary>The e-mail of a new donor belongs to an account deleted in its home organisation, which is another one (script 015).</summary>
-        AccountUnavailable = 8
+        AccountUnavailable = 8,
+
+        /// <summary>A Received By of a pledge confirmation is not an Admin of the organisation (script 017).</summary>
+        InvalidReceiver = 9,
+
+        /// <summary>A money pledge whose payment went through (PaymentStatusId 3) cannot be deleted (script 017).</summary>
+        Paid = 10
     }
 }

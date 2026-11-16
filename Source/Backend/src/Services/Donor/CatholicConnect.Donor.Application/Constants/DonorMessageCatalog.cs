@@ -584,6 +584,51 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A cheque that is not Submitted cannot change (defect 6).</summary>
         public const string ChequeNotSubmitted = "Only A Submitted Check Can Be Approved Or Rejected.";
+
+        /// <summary>A pledge line whose item is not an offered item of the event (checked again by the procedure).</summary>
+        public const string PledgeItemsInvalid = "The Items Are Not Valid For This Event.";
+
+        /// <summary>Validation: a pledge save without a line.</summary>
+        public const string PledgeLinesRequired = "At Least One Item Is Required.";
+
+        /// <summary>Validation: more pledge lines than an event has items.</summary>
+        public const string PledgeLinesTooMany = "At Most 50 Items Can Be Pledged At Once.";
+
+        /// <summary>Validation: the same item twice in one pledge save.</summary>
+        public const string PledgeLinesDuplicate = "Each Item Can Be Pledged Only Once.";
+
+        /// <summary>Validation: a pledged quantity outside 0 to 9,999 (0 removes the open pledge).</summary>
+        public const string PledgeQuantityRange = "Quantity Must Be Between 0 And 9,999.";
+
+        /// <summary>Validation: a pledged line without a date.</summary>
+        public const string CommittedDateRequired = "Committed Date Is Required.";
+
+        /// <summary>Validation: a pledged line dated before today (the legacy picker allowed future dates only).</summary>
+        public const string CommittedDateInPast = "Committed Date Cannot Be Before Today.";
+
+        /// <summary>Validation: a delete of My Commitments names neither or both of the item pledge and the money pledge.</summary>
+        public const string PledgeDeleteTarget = "Select One Pledge To Delete.";
+
+        /// <summary>A money pledge whose payment went through cannot be deleted.</summary>
+        public const string PledgePaid = "A Paid Pledge Cannot Be Deleted.";
+
+        /// <summary>Validation: a confirmation without a received quantity (the legacy text, in Title Case).</summary>
+        public const string ReceiptLinesRequired = "Received Quantity Can Not Be Empty.";
+
+        /// <summary>Validation: more confirmation lines than an event has items.</summary>
+        public const string ReceiptLinesTooMany = "At Most 50 Pledges Can Be Confirmed At Once.";
+
+        /// <summary>Validation: the same pledge twice in one confirmation.</summary>
+        public const string ReceiptLinesDuplicate = "Each Pledge Can Be Confirmed Only Once.";
+
+        /// <summary>Validation: a pledge id that is zero or negative.</summary>
+        public const string PledgeInvalid = "Select A Valid Pledge.";
+
+        /// <summary>Validation: a confirmation line without a receiver.</summary>
+        public const string ReceivedByRequired = "Received By Is Required.";
+
+        /// <summary>A Received By who is not an Admin of the organisation (the legacy list missed the Ref-row Admins, defect 10).</summary>
+        public const string ReceiverNotAdmin = "Received By Must Be An Admin Of The Organization.";
     }
 
     /// <summary>
@@ -743,5 +788,17 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A cheque approve or reject failed with an exception.</summary>
         public const string ChequeStatusFailed = "Changing the status of cheque {ChequeId} of organisation {OrganizationId} failed.";
+
+        /// <summary>A read of the signed-in donor's pledges, event picker or pledge form failed.</summary>
+        public const string GetCommitmentsFailed = "Reading the pledges of user {UserId} failed.";
+
+        /// <summary>A pledge save or delete of the signed-in donor failed with an exception (nothing was saved).</summary>
+        public const string SaveCommitmentFailed = "Saving or deleting a pledge of user {UserId} failed.";
+
+        /// <summary>A pledges list, pledge status or confirmation load of the Admin failed.</summary>
+        public const string GetPledgesFailed = "Reading the pledges of organisation {OrganizationId} failed.";
+
+        /// <summary>A pledge confirmation failed with an exception (nothing was saved).</summary>
+        public const string ConfirmPledgeFailed = "Confirming pledges of event {EventId} of organisation {OrganizationId} failed.";
     }
 }

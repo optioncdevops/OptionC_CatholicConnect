@@ -680,5 +680,77 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of GetGroupDonations.</summary>
             public const string GetGroupDonationsDescription = "Returns one page of the donations made for a group of the organisation.";
         }
+
+        /// <summary>
+        /// Swagger text of CommitmentController.
+        /// </summary>
+        public static class Commitment
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The signed-in donor's pledges: My Commitments (open item pledges and unpaid money pledges), the events he can pledge to, the pledge form, the save and the delete.";
+
+            /// <summary>Summary of GetMine.</summary>
+            public const string GetMineSummary = "Get my commitments";
+
+            /// <summary>Description of GetMine.</summary>
+            public const string GetMineDescription = "Returns one page of the caller's open item pledges and unpaid money pledges, newest first.";
+
+            /// <summary>Summary of GetEventPicker.</summary>
+            public const string GetEventPickerSummary = "Get events to pledge to";
+
+            /// <summary>Description of GetEventPicker.</summary>
+            public const string GetEventPickerDescription = "Returns the fund-raising, not-deleted events of the caller's organisations.";
+
+            /// <summary>Summary of GetPledgeForm.</summary>
+            public const string GetPledgeFormSummary = "Get pledge form";
+
+            /// <summary>Description of GetPledgeForm.</summary>
+            public const string GetPledgeFormDescription = "Returns the event, its offered items with the raised quantities and the caller's open pledges, and the caller's joined groups.";
+
+            /// <summary>Summary of SavePledges.</summary>
+            public const string SavePledgesSummary = "Save pledges";
+
+            /// <summary>Description of SavePledges.</summary>
+            public const string SavePledgesDescription = "Adds, updates in place or (quantity 0) removes the caller's open pledges of one event, individually or for a joined group, in one transaction.";
+
+            /// <summary>Summary of DeleteMine.</summary>
+            public const string DeleteMineSummary = "Delete my pledge";
+
+            /// <summary>Description of DeleteMine.</summary>
+            public const string DeleteMineDescription = "Removes the caller's open item pledge, or marks the caller's unpaid money pledge deleted.";
+        }
+
+        /// <summary>
+        /// Swagger text of PledgeController.
+        /// </summary>
+        public static class Pledge
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Pledges of the Admin's organisation: the pledges list, the pledge status per item, the Confirm Donation page and the confirmation.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get pledges";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the open item pledges and unpaid money pledges of the organisation's events.";
+
+            /// <summary>Summary of GetStatus.</summary>
+            public const string GetStatusSummary = "Get pledge status";
+
+            /// <summary>Description of GetStatus.</summary>
+            public const string GetStatusDescription = "Returns one page of the required, committed, received and yet-to-receive quantities per item.";
+
+            /// <summary>Summary of GetConfirmation.</summary>
+            public const string GetConfirmationSummary = "Get confirmation page";
+
+            /// <summary>Description of GetConfirmation.</summary>
+            public const string GetConfirmationDescription = "Returns the donor, the event, the donor's open pledges of the event and the Admins who can receive.";
+
+            /// <summary>Summary of Confirm.</summary>
+            public const string ConfirmSummary = "Confirm received pledges";
+
+            /// <summary>Description of Confirm.</summary>
+            public const string ConfirmDescription = "Records the received quantities as in-kind gifts in one transaction; a smaller quantity leaves the rest of the pledge open.";
+        }
     }
 }

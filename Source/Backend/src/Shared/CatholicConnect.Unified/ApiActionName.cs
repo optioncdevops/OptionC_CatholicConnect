@@ -649,6 +649,30 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the donations made for one group of the organisation (DonationController).</summary>
             public const string GetGroupDonations = nameof(GetGroupDonations);
+
+            /// <summary>Returns one page of the signed-in donor's open pledges (CommitmentController).</summary>
+            public const string GetMine = nameof(GetMine);
+
+            /// <summary>Returns the events the signed-in donor can pledge to (CommitmentController).</summary>
+            public const string GetEventPicker = nameof(GetEventPicker);
+
+            /// <summary>Returns the pledge form of one event (CommitmentController).</summary>
+            public const string GetPledgeForm = nameof(GetPledgeForm);
+
+            /// <summary>Saves the signed-in donor's pledges of one event (CommitmentController).</summary>
+            public const string SavePledges = nameof(SavePledges);
+
+            /// <summary>Deletes one of the signed-in donor's own pledges (CommitmentController).</summary>
+            public const string DeleteMine = nameof(DeleteMine);
+
+            /// <summary>Returns one page of the pledge status per item (PledgeController).</summary>
+            public const string GetStatus = nameof(GetStatus);
+
+            /// <summary>Returns the Confirm Donation page of one donor and event (PledgeController).</summary>
+            public const string GetConfirmation = nameof(GetConfirmation);
+
+            /// <summary>Records the received quantities of pledges (PledgeController).</summary>
+            public const string Confirm = nameof(Confirm);
         }
     }
 }

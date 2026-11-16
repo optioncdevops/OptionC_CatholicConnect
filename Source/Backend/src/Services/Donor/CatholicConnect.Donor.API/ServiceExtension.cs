@@ -35,6 +35,8 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<ICategoryRepository, CategoryRepository>();
             services.AddScoped<IInHandRepository, InHandRepository>();
             services.AddScoped<IDonationRepository, DonationRepository>();
+            services.AddScoped<ICommitmentRepository, CommitmentRepository>();
+            services.AddScoped<IPledgeRepository, PledgeRepository>();
 
             // Application
             services.AddScoped<IDonorService, DonorService>();
@@ -52,6 +54,8 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IInHandService, InHandService>();
             services.AddScoped<IDonationService, DonationService>();
+            services.AddScoped<ICommitmentService, CommitmentService>();
+            services.AddScoped<IPledgeService, PledgeService>();
 
             // Security: the Donor service issues the donor app's tokens (JWTSetting) and checks the role on the server before every guarded action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
