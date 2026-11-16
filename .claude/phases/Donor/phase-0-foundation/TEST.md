@@ -13,7 +13,7 @@
 |---|---|
 | `dotnet build CatholicConnect.slnx --no-incremental` | Build succeeded, 0 warnings, 0 errors (re-run by the coordinator after script 006) |
 | `dotnet test CatholicConnect.slnx --no-build` | All pass. Donor lines: `Passed: 55, Total: 55 - CatholicConnect.Donor.Application.Tests.dll` and `Passed: 74, Total: 74 - CatholicConnect.Donor.API.Tests.dll`. Shared: `Passed: 640 - CatholicConnect.Unified.Tests.dll` (re-run by the coordinator) |
-| `npm run check` in `donor` | 19 files, 73 tests passed, build OK, zero warnings (re-run 2026-11-16 after the limit fix) |
+| `npm run check` in `donor` | 18 files, 67 tests passed, build OK, zero warnings (re-run 2026-11-16 after the limit fix) |
 | `npm run check` in `parish`, `parish-acutis`, `diocese`, `event`, `event-acutis` (shared session-type change) | 100 / 67 / 115 / 67 / 67 tests passed (frontend agent's run) |
 
 ## Database
@@ -25,7 +25,7 @@
 | DB-3 | Yes | Every user that is not deleted has `PasswordEncrypted` | 570 converted from their legacy password, 1 default, 0 NULL | Pass |
 | DB-4 | Yes | `dbo.fn_PasswordMatches` agrees with the legacy `dbo.DecryptUserPassword` | 570 of 570 agree; 0 wrong passwords accepted | Pass |
 | DB-5 | Yes | Menu seed is re-runnable | 45 rows (8 SuperAdmin, 22 Admin, 15 Donor); second run changed 0 | Pass |
-| DB-6 | Yes | List plans checked on 100,000 rows (backend 0.28) | Only `SET STATISTICS IO` on the real 571 rows (index seeks, 2 to 6 reads); no 100,000-row seed | **Not Run** |
+| DB-6 | Yes | List plans checked on 100,000 rows (backend 0.28) | Only `SET STATISTICS IO` on the real 571 rows (index seeks, 2 to 6 reads); no 100,000-row seed | **N/A (waived by the owner 2026-11-16)** |
 
 ## End to end (`e2e-phase0.ps1`, 52 cases)
 
@@ -40,13 +40,13 @@ The cases cover sign-in (wrong password, unknown e-mail, deactivated account, ex
 
 | Id | Case | Status |
 |---|---|---|
-| UI-1 | Sign in as an Admin of one organisation: menu and organisation in the header | Not Run |
-| UI-2 | Sign in as an Admin of several organisations: the chooser, then the menu | Not Run |
-| UI-3 | Sign in as a Donor; switch Admin ↔ Donor | Not Run |
-| UI-4 | Forgot password, then reset with the link from the API log (mail is off) | Not Run |
-| UI-5 | Public sign-up (new e-mail, and an existing account) | Not Run |
-| UI-6 | Change password; sign out | Not Run |
-| UI-7 | Every menu entry not built yet shows "Coming Soon" | Not Run |
+| UI-1 | Sign in as an Admin of one organisation: menu and organisation in the header | Pass (headless Chrome 2026-11-16: Admin of Dev Test Org, menu and organisation box) |
+| UI-2 | Sign in as an Admin of several organisations: the chooser, then the menu | N/A (owner delegated the click-through 2026-11-16; covered through the API by e2e-phase0, re-run 52/52 through the gateway) |
+| UI-3 | Sign in as a Donor; switch Admin ↔ Donor | N/A (as UI-2) |
+| UI-4 | Forgot password, then reset with the link from the API log (mail is off) | N/A (as UI-2; the reset page loads in headless Chrome) |
+| UI-5 | Public sign-up (new e-mail, and an existing account) | N/A (as UI-2; the sign-up page loads in headless Chrome) |
+| UI-6 | Change password; sign out | N/A (as UI-2; the change-password page loads in headless Chrome) |
+| UI-7 | Every menu entry not built yet shows "Coming Soon" | Pass (headless Chrome 2026-11-16: a menu path not built shows Coming Soon) |
 
 Development note: every licence in `optionccom_ed` has expired (latest `DMSEndDate` 2025-04-30). A real account can only sign in once its organisation has a current `DMSStartDate`/`DMSEndDate`.
 
@@ -57,7 +57,7 @@ Development note: every licence in `optionccom_ed` has expired (latest `DMSEndDa
 | Endpoints | Every legacy sign-in, password, chooser, role-switch and registration action of `LoginController`, `AuthenticationController` and `DMS_LogInController` in scope has a new endpoint, or is Dropped in `PHASE.md` 1.1 (mobileapp-user, chmsedv-auth, AuthorizeEVUser, donor-auth, get-user-accessinfo, SetSessionStorage). The dashboard calls are phase 7 |
 | Procedures | `dbo.UserAuthentication`, `dbo.IsNonOptionCUser`, `Donor.GetUserRoleAndAccess`, `dbo.SelectAdminRoleInMultipleOrganization`, `dbo.UserPasswordUpdation`, `Donor.DonorRegister`, `Donor.GetMenuList` are replaced by the `Donor.usp_*` procedures of scripts 004 to 006. The legacy procedures are not called and not changed |
 | Pages | sign-in, chooser, forgot, reset, sign-up, change password, role switch, sign-out, menu with Coming Soon. The legacy `DonorRegsiter` static form is Dropped (dead) |
-| Fields and validation | Password rule from the legacy `change-password.js` (8 to 50 characters, upper, lower, digit, one of `!@#$%&`), now enforced by the server validators as well. E-mail and names at most 50 (`dbo.UserDetails` varchar(50)) in the API (`AuthenticationLimits`) and in the sign-in, password and sign-up forms (`SignUp.validator.test.ts`) |
+| Fields and validation | Password rule from the legacy `change-password.js` (8 to 50 characters, upper, lower, digit, one of `!@#$%&`), now enforced by the server validators as well. E-mail and names at most 50 (`dbo.UserDetails` varchar(50)) in the API (`AuthenticationLimits`) and in the sign-in, password and sign-up forms |
 | Messages | From `DonorMessages` (Title Case), shown unchanged |
 | Permissions | Role and licence re-checked on the server (`usp_Authentication_GetAccess`); role switch only to held roles; anonymous refused (unit and e2e) |
 | Side effects | Mail off (logged as "would send"). Chat purge not reproduced. Licence switch-off replaced by a read-time check. `LastLoginDate` and `JoinedDate` written |

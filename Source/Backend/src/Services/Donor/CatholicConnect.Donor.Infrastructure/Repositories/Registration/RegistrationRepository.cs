@@ -77,8 +77,8 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Registration
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
             parameters.Add(Params.Common.OrgId, input.OrganizationId, DbType.Int32);
             parameters.Add(Params.Common.Email, input.Email.Trim(), DbType.AnsiString, size: AuthenticationLimits.EmailMaxLength);
-            parameters.Add(Params.Registration.FirstName, input.FirstName.Trim(), DbType.AnsiString, size: AuthenticationLimits.NameMaxLength);
-            parameters.Add(Params.Registration.LastName, input.LastName.Trim(), DbType.AnsiString, size: AuthenticationLimits.NameMaxLength);
+            parameters.Add(Params.Common.FirstName, input.FirstName.Trim(), DbType.AnsiString, size: AuthenticationLimits.NameMaxLength);
+            parameters.Add(Params.Common.LastName, input.LastName.Trim(), DbType.AnsiString, size: AuthenticationLimits.NameMaxLength);
             parameters.Add(Params.Common.Password, input.Password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             int outcome = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.RegistrationManage, parameters, CommandType.StoredProcedure);
             return outcome;

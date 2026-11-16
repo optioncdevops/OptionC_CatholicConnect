@@ -57,9 +57,9 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Authentication
         public async Task<AccountLookupResult> GetAccountByIdAsync(int userId, int organizationId, int roleId)
         {
             var parameters = new DynamicParameters();
-            parameters.Add(Params.Authentication.UserId, userId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userId, DbType.Int32);
             parameters.Add(Params.Common.OrgId, organizationId, DbType.Int32);
-            parameters.Add(Params.Authentication.RoleId, roleId, DbType.Int32);
+            parameters.Add(Params.Common.RoleId, roleId, DbType.Int32);
             var lookup = await dapperHandler.QueryMultipleAsync(StoredProcedure.AuthenticationGetUser, parameters, async grid => new AccountLookupResult
             {
                 Account = await grid.ReadFirstOrDefaultAsync<AccountCredentialResult>(),
@@ -85,9 +85,9 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Authentication
         public async Task<bool> HasAccessAsync()
         {
             var parameters = new DynamicParameters();
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
-            parameters.Add(Params.Authentication.RoleId, userContext.RoleId, DbType.Int32);
+            parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
             bool hasAccess = await dapperHandler.ExecuteScalarAsync<bool>(StoredProcedure.AuthenticationGetAccess, parameters, CommandType.StoredProcedure);
             return hasAccess;
         }
@@ -113,7 +113,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Authentication
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = new DynamicParameters();
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Authentication.CurrentPassword, input.CurrentPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             parameters.Add(Params.Authentication.NewPassword, input.NewPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             int rows = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.AuthenticationChangePassword, parameters, CommandType.StoredProcedure);

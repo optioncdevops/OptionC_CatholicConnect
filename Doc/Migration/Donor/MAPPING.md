@@ -20,10 +20,10 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-A.14 | Organisation chooser/landing (`Check-Admin-Access`, `auto-login` redirects, SuperAdmin/Admin/Donor/VMS/EMS/eForms targets). | 0 | Build | Tested |  |
 | D-A.15 | Donor dashboard: funds given YTD/overall, commitment count, active event count, recent commitments, recent donations, group and event inv... | 7 | Build | Analyzed |  |
 | D-A.16 | Admin dashboard: upcoming events, top donors, donor counts, event counts, immediate event, exceed donations, donor retention, chart, fund... | 7 | Build | Analyzed |  |
-| D-A.17 | Super admin dashboard and organisation management (OptionC vs non-OptionC, EVD access dates and flags, MM registration at create, chat-de... | 1 | Build | Analyzed | SuperAdmin creates organisations and their first Admin, as in the legacy (owner 2026-11-14) |
-| D-A.18 | Donor List (individual / group / OptionC group), filters, detail modal, delete, promote/demote admin, revert last import. | 1 | Build | Analyzed |  |
-| D-A.19 | Add Donor and donor profile (39 fields, physical/mailing address, photo, phone masks) incl. new-donor password mail. | 1 | Build | Analyzed |  |
-| D-A.20 | Import Donors wizard: 19-column .xlsx template, header validation, preview/edit/validate, 300-row batches, duplicate-email check, OptionC... | 1 | Build | Analyzed |  |
+| D-A.17 | Super admin dashboard and organisation management (OptionC vs non-OptionC, EVD access dates and flags, MM registration at create, chat-de... | 1 | Build | Tested | SuperAdmin creates organisations and their first Admin, as in the legacy (owner 2026-11-14) |
+| D-A.18 | Donor List (individual / group / OptionC group), filters, detail modal, delete, promote/demote admin, revert last import. | 1 | Build | Tested |  |
+| D-A.19 | Add Donor and donor profile (39 fields, physical/mailing address, photo, phone masks) incl. new-donor password mail. | 1 | Build | Tested |  |
+| D-A.20 | Import Donors wizard: 19-column .xlsx template, header validation, preview/edit/validate, 300-row batches, duplicate-email check, OptionC... | 1 | Build | Tested |  |
 | D-A.21 | Top Donor List. | 6 | Build | Analyzed |  |
 | D-A.22 | Donation List (online, gift, cheque, history), filters by event status/donor type/group/event/date, cheque approve/reject with reason. | 2 | Build | Analyzed |  |
 | D-A.23 | In-hand donation entry (cash, gift, cheque; existing or new donor; event or charitable-organisation category; in-kind items with estimate... | 2 | Build | Analyzed |  |
@@ -37,13 +37,13 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-A.31 | My Giving: donations, active/inactive recurring, in-hand, filters (online yes/no, type cash/gift/check/CC/eCheck, status processing/funde... | 3 | Build | Analyzed |  |
 | D-A.32 | My Commitments: list, delete in-kind or money pledge, edit amount detail load. | 2 | Build | Analyzed |  |
 | D-A.33 | Failed donations (online and cheque) with print/Excel/Word client export. | 6 | Build | Analyzed |  |
-| D-A.34 | Subscription (organisation and group subscribe/unsubscribe, history, inverted flag semantics). | 1 | Build | Analyzed |  |
-| D-A.35 | Donor Rights (DMS access rights list and save) and donor permission promote/demote. | 1 | Build | Analyzed |  |
+| D-A.34 | Subscription (organisation and group subscribe/unsubscribe, history, inverted flag semantics). | 1 | Build | Tested |  |
+| D-A.35 | Donor Rights (DMS access rights list and save) and donor permission promote/demote. | 1 | Build | Tested |  |
 | D-A.36 | Event list/share/explore (share via email, group, social; encrypted link; add to wishlist; donate). | 4 | Build | Analyzed |  |
 | D-A.37 | Invited Tree (event and donor selectors, 5-level tree builder with defects). | 4 | Build | Analyzed |  |
 | D-A.38 | Account Settings, MattMoney set-up, Organization details and Sample screens are static mock-ups; decide to drop or rebuild. | - | Dropped | Dropped | Static mock-ups (decision D-A.38 in README) |
-| D-A.39 | File uploads (donor photo, import workbook) defects: public web-root staging, client file names, delete of client-supplied names, no size... | 1 | Build | Analyzed |  |
-| D-A.40 | Import contract defects: three different header sets, `$`-joined columns, culture dates, `IsTruncate` misuse, first-row removal, null `dt... | 1 | Build | Analyzed |  |
+| D-A.39 | File uploads (donor photo, import workbook) defects: public web-root staging, client file names, delete of client-supplied names, no size... | 1 | Build | Tested |  |
+| D-A.40 | Import contract defects: three different header sets, `$`-joined columns, culture dates, `IsTruncate` misuse, first-row removal, null `dt... | 1 | Build | Tested |  |
 | D-A.41 | Wishlist payment parsing defects (comma/dollar delimited query, float money, mismatched param names, synchronous MM loop). | 3 | Build | Analyzed |  |
 | D-A.42 | Mis-named or multi-purpose stored procedures (`GetPledges` delete, `UserPasswordUpdation` email check, `GetCommittmentsForConfirmation` d... | - | Merged | Analyzed | Design inputs: procedure catalogue / DDL not available; handled in each phase design |
 | D-A.43 | All 71 stored procedure bodies and the tables behind them not found (no `.sql`); required before data model design. | - | Merged | Analyzed | Design inputs: procedure catalogue / DDL not available; handled in each phase design |
@@ -80,7 +80,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-B.26 | Giving tree and new tree view (`the-giving-tree`, `new-tree-view`): referral tree up to 5 levels, string-built JSON, only last event; `Do... | 4 | Build | Analyzed |  |
 | D-B.27 | Group details report (`group-details-report`): family vs friends groups, active/inactive members; `Donor.GetGroupReport`. | 6 | Build | Analyzed |  |
 | D-B.28 | Client-side export (print, Excel HTML, Word HTML) shared by all reports; no server export, no PDF, no paging. | 6 | Build | Analyzed |  |
-| D-B.29 | Group screens (`group-add`, `group-list`, `org-view`, `organization-add`) and `MailSentForNewMembers` group invitation mail with encrypte... | 1 | Build | Analyzed |  |
+| D-B.29 | Group screens (`group-add`, `group-list`, `org-view`, `organization-add`) and `MailSentForNewMembers` group invitation mail with encrypte... | 1 | Build | Tested |  |
 | D-B.30 | Shared infrastructure: Framework (ConversionHelper, DataValue, ResultArgs, EnumCommand, CommonVariable, MessageCatalog), SQLServerHandler... | 0 | Merged | Merged | Shared infrastructure: replaced by existing Catholic Connect shared projects |
 | D-B.31 | Authentication: login -> `ecosystem-auth` JWT (HS256, 1 h, name claim only), session keys, DMS/VMS/EMS access flags and role ids, DB-driv... | 0 | Build | Tested |  |
 | D-B.32 | Mail sending: `MailService.SendMail` SMTP (Office 365), `SendMailFlag`, HTML template with "URL" button replacement; callers survey share... | 0 | Merged | Merged | Mail: existing shared mail service, off |

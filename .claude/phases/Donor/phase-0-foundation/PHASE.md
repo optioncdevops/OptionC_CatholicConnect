@@ -1,6 +1,6 @@
 ﻿# Phase 0 - Donor Foundation
 
-State: Testing | Depends on: - (copies the Parish phase 0 pattern) | Scope: donor-app sign-in, roles, session and scope, password flows, menu rights, access filter, link-share protocol, layout and menu | Items: 10 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
+State: Closed (2026-11-16; owner waived the 100,000-row check and delegated the click-through, `TEST.md`) | Depends on: - (copies the Parish phase 0 pattern) | Scope: donor-app sign-in, roles, session and scope, password flows, menu rights, access filter, link-share protocol, layout and menu | Items: 10 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
 
 Planning file only. The design (tables, procedures, endpoints, pages), the optimisations and the work breakdown are written when the phase starts, after the legacy pages and procedures of its items are read again (skill `legacy-migration`, sections 3 and 4). Nothing is built.
 

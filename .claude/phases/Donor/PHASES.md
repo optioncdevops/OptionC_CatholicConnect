@@ -8,13 +8,13 @@ Rules: `.claude/skills/legacy-migration/SKILL.md` (read first). Analysis, decisi
 
 ## Status board
 
-Updated: 2026-11-14. State words: skill section 3.1. "Closed" means every gate of skill section 6 holds. "Items" count the build rows of the phase in `MAPPING.md` (dropped, deferred and merged rows are counted separately there).
+Updated: 2026-11-16. State words: skill section 3.1. "Closed" means every gate of skill section 6 holds. "Items" count the build rows of the phase in `MAPPING.md` (dropped, deferred and merged rows are counted separately there).
 
 | Phase | Name | Items (MAPPING) | Depends on | State | Started | Closed | Folder |
 |---|---|---|---|---|---|---|---|
-| 0 | Foundation: donor-app sign-in (staff and donor identities, no browser-side password check, no bypass), roles SuperAdmin / Admin / Donor (Donor's own users and organisations), session and organisation scope, forgot / reset / change password (mail off), menu rights, access filter, link-share protocol, layout and menu of the app (D-A.1, D-A.2, D-A.6, D-A.8 to D-A.11, D-A.13, D-A.14, D-B.31) | 10 | - | **Testing**: scripts 001 to 006 applied twice to `optionccom_ed`, 10 endpoints, 55 + 74 unit tests, `e2e-phase0.ps1` 52 / 52; `donor` app synced and wired; open: the 100,000-row plan check and the owner click-through (`TEST.md`) | 2026-11-14 | - | [phase-0-foundation](phase-0-foundation) |
-| 1 | Directory: donor list (individual, group), add and profile (39 fields), groups (family, friends), organisations, import wizard (template, validate, batches, duplicates, welcome mail off) and revert, subscription, donor rights, promote / demote (D-A.18 to D-A.20, D-A.34, D-A.35, D-A.39, D-A.40, D-A.44, D-B.29) | 8 | 0 | Not Started | - | - | [phase-1-directory](phase-1-directory) |
-| 2 | Donations Core: **Donor's own events** (create, edit, delete, cover image: the donation target, owner decision 2026-11-14, D-B.5 rebuilt), charitable categories, in-hand donations (cash, gift, cheque), in-kind items and pledges / commitments, donation list with cheque approve / reject, donor's own donations and commitments (D-A.22 to D-A.26, D-A.28, D-A.32, D-B.5) | 8 | 1 | Not Started | - | - | [phase-2-donations-core](phase-2-donations-core) |
+| 0 | Foundation: donor-app sign-in (staff and donor identities, no browser-side password check, no bypass), roles SuperAdmin / Admin / Donor (Donor's own users and organisations), session and organisation scope, forgot / reset / change password (mail off), menu rights, access filter, link-share protocol, layout and menu of the app (D-A.1, D-A.2, D-A.6, D-A.8 to D-A.11, D-A.13, D-A.14, D-B.31) | 10 | - | **Closed** (owner waived the 100,000-row check and delegated the click-through, run as a headless-Chrome pass): scripts 001 to 006, 10 endpoints, `e2e-phase0.ps1` 52 / 52 direct and through the gateway | 2026-11-14 | 2026-11-16 | [phase-0-foundation](phase-0-foundation) |
+| 1 | Directory: donor list (individual, group), add and profile (39 fields), groups (family, friends), organisations, import wizard (template, validate, batches, duplicates, welcome mail off) and revert, subscription, donor rights, promote / demote (D-A.18 to D-A.20, D-A.34, D-A.35, D-A.39, D-A.40, D-A.44, D-B.29) | 8 | 0 | **Closed** (owner waived the 100,000-row check and the six-app shared-file gate, delegated the click-through): scripts 007 to 012, 8 controllers (55 actions), 326 + 267 unit tests, `e2e-phase1.ps1` 91 / 91 direct and through the gateway, headless-Chrome pass 29 / 29 (`TEST.md`) | 2026-11-16 | 2026-11-16 | [phase-1-directory](phase-1-directory) |
+| 2 | Donations Core: **Donor's own events** (create, edit, delete, cover image: the donation target, owner decision 2026-11-14, D-B.5 rebuilt), charitable categories, in-hand donations (cash, gift, cheque), in-kind items and pledges / commitments, donation list with cheque approve / reject, donor's own donations and commitments (D-A.22 to D-A.26, D-A.28, D-A.32, D-B.5) | 8 | 1 | **Designed** (legacy recheck, owner decisions, design in `PHASE.md`; waiting for the owner's go; scripts 013 to 017) | 2026-11-16 | - | [phase-2-donations-core](phase-2-donations-core) |
 | 3 | Online Giving and Payments: make donation (5 frequencies, authorised-until, prayer intention, pay-as individual / group / organisation), wishlist, my giving, stop recurring, failed donations, payment model and `IPaymentGateway` (provider deferred: signed callbacks, server-side amounts) (D-A.3, D-A.4, D-A.27, D-A.30, D-A.31, D-A.41, D-B.8, D-B.9) | 8 | 2 | Not Started | - | - | [phase-3-online-giving-and-payments](phase-3-online-giving-and-payments) |
 | 4 | Donor Events (on the events of phase 2): event list for donors and admin, upcoming events, event settings (show raised amount, survey switches), explore and share (link, group, e-mail), invitation tree and giving tree (D-A.12, D-A.36, D-A.37, D-B.1 to D-B.4, D-B.6, D-B.7, D-B.26) | 10 | 2 | Not Started | - | - | [phase-4-donor-events](phase-4-donor-events) |
 | 5 | Feedback and Donor Surveys: donor feedback with admin replies, surveys built in Donor itself (event and default surveys, builder, public participant survey, answers by option id and report, survey settings) (D-B.10, D-B.11, D-B.13 to D-B.19) | 9 | 0, 2 | Not Started | - | - | [phase-5-feedback-and-donor-surveys](phase-5-feedback-and-donor-surveys) |
@@ -38,16 +38,17 @@ Donor is a system of its own, with no connection to the other Catholic Connect p
 
 0, 1, 2, then 3 to 6 (3 and 6 need 2; 4 and 5 need the events of 2), then 7 (dashboards read everything), then 8 (close-out). No phase waits on another service.
 
-## Where work stands (2026-11-14) and how to resume
+## Where work stands (2026-11-16) and how to resume
 
-- **Phase 0 is Testing (2026-11-14):** sign-in, organisation chooser, role switch, passwords and public sign-up are built and tested through the API (`phase-0-foundation/SUMMARY.md`). Open: the 100,000-row plan check and the owner's browser click-through.
-- **Phase 1 is next:** donors, groups, organisations (with D-A.17, SuperAdmin creates organisations and their first Admin), import, subscription. Scripts continue at `007` in `Source/Database/Optionccom_ed/`; the Donor API user-secrets already hold the connection string.
+- **Phases 0 and 1 are Closed (2026-11-16)** with the owner's waivers (`phase-1-directory/SUMMARY.md`). Development sign-in accounts: `dev-accounts.ps1` (prints a new password once; `-Remove` deletes them).
+- **Phase 2 is Designed:** legacy recheck `Doc/Migration/Donor/Inventory/D_phase2_donations_recheck.md`, owner decisions and design in `phase-2-donations-core/PHASE.md` (slices A events + categories, B in-hand + donation lists, C pledges); scripts continue at `013`.
 - **Branch:** `dev_donor`, created from `master` on 2026-11-14.
+- **Running locally:** the gateway must run on its **http** profile (the app calls `http://localhost:5080`); run frontend tests from PowerShell (vitest fails under Git Bash on this machine).
 
 ### Next steps, in order
 
-1. Owner: run the browser cases of `phase-0-foundation/TEST.md` (a test organisation needs current licence dates); run the 100,000-row plan check (DB-6).
-2. Phase 1: write `phase-1-directory/PHASE.md` (re-read the legacy pages and procedures first), then build it.
+1. Owner: confirm the phase 2 design (or correct the choices listed in its section 1.1).
+2. Phase 2 slice A, then B, then C.
 
 ## Plan changes
 
@@ -68,7 +69,7 @@ Donor is a system of its own, with no connection to the other Catholic Connect p
 - One phase at a time; a later phase does not start while an earlier phase has a failing gate unless the owner says so and the log records it.
 - Every new Donor object goes into **`optionccom_ed`** through a numbered script in `Source/Database/Optionccom_ed/` (own sequence from `001`), applied twice and checked with `sqlcmd -C -I -b`; objects common to both services in `dbo`, the rest in `Donor` (rule 0.25).
 - No secret in any file; existing legacy tables and rows in `optionccom_ed` are reused, never dropped; nothing is written to `optionccom_catholicsoft`; no password check in the browser, no bypass token, no ids taken from the client.
-- Backend: build 0 / 0, `dotnet test` all pass. Frontend: `npm run check` in `donor`; a shared file changes in all six apps and stays byte-identical (rule F-15).
+- Backend: build 0 / 0, `dotnet test` all pass. Frontend: `npm run check` in `donor`. **Owner decision 2026-11-16: never touch the other projects.** Donor work changes only `Source/Frontend/donor` (and the Donor backend, database and notes); a shared-code addition made for Donor stays in `donor`, and the other five apps are not synced (a known, accepted deviation from F-15 for Donor).
 - Architecture notes in both places and `Doc/` in the same change.
 
 ## Open items (owner decisions and known gaps)

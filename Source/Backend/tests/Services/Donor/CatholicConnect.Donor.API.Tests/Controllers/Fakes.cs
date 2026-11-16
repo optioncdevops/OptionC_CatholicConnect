@@ -3,7 +3,7 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
     /// <summary>
     /// Hand-written fake of the Donor services: every method answers with the same configured ResultArgs and records its name and argument.
     /// </summary>
-    public sealed class FakeServices: IAuthenticationService, IPasswordResetService, IRegistrationService
+    public sealed class FakeServices: IAuthenticationService, IPasswordResetService, IRegistrationService, ILookupService, IOrganizationService, IDonorService, IProfileService
     {
         /// <summary>Gets or sets the answer of every method.</summary>
         public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
@@ -109,6 +109,217 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
         public Task<ResultArgs> SignUpAsync(SignUpDTO input)
         {
             return Record(nameof(SignUpAsync), input);
+        }
+
+        /// <summary>Records GetStatesAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetStatesAsync()
+        {
+            return Record(nameof(GetStatesAsync));
+        }
+
+        /// <summary>Records GetCountriesAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetCountriesAsync()
+        {
+            return Record(nameof(GetCountriesAsync));
+        }
+
+        /// <summary>Records GetRelationTypesAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetRelationTypesAsync()
+        {
+            return Record(nameof(GetRelationTypesAsync));
+        }
+
+        /// <summary>Records GetListAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetListAsync(OrganizationQueryDTO query)
+        {
+            return Record(nameof(GetListAsync), query);
+        }
+
+        /// <summary>Records GetByIdAsync.</summary>
+        /// <param name="organizationId">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetByIdAsync(int organizationId)
+        {
+            return Record(nameof(GetByIdAsync), organizationId);
+        }
+
+        /// <summary>Records GetLogoAsync.</summary>
+        /// <param name="organizationId">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetLogoAsync(int organizationId)
+        {
+            return Record(nameof(GetLogoAsync), organizationId);
+        }
+
+        /// <summary>Records GetAccessRightsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetAccessRightsAsync(OrganizationQueryDTO query)
+        {
+            return Record(nameof(GetAccessRightsAsync), query);
+        }
+
+        /// <summary>Records CreateAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> CreateAsync(OrganizationCreateDTO input)
+        {
+            return Record(nameof(CreateAsync), input);
+        }
+
+        /// <summary>Records UploadLogoAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UploadLogoAsync(OrganizationLogoDTO input)
+        {
+            return Record(nameof(UploadLogoAsync), input);
+        }
+
+        /// <summary>Records UpdateAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateAsync(OrganizationUpdateDTO input)
+        {
+            return Record(nameof(UpdateAsync), input);
+        }
+
+        /// <summary>Records SaveAccessRightsAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SaveAccessRightsAsync(OrganizationAccessDTO input)
+        {
+            return Record(nameof(SaveAccessRightsAsync), input);
+        }
+
+        /// <summary>Records GetListAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetListAsync(DonorListQueryDTO query)
+        {
+            return Record(nameof(GetListAsync), query);
+        }
+
+        /// <summary>Records GetPhotoAsync.</summary>
+        /// <param name="donorId">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetPhotoAsync(int donorId)
+        {
+            return Record(nameof(GetPhotoAsync), donorId);
+        }
+
+        /// <summary>Records GetGroupsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetGroupsAsync(DonorQueryDTO query)
+        {
+            return Record(nameof(GetGroupsAsync), query);
+        }
+
+        /// <summary>Records GetGroupMembersAsync.</summary>
+        /// <param name="groupId">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetGroupMembersAsync(int groupId)
+        {
+            return Record(nameof(GetGroupMembersAsync), groupId);
+        }
+
+        /// <summary>Records GetRightsAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetRightsAsync(DonorQueryDTO query)
+        {
+            return Record(nameof(GetRightsAsync), query);
+        }
+
+        /// <summary>Records CreateAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> CreateAsync(DonorCreateDTO input)
+        {
+            return Record(nameof(CreateAsync), input);
+        }
+
+        /// <summary>Records UploadPhotoAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UploadPhotoAsync(DonorPhotoDTO input)
+        {
+            return Record(nameof(UploadPhotoAsync), input);
+        }
+
+        /// <summary>Records UpdateAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateAsync(DonorUpdateDTO input)
+        {
+            return Record(nameof(UpdateAsync), input);
+        }
+
+        /// <summary>Records SetPasswordAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SetPasswordAsync(DonorPasswordDTO input)
+        {
+            return Record(nameof(SetPasswordAsync), input);
+        }
+
+        /// <summary>Records ChangeRoleAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ChangeRoleAsync(DonorRoleDTO input)
+        {
+            return Record(nameof(ChangeRoleAsync), input);
+        }
+
+        /// <summary>Records SaveRightsAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SaveRightsAsync(DonorAccessDTO input)
+        {
+            return Record(nameof(SaveRightsAsync), input);
+        }
+
+        /// <summary>Records DeleteAsync.</summary>
+        /// <param name="donorId">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteAsync(int donorId)
+        {
+            return Record(nameof(DeleteAsync), donorId);
+        }
+
+        /// <summary>Records GetAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetAsync()
+        {
+            return Record(nameof(GetAsync));
+        }
+
+        /// <summary>Records GetPhotoAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetPhotoAsync()
+        {
+            return Record(nameof(GetPhotoAsync));
+        }
+
+        /// <summary>Records UploadPhotoAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UploadPhotoAsync(ImageUploadDTO input)
+        {
+            return Record(nameof(UploadPhotoAsync), input);
+        }
+
+        /// <summary>Records UpdateAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateAsync(ProfileDTO input)
+        {
+            return Record(nameof(UpdateAsync), input);
         }
     }
 

@@ -4,10 +4,15 @@ import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
 import { showcaseRoutes } from '@modules/components-showcase/routes'
 import { dashboardRoutes } from '@modules/dashboard/routes'
+import { donorRoutes } from '@modules/donors'
+import { groupRoutes } from '@modules/groups'
+import { membershipRoutes } from '@modules/organization'
+import { organizationRoutes } from '@modules/organizations'
 import { passwordPublicRoutes, passwordRoutes } from '@modules/password'
 import { placeholderRoutes } from '@modules/placeholder/routes'
 import { signInRoutes } from '@modules/sign-in'
 import { signUpRoutes } from '@modules/sign-up'
+import { subscriptionRoutes } from '@modules/subscription'
 
 /**
  * The router only assembles: each module owns its routes and lazy-loads its pages. The Donor app signs in with its own module (`sign-in`, with the
@@ -25,7 +30,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...passwordRoutes, ...showcaseRoutes, ...placeholderRoutes],
+        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...showcaseRoutes, ...placeholderRoutes],
       },
     ],
   },

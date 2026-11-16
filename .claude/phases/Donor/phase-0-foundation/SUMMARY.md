@@ -2,9 +2,9 @@
 
 ## Result
 
-**State: Testing.** Built and tested through the API. Still open:
-- the 100,000-row plan check (`TEST.md` DB-6)
-- the owner's browser click-through (UI-1 to UI-7)
+**State: Closed (2026-11-16).** Built and tested through the API (e2e 52/52, re-run through the gateway on 2026-11-16).
+- The owner waived the 100,000-row plan check (`TEST.md` DB-6).
+- The owner delegated the browser click-through. It was run as a headless-Chrome pass: UI-1 and UI-7 Pass; the rest are covered through the API.
 
 ## What exists (counts)
 

@@ -35,5 +35,47 @@ namespace CatholicConnect.Donor.Infrastructure
 
         /// <summary>Public sign-up selected by @ActionId: 1 organisations open for sign-up, 2 check an e-mail, 3 sign up (script 005).</summary>
         public const string RegistrationManage = "Donor.usp_Registration_Manage";
+
+        /// <summary>Look-up lists selected by @ActionId: 1 states, 2 countries, 3 relation types (script 009).</summary>
+        public const string LookupGet = "Donor.usp_Lookup_Get";
+
+        /// <summary>Organisations of the SuperAdmin selected by @ActionId: 1 create, 2 update, 4 get, 5 list, 6 access-rights list, 7 save access rights, 8 set logo (3 reserved; script 009).</summary>
+        public const string OrganizationManage = "Donor.usp_Organization_Manage";
+
+        /// <summary>Donors of the Admin's organisation selected by @ActionId: 1 create, 2 update, 3 delete, 4 get, 5 list, 6 change role, 7 rights list, 8 save rights, 9 group list, 10 group members, 11 set photo, 12 set password (script 010).</summary>
+        public const string DonorManage = "Donor.usp_Donor_Manage";
+
+        /// <summary>The signed-in user's own profile selected by @ActionId: 2 update, 4 get, 6 set photo (1, 3 and 5 reserved; script 010).</summary>
+        public const string ProfileManage = "Donor.usp_Profile_Manage";
+
+        /// <summary>The signed-in donor's groups selected by @ActionId: 1 create, 2 update, 3 delete, 4 get, 5 created groups, 6 referred groups, 7 invite, 8 update members, 9 respond, 10 exit, 11 remove member, 12 pending invitations, 13 delete a pending invitation, 14 mark read (script 012).</summary>
+        public const string GroupManage = "Donor.usp_Group_Manage";
+
+        /// <summary>The signed-in donor's organisations selected by @ActionId: 1 list (Referred / Invited), 2 respond (script 012).</summary>
+        public const string MembershipManage = "Donor.usp_Membership_Manage";
+
+        /// <summary>The signed-in donor's subscriptions selected by @ActionId: 1 list, 2 organisation history, 3 group history, 4 set organisation, 5 set group, 6 organisation logo (script 012).</summary>
+        public const string SubscriptionManage = "Donor.usp_Subscription_Manage";
+
+        /// <summary>The Import Donors wizard of the Admin's organisation selected by @ActionId: 1 check e-mails, 2 commit, 3 revert list, 4 revert (script 011).</summary>
+        public const string DonorImportManage = "Donor.usp_DonorImport_Manage";
+
+        /// <summary>The table type of the rows of an import (the 19 typed columns of the template; script 008).</summary>
+        public const string DonorImportRowType = "Donor.DonorImportRow";
+
+        /// <summary>The table type of the e-mails of an import check (Email varchar(50); script 011).</summary>
+        public const string ImportEmailListType = "Donor.ImportEmailList";
+
+        /// <summary>The table type of the e-mails to invite to a group (Email varchar(50), IsGroupAdmin bit, RelationType int NULL; script 008).</summary>
+        public const string GroupMemberListType = "Donor.GroupMemberList";
+
+        /// <summary>The table type of a members save of a group (MemberId int, IsGroupAdmin bit, RelationType int NULL; script 012).</summary>
+        public const string GroupMemberUpdateListType = "Donor.GroupMemberUpdateList";
+
+        /// <summary>The table type of the organisation access rights (OrganizationId int, IsDMSAccess bit; script 008).</summary>
+        public const string OrganizationAccessListType = "Donor.OrganizationAccessList";
+
+        /// <summary>The table type of the donor access rights (UserId int, IsDMSAccess bit; script 008).</summary>
+        public const string DonorAccessListType = "Donor.DonorAccessList";
     }
 }

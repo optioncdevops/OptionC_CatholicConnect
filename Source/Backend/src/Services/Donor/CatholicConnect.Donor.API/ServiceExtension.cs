@@ -24,12 +24,26 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
             services.AddScoped<IRegistrationRepository, RegistrationRepository>();
+            services.AddScoped<ILookupRepository, LookupRepository>();
+            services.AddScoped<IOrganizationRepository, OrganizationRepository>();
+            services.AddScoped<IProfileRepository, ProfileRepository>();
+            services.AddScoped<IGroupRepository, GroupRepository>();
+            services.AddScoped<IMembershipRepository, MembershipRepository>();
+            services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+            services.AddScoped<IDonorImportRepository, DonorImportRepository>();
 
             // Application
             services.AddScoped<IDonorService, DonorService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IPasswordResetService, PasswordResetService>();
             services.AddScoped<IRegistrationService, RegistrationService>();
+            services.AddScoped<ILookupService, LookupService>();
+            services.AddScoped<IOrganizationService, OrganizationService>();
+            services.AddScoped<IProfileService, ProfileService>();
+            services.AddScoped<IGroupService, GroupService>();
+            services.AddScoped<IMembershipService, MembershipService>();
+            services.AddScoped<ISubscriptionService, SubscriptionService>();
+            services.AddScoped<IDonorImportService, DonorImportService>();
 
             // Security: the Donor service issues the donor app's tokens (JWTSetting) and checks the role on the server before every guarded action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -48,8 +62,11 @@ namespace CatholicConnect.Donor.API
             // Forgot / reset password: the address of the reset page of the donor app (PasswordReset:ResetUrl)
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
 
-            // Uploaded files (ApplicationFilePath:Doc_BasePath)
+            // Uploaded files (ApplicationFilePath:Doc_BasePath): donor photos (DonorProfile/) and organisation logos (OrganizationLogo/, also served to donors by Subscription/GetLogo)
             services.AddFileHandlerSetup(configuration);
+
+            // Import Donors workbooks (BSoft.XlsxForge through IExcelWorkbookService): the template is built and the upload read in memory, never stored
+            services.AddExcelWorkbookSetup();
 
             return services;
         }

@@ -27,7 +27,8 @@ namespace CatholicConnect.Donor.Infrastructure
     {
         /// <summary>
         /// Parameters shared by every controller of the Donor microservice: the action selector, the server-side list parameters
-        /// (the fields of PagedQueryDTO), and the e-mail, password and organisation that the Authentication and Registration procedures both take.
+        /// (the fields of PagedQueryDTO), and the account, organisation, password and profile parameters that two or more controllers take
+        /// (Authentication, Registration, Organization, Donor, Profile, Group, Membership, Subscription).
         /// </summary>
         public static class Common
         {
@@ -49,7 +50,7 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>1 for a descending sort, 0 for ascending (PagedQueryDTO.SortDescending).</summary>
             public const string SortDescending = "@SortDescending";
 
-            /// <summary>The e-mail address of an account (varchar(50)).</summary>
+            /// <summary>The e-mail address of an account or an organisation (varchar(50)).</summary>
             public const string Email = "@Email";
 
             /// <summary>The password typed by the user (nvarchar(50)); encrypted and compared in SQL Server, never stored as given.</summary>
@@ -57,20 +58,110 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>The organisation (dbo.Organizations.OrganizationId).</summary>
             public const string OrgId = "@OrgId";
-        }
 
-        /// <summary>
-        /// Parameters of the AuthenticationController procedures (Donor.usp_Authentication_GetUser, _GetAccess, _ChangePassword and
-        /// Donor.usp_PasswordReset_Manage) that no other controller uses.
-        /// </summary>
-        public static class Authentication
-        {
-            /// <summary>The account (dbo.UserDetails.UserId).</summary>
+            /// <summary>The account (dbo.UserDetails.UserId): the signed-in user of the token.</summary>
             public const string UserId = "@UserId";
 
             /// <summary>The role: 1 SuperAdmin, 2 Admin, 3 Donor.</summary>
             public const string RoleId = "@RoleId";
 
+            /// <summary>The first name of an account (varchar(50)).</summary>
+            public const string FirstName = "@FirstName";
+
+            /// <summary>The last name of an account (varchar(50)).</summary>
+            public const string LastName = "@LastName";
+
+            /// <summary>The gender: 1 Male, 2 Female, 3 Others, or NULL.</summary>
+            public const string Gender = "@Gender";
+
+            /// <summary>The home number, 10 digits (varchar(10)).</summary>
+            public const string HomeNumber = "@HomeNumber";
+
+            /// <summary>The work number, 10 digits (varchar(10)).</summary>
+            public const string WorkNumber = "@WorkNumber";
+
+            /// <summary>The phone number, 10 digits (varchar(10) for a donor, varchar(20) for an organisation).</summary>
+            public const string PhoneNumber = "@PhoneNumber";
+
+            /// <summary>The date of birth (date).</summary>
+            public const string DateOfBirth = "@DateOfBirth";
+
+            /// <summary>The first line of the physical address (varchar(100)).</summary>
+            public const string PhysicalAddress1 = "@PhysicalAddress1";
+
+            /// <summary>The second line of the physical address (varchar(100)).</summary>
+            public const string PhysicalAddress2 = "@PhysicalAddress2";
+
+            /// <summary>The physical city (varchar(50)).</summary>
+            public const string PhysicalCity = "@PhysicalCity";
+
+            /// <summary>The physical state (dbo.States_Full.ID).</summary>
+            public const string PhysicalState = "@PhysicalState";
+
+            /// <summary>The physical zip code (varchar(10)).</summary>
+            public const string PhysicalZipCode = "@PhysicalZipCode";
+
+            /// <summary>The physical country (dbo.Countries.ID).</summary>
+            public const string PhysicalCountry = "@PhysicalCountry";
+
+            /// <summary>1 when the mailing address is the physical address.</summary>
+            public const string SameAsPhysicalAddress = "@SameAsPhysicalAddress";
+
+            /// <summary>The first line of the mailing address (varchar(100)).</summary>
+            public const string MailingAddress1 = "@MailingAddress1";
+
+            /// <summary>The second line of the mailing address (varchar(100)).</summary>
+            public const string MailingAddress2 = "@MailingAddress2";
+
+            /// <summary>The mailing city (varchar(50)).</summary>
+            public const string MailingCity = "@MailingCity";
+
+            /// <summary>The mailing state (dbo.States_Full.ID).</summary>
+            public const string MailingState = "@MailingState";
+
+            /// <summary>The mailing zip code (varchar(10)).</summary>
+            public const string MailingZipCode = "@MailingZipCode";
+
+            /// <summary>The mailing country (dbo.Countries.ID).</summary>
+            public const string MailingCountry = "@MailingCountry";
+
+            /// <summary>The education level (varchar(250)).</summary>
+            public const string EducationLevel = "@EducationLevel";
+
+            /// <summary>The college attended (varchar(250)).</summary>
+            public const string CollegeAttended = "@CollegeAttended";
+
+            /// <summary>The high school attended (varchar(250)).</summary>
+            public const string HighSchoolAttended = "@HighSchoolAttended";
+
+            /// <summary>The occupation (varchar(250)).</summary>
+            public const string Occupation = "@Occupation";
+
+            /// <summary>The interests (varchar(250)).</summary>
+            public const string Interests = "@Interests";
+
+            /// <summary>The server-generated file name of a stored photo (dbo.UserDetails.Image varchar(250)).</summary>
+            public const string Image = "@Image";
+
+            /// <summary>A table-valued parameter of access rights (Donor.OrganizationAccessList or Donor.DonorAccessList).</summary>
+            public const string AccessList = "@AccessList";
+
+            /// <summary>An organisation (dbo.Organizations.OrganizationId) named by the request (Organization, Subscription).</summary>
+            public const string OrganizationId = "@OrganizationId";
+
+            /// <summary>A group (Donor.GroupsDetails.GroupId) named by the request (Donor, Group, Subscription).</summary>
+            public const string GroupId = "@GroupId";
+
+            /// <summary>1 accepts an invitation, 0 rejects it (Group, Membership).</summary>
+            public const string Accept = "@Accept";
+        }
+
+        /// <summary>
+        /// Parameters of the AuthenticationController procedures (Donor.usp_Authentication_GetUser, _GetAccess, _ChangePassword and
+        /// Donor.usp_PasswordReset_Manage) that no other controller uses (UserId and RoleId are in Common).
+        /// </summary>
+        public static class Authentication
+        {
             /// <summary>The current password of a password change.</summary>
             public const string CurrentPassword = "@CurrentPassword";
 
@@ -91,22 +182,117 @@ namespace CatholicConnect.Donor.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the RegistrationController procedure (Donor.usp_Registration_Manage) that no other controller uses.
+        /// Parameters of the OrganizationController procedure (Donor.usp_Organization_Manage) that no other controller uses.
         /// </summary>
-        public static class Registration
+        public static class Organization
         {
-            /// <summary>The first name of a new account (varchar(50)).</summary>
-            public const string FirstName = "@FirstName";
+            /// <summary>The organisation name (varchar(250)).</summary>
+            public const string OrganizationName = "@OrganizationName";
 
-            /// <summary>The last name of a new account (varchar(50)).</summary>
-            public const string LastName = "@LastName";
+            /// <summary>The organisation address (varchar(300)).</summary>
+            public const string Address = "@Address";
+
+            /// <summary>The organisation city (varchar(100)).</summary>
+            public const string City = "@City";
+
+            /// <summary>The organisation state abbreviation (varchar(50)).</summary>
+            public const string State = "@State";
+
+            /// <summary>The organisation zip code (varchar(20)).</summary>
+            public const string ZipCode = "@ZipCode";
+
+            /// <summary>The organisation country name (varchar(50)).</summary>
+            public const string Country = "@Country";
+
+            /// <summary>The organisation fax, 10 digits (varchar(20)).</summary>
+            public const string Fax = "@Fax";
+
+            /// <summary>1 when the organisation has the Donor (DMS) licence switched on.</summary>
+            public const string IsDMSAccess = "@IsDMSAccess";
+
+            /// <summary>The first day of the licence (date).</summary>
+            public const string DMSStartDate = "@DMSStartDate";
+
+            /// <summary>The last day of the licence (date).</summary>
+            public const string DMSEndDate = "@DMSEndDate";
+
+            /// <summary>The server-generated file name of a stored logo (dbo.Organizations.Logo varchar(100)).</summary>
+            public const string Logo = "@Logo";
         }
 
         /// <summary>
-        /// Parameters of the DonorController procedures that no other controller uses; constants are added per feature.
+        /// Parameters of the DonorController procedure (Donor.usp_Donor_Manage) that no other controller uses.
         /// </summary>
         public static class Donor
         {
+            /// <summary>The member the Admin acts on (dbo.UserDetails.UserId).</summary>
+            public const string DonorId = "@DonorId";
+
+            /// <summary>The first day of the join-date filter of the donor list (date).</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day of the join-date filter of the donor list (date).</summary>
+            public const string DateTo = "@DateTo";
+        }
+
+        /// <summary>
+        /// Parameters of the GroupController procedure (Donor.usp_Group_Manage) that no other controller uses.
+        /// </summary>
+        public static class Group
+        {
+            /// <summary>The group name (Donor.GroupsDetails.GroupName varchar(100)).</summary>
+            public const string GroupName = "@GroupName";
+
+            /// <summary>The purpose of the group (Donor.GroupsDetails.Purpose varchar(1000)).</summary>
+            public const string Purpose = "@Purpose";
+
+            /// <summary>1 for a family group, 0 for a friends group (stored on create only, legacy).</summary>
+            public const string IsFamilyGroup = "@IsFamilyGroup";
+
+            /// <summary>A member row of the group (Donor.DonorGroupMembers.GMemberId).</summary>
+            public const string MemberId = "@MemberId";
+
+            /// <summary>A pending invitation of an unknown e-mail (Donor.Ref_NewGroupMemberDetails.Id).</summary>
+            public const string InvitationId = "@InvitationId";
+
+            /// <summary>The e-mails to invite (table type Donor.GroupMemberList).</summary>
+            public const string Members = "@Members";
+
+            /// <summary>The admin flag and relation type of members (table type Donor.GroupMemberUpdateList).</summary>
+            public const string MemberUpdates = "@MemberUpdates";
+        }
+
+        /// <summary>
+        /// Parameters of the MembershipController procedure (Donor.usp_Membership_Manage) that no other controller uses.
+        /// </summary>
+        public static class Membership
+        {
+            /// <summary>The list asked for: 1 Referred (accepted memberships), 2 Invited.</summary>
+            public const string Status = "@Status";
+
+            /// <summary>The caller's membership row of another organisation (Donor.Ref_DonorDetails.Ref_DonorId).</summary>
+            public const string MembershipId = "@MembershipId";
+        }
+
+        /// <summary>
+        /// Parameters of the SubscriptionController procedure (Donor.usp_Subscription_Manage) that no other controller uses.
+        /// </summary>
+        public static class Subscription
+        {
+            /// <summary>The new subscription value (1 subscribed, 0 unsubscribed).</summary>
+            public const string IsSubscribed = "@IsSubscribed";
+        }
+
+        /// <summary>
+        /// Parameters of the DonorImportController procedure (Donor.usp_DonorImport_Manage) that no other controller uses.
+        /// </summary>
+        public static class DonorImport
+        {
+            /// <summary>The e-mails whose status is asked for (table type Donor.ImportEmailList).</summary>
+            public const string Emails = "@Emails";
+
+            /// <summary>The validated rows of an import (table type Donor.DonorImportRow).</summary>
+            public const string Rows = "@Rows";
         }
     }
 }
