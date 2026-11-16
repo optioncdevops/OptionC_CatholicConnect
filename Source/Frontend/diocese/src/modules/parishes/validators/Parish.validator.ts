@@ -44,9 +44,11 @@ export const PARISH_MESSAGES = Object.freeze({
   cityTooLong: 'City Is Too Long.',
   countryRequired: 'Country Is Required.',
   stateRequired: 'State Is Required.',
+  zipRequired: 'Zip Code Is Required.',
   zipInvalid: 'Enter A Valid Zip Code.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
-  landlineInvalid: 'Enter A Valid Phone Number With At Least 10 Digits.',
+  mobileRequired: 'Mobile Number Is Required.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
+  landlineInvalid: 'Enter A Phone Number As (999) 999-9999.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
   websiteInvalid: 'Enter A Valid Website Address Starting With Http Or Https.',
@@ -66,7 +68,8 @@ export const PARISH_MESSAGES = Object.freeze({
 } as const)
 
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
-const PHONE_PATTERN = /^[+()\-\s]*(\d[+()\-\s]*){10,}$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const WEBSITE_PATTERN = /^https?:\/\/\S+$/i
 const PERSON_NAME_PATTERN = /^[\p{L} .'-]+$/u
 const PASSWORD_STRENGTH_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
@@ -89,8 +92,8 @@ export const parishSchema = (isNew: boolean) =>
       city: z.string().trim().min(1, PARISH_MESSAGES.cityRequired).max(PARISH_FIELD_LIMITS.city, PARISH_MESSAGES.cityTooLong),
       countryId: z.string().min(1, PARISH_MESSAGES.countryRequired),
       stateId: z.string().min(1, PARISH_MESSAGES.stateRequired),
-      zipCode: z.string().trim().regex(ZIP_PATTERN, PARISH_MESSAGES.zipInvalid),
-      mobile: z.string().trim().max(PARISH_FIELD_LIMITS.phone, PARISH_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, PARISH_MESSAGES.mobileInvalid),
+      zipCode: z.string().trim().min(1, PARISH_MESSAGES.zipRequired).regex(ZIP_PATTERN, PARISH_MESSAGES.zipInvalid),
+      mobile: z.string().trim().min(1, PARISH_MESSAGES.mobileRequired).max(PARISH_FIELD_LIMITS.phone, PARISH_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, PARISH_MESSAGES.mobileInvalid),
       landline: z.string().trim().max(PARISH_FIELD_LIMITS.phone, PARISH_MESSAGES.landlineInvalid).refine((value) => value === '' || PHONE_PATTERN.test(value), PARISH_MESSAGES.landlineInvalid),
       email: z.string().trim().min(1, PARISH_MESSAGES.emailRequired).max(PARISH_FIELD_LIMITS.email, PARISH_MESSAGES.emailInvalid).pipe(z.email(PARISH_MESSAGES.emailInvalid)),
       website: z.string().trim().max(PARISH_FIELD_LIMITS.website, PARISH_MESSAGES.websiteInvalid).refine((value) => value === '' || WEBSITE_PATTERN.test(value), PARISH_MESSAGES.websiteInvalid),

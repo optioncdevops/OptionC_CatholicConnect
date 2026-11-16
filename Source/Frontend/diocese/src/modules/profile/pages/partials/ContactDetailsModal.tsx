@@ -59,7 +59,7 @@ function AddressFields({ control, setValue, options, kind }: AddressFieldsProps)
 
   //#region Render
   return (
-    <FormGrid>
+    <FormGrid cols={2}>
       <FormTextField id={`txt${fields.idPrefix}AddressLine1`} control={control} name={fields.line1} label={`${fields.labelPrefix}Address Line 1`} required placeholder={`Enter ${fields.placeholderPrefix}address line 1`} maxLength={PROFILE_FIELD_LIMITS.address} />
       <FormTextField id={`txt${fields.idPrefix}AddressLine2`} control={control} name={fields.line2} label={`${fields.labelPrefix}Address Line 2`} placeholder={`Enter ${fields.placeholderPrefix}address line 2`} maxLength={PROFILE_FIELD_LIMITS.address} />
       <FormTextField id={`txt${fields.idPrefix}City`} control={control} name={fields.city} label={`${fields.labelPrefix}City`} required placeholder={`Enter ${fields.placeholderPrefix}city`} maxLength={PROFILE_FIELD_LIMITS.city} />
@@ -67,7 +67,7 @@ function AddressFields({ control, setValue, options, kind }: AddressFieldsProps)
       <Show when={hasStates}>
         <FormSelect id={`ddl${fields.idPrefix}State`} control={control} name={fields.state} label={`${fields.labelPrefix}State`} required placeholder={`Select ${fields.placeholderPrefix}state`} options={countryStates.map((state) => ({ value: idToText(state.stateId), label: state.stateName }))} />
       </Show>
-      <FormTextField id={`txt${fields.idPrefix}ZipCode`} control={control} name={fields.zip} label={`${fields.labelPrefix}Zip Code`} required placeholder="12345 or 12345-6789" maxLength={PROFILE_FIELD_LIMITS.zip} />
+      <FormTextField id={`txt${fields.idPrefix}ZipCode`} control={control} name={fields.zip} label={`${fields.labelPrefix}Zip Code`} required placeholder="12345 or 12345-6789" inputFormat="zip" />
     </FormGrid>
   )
   //#endregion
@@ -108,15 +108,15 @@ function ContactForm({ profile, options, pageTitle, onClose }: ContactFormProps)
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<ContactFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<ContactFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
   //#endregion
 
   //#region Render
   return (
     <Form id="formContact" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtContactRequiredNote" />
-      <FormGrid>
-        <FormTextField id="txtMobile" control={control} name="mobile" label="Mobile Number" type="tel" required autoFocus placeholder="(555) 555-5555" maxLength={PROFILE_FIELD_LIMITS.phone} />
+      <FormRequiredNote id="txtContactRequiredNote" placement="inline" />
+      <FormGrid cols={2}>
+        <FormTextField id="txtMobile" control={control} name="mobile" label="Mobile Number" type="tel" required autoFocus placeholder="(555) 555-5555" inputFormat="phone" />
       </FormGrid>
       <FormSection id="sectionAddress" title="Address">
         <AddressFields control={control} setValue={setValue} options={options} kind="main" />
@@ -127,9 +127,9 @@ function ContactForm({ profile, options, pageTitle, onClose }: ContactFormProps)
           <AddressFields control={control} setValue={setValue} options={options} kind="mailing" />
         </Show>
       </FormSection>
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelContact" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveContact" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelContact" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

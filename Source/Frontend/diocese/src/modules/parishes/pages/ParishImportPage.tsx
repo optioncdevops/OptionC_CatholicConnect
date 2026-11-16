@@ -163,8 +163,7 @@ export default function ParishImportPage() {
           </Show>
         </Stack>
       </PrimaryCard>
-      <Row justify="between" wrap>
-        <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(PARISH_PATHS.list) }}>Cancel</Button>
+      <Row justify="center" wrap>
         <Row>
           <Show when={step > STEP_DOWNLOAD}>
             <Button id="btnBackImport" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={commit.isPending} onClick={handleBack}>Back</Button>
@@ -176,6 +175,7 @@ export default function ParishImportPage() {
             <Button id="btnSaveImport" variant="primary" startIcon={<Icon as={Save} />} loading={commit.isPending} onClick={handleSave}>Save</Button>
           </Show>
         </Row>
+        <Button id="btnCancelImport" variant="outline" startIcon={<Icon as={X} />} onClick={() => { void navigate(PARISH_PATHS.list) }}>Cancel</Button>
       </Row>
     </Stack>
   )

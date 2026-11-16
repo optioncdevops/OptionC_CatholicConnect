@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Save, X } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useForm, type FieldErrors } from 'react-hook-form'
 import { FormSelect, FormTextField } from '@app/components/form'
+import { notify } from '@app/components/feedback'
 import { Stack } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
+import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useMeetingOptions } from '../../hooks/useMeetings'
 import type { MeetingActionItemDialogValues, MeetingActionItemRow } from '../../types/Meeting.types'
 import type { ActivityOwnerConfig } from '../../utils/activityUtils'
@@ -49,9 +51,15 @@ export function MeetingActionItemDialog({ owner, ownerId, row, meetingDay, onSav
   //#endregion
 
   //#region Handlers
-  const submit = handleSubmit((values) => {
+  const onValid = (values: MeetingActionItemDialogValues) => {
     onSave(values, responsibleOptions.find((option) => option.value === values.responsibleUserId)?.label ?? row?.responsibleName ?? '')
-  })
+  }
+
+  const onInvalid = (errors: FieldErrors<MeetingActionItemDialogValues>) => {
+    notify.error(owner.title, collectFieldErrorMessages(errors))
+  }
+
+  const submit = handleSubmit(onValid, onInvalid)
   //#endregion
 
   //#region Render
@@ -63,8 +71,8 @@ export function MeetingActionItemDialog({ owner, ownerId, row, meetingDay, onSav
       title={row ? 'Edit Action Item' : 'Add Action Item'}
       footer={(
         <>
-          <Button id="btnCancelMeetingActionItem" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
           <Button id="btnSaveMeetingActionItem" variant="primary" startIcon={<Icon as={Save} />} onClick={() => { void submit() }}>Save</Button>
+          <Button id="btnCancelMeetingActionItem" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
         </>
       )}
     >

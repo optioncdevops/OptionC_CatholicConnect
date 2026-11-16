@@ -35,17 +35,20 @@ export const DIOCESE_MESSAGES = Object.freeze({
   cityTooLong: 'City Is Too Long.',
   countryRequired: 'Country Is Required.',
   stateRequired: 'State Is Required.',
+  zipRequired: 'Zip Code Is Required.',
   zipInvalid: 'Enter A Valid Zip Code.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
-  phoneInvalid: 'Enter A Valid Phone Number With At Least 10 Digits.',
+  mobileRequired: 'Mobile Number Is Required.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
+  phoneInvalid: 'Enter A Phone Number As (999) 999-9999.',
   faxInvalid: 'Fax Must Contain Digits Only.',
   websiteInvalid: 'Enter A Valid Website Address Starting With Http Or Https.',
 } as const)
 
 const ZIP_PATTERN = /^\d{5}(-\d{4})?$/
-const PHONE_PATTERN = /^[+()\-\s]*(\d[+()\-\s]*){10,}$/
+/** A US phone number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const PHONE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const FAX_PATTERN = /^\d+$/
 const WEBSITE_PATTERN = /^https?:\/\/\S+$/i
 
@@ -68,9 +71,9 @@ export const dioceseSchema = z
     city: z.string().trim().min(1, DIOCESE_MESSAGES.cityRequired).max(DIOCESE_FIELD_LIMITS.city, DIOCESE_MESSAGES.cityTooLong),
     countryId: z.string().min(1, DIOCESE_MESSAGES.countryRequired),
     stateId: z.string().min(1, DIOCESE_MESSAGES.stateRequired),
-    zipCode: z.string().trim().regex(ZIP_PATTERN, DIOCESE_MESSAGES.zipInvalid),
+    zipCode: z.string().trim().min(1, DIOCESE_MESSAGES.zipRequired).regex(ZIP_PATTERN, DIOCESE_MESSAGES.zipInvalid),
     email: z.string().trim().min(1, DIOCESE_MESSAGES.emailRequired).max(DIOCESE_FIELD_LIMITS.email, DIOCESE_MESSAGES.emailInvalid).pipe(z.email(DIOCESE_MESSAGES.emailInvalid)),
-    mobile: z.string().trim().max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, DIOCESE_MESSAGES.mobileInvalid),
+    mobile: z.string().trim().min(1, DIOCESE_MESSAGES.mobileRequired).max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.mobileInvalid).regex(PHONE_PATTERN, DIOCESE_MESSAGES.mobileInvalid),
     phone: z.string().trim().max(DIOCESE_FIELD_LIMITS.phone, DIOCESE_MESSAGES.phoneInvalid).refine((value) => value === '' || PHONE_PATTERN.test(value), DIOCESE_MESSAGES.phoneInvalid),
     fax: z.string().trim().max(DIOCESE_FIELD_LIMITS.fax, DIOCESE_MESSAGES.faxInvalid).refine((value) => value === '' || FAX_PATTERN.test(value), DIOCESE_MESSAGES.faxInvalid),
     website: z.string().trim().max(DIOCESE_FIELD_LIMITS.website, DIOCESE_MESSAGES.websiteInvalid).refine((value) => value === '' || WEBSITE_PATTERN.test(value), DIOCESE_MESSAGES.websiteInvalid),

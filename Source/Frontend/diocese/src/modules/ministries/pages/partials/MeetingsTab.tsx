@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteMeeting, useMeetingList } from '../../hooks/useMeetings'
 import type { MeetingSummary } from '../../types/Meeting.types'
@@ -80,20 +80,21 @@ export function MeetingsTab({ owner, ownerId, pageTitle, canWrite, ownerIsActive
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <DataTable level="secondary"
-        id={`tbl${owner.label}Meetings`}
-        columns={columns}
-        data={data?.items ?? []}
-        getRowId={(meeting) => String(meeting.id)}
-        loading={isLoading || isFetching}
-        searchPlaceholder="Search by meeting..."
-        columnMenu={false}
-        emptyTitle="No Meetings Found"
-        emptyDescription={canWrite ? 'Try a different search, or add the first meeting.' : 'Try a different search.'}
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
+      <SecondaryCard title="Meetings" actions={canWrite ? <Button size="sm" id={`btnAdd${owner.label}Meeting`} startIcon={<Icon as={Plus} />} disabled={!ownerIsActive} onClick={() => { openMeeting(MEETING_PATHS.add) }}>Add Meeting</Button> : undefined}>
+        <DataTable level="tertiary"
+          id={`tbl${owner.label}Meetings`}
+          columns={columns}
+          data={data?.items ?? []}
+          getRowId={(meeting) => String(meeting.id)}
+          loading={isLoading || isFetching}
+          searchPlaceholder="Search by meeting..."
+          columnMenu={false}
+          emptyTitle="No Meetings Found"
+          emptyDescription={canWrite ? 'Try a different search, or add the first meeting.' : 'Try a different search.'}
+          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        />
+      </SecondaryCard>
       <Show when={canWrite}>
-        <Button id={`btnAdd${owner.label}Meeting`} variant="outline" startIcon={<Icon as={Plus} />} disabled={!ownerIsActive} onClick={() => { openMeeting(MEETING_PATHS.add) }}>Add Meeting</Button>
         <Show when={!ownerIsActive}>
           <Text id={`txt${owner.label}MeetingInactiveHint`} tone="muted">An inactive {owner.noun} cannot get new minutes. Set the status to Active first.</Text>
         </Show>

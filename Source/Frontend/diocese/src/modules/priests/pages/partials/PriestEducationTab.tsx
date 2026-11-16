@@ -1,13 +1,15 @@
 import { useCallback, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Pencil, Plus, Save, Trash2, X } from 'lucide-react'
-import { useForm, useWatch, type Resolver } from 'react-hook-form'
+import { useForm, useWatch, type FieldErrors, type Resolver } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
+import { notify } from '@app/components/feedback'
 import { FormSelect, FormTextField, FormTextarea } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Icon, Modal } from '@app/components/ui'
+import { Button, Icon, Modal, SecondaryCard } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
+import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { idToText } from '@app/utilities/valueConvert'
 import type { PriestEducationLevelOption, PriestEducationProgramOption, PriestEducationRow } from '../../types/Priest.types'
@@ -23,12 +25,14 @@ interface EducationDialogProps {
   row: PriestEducationRow | undefined
   levels: readonly PriestEducationLevelOption[]
   programs: readonly PriestEducationProgramOption[]
+  /** The page title: the title of the toast that lists the invalid fields. */
+  pageTitle: string
   onSave: (values: EducationDialogValues) => void
   onClose: () => void
 }
 
 /** The dialog of one education row. It is mounted only while open, so it always starts from the row being edited. */
-function EducationDialog({ row, levels, programs, onSave, onClose }: EducationDialogProps) {
+function EducationDialog({ row, levels, programs, pageTitle, onSave, onClose }: EducationDialogProps) {
   const resolver = useMemo<Resolver<EducationDialogValues>>(
     () => (values, context, options) => zodResolver(educationRowSchema(levelHasPrograms(levels, values.educationLevelId)))(values, context, options),
     [levels],
@@ -43,7 +47,7 @@ function EducationDialog({ row, levels, programs, onSave, onClose }: EducationDi
   const programIsStale = programId !== '' && !programs.some((program) => idToText(program.id) === programId && idToText(program.educationLevelId) === levelId)
   const clearProgram = useCallback(() => { setValue('educationProgramId', '', { shouldDirty: true }) }, [setValue])
   useClearStaleValue(programIsStale, programId !== '', clearProgram)
-  const submit = handleSubmit(onSave)
+  const submit = handleSubmit(onSave, (errors: FieldErrors<EducationDialogValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) })
 
   return (
     <Modal
@@ -53,8 +57,8 @@ function EducationDialog({ row, levels, programs, onSave, onClose }: EducationDi
       title={row ? 'Edit Education' : 'Add Education'}
       footer={(
         <>
-          <Button id="btnCancelEducation" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
           <Button id="btnSaveEducation" variant="primary" startIcon={<Icon as={Save} />} onClick={() => { void submit() }}>Save</Button>
+          <Button id="btnCancelEducation" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
         </>
       )}
     >
@@ -72,6 +76,8 @@ function EducationDialog({ row, levels, programs, onSave, onClose }: EducationDi
 }
 
 export interface PriestEducationTabProps {
+  /** The page title of the Pastor form, the title of its toasts. */
+  pageTitle: string
   rows: readonly PriestEducationRow[]
   onChange: (rows: PriestEducationRow[]) => void
   levels: readonly PriestEducationLevelOption[]
@@ -83,7 +89,7 @@ export interface PriestEducationTabProps {
  * The Education tab of the pastor form: the grid of education rows and the dialog that adds or edits one. The rows live in the form and are saved with the pastor; a program is asked
  * for only for a level that has programs (above level 3).
  */
-export function PriestEducationTab({ rows, onChange, levels, programs, canWrite }: PriestEducationTabProps) {
+export function PriestEducationTab({ rows, onChange, levels, programs, pageTitle, canWrite }: PriestEducationTabProps) {
   //#region States
   const [editing, setEditing] = useState<string | 'new' | null>(null)
   //#endregion
@@ -127,12 +133,11 @@ export function PriestEducationTab({ rows, onChange, levels, programs, canWrite 
   //#region Render
   return (
     <Stack gap={3}>
-      <DataTable level="secondary" id="tblPriestEducation" columns={columns} data={[...rows]} getRowId={(education) => education.key} searchable={false} columnMenu={false} emptyTitle="No Education Added" />
-      <Show when={canWrite}>
-        <Button id="btnAddEducation" variant="outline" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Education</Button>
-      </Show>
+      <SecondaryCard title="Education" actions={canWrite ? <Button size="sm" id="btnAddEducation" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Education</Button> : undefined}>
+        <DataTable level="tertiary" id="tblPriestEducation" columns={columns} data={[...rows]} getRowId={(education) => education.key} searchable={false} columnMenu={false} emptyTitle="No Education Added" />
+      </SecondaryCard>
       <Show when={editing !== null}>
-        <EducationDialog row={editing === 'new' ? undefined : rows.find((candidate) => candidate.key === editing)} levels={levels} programs={programs} onSave={handleSave} onClose={() => { setEditing(null) }} />
+        <EducationDialog row={editing === 'new' ? undefined : rows.find((candidate) => candidate.key === editing)} levels={levels} programs={programs} pageTitle={pageTitle} onSave={handleSave} onClose={() => { setEditing(null) }} />
       </Show>
     </Stack>
   )

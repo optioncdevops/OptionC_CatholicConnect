@@ -61,7 +61,7 @@ export default function VicariateFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<VicariateFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -94,8 +94,8 @@ export default function VicariateFormPage() {
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={3}>
-            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" maxLength={VICARIATE_FIELD_LIMITS.mobile} />
-            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone" maxLength={VICARIATE_FIELD_LIMITS.landline} />
+            <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" inputFormat="phone" />
+            <FormTextField id="txtPhone" control={control} name="landline" label="Phone (Landline)" type="tel" placeholder="Enter phone" inputFormat="phone" />
             <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={VICARIATE_FIELD_LIMITS.email} />
           </FormGrid>
         </FormSection>
@@ -111,10 +111,10 @@ export default function VicariateFormPage() {
         </Show>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelVicariate" variant="outline" onClick={() => { void navigate(VICARIATE_PATHS.list) }}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveVicariate" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelVicariate" variant="outline" onClick={() => { void navigate(VICARIATE_PATHS.list) }}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

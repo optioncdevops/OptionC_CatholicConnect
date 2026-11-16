@@ -58,7 +58,7 @@ export default function ProgramFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<ProgramFormValues>) => {
-    notify.error(PROGRAM_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PROGRAM_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -97,10 +97,10 @@ export default function ProgramFormPage() {
         </Show>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelProgram" variant="outline" onClick={() => { void navigate(PROGRAM_PATHS.list) }}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveProgram" type="submit" variant="primary" loading={save.isPending}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelProgram" variant="outline" onClick={() => { void navigate(PROGRAM_PATHS.list) }}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

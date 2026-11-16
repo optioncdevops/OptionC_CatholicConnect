@@ -5,7 +5,7 @@ import { Show } from '@app/components/layout'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { idToText } from '@app/utilities/valueConvert'
 import type { ReligiousPersonFormValues, ReligiousPersonOptions } from '../../types/ReligiousPerson.types'
-import { RELIGIOUS_FIELD_LIMITS } from '../../validators/ReligiousPerson.validator'
+import { RELIGIOUS_FIELD_LIMITS, RELIGIOUS_UNITED_STATES_ID } from '../../validators/ReligiousPerson.validator'
 
 /** The field names of one address of the form. */
 const NAMES = {
@@ -43,7 +43,7 @@ export function PersonAddressFields({ control, setValue, options, kind }: Person
 
   //#region Render
   return (
-    <FormGrid>
+    <FormGrid cols={4}>
       <FormTextField id={`txt${prefix}AddressLine1`} control={control} name={names.line1} label="Address Line 1" required placeholder="Enter address line 1" maxLength={RELIGIOUS_FIELD_LIMITS.address} />
       <FormTextField id={`txt${prefix}AddressLine2`} control={control} name={names.line2} label="Address Line 2" placeholder="Enter address line 2" maxLength={RELIGIOUS_FIELD_LIMITS.address} />
       <FormTextField id={`txt${prefix}City`} control={control} name={names.city} label="City" required placeholder="Enter city" maxLength={RELIGIOUS_FIELD_LIMITS.city} />
@@ -51,7 +51,7 @@ export function PersonAddressFields({ control, setValue, options, kind }: Person
       <Show when={hasStates}>
         <FormSelect id={`ddl${prefix}State`} control={control} name={names.state} label="State" required placeholder="Select state" options={countryStates.map((state) => ({ value: idToText(state.stateId), label: state.stateName }))} />
       </Show>
-      <FormTextField id={`txt${prefix}ZipCode`} control={control} name={names.zip} label="Zip Code" required placeholder="Enter zip code" maxLength={RELIGIOUS_FIELD_LIMITS.zip} />
+      <FormTextField id={`txt${prefix}ZipCode`} control={control} name={names.zip} label="Zip Code" required placeholder="Enter zip code" maxLength={RELIGIOUS_FIELD_LIMITS.zip} inputFormat={countryId === RELIGIOUS_UNITED_STATES_ID ? 'zip' : undefined} />
       <FormTextField id={`txt${prefix}Fax`} control={control} name={kind === 'mailing' ? 'mailingFax' : 'fax'} label="Fax Number" type="tel" placeholder="Enter fax number" maxLength={RELIGIOUS_FIELD_LIMITS.phone} />
     </FormGrid>
   )

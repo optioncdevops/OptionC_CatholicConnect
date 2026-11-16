@@ -16,3 +16,5 @@ Commands (from an app folder): `npm install`, `npm run dev` (the app's `.env.dev
 A release is the `dist` folder of `npm run build` behind IIS: `public/web.config` makes the browser revalidate `index.html` (a new build shows without Ctrl+F5), cache the hashed `/assets` files for a year and send client-side routes to `index.html`.
 
 The apps share their code by copy: a change to shared code is made in all six (rule F-15 in `.claude/skills/frontend-standards/SKILL.md`). How they are built: `.claude/architecture/Platform/frontend/SKILL.md`; what each API app has: `.claude/architecture/{S}/frontend/SKILL.md`. The port table of the backend is `Doc/Backend/README.md`.
+
+The Diocese app's `web.config` also sends security headers (frame blocking, nosniff, referrer policy, HSTS, permissions policy and a Report-Only content policy). Only that app has them so far; see `.claude/architecture/Diocese/frontend/SKILL.md`, "Diocese differences".

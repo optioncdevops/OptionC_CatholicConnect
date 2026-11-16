@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Save, X } from 'lucide-react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { FormSelect, FormTextField } from '@app/components/form'
+import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
+import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { useMinistryOptions } from '../../hooks/useMinistries'
 import type { MinistryMemberDialogValues, MinistryMemberRow, MinistryRoleOption } from '../../types/Ministry.types'
@@ -53,11 +55,17 @@ export function MinistryMemberDialog({ kind, row, roles, establishedOn, onSave, 
   //#endregion
 
   //#region Handlers
-  const submit = handleSubmit((values) => {
+  const onValid = (values: MinistryMemberDialogValues) => {
     const personName = personOptions.find((option) => option.value === values.userId)?.label ?? row?.personName ?? ''
     const roleName = roleOptions.find((option) => option.value === values.managementRoleId)?.label ?? ''
     onSave({ ...values, dateTo: values.status === MINISTRY_MEMBER_STATUS.exit ? values.dateTo : '' }, personName, roleName)
-  })
+  }
+
+  const onInvalid = (errors: FieldErrors<MinistryMemberDialogValues>) => {
+    notify.error(kind.title, collectFieldErrorMessages(errors))
+  }
+
+  const submit = handleSubmit(onValid, onInvalid)
   //#endregion
 
   //#region Render
@@ -69,8 +77,8 @@ export function MinistryMemberDialog({ kind, row, roles, establishedOn, onSave, 
       title={row ? 'Edit Member' : 'Add Member'}
       footer={(
         <>
-          <Button id={`btnCancel${kind.label}Member`} variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
           <Button id={`btnSave${kind.label}Member`} variant="primary" startIcon={<Icon as={Save} />} onClick={() => { void submit() }}>Save</Button>
+          <Button id={`btnCancel${kind.label}Member`} variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
         </>
       )}
     >

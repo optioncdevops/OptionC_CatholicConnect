@@ -10,7 +10,7 @@ export const PROFILE_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['p
 /** The texts of the form rules (the same as the API validators, `DioceseMessageCatalog`). */
 export const PROFILE_MESSAGES = Object.freeze({
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Please Enter Minimum 10 Digits.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   address1Required: 'Address Line 1 Is Required.',
   addressTooLong: 'Address Is Too Long.',
   cityRequired: 'City Is Required.',

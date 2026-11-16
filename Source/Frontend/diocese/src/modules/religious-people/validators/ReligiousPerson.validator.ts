@@ -9,7 +9,7 @@ import type { ReligiousEducationFormRow, ReligiousFormationFormRow, ReligiousKin
  * rules of the DPCommon validators (`ReligiousPersonLimits`, `ReligiousPersonBaseDTOValidator` and the row validators); the API is authoritative.
  */
 export const RELIGIOUS_FIELD_LIMITS = Object.freeze({
-  name: 100, email: 255, phone: 20, phoneMinDigits: 10, consecrators: 150, address: 255, city: 100, zip: 20, notes: 4000, passwordMin: 8, passwordMax: 40,
+  name: 100, email: 255, phone: 20, consecrators: 150, address: 255, city: 100, zip: 20, notes: 4000, passwordMin: 8, passwordMax: 40,
   sacramentName: 50, sacramentPlace: 150, anointingPlace: 100, institution: 200, headOfInstitution: 50, educationNotes: 1000, formationPlace: 150,
   earliestYear: 1900, maxGridRows: 30,
 } as const)
@@ -42,7 +42,7 @@ export const RELIGIOUS_MESSAGES = Object.freeze({
   designationRequired: 'Designation Is Required.',
   consecratorsTooLong: 'Consecrators Must Be 150 Characters Or Fewer.',
   mobileRequired: 'Mobile Number Is Required.',
-  mobileInvalid: 'Enter A Valid Mobile Number With At Least 10 Digits.',
+  mobileInvalid: 'Enter A Mobile Number As (999) 999-9999.',
   faxInvalid: 'Enter A Valid Fax Number.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Enter A Valid Email Address.',
@@ -53,6 +53,7 @@ export const RELIGIOUS_MESSAGES = Object.freeze({
   countryRequired: 'Country Is Required.',
   stateRequired: 'State Is Required For The Selected Country.',
   zipRequired: 'Zip Code Is Required.',
+  yearOfPassingRequired: 'Year Of Passing Is Required.',
   zipTooLong: 'Zip Code Must Be 20 Characters Or Fewer.',
   zipInvalidUnitedStates: 'Zip Code Must Be 5 Digits Or In The Format Of ZIP+4.',
   notesTooLong: 'Notes Must Be 4000 Characters Or Fewer.',
@@ -103,14 +104,15 @@ export const sacramentMaxLength = (name: string): number => {
 }
 
 const PHONE_PATTERN = /^[0-9+()\-.\s]+$/
+/** A mobile number as the form shapes it while it is typed: exactly ten digits as `(999) 999-9999`. */
+const MOBILE_PATTERN = /^\(\d{3}\) \d{3}-\d{4}$/
 const UNITED_STATES_ZIP = /^\d{5}(-\d{4})?$/
 
 /** A password holds an upper-case letter, a lower-case letter, a digit and a character that is none of those (`ReligiousPersonLimits.PasswordPattern`). */
 export const RELIGIOUS_PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
 
-const digitsOf = (text: string): number => text.replace(/\D/g, '').length
 const validPhone = (value: string): boolean => value.length <= RELIGIOUS_FIELD_LIMITS.phone && PHONE_PATTERN.test(value)
-const validMobile = (value: string): boolean => validPhone(value) && digitsOf(value) >= RELIGIOUS_FIELD_LIMITS.phoneMinDigits
+const validMobile = (value: string): boolean => MOBILE_PATTERN.test(value)
 const validPassword = (value: string): boolean => value.length >= RELIGIOUS_FIELD_LIMITS.passwordMin && value.length <= RELIGIOUS_FIELD_LIMITS.passwordMax && RELIGIOUS_PASSWORD_PATTERN.test(value)
 const validEmail = (value: string): boolean => value.length <= RELIGIOUS_FIELD_LIMITS.email && z.email().safeParse(value).success
 
@@ -139,7 +141,7 @@ export const educationRowSchema = () =>
       educationProgramId: z.string(),
       educationProgramName: z.string(),
       institution: text(RELIGIOUS_FIELD_LIMITS.institution, RELIGIOUS_MESSAGES.institutionTooLong).min(1, RELIGIOUS_MESSAGES.institutionRequired),
-      yearOfPassing: z.string().refine((value) => {
+      yearOfPassing: z.string().min(1, RELIGIOUS_MESSAGES.yearOfPassingRequired).refine((value) => {
         const year = toPositiveInt(value)
         return year !== undefined && year >= RELIGIOUS_FIELD_LIMITS.earliestYear && year <= currentYear()
       }, RELIGIOUS_MESSAGES.yearOfPassingInvalid),

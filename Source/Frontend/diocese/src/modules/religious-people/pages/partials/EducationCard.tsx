@@ -4,7 +4,7 @@ import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, Icon, SecondaryCard } from '@app/components/ui'
 import type { ReligiousEducationFormRow, ReligiousPersonFormValues, ReligiousPersonOptions } from '../../types/ReligiousPerson.types'
 import { RELIGIOUS_FIELD_LIMITS } from '../../validators/ReligiousPerson.validator'
 import { EducationDialog } from './EducationDialog'
@@ -58,21 +58,21 @@ export function EducationCard({ control, options, canWrite, pageTitle }: Educati
   //#region Render
   return (
     <Stack gap={4}>
-      <DataTable level="secondary"
-        id="tblEducation"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => row.key}
-        searchable={false}
-        columnMenu={false}
-        emptyTitle="No Education Added"
-        emptyDescription={canWrite ? 'Add the education of the person.' : 'No education is recorded.'}
-        toolbarActions={
-          <Show when={canWrite && fields.length < RELIGIOUS_FIELD_LIMITS.maxGridRows}>
-            <Button id="btnAddEducation" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Education</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard
+        title="Education"
+        actions={canWrite && fields.length < RELIGIOUS_FIELD_LIMITS.maxGridRows ? <Button size="sm" id="btnAddEducation" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Education</Button> : undefined}
+      >
+        <DataTable level="tertiary"
+          id="tblEducation"
+          columns={columns}
+          data={rows}
+          getRowId={(row) => row.key}
+          searchable={false}
+          columnMenu={false}
+          emptyTitle="No Education Added"
+          emptyDescription={canWrite ? 'Add the education of the person.' : 'No education is recorded.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <EducationDialog open={dialogOpen} row={editIndex === undefined ? undefined : fields[editIndex]} options={options} pageTitle={pageTitle} onSave={save} onClose={close} />
       </Show>

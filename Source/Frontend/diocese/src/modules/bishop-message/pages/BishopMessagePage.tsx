@@ -48,7 +48,7 @@ export default function BishopMessagePage() {
   }
 
   const handleInvalid = (errors: FieldErrors<BishopMessageFormValues>) => {
-    notify.error(BISHOP_MESSAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(BISHOP_MESSAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const handleCancel = () => {
@@ -88,8 +88,8 @@ export default function BishopMessagePage() {
 
         <Show when={access.canWrite}>
           <FormActions>
-            <Button startIcon={<Icon as={X} />} id="btnCancelBishopMessage" variant="outline" onClick={handleCancel}>Cancel</Button>
             <Button startIcon={<Icon as={Save} />} id="btnSaveBishopMessage" type="submit" variant="primary" loading={save.isPending}>Save</Button>
+            <Button startIcon={<Icon as={X} />} id="btnCancelBishopMessage" variant="outline" onClick={handleCancel}>Cancel</Button>
           </FormActions>
         </Show>
       </Form>

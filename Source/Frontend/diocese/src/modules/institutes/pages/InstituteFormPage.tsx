@@ -53,7 +53,7 @@ export default function InstituteFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<InstituteFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -70,7 +70,7 @@ export default function InstituteFormPage() {
       <Form id="formInstitute" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionInstituteInformation" title="Institute Information">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormTextField id="txtInstituteId" control={control} name="code" label="Institute Id" required autoFocus placeholder="Enter institute id" maxLength={INSTITUTE_FIELD_LIMITS.code} />
             <FormTextField id="txtInstituteName" control={control} name="name" label="Institute Name" required placeholder="Enter institute name" maxLength={INSTITUTE_FIELD_LIMITS.name} />
             <FormSelect id="ddlManageBy" control={control} name="manageBy" label="Manage By" required placeholder="Select manage by" options={[...INSTITUTE_MANAGE_BY_OPTIONS]} />
@@ -79,10 +79,10 @@ export default function InstituteFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelInstitute" variant="outline" onClick={() => { void navigate(INSTITUTE_PATHS.list) }}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveInstitute" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelInstitute" variant="outline" onClick={() => { void navigate(INSTITUTE_PATHS.list) }}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>
