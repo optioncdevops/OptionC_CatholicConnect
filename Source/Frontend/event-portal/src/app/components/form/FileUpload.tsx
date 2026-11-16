@@ -1,0 +1,86 @@
+import { useId, useRef, useState } from 'react'
+import { FileText, Trash2, UploadCloud } from 'lucide-react'
+import { appConfig } from '@app/config/app.config'
+import { cn } from '@app/utilities/cn'
+import { formatFileSize, megabytesToBytes } from '@app/utilities/fileSize'
+import { toPascalCase } from '@app/utilities/valueConvert'
+import { FieldShell } from './FieldShell'
+
+export interface FileUploadProps {
+  /** Id of the file input (`filePhoto`); the browse button gets `{id}Browse` and each remove button `{id}Remove` plus the file name. */
+  id?: string
+  label?: string
+  hint?: string
+  error?: string
+  required?: boolean
+  value: File[]
+  onChange: (files: File[]) => void
+  multiple?: boolean
+  /** Allowed extensions without the dot; defaults to the app list. */
+  extensions?: readonly string[]
+  maxSizeMb?: number
+  /** Reports a rejected file (wrong type or too large). */
+  onReject?: (message: string) => void
+}
+
+const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
+
+/** Drag-and-drop or click-to-browse upload with type and size checks and a removable file list. It only collects files; the service sends them. */
+export function FileUpload({ id: givenId, label, hint, error, required, value, onChange, multiple, extensions = appConfig.allowedFileExtensions, maxSizeMb = appConfig.maxFileSizeMb, onReject }: FileUploadProps) {
+  const autoId = useId()
+  const id = givenId ?? autoId
+  const input = useRef<HTMLInputElement>(null)
+  const [dragging, setDragging] = useState(false)
+  const [problem, setProblem] = useState<string>()
+
+  const accept = (incoming: FileList | File[]) => {
+    const good: File[] = []
+    const problems: string[] = []
+    for (const file of Array.from(incoming)) {
+      if (!extensions.includes(extensionOf(file.name))) problems.push(`${file.name}: type not allowed (${extensions.join(', ')})`)
+      else if (file.size > megabytesToBytes(maxSizeMb)) problems.push(`${file.name}: larger than ${maxSizeMb} MB`)
+      else good.push(file)
+    }
+    setProblem(problems.join('\n') || undefined)
+    if (problems.length) onReject?.(problems.join('\n'))
+    if (good.length) onChange(multiple ? [...value, ...good] : good.slice(0, 1))
+  }
+
+  return (
+    <FieldShell id={id} label={label} required={required} hint={hint ?? `${extensions.join(', ').toUpperCase()} up to ${maxSizeMb} MB`} error={error ?? problem}>
+      <div
+        onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+        onDragLeave={() => { setDragging(false) }}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); accept(e.dataTransfer.files) }}
+        className={cn('flex flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors', dragging ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-line-strong bg-surface-muted', error && 'border-danger-500')}
+      >
+        <UploadCloud className="size-8 text-primary-600" aria-hidden />
+        <p className="text-sm text-fg">
+          Drag files here or{' '}
+          <button id={`${id}Browse`} type="button" onClick={() => input.current?.click()} className="font-semibold text-primary-600 hover:underline dark:text-primary-300">browse</button>
+        </p>
+        <input
+          ref={input}
+          id={id}
+          type="file"
+          className="sr-only"
+          multiple={multiple}
+          accept={extensions.map((e) => `.${e}`).join(',')}
+          onChange={(e) => { if (e.target.files) accept(e.target.files); e.target.value = '' }}
+        />
+      </div>
+      {value.length > 0 && (
+        <ul className="divide-y divide-line rounded-lg border border-line">
+          {value.map((file, index) => (
+            <li key={`${file.name}-${index}`} className="flex items-center gap-3 px-3 py-2">
+              <FileText className="size-5 shrink-0 text-fg-subtle" aria-hidden />
+              <span className="min-w-0 flex-1 truncate text-sm text-fg">{file.name}</span>
+              <span className="text-xs text-fg-muted">{formatFileSize(file.size)}</span>
+              <button id={`${id}Remove${toPascalCase(file.name)}`} type="button" aria-label={`Remove ${file.name}`} onClick={() => { onChange(value.filter((_, i) => i !== index)) }} className="text-fg-subtle hover:text-danger-600"><Trash2 className="size-4" /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </FieldShell>
+  )
+}

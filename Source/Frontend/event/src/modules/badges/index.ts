@@ -1,0 +1,5 @@
+export { badgeRoutes } from './routes'
+export * from './types/Badge.types'
+export * from './services/badgeService'
+export * from './utils/badgeUtils'
+export * from './validators/Badge.validator'

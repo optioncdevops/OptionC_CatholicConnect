@@ -11,7 +11,7 @@ Decisions in force (`Doc/Migration/Event/README.md`, confirmed by the owner on 2
 | E-B.146 | `ems-access-info` (which modules an account may use) | `[EMS].[GetEMSRoleAndAccess]` | the menu and rights in the sign-in and session answers (`Event.ModuleFeature` x `Event.ModuleRight`) | Tested (API) |
 | E-A.5 | organiser change password (`event-change-password`, Donor API `Update-password`) | donor user table | `Authentication/ChangePassword` (checks the current password; the page comes with a profile page in a later phase) | Tested (API) |
 | E-B.151 | layout `_LayoutEMS.cshtml` (session hidden fields, session check, app switcher) | - | the shared `AppLayout` with the session store; session check by the token (`Authentication/GetSession`) | Migrated |
-| E-B.152 | menu `_LayoutEMSMenu.cshtml` | menu procedures | the menu from the API: 6 section headers and 22 pages (script 078) | Tested (API) |
+| E-B.152 | menu `_LayoutEMSMenu.cshtml` | menu procedures | the menu from the API: 6 section headers and 27 pages (script 078) | Tested (API) |
 | E-B.153 | event menu `_GetEventMenuNavaigation.cshtml` (feature flags show or hide pages) | event settings flags | by right, not by flag; the flags come with the event settings of phase 2 | Migrated |
 | E-B.154 | `_EventInfo.cshtml` (event header, preview link) | - | the event header comes with phase 2 (events); nothing to build now | Migrated (no code) |
 | E-B.155 | shared partials (`_NoRecords`, `_PageLoader`, grid scripts) | - | the shared components of `src/app` (empty states, loaders, `DataTable`) | Migrated (shared code exists) |
@@ -23,13 +23,13 @@ Deferred to later phases: participant sign-up and sign-in (phase 5), donor sign-
 
 **Tables / columns** (script `077_dbo_UserDetails_EventPortalAccess.sql`, `078_Event_ModuleFeature.sql`)
 - `dbo.UserDetails.HasEventPortalAccess bit NOT NULL DEFAULT 0`: the account may sign in to the Event portal; the administrator of a parish (`dbo.Parish.AdminUserId`) may always.
-- `Event.ModuleFeature` (Id = the `EventFeature` value for the 22 pages, 31 to 36 the section headers, Kind 0 header / 1 item, RoutePath, Icon, SortOrder, IsActive; 28 rows) and `Event.ModuleRight` (ParishId NULL = default of the role, or a parish row that wins; RoleId; FeatureId; AccessRight 0 Deny / 1 Read-Write / 2 Read-Only; unique `(ParishId, RoleId, FeatureId)` INCLUDE AccessRight). Defaults: Read/Write on every page for the roles 1 Admin, 6 Pastor, 7 Staff, 11 Associate Pastor, 12 Assistant Pastor (110 rows); nothing for 8, 9, 10.
+- `Event.ModuleFeature` (Id = the `EventFeature` value for the 27 pages, 31 to 36 the section headers, Kind 0 header / 1 item, RoutePath, Icon, SortOrder, IsActive; 33 rows) and `Event.ModuleRight` (ParishId NULL = default of the role, or a parish row that wins; RoleId; FeatureId; AccessRight 0 Deny / 1 Read-Write / 2 Read-Only; unique `(ParishId, RoleId, FeatureId)` INCLUDE AccessRight). Defaults: Read/Write on every page for the roles 1 Admin, 6 Pastor, 7 Staff, 11 Associate Pastor, 12 Assistant Pastor (135 rows); nothing for 8, 9, 10.
 
 **Procedures** (script `079_Event_Authentication.sql`; distinct jobs, so `usp_{Feature}_{Purpose}` without ActionId; the same shape as Parish): `Event.usp_Authentication_GetUser(@Email, @UserId, @RoleId, @Password)` (account with `PasswordMatches`, held roles, menu of the active role), `Event.usp_ModuleRight_GetAccess(@ParishId, @UserId, @RoleId, @FeatureId)` (0/1/2, re-reads the account), `Event.usp_Authentication_ChangePassword(@UserId, @CurrentPassword, @NewPassword, @UpdatedBy)`.
 
 **Backend** (`CatholicConnect.Event.*`): `AuthenticationController` (`SignIn` anonymous, `SwitchRole`, `GetSession`, `ChangePassword`), `AuthenticationService`, `AuthenticationRepository`, `JwtTokenGenerator` (shared `JWTSetting`; claims UserId, UserName, Email, FirstName, LastName, RoleId, DioceseId, ParishId), `FeatureAccessAttribute` + `FeatureAccessFilter` (global MVC filter), `EventFeature` and `AccessRight` enums, `EventMessages` / `EventLogMessages`, `AuthenticationLimits`, validators `SignInDTOValidator`, `SwitchRoleDTOValidator`, `ChangePasswordDTOValidator`, `ApiActionName.Event`, `Params.Common` / `Params.Authentication`, `StoredProcedure` (3 names). Reuses `SessionField.ParishId` and `UserContextData.ParishId` (no shared code changed).
 
-**Frontend** (`event`): `app.config.ts` `authApi = 'event'`, `moduleTitle = 'Event'`; `.env.development` `VITE_DATA_SOURCE=api`; `modules/placeholder` with `PENDING_PATHS` (the 21 pages with no module yet; `/` is the dashboard) and a `ComingSoonPage` titled from the menu entry. No shared file changed.
+**Frontend** (`event`): `app.config.ts` `authApi = 'event'`, `moduleTitle = 'Event'`; `.env.development` `VITE_DATA_SOURCE=api`; `modules/placeholder` with `PENDING_PATHS` (the 26 pages with no module yet; `/` is the dashboard) and a `ComingSoonPage` titled from the menu entry. No shared file changed.
 
 ## 3. Optimisations (legacy -> new)
 
@@ -41,7 +41,7 @@ Deferred to later phases: participant sign-up and sign-in (phase 5), donor sign-
 
 ## 4. Work breakdown
 
-- [x] Database: scripts 077, 078, 079 written, applied twice to the local scratch database `CcEventScratch` (LocalDB); counts verified (28 features, 110 rights, 3 procedures, 1 column)
+- [x] Database: scripts 077, 078, 079 written, applied twice to the local scratch database `CcEventScratch` (LocalDB); counts verified (33 features, 135 rights, 3 procedures, 1 column)
 - [x] Backend: constants, DTOs / Results, repository, service, validators, controller, security, DI, `ApiActionName.Event`
 - [x] Tests: Event API 32, Event Application 29; the whole solution builds with 0 warnings and 0 errors; every test project passes
 - [x] End to end: `e2e-phase0.ps1` 36 / 36 direct (5085) against the scratch database

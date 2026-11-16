@@ -1,0 +1,319 @@
+namespace CatholicConnect.Event.Application.Services.PublicEvent
+{
+    /// <summary>
+    /// Business-logic implementation of IPublicEventService for the Event microservice.
+    /// Service Responsibility:
+    /// - Owns the ResultArgs responses of the anonymous reads of the public portal; only public events answer data (decision P5-6), and only their own images are
+    ///   served, from the service's file folder (decision P5-15). No user is involved: these reads run without a token.
+    /// </summary>
+    public class PublicEventService(IPublicEventRepository repository, ISupportDataRepository supportDataRepository, IFileHandlerService fileHandler, ILogger<PublicEventService> logger): IPublicEventService
+    {
+        #region GET Methods
+
+        /// <summary>
+        /// Returns one page of the public events that have not ended and are not Completed.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The find-events page.
+        /// Request Flow: PublicEventController.GetEvents() -> PublicEventService.GetEventListAsync() -> IPublicEventRepository.GetEventListAsync().
+        /// Validation Details: PublicEventQueryDTOValidator ran before the action.
+        /// Business Logic: An empty page is a normal answer.
+        /// Repository Interaction: Calls IPublicEventRepository.GetEventListAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The paging and the search.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetEventListAsync(PublicEventQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                result.ResultData = await repository.GetEventListAsync(query);
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.PublicEventReadFailed, nameof(GetEventListAsync), 0);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the public page of an event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The registration and sharing landing pages.
+        /// Request Flow: PublicEventController.GetEvent() -> PublicEventService.GetEventAsync() -> IPublicEventRepository.GetEventAsync().
+        /// Validation Details: None.
+        /// Business Logic: A non-public event answers NotFound with "No Record Found.".
+        /// Repository Interaction: Calls IPublicEventRepository.GetEventAsync().
+        /// Response Details: Success with a PublicEventResult; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>ResultArgs containing the event.</returns>
+        public async Task<ResultArgs> GetEventAsync(int eventId)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                var row = await repository.GetEventAsync(eventId);
+                result.StatusCode = row is null ? ErrorCodes.NotFound : ErrorCodes.Success;
+                result.StatusMessage = row is null ? ErrorMessages.NoRecordFound : ErrorMessages.DataRetrievedSuccessfully;
+                result.ResultData = row;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.PublicEventReadFailed, nameof(GetEventAsync), eventId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the ticket picker of a public event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The tickets with what is left and their offers of today.
+        /// Request Flow: PublicEventController.GetTickets() -> PublicEventService.GetTicketsAsync() -> IPublicEventRepository.GetTicketsAsync().
+        /// Validation Details: None.
+        /// Business Logic: A non-public event answers NotFound.
+        /// Repository Interaction: Calls IPublicEventRepository.GetTicketsAsync().
+        /// Response Details: Success with a PublicTicketPage; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>ResultArgs containing the tickets.</returns>
+        public async Task<ResultArgs> GetTicketsAsync(int eventId)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                var page = await repository.GetTicketsAsync(eventId);
+                result.StatusCode = page is null ? ErrorCodes.NotFound : ErrorCodes.Success;
+                result.StatusMessage = page is null ? ErrorMessages.NoRecordFound : ErrorMessages.DataRetrievedSuccessfully;
+                result.ResultData = page;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.PublicEventReadFailed, nameof(GetTicketsAsync), eventId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Prices one order of a ticket of a public event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The running total of the ticket picker.
+        /// Request Flow: PublicEventController.GetPricePreview() -> PublicEventService.GetPricePreviewAsync() -> IPublicEventRepository.GetPricePreviewAsync().
+        /// Validation Details: PricePreviewQueryDTOValidator ran before the action.
+        /// Business Logic: Result 0 (a ticket that is not of a public event) answers NotFound; -14 answers UnprocessableEntity with EventMessages.PreviewQuantityOutsideOrder.
+        /// Repository Interaction: Calls IPublicEventRepository.GetPricePreviewAsync().
+        /// Response Details: Success with a PricePreviewResult; NotFound; UnprocessableEntity; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The event, the ticket and the quantity.</param>
+        /// <returns>ResultArgs containing the preview.</returns>
+        public async Task<ResultArgs> GetPricePreviewAsync(PricePreviewQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                var row = await repository.GetPricePreviewAsync(query);
+                if (row.Result == (int)TicketingSaveStatus.Done)
+                {
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    result.ResultData = row;
+                }
+                else
+                {
+                    result.StatusCode = row.Result == (int)TicketingSaveStatus.QuantityOutsideOrder ? ErrorCodes.UnprocessableEntity : ErrorCodes.NotFound;
+                    result.StatusMessage = row.Result == (int)TicketingSaveStatus.QuantityOutsideOrder ? EventMessages.PreviewQuantityOutsideOrder : ErrorMessages.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.PublicEventReadFailed, nameof(GetPricePreviewAsync), query.EventId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns the registration form of a public event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The attendee questions of the checkout.
+        /// Request Flow: PublicEventController.GetRegistrationForm() -> PublicEventService.GetRegistrationFormAsync() -> IPublicEventRepository.GetRegistrationFormAsync().
+        /// Validation Details: None.
+        /// Business Logic: A non-public event answers NotFound.
+        /// Repository Interaction: Calls IPublicEventRepository.GetRegistrationFormAsync().
+        /// Response Details: Success with a PublicRegistrationFormResult; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>ResultArgs containing the form.</returns>
+        public async Task<ResultArgs> GetRegistrationFormAsync(int eventId)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                var form = await repository.GetRegistrationFormAsync(eventId);
+                result.StatusCode = form is null ? ErrorCodes.NotFound : ErrorCodes.Success;
+                result.StatusMessage = form is null ? ErrorMessages.NoRecordFound : ErrorMessages.DataRetrievedSuccessfully;
+                result.ResultData = form;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.PublicEventReadFailed, nameof(GetRegistrationFormAsync), eventId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns a public image of an event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The images of the landing page.
+        /// Request Flow: PublicEventController.GetEventFile() -> PublicEventService.GetEventFileAsync() -> IPublicEventRepository.GetFileNameAsync(), IFileHandlerService.GetFileAsync().
+        /// Validation Details: None.
+        /// Business Logic: The folder is the one of the kind (EventFilePaths: images, logos, speakers, sponsors, gallery) under ApplicationFilePath:Doc_BasePath;
+        /// an unknown kind, a row that is not of a public event, or a file missing from the folder (logged as a warning) answers NotFound; the content type follows
+        /// the extension (PNG or JPEG).
+        /// Repository Interaction: Calls IPublicEventRepository.GetFileNameAsync().
+        /// Response Details: Success with a FileDownloadResult; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="kind">The kind of image.</param>
+        /// <param name="id">The image, speaker, sponsor or photo identifier.</param>
+        /// <returns>ResultArgs containing the file.</returns>
+        public async Task<ResultArgs> GetEventFileAsync(int eventId, PublicFileKind kind, int id)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                string? folder = kind switch
+                {
+                    PublicFileKind.Image => EventFilePaths.ImageFolder,
+                    PublicFileKind.OrganizerLogo => EventFilePaths.LogoFolder,
+                    PublicFileKind.Speaker => EventFilePaths.SpeakerLogoFolder,
+                    PublicFileKind.Sponsor => EventFilePaths.SponsorLogoFolder,
+                    PublicFileKind.Photo => EventFilePaths.GalleryFolder,
+                    _ => null
+                };
+                string? fileName = folder is null ? null : await repository.GetFileNameAsync(eventId, kind, id);
+                byte[]? content = folder is null || fileName is null ? null : await fileHandler.GetFileAsync(folder, fileName);
+                if (fileName is not null && content is null)
+                {
+                    AppLogger.LogWarning(logger, null, EventLogMessages.PublicFileMissing, fileName, eventId);
+                }
+
+                if (fileName is null || content is null)
+                {
+                    result.StatusCode = ErrorCodes.NotFound;
+                    result.StatusMessage = ErrorMessages.NoRecordFound;
+                }
+                else
+                {
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    result.ResultData = new FileDownloadResult
+                    {
+                        Content = content,
+                        ContentType = string.Equals(Path.GetExtension(fileName), EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.PngContentType : EventFilePaths.JpegContentType
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.PublicEventReadFailed, nameof(GetEventFileAsync), eventId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns one page of the countries for the sign-up form.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Country select of the sign-up form.
+        /// Request Flow: PublicEventController.GetCountries() -> PublicEventService.GetCountryListAsync() -> ISupportDataRepository.GetCountryListAsync().
+        /// Validation Details: CountryQueryDTOValidator ran before the action.
+        /// Business Logic: The list is global (dbo.Country); the same read as the staff Countries page.
+        /// Repository Interaction: Calls ISupportDataRepository.GetCountryListAsync().
+        /// Response Details: Success with the page; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The paging and the search.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetCountryListAsync(CountryQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                result.ResultData = await supportDataRepository.GetCountryListAsync(query);
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.PublicEventReadFailed, nameof(GetCountryListAsync), 0);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns one page of the states of a country for the sign-up form.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The State select of the sign-up form.
+        /// Request Flow: PublicEventController.GetStates() -> PublicEventService.GetStateListAsync() -> ISupportDataRepository.GetStateListAsync().
+        /// Validation Details: StateQueryDTOValidator ran before the action.
+        /// Business Logic: The list is global (dbo.State).
+        /// Repository Interaction: Calls ISupportDataRepository.GetStateListAsync().
+        /// Response Details: Success with the page; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The country, the paging and the search.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        public async Task<ResultArgs> GetStateListAsync(StateQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var result = new ResultArgs();
+            try
+            {
+                result.ResultData = await supportDataRepository.GetStateListAsync(query);
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.PublicEventReadFailed, nameof(GetStateListAsync), 0);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion GET Methods
+    }
+}

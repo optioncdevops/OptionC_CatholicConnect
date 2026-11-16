@@ -1,0 +1,90 @@
+import { ArrowLeftRight } from 'lucide-react'
+import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Button, PageSpinner, Tabs, Icon } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { useRegistrationForm, useRegistrationSettings } from '../hooks/useRegistration'
+import type { RegistrationTab } from '../types/Registration.types'
+import { REGISTRATION_TABS, eventIdFromQuery } from '../utils/registrationUtils'
+import { RegistrationEventPicker } from './partials/RegistrationEventPicker'
+import { RegistrationFormEditor } from './partials/RegistrationFormEditor'
+import { RegistrationLockNotice } from './partials/RegistrationLockNotice'
+import { RegistrationSettingsForm } from './partials/RegistrationSettingsForm'
+
+const PAGE_TITLE = 'Registration Form'
+
+/**
+ * Registration Form (feature 5, menu path `/registration-form`): the registration form (custom questions) and the registration settings of one
+ * event, as two tabs. The event comes from the address (`/registration-form?eventId=12`); without it the page shows the event picker. Save and the
+ * question controls show only with Write, for an event that is not Completed; the form also needs the Registration Form module of the event on.
+ */
+export default function RegistrationFormPage() {
+  //#region Hooks
+  const [params, setParams] = useSearchParams()
+  const access = useFeatureAccess('/registration-form')
+  //#endregion
+
+  //#region States
+  const eventId = eventIdFromQuery(params.get('eventId'))
+  const [tab, setTab] = useState<RegistrationTab>('form')
+  const form = useRegistrationForm(tab === 'form' ? eventId : undefined)
+  const settings = useRegistrationSettings(tab === 'settings' ? eventId : undefined)
+  //#endregion
+
+  //#region Functions
+  const active = tab === 'form' ? form : settings
+  const canChangeForm = access.canWrite && form.data !== undefined && !form.data.isCompleted && form.data.isModuleEnabled
+  const canChangeSettings = access.canWrite && settings.data !== undefined && !settings.data.isCompleted
+  //#endregion
+
+  //#region Handlers
+  const pickEvent = (id: number) => {
+    setTab('form')
+    setParams({ eventId: String(id) })
+  }
+  //#endregion
+
+  //#region Render
+  return (
+    <Stack gap={6}>
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={
+          <Show when={eventId !== undefined}>
+            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+          </Show>
+        }
+      />
+      <Show when={eventId === undefined}>
+        <RegistrationEventPicker pageTitle={PAGE_TITLE} onPick={pickEvent} />
+      </Show>
+      <Show when={eventId !== undefined}>
+        <Tabs id="tabsRegistration" items={[...REGISTRATION_TABS]} value={tab} onChange={setTab} />
+        <Show when={active.isLoading}>
+          <PageSpinner />
+        </Show>
+        <Show when={active.error}>
+          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(active.error)}</Alert>
+        </Show>
+        {tab === 'form' && eventId !== undefined && form.data && (
+          <Stack gap={6}>
+            <Heading id="txtRegistrationEventName" level={3}>{form.data.eventName}</Heading>
+            <RegistrationLockNotice pageTitle={PAGE_TITLE} isCompleted={form.data.isCompleted} isModuleEnabled={form.data.isModuleEnabled} />
+            <RegistrationFormEditor key={`${String(eventId)}-${String(form.dataUpdatedAt)}`} eventId={eventId} form={form.data} canChange={canChangeForm} pageTitle={PAGE_TITLE} />
+          </Stack>
+        )}
+        {tab === 'settings' && eventId !== undefined && settings.data && (
+          <Stack gap={6}>
+            <Heading id="txtRegistrationEventName" level={3}>{settings.data.eventName}</Heading>
+            <RegistrationLockNotice pageTitle={PAGE_TITLE} isCompleted={settings.data.isCompleted} isModuleEnabled />
+            <RegistrationSettingsForm key={`${String(eventId)}-${String(settings.dataUpdatedAt)}`} eventId={eventId} settings={settings.data} canChange={canChangeSettings} pageTitle={PAGE_TITLE} />
+          </Stack>
+        )}
+      </Show>
+    </Stack>
+  )
+  //#endregion
+}

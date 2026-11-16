@@ -6,7 +6,28 @@ import { PageSpinner } from '@app/components/ui'
 import { loginRoute } from '@modules/authentication/routes'
 import { showcaseRoutes } from '@modules/components-showcase/routes'
 import { dashboardRoutes } from '@modules/dashboard/routes'
+import { attendeeRoutes } from '@modules/attendees'
+import { badgeRoutes } from '@modules/badges'
+import { budgetRoutes } from '@modules/budgets'
+import { checkInRoutes } from '@modules/check-in'
+import { checklistRoutes } from '@modules/checklist'
+import { contactRoutes } from '@modules/contacts'
+import { discountRoutes } from '@modules/discounts'
+import { evaluationRoutes } from '@modules/evaluations'
+import { eventRoutes } from '@modules/events'
+import { eventSettingRoutes } from '@modules/event-settings'
+import { liveStreamRoutes } from '@modules/live-streaming'
+import { orderRoutes } from '@modules/orders'
+import { organizationProfileRoutes } from '@modules/organization-profile'
+import { photoGalleryRoutes } from '@modules/photo-gallery'
 import { placeholderRoutes } from '@modules/placeholder/routes'
+import { promotionRoutes } from '@modules/promotions'
+import { registrationFormRoutes } from '@modules/registration-form'
+import { speakerRoutes } from '@modules/speakers'
+import { sponsorRoutes } from '@modules/sponsors'
+import { supportDataRoutes } from '@modules/support-data'
+import { surveyRoutes } from '@modules/surveys'
+import { ticketRoutes } from '@modules/tickets'
 
 /** The router only assembles: each module owns its routes (`modules/{feature}/routes.tsx`) and lazy-loads its pages. */
 export const router = createBrowserRouter([
@@ -18,8 +39,10 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...placeholderRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...supportDataRoutes, ...eventRoutes, ...eventSettingRoutes, ...organizationProfileRoutes, ...speakerRoutes, ...sponsorRoutes, ...photoGalleryRoutes, ...registrationFormRoutes, ...ticketRoutes, ...orderRoutes, ...attendeeRoutes, ...checkInRoutes, ...badgeRoutes, ...discountRoutes, ...promotionRoutes, ...surveyRoutes, ...evaluationRoutes, ...budgetRoutes, ...checklistRoutes, ...contactRoutes, ...liveStreamRoutes, ...placeholderRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },
 ])
+
+

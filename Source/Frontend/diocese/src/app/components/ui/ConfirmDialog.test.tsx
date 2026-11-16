@@ -15,6 +15,15 @@ describe('ConfirmDialog', () => {
     expect(onCancel).toHaveBeenCalledOnce()
   })
 
+  it('shows an icon on both buttons, the confirm icon by tone or the one given', () => {
+    const { rerender } = render(<ConfirmDialog open title="Delete Record" message="Sure?" confirmLabel="Delete" tone="danger" onConfirm={() => undefined} onCancel={() => undefined} />)
+    expect(screen.getByRole('button', { name: 'Cancel' }).querySelector('svg')).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Delete' }).querySelector('svg.lucide-trash-2')).not.toBeNull()
+    rerender(<ConfirmDialog open title="Undo" message="Sure?" confirmLabel="Undo" tone="danger" confirmIcon={<svg data-testid="given" />} onConfirm={() => undefined} onCancel={() => undefined} />)
+    expect(screen.getByTestId('given')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Undo' }).querySelector('svg.lucide-trash-2')).toBeNull()
+  })
+
   it('renders nothing while closed', () => {
     render(<ConfirmDialog open={false} title="Delete Record" message="This cannot be undone." onConfirm={() => undefined} onCancel={() => undefined} />)
     expect(screen.queryByText('This cannot be undone.')).not.toBeInTheDocument()

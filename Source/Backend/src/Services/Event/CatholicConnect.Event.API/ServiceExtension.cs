@@ -20,10 +20,71 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IDapperHandler, DapperHandler>();
 
             // Infrastructure
+            services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<IEventRepository, EventRepository>();
+            services.AddScoped<IEventFileRepository, EventFileRepository>();
+            services.AddScoped<IEventSettingRepository, EventSettingRepository>();
+            services.AddScoped<IOrganizationProfileRepository, OrganizationProfileRepository>();
+            services.AddScoped<ISpeakerRepository, SpeakerRepository>();
+            services.AddScoped<ISponsorRepository, SponsorRepository>();
+            services.AddScoped<IPhotoGalleryRepository, PhotoGalleryRepository>();
+            services.AddScoped<ISupportDataRepository, SupportDataRepository>();
+            services.AddScoped<ITicketRepository, TicketRepository>();
+            services.AddScoped<IDiscountRepository, DiscountRepository>();
+            services.AddScoped<IRegistrationRepository, RegistrationRepository>();
+            services.AddScoped<IInvitationRepository, InvitationRepository>();
+            services.AddScoped<IPublicEventRepository, PublicEventRepository>();
+            services.AddScoped<IParticipantRepository, ParticipantRepository>();
+            services.AddScoped<IParticipantNotificationRepository, ParticipantNotificationRepository>();
+            services.AddScoped<IBookingRepository, BookingRepository>();
+            services.AddScoped<IAttendeeRepository, AttendeeRepository>();
+            services.AddScoped<IBadgeRepository, BadgeRepository>();
+            services.AddScoped<IBudgetRepository, BudgetRepository>();
+            services.AddScoped<IChecklistRepository, ChecklistRepository>();
+            services.AddScoped<IContactRepository, ContactRepository>();
+            services.AddScoped<ILiveStreamRepository, LiveStreamRepository>();
+            services.AddScoped<ISurveyRepository, SurveyRepository>();
+            services.AddScoped<IEventSurveyRepository, EventSurveyRepository>();
 
             // Application
+            services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<IEventService, EventService>();
+            services.AddScoped<IEventFileService, EventFileService>();
+            services.AddScoped<IEventSettingService, EventSettingService>();
+            services.AddScoped<IOrganizationProfileService, OrganizationProfileService>();
+            services.AddScoped<ISpeakerService, SpeakerService>();
+            services.AddScoped<ISponsorService, SponsorService>();
+            services.AddScoped<IPhotoGalleryService, PhotoGalleryService>();
+            services.AddScoped<ISupportDataService, SupportDataService>();
+            services.AddScoped<ITicketService, TicketService>();
+            services.AddScoped<IDiscountService, DiscountService>();
+            services.AddScoped<IRegistrationService, RegistrationService>();
+            services.AddScoped<IInvitationService, InvitationService>();
+            services.AddScoped<IPublicEventService, PublicEventService>();
+            services.AddScoped<IParticipantAccountService, ParticipantAccountService>();
+            services.AddScoped<IParticipantNotificationService, ParticipantNotificationService>();
+            services.AddScoped<IBookingService, BookingService>();
+            services.AddScoped<IAttendeeImportService, AttendeeImportService>();
+            services.AddScoped<IAttendeeService, AttendeeService>();
+            services.AddScoped<ICheckInService, CheckInService>();
+            services.AddScoped<IBadgeHtmlBuilder, BadgeHtmlBuilder>();
+            services.AddScoped<IBadgeService, BadgeService>();
+            services.AddScoped<IBudgetService, BudgetService>();
+            services.AddScoped<IChecklistService, ChecklistService>();
+            services.AddScoped<IContactService, ContactService>();
+            services.AddScoped<ILiveStreamService, LiveStreamService>();
+            services.AddScoped<ISurveyService, SurveyService>();
+            services.AddScoped<IEvaluationService, EvaluationService>();
+            services.AddScoped<IParticipantSurveyService, ParticipantSurveyService>();
+
+            // Payment provider of the bookings: none until the owner supplies it (decision EV6); replace this registration with the provider's gateway
+            services.AddScoped<IPaymentGateway, NotConfiguredPaymentGateway>();
+
+            // Security: the Event service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
+            services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+            services.AddScoped<IParticipantTokenGenerator, ParticipantTokenGenerator>();
+            services.AddScoped<FeatureAccessFilter>();
+            services.Configure<MvcOptions>(options => options.Filters.AddService<FeatureAccessFilter>());
 
             // Shared library of the Event and Donor services (CatholicConnect.EDCommon): its repositories and services
             services.AddEDCommonSetup();
@@ -34,8 +95,14 @@ namespace CatholicConnect.Event.API
             // Mail (SMTPMailConfig)
             services.AddMailServiceSetup(configuration);
 
+            // Public address of the event portal for the share links and the invitation mails (EventPortal:PublicBaseUrl)
+            services.Configure<EventPortalSetting>(configuration.GetSection(EventPortalSetting.SectionName));
+
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);
+
+            // Excel workbooks (BSoft.XlsxForge, decision D11): the attendee import template and the import upload
+            services.AddExcelWorkbookSetup();
 
             return services;
         }

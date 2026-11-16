@@ -17,17 +17,20 @@ export interface ImagePreviewProps {
   loading?: boolean
   /** `banner` is wide (3:1), `square` is 1:1, `photo` is 4:3 (default). */
   aspect?: 'banner' | 'square' | 'photo'
+  /** `cover` fills the frame and crops the image (default, a tile); `contain` shows the whole image inside the frame (a full-size view). */
+  fit?: 'cover' | 'contain'
   className?: string
 }
 
 const ASPECT = { banner: 'aspect-[3/1]', square: 'aspect-square', photo: 'aspect-[4/3]' }
+const FIT = { cover: 'object-cover', contain: 'object-contain' }
 
 /** A framed image with a caption line: a banner, a photo or a logo the page received from the API or the user chose. Without a source it shows a placeholder. */
-export function ImagePreview({ id, src, alt, caption, actions, loading, aspect = 'photo', className }: ImagePreviewProps) {
+export function ImagePreview({ id, src, alt, caption, actions, loading, aspect = 'photo', fit = 'cover', className }: ImagePreviewProps) {
   return (
     <figure id={id} className={cn('flex flex-col overflow-hidden rounded-xl border border-line bg-surface', className)}>
       <div className={cn('flex items-center justify-center overflow-hidden bg-surface-muted', ASPECT[aspect])}>
-        {loading ? <Spinner /> : src ? <img src={src} alt={alt} className="size-full object-cover" /> : <ImageOff className="size-8 text-fg-subtle" aria-label={alt} />}
+        {loading ? <Spinner /> : src ? <img src={src} alt={alt} className={cn('size-full', FIT[fit])} /> : <ImageOff className="size-8 text-fg-subtle" aria-label={alt} />}
       </div>
       <figcaption className="flex items-center gap-2 px-3 py-2">
         <span className="min-w-0 flex-1 truncate text-sm text-fg">{caption ?? alt}</span>

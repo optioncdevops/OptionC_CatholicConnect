@@ -1,0 +1,108 @@
+import { useState } from 'react'
+import { ArrowLeftRight, Copy, Mail, Share2 } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { notify } from '@app/components/feedback'
+import { TextField } from '@app/components/form'
+import { Heading, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Alert, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { openInNewTab } from '@app/utilities/openInNewTab'
+import { PromotionEventPicker } from '../components/PromotionEventPicker'
+import { useShareLinks } from '../hooks/usePromotions'
+import { copyText, eventIdFromQuery, promotionPath } from '../utils/promotionUtils'
+
+const PAGE_TITLE = 'Marketing'
+
+/** Which link was copied last: its Copy button shows Copied. */
+type CopiedLink = 'registration' | 'invitation' | null
+
+/**
+ * Marketing (the Events right; no menu entry, opened from the event page): the registration and invitation links of one event with Copy buttons,
+ * and the Facebook and Twitter share buttons, which open the share page of the network in a new tab. The links point to the public pages of the
+ * participant portal. The event comes from the address (`/marketing?eventId=12`); without it the page shows the event picker.
+ */
+export default function MarketingPage() {
+  //#region Hooks
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const access = useFeatureAccess('/events')
+  //#endregion
+
+  //#region States
+  const eventId = eventIdFromQuery(params.get('eventId'))
+  const [copied, setCopied] = useState<CopiedLink>(null)
+  const links = useShareLinks(eventId)
+  //#endregion
+
+  //#region Handlers
+  const copy = (which: Exclude<CopiedLink, null>, text: string) => {
+    copyText(text).then(() => { setCopied(which) }, (e: unknown) => { notify.failure(PAGE_TITLE, e) })
+  }
+
+  const pickEvent = (id: number) => {
+    setCopied(null)
+    setParams({ eventId: String(id) })
+  }
+  //#endregion
+
+  //#region Render
+  return (
+    <Stack gap={6}>
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={
+          <Show when={eventId !== undefined}>
+            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <Show when={access.canWrite}>
+              <Button id="btnGoToSendInvitations" startIcon={<Icon as={Mail} />} onClick={() => { void navigate(promotionPath('send-invitations', eventId ?? 0)) }}>Send Invitations</Button>
+            </Show>
+          </Show>
+        }
+      />
+      <Show when={eventId === undefined}>
+        <PromotionEventPicker id="ddlMarketingEvent" pageTitle={PAGE_TITLE} description="Choose the event whose links you want to share." onPick={pickEvent} />
+      </Show>
+      <Show when={eventId !== undefined && links.isLoading}>
+        <PageSpinner />
+      </Show>
+      <Show when={eventId !== undefined && links.error}>
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(links.error)}</Alert>
+      </Show>
+      {eventId !== undefined && links.data && (
+        <Stack gap={6}>
+          <Heading id="txtMarketingEventName" level={3}>{links.data.eventName}</Heading>
+          <Show when={links.data.isCompleted}>
+            <Alert tone="warning" title={PAGE_TITLE}>This event is completed: its links are shown for reference.</Alert>
+          </Show>
+          <Card title="Links" description="The public pages of the event open once the participant portal is live.">
+            <Stack gap={4}>
+              <TextField
+                id="txtRegistrationLink"
+                label="Registration Link"
+                value={links.data.registrationUrl}
+                readOnly
+                endAdornment={<Button id="btnCopyRegistrationLink" variant="ghost" size="sm" startIcon={<Icon as={Copy} />} onClick={() => { copy('registration', links.data?.registrationUrl ?? '') }}>{copied === 'registration' ? 'Copied' : 'Copy'}</Button>}
+              />
+              <TextField
+                id="txtInvitationLink"
+                label="Invitation Link"
+                value={links.data.invitationUrl}
+                readOnly
+                endAdornment={<Button id="btnCopyInvitationLink" variant="ghost" size="sm" startIcon={<Icon as={Copy} />} onClick={() => { copy('invitation', links.data?.invitationUrl ?? '') }}>{copied === 'invitation' ? 'Copied' : 'Copy'}</Button>}
+              />
+            </Stack>
+          </Card>
+          <Card title="Share" description="Opens the share page of the network in a new tab with the registration link.">
+            <Row wrap>
+              <Button id="btnShareFacebook" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { openInNewTab(links.data?.facebookUrl ?? '') }}>Share On Facebook</Button>
+              <Button id="btnShareTwitter" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { openInNewTab(links.data?.twitterUrl ?? '') }}>Share On Twitter</Button>
+            </Row>
+          </Card>
+        </Stack>
+      )}
+    </Stack>
+  )
+  //#endregion
+}

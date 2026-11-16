@@ -1,0 +1,169 @@
+import { useMemo, useState } from 'react'
+import { Save, X } from 'lucide-react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { notify } from '@app/components/feedback'
+import { Form, FormActions, FormGrid, FormRadioGroup, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Show } from '@app/components/layout'
+import { Button, Icon } from '@app/components/ui'
+import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useCreateTicket, useUpdateTicket } from '../../hooks/useTickets'
+import type { Ticket, TicketFormValues, TicketPage, TicketType } from '../../types/Ticket.types'
+import { TICKET_PRICING_CHOICES, emptyTicket, ticketListPath, toFormValues, toInput, toTicketTypeOptions } from '../../utils/ticketUtils'
+import { TICKET_FIELD_LIMITS, TICKET_PRICING, ticketSchema } from '../../validators/Ticket.validator'
+
+export interface TicketFormProps {
+  eventId: number
+  /** The event header of the list answer: the end of the event bounds the sales dates, the time zone is named in the hint. */
+  event: TicketPage
+  /** The ticket to edit; undefined for an add. */
+  ticket?: Ticket
+  /** The ticket types of the parish. */
+  types: TicketType[]
+  /** False for a Read Only role, a Completed event or a switched-off module: every field is read only and there is no Save. */
+  canChange: boolean
+  /** The title of the page: the title of every toast and of the error alert (rule F-11). */
+  pageTitle: string
+}
+
+/**
+ * The ticket form, one for an add and an edit: the ticket type, Free or Paid with the price, the available quantity (0 is unlimited), the
+ * description, the sales period in the time zone of the event and the tickets per order. A saved ticket returns to the list. The API checks every
+ * rule again (one ticket per type, the sales end in the future and not after the end of the event, the quantities against the participants).
+ */
+export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle }: TicketFormProps) {
+  //#region Hooks
+  const navigate = useNavigate()
+  const create = useCreateTicket()
+  const update = useUpdateTicket()
+  //#endregion
+
+  //#region States
+  const [formError, setFormError] = useState<string>()
+  //#endregion
+
+  //#region Form
+  const { control, handleSubmit, formState: { isSubmitting } } = useForm<TicketFormValues>({
+    resolver: zodResolver(ticketSchema),
+    defaultValues: ticket ? toFormValues(ticket) : emptyTicket(),
+  })
+  const isPaid = useWatch({ control, name: 'isPaid' }) === TICKET_PRICING.paid
+  //#endregion
+
+  //#region Functions
+  const pricingOptions = useMemo(() => TICKET_PRICING_CHOICES.map((option) => ({ ...option, disabled: !canChange })), [canChange])
+  const goToList = () => { void navigate(ticketListPath(eventId)) }
+  //#endregion
+
+  //#region Handlers
+  const onValid = async (values: TicketFormValues) => {
+    setFormError(undefined)
+    try {
+      if (ticket) notify.result(pageTitle, await update.mutateAsync({ eventId, id: ticket.id, input: toInput(values) }))
+      else notify.result(pageTitle, await create.mutateAsync({ eventId, input: toInput(values) }))
+      goToList()
+    } catch (e) {
+      setFormError(errorMessage(e))
+    }
+  }
+
+  const onInvalid = (errors: FieldErrors<TicketFormValues>) => {
+    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+  }
+  //#endregion
+
+  //#region Render
+  return (
+    <Form id="formTicket" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <FormRequiredNote id="txtTicketRequiredNote" />
+      <FormSection id="sectionTicket" title="Ticket">
+        <FormGrid>
+          <FormNativeSelect control={control} id="ddlTicketType" name="ticketTypeId" label="Ticket Type" required autoFocus placeholder="Select ticket type" options={toTicketTypeOptions(types)} disabled={!canChange} />
+          <FormRadioGroup control={control} id="rdoTicketPricing" name="isPaid" legend="Free Or Paid" required inline options={pricingOptions} />
+          <Show when={isPaid}>
+            <FormTextField
+              control={control}
+              id="txtTicketPrice"
+              name="price"
+              label="Ticket Price"
+              type="number"
+              required
+              placeholder="Enter ticket price"
+              min={TICKET_FIELD_LIMITS.priceMin}
+              max={TICKET_FIELD_LIMITS.priceMax}
+              step={TICKET_FIELD_LIMITS.priceStep}
+              disabled={!canChange}
+            />
+          </Show>
+          <FormTextField
+            control={control}
+            id="txtTicketQuantity"
+            name="quantity"
+            label="Available Quantity"
+            type="number"
+            required
+            placeholder="Enter available quantity"
+            hint={`Zero is unlimited. The event has ${String(event.numberOfParticipants)} participants.`}
+            min={TICKET_FIELD_LIMITS.quantityMin}
+            max={TICKET_FIELD_LIMITS.quantityMax}
+            step={TICKET_FIELD_LIMITS.quantityStep}
+            disabled={!canChange}
+          />
+          <FormSpan>
+            <FormTextarea control={control} id="txtaTicketDescription" name="description" label="Description" placeholder="Enter description" maxLength={TICKET_FIELD_LIMITS.description} showCount rows={3} disabled={!canChange} />
+          </FormSpan>
+        </FormGrid>
+      </FormSection>
+
+      <FormSection id="sectionTicketSales" title="Sales Period" description={`Dates and times are in the time zone of the event (${event.timeZoneId}). Sales end no later than the end of the event.`}>
+        <FormGrid cols={2}>
+          <FormTextField control={control} id="dtpTicketSalesStartDate" name="salesStartDate" label="Sales Start Date" type="date" required placeholder="Select sales start date" max={event.eventEndDate} disabled={!canChange} />
+          <FormTextField control={control} id="dtpTicketSalesStartTime" name="salesStartTime" label="Sales Start Time" type="time" required placeholder="Select sales start time" disabled={!canChange} />
+          <FormTextField control={control} id="dtpTicketSalesEndDate" name="salesEndDate" label="Sales End Date" type="date" required placeholder="Select sales end date" max={event.eventEndDate} disabled={!canChange} />
+          <FormTextField control={control} id="dtpTicketSalesEndTime" name="salesEndTime" label="Sales End Time" type="time" required placeholder="Select sales end time" disabled={!canChange} />
+        </FormGrid>
+      </FormSection>
+
+      <FormSection id="sectionTicketOrder" title="Tickets Per Order">
+        <FormGrid>
+          <FormTextField
+            control={control}
+            id="txtTicketMinPerOrder"
+            name="minPerOrder"
+            label="Minimum Tickets Per Order"
+            type="number"
+            required
+            placeholder="Enter minimum tickets per order"
+            min={TICKET_FIELD_LIMITS.perOrderMin}
+            max={TICKET_FIELD_LIMITS.perOrderMax}
+            step={TICKET_FIELD_LIMITS.perOrderStep}
+            disabled={!canChange}
+          />
+          <FormTextField
+            control={control}
+            id="txtTicketMaxPerOrder"
+            name="maxPerOrder"
+            label="Maximum Tickets Per Order"
+            type="number"
+            required
+            placeholder="Enter maximum tickets per order"
+            min={TICKET_FIELD_LIMITS.perOrderMin}
+            max={TICKET_FIELD_LIMITS.perOrderMax}
+            step={TICKET_FIELD_LIMITS.perOrderStep}
+            disabled={!canChange}
+          />
+        </FormGrid>
+      </FormSection>
+
+      <FormActions>
+        <Button startIcon={<Icon as={X} />} id="btnCancelTicket" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Show when={canChange}>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveTicket" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        </Show>
+      </FormActions>
+    </Form>
+  )
+  //#endregion
+}

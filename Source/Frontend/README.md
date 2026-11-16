@@ -10,6 +10,7 @@ One web app per backend API. Every app is the same code base (React 19, TypeScri
 | `parish/` | Parish (the reference app for the shared code) | `/parish` | 5184 |
 | `event/` | Event | `/event` | 5185 |
 | `donor/` | Donor | `/donor` | 5186 |
+| `event-portal/` | Event (public participant portal; a seventh app outside rule F-15) | `/event` | 5187 |
 
 ```powershell
 cd Source/Frontend/{app folder}
@@ -20,4 +21,4 @@ npm run check    # typecheck + lint + tests + build, must be clean
 
 Open `/components` for the component library. `parish/` also has `/parishes` with the list, form and detail pages; the other apps show a "Coming Soon" page for their module until their backend service has endpoints.
 
-The shared code (`src/app`, `src/designSystem`, tests, tooling) is copied into every app: a change to it is made in all six apps and the shared files stay byte-identical (rule F-15). A new API gets its app created from `diocese`.
+The shared code (`src/app`, `src/designSystem`, tests, tooling) is copied into every app: a change to it is made in all six apps and the shared files stay byte-identical (rule F-15); `event-portal/` has its own copy and is not part of that set. A new API gets its app created from `diocese`.
