@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Card, Icon } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { PromotionEventPicker } from '../components/PromotionEventPicker'
@@ -84,7 +84,7 @@ export default function SendInvitationsPage() {
         <Show when={canSend}>
           <SendInvitationForm eventId={eventId ?? 0} pageTitle={PAGE_TITLE} />
         </Show>
-        <Card title="Already Invited">
+        <PrimaryCard title="Already Invited">
           <DataTable
             id="tblInvitations"
             columns={columns}
@@ -97,7 +97,7 @@ export default function SendInvitationsPage() {
             emptyDescription={canSend ? 'Try a different search, or send the first invitation.' : 'Try a different search.'}
             server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
           />
-        </Card>
+        </PrimaryCard>
       </Show>
     </Stack>
   )

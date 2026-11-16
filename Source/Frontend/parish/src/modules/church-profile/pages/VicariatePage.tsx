@@ -1,7 +1,7 @@
 import { Church, House, Map } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Show, Stack, StatCard, Text } from '@app/components/layout'
-import { Alert, Card, EmptyState, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, PrimaryCard, EmptyState, Icon, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useVicariate } from '../hooks/useChurchProfile'
 import { isNotFound } from '../utils/churchProfileUtils'
@@ -23,9 +23,9 @@ export default function VicariatePage() {
     return (
       <Stack gap={6}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-        <Card>
+        <PrimaryCard>
           <EmptyState icon={<Icon as={Map} size="lg" />} title={errorMessage(vicariate.error)} />
-        </Card>
+        </PrimaryCard>
       </Stack>
     )
   }
@@ -40,7 +40,7 @@ export default function VicariatePage() {
         <StatCard label="Parishes" value={String(data.parishCount)} icon={<Icon as={Church} size="md" />} />
         <StatCard label="Mission Parishes" value={String(data.missionParishCount)} tone="info" icon={<Icon as={House} size="md" />} />
       </Grid>
-      <Card title="Vicariate Information">
+      <PrimaryCard title="Vicariate Information">
         <Grid cols={3}>
           <Fact id="txtVicariateName" label="Name" value={data.name} />
           <Fact id="txtVicariateCode" label="Id" value={data.code} />
@@ -50,18 +50,18 @@ export default function VicariatePage() {
           <Fact id="txtVicariateStartDate" label="Start Date" value={formatDate(data.startedOn)} />
           <Fact id="txtVicariateEstablishmentDate" label="Establishment Date" value={formatDate(data.establishedOn)} />
         </Grid>
-      </Card>
-      <Card title="Contact Details">
+      </PrimaryCard>
+      <PrimaryCard title="Contact Details">
         <Grid cols={3}>
           <Fact id="txtVicariateMobile" label="Mobile Number" value={data.mobile} />
           <Fact id="txtVicariateLandline" label="Phone (Landline)" value={data.landline} />
           <Fact id="txtVicariateEmail" label="Email" value={data.email} />
         </Grid>
-      </Card>
+      </PrimaryCard>
       <Show when={data.notes}>
-        <Card title="Notes">
+        <PrimaryCard title="Notes">
           <Text id="txtVicariateNotes">{data.notes}</Text>
-        </Card>
+        </PrimaryCard>
       </Show>
     </Stack>
   )

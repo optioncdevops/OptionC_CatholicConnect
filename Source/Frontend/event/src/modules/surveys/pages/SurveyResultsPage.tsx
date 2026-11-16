@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
 import { Grid, Heading, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useSurveyEdit, useSurveyReport } from '../hooks/useSurveys'
 import { toResultEventOptions, toResultsState } from '../utils/surveyUtils'
@@ -68,9 +68,9 @@ export default function SurveyResultsPage() {
       {result.questions.map((question) => (
         <QuestionResultCard key={question.id} pageTitle={PAGE_TITLE} surveyId={id} question={question} responseCount={result.responseCount} eventFilter={eventFilter} />
       ))}
-      <Card title="Respondents">
+      <PrimaryCard title="Respondents">
         <RespondentsTable pageTitle={PAGE_TITLE} surveyId={id} eventFilter={eventFilter} />
-      </Card>
+      </PrimaryCard>
     </Stack>
   )
   //#endregion

@@ -58,7 +58,7 @@ export function EducationCard({ control, options, canWrite, pageTitle }: Educati
   //#region Render
   return (
     <Stack gap={4}>
-      <DataTable
+      <DataTable level="secondary"
         id="tblEducation"
         columns={columns}
         data={rows}

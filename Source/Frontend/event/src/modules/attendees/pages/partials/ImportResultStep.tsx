@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable } from '@app/components/dataTable'
 import { FormActions } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, Card, Icon } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import type { ImportOutcome, ImportRowError } from '../../types/Attendee.types'
 import { duplicateEmailText, importedText } from '../../utils/attendeeUtils'
 
@@ -30,7 +30,7 @@ export function ImportResultStep({ pageTitle, outcome, onTryAgain, onDone }: Imp
   //#region Render
   const { result, failureMessage, rowErrors } = outcome
   return (
-    <Card title="Result">
+    <PrimaryCard title="Result">
       <Stack gap={4}>
         <Show when={result}>
           <Alert tone="success" title={pageTitle}>{result ? importedText(result) : ''}</Alert>
@@ -59,7 +59,7 @@ export function ImportResultStep({ pageTitle, outcome, onTryAgain, onDone }: Imp
           <Button id="btnImportAttendeesDone" variant="primary" startIcon={<Icon as={Users} />} onClick={onDone}>View Attendees</Button>
         </FormActions>
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

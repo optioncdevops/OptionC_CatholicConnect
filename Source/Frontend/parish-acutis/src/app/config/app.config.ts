@@ -16,7 +16,7 @@ const navLayout: NavLayout = 'side'
 
 /** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */
 export const appConfig = {
-  appName: 'Catholic Connect',
+  appName: 'Catholic Manager',
   /** The page title of the one module of this app (the Parish Acutis API). */
   moduleTitle: 'Parish Acutis',
   pageSizes: [10, 25, 50, 100],

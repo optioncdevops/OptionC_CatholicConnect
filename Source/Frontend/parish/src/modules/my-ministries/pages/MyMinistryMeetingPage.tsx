@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, Card, Icon, PageSpinner, PrintableDocument } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon, PageSpinner, PrintableDocument } from '@app/components/ui'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
 import { formatFileSize } from '@app/utilities/fileSize'
@@ -80,9 +80,9 @@ function MyMinistryMeetingView({ ministryId, meetingId }: { ministryId: number; 
         notesLabel="Remarks"
       />
       <Show when={data.attachments.length > 0}>
-        <Card title="Attachments">
-          <DataTable id="tblGroupMeetingAttachments" columns={columns} data={data.attachments} getRowId={(row) => String(row.id)} searchable={false} columnMenu={false} emptyTitle="No Attachments" />
-        </Card>
+        <PrimaryCard title="Attachments">
+          <DataTable level="secondary" id="tblGroupMeetingAttachments" columns={columns} data={data.attachments} getRowId={(row) => String(row.id)} searchable={false} columnMenu={false} emptyTitle="No Attachments" />
+        </PrimaryCard>
       </Show>
     </Stack>
   )

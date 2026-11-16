@@ -7,7 +7,7 @@ const SIZE = {
   lg: { icon: 'h-20', name: 'text-4xl' },
 } as const
 
-/** The Catholic Connect logo: the church mark (transparent image) and the name as live text, so it follows the theme in light and dark and the heading font. */
+/** The Catholic Manager logo: the church mark (transparent image) and the name as live text, so it follows the theme in light and dark and the heading font. */
 export function BrandLogo({ size = 'md', tagline = false, className }: { size?: keyof typeof SIZE; tagline?: boolean; className?: string }) {
   const [first, ...rest] = appConfig.appName.split(' ')
   return (

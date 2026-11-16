@@ -14,6 +14,8 @@
     "preview": "vite preview",
     "dev:staging": "vite --mode staging",
     "build:staging": "tsc -b && vite build --mode staging",
+    "dev:pilot": "vite --mode pilot",
+    "build:pilot": "tsc -b && vite build --mode pilot",
     "build:live": "tsc -b && vite build --mode live"
   },
   "engines": {

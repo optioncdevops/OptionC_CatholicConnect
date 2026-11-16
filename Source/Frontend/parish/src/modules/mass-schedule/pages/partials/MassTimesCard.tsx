@@ -59,7 +59,7 @@ export function MassTimesCard({ control, places, languages, canWrite, pageTitle 
   //#region Render
   return (
     <Stack gap={4}>
-      <DataTable
+      <DataTable level="secondary"
         id="tblMassTimes"
         columns={columns}
         data={rows}

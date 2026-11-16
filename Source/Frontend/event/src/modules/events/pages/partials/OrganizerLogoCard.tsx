@@ -3,7 +3,7 @@ import { UploadCloud } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Card, Icon } from '@app/components/ui'
+import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { OrganizerLogoTile } from '../../components/EventImageTile'
 import { useUploadOrganizerLogo } from '../../hooks/useEventFiles'
 import { EVENT_FILE_LIMITS, validateEventLogo } from '../../validators/Event.validator'
@@ -46,7 +46,7 @@ export function OrganizerLogoCard({ eventId, fileName, locked, pageTitle }: Orga
 
   //#region Render
   return (
-    <Card title="Organizer Logo" description="The logo of the organizer, shown with the event.">
+    <PrimaryCard title="Organizer Logo" description="The logo of the organizer, shown with the event.">
       <Stack gap={4}>
         <OrganizerLogoTile eventId={eventId} fileName={fileName} />
         <Show when={!locked}>
@@ -64,7 +64,7 @@ export function OrganizerLogoCard({ eventId, fileName, locked, pageTitle }: Orga
           </Show>
         </Show>
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

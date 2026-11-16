@@ -1,7 +1,7 @@
 import { Row, Show, Text } from '@app/components/layout'
 import { notify } from '@app/components/feedback'
 import { Flag } from 'lucide-react'
-import { Button, Card, Icon } from '@app/components/ui'
+import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useUpdateEventStatus } from '../hooks/useEvents'
 import type { EventLookup } from '../types/Event.types'
 
@@ -34,7 +34,7 @@ export function EventStatusCard({ eventId, currentStatusId, statuses, pageTitle 
 
   //#region Render
   return (
-    <Card title="Status" description="Move the event to another status. A completed event is locked until it is moved to another status.">
+    <PrimaryCard title="Status" description="Move the event to another status. A completed event is locked until it is moved to another status.">
       <Row gap={2} wrap>
         <Show when={statuses.length === 0}>
           <Text id="txtNoStatuses" tone="muted">No Statuses Yet.</Text>
@@ -53,7 +53,7 @@ export function EventStatusCard({ eventId, currentStatusId, statuses, pageTitle 
           </Button>
         ))}
       </Row>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

@@ -2,7 +2,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Card, Icon, PageSpinner, RichTextView } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon, PageSpinner, RichTextView } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useConnectCard } from '../hooks/useConnectCards'
 import { connectCardIdFromState } from '../utils/connectCardUtils'
@@ -36,7 +36,7 @@ export default function ConnectCardViewPage() {
       <Show when={data.hasBackground}>
         <BackgroundTile cardId={data.id} name={data.backgroundOriginalName ?? data.name} />
       </Show>
-      <Card title="Card">
+      <PrimaryCard title="Card">
         <Stack gap={3}>
           <Text id="txtCardShowTo" tone="muted">{`Show To: ${data.audiences.map((role) => role.name).join(', ') || '-'}`}</Text>
           <Show when={data.content}>
@@ -50,13 +50,13 @@ export default function ConnectCardViewPage() {
             <Button id="btnOpenCardLink" variant="outline" startIcon={<Icon as={ExternalLink} />} onClick={() => { window.open(data.link ?? '', '_blank', 'noopener,noreferrer') }}>Open Link</Button>
           </Show>
         </Stack>
-      </Card>
+      </PrimaryCard>
       <Show when={data.images.length > 0}>
-        <Card title="Gallery">
+        <PrimaryCard title="Gallery">
           <Grid cols={3}>
             {data.images.map((image) => <GalleryTile key={image.id} cardId={data.id} imageId={image.id} name={image.originalFileName} />)}
           </Grid>
-        </Card>
+        </PrimaryCard>
       </Show>
       <Show when={!data.content && !data.link && data.images.length === 0 && !data.hasBackground}>
         <Text id="txtCardEmpty" tone="muted">{`${PAGE_TITLE} has no content yet.`}</Text>

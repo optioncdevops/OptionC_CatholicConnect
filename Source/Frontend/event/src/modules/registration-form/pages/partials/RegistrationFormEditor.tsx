@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Button, Card, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { Button, PrimaryCard, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useDeleteRegistrationQuestion, useSaveRegistrationForm } from '../../hooks/useRegistration'
 import type { RegistrationForm, RegistrationFormValues } from '../../types/Registration.types'
@@ -114,7 +114,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
           {fields.map((field, index) => {
             const number = String(index + 1)
             return (
-              <Card
+              <PrimaryCard
                 key={field.id}
                 title={`Question ${number}`}
                 actions={
@@ -147,7 +147,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
                   </Show>
                   <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={!canChange} />
                 </FormGrid>
-              </Card>
+              </PrimaryCard>
             )
           })}
           <Show when={canChange}>

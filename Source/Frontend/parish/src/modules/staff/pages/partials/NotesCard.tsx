@@ -63,7 +63,7 @@ export function NotesCard({ staffId, canWrite, pageTitle }: NotesCardProps) {
       <Show when={notes.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(notes.error)}</Alert>
       </Show>
-      <DataTable
+      <DataTable level="secondary"
         id="tblStaffNotes"
         columns={columns}
         data={notes.data ?? []}

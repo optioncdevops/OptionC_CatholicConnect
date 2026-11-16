@@ -39,7 +39,7 @@ export function MassScheduleTable({ id, rows, loading, onEdit, onDelete, emptyDe
 
   //#region Render
   return (
-    <DataTable
+    <DataTable level="secondary"
       id={id}
       columns={columns}
       data={rows}

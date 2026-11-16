@@ -5,6 +5,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
     /// </summary>
     public sealed class FakeParishRepository: IParishRepository
     {
+        /// <summary>Gets or sets the lists answered by GetParishOptionsAsync (empty by default).</summary>
+        public ParishOptionsResult Options { get; set; } = new();
+
         /// <summary>Gets or sets the parish answered by GetParishByIdAsync.</summary>
         public ParishDetailResult? Parish { get; set; }
 
@@ -37,11 +40,11 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Parish);
         }
 
-        /// <summary>Returns empty lists.</summary>
-        /// <returns>Empty lists.</returns>
+        /// <summary>Returns the configured lists.</summary>
+        /// <returns>The configured lists (empty by default).</returns>
         public Task<ParishOptionsResult> GetParishOptionsAsync()
         {
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new ParishOptionsResult());
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Options);
         }
 
         /// <summary>Records the password and returns the configured add result.</summary>

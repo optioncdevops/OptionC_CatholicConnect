@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Badge, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDirectoryFamily } from '../hooks/useReports'
 import type { DirectoryFamilyMember } from '../types/Report.types'
@@ -55,7 +55,7 @@ export default function DirectoryFamilyPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={back} />
-      <Card title="Family Details">
+      <PrimaryCard title="Family Details">
         <Grid cols={4}>
           <Fact id="txtFamilyCode" label="Family Id" value={data.code} />
           <Fact id="txtFamilyName" label="Family Name" value={data.name} />
@@ -65,7 +65,7 @@ export default function DirectoryFamilyPage() {
           <Fact id="txtFamilyEmail" label="Email" value={data.email} />
           <Fact id="txtFamilyRegistered" label="Registered Date" value={formatDate(data.registeredOn)} />
         </Grid>
-      </Card>
+      </PrimaryCard>
       <DataTable
         id="tblFamilyMembers"
         columns={columns}

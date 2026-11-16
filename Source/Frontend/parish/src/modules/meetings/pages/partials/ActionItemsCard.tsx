@@ -58,7 +58,7 @@ export function ActionItemsCard({ control, responsible, canWrite, pageTitle }: A
   //#region Render
   return (
     <Stack gap={4}>
-      <DataTable
+      <DataTable level="secondary"
         id="tblActionItems"
         columns={columns}
         data={rows}

@@ -71,7 +71,7 @@ function QuestionForm({ surveyId, question, pageTitle, onClose }: QuestionFormPr
         <FormSwitch control={control} id="chkQuestionRequired" name="isRequired" label="Answer Required" description="The person answering cannot skip this question." />
       </FormGrid>
       <Show when={isChoice}>
-        <FormSection id="sectionOptions" title="Options" description={`Between ${SURVEY_FIELD_LIMITS.optionsMin} and ${SURVEY_FIELD_LIMITS.optionsMax} different options, in the order they are shown.`}>
+        <FormSection level="secondary" id="sectionOptions" title="Options" description={`Between ${SURVEY_FIELD_LIMITS.optionsMin} and ${SURVEY_FIELD_LIMITS.optionsMax} different options, in the order they are shown.`}>
           <Stack gap={3}>
             {fields.map((field, index) => (
               <Row key={field.key} align="end">

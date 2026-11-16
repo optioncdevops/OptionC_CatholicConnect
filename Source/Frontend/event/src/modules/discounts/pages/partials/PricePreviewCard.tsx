@@ -3,7 +3,7 @@ import { Calculator } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { Select, TextField } from '@app/components/form'
 import { Fact, Grid, Row, Show, Stack } from '@app/components/layout'
-import { Button, Card, Icon } from '@app/components/ui'
+import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useDiscountTickets, usePricePreview } from '../../hooks/useDiscounts'
 import type { PricePreview } from '../../types/Discount.types'
 import { toDiscountTicketOptions, toPreviewQuantity, toPreviewQuery } from '../../utils/discountUtils'
@@ -52,7 +52,7 @@ export function PricePreviewCard({ eventId, pageTitle }: PricePreviewCardProps) 
 
   //#region Render
   return (
-    <Card title="Price Preview" description="See what an order of one ticket costs with the discounts that apply today.">
+    <PrimaryCard title="Price Preview" description="See what an order of one ticket costs with the discounts that apply today.">
       <Stack gap={4}>
         <Grid cols={3}>
           <Select
@@ -92,7 +92,7 @@ export function PricePreviewCard({ eventId, pageTitle }: PricePreviewCardProps) 
           </Grid>
         </Show>
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

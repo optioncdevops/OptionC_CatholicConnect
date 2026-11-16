@@ -28,7 +28,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Authentication
         {
             var input = new SignInDTO { Email = "user@example.org", Password = "secret" };
 
-            var result = await new AuthenticationController(_service).SignIn(input);
+            var result = await new AuthenticationController(_service, new FakePasswordResetService()).SignIn(input);
 
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IAuthenticationService.SignInAsync)], _service.Calls);
@@ -40,7 +40,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Authentication
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnAuthorized, StatusMessage = DioceseMessages.SignInFailed };
 
-            var result = await new AuthenticationController(_service).SignIn(new SignInDTO());
+            var result = await new AuthenticationController(_service, new FakePasswordResetService()).SignIn(new SignInDTO());
 
             Assert.Equal(StatusCodes.Status401Unauthorized, ActionResults.StatusOf(result));
         }
@@ -50,7 +50,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Authentication
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Forbidden, StatusMessage = DioceseMessages.RoleNotHeld };
 
-            var result = await new AuthenticationController(_service).SwitchRole(new SwitchRoleDTO { RoleId = 4 });
+            var result = await new AuthenticationController(_service, new FakePasswordResetService()).SwitchRole(new SwitchRoleDTO { RoleId = 4 });
 
             Assert.Equal(StatusCodes.Status403Forbidden, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IAuthenticationService.SwitchRoleAsync)], _service.Calls);
@@ -59,7 +59,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Authentication
         [Fact]
         public async Task GetSession_ServiceSucceeds_ReturnsOk()
         {
-            var result = await new AuthenticationController(_service).GetSession();
+            var result = await new AuthenticationController(_service, new FakePasswordResetService()).GetSession();
 
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IAuthenticationService.GetSessionAsync)], _service.Calls);
@@ -70,7 +70,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Authentication
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = DioceseMessages.CurrentPasswordIncorrect };
 
-            var result = await new AuthenticationController(_service).ChangePassword(new ChangePasswordDTO());
+            var result = await new AuthenticationController(_service, new FakePasswordResetService()).ChangePassword(new ChangePasswordDTO());
 
             Assert.Equal(StatusCodes.Status422UnprocessableEntity, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IAuthenticationService.ChangePasswordAsync)], _service.Calls);

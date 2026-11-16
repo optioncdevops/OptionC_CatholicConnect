@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { NativeSelect } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Icon } from '@app/components/ui'
+import { Alert, Badge, Icon, PrimaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDirectory } from '../hooks/useReports'
@@ -88,7 +88,9 @@ export default function MemberDirectoryPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <NativeSelect id="ddlDirectoryType" label="Directory" value={intToText(type)} options={[...DIRECTORY_TYPE_OPTIONS]} onChange={(e) => { changeType(e.target.value) }} />
+      <PrimaryCard>
+        <NativeSelect id="ddlDirectoryType" label="Directory" value={intToText(type)} options={[...DIRECTORY_TYPE_OPTIONS]} onChange={(e) => { changeType(e.target.value) }} />
+      </PrimaryCard>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

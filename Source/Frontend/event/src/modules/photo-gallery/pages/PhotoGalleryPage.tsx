@@ -6,7 +6,7 @@ import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { SegmentedControl } from '@app/components/form'
 import { Grid, Heading, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Card, ConfirmDialog, EmptyState, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, ConfirmDialog, EmptyState, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeletePhoto, usePhotoList } from '../hooks/usePhotoGallery'
 import type { EventPhoto, PhotoGalleryState, PhotoOrder } from '../types/PhotoGallery.types'
@@ -94,7 +94,7 @@ export default function PhotoGalleryPage() {
           <Show when={canChange}>
             <PhotoUploadCard eventId={eventId} stored={data.totalCount} pageTitle={PAGE_TITLE} onUploaded={() => { setState((current) => ({ ...current, order: 'newest', pageIndex: 0 })) }} />
           </Show>
-          <Card
+          <PrimaryCard
             title="Photos"
             actions={<SegmentedControl id="rdoPhotoOrder" label="Order" options={[...PHOTO_ORDERS]} value={state.order} onChange={changeOrder} />}
           >
@@ -118,7 +118,7 @@ export default function PhotoGalleryPage() {
                 />
               </Stack>
             </Show>
-          </Card>
+          </PrimaryCard>
           {toView && <PhotoViewerModal eventId={eventId} photo={toView} onClose={() => { setToView(null) }} />}
         </Stack>
       )}

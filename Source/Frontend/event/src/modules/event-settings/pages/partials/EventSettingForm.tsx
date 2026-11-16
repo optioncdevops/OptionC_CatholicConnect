@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormSwitch, Switch } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Card, Icon } from '@app/components/ui'
+import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUpdateEventSetting } from '../../hooks/useEventSettings'
 import type { EventSettingDetail, EventSettingFormValues } from '../../types/EventSetting.types'
@@ -59,7 +59,7 @@ export function EventSettingForm({ eventId, detail, canWrite, pageTitle }: Event
   //#region Render
   return (
     <Form id="formEventSetting" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <Card title={detail.eventName} description="Switch on the modules this event uses.">
+      <PrimaryCard title={detail.eventName} description="Switch on the modules this event uses.">
         <Stack gap={4}>
           <Switch id="chkEventBasicInfo" label="Event Basic Info" description="Always on." checked disabled onChange={() => undefined} />
           {EVENT_SETTING_SWITCHES.map((item) => (
@@ -73,7 +73,7 @@ export function EventSettingForm({ eventId, detail, canWrite, pageTitle }: Event
             />
           ))}
         </Stack>
-      </Card>
+      </PrimaryCard>
       <FormActions>
         <Button startIcon={<Icon as={X} />} id="btnCancelEventSetting" variant="outline" onClick={() => { void navigate('/events') }} disabled={isSubmitting}>Cancel</Button>
         <Show when={canWrite}>

@@ -3,7 +3,7 @@ import { ScanLine } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { Form, TextField } from '@app/components/form'
 import { Row } from '@app/components/layout'
-import { Button, Card, Icon } from '@app/components/ui'
+import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useScanCheckIn } from '../../hooks/useCheckIn'
 import { CHECK_IN_FIELD_LIMITS, validateAttendeeCode } from '../../validators/CheckIn.validator'
 
@@ -53,7 +53,7 @@ export function CheckInScanBox({ pageTitle, eventId }: CheckInScanBoxProps) {
 
   //#region Render
   return (
-    <Card title="Scan Attendee">
+    <PrimaryCard title="Scan Attendee">
       <Form id="formCheckInScan" onSubmit={submit}>
         <Row align="end" wrap>
           <TextField
@@ -70,7 +70,7 @@ export function CheckInScanBox({ pageTitle, eventId }: CheckInScanBoxProps) {
           <Button id="btnCheckIn" type="submit" variant="primary" startIcon={<Icon as={ScanLine} />} loading={scan.isPending}>Check In</Button>
         </Row>
       </Form>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

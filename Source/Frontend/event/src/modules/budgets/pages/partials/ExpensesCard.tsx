@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show } from '@app/components/layout'
-import { Alert, Badge, Button, Card, ConfirmDialog, Icon, type MenuItemDef } from '@app/components/ui'
+import { Alert, Badge, Button, PrimaryCard, ConfirmDialog, Icon, type MenuItemDef } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteExpense, useDownloadExpenseAttachment, useExpenseList } from '../../hooks/useBudgets'
@@ -94,7 +94,7 @@ export function ExpensesCard({ eventId, budgetId, currencyCode, canChange, pageT
 
   //#region Render
   return (
-    <Card
+    <PrimaryCard
       title="Expenses"
       description="The payments made against this budget. An expense cannot take the budget above its fund allotted."
       actions={
@@ -142,7 +142,7 @@ export function ExpensesCard({ eventId, budgetId, currencyCode, canChange, pageT
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

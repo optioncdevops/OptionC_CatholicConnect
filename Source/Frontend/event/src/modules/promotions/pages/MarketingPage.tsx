@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { TextField } from '@app/components/form'
 import { Heading, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { PromotionEventPicker } from '../components/PromotionEventPicker'
@@ -76,7 +76,7 @@ export default function MarketingPage() {
           <Show when={links.data.isCompleted}>
             <Alert tone="warning" title={PAGE_TITLE}>This event is completed: its links are shown for reference.</Alert>
           </Show>
-          <Card title="Links" description="The public pages of the event open once the participant portal is live.">
+          <PrimaryCard title="Links" description="The public pages of the event open once the participant portal is live.">
             <Stack gap={4}>
               <TextField
                 id="txtRegistrationLink"
@@ -93,13 +93,13 @@ export default function MarketingPage() {
                 endAdornment={<Button id="btnCopyInvitationLink" variant="ghost" size="sm" startIcon={<Icon as={Copy} />} onClick={() => { copy('invitation', links.data?.invitationUrl ?? '') }}>{copied === 'invitation' ? 'Copied' : 'Copy'}</Button>}
               />
             </Stack>
-          </Card>
-          <Card title="Share" description="Opens the share page of the network in a new tab with the registration link.">
+          </PrimaryCard>
+          <PrimaryCard title="Share" description="Opens the share page of the network in a new tab with the registration link.">
             <Row wrap>
               <Button id="btnShareFacebook" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { openInNewTab(links.data?.facebookUrl ?? '') }}>Share On Facebook</Button>
               <Button id="btnShareTwitter" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { openInNewTab(links.data?.twitterUrl ?? '') }}>Share On Twitter</Button>
             </Row>
-          </Card>
+          </PrimaryCard>
         </Stack>
       )}
     </Stack>

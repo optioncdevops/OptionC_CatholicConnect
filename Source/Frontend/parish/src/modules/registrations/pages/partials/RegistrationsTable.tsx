@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/form'
 import { Grid, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Icon } from '@app/components/ui'
+import { Alert, Badge, Icon, PrimaryCard } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useRegistrations } from '../../hooks/useRegistrations'
 import type { RegistrationKind, RegistrationRow } from '../../types/Registration.types'
@@ -59,9 +59,11 @@ export function RegistrationsTable({ kind, canWrite, pageTitle }: RegistrationsT
   //#region Render
   return (
     <Stack gap={4}>
-      <Grid cols={3}>
-        <Select id={kind === 1 ? 'filterFamilyRegistrationStatus' : 'filterMemberRegistrationStatus'} label="Status" placeholder="Select status" options={REGISTRATION_STATUS_OPTIONS} value={status} onChange={changeStatus} />
-      </Grid>
+      <PrimaryCard>
+        <Grid cols={3}>
+          <Select id={kind === 1 ? 'filterFamilyRegistrationStatus' : 'filterMemberRegistrationStatus'} label="Status" placeholder="Select status" options={REGISTRATION_STATUS_OPTIONS} value={status} onChange={changeStatus} />
+        </Grid>
+      </PrimaryCard>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>

@@ -61,6 +61,7 @@ Checked: `npm run check` (typecheck, ESLint with zero warnings, the shared tests
 cd Source/Frontend/parish-acutis
 npm install
 npm run dev      # http://localhost:5181 (set VITE_DATA_SOURCE=api in .env.development.local: the feature services call the API only; run the API with the https profile behind the gateway)
+npm run dev:pilot   # the pilot environment (.env.pilot: VITE_API_BASE_URL of the pilot API); npm run build:pilot builds it
 npm run check    # typecheck + lint + tests + build, zero warnings
 ```
 
@@ -80,3 +81,5 @@ npm run check    # typecheck + lint + tests + build, zero warnings
 ## 7. Keep this note current
 
 Update it in the same change as the frontend code of this app: a new module, route, service, hook, type or a settled or new open item. **Also update the Platform note**: `../../Platform/frontend/SKILL.md` section "API usage per service" (the row of this app) and, for a change to the shared code, the same change in every other app and its note.
+
+- Cards and page width (2026-11-16, rule F-28): the shell uses the full width and every screen is layered with `PrimaryCard` / `SecondaryCard` / `TertiaryCard` (`FormSection` and `DataTable` take a `level`); filter bars sit in a `PrimaryCard`. Shared files are identical to `parish`.

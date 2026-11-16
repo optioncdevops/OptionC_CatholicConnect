@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormTextField, FormTextarea } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -89,26 +89,28 @@ export default function LiturgyReadingFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Form id="formLiturgyReading" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
-        <FormRequiredNote id="txtRequiredNote" />
-        <FormGrid>
-          <FormTextField id="dtpLiturgyDate" control={control} name="liturgyDate" label="Date" type="date" required autoFocus placeholder="Select date" min={LITURGY_DATE_LIMITS.min} max={LITURGY_DATE_LIMITS.max} />
-          <FormTextField id="txtLiturgyTitle" control={control} name="liturgyTitle" label="Title" required placeholder="Enter title" maxLength={LITURGY_FIELD_LIMITS.title} />
-        </FormGrid>
-        <FormTextarea id="txtaFirstReading" control={control} name="firstReading" label="First Reading" required rows={TEXT_ROWS} placeholder="Enter first reading" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
-        <FormTextarea id="txtaPsalms" control={control} name="psalms" label="Psalms" rows={TEXT_ROWS} placeholder="Enter psalms" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
-        <FormTextarea id="txtaSecondReading" control={control} name="secondReading" label="Second Reading" rows={TEXT_ROWS} placeholder="Enter second reading" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
-        <FormTextarea id="txtaAlleluia" control={control} name="alleluia" label="Alleluia" required rows={TEXT_ROWS} placeholder="Enter alleluia" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
-        <FormTextarea id="txtaGospel" control={control} name="gospel" label="Gospel" required rows={TEXT_ROWS} placeholder="Enter gospel" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
-        <FormTextarea id="txtaDayOfSpecial" control={control} name="dayOfSpecial" label="Day Of Special" rows={TEXT_ROWS} placeholder="Enter day of special" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
-        <FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" rows={TEXT_ROWS} placeholder="Enter notes" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelReading" variant="outline" onClick={() => { void navigate(LITURGY_PATHS.list) }}>Cancel</Button>
-          <Show when={access.canWrite}>
-            <Button startIcon={<Icon as={Save} />} id="btnSaveReading" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-          </Show>
-        </FormActions>
-      </Form>
+      <PrimaryCard>
+        <Form id="formLiturgyReading" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
+          <FormRequiredNote id="txtRequiredNote" />
+          <FormGrid>
+            <FormTextField id="dtpLiturgyDate" control={control} name="liturgyDate" label="Date" type="date" required autoFocus placeholder="Select date" min={LITURGY_DATE_LIMITS.min} max={LITURGY_DATE_LIMITS.max} />
+            <FormTextField id="txtLiturgyTitle" control={control} name="liturgyTitle" label="Title" required placeholder="Enter title" maxLength={LITURGY_FIELD_LIMITS.title} />
+          </FormGrid>
+          <FormTextarea id="txtaFirstReading" control={control} name="firstReading" label="First Reading" required rows={TEXT_ROWS} placeholder="Enter first reading" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
+          <FormTextarea id="txtaPsalms" control={control} name="psalms" label="Psalms" rows={TEXT_ROWS} placeholder="Enter psalms" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
+          <FormTextarea id="txtaSecondReading" control={control} name="secondReading" label="Second Reading" rows={TEXT_ROWS} placeholder="Enter second reading" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
+          <FormTextarea id="txtaAlleluia" control={control} name="alleluia" label="Alleluia" required rows={TEXT_ROWS} placeholder="Enter alleluia" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
+          <FormTextarea id="txtaGospel" control={control} name="gospel" label="Gospel" required rows={TEXT_ROWS} placeholder="Enter gospel" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
+          <FormTextarea id="txtaDayOfSpecial" control={control} name="dayOfSpecial" label="Day Of Special" rows={TEXT_ROWS} placeholder="Enter day of special" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
+          <FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" rows={TEXT_ROWS} placeholder="Enter notes" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
+          <FormActions>
+            <Button startIcon={<Icon as={X} />} id="btnCancelReading" variant="outline" onClick={() => { void navigate(LITURGY_PATHS.list) }}>Cancel</Button>
+            <Show when={access.canWrite}>
+              <Button startIcon={<Icon as={Save} />} id="btnSaveReading" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+            </Show>
+          </FormActions>
+        </Form>
+      </PrimaryCard>
     </Stack>
   )
   //#endregion

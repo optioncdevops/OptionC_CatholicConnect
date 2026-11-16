@@ -1,0 +1,49 @@
+import type { PageQuery } from '@app/api/unwrapEnvelope'
+
+/** A pastor, associate pastor or assistant pastor as the transfer list receives him (`PastorTransferSummaryResult`): `yearsInPost` is the API's text for the time in the current post. */
+export interface TransferPastor {
+  id: number
+  firstName: string
+  lastName: string | null
+  parishId: number | null
+  parishName: string | null
+  roleId: number
+  roleName: string
+  dateFrom: string | null
+  yearsInPost: string
+}
+
+/** A parish a person may be transferred to (`PastorTransferParishResult`). */
+export interface TransferParish {
+  id: number
+  name: string
+  city: string | null
+}
+
+/** One move of a transfer (`PastorTransferMoveDTO`): the person, the parish he goes to and the role he holds there (6 Pastor, 11 Associate Pastor, 12 Assistant Pastor). */
+export interface PastorTransferMove {
+  userId: number
+  targetParishId: number
+  targetRoleId: number
+}
+
+/** What the transfer sends (`PastorTransferDTO`). */
+export interface PastorTransferInput {
+  moves: PastorTransferMove[]
+}
+
+/** The list query of the transfer grid (`PastorTransferQueryDTO`): the paging values plus the optional parish filter. */
+export interface PastorTransferQuery extends PageQuery {
+  parishId?: number
+}
+
+/**
+ * What the person chose on one row: the parish and the role as the text of the selects, and where the person is now, so a choice that
+ * changes nothing can be left out of the transfer.
+ */
+export interface TransferChoice {
+  parishId: string
+  roleId: string
+  currentParishId: string
+  currentRoleId: string
+}

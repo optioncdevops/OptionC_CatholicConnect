@@ -2,7 +2,7 @@ import { ArrowLeft, ClipboardList, Images, Mail, Megaphone, Mic, Pencil, Percent
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { EventImageTile, OrganizerLogoTile } from '../components/EventImageTile'
@@ -54,7 +54,7 @@ export default function EventViewPage() {
           </>
         }
       />
-      <Card title="Basic">
+      <PrimaryCard title="Basic">
         <Grid cols={3}>
           <Fact id="txtViewEventName" label="Event Name" value={event.name} />
           <Fact id="txtViewMode" label="Mode Of Event" value={modeLabelOf(event.modeOfEvent)} />
@@ -62,15 +62,15 @@ export default function EventViewPage() {
           <Fact id="txtViewDescription" label="Description" value={event.description} multiline />
           <Fact id="txtViewTags" label="Tags" value={event.tags} />
         </Grid>
-      </Card>
-      <Card title="Schedule">
+      </PrimaryCard>
+      <PrimaryCard title="Schedule">
         <Grid cols={3}>
           <Fact id="txtViewStarts" label="Starts" value={formatDateTime(toLocalDateTime(event.startDate, event.startTime))} />
           <Fact id="txtViewEnds" label="Ends" value={formatDateTime(toLocalDateTime(event.endDate, event.endTime))} />
           <Fact id="txtViewTimeZone" label="Time Zone" value={event.timeZoneId} />
         </Grid>
-      </Card>
-      <Card title="Where And Who">
+      </PrimaryCard>
+      <PrimaryCard title="Where And Who">
         <Grid cols={3}>
           <Fact id="txtViewLocation" label="Location" value={event.locationName} />
           <Fact id="txtViewCategory" label="Category" value={event.categoryName} />
@@ -79,8 +79,8 @@ export default function EventViewPage() {
           <Fact id="txtViewStatus" label="Status" value={event.statusName} />
           <Fact id="txtViewPhase" label="Timing" value={event.phase} />
         </Grid>
-      </Card>
-      <Card title="Fund Raising, Volunteers And Sharing">
+      </PrimaryCard>
+      <PrimaryCard title="Fund Raising, Volunteers And Sharing">
         <Grid cols={3}>
           <Fact id="txtViewFundRaising" label="Is A Fund Raising Event?" value={toYesNo(event.isFundRaising)} />
           <Fact id="txtViewTargetAmount" label="Target Amount" value={targetAmountText(event)} />
@@ -88,14 +88,14 @@ export default function EventViewPage() {
           <Fact id="txtViewMaxVolunteers" label="Max Volunteers" value={event.isVolunteerRequired ? String(event.maxVolunteers) : ''} />
           <Fact id="txtViewGlobalShare" label="Shared Globally" value={toYesNo(event.isGlobalShare)} />
         </Grid>
-      </Card>
-      <Card title="Greetings">
+      </PrimaryCard>
+      <PrimaryCard title="Greetings">
         <Grid cols={2}>
           <Fact id="txtViewGreeting1" label="Greeting 1" value={event.greeting1} multiline />
           <Fact id="txtViewGreeting2" label="Greeting 2" value={event.greeting2} multiline />
         </Grid>
-      </Card>
-      <Card title="Cover Images">
+      </PrimaryCard>
+      <PrimaryCard title="Cover Images">
         <Show when={event.images.length === 0}>
           <Text id="txtViewNoImages" tone="muted">No Cover Images Yet.</Text>
         </Show>
@@ -104,12 +104,12 @@ export default function EventViewPage() {
             {event.images.map((image) => <EventImageTile key={image.id} eventId={event.id} image={image} />)}
           </Grid>
         </Show>
-      </Card>
-      <Card title="Organizer Logo">
+      </PrimaryCard>
+      <PrimaryCard title="Organizer Logo">
         <OrganizerLogoTile eventId={event.id} fileName={event.organizerLogoFileName} />
-      </Card>
+      </PrimaryCard>
       <Show when={speakers.canRead || sponsors.canRead || gallery.canRead}>
-        <Card title="Content">
+        <PrimaryCard title="Content">
           <Row wrap>
             <Show when={speakers.canRead}>
               <Button id="btnEventSpeakers" variant="outline" startIcon={<Icon as={Mic} />} onClick={() => { void navigate(`/speakers?eventId=${String(event.id)}`) }}>Speakers</Button>
@@ -121,10 +121,10 @@ export default function EventViewPage() {
               <Button id="btnEventPhotoGallery" variant="outline" startIcon={<Icon as={Images} />} onClick={() => { void navigate(`/photo-gallery?eventId=${String(event.id)}`) }}>Photo Gallery</Button>
             </Show>
           </Row>
-        </Card>
+        </PrimaryCard>
       </Show>
       <Show when={registration.canRead || tickets.canRead || discounts.canRead || access.canRead}>
-        <Card title="Registration And Promotions">
+        <PrimaryCard title="Registration And Promotions">
           <Row wrap>
             <Show when={registration.canRead}>
               <Button id="btnEventRegistrationForm" variant="outline" startIcon={<Icon as={ClipboardList} />} onClick={() => { void navigate(`/registration-form?eventId=${String(event.id)}`) }}>Registration Form</Button>
@@ -143,7 +143,7 @@ export default function EventViewPage() {
               <Button id="btnEventSendInvitations" variant="outline" startIcon={<Icon as={Mail} />} onClick={() => { void navigate(`/send-invitations?eventId=${String(event.id)}`) }}>Send Invitations</Button>
             </Show>
           </Row>
-        </Card>
+        </PrimaryCard>
       </Show>
       {access.canWrite && options.data && <EventStatusCard eventId={event.id} currentStatusId={event.statusId} statuses={options.data.statuses} pageTitle={PAGE_TITLE} />}
     </Stack>

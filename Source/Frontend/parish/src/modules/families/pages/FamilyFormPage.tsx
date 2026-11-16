@@ -221,7 +221,7 @@ export default function FamilyFormPage() {
         <FormSection id="sectionMembers" title="Members">
           <Stack gap={4}>
             <Show when={!isEdit}>
-              <DataTable
+              <DataTable level="secondary"
                 id="tblDraftMembers"
                 columns={draftColumns}
                 data={drafts}
@@ -234,7 +234,7 @@ export default function FamilyFormPage() {
               />
             </Show>
             <Show when={isEdit}>
-              <DataTable
+              <DataTable level="secondary"
                 id="tblFamilyMembers"
                 columns={memberColumns}
                 data={existing.data?.members ?? []}

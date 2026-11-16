@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
-import { parishService } from '@app/services/parishService'
-import type { ParishInput, ParishQuery } from '@app/types/parish'
+import { parishService } from '../services/parishService'
+import type { ParishImportCommitResult, ParishImportResult, ParishInput, ParishQuery } from '../types/Parish.types'
 
 /** Query keys of the parish module: one place, so a mutation invalidates exactly what it changed. */
 export const parishKeys = {
@@ -11,24 +11,24 @@ export const parishKeys = {
   options: ['parishes', 'options'] as const,
 }
 
-export const useParishList = (query: ParishQuery, enabled = true) =>
-  useQuery({ queryKey: parishKeys.list(query), queryFn: () => parishService.list(query), select: (result) => result.data, placeholderData: keepPreviousData, enabled })
+/** The query key prefixes of the modules that show parishes: a save also refreshes the mission parishes (their list and form show the parish name) and the parish grid of the vicariate form. */
+const DEPENDENT_KEY_ROOTS = [['missionParishes'], ['vicariates', 'parishes']] as const
+
+export const useParishList = (query: ParishQuery) =>
+  useQuery({ queryKey: parishKeys.list(query), queryFn: () => parishService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
 
 export const useParish = (id: number | undefined) =>
   useQuery({ queryKey: parishKeys.detail(id ?? 0), queryFn: () => parishService.get(id ?? 0), select: (result) => result.data, enabled: Boolean(id) })
 
 export const useParishOptions = () => useQuery({ queryKey: parishKeys.options, queryFn: () => parishService.options(), select: (result) => result.data })
 
-/**
- * An add or update answers with the `ApiResult` (and, for an add, the new id) for the page's toast. A save also refreshes the mission
- * parishes, whose list and form show the parish name. The parish grid of the vicariate page uses the parish list keys, so it refreshes too.
- */
+/** An add or update answers with the `ApiResult` (and, for an add, the new id) for the page's toast. */
 export function useSaveParish(id?: number) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: ParishInput): Promise<ApiResult<number | null>> => (id ? parishService.update(id, input) : parishService.create(input)),
     onSuccess: async () => {
-      await Promise.all([client.invalidateQueries({ queryKey: parishKeys.all }), client.invalidateQueries({ queryKey: ['missionParishes'] })])
+      await Promise.all([client.invalidateQueries({ queryKey: parishKeys.all }), ...DEPENDENT_KEY_ROOTS.map((root) => client.invalidateQueries({ queryKey: [...root] }))])
     },
   })
 }
@@ -37,6 +37,27 @@ export function useDeleteParish() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => parishService.remove(id),
-    onSuccess: () => client.invalidateQueries({ queryKey: parishKeys.all }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: parishKeys.all }), ...DEPENDENT_KEY_ROOTS.map((root) => client.invalidateQueries({ queryKey: [...root] }))])
+    },
+  })
+}
+
+/** Downloads the import template; the page saves the returned file. */
+export const useDownloadParishTemplate = () =>
+  useMutation({ mutationFn: (): Promise<Blob> => parishService.importTemplate() })
+
+/** Checks the workbook on the server without saving anything. */
+export const useValidateParishImport = () =>
+  useMutation({ mutationFn: (file: File): Promise<ApiResult<ParishImportResult>> => parishService.importValidate(file) })
+
+/** Saves the workbook (all rows or none); the parish lists and the modules that show parishes refetch. */
+export function useCommitParishImport() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (file: File): Promise<ApiResult<ParishImportCommitResult>> => parishService.importCommit(file),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: parishKeys.all }), ...DEPENDENT_KEY_ROOTS.map((root) => client.invalidateQueries({ queryKey: [...root] }))])
+    },
   })
 }

@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Card, ConfirmDialog, Icon, PageSpinner, RichTextView } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, ConfirmDialog, Icon, PageSpinner, RichTextView } from '@app/components/ui'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteComment, usePost, useReact } from '../hooks/usePosts'
 import type { PostComment, PostKind } from '../types/Post.types'
@@ -87,7 +87,7 @@ function PostView({ kind, id }: { kind: PostKind; id: number }) {
       <Show when={data.hasImage}>
         <PostImage kind={kind} postId={data.id} name={data.imageOriginalName ?? data.title} />
       </Show>
-      <Card title={config.single}>
+      <PrimaryCard title={config.single}>
         <Stack gap={3}>
           <RichTextView id="txtPostContent" value={data.content} />
           <Show when={data.tags.length > 0}>
@@ -101,9 +101,9 @@ function PostView({ kind, id }: { kind: PostKind; id: number }) {
             <Button id="btnDislikePost" variant={data.myReaction === 0 ? 'primary' : 'outline'} startIcon={<Icon as={ThumbsDown} />} loading={react.isPending} onClick={() => { choose(false) }}>{`Dislike (${String(data.dislikeCount)})`}</Button>
           </Row>
         </Stack>
-      </Card>
-      <Card title="Comments">
-        <DataTable
+      </PrimaryCard>
+      <PrimaryCard title="Comments">
+        <DataTable level="secondary"
           id="tblPostComments"
           columns={columns}
           data={data.comments}
@@ -114,7 +114,7 @@ function PostView({ kind, id }: { kind: PostKind; id: number }) {
           emptyDescription="Be the first to comment."
           toolbarActions={<Button id="btnAddComment" startIcon={<Icon as={MessageSquarePlus} />} onClick={() => { setEditing(undefined); setDialogOpen(true) }}>Add Comment</Button>}
         />
-      </Card>
+      </PrimaryCard>
       <Show when={dialogOpen}>
         <CommentDialog kind={kind} postId={data.id} comment={editing} pageTitle={pageTitle} onClose={() => { setDialogOpen(false); setEditing(undefined) }} />
       </Show>

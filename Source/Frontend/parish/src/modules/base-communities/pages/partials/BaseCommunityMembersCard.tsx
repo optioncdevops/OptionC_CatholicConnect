@@ -39,7 +39,7 @@ export function BaseCommunityMembersCard({ baseCommunityId, pageTitle }: BaseCom
       <Show when={members.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(members.error)}</Alert>
       </Show>
-      <DataTable
+      <DataTable level="secondary"
         id="tblBaseCommunityMembers"
         columns={columns}
         data={members.data?.items ?? []}

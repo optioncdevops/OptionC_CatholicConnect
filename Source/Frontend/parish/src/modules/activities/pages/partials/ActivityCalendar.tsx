@@ -4,7 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { MonthCalendar, type CalendarEvent } from '@app/components/calendar'
 import { Select } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Alert } from '@app/components/ui'
+import { Alert, PrimaryCard } from '@app/components/ui'
 import { useActivityCalendar } from '../../hooks/useActivities'
 import type { ActivityKind } from '../../types/Activity.types'
 import { ACTIVITY_KIND_OPTIONS, activityKindOf, calendarRange, currentMonth, toCalendarEvents } from '../../utils/activityUtils'
@@ -49,15 +49,17 @@ export function ActivityCalendar({ pageTitle }: ActivityCalendarProps) {
   //#region Render
   return (
     <Stack gap={4}>
-      <Select
-        id="filterActivityKind"
-        label="Category"
-        placeholder="All"
-        value={kindFilter}
-        onChange={setKindFilter}
-        options={ACTIVITY_KIND_OPTIONS}
-        hint="Clear the category to show every activity of the month."
-      />
+      <PrimaryCard>
+        <Select
+          id="filterActivityKind"
+          label="Category"
+          placeholder="All"
+          value={kindFilter}
+          onChange={setKindFilter}
+          options={ACTIVITY_KIND_OPTIONS}
+          hint="Clear the category to show every activity of the month."
+        />
+      </PrimaryCard>
       <Show when={calendar.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(calendar.error)}</Alert>
       </Show>

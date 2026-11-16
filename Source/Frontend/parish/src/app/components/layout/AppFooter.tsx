@@ -5,7 +5,7 @@ import { toPascalCase } from '@app/utilities/valueConvert'
 /** Footer of every page: the copyright, and the support links (Privacy, Terms, Accessibility, Help) of `appConfig.supportLinks` when there are any. */
 export function AppFooter({ className }: { className?: string }) {
   return (
-    <footer className={cn('flex flex-col items-center gap-2 px-4 py-4 text-sm text-fg-muted sm:flex-row sm:justify-between sm:px-6', className)}>
+    <footer className={cn('flex flex-col items-center gap-2 px-4 py-4 text-sm text-fg-muted sm:flex-row sm:justify-between sm:px-6 lg:px-8', className)}>
       <p>&copy; {new Date().getFullYear()} {appConfig.appName}. All rights reserved.</p>
       {appConfig.supportLinks.length > 0 && (
         <nav aria-label="Support" className="flex flex-wrap justify-center gap-x-6 gap-y-1">

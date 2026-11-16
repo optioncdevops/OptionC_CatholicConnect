@@ -27,7 +27,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Authentication
         {
             var input = new ConsumeLoginTransferDTO { TransferId = Guid.NewGuid() };
 
-            var result = await new AuthenticationController(_service).ConsumeLoginTransfer(input);
+            var result = await new AuthenticationController(_service, new FakePasswordResetService()).ConsumeLoginTransfer(input);
 
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IAuthenticationService.ConsumeLoginTransferAsync)], _service.Calls);
@@ -41,7 +41,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Authentication
         {
             _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = ErrorMessages.UnAuthorized };
 
-            var result = await new AuthenticationController(_service).ConsumeLoginTransfer(new ConsumeLoginTransferDTO { TransferId = Guid.NewGuid() });
+            var result = await new AuthenticationController(_service, new FakePasswordResetService()).ConsumeLoginTransfer(new ConsumeLoginTransferDTO { TransferId = Guid.NewGuid() });
 
             Assert.Equal(http, ActionResults.StatusOf(result));
         }

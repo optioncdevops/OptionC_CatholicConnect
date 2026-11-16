@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { Heading, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Card, Icon, PageSpinner, ProgressBar } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon, PageSpinner, ProgressBar } from '@app/components/ui'
 import { useEvaluationReport } from '../hooks/useEvaluations'
 import type { EvaluationRespondent } from '../types/Evaluation.types'
 import { isChoiceQuestion, optionCountLabel, submittedText, toEvaluationState } from '../utils/evaluationUtils'
@@ -49,7 +49,7 @@ export default function EvaluationResultsPage() {
       <Heading id="txtEvaluationResultsTitle" level={3}>{result.title}</Heading>
       <Text id="txtEvaluationResponseCount" tone="muted">{`${String(result.responseCount)} Evaluations`}</Text>
       {result.questions.map((question) => (
-        <Card key={question.id} title={question.text} description={`${String(question.answerCount)} Of ${String(result.responseCount)} Evaluations Answered This Question`}>
+        <PrimaryCard key={question.id} title={question.text} description={`${String(question.answerCount)} Of ${String(result.responseCount)} Evaluations Answered This Question`}>
           <Show when={isChoiceQuestion(question.questionType)} fallback={<Text tone="muted">Written answers are listed in Survey Results of the evaluation form.</Text>}>
             <Stack gap={3}>
               {question.options.map((option) => (
@@ -57,9 +57,9 @@ export default function EvaluationResultsPage() {
               ))}
             </Stack>
           </Show>
-        </Card>
+        </PrimaryCard>
       ))}
-      <Card title="Staff Who Evaluated">
+      <PrimaryCard title="Staff Who Evaluated">
         <DataTable
           id="tblEvaluationRespondents"
           columns={columns}
@@ -69,7 +69,7 @@ export default function EvaluationResultsPage() {
           columnMenu={false}
           emptyTitle="No Evaluations Yet"
         />
-      </Card>
+      </PrimaryCard>
     </Stack>
   )
   //#endregion

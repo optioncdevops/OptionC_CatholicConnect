@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, StatCard, Text, WelcomeBanner } from '@app/components/layout'
-import { Alert, Avatar, Button, Card, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { toImageDataUrl } from '@app/utilities/imageData'
 import { intToText } from '@app/utilities/valueConvert'
@@ -47,7 +47,7 @@ export default function DashboardPage() {
         title={PAGE_TITLE}
         actions={<Button id="btnMyProfile" variant="outline" startIcon={<Icon as={UserRound} />} onClick={openProfile}>My Profile</Button>}
       />
-      <Card title="Parish Details">
+      <PrimaryCard title="Parish Details">
         <Stack gap={4}>
           <Row gap={4}>
             <Avatar name={parish.parishName} src={toImageDataUrl(parish.logo, parish.logoContentType)} size="lg" />
@@ -65,7 +65,7 @@ export default function DashboardPage() {
             <Fact id="txtDashboardPastorPhone" label="Pastor Phone" value={parish.pastorMobile ?? undefined} />
           </Grid>
         </Stack>
-      </Card>
+      </PrimaryCard>
       <Show when={figures.length > 0}>
         <Grid cols={4}>
           {figures.map((figure) => (

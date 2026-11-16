@@ -35,7 +35,7 @@ export function FamilyRowsTable({ withErrors, showCode, rows, total, loading, st
 
   //#region Render
   return (
-    <DataTable
+    <DataTable level="secondary"
       id={withErrors ? 'tblFamilyImportFamilyErrors' : 'tblFamilyImportFamilies'}
       columns={columns}
       data={rows}

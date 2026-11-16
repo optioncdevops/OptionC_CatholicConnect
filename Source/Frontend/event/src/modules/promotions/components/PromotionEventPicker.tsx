@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Alert, Card } from '@app/components/ui'
+import { Alert, PrimaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -33,7 +33,7 @@ export function PromotionEventPicker({ id, pageTitle, description, onPick }: Pro
 
   //#region Render
   return (
-    <Card title="Choose An Event" description={description}>
+    <PrimaryCard title="Choose An Event" description={description}>
       <Show when={picks.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(picks.error)}</Alert>
       </Show>
@@ -48,7 +48,7 @@ export function PromotionEventPicker({ id, pageTitle, description, onPick }: Pro
         onSearch={setText}
         onChange={(value) => { const eventId = toPositiveInt(value); if (eventId !== undefined) onPick(eventId) }}
       />
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

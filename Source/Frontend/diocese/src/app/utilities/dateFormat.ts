@@ -88,3 +88,15 @@ export const isFutureIsoDate = (value: string, now: Date = new Date()): boolean 
   const today = todayIsoDate(now)
   return date !== '' && today !== '' && date > today
 }
+
+/** Matches the `HH:mm` of an API date-time (`2026-11-10T09:30:00`). */
+const ISO_TIME_PART = /T(\d{2}:\d{2})/
+
+/** Matches the `HH:mm` value of a native time input. */
+const INPUT_TIME = /^\d{2}:\d{2}$/
+
+/** The `HH:mm` part of an API date-time, taken from the text (never shifted by a time zone); `''` when there is none. */
+export const isoTimePart = (value: string | null | undefined): string => ISO_TIME_PART.exec(value?.trim() ?? '')?.[1] ?? ''
+
+/** A date (`yyyy-MM-dd`) and a time (`HH:mm`) of two native inputs as the API date-time `yyyy-MM-ddTHH:mm:00`; `''` when either is empty or not in that form. */
+export const joinDateTime = (date: string, time: string): string => (isoDatePart(date) !== '' && INPUT_TIME.test(time) ? `${date}T${time}:00` : '')

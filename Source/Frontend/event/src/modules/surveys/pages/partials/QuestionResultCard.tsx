@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Show, Stack, Text } from '@app/components/layout'
-import { Button, Card, Icon, ProgressBar } from '@app/components/ui'
+import { Button, PrimaryCard, Icon, ProgressBar } from '@app/components/ui'
 import { idToText } from '@app/utilities/valueConvert'
 import type { SurveyReportQuestion } from '../../types/Survey.types'
 import { isChoiceType, optionCountLabel } from '../../utils/surveyUtils'
@@ -33,7 +33,7 @@ export function QuestionResultCard({ pageTitle, surveyId, question, responseCoun
 
   //#region Render
   return (
-    <Card title={question.text} description={`${String(question.answerCount)} Of ${String(responseCount)} Responses Answered This Question`}>
+    <PrimaryCard title={question.text} description={`${String(question.answerCount)} Of ${String(responseCount)} Responses Answered This Question`}>
       <Show when={isChoice}>
         <Stack gap={3}>
           {question.options.map((option) => (
@@ -60,7 +60,7 @@ export function QuestionResultCard({ pageTitle, surveyId, question, responseCoun
           </Show>
         </Stack>
       </Show>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

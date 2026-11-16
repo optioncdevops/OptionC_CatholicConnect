@@ -2,7 +2,7 @@ import { ArrowLeft, UploadCloud } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { FileUpload, FormActions } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Card, Icon } from '@app/components/ui'
+import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { ATTENDEE_FILE_LIMITS, validateImportFile } from '../../validators/Attendee.validator'
 
 export interface ImportUploadStepProps {
@@ -32,7 +32,7 @@ export function ImportUploadStep({ pageTitle, file, onFileChange, canChange, imp
 
   //#region Render
   return (
-    <Card title="Upload" description={`An Excel file (.xlsx) of at most ${String(ATTENDEE_FILE_LIMITS.maxSizeMb)} MB and ${String(ATTENDEE_FILE_LIMITS.maxRows)} rows.`}>
+    <PrimaryCard title="Upload" description={`An Excel file (.xlsx) of at most ${String(ATTENDEE_FILE_LIMITS.maxSizeMb)} MB and ${String(ATTENDEE_FILE_LIMITS.maxRows)} rows.`}>
       <Stack gap={4}>
         <FileUpload
           id="fileAttendeesImport"
@@ -51,7 +51,7 @@ export function ImportUploadStep({ pageTitle, file, onFileChange, canChange, imp
           </Show>
         </FormActions>
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

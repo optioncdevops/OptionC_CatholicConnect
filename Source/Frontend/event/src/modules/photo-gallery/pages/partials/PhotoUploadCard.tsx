@@ -3,7 +3,7 @@ import { UploadCloud } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Card, Icon } from '@app/components/ui'
+import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useUploadPhotos } from '../../hooks/usePhotoGallery'
 import { PHOTO_GALLERY_FILE_LIMITS, toUploadBatches, validatePhotoBatch } from '../../validators/PhotoGallery.validator'
 
@@ -57,7 +57,7 @@ export function PhotoUploadCard({ eventId, stored, pageTitle, onUploaded }: Phot
 
   //#region Render
   return (
-    <Card title="Upload Photos" description={`Up to ${String(PHOTO_GALLERY_FILE_LIMITS.maxFilesPerUpload)} photos at once and ${String(PHOTO_GALLERY_FILE_LIMITS.maxPhotosPerEvent)} per event.`}>
+    <PrimaryCard title="Upload Photos" description={`Up to ${String(PHOTO_GALLERY_FILE_LIMITS.maxFilesPerUpload)} photos at once and ${String(PHOTO_GALLERY_FILE_LIMITS.maxPhotosPerEvent)} per event.`}>
       <Stack gap={4}>
         <FileUpload
           id="filePhotos"
@@ -73,7 +73,7 @@ export function PhotoUploadCard({ eventId, stored, pageTitle, onUploaded }: Phot
           <Button id="btnUploadPhotos" startIcon={<Icon as={UploadCloud} />} loading={uploading} onClick={() => { void uploadAll() }}>{`Upload ${String(files.length)} Photo${files.length === 1 ? '' : 's'}`}</Button>
         </Show>
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

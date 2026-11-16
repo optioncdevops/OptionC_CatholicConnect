@@ -6,7 +6,7 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, Card, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, PrimaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -104,23 +104,23 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
           </Row>
         }
       />
-      <Card title="Instructions">
+      <PrimaryCard title="Instructions">
         <Stack gap={2}>
           <Text tone="muted">Download the template, fill one row per entry, keep the header row as it is, and upload the file.</Text>
           <Text tone="muted">Columns marked * are required. Enter dates as YYYY-MM-DD. Fill a Member Id with the member code to link an entry to a member of the parish; leave it empty for a non-member. Fill {register.codeLabel} only when your parish types its ids (General Settings).</Text>
           <Text tone="muted">{register.instructions} At most {SACRAMENT_IMPORT_MAX_ROWS} rows per file.</Text>
           <Text tone="muted">Rows with an error are listed with the reason and are not imported; correct them in the file and upload it again.</Text>
         </Stack>
-      </Card>
+      </PrimaryCard>
       <Show when={access.canWrite}>
-        <Card title="Upload File" description={pending ? 'A new upload replaces the pending one.' : undefined}>
+        <PrimaryCard title="Upload File" description={pending ? 'A new upload replaces the pending one.' : undefined}>
           <Stack gap={4}>
             <FileUpload id="fileSacramentImport" label="Register File" value={files} onChange={setFiles} extensions={SACRAMENT_IMPORT_FILE_LIMITS.extensions} maxSizeMb={SACRAMENT_IMPORT_FILE_LIMITS.maxSizeMb} />
             <Row justify="end">
               <Button id="btnUploadFile" startIcon={<Icon as={Upload} />} disabled={files.length === 0} loading={upload.isPending} onClick={uploadFile}>Upload</Button>
             </Row>
           </Stack>
-        </Card>
+        </PrimaryCard>
       </Show>
       <Show when={summary.isLoading}>
         <PageSpinner />
@@ -130,7 +130,7 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
       </Show>
       <Show when={pending}>
         {pending && (
-          <Card
+          <PrimaryCard
             title="Pending Upload"
             actions={
               <Show when={access.canWrite}>
@@ -173,7 +173,7 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
                 onStateChange={setState}
               />
             </Stack>
-          </Card>
+          </PrimaryCard>
         )}
       </Show>
       <ConfirmDialog

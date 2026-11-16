@@ -14,7 +14,7 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 | App folder | `Source/Frontend/parish` (one of the six API apps: the shared app code plus this API's own modules; **the reference app for the shared code**, F-15) |
 | Package | `catholic-connect-parish-web` |
 | Dev server | `http://localhost:5184` (`npm run dev`, strict port) |
-| API | `Parish` through the gateway: `API_PREFIX.parish = 'parish'` in `src/app/config/apiRoutes.ts` (the only key this app has); `.env.development` has `VITE_DATA_SOURCE=api` and `VITE_API_BASE_URL=https://localhost:5080` (the gateway) |
+| API | `Parish` through the gateway: `API_PREFIX.parish = 'parish'` in `src/app/config/apiRoutes.ts` (the only key this app has); the env files set only `VITE_API_BASE_URL` (`VITE_DATA_SOURCE` is left out: the shared default is `api`): `.env.development` `https://localhost:5080` (the gateway), `.env.staging`, `.env.pilot` (`npm run dev:pilot`, `npm run build:pilot`) and `.env.live` with placeholder hosts |
 | Sign-in | `appConfig.authApi = 'parish'` (`src/app/config/app.config.ts`): the shared `authService` calls `Authentication/SignIn` and `SwitchRole` of the Parish API; `moduleTitle` is `Parish` |
 | Backend | `Source/Backend/src/Services/Parish` |
 
@@ -98,6 +98,8 @@ A parish account for the development database: an account with `dbo.UserDetails.
 - The profile photo is shown on the profile page only; the shared header avatar (`AppLayout`) still shows initials, because the avatar is shared code of the six apps (a photo there is a shared change for later).
 - The legacy banner upload refused images smaller than 100 x 50 pixels in the browser; the new page checks the type and size only (the API checks them again). A pixel-size rule, if wanted, belongs in the shared `FileUpload`.
 - The public registration link (legacy: a read-only box with a Copy button) is shown once the online registration of phase 6 exists; the switch is saved now.
+
+- Cards and page width (2026-11-16, rule F-28): the shell uses the full width and every screen is layered with `PrimaryCard` / `SecondaryCard` / `TertiaryCard` (`FormSection` and `DataTable` take a `level`); filter bars sit in a `PrimaryCard`. Shared files are identical to `parish`.
 
 ## 6. Keep this note current
 

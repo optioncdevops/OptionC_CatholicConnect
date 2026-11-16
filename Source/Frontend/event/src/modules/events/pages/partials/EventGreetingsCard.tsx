@@ -4,7 +4,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormTextarea } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Button, Card, Icon } from '@app/components/ui'
+import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUpdateGreetings } from '../../hooks/useEvents'
 import type { EventDetail, EventGreetingsFormValues } from '../../types/Event.types'
@@ -48,7 +48,7 @@ export function EventGreetingsCard({ event, locked, pageTitle }: EventGreetingsC
 
   //#region Render
   return (
-    <Card title="Greetings" description="Two short messages shown to the people who register for the event.">
+    <PrimaryCard title="Greetings" description="Two short messages shown to the people who register for the event.">
       <Form id="formEventGreetings" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }}>
         <FormTextarea control={control} id="txtaGreeting1" name="greeting1" label="Greeting 1" placeholder="Enter greeting 1" rows={2} maxLength={EVENT_FIELD_LIMITS.greeting} showCount disabled={locked} />
         <FormTextarea control={control} id="txtaGreeting2" name="greeting2" label="Greeting 2" placeholder="Enter greeting 2" rows={2} maxLength={EVENT_FIELD_LIMITS.greeting} showCount disabled={locked} />
@@ -58,7 +58,7 @@ export function EventGreetingsCard({ event, locked, pageTitle }: EventGreetingsC
           </FormActions>
         </Show>
       </Form>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

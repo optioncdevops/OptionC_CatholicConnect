@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components
 import { notify } from '@app/components/feedback'
 import { NativeSelect, SegmentedControl } from '@app/components/form'
 import { Heading, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Card, Icon } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useBadgePeople, useBadgeTemplates, usePreviewBadge, usePrintBadges } from '../hooks/useBadges'
@@ -127,7 +127,7 @@ export default function BadgeListPage() {
         <Show when={people.data}>
           <Heading id="txtBadgeEventName" level={3}>{people.data?.eventName}</Heading>
         </Show>
-        <Card title="Badge Options" description={`Choose a template, then select up to ${String(BADGE_SELECTION_LIMITS.maxPeople)} people to print.`}>
+        <PrimaryCard title="Badge Options" description={`Choose a template, then select up to ${String(BADGE_SELECTION_LIMITS.maxPeople)} people to print.`}>
           <Stack gap={4}>
             <NativeSelect
               id="ddlBadgeTemplate"
@@ -148,7 +148,7 @@ export default function BadgeListPage() {
               </Row>
             </Row>
           </Stack>
-        </Card>
+        </PrimaryCard>
         <DataTable
           id="tblBadgePeople"
           columns={columns}

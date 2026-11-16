@@ -3,7 +3,7 @@ import { Trash2, UploadCloud } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
-import { Button, Card, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { Button, PrimaryCard, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { EventImageTile } from '../../components/EventImageTile'
 import { useDeleteEventImage, useUploadEventImages } from '../../hooks/useEventFiles'
 import type { EventImage } from '../../types/Event.types'
@@ -61,7 +61,7 @@ export function EventImagesCard({ eventId, images, locked, pageTitle }: EventIma
 
   //#region Render
   return (
-    <Card title="Cover Images" description={`Up to ${String(EVENT_FILE_LIMITS.maxImages)} images; ${String(Math.max(room, 0))} more can be added. The first image is the cover.`}>
+    <PrimaryCard title="Cover Images" description={`Up to ${String(EVENT_FILE_LIMITS.maxImages)} images; ${String(Math.max(room, 0))} more can be added. The first image is the cover.`}>
       <Stack gap={4}>
         <Show when={images.length === 0}>
           <Text id="txtNoEventImages" tone="muted">No Cover Images Yet.</Text>
@@ -105,7 +105,7 @@ export function EventImagesCard({ eventId, images, locked, pageTitle }: EventIma
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

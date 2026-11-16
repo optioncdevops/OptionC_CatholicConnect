@@ -1,5 +1,5 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Card } from '@app/components/ui/Card'
+import { PrimaryCard } from '@app/components/ui/Card'
 
 /** Chart colours come from the theme tokens, so a chart follows light / dark and a brand change. */
 export const CHART_COLORS = ['var(--color-primary-600)', 'var(--color-gold-500)', 'var(--color-info-500)', 'var(--color-success-500)', 'var(--color-danger-500)', 'var(--color-primary-300)']
@@ -35,7 +35,7 @@ interface ChartCardProps {
 
 export function BarChartCard({ title, description, data, height = 260 }: ChartCardProps) {
   return (
-    <Card title={title} description={description}>
+    <PrimaryCard title={title} description={description}>
       <ChartSummary title={title} data={data} />
       <div role="group" aria-label={`${title} chart`} style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -50,13 +50,13 @@ export function BarChartCard({ title, description, data, height = 260 }: ChartCa
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </Card>
+    </PrimaryCard>
   )
 }
 
 export function AreaChartCard({ title, description, data, height = 260 }: ChartCardProps) {
   return (
-    <Card title={title} description={description}>
+    <PrimaryCard title={title} description={description}>
       <ChartSummary title={title} data={data} />
       <div role="group" aria-label={`${title} chart`} style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -90,14 +90,14 @@ export function AreaChartCard({ title, description, data, height = 260 }: ChartC
           </AreaChart>
         </ResponsiveContainer>
       </div>
-    </Card>
+    </PrimaryCard>
   )
 }
 
 export function DonutChartCard({ title, description, data, totalLabel, height = 220 }: ChartCardProps) {
   const total = data.reduce((sum, d) => sum + d.value, 0)
   return (
-    <Card title={title} description={description}>
+    <PrimaryCard title={title} description={description}>
       <div className="flex flex-col items-center gap-4 sm:flex-row">
         <ChartSummary title={title} data={data} />
         <div role="group" aria-label={`${title} chart`} className="relative w-full sm:w-1/2" style={{ height }}>
@@ -123,6 +123,6 @@ export function DonutChartCard({ title, description, data, totalLabel, height = 
           ))}
         </ul>
       </div>
-    </Card>
+    </PrimaryCard>
   )
 }

@@ -6,7 +6,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
 import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { useCountryOptions, useDeleteSupportData, useSupportDataList } from '../hooks/useSupportData'
@@ -117,17 +117,19 @@ export default function DataAcquisitionListPage() {
       />
       <Tabs id="tabsDataAcquisition" items={TABS} value={String(nodeId)} onChange={selectNode} />
       <Show when={isState}>
-        <Grid cols={3}>
-          <Select
-            id="filterCountry"
-            label="Filter By Country"
-            placeholder="All countries"
-            value={countryFilter}
-            loading={countries.isLoading}
-            options={(countries.data ?? []).map((country) => ({ value: String(country.id), label: country.name }))}
-            onChange={selectCountryFilter}
-          />
-        </Grid>
+        <PrimaryCard>
+          <Grid cols={3}>
+            <Select
+              id="filterCountry"
+              label="Filter By Country"
+              placeholder="All countries"
+              value={countryFilter}
+              loading={countries.isLoading}
+              options={(countries.data ?? []).map((country) => ({ value: String(country.id), label: country.name }))}
+              onChange={selectCountryFilter}
+            />
+          </Grid>
+        </PrimaryCard>
       </Show>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

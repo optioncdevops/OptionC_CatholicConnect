@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Alert, Card } from '@app/components/ui'
+import { Alert, PrimaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -29,7 +29,7 @@ export function BadgeEventPicker({ pageTitle, onPick }: BadgeEventPickerProps) {
 
   //#region Render
   return (
-    <Card title="Choose An Event" description="Choose the event whose badges you want to work with.">
+    <PrimaryCard title="Choose An Event" description="Choose the event whose badges you want to work with.">
       <Show when={picks.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(picks.error)}</Alert>
       </Show>
@@ -44,7 +44,7 @@ export function BadgeEventPicker({ pageTitle, onPick }: BadgeEventPickerProps) {
         onSearch={setText}
         onChange={(value) => { const id = toPositiveInt(value); if (id !== undefined) onPick(id) }}
       />
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

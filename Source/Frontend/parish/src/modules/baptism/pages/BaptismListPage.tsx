@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { DateRangeField, type DateRange } from '@app/components/form'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useBaptisms, useDeleteBaptism } from '../hooks/useBaptisms'
@@ -91,7 +91,9 @@ export default function BaptismListPage() {
           </Show>
         }
       />
-      <DateRangeField id="filterBaptismDate" label="Date Of Baptism" value={range} onChange={changeRange} />
+      <PrimaryCard>
+        <DateRangeField id="filterBaptismDate" label="Date Of Baptism" value={range} onChange={changeRange} />
+      </PrimaryCard>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

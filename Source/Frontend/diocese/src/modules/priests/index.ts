@@ -1,0 +1,5 @@
+export { priestRoutes } from './routes'
+export * from './types/Priest.types'
+export * from './services/priestService'
+export * from './utils/priestUtils'
+export * from './validators/Priest.validator'

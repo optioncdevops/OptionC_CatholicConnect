@@ -186,9 +186,9 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
     : []
 
   return (
-    <div className={cn('flex min-h-dvh flex-col', !topNav && 'lg:pl-64')}>
+    <div className={cn('flex min-h-dvh flex-col print:pl-0', !topNav && 'lg:pl-64')}>
       {!topNav && (
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-gradient-to-b from-surface via-surface to-primary-50 lg:flex dark:to-surface">
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 print:hidden flex-col border-r border-line bg-gradient-to-b from-surface via-surface to-primary-50 lg:flex dark:to-surface">
           <div className="flex h-16 shrink-0 items-center px-5"><Brand place="Side" /></div>
           <SideNav place="Side" />
         </aside>
@@ -207,8 +207,8 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         </div>
       )}
 
-      <div className="sticky top-0 z-20">
-        <header className="flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6">
+      <div className="sticky top-0 z-20 print:hidden">
+        <header className="flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6 lg:px-8">
           <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
           <div className="hidden min-w-0 max-w-72 items-center gap-2 rounded-xl border border-line bg-surface px-3 py-1 text-sm font-semibold text-fg shadow-card sm:flex">
@@ -249,7 +249,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         {topNav && <TopNav />}
       </div>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6">
+      <main className="w-full min-w-0 flex-1 space-y-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
         {/* The shared loader shows while the next page chunk loads and while a page suspends. */}
         {navigation.state === 'loading' ? <PageSpinner /> : (
           <Suspense fallback={<PageSpinner />}>
@@ -257,7 +257,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           </Suspense>
         )}
       </main>
-      <AppFooter className="border-t border-line" />
+      <AppFooter className="border-t border-line print:hidden" />
     </div>
   )
 }
