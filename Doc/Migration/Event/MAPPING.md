@@ -27,7 +27,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-A.21 | Add discount (`add-discount`, static mock). | - | Dropped | Dropped | Static mock, covered by E-A.20 |
 | E-A.22 | Marketing: share link, Facebook, Twitter (`marketing`). | 4 | Build | Migrated | `Invitation/GetShareLinks` (links from `EventPortal:PublicBaseUrl`, P4-19); `event` app `/marketing` (`modules/promotions`, linked from the event page) |
 | E-A.23 | Send invitations (`send-invitation`, mail + history). | 4 | Build | Migrated | `Invitation/SendInvitation`, `GetInvitations` (mail off, P4-18); `event` app `/send-invitations` (`modules/promotions`, linked from the event page) |
-| E-A.24 | Public sharing landing (`sharing`, invitation link target). | 4 | Build | Migrated | `event-portal` `/sharing?eventId=` (the landing, the same page as `/registration`); the invitation and share links point to it (P5-15) |
+| E-A.24 | Public sharing landing (`sharing`, invitation link target). | 4 | Build | Migrated | `event-acutis` `/sharing?eventId=` (the landing, the same page as `/registration`); the invitation and share links point to it (P5-15) |
 | E-A.25 | Print badges attendee selection with role filter (`view-event-badges`). | 6 | Build | Analyzed |  |
 | E-A.26 | Badge template collections (`view-event-badge-templates`, use/delete). | 6 | Build | Analyzed |  |
 | E-A.27 | Add custom badge: background image + CKEditor text + preview (`add-custom-badge`). | 6 | Build | Analyzed |  |
@@ -39,16 +39,16 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-A.33 | Add / view attendee detail form (`add-attendees`, save unwired). | 6 | Build | Analyzed |  |
 | E-A.34 | Import attendees: template, upload parse, editable review, import (`import-attendees`, `/EMS/Attendees/UploadFiles`). | 6 | Build | Analyzed |  |
 | E-A.35 | Export blank attendee Excel template (`export-attendees`). | 6 | Build | Analyzed |  |
-| E-A.36 | Public registration landing: banner, speakers, sponsors, gallery, ticket picker with live discounts (`registration`). | 5 | Build | Migrated | `event-portal` `/registration?eventId=` on `PublicEvent/{GetEvent, GetTickets, GetPricePreview, GetEventFile}` (P5-6, P5-15) |
-| E-A.37 | Registration summary with participant questions per ticket (`registration-summary`). | 5 | Build | Migrated | `event-portal` `/checkout`: one attendee block per ticket with the form's questions (P5-10) |
-| E-A.38 | Registration confirmation, payment modal, payment-return handler (`registration-confirmation`). | 5 | Build | Migrated | `event-portal` `/booking-confirmation`; Pay Now calls `ParticipantBooking/StartPayment`, which answers 409 until a provider exists (P5-14, EV6) |
-| E-A.39 | Participant sign-in (`participant-login`). | 5 | Build | Migrated | `event-portal` `/sign-in` on `ParticipantAccount/SignIn` (Participant JWT scheme, P5-1, P5-4) |
-| E-A.40 | Participant sign-up with e-mail OTP (`user-registration`). | 5 | Build | Migrated | `event-portal` `/sign-up`, `/verify-email` on `ParticipantAccount/{SignUp, SendVerificationCode, VerifyEmail}` (code on the server, not required while mail is off, P5-3) |
-| E-A.41 | Find more events (`find-more-events`). | 5 | Build | Migrated | `event-portal` `/` (`FindEventsPage`) on `PublicEvent/GetEvents` |
-| E-A.42 | View my events and registrations, Zoom join (`View-My-Events`). | 5 | Build | Migrated | `event-portal` `/my-events` on `ParticipantBooking/{GetMyBookings, GetMyBookingById}`; the Zoom join link comes with phase 7 (EV7) |
-| E-A.43 | Edit my registration details (`edit-my-details`). | 5 | Build | Migrated | `event-portal` `/edit-my-details` on `ParticipantBooking/UpdateAttendees` (P5-12) |
-| E-A.44 | Participant change password (`participant-change-password`). | 5 | Build | Migrated | `event-portal` `/change-password` on `ParticipantAccount/ChangePassword` (current password required, P5-5) |
-| E-A.45 | Participant notifications (`view-notifications`). | 5 | Build | Migrated | `event-portal` `/notifications` and the header bell on `ParticipantNotification/*` (P5-13) |
+| E-A.36 | Public registration landing: banner, speakers, sponsors, gallery, ticket picker with live discounts (`registration`). | 5 | Build | Migrated | `event-acutis` `/registration?eventId=` on `PublicEvent/{GetEvent, GetTickets, GetPricePreview, GetEventFile}` (P5-6, P5-15) |
+| E-A.37 | Registration summary with participant questions per ticket (`registration-summary`). | 5 | Build | Migrated | `event-acutis` `/checkout`: one attendee block per ticket with the form's questions (P5-10) |
+| E-A.38 | Registration confirmation, payment modal, payment-return handler (`registration-confirmation`). | 5 | Build | Migrated | `event-acutis` `/booking-confirmation`; Pay Now calls `ParticipantBooking/StartPayment`, which answers 409 until a provider exists (P5-14, EV6) |
+| E-A.39 | Participant sign-in (`participant-login`). | 5 | Build | Migrated | `event-acutis` `/sign-in` on `ParticipantAccount/SignIn` (Participant JWT scheme, P5-1, P5-4) |
+| E-A.40 | Participant sign-up with e-mail OTP (`user-registration`). | 5 | Build | Migrated | `event-acutis` `/sign-up`, `/verify-email` on `ParticipantAccount/{SignUp, SendVerificationCode, VerifyEmail}` (code on the server, not required while mail is off, P5-3) |
+| E-A.41 | Find more events (`find-more-events`). | 5 | Build | Migrated | `event-acutis` `/` (`FindEventsPage`) on `PublicEvent/GetEvents` |
+| E-A.42 | View my events and registrations, Zoom join (`View-My-Events`). | 5 | Build | Migrated | `event-acutis` `/my-events` on `ParticipantBooking/{GetMyBookings, GetMyBookingById}`; the Zoom join link comes with phase 7 (EV7) |
+| E-A.43 | Edit my registration details (`edit-my-details`). | 5 | Build | Migrated | `event-acutis` `/edit-my-details` on `ParticipantBooking/UpdateAttendees` (P5-12) |
+| E-A.44 | Participant change password (`participant-change-password`). | 5 | Build | Migrated | `event-acutis` `/change-password` on `ParticipantAccount/ChangePassword` (current password required, P5-5) |
+| E-A.45 | Participant notifications (`view-notifications`). | 5 | Build | Migrated | `event-acutis` `/notifications` and the header bell on `ParticipantNotification/*` (P5-13) |
 | E-A.46 | EMSSetSessionStorage helper (anonymous session writer). | - | Dropped | Dropped | Session helpers: replaced by token (anti-forgery) |
 | E-A.47 | CheckParticipantUserIDSession helper. | - | Dropped | Dropped | Session helpers: replaced by token (anti-forgery) |
 | E-A.48 | Mock grid actions GetRegistration/GetOrders/GetTicketing/GetDiscount/GetManageAttendees/GetAttendeesList (dead). | - | Dropped | Dropped | Dead mock grid actions |

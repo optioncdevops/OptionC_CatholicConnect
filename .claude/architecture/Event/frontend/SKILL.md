@@ -11,7 +11,7 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 
 | Item | Value |
 |---|---|
-| App folder | `Source/Frontend/event` (one of the six API apps: the shared app code plus this API's own module; the staff side of the Event API. The public participant side is the seventh app `event-portal`, section 2.1) |
+| App folder | `Source/Frontend/event` (one of the six API apps: the shared app code plus this API's own module; the staff side of the Event API. The public participant side is the app `event-acutis`, section 2.1) |
 | Package | `catholic-connect-event-web` |
 | Dev server | `http://localhost:5185` (`npm run dev`, strict port) |
 | API | `Event` through the gateway: `API_PREFIX.event = 'event'` in `src/app/config/apiRoutes.ts` (the only key this app has), `apiPath('event', '{Controller}', '{Action}')` -> `/event/api/v1/{Controller}/{Action}` |
@@ -51,14 +51,14 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 
 The sign-in, Support Data (phase 1), the three phase 2 modules, the three phase 3 modules, the four phase 4 modules, the phase 5 `orders` module and the four phase 7 modules (`budgets`, `checklist`, `contacts`, `live-streaming`) call the Event API. `npm run check` on 2026-11-16 after the phase 7 modules: typecheck, ESLint (0 warnings), Vitest (18 files, 70 tests), build all pass; the phase 7 pages have not been run against the API yet.
 
-## 2.1 The participant portal app `event-portal` (phase 5)
+## 2.1 The participant portal app `event-acutis` (phase 5)
 
-The public side of the Event API is a **seventh app**, `Source/Frontend/event-portal` (owner answer of 2026-11-14), so the staff app and the shared code of the six apps are not changed by it.
+The public side of the Event API is the app `Source/Frontend/event-acutis` (built in phase 5 as `event-portal`, a seventh app, owner answer of 2026-11-14; on 2026-11-16 the owner had it moved into the `event-acutis` folder and `event-portal` removed). It calls the Event API, not the EventAcutis API, so the staff app and the shared code of the apps are not changed by it.
 
 | Item | Value |
 |---|---|
-| App folder / package | `Source/Frontend/event-portal`, `catholic-connect-event-portal-web` (the sixth API app `event` is the staff app; this one has no staff menu) |
-| Dev server | `http://localhost:5187` (`npm run dev`, strict port); `EventPortal:PublicBaseUrl` of the Event API Development settings is `http://localhost:5187/`, so the share links and mails point to it |
+| App folder / package | `Source/Frontend/event-acutis`, `catholic-connect-event-acutis-web` (the API app `event` is the staff app; this one has no staff menu) |
+| Dev server | `http://localhost:5182` (`npm run dev`, strict port); `EventPortal:PublicBaseUrl` of the Event API Development settings is `http://localhost:5182/`, so the share links and mails point to it |
 | API | `Event` through the gateway: `API_PREFIX.event = 'event'` (the only key); anonymous reads `PublicEvent/*`, participant calls `ParticipantAccount/*`, `ParticipantBooking/*`, `ParticipantNotification/*` with the participant token |
 | Session | its own store key `cc-portal-session` (never shares a session with the staff app); the participant token is sent only to these controllers |
 | Shared code | its own copy of the shared app code of `event` (components, data layer, tooling); **it is not one of the six apps of rule F-15**: whether it joins the shared set is an open item. One portal-only shared converter, `formatMoney(amount, currencyCode?)` in `src/app/utilities/format.ts` |

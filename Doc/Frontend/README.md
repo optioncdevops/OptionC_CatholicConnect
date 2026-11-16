@@ -5,15 +5,14 @@ The frontend is one web app per backend API in `Source/Frontend/`. Each is React
 | App folder | API | Gateway prefix | Dev port |
 |---|---|---|---|
 | `parish-acutis` | ParishAcutis | `/parish-acutis` | 5181 |
-| `event-acutis` | EventAcutis | `/event-acutis` | 5182 |
+| `event-acutis` | Event (public participant portal: find events, book tickets, my events, notifications; calls the Event API) | `/event` | 5182 |
 | `diocese` | Diocese | `/diocese` | 5183 |
 | `parish` | Parish (reference app) | `/parish` | 5184 |
 | `event` | Event | `/event` | 5185 |
 | `donor` | Donor | `/donor` | 5186 |
-| `event-portal` | Event (public participant portal, a seventh app: find events, book tickets, my events, notifications) | `/event` | 5187 |
 
 Commands (from an app folder): `npm install`, `npm run dev` (the app's `.env.development`; with `VITE_DATA_SOURCE=mock` any email and a password of 8+ characters signs in), `npm run check` (typecheck, lint, tests, build; must be clean). The apps call the gateway at `VITE_API_BASE_URL` (default `http://localhost:5080`) unless `VITE_DATA_SOURCE=mock`; the default data source is `api`. Environments (Vite modes): development, staging, pilot (`parish` and `parish-acutis`: `npm run dev:pilot`, `npm run build:pilot`) and live.
 
 A release is the `dist` folder of `npm run build` behind IIS: `public/web.config` makes the browser revalidate `index.html` (a new build shows without Ctrl+F5), cache the hashed `/assets` files for a year and send client-side routes to `index.html`.
 
-The apps share their code by copy: a change to shared code is made in all six (the seventh app `event-portal` has its own copy and is outside the rule; rule F-15 in `.claude/skills/frontend-standards/SKILL.md`). How they are built: `.claude/architecture/Platform/frontend/SKILL.md`; what each API app has: `.claude/architecture/{S}/frontend/SKILL.md`. The port table of the backend is `Doc/Backend/README.md`.
+The apps share their code by copy: a change to shared code is made in all six (`event-acutis`, the participant portal, has its own copy and is outside the rule; rule F-15 in `.claude/skills/frontend-standards/SKILL.md`). How they are built: `.claude/architecture/Platform/frontend/SKILL.md`; what each API app has: `.claude/architecture/{S}/frontend/SKILL.md`. The port table of the backend is `Doc/Backend/README.md`.

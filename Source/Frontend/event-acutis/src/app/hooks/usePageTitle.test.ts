@@ -4,12 +4,12 @@ import { pageTitleText, usePageTitle } from './usePageTitle'
 
 describe('pageTitleText', () => {
   it('joins the page title and the app name', () => {
-    expect(pageTitleText('Diocese Details', 'Catholic Manager')).toBe('Diocese Details | Catholic Manager')
+    expect(pageTitleText('Diocese Details', 'Catholic Connect')).toBe('Diocese Details | Catholic Connect')
   })
 
   it('shows the app name alone when there is no title', () => {
-    expect(pageTitleText(undefined, 'Catholic Manager')).toBe('Catholic Manager')
-    expect(pageTitleText('   ', 'Catholic Manager')).toBe('Catholic Manager')
+    expect(pageTitleText(undefined, 'Catholic Connect')).toBe('Catholic Connect')
+    expect(pageTitleText('   ', 'Catholic Connect')).toBe('Catholic Connect')
   })
 })
 

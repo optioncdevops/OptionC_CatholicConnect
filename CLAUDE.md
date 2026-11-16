@@ -46,7 +46,7 @@ npx vitest run src/path/to/file.test.ts      # one test file
 npm run lint:fix             # eslint --fix
 ```
 
-`Source/Frontend/catholicconnect` and `SourceChurch/` are not part of the six-app layout above; leave them alone unless asked.
+`Source/Frontend/catholicconnect` and `SourceChurch/` are not part of the six-app layout above; leave them alone unless asked. Exception inside the layout: `Source/Frontend/event-acutis` is the public participant portal of the **Event** API (it calls `/event`, has its own copy of the shared code and is outside the byte-identical set of rule F-15; the `EventAcutis` backend service is still an empty skeleton).
 
 ## Working agreements (all code)
 

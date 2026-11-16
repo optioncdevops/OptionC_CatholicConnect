@@ -8,7 +8,6 @@ import { TagInput, type TagInputProps } from './TagInput'
 import { TextField, type TextFieldProps } from './TextField'
 import { TextareaField, type TextareaFieldProps } from './TextareaField'
 import { NativeSelect, type NativeSelectProps } from './NativeSelect'
-import { RichTextEditor, type RichTextEditorProps } from './RichTextEditor'
 
 /**
  * react-hook-form bindings. Each one takes `control` and `name` and wires value, change, blur and the error message, so a form
@@ -40,15 +39,6 @@ export function FormTextarea<T extends FieldValues>({ control, name, ...rest }: 
   return (
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <TextareaField {...rest} name={field.name} ref={field.ref} value={(field.value as string | undefined) ?? ''} onChange={field.onChange} onBlur={field.onBlur} error={fieldState.error?.message} />
-    )} />
-  )
-}
-
-/** The rich-text field (P67): the form keeps the HTML ('' when the editor holds no text). */
-export function FormRichTextEditor<T extends FieldValues>({ control, name, ...rest }: Bind<T> & Omit<RichTextEditorProps, 'value' | 'onChange' | 'onBlur' | 'error'>) {
-  return (
-    <Controller control={control} name={name} render={({ field, fieldState }) => (
-      <RichTextEditor {...rest} value={(field.value as string | undefined) ?? ''} onChange={field.onChange} onBlur={field.onBlur} error={fieldState.error?.message} />
     )} />
   )
 }
