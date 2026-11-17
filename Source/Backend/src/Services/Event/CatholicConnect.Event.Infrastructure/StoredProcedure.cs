@@ -96,11 +96,20 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>The dashboard figures of the parish (one action, no @ActionId): three result sets, the summary row, the revenue per currency and the next events. Parameters: @ParishId.</summary>
         public const string DashboardGet = "Event.usp_Dashboard_Get";
 
+        /// <summary>The events of the parish that overlap a window of dates, for the calendar (one action, no @ActionId): one result set. Parameters: @ParishId, @StartDate, @EndDate, @EventTypeId.</summary>
+        public const string CalendarGet = "Event.usp_Calendar_Get";
+
         /// <summary>Contact directory operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 contacts, 6 parish users, 7 contact favourite, 8 user favourite). Parameters: @ActionId, @ParishId, @UserId, @Id, @ContactUserId, @FirstName, @LastName, @CategoryId, @Company, @JobTitle, @Email, @Phone, @Notes, @IsFavourite, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string ContactManage = "Event.usp_Contact_Manage";
 
         /// <summary>Live stream operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 list, 6 streams of a participant's booking). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @Title, @Description, @JoinUrl, @MeetingId, @Passcode, @StartsAt, @EndsAt.</summary>
         public const string LiveStreamManage = "Event.usp_LiveStream_Manage";
+
+        /// <summary>Donation operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id with the payment types, 5 list with the total). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @Name, @PaymentTypeId, @Amount, @DonationDate, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
+        public const string DonationManage = "Event.usp_Donation_Manage";
+
+        /// <summary>In-kind item and donor gift operations selected by @ActionId (1 insert item, 2 update item, 3 delete item, 4 item by id, 5 list, 6 set active, 7 insert gift, 8 update gift, 9 delete gift, 10 gift by id, 11 gifts of an item). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @ItemId, @Name, @RequiredQuantity, @IsActive, @DonorName, @DonorRole, @Quantity, @GiftDate, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
+        public const string InKindItemManage = "Event.usp_InKindItem_Manage";
 
         /// <summary>The survey engine common to the Event and Donor services (schema dbo), selected by @ActionId (1 insert survey, 2 update survey, 3 delete, 4 by id, 5 list, 6 set status, 7 set image, 8 save response, 9 respondent form, 10 results, 11 text answers, 12 respondents, 13 evaluations, 14 image file name). Parameters: @ActionId, @ParishId, @UserId, @Id, @EventId, @Audience, @Title, @Status, @Questions, @FileName, @EventScope, @QuestionId, @RespondentType, @RespondentId, @RespondentName, @RespondentEmail, @Answers, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string SurveyManage = "dbo.usp_Survey_Manage";

@@ -167,7 +167,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Event.TimeZoneId, input.TimeZoneId, DbType.String, size: EventLimits.TimeZoneMaxLength);
             parameters.Add(Params.Event.LocationId, input.LocationId, DbType.Int32);
             parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
-            parameters.Add(Params.Event.EventTypeId, input.EventTypeId, DbType.Int32);
+            parameters.Add(Params.Common.EventTypeId, input.EventTypeId, DbType.Int32);
             parameters.Add(Params.Event.StatusId, input.StatusId, DbType.Int32);
             parameters.Add(Params.Event.CoordinatorUserId, input.CoordinatorUserId, DbType.Int32);
             parameters.Add(Params.Event.Tags, input.Tags, DbType.String, size: EventLimits.TagsMaxLength);
@@ -215,7 +215,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Event.TimeZoneId, input.TimeZoneId, DbType.String, size: EventLimits.TimeZoneMaxLength);
             parameters.Add(Params.Event.LocationId, input.LocationId, DbType.Int32);
             parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
-            parameters.Add(Params.Event.EventTypeId, input.EventTypeId, DbType.Int32);
+            parameters.Add(Params.Common.EventTypeId, input.EventTypeId, DbType.Int32);
             parameters.Add(Params.Event.StatusId, input.StatusId, DbType.Int32);
             parameters.Add(Params.Event.CoordinatorUserId, input.CoordinatorUserId, DbType.Int32);
             parameters.Add(Params.Event.Tags, input.Tags, DbType.String, size: EventLimits.TagsMaxLength);
