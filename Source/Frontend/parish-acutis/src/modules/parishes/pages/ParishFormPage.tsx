@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormFileUpload, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField } from '@app/components/form'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -109,7 +109,7 @@ export default function ParishFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<ParishFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const handleSave = handleSubmit(handleValid, handleInvalid)
@@ -158,9 +158,9 @@ export default function ParishFormPage() {
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
-          <FormGrid>
-            <FormTextField control={control} id="txtAddressLine1" name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={PARISH_FIELD_LIMITS.address} />
-            <FormTextField control={control} id="txtAddressLine2" name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={PARISH_FIELD_LIMITS.address} />
+          <FormGrid cols={4}>
+            <FormSpan><FormTextField control={control} id="txtAddressLine1" name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={PARISH_FIELD_LIMITS.address} /></FormSpan>
+            <FormSpan><FormTextField control={control} id="txtAddressLine2" name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={PARISH_FIELD_LIMITS.address} /></FormSpan>
             <FormTextField control={control} id="txtCity" name="city" label="City" required placeholder="Enter city" maxLength={PARISH_FIELD_LIMITS.city} />
             <FormSelect control={control} id="ddlCountry" name="countryId" label="Country" required clearable={false} placeholder="Select country" options={(options.data?.countries ?? []).map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />
             <Show when={hasStates}>
@@ -232,10 +232,10 @@ export default function ParishFormPage() {
         </Show>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelParish" variant="outline" onClick={goToList}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveParish" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelParish" variant="outline" onClick={goToList}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

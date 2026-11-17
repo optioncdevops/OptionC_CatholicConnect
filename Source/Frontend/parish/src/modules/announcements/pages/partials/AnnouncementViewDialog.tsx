@@ -35,7 +35,7 @@ export function AnnouncementViewDialog({ id, pageTitle, onClose }: AnnouncementV
               </Stack>
             )
           : null}
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={X} />} id="btnCloseAnnouncement" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Stack>

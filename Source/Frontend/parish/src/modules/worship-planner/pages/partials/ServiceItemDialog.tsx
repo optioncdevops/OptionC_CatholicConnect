@@ -69,7 +69,7 @@ function ItemForm({ serviceId, itemId, values, options, pageTitle, onClose }: {
   }
 
   const onInvalid = (errors: FieldErrors<WorshipItemFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -83,10 +83,10 @@ function ItemForm({ serviceId, itemId, values, options, pageTitle, onClose }: {
       <FormMultiSelect control={control} id="ddlItemSongs" name="songIds" label="Choose Song" placeholder="Select songs" options={songs} />
       <FormTextField control={control} id="txtItemLedBy" name="ledBy" label="Led By" required placeholder="Enter led by" maxLength={WORSHIP_FIELD_LIMITS.ledBy} />
       <FormSelect control={control} id="ddlItemStatus" name="statusId" label="Status" required placeholder="Select status" options={[...WORSHIP_ITEM_STATUS_OPTIONS]} />
-      <FormRequiredNote id="txtItemRequiredNote" />
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelWorshipItem" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+      <FormRequiredNote id="txtItemRequiredNote" placement="inline" />
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Check} />} id="btnSaveWorshipItem" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelWorshipItem" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

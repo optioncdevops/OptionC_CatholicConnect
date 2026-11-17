@@ -6,8 +6,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useDeleteSong, useSongCategories, useSongs } from '../hooks/useSongs'
 import type { SongRow } from '../types/Song.types'
@@ -82,7 +82,7 @@ export default function SongListPage() {
       <Show when={error ?? categories.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? categories.error)}</Alert>
       </Show>
-      <PrimaryCard>
+      <FilterBar>
         <Select
           id="filterSongCategory"
           label="Category"
@@ -92,7 +92,7 @@ export default function SongListPage() {
           options={songCategoryOptions(categories.data ?? [])}
           hint="Clear the category to show every song."
         />
-      </PrimaryCard>
+      </FilterBar>
       <DataTable
         id="tblSongs"
         columns={columns}

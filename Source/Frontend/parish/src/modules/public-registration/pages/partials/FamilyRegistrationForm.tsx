@@ -8,7 +8,7 @@ import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Badge, Button, Icon } from '@app/components/ui'
+import { Badge, Button, Icon, SecondaryCard } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -94,7 +94,7 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
   }
 
   const onInvalid = (errors: FieldErrors<FamilyRegistrationFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -116,7 +116,7 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
   return (
     <Stack gap={4}>
       <Form id="formFamilyRegistration" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-        <FormRequiredNote id="txtFamilyRequiredNote" />
+        <FormRequiredNote id="txtFamilyRequiredNote" placement="inline" />
         <FormSection id="sectionFamily" title="Family">
           <FormGrid cols={1}>
             <FormTextField control={control} id="txtFamilyName" name="name" label="Family Name" required autoFocus placeholder="Enter family name" maxLength={REGISTRATION_FIELD_LIMITS.name} />
@@ -154,19 +154,23 @@ export function FamilyRegistrationForm({ registrationKey, form, options, pageTit
           </Stack>
         </FormSection>
         <FormSection id="sectionMembers" title="Members">
-          <DataTable level="secondary"
-            id="tblRegistrationPeople"
-            columns={columns}
-            data={drafts}
-            getRowId={(row) => String(row.key)}
-            searchable={false}
-            columnMenu={false}
-            emptyTitle="No Members Added"
-            emptyDescription="Add every member of the family, with the head of the family."
-            toolbarActions={<Button id="btnAddRegistrationPerson" startIcon={<Icon as={Plus} />} onClick={() => { setEditing(null); setDialogOpen(true) }}>Add Member</Button>}
-          />
+          <SecondaryCard
+            title="Members"
+            actions={<Button size="sm" id="btnAddRegistrationPerson" startIcon={<Icon as={Plus} />} onClick={() => { setEditing(null); setDialogOpen(true) }}>Add Member</Button>}
+          >
+            <DataTable level="tertiary"
+              id="tblRegistrationPeople"
+              columns={columns}
+              data={drafts}
+              getRowId={(row) => String(row.key)}
+              searchable={false}
+              columnMenu={false}
+              emptyTitle="No Members Added"
+              emptyDescription="Add every member of the family, with the head of the family."
+            />
+          </SecondaryCard>
         </FormSection>
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Send} />} id="btnSendFamilyRegistration" type="submit" variant="primary" loading={isSubmitting}>Send Registration</Button>
         </FormActions>
       </Form>

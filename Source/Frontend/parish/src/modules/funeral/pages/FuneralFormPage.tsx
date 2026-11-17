@@ -102,7 +102,7 @@ export default function FuneralFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<FuneralFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -122,7 +122,9 @@ export default function FuneralFormPage() {
         <FormSection id="sectionPerson" title="Deceased" description="Choose a member of the parish (the member and the sign-in account become inactive), or leave Member empty and type the details of a non-member.">
           <FormGrid>
             <Show when={access.canWrite}>
-              <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+              <FormSpan>
+                <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+              </FormSpan>
             </Show>
             <Show when={codeShown}>
               <FormTextField control={control} id="txtFuneralCode" name="code" label="Funeral Id" required={codeRequired} disabled={isEdit} placeholder="Enter funeral id" maxLength={FUNERAL_FIELD_LIMITS.code} />
@@ -163,10 +165,10 @@ export default function FuneralFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelFuneral" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveFuneral" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelFuneral" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

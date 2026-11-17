@@ -6,8 +6,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useConnectCardOptions, useConnectCards, useDeleteConnectCard } from '../hooks/useConnectCards'
@@ -89,9 +89,9 @@ export default function ConnectCardListPage() {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <PrimaryCard>
+      <FilterBar>
         <Select id="filterCardType" label="Card Type" placeholder="All" value={typeId} onChange={changeType} options={lookupOptions(options.data?.types ?? [])} hint="Clear the type to show every card." />
-      </PrimaryCard>
+      </FilterBar>
       <DataTable
         id="tblConnectCards"
         columns={columns}

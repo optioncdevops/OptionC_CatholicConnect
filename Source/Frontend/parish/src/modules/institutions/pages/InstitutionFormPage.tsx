@@ -84,7 +84,7 @@ export default function InstitutionFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<InstitutionFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -136,11 +136,11 @@ export default function InstitutionFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelInstitution" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <FormActions variant="inline">
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveInstitution" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelInstitution" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
       <Show when={isEdit && id !== undefined && existing.data}>

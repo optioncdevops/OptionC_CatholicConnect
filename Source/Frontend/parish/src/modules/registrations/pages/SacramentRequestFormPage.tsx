@@ -53,7 +53,7 @@ export default function SacramentRequestFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<SacramentRequestFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -76,8 +76,8 @@ export default function SacramentRequestFormPage() {
           <FormTextarea control={control} id="txtaRequestReason" name="reason" label="Reason" required autoFocus placeholder="Enter reason" rows={4} maxLength={SACRAMENT_REQUEST_FIELD_LIMITS.reason} />
         </FormSection>
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelSacramentRequest" variant="outline" onClick={goBack} disabled={isSubmitting}>Cancel</Button>
           <Button startIcon={<Icon as={Send} />} id="btnSendSacramentRequest" type="submit" variant="primary" loading={isSubmitting}>Send Request</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelSacramentRequest" variant="outline" onClick={goBack} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

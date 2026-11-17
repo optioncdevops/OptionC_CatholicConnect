@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useDeleteSurveyQuestion, useSurveyQuestions } from '../../hooks/useSurveys'
 import type { SurveyQuestionRow } from '../../types/Survey.types'
 import { surveyFieldTypeText } from '../../utils/surveyUtils'
@@ -65,22 +65,22 @@ export function SurveyQuestionsCard({ surveyId, canWrite, pageTitle }: SurveyQue
       <Show when={questions.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(questions.error)}</Alert>
       </Show>
-      <DataTable level="secondary"
-        id="tblSurveyQuestions"
-        columns={columns}
-        data={questions.data ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={questions.isLoading || questions.isFetching}
-        searchable={false}
-        columnMenu={false}
-        emptyTitle="No Questions Found"
-        emptyDescription={canWrite ? 'Add the questions of the survey.' : 'No questions are listed.'}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddQuestion" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Question</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard
+        title="Questions"
+        actions={canWrite ? <Button size="sm" id="btnAddQuestion" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Question</Button> : undefined}
+      >
+        <DataTable level="tertiary"
+          id="tblSurveyQuestions"
+          columns={columns}
+          data={questions.data ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={questions.isLoading || questions.isFetching}
+          searchable={false}
+          columnMenu={false}
+          emptyTitle="No Questions Found"
+          emptyDescription={canWrite ? 'Add the questions of the survey.' : 'No questions are listed.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <SurveyQuestionDialog surveyId={surveyId} open={dialogOpen} editId={editId} pageTitle={pageTitle} onClose={() => { setDialogOpen(false); setEditId(undefined) }} />
       </Show>

@@ -34,6 +34,7 @@ export const WORSHIP_MESSAGES = Object.freeze({
   itemTitleTooLong: 'Title Must Be 100 Characters Or Fewer.',
   durationRequired: 'Duration Is Required.',
   durationTooLong: 'Duration Must Be 50 Characters Or Fewer.',
+  orderNoRequired: 'Order No Is Required.',
   orderNoInvalid: 'Order No Must Be Between 1 And 999.',
   teamRequired: 'Team Is Required.',
   ledByRequired: 'Led By Is Required.',
@@ -99,7 +100,7 @@ export const worshipSettingSchema = z
 export const worshipItemSchema = z.object({
   title: required(WORSHIP_FIELD_LIMITS.itemTitle, WORSHIP_MESSAGES.itemTitleRequired, WORSHIP_MESSAGES.itemTitleTooLong),
   duration: required(WORSHIP_FIELD_LIMITS.duration, WORSHIP_MESSAGES.durationRequired, WORSHIP_MESSAGES.durationTooLong),
-  orderNo: z.string().trim().regex(ORDER_NO, WORSHIP_MESSAGES.orderNoInvalid).refine((value) => value !== '0' && value !== '00' && value !== '000', WORSHIP_MESSAGES.orderNoInvalid),
+  orderNo: z.string().trim().min(1, WORSHIP_MESSAGES.orderNoRequired).regex(ORDER_NO, WORSHIP_MESSAGES.orderNoInvalid).refine((value) => value !== '0' && value !== '00' && value !== '000', WORSHIP_MESSAGES.orderNoInvalid),
   teamId: z.string().min(1, WORSHIP_MESSAGES.teamRequired),
   ledBy: required(WORSHIP_FIELD_LIMITS.ledBy, WORSHIP_MESSAGES.ledByRequired, WORSHIP_MESSAGES.ledByTooLong),
   statusId: z.string().min(1, WORSHIP_MESSAGES.statusRequired),

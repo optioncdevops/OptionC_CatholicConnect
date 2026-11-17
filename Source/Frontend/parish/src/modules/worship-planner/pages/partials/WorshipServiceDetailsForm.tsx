@@ -73,7 +73,7 @@ export function WorshipServiceDetailsForm({ mode, service, sourceId, defaults, c
   }
 
   const handleInvalid = (errors: FieldErrors<WorshipServiceFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -82,7 +82,7 @@ export function WorshipServiceDetailsForm({ mode, service, sourceId, defaults, c
     <Form id="formWorshipService" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtRequiredNote" />
       <FormSection id="sectionWorshipService" title="Service Details">
-        <FormGrid>
+        <FormGrid cols={2}>
           <FormTextField control={control} id="txtServiceTitle" name="title" label="Service Title" required autoFocus placeholder="Enter service title" maxLength={WORSHIP_FIELD_LIMITS.serviceTitle} disabled={!canWrite} />
           <FormTextField control={control} id="dtpServiceDate" name="serviceDate" label="Date Of Service" type="date" required placeholder="Select date of service" disabled={!canWrite} />
           <FormTextField control={control} id="txtServiceStartsAt" name="startsAt" label="Service Start Time" type="time" required placeholder="Enter service start time" disabled={!canWrite} />
@@ -105,10 +105,10 @@ export function WorshipServiceDetailsForm({ mode, service, sourceId, defaults, c
         </FormGrid>
       </FormSection>
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelWorshipService" variant="outline" onClick={() => { void navigate('/worship-services') }} disabled={isSubmitting}>Cancel</Button>
         <Show when={canWrite}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveWorshipService" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelWorshipService" variant="outline" onClick={() => { void navigate('/worship-services') }} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

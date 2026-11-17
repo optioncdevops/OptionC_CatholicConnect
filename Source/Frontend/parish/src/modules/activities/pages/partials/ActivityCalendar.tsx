@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { MonthCalendar, type CalendarEvent } from '@app/components/calendar'
 import { Select } from '@app/components/form'
-import { Show, Stack } from '@app/components/layout'
-import { Alert, PrimaryCard } from '@app/components/ui'
+import { FilterBar, Show, Stack } from '@app/components/layout'
+import { Alert } from '@app/components/ui'
 import { useActivityCalendar } from '../../hooks/useActivities'
 import type { ActivityKind } from '../../types/Activity.types'
 import { ACTIVITY_KIND_OPTIONS, activityKindOf, calendarRange, currentMonth, toCalendarEvents } from '../../utils/activityUtils'
@@ -49,7 +49,7 @@ export function ActivityCalendar({ pageTitle }: ActivityCalendarProps) {
   //#region Render
   return (
     <Stack gap={4}>
-      <PrimaryCard>
+      <FilterBar>
         <Select
           id="filterActivityKind"
           label="Category"
@@ -59,7 +59,7 @@ export function ActivityCalendar({ pageTitle }: ActivityCalendarProps) {
           options={ACTIVITY_KIND_OPTIONS}
           hint="Clear the category to show every activity of the month."
         />
-      </PrimaryCard>
+      </FilterBar>
       <Show when={calendar.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(calendar.error)}</Alert>
       </Show>

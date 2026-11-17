@@ -9,7 +9,7 @@ import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -116,7 +116,7 @@ export default function FamilyFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<FamilyFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -221,38 +221,41 @@ export default function FamilyFormPage() {
         <FormSection id="sectionMembers" title="Members">
           <Stack gap={4}>
             <Show when={!isEdit}>
-              <DataTable level="secondary"
-                id="tblDraftMembers"
-                columns={draftColumns}
-                data={drafts}
-                getRowId={(row) => String(row.key)}
-                searchable={false}
-                columnMenu={false}
-                emptyTitle="No Members Added"
-                emptyDescription="Add at least one member to the new family."
-                toolbarActions={<Button id="btnAddFamilyMember" startIcon={<Icon as={Plus} />} onClick={() => { setEditingDraft(null); setDialogOpen(true) }}>Add Member</Button>}
-              />
+              <SecondaryCard title="Members" actions={<Button size="sm" id="btnAddFamilyMember" startIcon={<Icon as={Plus} />} onClick={() => { setEditingDraft(null); setDialogOpen(true) }}>Add Member</Button>}>
+                <DataTable level="tertiary"
+                  id="tblDraftMembers"
+                  columns={draftColumns}
+                  data={drafts}
+                  getRowId={(row) => String(row.key)}
+                  searchable={false}
+                  columnMenu={false}
+                  emptyTitle="No Members Added"
+                  emptyDescription="Add at least one member to the new family."
+                />
+              </SecondaryCard>
             </Show>
             <Show when={isEdit}>
-              <DataTable level="secondary"
-                id="tblFamilyMembers"
-                columns={memberColumns}
-                data={existing.data?.members ?? []}
-                getRowId={(row) => String(row.id)}
-                searchable={false}
-                columnMenu={false}
-                emptyTitle="No Members Found"
-                emptyDescription="The members of the family are managed on the member form."
-              />
+              <SecondaryCard title="Members">
+                <DataTable level="tertiary"
+                  id="tblFamilyMembers"
+                  columns={memberColumns}
+                  data={existing.data?.members ?? []}
+                  getRowId={(row) => String(row.id)}
+                  searchable={false}
+                  columnMenu={false}
+                  emptyTitle="No Members Found"
+                  emptyDescription="The members of the family are managed on the member form."
+                />
+              </SecondaryCard>
             </Show>
           </Stack>
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelFamily" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveFamily" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelFamily" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
       <Show when={dialogOpen}>

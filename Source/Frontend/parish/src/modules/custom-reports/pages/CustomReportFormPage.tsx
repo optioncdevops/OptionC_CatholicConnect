@@ -99,7 +99,7 @@ export default function CustomReportFormPage() {
   }
 
   const handleInvalid = (invalid: FieldErrors<CustomReportFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(invalid).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(invalid))
   }
   //#endregion
 
@@ -157,12 +157,12 @@ export default function CustomReportFormPage() {
             </FormSpan>
           </FormGrid>
         </FormSection>
-        <FormActions>
-          <Button startIcon={<Icon as={RefreshCw} />} id="btnRefreshData" variant="outline" loading={preview.isFetching} onClick={refresh}>Refresh Data</Button>
-          <Button startIcon={<Icon as={X} />} id="btnCancelCustomReport" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <FormActions variant="inline">
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveCustomReport" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={RefreshCw} />} id="btnRefreshData" variant="outline" loading={preview.isFetching} onClick={refresh}>Refresh Data</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelCustomReport" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
       <Show when={previewColumns}>

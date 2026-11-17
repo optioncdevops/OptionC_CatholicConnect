@@ -76,7 +76,7 @@ export default function UserFormPage() {
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<UserFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<UserFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
   const handleCancel = () => { void navigate(USER_PATHS.list) }
 
@@ -133,7 +133,7 @@ export default function UserFormPage() {
         </FormSection>
 
         <FormSection id="sectionUserAccount" title="User Account" description={isEdit ? 'The password is not changed here.' : undefined}>
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={USER_FIELD_LIMITS.email} autoComplete="off" />
             <FormSelect id="ddlRole" control={control} name="roleId" label="User Role" required placeholder="Select user role" options={roleOptions(roles.data ?? [])} />
             <Show when={!isEdit}>
@@ -145,10 +145,10 @@ export default function UserFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelUser" variant="outline" onClick={handleCancel}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveUser" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelUser" variant="outline" onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

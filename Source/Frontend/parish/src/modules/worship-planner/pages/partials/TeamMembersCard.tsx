@@ -4,7 +4,7 @@ import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, Icon, SecondaryCard } from '@app/components/ui'
 import type { WorshipMemberFormRow, WorshipTeamFormValues, WorshipTeamOptions } from '../../types/WorshipPlanner.types'
 import { WORSHIP_FIELD_LIMITS } from '../../validators/WorshipPlanner.validator'
 import { TeamMemberDialog } from './TeamMemberDialog'
@@ -60,21 +60,24 @@ export function TeamMembersCard({ control, serviceId, options, canWrite, pageTit
   const takenUserIds = fields.filter((_, index) => index !== editIndex).map((field) => field.userId)
   return (
     <Stack gap={4}>
-      <DataTable level="secondary"
-        id="tblTeamMembers"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => row.key}
-        searchable={false}
-        columnMenu={false}
-        emptyTitle="No Members Added"
-        emptyDescription={canWrite ? 'Add the members of the team.' : 'No members are recorded.'}
-        toolbarActions={
-          <Show when={canWrite && options.roles.length > 0 && fields.length < WORSHIP_FIELD_LIMITS.membersMax}>
-            <Button id="btnAddTeamMember" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Member</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard
+        title="Team Members"
+        actions={canWrite && options.roles.length > 0 && fields.length < WORSHIP_FIELD_LIMITS.membersMax
+          ? <Button size="sm" id="btnAddTeamMember" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Member</Button>
+          : undefined}
+      >
+        <DataTable
+          level="tertiary"
+          id="tblTeamMembers"
+          columns={columns}
+          data={rows}
+          getRowId={(row) => row.key}
+          searchable={false}
+          columnMenu={false}
+          emptyTitle="No Members Added"
+          emptyDescription={canWrite ? 'Add the members of the team.' : 'No members are recorded.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <TeamMemberDialog serviceId={serviceId} row={editing} takenUserIds={takenUserIds} options={options} pageTitle={pageTitle} onSave={save} onClose={close} />
       </Show>

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useWatch, type Control, type UseFormGetValues, type UseFormSetValue } from 'react-hook-form'
-import { FormGrid, FormSection, FormSelect, FormTextField } from '@app/components/form'
+import { FormGrid, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { appConfig } from '@app/config/app.config'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -78,7 +78,9 @@ export function SpouseFields({ side, control, setValue, getValues, canWrite, sto
     <FormSection id={`section${title}`} title={title} description={`Choose a baptised member of the parish, or leave ${title} Member empty and type the details.`}>
       <FormGrid>
         <Show when={canWrite}>
-          <FormSelect control={control} id={`ddl${title}Member`} name={fields.memberId} label={`${title} Member`} placeholder={`Select ${side} member`} options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+          <FormSpan>
+            <FormSelect control={control} id={`ddl${title}Member`} name={fields.memberId} label={`${title} Member`} placeholder={`Select ${side} member`} options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+          </FormSpan>
         </Show>
         <FormTextField control={control} id={`txt${title}FirstName`} name={fields.firstName} label="First Name" required autoFocus={side === 'groom'} placeholder="Enter first name" maxLength={MATRIMONY_FIELD_LIMITS.name} />
         <FormTextField control={control} id={`txt${title}MiddleName`} name={fields.middleName} label="Middle Name" placeholder="Enter middle name" maxLength={MATRIMONY_FIELD_LIMITS.name} />

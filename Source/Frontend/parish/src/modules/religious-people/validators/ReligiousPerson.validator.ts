@@ -69,6 +69,7 @@ export const RELIGIOUS_MESSAGES = Object.freeze({
   programRequired: 'Program Is Required For This Education Level.',
   institutionRequired: 'Institution Is Required.',
   institutionTooLong: 'Institution Must Be 200 Characters Or Fewer.',
+  yearOfPassingRequired: 'Year Of Passing Is Required.',
   yearOfPassingInvalid: 'Year Of Passing Must Be Between 1900 And The Current Year.',
   educationNotesTooLong: 'Education Notes Must Be 1000 Characters Or Fewer.',
   formationStageRequired: 'Formation Stage Is Required.',
@@ -139,7 +140,7 @@ export const educationRowSchema = () =>
       educationProgramId: z.string(),
       educationProgramName: z.string(),
       institution: text(RELIGIOUS_FIELD_LIMITS.institution, RELIGIOUS_MESSAGES.institutionTooLong).min(1, RELIGIOUS_MESSAGES.institutionRequired),
-      yearOfPassing: z.string().refine((value) => {
+      yearOfPassing: z.string().min(1, RELIGIOUS_MESSAGES.yearOfPassingRequired).refine((value) => {
         const year = toPositiveInt(value)
         return year !== undefined && year >= RELIGIOUS_FIELD_LIMITS.earliestYear && year <= currentYear()
       }, RELIGIOUS_MESSAGES.yearOfPassingInvalid),

@@ -108,7 +108,7 @@ export default function MemberFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<MemberFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -124,7 +124,7 @@ export default function MemberFormPage() {
       <Form id="formMember" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormSelect control={control} id="ddlFamily" name="familyId" label="Family" required clearable={false} placeholder="Select family" options={familyOptions} />
             <Show when={codeShown || isEdit}>
               <FormTextField control={control} id="txtMemberCode" name="code" label="Id" required={codeShown} disabled={isEdit} placeholder="Enter id" maxLength={MEMBER_FIELD_LIMITS.code} hint={isEdit ? 'The id cannot be changed.' : undefined} />
@@ -143,7 +143,7 @@ export default function MemberFormPage() {
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <Stack gap={4}>
-            <FormGrid>
+            <FormGrid cols={4}>
               <FormTextField control={control} id="txtMemberEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={MEMBER_FIELD_LIMITS.email} autoComplete="off" />
               <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={MEMBER_FIELD_LIMITS.phone} />
               <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" required clearable={false} placeholder="Select blood group" options={options.data.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
@@ -156,7 +156,7 @@ export default function MemberFormPage() {
         </FormSection>
 
         <FormSection id="sectionEducationAndWork" title="Education And Work">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormSelect control={control} id="ddlStudyLevel" name="studyLevelId" label="Study Level" placeholder="Select study level" options={options.data.studyLevels.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormSelect control={control} id="ddlProgram" name="programId" label="Program" placeholder="Select program" options={levelPrograms.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormSelect control={control} id="ddlOccupation" name="occupationId" label="Occupation" placeholder="Select occupation" options={options.data.occupations.map((item) => ({ value: idToText(item.id), label: item.name }))} />
@@ -199,7 +199,7 @@ export default function MemberFormPage() {
         </FormSection>
 
         <FormSection id="sectionEucharist" title="Holy Eucharist">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormTextField control={control} id="dtpEucharistDate" name="eucharistDate" label="Eucharist Date" type="date" placeholder="Select eucharist date" max={today} />
             <FormTextField control={control} id="txtEucharistParish" name="eucharistParish" label="Parish" placeholder="Enter parish" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
             <FormTextField control={control} id="txtEucharistPastor" name="eucharistPastor" label="Pastor" placeholder="Enter pastor" maxLength={MEMBER_FIELD_LIMITS.sacramentName} />
@@ -218,7 +218,7 @@ export default function MemberFormPage() {
         </FormSection>
 
         <FormSection id="sectionMatrimony" title="Matrimony">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormTextField control={control} id="dtpMatrimonyDate" name="matrimonyDate" label="Matrimony Date" type="date" placeholder="Select matrimony date" max={today} />
             <FormTextField control={control} id="txtMatrimonyHusband" name="matrimonyHusband" label="Husband" placeholder="Enter husband" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
             <FormTextField control={control} id="txtMatrimonyWife" name="matrimonyWife" label="Wife" placeholder="Enter wife" maxLength={MEMBER_FIELD_LIMITS.sacramentPlace} />
@@ -241,11 +241,11 @@ export default function MemberFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelMember" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <FormActions variant="inline">
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveMember" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelMember" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
       <Show when={isEdit && id !== undefined}>

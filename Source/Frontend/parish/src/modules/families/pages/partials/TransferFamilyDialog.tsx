@@ -63,7 +63,7 @@ function TransferFamilyForm({ family, targets, pageTitle, onClose }: TransferFam
   }
 
   const onInvalid = (errors: FieldErrors<FamilyTransferFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -75,10 +75,10 @@ function TransferFamilyForm({ family, targets, pageTitle, onClose }: TransferFam
         <FormSelect control={control} id="ddlTransferMissionParish" name="toMissionParishId" label="Mission Parish" placeholder="Select mission parish" options={missions.map((target) => ({ value: idToText(target.id), label: target.name }))} />
       </Show>
       <FormTextarea control={control} id="txtaPastorFeedback" name="pastorFeedback" label="Pastor Feedback" required placeholder="Enter pastor feedback" rows={4} maxLength={FAMILY_FIELD_LIMITS.pastorFeedback} />
-      <FormRequiredNote id="txtTransferRequiredNote" />
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelTransferFamily" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+      <FormRequiredNote id="txtTransferRequiredNote" placement="inline" />
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveTransferFamily" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelTransferFamily" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

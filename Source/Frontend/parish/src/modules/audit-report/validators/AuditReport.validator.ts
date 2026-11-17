@@ -9,6 +9,8 @@ export const AUDIT_REPORT_CATEGORY = Object.freeze({ all: '0', families: '1', ba
 
 /** The texts of the filter rules (the same as the API validator, `ParishMessages`). */
 export const AUDIT_REPORT_MESSAGES = Object.freeze({
+  fromYearRequired: 'From Year Is Required.',
+  toYearRequired: 'To Year Is Required.',
   fromYearInvalid: 'From Year Must Be Between 1800 And 2200.',
   toYearInvalid: 'To Year Must Be Between 1800 And 2200.',
   toYearBeforeFromYear: 'To Year Cannot Be Before From Year.',
@@ -24,8 +26,8 @@ const isYear = (value: string): boolean => YEAR.test(value) && value >= String(A
 /** The schema of the filters: both years within the allowed years, the last not before the first, at most 50 years, a category. */
 export const auditReportSchema = z
   .object({
-    fromYear: z.string().trim().refine(isYear, AUDIT_REPORT_MESSAGES.fromYearInvalid),
-    toYear: z.string().trim().refine(isYear, AUDIT_REPORT_MESSAGES.toYearInvalid),
+    fromYear: z.string().trim().min(1, AUDIT_REPORT_MESSAGES.fromYearRequired).refine(isYear, AUDIT_REPORT_MESSAGES.fromYearInvalid),
+    toYear: z.string().trim().min(1, AUDIT_REPORT_MESSAGES.toYearRequired).refine(isYear, AUDIT_REPORT_MESSAGES.toYearInvalid),
     category: z.string().min(1, AUDIT_REPORT_MESSAGES.categoryRequired),
   })
   .superRefine((v, ctx) => {

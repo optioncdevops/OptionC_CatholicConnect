@@ -6,8 +6,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DateRangeField, type DateRange } from '@app/components/form'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { FilterBar, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteMatrimony, useMatrimonies } from '../hooks/useMatrimonies'
@@ -94,12 +94,12 @@ export default function MatrimonyListPage() {
           </Show>
         }
       />
-      <PrimaryCard>
-        <DateRangeField id="filterMarriageDate" label="Date Of Marriage" value={range} onChange={changeRange} />
-      </PrimaryCard>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
+      <FilterBar>
+        <DateRangeField id="filterMarriageDate" label="Date Of Marriage" value={range} onChange={changeRange} />
+      </FilterBar>
       <DataTable
         id="tblMatrimonies"
         columns={columns}

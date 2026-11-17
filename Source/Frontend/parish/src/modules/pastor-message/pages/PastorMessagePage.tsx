@@ -49,7 +49,7 @@ export default function PastorMessagePage() {
   }
 
   const handleInvalid = (errors: FieldErrors<PastorMessageFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 

@@ -5,9 +5,9 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormTextField, FormTextarea } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -75,7 +75,7 @@ export default function LiturgyReadingFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<LiturgyReadingFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -89,9 +89,9 @@ export default function LiturgyReadingFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <PrimaryCard>
-        <Form id="formLiturgyReading" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
-          <FormRequiredNote id="txtRequiredNote" />
+      <Form id="formLiturgyReading" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
+        <FormRequiredNote id="txtRequiredNote" />
+        <FormSection id="sectionReadingDetails" title="Reading Details">
           <FormGrid>
             <FormTextField id="dtpLiturgyDate" control={control} name="liturgyDate" label="Date" type="date" required autoFocus placeholder="Select date" min={LITURGY_DATE_LIMITS.min} max={LITURGY_DATE_LIMITS.max} />
             <FormTextField id="txtLiturgyTitle" control={control} name="liturgyTitle" label="Title" required placeholder="Enter title" maxLength={LITURGY_FIELD_LIMITS.title} />
@@ -103,14 +103,14 @@ export default function LiturgyReadingFormPage() {
           <FormTextarea id="txtaGospel" control={control} name="gospel" label="Gospel" required rows={TEXT_ROWS} placeholder="Enter gospel" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
           <FormTextarea id="txtaDayOfSpecial" control={control} name="dayOfSpecial" label="Day Of Special" rows={TEXT_ROWS} placeholder="Enter day of special" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
           <FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" rows={TEXT_ROWS} placeholder="Enter notes" maxLength={LITURGY_FIELD_LIMITS.text} showCount />
-          <FormActions>
-            <Button startIcon={<Icon as={X} />} id="btnCancelReading" variant="outline" onClick={() => { void navigate(LITURGY_PATHS.list) }}>Cancel</Button>
-            <Show when={access.canWrite}>
-              <Button startIcon={<Icon as={Save} />} id="btnSaveReading" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-            </Show>
-          </FormActions>
-        </Form>
-      </PrimaryCard>
+        </FormSection>
+        <FormActions>
+          <Show when={access.canWrite}>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveReading" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelReading" variant="outline" onClick={() => { void navigate(LITURGY_PATHS.list) }}>Cancel</Button>
+        </FormActions>
+      </Form>
     </Stack>
   )
   //#endregion

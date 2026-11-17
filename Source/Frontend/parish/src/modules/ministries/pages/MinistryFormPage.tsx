@@ -86,7 +86,7 @@ function MinistryForm({ kind, id, viaGroups = false }: { kind: MinistryKind; id:
   }
 
   const handleInvalid = (errors: FieldErrors<MinistryFormValues>) => {
-    notify.error(config.formTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(config.formTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -116,11 +116,11 @@ function MinistryForm({ kind, id, viaGroups = false }: { kind: MinistryKind; id:
           </FormGrid>
         </FormSection>
 
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id={`btnCancel${config.idPart}`} variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <FormActions variant="inline">
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id={`btnSave${config.idPart}`} type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id={`btnCancel${config.idPart}`} variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
       <Show when={id !== undefined && existing.data}>

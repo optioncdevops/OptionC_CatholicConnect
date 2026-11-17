@@ -70,7 +70,7 @@ function DecisionForm({ detail, reject, pageTitle, onDone, onCancel }: DecisionF
   }
 
   const onInvalid = (errors: FieldErrors<RegistrationDecisionFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -78,7 +78,7 @@ function DecisionForm({ detail, reject, pageTitle, onDone, onCancel }: DecisionF
   return (
     <Form id={reject ? 'formRejectRegistration' : 'formApproveRegistration'} onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <Show when={reject}>
-        <FormRequiredNote id="txtDecisionRequiredNote" />
+        <FormRequiredNote id="txtDecisionRequiredNote" placement="inline" />
       </Show>
       <Show when={!reject && isMember}>
         <FormSelect control={control} id="ddlRegistrationFamily" name="familyId" label="Family" placeholder="Select family" options={familyOptions} loading={families.isFetching} onSearch={setSearchText} hint="Type the beginning of the family name or id; the member joins this family. Leave it empty to create a new family named after the member, at the member's address, with the member as head." />
@@ -89,9 +89,9 @@ function DecisionForm({ detail, reject, pageTitle, onDone, onCancel }: DecisionF
       <Show when={reject}>
         <FormTextarea control={control} id="txtaRejectionReason" name="reason" label="Reason" required autoFocus placeholder="Enter reason" rows={3} maxLength={REGISTRATION_DECISION_LIMITS.reason} />
       </Show>
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationDecision" variant="outline" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Check} />} id={reject ? 'btnRejectRegistration' : 'btnApproveRegistration'} type="submit" variant={reject ? 'danger' : 'primary'} loading={isSubmitting}>{reject ? 'Reject' : 'Approve'}</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationDecision" variant="outline" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )
@@ -179,9 +179,9 @@ export function RegistrationViewDialog({ id, canWrite, pageTitle, onClose }: Reg
           </Grid>
           <DataTable id="tblRegistrationPeople" columns={columns} data={detail.data.members} getRowId={(row) => String(row.rowNo)} searchable={false} columnMenu={false} emptyTitle="No Members" />
           <Show when={canWrite && waiting && decision === null}>
-            <FormActions>
-              <Button startIcon={<Icon as={X} />} id="btnOpenRejectRegistration" variant="danger" onClick={() => { setDecision('reject') }}>Reject</Button>
+            <FormActions variant="inline">
               <Button startIcon={<Icon as={Check} />} id="btnOpenApproveRegistration" variant="primary" onClick={() => { setDecision('approve') }}>Approve</Button>
+              <Button startIcon={<Icon as={X} />} id="btnOpenRejectRegistration" variant="danger" onClick={() => { setDecision('reject') }}>Reject</Button>
             </FormActions>
           </Show>
           <Show when={canWrite && waiting && decision !== null}>

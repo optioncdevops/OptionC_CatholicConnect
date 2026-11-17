@@ -54,7 +54,7 @@ export function TeamMemberDialog({ serviceId, row, takenUserIds, options, pageTi
   }
 
   const onInvalid = (errors: FieldErrors<WorshipMemberDialogValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -66,10 +66,10 @@ export function TeamMemberDialog({ serviceId, row, takenUserIds, options, pageTi
         <FormSelect control={control} id="ddlMemberUser" name="userId" label="Name" required placeholder={users.isLoading ? 'Loading people' : 'Select name'} options={people} />
         <FormSelect control={control} id="ddlMemberRole" name="roleId" label="Role" required placeholder="Select role" options={roles} />
         <FormRadioGroup control={control} id="rdoMemberStatus" name="status" legend="Status" required inline options={[...WORSHIP_MEMBER_STATUS_OPTIONS]} />
-        <FormRequiredNote id="txtMemberRequiredNote" />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelTeamMember" variant="outline" onClick={onClose}>Cancel</Button>
+        <FormRequiredNote id="txtMemberRequiredNote" placement="inline" />
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveTeamMember" type="submit" variant="primary">Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelTeamMember" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

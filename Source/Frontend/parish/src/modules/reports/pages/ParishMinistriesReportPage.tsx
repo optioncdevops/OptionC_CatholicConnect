@@ -3,8 +3,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { NativeSelect } from '@app/components/form'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, PrimaryCard } from '@app/components/ui'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Badge } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { intToText } from '@app/utilities/valueConvert'
 import { useMinistries } from '../hooks/useReports'
@@ -48,9 +48,9 @@ export default function ParishMinistriesReportPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <PrimaryCard>
+      <FilterBar>
         <NativeSelect id="ddlMinistryType" label="Ministry Type" value={kind} placeholder="All" options={[...MINISTRY_KIND_OPTIONS]} onChange={(e) => { changeKind(e.target.value) }} />
-      </PrimaryCard>
+      </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

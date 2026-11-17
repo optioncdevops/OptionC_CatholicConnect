@@ -54,7 +54,7 @@ export function MemberDetailsFields({ control, setValue, form, options, stateReq
         </FormGrid>
       </FormSection>
       <FormSection id="sectionMemberProfile" title="Education And Work">
-        <FormGrid>
+        <FormGrid cols={2}>
           <FormSelect control={control} id="ddlStudyLevel" name="studyLevelId" label="Study Level" placeholder="Select study level" options={options.studyLevels} />
           <FormSelect control={control} id="ddlProgram" name="programId" label="Program" placeholder="Select program" options={levelPrograms.map((program) => ({ value: program.value, label: program.label }))} />
           <FormSelect control={control} id="ddlOccupation" name="occupationId" label="Occupation" placeholder="Select occupation" options={options.occupations} />

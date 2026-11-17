@@ -41,12 +41,12 @@ export default function DashboardPage() {
 
   return (
     <Stack gap={6}>
-      <WelcomeBanner description="Here's what's happening across your parish." />
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
         actions={<Button id="btnMyProfile" variant="outline" startIcon={<Icon as={UserRound} />} onClick={openProfile}>My Profile</Button>}
       />
+      <WelcomeBanner description="Here's what's happening across your parish." />
       <PrimaryCard title="Parish Details">
         <Stack gap={4}>
           <Row gap={4}>

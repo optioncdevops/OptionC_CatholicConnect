@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteMemberNote, useMemberNotes } from '../../hooks/useMemberNotes'
 import type { MemberNote } from '../../types/Member.types'
@@ -63,22 +63,22 @@ export function NotesCard({ memberId, canWrite, pageTitle }: NotesCardProps) {
       <Show when={notes.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(notes.error)}</Alert>
       </Show>
-      <DataTable
-        id="tblMemberNotes"
-        columns={columns}
-        data={notes.data ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={notes.isLoading}
-        searchable={false}
-        columnMenu={false}
-        emptyTitle="No Notes Found"
-        emptyDescription={canWrite ? 'Add the first note of the member.' : 'The member has no notes.'}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddMemberNote" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Note</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard
+        title="Notes"
+        actions={canWrite ? <Button size="sm" id="btnAddMemberNote" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Note</Button> : undefined}
+      >
+        <DataTable level="tertiary"
+          id="tblMemberNotes"
+          columns={columns}
+          data={notes.data ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={notes.isLoading}
+          searchable={false}
+          columnMenu={false}
+          emptyTitle="No Notes Found"
+          emptyDescription={canWrite ? 'Add the first note of the member.' : 'The member has no notes.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <MemberNoteDialog memberId={memberId} open={dialogOpen} editId={editId} pageTitle={pageTitle} onClose={() => { setDialogOpen(false); setEditId(undefined) }} />
       </Show>

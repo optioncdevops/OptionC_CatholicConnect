@@ -6,8 +6,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeletePost, usePostOptions, usePosts } from '../hooks/usePosts'
@@ -97,12 +97,10 @@ function PostList({ kind }: { kind: PostKind }) {
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={config.plural}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
-      <PrimaryCard>
-        <Grid cols={2}>
-          <Select id="filterPostCategory" label="Category" placeholder="All" value={categoryId} onChange={changeCategory} options={lookupOptions(options.data?.categories ?? [])} />
-          <Select id="filterPostTag" label="Tag" placeholder="All" value={tagId} onChange={changeTag} options={lookupOptions(options.data?.tags ?? [])} />
-        </Grid>
-      </PrimaryCard>
+      <FilterBar>
+        <Select id="filterPostCategory" label="Category" placeholder="All" value={categoryId} onChange={changeCategory} options={lookupOptions(options.data?.categories ?? [])} />
+        <Select id="filterPostTag" label="Tag" placeholder="All" value={tagId} onChange={changeTag} options={lookupOptions(options.data?.tags ?? [])} />
+      </FilterBar>
       <DataTable
         id="tblPosts"
         columns={columns}

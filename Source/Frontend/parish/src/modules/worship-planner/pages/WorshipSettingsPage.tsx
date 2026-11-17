@@ -58,7 +58,7 @@ export default function WorshipSettingsPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<WorshipSettingFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -72,7 +72,7 @@ export default function WorshipSettingsPage() {
       <Form id="formWorshipSettings" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         {PANELS.map((panel, index) => (
           <FormSection key={panel.prefix} id={`section${panel.id}Times`} title={panel.title}>
-            <FormGrid>
+            <FormGrid cols={4}>
               <FormTextField control={control} id={`txt${panel.id}MassStartsAt`} name={`${panel.prefix}MassStartsAt`} label="Default Mass Start Time" type="time" placeholder="Enter default mass start time" disabled={!access.canWrite} autoFocus={index === 0} />
               <FormTextField control={control} id={`txt${panel.id}MassEndsAt`} name={`${panel.prefix}MassEndsAt`} label="Default Mass End Time" type="time" placeholder="Enter default mass end time" disabled={!access.canWrite} />
               <FormTextField control={control} id={`txt${panel.id}RehearsalStartsAt`} name={`${panel.prefix}RehearsalStartsAt`} label="Default Rehearsal Start Time" type="time" placeholder="Enter default rehearsal start time" disabled={!access.canWrite} />

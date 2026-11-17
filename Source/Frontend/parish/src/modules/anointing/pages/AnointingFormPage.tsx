@@ -102,7 +102,7 @@ export default function AnointingFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<AnointingFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -122,7 +122,9 @@ export default function AnointingFormPage() {
         <FormSection id="sectionPerson" title="Person" description="Choose a member of the parish, or leave Member empty and type the details of a non-member.">
           <FormGrid>
             <Show when={access.canWrite}>
-              <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+              <FormSpan>
+                <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+              </FormSpan>
             </Show>
             <Show when={codeShown}>
               <FormTextField control={control} id="txtAnointingCode" name="code" label="Anointing Id" required={codeRequired} disabled={isEdit} placeholder="Enter anointing id" maxLength={ANOINTING_FIELD_LIMITS.code} />
@@ -160,10 +162,10 @@ export default function AnointingFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelAnointing" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveAnointing" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelAnointing" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

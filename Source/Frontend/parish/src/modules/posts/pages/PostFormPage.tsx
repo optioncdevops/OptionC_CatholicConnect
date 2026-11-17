@@ -67,7 +67,7 @@ function PostForm({ route }: { route: PostRouteState }) {
   }
 
   const handleInvalid = (errors: FieldErrors<PostFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -117,10 +117,10 @@ function PostForm({ route }: { route: PostRouteState }) {
           </FormGrid>
         </FormSection>
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelPost" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSavePost" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelPost" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

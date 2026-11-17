@@ -57,7 +57,7 @@ export function FamilyMemberDialog({ open, initial, codeRequired, headTaken, use
   }
 
   const onInvalid = (errors: FieldErrors<FamilyMemberFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -67,8 +67,8 @@ export function FamilyMemberDialog({ open, initial, codeRequired, headTaken, use
   return (
     <Modal id="dlgFamilyMember" open={open} onClose={onClose} title={initial ? 'Edit Member' : 'Add Member'} size="lg">
       <Form id="formFamilyMember" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} errorTitle={pageTitle}>
-        <FormRequiredNote id="txtFamilyMemberRequiredNote" />
-        <FormGrid>
+        <FormRequiredNote id="txtFamilyMemberRequiredNote" placement="inline" />
+        <FormGrid cols={2}>
           <Show when={codeRequired}>
             <FormTextField control={control} id="txtMemberCode" name="code" label="Id" required placeholder="Enter id" maxLength={FAMILY_MEMBER_FIELD_LIMITS.code} />
           </Show>
@@ -89,14 +89,14 @@ export function FamilyMemberDialog({ open, initial, codeRequired, headTaken, use
         <FormCheckbox control={control} id="chkIsHead" name="isHead" label="Head Of The Family" description="At most one member is the head; the first member becomes the head when none is chosen." />
         <FormCheckbox control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" description="A sign-in account is created with the email and password below." />
         <Show when={hasPortalAccess}>
-          <FormGrid>
+          <FormGrid cols={2}>
             <FormTextField control={control} id="txtLoginEmail" name="loginEmail" label="Sign-In Email" type="email" required placeholder="Enter sign-in email" maxLength={FAMILY_MEMBER_FIELD_LIMITS.email} autoComplete="off" />
             <FormTextField control={control} id="txtPassword" name="password" label="Password" type="password" required placeholder="Enter password" maxLength={FAMILY_MEMBER_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
           </FormGrid>
         </Show>
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelFamilyMember" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveFamilyMember" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelFamilyMember" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

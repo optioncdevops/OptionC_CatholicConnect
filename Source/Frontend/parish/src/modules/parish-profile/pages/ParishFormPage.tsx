@@ -86,7 +86,7 @@ export default function ParishFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<ParishProfileFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -103,7 +103,7 @@ export default function ParishFormPage() {
       <Form id="formParish" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
-          <FormGrid>
+          <FormGrid cols={2}>
             <TextField id="txtParishCode" label="Id" value={parish.code} readOnly disabled placeholder="Enter id" hint="The id cannot be changed." />
             <TextField id="txtDiocese" label="Diocese" value={parish.dioceseName} readOnly disabled placeholder="Enter diocese" hint="The diocese cannot be changed." />
             <FormTextField control={control} id="txtParishName" name="name" label="Parish Name" required autoFocus placeholder="Enter parish name" maxLength={PARISH_PROFILE_FIELD_LIMITS.name} />
@@ -128,7 +128,7 @@ export default function ParishFormPage() {
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormTextField control={control} id="txtAddressLine1" name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={PARISH_PROFILE_FIELD_LIMITS.address} />
             <FormTextField control={control} id="txtAddressLine2" name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={PARISH_PROFILE_FIELD_LIMITS.address} />
             <FormTextField control={control} id="txtCity" name="city" label="City" required placeholder="Enter city" maxLength={PARISH_PROFILE_FIELD_LIMITS.city} />
@@ -157,10 +157,10 @@ export default function ParishFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelParish" variant="outline" onClick={goToParish} disabled={isSubmitting}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveParish" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelParish" variant="outline" onClick={goToParish} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

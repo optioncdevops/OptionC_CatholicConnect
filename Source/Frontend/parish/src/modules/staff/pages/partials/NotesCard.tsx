@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteStaffNote, useStaffNotes } from '../../hooks/useStaffNotes'
 import type { StaffNote } from '../../types/Staff.types'
@@ -63,22 +63,22 @@ export function NotesCard({ staffId, canWrite, pageTitle }: NotesCardProps) {
       <Show when={notes.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(notes.error)}</Alert>
       </Show>
-      <DataTable level="secondary"
-        id="tblStaffNotes"
-        columns={columns}
-        data={notes.data ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={notes.isLoading}
-        searchable={false}
-        columnMenu={false}
-        emptyTitle="No Notes Found"
-        emptyDescription={canWrite ? 'Add the first note of the staff member.' : 'The staff member has no notes.'}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddStaffNote" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Note</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard
+        title="Notes"
+        actions={canWrite ? <Button size="sm" id="btnAddStaffNote" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Note</Button> : undefined}
+      >
+        <DataTable level="tertiary"
+          id="tblStaffNotes"
+          columns={columns}
+          data={notes.data ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={notes.isLoading}
+          searchable={false}
+          columnMenu={false}
+          emptyTitle="No Notes Found"
+          emptyDescription={canWrite ? 'Add the first note of the staff member.' : 'The staff member has no notes.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <StaffNoteDialog staffId={staffId} open={dialogOpen} editId={editId} pageTitle={pageTitle} onClose={() => { setDialogOpen(false); setEditId(undefined) }} />
       </Show>

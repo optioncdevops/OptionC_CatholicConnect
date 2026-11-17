@@ -70,7 +70,7 @@ function WorshipTeamForm({ route }: { route: WorshipTeamRouteState }) {
   }
 
   const handleInvalid = (errors: FieldErrors<WorshipTeamFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -99,10 +99,10 @@ function WorshipTeamForm({ route }: { route: WorshipTeamRouteState }) {
           <TeamMembersCard control={control} serviceId={serviceId} options={options.data} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
         </FormSection>
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelWorshipTeam" variant="outline" onClick={goBack} disabled={isSubmitting}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveWorshipTeam" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelWorshipTeam" variant="outline" onClick={goBack} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

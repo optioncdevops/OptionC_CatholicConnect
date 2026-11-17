@@ -57,7 +57,7 @@ function QuestionForm({ surveyId, question, pageTitle, onClose }: QuestionFormPr
   }
 
   const onInvalid = (errors: FieldErrors<SurveyQuestionFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -66,7 +66,7 @@ function QuestionForm({ surveyId, question, pageTitle, onClose }: QuestionFormPr
     <Form id="formSurveyQuestion" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormTextField control={control} id="txtQuestion" name="questionText" label="Question" required autoFocus placeholder="Enter question" maxLength={SURVEY_FIELD_LIMITS.question} />
       <FormRadioGroup control={control} id="rdoFieldType" name="fieldType" legend="Field Type" required inline options={[...SURVEY_FIELD_TYPE_OPTIONS]} />
-      <FormGrid>
+      <FormGrid cols={2}>
         <FormTextField control={control} id="txtQuestionOrder" name="sortOrder" label="Order" inputMode="numeric" placeholder="Enter order" maxLength={SURVEY_FIELD_LIMITS.sortOrderDigits} hint="Leave empty to add the question at the end." />
         <FormSwitch control={control} id="chkQuestionRequired" name="isRequired" label="Answer Required" description="The person answering cannot skip this question." />
       </FormGrid>
@@ -85,10 +85,10 @@ function QuestionForm({ surveyId, question, pageTitle, onClose }: QuestionFormPr
           </Stack>
         </FormSection>
       </Show>
-      <FormRequiredNote id="txtQuestionRequiredNote" />
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelQuestion" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+      <FormRequiredNote id="txtQuestionRequiredNote" placement="inline" />
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveQuestion" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelQuestion" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

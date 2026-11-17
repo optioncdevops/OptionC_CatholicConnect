@@ -103,7 +103,7 @@ export default function BaptismFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<BaptismFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -123,7 +123,9 @@ export default function BaptismFormPage() {
         <FormSection id="sectionPerson" title="Person" description="Choose a member of the parish, or leave Member empty and type the details of a non-member.">
           <FormGrid>
             <Show when={access.canWrite}>
-              <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+              <FormSpan>
+                <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+              </FormSpan>
             </Show>
             <Show when={codeShown}>
               <FormTextField control={control} id="txtBaptismCode" name="code" label="Baptism Id" required={codeRequired} disabled={isEdit} placeholder="Enter baptism id" maxLength={BAPTISM_FIELD_LIMITS.code} />
@@ -167,10 +169,10 @@ export default function BaptismFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelBaptism" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveBaptism" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelBaptism" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

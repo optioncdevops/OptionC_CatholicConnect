@@ -53,7 +53,7 @@ function MemberNoteForm({ memberId, note, pageTitle, onClose }: MemberNoteFormPr
   }
 
   const onInvalid = (errors: FieldErrors<MemberNoteFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -65,10 +65,10 @@ function MemberNoteForm({ memberId, note, pageTitle, onClose }: MemberNoteFormPr
       <FormTextField control={control} id="dtpNoteDate" name="noteDate" label="Date" type="date" required autoFocus placeholder="Select date" max={today} />
       <FormTextField control={control} id="txtNoteTitle" name="title" label="Title" placeholder="Enter title" maxLength={MEMBER_NOTE_FIELD_LIMITS.title} />
       <FormTextarea control={control} id="txtaNote" name="notes" label="Note" required placeholder="Enter note" rows={4} maxLength={MEMBER_NOTE_FIELD_LIMITS.notes} />
-      <FormRequiredNote id="txtNoteRequiredNote" />
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelMemberNote" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+      <FormRequiredNote id="txtNoteRequiredNote" placement="inline" />
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveMemberNote" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelMemberNote" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

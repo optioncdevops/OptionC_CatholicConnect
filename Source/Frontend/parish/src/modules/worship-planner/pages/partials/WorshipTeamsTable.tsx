@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useDeleteWorshipTeam, useWorshipTeams } from '../../hooks/useWorshipPlanner'
 import type { WorshipTeamRow } from '../../types/WorshipPlanner.types'
 
@@ -59,22 +59,20 @@ export function WorshipTeamsTable({ serviceId, canWrite, pageTitle }: WorshipTea
       <Show when={teams.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(teams.error)}</Alert>
       </Show>
-      <DataTable
-        id="tblWorshipTeams"
-        columns={columns}
-        data={teams.data ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={teams.isLoading || teams.isFetching}
-        searchPlaceholder="Search by team name"
-        exportFileName="teams-and-roles"
-        emptyTitle="No Teams Found"
-        emptyDescription={canWrite ? 'Add the first team.' : 'No teams are recorded.'}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddWorshipTeam" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-worship-team', { state: { serviceId } }) }}>Add Team</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard title="Teams" actions={canWrite ? <Button size="sm" id="btnAddWorshipTeam" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-worship-team', { state: { serviceId } }) }}>Add Team</Button> : undefined}>
+        <DataTable
+          level="tertiary"
+          id="tblWorshipTeams"
+          columns={columns}
+          data={teams.data ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={teams.isLoading || teams.isFetching}
+          searchPlaceholder="Search by team name"
+          exportFileName="teams-and-roles"
+          emptyTitle="No Teams Found"
+          emptyDescription={canWrite ? 'Add the first team.' : 'No teams are recorded.'}
+        />
+      </SecondaryCard>
       <ConfirmDialog
         id="dlgDeleteWorshipTeam"
         open={toDelete !== null}

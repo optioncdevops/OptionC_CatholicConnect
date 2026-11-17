@@ -102,7 +102,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
   }
 
   const handleInvalid = (errors: FieldErrors<ReligiousPersonFormValues>) => {
-    notify.error(config.formTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(config.formTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -179,11 +179,11 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
           </Stack>
         </FormSection>
 
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelPerson" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <FormActions variant="inline">
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSavePerson" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelPerson" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
       <Show when={isEdit && existing.data}>

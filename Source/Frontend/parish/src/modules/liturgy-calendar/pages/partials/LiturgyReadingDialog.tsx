@@ -24,7 +24,7 @@ export function LiturgyReadingDialog({ reading, onClose }: LiturgyReadingDialogP
             <Text id={line.id}>{line.value}</Text>
           </Stack>
         ))}
-        <FormActions>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={X} />} id="btnCloseLiturgyReading" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Stack>

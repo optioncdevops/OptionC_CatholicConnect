@@ -105,7 +105,7 @@ export default function ConfirmationFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<ConfirmationFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -125,7 +125,9 @@ export default function ConfirmationFormPage() {
         <FormSection id="sectionPerson" title="Person" description="Choose a baptised member of the parish, or leave Member empty and type the details of a non-member.">
           <FormGrid>
             <Show when={access.canWrite}>
-              <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+              <FormSpan>
+                <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+              </FormSpan>
             </Show>
             <Show when={codeShown}>
               <FormTextField control={control} id="txtConfirmationCode" name="code" label="Confirmation Id" required={codeRequired} disabled={isEdit} placeholder="Enter confirmation id" maxLength={CONFIRMATION_FIELD_LIMITS.code} />
@@ -165,10 +167,10 @@ export default function ConfirmationFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelConfirmation" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveConfirmation" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelConfirmation" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

@@ -2,7 +2,8 @@ import { ChartColumn } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormTextField } from '@app/components/form'
+import { Form, FormRequiredNote, FormTextField } from '@app/components/form'
+import { FilterAction, FilterBar } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import type { ReportRangeFormValues } from '../../types/Report.types'
@@ -29,20 +30,20 @@ export function RangeFilterForm({ id, pageTitle, defaultValues, loading, onApply
   //#endregion
 
   //#region Handlers
-  const onInvalid = (errors: FieldErrors<ReportRangeFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const onInvalid = (errors: FieldErrors<ReportRangeFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
   //#endregion
 
   //#region Render
   return (
     <Form id={id} onSubmit={(e) => { void handleSubmit(onApply, onInvalid)(e) }}>
       <FormRequiredNote id="txtRequiredNote" />
-      <FormGrid>
+      <FilterBar>
         <FormTextField control={control} id="dtpFromDate" name="fromDate" label="Date From" type="date" required autoFocus placeholder="Select date from" />
         <FormTextField control={control} id="dtpToDate" name="toDate" label="Date To" type="date" required placeholder="Select date to" />
-      </FormGrid>
-      <FormActions>
-        <Button startIcon={<Icon as={ChartColumn} />} id="btnShowReport" type="submit" variant="primary" loading={loading}>Show Report</Button>
-      </FormActions>
+        <FilterAction>
+          <Button startIcon={<Icon as={ChartColumn} />} id="btnShowReport" type="submit" variant="primary" loading={loading}>Show Report</Button>
+        </FilterAction>
+      </FilterBar>
     </Form>
   )
   //#endregion

@@ -5,9 +5,9 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Checkbox, DateRangeField, type DateRange } from '@app/components/form'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { DateRangeField, Switch, type DateRange } from '@app/components/form'
+import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useAnnouncements, useDeleteAnnouncement } from '../hooks/useAnnouncements'
@@ -95,14 +95,14 @@ export default function AnnouncementListPage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <PrimaryCard>
-        <Checkbox id="chkPreviousAnnouncements" label="Previous Announcements" description="Show the announcements of a date range instead of the current ones." checked={previous} onChange={(e) => { changePrevious(e.target.checked) }} />
-      </PrimaryCard>
-      <Show when={previous}>
-      <PrimaryCard>
-        <DateRangeField id="dtpAnnouncementRange" label="Date Range" value={range} onChange={changeRange} />
-      </PrimaryCard>
-      </Show>
+      <FilterBar>
+        <FilterAction>
+          <Switch id="chkPreviousAnnouncements" label="Previous Announcements" checked={previous} onChange={changePrevious} />
+        </FilterAction>
+        <Show when={previous}>
+          <DateRangeField id="dtpAnnouncementRange" label="Date Range" value={range} onChange={changeRange} />
+        </Show>
+      </FilterBar>
       <DataTable
         id="tblAnnouncements"
         columns={columns}

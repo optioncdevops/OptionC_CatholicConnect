@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useDeleteWorshipRole, useWorshipRoles } from '../../hooks/useWorshipPlanner'
 import type { WorshipRole } from '../../types/WorshipPlanner.types'
 import { WorshipRoleDialog } from './WorshipRoleDialog'
@@ -61,22 +61,20 @@ export function WorshipRolesCard({ canWrite, pageTitle }: WorshipRolesCardProps)
       <Show when={roles.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(roles.error)}</Alert>
       </Show>
-      <DataTable
-        id="tblWorshipRoles"
-        columns={columns}
-        data={roles.data ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={roles.isLoading || roles.isFetching}
-        searchPlaceholder="Search by role"
-        exportFileName="worship-roles"
-        emptyTitle="No Roles Found"
-        emptyDescription={canWrite ? 'Add the roles team members take, such as Lector or Cantor.' : 'No roles are recorded.'}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddWorshipRole" startIcon={<Icon as={Plus} />} onClick={() => { setEditing(undefined); setDialogOpen(true) }}>Add Role</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard title="Roles" actions={canWrite ? <Button size="sm" id="btnAddWorshipRole" startIcon={<Icon as={Plus} />} onClick={() => { setEditing(undefined); setDialogOpen(true) }}>Add Role</Button> : undefined}>
+        <DataTable
+          level="tertiary"
+          id="tblWorshipRoles"
+          columns={columns}
+          data={roles.data ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={roles.isLoading || roles.isFetching}
+          searchPlaceholder="Search by role"
+          exportFileName="worship-roles"
+          emptyTitle="No Roles Found"
+          emptyDescription={canWrite ? 'Add the roles team members take, such as Lector or Cantor.' : 'No roles are recorded.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <WorshipRoleDialog role={editing} pageTitle={pageTitle} onClose={close} />
       </Show>

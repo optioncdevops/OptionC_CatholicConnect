@@ -40,7 +40,7 @@ export function NewsletterDialog({ row, pageTitle, onClose }: NewsletterDialogPr
   }
 
   const onInvalid = (errors: FieldErrors<NewsletterFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -62,10 +62,10 @@ export function NewsletterDialog({ row, pageTitle, onClose }: NewsletterDialogPr
           maxSizeMb={NEWSLETTER_FILE_LIMITS.maxSizeMb}
           onReject={(message) => { notify.warning(pageTitle, message) }}
         />
-        <FormRequiredNote id="txtNewsletterRequiredNote" />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelNewsletter" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+        <FormRequiredNote id="txtNewsletterRequiredNote" placement="inline" />
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveNewsletter" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelNewsletter" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

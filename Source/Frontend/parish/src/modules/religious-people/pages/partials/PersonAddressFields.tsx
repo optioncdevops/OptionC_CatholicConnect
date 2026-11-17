@@ -43,7 +43,7 @@ export function PersonAddressFields({ control, setValue, options, kind }: Person
 
   //#region Render
   return (
-    <FormGrid>
+    <FormGrid cols={4}>
       <FormTextField id={`txt${prefix}AddressLine1`} control={control} name={names.line1} label="Address Line 1" required placeholder="Enter address line 1" maxLength={RELIGIOUS_FIELD_LIMITS.address} />
       <FormTextField id={`txt${prefix}AddressLine2`} control={control} name={names.line2} label="Address Line 2" placeholder="Enter address line 2" maxLength={RELIGIOUS_FIELD_LIMITS.address} />
       <FormTextField id={`txt${prefix}City`} control={control} name={names.city} label="City" required placeholder="Enter city" maxLength={RELIGIOUS_FIELD_LIMITS.city} />

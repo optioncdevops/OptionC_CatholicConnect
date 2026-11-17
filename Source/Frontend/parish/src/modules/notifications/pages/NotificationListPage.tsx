@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Switch } from '@app/components/form'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteNotification, useMarkAllNotificationsRead, useMarkNotificationRead, useNotificationList } from '../hooks/useNotifications'
@@ -98,6 +98,9 @@ export default function NotificationListPage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
+      <FilterBar>
+        <Switch id="chkUnreadOnly" label="Unread Only" checked={unreadOnly} onChange={changeUnreadOnly} />
+      </FilterBar>
       <DataTable
         id="tblNotifications"
         columns={columns}
@@ -109,12 +112,7 @@ export default function NotificationListPage() {
         emptyTitle="No Notifications Found"
         emptyDescription={unreadOnly ? 'Every notification has been read.' : 'Nothing has been sent to you yet.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        toolbarActions={
-          <Row gap={4}>
-            <Switch id="chkUnreadOnly" label="Unread Only" checked={unreadOnly} onChange={changeUnreadOnly} />
-            <Button id="btnMarkAllNotificationsRead" variant="outline" startIcon={<Icon as={CheckCheck} />} loading={markAll.isPending} onClick={readAll}>Mark All As Read</Button>
-          </Row>
-        }
+        toolbarActions={<Button id="btnMarkAllNotificationsRead" variant="outline" startIcon={<Icon as={CheckCheck} />} loading={markAll.isPending} onClick={readAll}>Mark All As Read</Button>}
       />
       <ConfirmDialog
         id="dlgDeleteNotification"

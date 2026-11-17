@@ -7,8 +7,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, RadioGroup, Select, type Option } from '@app/components/form'
-import { Grid, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, PrimaryCard } from '@app/components/ui'
+import { FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -142,7 +142,7 @@ export default function UserRightPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<UserRightFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -185,8 +185,7 @@ export default function UserRightPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formUserRights" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
-        <PrimaryCard>
-          <Grid cols={3}>
+        <FilterBar>
             <Select id="ddlPortal" label="Portal" required clearable={false} searchable={false} placeholder="Select portal" options={[...USER_RIGHT_PORTAL_OPTIONS]} value={portalId} onChange={selectPortal} />
             <Show when={dioceseMode}>
               <Select
@@ -217,8 +216,7 @@ export default function UserRightPage() {
               />
             </Show>
             <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} disabled={!rolesEnabled} loading={roles.isFetching} onChange={selectRole} />
-          </Grid>
-        </PrimaryCard>
+        </FilterBar>
         <Show when={treeError}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(treeError)}</Alert>
         </Show>
@@ -238,10 +236,10 @@ export default function UserRightPage() {
           <Text id="txtLockedNote" size="xs" tone="muted">A role that must keep Read/Write access to User Rights (your own role, or the Admin role) cannot be lowered, so that row cannot be changed.</Text>
         </Show>
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || save.isPending}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveUserRights" type="submit" variant="primary" loading={save.isPending} disabled={!canSave}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || save.isPending}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

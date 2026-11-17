@@ -82,7 +82,7 @@ function MassScheduleForm({ route }: { route: MassScheduleRouteState }) {
   }
 
   const handleInvalid = (errors: FieldErrors<MassScheduleFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -121,8 +121,8 @@ function MassScheduleForm({ route }: { route: MassScheduleRouteState }) {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelMassSchedule" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Button startIcon={<Icon as={Save} />} id="btnSaveMassSchedule" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelMassSchedule" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>
