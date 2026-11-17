@@ -5,7 +5,6 @@ import { PageSpinner } from '@app/components/ui'
 import { categoryRoutes } from '@modules/categories'
 import { commitmentRoutes } from '@modules/commitments'
 import { donationRoutes } from '@modules/donations'
-import { showcaseRoutes } from '@modules/components-showcase/routes'
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { donorRoutes } from '@modules/donors'
 import { eventRoutes } from '@modules/events'
@@ -35,7 +34,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...showcaseRoutes, ...placeholderRoutes],
+        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...placeholderRoutes],
       },
     ],
   },

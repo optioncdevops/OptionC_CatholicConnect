@@ -4,7 +4,6 @@ import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
 import { loginRoute } from '@modules/authentication/routes'
-import { showcaseRoutes } from '@modules/components-showcase/routes'
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { dataAcquisitionRoutes } from '@modules/data-acquisition'
 import { dioceseRoutes } from '@modules/dioceses'
@@ -26,7 +25,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...dataAcquisitionRoutes, ...dioceseRoutes, ...liturgyCalendarRoutes, ...parishRoutes, ...userRightRoutes, ...userRoutes, ...profileRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...dataAcquisitionRoutes, ...dioceseRoutes, ...liturgyCalendarRoutes, ...parishRoutes, ...userRightRoutes, ...userRoutes, ...profileRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },

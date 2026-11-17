@@ -13,7 +13,6 @@ import { autoLoginRoutes } from '@modules/auto-login'
 import { baptismRoutes } from '@modules/baptism'
 import { baseCommunityRoutes } from '@modules/base-communities'
 import { churchProfileRoutes } from '@modules/church-profile'
-import { showcaseRoutes } from '@modules/components-showcase/routes'
 import { confirmationRoutes } from '@modules/confirmation'
 import { connectCardRoutes } from '@modules/connect-cards'
 import { dailyReadingRoutes } from '@modules/daily-readings'
@@ -118,7 +117,6 @@ export const router = createBrowserRouter([
           ...registrationRoutes,
           ...notificationRoutes,
           ...placeholderRoutes,
-          ...showcaseRoutes,
           { path: '*', element: <NotFoundPage /> },
         ],
       },

@@ -41,8 +41,7 @@ dotnet test CatholicConnect.slnx --filter "FullyQualifiedName~ClassOrTestName"  
 
 # frontend (from Source/Frontend/{app}; each app is independent, there is no root package.json)
 npm run dev                  # Vite dev server (ports 5181-5186)
-npm run check                # tsc -b + eslint --max-warnings 0 + vitest run + vite build
-npx vitest run src/path/to/file.test.ts      # one test file
+npm run check                # tsc -b + eslint --max-warnings 0 + vite build (the frontend has no tests: no vitest, no test files, no npm run test)
 npm run lint:fix             # eslint --fix
 ```
 
@@ -79,7 +78,7 @@ npm run lint:fix             # eslint --fix
 ## Frontend agreements
 
 - Work in the app of the API you change, `Source/Frontend/{kebab}` (`parish-acutis`, `event-acutis`, `diocese`, `parish`, `event`, `donor`; dev ports 5181 to 5186). **Shared code (`src/app`, design system, tooling) is duplicated in every app, so a change to it is made in all six apps in the same change and the shared files stay byte-identical (rule F-15; `parish` is the reference app).** Rules in `.claude/skills/frontend-standards/SKILL.md`, build notes in `.claude/architecture/Platform/frontend/SKILL.md`.
-- `npm run check` (from the app folder) must pass with zero warnings: typecheck, ESLint, Vitest, build. No lint or TypeScript suppression. Run it in every app you touched.
+- `npm run check` (from the app folder) must pass with zero warnings: typecheck, ESLint, build (the frontend carries no tests, mocks or demo page). No lint or TypeScript suppression. Run it in every app you touched.
 - Pages in `src/modules` compose shared components only (no `className`, `style` or raw HTML); shared UI lives in `src/app/components`.
 - Server calls go page -> hook -> service -> `httpClient`; never inline URLs or secrets. Business rules stay on the server.
 - **Use the shared loaders for every wait (F-13)** and **bind growing lists on the server (F-14):** `DataTable` `server` prop, `PageQuery` / `PagedResult<T>`, debounced search.

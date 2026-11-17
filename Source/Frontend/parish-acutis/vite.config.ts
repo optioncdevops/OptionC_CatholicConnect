@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -31,15 +31,7 @@ export default defineConfig({
       '@app': path.resolve(import.meta.dirname, 'src/app'),
       '@designSystem': path.resolve(import.meta.dirname, 'src/designSystem'),
       '@modules': path.resolve(import.meta.dirname, 'src/modules'),
-      '@mocks': path.resolve(import.meta.dirname, 'src/mocks'),
       '@assets': path.resolve(import.meta.dirname, 'src/assets'),
     },
-  },
-
-  test: {
-    environment: 'jsdom',
-    globals: true,
-    setupFiles: ['./src/test/setup.ts'],
-    css: false,
   },
 })

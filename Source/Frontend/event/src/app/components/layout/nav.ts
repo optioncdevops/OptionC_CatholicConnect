@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { CalendarDays, LayoutDashboard, Puzzle } from 'lucide-react'
+import { CalendarDays, LayoutDashboard } from 'lucide-react'
 
 export interface NavItem {
   label: string
@@ -13,5 +13,4 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard },
   { label: 'Events', to: '/events', icon: CalendarDays },
-  { label: 'Components', to: '/components', icon: Puzzle },
 ]
