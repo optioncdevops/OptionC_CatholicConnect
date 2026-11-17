@@ -1,6 +1,6 @@
 ﻿# Phase 3 - Donor Online Giving and Payments
 
-State: Testing | Started: 2026-11-17 | Depends on: 2 | Scope: make donation, wishlist, my giving, recurring, failed donations, payment model and IPaymentGateway (provider deferred) | Items: 8 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
+State: Closed | Closed: 2026-11-17 | Started: 2026-11-17 | Depends on: 2 | Scope: make donation, wishlist, my giving, recurring, failed donations, payment model and IPaymentGateway (provider deferred) | Items: 8 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
 
 Design written 2026-11-17 (sections 1.1 and 2); owner GO 2026-11-17. Slices A, B and C are built and tested (section 3); the gateway e2e run, `TEST.md`, `SUMMARY.md` and the owner's click-through are open.
 

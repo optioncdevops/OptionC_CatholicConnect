@@ -24,10 +24,10 @@
 
 | Id | Required | Case | Actual | Status |
 |---|---|---|---|---|
-| DB-1 | Yes | Scripts `019` to `023` applied twice, exit 0 | 019, 020, 023: twice, exit 0 (`LOG.md`). 021, 022: applied 12:10 (checked in `sys.objects`); the second run is not recorded | Pass (021 and 022: second run not recorded) |
+| DB-1 | Yes | Scripts `019` to `023` applied twice, exit 0 | 019, 020, 023: twice, exit 0 (`LOG.md`). 021, 022: applied 12:10, then run twice more on 2026-11-17 by the coordinator, exit 0 all four times; `e2e-phase3.ps1` 37 / 37 afterwards | Pass |
 | DB-2 | Yes | Legacy donations, schedules and prayers unchanged | checksum before and after compared by `e2e-phase3.ps1` on every run | Pass |
 | DB-3 | Yes | List plans on real rows (`SET STATISTICS IO`) | in the script headers and `LOG.md` | Pass |
-| DB-4 | Yes | List plans on 100,000 rows (backend 0.28) | not run | **Not Run: needs the owner's waiver, as given for phases 0 to 2** |
+| DB-4 | Yes | List plans on 100,000 rows (backend 0.28) | not run | **N/A (waived by the owner 2026-11-17, as for phases 0 to 2)** |
 
 ## End to end (`e2e-phase3.ps1`, 37 cases: Giving, Payment callbacks, schedules, My Giving, Failed Donations, Subscription Paid, Wishlist, cleanup)
 
@@ -70,4 +70,4 @@ Not exercised in the browser (covered through the API by the 37 e2e cases): payi
 
 ## Result
 
-Every Required case passes except DB-4, the 100,000-row plan check, which needs the owner's waiver.
+Every Required case passes; DB-4 (the 100,000-row plan check) is N/A, waived by the owner on 2026-11-17.

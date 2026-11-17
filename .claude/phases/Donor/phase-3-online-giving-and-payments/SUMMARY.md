@@ -2,7 +2,7 @@
 
 ## Result
 
-**State: Testing (2026-11-17).** Phase 3 is built and tested, and it closes when the owner waives the 100,000-row plan check (`TEST.md` DB-4), as for phases 0 to 2. Items are `Tested`; `Verified` stays with the owner.
+**State: Closed (2026-11-17).** The owner waived the 100,000-row plan check (`TEST.md` DB-4), as for phases 0 to 2. Items are `Tested`; `Verified` stays with the owner.
 
 ## What exists (counts)
 
@@ -81,8 +81,7 @@ See `TEST.md`. The coordinator re-ran every check after each slice and after the
 
 - **MattMoney** (D-A.29, D-B.34), the last step of the Donor migration:
   - the hosted payment page, stored-method charge and donor account set-up;
-  - recurring charging (a job), the real signed callbacks and organisation registration.
-- 100,000-row plan check (DB-4).
+  - recurring charging (a job), the real signed callbacks and organisation registration.
 - Owner browser acceptance (`Verified`).
 
 ## Open items
@@ -90,8 +89,7 @@ See `TEST.md`. The coordinator re-ran every check after each slice and after the
 - `/failed-donation` is also the Admin menu path (219, the phase 6 report): an Admin opening it now gets a 403 alert, until phase 6.
 - Wishlist Pay accepts any event the donor may donate to, not only listed ones (as the legacy, which sent whatever rows the page had).
 - Make Donation shows no event images, because `Event/GetImage` is Admin only; the donor event screens come in phase 4.
-- Until phase 4, Make Donation is reached from Subscription, My Commitments and My Giving.
-- `021` and `022`: the second run was not recorded.
+- Until phase 4, Make Donation is reached from Subscription, My Commitments and My Giving.
 - Existing Donor code has a few private helpers and `inheritdoc` in tests, against the standards. This was found during the phase and is left for the phase 8 review.
 
 ## Next phase
