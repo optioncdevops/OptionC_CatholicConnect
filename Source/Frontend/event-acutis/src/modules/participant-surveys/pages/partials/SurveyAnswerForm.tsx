@@ -71,7 +71,7 @@ export function SurveyAnswerForm({ bookingId, survey, isAnswered, pageTitle }: S
   }
 
   const onInvalid = (invalid: FieldErrors<SurveyFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(invalid).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(invalid))
   }
   //#endregion
 
@@ -93,10 +93,10 @@ export function SurveyAnswerForm({ bookingId, survey, isAnswered, pageTitle }: S
         ))}
       </FormSection>
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelMySurvey" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         <Show when={!readOnly}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveMySurvey" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelMySurvey" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/form'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, IconButton, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { SurveyImageTile } from '../../components/SurveyImage'
 import { useCreateSurvey, useDeleteSurveyImage, useUpdateSurvey, useUploadSurveyImage } from '../../hooks/useSurveys'
@@ -101,7 +101,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
   }
 
   const onInvalid = (invalid: FieldErrors<SurveyFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(invalid).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(invalid))
   }
 
   const confirmImageRemoval = () => {
@@ -121,7 +121,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
         <Alert tone="warning" title={pageTitle}>This survey already has answers: only its title, its image and its status can change.</Alert>
       </Show>
       <FormSection id="sectionSurvey" title="Survey">
-        <FormGrid>
+        <FormGrid cols={2}>
           <FormTextField control={control} id="txtSurveyTitle" name="title" label="Survey Title" required autoFocus placeholder="Enter survey title" maxLength={SURVEY_FIELD_LIMITS.title} disabled={!canChange} autoComplete="off" />
           <FormSelect control={control} id="ddlSurveyStatus" name="status" label="Status" required clearable={false} searchable={false} placeholder="Select status" options={[...SURVEY_STATUSES]} disabled={!canChange} />
           <FormSelect control={control} id="ddlSurveyEvent" name="eventId" label="Event" required clearable={false} placeholder="Select event" options={eventOptions} disabled={!canChangeStructure} />
@@ -154,24 +154,30 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
       </FormSection>
 
       <FormSection id="sectionSurveyQuestions" title="Questions">
-        <Stack gap={4}>
-          {fields.map((field, index) => (
-            <SurveyQuestionFields key={field.id} control={control} index={index} count={fields.length} disabled={!canChangeStructure} onMove={move} onRemove={remove} />
-          ))}
-          <Show when={questionsError}>
-            <Text tone="danger" size="xs">{questionsError}</Text>
-          </Show>
-          <Show when={canChangeStructure && fields.length < SURVEY_FIELD_LIMITS.questionsMax}>
-            <Button id="btnAddSurveyQuestion" variant="outline" startIcon={<Icon as={Plus} />} onClick={() => { append(emptyQuestion()) }}>Add Question</Button>
-          </Show>
-        </Stack>
+        <SecondaryCard
+          title="Questions"
+          actions={
+            <Show when={canChangeStructure && fields.length < SURVEY_FIELD_LIMITS.questionsMax}>
+              <Button id="btnAddSurveyQuestion" size="sm" startIcon={<Icon as={Plus} />} onClick={() => { append(emptyQuestion()) }}>Add Question</Button>
+            </Show>
+          }
+        >
+          <Stack gap={4}>
+            {fields.map((field, index) => (
+              <SurveyQuestionFields key={field.id} control={control} index={index} count={fields.length} disabled={!canChangeStructure} onMove={move} onRemove={remove} />
+            ))}
+            <Show when={questionsError}>
+              <Text tone="danger" size="xs">{questionsError}</Text>
+            </Show>
+          </Stack>
+        </SecondaryCard>
       </FormSection>
 
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelSurvey" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveSurvey" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSurvey" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
       <ConfirmDialog
         id="dlgRemoveSurveyImage"

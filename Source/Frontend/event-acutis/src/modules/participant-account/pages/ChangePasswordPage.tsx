@@ -4,9 +4,9 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormTextField } from '@app/components/form'
-import { Stack } from '@app/components/layout'
-import { Button, Card } from '@app/components/ui'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
+import { PageHeader, Stack } from '@app/components/layout'
+import { Button } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useChangePassword } from '../hooks/useAccount'
 import type { ChangePasswordFormValues } from '../types/Account.types'
@@ -44,25 +44,28 @@ export default function ChangePasswordPage() {
   }
 
   const onInvalid = (errors: FieldErrors<ChangePasswordFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
   //#region Render
   return (
     <Stack gap={6}>
-      <Card title={PAGE_TITLE}>
-        <Form id="formChangePassword" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
-          <FormRequiredNote id="txtChangePasswordRequiredNote" />
-          <FormTextField control={control} id="txtCurrentPassword" name="currentPassword" label="Current Password" type="password" autoComplete="current-password" autoFocus required placeholder="Enter current password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
-          <FormTextField control={control} id="txtNewPassword" name="newPassword" label="New Password" type="password" autoComplete="new-password" required placeholder="Enter new password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
-          <FormTextField control={control} id="txtConfirmNewPassword" name="confirmPassword" label="Confirm Password" type="password" autoComplete="new-password" required placeholder="Enter confirm password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
-          <FormActions>
-            <Button id="btnChangePasswordCancel" variant="outline" onClick={() => { void navigate(-1) }}>Cancel</Button>
-            <Button id="btnChangePasswordSave" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-          </FormActions>
-        </Form>
-      </Card>
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <Form id="formChangePassword" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+        <FormRequiredNote id="txtChangePasswordRequiredNote" />
+        <FormSection id="sectionChangePassword" title="Password Details">
+          <FormGrid>
+            <FormTextField control={control} id="txtCurrentPassword" name="currentPassword" label="Current Password" type="password" autoComplete="current-password" autoFocus required placeholder="Enter current password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
+            <FormTextField control={control} id="txtNewPassword" name="newPassword" label="New Password" type="password" autoComplete="new-password" required placeholder="Enter new password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
+            <FormTextField control={control} id="txtConfirmNewPassword" name="confirmPassword" label="Confirm Password" type="password" autoComplete="new-password" required placeholder="Enter confirm password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
+          </FormGrid>
+        </FormSection>
+        <FormActions>
+          <Button id="btnChangePasswordSave" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button id="btnChangePasswordCancel" variant="outline" onClick={() => { void navigate(-1) }}>Cancel</Button>
+        </FormActions>
+      </Form>
     </Stack>
   )
   //#endregion

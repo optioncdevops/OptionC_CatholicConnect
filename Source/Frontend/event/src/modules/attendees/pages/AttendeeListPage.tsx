@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
-import { Grid, Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, Heading, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { AttendeeLockNotice } from '../components/AttendeeLockNotice'
@@ -145,7 +145,10 @@ export default function AttendeeListPage() {
           <Heading id="txtAttendeeEventName" level={3}>{data?.eventName}</Heading>
           <AttendeeLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} />
         </Show>
-        <Grid cols={3}>
+        <Show when={tickets.error}>
+          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(tickets.error)}</Alert>
+        </Show>
+        <FilterBar>
           <Select
             id="filterAttendeeTicket"
             label="Filter By Ticket"
@@ -163,10 +166,7 @@ export default function AttendeeListPage() {
             options={[...ATTENDEE_PAID_OPTIONS]}
             onChange={choosePaidFilter}
           />
-        </Grid>
-        <Show when={tickets.error}>
-          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(tickets.error)}</Alert>
-        </Show>
+        </FilterBar>
         <DataTable
           id="tblAttendees"
           columns={columns}

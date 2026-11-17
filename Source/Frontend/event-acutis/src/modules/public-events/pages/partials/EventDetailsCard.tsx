@@ -1,4 +1,4 @@
-import { Badge, Card } from '@app/components/ui'
+import { Badge, PrimaryCard } from '@app/components/ui'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { PUBLIC_FILE_KIND, type PublicEventDetail } from '../../types/PublicEvent.types'
 import { eventDatesText, eventPlaceText } from '../../utils/publicEventUtils'
@@ -16,7 +16,7 @@ export function EventDetailsCard({ event }: EventDetailsCardProps) {
 
   //#region Render
   return (
-    <Card
+    <PrimaryCard
       title={event.name}
       actions={<Badge tone={event.registrationOpen ? 'success' : 'neutral'} dot>{event.registrationOpen ? 'Registration Open' : 'Registration Closed'}</Badge>}
     >
@@ -46,7 +46,7 @@ export function EventDetailsCard({ event }: EventDetailsCardProps) {
         </Grid>
         <Fact id="txtEventDescription" label="About This Event" value={event.description} multiline />
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

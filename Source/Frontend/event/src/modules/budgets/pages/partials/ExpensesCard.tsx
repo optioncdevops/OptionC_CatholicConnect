@@ -107,6 +107,7 @@ export function ExpensesCard({ eventId, budgetId, currencyCode, canChange, pageT
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblExpenses"
         columns={columns}
         data={data?.items ?? []}

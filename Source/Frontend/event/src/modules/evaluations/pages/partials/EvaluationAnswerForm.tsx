@@ -64,7 +64,7 @@ export function EvaluationAnswerForm({ eventId, form, canChange, pageTitle }: Ev
   }
 
   const onInvalid = (invalid: FieldErrors<EvaluationFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(invalid).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(invalid))
   }
   //#endregion
 
@@ -78,10 +78,10 @@ export function EvaluationAnswerForm({ eventId, form, canChange, pageTitle }: Ev
         ))}
       </FormSection>
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelEventEvaluation" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveEventEvaluation" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelEventEvaluation" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

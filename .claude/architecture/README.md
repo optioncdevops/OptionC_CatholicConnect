@@ -38,7 +38,7 @@ The gateway (`CatholicConnect.Gateway`, port 5080) has no folder of its own: it 
 |---|---|
 | `{S}/backend/SKILL.md` | `Source/Backend/src/Services/{S}/` and `Source/Backend/tests/Services/{S}/`: identity (port, gateway prefix, Swagger document, log name, schema, file folder), projects and namespaces, the feature skeleton, registrations, the endpoint table, settings, tests, run commands, open items |
 | `{S}/database/SKILL.md` | the SQL side of the service: schema `{S}`, its tables, stored procedures, functions and seed rows, `QueryText.cs` / `StoredProcedure.cs` / `Params.cs` of its Infrastructure project, its numbered scripts in `Source/Database/2.Script/`, its audit and log tables, open items |
-| `{S}/frontend/SKILL.md` | the service's own React app (`Source/Frontend/{kebab}`; the app `event-acutis` is the Event participant portal, outside the rule F-15): its dev port, its `API_PREFIX` key in `app/config/apiRoutes.ts`, module, pages, routes, service, types, mock data, gaps |
+| `{S}/frontend/SKILL.md` | the service's own React app (`Source/Frontend/{kebab}`; the app `event-acutis` is the Event participant portal, outside the rule F-15): its dev port, its `API_PREFIX` key in `app/config/apiRoutes.ts`, module, pages, routes, service, types, gaps |
 
 | Platform (overall) layer | Code it covers (paths from the repo root) | Notes file |
 |---|---|---|
@@ -46,7 +46,7 @@ The gateway (`CatholicConnect.Gateway`, port 5080) has no folder of its own: it 
 | Database | `Source/Database/{1.GoLiveScript,2.Script}/` (the rules and the order of all SQL), `Source/Backend/src/Shared/CatholicConnect.Persistence/`, `Source/Backend/src/Shared/CatholicConnect.Core/Extension/SerilogExtension.cs` (audit tables) | `Platform/database/SKILL.md` |
 | Frontend | `Source/Frontend/` (the shared app code that every app copies (reference app `parish`): components, data layer, tooling, and the list of apps and ports) | `Platform/frontend/SKILL.md` |
 
-The tests (`Source/Backend/tests/`; the frontend has none of its own) are covered inside the note of the code they test.
+The tests (`Source/Backend/tests/`; no frontend app has tests, mocks or a demo page, owner instruction 2026-11-17) are covered inside the note of the code they test.
 
 ## Updating together: a service note and the Platform note
 
@@ -62,7 +62,7 @@ A fact lives in two places: in the note of the service it belongs to (the detail
 | A test project or test | `backend` section 6 | `backend` section 1.5 and the test column of section 3.1 |
 | A table, column, index, constraint, procedure, function, seed row or script | `database` section 2 | `database` section 2.0 (counts, script name) and, for a new rule, sections 3 and 5; `Source/Database/2.Script/README.md` (script index) |
 | `QueryText.cs`, `StoredProcedure.cs` or `Params.cs` of `{S}` | `database` section 3 | `database` section 3 only when a convention changed |
-| A frontend module, page, route, service, type or mock for `{S}` | `frontend` | `frontend` section "API usage per service" (the row of `{S}`), and "Layout" when a new module appears; `API_PREFIX` when the key is new |
+| A frontend module, page, route, service or type for `{S}` | `frontend` | `frontend` section "API usage per service" (the row of `{S}`), and "Layout" when a new module appears; `API_PREFIX` when the key is new |
 | An open item is settled or raised | the item in `{S}/` | the same item in the Platform open-items list (`backend` section 7, `database` section 6, `frontend` Open items) |
 | A service is added or deleted | create or delete its folder | all of the above, see the `microservice-scaffold` skill |
 

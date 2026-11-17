@@ -59,7 +59,7 @@ export function EditDetailsForm({ booking, pageTitle }: EditDetailsFormProps) {
   }
 
   const onInvalid = (errors: FieldErrors<BookingFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -71,8 +71,8 @@ export function EditDetailsForm({ booking, pageTitle }: EditDetailsFormProps) {
         <AttendeeFields key={attendee.attendeeId} control={control} index={index} ticketName={attendee.ticketName} questions={booking.questions} autoFocus={index === 0} />
       ))}
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelEditMyDetails" variant="outline" onClick={goToBooking} disabled={isSubmitting}>Cancel</Button>
         <Button startIcon={<Icon as={Save} />} id="btnSaveEditMyDetails" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelEditMyDetails" variant="outline" onClick={goToBooking} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

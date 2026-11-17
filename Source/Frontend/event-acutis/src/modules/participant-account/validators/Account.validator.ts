@@ -44,6 +44,7 @@ export const ACCOUNT_MESSAGES = Object.freeze({
   cityTooLong: 'City Must Be At Most 50 Characters.',
   zipCodeRequired: 'Zip Code Is Required.',
   zipCodeTooLong: 'Zip Code Must Be At Most 10 Characters.',
+  codeRequired: 'Verification Code Is Required.',
   codeInvalid: 'Verification Code Must Be Six Digits.',
 } as const)
 
@@ -96,5 +97,5 @@ export const changePasswordSchema = z
 
 /** Form rules of the verify e-mail form: six digits. */
 export const verifyEmailSchema = z.object({
-  code: z.string().trim().regex(CODE_PATTERN, ACCOUNT_MESSAGES.codeInvalid),
+  code: z.string().trim().min(1, ACCOUNT_MESSAGES.codeRequired).regex(CODE_PATTERN, ACCOUNT_MESSAGES.codeInvalid),
 })

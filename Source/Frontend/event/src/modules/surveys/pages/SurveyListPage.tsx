@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { SegmentedControl } from '@app/components/form'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SurveyAvatar } from '../components/SurveyImage'
@@ -134,15 +134,15 @@ export default function SurveyListPage() {
           { key: 'default', id: 'tabDefaultSurveys', label: 'Default Surveys' },
         ]}
       />
-      <Grid cols={3}>
+      <Show when={error}>
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+      </Show>
+      <FilterBar>
         <SegmentedControl id="filterSurveyAudience" label="Audience" options={SURVEY_AUDIENCES.map((choice) => ({ value: choice.value, label: choice.label }))} value={audience} onChange={chooseAudience} />
         <Show when={tab === 'event'}>
           <SurveyEventSelect id="filterSurveyEvent" label="Filter By Event" placeholder="All events" value={eventFilter} onChange={chooseEvent} />
         </Show>
-      </Grid>
-      <Show when={error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
-      </Show>
+      </FilterBar>
       <DataTable
         id="tblSurveys"
         columns={columns}

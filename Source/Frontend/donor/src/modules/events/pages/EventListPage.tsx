@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DateRangeField, NativeSelect, type DateRange } from '@app/components/form'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -114,7 +114,7 @@ export default function EventListPage() {
         title={PAGE_TITLE}
         actions={access.canWrite ? <Button id="btnAddEvent" startIcon={<Icon as={Plus} />} onClick={handleAdd}>Add Event</Button> : undefined}
       />
-      <Grid cols={2}>
+      <FilterBar>
         <NativeSelect
           id="filterEventStatus"
           label="Status"
@@ -124,7 +124,7 @@ export default function EventListPage() {
           onChange={(e) => { handleStatus(e.target.value) }}
         />
         <DateRangeField id="dtpEventStartDate" label="Start Date" value={dates} onChange={handleDates} error={datesValid ? undefined : EVENT_MESSAGES.endDateBeforeStart} />
-      </Grid>
+      </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

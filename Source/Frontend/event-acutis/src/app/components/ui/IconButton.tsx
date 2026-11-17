@@ -5,28 +5,47 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   /** Accessible name: an icon-only control must have one. */
   label: string
   icon: ReactNode
-  size?: 'sm' | 'md'
-  tone?: 'neutral' | 'danger' | 'primary'
+  size?: 'xs' | 'sm' | 'md' | 'lg'
+  tone?: 'neutral' | 'danger' | 'primary' | 'success' | 'warning' | 'info'
+  /** A count shown on the corner (an unread count): nothing when it is missing or 0, `99+` above 99. Put the count in `label` too. */
+  badge?: number
   ref?: Ref<HTMLButtonElement>
 }
 
-const TONE = {
+/** The text of a corner count. */
+const badgeText = (count: number): string => (count > 99 ? '99+' : String(count))
+
+const TONE: Record<NonNullable<IconButtonProps['tone']>, string> = {
   neutral: 'text-fg-muted hover:bg-surface-muted hover:text-fg',
   danger: 'text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-700/20',
   primary: 'text-primary-600 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-primary-950',
+  success: 'text-success-600 hover:bg-success-50 dark:hover:bg-success-700/20',
+  warning: 'text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-700/20',
+  info: 'text-info-600 hover:bg-info-50 dark:hover:bg-info-700/20',
 }
 
-export function IconButton({ label, icon, size = 'md', tone = 'neutral', className, type = 'button', ref, ...rest }: IconButtonProps) {
+/** Square sizes: 24, 28, 36 and 40 px. */
+const SIZE: Record<NonNullable<IconButtonProps['size']>, string> = {
+  xs: 'size-6',
+  sm: 'size-7',
+  md: 'size-9',
+  lg: 'size-10',
+}
+
+export function IconButton({ label, icon, size = 'md', tone = 'neutral', badge, className, type = 'button', ref, ...rest }: IconButtonProps) {
   return (
     <button
       ref={ref}
       type={type}
       aria-label={label}
       title={label}
-      className={cn('inline-flex items-center justify-center rounded-md transition-colors disabled:pointer-events-none disabled:opacity-50', size === 'sm' ? 'size-8' : 'size-10', TONE[tone], className)}
+      className={cn('relative inline-flex shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-50', SIZE[size], TONE[tone], className)}
       {...rest}
     >
       {icon}
+      {badge !== undefined && badge > 0 && (
+        <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger-600 px-1 text-[10px] font-semibold leading-none text-white" aria-hidden>{badgeText(badge)}</span>
+      )}
     </button>
   )
 }

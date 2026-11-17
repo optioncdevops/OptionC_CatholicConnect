@@ -64,7 +64,7 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
   }
 
   const onInvalid = (errors: FieldErrors<ContactFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -73,7 +73,7 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
     <Form id="formContact" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtContactRequiredNote" />
       <FormSection id="sectionContact" title="Contact">
-        <FormGrid>
+        <FormGrid cols={4}>
           <FormTextField control={control} id="txtContactFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={CONTACT_FIELD_LIMITS.name} disabled={!canChange} />
           <FormTextField control={control} id="txtContactLastName" name="lastName" label="Last Name" placeholder="Enter last name" maxLength={CONTACT_FIELD_LIMITS.name} disabled={!canChange} />
           <FormNativeSelect control={control} id="ddlContactCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} disabled={!canChange} />
@@ -87,10 +87,10 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
         </FormGrid>
       </FormSection>
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelContact" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveContact" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelContact" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

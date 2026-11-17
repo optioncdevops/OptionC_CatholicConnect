@@ -29,15 +29,15 @@ function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onCl
 
   //#region Handlers
   const handleValid = (values: DonorImportFields) => { onSave(values) }
-  const handleInvalid = (errors: FieldErrors<DonorImportFields>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<DonorImportFields>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
   //#endregion
 
   //#region Render
   return (
     <Form id="formImportRow" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }}>
-      <FormRequiredNote id="txtImportRowRequiredNote" />
+      <FormRequiredNote id="txtImportRowRequiredNote" placement="inline" />
       <FormSection id="sectionImportPersonal" title="Personal Details">
-        <FormGrid>
+        <FormGrid cols={2}>
           <FormTextField id="txtImportFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={DONOR_FIELD_LIMITS.firstName} />
           <FormTextField id="txtImportLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={DONOR_FIELD_LIMITS.lastName} />
           <FormRadioGroup id="rdoImportGender" control={control} name="gender" legend="Gender" required inline options={[...IMPORT_GENDER_OPTIONS]} />
@@ -50,7 +50,7 @@ function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onCl
         </FormGrid>
       </FormSection>
       <FormSection id="sectionImportAddress" title="Physical Address">
-        <FormGrid>
+        <FormGrid cols={2}>
           <FormTextField id="txtImportAddress1" control={control} name="physicalAddress1" label="Address 1" placeholder="Enter address 1" maxLength={DONOR_FIELD_LIMITS.address} />
           <FormTextField id="txtImportAddress2" control={control} name="physicalAddress2" label="Address 2" placeholder="Enter address 2" maxLength={DONOR_FIELD_LIMITS.address} />
           <FormTextField id="txtImportCity" control={control} name="physicalCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
@@ -59,7 +59,7 @@ function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onCl
         </FormGrid>
       </FormSection>
       <FormSection id="sectionImportOther" title="Education, Occupation And Interests">
-        <FormGrid>
+        <FormGrid cols={2}>
           <FormTextField id="txtImportEducationLevel" control={control} name="educationLevel" label="Education Level" placeholder="Enter education level" maxLength={DONOR_FIELD_LIMITS.educationLevel} />
           <FormTextField id="txtImportCollegeAttended" control={control} name="collegeAttended" label="College Attended" placeholder="Enter college attended" maxLength={DONOR_FIELD_LIMITS.collegeAttended} />
           <FormTextField id="txtImportHighSchoolAttended" control={control} name="highSchoolAttended" label="High School Attended" placeholder="Enter high school attended" maxLength={DONOR_FIELD_LIMITS.highSchoolAttended} />
@@ -67,9 +67,9 @@ function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onCl
           <FormTextField id="txtImportInterests" control={control} name="interests" label="Interests" placeholder="Enter interests" maxLength={DONOR_FIELD_LIMITS.interests} />
         </FormGrid>
       </FormSection>
-      <FormActions>
-        <Button id="btnCancelImportRow" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
+      <FormActions variant="inline">
         <Button id="btnSaveImportRow" type="submit" variant="primary" startIcon={<Icon as={Check} />}>Save</Button>
+        <Button id="btnCancelImportRow" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
       </FormActions>
     </Form>
   )

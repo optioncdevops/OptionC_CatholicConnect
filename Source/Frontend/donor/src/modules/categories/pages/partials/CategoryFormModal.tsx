@@ -47,17 +47,17 @@ function CategoryForm({ category, pageTitle, onClose }: Omit<CategoryFormModalPr
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<CategoryFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<CategoryFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
   //#endregion
 
   //#region Render
   return (
     <Form id="formCategory" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtCategoryRequiredNote" />
+      <FormRequiredNote id="txtCategoryRequiredNote" placement="inline" />
       <FormTextField id="txtCategoryName" control={control} name="categoryName" label="Category Name" required autoFocus placeholder="Enter category name" maxLength={CATEGORY_FIELD_LIMITS.categoryName} />
-      <FormActions>
-        <Button id="btnCancelCategory" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
+      <FormActions variant="inline">
         <Button id="btnSaveCategory" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting}>Save</Button>
+        <Button id="btnCancelCategory" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
       </FormActions>
     </Form>
   )

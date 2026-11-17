@@ -39,6 +39,12 @@ export const DISCOUNT_MESSAGES = Object.freeze({
   codeTooLong: 'Discount Code Must Be At Most 30 Characters.',
   codeInvalid: 'Discount Code Can Only Contain Letters, Digits, Hyphens And Underscores.',
   offerTypeInvalid: 'Offer Type Must Be Buy X Get Y Free, Reduction Or Percentage.',
+  buyQuantityRequired: 'Quantity To Buy Is Required.',
+  getQuantityRequired: 'Quantity To Get Free Is Required.',
+  reductionRequired: 'Discount Value Is Required.',
+  percentageRequired: 'Discount Percentage Is Required.',
+  ticketNumbersRequired: 'Ticket Numbers Is Required.',
+  ticketRangeRequired: 'Ticket Range Is Required.',
   quantitiesRange: 'Quantity To Buy And Quantity To Get Must Be Between 1 And 99.',
   reductionRange: 'Discount Value Must Be Greater Than 0 And At Most 999,999.99.',
   percentageRange: 'Discount Percentage Must Be Greater Than 0 And At Most 100.',
@@ -109,21 +115,27 @@ export const discountSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.offerType === DISCOUNT_CODES.buyGetFree) {
-      if (!isQuantity(v.buyQuantity)) ctx.addIssue({ code: 'custom', path: ['buyQuantity'], message: DISCOUNT_MESSAGES.quantitiesRange })
-      if (!isQuantity(v.getQuantity)) ctx.addIssue({ code: 'custom', path: ['getQuantity'], message: DISCOUNT_MESSAGES.quantitiesRange })
+      if (v.buyQuantity === undefined) ctx.addIssue({ code: 'custom', path: ['buyQuantity'], message: DISCOUNT_MESSAGES.buyQuantityRequired })
+      else if (!isQuantity(v.buyQuantity)) ctx.addIssue({ code: 'custom', path: ['buyQuantity'], message: DISCOUNT_MESSAGES.quantitiesRange })
+      if (v.getQuantity === undefined) ctx.addIssue({ code: 'custom', path: ['getQuantity'], message: DISCOUNT_MESSAGES.getQuantityRequired })
+      else if (!isQuantity(v.getQuantity)) ctx.addIssue({ code: 'custom', path: ['getQuantity'], message: DISCOUNT_MESSAGES.quantitiesRange })
     } else {
       const isReduction = v.offerType === DISCOUNT_CODES.reduction
       const max = isReduction ? DISCOUNT_FIELD_LIMITS.reductionMax : DISCOUNT_FIELD_LIMITS.percentageMax
-      if (v.value === undefined || v.value <= DISCOUNT_FIELD_LIMITS.reductionMin || v.value > max) {
+      if (v.value === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['value'], message: isReduction ? DISCOUNT_MESSAGES.reductionRequired : DISCOUNT_MESSAGES.percentageRequired })
+      } else if (v.value <= DISCOUNT_FIELD_LIMITS.reductionMin || v.value > max) {
         ctx.addIssue({ code: 'custom', path: ['value'], message: isReduction ? DISCOUNT_MESSAGES.reductionRange : DISCOUNT_MESSAGES.percentageRange })
       }
       if (v.appliesTo !== DISCOUNT_CODES.allTickets && v.appliesTo !== DISCOUNT_CODES.specificTickets && v.appliesTo !== DISCOUNT_CODES.ticketRange) {
         ctx.addIssue({ code: 'custom', path: ['appliesTo'], message: DISCOUNT_MESSAGES.appliesToInvalid })
       } else if (v.appliesTo === DISCOUNT_CODES.specificTickets) {
-        if (v.ticketNumbers.length > DISCOUNT_FIELD_LIMITS.ticketNumbers) ctx.addIssue({ code: 'custom', path: ['ticketNumbers'], message: DISCOUNT_MESSAGES.ticketNumbersTooLong })
+        if (v.ticketNumbers === '') ctx.addIssue({ code: 'custom', path: ['ticketNumbers'], message: DISCOUNT_MESSAGES.ticketNumbersRequired })
+        else if (v.ticketNumbers.length > DISCOUNT_FIELD_LIMITS.ticketNumbers) ctx.addIssue({ code: 'custom', path: ['ticketNumbers'], message: DISCOUNT_MESSAGES.ticketNumbersTooLong })
         else if (!NUMBER_LIST_PATTERN.test(v.ticketNumbers)) ctx.addIssue({ code: 'custom', path: ['ticketNumbers'], message: DISCOUNT_MESSAGES.ticketNumbersInvalid })
       } else if (v.appliesTo === DISCOUNT_CODES.ticketRange) {
-        if (v.ticketNumbers.length > DISCOUNT_FIELD_LIMITS.ticketNumbers) ctx.addIssue({ code: 'custom', path: ['ticketNumbers'], message: DISCOUNT_MESSAGES.ticketNumbersTooLong })
+        if (v.ticketNumbers === '') ctx.addIssue({ code: 'custom', path: ['ticketNumbers'], message: DISCOUNT_MESSAGES.ticketRangeRequired })
+        else if (v.ticketNumbers.length > DISCOUNT_FIELD_LIMITS.ticketNumbers) ctx.addIssue({ code: 'custom', path: ['ticketNumbers'], message: DISCOUNT_MESSAGES.ticketNumbersTooLong })
         else if (!isRange(v.ticketNumbers)) ctx.addIssue({ code: 'custom', path: ['ticketNumbers'], message: DISCOUNT_MESSAGES.ticketRangeInvalid })
       }
     }

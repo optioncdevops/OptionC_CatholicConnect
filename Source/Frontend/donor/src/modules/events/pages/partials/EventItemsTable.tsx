@@ -4,8 +4,7 @@ import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { FormSwitch, FormTextField } from '@app/components/form'
-import { Row, Stack } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, Icon, SecondaryCard } from '@app/components/ui'
 import type { EventFormValues, EventItemFormValues } from '../../types/Event.types'
 import { newItemRow } from '../../utils/eventUtils'
 import { EVENT_FIELD_LIMITS } from '../../validators/Event.validator'
@@ -112,8 +111,12 @@ export function EventItemsTable({ control, canWrite }: EventItemsTableProps) {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <SecondaryCard
+      id="cardEventItems"
+      actions={<Button id="btnAddEventItem" size="sm" startIcon={<Icon as={Plus} />} disabled={!canAdd} onClick={handleAdd}>Add Item</Button>}
+    >
       <DataTable
+        level="tertiary"
         id="tblEventItems"
         columns={columns}
         data={fields}
@@ -124,10 +127,7 @@ export function EventItemsTable({ control, canWrite }: EventItemsTableProps) {
         emptyTitle="No Items Added"
         emptyDescription={canWrite ? 'Add the items the event needs.' : undefined}
       />
-      <Row justify="end">
-        <Button id="btnAddEventItem" variant="outline" startIcon={<Icon as={Plus} />} disabled={!canAdd} onClick={handleAdd}>Add Item</Button>
-      </Row>
-    </Stack>
+    </SecondaryCard>
   )
   //#endregion
 }

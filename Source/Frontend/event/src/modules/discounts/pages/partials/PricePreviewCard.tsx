@@ -39,7 +39,7 @@ export function PricePreviewCard({ eventId, pageTitle }: PricePreviewCardProps) 
     setProblems(found)
     const query = quantity === undefined ? undefined : toPreviewQuery(eventId, ticketId, quantity)
     if (found.ticket ?? found.quantity) {
-      notify.error(pageTitle, [found.ticket, found.quantity].filter(Boolean).join(' '))
+      notify.error(pageTitle, [found.ticket, found.quantity].filter((message): message is string => message !== undefined))
       return
     }
     if (!query) return

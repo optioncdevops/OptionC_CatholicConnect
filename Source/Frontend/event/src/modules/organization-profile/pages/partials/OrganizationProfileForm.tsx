@@ -76,7 +76,7 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
   }
 
   const onInvalid = (errors: FieldErrors<OrganizationProfileFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -94,7 +94,7 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
       </FormSection>
 
       <FormSection id="sectionOrganizationAddress" title="Address">
-        <FormGrid>
+        <FormGrid cols={4}>
           <FormTextField control={control} id="txtAddressLine1" name="addressLine1" label="Address Line 1" placeholder="Enter address line 1" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.address} disabled={!canWrite} />
           <FormTextField control={control} id="txtAddressLine2" name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.address} disabled={!canWrite} />
           <FormTextField control={control} id="txtCity" name="city" label="City" placeholder="Enter city" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.city} disabled={!canWrite} />
@@ -115,17 +115,17 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
       </FormSection>
 
       <FormSection id="sectionOrganizationSocial" title="Social Media">
-        <FormGrid>
+        <FormGrid cols={2}>
           <FormTextField control={control} id="txtTwitter" name="twitter" label="Twitter" placeholder="Enter twitter" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
           <FormTextField control={control} id="txtFacebook" name="facebook" label="Facebook" placeholder="Enter facebook" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
         </FormGrid>
       </FormSection>
 
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelOrganizationProfile" variant="outline" onClick={() => { reset(stored) }} disabled={isSubmitting}>Cancel</Button>
         <Show when={canWrite}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveOrganizationProfile" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelOrganizationProfile" variant="outline" onClick={() => { reset(stored) }} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

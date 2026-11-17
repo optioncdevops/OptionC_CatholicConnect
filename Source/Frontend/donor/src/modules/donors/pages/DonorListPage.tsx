@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { DateRangeField, type DateRange } from '@app/components/form'
-import { Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
@@ -153,9 +153,9 @@ export default function DonorListPage() {
       />
       <Tabs id="tabsDonors" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'individual'} fallback={<DonorGroupsTable pageTitle={PAGE_TITLE} />}>
-        <Grid cols={2}>
+        <FilterBar>
           <DateRangeField id="dtpJoinedDate" label="Joined Date" value={dates} onChange={handleDates} error={datesValid ? undefined : DONOR_MESSAGES.dateRangeInvalid} />
-        </Grid>
+        </FilterBar>
         <Show when={error}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>

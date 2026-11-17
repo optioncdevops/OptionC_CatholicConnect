@@ -70,7 +70,7 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
   }
 
   const onInvalid = (errors: FieldErrors<TicketFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -79,7 +79,7 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
     <Form id="formTicket" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtTicketRequiredNote" />
       <FormSection id="sectionTicket" title="Ticket">
-        <FormGrid>
+        <FormGrid cols={4}>
           <FormNativeSelect control={control} id="ddlTicketType" name="ticketTypeId" label="Ticket Type" required autoFocus placeholder="Select ticket type" options={toTicketTypeOptions(types)} disabled={!canChange} />
           <FormRadioGroup control={control} id="rdoTicketPricing" name="isPaid" legend="Free Or Paid" required inline options={pricingOptions} />
           <Show when={isPaid}>
@@ -118,7 +118,7 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
       </FormSection>
 
       <FormSection id="sectionTicketSales" title="Sales Period" description={`Dates and times are in the time zone of the event (${event.timeZoneId}). Sales end no later than the end of the event.`}>
-        <FormGrid cols={2}>
+        <FormGrid cols={4}>
           <FormTextField control={control} id="dtpTicketSalesStartDate" name="salesStartDate" label="Sales Start Date" type="date" required placeholder="Select sales start date" max={event.eventEndDate} disabled={!canChange} />
           <FormTextField control={control} id="dtpTicketSalesStartTime" name="salesStartTime" label="Sales Start Time" type="time" required placeholder="Select sales start time" disabled={!canChange} />
           <FormTextField control={control} id="dtpTicketSalesEndDate" name="salesEndDate" label="Sales End Date" type="date" required placeholder="Select sales end date" max={event.eventEndDate} disabled={!canChange} />
@@ -158,10 +158,10 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
       </FormSection>
 
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelTicket" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveTicket" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelTicket" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

@@ -53,14 +53,14 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
   }
 
   const onInvalid = (errors: FieldErrors<InvitationFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
   //#region Render
   return (
     <Form id="formSendInvitation" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtInvitationRequiredNote" />
+      <FormRequiredNote id="txtInvitationRequiredNote" placement="inline" />
       <FormSection id="sectionInvitation" title="Invitation">
         <FormGrid cols={1}>
           <FormTextField control={control} id="txtInvitationSubject" name="subject" label="Subject" required autoFocus placeholder="Enter subject" maxLength={INVITATION_FIELD_LIMITS.subject} autoComplete="off" />
@@ -78,9 +78,9 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
           />
         </FormGrid>
       </FormSection>
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelInvitation" variant="outline" onClick={() => { void navigate('/events') }} disabled={isSubmitting}>Cancel</Button>
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Send} />} id="btnSendInvitation" type="submit" variant="primary" loading={isSubmitting}>Send</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelInvitation" variant="outline" onClick={() => { void navigate('/events') }} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

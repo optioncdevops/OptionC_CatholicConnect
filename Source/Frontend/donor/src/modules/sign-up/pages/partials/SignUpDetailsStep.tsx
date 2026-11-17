@@ -57,7 +57,7 @@ export function SignUpDetailsStep({ pageTitle, checked, organizationName, onBack
   }
 
   const handleInvalid = (errors: FieldErrors<SignUpFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -84,9 +84,9 @@ export function SignUpDetailsStep({ pageTitle, checked, organizationName, onBack
       <Show when={!isNew}>
         <FormTextField control={control} id="txtPassword" name="password" label="Password" type="password" placeholder="Enter your password" autoComplete="current-password" autoCapitalize="none" spellCheck={false} autoFocus startIcon={<Icon as={Lock} />} maxLength={SIGN_UP_FIELD_LIMITS.passwordMax} required />
       </Show>
-      <FormActions>
-        <Button id="btnCancelSignUpDetails" startIcon={<Icon as={X} />} variant="outline" onClick={onBack}>Cancel</Button>
+      <FormActions variant="inline">
         <Button id="btnSignUp" startIcon={<Icon as={UserPlus} />} type="submit" variant="primary" loading={isSubmitting}>Sign Up</Button>
+        <Button id="btnCancelSignUpDetails" startIcon={<Icon as={X} />} variant="outline" onClick={onBack}>Cancel</Button>
       </FormActions>
     </Form>
   )

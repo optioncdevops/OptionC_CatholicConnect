@@ -40,6 +40,7 @@ export function RespondentsTable({ pageTitle, surveyId, eventFilter }: Responden
       </Show>
       <DataTable
         id="tblSurveyRespondents"
+        level="secondary"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.responseId)}

@@ -59,7 +59,7 @@ export function OrganizationChooser({ token, organizations, onChosen, onCancel }
   }
 
   const handleInvalid = (errors: FieldErrors<SelectOrganizationFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -71,9 +71,9 @@ export function OrganizationChooser({ token, organizations, onChosen, onCancel }
       <Stack gap={5}>
         <Form id="formChooseOrganization" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
           <FormSelect control={control} id="ddlOrganization" name="organizationId" label="Organization" placeholder="Select organization" options={options} startIcon={<Icon as={Building2} />} clearable={false} required />
-          <FormActions>
-            <Button id="btnCancelChooseOrganization" startIcon={<Icon as={X} />} variant="outline" onClick={onCancel}>Cancel</Button>
+          <FormActions variant="inline">
             <Button id="btnContinue" startIcon={<Icon as={Check} />} type="submit" variant="primary" loading={busy}>Continue</Button>
+            <Button id="btnCancelChooseOrganization" startIcon={<Icon as={X} />} variant="outline" onClick={onCancel}>Cancel</Button>
           </FormActions>
         </Form>
         <Text tone="muted" size="sm">You can work in one organization at a time. Sign in again to change it.</Text>

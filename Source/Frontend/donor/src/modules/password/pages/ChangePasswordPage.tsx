@@ -43,7 +43,7 @@ export default function ChangePasswordPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<ChangePasswordFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const handleCancel = () => { void navigate(PASSWORD_PATHS.home) }
@@ -57,15 +57,15 @@ export default function ChangePasswordPage() {
       <PageHeader title={PAGE_TITLE} />
       <PrimaryCard description={PASSWORD_HINT}>
         <Form id="formChangePassword" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
-          <FormRequiredNote id="txtPasswordRequiredNote" />
+          <FormRequiredNote id="txtPasswordRequiredNote" placement="inline" />
           <FormGrid cols={3}>
             <FormTextField id="txtCurrentPassword" control={control} name="currentPassword" label="Current Password" type="password" required autoFocus placeholder="Enter current password" maxLength={PASSWORD_FIELD_LIMITS.passwordMax} autoComplete="current-password" />
             <FormTextField id="txtNewPassword" control={control} name="newPassword" label="New Password" type="password" required placeholder="Enter new password" maxLength={PASSWORD_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
             <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={PASSWORD_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
           </FormGrid>
-          <FormActions>
-            <Button id="btnCancelChangePassword" startIcon={<Icon as={X} />} variant="outline" onClick={handleCancel}>Cancel</Button>
+          <FormActions variant="inline">
             <Button id="btnChangePassword" startIcon={<Icon as={KeyRound} />} type="submit" variant="primary" loading={isSubmitting}>Change Password</Button>
+            <Button id="btnCancelChangePassword" startIcon={<Icon as={X} />} variant="outline" onClick={handleCancel}>Cancel</Button>
           </FormActions>
         </Form>
       </PrimaryCard>

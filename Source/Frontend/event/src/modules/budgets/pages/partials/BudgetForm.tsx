@@ -75,7 +75,7 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
   }
 
   const onInvalid = (errors: FieldErrors<BudgetFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -84,7 +84,7 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
     <Form id="formBudget" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtBudgetRequiredNote" />
       <FormSection id="sectionBudget" title="Budget">
-        <FormGrid>
+        <FormGrid cols={2}>
           <FormTextField control={control} id="txtBudgetName" name="name" label="Budget Name" required autoFocus placeholder="Enter budget name" maxLength={BUDGET_FIELD_LIMITS.name} disabled={!canChange} />
           <FormNativeSelect control={control} id="ddlBudgetCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} disabled={!canChange} />
           <FormTextField
@@ -132,11 +132,11 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
         </FormSection>
       </Show>
 
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelBudget" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+      <FormActions variant={budget ? 'inline' : 'bar'}>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveBudget" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelBudget" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

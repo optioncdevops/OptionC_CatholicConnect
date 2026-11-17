@@ -88,7 +88,7 @@ export function ExpenseModal({ eventId, budgetId, expense, currencyCode, canChan
   }
 
   const onInvalid = (errors: FieldErrors<ExpenseFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
 
   const confirmRemoveAttachment = () => {
@@ -104,8 +104,8 @@ export function ExpenseModal({ eventId, budgetId, expense, currencyCode, canChan
   return (
     <Modal id="dlgExpense" open onClose={onClose} title={expense ? (canChange ? 'Edit Expense' : 'View Expense') : 'Add Expense'} size="lg">
       <Form id="formExpense" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-        <FormRequiredNote id="txtExpenseRequiredNote" />
-        <FormGrid>
+        <FormRequiredNote id="txtExpenseRequiredNote" placement="inline" />
+        <FormGrid cols={2}>
           <FormTextField control={control} id="txtExpenseName" name="name" label="Payment For" required autoFocus placeholder="Enter payment for" maxLength={BUDGET_FIELD_LIMITS.expenseName} disabled={!canChange} />
           <FormTextField
             control={control}
@@ -143,14 +143,14 @@ export function ExpenseModal({ eventId, budgetId, expense, currencyCode, canChan
           />
         </Show>
 
-        <FormActions>
+        <FormActions variant="inline">
+          <Show when={canChange}>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveExpense" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          </Show>
           <Show when={canChange && expense?.hasAttachment}>
             <Button startIcon={<Icon as={Trash2} />} id="btnRemoveExpenseAttachment" variant="danger" onClick={() => { setAskRemove(true) }} disabled={isSubmitting}>Remove Attachment</Button>
           </Show>
           <Button startIcon={<Icon as={X} />} id="btnCancelExpense" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
-          <Show when={canChange}>
-            <Button startIcon={<Icon as={Save} />} id="btnSaveExpense" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-          </Show>
         </FormActions>
       </Form>
       <ConfirmDialog

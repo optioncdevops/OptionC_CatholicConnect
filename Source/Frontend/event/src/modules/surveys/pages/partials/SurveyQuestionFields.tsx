@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { useFieldArray, useFormState, useWatch, type Control } from 'react-hook-form'
 import { FormCheckbox, FormSelect, FormTextField } from '@app/components/form'
 import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Button, PrimaryCard, Icon, IconButton } from '@app/components/ui'
+import { Button, Icon, IconButton, TertiaryCard } from '@app/components/ui'
 import type { SurveyFormValues } from '../../types/Survey.types'
 import { SURVEY_QUESTION_TYPES, emptyOption, isChoiceType } from '../../utils/surveyUtils'
 import { SURVEY_FIELD_LIMITS } from '../../validators/Survey.validator'
@@ -46,7 +46,7 @@ export function SurveyQuestionFields({ control, index, count, disabled, onMove, 
 
   //#region Render
   return (
-    <PrimaryCard
+    <TertiaryCard
       title={`Question ${number}`}
       actions={
         <Show when={!disabled}>
@@ -94,7 +94,7 @@ export function SurveyQuestionFields({ control, index, count, disabled, onMove, 
           </Stack>
         </Show>
       </Stack>
-    </PrimaryCard>
+    </TertiaryCard>
   )
   //#endregion
 }

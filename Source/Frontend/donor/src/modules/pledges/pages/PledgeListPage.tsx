@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { NativeSelect } from '@app/components/form'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Tabs } from '@app/components/ui'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { usePledgeEvents } from '../hooks/usePledges'
@@ -52,7 +52,7 @@ export default function PledgeListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(events.error)}</Alert>
       </Show>
       <Tabs id="tabsPledges" items={TABS} value={tab} onChange={setTab} />
-      <Grid cols={3}>
+      <FilterBar>
         <NativeSelect
           id="filterEvent"
           label="Event"
@@ -70,7 +70,7 @@ export default function PledgeListPage() {
             onChange={(e) => { setDonorTypeId(e.target.value) }}
           />
         </Show>
-      </Grid>
+      </FilterBar>
       <Show when={tab === 'pledges'}>
         <PledgesTable key={tableKey} filter={toListFilter(eventId, donorTypeId)} pageTitle={PAGE_TITLE} onConfirm={handleConfirm} />
       </Show>

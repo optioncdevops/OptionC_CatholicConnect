@@ -87,6 +87,7 @@ export default function SendInvitationsPage() {
         <PrimaryCard title="Already Invited">
           <DataTable
             id="tblInvitations"
+            level="secondary"
             columns={columns}
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}

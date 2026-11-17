@@ -52,7 +52,7 @@ export function ImportResultStep({ pageTitle, outcome, onTryAgain, onDone }: Imp
             emptyTitle="No Errors Found"
           />
         </Show>
-        <FormActions>
+        <FormActions variant="inline">
           <Show when={failureMessage}>
             <Button id="btnImportAttendeesTryAgain" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={onTryAgain}>Try Again</Button>
           </Show>

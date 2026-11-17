@@ -20,7 +20,9 @@ export const CONTACT_MESSAGES = Object.freeze({
   categoryRequired: 'Category Is Required.',
   companyRequired: 'Company Is Required And Must Be At Most 50 Characters.',
   jobTitleRequired: 'Job Title Is Required And Must Be At Most 50 Characters.',
+  emailRequired: 'Email Is Required.',
   emailInvalid: 'Email Must Be A Valid Email Address Of At Most 255 Characters.',
+  phoneRequired: 'Phone Number Is Required.',
   phoneInvalid: 'Phone Number Must Have 10 To 15 Digits.',
   notesTooLong: 'Notes Must Be At Most 500 Characters.',
 } as const)
@@ -46,11 +48,11 @@ export const contactSchema = z.object({
   categoryId: z.string().min(1, CONTACT_MESSAGES.categoryRequired),
   company: z.string().trim().min(1, CONTACT_MESSAGES.companyRequired).max(CONTACT_FIELD_LIMITS.company, CONTACT_MESSAGES.companyRequired),
   jobTitle: z.string().trim().min(1, CONTACT_MESSAGES.jobTitleRequired).max(CONTACT_FIELD_LIMITS.jobTitle, CONTACT_MESSAGES.jobTitleRequired),
-  email: z.string().trim().min(1, CONTACT_MESSAGES.emailInvalid).max(CONTACT_FIELD_LIMITS.email, CONTACT_MESSAGES.emailInvalid).regex(EMAIL_PATTERN, CONTACT_MESSAGES.emailInvalid),
+  email: z.string().trim().min(1, CONTACT_MESSAGES.emailRequired).max(CONTACT_FIELD_LIMITS.email, CONTACT_MESSAGES.emailInvalid).regex(EMAIL_PATTERN, CONTACT_MESSAGES.emailInvalid),
   phone: z
     .string()
     .trim()
-    .min(1, CONTACT_MESSAGES.phoneInvalid)
+    .min(1, CONTACT_MESSAGES.phoneRequired)
     .max(CONTACT_FIELD_LIMITS.phone, CONTACT_MESSAGES.phoneInvalid)
     .regex(PHONE_PATTERN, CONTACT_MESSAGES.phoneInvalid)
     .refine(hasPhoneDigits, CONTACT_MESSAGES.phoneInvalid),

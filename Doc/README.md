@@ -5,7 +5,7 @@ All documents of the frontend and the backend are kept in this folder. Claude Co
 | Document | What it covers |
 |---|---|
 | `Frontend/README.md` | The frontend apps (one per API): folders, ports, commands |
-| `Frontend/ARCHITECTURE.md` | Where the frontend architecture is documented and how to switch from mock data to the gateway |
+| `Frontend/ARCHITECTURE.md` | Where the frontend architecture is documented and which gateway URL the apps call |
 | `Backend/README.md` | Layout, ports, build and run, settings, shared helpers, mail and files, database access, logging, tests |
 | `Migration/DiocesePortal/README.md` | The migration of the legacy Diocese Portal: sources, decisions, legacy facts, process, phases, risks |
 | `Migration/DiocesePortal/MAPPING.md` | The migration checklist: every old page, API and database object mapped to the new page, API and object, with status |

@@ -43,17 +43,17 @@ function ChequeRejectForm({ cheque, pageTitle, onClose }: { cheque: Cheque; page
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<ChequeRejectFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<ChequeRejectFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
   //#endregion
 
   //#region Render
   return (
     <Form id="formChequeReject" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtChequeRejectRequiredNote" />
+      <FormRequiredNote id="txtChequeRejectRequiredNote" placement="inline" />
       <FormTextarea id="txtaRejectReason" control={control} name="reason" label="Reason" required autoFocus placeholder="Enter reason" maxLength={DONATION_FIELD_LIMITS.reason} showCount />
-      <FormActions>
-        <Button id="btnCancelChequeReject" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
+      <FormActions variant="inline">
         <Button id="btnRejectCheque" type="submit" variant="danger" startIcon={<Icon as={Ban} />} loading={isSubmitting}>Reject</Button>
+        <Button id="btnCancelChequeReject" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
       </FormActions>
     </Form>
   )

@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<ForgotPasswordFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -58,9 +58,9 @@ export default function ForgotPasswordPage() {
       <Stack gap={5}>
         <Form id="formForgotPassword" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
           <FormTextField control={control} id="txtEmail" name="email" size="lg" label="Email" type="email" placeholder="Enter your email address" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} autoFocus startIcon={<Icon as={Mail} />} maxLength={PASSWORD_FIELD_LIMITS.email} required />
-          <FormActions>
-            <Button id="btnCancelForgotPassword" startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate(PASSWORD_PATHS.login) }}>Cancel</Button>
+          <FormActions variant="inline">
             <Button id="btnSendResetLink" startIcon={<Icon as={Send} />} type="submit" variant="primary" loading={isSubmitting}>Send Reset Link</Button>
+            <Button id="btnCancelForgotPassword" startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate(PASSWORD_PATHS.login) }}>Cancel</Button>
           </FormActions>
         </Form>
         <Text tone="muted" size="sm">If the email belongs to an account, a link to choose a new password is sent to it. The link works once and expires after 24 hours.</Text>

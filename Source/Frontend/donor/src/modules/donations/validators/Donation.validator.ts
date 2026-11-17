@@ -47,16 +47,21 @@ export const DONATION_MESSAGES = Object.freeze({
   eventRequired: 'Event Is Required.',
   categoryRequired: 'Category Is Required.',
   donationTypeInvalid: 'Select A Valid Donation Type.',
+  amountRequired: 'Amount Is Required.',
+  estimateRequired: 'Estimate Amount Is Required.',
   amountRange: 'Amount Must Be Between 1.00 And 99,999,999.99.',
   estimateRange: 'Estimate Must Be Between 0.00 And 99,999,999.99.',
   amountDecimals: 'Amount Can Have At Most Two Decimals.',
   giftTypeRequired: 'Gift Type Is Required.',
   giftTypeTooLong: `Gift Type Must Be At Most ${String(DONATION_FIELD_LIMITS.giftType)} Characters.`,
+  giftQuantityRequired: 'Gift Quantity Is Required.',
   quantityRange: 'Quantity Must Be Between 1 And 9,999.',
   linesTooMany: `At Most ${String(DONATION_FIELD_LIMITS.linesMax)} Items Can Be Given At Once.`,
   /** The legacy "Please put entry on inkind contribution quantity field." (the API answers 422 for an in-kind gift without a line). */
   linesRequired: 'Enter A Contribution Quantity For At Least One In Kind Gift.',
+  chequeNumberRequired: 'Check Number Is Required.',
   chequeNumberInvalid: 'Check Number Must Be 1 To 20 Digits.',
+  accountNumberRequired: 'Account Number Is Required.',
   accountNumberInvalid: 'Account Number Must Be 1 To 17 Digits.',
   chequeDateRequired: 'Check Date Is Required.',
   chequeDateBeforeToday: 'Check Date Cannot Be Before Today.',
@@ -163,12 +168,15 @@ export const inHandSchema = (today: string) =>
 
       if (values.donationTypeId === DONATION_TYPE_IDS.cash || values.donationTypeId === DONATION_TYPE_IDS.check) {
         const problem = amountProblem(values.amount, DONATION_FIELD_LIMITS.amountMin, DONATION_FIELD_LIMITS.amountMax, DONATION_MESSAGES.amountRange)
-        if (problem) issue(['amount'], problem)
+        if (values.amount === undefined) issue(['amount'], DONATION_MESSAGES.amountRequired)
+        else if (problem) issue(['amount'], problem)
       }
 
       if (values.donationTypeId === DONATION_TYPE_IDS.check) {
-        if (!CHEQUE_NUMBER.test(values.chequeNumber)) issue(['chequeNumber'], DONATION_MESSAGES.chequeNumberInvalid)
-        if (!ACCOUNT_NUMBER.test(values.accountNumber)) issue(['accountNumber'], DONATION_MESSAGES.accountNumberInvalid)
+        if (values.chequeNumber === '') issue(['chequeNumber'], DONATION_MESSAGES.chequeNumberRequired)
+        else if (!CHEQUE_NUMBER.test(values.chequeNumber)) issue(['chequeNumber'], DONATION_MESSAGES.chequeNumberInvalid)
+        if (values.accountNumber === '') issue(['accountNumber'], DONATION_MESSAGES.accountNumberRequired)
+        else if (!ACCOUNT_NUMBER.test(values.accountNumber)) issue(['accountNumber'], DONATION_MESSAGES.accountNumberInvalid)
         if (values.chequeDate === '') issue(['chequeDate'], DONATION_MESSAGES.chequeDateRequired)
         else if (values.chequeDate < today) issue(['chequeDate'], DONATION_MESSAGES.chequeDateBeforeToday)
       } else if (values.donationTypeId === DONATION_TYPE_IDS.gift) {
@@ -186,9 +194,11 @@ export const inHandSchema = (today: string) =>
           const giftType = values.giftType.trim()
           if (giftType === '') issue(['giftType'], DONATION_MESSAGES.giftTypeRequired)
           else if (giftType.length > DONATION_FIELD_LIMITS.giftType) issue(['giftType'], DONATION_MESSAGES.giftTypeTooLong)
-          if (!isValidQuantity(values.giftQuantity)) issue(['giftQuantity'], DONATION_MESSAGES.quantityRange)
+          if (values.giftQuantity === undefined) issue(['giftQuantity'], DONATION_MESSAGES.giftQuantityRequired)
+          else if (!isValidQuantity(values.giftQuantity)) issue(['giftQuantity'], DONATION_MESSAGES.quantityRange)
           const problem = amountProblem(values.amount, DONATION_FIELD_LIMITS.estimateMin, DONATION_FIELD_LIMITS.estimateMax, DONATION_MESSAGES.estimateRange)
-          if (problem) issue(['amount'], problem)
+          if (values.amount === undefined) issue(['amount'], DONATION_MESSAGES.estimateRequired)
+          else if (problem) issue(['amount'], problem)
         }
       } else if (values.donationTypeId !== DONATION_TYPE_IDS.cash) {
         issue(['donationTypeId'], DONATION_MESSAGES.donationTypeInvalid)

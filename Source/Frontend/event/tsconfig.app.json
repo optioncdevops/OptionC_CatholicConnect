@@ -17,12 +17,11 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
-    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"],
+    "types": ["vite/client"],
     "paths": {
       "@app/*": ["./src/app/*"],
       "@designSystem/*": ["./src/designSystem/*"],
       "@modules/*": ["./src/modules/*"],
-      "@mocks/*": ["./src/mocks/*"],
       "@assets/*": ["./src/assets/*"]
     }
   },

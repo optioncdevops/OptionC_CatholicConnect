@@ -57,7 +57,7 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
   }
 
   const onInvalid = (errors: FieldErrors<RegistrationSettingsFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -66,7 +66,7 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
     <Form id="formRegistrationSettings" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtRegistrationSettingsRequiredNote" />
       <FormSection id="sectionRegistrationSettings" title="Registration" description={`The event ends on ${formatDate(settings.eventEndDate)}: registration closes no later than that day.`}>
-        <FormGrid>
+        <FormGrid cols={4}>
           <FormCheckbox control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" autoFocus disabled={!canChange} />
           <FormTextField
             control={control}
@@ -89,10 +89,10 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
         </FormGrid>
       </FormSection>
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationSettings" variant="outline" onClick={() => { void navigate('/events') }} disabled={isSubmitting}>Cancel</Button>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveRegistrationSettings" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationSettings" variant="outline" onClick={() => { void navigate('/events') }} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

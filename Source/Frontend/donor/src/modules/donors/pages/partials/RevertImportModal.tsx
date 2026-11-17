@@ -63,8 +63,8 @@ export function RevertImportModal({ open, pageTitle, onClose }: RevertImportModa
       size="lg"
       footer={(
         <Row>
-          <Button id="btnCancelRevertImport" variant="outline" startIcon={<Icon as={X} />} onClick={handleClose}>Cancel</Button>
           <Button id="btnRevertImport" variant="danger" startIcon={<Icon as={Undo2} />} disabled={(data?.totalCount ?? 0) === 0} onClick={() => { setConfirming(true) }}>Revert</Button>
+          <Button id="btnCancelRevertImport" variant="outline" startIcon={<Icon as={X} />} onClick={handleClose}>Cancel</Button>
         </Row>
       )}
     >

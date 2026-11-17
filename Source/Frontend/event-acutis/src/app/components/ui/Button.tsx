@@ -2,27 +2,40 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@app/utilities/cn'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success'
-export type ButtonSize = 'sm' | 'md' | 'lg'
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success' | 'warning' | 'info'
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 
+/** Flat fills (Unified Directory look): a solid colour with a one-step darker hover and press, no lift. */
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 shadow-card',
-  secondary: 'bg-primary-50 text-primary-700 hover:bg-primary-100 dark:bg-primary-950 dark:text-primary-200 dark:hover:bg-primary-900',
-  outline: 'border border-line-strong bg-surface text-fg hover:bg-surface-muted',
-  ghost: 'text-fg-muted hover:bg-surface-muted hover:text-fg',
-  danger: 'bg-danger-600 text-white hover:bg-danger-700 shadow-card',
-  success: 'bg-success-600 text-white hover:bg-success-700 shadow-card',
+  primary: 'bg-primary-600 text-white shadow-card hover:bg-primary-700 active:bg-primary-800 dark:hover:bg-primary-500 dark:active:bg-primary-700',
+  secondary: 'bg-primary-50 text-primary-700 hover:bg-primary-100 active:bg-primary-200 dark:bg-primary-950 dark:text-primary-200 dark:hover:bg-primary-900',
+  outline: 'border-primary-300 bg-transparent text-primary-800 shadow-card hover:bg-primary-50 active:bg-primary-100 dark:border-primary-600 dark:text-primary-100 dark:hover:bg-primary-900/40 dark:active:bg-primary-900/60',
+  ghost: 'text-fg hover:bg-surface-muted active:bg-line',
+  danger: 'bg-danger-600 text-white shadow-card hover:bg-danger-700 active:bg-danger-700 dark:hover:bg-danger-500',
+  success: 'bg-success-600 text-white shadow-card hover:bg-success-700 active:bg-success-700 dark:hover:bg-success-500',
+  warning: 'bg-warning-600 text-white shadow-card hover:bg-warning-700 active:bg-warning-700 dark:hover:bg-warning-500',
+  info: 'bg-info-600 text-white shadow-card hover:bg-info-700 active:bg-info-700 dark:hover:bg-info-500',
 }
 
+/** Fixed heights (28, 32, 36 and 44 px) so a button, a field and a table toolbar line up. */
 const SIZE: Record<ButtonSize, string> = {
-  sm: 'h-8 gap-1.5 px-3 text-xs',
-  md: 'h-10 gap-2 px-4 text-sm',
-  lg: 'h-12 gap-2 px-6 text-base',
+  xs: 'h-7 gap-1.5 px-3 text-xs',
+  sm: 'h-8 gap-1.5 px-3.5 text-xs',
+  md: 'h-9 gap-2 px-4 text-sm',
+  lg: 'h-11 gap-2 px-5 text-sm md:text-base',
+}
+
+/** Icon size that goes with the button size. */
+const ICON_SIZE: Record<ButtonSize, string> = {
+  xs: 'size-3.5',
+  sm: 'size-4',
+  md: 'size-4',
+  lg: 'size-5',
 }
 
 export const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md', className?: string) =>
   cn(
-    'inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50',
+    'relative inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-50',
     VARIANT[variant],
     SIZE[size],
     className,
@@ -39,10 +52,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /** The one button. `loading` disables it and shows a spinner; `type` defaults to `button` so it never submits a form by accident. */
-export function Button({ variant, size, loading, startIcon, endIcon, fullWidth, className, children, disabled, type = 'button', ref, ...rest }: ButtonProps) {
+export function Button({ variant, size = 'md', loading, startIcon, endIcon, fullWidth, className, children, disabled, type = 'button', ref, ...rest }: ButtonProps) {
   return (
-    <button ref={ref} type={type} disabled={disabled || loading} aria-busy={loading || undefined} className={buttonClass(variant, size, cn(fullWidth && 'w-full', className))} {...rest}>
-      {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : startIcon}
+    <button ref={ref} type={type} data-variant={variant ?? 'primary'} disabled={disabled || loading} aria-busy={loading || undefined} className={buttonClass(variant, size, cn(fullWidth && 'w-full', className))} {...rest}>
+      {loading ? <Loader2 className={cn(ICON_SIZE[size], 'animate-spin')} aria-hidden /> : startIcon}
       {children}
       {!loading && endIcon}
     </button>

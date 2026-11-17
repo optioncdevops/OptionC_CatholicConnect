@@ -37,11 +37,11 @@ export default function DashboardPage() {
   //#region Render
   return (
     <Stack gap={6}>
-      <WelcomeBanner description="Here's what's happening with your giving." />
       <PageHeader
         title={PAGE_TITLE}
         actions={<Button id="btnChangePassword" variant="outline" startIcon={<Icon as={KeyRound} />} onClick={openChangePassword}>Change Password</Button>}
       />
+      <WelcomeBanner description="Here's what's happening with your giving." />
       <Show when={session.isError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(session.error)}</Alert>
       </Show>

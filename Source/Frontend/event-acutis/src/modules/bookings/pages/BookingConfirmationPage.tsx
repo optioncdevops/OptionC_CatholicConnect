@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Card, EmptyState, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Badge, Button, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { BookingItems } from '../components/BookingItems'
 import { useBooking, useStartPayment } from '../hooks/useBookings'
@@ -68,14 +68,14 @@ export default function BookingConfirmationPage() {
           </>
         }
       />
-      <Card title={data.eventName}>
+      <PrimaryCard title={data.eventName}>
         <Grid cols={3}>
           <Fact id="txtBookingCode" label="Booking Code" value={data.bookingCode} />
           <Fact id="txtBookingEventStart" label="Starts" value={eventStartText(data)} />
           <Fact id="txtBookingStatus" label="Status" value={<Badge tone={bookingStatusTone(data.status)} dot>{bookingStatusLabel(data.status)}</Badge>} />
           <Fact id="txtBookingParticipantEmail" label="Booked By" value={data.participantEmail} />
         </Grid>
-      </Card>
+      </PrimaryCard>
       <BookingItems items={data.items} ticketAmount={data.ticketAmount} discountAmount={data.discountAmount} totalAmount={data.totalAmount} />
     </Stack>
   )

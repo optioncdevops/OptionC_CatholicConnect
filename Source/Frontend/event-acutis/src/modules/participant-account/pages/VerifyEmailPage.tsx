@@ -4,9 +4,9 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormTextField } from '@app/components/form'
-import { Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Card } from '@app/components/ui'
+import { Form, FormActions, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
+import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSendCode, useVerifyEmail } from '../hooks/useAccount'
@@ -51,31 +51,30 @@ export default function VerifyEmailPage() {
   }
 
   const onInvalid = (errors: FieldErrors<VerifyEmailFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
   //#region Render
   return (
     <Stack gap={6}>
-      <Card title={PAGE_TITLE} description={user ? `A code is sent to ${user.email}.` : undefined}>
-        <Stack gap={5}>
-          <Show when={user?.emailVerified}>
-            <Alert tone="success" title={PAGE_TITLE}>This Email Address Is Already Verified.</Alert>
-          </Show>
-          <Show when={!user?.emailVerified}>
-            <Form id="formVerifyEmail" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
-              <FormRequiredNote id="txtVerifyEmailRequiredNote" />
-              <FormTextField control={control} id="txtVerificationCode" name="code" label="Verification Code" inputMode="numeric" autoComplete="one-time-code" autoFocus required placeholder="Enter verification code" maxLength={ACCOUNT_FIELD_LIMITS.code} />
-              <FormActions>
-                <Button id="btnSendVerificationCode" variant="outline" loading={sendCode.isPending} onClick={requestCode}>Send Code</Button>
-                <Button id="btnVerifyEmailSave" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-              </FormActions>
-            </Form>
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <Show when={user?.emailVerified}>
+        <Alert tone="success" title={PAGE_TITLE}>This Email Address Is Already Verified.</Alert>
+      </Show>
+      <Show when={!user?.emailVerified}>
+        <Form id="formVerifyEmail" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+          <FormRequiredNote id="txtVerifyEmailRequiredNote" />
+          <FormSection id="sectionVerifyEmail" title="Email Verification" description={user ? `A code is sent to ${user.email}.` : undefined}>
+            <FormTextField control={control} id="txtVerificationCode" name="code" label="Verification Code" inputMode="numeric" autoComplete="one-time-code" autoFocus required placeholder="Enter verification code" maxLength={ACCOUNT_FIELD_LIMITS.code} />
             <Text tone="subtle" size="xs">The code is valid for 15 minutes and can be tried 5 times; a new code replaces the old one.</Text>
-          </Show>
-        </Stack>
-      </Card>
+          </FormSection>
+          <FormActions>
+            <Button id="btnVerifyEmailSave" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+            <Button id="btnSendVerificationCode" variant="outline" loading={sendCode.isPending} onClick={requestCode}>Send Code</Button>
+          </FormActions>
+        </Form>
+      </Show>
     </Stack>
   )
   //#endregion

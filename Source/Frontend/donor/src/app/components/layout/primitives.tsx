@@ -88,3 +88,16 @@ export function Heading({ id, level = 2, children }: { id?: string; level?: 1 | 
 export function Show({ when, fallback = null, children }: { when: unknown; fallback?: ReactNode; children?: ReactNode }) {
   return <>{when ? children : fallback}</>
 }
+
+/**
+ * The filter row above a list or a form (Unified Directory look): the controls side by side, three to a row on a large screen (two on a
+ * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
+ */
+export function FilterBar({ children }: { children?: ReactNode }) {
+  return <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+}
+
+/** A button or a short note in a `FilterBar` cell, as high as a field (36 px) so it lines up with the fields beside it. */
+export function FilterAction({ children }: { children?: ReactNode }) {
+  return <div className="flex h-9 items-center gap-2">{children}</div>
+}

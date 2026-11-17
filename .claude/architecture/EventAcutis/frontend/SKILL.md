@@ -27,7 +27,7 @@ Modules `public-events`, `bookings`, `participant-account`, `notifications`, `pa
 cd Source/Frontend/event-acutis
 npm install
 npm run dev      # http://localhost:5182 (needs the gateway on 5080 and the Event API on 5085)
-npm run check    # typecheck + lint + tests + build, zero warnings (14 test files, 53 tests on 2026-11-16)
+npm run check    # tsc -b + eslint + vite build, zero warnings (the frontend has no tests, mocks or demo page, owner instruction 2026-11-17)
 ```
 
 ## 4. Open items
@@ -35,6 +35,8 @@ npm run check    # typecheck + lint + tests + build, zero warnings (14 test file
 - Whether this app joins the shared set of rule F-15, and a shared money converter for the other apps (`formatMoney` is in `src/app/utilities/format.ts` here only).
 - Not yet run in a browser against the API; the owner's click-through of Event phase 5 is `Not Run`.
 - The EventAcutis backend service and its schema have no endpoints; what the EventAcutis API will hold is undecided.
+
+- **Unified Directory restyle rolled out (2026-11-17, owner instruction):** this app is an older copy, so besides the restyled components (Button, IconButton, Modal, ConfirmDialog, Tabs, TextField, FieldShell, Form, FormRequiredNote, PageHeader, primitives, DataTable, RowActions, notify with `ToastCard`, `Card.tsx` card levels, `inputFormat.ts`) it took `theme.css`, `base.css`, `main.tsx` (the Public Sans and Merriweather fonts, two new dependencies) and `public/web.config` from `parish`. `PortalLayout` keeps its header and now draws the same main card as `AppLayout` around every page; every page starts with `PageHeader` (the sign-in, sign-up, verify-email and change-password pages are routed inside `PortalLayout`, `AuthShell` is not used here). The old `Card` became `PrimaryCard` / `SecondaryCard` / `TertiaryCard` (speakers, sponsors and tickets are secondary cards), the invalid-submit toast takes the list, Save comes before Cancel, the sign-in and sign-up forms use `FormActions variant="inline"`; the verification code got its "Is Required." message. Still not byte-identical with `parish`: the layout, auth, hooks and utilities files of the portal. `npm run check` passes.
 
 ## 5. Keep this note current
 

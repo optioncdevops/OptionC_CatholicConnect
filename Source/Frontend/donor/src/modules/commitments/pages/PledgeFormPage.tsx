@@ -77,7 +77,7 @@ export default function PledgeFormPage() {
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<PledgeFormValues>) => { notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<PledgeFormValues>) => { notify.error(PAGE_TITLE, collectFieldErrorMessages(errors)) }
 
   const handleCancel = () => { void navigate(COMMITMENT_PATHS.list) }
   //#endregion
@@ -136,10 +136,10 @@ export default function PledgeFormPage() {
               <PledgeItemsTable control={control} fields={fields} today={today} />
             </FormSection>
             <FormActions>
-              <Button id="btnCancelPledge" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
               <Show when={access.canWrite}>
                 <Button id="btnSavePledge" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting}>Save</Button>
               </Show>
+              <Button id="btnCancelPledge" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
             </FormActions>
           </Form>
         </>

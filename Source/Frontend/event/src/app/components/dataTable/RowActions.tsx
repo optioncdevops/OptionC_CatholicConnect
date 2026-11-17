@@ -1,42 +1,44 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { MoreHorizontal } from 'lucide-react'
-import { IconButton } from '@app/components/ui/IconButton'
-import type { MenuItemDef } from '@app/components/ui/MenuDropdown'
+import { IconButton, type IconButtonProps } from '@app/components/ui/IconButton'
+import { MenuDropdown, type MenuItemDef } from '@app/components/ui/MenuDropdown'
 
-/** The text of an id part for an action key: letters and digits only, first letter capital (`view` -> `View`). */
-const idPart = (key: string): string => {
-  const clean = key.replace(/[^A-Za-z0-9]/g, '')
-  return clean.charAt(0).toUpperCase() + clean.slice(1)
-}
+/** Row actions shown as icon buttons; a longer list keeps this many and moves the rest into the "More" menu (Unified Directory rule). */
+const MAX_DIRECT_ACTIONS = 4
+
+/** The icon button tone of a menu item: a destructive item is red, every other one takes the brand colour. */
+const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (item.tone === 'danger' ? 'danger' : 'primary')
 
 /**
- * The "Actions" column: one icon button per action of the row (built per row), shown as the first column of the table (the table moves it
- * there). An action without an icon shows the "more" icon; a `danger` action is red; a disabled action is dimmed. Excluded from the column
- * menu and the CSV. When the table has an `id` (`tblEvents`) each button is `ibtn{Action}{Table}{rowId}` (`ibtnEditEvents12`).
+ * A trailing actions column whose icon buttons are built per row (view, edit, delete ...). An item without an icon, or the items beyond
+ * four, open from a "..." menu instead. Excluded from the column menu and the CSV. When the table has an `id` (`tblUsers`) the "..." trigger is
+ * `{id}Row{rowId}Actions` and the open menu `{id}Row{rowId}Menu`; every icon button and menu item carries the id of its definition.
  */
 export function actionsColumn<T>(items: (row: T) => MenuItemDef[]): ColumnDef<T> {
   return {
     id: 'actions',
-    header: 'Actions',
+    header: () => <span className="sr-only">Actions</span>,
     enableSorting: false,
     enableHiding: false,
-    meta: { align: 'left', system: true },
+    meta: { align: 'right', system: true },
     cell: ({ row, table }) => {
-      const tableName = table.options.meta?.tableId?.replace(/^tbl/, '')
+      const rowId = table.options.meta?.tableId ? `${table.options.meta.tableId}Row${row.id}` : undefined
+      const all = items(row.original)
+      const withIcon = all.filter((item) => item.icon !== undefined)
+      const direct = withIcon.length === all.length && all.length <= MAX_DIRECT_ACTIONS ? all : withIcon.slice(0, MAX_DIRECT_ACTIONS - 1)
+      const overflow = all.filter((item) => !direct.includes(item))
       return (
-        <div className="flex items-center gap-1">
-          {items(row.original).map((item) => (
-            <IconButton
-              key={item.key}
-              id={tableName ? `ibtn${idPart(item.key)}${tableName}${row.id}` : undefined}
-              label={item.label}
-              size="sm"
-              tone={item.tone === 'danger' ? 'danger' : 'primary'}
-              icon={item.icon ?? <MoreHorizontal className="size-4" />}
-              disabled={item.disabled}
-              onClick={item.onSelect}
-            />
+        <div className="flex flex-nowrap items-center justify-end gap-0.5">
+          {direct.map((item) => (
+            <IconButton key={item.key} id={item.id} label={item.label} tone={toneOf(item)} size="sm" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
           ))}
+          {overflow.length > 0 && (
+            <MenuDropdown
+              id={rowId ? `${rowId}Menu` : undefined}
+              items={overflow}
+              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label="More Actions" size="sm" icon={<MoreHorizontal className="size-4" />} {...props} />}
+            />
+          )}
         </div>
       )
     },

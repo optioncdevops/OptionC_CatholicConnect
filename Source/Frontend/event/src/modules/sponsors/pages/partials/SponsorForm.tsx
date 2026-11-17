@@ -95,7 +95,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
   }
 
   const onInvalid = (errors: FieldErrors<SponsorFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
 
   const confirmLogoRemoval = () => {
@@ -181,10 +181,10 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
       </FormSection>
 
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelSponsor" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveSponsor" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSponsor" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
       <ConfirmDialog
         id="dlgRemoveSponsorLogo"

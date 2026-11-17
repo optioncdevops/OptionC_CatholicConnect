@@ -187,7 +187,7 @@ Script file names `{NNN}_{Schema}_{Topic}.sql`, next free number, one flat seque
 - Work in the app of the service. Copy the legacy **route names, field list, validations, grid columns, filters, actions and permissions**; rebuild the markup with the shared components (F-6) and Title Case labels (F-12).
 - No Redux: server state in TanStack Query, form state in react-hook-form + zod, UI state local. A legacy `localStorage` key holding a session or role is replaced by the app's auth store; nothing is "encrypted" in the browser.
 - Lists are server-bound (F-14), every wait uses the shared loaders (F-13), every message comes from the API (F-11).
-- No mock data and no feature test files in a feature module (owner instruction 2026-11-10, standard F-7 and F-9); a feature service calls the API only; the frontend is checked by `npm run check` and by the owner in the browser, the API by the `e2e-phase{N}.ps1` script.
+- No mock data, no test files and no demo page in the frontend (owner instructions 2026-11-10 and 2026-11-17, standard F-7 and F-9); a feature service calls the API only; the frontend is checked by `npm run check` and by the owner in the browser, the API by the `e2e-phase{N}.ps1` script.
 - Legacy shell features (dark mode, skin, RTL, footer type, navbar type, mono-chrome, semi-dark): keep only what the shared app already has; list the rest as `Dropped` in the log.
 
 ## 10. Testing (every phase has a TEST.md)
@@ -197,7 +197,7 @@ Script file names `{NNN}_{Schema}_{Topic}.sql`, next free number, one flat seque
 | Database | scripts apply twice; row-level checks of each ActionId (success, not found, duplicate, invalid); list plan on 100,000 rolled-back rows | commands and result lines in `TEST.md` and the script header |
 | Backend unit | service, validator, controller, security (anonymous refused, other scope refused, Read Only refused) tests in the mirrored test folders | `dotnet test` count before and after |
 | Backend end to end | scenario script run against the API and the development database through the gateway where possible: a case per endpoint and per business rule, including the refusal cases; test data created is removed afterwards | case table with the HTTP status and the message returned |
-| Frontend | `npm run check` (typecheck, ESLint, the shared tests, build) in each app touched; the review greps of the frontend standards (section F) and the id / placeholder check | command results |
+| Frontend | `npm run check` (typecheck, ESLint, build) in each app touched; the review greps of the frontend standards (section F) and the id / placeholder check | command results |
 | Parity | for each item, the legacy behaviour (from the inventory) versus the new behaviour; where a legacy database copy exists compare outputs | "Parity" column of the cases |
 | Security | no password or hash in any answer; token scope respected; anonymous and wrong-role calls refused; secrets search | cases |
 | Not possible here | a browser click-through: write the manual cases (steps and expected) for the owner and mark them `Not Run`, never `Pass` | the owner fills them |

@@ -1,10 +1,8 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { appConfig } from '@app/config/app.config'
 import { apiPath } from '@app/config/apiRoutes'
-import { env } from '@app/config/env'
 import { httpClient } from '@app/config/httpClient'
 import type { MenuEntry, SessionRole, SessionUser, SignInAnswer } from '@app/types/session'
-import { mockLogin } from '@mocks/auth'
 
 export interface LoginResult {
   token: string
@@ -40,13 +38,11 @@ const authRoute = (action: string) => {
 }
 
 /**
- * Sign-in and role switch. The API named by `appConfig.authApi` issues the token (the Diocese and Parish APIs do: `Authentication/SignIn`); an app
- * whose API does not issue tokens yet can only use the prototype (`VITE_DATA_SOURCE=mock`, `src/mocks/auth.ts`). A refused sign-in does not
+ * Sign-in and role switch. The API named by `appConfig.authApi` issues the token (the Diocese and Parish APIs do: `Authentication/SignIn`);. A refused sign-in does not
  * sign the user out (`skipAuthRedirect`), so the form can show the API's message.
  */
 export const authService = {
   login: async (email: string, password: string): Promise<ApiResult<LoginResult>> => {
-    if (env.useMockApi) return unwrapEnvelope(await mockLogin(email, password))
     const result = unwrapEnvelope(await httpClient.post<ApiResponse<SignInAnswer>>(authRoute('SignIn'), { email, password }, { skipAuthRedirect: true }))
     return { ...result, data: toLoginResult(result.data) }
   },

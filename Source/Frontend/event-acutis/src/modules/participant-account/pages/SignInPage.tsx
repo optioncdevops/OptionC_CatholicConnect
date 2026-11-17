@@ -5,9 +5,9 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { Link, useLocation, useNavigate, useNavigation } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormTextField } from '@app/components/form'
-import { Stack, Text } from '@app/components/layout'
-import { Button, Card, Icon } from '@app/components/ui'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
+import { PageHeader, Stack, Text } from '@app/components/layout'
+import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSignIn } from '../hooks/useAccount'
 import type { SignInFormValues } from '../types/Account.types'
@@ -49,25 +49,29 @@ export default function SignInPage() {
   }
 
   const onInvalid = (errors: FieldErrors<SignInFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
   //#region Render
   return (
-    <Stack gap={6} align="center">
-      <Card title={PAGE_TITLE} description="Sign in to book tickets and see your events.">
-        <Stack gap={5}>
-          <Form id="formSignIn" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+    <Stack gap={6}>
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <Form id="formSignIn" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+        <FormRequiredNote id="txtSignInRequiredNote" />
+        <FormSection id="sectionSignIn" title="Sign In Details" description="Sign in to book tickets and see your events.">
+          <FormGrid cols={2}>
             <FormTextField control={control} id="txtSignInEmail" name="email" label="Email" type="email" autoComplete="email" autoFocus required placeholder="Enter email" maxLength={ACCOUNT_FIELD_LIMITS.email} startIcon={<Icon as={Mail} />} />
             <FormTextField control={control} id="txtSignInPassword" name="password" label="Password" type="password" autoComplete="current-password" required placeholder="Enter password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
-            <Button id="btnSignInSubmit" type="submit" loading={isSubmitting || navigation.state !== 'idle'} fullWidth>Sign In</Button>
-          </Form>
-          <Text tone="subtle" size="sm">
-            New here? <Link id="lnkCreateAccount" to="/sign-up" state={location.state}>Create An Account</Link>
-          </Text>
-        </Stack>
-      </Card>
+          </FormGrid>
+        </FormSection>
+        <FormActions variant="inline">
+          <Button id="btnSignInSubmit" type="submit" loading={isSubmitting || navigation.state !== 'idle'}>Sign In</Button>
+        </FormActions>
+      </Form>
+      <Text tone="subtle" size="sm">
+        New here? <Link id="lnkCreateAccount" to="/sign-up" state={location.state}>Create An Account</Link>
+      </Text>
     </Stack>
   )
   //#endregion

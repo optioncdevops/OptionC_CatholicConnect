@@ -55,6 +55,7 @@ export function PendingInvitationsTable({ groupId, pageTitle }: PendingInvitatio
         <Alert tone="danger" title={pageTitle}>{errorMessage(pending.error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblPendingInvitations"
         columns={columns}
         data={pending.data ?? []}

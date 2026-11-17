@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRadioGroup, FormNativeSelect, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRadioGroup, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -73,7 +73,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
   }
 
   const onInvalid = (errors: FieldErrors<DiscountFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -136,17 +136,19 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
             />
             <FormRadioGroup control={control} id="rdoDiscountAppliesTo" name="appliesTo" legend="Applies To" required inline options={appliesToOptions} />
             <Show when={hasNumbers}>
-              <FormTextField
-                control={control}
-                id="txtDiscountTicketNumbers"
-                name="ticketNumbers"
-                label={appliesTo === DISCOUNT_CODES.ticketRange ? 'Ticket Range' : 'Ticket Numbers'}
-                required
-                placeholder={appliesTo === DISCOUNT_CODES.ticketRange ? 'Enter ticket range, like 1-10' : 'Enter ticket numbers, like 1,2,5'}
-                hint="A ticket number is the place of the ticket in its sale: 1 is the first ticket sold."
-                maxLength={DISCOUNT_FIELD_LIMITS.ticketNumbers}
-                disabled={!canChange}
-              />
+              <FormSpan>
+                <FormTextField
+                  control={control}
+                  id="txtDiscountTicketNumbers"
+                  name="ticketNumbers"
+                  label={appliesTo === DISCOUNT_CODES.ticketRange ? 'Ticket Range' : 'Ticket Numbers'}
+                  required
+                  placeholder={appliesTo === DISCOUNT_CODES.ticketRange ? 'Enter ticket range, like 1-10' : 'Enter ticket numbers, like 1,2,5'}
+                  hint="A ticket number is the place of the ticket in its sale: 1 is the first ticket sold."
+                  maxLength={DISCOUNT_FIELD_LIMITS.ticketNumbers}
+                  disabled={!canChange}
+                />
+              </FormSpan>
             </Show>
           </Show>
         </FormGrid>
@@ -173,10 +175,10 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
       </FormSection>
 
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelDiscount" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveDiscount" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelDiscount" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

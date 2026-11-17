@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { NativeSelect } from '@app/components/form'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, Heading, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useCheckInAttendee, useCheckInList, useUndoCheckIn } from '../hooks/useCheckIn'
@@ -128,6 +128,9 @@ export default function CheckInListPage() {
         <Show when={canChange && eventId !== undefined}>
           <CheckInScanBox pageTitle={PAGE_TITLE} eventId={eventId ?? 0} />
         </Show>
+        <FilterBar>
+          <NativeSelect id="ddlCheckInStatus" label="Check-In Status" options={[...CHECK_IN_STATUS_OPTIONS]} value={status} onChange={(e) => { changeStatus(e.target.value) }} />
+        </FilterBar>
         <DataTable
           id="tblCheckIns"
           columns={columns}
@@ -138,9 +141,6 @@ export default function CheckInListPage() {
           exportFileName="check-in"
           emptyTitle="No Attendees Found"
           emptyDescription="Try a different search or status."
-          toolbarActions={
-            <NativeSelect id="ddlCheckInStatus" aria-label="Check-In Status" options={[...CHECK_IN_STATUS_OPTIONS]} value={status} onChange={(e) => { changeStatus(e.target.value) }} />
-          }
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         />
       </Show>

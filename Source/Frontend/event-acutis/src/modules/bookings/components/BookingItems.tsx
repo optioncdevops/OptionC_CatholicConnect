@@ -1,5 +1,5 @@
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Card } from '@app/components/ui'
+import { PrimaryCard } from '@app/components/ui'
 import type { BookingItem } from '../types/Booking.types'
 import { amountText } from '../utils/bookingUtils'
 
@@ -14,7 +14,7 @@ export interface BookingItemsProps {
 export function BookingItems({ items, ticketAmount, discountAmount, totalAmount }: BookingItemsProps) {
   //#region Render
   return (
-    <Card title="Tickets">
+    <PrimaryCard title="Tickets">
       <Stack gap={4}>
         {items.map((item) => (
           <Row key={item.id} justify="between" align="start" gap={4}>
@@ -34,7 +34,7 @@ export function BookingItems({ items, ticketAmount, discountAmount, totalAmount 
           <Fact id="txtBookingTotalAmount" label="Total" value={amountText(totalAmount)} />
         </Grid>
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

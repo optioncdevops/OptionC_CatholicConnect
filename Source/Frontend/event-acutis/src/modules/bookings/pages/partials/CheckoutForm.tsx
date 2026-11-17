@@ -64,7 +64,7 @@ export function CheckoutForm({ eventId, lines, ticketNames, previews, currencyCo
   }
 
   const onInvalid = (errors: FieldErrors<BookingFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -77,8 +77,8 @@ export function CheckoutForm({ eventId, lines, ticketNames, previews, currencyCo
       ))}
       <OrderSummary lines={lines} previews={previews} ticketNames={ticketNames} currencyCode={currencyCode} />
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelCheckout" variant="outline" onClick={() => { void navigate('/') }} disabled={isSubmitting}>Cancel</Button>
         <Button startIcon={<Icon as={CheckCircle2} />} id="btnCompleteRegistration" type="submit" variant="primary" loading={isSubmitting}>Complete Registration</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelCheckout" variant="outline" onClick={() => { void navigate('/') }} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

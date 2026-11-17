@@ -1,5 +1,5 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Card } from '@app/components/ui/Card'
+import { PrimaryCard } from '@app/components/ui/Card'
 
 /** Chart colours come from the theme tokens, so a chart follows light / dark and a brand change. */
 export const CHART_COLORS = ['var(--color-primary-600)', 'var(--color-gold-500)', 'var(--color-info-500)', 'var(--color-success-500)', 'var(--color-danger-500)', 'var(--color-primary-300)']
@@ -21,7 +21,7 @@ interface ChartCardProps {
 
 export function BarChartCard({ title, description, data, height = 260 }: ChartCardProps) {
   return (
-    <Card title={title} description={description}>
+    <PrimaryCard title={title} description={description}>
       <div role="img" aria-label={`${title} bar chart`} style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ left: -16, right: 8, top: 8 }}>
@@ -33,13 +33,13 @@ export function BarChartCard({ title, description, data, height = 260 }: ChartCa
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </Card>
+    </PrimaryCard>
   )
 }
 
 export function AreaChartCard({ title, description, data, height = 260 }: ChartCardProps) {
   return (
-    <Card title={title} description={description}>
+    <PrimaryCard title={title} description={description}>
       <div role="img" aria-label={`${title} area chart`} style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ left: -16, right: 8, top: 8 }}>
@@ -57,14 +57,14 @@ export function AreaChartCard({ title, description, data, height = 260 }: ChartC
           </AreaChart>
         </ResponsiveContainer>
       </div>
-    </Card>
+    </PrimaryCard>
   )
 }
 
 export function DonutChartCard({ title, description, data, height = 260 }: ChartCardProps) {
   const total = data.reduce((sum, d) => sum + d.value, 0)
   return (
-    <Card title={title} description={description}>
+    <PrimaryCard title={title} description={description}>
       <div className="flex flex-col items-center gap-4 sm:flex-row">
         <div role="img" aria-label={`${title} donut chart`} className="w-full sm:w-1/2" style={{ height }}>
           <ResponsiveContainer width="100%" height="100%">
@@ -85,6 +85,6 @@ export function DonutChartCard({ title, description, data, height = 260 }: Chart
           ))}
         </ul>
       </div>
-    </Card>
+    </PrimaryCard>
   )
 }

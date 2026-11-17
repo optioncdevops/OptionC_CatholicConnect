@@ -76,7 +76,7 @@ export default function SignInPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<SignInFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)

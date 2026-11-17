@@ -84,11 +84,14 @@ export function PortalLayout({ nav, signedInActions, changePasswordPath }: Porta
       </header>
 
       <main className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
-        {navigation.state === 'loading' ? <PageSpinner /> : (
-          <Suspense fallback={<PageSpinner />}>
-            <Outlet />
-          </Suspense>
-        )}
+        {/* The main card of every page, as in `AppLayout`: the title band (PageHeader), then the page's own cards and tables. */}
+        <div className="min-w-0 space-y-6 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5 dark:bg-surface-raised print:rounded-none print:border-0 print:p-0 print:shadow-none">
+          {navigation.state === 'loading' ? <PageSpinner /> : (
+            <Suspense fallback={<PageSpinner />}>
+              <Outlet />
+            </Suspense>
+          )}
+        </div>
       </main>
     </div>
   )

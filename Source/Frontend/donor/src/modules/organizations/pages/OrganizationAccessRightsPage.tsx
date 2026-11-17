@@ -94,8 +94,8 @@ export default function OrganizationAccessRightsPage() {
         actions={
           <Show when={access.canWrite}>
             <Row gap={2}>
-              <Button id="btnResetAccessRights" variant="outline" startIcon={<Icon as={Undo2} />} disabled={changedCount === 0 || save.isPending} onClick={handleReset}>Reset</Button>
               <Button id="btnSaveAccessRights" startIcon={<Icon as={Save} />} disabled={changedCount === 0} loading={save.isPending} onClick={handleSave}>Save</Button>
+              <Button id="btnResetAccessRights" variant="outline" startIcon={<Icon as={Undo2} />} disabled={changedCount === 0 || save.isPending} onClick={handleReset}>Reset</Button>
             </Row>
           </Show>
         }
