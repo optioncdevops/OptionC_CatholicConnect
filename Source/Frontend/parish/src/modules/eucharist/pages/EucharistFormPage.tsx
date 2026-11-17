@@ -105,7 +105,7 @@ export default function EucharistFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<EucharistFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -125,7 +125,9 @@ export default function EucharistFormPage() {
         <FormSection id="sectionPerson" title="Person" description="Choose a baptised member of the parish, or leave Member empty and type the details of a non-member.">
           <FormGrid>
             <Show when={access.canWrite}>
-              <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+              <FormSpan>
+                <FormSelect control={control} id="ddlMember" name="memberId" label="Member" placeholder="Select member" options={memberOptions} loading={members.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
+              </FormSpan>
             </Show>
             <Show when={codeShown}>
               <FormTextField control={control} id="txtEucharistCode" name="code" label="Eucharist Id" required={codeRequired} disabled={isEdit} placeholder="Enter eucharist id" maxLength={EUCHARIST_FIELD_LIMITS.code} />
@@ -139,7 +141,7 @@ export default function EucharistFormPage() {
         </FormSection>
 
         <FormSection id="sectionEucharist" title="Holy Eucharist">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormTextField control={control} id="dtpEucharistDate" name="eucharistDate" label="Date Of Holy Eucharist" type="date" required placeholder="Select date of holy eucharist" max={today} />
             <FormTextField control={control} id="dtpReconciliationDate" name="reconciliationDate" label="Date Of Reconciliation" type="date" placeholder="Select date of reconciliation" max={eucharistDate || today} />
             <FormTextField control={control} id="txtPlace" name="place" label="Place Of Holy Eucharist" required placeholder="Enter place of holy eucharist" maxLength={EUCHARIST_FIELD_LIMITS.personName} />
@@ -164,10 +166,10 @@ export default function EucharistFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelEucharist" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveEucharist" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelEucharist" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

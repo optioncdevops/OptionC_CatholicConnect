@@ -90,7 +90,7 @@ export default function StaffFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<StaffFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -122,14 +122,14 @@ export default function StaffFormPage() {
         </FormSection>
 
         <FormSection id="sectionRoles" title="Roles">
-          <FormGrid>
+          <FormGrid cols={2}>
             <FormSelect control={control} id="ddlPrimaryRole" name="primaryRoleId" label="Primary Role" required clearable={false} placeholder="Select primary role" options={roleOptions} />
             <FormMultiSelect control={control} id="ddlRoles" name="roleIds" label="Roles" placeholder="Select roles" options={roleOptions} hint="The primary role is always one of the roles." />
           </FormGrid>
         </FormSection>
 
         <FormSection id="sectionContactDetails" title="Contact Details">
-          <FormGrid>
+          <FormGrid cols={2}>
             <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" maxLength={STAFF_FIELD_LIMITS.phone} />
             <FormTextField control={control} id="txtStaffEmail" name="email" label="Email" type="email" placeholder="Enter email" maxLength={STAFF_FIELD_LIMITS.email} autoComplete="off" />
           </FormGrid>
@@ -170,11 +170,11 @@ export default function StaffFormPage() {
           </Stack>
         </FormSection>
 
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelStaff" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <FormActions variant="inline">
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveStaff" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelStaff" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
       <Show when={isEdit && id !== undefined}>

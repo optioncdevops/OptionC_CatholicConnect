@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useDeleteMassPlace, useMassPlaces } from '../../hooks/useMassSchedule'
 import type { MassPlace } from '../../types/MassSchedule.types'
 import { MassPlaceDialog } from './MassPlaceDialog'
@@ -61,21 +61,21 @@ export function MassPlacesCard({ canWrite, pageTitle }: MassPlacesCardProps) {
       <Show when={places.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(places.error)}</Alert>
       </Show>
-      <DataTable level="secondary"
-        id="tblMassPlaces"
-        columns={columns}
-        data={places.data ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={places.isLoading || places.isFetching}
-        searchPlaceholder="Search by place name"
-        emptyTitle="No Places Found"
-        emptyDescription={canWrite ? 'Add the places where mass is celebrated.' : 'No places are recorded.'}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddMassPlace" startIcon={<Icon as={Plus} />} onClick={() => { setEditing(undefined); setDialogOpen(true) }}>Add Place</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard
+        title="Places"
+        actions={canWrite ? <Button size="sm" id="btnAddMassPlace" startIcon={<Icon as={Plus} />} onClick={() => { setEditing(undefined); setDialogOpen(true) }}>Add Place</Button> : undefined}
+      >
+        <DataTable level="tertiary"
+          id="tblMassPlaces"
+          columns={columns}
+          data={places.data ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={places.isLoading || places.isFetching}
+          searchPlaceholder="Search by place name"
+          emptyTitle="No Places Found"
+          emptyDescription={canWrite ? 'Add the places where mass is celebrated.' : 'No places are recorded.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <MassPlaceDialog open={dialogOpen} place={editing} pageTitle={pageTitle} onClose={close} />
       </Show>

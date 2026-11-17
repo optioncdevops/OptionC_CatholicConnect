@@ -46,7 +46,7 @@ function AddressFields({ control, setValue, options, kind }: AddressFieldsProps)
 
   //#region Render
   return (
-    <FormGrid>
+    <FormGrid cols={2}>
       <FormTextField id={`txt${prefix}AddressLine1`} control={control} name={kind === 'mailing' ? 'mailingAddressLine1' : 'physicalAddressLine1'} label="Address Line 1" required placeholder="Enter address line 1" maxLength={PROFILE_FIELD_LIMITS.address} />
       <FormTextField id={`txt${prefix}AddressLine2`} control={control} name={kind === 'mailing' ? 'mailingAddressLine2' : 'physicalAddressLine2'} label="Address Line 2" placeholder="Enter address line 2" maxLength={PROFILE_FIELD_LIMITS.address} />
       <FormTextField id={`txt${prefix}City`} control={control} name={kind === 'mailing' ? 'mailingCity' : 'physicalCity'} label="City" required placeholder="Enter city" maxLength={PROFILE_FIELD_LIMITS.city} />
@@ -95,14 +95,14 @@ function ContactForm({ profile, options, pageTitle, onClose }: ContactFormProps)
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<ContactFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<ContactFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
   //#endregion
 
   //#region Render
   return (
     <Form id="formContact" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtContactRequiredNote" />
-      <FormGrid>
+      <FormRequiredNote id="txtContactRequiredNote" placement="inline" />
+      <FormGrid cols={2}>
         <FormTextField id="txtMobile" control={control} name="mobile" label="Mobile Number" type="tel" required autoFocus placeholder="Enter mobile number" maxLength={PROFILE_FIELD_LIMITS.phone} />
       </FormGrid>
       <FormSection id="sectionMailingAddress" title="Mailing Address">
@@ -114,9 +114,9 @@ function ContactForm({ profile, options, pageTitle, onClose }: ContactFormProps)
           <AddressFields control={control} setValue={setValue} options={options} kind="physical" />
         </Show>
       </FormSection>
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelContact" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveContact" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelContact" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

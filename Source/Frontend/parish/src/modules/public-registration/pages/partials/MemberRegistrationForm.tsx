@@ -56,17 +56,17 @@ export function MemberRegistrationForm({ registrationKey, form, options, pageTit
   }
 
   const onInvalid = (errors: FieldErrors<PersonFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
   //#region Render
   return (
     <Form id="formMemberRegistration" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtMemberRequiredNote" />
+      <FormRequiredNote id="txtMemberRequiredNote" placement="inline" />
       <PersonFields control={control} options={options} emailRequired />
       <MemberDetailsFields control={control} setValue={setValue} form={form} options={options} stateRequired={stateRequired} />
-      <FormActions>
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Send} />} id="btnSendMemberRegistration" type="submit" variant="primary" loading={isSubmitting}>Send Registration</Button>
       </FormActions>
     </Form>

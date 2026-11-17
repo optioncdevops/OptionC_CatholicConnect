@@ -4,8 +4,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/form'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Icon, PrimaryCard } from '@app/components/ui'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useMySacramentRequests } from '../hooks/useSacramentRequests'
 import type { MySacramentRequestRow } from '../types/Registration.types'
@@ -60,15 +60,13 @@ export default function MySacramentRequestsPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <PrimaryCard>
-        <Grid cols={3}>
-          <Select id="filterMyRequestRegister" label="Register" placeholder="Select register" options={REGISTER_OPTIONS} value={kind} onChange={changeKind} />
-          <Select id="filterMyRequestStatus" label="Status" placeholder="Select status" options={STATUS_OPTIONS} value={status} onChange={changeStatus} />
-        </Grid>
-      </PrimaryCard>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
+      <FilterBar>
+        <Select id="filterMyRequestRegister" label="Register" placeholder="Select register" options={REGISTER_OPTIONS} value={kind} onChange={changeKind} />
+        <Select id="filterMyRequestStatus" label="Status" placeholder="Select status" options={STATUS_OPTIONS} value={status} onChange={changeStatus} />
+      </FilterBar>
       <DataTable
         id="tblMyRequests"
         columns={columns}

@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -112,6 +112,17 @@ export default function ParishListPage() {
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
+      <FilterBar>
+        <Select
+          id="filterDiocese"
+          label="Diocese"
+          placeholder="All dioceses"
+          value={dioceseId}
+          loading={options.isLoading}
+          options={(options.data?.dioceses ?? []).map((diocese) => ({ value: String(diocese.dioceseId), label: diocese.dioceseName }))}
+          onChange={handleDioceseChange}
+        />
+      </FilterBar>
       <DataTable
         id="tblParishes"
         columns={columns}
@@ -122,17 +133,6 @@ export default function ParishListPage() {
         exportFileName="parish-details"
         emptyTitle="No Parishes Found"
         emptyDescription={access.canWrite ? 'Try a different search or diocese, or add the first parish.' : 'Try a different search or diocese.'}
-        toolbarActions={
-          <Select
-            id="filterDiocese"
-            label="Diocese"
-            placeholder="All dioceses"
-            value={dioceseId}
-            loading={options.isLoading}
-            options={(options.data?.dioceses ?? []).map((diocese) => ({ value: String(diocese.dioceseId), label: diocese.dioceseName }))}
-            onChange={handleDioceseChange}
-          />
-        }
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         exportAll={{ load: () => loadAllParishes(query), onError: (e) => { notify.failure(PAGE_TITLE, e) } }}
       />

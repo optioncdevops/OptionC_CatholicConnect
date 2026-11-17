@@ -77,7 +77,7 @@ export default function MatrimonyFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<MatrimonyFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -128,10 +128,10 @@ export default function MatrimonyFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelMatrimony" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveMatrimony" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelMatrimony" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

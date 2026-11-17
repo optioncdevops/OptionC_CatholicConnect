@@ -57,7 +57,7 @@ export function RehearsalDialog({ serviceId, row, defaults, pageTitle, onClose }
   }
 
   const onInvalid = (errors: FieldErrors<RehearsalFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -78,10 +78,10 @@ export function RehearsalDialog({ serviceId, row, defaults, pageTitle, onClose }
         </Show>
         <FormSelect control={control} id="ddlRehearsalStatus" name="statusId" label="Status" required placeholder="Select status" options={[...REHEARSAL_STATUS_OPTIONS]} />
         <FormTextarea control={control} id="txtaRehearsalDescription" name="description" label="Description" placeholder="Enter description" rows={3} maxLength={WORSHIP_FIELD_LIMITS.description} />
-        <FormRequiredNote id="txtRehearsalRequiredNote" />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelRehearsal" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+        <FormRequiredNote id="txtRehearsalRequiredNote" placement="inline" />
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveRehearsal" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelRehearsal" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

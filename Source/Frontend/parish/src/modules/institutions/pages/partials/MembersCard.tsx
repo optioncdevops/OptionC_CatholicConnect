@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteInstitutionMember, useInstitutionMembers } from '../../hooks/useInstitutionMembers'
 import type { InstitutionMember, InstitutionOptions } from '../../types/Institution.types'
@@ -68,22 +68,22 @@ export function MembersCard({ institutionId, establishedOn, options, canWrite, p
       <Show when={members.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(members.error)}</Alert>
       </Show>
-      <DataTable level="secondary"
-        id="tblInstitutionMembers"
-        columns={columns}
-        data={members.data ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={members.isLoading || members.isFetching}
-        searchable={false}
-        columnMenu={false}
-        emptyTitle="No Members Found"
-        emptyDescription={canWrite ? 'Add the office bearers of the institution.' : 'The institution has no office bearers.'}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddMember" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Member</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard
+        title="Members"
+        actions={canWrite ? <Button size="sm" id="btnAddMember" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Member</Button> : undefined}
+      >
+        <DataTable level="tertiary"
+          id="tblInstitutionMembers"
+          columns={columns}
+          data={members.data ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={members.isLoading || members.isFetching}
+          searchable={false}
+          columnMenu={false}
+          emptyTitle="No Members Found"
+          emptyDescription={canWrite ? 'Add the office bearers of the institution.' : 'The institution has no office bearers.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <MemberDialog institutionId={institutionId} establishedOn={establishedOn} options={options} open={dialogOpen} editId={editId} pageTitle={pageTitle} onClose={() => { setDialogOpen(false); setEditId(undefined) }} />
       </Show>

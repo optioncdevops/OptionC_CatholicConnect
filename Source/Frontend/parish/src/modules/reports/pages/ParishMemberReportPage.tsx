@@ -6,9 +6,9 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormTextField } from '@app/components/form'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PrimaryCard } from '@app/components/ui'
+import { Form, FormNativeSelect, FormTextField } from '@app/components/form'
+import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useParishMembers } from '../hooks/useReports'
@@ -50,7 +50,7 @@ export default function ParishMemberReportPage() {
     setFilters(values)
     setState((current) => ({ ...current, pageIndex: 0 }))
   }
-  const onInvalid = (errors: FieldErrors<ParishMemberReportFormValues>) => { notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' ')) }
+  const onInvalid = (errors: FieldErrors<ParishMemberReportFormValues>) => { notify.error(PAGE_TITLE, collectFieldErrorMessages(errors)) }
   //#endregion
 
   //#region Columns
@@ -72,21 +72,19 @@ export default function ParishMemberReportPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <PrimaryCard>
-        <Form id="formParishMemberReport" onSubmit={(e) => { void handleSubmit(apply, onInvalid)(e) }}>
-          <FormGrid>
-            <FormTextField control={control} id="dtpRegisteredFrom" name="fromDate" label="Registered From" type="date" autoFocus placeholder="Select registered from" />
-            <FormTextField control={control} id="dtpRegisteredTo" name="toDate" label="Registered To" type="date" placeholder="Select registered to" />
-            <FormTextField control={control} id="dtpBirthFrom" name="birthFromDate" label="Date Of Birth From" type="date" placeholder="Select date of birth from" />
-            <FormTextField control={control} id="dtpBirthTo" name="birthToDate" label="Date Of Birth To" type="date" placeholder="Select date of birth to" />
-            <FormNativeSelect control={control} id="ddlGender" name="gender" label="Gender" placeholder="All" options={GENDER_FILTER_OPTIONS} />
-            <FormNativeSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="All" options={MARITAL_FILTER_OPTIONS} />
-          </FormGrid>
-          <FormActions>
+      <Form id="formParishMemberReport" onSubmit={(e) => { void handleSubmit(apply, onInvalid)(e) }}>
+        <FilterBar>
+          <FormTextField control={control} id="dtpRegisteredFrom" name="fromDate" label="Registered From" type="date" autoFocus placeholder="Select registered from" />
+          <FormTextField control={control} id="dtpRegisteredTo" name="toDate" label="Registered To" type="date" placeholder="Select registered to" />
+          <FormTextField control={control} id="dtpBirthFrom" name="birthFromDate" label="Date Of Birth From" type="date" placeholder="Select date of birth from" />
+          <FormTextField control={control} id="dtpBirthTo" name="birthToDate" label="Date Of Birth To" type="date" placeholder="Select date of birth to" />
+          <FormNativeSelect control={control} id="ddlGender" name="gender" label="Gender" placeholder="All" options={GENDER_FILTER_OPTIONS} />
+          <FormNativeSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="All" options={MARITAL_FILTER_OPTIONS} />
+          <FilterAction>
             <Button startIcon={<Icon as={ChartColumn} />} id="btnShowReport" type="submit" variant="primary" loading={isFetching}>Show Report</Button>
-          </FormActions>
-        </Form>
-      </PrimaryCard>
+          </FilterAction>
+        </FilterBar>
+      </Form>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

@@ -54,7 +54,7 @@ export default function GeneralSettingPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<ParishSettingFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const handleCancel = () => {
@@ -97,9 +97,9 @@ export default function GeneralSettingPage() {
           <FormSwitch id="chkRegistrationLink" control={control} name="isMemberRegistrationEnabled" label="Enable Registration Link" disabled={!access.canWrite} />
         </FormSection>
         <Show when={access.canWrite}>
-          <FormActions>
-            <Button startIcon={<Icon as={X} />} id="btnCancelSetting" variant="outline" onClick={handleCancel} disabled={isSubmitting}>Cancel</Button>
+          <FormActions variant="inline">
             <Button startIcon={<Icon as={Save} />} id="btnSaveSetting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+            <Button startIcon={<Icon as={X} />} id="btnCancelSetting" variant="outline" onClick={handleCancel} disabled={isSubmitting}>Cancel</Button>
           </FormActions>
         </Show>
       </Form>

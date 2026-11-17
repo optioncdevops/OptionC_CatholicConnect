@@ -53,7 +53,7 @@ function DecisionForm({ request, decision, pageTitle, onClose }: DecisionFormPro
   }
 
   const onInvalid = (errors: FieldErrors<SacramentRequestDecisionFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -77,9 +77,8 @@ function DecisionForm({ request, decision, pageTitle, onClose }: DecisionFormPro
         rows={4}
         maxLength={SACRAMENT_REQUEST_FIELD_LIMITS.note}
       />
-      <FormRequiredNote id="txtDecisionRequiredNote" />
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelSacramentDecision" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+      <FormRequiredNote id="txtDecisionRequiredNote" placement="inline" />
+      <FormActions variant="inline">
         <Button
           startIcon={<Icon as={Check} />}
           id={isReject ? 'btnRejectSacramentRequest' : 'btnApproveSacramentRequest'}
@@ -89,6 +88,7 @@ function DecisionForm({ request, decision, pageTitle, onClose }: DecisionFormPro
         >
           {isReject ? 'Reject' : 'Approve'}
         </Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSacramentDecision" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

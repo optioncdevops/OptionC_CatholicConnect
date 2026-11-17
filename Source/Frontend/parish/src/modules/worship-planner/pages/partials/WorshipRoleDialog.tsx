@@ -37,7 +37,7 @@ export function WorshipRoleDialog({ role, pageTitle, onClose }: WorshipRoleDialo
   }
 
   const onInvalid = (errors: FieldErrors<WorshipRoleFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -46,10 +46,10 @@ export function WorshipRoleDialog({ role, pageTitle, onClose }: WorshipRoleDialo
     <Modal id="dlgWorshipRole" open onClose={onClose} title={role ? 'Edit Role' : 'Add Role'}>
       <Form id="formWorshipRole" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }}>
         <FormTextField control={control} id="txtWorshipRoleName" name="name" label="Role" required autoFocus placeholder="Enter role" maxLength={WORSHIP_FIELD_LIMITS.roleName} />
-        <FormRequiredNote id="txtWorshipRoleRequiredNote" />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelWorshipRole" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+        <FormRequiredNote id="txtWorshipRoleRequiredNote" placement="inline" />
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveWorshipRole" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelWorshipRole" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

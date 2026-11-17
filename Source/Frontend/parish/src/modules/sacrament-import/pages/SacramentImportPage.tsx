@@ -135,8 +135,8 @@ function RegisterImport({ register }: { register: SacramentImportRegister }) {
             actions={
               <Show when={access.canWrite}>
                 <Row gap={2}>
-                  <Button id="btnDiscardImport" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setAsking('discard') }}>Discard</Button>
                   <Button id="btnConfirmImport" startIcon={<Icon as={CheckCircle2} />} disabled={rowsToImport(pending) === 0} onClick={() => { setAsking('confirm') }}>Confirm Import</Button>
+                  <Button id="btnDiscardImport" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setAsking('discard') }}>Discard</Button>
                 </Row>
               </Show>
             }

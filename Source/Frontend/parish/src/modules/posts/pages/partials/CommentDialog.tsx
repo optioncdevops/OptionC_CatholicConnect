@@ -39,7 +39,7 @@ export function CommentDialog({ kind, postId, comment, pageTitle, onClose }: Com
   }
 
   const onInvalid = (errors: FieldErrors<PostCommentFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -48,10 +48,10 @@ export function CommentDialog({ kind, postId, comment, pageTitle, onClose }: Com
     <Modal id="dlgComment" open onClose={onClose} title={comment ? 'Edit Comment' : 'Add Comment'}>
       <Form id="formComment" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }}>
         <FormTextarea control={control} id="txtaComment" name="comment" label="Comment" required autoFocus placeholder="Enter comment" rows={5} maxLength={POST_FIELD_LIMITS.comment} />
-        <FormRequiredNote id="txtCommentRequiredNote" />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelComment" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+        <FormRequiredNote id="txtCommentRequiredNote" placement="inline" />
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveComment" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelComment" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

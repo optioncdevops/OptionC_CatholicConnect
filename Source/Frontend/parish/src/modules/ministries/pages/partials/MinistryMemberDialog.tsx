@@ -92,7 +92,7 @@ function MemberForm({ kind, ministryId, establishedOn, options, member, viaGroup
   }
 
   const onInvalid = (errors: FieldErrors<MinistryMemberFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -101,7 +101,7 @@ function MemberForm({ kind, ministryId, establishedOn, options, member, viaGroup
 
   return (
     <Form id="formMinistryMember" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormGrid>
+      <FormGrid cols={2}>
         <FormNativeSelect control={control} id="ddlMemberType" name="personType" label="Member Type" required autoFocus placeholder="Select member type" options={options.personTypes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
         <FormSelect control={control} id="ddlMember" name="personId" label="Member" required placeholder="Select member" options={personOptions} loading={people.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
         <FormSelect control={control} id="ddlRole" name="managementRoleId" label="Role" required placeholder="Select role" options={options.managementRoles.map((item) => ({ value: idToText(item.id), label: item.name }))} />
@@ -109,14 +109,14 @@ function MemberForm({ kind, ministryId, establishedOn, options, member, viaGroup
       </FormGrid>
       <FormRadioGroup control={control} id="rdoMemberStatus" name="status" legend="Status" required inline options={[...MINISTRY_MEMBER_STATUS_OPTIONS]} />
       <Show when={isExit}>
-        <FormGrid>
+        <FormGrid cols={2}>
           <FormTextField control={control} id="dtpDateOfExit" name="dateTo" label="Date Of Exit" type="date" required placeholder="Select date of exit" min={dateFrom || establishedOn} max={today} />
         </FormGrid>
       </Show>
-      <FormRequiredNote id="txtMemberRequiredNote" />
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelMember" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+      <FormRequiredNote id="txtMemberRequiredNote" placement="inline" />
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveMember" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelMember" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

@@ -130,8 +130,8 @@ export default function FamilyImportPage() {
             actions={
               <Show when={access.canWrite}>
                 <Row gap={2}>
-                  <Button id="btnDiscardFamilyImport" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setAsking('discard') }}>Discard</Button>
                   <Button id="btnConfirmFamilyImport" startIcon={<Icon as={CheckCircle2} />} disabled={familiesToImport(pending) === 0} onClick={() => { setAsking('confirm') }}>Confirm Import</Button>
+                  <Button id="btnDiscardFamilyImport" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setAsking('discard') }}>Discard</Button>
                 </Row>
               </Show>
             }

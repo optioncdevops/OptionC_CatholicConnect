@@ -66,7 +66,7 @@ export default function AnnouncementFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<AnnouncementFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -85,7 +85,7 @@ export default function AnnouncementFormPage() {
       <Form id="formAnnouncement" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionAnnouncement" title="Announcement">
-          <FormGrid>
+          <FormGrid cols={2}>
             <FormSpan>
               <FormMultiSelect control={control} id="ddlPostTo" name="audienceIds" label="Post To" required placeholder="Select post to" options={audiences} disabled={!canWrite} />
             </FormSpan>
@@ -100,10 +100,10 @@ export default function AnnouncementFormPage() {
           </FormGrid>
         </FormSection>
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelAnnouncement" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveAnnouncement" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelAnnouncement" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

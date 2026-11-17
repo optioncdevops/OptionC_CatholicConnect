@@ -42,11 +42,11 @@ export function LiturgyReadingModal({ id, canWrite, onClose, onEdit, onDelete }:
       size="lg"
       footer={
         <>
-          <Button id="btnCloseReading" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Close</Button>
           <Show when={canWrite && data}>
-            <Button id="btnDeleteReading" variant="danger" startIcon={<Icon as={Trash2} />} onClick={handleDelete}>Delete</Button>
             <Button id="btnEditReading" variant="primary" startIcon={<Icon as={Pencil} />} onClick={handleEdit}>Edit</Button>
+            <Button id="btnDeleteReading" variant="danger" startIcon={<Icon as={Trash2} />} onClick={handleDelete}>Delete</Button>
           </Show>
+          <Button id="btnCloseReading" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Close</Button>
         </>
       }
     >

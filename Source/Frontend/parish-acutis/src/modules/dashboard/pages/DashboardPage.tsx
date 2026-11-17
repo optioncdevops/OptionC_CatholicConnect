@@ -21,11 +21,11 @@ export default function DashboardPage() {
   //#region Render
   return (
     <Stack gap={6}>
-      <WelcomeBanner description="Here's what's happening across your network." />
       <PageHeader
         title={PAGE_TITLE}
         actions={<Button id="btnMyProfile" variant="outline" startIcon={<Icon as={UserRound} />} onClick={openProfile}>My Profile</Button>}
       />
+      <WelcomeBanner description="Here's what's happening across your network." />
       <PrimaryCard>
         <EmptyState icon={<Icon as={LayoutDashboard} size="lg" />} title="No Data Yet" description="The dashboard fills in when the Parish Acutis service has endpoints." />
       </PrimaryCard>

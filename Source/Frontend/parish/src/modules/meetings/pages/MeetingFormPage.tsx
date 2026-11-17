@@ -101,7 +101,7 @@ function MeetingForm({ route }: { route: MeetingRouteState }) {
   }
 
   const handleInvalid = (errors: FieldErrors<MeetingFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -148,10 +148,10 @@ function MeetingForm({ route }: { route: MeetingRouteState }) {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelMeeting" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveMeeting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelMeeting" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

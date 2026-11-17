@@ -39,7 +39,7 @@ export function SongCategoryDialog({ open, pageTitle, onSaved, onClose }: SongCa
   }
 
   const onInvalid = (errors: FieldErrors<SongCategoryFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -48,10 +48,10 @@ export function SongCategoryDialog({ open, pageTitle, onSaved, onClose }: SongCa
     <Modal id="dlgSongCategory" open={open} onClose={onClose} title="Add Category">
       <Form id="formSongCategory" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }}>
         <FormTextField control={control} id="txtCategoryName" name="name" label="Category Name" required autoFocus placeholder="Enter category name" maxLength={SONG_FIELD_LIMITS.categoryName} />
-        <FormRequiredNote id="txtCategoryRequiredNote" />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelCategory" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+        <FormRequiredNote id="txtCategoryRequiredNote" placement="inline" />
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveCategory" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelCategory" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

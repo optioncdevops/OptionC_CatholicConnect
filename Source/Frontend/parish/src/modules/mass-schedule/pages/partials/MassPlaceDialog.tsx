@@ -38,7 +38,7 @@ export function MassPlaceDialog({ open, place, pageTitle, onClose }: MassPlaceDi
   }
 
   const onInvalid = (errors: FieldErrors<MassPlaceFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -47,10 +47,10 @@ export function MassPlaceDialog({ open, place, pageTitle, onClose }: MassPlaceDi
     <Modal id="dlgMassPlace" open={open} onClose={onClose} title={place ? 'Edit Place' : 'Add Place'}>
       <Form id="formMassPlace" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }}>
         <FormTextField control={control} id="txtPlaceName" name="name" label="Place Name" required autoFocus placeholder="Enter place name" maxLength={MASS_SCHEDULE_FIELD_LIMITS.placeName} />
-        <FormRequiredNote id="txtPlaceRequiredNote" />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelPlace" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+        <FormRequiredNote id="txtPlaceRequiredNote" placement="inline" />
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSavePlace" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelPlace" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

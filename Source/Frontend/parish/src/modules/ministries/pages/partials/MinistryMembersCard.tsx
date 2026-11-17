@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteMinistryMember, useMinistryMembers } from '../../hooks/useMinistryMembers'
 import type { MinistryKind, MinistryMember } from '../../types/Ministry.types'
@@ -72,22 +72,22 @@ export function MinistryMembersCard({ kind, ministryId, establishedOn, canWrite,
       <Show when={members.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(members.error)}</Alert>
       </Show>
-      <DataTable level="secondary"
-        id="tblMinistryMembers"
-        columns={columns}
-        data={members.data ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={members.isLoading || members.isFetching}
-        searchable={false}
-        columnMenu={false}
-        emptyTitle="No Members Found"
-        emptyDescription={canWrite ? 'Add the members and their roles.' : 'No members are listed.'}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddMember" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Member</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard
+        id="cardMinistryMembers"
+        actions={canWrite ? <Button size="sm" id="btnAddMember" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Member</Button> : undefined}
+      >
+        <DataTable level="tertiary"
+          id="tblMinistryMembers"
+          columns={columns}
+          data={members.data ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={members.isLoading || members.isFetching}
+          searchable={false}
+          columnMenu={false}
+          emptyTitle="No Members Found"
+          emptyDescription={canWrite ? 'Add the members and their roles.' : 'No members are listed.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <MinistryMemberDialog kind={kind} ministryId={ministryId} establishedOn={establishedOn} open={dialogOpen} editId={editId} viaGroups={viaGroups} pageTitle={pageTitle} onClose={() => { setDialogOpen(false); setEditId(undefined) }} />
       </Show>

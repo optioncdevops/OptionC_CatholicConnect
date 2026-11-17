@@ -54,7 +54,7 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
   }
 
   const onInvalid = (errors: FieldErrors<SupportDataFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -87,10 +87,10 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
         autoFocus={!isProgram}
         autoComplete="off"
       />
-      <FormRequiredNote id="txtSupportDataRequiredNote" />
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelSupportData" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+      <FormRequiredNote id="txtSupportDataRequiredNote" placement="inline" />
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveSupportData" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSupportData" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

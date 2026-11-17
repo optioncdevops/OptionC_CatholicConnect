@@ -4,7 +4,7 @@ import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, Icon, SecondaryCard } from '@app/components/ui'
 import type { MassLookup, MassScheduleFormValues, MassTimeFormRow } from '../../types/MassSchedule.types'
 import { MASS_SCHEDULE_FIELD_LIMITS } from '../../validators/MassSchedule.validator'
 import { MassTimeDialog } from './MassTimeDialog'
@@ -59,21 +59,21 @@ export function MassTimesCard({ control, places, languages, canWrite, pageTitle 
   //#region Render
   return (
     <Stack gap={4}>
-      <DataTable level="secondary"
-        id="tblMassTimes"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => row.key}
-        searchable={false}
-        columnMenu={false}
-        emptyTitle="No Times Added"
-        emptyDescription={canWrite ? 'Add the times of this schedule.' : 'No times are recorded.'}
-        toolbarActions={
-          <Show when={canWrite && fields.length < MASS_SCHEDULE_FIELD_LIMITS.timesMax}>
-            <Button id="btnAddMassTime" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Time</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard
+        title="Times"
+        actions={canWrite && fields.length < MASS_SCHEDULE_FIELD_LIMITS.timesMax ? <Button size="sm" id="btnAddMassTime" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Time</Button> : undefined}
+      >
+        <DataTable level="tertiary"
+          id="tblMassTimes"
+          columns={columns}
+          data={rows}
+          getRowId={(row) => row.key}
+          searchable={false}
+          columnMenu={false}
+          emptyTitle="No Times Added"
+          emptyDescription={canWrite ? 'Add the times of this schedule.' : 'No times are recorded.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <MassTimeDialog open={dialogOpen} row={editIndex === undefined ? undefined : fields[editIndex]} places={places} languages={languages} pageTitle={pageTitle} onSave={save} onClose={close} />
       </Show>

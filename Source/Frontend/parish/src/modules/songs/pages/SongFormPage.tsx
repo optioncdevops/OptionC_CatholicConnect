@@ -66,7 +66,7 @@ export default function SongFormPage() {
   }
 
   const handleInvalid = (errors: FieldErrors<SongFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
 
   const categorySaved = (categoryId: number) => {
@@ -101,12 +101,10 @@ export default function SongFormPage() {
 
         <FormActions>
           <Show when={access.canWrite}>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveSong" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
             <Button startIcon={<Icon as={Plus} />} id="btnAddSongCategory" variant="outline" onClick={() => { setCategoryOpen(true) }} disabled={isSubmitting}>Add Category</Button>
           </Show>
           <Button startIcon={<Icon as={X} />} id="btnCancelSong" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
-          <Show when={access.canWrite}>
-            <Button startIcon={<Icon as={Save} />} id="btnSaveSong" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-          </Show>
         </FormActions>
       </Form>
       <Show when={categoryOpen}>

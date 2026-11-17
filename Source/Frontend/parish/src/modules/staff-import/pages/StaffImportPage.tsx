@@ -126,8 +126,8 @@ export default function StaffImportPage() {
             actions={
               <Show when={access.canWrite}>
                 <Row gap={2}>
-                  <Button id="btnDiscardStaffImport" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setAsking('discard') }}>Discard</Button>
                   <Button id="btnConfirmStaffImport" startIcon={<Icon as={CheckCircle2} />} disabled={rowsToImport(pending) === 0} onClick={() => { setAsking('confirm') }}>Confirm Import</Button>
+                  <Button id="btnDiscardStaffImport" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setAsking('discard') }}>Discard</Button>
                 </Row>
               </Show>
             }

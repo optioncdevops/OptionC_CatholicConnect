@@ -4,7 +4,7 @@ import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { MeetingActionItemFormRow, MeetingFormValues, MeetingLookup } from '../../types/Meeting.types'
 import { MEETING_FIELD_LIMITS } from '../../validators/Meeting.validator'
@@ -58,21 +58,21 @@ export function ActionItemsCard({ control, responsible, canWrite, pageTitle }: A
   //#region Render
   return (
     <Stack gap={4}>
-      <DataTable level="secondary"
-        id="tblActionItems"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => row.key}
-        searchable={false}
-        columnMenu={false}
-        emptyTitle="No Action Items Added"
-        emptyDescription={canWrite ? 'Add the action items agreed in the meeting.' : 'No action items are recorded.'}
-        toolbarActions={
-          <Show when={canWrite && fields.length < MEETING_FIELD_LIMITS.actionItemsMax}>
-            <Button id="btnAddActionItem" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Action Item</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard
+        title="Action Items"
+        actions={canWrite && fields.length < MEETING_FIELD_LIMITS.actionItemsMax ? <Button size="sm" id="btnAddActionItem" startIcon={<Icon as={Plus} />} onClick={() => { setEditIndex(undefined); setDialogOpen(true) }}>Add Action Item</Button> : undefined}
+      >
+        <DataTable level="tertiary"
+          id="tblActionItems"
+          columns={columns}
+          data={rows}
+          getRowId={(row) => row.key}
+          searchable={false}
+          columnMenu={false}
+          emptyTitle="No Action Items Added"
+          emptyDescription={canWrite ? 'Add the action items agreed in the meeting.' : 'No action items are recorded.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <ActionItemDialog open={dialogOpen} row={editIndex === undefined ? undefined : fields[editIndex]} responsible={responsible} pageTitle={pageTitle} onSave={save} onClose={close} />
       </Show>

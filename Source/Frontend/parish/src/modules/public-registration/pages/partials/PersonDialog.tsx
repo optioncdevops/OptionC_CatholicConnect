@@ -38,7 +38,7 @@ export function PersonDialog({ open, initial, headTaken, options, pageTitle, onS
   }
 
   const onInvalid = (errors: FieldErrors<PersonFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -46,12 +46,12 @@ export function PersonDialog({ open, initial, headTaken, options, pageTitle, onS
   return (
     <Modal id="dlgRegistrationPerson" open={open} onClose={onClose} title={initial ? 'Edit Member' : 'Add Member'} size="lg">
       <Form id="formRegistrationPerson" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} errorTitle={pageTitle}>
-        <FormRequiredNote id="txtPersonRequiredNote" />
+        <FormRequiredNote id="txtPersonRequiredNote" placement="inline" />
         <PersonFields control={control} options={options} emailRequired={false} />
         <FormCheckbox control={control} id="chkIsHead" name="isHead" label="Head Of The Family" description="At most one member is the head; the first member becomes the head when none is chosen." />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationPerson" variant="outline" onClick={onClose}>Cancel</Button>
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveRegistrationPerson" type="submit" variant="primary">Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationPerson" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

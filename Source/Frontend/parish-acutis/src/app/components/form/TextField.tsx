@@ -1,6 +1,7 @@
 import { useId, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { CalendarDays, Clock, Eye, EyeOff, Hash, Link, Lock, Mail, Phone, Search } from 'lucide-react'
 import { cn } from '@app/utilities/cn'
+import { applyInputFormat, type InputFormat } from '@app/utilities/inputFormat'
 import { describedBy, FieldShell, fieldBase, fieldBorder, fieldHeight } from './FieldShell'
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'size'> {
@@ -15,6 +16,8 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   /** Icon at the start of the field. Left out, the input type picks one (email, password, tel, url, search, number, date, time); `null` shows none. */
   startIcon?: ReactNode
   endAdornment?: ReactNode
+  /** Restricts and shapes what is typed or pasted: `phone` is `(999) 999-9999`, `zip` is `12345` or `12345-6789`, `digits` keeps digits only. The field gets a numeric keypad; `phone` and `zip` set no `maxLength` (the format cuts the text, so a long pasted number is not clipped before it is shaped), `digits` keeps the `maxLength` given. */
+  inputFormat?: InputFormat
   ref?: Ref<HTMLInputElement>
 }
 
@@ -34,7 +37,7 @@ const TYPE_ICON: Partial<Record<string, ReactNode>> = {
  * Single-line input: text, email, tel, url, search, number, date, time, datetime-local and password (with a show / hide toggle).
  * It forwards `register()` props, so it works with react-hook-form directly; `FormTextField` in `bound.tsx` is the Controller version.
  */
-export function TextField({ label, hint, error, hideLabel, startIcon: startIconProp, endAdornment, type = 'text', id, required, ref, size = 'md', action, onKeyDown, onKeyUp, onBlur, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, hideLabel, startIcon: startIconProp, endAdornment, inputFormat, type = 'text', id, required, ref, size = 'md', action, onChange, onKeyDown, onKeyUp, onBlur, maxLength, inputMode, ...rest }: TextFieldProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
   const [shown, setShown] = useState(false)
@@ -56,6 +59,9 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(fieldId, error, shownHint)}
           className={cn(fieldBase, fieldHeight(size), fieldBorder(error), startIcon && 'pl-10', (isPassword || endAdornment) && 'pr-10')}
+          maxLength={inputFormat === 'phone' || inputFormat === 'zip' ? undefined : maxLength}
+          inputMode={inputFormat ? 'numeric' : inputMode}
+          onChange={(e) => { if (inputFormat) e.target.value = applyInputFormat(inputFormat, e.target.value); onChange?.(e) }}
           onKeyDown={(e) => { trackCaps(e); onKeyDown?.(e) }}
           onKeyUp={(e) => { trackCaps(e); onKeyUp?.(e) }}
           onBlur={(e) => { setCapsLock(false); onBlur?.(e) }}

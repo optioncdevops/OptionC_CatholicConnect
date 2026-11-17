@@ -5,8 +5,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs, PrimaryCard } from '@app/components/ui'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -118,23 +118,21 @@ export default function DataAcquisitionListPage() {
         }
       />
       <Tabs id="tabsDataAcquisition" items={tabs} value={String(nodeId)} onChange={selectNode} />
-      <Show when={isProgram}>
-        <PrimaryCard>
-          <Grid cols={3}>
-            <Select
-              id="filterStudyLevel"
-              label="Filter By Study Level"
-              placeholder="All study levels"
-              value={studyLevelFilter}
-              loading={studyLevels.isLoading}
-              options={(studyLevels.data ?? []).map((level) => ({ value: String(level.id), label: level.name }))}
-              onChange={selectStudyLevelFilter}
-            />
-          </Grid>
-        </PrimaryCard>
-      </Show>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+      </Show>
+      <Show when={isProgram}>
+        <FilterBar>
+          <Select
+            id="filterStudyLevel"
+            label="Filter By Study Level"
+            placeholder="All study levels"
+            value={studyLevelFilter}
+            loading={studyLevels.isLoading}
+            options={(studyLevels.data ?? []).map((level) => ({ value: String(level.id), label: level.name }))}
+            onChange={selectStudyLevelFilter}
+          />
+        </FilterBar>
       </Show>
       <DataTable
         id="tblSupportData"

@@ -237,7 +237,7 @@ function OverlaysTab() {
           render={(props) => <Button variant="outline" {...props}>Menu</Button>}
         />
       </Row>
-      <Modal open={modal.open} onClose={modal.onClose} title="Add A Note" description="Notes are visible to your diocese." footer={<><Button variant="outline" onClick={modal.onClose}>Cancel</Button><Button onClick={modal.onClose}>Save</Button></>}>
+      <Modal open={modal.open} onClose={modal.onClose} title="Add A Note" description="Notes are visible to your diocese." footer={<><Button onClick={modal.onClose}>Save</Button><Button variant="outline" onClick={modal.onClose}>Cancel</Button></>}>
         <TextareaField label="Note" rows={5} />
       </Modal>
       <Modal open={drawer.open} onClose={drawer.onClose} title="Filters" placement="right" footer={<Button onClick={drawer.onClose}>Apply</Button>}>

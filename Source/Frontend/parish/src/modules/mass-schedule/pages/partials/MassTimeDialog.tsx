@@ -41,7 +41,7 @@ export function MassTimeDialog({ open, row, places, languages, pageTitle, onSave
   }
 
   const onInvalid = (errors: FieldErrors<MassTimeFormRow>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -53,10 +53,10 @@ export function MassTimeDialog({ open, row, places, languages, pageTitle, onSave
         <FormSelect control={control} id="ddlMassPlace" name="placeId" label="Place" required placeholder="Select place" options={placeChoices} />
         <FormSelect control={control} id="ddlMassLanguage" name="languageId" label="Language" required placeholder="Select language" options={languageChoices} />
         <FormTextField control={control} id="txtMassNote" name="note" label="Note" placeholder="Enter note" maxLength={MASS_SCHEDULE_FIELD_LIMITS.text} />
-        <FormRequiredNote id="txtMassTimeRequiredNote" />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelMassTime" variant="outline" onClick={onClose}>Cancel</Button>
+        <FormRequiredNote id="txtMassTimeRequiredNote" placement="inline" />
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveMassTime" type="submit" variant="primary">Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelMassTime" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

@@ -44,7 +44,7 @@ export function ActionItemDialog({ open, row, responsible, pageTitle, onSave, on
   }
 
   const onInvalid = (errors: FieldErrors<MeetingActionItemFormRow>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -55,10 +55,10 @@ export function ActionItemDialog({ open, row, responsible, pageTitle, onSave, on
         <FormTextField control={control} id="txtActionItem" name="item" label="Action Item" required autoFocus placeholder="Enter action item" maxLength={MEETING_FIELD_LIMITS.actionItem} />
         <FormSelect control={control} id="ddlResponsiblePerson" name="responsibleMinistryMemberId" label="Responsible Person" required placeholder="Select responsible person" options={choices} />
         <FormTextField control={control} id="dtpDeadline" name="deadline" label="Deadline" type="date" required placeholder="Select deadline" />
-        <FormRequiredNote id="txtActionItemRequiredNote" />
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelActionItem" variant="outline" onClick={onClose}>Cancel</Button>
+        <FormRequiredNote id="txtActionItemRequiredNote" placement="inline" />
+        <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveActionItem" type="submit" variant="primary">Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelActionItem" variant="outline" onClick={onClose}>Cancel</Button>
         </FormActions>
       </Form>
     </Modal>

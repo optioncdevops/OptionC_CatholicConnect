@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteRehearsal, useRehearsals } from '../../hooks/useWorshipPlanner'
 import type { RehearsalRow, WorshipSetting } from '../../types/WorshipPlanner.types'
@@ -67,22 +67,20 @@ export function RehearsalsCard({ serviceId, defaults, canWrite, pageTitle }: Reh
       <Show when={rehearsals.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(rehearsals.error)}</Alert>
       </Show>
-      <DataTable
-        id="tblRehearsals"
-        columns={columns}
-        data={rehearsals.data ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={rehearsals.isLoading || rehearsals.isFetching}
-        searchPlaceholder="Search the rehearsals"
-        exportFileName="rehearsals"
-        emptyTitle="No Rehearsals Found"
-        emptyDescription={canWrite ? 'Add a schedule item first, then its rehearsals.' : 'No rehearsals are recorded.'}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddRehearsal" startIcon={<Icon as={Plus} />} onClick={() => { setEditing(undefined); setDialogOpen(true) }}>Add Rehearsal</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard title="Rehearsals" actions={canWrite ? <Button size="sm" id="btnAddRehearsal" startIcon={<Icon as={Plus} />} onClick={() => { setEditing(undefined); setDialogOpen(true) }}>Add Rehearsal</Button> : undefined}>
+        <DataTable
+          level="tertiary"
+          id="tblRehearsals"
+          columns={columns}
+          data={rehearsals.data ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={rehearsals.isLoading || rehearsals.isFetching}
+          searchPlaceholder="Search the rehearsals"
+          exportFileName="rehearsals"
+          emptyTitle="No Rehearsals Found"
+          emptyDescription={canWrite ? 'Add a schedule item first, then its rehearsals.' : 'No rehearsals are recorded.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <RehearsalDialog serviceId={serviceId} row={editing} defaults={defaults} pageTitle={pageTitle} onClose={close} />
       </Show>

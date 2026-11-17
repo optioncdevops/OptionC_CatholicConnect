@@ -87,7 +87,7 @@ function ActivityForm({ route }: { route: ActivityRouteState }) {
   }
 
   const handleInvalid = (errors: FieldErrors<ActivityFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -125,10 +125,10 @@ function ActivityForm({ route }: { route: ActivityRouteState }) {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelActivity" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveActivity" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelActivity" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { useDeleteWorshipItem, useWorshipItems } from '../../hooks/useWorshipPlanner'
 import type { WorshipItemRow } from '../../types/WorshipPlanner.types'
 import { itemStatusLabel } from '../../utils/worshipPlannerUtils'
@@ -68,22 +68,20 @@ export function ServiceItemsCard({ serviceId, canWrite, pageTitle }: ServiceItem
       <Show when={items.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(items.error)}</Alert>
       </Show>
-      <DataTable
-        id="tblWorshipItems"
-        columns={columns}
-        data={rows}
-        getRowId={(row) => String(row.id)}
-        loading={items.isLoading || items.isFetching}
-        searchPlaceholder="Search the schedule"
-        exportFileName="schedules"
-        emptyTitle="No Schedule Items Found"
-        emptyDescription={canWrite ? 'Add a team first, then the items of the service.' : 'No items are recorded.'}
-        toolbarActions={
-          <Show when={canWrite}>
-            <Button id="btnAddWorshipItem" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Schedule</Button>
-          </Show>
-        }
-      />
+      <SecondaryCard title="Schedules" actions={canWrite ? <Button size="sm" id="btnAddWorshipItem" startIcon={<Icon as={Plus} />} onClick={() => { setEditId(undefined); setDialogOpen(true) }}>Add Schedule</Button> : undefined}>
+        <DataTable
+          level="tertiary"
+          id="tblWorshipItems"
+          columns={columns}
+          data={rows}
+          getRowId={(row) => String(row.id)}
+          loading={items.isLoading || items.isFetching}
+          searchPlaceholder="Search the schedule"
+          exportFileName="schedules"
+          emptyTitle="No Schedule Items Found"
+          emptyDescription={canWrite ? 'Add a team first, then the items of the service.' : 'No items are recorded.'}
+        />
+      </SecondaryCard>
       <Show when={dialogOpen}>
         <ServiceItemDialog serviceId={serviceId} itemId={editId} nextOrderNo={nextOrderNo} pageTitle={pageTitle} onClose={close} />
       </Show>

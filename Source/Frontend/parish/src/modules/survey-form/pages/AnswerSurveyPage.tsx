@@ -49,7 +49,7 @@ function AnswerForm({ survey, onDone }: AnswerFormProps) {
   }
 
   const onInvalid = (errors: FieldErrors<SurveyAnswerFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -74,8 +74,8 @@ function AnswerForm({ survey, onDone }: AnswerFormProps) {
         )
       })}
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelSurveyAnswers" variant="outline" onClick={onDone} disabled={isSubmitting}>Cancel</Button>
         <Button startIcon={<Icon as={Send} />} id="btnSendSurveyAnswers" type="submit" variant="primary" loading={isSubmitting}>Send</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSurveyAnswers" variant="outline" onClick={onDone} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

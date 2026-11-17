@@ -28,7 +28,7 @@ export interface PersonFieldsProps {
 export function PersonFields({ control, options, emailRequired }: PersonFieldsProps) {
   const today = todayIsoDate()
   return (
-    <FormGrid>
+    <FormGrid cols={2}>
       <FormSelect control={control} id="ddlPrefix" name="prefixId" label="Prefix" placeholder="Select prefix" options={options.prefixes} />
       <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={REGISTRATION_FIELD_LIMITS.name} />
       <FormTextField control={control} id="txtMiddleName" name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={REGISTRATION_FIELD_LIMITS.name} />

@@ -75,7 +75,7 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
   }
 
   const handleInvalid = (errors: FieldErrors<ConnectCardFormValues>) => {
-    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' '))
+    notify.error(PAGE_TITLE, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -83,6 +83,8 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
   if (options.isLoading || (id !== undefined && existing.isLoading)) return <PageSpinner />
   if (options.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>
   if (id !== undefined && (existing.error || !existing.data)) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
+
+  const hasGallery = id !== undefined && existing.data?.typeId === 8
 
   return (
     <Stack gap={6}>
@@ -93,7 +95,7 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
       <Form id="formConnectCard" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionConnectCard" title="Card">
-          <FormGrid>
+          <FormGrid cols={2}>
             <FormSelect control={control} id="ddlCardType" name="typeId" label="Card Type" required placeholder="Select card type" options={types} disabled={id !== undefined || !canWrite} />
             <FormTextField control={control} id="txtCardName" name="name" label="Card Name" required autoFocus placeholder="Enter card name" maxLength={CONNECT_CARD_FIELD_LIMITS.name} disabled={!canWrite} />
             <FormSpan>
@@ -134,14 +136,14 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
             </Show>
           </FormGrid>
         </FormSection>
-        <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelConnectCard" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <FormActions variant={hasGallery ? 'inline' : 'bar'}>
           <Show when={canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveConnectCard" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelConnectCard" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
-      <Show when={id !== undefined && existing.data?.typeId === 8}>
+      <Show when={hasGallery}>
         <GalleryImagesCard cardId={id ?? 0} images={existing.data?.images ?? []} canWrite={canWrite} pageTitle={PAGE_TITLE} />
       </Show>
     </Stack>
