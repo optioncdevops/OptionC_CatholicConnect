@@ -30,6 +30,28 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Dashboard
                 Calls++;
                 return Task.FromResult(Answer);
             }
+
+            /// <summary>
+            /// Gets the number of calls of GetCalendarAsync.
+            /// </summary>
+            public int CalendarCalls { get; private set; }
+
+            /// <summary>
+            /// Gets the query of the last call of GetCalendarAsync.
+            /// </summary>
+            public CalendarQueryDTO? LastQuery { get; private set; }
+
+            /// <summary>
+            /// Counts the call, keeps the query and returns the configured answer.
+            /// </summary>
+            /// <param name="query">The window of dates.</param>
+            /// <returns>The configured answer.</returns>
+            public Task<ResultArgs> GetCalendarAsync(CalendarQueryDTO query)
+            {
+                CalendarCalls++;
+                LastQuery = query;
+                return Task.FromResult(Answer);
+            }
         }
 
         private readonly FakeDashboardService _service = new();
@@ -78,6 +100,44 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Dashboard
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.InternalServerError, StatusMessage = ErrorMessages.InternalServerError };
 
             var result = await Controller().GetDashboard();
+
+            Assert.Equal(StatusCodes.Status500InternalServerError, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public void GetCalendar_IsAGetAction()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(DashboardController), nameof(DashboardController.GetCalendar)));
+        }
+
+        [Fact]
+        public async Task GetCalendar_ServiceSucceeds_ReturnsOkAndPassesTheQueryOnce()
+        {
+            var query = new CalendarQueryDTO { StartDate = new DateTime(2026, 11, 1), EndDate = new DateTime(2026, 11, 30) };
+
+            var result = await Controller().GetCalendar(query);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal(1, _service.CalendarCalls);
+            Assert.Same(query, _service.LastQuery);
+        }
+
+        [Fact]
+        public async Task GetCalendar_ServiceAnswersUnAuthorized_Returns401()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnAuthorized, StatusMessage = ErrorMessages.UnAuthorized };
+
+            var result = await Controller().GetCalendar(new CalendarQueryDTO());
+
+            Assert.Equal(StatusCodes.Status401Unauthorized, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public async Task GetCalendar_ServiceFails_Returns500()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.InternalServerError, StatusMessage = ErrorMessages.InternalServerError };
+
+            var result = await Controller().GetCalendar(new CalendarQueryDTO());
 
             Assert.Equal(StatusCodes.Status500InternalServerError, ActionResults.StatusOf(result));
         }

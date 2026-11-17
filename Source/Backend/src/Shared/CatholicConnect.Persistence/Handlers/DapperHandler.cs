@@ -129,9 +129,28 @@ namespace CatholicConnect.Persistence.Handlers
         {
             ArgumentNullException.ThrowIfNull(read);
 
+            // Dapper caches the first result set of a grid under the same key as a single-type read of the same SQL, result type and parameter type, but builds that entry
+            // WITHOUT example parameters: it would then bind the parameters of a later QueryFirstOrDefaultAsync / QueryAsync of that key by reflection over the
+            // DynamicParameters object itself (its ParameterNames and RemoveUnused properties) and the procedure fails with error 201 ("expects parameter @ActionId"). A
+            // DynamicParameters is therefore passed to the grid as a private subclass, which gives the grid its own cache keys.
+            object? gridParameters = parameters;
+            if (parameters is DynamicParameters)
+            {
+                var copy = new GridParameters();
+                copy.AddDynamicParams(parameters);
+                gridParameters = copy;
+            }
+
             using IDbConnection connection = CreateConnection();
-            using var grid = await connection.QueryMultipleAsync(sql, parameters, commandType: commandType, commandTimeout: CommandTimeoutSeconds);
+            using var grid = await connection.QueryMultipleAsync(sql, gridParameters, commandType: commandType, commandTimeout: CommandTimeoutSeconds);
             return await read(grid);
+        }
+
+        /// <summary>
+        /// DynamicParameters used only for QueryMultipleAsync, so that the Dapper cache keys of a grid never equal those of a single-type read (see QueryMultipleAsync).
+        /// </summary>
+        private sealed class GridParameters: DynamicParameters
+        {
         }
 
         private SqlConnection CreateConnection()

@@ -24,6 +24,21 @@ namespace CatholicConnect.Event.Application.Contracts.Dashboard
         /// <returns>ResultArgs containing the dashboard figures.</returns>
         Task<ResultArgs> GetDashboardAsync();
 
+        /// <summary>
+        /// Returns the events of the signed-in user's parish that overlap a window of dates, for the calendar.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Calendar page.
+        /// Request Flow: DashboardController -> IDashboardService.GetCalendarAsync() -> IDashboardRepository.GetCalendarAsync().
+        /// Validation Details: The request must carry a signed-in user; the window was validated before the action.
+        /// Business Logic: Wraps the entries in ResultArgs; a window without events gives an empty list, not an error.
+        /// Repository Interaction: Calls IDashboardRepository.GetCalendarAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the entries, UnAuthorized, or InternalServerError.
+        /// </remarks>
+        /// <param name="query">The window of dates and the optional event type.</param>
+        /// <returns>ResultArgs containing the calendar entries.</returns>
+        Task<ResultArgs> GetCalendarAsync(CalendarQueryDTO query);
+
         #endregion GET Methods
     }
 }

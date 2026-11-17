@@ -12,9 +12,12 @@ import { checkInRoutes } from '@modules/check-in'
 import { checklistRoutes } from '@modules/checklist'
 import { contactRoutes } from '@modules/contacts'
 import { discountRoutes } from '@modules/discounts'
+import { donationRoutes } from '@modules/donations'
 import { evaluationRoutes } from '@modules/evaluations'
 import { eventRoutes } from '@modules/events'
+import { eventsCalendarRoutes } from '@modules/events-calendar/routes'
 import { eventSettingRoutes } from '@modules/event-settings'
+import { inKindGiftRoutes } from '@modules/in-kind-gifts'
 import { liveStreamRoutes } from '@modules/live-streaming'
 import { orderRoutes } from '@modules/orders'
 import { organizationProfileRoutes } from '@modules/organization-profile'
@@ -38,7 +41,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...supportDataRoutes, ...eventRoutes, ...eventSettingRoutes, ...organizationProfileRoutes, ...speakerRoutes, ...sponsorRoutes, ...photoGalleryRoutes, ...registrationFormRoutes, ...ticketRoutes, ...orderRoutes, ...attendeeRoutes, ...checkInRoutes, ...badgeRoutes, ...discountRoutes, ...promotionRoutes, ...surveyRoutes, ...evaluationRoutes, ...budgetRoutes, ...checklistRoutes, ...contactRoutes, ...liveStreamRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...supportDataRoutes, ...eventRoutes, ...eventsCalendarRoutes, ...eventSettingRoutes, ...organizationProfileRoutes, ...speakerRoutes, ...sponsorRoutes, ...photoGalleryRoutes, ...registrationFormRoutes, ...ticketRoutes, ...orderRoutes, ...attendeeRoutes, ...checkInRoutes, ...badgeRoutes, ...discountRoutes, ...promotionRoutes, ...surveyRoutes, ...evaluationRoutes, ...budgetRoutes, ...checklistRoutes, ...contactRoutes, ...liveStreamRoutes, ...donationRoutes, ...inKindGiftRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },

@@ -1,0 +1,7 @@
+﻿# Phase 11 - Event Parity Review and Close-out - LOG
+
+Append-only. One line per step, dated, with the evidence.
+
+- 2026-11-17 [start] Started on the owner instruction "next start it" after phase 10 work; earlier phases are not closed (open: scripts on optionccom_parish, script 119, owner click-through, owner decisions, the phase 6 defects left open by the owner). Step 1, the coverage check of the MAPPING rows, done without the database: 274 rows, the counts and the stale-state findings are in PHASE.md section 2. No state in MAPPING.md was changed yet. Next: correct the row states phase by phase from the LOG / TEST evidence; steps 2 to 5 need the database login and the owner.
+
+- 2026-11-17 [mapping] Row states corrected in MAPPING.md (no code touched): 66 Build rows of phases 0 (7), 6 (28), 7 (9), 8 (12), 9 (7) and 10 (3: E-A.1, E-B.140, E-B.144) moved from Analyzed / In Progress to **Migrated** (built and compiling per their phase LOG; deliberately not Tested, no per-row test evidence was checked), and the 5 Dropped rows (E-A.55, E-B.117, E-B.118, E-B.120, E-B.121) to Dropped (their reasons, decisions P1-1 and P2-10, were already written). Left Analyzed on purpose: E-B.43 and E-B.157 (the dashboard checklist widget, not built, owner to decide build or drop). Result: 274 rows = Build 239 (Migrated 166, Tested 71, Analyzed 2), Deferred 1, Dropped 34. Gaps still open for the gates: Migrated to Tested needs the e2e evidence per row, Tested to Verified needs the owner click-through, and the scripts are not on optionccom_parish.

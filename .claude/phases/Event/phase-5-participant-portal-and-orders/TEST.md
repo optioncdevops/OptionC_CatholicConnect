@@ -216,3 +216,20 @@ Present: `Application.Tests/Services/{Booking,Participant,ParticipantNotificatio
 ## Defect D5-1 fixed (2026-11-16)
 
 Case E5-121 (a participant account deleted while its token is still valid, then SaveBooking) answered 500 because the foreign key of the booking failed in the procedure. Cause: BookingService.SaveBookingAsync read the participant profile only when EventPortal:RequireVerifiedEmail was on. Fix: the profile is always read first; a missing or inactive participant answers 401 UnAuthorized and nothing is booked; the verified-e-mail check applies only when the setting is on. Test added: SaveBookingAsync_ParticipantAccountDeletedAndVerificationOff_ReturnsUnAuthorizedAndBooksNothing; the paid-booking test now expects the profile call. Build 0 / 0, Event Application tests 962 pass, Event API tests 1179 pass. Re-run by the session on the rebuilt API: **86 cases, 85 Pass, 0 Fail, 1 N/A** direct and through the gateway (E5-131 Read Only on Orders: N/A by design). Cleanup: 0 fictional rows, no uploaded file.
+
+
+## API unit tests added (2026-11-17)
+
+Items 1, 2, 3, 5 (the controller part) and 6 of the list above are written. Event.API.Tests 1,184 -> 1,362 (+178), Event.Application.Tests 966 (unchanged). Build 0 warnings, 0 errors; dotnet test --filter Event: all pass (run with -c Release because a running Event API locked the Debug output).
+
+| Test class | Tests | Covers |
+|---|---|---|
+| Controllers/Order/OrderControllerTests | 7 | default-scheme [Authorize], [FeatureAccess(RegistrationForm)], GET, no ParishId on the query, one service call, 404 / 401 / 500 mapping |
+| Controllers/ParticipantAccount/ParticipantAccountControllerTests | 18 | Participant scheme on the class, six verbs, only SignUp and SignIn anonymous, bodies carry no participant / role / audit field, 200 / 201 / 401 / 403 / 409 / 422 / 500 mapping |
+| Controllers/ParticipantNotification/ParticipantNotificationControllerTests | 10 | Participant scheme, verbs (two GET, one PUT), never anonymous, paging query, mark read passes the id, 401 / 404 / 500 mapping |
+| Controllers/PublicEvent/PublicEventControllerTests | 20 | [AllowAnonymous] class, eight GET-only actions, one service call with the bound arguments, the file action returns the file result with the kind and ids, 404 / 422 / 500 mapping |
+| Validators/Booking/BookingValidatorTests | 56 | BookingDTO, BookingItemDTO, AttendeeBaseDTO, AttendeeDTO, AttendeeUpdateDTO, BookingAttendeesDTO, ParticipantPageQueryDTO: limits at the edge, duplicates, e-mail, answers |
+| Validators/Participant/ParticipantValidatorTests | 60 | ParticipantSignUpDTO (every required, maximum, pattern, date, gender and place rule) and VerifyEmailDTO (six digits only) |
+| Validators/PublicEvent/PublicEventQueryDTOValidatorTests | 7 | the shared paging, search and sort rules |
+
+Still missing: the booking actions of ParticipantBookingController (item 4), Security/OrderAccessTests.cs (the Deny part of item 5), Security/ParticipantAuthenticationTests.cs (item 7) and repository tests (item 9).
