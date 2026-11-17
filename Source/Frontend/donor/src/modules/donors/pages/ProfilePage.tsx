@@ -96,9 +96,8 @@ export default function ProfilePage() {
       <Form id="formProfile" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionAccount" title="Account" description="The email is your sign-in and cannot be changed here.">
-          <Stack gap={4}>
-            <Avatar name={joinFilled([firstName, lastName], ' ') || 'Profile'} src={shownPhotoUrl} size="lg" />
-            <FormFileUpload id="fileProfilePhoto" control={control} name="photo" label="Photo" extensions={DONOR_FILE_LIMITS.extensions} maxSizeMb={DONOR_FILE_LIMITS.maxSizeMb} />
+          <Stack gap={2}>
+            <FormFileUpload id="fileProfilePhoto" control={control} name="photo" label="Photo" extensions={DONOR_FILE_LIMITS.extensions} maxSizeMb={DONOR_FILE_LIMITS.maxSizeMb} preview={<Avatar name={joinFilled([firstName, lastName], ' ') || 'Profile'} src={shownPhotoUrl} size="lg" />} />
           </Stack>
           <FormGrid>
             <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" disabled maxLength={DONOR_FIELD_LIMITS.email} />

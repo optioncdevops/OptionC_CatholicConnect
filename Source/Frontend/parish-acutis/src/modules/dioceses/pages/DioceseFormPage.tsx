@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormAddressLines } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -103,9 +103,8 @@ export default function DioceseFormPage() {
       <Form id="formDiocese" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
-          <Stack gap={4}>
-            <Avatar name={name.trim() || 'Diocese'} src={shownLogoUrl} size="lg" />
-            <FormFileUpload id="fileDioceseLogo" control={control} name="logo" label="Upload Diocese Logo" extensions={DIOCESE_FILE_LIMITS.extensions} maxSizeMb={DIOCESE_FILE_LIMITS.maxSizeMb} />
+          <Stack gap={2}>
+            <FormFileUpload id="fileDioceseLogo" control={control} name="logo" label="Upload Diocese Logo" extensions={DIOCESE_FILE_LIMITS.extensions} maxSizeMb={DIOCESE_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Diocese'} src={shownLogoUrl} size="lg" />} />
             <Show when={isEdit && existing.data?.hasLogo && logo.length === 0}>
               <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
             </Show>
@@ -122,8 +121,7 @@ export default function DioceseFormPage() {
 
         <FormSection id="sectionAddressDetails" title="Address Details">
           <FormGrid cols={4}>
-            <FormSpan><FormTextField id="txtAddressLine1" control={control} name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={DIOCESE_FIELD_LIMITS.address} /></FormSpan>
-            <FormSpan><FormTextField id="txtAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={DIOCESE_FIELD_LIMITS.address} /></FormSpan>
+            <FormSpan><FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={DIOCESE_FIELD_LIMITS.address} /></FormSpan>
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={DIOCESE_FIELD_LIMITS.city} />
             <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={(countries ?? []).map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />
             <Show when={hasStates}>

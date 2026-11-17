@@ -7,7 +7,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormAddressLines } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -189,8 +189,7 @@ export default function FamilyFormPage() {
 
         <FormSection id="sectionPhysicalAddress" title="Physical Address">
           <FormGrid>
-            <FormTextField control={control} id="txtAddressLine1" name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={FAMILY_FIELD_LIMITS.address} />
-            <FormTextField control={control} id="txtAddressLine2" name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={FAMILY_FIELD_LIMITS.address} />
+            <FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={FAMILY_FIELD_LIMITS.address} />
             <FormTextField control={control} id="txtCity" name="city" label="City" required placeholder="Enter city" maxLength={FAMILY_FIELD_LIMITS.city} />
             <FormSelect control={control} id="ddlCountry" name="countryId" label="Country" required clearable={false} placeholder="Select country" options={countryOptions} />
             <Show when={hasStates}>
@@ -205,8 +204,7 @@ export default function FamilyFormPage() {
             <FormCheckbox control={control} id="chkMailingSameAsPhysical" name="isMailingSameAsPhysical" label="Mailing Address Is The Same As The Physical Address" />
             <Show when={!isMailingSameAsPhysical}>
               <FormGrid>
-                <FormTextField control={control} id="txtMailingAddressLine1" name="mailingAddressLine1" label="Mailing Address Line 1" required placeholder="Enter mailing address line 1" maxLength={FAMILY_FIELD_LIMITS.address} />
-                <FormTextField control={control} id="txtMailingAddressLine2" name="mailingAddressLine2" label="Mailing Address Line 2" placeholder="Enter mailing address line 2" maxLength={FAMILY_FIELD_LIMITS.address} />
+                <FormAddressLines control={control} id="txtaMailingAddress" name1="mailingAddressLine1" name2="mailingAddressLine2" label="Mailing Address" required maxLength={FAMILY_FIELD_LIMITS.address} />
                 <FormTextField control={control} id="txtMailingCity" name="mailingCity" label="Mailing City" required placeholder="Enter mailing city" maxLength={FAMILY_FIELD_LIMITS.city} />
                 <FormSelect control={control} id="ddlMailingCountry" name="mailingCountryId" label="Mailing Country" required clearable={false} placeholder="Select mailing country" options={countryOptions} />
                 <Show when={mailingHasStates}>

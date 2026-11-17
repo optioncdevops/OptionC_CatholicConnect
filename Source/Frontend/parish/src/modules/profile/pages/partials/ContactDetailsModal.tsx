@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormAddressLines } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { Alert, Button, Modal, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -47,8 +47,7 @@ function AddressFields({ control, setValue, options, kind }: AddressFieldsProps)
   //#region Render
   return (
     <FormGrid cols={2}>
-      <FormTextField id={`txt${prefix}AddressLine1`} control={control} name={kind === 'mailing' ? 'mailingAddressLine1' : 'physicalAddressLine1'} label="Address Line 1" required placeholder="Enter address line 1" maxLength={PROFILE_FIELD_LIMITS.address} />
-      <FormTextField id={`txt${prefix}AddressLine2`} control={control} name={kind === 'mailing' ? 'mailingAddressLine2' : 'physicalAddressLine2'} label="Address Line 2" placeholder="Enter address line 2" maxLength={PROFILE_FIELD_LIMITS.address} />
+      <FormAddressLines control={control} id={`txta${prefix}Address`} name1={kind === 'mailing' ? 'mailingAddressLine1' : 'physicalAddressLine1'} name2={kind === 'mailing' ? 'mailingAddressLine2' : 'physicalAddressLine2'} label="Address" required maxLength={PROFILE_FIELD_LIMITS.address} />
       <FormTextField id={`txt${prefix}City`} control={control} name={kind === 'mailing' ? 'mailingCity' : 'physicalCity'} label="City" required placeholder="Enter city" maxLength={PROFILE_FIELD_LIMITS.city} />
       <FormSelect id={`ddl${prefix}Country`} control={control} name={countryName} label="Country" required placeholder="Select country" options={options.countries.map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />
       <Show when={hasStates}>

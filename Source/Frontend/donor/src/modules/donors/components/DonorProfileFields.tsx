@@ -1,6 +1,6 @@
 import type { Control } from 'react-hook-form'
 import { useWatch } from 'react-hook-form'
-import { FormCheckbox, FormGrid, FormPhoneField, FormRadioGroup, FormSection, FormSelect, FormTextField, FormTextarea, type Option } from '@app/components/form'
+import { FormCheckbox, FormGrid, FormPhoneField, FormRadioGroup, FormSection, FormSelect, FormTextField, FormTextarea, type Option, FormAddressLines } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import type { DonorFormValues } from '../types/Donor.types'
 import { GENDER_OPTIONS } from '../utils/donorUtils'
@@ -37,8 +37,7 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
 
       <FormSection id="sectionPhysicalAddress" title="Physical Address">
         <FormGrid>
-          <FormTextField id="txtPhysicalAddress1" control={control} name="physicalAddress1" label="Address 1" placeholder="Enter address" maxLength={DONOR_FIELD_LIMITS.address} />
-          <FormTextField id="txtPhysicalAddress2" control={control} name="physicalAddress2" label="Address 2" placeholder="Enter address" maxLength={DONOR_FIELD_LIMITS.address} />
+          <FormAddressLines control={control} id="txtaPhysicalAddress" name1="physicalAddress1" name2="physicalAddress2" label="Address" maxLength={DONOR_FIELD_LIMITS.address} />
           <FormTextField id="txtPhysicalCity" control={control} name="physicalCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
           <FormSelect id="ddlPhysicalState" control={control} name="physicalState" label="State" placeholder="Select state" options={stateOptions} />
           <FormTextField id="txtPhysicalZipCode" control={control} name="physicalZipCode" label="Zip Code" placeholder="Enter zip code" maxLength={DONOR_FIELD_LIMITS.zipCode} />
@@ -50,8 +49,7 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
         <FormCheckbox id="chkSameAsPhysicalAddress" control={control} name="sameAsPhysicalAddress" label="Same As Physical Address" />
         <Show when={!sameAsPhysical}>
           <FormGrid>
-            <FormTextField id="txtMailingAddress1" control={control} name="mailingAddress1" label="Address 1" placeholder="Enter address" maxLength={DONOR_FIELD_LIMITS.address} />
-            <FormTextField id="txtMailingAddress2" control={control} name="mailingAddress2" label="Address 2" placeholder="Enter address" maxLength={DONOR_FIELD_LIMITS.address} />
+            <FormAddressLines control={control} id="txtaMailingAddress" name1="mailingAddress1" name2="mailingAddress2" label="Address" maxLength={DONOR_FIELD_LIMITS.address} />
             <FormTextField id="txtMailingCity" control={control} name="mailingCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
             <FormSelect id="ddlMailingState" control={control} name="mailingState" label="State" placeholder="Select state" options={stateOptions} />
             <FormTextField id="txtMailingZipCode" control={control} name="mailingZipCode" label="Zip Code" placeholder="Enter zip code" maxLength={DONOR_FIELD_LIMITS.zipCode} />

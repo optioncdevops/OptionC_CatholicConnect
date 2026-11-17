@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -96,9 +96,8 @@ export default function UserFormPage() {
       <Form id="formUser" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
-          <Stack gap={4}>
-            <Avatar name={`${firstName} ${lastName}`.trim() || 'User'} src={shownPhotoUrl} size="lg" />
-            <FormFileUpload id="filePhoto" control={control} name="photo" label="Upload Image" extensions={USER_FILE_LIMITS.extensions} maxSizeMb={USER_FILE_LIMITS.maxSizeMb} />
+          <Stack gap={2}>
+            <FormFileUpload id="filePhoto" control={control} name="photo" label="Upload Image" extensions={USER_FILE_LIMITS.extensions} maxSizeMb={USER_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim() || 'User'} src={shownPhotoUrl} size="lg" />} />
             <Show when={isEdit && existing.data?.hasPhoto && photo.length === 0}>
               <Button startIcon={<Icon as={removePhoto ? Undo2 : Trash2} />} id="btnRemovePhoto" variant="outline" onClick={handleTogglePhoto}>{removePhoto ? 'Keep Photo' : 'Remove Photo'}</Button>
             </Show>
@@ -121,8 +120,7 @@ export default function UserFormPage() {
 
         <FormSection id="sectionAddressDetails" title="Address Details">
           <FormGrid>
-            <FormTextField id="txtAddressLine1" control={control} name="address1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={USER_FIELD_LIMITS.address} />
-            <FormTextField id="txtAddressLine2" control={control} name="address2" label="Address Line 2" placeholder="Enter address line 2" maxLength={USER_FIELD_LIMITS.address} />
+            <FormAddressLines control={control} id="txtaAddress" name1="address1" name2="address2" label="Address" required maxLength={USER_FIELD_LIMITS.address} />
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={USER_FIELD_LIMITS.city} />
             <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={countryOptions(countries.data ?? [])} />
             <Show when={hasStates}>

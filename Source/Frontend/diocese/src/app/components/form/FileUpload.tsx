@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { FileText, Trash2, UploadCloud } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
 import { cn } from '@app/utilities/cn'
@@ -21,12 +21,14 @@ export interface FileUploadProps {
   maxSizeMb?: number
   /** Reports a rejected file (wrong type or too large). */
   onReject?: (message: string) => void
+  /** Shown at the start of the drop area (the current photo or logo as an `Avatar`), so the picture and its upload take one row. */
+  preview?: ReactNode
 }
 
 const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
 
 /** Drag-and-drop or click-to-browse upload with type and size checks and a removable file list. It only collects files; the service sends them. */
-export function FileUpload({ id: givenId, label, hint, error, required, value, onChange, multiple, extensions = appConfig.allowedFileExtensions, maxSizeMb = appConfig.maxFileSizeMb, onReject }: FileUploadProps) {
+export function FileUpload({ id: givenId, label, hint, error, required, value, onChange, multiple, extensions = appConfig.allowedFileExtensions, maxSizeMb = appConfig.maxFileSizeMb, onReject, preview }: FileUploadProps) {
   const autoId = useId()
   const id = givenId ?? autoId
   const input = useRef<HTMLInputElement>(null)
@@ -47,18 +49,22 @@ export function FileUpload({ id: givenId, label, hint, error, required, value, o
   }
 
   return (
-    <FieldShell id={id} label={label} required={required} hint={hint ?? `${extensions.join(', ').toUpperCase()} up to ${maxSizeMb} MB`} error={error ?? problem}>
+    <FieldShell id={id} label={label} required={required} error={error ?? problem}>
       <div
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => { setDragging(false) }}
         onDrop={(e) => { e.preventDefault(); setDragging(false); accept(e.dataTransfer.files) }}
-        className={cn('flex flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors', dragging ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-line-strong bg-surface-muted', error && 'border-danger-500')}
+        className={cn('flex items-center gap-3 rounded-lg border-2 border-dashed px-3 py-2 transition-colors', dragging ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-line-strong bg-surface-muted hover:border-primary-400', (error ?? problem) && 'border-danger-500')}
       >
-        <UploadCloud className="size-8 text-primary-600" aria-hidden />
-        <p className="text-sm text-fg">
-          Drag files here or{' '}
-          <button id={`${id}Browse`} type="button" onClick={() => input.current?.click()} className="font-semibold text-primary-600 hover:underline dark:text-primary-300">browse</button>
-        </p>
+        {preview && <div className="shrink-0">{preview}</div>}
+        <UploadCloud className="size-6 shrink-0 text-primary-600" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-fg">
+            Drag {multiple ? 'files' : 'a file'} here or{' '}
+            <button id={`${id}Browse`} type="button" onClick={() => input.current?.click()} className="font-semibold text-primary-600 hover:underline dark:text-primary-300">browse</button>
+          </p>
+          <p id={`${id}-hint`} className="text-xs text-fg-muted">{hint ?? `${extensions.join(', ').toUpperCase()} up to ${maxSizeMb} MB`}</p>
+        </div>
         <input
           ref={input}
           id={id}

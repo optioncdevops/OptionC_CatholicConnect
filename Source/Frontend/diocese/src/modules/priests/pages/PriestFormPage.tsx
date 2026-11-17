@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -219,16 +219,14 @@ export default function PriestFormPage() {
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={4}>
-            <FormSpan><FormTextField id="txtAddressLine1" control={control} name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
-            <FormSpan><FormTextField id="txtAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
+            <FormSpan><FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={PRIEST_FIELD_LIMITS.city} />
             <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toSelectOptions(o?.countries ?? [])} />
             <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={toStateOptions(states ?? [], countryId)} />
             <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="12345 or 12345-6789" inputFormat="zip" />
             <FormSpan><FormCheckbox id="chkMailingSameAsAddress" control={control} name="mailingSameAsAddress" label="Same As Physical Address" /></FormSpan>
             <Show when={!mailingSameAsAddress}>
-              <FormSpan><FormTextField id="txtMailingAddressLine1" control={control} name="mailingAddressLine1" label="Mailing Address Line 1" required placeholder="Enter mailing address line 1" maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
-              <FormSpan><FormTextField id="txtMailingAddressLine2" control={control} name="mailingAddressLine2" label="Mailing Address Line 2" placeholder="Enter mailing address line 2" maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
+              <FormSpan><FormAddressLines control={control} id="txtaMailingAddress" name1="mailingAddressLine1" name2="mailingAddressLine2" label="Mailing Address" required maxLength={PRIEST_FIELD_LIMITS.address} /></FormSpan>
               <FormTextField id="txtMailingCity" control={control} name="mailingCity" label="Mailing City" required placeholder="Enter mailing city" maxLength={PRIEST_FIELD_LIMITS.city} />
               <FormSelect id="ddlMailingCountry" control={control} name="mailingCountryId" label="Mailing Country" required placeholder="Select mailing country" options={toSelectOptions(o?.countries ?? [])} />
               <FormSelect id="ddlMailingState" control={control} name="mailingStateId" label="Mailing State" required placeholder="Select mailing state" options={toStateOptions(states ?? [], mailingCountryId)} />

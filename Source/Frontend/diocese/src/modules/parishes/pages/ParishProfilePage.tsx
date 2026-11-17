@@ -1,8 +1,8 @@
 import { ArrowLeft, Pencil } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Row, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
+import { Fact, Grid, PageHeader, Row, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, PrimaryCard, Icon, PageSpinner, RichTextView } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
@@ -81,7 +81,7 @@ export default function ParishProfilePage() {
         </Grid>
       </PrimaryCard>
       <PrimaryCard title="History">
-        <Text tone={parish.history ? 'default' : 'muted'}>{parish.history ?? 'No history recorded.'}</Text>
+        <RichTextView id="txtParishHistory" value={parish.history} emptyText="No history recorded." />
       </PrimaryCard>
       <PrimaryCard title="Mission Parish Details" flush>
         <MissionParishGrid rows={missionParishes} canOpen={missionAccess.canRead} />

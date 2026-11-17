@@ -141,7 +141,7 @@ namespace CatholicConnect.Diocese.Application.Services.MissionParish
         /// Purpose: Save the add form.
         /// Request Flow: MissionParishController.SaveMissionParish() -> MissionParishService.AddMissionParishAsync() -> IMissionParishRepository.
         /// Validation Details: MissionParishDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: A positive result is the new id (Created, "Saved Successfully."); duplicates are Conflict; a missing code, an invalid
+        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). A positive result is the new id (Created, "Saved Successfully."); duplicates are Conflict; a missing code, an invalid
         /// parish or state is UnprocessableEntity, each with its message.
         /// Repository Interaction: Calls IMissionParishRepository.AddMissionParishAsync().
         /// Response Details: Created with the new id; UnAuthorized; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -161,6 +161,7 @@ namespace CatholicConnect.Diocese.Application.Services.MissionParish
                 }
                 else
                 {
+                    input.History = ConversionHelper.ToSafeRichText(input.History);
                     int saved = await repository.AddMissionParishAsync(input);
                     (result.StatusCode, result.StatusMessage) = saved > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (ParishSaveStatus)saved switch
                     {
@@ -196,7 +197,7 @@ namespace CatholicConnect.Diocese.Application.Services.MissionParish
         /// Purpose: Save the edit form.
         /// Request Flow: MissionParishController.UpdateMissionParish() -> MissionParishService.UpdateMissionParishAsync() -> IMissionParishRepository.
         /// Validation Details: MissionParishUpdateDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Done is "Updated Successfully."; NotFound is "No Record Found."; a duplicate e-mail is Conflict; an invalid parish or
+        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). Done is "Updated Successfully."; NotFound is "No Record Found."; a duplicate e-mail is Conflict; an invalid parish or
         /// state is UnprocessableEntity.
         /// Repository Interaction: Calls IMissionParishRepository.UpdateMissionParishAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -216,6 +217,7 @@ namespace CatholicConnect.Diocese.Application.Services.MissionParish
                 }
                 else
                 {
+                    input.History = ConversionHelper.ToSafeRichText(input.History);
                     var status = await repository.UpdateMissionParishAsync(input);
                     (result.StatusCode, result.StatusMessage) = status switch
                     {

@@ -197,7 +197,7 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
         /// Purpose: The Save button of the edit form.
         /// Request Flow: ParishProfileController.UpdateParish() -> ParishProfileService.UpdateParishAsync() -> IFileHandlerService.SaveFileAsAsync() and IParishProfileRepository.UpdateParishAsync().
         /// Validation Details: ParishProfileUpdateDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Stores a new logo under a server-chosen name before the save, maps the procedure outcome (Success "Updated Successfully.", NotFound, Conflict for the e-mail,
+        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). Stores a new logo under a server-chosen name before the save, maps the procedure outcome (Success "Updated Successfully.", NotFound, Conflict for the e-mail,
         /// UnprocessableEntity for the vicariate, the state or the clergy) and removes the previous logo after a successful replacement or removal, or the new file after a failure.
         /// Repository Interaction: Calls IParishProfileRepository.UpdateParishAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -219,6 +219,7 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
                 }
                 else
                 {
+                    input.History = ConversionHelper.ToSafeRichText(input.History);
                     if (input.Logo is { Length: > 0 })
                     {
                         logoName = await fileHandler.SaveFileAsAsync(input.Logo, ParishFilePaths.LogoFolder, $"{Guid.NewGuid():N}{Path.GetExtension(input.Logo.FileName).ToLowerInvariant()}");

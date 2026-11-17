@@ -1,7 +1,7 @@
 import { Church, House, Map } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Show, Stack, StatCard, Text } from '@app/components/layout'
-import { Alert, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
+import { Fact, Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
+import { Alert, PrimaryCard, Icon, PageSpinner, RichTextView } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDiocese } from '../hooks/useChurchProfile'
 import { dioceseAddressLine } from '../utils/churchProfileUtils'
@@ -54,7 +54,7 @@ export default function DiocesePage() {
       </PrimaryCard>
       <Show when={data.history}>
         <PrimaryCard title="History">
-          <Text id="txtDioceseHistory">{data.history}</Text>
+          <RichTextView id="txtDioceseHistory" value={data.history} />
         </PrimaryCard>
       </Show>
     </Stack>

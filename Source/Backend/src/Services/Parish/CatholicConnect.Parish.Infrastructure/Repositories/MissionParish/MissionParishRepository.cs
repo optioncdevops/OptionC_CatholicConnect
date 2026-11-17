@@ -207,7 +207,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.MissionParish
             parameters.Add(Params.Common.Landline, input.Landline, DbType.String, size: ParishPlaceLimits.PhoneMaxLength);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: ParishPlaceLimits.EmailMaxLength);
             parameters.Add(Params.Common.Website, input.Website, DbType.String, size: ParishPlaceLimits.EmailMaxLength);
-            parameters.Add(Params.Common.History, input.History, DbType.String);
+            parameters.Add(Params.Common.History, input.History, DbType.String, size: ParishPlaceLimits.UnboundedTextSize);
             parameters.Add(Params.Common.Notes, input.Notes, DbType.String);
         }
 
