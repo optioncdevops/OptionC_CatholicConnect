@@ -1,0 +1,5 @@
+export { signUpRoutes } from './routes'
+export * from './types/SignUp.types'
+export * from './services/signUpService'
+export * from './utils/signUpUtils'
+export * from './validators/SignUp.validator'

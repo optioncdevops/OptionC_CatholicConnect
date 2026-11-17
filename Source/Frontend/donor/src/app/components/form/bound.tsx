@@ -1,3 +1,4 @@
+import { PHONE_MASK_LENGTH, formatPhoneMask, toPhoneDigits } from '@app/utilities/phoneFormat'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
 import { CheckboxGroup, Checkbox, RadioGroup, Switch, type CheckboxGroupProps, type CheckboxProps, type RadioGroupProps, type SwitchProps } from './Choice'
@@ -29,6 +30,26 @@ export function FormTextField<T extends FieldValues>({ control, name, ...rest }:
         ref={field.ref}
         value={(field.value as string | number | undefined) ?? ''}
         onChange={(e) => { field.onChange(rest.type === 'number' ? toNumberOrUndefined(e.target.value) : e.target.value) }}
+        onBlur={field.onBlur}
+        error={fieldState.error?.message}
+      />
+    )} />
+  )
+}
+
+/** A US phone number: the field shows the mask `(###) ###-####` while the person types, the form stores only the digits (at most 10). */
+export function FormPhoneField<T extends FieldValues>({ control, name, ...rest }: Bind<T> & Omit<TextFieldProps, 'name' | 'value' | 'onChange' | 'onBlur' | 'error' | 'type' | 'maxLength' | 'inputMode'>) {
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <TextField
+        {...rest}
+        type="tel"
+        inputMode="numeric"
+        maxLength={PHONE_MASK_LENGTH}
+        name={field.name}
+        ref={field.ref}
+        value={formatPhoneMask(field.value as string | undefined)}
+        onChange={(e) => { field.onChange(toPhoneDigits(e.target.value)) }}
         onBlur={field.onBlur}
         error={fieldState.error?.message}
       />

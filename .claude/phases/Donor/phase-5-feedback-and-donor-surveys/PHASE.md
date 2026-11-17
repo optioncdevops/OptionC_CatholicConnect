@@ -1,6 +1,6 @@
 ﻿# Phase 5 - Donor Feedback and Donor Surveys
 
-State: Not Started | Depends on: 0, Event phase 9 | Scope: donor feedback with admin replies, donor side of surveys on the survey engine built in Event phase 9 | Items: 9 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
+State: Not Started | Depends on: 0, 2 | Scope: donor feedback with admin replies, surveys built in Donor itself (answers by option id) | Items: 9 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
 
 Planning file only. The design (tables, procedures, endpoints, pages), the optimisations and the work breakdown are written when the phase starts, after the legacy pages and procedures of its items are read again (skill `legacy-migration`, sections 3 and 4). Nothing is built.
 

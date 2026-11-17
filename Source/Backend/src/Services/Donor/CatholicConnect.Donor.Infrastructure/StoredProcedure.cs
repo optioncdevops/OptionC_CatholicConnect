@@ -10,7 +10,7 @@ namespace CatholicConnect.Donor.Infrastructure
     ///   for a distinct job is Donor.usp_{Feature}_{Purpose}.
     /// - One constant per procedure, named {Feature}Manage or {Feature}{Purpose} (for example DonorManage), with the feature's XML doc that lists the
     ///   ActionId values it handles.
-    /// - The procedure itself is a numbered script in Source/Database/2.Script.
+    /// - The procedure itself is a numbered script in Source/Database/Optionccom_ed (the Donor database optionccom_ed).
     /// </summary>
     /// <example>
     /// <code>
@@ -21,5 +21,88 @@ namespace CatholicConnect.Donor.Infrastructure
     /// </example>
     public static class StoredProcedure
     {
+        /// <summary>One account with its held roles, the organisations to choose from and the menu of the active role, in four result sets (script 005).</summary>
+        public const string AuthenticationGetUser = "Donor.usp_Authentication_GetUser";
+
+        /// <summary>Whether the signed-in user still holds the role of the token in the organisation of the token with an active licence (script 005).</summary>
+        public const string AuthenticationGetAccess = "Donor.usp_Authentication_GetAccess";
+
+        /// <summary>Changes the signed-in user's password when the current one matches (script 005).</summary>
+        public const string AuthenticationChangePassword = "Donor.usp_Authentication_ChangePassword";
+
+        /// <summary>Forgot / reset password selected by @ActionId: 1 create a token, 2 read a token, 3 reset the password (script 004).</summary>
+        public const string PasswordResetManage = "Donor.usp_PasswordReset_Manage";
+
+        /// <summary>Public sign-up selected by @ActionId: 1 organisations open for sign-up, 2 check an e-mail, 3 sign up (script 005).</summary>
+        public const string RegistrationManage = "Donor.usp_Registration_Manage";
+
+        /// <summary>Look-up lists selected by @ActionId: 1 states, 2 countries, 3 relation types (script 009).</summary>
+        public const string LookupGet = "Donor.usp_Lookup_Get";
+
+        /// <summary>Organisations of the SuperAdmin selected by @ActionId: 1 create, 2 update, 4 get, 5 list, 6 access-rights list, 7 save access rights, 8 set logo (3 reserved; script 009).</summary>
+        public const string OrganizationManage = "Donor.usp_Organization_Manage";
+
+        /// <summary>Donors of the Admin's organisation selected by @ActionId: 1 create, 2 update, 3 delete, 4 get, 5 list, 6 change role, 7 rights list, 8 save rights, 9 group list, 10 group members, 11 set photo, 12 set password (script 010).</summary>
+        public const string DonorManage = "Donor.usp_Donor_Manage";
+
+        /// <summary>The signed-in user's own profile selected by @ActionId: 2 update, 4 get, 6 set photo (1, 3 and 5 reserved; script 010).</summary>
+        public const string ProfileManage = "Donor.usp_Profile_Manage";
+
+        /// <summary>The signed-in donor's groups selected by @ActionId: 1 create, 2 update, 3 delete, 4 get, 5 created groups, 6 referred groups, 7 invite, 8 update members, 9 respond, 10 exit, 11 remove member, 12 pending invitations, 13 delete a pending invitation, 14 mark read (script 012).</summary>
+        public const string GroupManage = "Donor.usp_Group_Manage";
+
+        /// <summary>The signed-in donor's organisations selected by @ActionId: 1 list (Referred / Invited), 2 respond (script 012).</summary>
+        public const string MembershipManage = "Donor.usp_Membership_Manage";
+
+        /// <summary>The signed-in donor's subscriptions selected by @ActionId: 1 list, 2 organisation history, 3 group history, 4 set organisation, 5 set group, 6 organisation logo (script 012).</summary>
+        public const string SubscriptionManage = "Donor.usp_Subscription_Manage";
+
+        /// <summary>The Import Donors wizard of the Admin's organisation selected by @ActionId: 1 check e-mails, 2 commit, 3 revert list, 4 revert (script 011).</summary>
+        public const string DonorImportManage = "Donor.usp_DonorImport_Manage";
+
+        /// <summary>Donor's own events of the Admin's organisation selected by @ActionId: 1 create, 2 update, 3 delete, 4 get, 5 list, 6 add image, 7 delete image, 8 image file name, 9 event picker (script 013).</summary>
+        public const string EventManage = "Donor.usp_Event_Manage";
+
+        /// <summary>Charitable organisation donation categories of the Admin's organisation selected by @ActionId: 1 create, 2 update, 3 delete, 4 get, 5 list, 6 picker (script 014).</summary>
+        public const string CategoryManage = "Donor.usp_Category_Manage";
+
+        /// <summary>In-hand donations of the Admin's organisation selected by @ActionId: 1 create (optional new donor, header and child rows), 2 form lists (donors, groups), 3 joined members of a group (script 015).</summary>
+        public const string InHandManage = "Donor.usp_InHand_Manage";
+
+        /// <summary>Donation lists of the Admin's organisation selected by @ActionId: 1 cheque status, 2 online list, 3 online history, 4 in-hand list, 5 cheque list, 6 single donor, 7 group donations (script 016).</summary>
+        public const string DonationManage = "Donor.usp_Donation_Manage";
+
+        /// <summary>Pledges selected by @ActionId: donor 1 save pledges, 2 event picker, 3 delete own, 4 pledge form, 5 my list; Admin 6 pledges list, 7 pledge status, 8 confirmation load, 9 confirm (script 017).</summary>
+        public const string CommitmentManage = "Donor.usp_Commitment_Manage";
+
+        /// <summary>The table type of the items of an event save (ItemId int NULL, ItemName nvarchar(50), RequiredQuantity int, Purpose nvarchar(500) NULL, DateFrom date NULL, DateTo date NULL, IsActive bit; script 013).</summary>
+        public const string EventItemListType = "Donor.EventItemList";
+
+        /// <summary>The table type of the item lines of an in-kind gift (ItemId int, Quantity int, EstimatedAmount decimal(18,2); script 015).</summary>
+        public const string InKindLineListType = "Donor.InKindLineList";
+
+        /// <summary>The table type of the lines of a pledge save (ItemId int, Quantity int, CommittedOn date NULL; script 017).</summary>
+        public const string PledgeLineListType = "Donor.PledgeLineList";
+
+        /// <summary>The table type of the lines of a pledge confirmation (CommitmentId int, Quantity int, EstimatedAmount decimal(18,2), ReceivedBy int; script 017).</summary>
+        public const string ReceiptLineListType = "Donor.ReceiptLineList";
+
+        /// <summary>The table type of the rows of an import (the 19 typed columns of the template; script 008).</summary>
+        public const string DonorImportRowType = "Donor.DonorImportRow";
+
+        /// <summary>The table type of the e-mails of an import check (Email varchar(50); script 011).</summary>
+        public const string ImportEmailListType = "Donor.ImportEmailList";
+
+        /// <summary>The table type of the e-mails to invite to a group (Email varchar(50), IsGroupAdmin bit, RelationType int NULL; script 008).</summary>
+        public const string GroupMemberListType = "Donor.GroupMemberList";
+
+        /// <summary>The table type of a members save of a group (MemberId int, IsGroupAdmin bit, RelationType int NULL; script 012).</summary>
+        public const string GroupMemberUpdateListType = "Donor.GroupMemberUpdateList";
+
+        /// <summary>The table type of the organisation access rights (OrganizationId int, IsDMSAccess bit; script 008).</summary>
+        public const string OrganizationAccessListType = "Donor.OrganizationAccessList";
+
+        /// <summary>The table type of the donor access rights (UserId int, IsDMSAccess bit; script 008).</summary>
+        public const string DonorAccessListType = "Donor.DonorAccessList";
     }
 }

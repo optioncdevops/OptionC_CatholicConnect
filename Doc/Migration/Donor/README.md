@@ -1,6 +1,6 @@
 # Donor migration (legacy EcoSystem DonorManagement)
 
-The Donor service is migrated together with the Event service from the same legacy solution, under the same decisions. Read `Doc/Migration/Event/README.md` (scope, analysis, decisions EV1 to EV14, owner questions); the Donor phases are 0 to 8 in `.claude/phases/Donor/PHASES.md` (the Event phases, numbered separately from 0, are in `.claude/phases/Event/PHASES.md`).
+**Since 2026-11-14 Donor is a separate system** (owner): its own database `optionccom_ed` (legacy `optionccom_catholicsoft`, read only), its own users and organisations, its own events and surveys, Volunteer ignored, no link to Event or the parish system; see `.claude/phases/Donor/PHASES.md`, "Owner decision 2026-11-14". The Donor service comes from the same legacy solution as Event and was first planned together with it, under the same decisions where they still apply. Read `Doc/Migration/Event/README.md` (scope, analysis, decisions EV1 to EV14, owner questions); the Donor phases are 0 to 8 in `.claude/phases/Donor/PHASES.md` (the Event phases, numbered separately from 0, are in `.claude/phases/Event/PHASES.md`).
 
 | File | Content |
 |---|---|

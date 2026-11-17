@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { HandHeart, LayoutDashboard, Puzzle } from 'lucide-react'
+import { LayoutDashboard } from 'lucide-react'
 
 export interface NavItem {
   label: string
@@ -9,9 +9,10 @@ export interface NavItem {
   section?: string
 }
 
-/** The sidebar of the Donor app. A module adds its entry here when it gets a route. */
+/**
+ * The sidebar of the Donor app when the API sent no menu (prototype mode). A signed-in user of the Donor API gets the menu of the role from
+ * the API instead (`Donor.Menu_List`, grouped by `buildNav`). A module adds its entry here when it gets a route.
+ */
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard', to: '/', icon: LayoutDashboard },
-  { label: 'Donors', to: '/donors', icon: HandHeart },
-  { label: 'Components', to: '/components', icon: Puzzle },
+  { label: 'Dashboard', to: '/', icon: LayoutDashboard, section: 'Overview' },
 ]

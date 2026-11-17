@@ -9,6 +9,8 @@ All SQL of the system is kept here, in **two folders**, and **not** inside the b
 
 Two databases are used (`ConnectionStrings:ConnString` and `AuditLogDB`). Only `CatholicConnect` has scripts: the audit tables (`{Name}_audit_log`, `_error_logs`, `_warning_logs`, `_debug_logs`) are created by Serilog at start-up.
 
+**Donor is the exception** (owner decision 2026-11-14): it uses its own database `optionccom_ed`, which already holds a copy of the legacy EcoSystem database. Existing tables there are reused rather than recreated, legacy rows are kept, and only new tables and procedures follow the naming rules below. Details: `.claude/architecture/Donor/database/SKILL.md` section 1.1. The Donor scripts live in **`Optionccom_ed/`**, with their own number sequence from `001` and their own index in `Optionccom_ed/README.md`. They are run only against `optionccom_ed`.
+
 ## Rules (starting set, refine as the schema is designed)
 
 1. One flat number sequence for the whole database: `{NNN}_{Schema}_{Topic}.sql`, where `{Schema}` is `dbo` (objects common to all services) or the owning service (`ParishAcutis`, `EventAcutis`, `Diocese`, `Parish`, `Event`, `Donor`), for example `001_dbo_Schemas.sql`, `002_Diocese_Deanery.sql`.
