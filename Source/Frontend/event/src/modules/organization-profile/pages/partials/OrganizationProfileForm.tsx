@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -95,8 +95,7 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
 
       <FormSection id="sectionOrganizationAddress" title="Address">
         <FormGrid cols={4}>
-          <FormTextField control={control} id="txtAddressLine1" name="addressLine1" label="Address Line 1" placeholder="Enter address line 1" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.address} disabled={!canWrite} />
-          <FormTextField control={control} id="txtAddressLine2" name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.address} disabled={!canWrite} />
+          <FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.address} disabled={!canWrite} />
           <FormTextField control={control} id="txtCity" name="city" label="City" placeholder="Enter city" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.city} disabled={!canWrite} />
           <FormSelect control={control} id="ddlCountry" name="countryId" label="Country" required clearable={false} placeholder="Select country" options={toCountryOptions(countries)} disabled={!canWrite} />
           <Show when={stateShown}>

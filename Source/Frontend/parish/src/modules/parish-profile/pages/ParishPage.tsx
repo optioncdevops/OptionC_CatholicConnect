@@ -2,7 +2,7 @@ import { House, Pencil } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Badge, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Badge, Button, PrimaryCard, Icon, PageSpinner, RichTextView } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -116,7 +116,7 @@ export default function ParishPage() {
       <Show when={parish.history || parish.notes}>
         <Grid cols={2}>
           <PrimaryCard title="History">
-            <Text id="txtParishHistory">{parish.history ?? '-'}</Text>
+            <RichTextView id="txtParishHistory" value={parish.history} />
           </PrimaryCard>
           <PrimaryCard title="Notes">
             <Text id="txtParishNotes">{parish.notes ?? '-'}</Text>

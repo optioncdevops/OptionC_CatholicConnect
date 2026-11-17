@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useWatch, type Control, type UseFormSetValue } from 'react-hook-form'
-import { FormGrid, FormSection, FormSelect, FormTextField } from '@app/components/form'
+import { FormGrid, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { idToText } from '@app/utilities/valueConvert'
@@ -43,8 +43,7 @@ export function MemberDetailsFields({ control, setValue, form, options, stateReq
     <>
       <FormSection id="sectionMemberAddress" title="Address">
         <FormGrid cols={1}>
-          <FormTextField control={control} id="txtMemberAddressLine1" name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={REGISTRATION_FIELD_LIMITS.address} />
-          <FormTextField control={control} id="txtMemberAddressLine2" name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={REGISTRATION_FIELD_LIMITS.address} />
+          <FormAddressLines control={control} id="txtaMemberAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={REGISTRATION_FIELD_LIMITS.address} />
           <FormTextField control={control} id="txtMemberCity" name="city" label="City" required placeholder="Enter city" maxLength={REGISTRATION_FIELD_LIMITS.city} />
           <FormSelect control={control} id="ddlMemberCountry" name="countryId" label="Country" required clearable={false} placeholder="Select country" options={countryOptions} />
           <Show when={hasStates}>

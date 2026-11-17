@@ -2,7 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Button, ImagePreview, Icon } from '@app/components/ui'
+import { Avatar, Button, Icon } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { STAFF_FILE_LIMITS } from '../../validators/Staff.validator'
 
@@ -48,12 +48,15 @@ export function StaffImageField({ saved, hasSaved, loading, pending, onPendingCh
 
   //#region Render
   return (
-    <Stack gap={3}>
-      <ImagePreview id="imgStaffPhoto" src={url} alt="Photo" loading={loading} aspect="photo" />
+    <Stack gap={2}>
+      <Show when={!canWrite}>
+        <Avatar name="Staff Photo" src={loading ? undefined : url} size="lg" />
+      </Show>
       <Show when={canWrite}>
         <FileUpload
           id="fileStaffPhoto"
           label="Upload Photo"
+          preview={<Avatar name="Staff Photo" src={loading ? undefined : url} size="lg" />}
           value={pending ? [pending] : []}
           onChange={handleChange}
           extensions={STAFF_FILE_LIMITS.extensions}

@@ -99,7 +99,7 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
         /// Purpose: Save the diocese details form.
         /// Request Flow: DioceseController.UpdateDiocese() -> DioceseService.UpdateDioceseAsync() -> IDioceseRepository.UpdateDioceseAsync().
         /// Validation Details: DioceseDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Updated is "Updated Successfully."; NotFound is "No Record Found."; a name that another diocese already has is Conflict
+        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). Updated is "Updated Successfully."; NotFound is "No Record Found."; a name that another diocese already has is Conflict
         /// with "A Diocese With This Name Already Exists."; an invalid person or a state outside the country is UnprocessableEntity with its message.
         /// Repository Interaction: Calls IDioceseRepository.UpdateDioceseAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -119,6 +119,7 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
                 }
                 else
                 {
+                    input.History = ConversionHelper.ToSafeRichText(input.History);
                     var status = await repository.UpdateDioceseAsync(input);
                     (result.StatusCode, result.StatusMessage) = status switch
                     {

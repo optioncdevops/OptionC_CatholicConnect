@@ -53,7 +53,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.BishopMessage
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.BishopMessage.Message, input.Message, DbType.String, size: BishopMessageLimits.MessageMaxLength);
+            parameters.Add(Params.BishopMessage.Message, input.Message, DbType.String, size: BishopMessageLimits.UnboundedTextSize);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             int result = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.BishopMessageManage, parameters, CommandType.StoredProcedure);

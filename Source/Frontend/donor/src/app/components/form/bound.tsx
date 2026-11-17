@@ -1,7 +1,8 @@
 import { PHONE_MASK_LENGTH, formatPhoneMask, toPhoneDigits } from '@app/utilities/phoneFormat'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
-import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
+import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
 import { CheckboxGroup, Checkbox, RadioGroup, Switch, type CheckboxGroupProps, type CheckboxProps, type RadioGroupProps, type SwitchProps } from './Choice'
+import { AddressLinesField, type AddressLinesFieldProps } from './AddressLinesField'
 import { DateRangeField, type DateRange, type DateRangeFieldProps } from './DateRangeField'
 import { FileUpload, type FileUploadProps } from './FileUpload'
 import { MultiSelect, Select, type MultiSelectProps, type SelectProps } from './Select'
@@ -149,5 +150,20 @@ export function FormDateRange<T extends FieldValues>({ control, name, ...rest }:
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <DateRangeField {...rest} value={(field.value as DateRange | undefined) ?? { from: '', to: '' }} onChange={field.onChange} error={fieldState.error?.message} />
     )} />
+  )
+}
+
+/** Two address fields (`name1`, `name2`) as two text areas side by side on one row, each with its own error. */
+export function FormAddressLines<T extends FieldValues>({ control, name1, name2, ...rest }: { control: Control<T>; name1: FieldPath<T>; name2: FieldPath<T> } & Omit<AddressLinesFieldProps, 'value' | 'onChange' | 'onBlur' | 'errors'>) {
+  const first = useController({ control, name: name1 })
+  const second = useController({ control, name: name2 })
+  return (
+    <AddressLinesField
+      {...rest}
+      value={{ line1: (first.field.value as string | undefined) ?? '', line2: (second.field.value as string | undefined) ?? '' }}
+      onChange={(lines) => { first.field.onChange(lines.line1); second.field.onChange(lines.line2) }}
+      onBlur={() => { first.field.onBlur(); second.field.onBlur() }}
+      errors={{ line1: first.fieldState.error?.message, line2: second.fieldState.error?.message }}
+    />
   )
 }
