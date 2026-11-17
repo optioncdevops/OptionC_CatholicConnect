@@ -49,4 +49,17 @@ describe('toLoginResult', () => {
     expect(result.user.parishId).toBe(12)
     expect(result.user.parishName).toBe('Saint Test')
   })
+
+  it('keeps the organisation of an organisation-scoped user', () => {
+    const result = toLoginResult({
+      token: 't',
+      expiresAt: '2026-11-14T00:00:00Z',
+      user: { userId: 9, organizationId: 21, organizationName: 'Saint Mary', email: 'd@example.org', firstName: 'Dan', lastName: 'Roe', roleId: 2, roleName: 'Admin' },
+      roles: [],
+      menu: [],
+    })
+    expect(result.user.organizationId).toBe(21)
+    expect(result.user.organizationName).toBe('Saint Mary')
+    expect(result.user.dioceseId).toBeUndefined()
+  })
 })

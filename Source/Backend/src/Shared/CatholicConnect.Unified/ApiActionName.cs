@@ -2464,6 +2464,218 @@ namespace CatholicConnect.Unified
         /// </summary>
         public static class Donor
         {
+            /// <summary>Signs a donor-app user in and issues the access token, or a token limited to choosing an organisation (AuthenticationController); anonymous.</summary>
+            public const string SignIn = nameof(SignIn);
+
+            /// <summary>Issues a new token for the organisation an Admin chooses (AuthenticationController).</summary>
+            public const string SelectOrganization = nameof(SelectOrganization);
+
+            /// <summary>Issues a new token for another role the signed-in user holds (AuthenticationController).</summary>
+            public const string SwitchRole = nameof(SwitchRole);
+
+            /// <summary>Returns the signed-in user, roles and menu (AuthenticationController).</summary>
+            public const string GetSession = nameof(GetSession);
+
+            /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
+            public const string ChangePassword = nameof(ChangePassword);
+
+            /// <summary>Starts the forgot-password flow for an e-mail; anonymous, always the same neutral answer (AuthenticationController).</summary>
+            public const string ForgotPassword = nameof(ForgotPassword);
+
+            /// <summary>Sets a new password with a reset-password token; anonymous (AuthenticationController).</summary>
+            public const string ResetPassword = nameof(ResetPassword);
+
+            /// <summary>Returns the organisations open for public sign-up; anonymous (RegistrationController).</summary>
+            public const string GetOrganizations = nameof(GetOrganizations);
+
+            /// <summary>Tells whether an e-mail is new, an existing account or already a member of an organisation; anonymous (RegistrationController).</summary>
+            public const string CheckEmail = nameof(CheckEmail);
+
+            /// <summary>Signs a donor up to an organisation, with the role Donor; anonymous (RegistrationController).</summary>
+            public const string SignUp = nameof(SignUp);
+
+            /// <summary>Returns the states of the look-up lists (LookupController).</summary>
+            public const string GetStates = nameof(GetStates);
+
+            /// <summary>Returns the countries of the look-up lists (LookupController).</summary>
+            public const string GetCountries = nameof(GetCountries);
+
+            /// <summary>Returns the relation types of family groups (LookupController).</summary>
+            public const string GetRelationTypes = nameof(GetRelationTypes);
+
+            /// <summary>Returns one page of a list (OrganizationController, DonorController).</summary>
+            public const string GetList = nameof(GetList);
+
+            /// <summary>Returns one record by its id (OrganizationController, DonorController).</summary>
+            public const string GetById = nameof(GetById);
+
+            /// <summary>Creates a record (OrganizationController, DonorController).</summary>
+            public const string Create = nameof(Create);
+
+            /// <summary>Updates a record (OrganizationController, DonorController, ProfileController).</summary>
+            public const string Update = nameof(Update);
+
+            /// <summary>Deletes a record (DonorController).</summary>
+            public const string Delete = nameof(Delete);
+
+            /// <summary>Stores the logo of an organisation (OrganizationController).</summary>
+            public const string UploadLogo = nameof(UploadLogo);
+
+            /// <summary>Returns the logo of an organisation as a file (OrganizationController).</summary>
+            public const string GetLogo = nameof(GetLogo);
+
+            /// <summary>Returns one page of the organisation access rights (OrganizationController).</summary>
+            public const string GetAccessRights = nameof(GetAccessRights);
+
+            /// <summary>Saves the organisation access rights (OrganizationController).</summary>
+            public const string SaveAccessRights = nameof(SaveAccessRights);
+
+            /// <summary>Sets the password of a donor (DonorController).</summary>
+            public const string SetPassword = nameof(SetPassword);
+
+            /// <summary>Promotes a donor to Admin or demotes an Admin to donor (DonorController).</summary>
+            public const string ChangeRole = nameof(ChangeRole);
+
+            /// <summary>Stores a photo (DonorController, ProfileController).</summary>
+            public const string UploadPhoto = nameof(UploadPhoto);
+
+            /// <summary>Returns a photo as a file (DonorController, ProfileController).</summary>
+            public const string GetPhoto = nameof(GetPhoto);
+
+            /// <summary>Returns one page of the groups of the organisation (DonorController).</summary>
+            public const string GetGroups = nameof(GetGroups);
+
+            /// <summary>Returns the members of a group of the organisation (DonorController, InHandController).</summary>
+            public const string GetGroupMembers = nameof(GetGroupMembers);
+
+            /// <summary>Returns one page of the donor access rights (DonorController).</summary>
+            public const string GetRights = nameof(GetRights);
+
+            /// <summary>Saves the donor access rights (DonorController).</summary>
+            public const string SaveRights = nameof(SaveRights);
+
+            /// <summary>Returns the signed-in user's own profile (ProfileController).</summary>
+            public const string Get = nameof(Get);
+
+            /// <summary>Returns one page of the groups the signed-in donor created (GroupController).</summary>
+            public const string GetCreated = nameof(GetCreated);
+
+            /// <summary>Returns one page of the signed-in donor's invitations and joined groups (GroupController).</summary>
+            public const string GetReferred = nameof(GetReferred);
+
+            /// <summary>Invites e-mails to a group (GroupController).</summary>
+            public const string Invite = nameof(Invite);
+
+            /// <summary>Saves the admin flag and relation type of group members (GroupController).</summary>
+            public const string UpdateMembers = nameof(UpdateMembers);
+
+            /// <summary>Answers the signed-in donor's own invitation (GroupController, MembershipController).</summary>
+            public const string Respond = nameof(Respond);
+
+            /// <summary>Leaves a group (GroupController).</summary>
+            public const string Exit = nameof(Exit);
+
+            /// <summary>Marks the signed-in donor's own group invitation as read (GroupController).</summary>
+            public const string MarkRead = nameof(MarkRead);
+
+            /// <summary>Removes a member from a group (GroupController).</summary>
+            public const string RemoveMember = nameof(RemoveMember);
+
+            /// <summary>Returns the pending invitations of e-mails without an account (GroupController).</summary>
+            public const string GetPendingInvitations = nameof(GetPendingInvitations);
+
+            /// <summary>Deletes a pending invitation (GroupController).</summary>
+            public const string DeletePendingInvitation = nameof(DeletePendingInvitation);
+
+            /// <summary>Returns the history of one of the signed-in donor's organisations (SubscriptionController).</summary>
+            public const string GetOrganizationHistory = nameof(GetOrganizationHistory);
+
+            /// <summary>Returns the history of one of the signed-in donor's groups (SubscriptionController).</summary>
+            public const string GetGroupHistory = nameof(GetGroupHistory);
+
+            /// <summary>Sets the subscription to an organisation (SubscriptionController).</summary>
+            public const string SetOrganization = nameof(SetOrganization);
+
+            /// <summary>Sets the subscription to a group (SubscriptionController).</summary>
+            public const string SetGroup = nameof(SetGroup);
+
+            /// <summary>Returns the Import Donors template as a workbook (DonorImportController).</summary>
+            public const string GetTemplate = nameof(GetTemplate);
+
+            /// <summary>Reads an uploaded workbook and answers the checked rows; nothing is saved (DonorImportController).</summary>
+            public const string Validate = nameof(Validate);
+
+            /// <summary>Checks the edited rows again and imports them (DonorImportController).</summary>
+            public const string Commit = nameof(Commit);
+
+            /// <summary>Returns one page of the users of the last import (DonorImportController).</summary>
+            public const string GetRevertList = nameof(GetRevertList);
+
+            /// <summary>Reverts the last import (DonorImportController).</summary>
+            public const string Revert = nameof(Revert);
+
+            /// <summary>Stores an image of an event (EventController).</summary>
+            public const string UploadImage = nameof(UploadImage);
+
+            /// <summary>Deletes an image of an event (EventController).</summary>
+            public const string DeleteImage = nameof(DeleteImage);
+
+            /// <summary>Returns an image of an event as a file (EventController).</summary>
+            public const string GetImage = nameof(GetImage);
+
+            /// <summary>Returns a bounded picker list (EventController, CategoryController).</summary>
+            public const string GetPicker = nameof(GetPicker);
+
+            /// <summary>Returns the lists of the in-hand form: donors, groups, events and categories (InHandController).</summary>
+            public const string GetFormData = nameof(GetFormData);
+
+            /// <summary>Returns the offered items of an event (InHandController).</summary>
+            public const string GetEventItems = nameof(GetEventItems);
+
+            /// <summary>Returns one page of the paid online donations (DonationController).</summary>
+            public const string GetOnline = nameof(GetOnline);
+
+            /// <summary>Returns the online donations of one row of the online list (DonationController).</summary>
+            public const string GetOnlineHistory = nameof(GetOnlineHistory);
+
+            /// <summary>Returns one page of the in-hand donations (DonationController).</summary>
+            public const string GetInHand = nameof(GetInHand);
+
+            /// <summary>Returns one page of the cheques (DonationController).</summary>
+            public const string GetCheques = nameof(GetCheques);
+
+            /// <summary>Approves or rejects a Submitted cheque (DonationController).</summary>
+            public const string SetChequeStatus = nameof(SetChequeStatus);
+
+            /// <summary>Returns the donations of one donor of the organisation (DonationController).</summary>
+            public const string GetDonorDonations = nameof(GetDonorDonations);
+
+            /// <summary>Returns the donations made for one group of the organisation (DonationController).</summary>
+            public const string GetGroupDonations = nameof(GetGroupDonations);
+
+            /// <summary>Returns one page of the signed-in donor's open pledges (CommitmentController).</summary>
+            public const string GetMine = nameof(GetMine);
+
+            /// <summary>Returns the events the signed-in donor can pledge to (CommitmentController).</summary>
+            public const string GetEventPicker = nameof(GetEventPicker);
+
+            /// <summary>Returns the pledge form of one event (CommitmentController).</summary>
+            public const string GetPledgeForm = nameof(GetPledgeForm);
+
+            /// <summary>Saves the signed-in donor's pledges of one event (CommitmentController).</summary>
+            public const string SavePledges = nameof(SavePledges);
+
+            /// <summary>Deletes one of the signed-in donor's own pledges (CommitmentController).</summary>
+            public const string DeleteMine = nameof(DeleteMine);
+
+            /// <summary>Returns one page of the pledge status per item (PledgeController).</summary>
+            public const string GetStatus = nameof(GetStatus);
+
+            /// <summary>Returns the Confirm Donation page of one donor and event (PledgeController).</summary>
+            public const string GetConfirmation = nameof(GetConfirmation);
+
+            /// <summary>Records the received quantities of pledges (PledgeController).</summary>
+            public const string Confirm = nameof(Confirm);
         }
     }
 }

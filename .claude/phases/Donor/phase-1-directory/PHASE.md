@@ -1,37 +1,184 @@
 ﻿# Phase 1 - Donor Directory
 
-State: Not Started | Depends on: 0 | Scope: donor list, donor profile, groups, organisations, import wizard and revert, subscription, donor rights | Items: 8 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
-
-Planning file only. The design (tables, procedures, endpoints, pages), the optimisations and the work breakdown are written when the phase starts, after the legacy pages and procedures of its items are read again (skill `legacy-migration`, sections 3 and 4). Nothing is built.
+State: Closed (2026-11-16; the owner waived the 100,000-row plan check ("dont run not needed") and the six-app shared-file gate ("dont you dare to touch other projects") and delegated the click-through, run as an automated headless-Chrome pass (`TEST.md`)) | Depends on: 0 (started 2026-11-16 on the owner's instruction while phase 0 is Testing) | Scope: organisations (SuperAdmin), donor list, add and profile, donor rights, promote / demote, import and revert, groups, organisation view, subscription | Items: 9 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number, D-A.17 included)
 
 ## 1. Scope (items)
 
 | Item | Legacy item (shortened in the mapping; full text in `Inventory/`) | Disposition | State | Note |
 |---|---|---|---|---|
-| D-A.18 | Donor List (individual / group / OptionC group), filters, detail modal, delete, promote/demote admin, revert last import. | Build | Analyzed |  |
-| D-A.19 | Add Donor and donor profile (39 fields, physical/mailing address, photo, phone masks) incl. new-donor password mail. | Build | Analyzed |  |
-| D-A.20 | Import Donors wizard: 19-column .xlsx template, header validation, preview/edit/validate, 300-row batches, duplicate-email check, OptionC... | Build | Analyzed |  |
-| D-A.34 | Subscription (organisation and group subscribe/unsubscribe, history, inverted flag semantics). | Build | Analyzed |  |
-| D-A.35 | Donor Rights (DMS access rights list and save) and donor permission promote/demote. | Build | Analyzed |  |
-| D-A.39 | File uploads (donor photo, import workbook) defects: public web-root staging, client file names, delete of client-supplied names, no size... | Build | Analyzed |  |
-| D-A.40 | Import contract defects: three different header sets, `$`-joined columns, culture dates, `IsTruncate` misuse, first-row removal, null `dt... | Build | Analyzed |  |
-| D-A.44 | No server-side paging/sorting/search anywhere; all grids client-side over full result sets. | Merged | Merged | Server paging applied everywhere (rule 0.28) |
-| D-B.29 | Group screens (`group-add`, `group-list`, `org-view`, `organization-add`) and `MailSentForNewMembers` group invitation mail with encrypte... | Build | Analyzed |  |
+| D-A.17 | Organisation management by the SuperAdmin: add / edit organisation, first Admin, DMS licence dates and flag, access rights | Build | Tested | Moved from Deferred (`PHASES.md` open item 8b) |
+| D-A.18 | Donor List (individual / group), filters, detail modal, delete, promote / demote, revert last import | Build | Tested | OptionC group tab dropped |
+| D-A.19 | Add Donor and donor profile (27 fields, physical / mailing address, photo, phone mask), admin edit and My Profile | Build | Tested | First password set by the Admin (owner 2026-11-16) |
+| D-A.20 | Import Donors wizard: template, upload, preview with server validation, edit, save; revert | Build | Tested |  |
+| D-A.34 | Subscription (organisation and group subscribe / unsubscribe, history) | Build | Tested | Paid amount and Donate link: phase 2 / 3 |
+| D-A.35 | Donor Rights (DMS access per donor) and promote / demote | Build | Tested | New Admin menu entry (the legacy page had none) |
+| D-A.39 | File uploads (donor photo, organisation logo, import workbook) | Build | Tested | Fixed design, section 2.4 |
+| D-A.40 | Import contract defects | Build | Tested | Fixed design, section 2.4 |
+| D-A.44 | No server-side paging / sorting / search | Merged | Merged | Server paging applied everywhere (rule 0.28) |
+| D-B.29 | Group screens (add / edit, list, members, invitations, join / reject / exit), organisation view (invited / referred, join / reject) | Build | Tested | Group chat, business groups, `organization-add` dropped; invitation mail off |
+
+## 1.1 Recheck against the legacy (2026-11-16)
+
+The legacy source (`D:\GitSource\OptionCEco\OptionC_CHMS\Backend\EcoSystem`; the path `D:\Catholic soft\...` in older notes is stale) and the procedure bodies in `optionccom_ed` (a full copy of the legacy database) were read again. The full analysis (fields, procedures, tables, 36 defects, coverage list) is `Doc/Migration/Donor/Inventory/C_phase1_directory_recheck.md`; the facts that drive the design are below.
+
+**Procedures behind the phase (legacy, not called by the new code):** `dbo.GetOrganizations`, `dbo.SaveOrganizations`, `dbo.GetEcoSystemAccessRights`, `dbo.GetSuperAdminDashboardDetails` (org list part), `dbo.GetImportedUserDetails`, `dbo.RemoveDuplicateEmail`, `Donor.GetDonorDetails`, `Donor.GetDonorsByOrganization`, `Donor.GetIndividualDonorDetails`, `Donor.DeleteDonorDetails`, `Donor.UpdateDMSPermission`, `Donor.GetDonorDetailstorevert`, `Donor.GetDonorAddDetails`, `Donor.SaveDonorDetails`, `Donor.GetDonorProfile`, `Donor.UpdateDonorProfile`, `Donor.SaveUploadDonorDetails`, `Donor.ImportDonorDetails`, `Donor.UpdateImportDonordetails`, `Donor.GetDonorOrganizationDetails`, `Donor.UpdateSubscription`, `Donor.GetDonorsListforRights`, `Donor.DonorAccessRights`, `Donor.SaveGroupDetails`, `Donor.SaveGroupMemberDetails`, `Donor.GetGroupViewList`, `Donor.GroupOperations`, `Donor.GetNewGroupMembers`, `Donor.DonorRegister` (group-invite part).
+
+**Tables reused (legacy, rule 1.1 of the Donor database note):** `dbo.UserDetails` (572), `dbo.Organizations` (104), `Donor.Ref_DonorDetails` (562 memberships), `Donor.GroupsDetails` (21), `Donor.DonorGroupMembers` (53; StatusId 1 Invited, 2 Joined, 3 Rejected, 4 Exited, 5 Deleted), `Donor.Ref_NewGroupMemberDetails` (15 pending invitations of unknown e-mails), `Donor.LastImporteddonors` (revert list), `dbo.States_Full` (69), `dbo.Countries` (233), `dbo.RelationTypes` (20). `dbo.ImportedUserDetails` (staging, 0 rows) is not used: the new import validates in memory.
+
+**Membership model (legacy, kept):** a donor's home organisation is `dbo.UserDetails.OrgId` (with `DMSRoleId`, `IsDMSAccess`, `IsDeleted`, `Issubscribed`); every other organisation is a `Donor.Ref_DonorDetails` row (same columns per organisation, plus `Isaccepted` 0 invited / 1 joined / 2 rejected). Every rule branches "home row first, else the Ref row". The Ref data is dirty (384 rows repeat the home organisation, 44 duplicate pairs, 25 NULL roles, 103 orphan users, 147 orphan organisations): the new procedures read **one membership per (user, organisation)**, the home row winning, and ignore orphans; existing rows are not cleaned.
+
+**Data changed today by other work (found 2026-11-16, not done by Donor):** Parish / Event scripts were applied to `optionccom_ed` (`Event.*` objects, `dbo.Country`, `dbo.State`, `dbo.Event`, `IX_UserDetails_OrgId_LastName`), every licensed organisation now ends on 2027-11-16, and organisation 1175 / user 2078 (development test) exist. Donor keeps using the legacy `dbo.States_Full` / `dbo.Countries`, whose ids `dbo.UserDetails` stores.
+
+**Owner decisions 2026-11-16**
+1. **The legacy SSO trigger `dbo.EDV_SSOUserInsert` is disabled** in `optionccom_ed` (script, not dropped, can be re-enabled). Donor is standalone and never writes to `optionccom_sso`, `optionccom_catholicsoft`, `optionccom_chms` or the other legacy databases the trigger reached.
+2. **First password:** the Admin types the first password of a donor in Add Donor (strength rule of phase 0) and the SuperAdmin types the first Admin's password when creating an organisation. Imported donors get no usable password (`PasswordEncrypted` NULL; they cannot sign in) until they use Forgot Password once mail is on, or an Admin sets one in the donor's edit page.
+
+**Decided by the rule "follow the legacy" (no question needed)**
+- Organisation create: the first Admin is "Admin Admin" with the organisation e-mail (legacy). When that e-mail already has an account, the account becomes Admin of the new organisation (a Ref row, role 2) and keeps its password (legacy). EMS / VMS switches, OptionC organisations, the OptionC look-up and the MattMoney registration are dropped (standalone; payment provider deferred). Fax stays required (legacy).
+- Access rights list only the organisations whose licence has not ended (legacy `GetEcoSystemAccessRights` ActionId 1); an ended organisation is changed through Edit.
+- Donor list lists Admins too (legacy); Delete only for role 3 rows (legacy UI, now checked on the server); Demote only for an Admin promoted from donor (`IsDMSRoleChanged = 1`) and not oneself (legacy).
+- Donor Rights lists only role-3 members who have signed in once (`JoinedDate` / `JoinedOn` set, legacy). The page gets an Admin menu entry (`/donor-rights`): the legacy route existed but no menu linked it.
+- Relation types for family groups: Mother (101) and Father (102), the two the legacy page actually offers.
+- General Settings (group-chat retention hours) is dropped with the chat: its SuperAdmin menu row is marked deleted.
+- Group invitations: an e-mail that has an account becomes an Invited member (legacy). An unknown e-mail is kept as a pending invitation (`Ref_NewGroupMemberDetails` and a placeholder member, legacy) and is linked when that e-mail signs up (the legacy linked it through the encrypted invite link; the link-share protocol is phase 4, D-A.12, so phase 1 links by e-mail at sign-up). The "Invite Group Link" copy and every invitation mail wait for phase 4 / SMTP.
+- Group donations modal (needs the donation tables) and "Shared Events" tab move to phases 2 and 4. Subscription "Paid" amount and "Donate" link: phases 2 and 3.
+
+**Decided while building slice B part 1 (2026-11-16; not answered by the spec, settled by "follow the legacy")**
+- Group, Membership and Subscription endpoints are **Donor (role 3) only**, as the menu rows `/groups`, `/organization`, `/subscription` (Donor menu); an Admin who wants them switches to the Donor role.
+- A group the caller has **no row in** answers 404 (the id reveals nothing); a member who is not a joined group admin answers 403. A delete is allowed to the creator (even after he exited) or a joined group admin.
+- **`Group/MarkRead`** (procedure ActionId 14, legacy `UpdateReadInvitation`) is an endpoint; the page calls it when the donor opens an unread invitation. The legacy header bell of invitations is shared layout code and is not built.
+- **`Subscription/GetLogo`** (procedure ActionId 6) serves the logo of one of the caller's organisations (the legacy card shows it; `Organization/GetLogo` is SuperAdmin only).
+- `Group/Invite` takes **e-mails only** (contract of 2.2); the admin flag and the relation type are set afterwards with `UpdateMembers` (the legacy set them on the unsaved row).
+- An invited e-mail whose **placeholder** (pending invitation) exists while the e-mail has an account by now (account made after the invitation by another path) is **linked** to the account on the next invitation of that e-mail. The pending list shows the invitations whose placeholder still waits (the legacy listed only those not mailed yet, `IsEmailSent` 0; mail is off). Existing orphans are not linked in bulk.
+- Re-invite of a rejected, exited or deleted member keeps the legacy resets (`Issubscribed` 0, `RelationType` 0, `IsReaded` 0, exit / reject / delete cleared).
+- Remove member: only an invited or joined member with an account (the legacy edit form listed only those); never the creator (`IsSuperAdmin` 1 or the group's `CreatedBy`, legacy: no delete on the creator's row) and not oneself (Exit). The spec's "group admin" is kept although the legacy page showed the delete icon to the creator only.
+- Exit: the legacy hand-over is kept as written (the leaving admin's place goes to the joined non-admin invited first, even when other admins remain) and the leaver loses `IsSuperAdmin` (legacy).
+- Invited organisations list only invitations whose inviter is an existing account (the legacy joined the inviter): 22 of the 32 open invitations (`InvitedBy` 0) stay hidden as in the legacy. Reject sets `Isaccepted` 2 without `JoinedOn` (spec 2.1; the legacy also stamped `JoinedOn`).
+- Organisation history keeps the legacy text "EDV Super Admin" (the profile history of slice A says "EVD Super Admin", as `GetDonorProfile`).
+- The sign-up link covers a **new** account only (outcome 1) and every group with a waiting placeholder of the e-mail (the legacy linked only the group of the invite link; the link protocol is phase 4).
+- The outcome codes of script 012 are a new Application enum `GroupOutcome` (1 to 7), not new members of `DirectoryOutcome`, so the exhaustive switches of slice A stay unchanged.
+- Frontend: the Donor module of `/organization` is `modules/organization` with files named after the API feature (`Membership.types.ts`, `membershipService`, `membershipRoutes`), because `modules/organizations` (SuperAdmin) already exports the `organization*` names the router imports.
+
+**Decided while building slice B part 2 (2026-11-16; not answered by the spec, settled by "follow the legacy")**
+- The import never stores the workbook or its rows (no staging table); Validate and Commit run one rule set, and Commit always checks the edited rows again (the e-mail statuses included, and again under lock in the procedure).
+- A problem with the file itself (not `.xlsx`, over 2 MB, unreadable, a header set other than the template's, no data row, more than 2,000 data rows) is a 400 with its own message; rows with errors are a 200 on Validate and a 422 on Commit (the body holds every row and its errors; nothing is saved). The headers must be the 19 of the template **in order** (case and spaces ignored); columns after the 19th are ignored.
+- Accepted dates: a real Excel date, `MM/dd/yyyy`, `M/d/yyyy` or `yyyy-MM-dd` text (invariant culture), from 1900 (the columns are `datetime`); the date of birth must be before today (the profile rule); the join date has no range (legacy).
+- Text limits are the profile limits of Add Donor (`ProfileLimits`: education 200, college 200, high school 100, occupation 200, interests 200; addresses 100, city 50); a longer cell is a row error, never truncated.
+- E-mail status: New, Member (skipped and counted), Existing (joins), Deleted (a member deleted in this organisation, restored: legacy) and, as Add Donor outcome 11, **Unavailable**: an account deleted in its own home organisation (another one) is a row error (the legacy added a membership to it).
+- New accounts: `JoinedDate` = the Join Date, or today when empty (legacy client default), so they count as "signed in once" for Donor Rights exactly as in the legacy; `SameasPhysicalAddress` 1 (legacy) with the physical address **copied** to the mailing address (the legacy left it empty although the flag said "same"); `PhysicalCountry` NULL (legacy); `MasterUserId` 1, `IsCreated` 2, `SharedBy` 0 (legacy), `Sharedthrough` 5 (spec). Existing accounts keep their profile and password (legacy). A new membership is accepted with `JoinedOn` = the Join Date or today.
+- The revert list (`Donor.LastImporteddonors`) holds the accounts and memberships the import **created** (not the restored ones, legacy) and is replaced only when the import created at least one (legacy: an import that only skipped or restored keeps the previous list). The revert soft-deletes the listed accounts whose home is the organisation and the listed users' memberships of the organisation, in one transaction, then clears the list; nothing left to revert is a 404.
+- Accounts with a donation (`Donor.Donations.DonorId`, `Donor.InKindOrCashInHand.DonatedDonorId` with DonationType 1 to 3: the rows of the legacy view `Donor.OverAllDonations`) are filtered out of the revert list when it is read and are not reverted; the legacy deleted them from the list on a GET, the new read writes nothing.
+- `Commit` answers `{ createdCount, joinedCount, skippedCount }`: `joinedCount` counts existing accounts that joined **and** deleted members restored; `skippedCount` the members, the unavailable accounts and an e-mail sent twice (the procedure takes it once).
+- Frontend: the preview is edited in a dialog per row (Edit Row) with a client preview of the rules (the server stays authoritative; dates in the past and calendar validity are left to the server); a row can be removed from the import; the routes follow the existing `donors/*` pattern (`/donors/import`, spec 2.3) rather than F-22's two-segment form, as `/donors/add` and `/donors/edit` already do.
+
+**Defects fixed (not reproduced; numbers of the analysis):** ids, roles and scope from the browser (every endpoint now takes the user, organisation and role from the token; Admin endpoints act only on members of the token organisation; group and subscription endpoints only on the caller's own rows or groups the caller administers) (1, 22); passwords returned to the browser or mailed (2, 3, 4); state changes through GET (5); photo, logo and workbook files named by the client, deleted by a client-supplied name, stored in a public folder, no size or content check (6, 7); import `$`-joined columns, 8,000-character truncation, three header sets, server-culture dates, work number taken from the home number, NULL role on imported memberships, duplicate home membership, unknown state stored as New York (8 to 11); posted country ignored (12); form lengths larger than the columns (13); the first state and country never offered (14); Gender "Others" lost on profile save (15); a manual add wiping the revert list (16); revert hard-deleting accounts with a cursor and no transaction (17: now one transaction, soft delete); delete of a non-donor (18); profile e-mail overwritten and no organisation check (19); donor list OR logic listing donors deleted in this organisation (20); exit updating member id 1 (21); invitations written before Save and placeholders left behind (23); group lists showing the first name only (24); organisation create with an e-mail already used by another organisation reported as success (27); cursors, WHILE loops, CSV parsing, `READ UNCOMMITTED` (34); message typos (36).
+
+**Dropped (no caller or out of scope):** group chat and General Settings (chat tables have 0 rows), business groups and the broken `organization-add` screen (0 rows, its functions exist in no script), OptionC groups (Volunteer routes), OptionC organisation calls, `Donor.RevertImportData` (no caller), the unused MVC import actions, the organisation mock-up views, the super admin dashboard counters (phase 7).
 
 ## 2. Design
 
-To be written when the phase starts.
+All objects are in **`optionccom_ed`**; scripts continue at `007` in `Source/Database/Optionccom_ed/`, each applied twice with `sqlcmd -C -I -b`. Procedures are new `Donor.usp_*` (rule 0.25; ActionIds from `DefaultNumber`, in the default order 1 insert, 2 update, 3 delete, 4 get, 5 list, 6+ specific, but always starting at 1 with no gap: a procedure without an insert or a delete moves the next actions down, corrected 2026-11-16). Every list is paged, sorted (whitelist + unique tie-breaker) and searched (prefix `LIKE`) in SQL with the total count in the same call (rule 0.28). Multi-row input uses table-valued parameters (`Donor.*` table types), never CSV. Writes run in one transaction (`SET XACT_ABORT ON`, `TRY` / `CATCH` / `THROW`). Outcomes the user sees come back as a typed outcome code mapped to a `DonorMessages` constant.
+
+### 2.1 Database
+
+| Script | Objects |
+|---|---|
+| `007_dbo_UserDetails_SsoTrigger.sql` | `DISABLE TRIGGER dbo.EDV_SSOUserInsert ON dbo.UserDetails` (guarded on `sys.triggers.is_disabled`; owner decision 1). Header: how to re-enable |
+| `008_Donor_Directory.sql` | Indexes for the lists (guarded): `Donor.Ref_DonorDetails (OrgId, DonorId) INCLUDE (DMSRoleId, IsDMSAccess, IsDeleted, Isaccepted, Issubscribed, JoinedOn, IsDMSRoleChanged)`, `Donor.GroupsDetails (OrgId, IsDeleted)`, `Donor.GroupsDetails (CreatedBy)`, `Donor.DonorGroupMembers (GroupId, StatusId) INCLUDE (DonorId, IsDeleted, IsGroupAdmin)`, `Donor.DonorGroupMembers (DonorId, StatusId)`, `Donor.DonorGroupMembers (Email) WHERE DonorId = 0`, `Donor.Ref_NewGroupMemberDetails (GroupId)`, `Donor.LastImporteddonors (OrgId)`, `dbo.Organizations (SchoolEMail)`. Menu (`MERGE` like `003`): SuperAdmin `Organizations` `/organizations` (`building`), Admin `Donor Rights` `/donor-rights` (`shield-check`), General Settings row `IsDeleted = 1`. Table types `Donor.OrganizationAccessList (OrganizationId int, IsDMSAccess bit)`, `Donor.DonorAccessList (UserId int, IsDMSAccess bit)`, `Donor.DonorImportRow` (19 typed columns, section 2.4), `Donor.GroupMemberList (Email nvarchar(50), IsGroupAdmin bit, RelationType int NULL)`, `Donor.IdList (Id int)` |
+| `009_Donor_Organization.sql` | `Donor.usp_Organization_Manage`: 1 create (organisation + first Admin, or Ref row role 2 for an existing account; outcome `EmailInUse` when another organisation has the e-mail), 2 update (organisation columns; DMS on -> the account with the organisation e-mail holds role 2 there, legacy `IsUpdate`), 3 get, 4 list (all organisations, search on name / id, sort name / id / end date; columns OrganizationId, Name, City, State, IsDMSAccess, start, end, active donors count, Logo flag), 5 access-rights list (licence not ended, paged), 6 save access rights (`Donor.OrganizationAccessList`), 7 set logo file name. Lookups: `Donor.usp_Lookup_Get` (`@ActionId` 1 states `IsState = 1` ordered by name, 2 countries `IsEnabled = 1`, US first, 3 relation types 101 and 102) |
+| `010_Donor_Donor.sql` | `Donor.usp_Donor_Manage` (Admin, scope = `@OrgId` of the token): 1 create (new account: `UserDetails` with `PasswordEncrypted` from the typed password, `DMSRoleId 3`, `IsDMSAccess 1`, `OrgId`, `Sharedthrough 5`, `CreatedBy`, `JoinedDate` NULL; existing e-mail: active member -> `AlreadyMember`; deleted in this organisation -> reactivated (legacy); else a Ref row role 3, access 1, `Isaccepted 1`); the revert list is not touched), 2 update (profile columns of a member of the organisation; not the e-mail), 3 delete (role-3 member only: home -> `UserDetails.IsDeleted = 1` and its Ref rows of the organisation; Ref -> `IsDeleted = 1`), 4 get (profile + My History), 5 list (members of the organisation, home row winning over a duplicate Ref row, not deleted, not role 1; filters: date from / to on the join date, search on name / e-mail / phone; sort name, e-mail, joined; columns UserId, FirstName, LastName, Gender, Email, PhoneNumber, RoleId, IsDMSRoleChanged, JoinedDate, HasPhoto), 6 change role (2 <-> 3; demote only when `IsDMSRoleChanged = 1` and not the caller), 7 rights list (role-3 members who signed in once), 8 save rights (`Donor.DonorAccessList`), 9 group list of the organisation (GroupId, GroupName, IsFamilyGroup, CreatedDate, Purpose, ActiveMemberCount; paged), 10 group members (Name "Last, First", Email, StatusName, JoinedOn, IsGroupAdmin), 11 set photo file name, 12 set password (Admin sets a donor's password; strength rule in the API). `Donor.usp_Profile_Manage` (the caller's own account): 1 update, 2 get (profile + My History: Referred By / On / Through, Joined On, legacy texts), 3 set photo file name |
+| `011_Donor_Import.sql` | `Donor.usp_DonorImport_Manage` (Admin): 1 check e-mails (rows -> status `New`, `Member`, `Existing`, `Deleted`), 2 commit (`Donor.DonorImportRow` TVP: new e-mails -> `UserDetails` without a password, role 3, access 1, state id by `StateAbbr` (unknown already refused by the API), `Sharedthrough 5`; existing accounts that are not members -> Ref row role 3, access 1, accepted; deleted members of the organisation -> reactivated (legacy); members -> skipped and counted; one transaction; the organisation's revert list is replaced by the accounts and memberships this import created), 3 revert list (paged; accounts with a donation removed from the list, legacy), 4 revert (one transaction: soft delete `IsDeleted = 1` of the listed accounts created by the import and of the listed Ref rows; list cleared). As built: table type `Donor.ImportEmailList (Email varchar(50))` for 1; status 5 Unavailable (an account deleted in another home organisation, refused as Add Donor outcome 11); 2 re-classifies under `UPDLOCK, HOLDLOCK`; 4 answers 2 when nothing is left to revert; `Donor.DonorImportRow` of `008` used unchanged |
+| `012_Donor_Group.sql` | `Donor.usp_Group_Manage` (the caller = token user): 1 create (group + creator member: admin, joined, `IsSuperAdmin 1`), 2 update (name, purpose; caller must be a group admin), 3 delete (`IsDeleted`, `DeletedBy`; caller must be the creator or a group admin), 4 get (header + members with status, admin flag, relation type), 5 created groups (paged), 6 referred groups (invited or joined, not created by the caller; paged), 7 invite (`Donor.GroupMemberList`: existing account -> member StatusId 1 Invited, re-invite of Rejected / Exited / Deleted; unknown e-mail -> `Ref_NewGroupMemberDetails` + placeholder member DonorId 0; already invited / joined -> outcome listing them; caller must be a group admin), 8 update members (admin flag, relation type of family groups), 9 respond (own invitation: Join -> StatusId 2 + AcceptedDate, Reject -> 3 + RejectedDate), 10 exit (own row: StatusId 4, ExitDate; a leaving admin hands admin to the earliest joined member, legacy), 11 remove member (group admin: StatusId 5, `IsDeleted`, `DeletedBy`), 12 pending invitations (unknown e-mails), 13 delete a pending invitation (both rows), 14 mark read (as built: a group the caller has no row in -> 2, a member who is not a joined admin -> 3; table type `Donor.GroupMemberUpdateList` for 8; inline `Donor.fn_UserOrganization` for the caller's organisations). `Donor.usp_Membership_Manage` (the caller's organisations): 1 list (`@Status`: referred = accepted memberships including the home organisation, invited = Ref rows `Isaccepted = 0` that are not the home organisation), 2 respond (Join -> `Isaccepted 1`, `JoinedOn`; Reject -> 2). `Donor.usp_Subscription_Manage`: 1 list (organisations: accepted memberships with `Issubscribed`; groups: joined, with `Issubscribed`), 2 organisation history, 3 group history, 4 set organisation subscription (home row or Ref row), 5 set group subscription (own member row; the value sent is the new value, the legacy inversion is not kept), 6 organisation logo file name (as built, for `Subscription/GetLogo`). `Donor.usp_Registration_Manage` re-created (`CREATE OR ALTER`): ActionId 3 also links pending group invitations of the new account's e-mail (`DonorGroupMembers.DonorId`, `IsNewToSystem = 0`, stays Invited), legacy `DonorRegister` |
+
+### 2.2 Backend (`CatholicConnect.Donor.*`)
+
+Every controller is `[Authorize]` with `[DonorRoleAccess(...)]` per action (the role of the token re-checked by `usp_Authentication_GetAccess`). JSON camelCase; ids in the query string for GET / DELETE; explicit `statusCode` + `statusMessage` from `DonorMessages` on every outcome (Title Case: "Saved Successfully.", "Updated Successfully.", "Deleted Successfully.").
+
+| Controller | Action | Verb | Role | Request | Response |
+|---|---|---|---|---|---|
+| Lookup | `GetStates`, `GetCountries`, `GetRelationTypes` | GET | any signed-in | - | `[{ id, name, code }]` |
+| Organization | `GetList` | GET | 1 | `PagedQueryDTO` (`search`, `sortBy` name / id / endDate) | `PagedResult<OrganizationListResult>` |
+| Organization | `GetById` | GET | 1 | `organizationId` | `OrganizationResult` (all form fields, `hasLogo`) |
+| Organization | `Create` | POST | 1 | `{ organizationName, address, city, state, zipCode, country, phoneNumber, fax, email, isDmsAccess, dmsStartDate, dmsEndDate, adminPassword }` | 201 `{ organizationId }`; 409 e-mail of another organisation |
+| Organization | `Update` | PUT | 1 | same without `email`, `adminPassword`, plus `organizationId` | 200, 404 |
+| Organization | `UploadLogo` | POST (form) | 1 | `organizationId`, `file` (png / jpg / jpeg / gif, at most 1 MB, content checked) | 200 |
+| Organization | `GetLogo` | GET | 1 | `organizationId` | the file, 404 |
+| Organization | `GetAccessRights` | GET | 1 | `PagedQueryDTO` | `PagedResult<{ organizationId, organizationName, dmsStartDate, dmsEndDate, isDmsAccess }>` |
+| Organization | `SaveAccessRights` | PUT | 1 | `{ items: [{ organizationId, isDmsAccess }] }` | 200 |
+| Donor | `GetList` | GET | 2 | `PagedQueryDTO` + `dateFrom`, `dateTo` | `PagedResult<DonorListResult>` |
+| Donor | `GetById` | GET | 2 | `donorId` | `DonorProfileResult` (27 fields + history) |
+| Donor | `Create` | POST | 2 | profile fields + `password` | 201 `{ userId }`, 200 joined an existing account, 409 already a member |
+| Donor | `Update` | PUT | 2 | `donorId` + profile fields | 200, 404 |
+| Donor | `SetPassword` | PUT | 2 | `{ donorId, newPassword }` | 200, 404 |
+| Donor | `Delete` | DELETE | 2 | `donorId` | 200, 404, 422 not a donor |
+| Donor | `ChangeRole` | PUT | 2 | `{ donorId, roleId }` (2 or 3) | 200, 422 |
+| Donor | `UploadPhoto` / `GetPhoto` | POST (form) / GET | 2 | `donorId` (+ `file`) | 200 / the file |
+| Donor | `GetGroups` | GET | 2 | `PagedQueryDTO` | `PagedResult<GroupListResult>` |
+| Donor | `GetGroupMembers` | GET | 2 | `groupId` (a group of the organisation) | `[GroupMemberResult]` |
+| Donor | `GetRights` / `SaveRights` | GET / PUT | 2 | `PagedQueryDTO` / `{ items: [{ userId, isDmsAccess }] }` | paged list / 200 |
+| DonorImport | `GetTemplate` | GET | 2 | - | `DonorImport.xlsx` (one sheet, the 19 headers of section 2.4) |
+| DonorImport | `Validate` | POST (form) | 2 | `file` (.xlsx, at most 2 MB, at most 2,000 rows) | `{ rows: [{ rowNumber, ...19 fields, emailStatus, errors: [{ field, message }] }], validCount, errorCount }` (400 for a wrong header) |
+| DonorImport | `Commit` | POST | 2 | `{ rows: [...19 fields] }` (the edited preview; validated again) | `{ createdCount, joinedCount, skippedCount }`, 422 with row errors |
+| DonorImport | `GetRevertList` / `Revert` | GET / POST | 2 | `PagedQueryDTO` / - | paged `{ userId, name, email }` / 200 |
+| Profile | `Get`, `Update`, `UploadPhoto`, `GetPhoto` | GET / PUT / POST / GET | 2, 3 | own account | `DonorProfileResult` / 200 |
+| Group | `GetCreated`, `GetReferred` | GET | 3 | `PagedQueryDTO` | `PagedResult<GroupSummaryResult>` (`groupId, groupName, isFamilyGroup, purpose, createdDate, activeMemberCount, invitedBy, myStatusId, isGroupAdmin, isSubscribed`) |
+| Group | `GetById` | GET | 3 | `groupId` (caller is a member) | `GroupResult` (header + members `{ memberId, donorId, name, email, phoneNumber, isGroupAdmin, relationType, statusId, statusName, joinedOn, exitDate }`) |
+| Group | `Create` / `Update` | POST / PUT | 3 | `{ groupName (100), purpose (1000), isFamilyGroup }` / `{ groupId, groupName, purpose }` | 201 `{ groupId }` / 200 |
+| Group | `Delete` | DELETE | 3 | `groupId` | 200, 403 |
+| Group | `Invite` | POST | 3 | `{ groupId, emails: [] }` (1 to 50) | 200 `{ invited, pending, alreadyMembers: [] }` |
+| Group | `UpdateMembers` | PUT | 3 | `{ groupId, members: [{ memberId, isGroupAdmin, relationType }] }` | 200 |
+| Group | `Respond` | PUT | 3 | `{ groupId, accept }` | 200 ("Joined Successfully." / "Rejected Successfully.") |
+| Group | `Exit` | PUT | 3 | `{ groupId }` | 200 ("Exited Successfully.") |
+| Group | `RemoveMember` | DELETE | 3 | `groupId`, `memberId` | 200 |
+| Group | `GetPendingInvitations` / `DeletePendingInvitation` | GET / DELETE | 3 | `groupId` / `groupId`, `invitationId` | list / 200 |
+| Group | `MarkRead` (as built) | PUT | 3 | `{ groupId }` | 200 |
+| Membership | `GetList` | GET | 3 | `PagedQueryDTO` + `status` (`Referred` / `Invited`) | paged `{ membershipId, organizationId, organizationName, principalName, address, city, country, zipCode, phoneNumber, date, referredBy }` |
+| Membership | `Respond` | PUT | 3 | `{ membershipId, accept }` | 200 |
+| Subscription | `GetList` | GET | 3 | - | `{ organizations: [{ organizationId, organizationName, hasLogo, isSubscribed }], groups: [{ groupId, groupName, isFamilyGroup, purpose, isSubscribed }] }` |
+| Subscription | `GetOrganizationHistory` / `GetGroupHistory` | GET | 3 | `organizationId` / `groupId` | `{ referredBy, referredOn, joinedOn }` |
+| Subscription | `SetOrganization` / `SetGroup` | PUT | 3 | `{ organizationId, isSubscribed }` / `{ groupId, isSubscribed }` | 200 ("Subscribed Successfully." / "Unsubscribed Successfully.") |
+| Subscription | `GetLogo` (as built) | GET | 3 | `organizationId` (one of the caller's organisations) | the image, 404 |
+
+**Limits (`DonorLimits.cs`, equal to the columns; the validators and the forms read them):** first / last name 50, e-mail 50, phone, home and work number 10 digits (mask `(###) ###-####` in the form, digits stored), addresses 100, cities 50, zip `^\d{5}(-\d{4})?$` (10), education, college, high school, occupation, interests 250 (the form limits of the legacy, 200 / 100, kept as the form limits: 200, 200, 100, 200, 200), date of birth in the past, gender 1 Male / 2 Female / 3 Others or none, state and country ids from the lookups. Required on Add Donor and the profile: first name, last name, e-mail, phone number (legacy). Organisation: name 250, address 300, city 100, state (abbreviation), zip as above, country (name), phone 10 digits, fax 10 digits, e-mail 50, all required; end date not before start date; on create the start date not before today (legacy). Group: name 100 and purpose 1000 required.
+
+**Files (D-A.39):** through the shared `IFileHandlerService` under `ApplicationFilePath:Doc_BasePath` (`DonorProfile/`, `OrganizationLogo/`); the stored name is generated by the server (`{id}_{guid}{ext}`), the old file of that row is deleted only after the new one is saved, the type is checked by extension and content signature, size at most 1 MB; the workbook is read in memory and never stored. Legacy photo names (9 rows) whose file is not in the folder answer 404.
+
+### 2.3 Frontend (`donor`)
+
+New feature modules (layout F-1: types, validators with `*_FIELD_LIMITS` equal to the API, services, hooks, pages, partials, routes, barrel), routes from the menu, server-bound tables (F-14), shared loaders (F-13), API messages in toasts titled with the page name (F-11), Title Case labels (F-12):
+
+| Module | Routes | Pages |
+|---|---|---|
+| `organizations` (SuperAdmin) | `/organizations`, `/add-organization`, `/organization-access-rights` | Organization List (search, Add, Edit by `location.state`), Organization Form (add / edit, logo upload, first Admin password on add), Organization Access Rights (paged list, DMS switch per row, Save) |
+| `donors` (Admin) | `/donors`, `/donors/add`, `/donors/edit`, `/donors/import`, `/donor-rights` | Slice A built 2026-11-16 (Import Donors, Revert Last Import: slice B). Donor List (tabs Individual Donors / Group Donors; date filters; search; row actions View (modal with the detail sections), Edit, Delete, Promote / Demote; group members modal; buttons Add Donor, Import Donors, Revert Last Import with its list), Donor Form (add with password and confirm; edit with photo and a Set Password dialog), Import Donors (steps Download Template, Upload, Preview with row errors and inline edit, Save), Donor Rights (paged, switch per row, Save) |
+| `profile` (Donor, also Admin) -> **built inside `donors`** (2026-11-16) | `/profile` | My Profile (form, photo, My History read-only). It is the same record, form, validator and look-ups as Add / Edit Donor, and F-1 forbids one module importing another, so `donors` serves the route (`components/DonorProfileFields`, `components/DonorHistory` shared by the two pages) instead of a second copy in a `profile` module |
+| `groups` (Donor) | `/groups`, `/groups/add`, `/groups/edit` | Group List (tabs Created Groups / Referred Groups; Join / Reject, Exit, Delete, members modal), Group Form (type, name, purpose; members table with admin flag and relation type; invite e-mails; pending invitations) |
+| `organization` (Donor) | `/organization` | Organization Details (tabs Referred Organization / Invited Organization; Join / Reject) |
+| `subscription` (Donor) | `/subscription` | Subscribe (organisation and group cards, Subscribe / Unsubscribe with confirm, View History dialog) |
+
+### 2.4 Import contract (D-A.20, D-A.40)
+
+One template and one header set: `First Name *`, `Last Name *`, `Gender * (M/F/O)`, `Email *`, `Date of Birth * (mm/dd/yyyy)`, `Phone Number * (numbers only)`, `Join Date (mm/dd/yyyy)`, `Physical Address 1`, `Physical Address 2`, `Physical City`, `Physical State (e.g. NY)`, `Physical Zip Code`, `Home Number`, `Work Number`, `Education Level`, `College Attended`, `High School Attended`, `Occupation`, `Interests`. Header matched case- and space-insensitively; dates read as real Excel dates or `MM/dd/yyyy` text (invariant culture); gender M / Male / 1, F / Female / 2, O / Other(s) / 3 (blank refused: the legacy client required it); phone, home and work numbers reduced to digits and must have 10; state must be a known abbreviation; e-mail unique within the file. Required: first name, last name, gender, e-mail, date of birth, phone (legacy `SaveValidation`). Empty rows are skipped. The preview is validated on the server; the Admin edits rows in the browser and `Commit` validates again.
+
+### 2.5 Tests
+
+- Unit: service, controller, validator and security tests for every new action (mirrored folders), including anonymous refused, wrong role refused, another organisation's donor refused, a group the caller does not administer refused.
+- `e2e-phase1.ps1` against the API (direct 5086, then the gateway 5080) on fictional organisations, accounts and groups created and removed by the script (e-mails `@e2e.catholicconnect.local`).
+- `npm run check` in `donor`; browser cases for the owner stay `Not Run`.
 
 ## 3. Work breakdown
 
-- [ ] Design written and confirmed by the owner (defaults in `Doc/Migration/Event/README.md`)
-- [ ] Database: numbered scripts applied twice; plan check on realistic volume
-- [ ] Backend, tests, build 0 / 0
-- [ ] End to end: `e2e-phase1.ps1` direct and through the gateway
-- [ ] Frontend: the pages of the phase in the `donor` app, `npm run check`
-- [ ] Notes in both places, `MAPPING.md`, `LOG.md`, `TEST.md`, `SUMMARY.md`
+- [x] Legacy recheck (2026-11-16, section 1.1); owner decisions on the trigger and the first password
+- [x] Design written (this section)
+- [x] Slice A database and backend: scripts 007 to 010, Lookup, Organization, Donor, Profile, tests (2026-11-16; `LOG.md`)
+- [x] Slice A frontend: `organizations`, `donors` (without import; My Profile `/profile` is served by `donors`, see 2.3) (2026-11-16; `npm run check` in `donor` passes; browser click-through `Not Run`). The shared `bound.tsx` (`FormPhoneField`) and `utilities/phoneFormat.ts` + test stay in `donor` only (owner 2026-11-16: never touch the other projects)
+- [x] Slice B part 1 database and backend: script 012 (groups, organisation view, subscriptions, registration link), Group, Membership, Subscription, tests (2026-11-16; `LOG.md`: build 0 warnings, Donor API tests 299, Application tests 214, e2e 83/83 direct on an instance of the working tree)
+- [x] Slice B part 2 database and backend: script 011, DonorImport, tests (2026-11-16; `LOG.md`: build 0 warnings, Donor API tests 326, Application tests 267, e2e 91/91 direct on an instance of the working tree on port 5196)
+- [x] Slice B part 1 frontend: `groups`, `organization`, `subscription` (2026-11-16; `npm run check` in `donor` passes; browser click-through `Not Run`)
+- [x] Slice B part 2 frontend: import page (Import Donors, Revert Last Import) (2026-11-16; `npm run check` in `donor` passes; browser click-through `Not Run`)
+- [x] End to end `e2e-phase1.ps1` direct and through the gateway (2026-11-16: gateway 91/91, phase 0 regression 52/52); plan check on 100,000 rows waived by the owner (slice A: direct and gateway 54/54; slice B part 1: direct 83/83 on port 5196; slice B part 2: direct 91/91 on port 5196; gateway run of slice B open)
+- [x] Notes in both places, `MAPPING.md`, `LOG.md`, `TEST.md`, `SUMMARY.md` (2026-11-16)
 
 ## 4. Definition of done
 
 The gates of skill section 6 for every item above; the owner's click-through stays `Not Run` until the owner runs it.
-

@@ -8,16 +8,797 @@ namespace CatholicConnect.Donor.Application.Constants
     }
 
     /// <summary>
-    /// Donor-specific user-facing messages returned in ResultArgs.StatusMessage, in addition to the shared ErrorMessages.
+    /// Donor-specific user-facing messages returned in ResultArgs.StatusMessage, in addition to the shared ErrorMessages. Title Case (rule 0.27).
     /// </summary>
     public static class DonorMessages
     {
+        /// <summary>Sign-in refused: the same text for an unknown e-mail and a wrong password, so an e-mail cannot be probed.</summary>
+        public const string SignInFailed = "Invalid Email Or Password.";
+
+        /// <summary>Sign-in succeeded.</summary>
+        public const string SignedInSuccessfully = "Signed In Successfully.";
+
+        /// <summary>Sign-in succeeded for an Admin of several organisations, who must choose one first.</summary>
+        public const string ChooseOrganization = "Choose The Organization To Work With.";
+
+        /// <summary>The account has every access switched off (the legacy text, in Title Case).</summary>
+        public const string AccountDeactivated = "Your Account Has Been Deactivated, Please Contact Administrator.";
+
+        /// <summary>The account has no organisation with an active Donor licence.</summary>
+        public const string LicenceInactive = "Your Organization Does Not Have An Active Donor Licence, Please Contact Administrator.";
+
+        /// <summary>The organisation was chosen.</summary>
+        public const string OrganizationSelected = "Organization Selected Successfully.";
+
+        /// <summary>The organisation asked for is not an active organisation where the user is Admin.</summary>
+        public const string OrganizationNotAllowed = "You Are Not An Administrator Of This Organization.";
+
+        /// <summary>The role asked for is not one the user holds.</summary>
+        public const string RoleNotHeld = "You Do Not Hold This Role.";
+
+        /// <summary>The role was changed.</summary>
+        public const string RoleChanged = "Role Changed Successfully.";
+
+        /// <summary>The current password given for a change is wrong.</summary>
+        public const string CurrentPasswordIncorrect = "The Current Password Is Incorrect.";
+
+        /// <summary>The password was changed.</summary>
+        public const string PasswordChanged = "Password Changed Successfully.";
+
+        /// <summary>The neutral answer of the forgot-password form, whatever the e-mail.</summary>
+        public const string ForgotPasswordNeutral = "If The Email Belongs To An Account, A Password Reset Link Has Been Sent To It.";
+
+        /// <summary>The reset link is unknown, used or expired.</summary>
+        public const string ResetLinkInvalid = "This Password Reset Link Is Invalid Or Has Expired.";
+
+        /// <summary>The password was reset.</summary>
+        public const string PasswordResetSuccessful = "Password Reset Successfully.";
+
+        /// <summary>A new account was created by the sign-up.</summary>
+        public const string SignedUpSuccessfully = "Signed Up Successfully. Please Sign In.";
+
+        /// <summary>An existing account joined the organisation.</summary>
+        public const string JoinedSuccessfully = "You Have Joined The Organization. Please Sign In.";
+
+        /// <summary>The account is already a member of the organisation.</summary>
+        public const string AlreadyMember = "You Are Already A Member Of This Organization.";
+
+        /// <summary>The existing account's password is wrong at sign-up.</summary>
+        public const string ExistingAccountPasswordIncorrect = "An Account With This Email Exists. Enter Its Password To Join.";
+
+        /// <summary>The organisation is not open for sign-up.</summary>
+        public const string OrganizationNotOpen = "This Organization Is Not Open For Sign Up.";
+
+        /// <summary>The account with this e-mail is deleted.</summary>
+        public const string AccountUnavailable = "This Account Cannot Be Used, Please Contact Administrator.";
+
+        /// <summary>The membership in the organisation was removed by the organisation.</summary>
+        public const string MembershipRemoved = "Your Membership In This Organization Was Removed, Please Contact The Organization.";
+
+        /// <summary>Validation: e-mail missing.</summary>
+        public const string EmailRequired = "Email Is Required.";
+
+        /// <summary>Validation: e-mail not valid.</summary>
+        public const string EmailInvalid = "Enter A Valid Email Address.";
+
+        /// <summary>Validation: e-mail too long.</summary>
+        public const string EmailTooLong = "Email Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: password missing.</summary>
+        public const string PasswordRequired = "Password Is Required.";
+
+        /// <summary>Validation: password too long.</summary>
+        public const string PasswordTooLong = "Password Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: current password missing.</summary>
+        public const string CurrentPasswordRequired = "Current Password Is Required.";
+
+        /// <summary>Validation: new password missing.</summary>
+        public const string NewPasswordRequired = "New Password Is Required.";
+
+        /// <summary>Validation: new password too short.</summary>
+        public const string NewPasswordTooShort = "Password Must Be At Least 8 Characters.";
+
+        /// <summary>Validation: new password does not follow the strength rule.</summary>
+        public const string NewPasswordWeak = "Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Number And One Of !@#$%&.";
+
+        /// <summary>Validation: role missing or not a Donor role.</summary>
+        public const string RoleRequired = "Role Is Required.";
+
+        /// <summary>Validation: organisation missing.</summary>
+        public const string OrganizationRequired = "Organization Is Required.";
+
+        /// <summary>Validation: reset token missing.</summary>
+        public const string TokenRequired = "Reset Token Is Required.";
+
+        /// <summary>Validation: reset token too long.</summary>
+        public const string TokenTooLong = "Reset Token Is Too Long.";
+
+        /// <summary>Validation: first name missing.</summary>
+        public const string FirstNameRequired = "First Name Is Required.";
+
+        /// <summary>Validation: first name too long.</summary>
+        public const string FirstNameTooLong = "First Name Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: last name missing.</summary>
+        public const string LastNameRequired = "Last Name Is Required.";
+
+        /// <summary>Validation: last name too long.</summary>
+        public const string LastNameTooLong = "Last Name Must Be At Most 50 Characters.";
+
+        /// <summary>An organisation already has the e-mail.</summary>
+        public const string OrganizationEmailInUse = "This Email Is Already Used By Another Organization.";
+
+        /// <summary>A state or country is not in the look-up lists.</summary>
+        public const string LookupInvalid = "Select A Valid State And Country.";
+
+        /// <summary>Add Donor: the e-mail is already a member of the organisation.</summary>
+        public const string DonorAlreadyMember = "This Email Is Already A Member Of The Organization.";
+
+        /// <summary>Add Donor: an existing account joined the organisation (it keeps its own password).</summary>
+        public const string DonorJoined = "The Existing Account Was Added To The Organization.";
+
+        /// <summary>Add Donor: a deleted member of the organisation was restored.</summary>
+        public const string DonorReactivated = "The Donor Was Restored To The Organization.";
+
+        /// <summary>Delete refused: only a donor (role 3) can be deleted.</summary>
+        public const string DonorNotDeletable = "Only Donors Can Be Deleted.";
+
+        /// <summary>Set Password refused: only a donor's (role 3) password can be set.</summary>
+        public const string PasswordNotSettable = "Only A Donor's Password Can Be Set Here.";
+
+        /// <summary>The Admin set a donor's password.</summary>
+        public const string PasswordSet = "Password Set Successfully.";
+
+        /// <summary>Promote refused: only a donor can be promoted.</summary>
+        public const string NotPromotable = "Only A Donor Can Be Promoted.";
+
+        /// <summary>Demote refused: only an Admin promoted from donor can be demoted.</summary>
+        public const string NotDemotable = "Only An Admin Promoted From Donor Can Be Demoted.";
+
+        /// <summary>Demote refused: the caller is the Admin to demote.</summary>
+        public const string CannotDemoteSelf = "You Cannot Demote Yourself.";
+
+        /// <summary>Promote or demote succeeded (the legacy text).</summary>
+        public const string PermissionUpdated = "Permission Updated Successfully.";
+
+        /// <summary>Validation: no image was uploaded.</summary>
+        public const string ImageRequired = "Image Is Required.";
+
+        /// <summary>Validation: the image is larger than 1 MB.</summary>
+        public const string ImageTooLarge = "Image Must Be At Most 1 MB.";
+
+        /// <summary>Validation: the file is not a PNG, JPG or GIF image, or its content does not match its extension.</summary>
+        public const string ImageInvalidType = "Upload A PNG, JPG Or GIF Image.";
+
+        /// <summary>Validation: organisation name missing.</summary>
+        public const string OrganizationNameRequired = "Organization Name Is Required.";
+
+        /// <summary>Validation: organisation name too long.</summary>
+        public const string OrganizationNameTooLong = "Organization Name Must Be At Most 250 Characters.";
+
+        /// <summary>Validation: address missing.</summary>
+        public const string AddressRequired = "Address Is Required.";
+
+        /// <summary>Validation: organisation address too long.</summary>
+        public const string OrganizationAddressTooLong = "Address Must Be At Most 300 Characters.";
+
+        /// <summary>Validation: city missing.</summary>
+        public const string CityRequired = "City Is Required.";
+
+        /// <summary>Validation: organisation city too long.</summary>
+        public const string OrganizationCityTooLong = "City Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: state missing or not an abbreviation.</summary>
+        public const string StateRequired = "State Is Required.";
+
+        /// <summary>Validation: zip code missing.</summary>
+        public const string ZipCodeRequired = "Zip Code Is Required.";
+
+        /// <summary>Validation: zip code not 5 digits or zip+4 (the legacy text, in Title Case).</summary>
+        public const string ZipCodeInvalid = "Zip Code Must Be 5 Digits Or In The Format Of Zip+4.";
+
+        /// <summary>Validation: country missing.</summary>
+        public const string CountryRequired = "Country Is Required.";
+
+        /// <summary>Validation: country name too long.</summary>
+        public const string CountryTooLong = "Country Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: phone number missing.</summary>
+        public const string PhoneNumberRequired = "Phone Number Is Required.";
+
+        /// <summary>Validation: phone number not 10 digits.</summary>
+        public const string PhoneNumberInvalid = "Phone Number Must Be 10 Digits.";
+
+        /// <summary>Validation: fax missing.</summary>
+        public const string FaxRequired = "Fax Is Required.";
+
+        /// <summary>Validation: fax not 10 digits.</summary>
+        public const string FaxInvalid = "Fax Must Be 10 Digits.";
+
+        /// <summary>Validation: licence start date missing.</summary>
+        public const string StartDateRequired = "Start Date Is Required.";
+
+        /// <summary>Validation: the licence start date of a new organisation is before today.</summary>
+        public const string StartDateInPast = "Start Date Cannot Be Before Today.";
+
+        /// <summary>Validation: licence end date missing.</summary>
+        public const string EndDateRequired = "End Date Is Required.";
+
+        /// <summary>Validation: the licence end date is before the start date (the legacy text, in Title Case).</summary>
+        public const string EndDateBeforeStartDate = "End Date Cannot Be Less Than Start Date.";
+
+        /// <summary>Validation: an access-rights save without rows.</summary>
+        public const string AccessItemsRequired = "Select At Least One Row To Save.";
+
+        /// <summary>Validation: an access-rights save with more than 100 rows.</summary>
+        public const string AccessItemsTooMany = "At Most 100 Rows Can Be Saved At Once.";
+
+        /// <summary>Validation: an access-rights save with the same row twice.</summary>
+        public const string AccessItemsDuplicate = "Each Row Can Be Saved Only Once.";
+
+        /// <summary>Validation: donor id missing.</summary>
+        public const string DonorRequired = "Donor Is Required.";
+
+        /// <summary>Validation: group id missing.</summary>
+        public const string GroupRequired = "Group Is Required.";
+
+        /// <summary>Validation: the new role is not Admin (2) or Donor (3).</summary>
+        public const string RoleInvalid = "Role Must Be Admin Or Donor.";
+
+        /// <summary>Validation: gender not 1, 2 or 3.</summary>
+        public const string GenderInvalid = "Select A Valid Gender.";
+
+        /// <summary>Validation: home number not 10 digits.</summary>
+        public const string HomeNumberInvalid = "Home Number Must Be 10 Digits.";
+
+        /// <summary>Validation: work number not 10 digits.</summary>
+        public const string WorkNumberInvalid = "Work Number Must Be 10 Digits.";
+
+        /// <summary>Validation: date of birth not in the past.</summary>
+        public const string DateOfBirthInFuture = "Date Of Birth Must Be In The Past.";
+
+        /// <summary>Validation: a profile address line too long.</summary>
+        public const string AddressTooLong = "Address Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: a profile city too long.</summary>
+        public const string CityTooLong = "City Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: a state id not greater than zero.</summary>
+        public const string StateInvalid = "Select A Valid State.";
+
+        /// <summary>Validation: a country id not greater than zero.</summary>
+        public const string CountryInvalid = "Select A Valid Country.";
+
+        /// <summary>Validation: education level too long.</summary>
+        public const string EducationLevelTooLong = "Education Level Must Be At Most 200 Characters.";
+
+        /// <summary>Validation: college attended too long.</summary>
+        public const string CollegeAttendedTooLong = "College Attended Must Be At Most 200 Characters.";
+
+        /// <summary>Validation: high school attended too long.</summary>
+        public const string HighSchoolAttendedTooLong = "High School Attended Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: occupation too long.</summary>
+        public const string OccupationTooLong = "Occupation Must Be At Most 200 Characters.";
+
+        /// <summary>Validation: interests too long.</summary>
+        public const string InterestsTooLong = "Interests Must Be At Most 200 Characters.";
+
+        /// <summary>Validation: the donor list date filter ends before it starts (the legacy text, in Title Case).</summary>
+        public const string DateRangeInvalid = "End Date Cannot Be Less Than Start Date.";
+
+        /// <summary>Validation: the group name is missing.</summary>
+        public const string GroupNameRequired = "Group Name Is Required.";
+
+        /// <summary>Validation: the group name is longer than Donor.GroupsDetails.GroupName (100).</summary>
+        public const string GroupNameTooLong = "Group Name Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: the purpose of the group is missing (legacy: required).</summary>
+        public const string PurposeRequired = "Purpose Is Required.";
+
+        /// <summary>Validation: the purpose is longer than Donor.GroupsDetails.Purpose (1000).</summary>
+        public const string PurposeTooLong = "Purpose Must Be At Most 1000 Characters.";
+
+        /// <summary>Validation: an invitation without an e-mail.</summary>
+        public const string InviteEmailsRequired = "Enter At Least One Email Address.";
+
+        /// <summary>Validation: more e-mails than one invitation takes (GroupLimits.InviteMax).</summary>
+        public const string InviteEmailsTooMany = "At Most 50 Email Addresses Can Be Invited At Once.";
+
+        /// <summary>Validation: the same e-mail twice in one invitation.</summary>
+        public const string InviteEmailsDuplicate = "Each Email Address Can Be Invited Only Once.";
+
+        /// <summary>Validation: a members save without rows.</summary>
+        public const string MembersRequired = "Select At Least One Member To Save.";
+
+        /// <summary>Validation: more rows than a members save takes (GroupLimits.MembersMax).</summary>
+        public const string MembersTooMany = "At Most 100 Members Can Be Saved At Once.";
+
+        /// <summary>Validation: the same member twice in one save.</summary>
+        public const string MembersDuplicate = "Each Member Can Be Saved Only Once.";
+
+        /// <summary>Validation: the member id is missing (0).</summary>
+        public const string MemberRequired = "Member Is Required.";
+
+        /// <summary>Validation: the invitation id is missing (0).</summary>
+        public const string InvitationRequired = "Invitation Is Required.";
+
+        /// <summary>Validation: the relation type is not one the page offers (101 Mother, 102 Father).</summary>
+        public const string RelationTypeInvalid = "Select A Valid Relation Type.";
+
+        /// <summary>Validation: the organisation view list is neither Referred nor Invited.</summary>
+        public const string MembershipStatusInvalid = "Status Must Be Referred Or Invited.";
+
+        /// <summary>The caller does not administer the group.</summary>
+        public const string NotGroupAdmin = "Only A Group Admin Can Change This Group.";
+
+        /// <summary>Every e-mail of an invitation was already invited or joined (the legacy title "Group Member Exists Already").</summary>
+        public const string GroupMemberExists = "Group Member Exists Already.";
+
+        /// <summary>An invitation was accepted (legacy text).</summary>
+        public const string InvitationJoined = "Joined Successfully.";
+
+        /// <summary>An invitation was rejected (legacy text).</summary>
+        public const string InvitationRejected = "Rejected Successfully.";
+
+        /// <summary>The caller left the group (legacy text).</summary>
+        public const string ExitedSuccessfully = "Exited Successfully.";
+
+        /// <summary>The caller is not a joined member of the group, so he cannot exit.</summary>
+        public const string NotJoinedMember = "Only A Joined Member Can Exit The Group.";
+
+        /// <summary>The creator of the group cannot be removed (legacy: no delete on the creator's row).</summary>
+        public const string CreatorNotRemovable = "The Group Creator Cannot Be Removed.";
+
+        /// <summary>The caller tried to remove himself.</summary>
+        public const string CannotRemoveSelf = "Use Exit To Leave The Group.";
+
+        /// <summary>A subscription was switched on (legacy text).</summary>
+        public const string SubscribedSuccessfully = "Subscribed Successfully.";
+
+        /// <summary>A subscription was switched off (legacy text).</summary>
+        public const string UnsubscribedSuccessfully = "Unsubscribed Successfully.";
+
+        /// <summary>Import: the workbook is missing or empty.</summary>
+        public const string ImportFileRequired = "Workbook Is Required.";
+
+        /// <summary>Import: the workbook is larger than 2 MB.</summary>
+        public const string ImportFileTooLarge = "Workbook Must Be At Most 2 MB.";
+
+        /// <summary>Import: the file is not an .xlsx workbook.</summary>
+        public const string ImportFileType = "Upload An Excel Workbook (.xlsx).";
+
+        /// <summary>Import: the workbook cannot be opened.</summary>
+        public const string ImportFileInvalid = "The Workbook Cannot Be Read.";
+
+        /// <summary>Import: the header row is not the one of the template.</summary>
+        public const string ImportHeadersInvalid = "The Workbook Does Not Match The Import Template. Download The Template And Try Again.";
+
+        /// <summary>Import: more data rows than allowed (file or commit).</summary>
+        public const string ImportTooManyRows = "At Most 2,000 Donors Can Be Imported At Once.";
+
+        /// <summary>Import: the workbook or the commit has no data row.</summary>
+        public const string ImportNoRows = "The Workbook Has No Donors.";
+
+        /// <summary>Import: every row of the preview is valid.</summary>
+        public const string ImportValidated = "Data Validated Successfully.";
+
+        /// <summary>Import: the preview has rows with errors.</summary>
+        public const string ImportValidatedWithErrors = "Data Validated With Errors.";
+
+        /// <summary>Import: Commit refused because rows have errors.</summary>
+        public const string ImportHasErrors = "Correct The Rows With Errors Before Saving.";
+
+        /// <summary>Import: the rows were saved (legacy text).</summary>
+        public const string ImportSaved = "Imported Successfully.";
+
+        /// <summary>Import: the last import was reverted (legacy text "Revert Successfully." corrected).</summary>
+        public const string ImportReverted = "Reverted Successfully.";
+
+        /// <summary>Import validation: gender missing.</summary>
+        public const string GenderRequired = "Gender Is Required.";
+
+        /// <summary>Import validation: gender not one of the accepted forms.</summary>
+        public const string ImportGenderInvalid = "Gender Must Be M, F Or O.";
+
+        /// <summary>Import validation: date of birth missing.</summary>
+        public const string DateOfBirthRequired = "Date Of Birth Is Required.";
+
+        /// <summary>Import validation: a date that cannot be read.</summary>
+        public const string ImportDateInvalid = "Enter A Valid Date (MM/DD/YYYY).";
+
+        /// <summary>Import validation: a state abbreviation not in the look-up list.</summary>
+        public const string ImportStateInvalid = "Enter A Valid State Abbreviation (E.g. NY).";
+
+        /// <summary>Import validation: an e-mail already used by an earlier row of the file; {0} is that row.</summary>
+        public const string ImportEmailRepeated = "This Email Is Already In Row {0}.";
+
+        /// <summary>Validation: the event name is missing.</summary>
+        public const string EventNameRequired = "Event Name Is Required.";
+
+        /// <summary>Validation: the event name is longer than Donor.Event.EventName (50).</summary>
+        public const string EventNameTooLong = "Event Name Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: the description is missing (EMS editor: required).</summary>
+        public const string DescriptionRequired = "Description Is Required.";
+
+        /// <summary>Validation: the description is longer than Donor.Event.Description (500).</summary>
+        public const string DescriptionTooLong = "Description Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: the start time is missing.</summary>
+        public const string StartTimeRequired = "Start Time Is Required.";
+
+        /// <summary>Validation: the end time is missing.</summary>
+        public const string EndTimeRequired = "End Time Is Required.";
+
+        /// <summary>Validation: on the same day the end time is not after the start time.</summary>
+        public const string EndTimeBeforeStartTime = "End Time Must Be After Start Time.";
+
+        /// <summary>Validation: the location is missing.</summary>
+        public const string LocationRequired = "Location Is Required.";
+
+        /// <summary>Validation: the location is longer than Donor.Event.Location (50).</summary>
+        public const string LocationTooLong = "Location Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: the target amount is outside 0 to 999,999,999.99.</summary>
+        public const string TargetAmountRange = "Target Amount Must Be Between 0 And 999,999,999.99.";
+
+        /// <summary>Validation: the target amount has more than two decimals.</summary>
+        public const string TargetAmountDecimals = "Target Amount Can Have At Most Two Decimals.";
+
+        /// <summary>Validation: a fund-raising event without a target amount.</summary>
+        public const string TargetAmountRequired = "Target Amount Is Required For A Fund Raising Event.";
+
+        /// <summary>Validation: the status is not 1 to 4.</summary>
+        public const string StatusInvalid = "Select A Valid Status.";
+
+        /// <summary>Validation: more items than an event takes (EventLimits.ItemsMax).</summary>
+        public const string EventItemsTooMany = "An Event Can Have At Most 50 Items.";
+
+        /// <summary>Validation: two items of the event have the same name.</summary>
+        public const string EventItemsDuplicate = "Each Item Name Can Be Used Only Once In An Event.";
+
+        /// <summary>Validation: an item name is missing.</summary>
+        public const string ItemNameRequired = "Item Name Is Required.";
+
+        /// <summary>Validation: an item name is longer than Donor.EventItem.ItemName (50).</summary>
+        public const string ItemNameTooLong = "Item Name Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: the required quantity is outside 1 to 99,999.</summary>
+        public const string RequiredQuantityInvalid = "Required Quantity Must Be Between 1 And 99,999.";
+
+        /// <summary>Validation: the purpose of an item is longer than Donor.EventItem.Purpose (500).</summary>
+        public const string ItemPurposeTooLong = "Item Purpose Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: the item date range ends before it starts.</summary>
+        public const string ItemDateRangeInvalid = "Item End Date Cannot Be Less Than Item Start Date.";
+
+        /// <summary>Validation: an item id that is zero or negative.</summary>
+        public const string ItemInvalid = "Select A Valid Item.";
+
+        /// <summary>Validation: the event id is missing (0).</summary>
+        public const string EventRequired = "Event Is Required.";
+
+        /// <summary>Validation: the image id is missing (0).</summary>
+        public const string ImageIdInvalid = "Select A Valid Image.";
+
+        /// <summary>Validation: an event image that is not a PNG or JPEG, or whose content does not match its extension.</summary>
+        public const string EventImageInvalidType = "Upload A PNG Or JPG Image.";
+
+        /// <summary>Another not-deleted event of the organisation has the name.</summary>
+        public const string EventNameInUse = "An Event With This Name Already Exists.";
+
+        /// <summary>An item id that is not an item of the event, or two items with the same name (checked again by the procedure).</summary>
+        public const string EventItemsInvalid = "The Items Of The Event Are Not Valid.";
+
+        /// <summary>The event already has 5 images.</summary>
+        public const string EventImageLimit = "An Event Can Have At Most 5 Images.";
+
+        /// <summary>Validation: the category name is missing.</summary>
+        public const string CategoryNameRequired = "Category Name Is Required.";
+
+        /// <summary>Validation: the category name is longer than Donor.OrgDonationPurposeCategory.CategoryName (100).</summary>
+        public const string CategoryNameTooLong = "Category Name Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: the category id is missing (0).</summary>
+        public const string CategoryRequired = "Category Is Required.";
+
+        /// <summary>A category create refused: the name is in use (the legacy text, in Title Case).</summary>
+        public const string CategorySaveExists = "Could Not Save, Category Already Exists.";
+
+        /// <summary>A category rename refused: the name is in use (the legacy text, in Title Case).</summary>
+        public const string CategoryUpdateExists = "Could Not Update, Category Already Exists.";
+
+        /// <summary>A new-donor e-mail of an in-hand donation already had an account: the donation was recorded on it (legacy DonorRegister did it silently, defect 5).</summary>
+        public const string InHandExistingDonor = "Saved Successfully. This Email Already Has An Account, So The Donation Was Recorded On It.";
+
+        /// <summary>An in-hand gift whose item lines do not fit the event.</summary>
+        public const string InHandItemsInvalid = "The In-Kind Items Are Not Valid For This Event.";
+
+        /// <summary>Validation: the donor type is not 1 or 2.</summary>
+        public const string DonorTypeInvalid = "Select A Valid Donor Type.";
+
+        /// <summary>Validation: the donation type is not 1 to 3.</summary>
+        public const string DonationTypeInvalid = "Select A Valid Donation Type.";
+
+        /// <summary>Validation: a cash or cheque amount outside the limits.</summary>
+        public const string AmountRange = "Amount Must Be Between 1.00 And 99,999,999.99.";
+
+        /// <summary>Validation: a gift estimate outside the limits.</summary>
+        public const string EstimateRange = "Estimate Must Be Between 0.00 And 99,999,999.99.";
+
+        /// <summary>Validation: an amount or estimate with more than two decimals.</summary>
+        public const string AmountDecimals = "Amount Can Have At Most Two Decimals.";
+
+        /// <summary>Validation: the free-text gift type is missing.</summary>
+        public const string GiftTypeRequired = "Gift Type Is Required.";
+
+        /// <summary>Validation: the free-text gift type is longer than Ref_InKindOrGiftDetails.GiftType (100).</summary>
+        public const string GiftTypeTooLong = "Gift Type Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: a gift or item quantity outside 1 to 9,999.</summary>
+        public const string QuantityRange = "Quantity Must Be Between 1 And 9,999.";
+
+        /// <summary>Validation: more item lines than an event has items.</summary>
+        public const string InKindLinesTooMany = "At Most 50 Items Can Be Given At Once.";
+
+        /// <summary>Validation: the same item twice in one gift.</summary>
+        public const string InKindLinesDuplicate = "Each Item Can Be Given Only Once.";
+
+        /// <summary>Validation: the cheque number is not 1 to 20 digits.</summary>
+        public const string ChequeNumberInvalid = "Check Number Must Be 1 To 20 Digits.";
+
+        /// <summary>Validation: the account number is not 1 to 17 digits.</summary>
+        public const string AccountNumberInvalid = "Account Number Must Be 1 To 17 Digits.";
+
+        /// <summary>Validation: the cheque date is missing.</summary>
+        public const string ChequeDateRequired = "Check Date Is Required.";
+
+        /// <summary>Validation: the cheque date is before today (the legacy picker allowed today and later).</summary>
+        public const string ChequeDateInPast = "Check Date Cannot Be Before Today.";
+
+        /// <summary>Validation: the description is longer than the form allows (500).</summary>
+        public const string InHandDescriptionTooLong = "Description Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: the event filter is negative.</summary>
+        public const string EventFilterInvalid = "Select A Valid Event.";
+
+        /// <summary>Validation: the donor or group filter is not a valid id.</summary>
+        public const string DonatedByInvalid = "Select A Valid Donor Or Group.";
+
+        /// <summary>Validation: the cheque id is missing (0).</summary>
+        public const string ChequeRequired = "Check Is Required.";
+
+        /// <summary>Validation: a reject without a reason.</summary>
+        public const string ReasonRequired = "Reason Is Required.";
+
+        /// <summary>Validation: the reason is longer than Ref_InHandChequeDetails.Reason (500).</summary>
+        public const string ReasonTooLong = "Reason Must Be At Most 500 Characters.";
+
+        /// <summary>A cheque was approved (the legacy text).</summary>
+        public const string ChequeApproved = "Approved Successfully.";
+
+        /// <summary>A cheque was rejected (the legacy text).</summary>
+        public const string ChequeRejected = "Rejected Successfully.";
+
+        /// <summary>A cheque that is not Submitted cannot change (defect 6).</summary>
+        public const string ChequeNotSubmitted = "Only A Submitted Check Can Be Approved Or Rejected.";
+
+        /// <summary>A pledge line whose item is not an offered item of the event (checked again by the procedure).</summary>
+        public const string PledgeItemsInvalid = "The Items Are Not Valid For This Event.";
+
+        /// <summary>Validation: a pledge save without a line.</summary>
+        public const string PledgeLinesRequired = "At Least One Item Is Required.";
+
+        /// <summary>Validation: more pledge lines than an event has items.</summary>
+        public const string PledgeLinesTooMany = "At Most 50 Items Can Be Pledged At Once.";
+
+        /// <summary>Validation: the same item twice in one pledge save.</summary>
+        public const string PledgeLinesDuplicate = "Each Item Can Be Pledged Only Once.";
+
+        /// <summary>Validation: a pledged quantity outside 0 to 9,999 (0 removes the open pledge).</summary>
+        public const string PledgeQuantityRange = "Quantity Must Be Between 0 And 9,999.";
+
+        /// <summary>Validation: a pledged line without a date.</summary>
+        public const string CommittedDateRequired = "Committed Date Is Required.";
+
+        /// <summary>Validation: a pledged line dated before today (the legacy picker allowed future dates only).</summary>
+        public const string CommittedDateInPast = "Committed Date Cannot Be Before Today.";
+
+        /// <summary>Validation: a delete of My Commitments names neither or both of the item pledge and the money pledge.</summary>
+        public const string PledgeDeleteTarget = "Select One Pledge To Delete.";
+
+        /// <summary>A money pledge whose payment went through cannot be deleted.</summary>
+        public const string PledgePaid = "A Paid Pledge Cannot Be Deleted.";
+
+        /// <summary>Validation: a confirmation without a received quantity (the legacy text, in Title Case).</summary>
+        public const string ReceiptLinesRequired = "Received Quantity Can Not Be Empty.";
+
+        /// <summary>Validation: more confirmation lines than an event has items.</summary>
+        public const string ReceiptLinesTooMany = "At Most 50 Pledges Can Be Confirmed At Once.";
+
+        /// <summary>Validation: the same pledge twice in one confirmation.</summary>
+        public const string ReceiptLinesDuplicate = "Each Pledge Can Be Confirmed Only Once.";
+
+        /// <summary>Validation: a pledge id that is zero or negative.</summary>
+        public const string PledgeInvalid = "Select A Valid Pledge.";
+
+        /// <summary>Validation: a confirmation line without a receiver.</summary>
+        public const string ReceivedByRequired = "Received By Is Required.";
+
+        /// <summary>A Received By who is not an Admin of the organisation (the legacy list missed the Ref-row Admins, defect 10).</summary>
+        public const string ReceiverNotAdmin = "Received By Must Be An Admin Of The Organization.";
     }
 
     /// <summary>
-    /// Log templates written by the Donor service.
+    /// Log templates written by the Donor service (named placeholders, used with AppLogger).
     /// </summary>
     public static class DonorLogMessages
     {
+        /// <summary>The sign-in failed with an exception.</summary>
+        public const string SignInFailed = "Donor sign-in failed.";
+
+        /// <summary>The session could not be read.</summary>
+        public const string GetSessionFailed = "Reading the Donor session of user {UserId} failed.";
+
+        /// <summary>The organisation choice failed with an exception.</summary>
+        public const string SelectOrganizationFailed = "Choosing organisation {OrganizationId} for user {UserId} failed.";
+
+        /// <summary>The role switch failed with an exception.</summary>
+        public const string SwitchRoleFailed = "Switching the role of user {UserId} failed.";
+
+        /// <summary>The password change failed with an exception.</summary>
+        public const string ChangePasswordFailed = "Changing the password of user {UserId} failed.";
+
+        /// <summary>The access check failed with an exception.</summary>
+        public const string AccessCheckFailed = "The Donor access check of user {UserId} failed.";
+
+        /// <summary>A guarded action was refused.</summary>
+        public const string AccessDenied = "Donor access denied: user {UserId}, role {RoleId}, organisation {OrganizationId}.";
+
+        /// <summary>The forgot-password flow failed with an exception.</summary>
+        public const string ForgotPasswordFailed = "The Donor forgot-password request failed.";
+
+        /// <summary>The reset URL setting is empty, so no link can be built.</summary>
+        public const string PasswordResetUrlMissing = "PasswordReset:ResetUrl is not configured; no reset link was built.";
+
+        /// <summary>The reset mail was not sent (mail is off or not configured): the flow logs that it would send.</summary>
+        public const string PasswordResetMailNotSent = "A password reset mail for user {UserId} would be sent, but mail is off.";
+
+        /// <summary>Development only: the reset link, so the flow can be tried without mail.</summary>
+        public const string PasswordResetLinkDevelopment = "Development only: password reset link for user {UserId}: {ResetLink}";
+
+        /// <summary>The reset mail failed with an exception.</summary>
+        public const string PasswordResetMailFailed = "Sending the password reset mail to user {UserId} failed.";
+
+        /// <summary>A reset was refused (unknown, used or expired token).</summary>
+        public const string ResetTokenRefused = "A Donor password reset was refused: the token is unknown, used or expired.";
+
+        /// <summary>The reset failed with an exception.</summary>
+        public const string ResetPasswordFailed = "The Donor password reset failed.";
+
+        /// <summary>The organisation list of the sign-up failed with an exception.</summary>
+        public const string GetOrganizationsFailed = "Reading the organisations open for sign-up failed.";
+
+        /// <summary>The e-mail check of the sign-up failed with an exception.</summary>
+        public const string CheckEmailFailed = "The sign-up e-mail check for organisation {OrganizationId} failed.";
+
+        /// <summary>The sign-up failed with an exception.</summary>
+        public const string SignUpFailed = "The sign-up to organisation {OrganizationId} failed.";
+
+        /// <summary>A sign-up created or joined an account.</summary>
+        public const string SignedUp = "Sign-up to organisation {OrganizationId} succeeded with outcome {Outcome}.";
+
+        /// <summary>A look-up list could not be read.</summary>
+        public const string GetLookupFailed = "Reading the Donor look-up list {List} failed.";
+
+        /// <summary>The organisation list or access rights could not be read.</summary>
+        public const string GetOrganizationsListFailed = "Reading the organisation list failed.";
+
+        /// <summary>One organisation could not be read.</summary>
+        public const string GetOrganizationFailed = "Reading organisation {OrganizationId} failed.";
+
+        /// <summary>An organisation create or update failed with an exception.</summary>
+        public const string SaveOrganizationFailed = "Saving organisation {OrganizationId} failed.";
+
+        /// <summary>The organisation access rights could not be saved.</summary>
+        public const string SaveOrganizationAccessFailed = "Saving the organisation access rights failed.";
+
+        /// <summary>A logo upload or download failed with an exception.</summary>
+        public const string LogoFailed = "The logo of organisation {OrganizationId} failed.";
+
+        /// <summary>A stored logo file is not in the folder.</summary>
+        public const string LogoFileMissing = "The logo file of organisation {OrganizationId} is missing.";
+
+        /// <summary>A replaced or orphan file could not be deleted.</summary>
+        public const string FileCleanupFailed = "Deleting the file {FileName} failed.";
+
+        /// <summary>A donor list (donors, groups, members, rights) could not be read.</summary>
+        public const string GetDonorsFailed = "Reading a donor list of organisation {OrganizationId} failed.";
+
+        /// <summary>One donor could not be read.</summary>
+        public const string GetDonorFailed = "Reading donor {DonorId} of organisation {OrganizationId} failed.";
+
+        /// <summary>A donor write failed with an exception.</summary>
+        public const string SaveDonorFailed = "Saving donor {DonorId} of organisation {OrganizationId} failed.";
+
+        /// <summary>The donor access rights could not be saved.</summary>
+        public const string SaveDonorRightsFailed = "Saving the donor access rights of organisation {OrganizationId} failed.";
+
+        /// <summary>A photo upload or download failed with an exception.</summary>
+        public const string PhotoFailed = "The photo of user {UserId} failed.";
+
+        /// <summary>A stored photo file is not in the folder (9 legacy names have no file).</summary>
+        public const string PhotoFileMissing = "The photo file of user {UserId} is missing.";
+
+        /// <summary>The signed-in user's profile could not be read or saved.</summary>
+        public const string ProfileFailed = "The profile of user {UserId} failed.";
+
+        /// <summary>A group list or a group of the signed-in donor could not be read.</summary>
+        public const string GetGroupsFailed = "Reading the groups of user {UserId} failed.";
+
+        /// <summary>A group write of the signed-in donor failed.</summary>
+        public const string SaveGroupFailed = "Saving group {GroupId} for user {UserId} failed.";
+
+        /// <summary>The organisation view of the signed-in donor could not be read.</summary>
+        public const string GetMembershipsFailed = "Reading the organisations of user {UserId} failed.";
+
+        /// <summary>The answer to an organisation invitation failed.</summary>
+        public const string SaveMembershipFailed = "Answering membership {MembershipId} of user {UserId} failed.";
+
+        /// <summary>The subscriptions of the signed-in donor could not be read.</summary>
+        public const string GetSubscriptionsFailed = "Reading the subscriptions of user {UserId} failed.";
+
+        /// <summary>A subscription change of the signed-in donor failed.</summary>
+        public const string SaveSubscriptionFailed = "Saving a subscription of user {UserId} failed.";
+
+        /// <summary>A step of the donor import failed.</summary>
+        public const string ImportFailed = "The donor import of organisation {OrganizationId} failed.";
+
+        /// <summary>The revert list or the revert of the last import failed.</summary>
+        public const string RevertFailed = "The revert of the last import of organisation {OrganizationId} failed.";
+
+        /// <summary>An event list, picker or event could not be read.</summary>
+        public const string GetEventsFailed = "Reading the events of organisation {OrganizationId} failed.";
+
+        /// <summary>An event write failed with an exception.</summary>
+        public const string SaveEventFailed = "Saving event {EventId} of organisation {OrganizationId} failed.";
+
+        /// <summary>An event image upload, download or delete failed with an exception.</summary>
+        public const string EventImageFailed = "An image of event {EventId} failed.";
+
+        /// <summary>A stored event image file is not in the folder.</summary>
+        public const string EventImageFileMissing = "The image file {ImageId} of event {EventId} is missing.";
+
+        /// <summary>A category list, picker or category could not be read.</summary>
+        public const string GetCategoriesFailed = "Reading the categories of organisation {OrganizationId} failed.";
+
+        /// <summary>A category write failed with an exception.</summary>
+        public const string SaveCategoryFailed = "Saving category {CategoryId} of organisation {OrganizationId} failed.";
+
+        /// <summary>An in-hand form list, group member list or item list could not be read.</summary>
+        public const string GetInHandFormFailed = "Reading the in-hand form lists of organisation {OrganizationId} failed.";
+
+        /// <summary>An in-hand save failed with an exception (nothing was saved).</summary>
+        public const string SaveInHandFailed = "Saving an in-hand donation of organisation {OrganizationId} failed.";
+
+        /// <summary>A donation list, history, single donor or group donations read failed.</summary>
+        public const string GetDonationsFailed = "Reading the donations of organisation {OrganizationId} failed.";
+
+        /// <summary>A cheque approve or reject failed with an exception.</summary>
+        public const string ChequeStatusFailed = "Changing the status of cheque {ChequeId} of organisation {OrganizationId} failed.";
+
+        /// <summary>A read of the signed-in donor's pledges, event picker or pledge form failed.</summary>
+        public const string GetCommitmentsFailed = "Reading the pledges of user {UserId} failed.";
+
+        /// <summary>A pledge save or delete of the signed-in donor failed with an exception (nothing was saved).</summary>
+        public const string SaveCommitmentFailed = "Saving or deleting a pledge of user {UserId} failed.";
+
+        /// <summary>A pledges list, pledge status or confirmation load of the Admin failed.</summary>
+        public const string GetPledgesFailed = "Reading the pledges of organisation {OrganizationId} failed.";
+
+        /// <summary>A pledge confirmation failed with an exception (nothing was saved).</summary>
+        public const string ConfirmPledgeFailed = "Confirming pledges of event {EventId} of organisation {OrganizationId} failed.";
     }
 }

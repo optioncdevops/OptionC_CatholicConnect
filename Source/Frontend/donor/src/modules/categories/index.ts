@@ -1,0 +1,5 @@
+export { categoryRoutes } from './routes'
+export * from './types/Category.types'
+export * from './services/categoryService'
+export * from './utils/categoryUtils'
+export * from './validators/Category.validator'

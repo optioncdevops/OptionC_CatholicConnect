@@ -65,6 +65,7 @@ namespace CatholicConnect.Unified.Tests.Models
             Assert.Equal(0, context.UserId);
             Assert.Equal(0, context.DioceseId);
             Assert.Equal(0, context.ParishId);
+            Assert.Equal(0, context.OrganizationId);
             Assert.Empty(context.UserDetails);
         }
 
@@ -84,6 +85,7 @@ namespace CatholicConnect.Unified.Tests.Models
                 new Claim(Constant.SessionField.UserId, "7"),
                 new Claim(Constant.SessionField.DioceseId, "3"),
                 new Claim(Constant.SessionField.ParishId, "12"),
+                new Claim(Constant.SessionField.OrganizationId, "1047"),
                 new Claim(Constant.SessionField.RoleId, "4"),
                 new Claim(Constant.SessionField.UserName, "maria@example.org"),
                 new Claim(Constant.SessionField.Email, "maria@example.org"),
@@ -96,6 +98,7 @@ namespace CatholicConnect.Unified.Tests.Models
             Assert.Equal(7, context.UserId);
             Assert.Equal(3, context.DioceseId);
             Assert.Equal(12, context.ParishId);
+            Assert.Equal(1047, context.OrganizationId);
             Assert.Equal(4, context.RoleId);
             var user = Assert.Single(context.UserDetails);
             Assert.Equal(7, user.UserId);
@@ -122,6 +125,12 @@ namespace CatholicConnect.Unified.Tests.Models
         public void SessionField_DioceseId_MatchesTheContextProperty()
         {
             Assert.Equal(nameof(UserContextData.DioceseId), Constant.SessionField.DioceseId);
+        }
+
+        [Fact]
+        public void SessionField_OrganizationId_MatchesTheContextProperty()
+        {
+            Assert.Equal(nameof(UserContextData.OrganizationId), Constant.SessionField.OrganizationId);
         }
     }
 }

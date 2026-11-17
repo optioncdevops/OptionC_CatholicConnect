@@ -1,16 +1,33 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { AppLayout } from '@app/components/layout/AppLayout'
-import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
-import { loginRoute } from '@modules/authentication/routes'
+import { categoryRoutes } from '@modules/categories'
+import { commitmentRoutes } from '@modules/commitments'
+import { donationRoutes } from '@modules/donations'
 import { showcaseRoutes } from '@modules/components-showcase/routes'
 import { dashboardRoutes } from '@modules/dashboard/routes'
+import { donorRoutes } from '@modules/donors'
+import { eventRoutes } from '@modules/events'
+import { groupRoutes } from '@modules/groups'
+import { membershipRoutes } from '@modules/organization'
+import { organizationRoutes } from '@modules/organizations'
+import { passwordPublicRoutes, passwordRoutes } from '@modules/password'
 import { placeholderRoutes } from '@modules/placeholder/routes'
+import { pledgeRoutes } from '@modules/pledges'
+import { signInRoutes } from '@modules/sign-in'
+import { signUpRoutes } from '@modules/sign-up'
+import { subscriptionRoutes } from '@modules/subscription'
 
-/** The router only assembles: each module owns its routes (`modules/{feature}/routes.tsx`) and lazy-loads its pages. */
+/**
+ * The router only assembles: each module owns its routes and lazy-loads its pages. The Donor app signs in with its own module (`sign-in`, with the
+ * organisation chooser) instead of the shared `authentication` pages. Inside the layout, `placeholderRoutes` is the catch-all: "Coming Soon" for a
+ * menu path not built yet, "Not Found" for any other.
+ */
 export const router = createBrowserRouter([
-  { ...loginRoute, HydrateFallback: PageSpinner },
+  ...signInRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
+  ...passwordPublicRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
+  ...signUpRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   {
     element: <RequireAuth />,
     HydrateFallback: PageSpinner,
@@ -18,7 +35,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...placeholderRoutes, ...showcaseRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...showcaseRoutes, ...placeholderRoutes],
       },
     ],
   },

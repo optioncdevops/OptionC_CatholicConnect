@@ -2,8 +2,8 @@ import type { NavLayout } from '@app/components/layout/navTree'
 import type { AccountPhotoSource } from '@app/hooks/useAccountPhoto'
 import type { ApiService } from './apiRoutes'
 
-/** The API that issues the sign-in token of this app, or null while it issues none (only the prototype can sign in). */
-const authApi: ApiService | null = null
+/** The API that issues the sign-in token of this app: the Donor API (`Authentication/SignIn`, Donor phase 0). */
+const authApi: ApiService | null = 'donor'
 
 /** The route of the signed-in user's own profile page, or null when the app has none (the account menu then has no Profile entry). */
 const profilePath: string | null = null
@@ -18,7 +18,7 @@ const navLayout: NavLayout = 'side'
 export const appConfig = {
   appName: 'Catholic Manager',
   /** The page title of the one module of this app (the Donor API). */
-  moduleTitle: 'Donors',
+  moduleTitle: 'Donor',
   pageSizes: [10, 25, 50, 100],
   defaultPageSize: 10,
   maxFileSizeMb: 10,

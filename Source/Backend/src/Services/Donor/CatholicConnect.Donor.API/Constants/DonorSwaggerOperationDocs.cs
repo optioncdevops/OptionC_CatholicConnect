@@ -1,15 +1,756 @@
 namespace CatholicConnect.Donor.API.Constants
 {
     /// <summary>
-    /// Swagger text of the Donor microservice. The controller description is used in
-    /// <c>[SwaggerTag(DonorSwaggerOperationDocs.DonorControllerDescription)]</c> on the controller; the operation summary and description are used in
-    /// <c>[SwaggerOperation(Summary = DonorSwaggerOperationDocs.GetXxxSummary, Description = DonorSwaggerOperationDocs.GetXxxDescription)]</c> on every action.
-    /// Operation constants come in pairs per endpoint, named after the action: <c>{Action}Summary</c> (a few words) and <c>{Action}Description</c>
-    /// (one sentence). When the service grows beyond one feature, group them in nested classes per feature.
+    /// Swagger text of the Donor microservice, grouped per controller. The controller description is used in
+    /// <c>[SwaggerTag(DonorSwaggerOperationDocs.{Feature}.ControllerDescription)]</c> on the controller; the operation summary and description
+    /// are used in <c>[SwaggerOperation(Summary = DonorSwaggerOperationDocs.{Feature}.{Action}Summary, Description = DonorSwaggerOperationDocs.{Feature}.{Action}Description)]</c>
+    /// on every action. Operation constants come in pairs per endpoint, named after the action: <c>{Action}Summary</c> (a few words) and
+    /// <c>{Action}Description</c> (one sentence).
     /// </summary>
     public static class DonorSwaggerOperationDocs
     {
-        /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-        public const string DonorControllerDescription = "Endpoints for Donor operations.";
+        /// <summary>
+        /// Swagger text of AuthenticationController.
+        /// </summary>
+        public static class Authentication
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Sign-in of donor-app users: access token, organisation choice, role switch, session, password change and the forgot / reset password flow.";
+
+            /// <summary>Summary of SignIn.</summary>
+            public const string SignInSummary = "Sign in";
+
+            /// <summary>Description of SignIn.</summary>
+            public const string SignInDescription = "Checks the e-mail and password and returns the access token, the user, the roles and the menu, or the organisations an Admin must choose from.";
+
+            /// <summary>Summary of SelectOrganization.</summary>
+            public const string SelectOrganizationSummary = "Select organization";
+
+            /// <summary>Description of SelectOrganization.</summary>
+            public const string SelectOrganizationDescription = "Chooses the organisation an Admin works in and returns a new access token, the user, the roles and the menu.";
+
+            /// <summary>Summary of SwitchRole.</summary>
+            public const string SwitchRoleSummary = "Switch role";
+
+            /// <summary>Description of SwitchRole.</summary>
+            public const string SwitchRoleDescription = "Switches the signed-in user to another role the user holds and returns a new access token and the menu of that role.";
+
+            /// <summary>Summary of GetSession.</summary>
+            public const string GetSessionSummary = "Get session";
+
+            /// <summary>Description of GetSession.</summary>
+            public const string GetSessionDescription = "Returns the signed-in user, the roles the user holds and the menu of the current role.";
+
+            /// <summary>Summary of ChangePassword.</summary>
+            public const string ChangePasswordSummary = "Change password";
+
+            /// <summary>Description of ChangePassword.</summary>
+            public const string ChangePasswordDescription = "Changes the signed-in user's password after checking the current password.";
+
+            /// <summary>Summary of ForgotPassword.</summary>
+            public const string ForgotPasswordSummary = "Forgot password";
+
+            /// <summary>Description of ForgotPassword.</summary>
+            public const string ForgotPasswordDescription = "Sends a one-time password reset link to the e-mail of an account; the answer is the same whatever the e-mail.";
+
+            /// <summary>Summary of ResetPassword.</summary>
+            public const string ResetPasswordSummary = "Reset password";
+
+            /// <summary>Description of ResetPassword.</summary>
+            public const string ResetPasswordDescription = "Sets a new password with the one-time token of a reset link.";
+        }
+
+        /// <summary>
+        /// Swagger text of RegistrationController.
+        /// </summary>
+        public static class Registration
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Public sign-up of donors to an organisation: the organisations open for sign-up, the e-mail check and the sign-up.";
+
+            /// <summary>Summary of GetOrganizations.</summary>
+            public const string GetOrganizationsSummary = "Get organizations";
+
+            /// <summary>Description of GetOrganizations.</summary>
+            public const string GetOrganizationsDescription = "Returns the organisations with an active Donor licence that a donor can sign up to.";
+
+            /// <summary>Summary of CheckEmail.</summary>
+            public const string CheckEmailSummary = "Check email";
+
+            /// <summary>Description of CheckEmail.</summary>
+            public const string CheckEmailDescription = "Tells whether an e-mail is new, belongs to an existing account or is already a member of the organisation.";
+
+            /// <summary>Summary of SignUp.</summary>
+            public const string SignUpSummary = "Sign up";
+
+            /// <summary>Description of SignUp.</summary>
+            public const string SignUpDescription = "Creates a donor account in the organisation, or adds an existing account to it after checking its password; the role is always Donor.";
+        }
+
+        /// <summary>
+        /// Swagger text of LookupController.
+        /// </summary>
+        public static class Lookup
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The look-up lists of the donor-app forms: states, countries and the relation types of family groups.";
+
+            /// <summary>Summary of GetStates.</summary>
+            public const string GetStatesSummary = "Get states";
+
+            /// <summary>Description of GetStates.</summary>
+            public const string GetStatesDescription = "Returns the states (id, name, abbreviation) of the address and organisation forms.";
+
+            /// <summary>Summary of GetCountries.</summary>
+            public const string GetCountriesSummary = "Get countries";
+
+            /// <summary>Description of GetCountries.</summary>
+            public const string GetCountriesDescription = "Returns the countries (id, name, code) of the address and organisation forms, United States first.";
+
+            /// <summary>Summary of GetRelationTypes.</summary>
+            public const string GetRelationTypesSummary = "Get relation types";
+
+            /// <summary>Description of GetRelationTypes.</summary>
+            public const string GetRelationTypesDescription = "Returns the relation types of family group members (Mother, Father).";
+        }
+
+        /// <summary>
+        /// Swagger text of OrganizationController.
+        /// </summary>
+        public static class Organization
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Organisations of the platform for the SuperAdmin: list, add with the first Admin, edit, logo and the Donor licence access rights.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get organizations";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the organisations with their licence, place and active donor count.";
+
+            /// <summary>Summary of GetById.</summary>
+            public const string GetByIdSummary = "Get organization";
+
+            /// <summary>Description of GetById.</summary>
+            public const string GetByIdDescription = "Returns every field of one organisation for the edit form.";
+
+            /// <summary>Summary of Create.</summary>
+            public const string CreateSummary = "Add organization";
+
+            /// <summary>Description of Create.</summary>
+            public const string CreateDescription = "Creates an organisation and its first Admin account (or makes the existing account with the e-mail its Admin).";
+
+            /// <summary>Summary of Update.</summary>
+            public const string UpdateSummary = "Update organization";
+
+            /// <summary>Description of Update.</summary>
+            public const string UpdateDescription = "Changes the fields and the licence of an organisation; the e-mail is not editable.";
+
+            /// <summary>Summary of UploadLogo.</summary>
+            public const string UploadLogoSummary = "Upload logo";
+
+            /// <summary>Description of UploadLogo.</summary>
+            public const string UploadLogoDescription = "Stores the logo of an organisation (PNG, JPG or GIF, at most 1 MB), replacing the previous one.";
+
+            /// <summary>Summary of GetLogo.</summary>
+            public const string GetLogoSummary = "Get logo";
+
+            /// <summary>Description of GetLogo.</summary>
+            public const string GetLogoDescription = "Returns the logo of an organisation as an image file.";
+
+            /// <summary>Summary of GetAccessRights.</summary>
+            public const string GetAccessRightsSummary = "Get access rights";
+
+            /// <summary>Description of GetAccessRights.</summary>
+            public const string GetAccessRightsDescription = "Returns one page of the organisations whose licence has not ended, with the Donor access switch.";
+
+            /// <summary>Summary of SaveAccessRights.</summary>
+            public const string SaveAccessRightsSummary = "Save access rights";
+
+            /// <summary>Description of SaveAccessRights.</summary>
+            public const string SaveAccessRightsDescription = "Switches the Donor access of the organisations of one page on or off.";
+        }
+
+        /// <summary>
+        /// Swagger text of DonorController.
+        /// </summary>
+        public static class Donor
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Donors of the Admin's organisation: list, groups, add, edit, password, photo, promote / demote, delete and the donor access rights.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get donors";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the members of the organisation with a join-date filter and a search on name, e-mail or phone.";
+
+            /// <summary>Summary of GetById.</summary>
+            public const string GetByIdSummary = "Get donor";
+
+            /// <summary>Description of GetById.</summary>
+            public const string GetByIdDescription = "Returns the profile and history of one member of the organisation.";
+
+            /// <summary>Summary of Create.</summary>
+            public const string CreateSummary = "Add donor";
+
+            /// <summary>Description of Create.</summary>
+            public const string CreateDescription = "Adds a donor to the organisation: a new account with the typed password, or an existing account that joins.";
+
+            /// <summary>Summary of Update.</summary>
+            public const string UpdateSummary = "Update donor";
+
+            /// <summary>Description of Update.</summary>
+            public const string UpdateDescription = "Changes the profile of a member of the organisation; the e-mail is not editable.";
+
+            /// <summary>Summary of SetPassword.</summary>
+            public const string SetPasswordSummary = "Set password";
+
+            /// <summary>Description of SetPassword.</summary>
+            public const string SetPasswordDescription = "Sets a donor's password (the strength rule applies).";
+
+            /// <summary>Summary of Delete.</summary>
+            public const string DeleteSummary = "Delete donor";
+
+            /// <summary>Description of Delete.</summary>
+            public const string DeleteDescription = "Removes a donor (role Donor only) from the organisation.";
+
+            /// <summary>Summary of ChangeRole.</summary>
+            public const string ChangeRoleSummary = "Promote or demote";
+
+            /// <summary>Description of ChangeRole.</summary>
+            public const string ChangeRoleDescription = "Promotes a donor to Admin, or demotes an Admin promoted from donor back to Donor.";
+
+            /// <summary>Summary of UploadPhoto.</summary>
+            public const string UploadPhotoSummary = "Upload photo";
+
+            /// <summary>Description of UploadPhoto.</summary>
+            public const string UploadPhotoDescription = "Stores the photo of a member (PNG, JPG or GIF, at most 1 MB), replacing the previous one.";
+
+            /// <summary>Summary of GetPhoto.</summary>
+            public const string GetPhotoSummary = "Get photo";
+
+            /// <summary>Description of GetPhoto.</summary>
+            public const string GetPhotoDescription = "Returns the photo of a member as an image file.";
+
+            /// <summary>Summary of GetGroups.</summary>
+            public const string GetGroupsSummary = "Get groups";
+
+            /// <summary>Description of GetGroups.</summary>
+            public const string GetGroupsDescription = "Returns one page of the donor groups of the organisation with their joined member count.";
+
+            /// <summary>Summary of GetGroupMembers.</summary>
+            public const string GetGroupMembersSummary = "Get group members";
+
+            /// <summary>Description of GetGroupMembers.</summary>
+            public const string GetGroupMembersDescription = "Returns the members of a group of the organisation with their status.";
+
+            /// <summary>Summary of GetRights.</summary>
+            public const string GetRightsSummary = "Get donor rights";
+
+            /// <summary>Description of GetRights.</summary>
+            public const string GetRightsDescription = "Returns one page of the donors who have signed in, with their Donor access switch.";
+
+            /// <summary>Summary of SaveRights.</summary>
+            public const string SaveRightsSummary = "Save donor rights";
+
+            /// <summary>Description of SaveRights.</summary>
+            public const string SaveRightsDescription = "Switches the Donor access of the donors of one page on or off.";
+        }
+
+        /// <summary>
+        /// Swagger text of ProfileController.
+        /// </summary>
+        public static class Profile
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The signed-in user's own profile: read, save, photo and the read-only history.";
+
+            /// <summary>Summary of Get.</summary>
+            public const string GetSummary = "Get profile";
+
+            /// <summary>Description of Get.</summary>
+            public const string GetDescription = "Returns the signed-in user's profile and history.";
+
+            /// <summary>Summary of Update.</summary>
+            public const string UpdateSummary = "Update profile";
+
+            /// <summary>Description of Update.</summary>
+            public const string UpdateDescription = "Saves the signed-in user's profile; the e-mail is not editable.";
+
+            /// <summary>Summary of UploadPhoto.</summary>
+            public const string UploadPhotoSummary = "Upload photo";
+
+            /// <summary>Description of UploadPhoto.</summary>
+            public const string UploadPhotoDescription = "Stores the signed-in user's photo (PNG, JPG or GIF, at most 1 MB), replacing the previous one.";
+
+            /// <summary>Summary of GetPhoto.</summary>
+            public const string GetPhotoSummary = "Get photo";
+
+            /// <summary>Description of GetPhoto.</summary>
+            public const string GetPhotoDescription = "Returns the signed-in user's photo as an image file.";
+        }
+
+        /// <summary>
+        /// Swagger text of GroupController.
+        /// </summary>
+        public static class Group
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The signed-in donor's groups: created and referred lists, add, edit, members, invitations, join / reject, exit and delete.";
+
+            /// <summary>Summary of GetCreated.</summary>
+            public const string GetCreatedSummary = "Get created groups";
+
+            /// <summary>Description of GetCreated.</summary>
+            public const string GetCreatedDescription = "Returns one page of the groups the signed-in donor created and still belongs to.";
+
+            /// <summary>Summary of GetReferred.</summary>
+            public const string GetReferredSummary = "Get referred groups";
+
+            /// <summary>Description of GetReferred.</summary>
+            public const string GetReferredDescription = "Returns one page of the signed-in donor's open invitations and of the groups he joined but did not create.";
+
+            /// <summary>Summary of GetById.</summary>
+            public const string GetByIdSummary = "Get group";
+
+            /// <summary>Description of GetById.</summary>
+            public const string GetByIdDescription = "Returns a group with its members, for a donor invited to or joined the group.";
+
+            /// <summary>Summary of GetPendingInvitations.</summary>
+            public const string GetPendingInvitationsSummary = "Get pending invitations";
+
+            /// <summary>Description of GetPendingInvitations.</summary>
+            public const string GetPendingInvitationsDescription = "Returns the invitations of e-mails that have no account yet, for a group admin.";
+
+            /// <summary>Summary of Create.</summary>
+            public const string CreateSummary = "Create group";
+
+            /// <summary>Description of Create.</summary>
+            public const string CreateDescription = "Creates a family or friends group with the signed-in donor as its creator and admin.";
+
+            /// <summary>Summary of Invite.</summary>
+            public const string InviteSummary = "Invite members";
+
+            /// <summary>Description of Invite.</summary>
+            public const string InviteDescription = "Invites e-mails to a group the signed-in donor administers; an e-mail without an account waits as a pending invitation.";
+
+            /// <summary>Summary of Update.</summary>
+            public const string UpdateSummary = "Update group";
+
+            /// <summary>Description of Update.</summary>
+            public const string UpdateDescription = "Saves the name and purpose of a group the signed-in donor administers.";
+
+            /// <summary>Summary of UpdateMembers.</summary>
+            public const string UpdateMembersSummary = "Update members";
+
+            /// <summary>Description of UpdateMembers.</summary>
+            public const string UpdateMembersDescription = "Saves the admin flag and, for a family group, the relation type of members of a group the signed-in donor administers.";
+
+            /// <summary>Summary of Respond.</summary>
+            public const string RespondSummary = "Join or reject";
+
+            /// <summary>Description of Respond.</summary>
+            public const string RespondDescription = "Accepts or rejects the signed-in donor's own invitation to a group.";
+
+            /// <summary>Summary of Exit.</summary>
+            public const string ExitSummary = "Exit group";
+
+            /// <summary>Description of Exit.</summary>
+            public const string ExitDescription = "Leaves a group the signed-in donor joined; a leaving admin hands admin to the member invited first.";
+
+            /// <summary>Summary of MarkRead.</summary>
+            public const string MarkReadSummary = "Mark invitation read";
+
+            /// <summary>Description of MarkRead.</summary>
+            public const string MarkReadDescription = "Marks the signed-in donor's own open invitation to a group as read.";
+
+            /// <summary>Summary of Delete.</summary>
+            public const string DeleteSummary = "Delete group";
+
+            /// <summary>Description of Delete.</summary>
+            public const string DeleteDescription = "Deletes a group; only its creator or a group admin may.";
+
+            /// <summary>Summary of RemoveMember.</summary>
+            public const string RemoveMemberSummary = "Remove member";
+
+            /// <summary>Description of RemoveMember.</summary>
+            public const string RemoveMemberDescription = "Removes a member (not the creator, not oneself) from a group the signed-in donor administers.";
+
+            /// <summary>Summary of DeletePendingInvitation.</summary>
+            public const string DeletePendingInvitationSummary = "Delete pending invitation";
+
+            /// <summary>Description of DeletePendingInvitation.</summary>
+            public const string DeletePendingInvitationDescription = "Deletes the invitation of an e-mail without an account from a group the signed-in donor administers.";
+        }
+
+        /// <summary>
+        /// Swagger text of MembershipController.
+        /// </summary>
+        public static class Membership
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The signed-in donor's organisations: the referred (accepted) organisations, the open invitations and their answer.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get organizations";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the signed-in donor's referred organisations or open organisation invitations.";
+
+            /// <summary>Summary of Respond.</summary>
+            public const string RespondSummary = "Join or reject";
+
+            /// <summary>Description of Respond.</summary>
+            public const string RespondDescription = "Accepts or rejects the signed-in donor's own invitation to an organisation.";
+        }
+
+        /// <summary>
+        /// Swagger text of SubscriptionController.
+        /// </summary>
+        public static class Subscription
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The signed-in donor's subscriptions to his organisations and joined groups, with their history.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get subscriptions";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns the signed-in donor's organisations and joined groups with the subscription of each.";
+
+            /// <summary>Summary of GetOrganizationHistory.</summary>
+            public const string GetOrganizationHistorySummary = "Get organization history";
+
+            /// <summary>Description of GetOrganizationHistory.</summary>
+            public const string GetOrganizationHistoryDescription = "Returns who referred the signed-in donor to one of his organisations, when, and when he joined.";
+
+            /// <summary>Summary of GetGroupHistory.</summary>
+            public const string GetGroupHistorySummary = "Get group history";
+
+            /// <summary>Description of GetGroupHistory.</summary>
+            public const string GetGroupHistoryDescription = "Returns who invited the signed-in donor to one of his groups, when, and when he joined.";
+
+            /// <summary>Summary of GetLogo.</summary>
+            public const string GetLogoSummary = "Get organization logo";
+
+            /// <summary>Description of GetLogo.</summary>
+            public const string GetLogoDescription = "Returns the logo of one of the signed-in donor's organisations as an image file.";
+
+            /// <summary>Summary of SetOrganization.</summary>
+            public const string SetOrganizationSummary = "Set organization subscription";
+
+            /// <summary>Description of SetOrganization.</summary>
+            public const string SetOrganizationDescription = "Subscribes the signed-in donor to one of his organisations or unsubscribes him; the value sent is the new value.";
+
+            /// <summary>Summary of SetGroup.</summary>
+            public const string SetGroupSummary = "Set group subscription";
+
+            /// <summary>Description of SetGroup.</summary>
+            public const string SetGroupDescription = "Subscribes the signed-in donor to a group he joined or unsubscribes him; the value sent is the new value.";
+        }
+
+        /// <summary>
+        /// Swagger text of DonorImportController.
+        /// </summary>
+        public static class DonorImport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Import Donors wizard (template, validate, commit) and Revert Last Import of the Admin's organisation. The workbook is read in memory and never stored.";
+
+            /// <summary>Summary of GetTemplate.</summary>
+            public const string GetTemplateSummary = "Download import template";
+
+            /// <summary>Description of GetTemplate.</summary>
+            public const string GetTemplateDescription = "Returns DonorImport.xlsx: one worksheet with the 19 headers of the import, the date columns formatted mm/dd/yyyy.";
+
+            /// <summary>Summary of Validate.</summary>
+            public const string ValidateSummary = "Validate an import workbook";
+
+            /// <summary>Description of Validate.</summary>
+            public const string ValidateDescription = "Reads an .xlsx workbook (at most 2 MB and 2,000 donors) and returns every row with its errors and e-mail status; nothing is saved. A wrong header row answers 400.";
+
+            /// <summary>Summary of Commit.</summary>
+            public const string CommitSummary = "Import donors";
+
+            /// <summary>Description of Commit.</summary>
+            public const string CommitDescription = "Checks the edited rows again and imports them in one transaction: new accounts without a password, existing accounts join, members are skipped. Rows with errors answer 422.";
+
+            /// <summary>Summary of GetRevertList.</summary>
+            public const string GetRevertListSummary = "Get revert list";
+
+            /// <summary>Description of GetRevertList.</summary>
+            public const string GetRevertListDescription = "Returns one page of the accounts and memberships the last import created (accounts with a donation are left out).";
+
+            /// <summary>Summary of Revert.</summary>
+            public const string RevertSummary = "Revert last import";
+
+            /// <summary>Description of Revert.</summary>
+            public const string RevertDescription = "Marks the accounts and memberships of the last import deleted in one transaction and clears the list.";
+        }
+
+        /// <summary>
+        /// Swagger text of EventController.
+        /// </summary>
+        public static class Event
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Donor's own events of the Admin's organisation: list, add, edit and delete with in-kind items, images, and the event picker.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get events";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the organisation's events with the shown status (an Active event past its end date is Completed), filtered by status and start date.";
+
+            /// <summary>Summary of GetById.</summary>
+            public const string GetByIdSummary = "Get event";
+
+            /// <summary>Description of GetById.</summary>
+            public const string GetByIdDescription = "Returns one event of the organisation with its in-kind items and image ids for the edit form.";
+
+            /// <summary>Summary of Create.</summary>
+            public const string CreateSummary = "Add event";
+
+            /// <summary>Description of Create.</summary>
+            public const string CreateDescription = "Creates an event of the organisation with its in-kind items; the name must not be used by another event of the organisation.";
+
+            /// <summary>Summary of Update.</summary>
+            public const string UpdateSummary = "Update event";
+
+            /// <summary>Description of Update.</summary>
+            public const string UpdateDescription = "Changes an event and its whole item list: items with an id are updated, items without one added, missing items removed.";
+
+            /// <summary>Summary of Delete.</summary>
+            public const string DeleteSummary = "Delete event";
+
+            /// <summary>Description of Delete.</summary>
+            public const string DeleteDescription = "Marks an event of the organisation deleted; donations and pledges keep it.";
+
+            /// <summary>Summary of UploadImage.</summary>
+            public const string UploadImageSummary = "Upload event image";
+
+            /// <summary>Description of UploadImage.</summary>
+            public const string UploadImageDescription = "Stores a PNG or JPEG image (at most 1 MB) of an event under a server-generated name; at most 5 images per event.";
+
+            /// <summary>Summary of DeleteImage.</summary>
+            public const string DeleteImageSummary = "Delete event image";
+
+            /// <summary>Description of DeleteImage.</summary>
+            public const string DeleteImageDescription = "Deletes an image of an event: the record, then the file.";
+
+            /// <summary>Summary of GetImage.</summary>
+            public const string GetImageSummary = "Get event image";
+
+            /// <summary>Description of GetImage.</summary>
+            public const string GetImageDescription = "Returns an image of an event as a file; the browser never receives a path.";
+
+            /// <summary>Summary of GetPicker.</summary>
+            public const string GetPickerSummary = "Get event picker";
+
+            /// <summary>Description of GetPicker.</summary>
+            public const string GetPickerDescription = "Returns the organisation's fund-raising events by name for the donation screens, deleted ones only when asked for.";
+        }
+
+        /// <summary>
+        /// Swagger text of CategoryController.
+        /// </summary>
+        public static class Category
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Charitable organisation donation categories of the Admin's organisation: list with the global category, add, rename, delete and the picker.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get categories";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the organisation's charitable donation categories and the global one, deleted ones only when asked for.";
+
+            /// <summary>Summary of GetById.</summary>
+            public const string GetByIdSummary = "Get category";
+
+            /// <summary>Description of GetById.</summary>
+            public const string GetByIdDescription = "Returns one not-deleted category of the organisation or the global one.";
+
+            /// <summary>Summary of Create.</summary>
+            public const string CreateSummary = "Add category";
+
+            /// <summary>Description of Create.</summary>
+            public const string CreateDescription = "Creates a category of the organisation; the name must not be used by another not-deleted category of the organisation or the global one.";
+
+            /// <summary>Summary of Update.</summary>
+            public const string UpdateSummary = "Update category";
+
+            /// <summary>Description of Update.</summary>
+            public const string UpdateDescription = "Renames a category of the organisation; the global category and other organisations' categories cannot be changed.";
+
+            /// <summary>Summary of Delete.</summary>
+            public const string DeleteSummary = "Delete category";
+
+            /// <summary>Description of Delete.</summary>
+            public const string DeleteDescription = "Marks a category of the organisation deleted; donations keep it.";
+
+            /// <summary>Summary of GetPicker.</summary>
+            public const string GetPickerSummary = "Get category picker";
+
+            /// <summary>Description of GetPicker.</summary>
+            public const string GetPickerDescription = "Returns the organisation's and the global categories that are not deleted, by name.";
+        }
+
+        /// <summary>
+        /// Swagger text of InHandController.
+        /// </summary>
+        public static class InHand
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "In-hand cash, gifts and cheques of the Admin's organisation: the form lists, the group members, the offered items of an event and the save.";
+
+            /// <summary>Summary of GetFormData.</summary>
+            public const string GetFormDataSummary = "Get in-hand form lists";
+
+            /// <summary>Description of GetFormData.</summary>
+            public const string GetFormDataDescription = "Returns the donors, the groups with joined members, the fund-raising events and the categories of the organisation.";
+
+            /// <summary>Summary of GetGroupMembers.</summary>
+            public const string GetGroupMembersSummary = "Get group members";
+
+            /// <summary>Description of GetGroupMembers.</summary>
+            public const string GetGroupMembersDescription = "Returns the joined members of a group of the organisation.";
+
+            /// <summary>Summary of GetEventItems.</summary>
+            public const string GetEventItemsSummary = "Get event items";
+
+            /// <summary>Description of GetEventItems.</summary>
+            public const string GetEventItemsDescription = "Returns the offered (active, not deleted) items of a fund-raising event of the organisation; an empty list means a free-text gift.";
+
+            /// <summary>Summary of Create.</summary>
+            public const string CreateSummary = "Save in-hand donation";
+
+            /// <summary>Description of Create.</summary>
+            public const string CreateDescription = "Records a cash, gift or cheque donation received by hand, for an existing donor, a group member or a new donor, in one transaction.";
+        }
+
+        /// <summary>
+        /// Swagger text of DonationController.
+        /// </summary>
+        public static class Donation
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Donation Details of the Admin's organisation: online, in-hand and cheque lists, cheque approve and reject, the single donor view and the group donations.";
+
+            /// <summary>Summary of GetOnline.</summary>
+            public const string GetOnlineSummary = "Get online donations";
+
+            /// <summary>Description of GetOnline.</summary>
+            public const string GetOnlineDescription = "Returns one page of the paid online donations summed per donor (or group and member) and event, with the total.";
+
+            /// <summary>Summary of GetOnlineHistory.</summary>
+            public const string GetOnlineHistorySummary = "Get online donation history";
+
+            /// <summary>Description of GetOnlineHistory.</summary>
+            public const string GetOnlineHistoryDescription = "Returns the paid online donations of one row of the online list and their grand total.";
+
+            /// <summary>Summary of GetInHand.</summary>
+            public const string GetInHandSummary = "Get in-hand donations";
+
+            /// <summary>Description of GetInHand.</summary>
+            public const string GetInHandDescription = "Returns one page of the in-hand cash donations, gift lines and approved cheques, with the total.";
+
+            /// <summary>Summary of GetCheques.</summary>
+            public const string GetChequesSummary = "Get cheques";
+
+            /// <summary>Description of GetCheques.</summary>
+            public const string GetChequesDescription = "Returns one page of the cheques of any status, with the total.";
+
+            /// <summary>Summary of SetChequeStatus.</summary>
+            public const string SetChequeStatusSummary = "Approve or reject cheque";
+
+            /// <summary>Description of SetChequeStatus.</summary>
+            public const string SetChequeStatusDescription = "Approves or rejects a Submitted cheque of the organisation; a reject needs a reason.";
+
+            /// <summary>Summary of GetDonorDonations.</summary>
+            public const string GetDonorDonationsSummary = "Get donor donations";
+
+            /// <summary>Description of GetDonorDonations.</summary>
+            public const string GetDonorDonationsDescription = "Returns the profile and one page of the donations of a member of the organisation.";
+
+            /// <summary>Summary of GetGroupDonations.</summary>
+            public const string GetGroupDonationsSummary = "Get group donations";
+
+            /// <summary>Description of GetGroupDonations.</summary>
+            public const string GetGroupDonationsDescription = "Returns one page of the donations made for a group of the organisation.";
+        }
+
+        /// <summary>
+        /// Swagger text of CommitmentController.
+        /// </summary>
+        public static class Commitment
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The signed-in donor's pledges: My Commitments (open item pledges and unpaid money pledges), the events he can pledge to, the pledge form, the save and the delete.";
+
+            /// <summary>Summary of GetMine.</summary>
+            public const string GetMineSummary = "Get my commitments";
+
+            /// <summary>Description of GetMine.</summary>
+            public const string GetMineDescription = "Returns one page of the caller's open item pledges and unpaid money pledges, newest first.";
+
+            /// <summary>Summary of GetEventPicker.</summary>
+            public const string GetEventPickerSummary = "Get events to pledge to";
+
+            /// <summary>Description of GetEventPicker.</summary>
+            public const string GetEventPickerDescription = "Returns the fund-raising, not-deleted events of the caller's organisations.";
+
+            /// <summary>Summary of GetPledgeForm.</summary>
+            public const string GetPledgeFormSummary = "Get pledge form";
+
+            /// <summary>Description of GetPledgeForm.</summary>
+            public const string GetPledgeFormDescription = "Returns the event, its offered items with the raised quantities and the caller's open pledges, and the caller's joined groups.";
+
+            /// <summary>Summary of SavePledges.</summary>
+            public const string SavePledgesSummary = "Save pledges";
+
+            /// <summary>Description of SavePledges.</summary>
+            public const string SavePledgesDescription = "Adds, updates in place or (quantity 0) removes the caller's open pledges of one event, individually or for a joined group, in one transaction.";
+
+            /// <summary>Summary of DeleteMine.</summary>
+            public const string DeleteMineSummary = "Delete my pledge";
+
+            /// <summary>Description of DeleteMine.</summary>
+            public const string DeleteMineDescription = "Removes the caller's open item pledge, or marks the caller's unpaid money pledge deleted.";
+        }
+
+        /// <summary>
+        /// Swagger text of PledgeController.
+        /// </summary>
+        public static class Pledge
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Pledges of the Admin's organisation: the pledges list, the pledge status per item, the Confirm Donation page and the confirmation.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get pledges";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the open item pledges and unpaid money pledges of the organisation's events.";
+
+            /// <summary>Summary of GetStatus.</summary>
+            public const string GetStatusSummary = "Get pledge status";
+
+            /// <summary>Description of GetStatus.</summary>
+            public const string GetStatusDescription = "Returns one page of the required, committed, received and yet-to-receive quantities per item.";
+
+            /// <summary>Summary of GetConfirmation.</summary>
+            public const string GetConfirmationSummary = "Get confirmation page";
+
+            /// <summary>Description of GetConfirmation.</summary>
+            public const string GetConfirmationDescription = "Returns the donor, the event, the donor's open pledges of the event and the Admins who can receive.";
+
+            /// <summary>Summary of Confirm.</summary>
+            public const string ConfirmSummary = "Confirm received pledges";
+
+            /// <summary>Description of Confirm.</summary>
+            public const string ConfirmDescription = "Records the received quantities as in-kind gifts in one transaction; a smaller quantity leaves the rest of the pledge open.";
+        }
     }
 }

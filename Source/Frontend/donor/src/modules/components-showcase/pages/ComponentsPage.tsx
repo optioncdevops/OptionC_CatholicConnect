@@ -8,7 +8,7 @@ import {
   type DateRange,
 } from '@app/components/form'
 import { Divider, Fact, Grid, PageHeader, Row, Stack, Text } from '@app/components/layout'
-import { Alert, Avatar, Badge, type BadgeTone, Button, PrimaryCard, SecondaryCard, TertiaryCard, ConfirmDialog, EmptyState, Icon, IconButton, LabelSheet, MenuDropdown, Modal, PrintableDocument, PrintableTable, ProgressBar, RichTextView, Skeleton, Spinner, Stepper, Tabs, Tooltip, type TabItem } from '@app/components/ui'
+import { Alert, Avatar, Badge, type BadgeTone, Button, PrimaryCard, SecondaryCard, TertiaryCard, ConfirmDialog, EmptyState, Icon, IconButton, LabelSheet, LinkButton, MenuDropdown, Modal, PrintableDocument, PrintableTable, ProgressBar, RichTextView, Skeleton, Spinner, Stepper, Tabs, Tooltip, type TabItem } from '@app/components/ui'
 import { useDisclosure } from '@app/hooks/useDisclosure'
 import { DEMO_ROWS, LANGUAGES, type DemoRow, type DemoStatus } from '@mocks/showcase'
 import { API_MESSAGES } from '@mocks/messages'
@@ -44,6 +44,7 @@ function BasicsTab() {
             <Button variant="ghost">Ghost</Button>
             <Button variant="danger">Danger</Button>
             <Button variant="success">Success</Button>
+            <LinkButton onClick={() => { notify.info('Link Button', 'Opened.') }}>Link Button</LinkButton>
           </Row>
           <Row wrap>
             <Button size="sm">Small</Button>
@@ -166,6 +167,7 @@ function FormsTab() {
           <Select label="Language (Searchable)" options={options(LANGUAGES)} value={language} onChange={setLanguage} />
           <MultiSelect label="Languages (Multiple)" options={options(LANGUAGES)} value={languages} onChange={setLanguages} />
           <NativeSelect label="Native Select" placeholder="Choose..." options={[{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }]} />
+          <NativeSelect label="Grouped Native Select" placeholder="Choose..." options={[{ value: 'f', label: 'Family A', group: 'Family Groups' }, { value: 'g', label: 'Friends B', group: 'Friends Groups' }]} />
           <CheckboxGroup legend="Services" options={options(['Daily Mass', 'Confession', 'Baptism'])} value={services} onChange={setServices} />
           <RadioGroup name="contact" legend="Preferred Contact" options={[{ value: 'email', label: 'Email' }, { value: 'phone', label: 'Phone' }]} value={contact} onChange={setContact} />
           <Stack gap={4}>
