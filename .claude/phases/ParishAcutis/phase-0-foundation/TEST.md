@@ -7,7 +7,7 @@ Items 0.1 to 0.10 of `Doc/Migration/ParishAcutis/MAPPING.md`. Run on 2026-11-09 
 | Item | Value |
 |---|---|
 | Database scripts | 019, 020, 021, go-live 002 |
-| Commands | `dotnet build CatholicConnect.slnx --no-incremental`, `dotnet test CatholicConnect.slnx --no-build`, `npm run check` (in `Source/Frontend/parish-acutis`), `.claude/phases/ParishAcutis/phase-0-foundation/e2e-phase0.ps1` |
+| Commands | `dotnet build CatholicConnect.slnx --no-incremental`, `dotnet test CatholicConnect.slnx --no-build`, `npm run check` (in `Source/Frontend/parish-acutis`), `Source/Tests/E2E/ParishAcutis/phase-0-foundation/e2e-phase0.ps1` |
 | Secrets | none in this file; the script reads the administrator e-mail and password and the database login from environment variables |
 
 ## 2. Automated tests

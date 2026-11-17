@@ -1,17 +1,22 @@
 # Catholic Connect
 
-A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and six services - ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor - using Dapper, stored procedures and SQL Server; Diocese is being built, the other five services are still empty skeletons) and a React frontend, one app per API (`Source/Frontend/{kebab}`: Vite, TypeScript, Tailwind 4, TanStack Query and Table). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
+A .NET 10 microservice backend (`Source/Backend`: a YARP gateway and six services - ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor - using Dapper, stored procedures and SQL Server; what each service has built so far is in `.claude/phases/{S}/PHASES.md`) and a React frontend, one app per API (`Source/Frontend/{kebab}`: Vite, TypeScript, Tailwind 4, TanStack Query and Table). SQL lives in `Source/Database`, documents in `Doc`, everything for Claude Code in `.claude`. This is the only `CLAUDE.md`; there is none in a sub-folder.
 
 ## Layout
 
 ```
 Doc/                 documents of the frontend and the backend (Doc/README.md is the index)
-.claude/skills/      backend-api-standards, microservice-scaffold, frontend-standards, legacy-migration
-.claude/phases/      migration control files per service ({S}/PHASES.md, phase-N/{PHASE,LOG,SUMMARY,TEST}.md)
-.claude/architecture/  knowledge base: the overall notes in `Platform/{backend,database,frontend}`, plus one folder per service ({S}/{backend,database,frontend}/SKILL.md)
+.claude/skills/      backend-api-standards, frontend-standards, database-change, security-review, microservice-scaffold, legacy-migration (each: SKILL.md + references/ read only when needed)
+.claude/rules/       short path-scoped rules (backend, database, frontend, security), loaded when a matching file is opened
+.claude/agents/      standards-reviewer, security-reviewer, doc-sync: run them on a diff, they read the heavy standards in their own context
+.claude/commands/    /new-endpoint, /new-db-change, /phase-close, /pre-release-check
+.claude/phases/      migration control files per service, markdown only ({S}/PHASES.md, phase-N/{PHASE,LOG,SUMMARY,TEST}.md)
+.claude/architecture/  knowledge base: the overall notes in `Platform/{backend,database,frontend}`, plus one folder per service ({S}/{backend,database,frontend}.md)
 Source/Frontend/     one React app per API ({parish-acutis,event-acutis,diocese,parish,event,donor}/), each with src/app shared and src/modules features
 Source/Backend/      CatholicConnect.slnx   src/{Gateway,Services/{S},Shared/{Core,Persistence,Unified,Common/{DPCommon,EDCommon}}}, tests
 Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (numbered {NNN}_{Schema}_{Topic}.sql, T-SQL, optionccom_parish)   Optionccom_ed/ (Donor only, own numbering, optionccom_ed)
+Source/Tests/        E2E/{S}/{phase}/*.ps1, Database/{S}/{phase}/*.sql, Performance/ (test assets that are not xUnit; the xUnit tests are in Source/Backend/tests)
+scripts/             setup-graphify.ps1 (installs Graphify and builds the local code graph graphify-out/, ignored by Git; what it indexes: .graphifyignore)
 ```
 
 ## Mandatory standards (read before writing code)
@@ -22,9 +27,10 @@ Source/Database/     1.GoLiveScript/ (one-time, destructive)   2.Script/ (number
 | **Create, rename or delete a backend service** | `.claude/skills/microservice-scaffold/SKILL.md` |
 | Add or change **anything in the frontend** | `.claude/skills/frontend-standards/SKILL.md` |
 | **Migrate a page, API or module of the legacy CHMS system** (`D:\Project\OptionC_CHMS`), plan or run a migration phase, write a phase log, summary or test file | `.claude/skills/legacy-migration/SKILL.md`, then `.claude/phases/{S}/PHASES.md` and `Doc/Migration/{Module}/` |
-| Add or change a **table, column, index, stored procedure, function or seed row** | `Source/Database/README.md` and `.claude/architecture/Platform/database/SKILL.md` and the service's `.claude/architecture/{S}/database/SKILL.md` |
-| Work on **anything in a layer** (structure, settings, auth, data layer, open items) | `.claude/architecture/Platform/{backend,database,frontend}/SKILL.md` (overall: gateway, shared projects, database rules, the React app) |
-| Work on **one service** (ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor): its endpoints, tables, procedures, settings, frontend pages | `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md` first, then the `Platform` note it feeds |
+| Add or change a **table, column, index, stored procedure, function or seed row** | `.claude/skills/database-change/SKILL.md` (it names `Source/Database/README.md`, `.claude/architecture/Platform/database.md` and the service's `.claude/architecture/{S}/database.md`) |
+| Touch **sign-in, tokens, access checks, files, secrets, input handling or rich text**, or review a diff for security | `.claude/skills/security-review/SKILL.md` |
+| Work on **anything in a layer** (structure, settings, auth, data layer, open items) | `.claude/architecture/Platform/{backend,database,frontend}.md` (overall: gateway, shared projects, database rules, the React app) |
+| Work on **one service** (ParishAcutis, EventAcutis, Diocese, Parish, Event, Donor): its endpoints, tables, procedures, settings, frontend pages | `.claude/architecture/{S}/{backend,database,frontend}.md` first, then the `Platform` note it feeds. Their catalogues are companion files in the same folder, opened only when the task needs them: `endpoints.md`, `tests.md`, `features.md` (backend), `objects.md` (database), `pages.md` (frontend); Platform: `service-index.md`, `schema-index.md`, `api-usage.md` |
 | Look for a **document** (stack, commands, ports) | `Doc/README.md` |
 
 Read the skill before writing the first line and use it as the checklist; re-check it before declaring the work done. If a rule conflicts with an established pattern in the repo, mirror the existing code and tell the user about the conflict instead of silently picking one. Where a standard lists this repo's own decision (backend-api-standards section 19), that decision wins.
@@ -47,13 +53,23 @@ npm run lint:fix             # eslint --fix
 
 `Source/Frontend/catholicconnect` and `SourceChurch/` are not part of the six-app layout above; leave them alone unless asked. Exception inside the layout: `Source/Frontend/event-acutis` is the public participant portal of the **Event** API (it calls `/event`, has its own copy of the shared code and is outside the byte-identical set of rule F-15; the `EventAcutis` backend service is still an empty skeleton).
 
+## Finding code (Graphify graph)
+
+If `graphify-out/graph.json` exists, use it before grepping `Source/` (check or build it with `scripts/setup-graphify.ps1 -Status`; every call takes about 6 s):
+
+- Who uses a class: `graphify affected "usercontextdata" --depth 1 | head -40` (lowercase class name). A method: `graphify affected "ConversionHelper.ToSafeRichText()"`.
+- Where a feature lives: `graphify query "<identifier words>" --budget 1500`. One symbol and its links: `graphify explain "<path>::<Symbol>"`.
+- Exit code 3 means the name is ambiguous: retry with the lowercase name or the `path::Symbol` form.
+
+The graph holds no tests, documents, configuration or `Program.cs` wiring, shows a SQL object once per script that defines it, and can be behind the code. It is a map, not the truth: open the real file before editing, trust the source when they disagree, grep when the graph is missing. Skip it for a change in one known file. Rules and decisions are in `.claude/architecture`, not in the graph. Details: `Doc/Tooling/Graphify.md`.
+
 ## Working agreements (all code)
 
 - **Zero warnings, zero errors, no suppression, always (MUST).** Every change leaves the backend build (tests included) with no warning and no error, and the editor Problems panel empty for the files touched. Fix the cause: never add `#pragma warning disable`, `[SuppressMessage]`, `<NoWarn>`, or lower a rule severity, to get green. A warning or error you find in a file you did not touch is fixed or reported, not carried forward. Rule: `backend-api-standards` 0.16.
 - **Never commit build output or IDE state:** `dist/`, `bin/`, `obj/`, `node_modules/`, `.vs/`, `.idea/`, `serilogs/`, `*.user`. The root `.gitignore` covers them in every folder. If `git status` lists one of them, extend an ignore file; never `git add` it.
 - Do not commit, push or run destructive git commands unless asked. Do not put secrets in code, docs, settings or `.env*`: connection strings, SMTP and JWT values for real environments come from user secrets or environment variables. The committed Development JWT key is a generated development default; do not add more secrets.
 - Prefer changing existing patterns minimally; match surrounding style, comment density and naming. If a document and the code disagree, the code wins: fix the document and say so.
-- **Update the architecture notes in both places, in the same change** (`.claude/architecture/README.md`, "Updating together"). A change to a service (a new endpoint, table, stored procedure, script, setting, port, route, environment value, dependency, test, frontend page, or an open item that is settled or new) goes in that service's own notes, `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md`, **and** in the matching `.claude/architecture/Platform/{backend,database,frontend}/SKILL.md` (its service index, ports, shared rule). A change to shared code (gateway, `CatholicConnect.Core`/`Unified`/`Persistence`, shared components, script rules) goes in the `Platform` note **and** in every service note that restates it. Update the matching document in `Doc/` as well. Search `.claude/architecture` for the thing you changed and fix every hit. Nothing enforces this automatically, so check it before you finish.
+- **Update the architecture notes in both places, in the same change** (`.claude/architecture/README.md`, "Updating together"). A change to a service (a new endpoint, table, stored procedure, script, setting, port, route, environment value, dependency, test, frontend page, or an open item that is settled or new) goes in that service's own notes, `.claude/architecture/{S}/{backend,database,frontend}.md`, **and** in the matching `.claude/architecture/Platform/{backend,database,frontend}.md` (its service index, ports, shared rule). A change to shared code (gateway, `CatholicConnect.Core`/`Unified`/`Persistence`, shared components, script rules) goes in the `Platform` note **and** in every service note that restates it. Update the matching document in `Doc/` as well. Search `.claude/architecture` for the thing you changed and fix every hit. Nothing enforces this automatically, so check it before you finish.
 - A document that explains a part of the system lives in `Doc/Frontend/` or `Doc/Backend/`, not beside the code.
 - Visual Studio or another IDE may be open on the folder and can lock directories while files are renamed: create files under their final names rather than renaming folders.
 
@@ -77,7 +93,7 @@ npm run lint:fix             # eslint --fix
 
 ## Frontend agreements
 
-- Work in the app of the API you change, `Source/Frontend/{kebab}` (`parish-acutis`, `event-acutis`, `diocese`, `parish`, `event`, `donor`; dev ports 5181 to 5186). **Shared code (`src/app`, design system, tooling) is duplicated in every app, so a change to it is made in all six apps in the same change and the shared files stay byte-identical (rule F-15; `parish` is the reference app).** Rules in `.claude/skills/frontend-standards/SKILL.md`, build notes in `.claude/architecture/Platform/frontend/SKILL.md`.
+- Work in the app of the API you change, `Source/Frontend/{kebab}` (`parish-acutis`, `event-acutis`, `diocese`, `parish`, `event`, `donor`; dev ports 5181 to 5186). **Shared code (`src/app`, design system, tooling) is duplicated in every app, so a change to it is made in all six apps in the same change and the shared files stay byte-identical (rule F-15; `parish` is the reference app).** Rules in `.claude/skills/frontend-standards/SKILL.md`, build notes in `.claude/architecture/Platform/frontend.md`.
 - `npm run check` (from the app folder) must pass with zero warnings: typecheck, ESLint, build (the frontend carries no tests, mocks or demo page). No lint or TypeScript suppression. Run it in every app you touched.
 - Pages in `src/modules` compose shared components only (no `className`, `style` or raw HTML); shared UI lives in `src/app/components`.
 - Server calls go page -> hook -> service -> `httpClient`; never inline URLs or secrets. Business rules stay on the server.

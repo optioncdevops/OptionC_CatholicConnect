@@ -7,6 +7,11 @@ All documents of the frontend and the backend are kept in this folder. Claude Co
 | `Frontend/README.md` | The frontend apps (one per API): folders, ports, commands |
 | `Frontend/ARCHITECTURE.md` | Where the frontend architecture is documented and which gateway URL the apps call |
 | `Backend/README.md` | Layout, ports, build and run, settings, shared helpers, mail and files, database access, logging, tests |
+| `Decisions/README.md` | Where the owner decisions are recorded (ADR template; the folder holds no decision yet) |
+| `Operations/README.md` | Runbooks: deployment, rollback, backup and restore (none written yet) |
+| `generated/README.md` | Documents produced by a script and never edited by hand (none generated yet) |
+| `../Source/Tests/README.md` | Test assets that are not xUnit: end-to-end scripts, database checks, performance plans |
+| `Tooling/Graphify.md` | The local code graph (Graphify): what it indexes, how to build and query it, measured numbers, limits, how to update the pinned version |
 | `Migration/DiocesePortal/README.md` | The migration of the legacy Diocese Portal: sources, decisions, legacy facts, process, phases, risks |
 | `Migration/DiocesePortal/MAPPING.md` | The migration checklist: every old page, API and database object mapped to the new page, API and object, with status |
 | `Migration/DiocesePortal/Inventory/` | The legacy analysis page by page (fields, rules, procedures, permissions, defects) |

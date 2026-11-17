@@ -21,6 +21,8 @@ Control files of the migration of the legacy OptionC CHMS apps (`D:\Project\CHMS
     TEST.md                       test plan and results (the proof)
 ```
 
+The files in a phase folder are markdown only. The scripts a `TEST.md` describes (end-to-end `*.ps1`, `db-test-*.sql`, `db-plan-*.sql`) live in `Source/Tests/E2E/{S}/phase-{N}-{slug}/` and `Source/Tests/Database/{S}/phase-{N}-{slug}/` (moved there on 2026-11-17; see `Source/Tests/README.md`).
+
 ## How to use
 
 1. Open `{S}/PHASES.md`: it shows which phase is current and what is next.

@@ -36,7 +36,7 @@
 
 ## Browser (`donor` app, headless Chrome driven by a scratch Playwright script; owner delegated the click-through 2026-11-16: "do what ever needed")
 
-Signed in with the development accounts (`.claude/phases/Donor/dev-accounts.ps1`). Each screen checked for: no failed API call (photo / logo 404 excepted), no console error, no error alert, not the Coming Soon / Not Found page; empty Save of the add forms must show the validator texts and save nothing.
+Signed in with the development accounts (`Source/Tests/E2E/Donor/dev-accounts.ps1`). Each screen checked for: no failed API call (photo / logo 404 excepted), no console error, no error alert, not the Coming Soon / Not Found page; empty Save of the add forms must show the validator texts and save nothing.
 
 | Id | Role | Case | Status |
 |---|---|---|---|

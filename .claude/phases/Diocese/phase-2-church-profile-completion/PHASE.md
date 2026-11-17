@@ -34,7 +34,7 @@ Found on 2026-11-13: the Diocese app was built on 2026-11-09, before the fronten
 | `PENDING_PATHS` placeholder list | no change; shrinks phase by phase | keep |
 | Backend | `backend-api-standards` 0.1 to 0.28 | audit, not rewrite: 0 `inheritdoc`, 0 `#pragma` / `SuppressMessage` / `NoWarn` were found by search on 2026-11-13; still to check: ActionIds all `(int)DefaultNumber.X` and in order with no gap, `Params.Common`, DTO / Result inheritance (0.26), Title Case messages, XML comment on every member, `QueryText.cs` empty on purpose |
 | Documents | code wins | `MAPPING.md` rows 0.1 and 2.1 name `usp_Authentication_Manage` and `usp_Diocese_Manage`; the code has `usp_Authentication_GetUser` / `ChangePassword` and `usp_Diocese_GetProfile` / `GetOptions` / `UpdateProfile`. Correct the document (done for the two rows when this plan was written) or, if the standard requires `_Manage`, record the deviation |
-| Notes | stale counts | `Diocese/backend/SKILL.md` says 125 + 132 tests; the run of 2026-11-13 gives 133 + 147 (see `PHASES.md`) |
+| Notes | stale counts | `Diocese/backend.md` says 125 + 132 tests; the run of 2026-11-13 gives 133 + 147 (see `PHASES.md`) |
 
 Any change to shared code (`src/app`) goes into all six apps, byte-identical (F-15).
 

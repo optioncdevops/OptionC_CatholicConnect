@@ -1,6 +1,6 @@
 ---
 name: microservice-scaffold
-description: Creates the skeleton of a new Catholic Connect microservice (API + Application + Infrastructure projects, the two test projects, folder layout, launch port, appsettings, solution entries and gateway route) for the YARP-gateway + Controller -> Service -> Repository -> Dapper (SQL Server, stored procedures) architecture with FluentValidation. Use this skill whenever the user asks to add, create, set up or scaffold a new backend service / microservice / API project, gives a service name with a port number, or asks to delete or rename an existing service. It writes structure only, no business code; each service gets a feature skeleton named after the service, plus the QueryText.cs, StoredProcedure.cs and Params.cs data-layer files.
+description: Creates, renames or deletes a Catholic Connect backend service skeleton (API, Application, Infrastructure, two test projects, launch port, appsettings, solution entries, gateway route, notes folder, frontend app). Structure only, no business code. Use when asked to add, scaffold, rename or remove a service.
 ---
 
 # Microservice Scaffold (Catholic Connect)
@@ -182,101 +182,7 @@ Application (`<RootNamespace>CatholicConnect.{S}.Application</RootNamespace>`; `
 
 ## 3. FILE TEMPLATES
 
-Copy the real files of `CatholicConnect.Parish.*` (skeleton) and swap the names; the templates below are the content that matters.
-
-Style comes from `Source/Backend/.editorconfig`, which the build enforces (`Directory.Build.props` turns the analyzers on and `error` rules fail `dotnet build`). The skeleton builds with 0 errors and 0 warnings; keep it so (`TreatWarningsAsErrors` is on, and a project file carries no `<NoWarn>`: backend-api-standards rule 0.16). Rules that bite most often: block-scoped namespaces; block-bodied methods and constructors (expression-bodied only for properties and accessors); explicit types for built-ins (`string x`, not `var x`); `ArgumentNullException.ThrowIfNull(param)` on every parameter of a public method (CA1062, including controller actions taking a DTO); primary constructors when a constructor only assigns fields (IDE0290); `class Foo: IFoo` with no space before the colon; an XML doc `<param>` for **all** parameters or none (CS1573). Do not call `ILogger.LogX` directly (CA1848); use `[LoggerMessage]` partial methods.
-
-### 3.1 API host
-
-`Program.cs` (top-level statements, no file-level `using`; usings live in `GlobalUsings.cs`):
-```csharp
-var builder = AppEnvironment.CreateBuilder(args);
-
-// Serilog: console + daily file (serilogs/), plus the audit database tables when AuditLogDB is reachable
-builder.Host.AddSerilogConfiguration(builder.Environment.ContentRootPath, builder.Configuration.GetConnectionString(DBConnectionName.AuditLogDB), LogName.{S});
-
-builder.Services.AddCommonServicesSetup();
-builder.Services.AddFluentValidationSetup();
-builder.Services.AddDIServicesSetup(builder.Configuration);
-builder.Services.AddSwaggerGenSetup(SwaggerModuleDoc.{S}, typeof(Program).Assembly);
-builder.Services.AddAuthenticationSetup(builder.Configuration);
-builder.Services.AddCorsSetup(builder.Configuration);
-
-var app = builder.Build();
-
-var swaggerGenOptions = app.Services.GetRequiredService<IOptions<SwaggerGenOptions>>().Value;
-app.UseCustomMiddlewareSetup();
-app.UseCommonAppSetup(SwaggerModuleDoc.{S}, swaggerGenOptions);
-app.MapControllers();
-app.MapApiHomeSetup(SwaggerModuleDoc.{S}, swaggerGenOptions);
-
-app.Run();
-```
-Add `public const string {S} = "{S}";` to **both** `SwaggerModuleDoc` and `LogName` in `CatholicConnect.Unified/Constant.cs`.
-
-`MapApiHomeSetup` (CatholicConnect.Core, `CommonAppExtension`) maps the start page `GET /` (the shared `ApiStartPage` of `CatholicConnect.Core`: the two cards for `/swagger` and `/scalar`) and the Scalar API reference at `/scalar`, one Scalar document per Swagger document of the service. Starting a service opens that page and the developer chooses: Visual Studio opens `/swagger` by itself when a profile has no `launchUrl` key and the project references Swashbuckle (its web project system detects `EmitsSwagger`), so every profile carries the key with an empty value, `"launchUrl": ""` (never `swagger`, and never leave the key out).
-
-**Logging (Serilog)** is set up by `AddSerilogConfiguration` in `CatholicConnect.Core` (`Extension/SerilogExtension.cs`), the same way for the gateway (no audit database) and every service: console, a daily rolling file `serilogs/{LogName}_.log` (30 files kept; the folder is git-ignored) and, only when the `AuditLogDB` SQL Server database (`Serilog.Sinks.MSSqlServer`) is reachable at startup (3 s probe, otherwise a console warning and file-only logging), four auto-created tables: `{LogName}_audit_log` (events that carry a `ChangeData` property, written with `BaseController.AuditSeriLog(userId, controller, action, changeData)`; columns `user_id`, `controller_name`, `action_name`, `change_data`), `{LogName}_error_logs`, `{LogName}_warning_logs` and `{LogName}_debug_logs`. `LoggingContextMiddleware` (registered after authentication in `UseCommonAppSetup`) adds `UserId` (the `UserId` claim) and `ActionName` (the request path) to every event. The database user needs the right to create tables in `AuditLogDB`. Use `[LoggerMessage]` partial methods or `Log.*` with the `{S}LogMessages` templates; never string-interpolate into a log message. Controllers carry `[ApiExplorerSettings(GroupName = SwaggerModuleDoc.{S})]` and derive from `BaseController` (route `api/v1/[controller]/[action]`).
-
-`ServiceExtension.cs` (namespace `CatholicConnect.{S}.API`; every later feature registers its pair under the matching comment group):
-```csharp
-public static IServiceCollection AddDIServicesSetup(this IServiceCollection services, IConfiguration configuration)
-{
-    ArgumentNullException.ThrowIfNull(services);
-    ArgumentNullException.ThrowIfNull(configuration);
-
-    // SQL Server through Dapper: QueryText.cs, StoredProcedure.cs and Params.cs of the Infrastructure project
-    services.AddScoped<IDapperHandler, DapperHandler>();
-
-    // Infrastructure
-    services.AddScoped<I{S}Repository, {S}Repository>();
-
-    // Application
-    services.AddScoped<I{S}Service, {S}Service>();
-
-    // FluentValidation - validators run before controller actions
-    services.AddValidatorsFromAssembly(typeof(ServiceExtension).Assembly);
-
-    return services;
-}
-```
-
-`GlobalUsings.cs`: only namespaces that are used and that already contain a type (a `global using` of an empty namespace fails with CS0246, an unused one with IDE0005). Format per `.editorconfig`: `System*` first, a blank line between root namespaces, `global using static` last. API skeleton: `FluentValidation`, `CatholicConnect.{S}.API`, `CatholicConnect.{S}.API.Constants`, `Microsoft.AspNetCore.Mvc`, `Microsoft.EntityFrameworkCore`, `Microsoft.Extensions.Options`, `CatholicConnect.{S}.Application.Contracts.{S}`, `CatholicConnect.{S}.Application.Services.{S}`, `CatholicConnect.{S}.Infrastructure.Interfaces.{S}`, `...Infrastructure.Models.Input.{S}`, `...Infrastructure.Repositories.{S}`, `CatholicConnect.Core`, `CatholicConnect.Persistence.Entities.Data`, `CatholicConnect.Unified`, `Swashbuckle.AspNetCore.Annotations`, `Swashbuckle.AspNetCore.SwaggerGen`, `static CatholicConnect.Unified.Constant`. Application: `CatholicConnect.{S}.Application.Contracts.{S}`; Infrastructure: `CatholicConnect.{S}.Infrastructure.Interfaces.{S}`. A new feature adds its own namespaces (for example `Models.Input.{Feature}`) together with its first file.
-
-`Properties/launchSettings.json`: an `iisSettings` block (`iisExpress.applicationUrl` `http://localhost:{Port}`, `sslPort` 0, anonymous authentication) and three profiles: `http` (`http://localhost:{Port}`), `https` (`https://localhost:{Port}`) and `IIS Express` (`commandName` `IISExpress`); `"launchUrl": ""` in every profile (the key present with an empty value; never `swagger`, and never omitted: when the key is missing, Visual Studio sees the Swashbuckle reference and opens `/swagger` by itself, skipping the choice): the browser opens the start page at `/`, where the developer picks Swagger UI or Scalar; `ASPNETCORE_ENVIRONMENT` `Development`. The gateway has the same file on port 5080 and opens its own start page.
-
-`Properties/PublishProfiles/FolderProfile.pubxml`: Release, `DeleteExistingFiles` true, `PublishUrl` `C:\wwwroot\CatholicConnect.{S}.API`, `net10.0`, a `ProjectGuid` that is unique per project (never copied from another project). The file is committed (see section 1). Never point `PublishUrl` at a folder that holds anything else.
-
-Settings. `appsettings.json` holds only what is the same everywhere and is never published:
-```json
-{ "Environment": "Development", "Logging": { "LogLevel": { "Default": "Information", "Microsoft.AspNetCore": "Warning" } }, "AllowedHosts": "*" }
-```
-Each `appsettings.{Development,Pilot,Staging,Live}.json` carries the same two sections:
-```json
-{
-  "ConnectionStrings": {
-    "ConnString": "<SQL Server connection string of the app database>",
-    "AuditLogDB": "<SQL Server connection string of the audit-log database>"
-  },
-  "JWTSetting": { "Issuer": "CatholicConnect", "Audience": "CatholicConnect.Clients", "SecurityKey": "<Development: the shared development key; Pilot, Staging, Live: <set-from-environment>>" }
-}
-```
-- **The JWT section is the same in every service**: whichever component will issue tokens and all the services that validate them use the same key, issuer and audience. Never invent a new key for one service: copy the `JWTSetting` section of an existing service of the same environment.
-- `SecurityKey` needs at least 32 characters; the host throws at startup when it is missing. The four environment files are filled so that Development starts and the others fail fast: the same placeholder connection strings (no password; use `dotnet user-secrets` locally), the shared issuer and audience, and the **shared development signing key in `appsettings.Development.json` only** (a committed default that protects nothing). Pilot, Staging and Live hold `<set-from-environment>` (shorter than 32 characters, so the host refuses to start) until `JWTSetting__SecurityKey`, `ConnectionStrings__ConnString` and `ConnectionStrings__AuditLogDB` are supplied from the environment or a secret store. Both connection strings are always present; their names are the constants `DBConnectionName.ConnString` and `DBConnectionName.AuditLogDB`.
-- There is no `Cors` section by default: with no `Cors:AllowOrigin` setting the policy allows any origin without credentials (the APIs use bearer tokens). To restrict it, add `"Cors": { "AllowOrigin": "https://app.example.org" }` (comma-separated) to the environment file; listed origins are then allowed with credentials.
-- Do not copy credentials into skills, docs or code, and warn that appsettings files are tracked in git. (The SMTP mailbox name in `SMTPMailConfig:MUserName` is still committed; the password is not.)
-
-### 3.2 Application and Infrastructure
-
-The skeleton holds the `{S}` feature files listed in section 1 (empty classes, no constructor parameters) and the message catalog in `Constants/`. A further feature `{F}` adds, in this order: the constants it needs (`StoredProcedure.cs`, `Params.cs`, `QueryText.cs`), DTO + Result (Infrastructure `Models`), repository interface + implementation (Infrastructure), service contract + implementation (Application), validator + controller (API), DI registrations (`ServiceExtension`), then tests. What each of those files must contain (layer duties, one-line signatures, `ResultArgs` handling, validators, audit columns, XML comments, templates) is the `backend-api-standards` skill (`.claude/skills/backend-api-standards/SKILL.md`). Skeleton classes have **no constructor parameters on purpose**: an injected parameter nothing reads raises a warning; add the primary constructor together with the first method that uses it (`ParishService(IParishRepository repository): IParishService`).
-
-Services return `ResultArgs` / `ResultArgs<T>`; controllers return `ApiResultArgs(result, APIHttpType.HttpPost)` from `BaseController`. Invalid requests are rejected by FluentValidation before the action runs and answer HTTP 400 with the field-level `errors` list. Data access goes through `IDapperHandler` with the constants of `StoredProcedure.cs`, `Params.cs` and `QueryText.cs`.
-
-### 3.3 Authentication
-
-The Diocese service issues the tokens of diocese users with its `JwtTokenGenerator` (Diocese API `Security/`), which writes the `Constant.SessionField` claims with the shared issuer, audience and key; every other service only validates them, and `UserContextData` is rebuilt from the claims in every service. Which service issues the tokens of the other portals is an open decision.
-
----
+**Full rule in `references/file-templates.md`. MUST be read when creating a service (step 5 of the checklist).**
 
 ## 4. SOLUTION, TESTS AND GATEWAY WIRING
 
@@ -313,8 +219,8 @@ Never add a `Docs` or `SwaggerDoc` key: there is none. A service that is down is
 4. Create the two test projects (section 4.1).
 5. Add everything to `CatholicConnect.slnx` and the route to the four gateway settings files (section 4).
 6. Update the table in section 0 of this skill, the port table in `Doc/Backend/README.md`, the root `README.md` and `backend-api-standards` section 19, and give the new frontend app its `API_PREFIX` key (camelCase of `{S}`, value `{kebab}`, step 6b).
-6a. Create the service's knowledge-base folder `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md` by copying an existing service folder and swapping the names, port, prefix and frontend state; add the service to the tree and the port tables in `.claude/architecture/README.md` and `.claude/architecture/Platform/backend/SKILL.md` section 1.2. Also add the service's row to the three Platform index tables (`Platform/backend` section 3.1, `Platform/database` section 2.0, `Platform/frontend` "API usage per service"), see "Updating together" in `.claude/architecture/README.md`.
-6b. Create the service's frontend app `Source/Frontend/{kebab}`: copy the tracked files of `Source/Frontend/donor` (a placeholder app, unlike `diocese`, which has real modules; never `node_modules` or `dist`) and adapt the copy to the new API as the existing API apps are (list in `.claude/architecture/Platform/frontend/SKILL.md`, "One app per API"): `apiRoutes.ts` with only its key, `nav.ts` (Dashboard, its module, Components), the route and title of `modules/placeholder`, `app.config.ts` `moduleTitle`, the dashboard text, `index.html` title, package name `catholic-connect-{kebab}-web` (also in `package-lock.json`), dev port = API port + 100 in `vite.config.ts`. `npm install` and `npm run check` must pass in it. Add its row to the app tables (`Source/Frontend/README.md`, `Doc/Frontend/README.md`, `Platform/frontend` "One app per API").
+6a. Create the service's knowledge-base folder `.claude/architecture/{S}/{backend,database,frontend}.md` by copying an existing service folder and swapping the names, port, prefix and frontend state; add the service to the tree and the port tables in `.claude/architecture/README.md` and `.claude/architecture/Platform/backend.md` section 1.2. Also add the service's row to the three Platform index tables (`Platform/backend` section 3.1, `Platform/database` section 2.0, `Platform/frontend` "API usage per service"), see "Updating together" in `.claude/architecture/README.md`.
+6b. Create the service's frontend app `Source/Frontend/{kebab}`: copy the tracked files of `Source/Frontend/donor` (a placeholder app, unlike `diocese`, which has real modules; never `node_modules` or `dist`) and adapt the copy to the new API as the existing API apps are (list in `.claude/architecture/Platform/frontend.md`, "One app per API"): `apiRoutes.ts` with only its key, `nav.ts` (Dashboard, its module, Components), the route and title of `modules/placeholder`, `app.config.ts` `moduleTitle`, the dashboard text, `index.html` title, package name `catholic-connect-{kebab}-web` (also in `package-lock.json`), dev port = API port + 100 in `vite.config.ts`. `npm install` and `npm run check` must pass in it. Add its row to the app tables (`Source/Frontend/README.md`, `Doc/Frontend/README.md`, `Platform/frontend` "One app per API").
 7. `dotnet build CatholicConnect.slnx` from `Source/Backend` must show `0 Error(s)` and `0 Warning(s)` (run once with `--no-incremental` after adding files: analyzer results are cached by incremental builds).
 8. Run check: start the host (`dotnet run --project src/Services/{S}/CatholicConnect.{S}.API --launch-profile http`) and the gateway (`dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http`). The host must log `Now listening on: http://localhost:{Port}`; `curl http://localhost:5080/{kebab}/swagger/docs.json` must return a JSON array that names the service's Swagger document; `http://localhost:5080/swagger` and `http://localhost:5080/scalar` must list the service. Stop both processes afterwards. (The launch profiles open a browser tab; use `--no-launch-profile` with `ASPNETCORE_ENVIRONMENT=Development` and `ASPNETCORE_URLS` to avoid it.)
 9. If a restore error says the assets file has no target for `net10.0`, the `obj` folders are stale: run `dotnet restore CatholicConnect.slnx --force`, and use Visual Studio 2026 (`net10.0` is not supported by Visual Studio 2022).
@@ -326,7 +232,7 @@ Deleting a service is the reverse: remove its three project folders and two test
 ## 6. CHECKLIST BEFORE SAYING DONE
 
 - [ ] Name and port resolved and confirmed free; table in section 0 updated
-- [ ] `.claude/architecture/{S}/{backend,database,frontend}/SKILL.md` created and the architecture README, port tables and frontend `API_PREFIX` updated, and the service has a row in the three Platform index tables
+- [ ] `.claude/architecture/{S}/{backend,database,frontend}.md` created and the architecture README, port tables and frontend `API_PREFIX` updated, and the service has a row in the three Platform index tables
 - [ ] The frontend app `Source/Frontend/{kebab}` exists (port = API port + 100), `npm run check` passes in it, and it is listed in the frontend app tables
 - [ ] The controller has `[SwaggerTag]` with a description constant, and `API.Tests/Controllers/{S}/{S}ControllerSwaggerDocsTests.cs` passes
 - [ ] 3 projects exist with exactly the reference graph in section 2 and a project name, folder and `RootNamespace` that are all `CatholicConnect.{S}.{Layer}` (no `Service`); 2 test projects reference the API / Application project

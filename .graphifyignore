@@ -1,0 +1,45 @@
+# What the Graphify code graph must NOT index. gitignore syntax, relative to the repository root.
+# Rules and background: Doc/Tooling/Graphify.md. Keep this file small and explain every group.
+
+# Planning outputs and documents. Claude reads these directly; indexing Markdown would call a model.
+# "Claude outputs/" is excluded on purpose: the architecture assessment describes the graph itself.
+Claude outputs/
+.claude/
+Doc/
+*.md
+
+# Pipeline, deployment and tooling
+.github/
+deployment/
+scripts/
+
+# Secrets and per-environment configuration (all tracked in Git; never put these in a shared graph)
+appsettings*.json
+**/launchSettings.json
+*.pubxml
+.env*
+
+# Backend tests: 15,714 of 48,519 nodes (Phase 2 measurement). They fill every query result before the real code appears
+# and push the file over GitHub's size limit. Tests mirror the source folders (backend-api-standards), so find them by path.
+Source/Backend/tests/
+
+# End-to-end scripts, database check scripts and performance plans (moved here from .claude/phases on 2026-11-17).
+# They redefine no code and their SQL would look like a second definition of an object.
+Source/Tests/
+
+# One-time, destructive database scripts
+Source/Database/1.GoLiveScript/
+
+# Shared frontend code is copied into every app (rule F-15): index it once, in the reference app "parish".
+# donor (13 files differ) and event-acutis (46 differ, outside F-15) keep their own copy in the graph.
+Source/Frontend/diocese/src/app/
+Source/Frontend/parish-acutis/src/app/
+Source/Frontend/event/src/app/
+
+# Build output and packages (also covered by .gitignore and Graphify's built-in skips; listed so the intent is explicit)
+bin/
+obj/
+node_modules/
+dist/
+.vs/
+serilogs/

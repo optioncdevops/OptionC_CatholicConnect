@@ -12,6 +12,9 @@ dist/
 dist-ssr/
 node_modules/
 
+# Graphify code graph: local output only, never committed (Doc/Tooling/Graphify.md)
+graphify-out/
+
 # Backend build output and runtime logs
 [Bb]in/
 [Oo]bj/

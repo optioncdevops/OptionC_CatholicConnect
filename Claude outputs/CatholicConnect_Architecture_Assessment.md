@@ -1,6 +1,6 @@
 # Catholic Connect: Architecture, Security, Performance and Claude Knowledge-Base Assessment
 
-**Project:** `D:\Project\OptionC_CatholicConnect` · **Date:** 16 Nov 2026, updated 17 Nov 2026 (Graphify plan, section I, and the corrections it required) · **Scope:** read-only review and plan. Only this file was changed; nothing was installed, committed or pushed.
+**Project:** `D:\Project\OptionC_CatholicConnect` · **Date:** 16 Nov 2026, updated 17 Nov 2026 (Graphify plan, section I, and the corrections it required) · **Scope:** review and plan (sections A to H, 16 Nov), then the Graphify plan and its Phase 2 validation and implementation (section I, 17 Nov; see I.0 for exactly what was installed and changed). Nothing is committed or pushed.
 
 ---
 
@@ -26,7 +26,7 @@
 - 5,067 tracked files: 2,241 `.cs`, 2,040 `.ts/.tsx`, 224 `.sql` (209 in `Source/Database`), 270 `.md` (228 under `.claude`), 77 `.ps1` (92 `.ps1/.sql` test files under `.claude/phases`). No `.gitattributes` and no `.claude/settings.json` exist.
 - **C6 is now verified:** `appsettings.Development.json` of the Diocese API **is tracked by Git**. All 24 `appsettings.{Development,Pilot,Staging,Live}.json` files of the six services contain password or `SecurityKey` settings (values not inspected, except as already reported in C6), and `Source/Frontend/diocese/.env.development` is tracked.
 - The frontend `src/app` folders are nearly identical: Diocese, ParishAcutis and Event differ from Parish in 5, 4 and 4 files of 104; Donor in 13 of 107; EventAcutis in 46 of 85 (it is outside rule F-15).
-- **Graphify** was checked against its official documentation and PyPI page (version 0.9.111, released 15 Nov 2026). It was **not installed or run**: this machine has no Python, `uv` or `pipx`, and installing was out of scope. Every Graphify statement in section I is therefore labelled *Documented* (stated in the official docs), *Unverified* (needs a test in Phase 2) or *Proposed*.
+- **Graphify** was checked against its official documentation and PyPI page (version 0.9.111, released 15 Nov 2026). When this addendum was first written it had **not been installed or run** (no Python, `uv` or `pipx` on this machine), so the original plan labelled each statement *Documented*, *Unverified* or *Proposed*. It was installed and measured later the same day, after you approved Phase 2; the results are in I.0 (*Measured*).
 
 ---
 
@@ -330,6 +330,39 @@ Then the "update both places" rule makes Claude **re-read and edit** two of the 
 
 ## F. Recommended Project Structure
 
+**Implementation status (17 Nov 2026, second pass).** Everything below was done on `dev_parish_acutis` and is uncommitted. Moves used `git mv`, and every split was checked line by line (no line of the originals is missing).
+
+| Item of the structure | State |
+|---|---|
+| Graphify files: `.graphifyignore`, `graphify-out/` in `.gitignore`, `scripts/setup-graphify.ps1`, `Doc/Tooling/Graphify.md`, "Finding code" in `CLAUDE.md`, allow-list in `.claude/settings.json` | **Done** (I.0). `.github/workflows/graphify.yml` and the `graphify-graph` branch: **skipped** (CI skipped by owner decision) |
+| `.claude/rules/{backend,database,frontend,security}.md` with `paths:` | **Done**. Format confirmed in the Claude Code documentation (`paths:` list of globs; loads when a matching file is opened) |
+| `.claude/agents/{standards-reviewer,security-reviewer,doc-sync}.md` | **Done** (frontmatter per the subagent documentation) |
+| `.claude/commands/{new-endpoint,new-db-change,phase-close,pre-release-check}.md` | **Done** (`pre-release-check` is manual: no pipeline) |
+| New skills `database-change`, `security-review` | **Done** (router and checklist; they point to the rules, they do not copy them) |
+| `references/` split of the skills | **Done for `backend-api-standards`** (SKILL.md 1,337 to about 510 lines; references `templates`, `sql-objects`, `testing`, `editorconfig`, `known-deviations`), **`microservice-scaffold`** (`file-templates`) and **`legacy-migration`** (`phase-files`, `gates`). **`frontend-standards` left whole**: about 7k tokens, inside the budget, and its rules are all must-rules. Skill descriptions shortened to about 300 characters |
+| Architecture notes are not skills | **Done**: `{S}/{backend,database,frontend}.md` and `Platform/*.md` (21 files renamed, skill front matter turned into a one-line scope paragraph, 185 + 45 references and 59 relative links corrected). Not auto-loaded; `CLAUDE.md` routes to them |
+| Endpoint catalogue out of `backend.md` | **Done for Parish, Event, Diocese, Donor, ParishAcutis**: section 4 moved unchanged to `{S}/endpoints.md`; `backend.md` keeps the numbered heading and a pointer. `Parish/backend.md` 49.3k to 10.9k tokens |
+| Test scripts out of `.claude/phases` | **Done**: 82 `.ps1`, 15 `.sql`, 1 `.csv` moved to `Source/Tests/E2E` and `Source/Tests/Database` (same `{S}/phase-N` subfolders). Root-finding paths of all 83 scripts re-verified from the new location. Four applied SQL scripts that mention the old path in a comment were deliberately **not** edited (applied-script rule) |
+| `Doc/Decisions/`, `Doc/Operations/`, `Doc/generated/`, `Source/Tests/{README,Performance}` | **Created as indexes and templates.** No decision, runbook or generated file was invented; they say they are empty |
+| `CLAUDE.md` as a router | **Partly.** Routing table, layout and the stale status sentence fixed (E.3 #1); 102 lines. The "Backend agreements" and "Frontend agreements" sections still restate rules that also live in the skills; they were kept so no rule is lost until the owner agrees to shorten them |
+| **Not done** | Every note under 3k tokens (12 of 26 still over after the content review below; what is left is rules, decisions and open items); `features/{Feature}.md` (replaced by the companion files); the `PostToolUse` format hook in `settings.json` (it would run a formatter after every edit on your machine: not added without your OK); moving owner decisions into ADRs; the `Doc/generated` generator; JMeter plans; the cross-project standards plugin (section F, second tree) |
+
+**Content review (17 Nov 2026, third pass).** Done by moving, never deleting: 17 more catalogue sections were moved unchanged out of the layer notes into companion files, and every move was checked line by line (0 lines missing). Moved: `features.md` (the "What exists" of Event, Donor, ParishAcutis), `tests.md` (Parish, Event, Donor), `objects.md` (the object inventory of the five database notes, plus Parish's data-layer files), `pages.md` (the "What the app contains" of the five frontend notes) and, in Platform, `service-index.md`, `schema-index.md` and `api-usage.md`. Each layer note keeps its numbered heading, a pointer, and everything that is a rule, a decision, a setting, a run command or an open item. The architecture `README.md` tables, the two standards skills, `CLAUDE.md` and the `doc-sync` agent were updated to point at the new files, and the citations of moved sections were corrected.
+
+**Deliberately not moved: the "Open items" sections.** A dry run showed that most bullets there are dated build-status entries, but almost all of them also carry something pending (a decision, a click-through, a deferred item), so only about 3k tokens across all notes could move without risking a buried open item. Separating them properly is a per-bullet decision for the owner, and it is not worth 13 more files. They stay.
+
+**Measured effect** (bytes / 4, the files the `CLAUDE.md` routing names for each task; the whole architecture folder is unchanged in size because nothing was deleted):
+
+| Task | Before | Now | Change |
+|---|---|---|---|
+| Add one Parish backend endpoint | 98.2k | 34.6k | -65% |
+| Add one Diocese table and procedure | 57.7k | 15.8k | -73% |
+| Add one Parish frontend page | 37.1k | 23.8k | -36% |
+
+The estimate in this section was 15 to 20k for the endpoint task; the remaining gap is the backend skill (16.6k, all must-rules), `Platform/backend.md` (9.6k) and `Parish/backend.md` (4.3k). Reading `Parish/endpoints.md` (38.7k) is needed only when an endpoint row is added or looked up. These are file-size estimates, not measured Claude Code sessions: that is Phase 8 of section I.
+
+**Layer notes still over the 3k budget (12 of 26):** `Platform/frontend.md` 9.9k, `Platform/backend.md` 9.6k, `Diocese/backend.md` 6.6k, `Diocese/frontend.md` 5.1k, `Event/database.md` 4.9k, `Platform/database.md` 4.5k, `Parish/backend.md` 4.3k, `Donor/database.md` 4.1k and four between 3.0k and 3.4k. What is left in them is rules, decisions, settings and open items; going lower means rewriting them.
+
 ```text
 OptionC_CatholicConnect/
 ├── CLAUDE.md                          # ≤120 lines: overview, layout, commands, routing table, non-negotiables (links only), 6-line "Finding code" section (I.10)
@@ -432,7 +465,7 @@ Non-negotiables: zero warnings (backend 0.16) · user from UserContextData only 
 
 | # | Priority | Area | Current status | Issue / gap | Recommended improvement | Expected benefit |
 |---|---|---|---|---|---|---|
-| 1 | **Critical** | Security | Reversible AES passwords by owner decision | Every password readable by DBAs or backup holders | Return to PBKDF2 (code exists); admin reset instead of read; staged migration (C1) | Removes the largest breach impact; compliance |
+| 1 | **Critical** | Security | **[OUT OF SCOPE for now, owner decision 17 Nov 2026]** Reversible AES passwords by owner decision | Every password readable by DBAs or backup holders | Return to PBKDF2 (code exists); admin reset instead of read; staged migration (C1) | Removes the largest breach impact; compliance |
 | 2 | **Critical** | Security | No sign-in throttling or lockout (open item) | Brute force, credential stuffing | Rate-limit policy on auth endpoints plus account lockout (C2) | Blocks automated attacks |
 | 3 | **Critical** | Security | 24 h JWT, no refresh or revocation, token in localStorage | Stolen token valid for a day; no forced sign-out | 15–30 min access token, rotating refresh in HttpOnly cookie, security-stamp claim (C3) | Short exposure window; instant revocation |
 | 4 | **Critical** | Security | Swagger, Scalar and start page in Live | Full API map exposed | Environment-gate them (C4) | Smaller attack surface |
@@ -443,7 +476,7 @@ Non-negotiables: zero warnings (backend 0.16) · user from UserContextData only 
 | 9 | **High** | Security | `dangerouslySetInnerHTML` with server-only sanitising | Stored XSS if one path skips sanitising | DOMPurify in `RichTextView` (C8) | Defence in depth |
 | 10 | **High** | Performance | No CancellationToken in Dapper, 300 s timeout | Connection exhaustion under spikes | Token plumbing, 30 s default, pool settings (C9) | Graceful degradation |
 | 11 | **High** | Ops | No health checks, correlation id not linked, unbounded log tables | Hard to operate or debug in production | Health endpoints, correlation middleware, scripted log tables plus retention (C11) | Faster incident diagnosis |
-| 12 | **High** | CI/CD | Pipeline exists only on the unmerged `dev_pipeline` branch (44 commits behind `master`); `master` has none | Quality gates depend on discipline until it is merged | Review, rebase and merge `dev_pipeline`; add the missing scan and database stages (D.2) | Automatic enforcement of your standards |
+| 12 | **High** | CI/CD | **[SKIPPED for now, owner decision 17 Nov 2026]** Pipeline exists only on the unmerged `dev_pipeline` branch (44 commits behind `master`); `master` has none | Quality gates depend on discipline until it is merged | Review, rebase and merge `dev_pipeline`; add the missing scan and database stages (D.2) | Automatic enforcement of your standards |
 | 13 | **High** | Performance | No load tests or SLOs | Unknown capacity | JMeter suite, workload model, SLOs, Taurus gate (D.1) | Evidence for go-live |
 | 14 | **High** | Claude KB | CLAUDE.md and notes contain false status statements | Claude reasons from wrong premises | Fix conflicts 1–10 (E.3) | Accurate AI output |
 | 15 | **Medium** | Claude KB | Monolithic notes, 94–115k tokens per endpoint task | Cost, slower sessions, context pressure | Split skills (references/), shrink notes, generated catalogues, path rules (E.4/F) | ~70–85% fewer tokens per task |
@@ -461,7 +494,7 @@ Non-negotiables: zero warnings (backend 0.16) · user from UserContextData only 
 | 27 | **High** | Claude KB | No code index; Claude greps and loads catalogues that restate the code | Tokens spent on discovery; catalogues drift | Shared Graphify graph built by GitHub Actions, published on its own branch, queried with `graphify query` (section I). Phase 2 validation first | Cheaper discovery; fewer hand-kept catalogues (to be measured, I.12) |
 | 28 | **High** | Claude KB | Baseline token usage is estimated, never measured | Savings cannot be proved | Fixed task set, fresh sessions, usage summed from session transcripts, before and after (I.12) | Evidence instead of promises |
 | 29 | **Medium** | Security | Shared graph could carry secrets from tracked `appsettings*.json` / `.env.*` | Credentials copied into a widely distributed file | `.graphifyignore` plus a CI secret check on `graph.json` (I.6, I.15) | Graph is safe to distribute |
-| 30 | **Medium** | CI/CD | `dev_pipeline` change detection does not know `scripts/` or `.graphifyignore` | New tooling files may trigger full builds | Add them to `ignoredPaths` in `deployment/config/modules.json` when both land (I.8) | No needless builds |
+| 30 | **Medium** | CI/CD | **[SKIPPED with item 12]** `dev_pipeline` change detection does not know `scripts/` or `.graphifyignore` | New tooling files may trigger full builds | Add them to `ignoredPaths` in `deployment/config/modules.json` when both land (I.8) | No needless builds |
 
 ---
 
@@ -504,7 +537,69 @@ Then add refresh tokens and revocation (C3), observability (C11) and the JMeter 
 
 ## I. Graphify: Shared Code Knowledge Graph
 
-**Status: plan for your review. Nothing is installed, committed or published.** Labels used below: **Documented** = stated in the official Graphify documentation or PyPI page (read 17 Nov 2026); **Unverified** = not confirmed anywhere, so Phase 2 must test it; **Proposed** = my design. I could not run Graphify on this machine (no Python, `uv` or `pipx`; installing was out of scope), so no command below has been executed by me.
+**Status (17 Nov 2026): plan approved; Phase 2 done; Phases 3, 5 and 7 implemented on the current branch `dev_parish_acutis`; Phase 4 skipped; nothing committed.** The subsections below are the original plan. Where Phase 2 or an owner decision changed it, the change is recorded in I.0 and the affected subsection is marked **[SUPERSEDED]** or **[SKIPPED]**. Labels: **Documented** = stated in the official docs or PyPI page; **Unverified** = not confirmed anywhere; **Proposed** = my design; **Measured** = I ran it on this repository (Windows 11, Graphify 0.9.111).
+
+### I.0 Owner decisions and Phase 2 results (17 Nov 2026)
+
+**Owner decisions after approving the plan**
+
+| Decision | Effect on the plan |
+|---|---|
+| Skip the CI/CD pipeline | **Phase 4 is skipped**: no `graphify.yml`, no `graphify-graph` branch, no ruleset, no `modules.json` change, no `dev_pipeline` merge (D10). Sections I.3 (publishing), I.8 and I.9 stay as a design for later and are marked **[SKIPPED]**. Section D.2 and roadmap item 12 are likewise not being worked on |
+| Skip the password encryption and decryption work | Section C1 and roadmap item 1 are **out of scope**. Nothing was changed there |
+| No test branch; work directly on the current branch | Everything below was done on `dev_parish_acutis`, uncommitted. Phase 2 was run in the repository itself (output goes to the ignored `graphify-out/`), not in a scratch clone |
+
+**Consequence: the shared graph became a local graph.** Without CI there is no authoritative publisher. Every developer builds the graph from the same commit with the same pinned version and the same `.graphifyignore`, using `scripts/setup-graphify.ps1`. The *content* is the same (Measured: two builds of one commit had the same code nodes and edges), but the bytes are not (below), so graphs can be compared by `built_at_commit`, never by hash. Objectives 3, 4 and 5 of the original brief ("one authoritative graph", "developers do not generate it", "actions is the generator") are therefore **not met** and return if the pipeline is ever taken up. Sharing a graph file is also harder than planned: it is 60 MB (2.4 MB gzipped).
+
+**Phase 2 results against the acceptance criteria of I.16**
+
+| Criterion | Result | Verdict |
+|---|---|---|
+| Build ≤ 10 min | 149 s from an empty folder, local Windows machine, 8 workers (not measured on `ubuntu-latest`: no CI) | Pass |
+| `graph.json` ≤ 50 MB | **60.3 MB** (32,543 nodes, 94,585 edges). With backend tests it was **118 MB** (48,519 nodes, 156,961 edges, 268 s), which also exceeds GitHub's 100 MB file limit. Tests were therefore excluded (decision D5 settled by measurement) | **Fail** of the 50 MB guard; fine for local use |
+| Identical hash on two runs | **Different.** Same commit, same `PYTHONHASHSEED=0`: node order, community numbers (31,527 of 32,543 nodes) and 18 `.csproj` project nodes differ. Code nodes and edges were otherwise identical | **Fail** (not usable for integrity or "unchanged" checks) |
+| ≥ 8 of 10 golden probes correct | 7 probes run, **no wrong answer**; the full list of 10 was not completed (not run: `DefaultNumber`, `MessageCatalog`, `LoggingContextMiddleware`, `DataTable`, a controller-to-repository path). See the probe table below | Partial |
+| Zero secret matches | No `appsettings`, `.env`, `launchSettings`, `.pubxml`, document or `.claude` file among the sources; no password, connection string, private key, token or `192.168.x.x` value in the file | Pass |
+| Query ≤ 5 s and ≤ 1,500 tokens | **5.8 to 6.4 s** per command (the whole file is loaded each time). `query` answers about 1,900 tokens when the answer is complete (the budget is a target, not a cap); `affected` has **no budget** and printed about 11,000 tokens for `UserContextData` | **Fail** on time; needs `head` |
+| No network calls | Not tested with the network blocked. No API key was set, `GRAPHIFY_BACKEND=none`, `--code-only` | Not verified |
+| Stop rule (fewer than 6 of 10 C# probes correct) | Not triggered | Pass |
+
+**Probes run**
+
+| Probe | Result |
+|---|---|
+| Consumers of `UserContextData` | `graphify affected usercontextdata` lists 125 Parish files; grep finds 143. The 18 missing files mention the name only in XML comments. Correct for code references |
+| Callers of `HashEncryption.HashPassword()` | None, which agrees with grep (0 callers in `src`) |
+| Callers of `ConversionHelper.ToSafeRichText()` | Validators and services listed with file and line; consistent with grep (11 call lines) |
+| `usp_Meeting_Manage` | Finds `Parish.usp_Meeting_Manage()` and `Diocese.usp_Meeting_Manage()` with their script files |
+| `RichTextView` (TSX) | Component, props and usage edges present |
+| `IDapperHandler`, `RichTextView()` to `httpClient` | **Exit 3, ambiguous** (name-only node plus real node; two frontend copies). The workaround is documented but was not re-run for these two names |
+| Bare class name (`UserContextData`) in `explain` / `affected` | **Exit 3**. Works with the lowercase name (`usercontextdata`) or the `path::Symbol` form |
+
+**New findings that change the plan**
+
+1. **C# type references are stored on name-only stub nodes.** 45,418 `references` edges and 35.5% of all edges end on a node with no source file (1,833 stubs share a label with a real class). So the usages of a class sit on the lowercase stub, the members and calls on the real node. This is why bare names are ambiguous. It works, but it is a usability trap, and it is documented in `Doc/Tooling/Graphify.md` and `CLAUDE.md`.
+2. **Backend tests were a third of the graph and filled every query result.** Excluded (`.graphifyignore`).
+3. **SQL is better than the documentation suggested, and still partial** (decision D8): all 218 script files produced nodes, 309 `usp_` procedure nodes, and `reads_from` (871), `writes_to` (233) and `indexes` (502) edges. Defects: some procedure labels are the whole parameter list as text; 220 labels are defined in more than one script with nothing that marks the current definition (the trap predicted in I.14); columns are not nodes. SQL stays in the graph and is labelled partial.
+4. **Startup wiring is invisible.** 194 files yield no symbols, including every `Program.cs` and `GlobalUsings.cs` (top-level statements are not modelled). Two Event repositories (`AttendeeRepository.cs`, `BookingRepository.cs`) have parser errors and are only partly indexed.
+5. **There is no fast incremental path.** `graphify update .` took 164 s and `extract` without `--force` 122 s on an unchanged tree, both re-reading all files; a reused output folder also kept 183 nodes that the clean build did not. The setup script therefore always builds from an empty `graphify-out/`.
+6. **Pinned version: 0.9.111** (decision D7), validated on this repository. `graphify-mcp` is installed with it and is not used.
+
+**What was implemented (uncommitted, on `dev_parish_acutis`)**
+
+| File | Change |
+|---|---|
+| `.graphifyignore` | new (includes `Claude outputs/` as requested, `Source/Backend/tests/`, config files, three duplicated frontend `src/app` folders) |
+| `.gitignore` | `graphify-out/` added |
+| `scripts/setup-graphify.ps1` | new: installs the pinned version with `uv`, builds the graph, `-Status`, `-Refresh`, `-Rebuild`; tested on Windows PowerShell 5.1 |
+| `Doc/Tooling/Graphify.md`, `Doc/README.md` | new page and index row |
+| `CLAUDE.md` | layout line and a "Finding code" section (about 190 tokens) |
+| `.claude/settings.json` | new: allows `graphify query`, `affected`, `explain`, `path`, `god-nodes` |
+| `.claude/architecture/Platform/{backend,frontend}/SKILL.md`, `.claude/architecture/README.md` | one pointer each, per the "update both places" rule |
+
+**Installed on this machine:** `uv` (winget) and `graphifyy[sql]==0.9.111` as a `uv` tool (`%USERPROFILE%\.local\bin\graphify.exe`; Python 3.12 managed by `uv`).
+
+**Decisions of I.20 as they now stand:** D1 (graph branch) replaced by "local build"; D2 and D9 and D10 not applicable (CI skipped); D3 as proposed; D4 as proposed; **D5 decided: tests excluded**; D6 as proposed (no always-on hook); **D7 decided: 0.9.111**; **D8 decided: keep SQL, labelled partial**; D11 not implemented (opt-in hook); D12 still open (Phase 8); D13 still open (name an owner).
 
 ### I.1 Purpose and objectives
 
@@ -546,7 +641,7 @@ Git branch  graphify-graph   (written only by Actions; one folder per source bra
    the same graph for everyone, tied to the source commit it was built from (meta.json)
 ```
 
-### I.3 Shared knowledge graph architecture
+### I.3 Shared knowledge graph architecture **[SKIPPED: CI/CD skipped by owner decision; kept as the design to return to. The graph is local, I.0]**
 
 **The key design decision: the graph is published on its own branch, not committed into the source branches.** Graphify's own team guide shows a different model (developers commit `graph.json` with a pre-commit hook and register a merge driver, **Documented**). That model does not fit your rule that GitHub Actions is the only writer. The options for an Actions-written graph:
 
@@ -668,7 +763,7 @@ serilogs/
 - Only `graph.json` and `meta.json` are published, and only on `graphify-graph`. `GRAPH_REPORT.md` and `graph.html` are not published: Claude must not load the report (I.12), and the HTML adds size for no benefit (`GRAPHIFY_VIZ_NODE_LIMIT=0` turns it off, **Documented**).
 - The `graphify-graph` branch does not need a `.gitignore`.
 
-### I.8 GitHub Actions workflow
+### I.8 GitHub Actions workflow **[SKIPPED: CI/CD skipped by owner decision. If revived, note that I.0 shows the graph is 60 MB and not byte-reproducible, so the `sha256` "unchanged" check and the 50 MB guard in this design must be reworked]**
 
 **Design (Proposed).** Follows the conventions of `dev_pipeline`'s `ci.yml`: actions pinned by full commit SHA, default permissions read-only, a `concurrency` group, timeouts, `persist-credentials: false`.
 
@@ -741,7 +836,7 @@ jobs:
 
 **Interaction with `dev_pipeline`:** its change detection lists `.github/` and `deployment/` as tooling paths, so a change to `graphify.yml` marks tooling as changed, which makes its backend build run (read from `Detect-ChangedModules.ps1`, not executed). `scripts/` and `.graphifyignore` are in neither list. Add both to `ignoredPaths` in `deployment/config/modules.json` when the two changes meet (G #30).
 
-### I.9 Branch synchronization
+### I.9 Branch synchronization **[SUPERSEDED: with a local graph, each developer's graph follows the branch they have checked out; `setup-graphify.ps1 -Status` compares `built_at_commit` with `HEAD` and counts commits and uncommitted files under `Source/`; the table below applies only if the pipeline is revived]**
 
 | Situation | Behaviour |
 |---|---|
@@ -845,7 +940,7 @@ Graphify's own documentation says its headline numbers are not yours and recomme
 - **Metrics.** Input tokens, output tokens, cache-creation tokens, cache-read tokens and their total, from the `usage` fields in the session transcript files under the Claude project folder, summed per session by a small script (`scripts/measure-claude-usage.ps1`, optional). Field names are **Unverified** on the installed Claude Code version; `/context` and `/cost` are cross-checks. Also count tool calls and wall-clock time.
 - **Decision rule (proposal for you to set, D12).** Keep Graphify as the default for discovery only if arm B beats arm C by at least 10% median total tokens on T1 to T3 with equal success, and T6 is no more than 5% worse. Otherwise keep it as an optional on-demand tool and delete no catalogue content.
 
-### I.13 Developer onboarding
+### I.13 Developer onboarding **[IMPLEMENTED with changes: the script builds the graph locally instead of fetching it; see I.0. Steps 1 to 4 become: clone, run `scripts/setup-graphify.ps1`, start Claude Code, run `-Status` / `-Refresh` after pulling]**
 
 **Is a setup script needed?** Yes. Three jobs cannot be left to memory: install the **pinned** version, copy the right graph out of `graphify-graph` (a branch, not a working-tree folder) with its checksum verified, and report staleness.
 
@@ -921,7 +1016,7 @@ Graphify's own documentation says its headline numbers are not yours and recomme
 - Files: `.graphifyignore`, `.gitignore` (+1 line), `Doc/Tooling/Graphify.md`, `Doc/README.md`, `deployment/config/modules.json` (if `dev_pipeline` is merged).
 - Tasks: finalise exclusions from Phase 2 findings; document ownership (I.5). Depends on: Phase 2. Risk: an exclusion hides something useful. **Acceptance:** `graphify extract` reports the expected skipped paths; no tracked config file appears in the graph.
 
-**Phase 4: GitHub Actions automation.**
+**Phase 4: GitHub Actions automation. [SKIPPED by owner decision, 17 Nov 2026]**
 - Files: `.github/workflows/graphify.yml`, `.github/scripts/graph-guard.sh`, ruleset on `graphify-graph`.
 - Tasks: write and `actionlint` the workflow; bootstrap the orphan branch; test on a throwaway branch. Depends on: Phase 2, `dev_pipeline` merged or conventions copied. Risks: lease and retry logic; org settings that block bot pushes.
 - **Acceptance:** (1) push builds and publishes; (2) a second push with no code change publishes nothing; (3) two branches pushing together both end up published; (4) two rapid pushes to one branch leave the newer graph; (5) a bad slug, an oversized graph and an injected secret each prevent publishing; (6) no workflow run starts from a graph push; (7) a person cannot push to `graphify-graph`; (8) the GitHub web merge of two branches shows no graph conflict (because there is none to merge).
@@ -1011,4 +1106,4 @@ Graphify's own documentation says its headline numbers are not yours and recomme
 
 ---
 
-*Next step: once you approve (fully, or by D-number in I.20 and item number in section G), I will start with Phase 2, in a scratch clone, and report measured results before touching the repository. Nothing in your project has been modified; only this file was updated.*
+*Next steps: (1) review and commit the uncommitted changes (Graphify files in I.0, the structure in the status table of section F); (2) decide on the content review that gets the notes under their size budget (the "not done" row of section F; nothing is deleted without your approval); (3) Phase 8, the before-and-after token measurement with real Claude Code sessions, once the notes are trimmed; (4) the owner of the graph tooling (D13) and the Phase 8 thresholds (D12) are still open. Teammate branches (for example `rea_diocese`) that edit the architecture notes will conflict with the renames and the `endpoints.md` split: merge or rebase them with care.*

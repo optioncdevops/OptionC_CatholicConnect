@@ -2,7 +2,7 @@
 
 Re-runnable T-SQL scripts for the **Donor** service, applied in number order to **`optionccom_ed`** only. This folder has its own number sequence starting at `001`; it is separate from `../2.Script`, whose scripts belong to `optionccom_parish` and are never run here.
 
-`optionccom_ed` already holds a full copy of the legacy EcoSystem database (`optionccom_catholicsoft`), data included. The rules for that are in `.claude/architecture/Donor/database/SKILL.md` section 1.1. In short:
+`optionccom_ed` already holds a full copy of the legacy EcoSystem database (`optionccom_catholicsoft`), data included. The rules for that are in `.claude/architecture/Donor/database.md` section 1.1. In short:
 - an existing table is reused, never recreated, dropped or rebuilt
 - a reused table changes only through guarded `ALTER` statements, and its rows stay
 - new tables and every procedure follow rule 0.25 (`Donor.{Feature}`, `Donor.usp_{Feature}_Manage` with `@ActionId`)

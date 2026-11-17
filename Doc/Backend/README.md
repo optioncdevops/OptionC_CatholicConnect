@@ -2,7 +2,7 @@
 
 .NET 10 microservices behind a YARP gateway (code in `Source/Backend`), using Dapper, stored procedures and SQL Server. The Diocese service has 53 endpoints (including shared religious-person features), ParishAcutis has 55, Parish has 540 across migration phases 0 to 13, and Event has 170 across phases 0 to 9. Diocese, ParishAcutis, Parish, Event and Donor are being built (Donor: phases 0 to 2 closed, phase 3 in progress (slice A: Make Donation and the signed payment callback, behind a stub payment gateway), its own database `optionccom_ed`, scripts in `Source/Database/Optionccom_ed`); EventAcutis remains an empty skeleton. The Event payment provider is not configured yet.
 
-Related documents: `Doc/Frontend/README.md` (the app that will call this API), `.claude/architecture/Platform/backend/SKILL.md` (how the system works in detail), `.claude/architecture/Platform/database/SKILL.md` (the data layer), `.claude/skills/backend-api-standards/SKILL.md` (how code must be written) and `.claude/skills/microservice-scaffold/SKILL.md` (adding a service).
+Related documents: `Doc/Frontend/README.md` (the app that will call this API), `.claude/architecture/Platform/backend.md` (how the system works in detail), `.claude/architecture/Platform/database.md` (the data layer), `.claude/skills/backend-api-standards/SKILL.md` (how code must be written) and `.claude/skills/microservice-scaffold/SKILL.md` (adding a service).
 
 ## Layout
 
@@ -34,7 +34,7 @@ Source/Database/          all SQL: 1.GoLiveScript (one-time) and 2.Script (numbe
 | CatholicConnect.Event | 5085 | `/event` |
 | CatholicConnect.Donor | 5086 | `/donor` |
 
-Requests go through the gateway: `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}`. The next free port is 5087. Keep this table, the table in the scaffold skill, the root `README.md` and `.claude/architecture/Platform/backend/SKILL.md` in step when a service is added or removed.
+Requests go through the gateway: `http://localhost:5080/{prefix}/api/v1/{Controller}/{Action}`. The next free port is 5087. Keep this table, the table in the scaffold skill, the root `README.md` and `.claude/architecture/Platform/backend.md` in step when a service is added or removed.
 
 ## Build, run and test
 
