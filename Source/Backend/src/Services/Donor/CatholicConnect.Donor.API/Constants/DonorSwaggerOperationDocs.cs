@@ -752,5 +752,77 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of Confirm.</summary>
             public const string ConfirmDescription = "Records the received quantities as in-kind gifts in one transaction; a smaller quantity leaves the rest of the pledge open.";
         }
+
+        /// <summary>
+        /// Swagger text of GivingController (Make Donation of the signed-in donor).
+        /// </summary>
+        public static class Giving
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Make Donation, My Giving and Failed Donations of the signed-in donor: the form and the save of a one-time (charged at once through the payment gateway), scheduled or recurring donation, the edit and stop of a schedule, and the lists of his giving.";
+
+            /// <summary>Summary of GetDonationForm.</summary>
+            public const string GetDonationFormSummary = "Get donation form";
+
+            /// <summary>Description of GetDonationForm.</summary>
+            public const string GetDonationFormDescription = "Returns the event or organisation header, whether the payment can be taken, the caller's joined groups and, for an organisation, its categories.";
+
+            /// <summary>Summary of SaveDonation.</summary>
+            public const string SaveDonationSummary = "Save donation";
+
+            /// <summary>Description of SaveDonation.</summary>
+            public const string SaveDonationDescription = "Saves a one-time donation and charges it through the payment gateway, or saves a schedule with all its instalments as Pending, in one transaction.";
+
+            /// <summary>Summary of GetSchedule.</summary>
+            public const string GetScheduleSummary = "Get schedule for edit";
+
+            /// <summary>Description of GetSchedule.</summary>
+            public const string GetScheduleDescription = "Returns a recurring donation or money pledge of the signed-in donor with the form of its event, whether it can still be changed and its values.";
+
+            /// <summary>Summary of UpdateSchedule.</summary>
+            public const string UpdateScheduleSummary = "Update schedule";
+
+            /// <summary>Description of UpdateSchedule.</summary>
+            public const string UpdateScheduleDescription = "Updates a recurring donation or money pledge of the signed-in donor in place, replacing only its open instalments; a money pledge changed to one time is charged now.";
+
+            /// <summary>Summary of StopSchedule.</summary>
+            public const string StopScheduleSummary = "Stop recurring";
+
+            /// <summary>Description of StopSchedule.</summary>
+            public const string StopScheduleDescription = "Stops a recurring donation of the signed-in donor: the open instalments dated on or after Stop On are cancelled and the date and comment recorded.";
+
+            /// <summary>Summary of GetSingleGiving.</summary>
+            public const string GetSingleGivingSummary = "Get single giving";
+
+            /// <summary>Description of GetSingleGiving.</summary>
+            public const string GetSingleGivingDescription = "Returns one page of the signed-in donor's (or his groups') one-time online and in-hand donations, filtered by online, type and status, with the total amount.";
+
+            /// <summary>Summary of GetRecurringGiving.</summary>
+            public const string GetRecurringGivingSummary = "Get recurring giving";
+
+            /// <summary>Description of GetRecurringGiving.</summary>
+            public const string GetRecurringGivingDescription = "Returns one page of the signed-in donor's active or inactive recurring donations, each with every instalment.";
+
+            /// <summary>Summary of GetFailedDonations.</summary>
+            public const string GetFailedDonationsSummary = "Get failed donations";
+
+            /// <summary>Description of GetFailedDonations.</summary>
+            public const string GetFailedDonationsDescription = "Returns one page of the signed-in donor's rejected online donations or rejected in-hand cheques with the reason.";
+        }
+
+        /// <summary>
+        /// Swagger text of PaymentController (the payment provider's signed callbacks).
+        /// </summary>
+        public static class Payment
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Callbacks of the payment provider: anonymous, accepted only with a valid HMAC-SHA256 signature of the body in the X-Payment-Signature header.";
+
+            /// <summary>Summary of Callback.</summary>
+            public const string CallbackSummary = "Payment callback";
+
+            /// <summary>Description of Callback.</summary>
+            public const string CallbackDescription = "Records a signed payment status of a donation and applies it once per reference and status, forward transitions only.";
+        }
     }
 }

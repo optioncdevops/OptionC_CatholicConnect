@@ -39,6 +39,32 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
 
                 return Task.FromResult(Dashboard);
             }
+
+            /// <summary>
+            /// Gets or sets the entries the repository returns for the calendar.
+            /// </summary>
+            public List<CalendarEventResult> Calendar { get; set; } = [];
+
+            /// <summary>
+            /// Gets the number of calls of GetCalendarAsync.
+            /// </summary>
+            public int CalendarCalls { get; private set; }
+
+            /// <summary>
+            /// Counts the call, then throws or returns the configured entries.
+            /// </summary>
+            /// <param name="query">The window of dates.</param>
+            /// <returns>The configured entries.</returns>
+            public Task<List<CalendarEventResult>> GetCalendarAsync(CalendarQueryDTO query)
+            {
+                CalendarCalls++;
+                if (Throws)
+                {
+                    throw new InvalidOperationException("The database is down.");
+                }
+
+                return Task.FromResult(Calendar);
+            }
         }
 
         private readonly FakeDashboardRepository _repository = new();
@@ -95,6 +121,50 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
             _repository.Throws = true;
 
             var result = await Service().GetDashboardAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+            Assert.DoesNotContain("database", result.StatusMessage, StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Fact]
+        public async Task GetCalendarAsync_SignedInUser_ReturnsTheEntries()
+        {
+            _repository.Calendar = [new CalendarEventResult { Id = 7, Name = "Retreat" }];
+
+            var result = await Service().GetCalendarAsync(new CalendarQueryDTO());
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.Calendar, result.ResultData);
+            Assert.Equal(1, _repository.CalendarCalls);
+        }
+
+        [Fact]
+        public async Task GetCalendarAsync_WindowWithoutEvents_ReturnsAnEmptyListAndSuccess()
+        {
+            var result = await Service().GetCalendarAsync(new CalendarQueryDTO());
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Empty(Assert.IsType<List<CalendarEventResult>>(result.ResultData));
+        }
+
+        [Fact]
+        public async Task GetCalendarAsync_NoSignedInUser_ReturnsUnAuthorizedAndReadsNothing()
+        {
+            var result = await Service(new UserContextData()).GetCalendarAsync(new CalendarQueryDTO());
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+            Assert.Equal(0, _repository.CalendarCalls);
+        }
+
+        [Fact]
+        public async Task GetCalendarAsync_RepositoryThrows_ReturnsInternalServerErrorWithoutTheExceptionText()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetCalendarAsync(new CalendarQueryDTO());
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);

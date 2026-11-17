@@ -92,7 +92,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.InHand
             parameters.Add(Params.Common.EventId, input.IsOrgDonation ? null : input.EventId, DbType.Int32);
             parameters.Add(Params.Common.CategoryId, input.IsOrgDonation ? input.CategoryId : null, DbType.Int32);
             parameters.Add(Params.InHand.DonationType, input.DonationTypeId, DbType.Int32);
-            parameters.Add(Params.InHand.Amount, isGift && !isFreeTextGift ? null : input.Amount, DbType.Decimal, precision: 18, scale: DonationLimits.MoneyDecimals);
+            parameters.Add(Params.Common.Amount, isGift && !isFreeTextGift ? null : input.Amount, DbType.Decimal, precision: 18, scale: DonationLimits.MoneyDecimals);
             parameters.Add(Params.InHand.GiftType, isFreeTextGift ? input.GiftType?.Trim() : null, DbType.AnsiString, size: DonationLimits.GiftTypeMaxLength);
             parameters.Add(Params.InHand.GiftQuantity, isFreeTextGift ? input.GiftQuantity : null, DbType.Int32);
             parameters.Add(Params.InHand.Lines, BuildLines(isGift ? input.Lines : []).AsTableValuedParameter(StoredProcedure.InKindLineListType));

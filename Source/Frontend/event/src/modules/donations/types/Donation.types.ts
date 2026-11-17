@@ -1,0 +1,77 @@
+import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
+
+/** One donation of an event as the list shows it (`DonationResult`). */
+export interface Donation {
+  id: number
+  /** The name of the donor. */
+  name: string
+  paymentTypeId: number
+  paymentTypeName: string
+  amount: number
+  /** The day the donation was made (`yyyy-MM-dd`, a date-time with a zero time is also read). */
+  donationDate: string
+  createdAt: string
+}
+
+/** The event header every Donations answer carries. */
+export interface DonationHeader {
+  eventName: string
+  /** True when the event is Completed: every write is refused (409), the page is read only. */
+  isCompleted: boolean
+  /** False when the Donation module is switched off in the Event Settings of the event: every write is refused (409). */
+  isModuleEnabled: boolean
+  /** The currency of the event (ISO 4217). */
+  currencyCode: string
+  /** The current date in the event's time zone (`yyyy-MM-dd`): the latest date a donation may carry. */
+  today: string
+}
+
+/** One page of the donations of an event with the header and the total (`Donation/GetDonations`). */
+export interface DonationPage extends PagedResult<Donation>, DonationHeader {
+  totalAmount: number
+  totalPages: number
+}
+
+/** A payment type of the parish (support data node 6) for the Payment Type select. */
+export interface DonationLookup {
+  id: number
+  name: string
+}
+
+/** The donation form (`Donation/GetDonationById`): the header, the donation (`null` for the blank form) and the payment types. */
+export interface DonationForm extends DonationHeader {
+  donation: Donation | null
+  paymentTypes: DonationLookup[]
+}
+
+/** The query of the donation list: the event and the page, sort (`date`, `name`, `amount`) and search (start of the donor name). */
+export interface DonationQuery extends PageQuery {
+  eventId: number
+}
+
+/** The body of `Donation/SaveDonation` and `Donation/UpdateDonation`; the event and the donation id travel in the query string. */
+export interface DonationInput {
+  name: string
+  paymentTypeId: number
+  amount: number
+  donationDate: string
+}
+
+/** The values of the donation form: the payment type is the text of the select, the amount is `undefined` while empty. */
+export interface DonationFormValues {
+  name: string
+  paymentTypeId: string
+  amount?: number
+  donationDate: string
+}
+
+/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
+export interface DonationEventPick {
+  id: number
+  name: string
+}
+
+/** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */
+export interface DonationEventPickQuery extends PageQuery {
+  tab: 0
+}

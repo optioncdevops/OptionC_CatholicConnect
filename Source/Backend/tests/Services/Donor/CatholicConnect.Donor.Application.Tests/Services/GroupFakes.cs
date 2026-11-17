@@ -203,14 +203,17 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
+        /// <summary>Gets or sets a value indicating whether the organisation of the list has DMS access.</summary>
+        public bool HasDmsAccess { get; set; } = true;
+
         /// <summary>Gets the last input or argument received.</summary>
         public object? LastInput { get; private set; }
 
-        /// <summary>Returns one organisation and one group.</summary>
+        /// <summary>Returns one organisation (paid 25.00, provider ids 55 and 66) and one group.</summary>
         /// <returns>The lists.</returns>
         public Task<SubscriptionListResult> GetListAsync()
         {
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new SubscriptionListResult { Organizations = [new SubscriptionOrganizationResult { OrganizationId = 1040, IsSubscribed = true }], Groups = [new SubscriptionGroupResult { GroupId = 9 }] });
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new SubscriptionListResult { Organizations = [new SubscriptionOrganizationResult { OrganizationId = 1040, IsSubscribed = true, PaidAmount = 25m, HasDmsAccess = HasDmsAccess, ProviderOrganizationId = 55, ProviderUserId = 66 }], Groups = [new SubscriptionGroupResult { GroupId = 9 }] });
         }
 
         /// <summary>Returns the configured history.</summary>

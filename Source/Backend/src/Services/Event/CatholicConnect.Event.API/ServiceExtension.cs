@@ -44,6 +44,8 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IContactRepository, ContactRepository>();
             services.AddScoped<ILiveStreamRepository, LiveStreamRepository>();
+            services.AddScoped<IDonationRepository, DonationRepository>();
+            services.AddScoped<IInKindItemRepository, InKindItemRepository>();
             services.AddScoped<ISurveyRepository, SurveyRepository>();
             services.AddScoped<IEventSurveyRepository, EventSurveyRepository>();
 
@@ -75,6 +77,8 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IContactService, ContactService>();
             services.AddScoped<ILiveStreamService, LiveStreamService>();
+            services.AddScoped<IDonationService, DonationService>();
+            services.AddScoped<IInKindItemService, InKindItemService>();
             services.AddScoped<ISurveyService, SurveyService>();
             services.AddScoped<IEvaluationService, EvaluationService>();
             services.AddScoped<IParticipantSurveyService, ParticipantSurveyService>();
@@ -86,7 +90,7 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
             services.AddScoped<IParticipantTokenGenerator, ParticipantTokenGenerator>();
             services.AddScoped<FeatureAccessFilter>();
-            services.Configure<MvcOptions>(options => options.Filters.AddService<FeatureAccessFilter>());
+            services.Configure<MvcOptions>(options => options.Filters.AddService<FeatureAccessFilter>(FeatureAccessFilter.FilterOrder));
 
             // Shared library of the Event and Donor services (CatholicConnect.EDCommon): its repositories and services
             services.AddEDCommonSetup();

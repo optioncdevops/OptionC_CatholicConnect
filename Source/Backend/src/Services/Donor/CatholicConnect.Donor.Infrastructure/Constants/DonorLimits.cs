@@ -451,4 +451,108 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>A row of the lists that is a money pledge (Donor.Donations, frequency 2).</summary>
         public const int KindMoney = 2;
     }
+
+    /// <summary>
+    /// Limits of Make Donation (Donor phase 3 slice A, PHASE.md 1.1 Q8, Q12 and the range cap): amounts, frequencies, the instalment dates and the
+    /// prayer intention. Columns: Donor.Donations.Amount decimal(18,2) and dbo.RecurringTransactions.Amount decimal(8,2) (so at most 999,999.99),
+    /// dbo.RecurringTransactions.RecurringDays char(7), Donor.Prayers.PrayerIntention varchar(250) (the form takes 200).
+    /// </summary>
+    public static class GivingLimits
+    {
+        /// <summary>The smallest amount (the legacy tested only "above 0": 58 rows below $1.00).</summary>
+        public const decimal AmountMin = 1m;
+
+        /// <summary>The largest amount (dbo.RecurringTransactions.Amount decimal(8,2), the legacy parameter DECIMAL(8,2)).</summary>
+        public const decimal AmountMax = 999_999.99m;
+
+        /// <summary>Frequency One Time (Immediate): charged at once.</summary>
+        public const int FrequencyOneTime = 1;
+
+        /// <summary>Frequency One Time (Schedule): one instalment on the chosen date (a money pledge).</summary>
+        public const int FrequencyScheduled = 2;
+
+        /// <summary>Frequency Weekly: the chosen weekdays of every week of the range.</summary>
+        public const int FrequencyWeekly = 3;
+
+        /// <summary>Frequency Monthly: the chosen day of every month of the range.</summary>
+        public const int FrequencyMonthly = 4;
+
+        /// <summary>Frequency Annually: the chosen day of the month of Effective From in every year of the range.</summary>
+        public const int FrequencyAnnual = 5;
+
+        /// <summary>The first day a monthly or annual instalment can fall on.</summary>
+        public const int DayOfMonthMin = 1;
+
+        /// <summary>The last day a monthly or annual instalment can fall on (the legacy select, so every month has it).</summary>
+        public const int DayOfMonthMax = 28;
+
+        /// <summary>The length of the weekday mask: one '0' or '1' per day, Monday first.</summary>
+        public const int RecurringDaysLength = 7;
+
+        /// <summary>The weekday mask: seven characters, each '0' or '1'.</summary>
+        public const string RecurringDaysPattern = "^[01]{7}$";
+
+        /// <summary>The shortest weekly range: Authorized Until at least 6 days after Effective From (legacy).</summary>
+        public const int WeeklyMinDays = 6;
+
+        /// <summary>The shortest monthly range: Authorized Until at least 1 month after Effective From (legacy).</summary>
+        public const int MonthlyMinMonths = 1;
+
+        /// <summary>The shortest annual range: Authorized Until at least 1 year after Effective From (legacy).</summary>
+        public const int AnnualMinYears = 1;
+
+        /// <summary>The longest range: Authorized Until at most 5 years after Effective From (PHASE.md 1.1, not in the legacy).</summary>
+        public const int RangeMaxYears = 5;
+
+        /// <summary>The longest prayer intention (the legacy text area).</summary>
+        public const int PrayerIntentionMaxLength = 200;
+
+        /// <summary>The longest Stop Recurring comment (the legacy text area; the column dbo.RecurringTransactions.RecurringStopedPurpose is varchar(350)).</summary>
+        public const int StopCommentsMaxLength = 200;
+
+        /// <summary>The first donation type of the My Giving filter (1 cash; then 2 gift, 3 check, 4 credit card).</summary>
+        public const int DonationTypeMin = 1;
+
+        /// <summary>The last donation type of the My Giving filter (5 eCheck).</summary>
+        public const int DonationTypeMax = 5;
+
+        /// <summary>The My Giving status Processing (online New, Processing, Pending; cheque submitted).</summary>
+        public const int StatusGroupProcessing = 1;
+
+        /// <summary>The My Giving status Cancelled (online Rejected, Cancelled, Reversal, Disputed; cheque rejected); Funded (2) lies between.</summary>
+        public const int StatusGroupCancelled = 3;
+
+        /// <summary>The Failed Donations tab Online Donations.</summary>
+        public const int FailedListOnline = 1;
+
+        /// <summary>The Failed Donations tab In-Hand Checks.</summary>
+        public const int FailedListCheque = 2;
+    }
+
+    /// <summary>
+    /// Limits of the payment model (script 019): the provider reference, the failed reason, the callback statuses and the callback request.
+    /// </summary>
+    public static class PaymentLimits
+    {
+        /// <summary>The longest provider reference (Donor.Donations.ProviderReference varchar(100)).</summary>
+        public const int ProviderReferenceMaxLength = 100;
+
+        /// <summary>The longest failed reason (Donor.Donations.FailedReason nvarchar(250)).</summary>
+        public const int FailedReasonMaxLength = 250;
+
+        /// <summary>The header that carries the HMAC-SHA256 signature of a callback body, as 64 hexadecimal characters.</summary>
+        public const string SignatureHeader = "X-Payment-Signature";
+
+        /// <summary>The length of a signature: SHA-256 as hexadecimal text.</summary>
+        public const int SignatureLength = 64;
+
+        /// <summary>The largest callback body read for the signature check (64 KB); a larger body is refused.</summary>
+        public const int CallbackBodyMaxBytes = 65_536;
+
+        /// <summary>The status every new donation and instalment starts with (Pending, Donor.PaymentStatus 7).</summary>
+        public const int StatusPending = 7;
+
+        /// <summary>The statuses a provider may send: New 0, Processing 1, Rejected 2, Funded 3, Reversal 5, Disputed 6 (never Cancelled 4 or Pending 7).</summary>
+        public static readonly IReadOnlyList<int> CallbackStatuses = [0, 1, 2, 3, 5, 6];
+    }
 }

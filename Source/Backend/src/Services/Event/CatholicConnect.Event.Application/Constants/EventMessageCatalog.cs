@@ -1067,6 +1067,75 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>No Published staff survey exists for the event or the parish (decision P9-10).</summary>
         public const string SurveyNoEvaluationForm = "No Evaluation Form Is Published For This Parish.";
+
+        /// <summary>The donor name of a donation is empty or longer than 100 (decision P8-4).</summary>
+        public const string DonationNameRequired = "Donor Name Is Required And Must Be At Most 100 Characters.";
+
+        /// <summary>The amount of a donation is outside 0.01 to 99,999,999.99 or has more than two decimals.</summary>
+        public const string DonationAmountInvalid = "Amount Must Be Between 0.01 And 99,999,999.99.";
+
+        /// <summary>No payment type is chosen for a donation.</summary>
+        public const string DonationPaymentTypeRequired = "Payment Type Is Required.";
+
+        /// <summary>The payment type is not a Payment Type (node 6) of the parish (-2).</summary>
+        public const string DonationPaymentTypeInvalid = "The Selected Payment Type Is Not Valid.";
+
+        /// <summary>The donation date is missing, not a date, or in the future (-5).</summary>
+        public const string DonationDateInvalid = "Donation Date Is Required And Cannot Be In The Future.";
+
+        /// <summary>The Donation module of the event is switched off (-9).</summary>
+        public const string DonationsDisabled = "The Donation Module Is Switched Off For This Event.";
+
+        /// <summary>The item identifier of a gift list or gift is missing.</summary>
+        public const string InKindItemIdRequired = "Item Is Required.";
+
+        /// <summary>The item name is empty or longer than 50 (decision P8-6).</summary>
+        public const string InKindItemNameRequired = "Item Name Is Required And Must Be At Most 50 Characters.";
+
+        /// <summary>The item name is used by another item of the event (-1).</summary>
+        public const string InKindItemNameExists = "An Item With This Name Already Exists For This Event.";
+
+        /// <summary>The required quantity is not a whole number from 0 to 99,999.</summary>
+        public const string InKindRequiredQuantityInvalid = "Required Quantity Must Be A Whole Number Between 0 And 99,999.";
+
+        /// <summary>The event already has 200 in-kind items (-8).</summary>
+        public const string InKindItemLimit = "An Event Can Have At Most 200 In-Kind Items.";
+
+        /// <summary>The item has donor gifts and cannot be deleted (-4, decision P8-9).</summary>
+        public const string InKindItemInUse = "This Item Has Donor Gifts And Cannot Be Deleted. Deactivate It Instead.";
+
+        /// <summary>The item is inactive and takes no new gift (-28, decision P8-7).</summary>
+        public const string InKindItemInactive = "This Item Is Inactive And Takes No New Gifts.";
+
+        /// <summary>The donor name of a gift is empty or longer than 100 (decision P8-8).</summary>
+        public const string InKindGiftDonorRequired = "Donor Name Is Required And Must Be At Most 100 Characters.";
+
+        /// <summary>The role of the donor of a gift is longer than 50.</summary>
+        public const string InKindGiftRoleTooLong = "Role Must Be At Most 50 Characters.";
+
+        /// <summary>The quantity of a gift is not a whole number from 1 to 99,999.</summary>
+        public const string InKindGiftQuantityInvalid = "Quantity Must Be A Whole Number Between 1 And 99,999.";
+
+        /// <summary>The gift date is missing, not a date, or in the future (-5).</summary>
+        public const string InKindGiftDateInvalid = "Gift Date Is Required And Cannot Be In The Future.";
+
+        /// <summary>The In-Kind Gifts module of the event is switched off (-9).</summary>
+        public const string InKindGiftsDisabled = "The In-Kind Gifts Module Is Switched Off For This Event.";
+
+        /// <summary>The start date of the calendar window is missing.</summary>
+        public const string CalendarStartDateRequired = "Start Date Is Required.";
+
+        /// <summary>The end date of the calendar window is missing.</summary>
+        public const string CalendarEndDateRequired = "End Date Is Required.";
+
+        /// <summary>The end date of the calendar window is before the start date.</summary>
+        public const string CalendarEndBeforeStart = "End Date Cannot Be Before Start Date.";
+
+        /// <summary>The calendar window is longer than 62 days.</summary>
+        public const string CalendarWindowTooLong = "The Calendar Window Must Be At Most 62 Days.";
+
+        /// <summary>The event type of the calendar filter is not a positive number.</summary>
+        public const string CalendarEventTypeInvalid = "Event Type Is Invalid.";
     }
 
     /// <summary>
@@ -1347,6 +1416,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The dashboard read failed with an exception.</summary>
         public const string GetDashboardFailed = "Error while reading the dashboard for user {UserId}";
 
+        /// <summary>Reading the calendar failed with an exception.</summary>
+        public const string GetCalendarFailed = "Error while reading the calendar for user {UserId}";
+
         /// <summary>The attendee detail failed with an exception.</summary>
         public const string GetAttendeeByIdFailed = "Error while reading attendee {Id} of event {EventId}";
 
@@ -1481,6 +1553,54 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The participant join links failed with an exception.</summary>
         public const string GetMyLiveStreamsFailed = "Error while reading the live streams of booking {Id} for participant {UserId}";
+
+        /// <summary>The donation list failed with an exception.</summary>
+        public const string GetDonationsFailed = "Error while reading the donations of event {EventId} for user {UserId}";
+
+        /// <summary>Reading one donation failed with an exception.</summary>
+        public const string GetDonationByIdFailed = "Error while reading donation {Id} of event {EventId}";
+
+        /// <summary>Adding a donation failed with an exception.</summary>
+        public const string SaveDonationFailed = "Error while adding a donation to event {EventId} for user {UserId}";
+
+        /// <summary>Updating a donation failed with an exception.</summary>
+        public const string UpdateDonationFailed = "Error while updating donation {Id} of event {EventId} for user {UserId}";
+
+        /// <summary>Deleting a donation failed with an exception.</summary>
+        public const string DeleteDonationFailed = "Error while deleting donation {Id} of event {EventId} for user {UserId}";
+
+        /// <summary>The in-kind item list failed with an exception.</summary>
+        public const string GetInKindItemsFailed = "Error while reading the in-kind items of event {EventId} for user {UserId}";
+
+        /// <summary>Reading one in-kind item failed with an exception.</summary>
+        public const string GetInKindItemByIdFailed = "Error while reading in-kind item {Id} of event {EventId}";
+
+        /// <summary>Adding an in-kind item failed with an exception.</summary>
+        public const string SaveInKindItemFailed = "Error while adding an in-kind item to event {EventId} for user {UserId}";
+
+        /// <summary>Updating an in-kind item failed with an exception.</summary>
+        public const string UpdateInKindItemFailed = "Error while updating in-kind item {Id} of event {EventId} for user {UserId}";
+
+        /// <summary>Deleting an in-kind item failed with an exception.</summary>
+        public const string DeleteInKindItemFailed = "Error while deleting in-kind item {Id} of event {EventId} for user {UserId}";
+
+        /// <summary>Activating or deactivating an in-kind item failed with an exception.</summary>
+        public const string SetInKindItemActiveFailed = "Error while setting in-kind item {Id} of event {EventId} active or inactive for user {UserId}";
+
+        /// <summary>The donor gift list failed with an exception.</summary>
+        public const string GetInKindGiftsFailed = "Error while reading the gifts of in-kind item {ItemId} of event {EventId} for user {UserId}";
+
+        /// <summary>Reading one donor gift failed with an exception.</summary>
+        public const string GetInKindGiftByIdFailed = "Error while reading in-kind gift {Id} of event {EventId}";
+
+        /// <summary>Adding a donor gift failed with an exception.</summary>
+        public const string SaveInKindGiftFailed = "Error while adding a gift to in-kind item {ItemId} of event {EventId} for user {UserId}";
+
+        /// <summary>Updating a donor gift failed with an exception.</summary>
+        public const string UpdateInKindGiftFailed = "Error while updating in-kind gift {Id} of event {EventId} for user {UserId}";
+
+        /// <summary>Deleting a donor gift failed with an exception.</summary>
+        public const string DeleteInKindGiftFailed = "Error while deleting in-kind gift {Id} of event {EventId} for user {UserId}";
 
         /// <summary>The survey list failed with an exception.</summary>
         public const string GetSurveysFailed = "Error while reading the surveys for user {UserId}";

@@ -629,6 +629,123 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A Received By who is not an Admin of the organisation (the legacy list missed the Ref-row Admins, defect 10).</summary>
         public const string ReceiverNotAdmin = "Received By Must Be An Admin Of The Organization.";
+
+        /// <summary>Validation: Make Donation names neither or both of an event and an organisation.</summary>
+        public const string DonationTargetRequired = "Select An Event Or An Organization.";
+
+        /// <summary>Validation: an online donation amount outside 1.00 to 999,999.99 (PHASE.md 1.1 Q12).</summary>
+        public const string GivingAmountRange = "Amount Must Be Between 1.00 And 999,999.99.";
+
+        /// <summary>Validation: a donation frequency outside 1 to 5.</summary>
+        public const string DonationFrequencyInvalid = "Select A Valid Donation Frequency.";
+
+        /// <summary>Validation: an organisation donation that is not one-time (the legacy forced frequency 1).</summary>
+        public const string OrganizationDonationOneTime = "An Organization Donation Can Only Be One Time.";
+
+        /// <summary>Validation: a scheduled one-time donation without its date.</summary>
+        public const string ScheduledDateRequired = "Date Is Required.";
+
+        /// <summary>Validation: a scheduled one-time donation dated before today.</summary>
+        public const string ScheduledDateInPast = "Date Cannot Be Before Today.";
+
+        /// <summary>Validation: a recurring donation without Effective From.</summary>
+        public const string EffectiveFromRequired = "Effective From Is Required.";
+
+        /// <summary>Validation: Effective From before today.</summary>
+        public const string EffectiveFromInPast = "Effective From Cannot Be Before Today.";
+
+        /// <summary>Validation: a recurring donation without Authorized Until.</summary>
+        public const string AuthorizedUntilRequired = "Authorized Until Date Is Required.";
+
+        /// <summary>Validation: Authorized Until earlier than Effective From + 6 days (weekly), + 1 month (monthly) or + 1 year (annual) (the legacy text, in Title Case).</summary>
+        public const string RecurringRangeInvalid = "Please Select Valid Date Range.";
+
+        /// <summary>Validation: Authorized Until more than 5 years after Effective From (PHASE.md 1.1, not in the legacy).</summary>
+        public const string DateRangeTooLong = "Authorized Until Date Must Be Within 5 Years Of Effective From.";
+
+        /// <summary>Validation: a weekly donation without a day (the legacy text, corrected and in Title Case).</summary>
+        public const string WeekDaysRequired = "Please Select At Least One Day From The Week Days.";
+
+        /// <summary>Validation: Choose Date of a monthly or annual donation outside 1 to 28.</summary>
+        public const string DayOfMonthRange = "Choose Date Must Be Between 1 And 28.";
+
+        /// <summary>Validation: a prayer intention longer than 200 characters (the legacy text area).</summary>
+        public const string PrayerIntentionTooLong = "Prayer Intention Must Be At Most 200 Characters.";
+
+        /// <summary>The organisation given to has no payment set-up, or the donor no payment account (IPaymentGateway.CanPay).</summary>
+        public const string PaymentNotAvailable = "Online Payment Is Not Available For This Organization.";
+
+        /// <summary>A category that is not the organisation's or the global one, or a schedule without any instalment.</summary>
+        public const string DonationDetailsInvalid = "The Donation Details Are Not Valid.";
+
+        /// <summary>The provider funded a one-time donation (the legacy toast, in Title Case).</summary>
+        public const string PaymentSucceeded = "Your Payment Has Been Processed Successfully.";
+
+        /// <summary>The provider is still processing a one-time donation.</summary>
+        public const string PaymentProcessing = "Your Payment Is Being Processed.";
+
+        /// <summary>The provider rejected a one-time donation; the reason is on the donation.</summary>
+        public const string PaymentRejected = "Your Payment Was Rejected.";
+
+        /// <summary>The fixed reason of the stub gateway when it is configured to reject (PaymentGateway:Stub:Outcome Rejected).</summary>
+        public const string StubPaymentRejected = "Declined By The Payment Provider.";
+
+        /// <summary>A payment callback without a valid HMAC signature.</summary>
+        public const string PaymentSignatureInvalid = "Invalid Signature.";
+
+        /// <summary>A signed callback changed the status of a donation (the legacy text, in Title Case).</summary>
+        public const string PaymentStatusUpdated = "Payment Status Updated.";
+
+        /// <summary>A signed callback that was already applied, or that names the status the donation already has: nothing changed.</summary>
+        public const string PaymentStatusAlreadyReceived = "Payment Status Already Received.";
+
+        /// <summary>A gateway result or callback whose status is not a forward transition of the donation's status.</summary>
+        public const string PaymentStatusInvalidState = "The Payment Status Cannot Change From Its Current State.";
+
+        /// <summary>Validation: a callback without a provider reference.</summary>
+        public const string ProviderReferenceRequired = "Provider Reference Is Required.";
+
+        /// <summary>Validation: a provider reference longer than Donor.Donations.ProviderReference (100).</summary>
+        public const string ProviderReferenceTooLong = "Provider Reference Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: a callback status that a provider cannot send (only 0, 1, 2, 3, 5 and 6).</summary>
+        public const string PaymentStatusInvalid = "Select A Valid Payment Status.";
+
+        /// <summary>Validation: a failed reason longer than Donor.Donations.FailedReason (250).</summary>
+        public const string FailedReasonTooLong = "Failed Reason Must Be At Most 250 Characters.";
+
+        /// <summary>Start-up: PaymentGateway:Provider names a provider that has no implementation (only Stub exists until MattMoney).</summary>
+        public const string PaymentProviderNotSupported = "The Payment Provider Is Not Supported.";
+
+        /// <summary>A schedule or money pledge that can no longer be changed (stopped, or the pledge is paid, charged or cancelled).</summary>
+        public const string ScheduleNotEditable = "This Donation Can No Longer Be Changed.";
+
+        /// <summary>Stop Recurring done (legacy "Recurring Stoped Successfully.", typo fixed).</summary>
+        public const string RecurringStopped = "Recurring Stopped Successfully.";
+
+        /// <summary>Stop Recurring of a schedule that is already stopped.</summary>
+        public const string RecurringAlreadyStopped = "This Recurring Donation Is Already Stopped.";
+
+        /// <summary>Validation: a schedule edit names neither or both of a schedule and a money pledge.</summary>
+        public const string ScheduleKeyRequired = "Select A Recurring Donation Or A Money Pledge.";
+
+        /// <summary>Validation: Stop Recurring without a schedule.</summary>
+        public const string ScheduleRequired = "Select A Recurring Donation.";
+
+        /// <summary>Validation: Stop Recurring without Stop On (legacy "Please Select Date.").</summary>
+        public const string StopOnRequired = "Stop On Is Required.";
+
+        /// <summary>Validation: Stop On before today.</summary>
+        public const string StopOnInPast = "Stop On Cannot Be Before Today.";
+
+        /// <summary>Validation: a Stop Recurring comment longer than 200 characters.</summary>
+        public const string StopCommentsTooLong = "Comments Must Be At Most 200 Characters.";
+
+        /// <summary>Validation: a My Giving status filter other than 1 Processing, 2 Funded, 3 Cancelled.</summary>
+        public const string StatusGroupInvalid = "Select A Valid Status.";
+
+        /// <summary>Validation: a Failed Donations tab other than 1 online or 2 in-hand cheques.</summary>
+        public const string FailedListInvalid = "Select A Valid List.";
     }
 
     /// <summary>
@@ -800,5 +917,35 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A pledge confirmation failed with an exception (nothing was saved).</summary>
         public const string ConfirmPledgeFailed = "Confirming pledges of event {EventId} of organisation {OrganizationId} failed.";
+
+        /// <summary>A Make Donation form could not be read.</summary>
+        public const string GetDonationFormFailed = "Reading the Make Donation form of user {UserId} failed.";
+
+        /// <summary>A donation save or its payment failed with an exception (a one-time donation then stays Pending).</summary>
+        public const string SaveDonationFailed = "Saving a donation of user {UserId} failed.";
+
+        /// <summary>The payment procedure refused the gateway result of a donation the API had just saved.</summary>
+        public const string PaymentApplyRefused = "The payment result of donation {DonationId} was refused with outcome {Outcome}.";
+
+        /// <summary>A signed payment callback could not be recorded.</summary>
+        public const string PaymentCallbackFailed = "Recording the payment callback of reference {ProviderReference} failed.";
+
+        /// <summary>A payment callback without a valid signature was refused (the body is not logged).</summary>
+        public const string PaymentSignatureRefused = "A payment callback with an invalid signature was refused.";
+
+        /// <summary>A schedule or money pledge could not be read for edit.</summary>
+        public const string GetScheduleFailed = "Reading a schedule for edit of user {UserId} failed.";
+
+        /// <summary>A schedule or money pledge update (or its payment) failed with an exception.</summary>
+        public const string UpdateScheduleFailed = "Updating a schedule of user {UserId} failed.";
+
+        /// <summary>A Stop Recurring failed.</summary>
+        public const string StopScheduleFailed = "Stopping a schedule of user {UserId} failed.";
+
+        /// <summary>A My Giving list could not be read.</summary>
+        public const string GetMyGivingFailed = "Reading My Giving of user {UserId} failed.";
+
+        /// <summary>The Failed Donations list could not be read.</summary>
+        public const string GetFailedDonationsFailed = "Reading the failed donations of user {UserId} failed.";
     }
 }

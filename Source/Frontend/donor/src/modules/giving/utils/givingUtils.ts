@@ -1,0 +1,136 @@
+import type { Option } from '@app/components/form'
+import { ApiError } from '@app/config/httpClient'
+import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
+import type {
+  AmountChoice, DonationFormCategory, DonationFormGroup, DonationFormValues, DonationFrequency, DonationInput, DonationSaved, DonationTarget,
+} from '../types/Giving.types'
+import { FREQUENCY_IDS, GIVING_FIELD_LIMITS, isRecurringFrequency, PAY_AS_IDS } from '../validators/Giving.validator'
+
+/** The paths of the giving screens: Make Donation (no menu row, legacy) and My Giving, whose menu right governs Make Donation. */
+export const GIVING_PATHS = Object.freeze({
+  donation: '/donation',
+  access: '/my-giving',
+  subscription: '/subscription',
+  pledge: '/my-commitments/pledge',
+} as const)
+
+/** The amount buttons (legacy $100 / $200 / $500 / Others). */
+export const AMOUNT_OPTIONS: Option<AmountChoice>[] = [
+  { value: '100', label: '$100' },
+  { value: '200', label: '$200' },
+  { value: '500', label: '$500' },
+  { value: 'other', label: 'Other' },
+]
+
+/** The Donation Frequency options (legacy labels, "Anually" corrected). */
+export const FREQUENCY_OPTIONS: readonly Option[] = Object.freeze([
+  { value: FREQUENCY_IDS.oneTime, label: 'One Time (Immediate)' },
+  { value: FREQUENCY_IDS.scheduled, label: 'One Time (Schedule)' },
+  { value: FREQUENCY_IDS.weekly, label: 'Weekly' },
+  { value: FREQUENCY_IDS.monthly, label: 'Monthly' },
+  { value: FREQUENCY_IDS.annual, label: 'Annually' },
+])
+
+/** The weekdays, Monday first: the value is the position in the seven-character mask the API takes. */
+export const WEEKDAY_OPTIONS: readonly Option[] = Object.freeze(
+  ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((label, index) => ({ value: String(index), label, id: `chk${label}` })),
+)
+
+/** Choose Date: the days 1 to 28. */
+export const DAY_OF_MONTH_OPTIONS: readonly Option[] = Object.freeze(
+  Array.from({ length: GIVING_FIELD_LIMITS.dayOfMonthMax }, (_, index) => ({ value: String(index + 1), label: String(index + 1) })),
+)
+
+/** The Pay As options: Group only when the donor has joined groups (legacy). */
+export const payAsOptions = (hasGroups: boolean): Option[] => [
+  { value: PAY_AS_IDS.individual, label: 'Individual' },
+  ...(hasGroups ? [{ value: PAY_AS_IDS.group, label: 'Group' }] : []),
+]
+
+/** The groups under "Family Groups" and "Friends Groups", each in the API's order. */
+export const groupOptions = (groups: readonly DonationFormGroup[]): Option[] => [
+  ...groups.filter((group) => group.isFamilyGroup).map((group) => ({ value: idToText(group.groupId), label: group.groupName, group: 'Family Groups' })),
+  ...groups.filter((group) => !group.isFamilyGroup).map((group) => ({ value: idToText(group.groupId), label: group.groupName, group: 'Friends Groups' })),
+]
+
+/** The categories of an organisation donation, in the API's order (by name). */
+export const categoryOptions = (categories: readonly DonationFormCategory[]): Option[] =>
+  categories.map((category) => ({ value: idToText(category.categoryId), label: category.categoryName }))
+
+/** The target Make Donation was opened for, from `location.state` (`{ eventId }` or `{ organizationId }`); `undefined` without one. */
+export const targetFromState = (state: unknown): DonationTarget | undefined => {
+  if (typeof state !== 'object' || state === null) return undefined
+  if ('eventId' in state && typeof state.eventId === 'number' && state.eventId > 0) return { eventId: state.eventId }
+  if ('organizationId' in state && typeof state.organizationId === 'number' && state.organizationId > 0) return { organizationId: state.organizationId }
+  return undefined
+}
+
+/** The query key part of a target: `event-27` or `organization-1040`. */
+export const targetKey = (target: DonationTarget): string => ('eventId' in target ? `event-${String(target.eventId)}` : `organization-${String(target.organizationId)}`)
+
+/** An empty form: $100, One Time (Immediate), today's dates, Individual, no prayer. */
+export const emptyDonationForm = (today: string): DonationFormValues => ({
+  amountChoice: '100',
+  otherAmount: undefined,
+  frequency: FREQUENCY_IDS.oneTime,
+  transactionOn: today,
+  effectiveFrom: today,
+  authorizedUntil: '',
+  weekDays: [],
+  dayOfMonth: '',
+  donorTypeId: PAY_AS_IDS.individual,
+  groupId: '',
+  categoryId: '',
+  hasPrayer: false,
+  prayerIntention: '',
+})
+
+/** The amount of the form: the chosen button, or the typed Other amount (0 when empty). */
+export const chosenAmount = (values: Pick<DonationFormValues, 'amountChoice' | 'otherAmount'>): number =>
+  (values.amountChoice === 'other' ? values.otherAmount ?? 0 : toPositiveInt(values.amountChoice) ?? 0)
+
+/** The seven-character weekday mask (Monday first, '1' = a chosen day) of the chosen weekday positions. */
+export const toRecurringDays = (weekDays: readonly string[]): string =>
+  WEEKDAY_OPTIONS.map((option) => (weekDays.includes(option.value) ? '1' : '0')).join('')
+
+/**
+ * The body of `Giving/SaveDonation`: the target, the amount, Pay As, and only the fields of the chosen frequency (an organisation donation is
+ * always one-time with its category); the prayer intention only when ticked and not blank.
+ */
+export const toDonationInput = (target: DonationTarget, values: DonationFormValues): DonationInput => {
+  const isOrganization = 'organizationId' in target
+  const frequency = isOrganization ? FREQUENCY_IDS.oneTime : values.frequency
+  const recurring = isRecurringFrequency(frequency)
+  const isGroup = values.donorTypeId === PAY_AS_IDS.group
+  const prayer = values.hasPrayer ? values.prayerIntention.trim() : ''
+  return {
+    eventId: 'eventId' in target ? target.eventId : null,
+    organizationId: isOrganization ? target.organizationId : null,
+    categoryId: isOrganization ? toPositiveInt(values.categoryId) ?? null : null,
+    donorTypeId: isGroup ? 2 : 1,
+    groupId: isGroup ? toPositiveInt(values.groupId) ?? null : null,
+    amount: chosenAmount(values),
+    donationFrequency: (toPositiveInt(frequency) ?? 1) as DonationFrequency,
+    transactionOn: frequency === FREQUENCY_IDS.scheduled ? values.transactionOn : null,
+    effectiveFrom: recurring ? values.effectiveFrom : null,
+    authorizedUntil: recurring ? values.authorizedUntil : null,
+    recurringDays: frequency === FREQUENCY_IDS.weekly ? toRecurringDays(values.weekDays) : null,
+    recurringDate: recurring && frequency !== FREQUENCY_IDS.weekly ? toPositiveInt(values.dayOfMonth) ?? null : null,
+    prayerIntention: prayer === '' ? null : prayer,
+  }
+}
+
+/** The labels of the payment statuses (`Donor.PaymentStatus`; 7 is "Pending", legacy "On Reserve"). */
+const PAYMENT_STATUS_LABELS: Readonly<Record<number, string>> = Object.freeze({
+  0: 'New', 1: 'Processing', 2: 'Rejected', 3: 'Funded', 4: 'Cancelled', 5: 'Reversal', 6: 'Disputed', 7: 'Pending',
+})
+
+/** The label of a payment status code, or `-` for an unknown one. */
+export const paymentStatusLabel = (statusId: number): string => PAYMENT_STATUS_LABELS[statusId] ?? '-'
+
+/** The save answer carried by a refused save (a rejected payment answers 422 with the donation), or `undefined`. */
+export const savedFromError = (error: unknown): DonationSaved | undefined => {
+  if (!(error instanceof ApiError) || typeof error.body !== 'object' || error.body === null || !('resultData' in error.body)) return undefined
+  const data = error.body.resultData
+  return typeof data === 'object' && data !== null && 'donationId' in data && 'paymentStatusId' in data ? (data as DonationSaved) : undefined
+}

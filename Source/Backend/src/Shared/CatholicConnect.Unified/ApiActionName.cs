@@ -2257,6 +2257,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the figures of the staff dashboard of the parish (DashboardController).</summary>
             public const string GetDashboard = nameof(GetDashboard);
 
+            /// <summary>Returns the events of the parish that overlap a window of dates for the calendar (DashboardController).</summary>
+            public const string GetCalendar = nameof(GetCalendar);
+
             /// <summary>Checks an attendee in by the attendee code (CheckInController).</summary>
             public const string CheckIn = nameof(CheckIn);
 
@@ -2394,6 +2397,54 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the live streams of the event of a Confirmed booking of the participant (ParticipantBookingController).</summary>
             public const string GetMyLiveStreams = nameof(GetMyLiveStreams);
+
+            /// <summary>Returns one page of the donations of an event (DonationController of the Event service).</summary>
+            public const string GetDonations = nameof(GetDonations);
+
+            /// <summary>Returns one donation, or the blank form (DonationController of the Event service).</summary>
+            public const string GetDonationById = nameof(GetDonationById);
+
+            /// <summary>Adds a donation to an event (DonationController of the Event service).</summary>
+            public const string SaveDonation = nameof(SaveDonation);
+
+            /// <summary>Updates a donation (DonationController of the Event service).</summary>
+            public const string UpdateDonation = nameof(UpdateDonation);
+
+            /// <summary>Deletes a donation (DonationController of the Event service).</summary>
+            public const string DeleteDonation = nameof(DeleteDonation);
+
+            /// <summary>Returns the in-kind items of an event (InKindItemController).</summary>
+            public const string GetInKindItems = nameof(GetInKindItems);
+
+            /// <summary>Returns one in-kind item (InKindItemController).</summary>
+            public const string GetInKindItemById = nameof(GetInKindItemById);
+
+            /// <summary>Adds an in-kind item to an event (InKindItemController).</summary>
+            public const string SaveInKindItem = nameof(SaveInKindItem);
+
+            /// <summary>Updates an in-kind item (InKindItemController).</summary>
+            public const string UpdateInKindItem = nameof(UpdateInKindItem);
+
+            /// <summary>Deletes an in-kind item without gifts (InKindItemController).</summary>
+            public const string DeleteInKindItem = nameof(DeleteInKindItem);
+
+            /// <summary>Activates or deactivates an in-kind item (InKindItemController).</summary>
+            public const string SetInKindItemActive = nameof(SetInKindItemActive);
+
+            /// <summary>Returns one page of the donor gifts of an in-kind item (InKindItemController).</summary>
+            public const string GetInKindGifts = nameof(GetInKindGifts);
+
+            /// <summary>Returns one donor gift (InKindItemController).</summary>
+            public const string GetInKindGiftById = nameof(GetInKindGiftById);
+
+            /// <summary>Adds a donor gift to an in-kind item (InKindItemController).</summary>
+            public const string SaveInKindGift = nameof(SaveInKindGift);
+
+            /// <summary>Updates a donor gift (InKindItemController).</summary>
+            public const string UpdateInKindGift = nameof(UpdateInKindGift);
+
+            /// <summary>Deletes a donor gift (InKindItemController).</summary>
+            public const string DeleteInKindGift = nameof(DeleteInKindGift);
 
             /// <summary>Returns one page of the surveys of a tab (SurveyController).</summary>
             public const string GetSurveys = nameof(GetSurveys);
@@ -2676,6 +2727,33 @@ namespace CatholicConnect.Unified
 
             /// <summary>Records the received quantities of pledges (PledgeController).</summary>
             public const string Confirm = nameof(Confirm);
+
+            /// <summary>Returns the Make Donation form of an event or an organisation (GivingController).</summary>
+            public const string GetDonationForm = nameof(GetDonationForm);
+
+            /// <summary>Saves a one-time donation (and starts its payment) or a schedule with its instalments (GivingController).</summary>
+            public const string SaveDonation = nameof(SaveDonation);
+
+            /// <summary>Returns a schedule or money pledge of the caller for edit (GivingController).</summary>
+            public const string GetSchedule = nameof(GetSchedule);
+
+            /// <summary>Updates a schedule or money pledge of the caller in place (GivingController).</summary>
+            public const string UpdateSchedule = nameof(UpdateSchedule);
+
+            /// <summary>Stops a schedule of the caller from a date (GivingController).</summary>
+            public const string StopSchedule = nameof(StopSchedule);
+
+            /// <summary>Returns My Giving, Single Transaction (GivingController).</summary>
+            public const string GetSingleGiving = nameof(GetSingleGiving);
+
+            /// <summary>Returns My Giving, Recurring Transaction (GivingController).</summary>
+            public const string GetRecurringGiving = nameof(GetRecurringGiving);
+
+            /// <summary>Returns the caller's failed online donations or rejected cheques (GivingController).</summary>
+            public const string GetFailedDonations = nameof(GetFailedDonations);
+
+            /// <summary>Records and applies a signed callback of the payment provider (PaymentController); anonymous, signature required.</summary>
+            public const string Callback = nameof(Callback);
         }
     }
 }
