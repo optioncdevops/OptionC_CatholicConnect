@@ -69,7 +69,7 @@ export function CheckEmailStep({ pageTitle, organizations, loading, previous, on
   }
 
   const handleInvalid = (errors: FieldErrors<CheckEmailFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
 
   const submit = handleSubmit(handleValid, handleInvalid)
@@ -83,9 +83,9 @@ export function CheckEmailStep({ pageTitle, organizations, loading, previous, on
       </Show>
       <FormSelect control={control} id="ddlOrganization" name="organizationId" label="Organization" placeholder="Select organization" options={options} loading={loading} startIcon={<Icon as={Building2} />} clearable={false} required />
       <FormTextField control={control} id="txtEmail" name="email" size="lg" label="Email" type="email" placeholder="Enter your email address" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Mail} />} maxLength={SIGN_UP_FIELD_LIMITS.email} required />
-      <FormActions>
-        <Button id="btnCancelSignUp" startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate(SIGN_UP_PATHS.login) }}>Cancel</Button>
+      <FormActions variant="inline">
         <Button id="btnCheckEmail" startIcon={<Icon as={ArrowRight} />} type="submit" variant="primary" loading={isSubmitting}>Continue</Button>
+        <Button id="btnCancelSignUp" startIcon={<Icon as={X} />} variant="outline" onClick={() => { void navigate(SIGN_UP_PATHS.login) }}>Cancel</Button>
       </FormActions>
     </Form>
   )

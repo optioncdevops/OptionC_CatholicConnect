@@ -68,7 +68,7 @@ export function AttendeeForm({ eventId, detail, canChange, pageTitle }: Attendee
   }
 
   const onInvalid = (errors: FieldErrors<AttendeeFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -77,7 +77,7 @@ export function AttendeeForm({ eventId, detail, canChange, pageTitle }: Attendee
     <Form id="formAttendee" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtAttendeeRequiredNote" />
       <FormSection id="sectionAttendee" title="Attendee">
-        <FormGrid>
+        <FormGrid cols={4}>
           <FormNativeSelect control={control} id="ddlAttendeeTicket" name="ticketId" label="Ticket" required autoFocus={isNew} placeholder="Select ticket" options={toTicketOptions(detail.tickets)} disabled={!canChange || !isNew} />
           <FormTextField control={control} id="txtAttendeeFirstName" name="firstName" label="First Name" required autoFocus={!isNew} placeholder="Enter first name" maxLength={ATTENDEE_FIELD_LIMITS.firstName} disabled={!canChange} />
           <FormTextField control={control} id="txtAttendeeLastName" name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={ATTENDEE_FIELD_LIMITS.lastName} disabled={!canChange} />
@@ -96,10 +96,10 @@ export function AttendeeForm({ eventId, detail, canChange, pageTitle }: Attendee
       </Show>
 
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelAttendee" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveAttendee" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelAttendee" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

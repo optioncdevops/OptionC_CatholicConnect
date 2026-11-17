@@ -56,24 +56,24 @@ export default function EventListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<EventListRow>[]>(() => [
-    actionsColumn<EventListRow>((row) => {
-      const canChange = access.canWrite && !row.isCompleted
-      return [
-        { key: 'view', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(`/events/${String(row.id)}`) } },
-        ...(canChange
-          ? [
-              { key: 'edit', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(`/events/${String(row.id)}/edit`) } },
-              { key: 'delete', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
-            ]
-          : []),
-      ]
-    }),
     { id: 'name', header: 'Event Name', accessorKey: 'name' },
     { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTime(toLocalDateTime(row.startDate, row.startTime)) },
     { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTime(toLocalDateTime(row.endDate, row.endTime)) },
     { id: 'location', header: 'Location', accessorKey: 'locationName' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
     { id: 'status', header: 'Status', accessorKey: 'statusName', cell: ({ row }) => <Badge tone={row.original.isCompleted ? 'success' : 'primary'}>{row.original.statusName}</Badge> },
+    actionsColumn<EventListRow>((row) => {
+      const canChange = access.canWrite && !row.isCompleted
+      return [
+        { key: 'view', id: 'menuItemViewEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(`/events/${String(row.id)}`) } },
+        ...(canChange
+          ? [
+              { key: 'edit', id: 'menuItemEditEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(`/events/${String(row.id)}/edit`) } },
+              { key: 'delete', id: 'menuItemDeleteEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
+            ]
+          : []),
+      ]
+    }),
   ], [navigate, access.canWrite])
   //#endregion
 

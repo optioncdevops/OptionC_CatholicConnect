@@ -79,7 +79,7 @@ export default function ProfilePage() {
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<DonorFormValues>) => { notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<DonorFormValues>) => { notify.error(PAGE_TITLE, collectFieldErrorMessages(errors)) }
 
   const handleCancel = () => { void navigate('/dashboard') }
   //#endregion
@@ -114,8 +114,8 @@ export default function ProfilePage() {
         )}
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelProfile" variant="outline" onClick={handleCancel}>Cancel</Button>
           <Button startIcon={<Icon as={Save} />} id="btnSaveProfile" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelProfile" variant="outline" onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

@@ -79,14 +79,14 @@ function ShareSurveyForm({ survey, pageTitle, onClose }: ShareSurveyFormProps) {
   }
 
   const onInvalid = (invalid: FieldErrors<SurveyShareFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(invalid).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(invalid))
   }
   //#endregion
 
   //#region Render
   return (
     <Form id="formShareSurvey" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtShareSurveyRequiredNote" />
+      <FormRequiredNote id="txtShareSurveyRequiredNote" placement="inline" />
       <Show when={survey.eventId !== null}>
         <TextField id="txtShareSurveyEvent" label="Event" value={survey.eventName ?? ''} readOnly disabled />
       </Show>
@@ -118,9 +118,9 @@ function ShareSurveyForm({ survey, pageTitle, onClose }: ShareSurveyFormProps) {
       />
       <FormTextField control={control} id="txtShareSurveySubject" name="subject" label="Subject" required autoFocus placeholder="Enter subject" maxLength={SURVEY_FIELD_LIMITS.subject} autoComplete="off" />
       <FormTextarea control={control} id="txtaShareSurveyMessage" name="message" label="Message" required placeholder="Enter message" rows={5} maxLength={SURVEY_FIELD_LIMITS.message} showCount />
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelShareSurvey" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+      <FormActions variant="inline">
         <Button startIcon={<Icon as={Send} />} id="btnShareSurvey" type="submit" variant="primary" loading={isSubmitting}>Share</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelShareSurvey" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

@@ -1,5 +1,5 @@
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Card } from '@app/components/ui'
+import { PrimaryCard } from '@app/components/ui'
 import type { CheckoutLine, PricePreview } from '../../types/Booking.types'
 import { amountText, sumPreviews } from '../../utils/bookingUtils'
 
@@ -18,7 +18,7 @@ export function OrderSummary({ lines, previews, ticketNames, currencyCode }: Ord
   //#region Render
   const totals = sumPreviews(previews)
   return (
-    <Card title="Order Summary">
+    <PrimaryCard title="Order Summary">
       <Stack gap={4}>
         {lines.map((line, index) => {
           const preview = previews[index]
@@ -42,7 +42,7 @@ export function OrderSummary({ lines, previews, ticketNames, currencyCode }: Ord
           <Text id="txtOrderTotal" size="lg" weight="bold">{currencyCode === '' ? amountText(totals.totalAmount) : `${amountText(totals.totalAmount)} ${currencyCode}`}</Text>
         </Row>
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

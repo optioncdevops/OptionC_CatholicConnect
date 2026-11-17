@@ -1,7 +1,7 @@
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { TextField } from '@app/components/form'
 import { Fact, Grid, Heading, Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge } from '@app/components/ui'
+import { Badge, SecondaryCard } from '@app/components/ui'
 import { PUBLIC_EVENT_LIMITS } from '../../validators/PublicEvent.validator'
 import type { LinePreview, PublicTicket } from '../../types/PublicEvent.types'
 import { moneyText, offerText, perOrderText, remainingText, ticketPriceText } from '../../utils/publicEventUtils'
@@ -30,58 +30,60 @@ export function TicketRow({ ticket, currencyCode, registrationOpen, quantity, qu
 
   //#region Render
   return (
-    <Stack gap={3}>
-      <Row justify="between" wrap>
-        <Heading id={`txtTicketName${String(ticket.id)}`} level={3}>{ticket.name}</Heading>
-        <Row gap={2} wrap>
-          <Show when={soldOut}>
-            <Badge tone="danger">Sold Out</Badge>
-          </Show>
-          <Show when={!soldOut && !ticket.isOnSale}>
-            <Badge tone="warning">Not On Sale</Badge>
-          </Show>
+    <SecondaryCard>
+      <Stack gap={3}>
+        <Row justify="between" wrap>
+          <Heading id={`txtTicketName${String(ticket.id)}`} level={3}>{ticket.name}</Heading>
+          <Row gap={2} wrap>
+            <Show when={soldOut}>
+              <Badge tone="danger">Sold Out</Badge>
+            </Show>
+            <Show when={!soldOut && !ticket.isOnSale}>
+              <Badge tone="warning">Not On Sale</Badge>
+            </Show>
+          </Row>
         </Row>
-      </Row>
-      <Show when={ticket.description}>
-        <Text id={`txtTicketDescription${String(ticket.id)}`} tone="muted">{ticket.description}</Text>
-      </Show>
-      <Grid cols={3}>
-        <Fact id={`txtTicketPrice${String(ticket.id)}`} label="Price" value={ticketPriceText(ticket.isPaid, ticket.price, currencyCode)} />
-        <Fact id={`txtTicketRemaining${String(ticket.id)}`} label="Availability" value={remainingText(ticket.remaining)} />
-        <Fact id={`txtTicketPerOrder${String(ticket.id)}`} label="Tickets Per Order" value={perOrderText(ticket.minPerOrder, ticket.maxPerOrder)} />
-      </Grid>
-      <Show when={ticket.offers.length > 0}>
-        <Row gap={2} wrap>
-          {ticket.offers.map((offer) => (
-            <Badge key={offer.code} tone="info">{offerText(offer, currencyCode)}</Badge>
-          ))}
-        </Row>
-      </Show>
-      <Show when={canBuy}>
-        <Row gap={4} align="start" wrap>
-          <TextField
-            id={`txtQuantity${String(ticket.id)}`}
-            label="Quantity"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={PUBLIC_EVENT_LIMITS.perOrderMax}
-            placeholder="Enter quantity"
-            value={quantity}
-            error={problem}
-            onChange={(event) => { onQuantityChange(event.target.value) }}
-          />
-          <Show when={preview?.data}>
-            <Stack gap={1}>
-              <Text id={`txtLineTotal${String(ticket.id)}`} weight="semibold">{moneyText(preview?.data?.totalAmount ?? 0, currencyCode)}</Text>
-              <Show when={(preview?.data?.discountAmount ?? 0) > 0}>
-                <Text id={`txtLineDiscount${String(ticket.id)}`} tone="success" size="xs">{`Discount ${moneyText(preview?.data?.discountAmount ?? 0, currencyCode)} (${preview?.data?.discountCodes ?? ''})`}</Text>
-              </Show>
-            </Stack>
-          </Show>
-        </Row>
-      </Show>
-    </Stack>
+        <Show when={ticket.description}>
+          <Text id={`txtTicketDescription${String(ticket.id)}`} tone="muted">{ticket.description}</Text>
+        </Show>
+        <Grid cols={3}>
+          <Fact id={`txtTicketPrice${String(ticket.id)}`} label="Price" value={ticketPriceText(ticket.isPaid, ticket.price, currencyCode)} />
+          <Fact id={`txtTicketRemaining${String(ticket.id)}`} label="Availability" value={remainingText(ticket.remaining)} />
+          <Fact id={`txtTicketPerOrder${String(ticket.id)}`} label="Tickets Per Order" value={perOrderText(ticket.minPerOrder, ticket.maxPerOrder)} />
+        </Grid>
+        <Show when={ticket.offers.length > 0}>
+          <Row gap={2} wrap>
+            {ticket.offers.map((offer) => (
+              <Badge key={offer.code} tone="info">{offerText(offer, currencyCode)}</Badge>
+            ))}
+          </Row>
+        </Show>
+        <Show when={canBuy}>
+          <Row gap={4} align="start" wrap>
+            <TextField
+              id={`txtQuantity${String(ticket.id)}`}
+              label="Quantity"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={PUBLIC_EVENT_LIMITS.perOrderMax}
+              placeholder="Enter quantity"
+              value={quantity}
+              error={problem}
+              onChange={(event) => { onQuantityChange(event.target.value) }}
+            />
+            <Show when={preview?.data}>
+              <Stack gap={1}>
+                <Text id={`txtLineTotal${String(ticket.id)}`} weight="semibold">{moneyText(preview?.data?.totalAmount ?? 0, currencyCode)}</Text>
+                <Show when={(preview?.data?.discountAmount ?? 0) > 0}>
+                  <Text id={`txtLineDiscount${String(ticket.id)}`} tone="success" size="xs">{`Discount ${moneyText(preview?.data?.discountAmount ?? 0, currencyCode)} (${preview?.data?.discountCodes ?? ''})`}</Text>
+                </Show>
+              </Stack>
+            </Show>
+          </Row>
+        </Show>
+      </Stack>
+    </SecondaryCard>
   )
   //#endregion
 }

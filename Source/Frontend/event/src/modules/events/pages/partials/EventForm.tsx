@@ -87,7 +87,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle }
   }
 
   const onInvalid = (errors: FieldErrors<EventFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -99,26 +99,28 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle }
         <FormGrid>
           <FormTextField control={control} id="txtEventName" name="name" label="Event Name" required autoFocus placeholder="Enter event name" maxLength={EVENT_FIELD_LIMITS.name} disabled={locked} autoComplete="off" />
           <FormTextField control={control} id="txtNumberOfParticipants" name="numberOfParticipants" label="Number Of Participants" type="number" required placeholder="Enter number of participants" min={EVENT_FIELD_LIMITS.participantsMin} max={EVENT_FIELD_LIMITS.participantsMax} disabled={locked} />
+          <FormRadioGroup control={control} id="rdoModeOfEvent" name="modeOfEvent" legend="Mode Of Event" inline options={modeOptions} />
           <FormSpan>
             <FormTextarea control={control} id="txtaEventDescription" name="description" label="Description" required placeholder="Enter description" rows={4} maxLength={EVENT_FIELD_LIMITS.description} showCount disabled={locked} />
           </FormSpan>
-          <FormRadioGroup control={control} id="rdoModeOfEvent" name="modeOfEvent" legend="Mode Of Event" inline options={modeOptions} />
           <FormTextField control={control} id="txtEventTags" name="tags" label="Tags" placeholder="Enter tags" hint="Separate the tags with commas." maxLength={EVENT_FIELD_LIMITS.tags} disabled={locked} />
         </FormGrid>
       </FormSection>
 
       <FormSection id="sectionEventSchedule" title="Schedule">
-        <FormGrid>
+        <FormGrid cols={4}>
           <FormTextField control={control} id="dtpEventStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" disabled={locked} />
           <FormTextField control={control} id="dtpEventStartTime" name="startTime" label="Start Time" type="time" required placeholder="Select start time" disabled={locked} />
           <FormTextField control={control} id="dtpEventEndDate" name="endDate" label="End Date" type="date" required placeholder="Select end date" disabled={locked} />
           <FormTextField control={control} id="dtpEventEndTime" name="endTime" label="End Time" type="time" required placeholder="Select end time" disabled={locked} />
+        </FormGrid>
+        <FormGrid>
           <FormSelect control={control} id="ddlEventTimeZone" name="timeZoneId" label="Time Zone" required clearable={false} placeholder="Select time zone" options={toTimeZoneOptions(options.timeZones)} disabled={locked} hint="The start and the end are in the time zone of the event." />
         </FormGrid>
       </FormSection>
 
       <FormSection id="sectionEventWhereAndWho" title="Where And Who">
-        <FormGrid>
+        <FormGrid cols={event ? 4 : 3}>
           <FormSelect control={control} id="ddlEventLocation" name="locationId" label="Location" required clearable={false} placeholder="Select location" options={toLookupOptions(options.locations)} disabled={locked} />
           <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Category" required clearable={false} placeholder="Select category" options={toLookupOptions(options.categories)} disabled={locked} />
           <FormSelect control={control} id="ddlEventType" name="eventTypeId" label="Event Type" placeholder="Select event type" options={toLookupOptions(options.eventTypes)} disabled={locked} />
@@ -163,11 +165,11 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle }
         <FormCheckbox control={control} id="chkIsGlobalShare" name="isGlobalShare" label="Share This Event Globally" disabled={locked} />
       </FormSection>
 
-      <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelEvent" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+      <FormActions variant={event ? 'inline' : 'bar'}>
         <Show when={!locked}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveEvent" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelEvent" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

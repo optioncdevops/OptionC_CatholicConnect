@@ -12,8 +12,14 @@ export const LIVE_STREAM_FIELD_LIMITS = Object.freeze({
 
 /** The texts of the form rules: the same as the API validator (`LiveStreamDTOValidator`) and its result codes. */
 export const LIVE_STREAM_MESSAGES = Object.freeze({
+  titleEmpty: 'Title Is Required.',
   titleRequired: 'Title Is Required And Must Be At Most 100 Characters.',
   descriptionTooLong: 'Description Must Be At Most 500 Characters.',
+  joinUrlEmpty: 'Join Link Is Required.',
+  startDateEmpty: 'Start Date Is Required.',
+  startTimeEmpty: 'Start Time Is Required.',
+  endDateEmpty: 'End Date Is Required.',
+  endTimeEmpty: 'End Time Is Required.',
   joinUrlInvalid: 'Join Link Must Be An Https Address Of At Most 500 Characters.',
   meetingTooLong: 'Meeting Id And Passcode Must Be At Most 50 Characters.',
   timesInvalid: 'Start And End Are Required And The End Must Be After The Start.',
@@ -36,9 +42,9 @@ const momentKey = (date: string, time: string): string => `${date}T${time}`
  */
 export const liveStreamSchema = z
   .object({
-    title: z.string().trim().min(1, LIVE_STREAM_MESSAGES.titleRequired).max(LIVE_STREAM_FIELD_LIMITS.title, LIVE_STREAM_MESSAGES.titleRequired),
+    title: z.string().trim().min(1, LIVE_STREAM_MESSAGES.titleEmpty).max(LIVE_STREAM_FIELD_LIMITS.title, LIVE_STREAM_MESSAGES.titleRequired),
     description: z.string().max(LIVE_STREAM_FIELD_LIMITS.description, LIVE_STREAM_MESSAGES.descriptionTooLong),
-    joinUrl: z.string().trim().max(LIVE_STREAM_FIELD_LIMITS.joinUrl, LIVE_STREAM_MESSAGES.joinUrlInvalid).regex(HTTPS_PATTERN, LIVE_STREAM_MESSAGES.joinUrlInvalid),
+    joinUrl: z.string().trim().min(1, LIVE_STREAM_MESSAGES.joinUrlEmpty).max(LIVE_STREAM_FIELD_LIMITS.joinUrl, LIVE_STREAM_MESSAGES.joinUrlInvalid).regex(HTTPS_PATTERN, LIVE_STREAM_MESSAGES.joinUrlInvalid),
     meetingId: z.string().max(LIVE_STREAM_FIELD_LIMITS.meetingId, LIVE_STREAM_MESSAGES.meetingTooLong),
     passcode: z.string().max(LIVE_STREAM_FIELD_LIMITS.passcode, LIVE_STREAM_MESSAGES.meetingTooLong),
     startDate: z.string(),
@@ -47,7 +53,14 @@ export const liveStreamSchema = z
     endTime: z.string(),
   })
   .superRefine((v, ctx) => {
-    if (!isMoment(v.startDate, v.startTime)) ctx.addIssue({ code: 'custom', path: ['startDate'], message: LIVE_STREAM_MESSAGES.timesInvalid })
+    if (v.startDate === '') ctx.addIssue({ code: 'custom', path: ['startDate'], message: LIVE_STREAM_MESSAGES.startDateEmpty })
+    if (v.startTime === '') ctx.addIssue({ code: 'custom', path: ['startTime'], message: LIVE_STREAM_MESSAGES.startTimeEmpty })
+    if (v.endDate === '') ctx.addIssue({ code: 'custom', path: ['endDate'], message: LIVE_STREAM_MESSAGES.endDateEmpty })
+    if (v.endTime === '') ctx.addIssue({ code: 'custom', path: ['endTime'], message: LIVE_STREAM_MESSAGES.endTimeEmpty })
+    const startEmpty = v.startDate === '' || v.startTime === ''
+    const endEmpty = v.endDate === '' || v.endTime === ''
+    if (!startEmpty && !isMoment(v.startDate, v.startTime)) ctx.addIssue({ code: 'custom', path: ['startDate'], message: LIVE_STREAM_MESSAGES.timesInvalid })
+    if (endEmpty) return
     if (!isMoment(v.endDate, v.endTime)) {
       ctx.addIssue({ code: 'custom', path: ['endDate'], message: LIVE_STREAM_MESSAGES.timesInvalid })
       return

@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Button, PrimaryCard, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon, IconButton, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useDeleteRegistrationQuestion, useSaveRegistrationForm } from '../../hooks/useRegistration'
 import type { RegistrationForm, RegistrationFormValues } from '../../types/Registration.types'
@@ -72,7 +72,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
   }
 
   const onInvalid = (errors: FieldErrors<RegistrationFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
 
   const askRemove = (index: number) => {
@@ -107,62 +107,66 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
       </FormSection>
 
       <FormSection id="sectionRegistrationQuestions" title="Questions" description={`At most ${String(REGISTRATION_FIELD_LIMITS.questions)} questions, shown to the participant in this order.`}>
-        <Stack gap={4}>
-          <Show when={fields.length === 0}>
-            <Text id="txtRegistrationNoQuestions" tone="muted">No questions yet.</Text>
-          </Show>
-          {fields.map((field, index) => {
-            const number = String(index + 1)
-            return (
-              <PrimaryCard
-                key={field.id}
-                title={`Question ${number}`}
-                actions={
-                  <Show when={canChange}>
-                    <Row gap={1}>
-                      <IconButton id={`ibtnMoveQuestionUp${number}`} label="Move Up" icon={<Icon as={ArrowUp} />} disabled={index === 0} onClick={() => { move(index, index - 1) }} />
-                      <IconButton id={`ibtnMoveQuestionDown${number}`} label="Move Down" icon={<Icon as={ArrowDown} />} disabled={index === fields.length - 1} onClick={() => { move(index, index + 1) }} />
-                      <IconButton id={`ibtnDeleteQuestion${number}`} label="Delete Question" tone="danger" icon={<Icon as={Trash2} />} onClick={() => { askRemove(index) }} />
-                    </Row>
-                  </Show>
-                }
-              >
-                <FormGrid>
-                  <FormTextField control={control} id={`txtQuestionLabel${number}`} name={`questions.${index}.label`} label="Field Name" required placeholder="Enter field name" maxLength={REGISTRATION_FIELD_LIMITS.label} disabled={!canChange} autoComplete="off" />
-                  <FormNativeSelect control={control} id={`ddlQuestionInputType${number}`} name={`questions.${index}.inputType`} label="Input Type" required placeholder="Select input type" options={inputTypeOptions} disabled={!canChange} />
-                  <Show when={needsOptions(questions[index]?.inputType ?? '')}>
-                    <FormSpan>
-                      <FormTextField
-                        control={control}
-                        id={`txtQuestionOptions${number}`}
-                        name={`questions.${index}.options`}
-                        label="Input Values"
-                        required
-                        placeholder="Enter input values separated by commas"
-                        hint="2 to 20 values separated by commas, like Small,Medium,Large."
-                        maxLength={REGISTRATION_FIELD_LIMITS.options}
-                        disabled={!canChange}
-                      />
-                    </FormSpan>
-                  </Show>
-                  <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={!canChange} />
-                </FormGrid>
-              </PrimaryCard>
-            )
-          })}
-          <Show when={canChange}>
-            <Row>
-              <Button id="btnAddQuestion" variant="outline" startIcon={<Icon as={Plus} />} disabled={isFull} onClick={() => { append(emptyQuestion()) }}>Add Question</Button>
-            </Row>
-          </Show>
-        </Stack>
+        <SecondaryCard
+          title="Questions"
+          actions={
+            <Show when={canChange}>
+              <Button id="btnAddQuestion" size="sm" startIcon={<Icon as={Plus} />} disabled={isFull} onClick={() => { append(emptyQuestion()) }}>Add Question</Button>
+            </Show>
+          }
+        >
+          <Stack gap={4}>
+            <Show when={fields.length === 0}>
+              <Text id="txtRegistrationNoQuestions" tone="muted">No questions yet.</Text>
+            </Show>
+            {fields.map((field, index) => {
+              const number = String(index + 1)
+              return (
+                <TertiaryCard
+                  key={field.id}
+                  title={`Question ${number}`}
+                  actions={
+                    <Show when={canChange}>
+                      <Row gap={1}>
+                        <IconButton id={`ibtnMoveQuestionUp${number}`} label="Move Up" icon={<Icon as={ArrowUp} />} disabled={index === 0} onClick={() => { move(index, index - 1) }} />
+                        <IconButton id={`ibtnMoveQuestionDown${number}`} label="Move Down" icon={<Icon as={ArrowDown} />} disabled={index === fields.length - 1} onClick={() => { move(index, index + 1) }} />
+                        <IconButton id={`ibtnDeleteQuestion${number}`} label="Delete Question" tone="danger" icon={<Icon as={Trash2} />} onClick={() => { askRemove(index) }} />
+                      </Row>
+                    </Show>
+                  }
+                >
+                  <FormGrid>
+                    <FormTextField control={control} id={`txtQuestionLabel${number}`} name={`questions.${index}.label`} label="Field Name" required placeholder="Enter field name" maxLength={REGISTRATION_FIELD_LIMITS.label} disabled={!canChange} autoComplete="off" />
+                    <FormNativeSelect control={control} id={`ddlQuestionInputType${number}`} name={`questions.${index}.inputType`} label="Input Type" required placeholder="Select input type" options={inputTypeOptions} disabled={!canChange} />
+                    <Show when={needsOptions(questions[index]?.inputType ?? '')}>
+                      <FormSpan>
+                        <FormTextField
+                          control={control}
+                          id={`txtQuestionOptions${number}`}
+                          name={`questions.${index}.options`}
+                          label="Input Values"
+                          required
+                          placeholder="Enter input values separated by commas"
+                          hint="2 to 20 values separated by commas, like Small,Medium,Large."
+                          maxLength={REGISTRATION_FIELD_LIMITS.options}
+                          disabled={!canChange}
+                        />
+                      </FormSpan>
+                    </Show>
+                    <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={!canChange} />
+                  </FormGrid>
+                </TertiaryCard>
+              )
+            })}
+          </Stack>
+        </SecondaryCard>
       </FormSection>
 
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationForm" variant="outline" onClick={() => { void navigate('/events') }} disabled={isSubmitting}>Cancel</Button>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveRegistrationForm" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationForm" variant="outline" onClick={() => { void navigate('/events') }} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
 
       <ConfirmDialog

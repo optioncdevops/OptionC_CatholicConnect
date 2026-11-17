@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/form'
-import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert } from '@app/components/ui'
 import { useCountryOptions, useStateList } from '../hooks/useSupportData'
 import type { StateRow } from '../types/SupportData.types'
@@ -42,7 +42,13 @@ export default function StateListPage() {
   return (
     <Stack gap={6}>
       <PageHeader title={PAGE_TITLE} />
-      <Grid cols={3}>
+      <Show when={countries.error}>
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(countries.error)}</Alert>
+      </Show>
+      <Show when={error}>
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+      </Show>
+      <FilterBar>
         <Select
           id="filterCountry"
           label="Filter By Country"
@@ -52,13 +58,7 @@ export default function StateListPage() {
           options={(countries.data ?? []).map((country) => ({ value: String(country.id), label: country.name }))}
           onChange={selectCountryFilter}
         />
-      </Grid>
-      <Show when={countries.error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(countries.error)}</Alert>
-      </Show>
-      <Show when={error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
-      </Show>
+      </FilterBar>
       <DataTable
         id="tblStates"
         columns={columns}

@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Switch } from '@app/components/form'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { idToText } from '@app/utilities/valueConvert'
@@ -86,7 +86,9 @@ export default function CategoryListPage() {
         title={PAGE_TITLE}
         actions={access.canWrite ? <Button id="btnAddCategory" startIcon={<Icon as={Plus} />} onClick={handleAdd}>Add Category</Button> : undefined}
       />
-      <Switch id="chkIncludeDeletedCategory" label="Include Deleted Category" checked={includeDeleted} onChange={handleIncludeDeleted} />
+      <FilterBar>
+        <Switch id="chkIncludeDeletedCategory" label="Include Deleted Category" checked={includeDeleted} onChange={handleIncludeDeleted} />
+      </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

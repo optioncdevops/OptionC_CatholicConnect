@@ -75,7 +75,7 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
   const onValidPreview = (values: BadgeTemplateFormValues) => saveTemplate(values, true)
 
   const onInvalid = (errors: FieldErrors<BadgeTemplateFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
 
   const insertPlaceholder = (placeholder: string) => {
@@ -88,7 +88,7 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
     <Form id="formBadgeTemplate" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtBadgeTemplateRequiredNote" />
       <FormSection id="sectionBadgeTemplate" title="Badge Template">
-        <FormGrid>
+        <FormGrid cols={2}>
           <FormSpan>
             <FormTextField control={control} id="txtBadgeTemplateTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={BADGE_FIELD_LIMITS.title} autoComplete="off" />
           </FormSpan>
@@ -145,9 +145,9 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
       </FormSection>
 
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelBadgeTemplate" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
-        <Button startIcon={<Icon as={Eye} />} id="btnSaveAndPreviewBadgeTemplate" variant="outline" disabled={isSubmitting} onClick={() => { void handleSubmit(onValidPreview, onInvalid)() }}>Save And Preview</Button>
         <Button startIcon={<Icon as={Save} />} id="btnSaveBadgeTemplate" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Button startIcon={<Icon as={Eye} />} id="btnSaveAndPreviewBadgeTemplate" variant="outline" disabled={isSubmitting} onClick={() => { void handleSubmit(onValidPreview, onInvalid)() }}>Save And Preview</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelBadgeTemplate" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
   )

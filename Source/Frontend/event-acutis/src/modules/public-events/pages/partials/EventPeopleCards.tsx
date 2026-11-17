@@ -1,4 +1,4 @@
-import { Badge, Card } from '@app/components/ui'
+import { Badge, PrimaryCard, SecondaryCard } from '@app/components/ui'
 import { Grid, Heading, Row, Show, Stack, Text } from '@app/components/layout'
 import { PUBLIC_FILE_KIND, type PublicEventDetail } from '../../types/PublicEvent.types'
 import { isTitleSponsor, speakerName, speakerRole } from '../../utils/publicEventUtils'
@@ -14,43 +14,47 @@ export function EventPeopleCards({ event }: EventPeopleCardsProps) {
   return (
     <>
       <Show when={event.speakers.length > 0}>
-        <Card title="Speakers">
+        <PrimaryCard title="Speakers">
           <Grid cols={3}>
             {event.speakers.map((speaker) => (
-              <Stack key={speaker.id} gap={2}>
-                <Show when={speaker.hasLogo}>
-                  <PublicEventImage id={`imgSpeaker${String(speaker.id)}`} eventId={event.id} kind={PUBLIC_FILE_KIND.speaker} fileId={speaker.id} alt={speakerName(speaker)} aspect="square" />
-                </Show>
-                <Heading id={`txtSpeakerName${String(speaker.id)}`} level={3}>{speakerName(speaker)}</Heading>
-                <Show when={speakerRole(speaker) !== ''}>
-                  <Text id={`txtSpeakerRole${String(speaker.id)}`} tone="muted">{speakerRole(speaker)}</Text>
-                </Show>
-                <Show when={speaker.profile}>
-                  <Text id={`txtSpeakerProfile${String(speaker.id)}`}>{speaker.profile}</Text>
-                </Show>
-              </Stack>
+              <SecondaryCard key={speaker.id}>
+                <Stack gap={2}>
+                  <Show when={speaker.hasLogo}>
+                    <PublicEventImage id={`imgSpeaker${String(speaker.id)}`} eventId={event.id} kind={PUBLIC_FILE_KIND.speaker} fileId={speaker.id} alt={speakerName(speaker)} aspect="square" />
+                  </Show>
+                  <Heading id={`txtSpeakerName${String(speaker.id)}`} level={3}>{speakerName(speaker)}</Heading>
+                  <Show when={speakerRole(speaker) !== ''}>
+                    <Text id={`txtSpeakerRole${String(speaker.id)}`} tone="muted">{speakerRole(speaker)}</Text>
+                  </Show>
+                  <Show when={speaker.profile}>
+                    <Text id={`txtSpeakerProfile${String(speaker.id)}`}>{speaker.profile}</Text>
+                  </Show>
+                </Stack>
+              </SecondaryCard>
             ))}
           </Grid>
-        </Card>
+        </PrimaryCard>
       </Show>
       <Show when={event.sponsors.length > 0}>
-        <Card title="Sponsors">
+        <PrimaryCard title="Sponsors">
           <Grid cols={4}>
             {event.sponsors.map((sponsor) => (
-              <Stack key={sponsor.id} gap={2}>
-                <Show when={sponsor.hasLogo}>
-                  <PublicEventImage id={`imgSponsor${String(sponsor.id)}`} eventId={event.id} kind={PUBLIC_FILE_KIND.sponsor} fileId={sponsor.id} alt={sponsor.name} aspect="square" fit="contain" />
-                </Show>
-                <Row gap={2} wrap>
-                  <Text id={`txtSponsorName${String(sponsor.id)}`} weight="medium">{sponsor.name}</Text>
-                  <Show when={isTitleSponsor(sponsor)}>
-                    <Badge tone="gold">Title Sponsor</Badge>
+              <SecondaryCard key={sponsor.id}>
+                <Stack gap={2}>
+                  <Show when={sponsor.hasLogo}>
+                    <PublicEventImage id={`imgSponsor${String(sponsor.id)}`} eventId={event.id} kind={PUBLIC_FILE_KIND.sponsor} fileId={sponsor.id} alt={sponsor.name} aspect="square" fit="contain" />
                   </Show>
-                </Row>
-              </Stack>
+                  <Row gap={2} wrap>
+                    <Text id={`txtSponsorName${String(sponsor.id)}`} weight="medium">{sponsor.name}</Text>
+                    <Show when={isTitleSponsor(sponsor)}>
+                      <Badge tone="gold">Title Sponsor</Badge>
+                    </Show>
+                  </Row>
+                </Stack>
+              </SecondaryCard>
             ))}
           </Grid>
-        </Card>
+        </PrimaryCard>
       </Show>
     </>
   )

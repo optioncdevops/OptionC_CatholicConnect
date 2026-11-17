@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { NativeSelect, SegmentedControl } from '@app/components/form'
-import { Heading, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Heading, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
@@ -137,18 +137,20 @@ export default function BadgeListPage() {
               value={chosenTemplate}
               onChange={(e) => { setTemplateText(e.target.value) }}
             />
-            <Row gap={3} wrap justify="between">
-              <SegmentedControl id="filterBadgeRole" label="Role" options={BADGE_ROLE_FILTERS} value={roleFilter} onChange={changeRole} />
-              <Row gap={3} wrap>
-                <Text id="txtBadgeSelectedCount" tone="muted">{`${String(selectedKeys.length)} Selected`}</Text>
-                <Button id="btnPreviewBadge" variant="outline" startIcon={<Icon as={Eye} />} loading={preview.isPending} onClick={previewBadge}>Preview Badge</Button>
-                <Show when={access.canWrite}>
-                  <Button id="btnPrintBadges" startIcon={<Icon as={Printer} />} loading={print.isPending} onClick={printBadges}>Print Badges</Button>
-                </Show>
-              </Row>
+            <Row gap={3} wrap>
+              <Button id="btnPreviewBadge" variant="outline" startIcon={<Icon as={Eye} />} loading={preview.isPending} onClick={previewBadge}>Preview Badge</Button>
+              <Show when={access.canWrite}>
+                <Button id="btnPrintBadges" startIcon={<Icon as={Printer} />} loading={print.isPending} onClick={printBadges}>Print Badges</Button>
+              </Show>
             </Row>
           </Stack>
         </PrimaryCard>
+        <FilterBar>
+          <SegmentedControl id="filterBadgeRole" label="Role" options={BADGE_ROLE_FILTERS} value={roleFilter} onChange={changeRole} />
+          <FilterAction>
+            <Text id="txtBadgeSelectedCount" tone="muted">{`${String(selectedKeys.length)} Selected`}</Text>
+          </FilterAction>
+        </FilterBar>
         <DataTable
           id="tblBadgePeople"
           columns={columns}

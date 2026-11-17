@@ -128,6 +128,7 @@ export function GroupMembersEditor({ group, relationTypes, canManage, pageTitle 
   return (
     <Stack gap={4}>
       <DataTable
+        level="secondary"
         id="tblGroupMembersEdit"
         columns={columns}
         data={members}
@@ -137,9 +138,9 @@ export function GroupMembersEditor({ group, relationTypes, canManage, pageTitle 
         emptyDescription="Invite members by their email address."
       />
       <Show when={canManage}>
-        <Row gap={2} justify="end">
-          <Button id="btnResetGroupMembers" variant="outline" startIcon={<Icon as={Undo2} />} disabled={changedCount === 0 || save.isPending} onClick={() => { setChanges({}) }}>Reset</Button>
+        <Row gap={2} justify="center" wrap>
           <Button id="btnSaveGroupMembers" startIcon={<Icon as={Save} />} disabled={changedCount === 0} loading={save.isPending} onClick={handleSave}>Save</Button>
+          <Button id="btnResetGroupMembers" variant="outline" startIcon={<Icon as={Undo2} />} disabled={changedCount === 0 || save.isPending} onClick={() => { setChanges({}) }}>Reset</Button>
         </Row>
       </Show>
       <ConfirmDialog

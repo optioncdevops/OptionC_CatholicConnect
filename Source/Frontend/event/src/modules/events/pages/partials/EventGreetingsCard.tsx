@@ -42,7 +42,7 @@ export function EventGreetingsCard({ event, locked, pageTitle }: EventGreetingsC
   }
 
   const onInvalid = (errors: FieldErrors<EventGreetingsFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
   //#endregion
 
@@ -53,7 +53,7 @@ export function EventGreetingsCard({ event, locked, pageTitle }: EventGreetingsC
         <FormTextarea control={control} id="txtaGreeting1" name="greeting1" label="Greeting 1" placeholder="Enter greeting 1" rows={2} maxLength={EVENT_FIELD_LIMITS.greeting} showCount disabled={locked} />
         <FormTextarea control={control} id="txtaGreeting2" name="greeting2" label="Greeting 2" placeholder="Enter greeting 2" rows={2} maxLength={EVENT_FIELD_LIMITS.greeting} showCount disabled={locked} />
         <Show when={!locked}>
-          <FormActions>
+          <FormActions variant="inline">
             <Button startIcon={<Icon as={Save} />} id="btnSaveEventGreetings" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </FormActions>
         </Show>

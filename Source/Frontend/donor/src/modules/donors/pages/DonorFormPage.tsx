@@ -94,7 +94,7 @@ export default function DonorFormPage() {
     void navigate(DONOR_PATHS.list)
   }
 
-  const handleInvalid = (errors: FieldErrors<DonorFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<DonorFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
   const handleCancel = () => { void navigate(DONOR_PATHS.list) }
   //#endregion
@@ -136,10 +136,10 @@ export default function DonorFormPage() {
         <DonorProfileFields control={control} stateOptions={stateOptions} countryOptions={countryOptions} today={today} />
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelDonor" variant="outline" onClick={handleCancel}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveDonor" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelDonor" variant="outline" onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
       <Show when={id !== undefined}>

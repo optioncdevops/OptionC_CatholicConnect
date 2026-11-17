@@ -45,7 +45,9 @@ export const EVENT_MESSAGES = Object.freeze({
   categoryRequired: 'Category Is Required.',
   statusRequired: 'Status Is Required.',
   coordinatorRequired: 'Coordinator Is Required.',
+  targetAmountEmpty: 'Target Amount Is Required.',
   targetAmountRequired: 'Target Amount Must Be Greater Than 0 For A Fund Raising Event.',
+  volunteersEmpty: 'Max Volunteers Is Required.',
   volunteersRange: 'Max Volunteers Must Be A Whole Number From 0 To 999.',
   greetingTooLong: 'A Greeting Must Be 200 Characters Or Fewer.',
   imageType: 'An Event Image Must Be A PNG Or JPEG Image.',
@@ -109,10 +111,15 @@ export const eventSchema = z
         ctx.addIssue({ code: 'custom', path: ['endTime'], message: EVENT_MESSAGES.endTimeBeforeStart })
       }
     }
-    if (v.isFundRaising && (v.targetAmount === undefined || v.targetAmount <= 0)) ctx.addIssue({ code: 'custom', path: ['targetAmount'], message: EVENT_MESSAGES.targetAmountRequired })
+    if (v.isFundRaising) {
+      if (v.targetAmount === undefined) ctx.addIssue({ code: 'custom', path: ['targetAmount'], message: EVENT_MESSAGES.targetAmountEmpty })
+      else if (v.targetAmount <= 0) ctx.addIssue({ code: 'custom', path: ['targetAmount'], message: EVENT_MESSAGES.targetAmountRequired })
+    }
     if (v.isVolunteerRequired) {
       const volunteers = v.maxVolunteers
-      if (volunteers === undefined || !Number.isInteger(volunteers) || volunteers < EVENT_FIELD_LIMITS.volunteersMin || volunteers > EVENT_FIELD_LIMITS.volunteersMax) {
+      if (volunteers === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['maxVolunteers'], message: EVENT_MESSAGES.volunteersEmpty })
+      } else if (!Number.isInteger(volunteers) || volunteers < EVENT_FIELD_LIMITS.volunteersMin || volunteers > EVENT_FIELD_LIMITS.volunteersMax) {
         ctx.addIssue({ code: 'custom', path: ['maxVolunteers'], message: EVENT_MESSAGES.volunteersRange })
       }
     }

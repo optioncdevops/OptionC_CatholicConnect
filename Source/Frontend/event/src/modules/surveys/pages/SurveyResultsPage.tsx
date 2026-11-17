@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
-import { Grid, Heading, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, Heading, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useSurveyEdit, useSurveyReport } from '../hooks/useSurveys'
@@ -52,7 +52,7 @@ export default function SurveyResultsPage() {
       <Heading id="txtSurveyResultsTitle" level={3}>{result.title}</Heading>
       <Text id="txtSurveyResponseCount" tone="muted">{`${String(result.responseCount)} Responses`}</Text>
       <Show when={isDefault}>
-        <Grid cols={3}>
+        <FilterBar>
           <Select
             id="filterSurveyResultsEvent"
             label="Filter By Event"
@@ -63,7 +63,7 @@ export default function SurveyResultsPage() {
             value={eventFilter ?? SURVEY_CODES.defaultEvent}
             onChange={(value) => { setEventFilter(value === null || value === SURVEY_CODES.defaultEvent ? null : value) }}
           />
-        </Grid>
+        </FilterBar>
       </Show>
       {result.questions.map((question) => (
         <QuestionResultCard key={question.id} pageTitle={PAGE_TITLE} surveyId={id} question={question} responseCount={result.responseCount} eventFilter={eventFilter} />

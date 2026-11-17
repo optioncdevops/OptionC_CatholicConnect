@@ -33,12 +33,16 @@ export const BUDGET_CODES = Object.freeze({
 export const BUDGET_MESSAGES = Object.freeze({
   nameRequired: 'Budget Name Is Required And Must Be At Most 100 Characters.',
   categoryRequired: 'Category Is Required.',
+  estimatedRequired: 'Estimated Cost Is Required.',
   estimatedInvalid: 'Estimated Cost Must Be Between 0 And 99,999,999.99.',
+  allottedRequired: 'Fund Allotted Is Required.',
   allottedInvalid: 'Fund Allotted Must Be Between 0 And 99,999,999.99.',
   notesTooLong: 'Notes Must Be At Most 500 Characters.',
   expenseNameRequired: 'Payment For Is Required And Must Be At Most 150 Characters.',
+  expenseAmountRequired: 'Amount Is Required.',
   expenseAmountInvalid: 'Amount Must Be Between 0.01 And 99,999,999.99.',
   expenseStatusInvalid: 'Payment Status Must Be Pending Or Paid.',
+  paymentDateRequired: 'Payment Date Is Required.',
   paymentDateInvalid: 'Payment Date Is Required For A Paid Expense And Cannot Be In The Future.',
   attachmentType: 'The Attachment Must Be A PDF, PNG Or JPEG File.',
   attachmentTooLarge: 'The Attachment Must Be At Most 2 MB.',
@@ -60,8 +64,14 @@ const isAmount = (value: number | undefined, min: number): boolean =>
 export const budgetSchema = z.object({
   name: z.string().trim().min(1, BUDGET_MESSAGES.nameRequired).max(BUDGET_FIELD_LIMITS.name, BUDGET_MESSAGES.nameRequired),
   categoryId: z.string().min(1, BUDGET_MESSAGES.categoryRequired),
-  estimatedAmount: z.number().optional().refine((value) => isAmount(value, BUDGET_FIELD_LIMITS.amountMin), BUDGET_MESSAGES.estimatedInvalid),
-  fundAllotted: z.number().optional().refine((value) => isAmount(value, BUDGET_FIELD_LIMITS.amountMin), BUDGET_MESSAGES.allottedInvalid),
+  estimatedAmount: z.number().optional().superRefine((value, ctx) => {
+    if (value === undefined) ctx.addIssue({ code: 'custom', message: BUDGET_MESSAGES.estimatedRequired })
+    else if (!isAmount(value, BUDGET_FIELD_LIMITS.amountMin)) ctx.addIssue({ code: 'custom', message: BUDGET_MESSAGES.estimatedInvalid })
+  }),
+  fundAllotted: z.number().optional().superRefine((value, ctx) => {
+    if (value === undefined) ctx.addIssue({ code: 'custom', message: BUDGET_MESSAGES.allottedRequired })
+    else if (!isAmount(value, BUDGET_FIELD_LIMITS.amountMin)) ctx.addIssue({ code: 'custom', message: BUDGET_MESSAGES.allottedInvalid })
+  }),
   notes: z.string().max(BUDGET_FIELD_LIMITS.notes, BUDGET_MESSAGES.notesTooLong),
 })
 
@@ -69,14 +79,17 @@ export const budgetSchema = z.object({
 export const expenseSchema = z
   .object({
     name: z.string().trim().min(1, BUDGET_MESSAGES.expenseNameRequired).max(BUDGET_FIELD_LIMITS.expenseName, BUDGET_MESSAGES.expenseNameRequired),
-    amount: z.number().optional().refine((value) => isAmount(value, BUDGET_FIELD_LIMITS.expenseAmountMin), BUDGET_MESSAGES.expenseAmountInvalid),
+    amount: z.number().optional().superRefine((value, ctx) => {
+      if (value === undefined) ctx.addIssue({ code: 'custom', message: BUDGET_MESSAGES.expenseAmountRequired })
+      else if (!isAmount(value, BUDGET_FIELD_LIMITS.expenseAmountMin)) ctx.addIssue({ code: 'custom', message: BUDGET_MESSAGES.expenseAmountInvalid })
+    }),
     status: z.string().refine((value) => value === BUDGET_CODES.expensePending || value === BUDGET_CODES.expensePaid, BUDGET_MESSAGES.expenseStatusInvalid),
     paymentDate: z.string(),
   })
   .superRefine((v, ctx) => {
-    if (v.status === BUDGET_CODES.expensePaid && (!DATE_PATTERN.test(v.paymentDate) || isFutureIsoDate(v.paymentDate))) {
-      ctx.addIssue({ code: 'custom', path: ['paymentDate'], message: BUDGET_MESSAGES.paymentDateInvalid })
-    }
+    if (v.status !== BUDGET_CODES.expensePaid) return
+    if (v.paymentDate === '') ctx.addIssue({ code: 'custom', path: ['paymentDate'], message: BUDGET_MESSAGES.paymentDateRequired })
+    else if (!DATE_PATTERN.test(v.paymentDate) || isFutureIsoDate(v.paymentDate)) ctx.addIssue({ code: 'custom', path: ['paymentDate'], message: BUDGET_MESSAGES.paymentDateInvalid })
   })
 
 const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''

@@ -69,7 +69,7 @@ export default function EventFormPage() {
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<EventFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<EventFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
   const handleCancel = () => { void navigate(EVENT_PATHS.list) }
   //#endregion
@@ -85,7 +85,7 @@ export default function EventFormPage() {
       <Form id="formEvent" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionEventDetails" title="Event Details">
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormTextField id="txtEventName" control={control} name="eventName" label="Event Name" required autoFocus placeholder="Enter event name" maxLength={EVENT_FIELD_LIMITS.eventName} />
             <FormTextField id="txtLocation" control={control} name="location" label="Location" required placeholder="Enter location" maxLength={EVENT_FIELD_LIMITS.location} />
             <FormTextField id="dtpStartDate" control={control} name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={isEdit ? undefined : today} />
@@ -124,11 +124,11 @@ export default function EventFormPage() {
           <EventItemsTable control={control} canWrite={access.canWrite} />
         </FormSection>
 
-        <FormActions>
-          <Button id="btnCancelEvent" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
+        <FormActions variant={isEdit ? 'inline' : 'bar'}>
           <Show when={access.canWrite}>
             <Button id="btnSaveEvent" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting}>Save</Button>
           </Show>
+          <Button id="btnCancelEvent" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
 

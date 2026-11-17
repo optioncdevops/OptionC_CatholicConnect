@@ -28,3 +28,22 @@
   .label-sheet { page: labels; }
   @page labels { size: letter; margin: 0; }
 }
+
+/*
+ * The title band of a page (`PageHeader`, class `page-band`) is dark, so the buttons inside it are re-coloured here: the primary action is
+ * gold with dark text, an outline or secondary button is a white outline. Unlayered on purpose: it must win over the button utilities.
+ */
+.page-band [data-variant='primary'] { background: var(--color-gold-500); color: var(--color-primary-950); box-shadow: none; }
+.page-band [data-variant='primary']:hover:not(:disabled) { background: var(--color-gold-400); }
+.page-band [data-variant='outline'],
+.page-band [data-variant='secondary'],
+.page-band [data-variant='ghost'] { background: transparent; border-color: rgb(255 255 255 / 0.5); color: #fff; box-shadow: none; }
+.page-band [data-variant='outline']:hover:not(:disabled),
+.page-band [data-variant='secondary']:hover:not(:disabled),
+.page-band [data-variant='ghost']:hover:not(:disabled) { background: rgb(255 255 255 / 0.14); }
+.page-band [data-variant]:focus-visible { outline: 2px solid var(--color-gold-400); outline-offset: 2px; box-shadow: none; }
+
+/* The timeline of a toast (`ToastCard`): it shrinks from full width to nothing over the life of the toast and waits while the pointer is on the card. */
+@keyframes toast-timeline { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.toast-timeline { animation-name: toast-timeline; animation-timing-function: linear; animation-fill-mode: forwards; }
+.toast-card:hover .toast-timeline { animation-play-state: paused; }

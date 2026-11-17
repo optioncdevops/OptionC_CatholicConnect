@@ -26,8 +26,8 @@ export default function DashboardPage() {
 
   return (
     <Stack gap={6}>
-      <WelcomeBanner description="Here's what's happening with your events." />
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <WelcomeBanner description="Here's what's happening with your events." />
       <Grid cols={4}>
         <StatCard label="Total Events" value={intToText(data.totalEvents)} icon={<Icon as={CalendarDays} />} />
         <StatCard label="Ongoing Events" value={intToText(data.ongoingEvents)} icon={<Icon as={CalendarCheck} />} tone="info" />

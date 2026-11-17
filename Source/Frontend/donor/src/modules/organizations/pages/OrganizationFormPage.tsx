@@ -91,7 +91,7 @@ export default function OrganizationFormPage() {
     void navigate(ORGANIZATION_PATHS.list)
   }
 
-  const handleInvalid = (errors: FieldErrors<OrganizationFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<OrganizationFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
   const handleCancel = () => { void navigate(ORGANIZATION_PATHS.list) }
   //#endregion
@@ -113,7 +113,7 @@ export default function OrganizationFormPage() {
             <Avatar name={organizationName.trim() || 'Organization'} src={shownLogoUrl} size="lg" />
             <FormFileUpload id="fileOrganizationLogo" control={control} name="logo" label="Organization Logo" extensions={ORGANIZATION_FILE_LIMITS.extensions} maxSizeMb={ORGANIZATION_FILE_LIMITS.maxSizeMb} />
           </Stack>
-          <FormGrid>
+          <FormGrid cols={4}>
             <FormTextField id="txtOrganizationName" control={control} name="organizationName" label="Organization Name" required autoFocus placeholder="Enter organization name" maxLength={ORGANIZATION_FIELD_LIMITS.organizationName} />
             <FormTextField id="txtAddress" control={control} name="address" label="Address" required placeholder="Enter address" maxLength={ORGANIZATION_FIELD_LIMITS.address} />
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={ORGANIZATION_FIELD_LIMITS.city} />
@@ -144,10 +144,10 @@ export default function OrganizationFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button startIcon={<Icon as={X} />} id="btnCancelOrganization" variant="outline" onClick={handleCancel}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSaveOrganization" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
+          <Button startIcon={<Icon as={X} />} id="btnCancelOrganization" variant="outline" onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

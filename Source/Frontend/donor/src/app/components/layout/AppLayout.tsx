@@ -249,13 +249,15 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         {topNav && <TopNav />}
       </div>
 
-      <main className="w-full min-w-0 flex-1 space-y-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-        {/* The shared loader shows while the next page chunk loads and while a page suspends. */}
-        {navigation.state === 'loading' ? <PageSpinner /> : (
-          <Suspense fallback={<PageSpinner />}>
-            <Outlet />
-          </Suspense>
-        )}
+      <main className="w-full min-w-0 flex-1 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 print:p-0">
+        {/* The main card of every page: the title band (PageHeader), then the page's own cards and tables. The shared loader shows while the next page chunk loads and while a page suspends. */}
+        <div className="min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5 dark:bg-surface-raised print:rounded-none print:border-0 print:p-0 print:shadow-none">
+          {navigation.state === 'loading' ? <PageSpinner /> : (
+            <Suspense fallback={<PageSpinner />}>
+              <Outlet />
+            </Suspense>
+          )}
+        </div>
       </main>
       <AppFooter className="border-t border-line print:hidden" />
     </div>

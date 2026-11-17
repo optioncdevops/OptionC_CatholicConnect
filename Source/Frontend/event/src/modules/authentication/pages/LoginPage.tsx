@@ -15,7 +15,7 @@ import { useSession } from '@app/stores/sessionStore'
 // A preview of the server rules (the API validator is authoritative): the password strength rule applies when a password is set, not at
 // sign-in, so an account with an older password can still sign in.
 const schema = z.object({
-  email: z.email('Enter a valid email address'),
+  email: z.string().min(1, 'Email Is Required.').pipe(z.email('Enter a valid email address')),
   password: z.string().min(1, 'Enter your password').max(40, 'At most 40 characters'),
 })
 type Values = z.infer<typeof schema>

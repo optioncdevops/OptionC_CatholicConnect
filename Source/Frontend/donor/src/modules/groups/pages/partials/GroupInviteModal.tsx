@@ -49,17 +49,17 @@ function GroupInviteForm({ groupId, pageTitle, onClose, onInvited }: Omit<GroupI
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<GroupInviteFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<GroupInviteFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
   //#endregion
 
   //#region Render
   return (
     <Form id="formGroupInvite" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtInviteRequiredNote" />
+      <FormRequiredNote id="txtInviteRequiredNote" placement="inline" />
       <FormTagInput id="txtInviteEmails" control={control} name="emails" label="Email" required placeholder="Enter email and press Enter" maxTags={GROUP_FIELD_LIMITS.inviteMax} hint="Press Enter or comma after each email address." />
-      <FormActions>
-        <Button id="btnCancelInvite" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
+      <FormActions variant="inline">
         <Button id="btnSaveInvite" type="submit" variant="primary" startIcon={<Icon as={Send} />} loading={isSubmitting}>Invite</Button>
+        <Button id="btnCancelInvite" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
       </FormActions>
     </Form>
   )

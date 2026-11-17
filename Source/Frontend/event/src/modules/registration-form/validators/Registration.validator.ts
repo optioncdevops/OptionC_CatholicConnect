@@ -28,10 +28,13 @@ export const REGISTRATION_OPTION_SEPARATOR = ','
 
 /** The texts of the form rules: the same as the API validators (`RegistrationSettingDTOValidator`, `RegistrationFormDTOValidator`, `RegistrationQuestionDTOValidator`). */
 export const REGISTRATION_MESSAGES = Object.freeze({
+  startDateRequired: 'Registration Start Date Is Required.',
+  endDateRequired: 'Registration End Date Is Required.',
   startDateInvalid: 'Registration Start Date Is Not A Valid Date.',
   endDateInvalid: 'Registration End Date Is Not A Valid Date.',
   endBeforeStart: 'Registration End Date Cannot Be Before The Start Date.',
   endAfterEvent: 'The Registration Period Must End No Later Than The End Date Of The Event.',
+  maxRegistrationsRequired: 'Max Registration Count Is Required.',
   maxRegistrationsRange: 'Max Registration Count Must Be Between 0 And 99,999.',
   titleTooLong: 'Form Title Must Be At Most 100 Characters.',
   descriptionTooLong: 'Form Description Must Be At Most 150 Characters.',
@@ -39,6 +42,7 @@ export const REGISTRATION_MESSAGES = Object.freeze({
   labelDuplicate: 'Each Field Name Can Be Used Only Once In The Form.',
   labelRequired: 'Field Name Is Required.',
   labelTooLong: 'Field Name Must Be At Most 100 Characters.',
+  inputTypeRequired: 'Input Type Is Required.',
   inputTypeInvalid: 'Input Type Must Be Text, Radio Button, Dropdown Or Date.',
   optionsRequired: 'Input Values Are Required For A Radio Button Or Dropdown.',
   optionsInvalid: 'Input Values Must Be 2 To 20 Comma Separated Values Of At Most 50 Characters Each.',
@@ -62,7 +66,7 @@ const questionSchema = z
   .object({
     questionId: z.number(),
     label: z.string().trim().min(1, REGISTRATION_MESSAGES.labelRequired).max(REGISTRATION_FIELD_LIMITS.label, REGISTRATION_MESSAGES.labelTooLong),
-    inputType: z.string().refine((value) => Object.values(REGISTRATION_INPUT_TYPES).some((code) => code === value), REGISTRATION_MESSAGES.inputTypeInvalid),
+    inputType: z.string().min(1, REGISTRATION_MESSAGES.inputTypeRequired).refine((value) => Object.values(REGISTRATION_INPUT_TYPES).some((code) => code === value), REGISTRATION_MESSAGES.inputTypeInvalid),
     options: z.string().trim(),
     isRequired: z.boolean(),
   })
@@ -108,14 +112,18 @@ export const registrationSettingsSchema = (eventEndDate: string) =>
     })
     .superRefine((v, ctx) => {
       const max = v.maxRegistrations
-      if (max === undefined || !Number.isInteger(max) || max < REGISTRATION_FIELD_LIMITS.maxRegistrationsMin || max > REGISTRATION_FIELD_LIMITS.maxRegistrationsMax) {
+      if (max === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['maxRegistrations'], message: REGISTRATION_MESSAGES.maxRegistrationsRequired })
+      } else if (!Number.isInteger(max) || max < REGISTRATION_FIELD_LIMITS.maxRegistrationsMin || max > REGISTRATION_FIELD_LIMITS.maxRegistrationsMax) {
         ctx.addIssue({ code: 'custom', path: ['maxRegistrations'], message: REGISTRATION_MESSAGES.maxRegistrationsRange })
       }
       if (!v.isRegistrationEnabled) return
       const startOk = DATE_PATTERN.test(v.startDate)
       const endOk = DATE_PATTERN.test(v.endDate)
-      if (!startOk) ctx.addIssue({ code: 'custom', path: ['startDate'], message: REGISTRATION_MESSAGES.startDateInvalid })
-      if (!endOk) ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endDateInvalid })
+      if (v.startDate === '') ctx.addIssue({ code: 'custom', path: ['startDate'], message: REGISTRATION_MESSAGES.startDateRequired })
+      else if (!startOk) ctx.addIssue({ code: 'custom', path: ['startDate'], message: REGISTRATION_MESSAGES.startDateInvalid })
+      if (v.endDate === '') ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endDateRequired })
+      else if (!endOk) ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endDateInvalid })
       if (startOk && endOk && v.endDate < v.startDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endBeforeStart })
       else if (endOk && DATE_PATTERN.test(eventEndDate) && v.endDate > eventEndDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: REGISTRATION_MESSAGES.endAfterEvent })
     })

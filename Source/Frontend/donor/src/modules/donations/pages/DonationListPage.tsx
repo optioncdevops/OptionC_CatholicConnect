@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { NativeSelect, Select, TextField } from '@app/components/form'
-import { Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -79,7 +79,7 @@ export default function DonationListPage() {
       <Show when={pickerError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(pickerError)}</Alert>
       </Show>
-      <Grid cols={3}>
+      <FilterBar>
         <NativeSelect
           id="filterEventStatus"
           label="Event Status"
@@ -145,10 +145,10 @@ export default function DonationListPage() {
           error={datesValid ? undefined : DONATION_MESSAGES.endDateBeforeStart}
           onChange={(e) => { change({ dateTo: e.target.value }) }}
         />
-      </Grid>
-      <Row justify="end">
-        <Button id="btnFilterDonations" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
-      </Row>
+        <FilterAction>
+          <Button id="btnFilterDonations" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
+        </FilterAction>
+      </FilterBar>
       <Tabs id="tabsDonations" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'online'}>
         <OnlineDonationsTable key={tableKey} filter={applied} pageTitle={PAGE_TITLE} onOpenDonor={handleOpenDonor} />

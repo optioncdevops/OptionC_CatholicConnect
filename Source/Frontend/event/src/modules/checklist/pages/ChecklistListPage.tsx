@@ -138,8 +138,8 @@ export default function ChecklistListPage() {
             <Show when={canChange && order !== null}>
               <Row gap={3} wrap>
                 <Text id="txtChecklistOrderNote" tone="muted">The new order is not saved yet.</Text>
-                <Button id="btnResetTaskOrder" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { setOrder(null) }} disabled={saveOrder.isPending}>Reset Order</Button>
                 <Button id="btnSaveTaskOrder" startIcon={<Icon as={Save} />} loading={saveOrder.isPending} onClick={submitOrder}>Save Order</Button>
+                <Button id="btnResetTaskOrder" variant="outline" startIcon={<Icon as={RotateCcw} />} onClick={() => { setOrder(null) }} disabled={saveOrder.isPending}>Reset Order</Button>
               </Row>
             </Show>
             <TaskTable

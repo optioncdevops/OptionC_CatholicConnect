@@ -36,16 +36,16 @@ function SetPasswordForm({ donorId, pageTitle, onClose }: Omit<SetPasswordModalP
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<DonorPasswordFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<DonorPasswordFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
   return (
     <Form id="formSetPassword" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtSetPasswordRequiredNote" />
+      <FormRequiredNote id="txtSetPasswordRequiredNote" placement="inline" />
       <FormTextField id="txtNewPassword" control={control} name="newPassword" label="New Password" type="password" required autoFocus placeholder="Enter new password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={DONOR_PASSWORD_HINT} />
       <FormTextField id="txtConfirmNewPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-      <FormActions>
-        <Button id="btnCancelSetPassword" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
+      <FormActions variant="inline">
         <Button id="btnSaveSetPassword" type="submit" variant="primary" startIcon={<Icon as={KeyRound} />} loading={isSubmitting}>Save</Button>
+        <Button id="btnCancelSetPassword" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
       </FormActions>
     </Form>
   )

@@ -39,6 +39,7 @@ export function TextAnswersTable({ pageTitle, surveyId, questionId, eventFilter 
       </Show>
       <DataTable
         id={`tblSurveyTextAnswers${String(questionId)}`}
+        level="secondary"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => `${row.submittedAt}-${row.answerText}`}

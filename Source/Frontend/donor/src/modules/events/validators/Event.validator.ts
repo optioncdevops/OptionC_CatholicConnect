@@ -39,11 +39,13 @@ export const EVENT_MESSAGES = Object.freeze({
   targetAmountRange: 'Target Amount Must Be Between 0 And 999,999,999.99.',
   targetAmountDecimals: 'Target Amount Can Have At Most Two Decimals.',
   targetAmountRequired: 'Target Amount Is Required For A Fund Raising Event.',
+  statusRequired: 'Status Is Required.',
   statusInvalid: 'Select A Valid Status.',
   itemsTooMany: `An Event Can Have At Most ${String(EVENT_FIELD_LIMITS.itemsMax)} Items.`,
   itemNameDuplicate: 'Each Item Name Can Be Used Only Once In An Event.',
   itemNameRequired: 'Item Name Is Required.',
   itemNameTooLong: `Item Name Must Be At Most ${String(EVENT_FIELD_LIMITS.itemName)} Characters.`,
+  quantityRequired: 'Required Quantity Is Required.',
   quantityRange: 'Required Quantity Must Be Between 1 And 99,999.',
   purposeTooLong: `Item Purpose Must Be At Most ${String(EVENT_FIELD_LIMITS.purpose)} Characters.`,
   itemDateRange: 'Item End Date Cannot Be Less Than Item Start Date.',
@@ -85,7 +87,9 @@ const itemSchema = z
   })
   .superRefine((item, ctx) => {
     const quantity = item.requiredQuantity
-    if (quantity === undefined || !Number.isInteger(quantity) || quantity < EVENT_FIELD_LIMITS.quantityMin || quantity > EVENT_FIELD_LIMITS.quantityMax) {
+    if (quantity === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['requiredQuantity'], message: EVENT_MESSAGES.quantityRequired })
+    } else if (!Number.isInteger(quantity) || quantity < EVENT_FIELD_LIMITS.quantityMin || quantity > EVENT_FIELD_LIMITS.quantityMax) {
       ctx.addIssue({ code: 'custom', path: ['requiredQuantity'], message: EVENT_MESSAGES.quantityRange })
     }
     if (!isValidDateRange(item.dateFrom, item.dateTo)) ctx.addIssue({ code: 'custom', path: ['dateTo'], message: EVENT_MESSAGES.itemDateRange })
@@ -105,7 +109,7 @@ export const eventSchema = (isNew: boolean, today: string) =>
       endDate: z.string().min(1, EVENT_MESSAGES.endDateRequired),
       endTime: z.string().min(1, EVENT_MESSAGES.endTimeRequired),
       location: requiredText(EVENT_MESSAGES.locationRequired, EVENT_MESSAGES.locationTooLong, EVENT_FIELD_LIMITS.location),
-      statusId: z.string().refine((value) => EVENT_STATUS_IDS.some((id) => id === value), EVENT_MESSAGES.statusInvalid),
+      statusId: z.string().min(1, EVENT_MESSAGES.statusRequired).refine((value) => EVENT_STATUS_IDS.some((id) => id === value), EVENT_MESSAGES.statusInvalid),
       isFundRaising: z.boolean(),
       targetAmount: z.number().or(z.undefined()),
       isGlobalShare: z.boolean(),

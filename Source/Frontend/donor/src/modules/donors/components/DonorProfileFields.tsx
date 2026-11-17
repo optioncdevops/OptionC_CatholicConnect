@@ -61,7 +61,7 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
       </FormSection>
 
       <FormSection id="sectionBackground" title="Background">
-        <FormGrid>
+        <FormGrid cols={4}>
           <FormTextField id="txtEducationLevel" control={control} name="educationLevel" label="Education Level" placeholder="Enter education level" maxLength={DONOR_FIELD_LIMITS.educationLevel} />
           <FormTextField id="txtCollegeAttended" control={control} name="collegeAttended" label="College Attended" placeholder="Enter college attended" maxLength={DONOR_FIELD_LIMITS.collegeAttended} />
           <FormTextField id="txtHighSchoolAttended" control={control} name="highSchoolAttended" label="High School Attended" placeholder="Enter high school attended" maxLength={DONOR_FIELD_LIMITS.highSchoolAttended} />

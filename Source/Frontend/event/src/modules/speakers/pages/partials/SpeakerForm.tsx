@@ -101,7 +101,7 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
   }
 
   const onInvalid = (errors: FieldErrors<SpeakerFormValues>) => {
-    notify.error(pageTitle, collectFieldErrorMessages(errors).join(' '))
+    notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
 
   const confirmLogoRemoval = () => {
@@ -175,10 +175,10 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
       </FormSection>
 
       <FormActions>
-        <Button startIcon={<Icon as={X} />} id="btnCancelSpeaker" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveSpeaker" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSpeaker" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
       <ConfirmDialog
         id="dlgRemoveSpeakerLogo"

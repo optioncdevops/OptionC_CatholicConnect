@@ -35,9 +35,11 @@ export const SPONSOR_MESSAGES = Object.freeze({
   nameInvalid: 'Sponsor Name Cannot Contain The Characters < Or >.',
   sponsorshipTypeInvalid: 'Type Of Sponsorship Must Be Title Sponsor Or Associate Sponsor.',
   donationTypeInvalid: 'Type Of Donation Must Be Amount Or In Kind Gifts.',
+  amountRequired: 'Donation Amount Is Required.',
   amountRange: 'Donation Amount Must Be Greater Than 0 And At Most 9,999,999.99.',
   itemNameRequired: 'Item Name Is Required For In Kind Gifts.',
   itemNameTooLong: 'Item Name Must Be At Most 150 Characters.',
+  itemCountRequired: 'Item Count Is Required.',
   itemCountRange: 'Item Count Must Be Between 1 And 99,999,999.',
   logoType: 'Only PNG Or JPEG Images Are Allowed.',
   logoSize: 'The Logo Must Be At Most 1 MB.',
@@ -64,16 +66,16 @@ export const sponsorSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.donationType === SPONSOR_CODES.amount) {
-      if (v.amount === undefined || v.amount <= SPONSOR_FIELD_LIMITS.amountMin || v.amount > SPONSOR_FIELD_LIMITS.amountMax) {
-        ctx.addIssue({ code: 'custom', path: ['amount'], message: SPONSOR_MESSAGES.amountRange })
-      }
+      if (v.amount === undefined) ctx.addIssue({ code: 'custom', path: ['amount'], message: SPONSOR_MESSAGES.amountRequired })
+      else if (v.amount <= SPONSOR_FIELD_LIMITS.amountMin || v.amount > SPONSOR_FIELD_LIMITS.amountMax) ctx.addIssue({ code: 'custom', path: ['amount'], message: SPONSOR_MESSAGES.amountRange })
       return
     }
     const itemName = v.itemName.trim()
     if (itemName === '') ctx.addIssue({ code: 'custom', path: ['itemName'], message: SPONSOR_MESSAGES.itemNameRequired })
     else if (itemName.length > SPONSOR_FIELD_LIMITS.itemName) ctx.addIssue({ code: 'custom', path: ['itemName'], message: SPONSOR_MESSAGES.itemNameTooLong })
     const count = v.itemCount
-    if (count === undefined || !Number.isInteger(count) || count < SPONSOR_FIELD_LIMITS.itemCountMin || count > SPONSOR_FIELD_LIMITS.itemCountMax) {
+    if (count === undefined) ctx.addIssue({ code: 'custom', path: ['itemCount'], message: SPONSOR_MESSAGES.itemCountRequired })
+    else if (!Number.isInteger(count) || count < SPONSOR_FIELD_LIMITS.itemCountMin || count > SPONSOR_FIELD_LIMITS.itemCountMax) {
       ctx.addIssue({ code: 'custom', path: ['itemCount'], message: SPONSOR_MESSAGES.itemCountRange })
     }
   })

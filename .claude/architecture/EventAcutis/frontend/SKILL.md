@@ -36,6 +36,8 @@ npm run check    # typecheck + lint + tests + build, zero warnings (14 test file
 - Not yet run in a browser against the API; the owner's click-through of Event phase 5 is `Not Run`.
 - The EventAcutis backend service and its schema have no endpoints; what the EventAcutis API will hold is undecided.
 
+- **Unified Directory restyle rolled out (2026-11-17, owner instruction):** this app is an older copy, so besides the restyled components (Button, IconButton, Modal, ConfirmDialog, Tabs, TextField, FieldShell, Form, FormRequiredNote, PageHeader, primitives, DataTable, RowActions, notify with `ToastCard`, `Card.tsx` card levels, `inputFormat.ts`) it took `theme.css`, `base.css`, `main.tsx` (the Public Sans and Merriweather fonts, two new dependencies), `public/web.config` and the `notify` and `DataTable` tests from `parish`. `PortalLayout` keeps its header and now draws the same main card as `AppLayout` around every page; every page starts with `PageHeader` (the sign-in, sign-up, verify-email and change-password pages are routed inside `PortalLayout`, `AuthShell` is not used here). The old `Card` became `PrimaryCard` / `SecondaryCard` / `TertiaryCard` (speakers, sponsors and tickets are secondary cards), the invalid-submit toast takes the list, Save comes before Cancel, the sign-in and sign-up forms use `FormActions variant="inline"`; the verification code got its "Is Required." message. Still not byte-identical with `parish`: the layout, auth, hooks and utilities files of the portal. `npm run check` passes.
+
 ## 5. Keep this note current
 
 Update it in the same change as the code of this app, **and** `Event/frontend/SKILL.md` section 2.1 and `../../Platform/frontend/SKILL.md` ("API usage per service").

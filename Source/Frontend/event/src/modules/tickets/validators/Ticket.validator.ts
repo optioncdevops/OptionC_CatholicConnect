@@ -21,14 +21,22 @@ export const TICKET_PRICING = Object.freeze({ free: '0', paid: '1' } as const)
 /** The texts of the form rules: the same as the API validator (`TicketDTOValidator`) and its result codes. */
 export const TICKET_MESSAGES = Object.freeze({
   ticketTypeRequired: 'Ticket Type Is Required.',
+  priceRequired: 'Ticket Price Is Required.',
   priceRange: 'Ticket Price Must Be Greater Than 0 And At Most 999,999.99.',
+  quantityRequired: 'Available Quantity Is Required.',
   quantityRange: 'Available Quantity Must Be Between 0 And 99,999.',
   descriptionTooLong: 'Ticket Description Must Be At Most 500 Characters.',
+  startDateRequired: 'Sales Start Date Is Required.',
+  startTimeRequired: 'Sales Start Time Is Required.',
+  endDateRequired: 'Sales End Date Is Required.',
+  endTimeRequired: 'Sales End Time Is Required.',
   startDateInvalid: 'Sales Start Date Is Not A Valid Date.',
   startTimeInvalid: 'Sales Start Time Is Not A Valid Time.',
   endDateInvalid: 'Sales End Date Is Not A Valid Date.',
   endTimeInvalid: 'Sales End Time Is Not A Valid Time.',
   periodOrder: 'The Sales Period Must End After It Starts.',
+  minPerOrderRequired: 'Minimum Tickets Per Order Is Required.',
+  maxPerOrderRequired: 'Maximum Tickets Per Order Is Required.',
   perOrderRange: 'Tickets Per Order Must Be Between 1 And 100.',
   minAboveMax: 'Minimum Tickets Per Order Cannot Be More Than The Maximum.',
   maxAboveQuantity: 'Maximum Tickets Per Order Cannot Be More Than The Available Quantity.',
@@ -38,10 +46,11 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const TIME_PATTERN = /^\d{2}:\d{2}(:\d{2})?$/
 const TIME_LENGTH = 5
 
-/** A number held as `number | undefined` while the field is empty: a whole number in a range, else the message. */
-const wholeNumber = (min: number, max: number, message: string) =>
+/** A number held as `number | undefined` while the field is empty: required, then a whole number in a range, else the message. */
+const wholeNumber = (min: number, max: number, required: string, message: string) =>
   z.number().optional().superRefine((value, ctx) => {
-    if (value === undefined || !Number.isInteger(value) || value < min || value > max) ctx.addIssue({ code: 'custom', message })
+    if (value === undefined) ctx.addIssue({ code: 'custom', message: required })
+    else if (!Number.isInteger(value) || value < min || value > max) ctx.addIssue({ code: 'custom', message })
   })
 
 /** The start or the end of the sales as one comparable text (`2026-11-20T09:30`); the two parts are already checked. */
@@ -57,18 +66,19 @@ export const ticketSchema = z
     ticketTypeId: z.string().min(1, TICKET_MESSAGES.ticketTypeRequired),
     isPaid: z.string(),
     price: z.number().optional(),
-    quantity: wholeNumber(TICKET_FIELD_LIMITS.quantityMin, TICKET_FIELD_LIMITS.quantityMax, TICKET_MESSAGES.quantityRange),
+    quantity: wholeNumber(TICKET_FIELD_LIMITS.quantityMin, TICKET_FIELD_LIMITS.quantityMax, TICKET_MESSAGES.quantityRequired, TICKET_MESSAGES.quantityRange),
     description: z.string().trim().max(TICKET_FIELD_LIMITS.description, TICKET_MESSAGES.descriptionTooLong),
-    salesStartDate: z.string().regex(DATE_PATTERN, TICKET_MESSAGES.startDateInvalid),
-    salesStartTime: z.string().regex(TIME_PATTERN, TICKET_MESSAGES.startTimeInvalid),
-    salesEndDate: z.string().regex(DATE_PATTERN, TICKET_MESSAGES.endDateInvalid),
-    salesEndTime: z.string().regex(TIME_PATTERN, TICKET_MESSAGES.endTimeInvalid),
-    minPerOrder: wholeNumber(TICKET_FIELD_LIMITS.perOrderMin, TICKET_FIELD_LIMITS.perOrderMax, TICKET_MESSAGES.perOrderRange),
-    maxPerOrder: wholeNumber(TICKET_FIELD_LIMITS.perOrderMin, TICKET_FIELD_LIMITS.perOrderMax, TICKET_MESSAGES.perOrderRange),
+    salesStartDate: z.string().min(1, TICKET_MESSAGES.startDateRequired).regex(DATE_PATTERN, TICKET_MESSAGES.startDateInvalid),
+    salesStartTime: z.string().min(1, TICKET_MESSAGES.startTimeRequired).regex(TIME_PATTERN, TICKET_MESSAGES.startTimeInvalid),
+    salesEndDate: z.string().min(1, TICKET_MESSAGES.endDateRequired).regex(DATE_PATTERN, TICKET_MESSAGES.endDateInvalid),
+    salesEndTime: z.string().min(1, TICKET_MESSAGES.endTimeRequired).regex(TIME_PATTERN, TICKET_MESSAGES.endTimeInvalid),
+    minPerOrder: wholeNumber(TICKET_FIELD_LIMITS.perOrderMin, TICKET_FIELD_LIMITS.perOrderMax, TICKET_MESSAGES.minPerOrderRequired, TICKET_MESSAGES.perOrderRange),
+    maxPerOrder: wholeNumber(TICKET_FIELD_LIMITS.perOrderMin, TICKET_FIELD_LIMITS.perOrderMax, TICKET_MESSAGES.maxPerOrderRequired, TICKET_MESSAGES.perOrderRange),
   })
   .superRefine((v, ctx) => {
-    if (v.isPaid === TICKET_PRICING.paid && (v.price === undefined || v.price <= TICKET_FIELD_LIMITS.priceMin || v.price > TICKET_FIELD_LIMITS.priceMax)) {
-      ctx.addIssue({ code: 'custom', path: ['price'], message: TICKET_MESSAGES.priceRange })
+    if (v.isPaid === TICKET_PRICING.paid) {
+      if (v.price === undefined) ctx.addIssue({ code: 'custom', path: ['price'], message: TICKET_MESSAGES.priceRequired })
+      else if (v.price <= TICKET_FIELD_LIMITS.priceMin || v.price > TICKET_FIELD_LIMITS.priceMax) ctx.addIssue({ code: 'custom', path: ['price'], message: TICKET_MESSAGES.priceRange })
     }
     const hasPeriod = DATE_PATTERN.test(v.salesStartDate) && TIME_PATTERN.test(v.salesStartTime) && DATE_PATTERN.test(v.salesEndDate) && TIME_PATTERN.test(v.salesEndTime)
     if (hasPeriod && momentOf(v.salesEndDate, v.salesEndTime) <= momentOf(v.salesStartDate, v.salesStartTime)) {

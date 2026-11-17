@@ -39,7 +39,9 @@ export const BADGE_DEFAULT_FONT_SIZE = 24
 export const BADGE_MESSAGES = Object.freeze({
   titleRequired: 'Template Title Is Required And Must Be At Most 100 Characters.',
   bodyTextRequired: 'Badge Text Is Required And Must Be At Most 500 Characters.',
+  colorRequired: 'Text Color Is Required.',
   colorInvalid: 'Text Color Must Be A Color Like #1A2B3C.',
+  fontSizeRequired: 'Font Size Is Required.',
   fontSizeRange: 'Font Size Must Be Between 12 And 48.',
   alignmentInvalid: 'Alignment Must Be Left, Center Or Right.',
   imageType: 'The Background Image Must Be A PNG Or JPEG Image.',
@@ -74,9 +76,10 @@ export const validateBadgeSelection = (count: number): string | undefined =>
 export const badgeTemplateSchema = z.object({
   title: z.string().trim().min(1, BADGE_MESSAGES.titleRequired).max(BADGE_FIELD_LIMITS.title, BADGE_MESSAGES.titleRequired),
   bodyText: z.string().trim().min(1, BADGE_MESSAGES.bodyTextRequired).max(BADGE_FIELD_LIMITS.bodyText, BADGE_MESSAGES.bodyTextRequired),
-  textColor: z.string().regex(COLOR_PATTERN, BADGE_MESSAGES.colorInvalid),
+  textColor: z.string().min(1, BADGE_MESSAGES.colorRequired).regex(COLOR_PATTERN, BADGE_MESSAGES.colorInvalid),
   fontSize: z.number().optional().superRefine((value, ctx) => {
-    if (value === undefined || !Number.isInteger(value) || value < BADGE_FIELD_LIMITS.fontSizeMin || value > BADGE_FIELD_LIMITS.fontSizeMax) ctx.addIssue({ code: 'custom', message: BADGE_MESSAGES.fontSizeRange })
+    if (value === undefined) ctx.addIssue({ code: 'custom', message: BADGE_MESSAGES.fontSizeRequired })
+    else if (!Number.isInteger(value) || value < BADGE_FIELD_LIMITS.fontSizeMin || value > BADGE_FIELD_LIMITS.fontSizeMax) ctx.addIssue({ code: 'custom', message: BADGE_MESSAGES.fontSizeRange })
   }),
   alignment: z.string().refine((value) => value === BADGE_ALIGNMENT.left || value === BADGE_ALIGNMENT.center || value === BADGE_ALIGNMENT.right, BADGE_MESSAGES.alignmentInvalid),
   image: z.array(z.custom<File>((value) => value instanceof File)).superRefine((files, ctx) => {

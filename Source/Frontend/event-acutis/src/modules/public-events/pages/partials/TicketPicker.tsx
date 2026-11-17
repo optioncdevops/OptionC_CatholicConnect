@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { ShoppingCart } from 'lucide-react'
 import { notify } from '@app/components/feedback'
-import { Divider, Row, Show, Stack, Text } from '@app/components/layout'
-import { Button, Card, EmptyState, Icon } from '@app/components/ui'
+import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Button, EmptyState, Icon, PrimaryCard } from '@app/components/ui'
 import { usePricePreviews } from '../../hooks/usePublicEvents'
 import type { CheckoutLine, PublicTicketPage } from '../../types/PublicEvent.types'
 import { moneyText, previewOf, previewTotal, quantityOf, toCheckoutLines } from '../../utils/publicEventUtils'
@@ -42,7 +42,7 @@ export function TicketPicker({ pageTitle, eventId, page, onCheckout }: TicketPic
     const parsed = checkoutSchema.safeParse({ eventId, lines: toCheckoutLines(ticketIds, quantities) })
     const messages = [...problems, ...(parsed.success ? [] : parsed.error.issues.map((issue) => issue.message))]
     if (messages.length > 0) {
-      notify.error(pageTitle, [...new Set(messages)].join('\n'))
+      notify.error(pageTitle, [...new Set(messages)])
       return
     }
     onCheckout(toCheckoutLines(ticketIds, quantities))
@@ -51,24 +51,22 @@ export function TicketPicker({ pageTitle, eventId, page, onCheckout }: TicketPic
 
   //#region Render
   return (
-    <Card title="Tickets">
+    <PrimaryCard title="Tickets">
       <Show when={page.tickets.length === 0}>
         <EmptyState title="No Tickets Available" description="Tickets for this event are not on sale yet." />
       </Show>
       <Stack gap={5}>
         {page.tickets.map((ticket) => (
-          <Stack key={ticket.id} gap={5}>
-            <TicketRow
-              ticket={ticket}
-              currencyCode={page.currencyCode}
-              registrationOpen={page.registrationOpen}
-              quantity={quantities[ticket.id] ?? ''}
-              quantityError={errorOf(ticket.id)}
-              preview={previewOf(previews, ticket.id)}
-              onQuantityChange={(value) => { setQuantities((current) => ({ ...current, [ticket.id]: value })) }}
-            />
-            <Divider />
-          </Stack>
+          <TicketRow
+            key={ticket.id}
+            ticket={ticket}
+            currencyCode={page.currencyCode}
+            registrationOpen={page.registrationOpen}
+            quantity={quantities[ticket.id] ?? ''}
+            quantityError={errorOf(ticket.id)}
+            preview={previewOf(previews, ticket.id)}
+            onQuantityChange={(value) => { setQuantities((current) => ({ ...current, [ticket.id]: value })) }}
+          />
         ))}
         <Show when={page.tickets.length > 0}>
           <Row justify="between" wrap>
@@ -80,7 +78,7 @@ export function TicketPicker({ pageTitle, eventId, page, onCheckout }: TicketPic
           </Row>
         </Show>
       </Stack>
-    </Card>
+    </PrimaryCard>
   )
   //#endregion
 }

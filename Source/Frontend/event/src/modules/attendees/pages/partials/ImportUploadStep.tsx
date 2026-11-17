@@ -44,7 +44,7 @@ export function ImportUploadStep({ pageTitle, file, onFileChange, canChange, imp
           maxSizeMb={ATTENDEE_FILE_LIMITS.maxSizeMb}
           onReject={(message) => { notify.warning(pageTitle, message) }}
         />
-        <FormActions>
+        <FormActions variant="inline">
           <Button id="btnBackImportTemplate" variant="outline" startIcon={<Icon as={ArrowLeft} />} disabled={importing} onClick={onBack}>Back</Button>
           <Show when={canChange}>
             <Button id="btnImportAttendeesFile" variant="primary" startIcon={<Icon as={UploadCloud} />} loading={importing} onClick={importFile}>Import</Button>

@@ -17,4 +17,4 @@ A release is the `dist` folder of `npm run build` behind IIS: `public/web.config
 
 The apps share their code by copy: a change to shared code is made in all six (rule F-15 in `.claude/skills/frontend-standards/SKILL.md`). How they are built: `.claude/architecture/Platform/frontend/SKILL.md`; what each API app has: `.claude/architecture/{S}/frontend/SKILL.md`. The port table of the backend is `Doc/Backend/README.md`.
 
-The `web.config` of the Diocese, Parish and Parish Acutis apps also sends security headers (frame blocking, nosniff, referrer policy, HSTS, permissions policy and a Report-Only content policy). The Event, Event Acutis and Donor apps do not have them yet; see `.claude/architecture/Diocese/frontend/SKILL.md`, "Diocese differences".
+The `web.config` of every app also sends security headers (frame blocking, nosniff, referrer policy, HSTS, permissions policy and a Report-Only content policy); see `.claude/architecture/Diocese/frontend/SKILL.md`, "Diocese differences".

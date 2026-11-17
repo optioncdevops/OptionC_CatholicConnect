@@ -71,7 +71,7 @@ export default function GroupFormPage() {
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<GroupFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<GroupFormValues>) => { notify.error(pageTitle, collectFieldErrorMessages(errors)) }
 
   const handleCancel = () => { void navigate(GROUP_PATHS.list) }
   //#endregion
@@ -95,9 +95,9 @@ export default function GroupFormPage() {
             <FormTextarea id="txtaPurpose" control={control} name="purpose" label="Purpose" required placeholder="Enter purpose" maxLength={GROUP_FIELD_LIMITS.purpose} />
           </FormGrid>
         </FormSection>
-        <FormActions>
-          <Button id="btnCancelGroup" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
+        <FormActions variant={isEdit ? 'inline' : 'bar'}>
           <Button id="btnSaveGroup" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting} disabled={isEdit && !canManage}>Save</Button>
+          <Button id="btnCancelGroup" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
 

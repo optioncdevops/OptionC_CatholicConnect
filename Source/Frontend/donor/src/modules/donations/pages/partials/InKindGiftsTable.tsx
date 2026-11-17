@@ -78,6 +78,7 @@ export function InKindGiftsTable({ control, fields }: InKindGiftsTableProps) {
   return (
     <Stack gap={2}>
       <DataTable
+        level="secondary"
         id="tblInKindGifts"
         columns={columns}
         data={fields}

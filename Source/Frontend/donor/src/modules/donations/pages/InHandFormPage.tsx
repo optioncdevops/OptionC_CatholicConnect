@@ -93,7 +93,7 @@ export default function InHandFormPage() {
     }
   }
 
-  const handleInvalid = (errors: FieldErrors<InHandFormValues>) => { notify.error(PAGE_TITLE, collectFieldErrorMessages(errors).join(' ')) }
+  const handleInvalid = (errors: FieldErrors<InHandFormValues>) => { notify.error(PAGE_TITLE, collectFieldErrorMessages(errors)) }
 
   const handleCancel = () => {
     setFormError(undefined)
@@ -115,7 +115,7 @@ export default function InHandFormPage() {
           <Show
             when={isExisting}
             fallback={(
-              <FormGrid>
+              <FormGrid cols={4}>
                 <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={DONATION_FIELD_LIMITS.firstName} />
                 <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={DONATION_FIELD_LIMITS.lastName} />
                 <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={DONATION_FIELD_LIMITS.email} />
@@ -216,10 +216,10 @@ export default function InHandFormPage() {
         </FormSection>
 
         <FormActions>
-          <Button id="btnCancelInHand" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
           <Show when={access.canWrite}>
             <Button id="btnSaveInHand" type="submit" variant="primary" startIcon={<Icon as={Save} />} loading={isSubmitting}>Save</Button>
           </Show>
+          <Button id="btnCancelInHand" variant="outline" startIcon={<Icon as={X} />} onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

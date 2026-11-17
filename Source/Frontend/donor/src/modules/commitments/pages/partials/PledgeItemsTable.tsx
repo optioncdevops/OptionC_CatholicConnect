@@ -107,6 +107,7 @@ export function PledgeItemsTable({ control, fields, today }: PledgeItemsTablePro
   return (
     <Stack gap={2}>
       <DataTable
+        level="secondary"
         id="tblPledgeItems"
         columns={columns}
         data={fields}
