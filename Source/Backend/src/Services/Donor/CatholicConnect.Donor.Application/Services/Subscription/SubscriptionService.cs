@@ -20,7 +20,7 @@ namespace CatholicConnect.Donor.Application.Services.Subscription
         /// Business Logic: Each organisation card carries "Paid" (the donor's counted organisation donations, Donor.fn_OrganizationDonation) and
         /// CanDonate = the organisation's DMS access and IPaymentGateway.CanPay(the organisation's provider set-up and the donor's account); the
         /// set-up itself is never sent (legacy defect 21: gift estimates of the token organisation only; the MattMoney id in the link).
-        /// Repository Interaction: Calls ISubscriptionRepository.GetListAsync() (Donor.usp_Subscription_Manage ActionId 1, script 021).
+        /// Repository Interaction: Calls ISubscriptionRepository.GetListAsync() (Donor.usp_Subscription_Manage ActionId 1, script 022).
         /// Response Details: Success with "Data Retrieved Successfully." and { organizations, groups }; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs with the lists.</returns>

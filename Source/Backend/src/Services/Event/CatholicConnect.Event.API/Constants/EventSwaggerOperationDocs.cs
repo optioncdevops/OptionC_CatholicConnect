@@ -982,13 +982,19 @@ namespace CatholicConnect.Event.API.Constants
         public static class Dashboard
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "The figures of the staff dashboard of the parish: events by phase, attendees, bookings, revenue, checklist tasks and the next events.";
+            public const string ControllerDescription = "The figures of the staff dashboard of the parish: events by phase, attendees, bookings, revenue, checklist tasks and the next events, and the events calendar.";
 
             /// <summary>Summary of GetDashboard.</summary>
             public const string GetDashboardSummary = "Get the dashboard";
 
             /// <summary>Description of GetDashboard.</summary>
             public const string GetDashboardDescription = "Returns the figures of the dashboard for the signed-in user's parish in one answer.";
+
+            /// <summary>Summary of GetCalendar.</summary>
+            public const string GetCalendarSummary = "Get the calendar";
+
+            /// <summary>Description of GetCalendar.</summary>
+            public const string GetCalendarDescription = "Returns the events of the signed-in user's parish that overlap a window of dates (at most 62 days), optionally for one event type.";
         }
 
         /// <summary>
@@ -1142,6 +1148,120 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of DeleteLiveStream.</summary>
             public const string DeleteLiveStreamDescription = "Deletes a live stream of the event.";
+        }
+
+        /// <summary>
+        /// Swagger text of DonationController.
+        /// </summary>
+        public static class Donation
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The donations an organiser records for an event of the parish (donor name, payment type, amount, date), with the total; the Event service's own records.";
+
+            /// <summary>Summary of GetDonations.</summary>
+            public const string GetDonationsSummary = "Get the donations";
+
+            /// <summary>Description of GetDonations.</summary>
+            public const string GetDonationsDescription = "Returns one page of the donations of an event, searched by donor name prefix and sorted by date, name or amount, with the total amount of the event.";
+
+            /// <summary>Summary of GetDonationById.</summary>
+            public const string GetDonationByIdSummary = "Get a donation";
+
+            /// <summary>Description of GetDonationById.</summary>
+            public const string GetDonationByIdDescription = "Returns one donation with the payment types of the parish for the form; id 0 gives the blank form.";
+
+            /// <summary>Summary of SaveDonation.</summary>
+            public const string SaveDonationSummary = "Add a donation";
+
+            /// <summary>Description of SaveDonation.</summary>
+            public const string SaveDonationDescription = "Records a donation of an event; the payment type must be one of the parish and the date cannot be in the future.";
+
+            /// <summary>Summary of UpdateDonation.</summary>
+            public const string UpdateDonationSummary = "Update a donation";
+
+            /// <summary>Description of UpdateDonation.</summary>
+            public const string UpdateDonationDescription = "Updates a donation of the event.";
+
+            /// <summary>Summary of DeleteDonation.</summary>
+            public const string DeleteDonationSummary = "Delete a donation";
+
+            /// <summary>Description of DeleteDonation.</summary>
+            public const string DeleteDonationDescription = "Deletes a donation of the event.";
+        }
+
+        /// <summary>
+        /// Swagger text of InKindItemController.
+        /// </summary>
+        public static class InKindItem
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The in-kind gift items of an event of the parish with the required and received quantities, activate / deactivate, and the donor gifts recorded against each item; the Event service's own records.";
+
+            /// <summary>Summary of GetInKindItems.</summary>
+            public const string GetInKindItemsSummary = "Get the in-kind items";
+
+            /// <summary>Description of GetInKindItems.</summary>
+            public const string GetInKindItemsDescription = "Returns the in-kind items of an event (at most 200, by name) with the required and received quantities and the totals.";
+
+            /// <summary>Summary of GetInKindItemById.</summary>
+            public const string GetInKindItemByIdSummary = "Get an in-kind item";
+
+            /// <summary>Description of GetInKindItemById.</summary>
+            public const string GetInKindItemByIdDescription = "Returns one in-kind item of the event for the edit form.";
+
+            /// <summary>Summary of SaveInKindItem.</summary>
+            public const string SaveInKindItemSummary = "Add an in-kind item";
+
+            /// <summary>Description of SaveInKindItem.</summary>
+            public const string SaveInKindItemDescription = "Adds an active in-kind item to an event; the name is unique in the event and an event has at most 200 items.";
+
+            /// <summary>Summary of UpdateInKindItem.</summary>
+            public const string UpdateInKindItemSummary = "Update an in-kind item";
+
+            /// <summary>Description of UpdateInKindItem.</summary>
+            public const string UpdateInKindItemDescription = "Updates the name and required quantity of an in-kind item of the event.";
+
+            /// <summary>Summary of DeleteInKindItem.</summary>
+            public const string DeleteInKindItemSummary = "Delete an in-kind item";
+
+            /// <summary>Description of DeleteInKindItem.</summary>
+            public const string DeleteInKindItemDescription = "Deletes an in-kind item that has no donor gifts; an item with gifts is refused (deactivate it instead).";
+
+            /// <summary>Summary of SetInKindItemActive.</summary>
+            public const string SetInKindItemActiveSummary = "Activate or deactivate an in-kind item";
+
+            /// <summary>Description of SetInKindItemActive.</summary>
+            public const string SetInKindItemActiveDescription = "Activates or deactivates an in-kind item; an inactive item takes no new gift.";
+
+            /// <summary>Summary of GetInKindGifts.</summary>
+            public const string GetInKindGiftsSummary = "Get the donor gifts of an item";
+
+            /// <summary>Description of GetInKindGifts.</summary>
+            public const string GetInKindGiftsDescription = "Returns one page of the donor gifts of an in-kind item, searched by donor name prefix and sorted by date, name or quantity, with the item header.";
+
+            /// <summary>Summary of GetInKindGiftById.</summary>
+            public const string GetInKindGiftByIdSummary = "Get a donor gift";
+
+            /// <summary>Description of GetInKindGiftById.</summary>
+            public const string GetInKindGiftByIdDescription = "Returns one donor gift of the event for the edit form.";
+
+            /// <summary>Summary of SaveInKindGift.</summary>
+            public const string SaveInKindGiftSummary = "Add a donor gift";
+
+            /// <summary>Description of SaveInKindGift.</summary>
+            public const string SaveInKindGiftDescription = "Records a donor gift against an active in-kind item; the date cannot be in the future.";
+
+            /// <summary>Summary of UpdateInKindGift.</summary>
+            public const string UpdateInKindGiftSummary = "Update a donor gift";
+
+            /// <summary>Description of UpdateInKindGift.</summary>
+            public const string UpdateInKindGiftDescription = "Updates a donor gift of the event.";
+
+            /// <summary>Summary of DeleteInKindGift.</summary>
+            public const string DeleteInKindGiftSummary = "Delete a donor gift";
+
+            /// <summary>Description of DeleteInKindGift.</summary>
+            public const string DeleteInKindGiftDescription = "Deletes a donor gift of the event.";
         }
 
         /// <summary>

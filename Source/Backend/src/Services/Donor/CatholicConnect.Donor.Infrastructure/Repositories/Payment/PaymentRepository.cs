@@ -4,7 +4,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Payment
     /// Dapper (SQL Server) implementation of IPaymentRepository for the Donor microservice.
     /// Infrastructure Responsibility:
     /// - Runs Donor.usp_Payment_Manage through IDapperHandler with the names of Params; the procedure applies forward transitions only and keeps
-    ///   the callbacks idempotent per reference and status (script 018).
+    ///   the callbacks idempotent per reference and status (script 019).
     /// </summary>
     public class PaymentRepository(IDapperHandler dapperHandler): IPaymentRepository
     {

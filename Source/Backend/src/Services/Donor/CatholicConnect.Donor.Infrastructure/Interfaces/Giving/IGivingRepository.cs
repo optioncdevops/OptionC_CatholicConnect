@@ -1,7 +1,7 @@
 namespace CatholicConnect.Donor.Infrastructure.Interfaces.Giving
 {
     /// <summary>
-    /// Repository interface of Make Donation (Donor.usp_Giving_Manage, script 019) in the Donor microservice.
+    /// Repository interface of Make Donation (Donor.usp_Giving_Manage, script 020) in the Donor microservice.
     /// Repository Responsibility:
     /// - Declares the form read and the create of a one-time donation or a schedule; the caller is always UserContextData.UserId.
     /// </summary>

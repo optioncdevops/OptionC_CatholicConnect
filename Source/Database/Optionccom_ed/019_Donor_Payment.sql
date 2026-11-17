@@ -38,7 +38,7 @@
 --           changed; a refused call (2, 3) can be sent again and is evaluated again (the provider may call before the reference is stored).
 --       Answer of both: Outcome, DonationId, PaymentStatusId (the donation's status after the call), ProviderReference.
 --       Any other @ActionId is raised with THROW 50001.
---   Outcome codes (the Application enum GivingOutcome, shared with script 019): 1 done, 2 not found, 3 invalid state, 4 duplicate.
+--   Outcome codes (the Application enum GivingOutcome, shared with script 020): 1 done, 2 not found, 3 invalid state, 4 duplicate.
 -- Indexes relied on: UX_Donations_ProviderReference, UX_PaymentCallback_ProviderReference_PaymentStatusId, the primary keys.
 -- Plan check (2026-11-17, SET STATISTICS IO ON, real data): both actions read one row by a primary key or a unique index (seeks only).
 -- Depends on: nothing new (Donor.Donations is the legacy table). Safe to run more than once. Run with sqlcmd -C -I -b -d optionccom_ed.

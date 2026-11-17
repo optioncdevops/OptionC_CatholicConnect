@@ -53,14 +53,14 @@
 --           (dbo.UserDetails.MM_UserId); result set 4 the caller's joined groups (GroupId, GroupName, IsFamilyGroup) by name; result set 5 the
 --           categories of an organisation donation (CategoryId, CategoryName, IsGlobal; OrgId IN (@OrganizationId, -1), not deleted, as 014 and the legacy GetDetailsforDonation T2) by
 --           name, empty for an event donation. Bounded lists (a donor's groups, an organisation's categories), returned whole. Nothing is written.
---   Outcome codes (the Application enum GivingOutcome, shared with script 018): 1 done, 2 not found, 5 invalid reference.
+--   Outcome codes (the Application enum GivingOutcome, shared with script 019): 1 done, 2 not found, 5 invalid reference.
 --   The caller's organisations = Donor.fn_UserOrganization (012) rows that are accepted and not deleted; the caller's joined groups =
 --   Donor.DonorGroupMembers rows of the caller with StatusId 2, not exited, not deleted, of a group not deleted and not an OptionC group (as 017).
 -- Indexes relied on: the ones above, IX_Event_OrgId_IsDeleted_StartDate, IX_EventItem_EventId_IsDeleted (013),
 -- IX_OrgDonationPurposeCategory_OrgId_IsDeleted (014), IX_DonorGroupMembers_DonorId_StatusId (008), IX_Ref_DonorDetails_DonorId (004), the
 -- primary keys (dbo.MattMoneyDetails by OrganizationId).
 -- Plan check (2026-11-17, SET STATISTICS IO ON, real data): see LOG.md. The 100,000-row seed of rule 0.28 is open as for the earlier scripts.
--- Depends on: 012 (Donor.fn_UserOrganization), 013 (Donor.Event, Donor.EventItem), 014, 018 (the payment columns). Safe to run more than once.
+-- Depends on: 012 (Donor.fn_UserOrganization), 013 (Donor.Event, Donor.EventItem), 014, 019 (the payment columns). Safe to run more than once.
 -- Run with sqlcmd -C -I -b -d optionccom_ed.
 
 SET NOCOUNT ON;

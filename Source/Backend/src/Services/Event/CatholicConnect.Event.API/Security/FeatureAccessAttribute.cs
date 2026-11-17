@@ -33,6 +33,12 @@ namespace CatholicConnect.Event.API.Security
     public sealed class FeatureAccessFilter(IAuthenticationService service): IAsyncActionFilter
     {
         /// <summary>
+        /// The order the filter is registered with. It is below the default order (0) of the FluentValidation filter, so the right is checked before the body is
+        /// validated: a user without the right gets 403 for any body, never the 400 validation answer.
+        /// </summary>
+        public const int FilterOrder = -1000;
+
+        /// <summary>
         /// Checks the right of the signed-in user to the action's feature, then runs the action or answers with the refusal.
         /// </summary>
         /// <remarks>

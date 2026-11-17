@@ -530,7 +530,7 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
     }
 
     /// <summary>
-    /// Limits of the payment model (script 018): the provider reference, the failed reason, the callback statuses and the callback request.
+    /// Limits of the payment model (script 019): the provider reference, the failed reason, the callback statuses and the callback request.
     /// </summary>
     public static class PaymentLimits
     {

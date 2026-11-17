@@ -1,7 +1,7 @@
 namespace CatholicConnect.Donor.Infrastructure.Interfaces.Payment
 {
     /// <summary>
-    /// Repository interface of the payment statuses of online donations (Donor.usp_Payment_Manage, script 018) in the Donor microservice.
+    /// Repository interface of the payment statuses of online donations (Donor.usp_Payment_Manage, script 019) in the Donor microservice.
     /// Repository Responsibility:
     /// - Declares the two writes of a payment status: a gateway result for a donation the API has just saved, and a signed callback.
     /// </summary>

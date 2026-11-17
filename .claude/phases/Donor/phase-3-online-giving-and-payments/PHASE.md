@@ -73,14 +73,14 @@ Defaults, from the skill section 5 (follow the legacy; fix defects and security 
 
 Settings: `PaymentGateway:Provider` (`Stub`), `PaymentGateway:Stub:*` and `PaymentGateway:CallbackSecret`. Dependency injection picks the implementation from `Provider`. The MattMoney implementation is added later behind the same interface.
 
-### 2.2 Database (`Source/Database/Optionccom_ed/`, continuing at 018)
+### 2.2 Database (`Source/Database/Optionccom_ed/`, continuing at 019)
 
 | Script | Objects |
 |---|---|
-| `018_Donor_Payment.sql` | **Lookup:** `Donor.PaymentStatus` (0 New, 1 Processing, 2 Rejected, 3 Funded, 4 Cancelled, 5 Reversal, 6 Disputed, 7 Pending).<br>**`Donor.Donations` new columns:** `FailedReason nvarchar(250)`, `FailedOn datetime2`, `ProviderReference varchar(100)`.<br>**Callback log:** `Donor.PaymentCallback` (provider reference + status unique, received on, applied flag).<br>**`Donor.usp_Payment_Manage`:** 1 apply a gateway result to a donation (forward-only transitions, outcome `InvalidState`); 2 record and apply a callback (idempotent). |
-| `019_Donor_Giving.sql` | **`dbo.RecurringTransactions` new columns:** `RecurringDays char(7)`, `DonorId int`, `DonationFrequency tinyint`. New rows fill them; legacy rows stay as they are, and their owner is read through their instalments.<br>**`Donor.Prayers` new columns:** `DonationId`, `ScheduleId`.<br>**`Donor.fn_InstalmentDates`:** inline, set-based numbers over the range, for frequencies 2 to 5.<br>**`Donor.usp_Giving_Manage`:**<br>1 create a donation or schedule (event or organisation + category, individual or own joined group, prayer, one transaction);<br>2 update a schedule or money pledge in place (owner check, future unpaid instalments regenerated);<br>3 stop a schedule (Stop On, comment);<br>4 Make Donation form (event or organisation header, the event's organisation set-up, the donor's account, joined groups, categories);<br>5 schedule or money pledge for edit (owner check);<br>6 My Giving single list (online one-time + in-hand of the donor or the donor's groups; filters online, type, status; paged; total);<br>7 My Giving recurring list (active / inactive schedules with instalments; paged);<br>8 Failed Donations (own failed online + rejected cheques). |
-| `020_Donor_Wishlist.sql` | **Index:** `UX_MyWishlist_DonorId_EventId` (filtered on not deleted).<br>**`Donor.usp_Wishlist_Manage`:** 1 add (restore a deleted row, outcome AlreadyAdded); 2 remove (own row); 3 list (event, organisation, goal, raised by the phase-2 rule, can-pay flags, joined groups); 4 count. |
-| `021_Donor_SubscriptionPaid.sql` | `CREATE OR ALTER Donor.usp_Subscription_Manage`, which adds `PaidAmount` and the can-pay set-up to ActionId 1 (012 is not edited). |
+| `019_Donor_Payment.sql` | **Lookup:** `Donor.PaymentStatus` (0 New, 1 Processing, 2 Rejected, 3 Funded, 4 Cancelled, 5 Reversal, 6 Disputed, 7 Pending).<br>**`Donor.Donations` new columns:** `FailedReason nvarchar(250)`, `FailedOn datetime2`, `ProviderReference varchar(100)`.<br>**Callback log:** `Donor.PaymentCallback` (provider reference + status unique, received on, applied flag).<br>**`Donor.usp_Payment_Manage`:** 1 apply a gateway result to a donation (forward-only transitions, outcome `InvalidState`); 2 record and apply a callback (idempotent). |
+| `020_Donor_Giving.sql` | **`dbo.RecurringTransactions` new columns:** `RecurringDays char(7)`, `DonorId int`, `DonationFrequency tinyint`. New rows fill them; legacy rows stay as they are, and their owner is read through their instalments.<br>**`Donor.Prayers` new columns:** `DonationId`, `ScheduleId`.<br>**`Donor.fn_InstalmentDates`:** inline, set-based numbers over the range, for frequencies 2 to 5.<br>**`Donor.usp_Giving_Manage`:**<br>1 create a donation or schedule (event or organisation + category, individual or own joined group, prayer, one transaction);<br>2 update a schedule or money pledge in place (owner check, future unpaid instalments regenerated);<br>3 stop a schedule (Stop On, comment);<br>4 Make Donation form (event or organisation header, the event's organisation set-up, the donor's account, joined groups, categories);<br>5 schedule or money pledge for edit (owner check);<br>6 My Giving single list (online one-time + in-hand of the donor or the donor's groups; filters online, type, status; paged; total);<br>7 My Giving recurring list (active / inactive schedules with instalments; paged);<br>8 Failed Donations (own failed online + rejected cheques). |
+| `023_Donor_Wishlist.sql` | **Index:** `UX_MyWishlist_DonorId_EventId` (filtered on not deleted).<br>**`Donor.usp_Wishlist_Manage`:** 1 add (restore a deleted row, outcome AlreadyAdded); 2 remove (own row); 3 list (event, organisation, goal, raised by the phase-2 rule, can-pay flags, joined groups); 4 count. |
+| `022_Donor_SubscriptionPaid.sql` | `CREATE OR ALTER Donor.usp_Subscription_Manage`, which adds `PaidAmount` and the can-pay set-up to ActionId 1 (012 is not edited). |
 
 Every list is paged, sorted and searched in SQL, with the total in the same call (0.28). The plan is checked with `SET STATISTICS IO` on the real rows; the 100,000-row check is waived only if the owner says so again.
 
@@ -110,9 +110,9 @@ The donor, the organisation and the scope always come from `UserContextData`. Ne
 
 | Slice | Contents |
 |---|---|
-| A | script 018 + 019 (ActionIds 1, 4); `IPaymentGateway` + stub; `GivingController` save/form; `PaymentController`; Make Donation page for new donations |
-| B | 019 ActionIds 2, 3, 5 to 8; 021; schedule edit, stop, My Giving, Failed Donations, money-pledge edit, Subscription Paid + Donate |
-| C | 020; `WishlistController`; My Wishlist page |
+| A | script 019 + 020 (ActionIds 1, 4); `IPaymentGateway` + stub; `GivingController` save/form; `PaymentController`; Make Donation page for new donations |
+| B | 020 ActionIds 2, 3, 5 to 8; 022; schedule edit, stop, My Giving, Failed Donations, money-pledge edit, Subscription Paid + Donate |
+| C | 021; `WishlistController`; My Wishlist page |
 
 Each slice: scripts applied twice, build 0/0, tests, `e2e-phase3.ps1` grows per slice, `npm run check` in `donor`.
 
@@ -121,9 +121,9 @@ Each slice: scripts applied twice, build 0/0, tests, `e2e-phase3.ps1` grows per 
 - [x] Design written (2026-11-17); waiting for the owner's GO
 - [x] Owner GO (2026-11-17)
 - [ ] Database: numbered scripts applied twice; plan check on realistic volume
-  - [x] Slice A: `018_Donor_Payment.sql`, `019_Donor_Giving.sql` (ActionIds 1, 4) applied twice, exit 0; plan check on real data (LOG.md); the 100,000-row seed is open
-  - [ ] Slice B: 019 ActionIds 2, 3, 5 to 8 (new script, `CREATE OR ALTER`), 021
-  - [ ] Slice C: 020
+  - [x] Slice A: `019_Donor_Payment.sql`, `020_Donor_Giving.sql` (ActionIds 1, 4) applied twice, exit 0; plan check on real data (LOG.md); the 100,000-row seed is open
+  - [ ] Slice B: 020 ActionIds 2, 3, 5 to 8 (new script, `CREATE OR ALTER`), 022
+  - [ ] Slice C: 021
 - [ ] Backend, tests, build 0 / 0
   - [x] Slice A: `IPaymentGateway` + `StubPaymentGateway` (`PaymentGatewaySetting`), `GivingController` (GetDonationForm, SaveDonation), `PaymentController` (Callback, `PaymentSignatureFilter`), tests (Donor API 542 -> 609, Application 362 -> 398); build 0 / 0
   - [ ] Slices B, C

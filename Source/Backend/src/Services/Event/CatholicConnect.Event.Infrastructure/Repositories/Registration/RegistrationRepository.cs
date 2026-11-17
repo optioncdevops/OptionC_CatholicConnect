@@ -89,8 +89,8 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Registration
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             parameters.Add(Params.Registration.IsRegistrationEnabled, input.IsRegistrationEnabled, DbType.Boolean);
-            parameters.Add(Params.Registration.StartDate, ConversionHelper.ToDateOnlyNull(input.StartDate, EventLimits.DateFormat)?.ToDateTime(TimeOnly.MinValue), DbType.Date);
-            parameters.Add(Params.Registration.EndDate, ConversionHelper.ToDateOnlyNull(input.EndDate, EventLimits.DateFormat)?.ToDateTime(TimeOnly.MinValue), DbType.Date);
+            parameters.Add(Params.Common.StartDate, ConversionHelper.ToDateOnlyNull(input.StartDate, EventLimits.DateFormat)?.ToDateTime(TimeOnly.MinValue), DbType.Date);
+            parameters.Add(Params.Common.EndDate, ConversionHelper.ToDateOnlyNull(input.EndDate, EventLimits.DateFormat)?.ToDateTime(TimeOnly.MinValue), DbType.Date);
             parameters.Add(Params.Registration.MaxRegistrations, input.MaxRegistrations, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<TicketingSaveResult>(StoredProcedure.RegistrationSettingManage, parameters, CommandType.StoredProcedure);
             return outcome;

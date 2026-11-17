@@ -1,6 +1,6 @@
 -- My Giving, schedule edit and stop, Failed Donations, money-pledge edit: Donor.usp_Giving_Manage completed (Donor phase 3 slice B, PHASE.md 1.1
--- and 2.2; items D-A.27, D-A.31, D-B.8 and the money-pledge edit carried from phase 2). CREATE OR ALTER of the procedure of 019 (019 is not
--- edited): ActionIds 1 and 4 are kept as 019 wrote them; 2, 3, 5 to 8 fill the gaps. Legacy re-specified (read with OBJECT_DEFINITION and the
+-- and 2.2; items D-A.27, D-A.31, D-B.8 and the money-pledge edit carried from phase 2). CREATE OR ALTER of the procedure of 020 (020 is not
+-- edited): ActionIds 1 and 4 are kept as 020 wrote them; 2, 3, 5 to 8 fill the gaps. Legacy re-specified (read with OBJECT_DEFINITION and the
 -- page scripts, analysis Doc/Migration/Donor/Inventory/E_phase3_online_giving_recheck.md 1.5, 1.6, 1.9): Donor.EditRecurringTransaction and
 -- Donor.GetEventInfo ActionId 1 (the edit form), the inline DELETE of Update-donation-details + Donor.SaveDonationDetails (the edit save),
 -- Donor.StopRecurringTransaction (Stop Recurring), Donor.GetDonorDonationDetails with the view Donor.OverAllDonations (My Giving) and
@@ -28,7 +28,7 @@
 --   IX_Donations_DonatedBy_DonorTypeId  Donor.Donations (DonatedBy, DonorTypeId) INCLUDE (DonationFequency, PaymentStatusId, TransactionOn,
 --       Amount, IsDeleted): the group donations of My Giving.
 --   Donor.usp_Giving_Manage (@UserId of the token), @ActionId in ascending order with no gaps:
---       1 = create (DefaultNumber.One): as 019, unchanged.
+--       1 = create (DefaultNumber.One): as 020, unchanged.
 --       2 = update a schedule or a money pledge in place (DefaultNumber.Two; @ScheduleId or @DonationId, @DonorTypeId, @GroupId, @Amount,
 --           @DonationFrequency, @TransactionOn, @EffectiveFrom, @AuthorizedUntil, @RecurringDays, @RecurringDate, @PrayerIntention). One
 --           transaction; the schedule row and the pledge row are read again under UPDLOCK, HOLDLOCK. A money pledge is a Donor.Donations row of
@@ -50,7 +50,7 @@
 --           (not the caller's), 3 (already stopped), 5 (Stop On missing or before today). The schedule gets IsRecurringstopped 1,
 --           RecurringStoppedOn, RecurringStopedPurpose; its open instalments dated on or after Stop On get PaymentStatusId 4 and IsRecurringstopped
 --           1. Answer: Outcome, DonationId 0, ScheduleId, InstalmentCount (the instalments cancelled), OrganizationId.
---       4 = Make Donation form (DefaultNumber.Four): as 019, unchanged.
+--       4 = Make Donation form (DefaultNumber.Four): as 020, unchanged.
 --       5 = a schedule or money pledge for edit (DefaultNumber.Five; @ScheduleId or @DonationId): result set 1 Found, IsEditable (not stopped,
 --           and a money pledge still open); result sets 2 to 5 as ActionId 4 (header, provider set-up, joined groups, categories) for the event or
 --           organisation of the record (no membership check: the record is the caller's); result set 6 the values: ScheduleId, DonationId (the
@@ -72,7 +72,7 @@
 --           result set 3 every instalment of the schedules of the page, funded ones included (ScheduleId, DonationId, TransactionOn, Amount,
 --           PaymentStatusId, StatusName, FailedReason), by date.
 --       8 = Failed Donations (DefaultNumber.Eight; @ListKind 1 online, 2 in-hand cheques; sort date (default, newest first), event, amount):
---           online = the caller's donations with PaymentStatusId 2 (FailedReason, FailedOn of 018); cheques = the caller's in-hand cheques with
+--           online = the caller's donations with PaymentStatusId 2 (FailedReason, FailedOn of 019); cheques = the caller's in-hand cheques with
 --           IsChequeStatus 2 (Reason). The legacy ACH.FailedTransactionInfo rows, never linked to a donation, are not read. Result set 1 one page
 --           (RecordId, EventId, EventName, OrganizationName, CategoryName, ReferenceId, ChequeNumber, ChequeDate, FailedReason, FailedOn, Amount);
 --           result set 2 TotalCount, TotalAmount.
@@ -81,10 +81,10 @@
 --   Lists 6 to 8 are bounded by one donor (or his groups), collected in a temporary table, then filtered, sorted (CASE whitelist, unique
 --   tie-breaker) and paged in SQL with the total in the same call.
 -- Indexes relied on: IX_Donations_DonorId_PaymentStatusId (015), IX_Donations_RecurringTransactionId, IX_RecurringTransactions_DonorId,
--- IX_Prayers_DonationId, IX_Prayers_ScheduleId (019), IX_Donations_DonatedBy_DonorTypeId (above), IX_InKindOrCashInHand_DonatedDonorId,
+-- IX_Prayers_DonationId, IX_Prayers_ScheduleId (020), IX_Donations_DonatedBy_DonorTypeId (above), IX_InKindOrCashInHand_DonatedDonorId,
 -- IX_InKindOrCashInHand_DonatedByGroup and the child indexes on Ref_InHandId (015), IX_DonorGroupMembers_DonorId_StatusId (008), the primary keys.
 -- Plan check (2026-11-17, SET STATISTICS IO ON, real data): see LOG.md. The 100,000-row seed of rule 0.28 is open as for the earlier scripts.
--- Depends on: 012, 013, 014, 015, 018 (Donor.PaymentStatus, the payment columns), 019 (the columns, Donor.fn_InstalmentDates). Safe to run more
+-- Depends on: 012, 013, 014, 015, 019 (Donor.PaymentStatus, the payment columns), 020 (the columns, Donor.fn_InstalmentDates). Safe to run more
 -- than once. Run with sqlcmd -C -I -b -d optionccom_ed.
 
 SET NOCOUNT ON;
@@ -130,7 +130,7 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    -- @ScheduleId and @DonationId name the record of ActionIds 2, 3 and 5; ActionId 1 uses the same names for what it creates, starting at 0 (019).
+    -- @ScheduleId and @DonationId name the record of ActionIds 2, 3 and 5; ActionId 1 uses the same names for what it creates, starting at 0 (020).
     DECLARE @EditScheduleId int = @ScheduleId, @EditDonationId int = @DonationId;
     SET @ScheduleId = 0;
     SET @DonationId = 0;

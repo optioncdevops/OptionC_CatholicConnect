@@ -4,15 +4,15 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 
 | Item | Legacy item | Phase | Disposition | State | Reason / note |
 |---|---|---|---|---|---|
-| E-A.1 | Event dashboard (`event-dashboard`, Event/Index, API get-event-data via RestSharp, 8 result tables). | 10 | Build | In Progress | `event` `/` Dashboard on `Dashboard/GetDashboard` (`Event.usp_Dashboard_Get`, script 116): events by phase, attendees, bookings, checklist, revenue per currency, next events; the sponsors, speakers and donation income of the legacy tables are not built; script 116 applied 2026-11-16 |
+| E-A.1 | Event dashboard (`event-dashboard`, Event/Index, API get-event-data via RestSharp, 8 result tables). | 10 | Build | Migrated | `event` `/` Dashboard on `Dashboard/GetDashboard` (`Event.usp_Dashboard_Get`, script 116): events by phase, attendees, bookings, checklist, revenue per currency, next events; the sponsors, speakers and donation income of the legacy tables are not built; script 116 applied 2026-11-16 |
 | E-A.2 | Events list with tabs All/Ongoing/Upcoming/Past, search, server paging 10 (`view-events`). | 2 | Build | Migrated |  |
 | E-A.3 | Event create/edit/view form (`event-basic-info`, 25 fields, save-event, get-event-detail-by-id, delete-event). | 2 | Build | Migrated |  |
 | E-A.4 | Event settings module toggles (`event-settings`, save/get-event-settings in Settings API). | 2 | Build | Migrated | Event settings |
-| E-A.5 | Organiser change password (`event-change-password`, Donor API Update-password). | 0 | Build | Analyzed | Organiser change password |
-| E-A.6 | Events calendar (`calendar-events`, prototype, no data). | 10 | Build | Analyzed | Calendar (prototype in legacy, built with data) |
+| E-A.5 | Organiser change password (`event-change-password`, Donor API Update-password). | 0 | Build | Migrated | Organiser change password |
+| E-A.6 | Events calendar (`calendar-events`, prototype, no data). | 10 | Build | Migrated | `event` `events-calendar` on `Dashboard/GetCalendar` (`Event.usp_Calendar_Get`, script 119, applied to `optionccom_ed` 2026-11-17); month grid of the shared `MonthCalendar`, multi-day events on every day, click opens the event; no event-type filter in the page (the API has it) |
 | E-A.7 | Grid sample (`grid-sample`, prototype). | - | Dropped | Dropped | Grid sample prototype |
-| E-A.8 | Add event evaluation (`add-event-summary`, event dropdown + free-text answers). | 9 | Build | In Progress |  |
-| E-A.9 | View events evaluation (`view-events-summary`). | 9 | Build | In Progress |  |
+| E-A.8 | Add event evaluation (`add-event-summary`, event dropdown + free-text answers). | 9 | Build | Migrated |  |
+| E-A.9 | View events evaluation (`view-events-summary`). | 9 | Build | Migrated |  |
 | E-A.10 | Cover image upload (`/EMS/Event/UploadFiles`, thumbnail 150x150). | 2 | Build | Migrated |  |
 | E-A.11 | Organizer logo upload (`/EMS/Event/UploadLogo`). | 2 | Build | Migrated |  |
 | E-A.12 | Demo actions CreateCustomer/EditCustomer/DeleteCustomer (dead). | - | Dropped | Dropped | Demo actions, dead |
@@ -28,17 +28,17 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-A.22 | Marketing: share link, Facebook, Twitter (`marketing`). | 4 | Build | Migrated | `Invitation/GetShareLinks` (links from `EventPortal:PublicBaseUrl`, P4-19); `event` app `/marketing` (`modules/promotions`, linked from the event page) |
 | E-A.23 | Send invitations (`send-invitation`, mail + history). | 4 | Build | Migrated | `Invitation/SendInvitation`, `GetInvitations` (mail off, P4-18); `event` app `/send-invitations` (`modules/promotions`, linked from the event page) |
 | E-A.24 | Public sharing landing (`sharing`, invitation link target). | 4 | Build | Migrated | `event-acutis` `/sharing?eventId=` (the landing, the same page as `/registration`); the invitation and share links point to it (P5-15) |
-| E-A.25 | Print badges attendee selection with role filter (`view-event-badges`). | 6 | Build | Analyzed |  |
-| E-A.26 | Badge template collections (`view-event-badge-templates`, use/delete). | 6 | Build | Analyzed |  |
-| E-A.27 | Add custom badge: background image + CKEditor text + preview (`add-custom-badge`). | 6 | Build | Analyzed |  |
-| E-A.28 | Static badge pages one/two/three (`badge-one`, `badge-two`, `badge-three`). | 6 | Build | Analyzed |  |
-| E-A.29 | Generate and print dynamic badges (`generate-dynamic-event-badges`). | 6 | Build | Analyzed |  |
-| E-A.30 | Check-in attendees list with filters (`view-checkin-attendees`). | 6 | Build | Analyzed |  |
-| E-A.31 | Check-in attendee entry page, scan/manual (`check-in-attendees`). | 6 | Build | Analyzed |  |
-| E-A.32 | Manage attendees list with ticket type filter (`manage-attendees`). | 6 | Build | Analyzed |  |
-| E-A.33 | Add / view attendee detail form (`add-attendees`, save unwired). | 6 | Build | Analyzed |  |
-| E-A.34 | Import attendees: template, upload parse, editable review, import (`import-attendees`, `/EMS/Attendees/UploadFiles`). | 6 | Build | Analyzed |  |
-| E-A.35 | Export blank attendee Excel template (`export-attendees`). | 6 | Build | Analyzed |  |
+| E-A.25 | Print badges attendee selection with role filter (`view-event-badges`). | 6 | Build | Migrated |  |
+| E-A.26 | Badge template collections (`view-event-badge-templates`, use/delete). | 6 | Build | Migrated |  |
+| E-A.27 | Add custom badge: background image + CKEditor text + preview (`add-custom-badge`). | 6 | Build | Migrated |  |
+| E-A.28 | Static badge pages one/two/three (`badge-one`, `badge-two`, `badge-three`). | 6 | Build | Migrated |  |
+| E-A.29 | Generate and print dynamic badges (`generate-dynamic-event-badges`). | 6 | Build | Migrated |  |
+| E-A.30 | Check-in attendees list with filters (`view-checkin-attendees`). | 6 | Build | Migrated |  |
+| E-A.31 | Check-in attendee entry page, scan/manual (`check-in-attendees`). | 6 | Build | Migrated |  |
+| E-A.32 | Manage attendees list with ticket type filter (`manage-attendees`). | 6 | Build | Migrated |  |
+| E-A.33 | Add / view attendee detail form (`add-attendees`, save unwired). | 6 | Build | Migrated |  |
+| E-A.34 | Import attendees: template, upload parse, editable review, import (`import-attendees`, `/EMS/Attendees/UploadFiles`). | 6 | Build | Migrated |  |
+| E-A.35 | Export blank attendee Excel template (`export-attendees`). | 6 | Build | Migrated |  |
 | E-A.36 | Public registration landing: banner, speakers, sponsors, gallery, ticket picker with live discounts (`registration`). | 5 | Build | Migrated | `event-acutis` `/registration?eventId=` on `PublicEvent/{GetEvent, GetTickets, GetPricePreview, GetEventFile}` (P5-6, P5-15) |
 | E-A.37 | Registration summary with participant questions per ticket (`registration-summary`). | 5 | Build | Migrated | `event-acutis` `/checkout`: one attendee block per ticket with the form's questions (P5-10) |
 | E-A.38 | Registration confirmation, payment modal, payment-return handler (`registration-confirmation`). | 5 | Build | Migrated | `event-acutis` `/booking-confirmation`; Pay Now calls `ParticipantBooking/StartPayment`, which answers 409 until a provider exists (P5-14, EV6) |
@@ -58,7 +58,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-A.52 | `get-coordinators-data` event co-ordinators. | 2 | Build | Tested |  |
 | E-A.53 | `get-event-detail-by-id` (anonymous). | 2 | Build | Tested |  |
 | E-A.54 | `delete-event`. | 2 | Build | Tested |  |
-| E-A.55 | `get-volunteer-detail-by-id`. | 2 | Dropped | Analyzed | Volunteer data (VMS) is excluded; phase 2 decision P2-10. |
+| E-A.55 | `get-volunteer-detail-by-id`. | 2 | Dropped | Dropped | Volunteer data (VMS) is excluded; phase 2 decision P2-10. |
 | E-A.56 | `update-greetings`. | 2 | Build | Tested |  |
 | E-A.57 | `update-event-status`. | 2 | Build | Tested |  |
 | E-A.58 | `get-event-by-id` (anonymous, DataTable or JSON string). | 2 | Build | Tested |  |
@@ -82,27 +82,27 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-A.76 | `save-participantregistration-details` (anonymous, creates booking). | 5 | Build | Migrated | `ParticipantBooking/SaveBooking` (participant token; priced and numbered by the server, P5-7, P5-8, P5-10, P5-11) |
 | E-A.77 | `get-my-events` (anonymous). | 5 | Build | Migrated | `ParticipantBooking/GetMyBookings` (participant token, scoped to the participant) |
 | E-A.78 | `get-my-events-by-id`. | 5 | Build | Migrated | `ParticipantBooking/GetMyBookingById` (another participant's booking is 404) |
-| E-A.79 | `get-attendees-details` check-in list. | 6 | Build | Analyzed |  |
-| E-A.80 | `get-manage-attendees-details`. | 6 | Build | Analyzed |  |
-| E-A.81 | `get-attendees-details-by-id`. | 6 | Build | Analyzed |  |
-| E-A.82 | `delete-attendees`. | 6 | Build | Analyzed |  |
-| E-A.83 | `set-checkin`. | 6 | Build | Analyzed |  |
-| E-A.84 | `import-attendees` (API). | 6 | Build | Analyzed |  |
-| E-A.85 | `save-eventregistration-details` (staff registration, no caller). | 6 | Build | Analyzed | Staff registration, no caller: decide in phase |
+| E-A.79 | `get-attendees-details` check-in list. | 6 | Build | Migrated |  |
+| E-A.80 | `get-manage-attendees-details`. | 6 | Build | Migrated |  |
+| E-A.81 | `get-attendees-details-by-id`. | 6 | Build | Migrated |  |
+| E-A.82 | `delete-attendees`. | 6 | Build | Migrated |  |
+| E-A.83 | `set-checkin`. | 6 | Build | Migrated |  |
+| E-A.84 | `import-attendees` (API). | 6 | Build | Migrated |  |
+| E-A.85 | `save-eventregistration-details` (staff registration, no caller). | 6 | Build | Migrated | Staff registration, no caller: decide in phase |
 | E-A.86 | `get-orders` (no authorization). | 5 | Build | Migrated | `Order/GetOrders` (staff, Registration Form right 5, scoped to the parish, P5-16) |
 | E-A.87 | `get-discounts-details`. | 4 | Build | Tested | `Discount/GetDiscounts` (paged) and `GetDiscountTickets` |
 | E-A.88 | `get-discounts-details-by-id`. | 4 | Build | Tested | `Discount/GetDiscountById` |
 | E-A.89 | `save-discounts`. | 4 | Build | Tested | `Discount/SaveDiscount`, `UpdateDiscount` |
 | E-A.90 | `delete-discounts`. | 4 | Build | Tested | `Discount/DeleteDiscount` (soft) |
-| E-A.91 | `get-event-badges-details`. | 6 | Build | Analyzed |  |
-| E-A.92 | `upload-files` (badge image). | 6 | Build | Analyzed |  |
-| E-A.93 | `save-badges-info`. | 6 | Build | Analyzed |  |
-| E-A.94 | `customize-template-badges`. | 6 | Build | Analyzed |  |
-| E-A.95 | `preview-badges`. | 6 | Build | Analyzed |  |
-| E-A.96 | `update-preview-badges`. | 6 | Build | Analyzed |  |
-| E-A.97 | `generate-dynamic-badges`. | 6 | Build | Analyzed |  |
-| E-A.98 | `view-template`. | 6 | Build | Analyzed |  |
-| E-A.99 | `delete-event-template`. | 6 | Build | Analyzed |  |
+| E-A.91 | `get-event-badges-details`. | 6 | Build | Migrated |  |
+| E-A.92 | `upload-files` (badge image). | 6 | Build | Migrated |  |
+| E-A.93 | `save-badges-info`. | 6 | Build | Migrated |  |
+| E-A.94 | `customize-template-badges`. | 6 | Build | Migrated |  |
+| E-A.95 | `preview-badges`. | 6 | Build | Migrated |  |
+| E-A.96 | `update-preview-badges`. | 6 | Build | Migrated |  |
+| E-A.97 | `generate-dynamic-badges`. | 6 | Build | Migrated |  |
+| E-A.98 | `view-template`. | 6 | Build | Migrated |  |
+| E-A.99 | `delete-event-template`. | 6 | Build | Migrated |  |
 | E-A.100 | `get-notifications` (no authorization). | 5 | Build | Migrated | `ParticipantNotification/GetNotificationSummary` |
 | E-A.101 | `get-all-notifications` (no authorization). | 5 | Build | Migrated | `ParticipantNotification/GetNotifications` |
 | E-A.102 | `emsmake-notification-read` (no authorization). | 5 | Build | Migrated | `ParticipantNotification/MarkNotificationRead` (only the participant's own) |
@@ -120,7 +120,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-A.114 | Event lifecycle, status and menu gating. | 2 | Build | Tested |  |
 | E-A.115 | Ticket sale rules and discount calculation. | 5 | Build | Migrated | `Event.fn_TicketOrderDiscount` and `usp_Booking_Manage` 1 (P5-7 to P5-9) |
 | E-A.116 | Payment flow with gateway redirect and return handler. | 5 | Deferred | Deferred | Gateway redirect and the signed return need the provider and its callback contract from the owner (EV6); `IPaymentGateway` is the seam |
-| E-A.117 | Attendee check-in flow. | 6 | Build | Analyzed |  |
+| E-A.117 | Attendee check-in flow. | 6 | Build | Migrated |  |
 | E-B.1 | MVC page Speakers `/speakers`: card list with add/edit modal, logo upload, existing-user toggle. | 3 | Build | Migrated | `event` app `/speakers`, `/add-speaker`, `/edit-speaker` (`modules/speakers`) |
 | E-B.2 | MVC `/add-speaker` static mock (orphan). | - | Dropped | Dropped | Mock / stub |
 | E-B.3 | MVC `GetSpeakers` stub, hard-coded names (dead). | - | Dropped | Dropped | Mock / stub |
@@ -137,8 +137,8 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-B.14 | API `get-sponsors-by-id` 5. | 3 | Build | Tested | Sponsor/GetSponsorById |
 | E-B.15 | API `save-sponsors` (GET) 2. | 3 | Build | Tested | Sponsor/SaveSponsor, UpdateSponsor (amount or in kind, P3-4) |
 | E-B.16 | API `delete-sponsors` 3. | 3 | Build | Tested | Sponsor/DeleteSponsor (soft, P3-8) |
-| E-B.17 | MVC page View Budgets `/view-budgets`: summary cards, grid, multi delete. | 7 | Build | In Progress |  |
-| E-B.18 | MVC page Add/Edit Budget `/add-budget` with expense (payment) grid and modal, attachment. | 7 | Build | In Progress |  |
+| E-B.17 | MVC page View Budgets `/view-budgets`: summary cards, grid, multi delete. | 7 | Build | Migrated |  |
+| E-B.18 | MVC page Add/Edit Budget `/add-budget` with expense (payment) grid and modal, attachment. | 7 | Build | Migrated |  |
 | E-B.19 | MVC `/add-payment` static mock (orphan). | - | Dropped | Dropped | Mock / stub |
 | E-B.20 | MVC `/payment-details` static mock (orphan, calls stub). | - | Dropped | Dropped | Mock / stub |
 | E-B.21 | MVC `GetPaymentDetails` stub (dead). | - | Dropped | Dropped | Mock / stub |
@@ -152,7 +152,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-B.29 | API `get-payment-details` 1. | 7 | Build | Migrated |  |
 | E-B.30 | API `get-payment-details-by-id` 5. | 7 | Build | Migrated |  |
 | E-B.31 | API `delete-payment` 3. | 7 | Build | Migrated |  |
-| E-B.32 | MVC page Checklist `/view-checklist`: pending/completed lists, drag order, side panel, quick add. | 7 | Build | In Progress |  |
+| E-B.32 | MVC page Checklist `/view-checklist`: pending/completed lists, drag order, side panel, quick add. | 7 | Build | Migrated |  |
 | E-B.33 | MVC `/add-checklist` static mock (orphan). | - | Dropped | Dropped | Mock / stub / backup view |
 | E-B.34 | MVC `GetCheckList` stub (dead). | - | Dropped | Dropped | Mock / stub / backup view |
 | E-B.35 | MVC `Checklist_bkp-on-21-jul-2021.cshtml` backup view (dead). | - | Dropped | Dropped | Mock / stub / backup view |
@@ -164,8 +164,8 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-B.41 | API `setas-completed` 7 / 8. | 7 | Build | Migrated |  |
 | E-B.42 | API `save-sort-order` `[EMS].[SaveSortOrder]`. | 7 | Build | Migrated |  |
 | E-B.43 | API `get-checklist-by-filter` (dashboard widget) `[EMS].[GetDashboardEventsData]` 2. | 7 | Build | Analyzed |  |
-| E-B.44 | MVC page Contact Directory `/contact-directory`: grid with search, favourites, volunteers merged. | 7 | Build | In Progress |  |
-| E-B.45 | MVC page Add/Edit Contact `/add-contact-directory`. | 7 | Build | In Progress |  |
+| E-B.44 | MVC page Contact Directory `/contact-directory`: grid with search, favourites, volunteers merged. | 7 | Build | Migrated |  |
+| E-B.45 | MVC page Add/Edit Contact `/add-contact-directory`. | 7 | Build | Migrated |  |
 | E-B.46 | MVC `GetContactDirectory` stub (dead). | - | Dropped | Dropped | Stub |
 | E-B.47 | API `get-directory-details` `[EMS].[ContactDirectoryDetails]` 1 / 5 (DataSet). | 7 | Build | Migrated |  |
 | E-B.48 | API `save-contact-directory` (POST) 2. | 7 | Build | Migrated |  |
@@ -173,26 +173,26 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-B.50 | API `delete-contact` (DELETE) 3. | 7 | Build | Migrated |  |
 | E-B.51 | API `set-priority-contact-list` (PUT) 6. | 7 | Build | Migrated |  |
 | E-B.52 | API `set-priority-volunteer-contact-list` (PUT) 6. | 7 | Build | Migrated |  |
-| E-B.53 | MVC page Donations `/view-donation`: grid and add/edit modal (cash, cheque, card). | 8 | Build | Analyzed |  |
+| E-B.53 | MVC page Donations `/view-donation`: grid and add/edit modal (cash, cheque, card). | 8 | Build | Migrated |  |
 | E-B.54 | MVC `/add-donation` static mock (orphan). | - | Dropped | Dropped | Mock / defective copy |
 | E-B.55 | MVC `/view-inkind-item` defective copy of donations page (dead). | - | Dropped | Dropped | Mock / defective copy |
-| E-B.56 | MVC page In Kind Gifts `/add-inkind-item`: item grid, add/edit modal, donor details modal, activate/deactivate. | 8 | Build | Analyzed |  |
+| E-B.56 | MVC page In Kind Gifts `/add-inkind-item`: item grid, add/edit modal, donor details modal, activate/deactivate. | 8 | Build | Migrated |  |
 | E-B.57 | MVC `GetDonation` stub (dead). | - | Dropped | Dropped | Stub |
-| E-B.58 | API `get-ems-donation` `[EMS].[DonationsDetails]` 1. | 8 | Build | Analyzed |  |
-| E-B.59 | API `get-ems-donation-details` 5. | 8 | Build | Analyzed |  |
-| E-B.60 | API `save-ems-donation` 2 (type field mismatch). | 8 | Build | Analyzed |  |
-| E-B.61 | API `delete-ems-donation` 3. | 8 | Build | Analyzed |  |
-| E-B.62 | API `get-event-donation-inkind-items` `[EMS].[DonationInKindItems]` 1. | 8 | Build | Analyzed |  |
-| E-B.63 | API `get-donation-item-by-id` 5. | 8 | Build | Analyzed |  |
-| E-B.64 | API `save-donation-item` 2. | 8 | Build | Analyzed |  |
-| E-B.65 | API `get-donation-inkinddetails-byid` 6 (donor gifts). | 8 | Build | Analyzed |  |
-| E-B.66 | API `delete-donation-item` 3. | 8 | Build | Analyzed |  |
-| E-B.67 | API `deactivate-donation-inkind-detailsById` 7. | 8 | Build | Analyzed |  |
-| E-B.68 | MVC page View Live Streaming `/view-live-stream`: grid and add/edit modal, join. | 7 | Build | In Progress | Live stream: link-only model, Zoom API deferred |
-| E-B.69 | MVC `ZoomIndex` Web SDK join page (client-side signature with key and secret). | 7 | Build | In Progress | Live stream: link-only model, Zoom API deferred |
-| E-B.70 | MVC `ZoomMeeting` SDK meeting page (uses VMS CDN files). | 7 | Build | In Progress | Live stream: link-only model, Zoom API deferred |
+| E-B.58 | API `get-ems-donation` `[EMS].[DonationsDetails]` 1. | 8 | Build | Migrated |  |
+| E-B.59 | API `get-ems-donation-details` 5. | 8 | Build | Migrated |  |
+| E-B.60 | API `save-ems-donation` 2 (type field mismatch). | 8 | Build | Migrated |  |
+| E-B.61 | API `delete-ems-donation` 3. | 8 | Build | Migrated |  |
+| E-B.62 | API `get-event-donation-inkind-items` `[EMS].[DonationInKindItems]` 1. | 8 | Build | Migrated |  |
+| E-B.63 | API `get-donation-item-by-id` 5. | 8 | Build | Migrated |  |
+| E-B.64 | API `save-donation-item` 2. | 8 | Build | Migrated |  |
+| E-B.65 | API `get-donation-inkinddetails-byid` 6 (donor gifts). | 8 | Build | Migrated |  |
+| E-B.66 | API `delete-donation-item` 3. | 8 | Build | Migrated |  |
+| E-B.67 | API `deactivate-donation-inkind-detailsById` 7. | 8 | Build | Migrated |  |
+| E-B.68 | MVC page View Live Streaming `/view-live-stream`: grid and add/edit modal, join. | 7 | Build | Migrated | Live stream: link-only model, Zoom API deferred |
+| E-B.69 | MVC `ZoomIndex` Web SDK join page (client-side signature with key and secret). | 7 | Build | Migrated | Live stream: link-only model, Zoom API deferred |
+| E-B.70 | MVC `ZoomMeeting` SDK meeting page (uses VMS CDN files). | 7 | Build | Migrated | Live stream: link-only model, Zoom API deferred |
 | E-B.71 | MVC `CreateZoom` `/add-live-stream` legacy server-side meeting creation (hard-coded credentials). | 7 | Build | Migrated | Live stream: link-only model, Zoom API deferred |
-| E-B.72 | MVC `NewLiveStreaming` `/create-live-stream` legacy full-page form (volunteer layout). | 7 | Build | In Progress | Live stream: link-only model, Zoom API deferred |
+| E-B.72 | MVC `NewLiveStreaming` `/create-live-stream` legacy full-page form (volunteer layout). | 7 | Build | Migrated | Live stream: link-only model, Zoom API deferred |
 | E-B.73 | MVC `DeleteZoom` `/delete-live-stream` legacy delete. | 7 | Build | Migrated | Live stream: link-only model, Zoom API deferred |
 | E-B.74 | API `get-ems-live-streaming` `[EMS].[ZoomDetails_CRUD]` 1. | 7 | Build | Migrated | Live stream: link-only model, Zoom API deferred |
 | E-B.75 | API `savezoom-live-stream` creates Zoom meeting (api.zoom.us) then row, 2. | 7 | Build | Migrated | Live stream: link-only model, Zoom API deferred |
@@ -208,11 +208,11 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-B.85 | MVC `SaveUniqueFile` `/EMS/PhotoGallery/SaveUniqueFile` upload, thumbnail, `[EMS].[Event_PhotoGallery]`. | 3 | Build | Tested | PhotoGallery/UploadPhotos (1 to 10 files, server names, Events/Gallery, 200 per event; no thumbnail, P3-6, P3-7) |
 | E-B.86 | API `get-photo-gallery` (anonymous) `[EMS].[Event_GetPhotoGallery]` 1. | 3 | Build | Tested | PhotoGallery/GetPhotos, GetPhoto (staff); the anonymous public view is deferred to phase 5 (P3-11) |
 | E-B.87 | API `delete-photo-gallery` 2. | 3 | Build | Tested | PhotoGallery/DeletePhoto (row and file, P3-8) |
-| E-B.88 | MVC page Post Event Survey list `/event-survey` (event and default tabs, share modal). | 9 | Build | In Progress |  |
-| E-B.89 | MVC page Survey builder `/admin-event-survey`. | 9 | Build | In Progress |  |
-| E-B.90 | MVC page Survey answers `/event-survey-question-details` (data from Donor API). | 9 | Build | In Progress |  |
-| E-B.91 | MVC public page `/participant-survey`. | 9 | Build | In Progress |  |
-| E-B.92 | MVC `/add-post-evaluation` static mock (orphan). | 9 | Build | In Progress |  |
+| E-B.88 | MVC page Post Event Survey list `/event-survey` (event and default tabs, share modal). | 9 | Build | Migrated |  |
+| E-B.89 | MVC page Survey builder `/admin-event-survey`. | 9 | Build | Migrated |  |
+| E-B.90 | MVC page Survey answers `/event-survey-question-details` (data from Donor API). | 9 | Build | Migrated |  |
+| E-B.91 | MVC public page `/participant-survey`. | 9 | Build | Migrated |  |
+| E-B.92 | MVC `/add-post-evaluation` static mock (orphan). | 9 | Build | Migrated |  |
 | E-B.93 | MVC `SurveyImageUpload` survey picture upload to `EventSurvey\<org>` (and `SaveSuveyImageFile`). | 9 | Build | Migrated |  |
 | E-B.94 | API `save-admin-event-survey` (POST) `[EMS].[SaveEventSurveyDetails]` 2. | 9 | Build | Migrated |  |
 | E-B.95 | API `fetch-event-survey` 1 (DataSet). | 9 | Build | Migrated |  |
@@ -237,11 +237,11 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-B.114 | API `save-category`. | 1 | Build | Tested |  |
 | E-B.115 | API `delete-category`. | 1 | Build | Tested |  |
 | E-B.116 | API `get-state-details`. | 1 | Build | Tested |  |
-| E-B.117 | API `save-state`. | 1 | Dropped | Analyzed | Global list, maintained in the ParishAcutis app; read only in Event (phase 1 decision P1-1). |
-| E-B.118 | API `delete-state`. | 1 | Dropped | Analyzed | Global list, maintained in the ParishAcutis app; read only in Event (phase 1 decision P1-1). |
+| E-B.117 | API `save-state`. | 1 | Dropped | Dropped | Global list, maintained in the ParishAcutis app; read only in Event (phase 1 decision P1-1). |
+| E-B.118 | API `delete-state`. | 1 | Dropped | Dropped | Global list, maintained in the ParishAcutis app; read only in Event (phase 1 decision P1-1). |
 | E-B.119 | API `get-country-details`. | 1 | Build | Tested |  |
-| E-B.120 | API `save-country`. | 1 | Dropped | Analyzed | Global list, maintained in the ParishAcutis app; read only in Event (phase 1 decision P1-1). |
-| E-B.121 | API `delete-country`. | 1 | Dropped | Analyzed | Global list, maintained in the ParishAcutis app; read only in Event (phase 1 decision P1-1). |
+| E-B.120 | API `save-country`. | 1 | Dropped | Dropped | Global list, maintained in the ParishAcutis app; read only in Event (phase 1 decision P1-1). |
+| E-B.121 | API `delete-country`. | 1 | Dropped | Dropped | Global list, maintained in the ParishAcutis app; read only in Event (phase 1 decision P1-1). |
 | E-B.122 | API `get-status-details`. | 1 | Build | Tested |  |
 | E-B.123 | API `save-status`. | 1 | Build | Tested |  |
 | E-B.124 | API `delete-status`. | 1 | Build | Tested |  |
@@ -260,22 +260,22 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-B.137 | API `get-tickettype-details`. | 1 | Build | Tested |  |
 | E-B.138 | API `save-tickettype`. | 1 | Build | Tested |  |
 | E-B.139 | API `delete-tickettype`. | 1 | Build | Tested |  |
-| E-B.140 | MVC EMS home dashboard view `Event/Index.cshtml` (route `event-dashboard`, data from `get-event-data`). | 10 | Build | Analyzed |  |
-| E-B.141 | MVC Events Calendar `/calendar-events` + `calendars-data.js`. | 10 | Build | Analyzed |  |
+| E-B.140 | MVC EMS home dashboard view `Event/Index.cshtml` (route `event-dashboard`, data from `get-event-data`). | 10 | Build | Migrated |  |
+| E-B.141 | MVC Events Calendar `/calendar-events` + `calendars-data.js`. | 10 | Build | Migrated | see E-A.6 |
 | E-B.142 | MVC Event Settings page `/event-settings` (feature toggles, part-A controller). | 2 | Build | Migrated |  |
-| E-B.143 | API `get-event-dashboard-data` `[EMS].[GetDashboardEventsData_V1]` 1. | 10 | Build | In Progress | `Dashboard/GetDashboard` (the calendar rows ActionId 1 are not built) |
-| E-B.144 | API `get-event-data` same 2 (returns DataSet). | 10 | Build | Analyzed |  |
+| E-B.143 | API `get-event-dashboard-data` `[EMS].[GetDashboardEventsData_V1]` 1. | 10 | Build | Migrated | `Dashboard/GetDashboard` and `Dashboard/GetCalendar` (the calendar rows, ActionId 1 of the legacy procedure; script 119 applied 2026-11-17) |
+| E-B.144 | API `get-event-data` same 2 (returns DataSet). | 10 | Build | Migrated |  |
 | E-B.145 | API `get-basic-grid-data` `[EMS].[GetBasicData]` (demo, dead). | - | Dropped | Dropped | Demo, dead |
-| E-B.146 | API `ems-access-info` `[EMS].[GetEMSRoleAndAccess]`. | 0 | Build | Analyzed |  |
+| E-B.146 | API `ems-access-info` `[EMS].[GetEMSRoleAndAccess]`. | 0 | Build | Migrated |  |
 | E-B.147 | API `save-event-settings` `[EMS].[SaveEventSettings]` 2. | 2 | Build | Tested |  |
 | E-B.148 | API `get-event-settings` 1. | 2 | Build | Tested |  |
 | E-B.149 | API `save-registration-settings` `EMS.SaveRegistrationSettings` 2 (consumer is part A). | 4 | Build | Tested | `Registration/SaveRegistrationSettings` |
 | E-B.150 | API `get-registration-settings` 1. | 4 | Build | Tested | `Registration/GetRegistrationSettings` |
-| E-B.151 | Layout `_LayoutEMS.cshtml` + `_ViewStart.cshtml` (session hidden fields, session check, app switcher). | 0 | Build | Analyzed |  |
-| E-B.152 | Menu `_LayoutEMSMenu.cshtml` (main menu, Data Acquisition group). | 0 | Build | Analyzed |  |
-| E-B.153 | Event menu `_GetEventMenuNavaigation.cshtml` (feature flags show/hide). | 0 | Build | Analyzed |  |
-| E-B.154 | Shared partial `_EventInfo.cshtml` (event header, preview link). | 0 | Build | Analyzed |  |
-| E-B.155 | Shared partials `_NoRecords`, `_JsGridFiles`, `_TostUIGridCSS`, `_TostUIGridJs`, `_PageLoader`, `_ViewImports`. | 0 | Build | Analyzed |  |
+| E-B.151 | Layout `_LayoutEMS.cshtml` + `_ViewStart.cshtml` (session hidden fields, session check, app switcher). | 0 | Build | Migrated |  |
+| E-B.152 | Menu `_LayoutEMSMenu.cshtml` (main menu, Data Acquisition group). | 0 | Build | Migrated |  |
+| E-B.153 | Event menu `_GetEventMenuNavaigation.cshtml` (feature flags show/hide). | 0 | Build | Migrated |  |
+| E-B.154 | Shared partial `_EventInfo.cshtml` (event header, preview link). | 0 | Build | Migrated |  |
+| E-B.155 | Shared partials `_NoRecords`, `_JsGridFiles`, `_TostUIGridCSS`, `_TostUIGridJs`, `_PageLoader`, `_ViewImports`. | 0 | Build | Migrated |  |
 | E-B.156 | Orphans: `_LayoutEMS._old.cshtml`, `Event/Index - Old.cshtml`, `EventTest/*` (3 views), `Event/GridView.cshtml` (demo). | - | Dropped | Dropped | Orphan views |
 | E-B.157 | Script `dashboard.js` (checklist widget filter/sort/complete, only calendar and old dashboard). | 10 | Build | Analyzed |  |
 

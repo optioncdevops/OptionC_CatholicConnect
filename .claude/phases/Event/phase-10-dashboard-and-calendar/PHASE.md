@@ -1,8 +1,8 @@
-﻿# Phase 10 - Event Dashboard and Calendar
+# Phase 10 - Event Dashboard and Calendar
 
-State: Not Started | Depends on: 2 to 9 | Scope: event dashboard and event calendar | Items: 7 to build (rows of `Doc/Migration/Event/MAPPING.md` with this phase number)
+State: In Progress (2026-11-17) | Depends on: 2 to 9 | Scope: event dashboard and event calendar | Items: 7 to build (rows of `Doc/Migration/Event/MAPPING.md` with this phase number)
 
-Planning file only. The design (tables, procedures, endpoints, pages), the optimisations and the work breakdown are written when the phase starts, after the legacy pages and procedures of its items are read again (skill `legacy-migration`, sections 3 and 4). Nothing is built.
+Built so far: the dashboard (script 116, `Dashboard/GetDashboard`, page `dashboard`) and the calendar (script 119 applied to `optionccom_ed` 2026-11-17, `Dashboard/GetCalendar`, page `events-calendar`). Decisions in force (defaults, owner not yet asked): the organisation is always the token's; the calendar window is at most 62 days and is cut on the UTC columns; a multi-day event shows on every day; an event opens its view page; no event-type filter in the page; the checklist widget of `dashboard.js` (E-B.157) is not built (the dashboard shows the pending and overdue task counts). Work and evidence: `LOG.md`.
 
 ## 1. Scope (items)
 

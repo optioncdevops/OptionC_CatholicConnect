@@ -1,7 +1,7 @@
 namespace CatholicConnect.Donor.Application.Constants
 {
     /// <summary>
-    /// The payment status of an online donation (Donor.Donations.PaymentStatusId and the lookup Donor.PaymentStatus, script 018; the legacy codes
+    /// The payment status of an online donation (Donor.Donations.PaymentStatusId and the lookup Donor.PaymentStatus, script 019; the legacy codes
     /// are kept, PHASE.md 1.1 Q3). Only Funded counts as paid. A status moves forward only: Pending to New, Processing, Rejected or Funded; New to
     /// Processing, Rejected or Funded; Processing to Rejected or Funded; Funded to Reversal or Disputed. Cancelled means stopped by the donor.
     /// </summary>

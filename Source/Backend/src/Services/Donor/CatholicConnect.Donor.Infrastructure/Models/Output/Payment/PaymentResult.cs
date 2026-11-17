@@ -37,7 +37,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Payment
     }
 
     /// <summary>
-    /// The answer of Donor.usp_Payment_Manage (script 018): the outcome (GivingOutcome), the donation and its status and reference after the call.
+    /// The answer of Donor.usp_Payment_Manage (script 019): the outcome (GivingOutcome), the donation and its status and reference after the call.
     /// </summary>
     public class PaymentApplyResult: OutcomeResult
     {
