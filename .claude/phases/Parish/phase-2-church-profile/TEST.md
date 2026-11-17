@@ -7,7 +7,7 @@ Items 2.1 to 2.7 of `Doc/Migration/ParishPortal/MAPPING.md` (Diocese, Vicariate,
 | Item | Value |
 |---|---|
 | Database scripts | 061, 062 (no new table) |
-| Commands | `dotnet build CatholicConnect.slnx --no-incremental`, `dotnet test CatholicConnect.slnx --no-build`, `npm run check` (in the six apps), `.claude/phases/Parish/phase-2-church-profile/e2e-phase2.ps1` (direct and `-BaseUrl http://localhost:5080/parish`) |
+| Commands | `dotnet build CatholicConnect.slnx --no-incremental`, `dotnet test CatholicConnect.slnx --no-build`, `npm run check` (in the six apps), `Source/Tests/E2E/Parish/phase-2-church-profile/e2e-phase2.ps1` (direct and `-BaseUrl http://localhost:5080/parish`) |
 | Secrets | none in this file; the script reads the database login from the Parish API user-secrets and generates its own passwords; the logo folder comes from `appsettings.Development.json` (`ApplicationFilePath:Doc_BasePath`) |
 
 ## 2. Automated tests

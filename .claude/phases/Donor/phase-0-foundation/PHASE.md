@@ -61,7 +61,7 @@ Dead or out of scope (drop): `mobileapp-user`, `DonorRegsiter` (static form), `A
 
 ## 2. Design
 
-All objects are in **`optionccom_ed`**. Scripts go in `Source/Database/Optionccom_ed/`, numbered from `001`. Existing legacy tables are reused under the rules of `.claude/architecture/Donor/database/SKILL.md` section 1.1. The legacy behaviour is kept (owner rule "follow the legacy", `PHASES.md` open item 8), with only the security fixes of section 1.1. The pattern to copy is Parish phase 0 (`.claude/phases/Parish/phase-0-foundation`, `Source/Backend/src/Services/Parish/*/Authentication`, scripts `042`, `050`, `053` to `055`, `075` of `2.Script`).
+All objects are in **`optionccom_ed`**. Scripts go in `Source/Database/Optionccom_ed/`, numbered from `001`. Existing legacy tables are reused under the rules of `.claude/architecture/Donor/database.md` section 1.1. The legacy behaviour is kept (owner rule "follow the legacy", `PHASES.md` open item 8), with only the security fixes of section 1.1. The pattern to copy is Parish phase 0 (`.claude/phases/Parish/phase-0-foundation`, `Source/Backend/src/Services/Parish/*/Authentication`, scripts `042`, `050`, `053` to `055`, `075` of `2.Script`).
 
 ### 2.1 Database (5 scripts)
 

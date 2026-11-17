@@ -7,7 +7,7 @@ Items 3.1 to 3.9 of `Doc/Migration/ParishPortal/MAPPING.md` (Families list, add 
 | Item | Value |
 |---|---|
 | Database scripts | 063 (person lookups), 064 (people tables and table types), 065 (family, bulk update, transfer procedures), 066 (member and note procedures) |
-| Commands | `dotnet build CatholicConnect.slnx --no-incremental`, `dotnet test CatholicConnect.slnx --no-build`, `npm run check` (in `parish`), `.claude/phases/Parish/phase-3-people/e2e-phase3.ps1` (direct and `-BaseUrl http://localhost:5080/parish`) |
+| Commands | `dotnet build CatholicConnect.slnx --no-incremental`, `dotnet test CatholicConnect.slnx --no-build`, `npm run check` (in `parish`), `Source/Tests/E2E/Parish/phase-3-people/e2e-phase3.ps1` (direct and `-BaseUrl http://localhost:5080/parish`) |
 | Secrets | none in this file; the script reads the database login from the Parish API user-secrets and generates its own passwords; the photo folder comes from `appsettings.Development.json` (`ApplicationFilePath:Doc_BasePath`) |
 
 ## 2. Automated tests

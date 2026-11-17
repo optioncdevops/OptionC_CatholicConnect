@@ -34,7 +34,7 @@ In `Source/Frontend/diocese` only (shared files are untouched unless something s
 ## Documents (the owner of each file)
 
 - Backend agent: `.claude/architecture/Diocese/{backend,database}/SKILL.md` and `.claude/architecture/Platform/{backend,database}/SKILL.md` (new endpoints, scripts, procedures, tests, the next free script number 098), `Doc/` pages that name these, and the backend half of `TEST.md` (cases with actual results).
-- Frontend agent: `.claude/architecture/Diocese/frontend/SKILL.md` and `.claude/architecture/Platform/frontend/SKILL.md` (modules, routes, services) only.
+- Frontend agent: `.claude/architecture/Diocese/frontend.md` and `.claude/architecture/Platform/frontend.md` (modules, routes, services) only.
 - The orchestrator (not the agents) edits `PHASE.md`, `LOG.md`, `PHASES.md`, `MAPPING.md`, `SUMMARY.md`, the README decision D17 and the placeholder list; the agents report what to write.
 
 ## Reporting

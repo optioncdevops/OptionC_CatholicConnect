@@ -4,47 +4,56 @@ How the system is built today, written from the real code. They are the first th
 
 There are two levels, the same way for every API:
 
-1. **One folder per API service**, holding that service's own notes in three files: `backend/`, `database/`, `frontend/` (each a `SKILL.md`).
-2. **`Platform/`**, the overall notes of the whole system (`Platform/backend/`, `Platform/database/`, `Platform/frontend/`), for what belongs to no single service: the gateway, the shared projects, the request flow, JWT, logging, the database plumbing and script rules, and how the React app is built.
+1. **One folder per API service**, holding that service's own notes in three files: `backend.md`, `database.md`, `frontend.md`. They are reference notes, not skills (they were named `SKILL.md` until 2026-11-17; nothing auto-loads them, `CLAUDE.md` and the skills point to them).
+2. **`Platform/`**, the overall notes of the whole system (`Platform/backend.md`, `Platform/database.md`, `Platform/frontend.md`), for what belongs to no single service: the gateway, the shared projects, the request flow, JWT, logging, the database plumbing and script rules, and how the React app is built.
 
 ```
 CLAUDE.md                       the one instruction file (backend and frontend): standards to load, commands, working agreements
-Doc/                            README.md index, Frontend/{README,ARCHITECTURE}.md, Backend/README.md
+Doc/                            README.md index, Frontend/{README,ARCHITECTURE}.md, Backend/README.md, Tooling/Graphify.md (the local code graph; `.graphifyignore` and `scripts/setup-graphify.ps1` at the repo root; it finds code, these notes hold the rules)
 .claude/
   architecture/
     README.md                   this file
-    Platform/backend/SKILL.md   overall: .NET 10 microservices behind the YARP gateway, shared projects, request flow, ResultArgs, JWT, logging, settings, ports, open items
-    Platform/database/SKILL.md  overall: SQL Server databases (CatholicConnect, CatholicConnect_AuditLog), Source/Database script folders, Dapper with QueryText.cs / StoredProcedure.cs / Params.cs, audit tables, open decisions
-    Platform/frontend/SKILL.md  overall: the React app (stack, layout, data layer, auth, components, rules in force, open items)
-    ParishAcutis/  {backend,database,frontend}/SKILL.md     port 5081  /parish-acutis
-    EventAcutis/   {backend,database,frontend}/SKILL.md     port 5082  /event-acutis
-    Diocese/       {backend,database,frontend}/SKILL.md     port 5083  /diocese
-    Parish/        {backend,database,frontend}/SKILL.md     port 5084  /parish
-    Event/         {backend,database,frontend}/SKILL.md     port 5085  /event   (frontend: the staff app `event` 5185 and, since phase 5, the public participant app `event-acutis` 5182, described in the same frontend note)
-    Donor/         {backend,database,frontend}/SKILL.md     port 5086  /donor
-  skills/
+    Platform/backend.md   overall: .NET 10 microservices behind the YARP gateway, shared projects, request flow, ResultArgs, JWT, logging, settings, ports, open items
+    Platform/database.md  overall: SQL Server databases (CatholicConnect, CatholicConnect_AuditLog), Source/Database script folders, Dapper with QueryText.cs / StoredProcedure.cs / Params.cs, audit tables, open decisions
+    Platform/frontend.md  overall: the React app (stack, layout, data layer, auth, components, rules in force, open items)
+    ParishAcutis/  {backend,database,frontend}.md     port 5081  /parish-acutis
+    EventAcutis/   {backend,database,frontend}.md     port 5082  /event-acutis
+    Diocese/       {backend,database,frontend}.md     port 5083  /diocese
+    Parish/        {backend,database,frontend}.md     port 5084  /parish
+    Event/         {backend,database,frontend}.md     port 5085  /event   (frontend: the staff app `event` 5185 and, since phase 5, the public participant app `event-acutis` 5182, described in the same frontend note)
+    Donor/         {backend,database,frontend}.md     port 5086  /donor
+  skills/                       each skill: SKILL.md (rules and checklist) + references/ (templates and detail, read only when needed)
     backend-api-standards/      coding rules for every backend change
     frontend-standards/         coding rules for the frontend
+    database-change/            tables, columns, indexes, procedures, scripts, seed rows
+    security-review/            OWASP / API Top 10 checklist for this stack
     microservice-scaffold/      creates (and removes) a backend service, including its notes folder
     legacy-migration/           rules and process for converting a module of the legacy CHMS system (phases, logs, tests, gates)
-  phases/                       migration control files per service (the plan, a folder per phase with PHASE, LOG, SUMMARY and TEST); today ParishAcutis
+  rules/                        short path-scoped rules, loaded only when Claude touches a matching file (backend, database, frontend, security)
+  agents/                       subagents that read the heavy standards in their own context: standards-reviewer, security-reviewer, doc-sync
+  commands/                     slash commands for recurring work: /new-endpoint, /new-db-change, /phase-close, /pre-release-check
+  phases/                       migration control files per service (the plan, a folder per phase with PHASE, LOG, SUMMARY and TEST); markdown only
+Source/Tests/                   test assets that are not xUnit: E2E/{S}/{phase}/*.ps1, Database/{S}/{phase}/*.sql, Performance/ (moved out of .claude/phases on 2026-11-17)
 ```
 
-The gateway (`CatholicConnect.Gateway`, port 5080) has no folder of its own: it is covered by `Platform/backend/SKILL.md`.
+The gateway (`CatholicConnect.Gateway`, port 5080) has no folder of its own: it is covered by `Platform/backend.md`.
 
 ## What each file of a service folder covers
 
 | File | Covers (paths from the repo root) |
 |---|---|
-| `{S}/backend/SKILL.md` | `Source/Backend/src/Services/{S}/` and `Source/Backend/tests/Services/{S}/`: identity (port, gateway prefix, Swagger document, log name, schema, file folder), projects and namespaces, the feature skeleton, registrations, the endpoint table, settings, tests, run commands, open items |
-| `{S}/database/SKILL.md` | the SQL side of the service: schema `{S}`, its tables, stored procedures, functions and seed rows, `QueryText.cs` / `StoredProcedure.cs` / `Params.cs` of its Infrastructure project, its numbered scripts in `Source/Database/2.Script/`, its audit and log tables, open items |
-| `{S}/frontend/SKILL.md` | the service's own React app (`Source/Frontend/{kebab}`; the app `event-acutis` is the Event participant portal, outside the rule F-15): its dev port, its `API_PREFIX` key in `app/config/apiRoutes.ts`, module, pages, routes, service, types, gaps |
+| `{S}/backend.md` | `Source/Backend/src/Services/{S}/` and `Source/Backend/tests/Services/{S}/`: identity (port, gateway prefix, Swagger document, log name, schema, file folder), projects and namespaces, the feature skeleton, registrations, the endpoint table, settings, tests, run commands, open items |
+| `{S}/endpoints.md` | section 4 of `backend.md`, moved out on 2026-11-17 for the services with a large endpoint table (Parish, Event, Diocese, Donor, ParishAcutis): every controller and action with route, request, response, procedure and tests. `EventAcutis` keeps its short section 4 in `backend.md`. An endpoint change is made here |
+| `{S}/features.md`, `{S}/tests.md`, `{S}/objects.md`, `{S}/pages.md` | catalogue sections moved out of the layer note on 2026-11-17 (same text), only where the section was large: `features.md` = "What exists" of `backend.md` (Event, Donor, ParishAcutis); `tests.md` = "Tests" of `backend.md` (Parish, Event, Donor); `objects.md` = "Objects of this service" (and, for Parish, "Data-layer files") of `database.md` (Parish, Diocese, Donor, Event, ParishAcutis); `pages.md` = "What the app contains" of `frontend.md` (Parish, Diocese, Donor, Event, ParishAcutis). The layer note keeps the numbered heading and a pointer. Open the companion file only when the task needs it |
+| `Platform/service-index.md`, `Platform/schema-index.md`, `Platform/api-usage.md` | the three per-service index tables moved out of the Platform notes (same text): the service index of `backend.md` section 3.1, the schema index of `database.md` section 2.0, "API usage per service" of `frontend.md` |
+| `{S}/database.md` | the SQL side of the service: schema `{S}`, its tables, stored procedures, functions and seed rows, `QueryText.cs` / `StoredProcedure.cs` / `Params.cs` of its Infrastructure project, its numbered scripts in `Source/Database/2.Script/`, its audit and log tables, open items |
+| `{S}/frontend.md` | the service's own React app (`Source/Frontend/{kebab}`; the app `event-acutis` is the Event participant portal, outside the rule F-15): its dev port, its `API_PREFIX` key in `app/config/apiRoutes.ts`, module, pages, routes, service, types, gaps |
 
 | Platform (overall) layer | Code it covers (paths from the repo root) | Notes file |
 |---|---|---|
-| Backend | `Source/Backend/{src/Gateway,src/Shared,tests/Gateway,tests/Shared}/`, `Source/Backend/{.editorconfig,Directory.Build.props,CatholicConnect.slnx}` | `Platform/backend/SKILL.md` |
-| Database | `Source/Database/{1.GoLiveScript,2.Script}/` (the rules and the order of all SQL), `Source/Backend/src/Shared/CatholicConnect.Persistence/`, `Source/Backend/src/Shared/CatholicConnect.Core/Extension/SerilogExtension.cs` (audit tables) | `Platform/database/SKILL.md` |
-| Frontend | `Source/Frontend/` (the shared app code that every app copies (reference app `parish`): components, data layer, tooling, and the list of apps and ports) | `Platform/frontend/SKILL.md` |
+| Backend | `Source/Backend/{src/Gateway,src/Shared,tests/Gateway,tests/Shared}/`, `Source/Backend/{.editorconfig,Directory.Build.props,CatholicConnect.slnx}` | `Platform/backend.md` |
+| Database | `Source/Database/{1.GoLiveScript,2.Script}/` (the rules and the order of all SQL), `Source/Backend/src/Shared/CatholicConnect.Persistence/`, `Source/Backend/src/Shared/CatholicConnect.Core/Extension/SerilogExtension.cs` (audit tables) | `Platform/database.md` |
+| Frontend | `Source/Frontend/` (the shared app code that every app copies (reference app `parish`): components, data layer, tooling, and the list of apps and ports) | `Platform/frontend.md` |
 
 The tests (`Source/Backend/tests/`; no frontend app has tests, mocks or a demo page, owner instruction 2026-11-17) are covered inside the note of the code they test.
 
@@ -56,13 +65,13 @@ A fact lives in two places: in the note of the service it belongs to (the detail
 
 | You change in service `{S}` | Update in `{S}/` | Also update in `Platform/` and elsewhere |
 |---|---|---|
-| An endpoint (controller, action, route, DTO, procedure it calls) | `backend` section 4 (endpoint table) | `backend` section 3.1 (endpoint count of `{S}`); section 3 when it introduces a new pattern |
+| An endpoint (controller, action, route, DTO, procedure it calls) | `endpoints.md` (endpoint table) | `Platform/service-index.md` (endpoint count of `{S}`); `backend` section 3 (or `features.md`) when it introduces a new pattern |
 | Port, gateway prefix, Swagger document, log name, launch profile | `backend` section 1 | `backend` sections 0 (diagram), 1.2 and 1.4 (ports, next free port); `frontend` index and `API_PREFIX`; `Doc/Backend/README.md`, root `README.md`, the port tables of `microservice-scaffold` and `backend-api-standards` section 19 |
 | A setting, environment value, dependency or DI registration | `backend` sections 3 and 5 | `backend` sections 1.2 and 2.8 when it differs from the other services or is new for all; the same line in every other service note that restates it |
-| A test project or test | `backend` section 6 | `backend` section 1.5 and the test column of section 3.1 |
-| A table, column, index, constraint, procedure, function, seed row or script | `database` section 2 | `database` section 2.0 (counts, script name) and, for a new rule, sections 3 and 5; `Source/Database/2.Script/README.md` (script index) |
-| `QueryText.cs`, `StoredProcedure.cs` or `Params.cs` of `{S}` | `database` section 3 | `database` section 3 only when a convention changed |
-| A frontend module, page, route, service or type for `{S}` | `frontend` | `frontend` section "API usage per service" (the row of `{S}`), and "Layout" when a new module appears; `API_PREFIX` when the key is new |
+| A test project or test | `tests.md` (or `backend` section 6 where the service has no `tests.md`) | `Platform/backend.md` section 1.5 and the test column of `Platform/service-index.md` |
+| A table, column, index, constraint, procedure, function, seed row or script | `objects.md` (the inventory; `database` section 2 where the service has none) | `Platform/schema-index.md` (counts, script name) and, for a new rule, `Platform/database.md` sections 3 and 6; `Source/Database/2.Script/README.md` (script index) |
+| `QueryText.cs`, `StoredProcedure.cs` or `Params.cs` of `{S}` | `objects.md` (the data-layer files section; `database` section 3 where the service has none) | `Platform/database.md` section 3 only when a convention changed |
+| A frontend module, page, route, service or type for `{S}` | `pages.md` (the inventory; `frontend` section 2 or 3 where the service has none) | `Platform/api-usage.md` (the row of `{S}`), and `Platform/frontend.md` "Layout" when a new module appears; `API_PREFIX` when the key is new |
 | An open item is settled or raised | the item in `{S}/` | the same item in the Platform open-items list (`backend` section 7, `database` section 6, `frontend` Open items) |
 | A service is added or deleted | create or delete its folder | all of the above, see the `microservice-scaffold` skill |
 
@@ -80,7 +89,7 @@ A fact lives in two places: in the note of the service it belongs to (the detail
 ### How to check before you finish
 
 1. Search for the thing you changed: `grep -rn "<term>" .claude/architecture` (a port, a route, a setting name, a table, an `API_PREFIX` key) and make sure every hit still tells the truth.
-2. The three index tables of `Platform` (`backend` 3.1, `database` 2.0, `frontend` "API usage per service") must match the real code: endpoint counts, objects and scripts, and what the app has for each service.
+2. The three index tables of `Platform` (`Platform/service-index.md`, `Platform/schema-index.md`, `Platform/api-usage.md`) must match the real code: endpoint counts, objects and scripts, and what the app has for each service.
 3. If a document in `Doc/` or a port table also states it, update that too (see the list at the end of this file).
 4. If the code and a note disagree, the code wins: fix the note and say so.
 
@@ -88,7 +97,7 @@ A fact lives in two places: in the note of the service it belongs to (the detail
 
 1. **Update the notes with the change, in both places.** A change to a service is recorded in that service's own `backend`, `database` or `frontend` note **and** in the matching `Platform` note (its index, ports, shared rule); a change to something shared (gateway, shared project, shared component, script rules) is recorded in the `Platform` note **and** in every service note that restates it. The tables in "Updating together" say which sections. Update the document in `Doc/` that describes it as well. If the code and a note disagree, the code wins: fix the note.
 2. **Nothing enforces this automatically.** There is no hook and no CI check on the notes; it is a working agreement (root `CLAUDE.md`). Check it before you finish a change.
-3. **A new service gets its folder in the same change** (`architecture/{S}/{backend,database,frontend}/SKILL.md`), copied from an existing service folder and adapted; a deleted service loses its folder (`microservice-scaffold` skill). Add it to the tree above, to the port tables (`microservice-scaffold`, `backend-api-standards` section 19, `Platform/backend/SKILL.md` section 1.2, `Doc/Backend/README.md`, the root `README.md`) and to `API_PREFIX` in the frontend.
+3. **A new service gets its folder in the same change** (`architecture/{S}/{backend,database,frontend}.md`), copied from an existing service folder and adapted; a deleted service loses its folder (`microservice-scaffold` skill). Add it to the tree above, to the port tables (`microservice-scaffold`, `backend-api-standards` section 19, `Platform/backend.md` section 1.2, `Doc/Backend/README.md`, the root `README.md`) and to `API_PREFIX` in the frontend.
 4. To cover a new code folder that no note covers, add it to the tables above and to the matching note.
 5. **Backend work comes with its tests and its scripts** (`backend-api-standards` rules 0.23 and 0.24): a new controller, action, service or validator has its tests in `Source/Backend/tests/` in the same change, and a table, column or stored procedure change is a numbered script in `Source/Database/2.Script/` in the same change.
 6. **Nothing is invented.** A service note says "none yet" or "to be supplied by the owner" until the code or the owner says otherwise.
@@ -97,5 +106,5 @@ A fact lives in two places: in the note of the service it belongs to (the detail
 
 - `skills/backend-api-standards/SKILL.md`: coding rules for every backend change (controller, service, repository, validator, query, stored procedure call, tests, scripts), including the build-enforced `Source/Backend/.editorconfig`. Section 19 lists the decisions of this solution and section 20 the known deviations in existing code.
 - `skills/frontend-standards/SKILL.md`: coding rules for every frontend change.
-- `skills/microservice-scaffold/SKILL.md`: creates a new backend service (projects, ports, appsettings, solution and gateway entries, notes folder). Its port table and the port table in `Doc/Backend/README.md` must stay in step with `Platform/backend/SKILL.md` section 1.2.
+- `skills/microservice-scaffold/SKILL.md`: creates a new backend service (projects, ports, appsettings, solution and gateway entries, notes folder). Its port table and the port table in `Doc/Backend/README.md` must stay in step with `Platform/backend.md` section 1.2.
 - `Source/Database/README.md`: the rules of the two script folders.

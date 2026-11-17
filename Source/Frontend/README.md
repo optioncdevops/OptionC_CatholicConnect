@@ -1,6 +1,6 @@
 # Frontend
 
-One web app per backend API. Every app is the same code base (React 19, TypeScript, Vite, Tailwind 4, TanStack Query and Table) with that API's own module. Rules: `.claude/skills/frontend-standards/SKILL.md` (rule F-15 covers the copies); build notes: `.claude/architecture/Platform/frontend/SKILL.md` and, per API, `.claude/architecture/{S}/frontend/SKILL.md`.
+One web app per backend API. Every app is the same code base (React 19, TypeScript, Vite, Tailwind 4, TanStack Query and Table) with that API's own module. Rules: `.claude/skills/frontend-standards/SKILL.md` (rule F-15 covers the copies); build notes: `.claude/architecture/Platform/frontend.md` and, per API, `.claude/architecture/{S}/frontend.md`.
 
 | App folder | API | Gateway prefix | Dev port |
 |---|---|---|---|

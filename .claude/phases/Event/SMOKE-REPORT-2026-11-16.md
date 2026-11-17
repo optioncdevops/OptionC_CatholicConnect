@@ -1,6 +1,6 @@
 # Smoke report: every page of the Event staff app and the participant portal, on optionccom_ed (2026-11-16)
 
-Script: `.claude/phases/Event/smoke-all-pages-ed.ps1` (run 3 of 3 is the one counted here; run time 14:57 to 14:58). Event API direct `https://localhost:5085` and through the gateway `http://localhost:5080/event`, same call twice, same token.
+Script: `Source/Tests/E2E/Event/smoke-all-pages-ed.ps1` (run 3 of 3 is the one counted here; run time 14:57 to 14:58). Event API direct `https://localhost:5085` and through the gateway `http://localhost:5080/event`, same call twice, same token.
 
 ## Result in one paragraph
 

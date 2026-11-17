@@ -1,6 +1,6 @@
 ---
 name: legacy-migration
-description: Rules and process for converting a module of the legacy OptionC CHMS system (D:\Project\OptionC_CHMS - React 18 / Redux frontends, ADO.NET backend, database optionccom_chms) into the Catholic Connect stack (a service of Source/Backend, its app in Source/Frontend, scripts in Source/Database/2.Script, database optionccom_parish). Use whenever you analyse a legacy page or API, plan or run a migration phase, write a phase file, log, summary or test file, design the new tables and stored procedures from legacy ones, decide whether to copy or fix a legacy behaviour, or check that a phase lost nothing. It sits on top of backend-api-standards, frontend-standards and the database notes and never repeats them.
+description: Rules and process for migrating a module of the legacy CHMS system (D:\Project\OptionC_CHMS) into Catholic Connect: analysing a legacy page or API, planning or running a phase, writing PHASE, LOG, SUMMARY and TEST files, designing tables and procedures from legacy ones, and the gates for closing a phase.
 ---
 
 # Legacy Migration (CHMS -> Catholic Connect)
@@ -16,7 +16,7 @@ Worked example (read it once): `Doc/Migration/DiocesePortal/` (README = decision
 | Backend code: layers, one-line rules, `ResultArgs`, validators, XML comments, tests, messages, `UserContextData`, build rules | `.claude/skills/backend-api-standards/SKILL.md` (rules 0.1 to 0.28, section 19 decisions) |
 | New service skeleton | `.claude/skills/microservice-scaffold/SKILL.md` |
 | Frontend code: structure, data layer, forms, tables, loaders, labels, messages, shared code in six apps | `.claude/skills/frontend-standards/SKILL.md` (F-1 to F-27: feature module layout with its own services, types and validators, shared converters, stable ids, form pages, `location.state` routes) |
-| Tables, procedures, scripts, `ActionId`, paging, indexes | `Source/Database/README.md`, `.claude/architecture/Platform/database/SKILL.md`, the service's `database/SKILL.md` |
+| Tables, procedures, scripts, `ActionId`, paging, indexes | `Source/Database/README.md`, `.claude/architecture/Platform/database.md`, the service's `database.md` |
 | Where notes go and what changes together | `.claude/architecture/README.md` ("Updating together") |
 
 If one of those and the repo's code disagree, mirror the code and tell the user. If this skill and one of those disagree, the other skill wins; fix this file.
@@ -89,29 +89,7 @@ Rules:
 
 ### 3.2 Templates
 
-`PHASES.md`
-
-```markdown
-# {S} migration - phases
-Source: <legacy app and backend>. Target: <service, app, schema>. Decisions: <link to the module README>.
-| Phase | Name | Items | State | Started | Closed | Folder |
-|---|---|---|---|---|---|---|
-## Rules in force / Open items
-```
-
-`PHASE.md`
-
-```markdown
-# Phase {N} - {name}
-State: ... | Depends on: ... | Legacy pages: ... | New objects: tables / procedures / endpoints / pages (planned counts)
-## 1. Scope (items)            table: item id, old page, old API, old DB, new page, new API, new DB, state
-## 2. Design                   tables (columns, keys, indexes), procedures (ActionIds), endpoints, DTOs, pages; the decisions taken and why
-## 3. Optimisations            what the legacy did, what the new design does instead
-## 4. Work breakdown           checklist: database, backend, frontend, tests, notes (tick as done)
-## 5. Definition of done       the gate list of section 6 applied to this phase
-```
-
-`LOG.md`: heading, then one dated line or short block per step. `SUMMARY.md`: sections *Result*, *What exists (counts)*, *Commands and results*, *Differences from the plan*, *Legacy defects fixed / not reproduced*, *Not done / deferred*, *Open items*, *Next phase*. `TEST.md`: sections *Scope and environment*, *Automated tests (commands, counts)*, *Cases* (table: Id, Required, Area, Case, Steps, Expected, Actual, Status, Evidence), *Coverage check* (legacy endpoints and screens vs cases), *Defects found*, *Result*.
+**Full rule in `references/phase-files.md`. Read it when you create a new PHASE.md, LOG.md, SUMMARY.md or TEST.md.**
 
 ## 4. Process of a phase
 
@@ -144,14 +122,7 @@ A decision that is not in the table and changes the design is asked of the owner
 
 ## 6. Gates (a phase is `Closed` only when all hold)
 
-1. Every legacy page, route and endpoint of the phase has a `MAPPING.md` row with a final state (`Tested`, `Deferred`, `Dropped`, `Blocked` with a reason).
-2. Scripts applied to `optionccom_parish` twice without error; list plans checked on 100,000 rows; no `SELECT *`, no cursor, no `NOLOCK`, no object outside its schema rule.
-3. `dotnet build CatholicConnect.slnx --no-incremental` = 0 errors, 0 warnings; `dotnet test` all pass; new controller / action / service / validator each has tests (backend 0.23).
-4. `npm run check` passes with zero warnings in every app touched (and the shared files byte-identical in the six apps).
-5. End-to-end cases of `TEST.md` run against the real API and the development database; Required cases all `Pass`.
-6. The coverage check of section 11 is done and recorded.
-7. `SUMMARY.md` written; `LOG.md` complete; `PHASES.md`, `MAPPING.md`, `Doc/`, the architecture notes of the service and of `Platform` updated in the same change; `grep` for the changed names finds no stale statement.
-8. No secret in any new or changed file (search for `Password=`, `Pwd=`, `Bearer `, key-like strings before closing).
+**Full rule in `references/gates.md`. MUST be read before a phase is marked Closed (the /phase-close command loads it).**
 
 ## 7. Database conversion rules
 
@@ -204,22 +175,13 @@ Script file names `{NNN}_{Schema}_{Topic}.sql`, next free number, one flat seque
 
 A test that was not run is reported as not run. Test data is fictional, created by the test and removed by the test.
 
+**Where the test files live (since 2026-11-17).** `TEST.md` stays in the phase folder of `.claude/phases/{S}/phase-N-.../`. The scripts it describes are not knowledge files and live under `Source/Tests/`, in the same `{S}/phase-N-.../` subfolder: end-to-end `*.ps1` in `Source/Tests/E2E/`, database checks (`db-test-*.sql`, `db-plan-*.sql`) in `Source/Tests/Database/`. A script finds the repository root with `$PSScriptRoot` and five levels up (`'..\..\..\..\..'`); copy an existing script when you write a new one.
+
+**Where the detail lives.** `references/phase-files.md` holds the templates of PHASE, LOG, SUMMARY and TEST (section 3.2); `references/gates.md` holds the gates (section 6) and the self-review (section 11), which MUST be read before a phase is closed.
+
 ## 11. Phase self-review (the "did I miss anything" pass, MUST run before closing)
 
-Do each check with a search or a command and write the result in `TEST.md` "Coverage check":
-
-1. **Endpoints.** Extract every API literal of the legacy pages of the phase (`"/Controller/Action"` in the Redux and page files) and every action of the legacy controllers in scope; each one appears in `MAPPING.md` with a new endpoint or a Dropped / Deferred reason.
-2. **Procedures.** Every legacy procedure behind those endpoints appears in the mapping with its new object or a reason. List any legacy procedure reachable from the phase that has no row.
-3. **Pages and routes.** Every route of `AppRouting` / the menu data in scope exists in the new `routes.tsx` or is Dropped with a reason.
-4. **Fields and validations.** For each form, compare the legacy field list, required flags, lengths, patterns and the server-side checks with the new zod schema and FluentValidator; list each difference.
-5. **Grids and filters.** Columns, default sort, search fields, export / print buttons, row actions.
-6. **Messages and statuses.** Every legacy user-visible message has a catalog constant or a reason it is gone.
-7. **Permissions.** Each legacy feature right maps to the new check; the Read Only and Deny cases are tested.
-8. **Side effects.** Mail, files, triggers, audit, imports: reproduced, deferred or dropped, each logged.
-9. **Quality.** Section 6 gates, the standards checklist (`backend-api-standards` section 3 and 16, `frontend-standards` F-1 to F-27), no private methods, XML comments on every member, Title Case, no `inheritdoc`.
-10. **Docs.** Notes in both places, `Doc/`, `MAPPING.md`, `PHASES.md`.
-
-Anything found is fixed in the phase or recorded as an open item with an owner decision needed; it is never left silent.
+**Full rule in `references/gates.md`. MUST be run before closing a phase.**
 
 ## 13. Resuming a migration that was stopped
 

@@ -7,7 +7,7 @@ Items 0.1 to 0.9 of `Doc/Migration/ParishPortal/MAPPING.md`. Run on 2026-11-11 a
 | Item | Value |
 |---|---|
 | Database scripts | 053, 054, 055 |
-| Commands | `dotnet build CatholicConnect.slnx --no-incremental`, `dotnet test CatholicConnect.slnx --no-build`, `dotnet format CatholicConnect.slnx --verify-no-changes --severity info --no-restore`, `npm run check` (in the six apps), `.claude/phases/Parish/phase-0-foundation/e2e-phase0.ps1` |
+| Commands | `dotnet build CatholicConnect.slnx --no-incremental`, `dotnet test CatholicConnect.slnx --no-build`, `dotnet format CatholicConnect.slnx --verify-no-changes --severity info --no-restore`, `npm run check` (in the six apps), `Source/Tests/E2E/Parish/phase-0-foundation/e2e-phase0.ps1` |
 | Secrets | none in this file; the script reads the database login from the Parish API user-secrets and generates its own passwords |
 
 ## 2. Automated tests
@@ -101,7 +101,7 @@ What the unit tests cover: sign-in (unknown e-mail, wrong password, disabled, lo
 
 ## 5. Defects found
 
-- First e2e run answered 500 on every sign-in: the API had been started with `--no-build` before the `UserSecretsId` was added, so the committed `localhost` connection string was used. Fixed by rebuilding; the note in `backend/SKILL.md` section 5 records the symptom.
+- First e2e run answered 500 on every sign-in: the API had been started with `--no-build` before the `UserSecretsId` was added, so the committed `localhost` connection string was used. Fixed by rebuilding; the note in `backend.md` section 5 records the symptom.
 - Script 053 first added an index that `013` / `033` already provide; removed before applying.
 
 ## 6. Result

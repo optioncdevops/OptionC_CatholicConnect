@@ -1,0 +1,78 @@
+# Event Service - Frontend
+
+> **Scope:** The Event frontend app (Source/Frontend/event, dev port 5185) - its own copy of the Catholic Connect React app, trimmed to the Event API (gateway prefix /event): what it contains, how it is run and what is still a placeholder. Read it before building a page, hook or service for Event; update it in the same change.
+
+The notes of **this one app**. How the shared app code is built (stack, layout, data layer, components, rules F-1 to F-15) is `.claude/architecture/Platform/frontend.md` and `.claude/skills/frontend-standards/SKILL.md`; the API it will call is `backend.md` next to this file.
+
+## 1. Identity
+
+| Item | Value |
+|---|---|
+| App folder | `Source/Frontend/event` (one of the six API apps: the shared app code plus this API's own module; the staff side of the Event API. The public participant side is the app `event-acutis`, section 2.1) |
+| Package | `catholic-connect-event-web` |
+| Dev server | `http://localhost:5185` (`npm run dev`, strict port) |
+| API | `Event` through the gateway: `API_PREFIX.event = 'event'` in `src/app/config/apiRoutes.ts` (the only key this app has), `apiPath('event', '{Controller}', '{Action}')` -> `/event/api/v1/{Controller}/{Action}` |
+| Backend | `Source/Backend/src/Services/Event`, port of the API host in `backend.md` |
+
+## 2. What the app contains
+
+**Moved to `pages.md` next to this file (same text, 2026-11-17, so that this note stays short): the inventory of the app's modules, pages, routes, services and types. Open it when you add or change a page, a route or a service call; a change of that kind is made there.**
+
+## 2.1 The participant portal app `event-acutis` (phase 5)
+
+The public side of the Event API is the app `Source/Frontend/event-acutis` (built in phase 5 as `event-portal`, a seventh app, owner answer of 2026-11-14; on 2026-11-16 the owner had it moved into the `event-acutis` folder and `event-portal` removed). It calls the Event API, not the EventAcutis API, so the staff app and the shared code of the apps are not changed by it.
+
+| Item | Value |
+|---|---|
+| App folder / package | `Source/Frontend/event-acutis`, `catholic-connect-event-acutis-web` (the API app `event` is the staff app; this one has no staff menu) |
+| Dev server | `http://localhost:5182` (`npm run dev`, strict port); `EventPortal:PublicBaseUrl` of the Event API Development settings is `http://localhost:5182/`, so the share links and mails point to it |
+| API | `Event` through the gateway: `API_PREFIX.event = 'event'` (the only key); anonymous reads `PublicEvent/*`, participant calls `ParticipantAccount/*`, `ParticipantBooking/*`, `ParticipantNotification/*` with the participant token |
+| Session | its own store key `cc-portal-session` (never shares a session with the staff app); the participant token is sent only to these controllers |
+| Shared code | its own copy of the shared app code of `event` (components, data layer, tooling); **it is not one of the six apps of rule F-15**: whether it joins the shared set is an open item. One portal-only shared converter, `formatMoney(amount, currencyCode?)` in `src/app/utilities/format.ts` |
+| Layout | the public layout: header with Find Events, My Events, the Notifications bell and an account menu (Change Password, Sign Out); no staff menu; `appConfig.moduleTitle` "Event Portal", `signInPath` `/sign-in` |
+
+| Module | Routes | Calls |
+|---|---|---|
+| `public-events` | `/` (`FindEventsPage`), `/registration?eventId=` and `/sharing?eventId=` (both `EventLandingPage`: banner, details, speakers, sponsors, photos, the ticket picker `TicketPicker` with the offers and a server price preview per line) | `PublicEvent/{GetEvents, GetEvent, GetTickets, GetPricePreview, GetRegistrationForm, GetEventFile}` |
+| `participant-account` | `/sign-in`, `/sign-up` (with `GetCountries` / `GetStates`), `/verify-email`, `/change-password` | `ParticipantAccount/{SignIn, SignUp, GetProfile, ChangePassword, SendVerificationCode, VerifyEmail}`, `PublicEvent/{GetCountries, GetStates}` |
+| `bookings` | `/checkout` (one attendee block per ticket with the form's questions, the first pre-filled from the profile), `/booking-confirmation` (booking code, totals, status, Pay Now), `/my-events`, `/edit-my-details` | `ParticipantBooking/{SaveBooking, GetMyBookings, GetMyBookingById, UpdateAttendees, StartPayment}` |
+| `participant-live-streams` (phase 7) | `/my-live-streams` (`MyLiveStreamsPage`: the live streams of the event of one booking, `{ bookingId }` in the router state, client-side table with title, times in the event's time zone, meeting id, passcode and Join (new tab); reached from the **Live Streams** item of the My Events row menu, shown only for a Confirmed booking of an online event (`hasLiveStreams`)) | `ParticipantBooking/GetMyLiveStreams` |
+| `notifications` | `/notifications` and the header bell | `ParticipantNotification/{GetNotifications, GetNotificationSummary, MarkNotificationRead}` |
+
+`npm run check` passes (typecheck, ESLint 0 warnings, build). The portal pages have not been run in a browser yet.
+
+## 3. When the screen is built
+
+- Build a module `src/modules/{feature}/` with the layout of rule F-1 (`index.ts`, `pages/` and `pages/partials/`, `types/`, `validators/`, `services/`, `hooks/`, `utils/`, `routes/index.tsx`; the phase 2 and 3 modules are the pattern), lazy routes spread into `app/routes/index.tsx`, pages made of shared components only, and remove its path from `modules/placeholder` (the menu comes from the API).
+- The module's own service calls `httpClient` through `apiPath('event', ...)`, unwraps the envelope and returns the API's `statusMessage` with the data for the toast (F-11); no mock branch (F-9); lists are bound on the server (`PageQuery` / `PagedResult<T>`, F-14). (Corrected 2026-11-13: this section still described the old `app/services` + mock layout; the code follows F-1 / F-9.)
+- Routes and field names follow the real controller (`endpoints.md`), not a guess.
+
+## 4. Run
+
+```powershell
+cd Source/Frontend/event
+npm install
+npm run dev      # http://localhost:5185 (real Event API through the gateway: start the gateway on 5080 and the Event API on 5085)
+npm run check    # tsc -b + eslint + vite build, zero warnings (the frontend has no tests)
+```
+
+## 5. Open items
+
+- The screens come with the phases of `.claude/phases/Event/PHASES.md`; the checklist is `Doc/Migration/Event/MAPPING.md`. The browser click-through of sign-in, role switch and the Coming Soon pages is for the owner (`.claude/phases/Event/phase-0-foundation/TEST.md`, `Not Run`).
+- Phase 3 pages (Speakers, Sponsors, Photo Gallery) are checked by `npm run check` only: the owner's click-through against the API (`.claude/phases/Event/phase-3-content/TEST.md`) is `Not Run`. Each of the three modules and `event-settings` carries its own copy of the small event picker (a module never imports another module, F-1); a shared generic picker would need a change in all six apps.
+- Phase 4 pages (Tickets, Discounts, Registration Form, Marketing, Send Invitations) pass `npm run check` and an agent click-through against the API on the scratch database (2026-11-14, `LOG.md` [browser]; not covered: the Completed lock and a Read Only role); the owner click-through (`TEST.md`) is `Not Run`. The shared `Select` has no `autoFocus`, so the first control of the ticket and discount forms is a `NativeSelect` (short lists) and the settings form starts with a checkbox, not a switch; adding `autoFocus` to `Select` would be a six-app change.
+- Phase 5 pages (the staff Orders page and the whole `event-portal` app) pass `npm run check` only: no browser test of the portal yet and the owner's click-through (`.claude/phases/Event/phase-5-participant-portal-and-orders/TEST.md`) is `Not Run`. Open: whether `event-portal` joins the shared set of rule F-15 (today it is its own copy, byte-identical checks do not cover it), and a shared money converter in the six apps (`formatMoney` exists in the portal only). Payment (Pay Now) answers 409 until a provider exists (EV6).
+- Phase 7 pages (Budgets, Checklist, Contact Directory, Live Streaming and the portal's My Live Streams) pass `npm run check` only (2026-11-16): the API of phase 7 could not be called on the dev database yet, so no browser click-through, no Completed lock or Read Only check, and the owner's `TEST.md` is `Not Run`. Open: a shared money converter (`amountText` is a feature util of `budgets`; a shared one would be a change in all apps), `GetExpenseById` is unused, and the portal module has no validator file (nothing to validate).
+- The shared `src/app` code of this app is older than the one of `parish` and `diocese` (audit of 2026-11-13, `Platform/frontend.md`): the forgot-password and auto-login pieces the Parish app has are not in this app.
+- The shared `src/app` code is copied into every app: a change to it must be made in all of them (rule F-15).
+- The shared code of this app is behind `parish` (found 2026-11-12): the brand-theme commit `1faf9e8` was never applied here (layout pieces, `sessionNotice`, the brand logo, `ForgotPasswordPage`, the `font-heading` token; about 24 shared files differ). See the Platform frontend open items. The shared changes of 2026-11-13 (`IconButton` `badge`, `AppLayout` `headerActions`) were made here as the same edits in the drifted copies (`IconButton.tsx` keeps `size-10`, `AppLayout.tsx` its un-branded shell).
+- Every message shown comes from the API (rule F-11): when a service exists it returns `ApiResult` (`data`, `statusCode`, `statusMessage`) and the page calls `notify.result(pageTitle, result)` / `notify.failure(pageTitle, error)`.
+
+- Cards and page width (2026-11-16, rule F-28): the shell uses the full width and every screen is layered with `PrimaryCard` / `SecondaryCard` / `TertiaryCard` (`FormSection` and `DataTable` take a `level`); filter bars sit in a `PrimaryCard`. Shared files are identical to `parish`.
+
+## 6. Keep this note current
+
+Update it in the same change as the frontend code of this app: a new module, route, service, hook, type or a settled or new open item. **Also update the Platform note**: `../Platform/frontend.md` section "API usage per service" (the row of this app) and, for a change to the shared code, the same change in every other app and its note.
+
+- **Row actions as icons (2026-11-16, owner request; shared since 2026-11-17):** the `event`-only first-column version (`actionsFirst`, ids `ibtn{Action}{Table}{rowId}`) is gone; `RowActions.tsx` and `DataTable.tsx` are the shared copies of `parish` (icon buttons, at most four, the rest in a "More Actions" menu, last column; each item carries its own `id`, the event list items are `menuItemViewEvent`, `menuItemEditEvent`, `menuItemDeleteEvent`).
+- **Unified Directory restyle rolled out (2026-11-17, owner instruction, from `parish` / `diocese`):** the shared components, `designSystem/theme/base.css`, `public/web.config` and `inputFormat.ts` are byte-copies of `parish` (Platform note, "Diocese differences"); all modules follow it: Save before Cancel (Send, Share and Save Order first), `FormActions variant="inline"` for dialogs and for edit pages with a card below the form (the events form is `inline` on edit and `bar` on add, `FormGrid cols={event ? 4 : 3}`), the invalid-submit toast takes the list, filters are a `FilterBar` above the table (attendees, check-in, badges, support data, surveys), child lists are a `SecondaryCard` with the Add button in its header (registration questions, survey questions) with `TertiaryCard` items, tables inside a primary card are `level="secondary"`, `FormGrid cols` set so no row is orphaned, `PageHeader` first on the dashboard. "Is Required." messages added to the validators of badges, budgets, contacts, discounts, events, live streaming, registration form, sponsors, tickets and the login e-mail. Left out on purpose: the `inputFormat` masks. Open: the login page has no control ids, placeholders or Forgot Password link; the "Choose An Event" pickers stay cards. `npm run check` passes.
