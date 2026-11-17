@@ -133,7 +133,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Commitment
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scoped(DefaultNumber.Three);
             parameters.Add(Params.Commitment.CommitmentId, input.CommitmentId, DbType.Int32);
-            parameters.Add(Params.Commitment.DonationId, input.CommitmentId.HasValue ? null : input.DonationId, DbType.Int32);
+            parameters.Add(Params.Common.DonationId, input.CommitmentId.HasValue ? null : input.DonationId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<CommitmentDeleteResult>(StoredProcedure.CommitmentManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

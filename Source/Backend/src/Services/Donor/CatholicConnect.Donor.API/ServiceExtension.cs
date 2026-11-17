@@ -6,10 +6,11 @@ namespace CatholicConnect.Donor.API
     public static class ServiceExtension
     {
         /// <summary>
-        /// Registers the Dapper handler (SQL Server), repositories, services, the token issuer, the role check and the validators used by the Donor API.
+        /// Registers the Dapper handler (SQL Server), repositories, services, the token issuer, the role check, the payment gateway with its
+        /// callback signature check and the validators used by the Donor API.
         /// </summary>
         /// <param name="services">The service collection to register into.</param>
-        /// <param name="configuration">Application configuration (connection string, mail, password reset and file settings).</param>
+        /// <param name="configuration">Application configuration (connection string, mail, password reset, payment gateway and file settings).</param>
         /// <returns>The same service collection for chaining.</returns>
         public static IServiceCollection AddDIServicesSetup(this IServiceCollection services, IConfiguration configuration)
         {
@@ -37,6 +38,8 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<IDonationRepository, DonationRepository>();
             services.AddScoped<ICommitmentRepository, CommitmentRepository>();
             services.AddScoped<IPledgeRepository, PledgeRepository>();
+            services.AddScoped<IGivingRepository, GivingRepository>();
+            services.AddScoped<IPaymentRepository, PaymentRepository>();
 
             // Application
             services.AddScoped<IDonorService, DonorService>();
@@ -56,11 +59,27 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<IDonationService, DonationService>();
             services.AddScoped<ICommitmentService, CommitmentService>();
             services.AddScoped<IPledgeService, PledgeService>();
+            services.AddScoped<IGivingService, GivingService>();
+            services.AddScoped<IPaymentService, PaymentService>();
 
             // Security: the Donor service issues the donor app's tokens (JWTSetting) and checks the role on the server before every guarded action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
             services.AddScoped<DonorRoleAccessFilter>();
             services.Configure<MvcOptions>(options => options.Filters.AddService<DonorRoleAccessFilter>());
+
+            // Payment gateway (PaymentGateway): Provider picks the implementation at start-up (only Stub exists until the MattMoney step); the
+            // callback secret comes from the user-secrets (Development) or the environment, never a committed file; the signature of the
+            // provider's callbacks is checked before their body is bound
+            services.Configure<PaymentGatewaySetting>(configuration.GetSection(PaymentGatewaySetting.SectionName));
+            var gateway = configuration.GetSection(PaymentGatewaySetting.SectionName).Get<PaymentGatewaySetting>() ?? new PaymentGatewaySetting();
+            if (!string.Equals(gateway.Provider, PaymentGatewaySetting.StubProvider, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(DonorMessages.PaymentProviderNotSupported);
+            }
+
+            services.AddScoped<IPaymentGateway, StubPaymentGateway>();
+            services.AddScoped<PaymentSignatureFilter>();
+            services.Configure<MvcOptions>(options => options.Filters.AddService<PaymentSignatureFilter>());
 
             // Shared library of the Event and Donor services (CatholicConnect.EDCommon): its repositories and services
             services.AddEDCommonSetup();

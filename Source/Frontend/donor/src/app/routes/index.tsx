@@ -8,6 +8,7 @@ import { donationRoutes } from '@modules/donations'
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { donorRoutes } from '@modules/donors'
 import { eventRoutes } from '@modules/events'
+import { givingRoutes } from '@modules/giving'
 import { groupRoutes } from '@modules/groups'
 import { membershipRoutes } from '@modules/organization'
 import { organizationRoutes } from '@modules/organizations'
@@ -34,7 +35,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...placeholderRoutes],
+        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...givingRoutes, ...placeholderRoutes],
       },
     ],
   },

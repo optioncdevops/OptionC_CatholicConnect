@@ -6,7 +6,7 @@ namespace CatholicConnect.Donor.Application.Services.Subscription
     /// - Calls ISubscriptionRepository (which passes the caller of the token), maps the outcome codes of the procedure (GroupOutcome) to a
     ///   status and a catalog message, serves the organisation logos through IFileHandlerService, and owns every ResultArgs.
     /// </summary>
-    public class SubscriptionService(ISubscriptionRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<SubscriptionService> logger): ISubscriptionService
+    public class SubscriptionService(ISubscriptionRepository repository, IFileHandlerService fileHandler, IPaymentGateway gateway, UserContextData userContext, ILogger<SubscriptionService> logger): ISubscriptionService
     {
         #region GET Methods
 
@@ -17,8 +17,10 @@ namespace CatholicConnect.Donor.Application.Services.Subscription
         /// Purpose: The Subscribe page (legacy GetDMSSubscriptionDetails ActionId 1 with the donor from the browser).
         /// Request Flow: SubscriptionController.GetList() -> SubscriptionService.GetListAsync() -> ISubscriptionRepository.GetListAsync().
         /// Validation Details: None.
-        /// Business Logic: The paid amount and the Donate link of the legacy cards wait for phases 2 and 3.
-        /// Repository Interaction: Calls ISubscriptionRepository.GetListAsync() (Donor.usp_Subscription_Manage ActionId 1).
+        /// Business Logic: Each organisation card carries "Paid" (the donor's counted organisation donations, Donor.fn_OrganizationDonation) and
+        /// CanDonate = the organisation's DMS access and IPaymentGateway.CanPay(the organisation's provider set-up and the donor's account); the
+        /// set-up itself is never sent (legacy defect 21: gift estimates of the token organisation only; the MattMoney id in the link).
+        /// Repository Interaction: Calls ISubscriptionRepository.GetListAsync() (Donor.usp_Subscription_Manage ActionId 1, script 021).
         /// Response Details: Success with "Data Retrieved Successfully." and { organizations, groups }; InternalServerError (logged).
         /// </remarks>
         /// <returns>ResultArgs with the lists.</returns>
@@ -27,7 +29,13 @@ namespace CatholicConnect.Donor.Application.Services.Subscription
             var result = new ResultArgs();
             try
             {
-                result.ResultData = await repository.GetListAsync();
+                var lists = await repository.GetListAsync();
+                foreach (var organization in lists.Organizations)
+                {
+                    organization.CanDonate = organization.HasDmsAccess && gateway.CanPay(new PaymentSetupResult { OrganizationId = organization.OrganizationId, ProviderOrganizationId = organization.ProviderOrganizationId, ProviderUserId = organization.ProviderUserId });
+                }
+
+                result.ResultData = lists;
                 result.StatusCode = ErrorCodes.Success;
                 result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
             }

@@ -75,6 +75,12 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>Pledges selected by @ActionId: donor 1 save pledges, 2 event picker, 3 delete own, 4 pledge form, 5 my list; Admin 6 pledges list, 7 pledge status, 8 confirmation load, 9 confirm (script 017).</summary>
         public const string CommitmentManage = "Donor.usp_Commitment_Manage";
 
+        /// <summary>Payment statuses of online donations selected by @ActionId: 1 apply a gateway result to a donation, 2 record and apply a signed callback (idempotent per reference and status); forward transitions only (script 018).</summary>
+        public const string PaymentManage = "Donor.usp_Payment_Manage";
+
+        /// <summary>Make Donation of the signed-in donor selected by @ActionId: 1 create a one-time donation or a schedule with its instalments, 4 the form (script 019; 2, 3, 5 to 8 are added by slice B).</summary>
+        public const string GivingManage = "Donor.usp_Giving_Manage";
+
         /// <summary>The table type of the items of an event save (ItemId int NULL, ItemName nvarchar(50), RequiredQuantity int, Purpose nvarchar(500) NULL, DateFrom date NULL, DateTo date NULL, IsActive bit; script 013).</summary>
         public const string EventItemListType = "Donor.EventItemList";
 

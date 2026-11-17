@@ -6,8 +6,8 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 |---|---|---|---|---|---|
 | D-A.1 | Sign-in page validates the password in the browser against a password returned by the API; universal fallback password in script. Replace... | 0 | Build | Tested |  |
 | D-A.2 | `ecosystem-auth` token bypass via static configured token; hard-coded header literals and GemBox licence in source. Remove; use secrets s... | 0 | Build | Tested |  |
-| D-A.3 | Payment return handled by `Make_Donation` GET query string; `UpdatePaymentInfo` trusted. Need signed gateway callback and server-side ver... | 3 | Build | Analyzed |  |
-| D-A.4 | `api/UpdatePaymentStatus` and `api/MattMoneySettings` anonymous POST endpoints (ACH settlement and MM org settings). Need signed webhook ... | 3 | Build | Analyzed |  |
+| D-A.3 | Payment return handled by `Make_Donation` GET query string; `UpdatePaymentInfo` trusted. Need signed gateway callback and server-side ver... | 3 | Build | Tested | Slice A: signed callback (POST Payment/Callback, HMAC) and the gateway result applied on the server (018) |
+| D-A.4 | `api/UpdatePaymentStatus` and `api/MattMoneySettings` anonymous POST endpoints (ACH settlement and MM org settings). Need signed webhook ... | 3 | Build | In Progress | Slice A: the settlement callback is signed and idempotent (018); MattMoneySettings comes with the MattMoney step |
 | D-A.5 | MVC session forgery: anonymous `SetSessionStorage` and `AutoLogin`; no `[Authorize]`, no antiforgery. | 0 | Dropped | Dropped | Session forgery action: replaced by token |
 | D-A.6 | Anonymous mail relay (`SentPasswordTo*`, `ShareEventsToEmail`) and plain-password emails. | 0 | Build | Tested | Mail relay removed; mail off until SMTP supplied |
 | D-A.7 | `CHMSAutoLogin` SSO: TLS validation disabled, ~30 session values including password and Zoom key/secret. | 0 | Dropped | Dropped | CHMS SSO: no CHMS link (owner 2026-11-14); `dbo.GetUserDetailsbyTransferId` does not exist, the route was already broken |
@@ -30,7 +30,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-A.24 | Pledges admin: commitments list, pledge status per gift, confirmation of received quantity and estimate (`GetCommittmentsForConfirmation`... | 2 | Build | Tested |  |
 | D-A.25 | Charitable organisation donation categories (list incl. deleted, add, edit, delete, duplicate-name rule). | 2 | Build | Tested |  |
 | D-A.26 | Single donor donations view. | 2 | Build | Tested |  |
-| D-A.27 | Make Donation: online money donation with 5 frequencies (immediate, scheduled, weekly with days, monthly with day, annual), authorised-un... | 3 | Build | Analyzed |  |
+| D-A.27 | Make Donation: online money donation with 5 frequencies (immediate, scheduled, weekly with days, monthly with day, annual), authorised-un... | 3 | Build | In Progress | Slice A: Make Donation for new donations (019 ActionIds 1, 4); edit / stop in slice B |
 | D-A.28 | In-kind commitment (pledge) by donor: per-gift quantity and date, individual or group. | 2 | Build | Tested |  |
 | D-A.29 | MattMoney integration: access-token redirect, return handler, auto-payment per wishlist item, failed-transaction recording, ACH status ca... | 3 | Deferred | Deferred | MattMoney gateway: interface built, provider integration deferred |
 | D-A.30 | Wishlist (add, remove, edit amount, pay selected, payment summary) and Add-to-Cart mock. | 3 | Build | Analyzed |  |
@@ -59,7 +59,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-B.5 | Legacy event add/edit/delete/image upload (`event-add`, `SaveEventDetails`, `DeleteEventDetails`, `UploadFiles`): view missing, hard-code... | 2 | Build | Tested | Rebuilt as Donor's own events (owner 2026-11-14) |
 | D-B.6 | Event cards and exploring (events.js, explore-event.js): APIs `GetEventInformation`, `GetExploreEventDetails`, `AddWishList`; events are ... | 4 | Build | Analyzed |  |
 | D-B.7 | Event sharing via groups (`GetGroupsByEvent`, `SaveSharedEventsViaGroup` share one proc) and via e-mail/social (EndUser actions, other sl... | 4 | Build | Analyzed |  |
-| D-B.8 | Event donation API: `get-event-info`, `get-donation-info`, `save-donation-details` (frequencies 1 to 5, schedule rules, gateway token), `... | 3 | Build | Analyzed |  |
+| D-B.8 | Event donation API: `get-event-info`, `get-donation-info`, `save-donation-details` (frequencies 1 to 5, schedule rules, gateway token), `... | 3 | Build | In Progress | Slice A: form and save (019 ActionIds 1, 4); get-donation-info (edit) in slice B |
 | D-B.9 | In-kind commitments API `save-committment` -> `Donor.SaveCommittments` (CSV lists, donor from DonatedDonorId). | 3 | Build | Analyzed |  |
 | D-B.10 | Feedback add screen (`feedback-add`): org, event, type, 500-char description, own feedback list; APIs `savefeedback-donor`, `getfeedback-... | 5 | Build | Analyzed |  |
 | D-B.11 | Admin feedback replies screen (`feedback-reply`): filters donor/event/type/dates, reply 500 chars; APIs `getfeedback-donoradmin`, `savefe... | 5 | Build | Analyzed |  |

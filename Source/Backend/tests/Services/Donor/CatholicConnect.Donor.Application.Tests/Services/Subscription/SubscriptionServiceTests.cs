@@ -9,10 +9,11 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Subscription
     {
         private readonly FakeSubscriptionRepository _repository = new();
         private readonly FakeFileHandler _files = new();
+        private readonly FakePaymentGateway _gateway = new();
 
         private SubscriptionService Service()
         {
-            return new SubscriptionService(_repository, _files, new UserContextData { UserId = 21, OrganizationId = 1040, RoleId = (int)DonorRole.Donor }, NullLogger<SubscriptionService>.Instance);
+            return new SubscriptionService(_repository, _files, _gateway, new UserContextData { UserId = 21, OrganizationId = 1040, RoleId = (int)DonorRole.Donor }, NullLogger<SubscriptionService>.Instance);
         }
 
         [Fact]
@@ -24,6 +25,27 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Subscription
             var lists = Assert.IsType<SubscriptionListResult>(result.ResultData);
             Assert.Single(lists.Organizations);
             Assert.Single(lists.Groups);
+        }
+
+        /// <summary>The card carries Paid; Donate needs the DMS access and the gateway's CanPay with the organisation's set-up.</summary>
+        /// <param name="access">The organisation's DMS access.</param>
+        /// <param name="ready">The gateway's answer.</param>
+        /// <param name="canDonate">The expected CanDonate.</param>
+        [Theory]
+        [InlineData(true, true, true)]
+        [InlineData(true, false, false)]
+        [InlineData(false, true, false)]
+        public async Task GetListAsync_Organization_CarriesPaidAndCanDonate(bool access, bool ready, bool canDonate)
+        {
+            _repository.HasDmsAccess = access;
+            _gateway.Ready = ready;
+
+            var result = await Service().GetListAsync();
+
+            var organization = Assert.Single(Assert.IsType<SubscriptionListResult>(result.ResultData).Organizations);
+            Assert.Equal(25m, organization.PaidAmount);
+            Assert.Equal(canDonate, organization.CanDonate);
+            Assert.Equal(access ? 55 : null, access ? _gateway.LastSetup!.ProviderOrganizationId : null);
         }
 
         [Fact]

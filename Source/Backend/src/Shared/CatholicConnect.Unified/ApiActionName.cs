@@ -2676,6 +2676,33 @@ namespace CatholicConnect.Unified
 
             /// <summary>Records the received quantities of pledges (PledgeController).</summary>
             public const string Confirm = nameof(Confirm);
+
+            /// <summary>Returns the Make Donation form of an event or an organisation (GivingController).</summary>
+            public const string GetDonationForm = nameof(GetDonationForm);
+
+            /// <summary>Saves a one-time donation (and starts its payment) or a schedule with its instalments (GivingController).</summary>
+            public const string SaveDonation = nameof(SaveDonation);
+
+            /// <summary>Returns a schedule or money pledge of the caller for edit (GivingController).</summary>
+            public const string GetSchedule = nameof(GetSchedule);
+
+            /// <summary>Updates a schedule or money pledge of the caller in place (GivingController).</summary>
+            public const string UpdateSchedule = nameof(UpdateSchedule);
+
+            /// <summary>Stops a schedule of the caller from a date (GivingController).</summary>
+            public const string StopSchedule = nameof(StopSchedule);
+
+            /// <summary>Returns My Giving, Single Transaction (GivingController).</summary>
+            public const string GetSingleGiving = nameof(GetSingleGiving);
+
+            /// <summary>Returns My Giving, Recurring Transaction (GivingController).</summary>
+            public const string GetRecurringGiving = nameof(GetRecurringGiving);
+
+            /// <summary>Returns the caller's failed online donations or rejected cheques (GivingController).</summary>
+            public const string GetFailedDonations = nameof(GetFailedDonations);
+
+            /// <summary>Records and applies a signed callback of the payment provider (PaymentController); anonymous, signature required.</summary>
+            public const string Callback = nameof(Callback);
         }
     }
 }
