@@ -75,6 +75,15 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>The event a file, a setting, a speaker, a sponsor or a photo belongs to (Event.EventImage, Event.EventSetting, Event.Speaker, Event.Sponsor, Event.EventPhoto).</summary>
             public const string EventId = "@EventId";
 
+            /// <summary>The event type (support data node 3) of an event (EventController), or the type the calendar is limited to (DashboardController), or NULL.</summary>
+            public const string EventTypeId = "@EventTypeId";
+
+            /// <summary>The first day of a period: the registration period (RegistrationController) or the calendar window (DashboardController), or NULL.</summary>
+            public const string StartDate = "@StartDate";
+
+            /// <summary>The last day of a period: the registration period (RegistrationController) or the calendar window (DashboardController), or NULL.</summary>
+            public const string EndDate = "@EndDate";
+
             /// <summary>A server-chosen file name: an image, a logo (event organizer, speaker, sponsor) or a gallery photo, or NULL to clear a logo.</summary>
             public const string FileName = "@FileName";
 
@@ -212,9 +221,6 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The location (support data node 1).</summary>
             public const string LocationId = "@LocationId";
-
-            /// <summary>The event type (support data node 3), or NULL.</summary>
-            public const string EventTypeId = "@EventTypeId";
 
             /// <summary>The status (support data node 4).</summary>
             public const string StatusId = "@StatusId";
@@ -417,12 +423,6 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>Whether registration is open.</summary>
             public const string IsRegistrationEnabled = "@IsRegistrationEnabled";
 
-            /// <summary>The first day of the registration period, or NULL.</summary>
-            public const string StartDate = "@StartDate";
-
-            /// <summary>The last day of the registration period, or NULL.</summary>
-            public const string EndDate = "@EndDate";
-
             /// <summary>The most registrations (0 = no limit).</summary>
             public const string MaxRegistrations = "@MaxRegistrations";
         }
@@ -601,6 +601,42 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The end of a live stream, local to the event's time zone.</summary>
             public const string EndsAt = "@EndsAt";
+        }
+
+        /// <summary>
+        /// Parameters of the DonationController procedure (Event.usp_Donation_Manage) that no other controller uses.
+        /// </summary>
+        public static class Donation
+        {
+            /// <summary>The payment type of a donation (a Payment Type row of the parish's support data).</summary>
+            public const string PaymentTypeId = "@PaymentTypeId";
+
+            /// <summary>The date of a donation (a date, in the event's time zone).</summary>
+            public const string DonationDate = "@DonationDate";
+        }
+
+        /// <summary>
+        /// Parameters of the InKindItemController procedure (Event.usp_InKindItem_Manage) that no other controller uses.
+        /// </summary>
+        public static class InKindItem
+        {
+            /// <summary>The in-kind item a gift belongs to or whose gifts are listed.</summary>
+            public const string ItemId = "@ItemId";
+
+            /// <summary>The required quantity of an in-kind item (0 = no fixed target).</summary>
+            public const string RequiredQuantity = "@RequiredQuantity";
+
+            /// <summary>Whether an in-kind item is active (an inactive item takes no new gift).</summary>
+            public const string IsActive = "@IsActive";
+
+            /// <summary>The donor name of a gift.</summary>
+            public const string DonorName = "@DonorName";
+
+            /// <summary>The role of the donor of a gift, or NULL.</summary>
+            public const string DonorRole = "@DonorRole";
+
+            /// <summary>The date of a gift (a date, in the event's time zone).</summary>
+            public const string GiftDate = "@GiftDate";
         }
 
         /// <summary>

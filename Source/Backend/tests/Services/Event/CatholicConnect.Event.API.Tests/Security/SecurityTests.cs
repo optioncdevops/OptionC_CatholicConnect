@@ -113,5 +113,18 @@ namespace CatholicConnect.Event.API.Tests.Security
 
             Assert.Equal((EventFeature.Events, false), _service.LastArgument);
         }
+
+        [Fact]
+        public void FilterOrder_RunsBeforeTheValidationFilter_SoARefusedUserGets403NotValidationErrors()
+        {
+            var options = new MvcOptions();
+            options.Filters.Add<FluentValidationFilter>();
+            options.Filters.AddService<FeatureAccessFilter>(FeatureAccessFilter.FilterOrder);
+
+            int accessOrder = options.Filters.OfType<ServiceFilterAttribute>().Single(filter => filter.ServiceType == typeof(FeatureAccessFilter)).Order;
+            int validationOrder = options.Filters.OfType<TypeFilterAttribute>().Single(filter => filter.ImplementationType == typeof(FluentValidationFilter)).Order;
+
+            Assert.True(accessOrder < validationOrder);
+        }
     }
 }
