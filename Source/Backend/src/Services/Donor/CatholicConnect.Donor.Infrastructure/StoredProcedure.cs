@@ -81,6 +81,9 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>Make Donation of the signed-in donor selected by @ActionId: 1 create a one-time donation or a schedule with its instalments, 4 the form (script 020; 2, 3, 5 to 8 are added by slice B).</summary>
         public const string GivingManage = "Donor.usp_Giving_Manage";
 
+        /// <summary>My Wishlist of the signed-in donor selected by @ActionId: 1 add (restore a removed row; AlreadyAdded), 2 remove an own row, 3 list (paged, Goal, Raised, the payment check data, the joined groups), 4 count (script 023).</summary>
+        public const string WishlistManage = "Donor.usp_Wishlist_Manage";
+
         /// <summary>The table type of the items of an event save (ItemId int NULL, ItemName nvarchar(50), RequiredQuantity int, Purpose nvarchar(500) NULL, DateFrom date NULL, DateTo date NULL, IsActive bit; script 013).</summary>
         public const string EventItemListType = "Donor.EventItemList";
 

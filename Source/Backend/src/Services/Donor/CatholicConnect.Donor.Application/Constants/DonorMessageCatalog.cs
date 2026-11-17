@@ -746,6 +746,30 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>Validation: a Failed Donations tab other than 1 online or 2 in-hand cheques.</summary>
         public const string FailedListInvalid = "Select A Valid List.";
+
+        /// <summary>An event added to the caller's wishlist (or a removed row restored).</summary>
+        public const string WishlistAdded = "Added To Wishlist Successfully.";
+
+        /// <summary>An add of an event that is already on the caller's wishlist (legacy toast "Already Added to Wishlist.", Title Case).</summary>
+        public const string WishlistAlreadyAdded = "Already Added To Wishlist.";
+
+        /// <summary>A wishlist row removed (legacy toast).</summary>
+        public const string WishlistRemoved = "Removed Successfully.";
+
+        /// <summary>Validation: a wishlist add without an event.</summary>
+        public const string WishlistEventRequired = "Select An Event.";
+
+        /// <summary>Validation: a wishlist remove without a row.</summary>
+        public const string WishlistRowRequired = "Select A Wishlist Event.";
+
+        /// <summary>Validation: a wishlist payment without any row, or with more than 50.</summary>
+        public const string WishlistLinesRange = "Select Between 1 And 50 Events To Pay.";
+
+        /// <summary>Validation: a wishlist payment naming the same event twice.</summary>
+        public const string WishlistEventTwice = "An Event Can Be Paid Only Once.";
+
+        /// <summary>A wishlist payment whose rows were not all funded: some were rejected or could not be charged.</summary>
+        public const string WishlistPaymentPartial = "Some Of Your Payments Were Not Successful.";
     }
 
     /// <summary>
@@ -947,5 +971,17 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>The Failed Donations list could not be read.</summary>
         public const string GetFailedDonationsFailed = "Reading the failed donations of user {UserId} failed.";
+
+        /// <summary>The wishlist or its count could not be read.</summary>
+        public const string GetWishlistFailed = "Reading the wishlist of user {UserId} failed.";
+
+        /// <summary>A wishlist add or remove failed.</summary>
+        public const string SaveWishlistFailed = "Changing the wishlist of user {UserId} failed.";
+
+        /// <summary>A wishlist payment failed with an exception (rows already charged keep their result).</summary>
+        public const string PayWishlistFailed = "Paying the wishlist of user {UserId} failed.";
+
+        /// <summary>The save of a wishlist payment row was refused by the procedure (the row is reported as not saved; nothing was charged).</summary>
+        public const string WishlistRowRefused = "The wishlist payment row of event {EventId} was refused with outcome {Outcome}.";
     }
 }

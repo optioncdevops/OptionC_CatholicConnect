@@ -824,5 +824,44 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of Callback.</summary>
             public const string CallbackDescription = "Records a signed payment status of a donation and applies it once per reference and status, forward transitions only.";
         }
+
+        /// <summary>
+        /// Swagger text of WishlistController (My Wishlist of the signed-in donor).
+        /// </summary>
+        public static class Wishlist
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "My Wishlist of the signed-in donor: add and remove events, the list with Goal and Raised, the count, and the payment of chosen rows, each as a one-time donation charged through the payment gateway.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get wishlist";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the signed-in donor's wishlist (event, organisation, description, Goal, Raised, whether it can be paid) with his joined groups.";
+
+            /// <summary>Summary of GetCount.</summary>
+            public const string GetCountSummary = "Get wishlist count";
+
+            /// <summary>Description of GetCount.</summary>
+            public const string GetCountDescription = "Returns the number of events on the signed-in donor's wishlist.";
+
+            /// <summary>Summary of Add.</summary>
+            public const string AddSummary = "Add to wishlist";
+
+            /// <summary>Description of Add.</summary>
+            public const string AddDescription = "Adds a fund-raising event of the signed-in donor's organisations to his wishlist, restoring a removed row; an event already listed answers Already Added To Wishlist.";
+
+            /// <summary>Summary of Remove.</summary>
+            public const string RemoveSummary = "Remove from wishlist";
+
+            /// <summary>Description of Remove.</summary>
+            public const string RemoveDescription = "Removes a row of the signed-in donor's wishlist.";
+
+            /// <summary>Summary of Pay.</summary>
+            public const string PaySummary = "Pay wishlist";
+
+            /// <summary>Description of Pay.</summary>
+            public const string PayDescription = "Checks every row (event, group, payment set-up), then saves each row as a one-time donation, charges it with the stored method and returns the result per row.";
+        }
     }
 }

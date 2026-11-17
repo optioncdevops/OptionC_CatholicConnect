@@ -30,11 +30,11 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-A.24 | Pledges admin: commitments list, pledge status per gift, confirmation of received quantity and estimate (`GetCommittmentsForConfirmation`... | 2 | Build | Tested |  |
 | D-A.25 | Charitable organisation donation categories (list incl. deleted, add, edit, delete, duplicate-name rule). | 2 | Build | Tested |  |
 | D-A.26 | Single donor donations view. | 2 | Build | Tested |  |
-| D-A.27 | Make Donation: online money donation with 5 frequencies (immediate, scheduled, weekly with days, monthly with day, annual), authorised-un... | 3 | Build | In Progress | Slice A: Make Donation for new donations (019 ActionIds 1, 4); edit / stop in slice B |
+| D-A.27 | Make Donation: online money donation with 5 frequencies (immediate, scheduled, weekly with days, monthly with day, annual), authorised-un... | 3 | Build | Tested | Slice A: Make Donation for new donations (019, 020 ActionIds 1, 4); slice B: edit in place and stop (021 ActionIds 2, 3, 5); e2e phase 3 |
 | D-A.28 | In-kind commitment (pledge) by donor: per-gift quantity and date, individual or group. | 2 | Build | Tested |  |
 | D-A.29 | MattMoney integration: access-token redirect, return handler, auto-payment per wishlist item, failed-transaction recording, ACH status ca... | 3 | Deferred | Deferred | MattMoney gateway: interface built, provider integration deferred |
-| D-A.30 | Wishlist (add, remove, edit amount, pay selected, payment summary) and Add-to-Cart mock. | 3 | Build | Analyzed |  |
-| D-A.31 | My Giving: donations, active/inactive recurring, in-hand, filters (online yes/no, type cash/gift/check/CC/eCheck, status processing/funde... | 3 | Build | Analyzed |  |
+| D-A.30 | Wishlist (add, remove, edit amount, pay selected, payment summary) and Add-to-Cart mock. | 3 | Build | Tested | Slice C: My Wishlist (023, WishlistController, /wishlist); Add to Cart mock dropped (PHASE.md 1.1); e2e phase 3 |
+| D-A.31 | My Giving: donations, active/inactive recurring, in-hand, filters (online yes/no, type cash/gift/check/CC/eCheck, status processing/funde... | 3 | Build | Tested | Slice B: My Giving single and recurring lists, Stop Recurring, Failed Donations (021 ActionIds 3, 6 to 8); e2e phase 3 |
 | D-A.32 | My Commitments: list, delete in-kind or money pledge, edit amount detail load. | 2 | Build | Tested |  |
 | D-A.33 | Failed donations (online and cheque) with print/Excel/Word client export. | 6 | Build | Analyzed |  |
 | D-A.34 | Subscription (organisation and group subscribe/unsubscribe, history, inverted flag semantics). | 1 | Build | Tested |  |
@@ -44,7 +44,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-A.38 | Account Settings, MattMoney set-up, Organization details and Sample screens are static mock-ups; decide to drop or rebuild. | - | Dropped | Dropped | Static mock-ups (decision D-A.38 in README) |
 | D-A.39 | File uploads (donor photo, import workbook) defects: public web-root staging, client file names, delete of client-supplied names, no size... | 1 | Build | Tested |  |
 | D-A.40 | Import contract defects: three different header sets, `$`-joined columns, culture dates, `IsTruncate` misuse, first-row removal, null `dt... | 1 | Build | Tested |  |
-| D-A.41 | Wishlist payment parsing defects (comma/dollar delimited query, float money, mismatched param names, synchronous MM loop). | 3 | Build | Analyzed |  |
+| D-A.41 | Wishlist payment parsing defects (comma/dollar delimited query, float money, mismatched param names, synchronous MM loop). | 3 | Build | Tested | Slice C: typed Pay rows, decimal amounts checked on the server, each row its own donation id and gateway answer (defects 15, 17); e2e phase 3 |
 | D-A.42 | Mis-named or multi-purpose stored procedures (`GetPledges` delete, `UserPasswordUpdation` email check, `GetCommittmentsForConfirmation` d... | - | Merged | Analyzed | Design inputs: procedure catalogue / DDL not available; handled in each phase design |
 | D-A.43 | All 71 stored procedure bodies and the tables behind them not found (no `.sql`); required before data model design. | - | Merged | Analyzed | Design inputs: procedure catalogue / DDL not available; handled in each phase design |
 | D-A.44 | No server-side paging/sorting/search anywhere; all grids client-side over full result sets. | 1 | Merged | Analyzed | Server paging applied everywhere (rule 0.28) |
@@ -59,8 +59,8 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | D-B.5 | Legacy event add/edit/delete/image upload (`event-add`, `SaveEventDetails`, `DeleteEventDetails`, `UploadFiles`): view missing, hard-code... | 2 | Build | Tested | Rebuilt as Donor's own events (owner 2026-11-14) |
 | D-B.6 | Event cards and exploring (events.js, explore-event.js): APIs `GetEventInformation`, `GetExploreEventDetails`, `AddWishList`; events are ... | 4 | Build | Analyzed |  |
 | D-B.7 | Event sharing via groups (`GetGroupsByEvent`, `SaveSharedEventsViaGroup` share one proc) and via e-mail/social (EndUser actions, other sl... | 4 | Build | Analyzed |  |
-| D-B.8 | Event donation API: `get-event-info`, `get-donation-info`, `save-donation-details` (frequencies 1 to 5, schedule rules, gateway token), `... | 3 | Build | In Progress | Slice A: form and save (019 ActionIds 1, 4); get-donation-info (edit) in slice B |
-| D-B.9 | In-kind commitments API `save-committment` -> `Donor.SaveCommittments` (CSV lists, donor from DonatedDonorId). | 3 | Build | Analyzed |  |
+| D-B.8 | Event donation API: `get-event-info`, `get-donation-info`, `save-donation-details` (frequencies 1 to 5, schedule rules, gateway token), `... | 3 | Build | Tested | Slice A: form and save (020 ActionIds 1, 4); slice B: get-donation-info / Update-donation-details as GetSchedule / UpdateSchedule (021 ActionIds 2, 5); e2e phase 3 |
+| D-B.9 | In-kind commitments API `save-committment` -> `Donor.SaveCommittments` (CSV lists, donor from DonatedDonorId). | 3 | Build | Tested | Built and tested in phase 2 (017 ActionId 1, CommitmentController SavePledges; e2e phase 2) |
 | D-B.10 | Feedback add screen (`feedback-add`): org, event, type, 500-char description, own feedback list; APIs `savefeedback-donor`, `getfeedback-... | 5 | Build | Analyzed |  |
 | D-B.11 | Admin feedback replies screen (`feedback-reply`): filters donor/event/type/dates, reply 500 chars; APIs `getfeedback-donoradmin`, `savefe... | 5 | Build | Analyzed |  |
 | D-B.12 | Static prototype pages: `feedback-list`, `faq`, `end-user-survey-details`, `end-user-survey-question-details`, `ShareSurvey-Details`, Eve... | - | Dropped | Dropped | Static prototypes |

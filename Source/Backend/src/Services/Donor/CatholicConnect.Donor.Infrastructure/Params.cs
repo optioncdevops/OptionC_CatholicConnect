@@ -482,6 +482,15 @@ namespace CatholicConnect.Donor.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the WishlistController procedure (Donor.usp_Wishlist_Manage) that no other controller uses.
+        /// </summary>
+        public static class Wishlist
+        {
+            /// <summary>The wishlist row a remove names (Donor.MyWishlist.WishlistId, int).</summary>
+            public const string WishlistId = "@WishlistId";
+        }
+
+        /// <summary>
         /// Parameters of the PledgeController actions of Donor.usp_Commitment_Manage that no other controller uses.
         /// </summary>
         public static class Pledge

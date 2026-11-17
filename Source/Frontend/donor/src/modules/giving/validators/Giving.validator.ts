@@ -16,6 +16,8 @@ export const GIVING_FIELD_LIMITS = Object.freeze({
   monthlyMinMonths: 1,
   annualMinMonths: 12,
   rangeMaxMonths: 60,
+  /** Stop Recurring comment (`GivingLimits.StopCommentsMaxLength`, the legacy text area). */
+  stopComments: 200,
 } as const)
 
 /** The frequency values (as text): 1 One Time (Immediate), 2 One Time (Schedule), 3 Weekly, 4 Monthly, 5 Annually. */
@@ -43,7 +45,44 @@ export const GIVING_MESSAGES = Object.freeze({
   prayerIntentionTooLong: `Prayer Intention Must Be At Most ${String(GIVING_FIELD_LIMITS.prayerIntention)} Characters.`,
   /** The API's refusal when the organisation cannot take payments (shown beside a disabled Pay, as the legacy note). */
   paymentNotAvailable: 'Online Payment Is Not Available For This Organization.',
+  /** The API's refusal of an edit of a stopped schedule or a pledge that is no longer open (shown beside a disabled Update). */
+  scheduleNotEditable: 'This Donation Can No Longer Be Changed.',
+  stopOnRequired: 'Stop On Is Required.',
+  stopOnInPast: 'Stop On Cannot Be Before Today.',
+  stopCommentsTooLong: `Comments Must Be At Most ${String(GIVING_FIELD_LIMITS.stopComments)} Characters.`,
 } as const)
+
+/** My Giving, Is Online Donation (legacy values): 1 Yes (online only), 2 No (in hand only); empty = all. */
+export const ONLINE_FILTER_IDS = Object.freeze({ yes: '1', no: '2' } as const)
+
+/** My Giving, Donation Type (the API's `donationTypeId`): 1 cash, 2 gift, 3 check, 4 credit card, 5 eCheck. */
+export const DONATION_TYPE_IDS = Object.freeze({ cash: '1', gift: '2', cheque: '3', creditCard: '4', eCheck: '5' } as const)
+
+/** My Giving, Payment Status (the API's `statusGroupId`): 1 Processing, 2 Funded, 3 Cancelled. */
+export const STATUS_GROUP_IDS = Object.freeze({ processing: '1', funded: '2', cancelled: '3' } as const)
+
+/** Failed Donations tabs (the API's `listKind`): 1 Online Donations, 2 In-Hand Checks. */
+export const FAILED_LIST_IDS = Object.freeze({ online: 1, cheque: 2 } as const)
+
+/** The donation types an Is Online Donation choice allows (legacy narrowing): Yes = credit card and eCheck, No = cash, gift and check. */
+export const allowedDonationTypes = (isOnline: string): readonly string[] => {
+  if (isOnline === ONLINE_FILTER_IDS.yes) return [DONATION_TYPE_IDS.creditCard, DONATION_TYPE_IDS.eCheck]
+  if (isOnline === ONLINE_FILTER_IDS.no) return [DONATION_TYPE_IDS.cash, DONATION_TYPE_IDS.gift, DONATION_TYPE_IDS.cheque]
+  return Object.values(DONATION_TYPE_IDS)
+}
+
+/** True when Payment Status can filter the chosen donation type (legacy: disabled for cash and gifts, which are always funded). */
+export const statusFilterApplies = (donationTypeId: string): boolean => donationTypeId !== DONATION_TYPE_IDS.cash && donationTypeId !== DONATION_TYPE_IDS.gift
+
+/** The schema of the Stop Recurring dialog (the API's texts): Stop On required and not before `today` (`yyyy-MM-dd`), the comment at most 200. */
+export const stopSchema = (today: string) =>
+  z.object({
+    stopOn: z.string().superRefine((value, ctx) => {
+      if (value === '') ctx.addIssue({ code: 'custom', message: GIVING_MESSAGES.stopOnRequired })
+      else if (value < today) ctx.addIssue({ code: 'custom', message: GIVING_MESSAGES.stopOnInPast })
+    }),
+    comments: z.string().max(GIVING_FIELD_LIMITS.stopComments, GIVING_MESSAGES.stopCommentsTooLong),
+  })
 
 /** True when the frequency is weekly, monthly or annual (Effective From and Authorized Until). */
 export const isRecurringFrequency = (frequency: string): boolean =>

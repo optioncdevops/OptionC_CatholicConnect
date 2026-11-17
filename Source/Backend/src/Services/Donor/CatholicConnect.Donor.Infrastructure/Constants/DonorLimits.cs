@@ -530,6 +530,19 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
     }
 
     /// <summary>
+    /// Limits of My Wishlist Pay (PHASE.md 1.1 Q10): the rows of one payment. The amount of a row follows GivingLimits (1.00 to 999,999.99, two
+    /// decimals).
+    /// </summary>
+    public static class WishlistLimits
+    {
+        /// <summary>The fewest rows of a payment.</summary>
+        public const int PayLinesMin = 1;
+
+        /// <summary>The most rows of a payment (each is charged one after another; the legacy grid had no limit).</summary>
+        public const int PayLinesMax = 50;
+    }
+
+    /// <summary>
     /// Limits of the payment model (script 019): the provider reference, the failed reason, the callback statuses and the callback request.
     /// </summary>
     public static class PaymentLimits

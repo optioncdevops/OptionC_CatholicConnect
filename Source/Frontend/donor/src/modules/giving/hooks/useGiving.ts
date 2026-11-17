@@ -1,12 +1,18 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { givingService } from '../services/givingService'
-import type { DonationInput, DonationTarget } from '../types/Giving.types'
-import { targetKey } from '../utils/givingUtils'
+import type {
+  DonationInput, DonationTarget, DonationValuesInput, FailedDonationQuery, RecurringGivingQuery, ScheduleKey, ScheduleStopInput, SingleGivingQuery,
+} from '../types/Giving.types'
+import { scheduleKeyText, targetKey } from '../utils/givingUtils'
 
 /** Query keys of the giving module: one place, so a mutation invalidates exactly what it changed. */
 export const givingKeys = {
   all: ['giving'] as const,
   form: (target: DonationTarget) => ['giving', 'form', targetKey(target)] as const,
+  schedule: (key: ScheduleKey) => ['giving', 'schedule', scheduleKeyText(key)] as const,
+  single: (query: SingleGivingQuery) => ['giving', 'single', query] as const,
+  recurring: (query: RecurringGivingQuery) => ['giving', 'recurring', query] as const,
+  failed: (query: FailedDonationQuery) => ['giving', 'failed', query] as const,
 }
 
 /** The Make Donation form of an event or an organisation; idle without a target. */
@@ -18,14 +24,44 @@ export const useDonationForm = (target: DonationTarget | undefined) =>
     enabled: target !== undefined,
   })
 
-/** Saves a donation; the giving queries and the donor's pledges (a scheduled donation is a money pledge) are read again. */
-export const useSaveDonation = () => {
+/** A schedule or money pledge opened for edit; idle without one. */
+export const useSchedule = (key: ScheduleKey | undefined) =>
+  useQuery({
+    queryKey: key ? givingKeys.schedule(key) : givingKeys.all,
+    queryFn: () => givingService.schedule(key ?? { scheduleId: 0 }),
+    select: (result) => result.data,
+    enabled: key !== undefined,
+  })
+
+/** My Giving, Single Transaction (paged on the server); the previous page stays while the next loads. */
+export const useSingleGiving = (query: SingleGivingQuery) =>
+  useQuery({ queryKey: givingKeys.single(query), queryFn: () => givingService.singleGiving(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** My Giving, Recurring Transaction: the active or inactive schedules (paged on the server). */
+export const useRecurringGiving = (query: RecurringGivingQuery) =>
+  useQuery({ queryKey: givingKeys.recurring(query), queryFn: () => givingService.recurringGiving(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** Failed Donations, one tab (paged on the server). */
+export const useFailedDonations = (query: FailedDonationQuery) =>
+  useQuery({ queryKey: givingKeys.failed(query), queryFn: () => givingService.failedDonations(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** Every write of the module reads the giving queries and the donor's pledges (a scheduled donation is a money pledge) again. */
+function useGivingMutation<TInput, TResult>(mutationFn: (input: TInput) => Promise<TResult>) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: DonationInput) => givingService.save(input),
+    mutationFn,
     onSettled: async () => {
       await client.invalidateQueries({ queryKey: givingKeys.all })
       await client.invalidateQueries({ queryKey: ['commitments'] })
     },
   })
 }
+
+/** Saves a donation. */
+export const useSaveDonation = () => useGivingMutation((input: DonationInput) => givingService.save(input))
+
+/** Updates a schedule or money pledge in place. */
+export const useUpdateSchedule = () => useGivingMutation(({ key, input }: { key: ScheduleKey; input: DonationValuesInput }) => givingService.updateSchedule(key, input))
+
+/** Stops a schedule. */
+export const useStopSchedule = () => useGivingMutation((input: ScheduleStopInput) => givingService.stopSchedule(input))

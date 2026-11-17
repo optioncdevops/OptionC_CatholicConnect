@@ -18,6 +18,7 @@ import { pledgeRoutes } from '@modules/pledges'
 import { signInRoutes } from '@modules/sign-in'
 import { signUpRoutes } from '@modules/sign-up'
 import { subscriptionRoutes } from '@modules/subscription'
+import { wishlistRoutes } from '@modules/wishlist'
 
 /**
  * The router only assembles: each module owns its routes and lazy-loads its pages. The Donor app signs in with its own module (`sign-in`, with the
@@ -35,7 +36,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...givingRoutes, ...placeholderRoutes],
+        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...givingRoutes, ...wishlistRoutes, ...placeholderRoutes],
       },
     ],
   },

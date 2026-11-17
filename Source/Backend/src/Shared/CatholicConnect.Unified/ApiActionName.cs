@@ -2754,6 +2754,18 @@ namespace CatholicConnect.Unified
 
             /// <summary>Records and applies a signed callback of the payment provider (PaymentController); anonymous, signature required.</summary>
             public const string Callback = nameof(Callback);
+
+            /// <summary>Adds an event to the caller's wishlist (WishlistController).</summary>
+            public const string Add = nameof(Add);
+
+            /// <summary>Removes a row of the caller's wishlist (WishlistController).</summary>
+            public const string Remove = nameof(Remove);
+
+            /// <summary>Returns the number of rows of the caller's wishlist (WishlistController).</summary>
+            public const string GetCount = nameof(GetCount);
+
+            /// <summary>Pays rows of the caller's wishlist, each as a one-time donation charged through the payment gateway (WishlistController).</summary>
+            public const string Pay = nameof(Pay);
         }
     }
 }

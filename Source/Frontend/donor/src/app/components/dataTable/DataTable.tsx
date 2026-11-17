@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   flexRender,
   getCoreRowModel,
@@ -65,6 +65,11 @@ export interface DataTableProps<T> {
   exportAll?: ExportAllConfig<T>
   /** The card level the table is drawn as: `primary` on a page (the default), `secondary` inside a primary card or form section, `tertiary` one level deeper. */
   level?: CardLevel
+  /**
+   * Content of a full-width row under a row (an expanded row, id `{id}Row{rowId}Detail`); `null` or `undefined` shows none. The owner decides
+   * which rows are expanded (for example a toggle button in a column).
+   */
+  renderSubRow?: (row: T) => ReactNode
 }
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
@@ -79,6 +84,7 @@ const isInteractiveTarget = (target: EventTarget): boolean => target instanceof 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, columnMenu = true,
   onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing to show', emptyDescription, emptyAction, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
+  renderSubRow,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
@@ -255,19 +261,28 @@ export function DataTable<T>({
               ? Array.from({ length: Math.min(effPagination.pageSize, 6) }, (_, i) => (
                   <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border-[1.5px] border-line-strong px-3 py-2.5 first:border-l-0 last:border-r-0"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
                 ))
-              : rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    id={id ? `${id}Row${row.id}` : undefined}
-                    data-selected={row.getIsSelected() || undefined}
-                    onClick={onRowClick ? (event) => { if (!isInteractiveTarget(event.target)) onRowClick(row.original) } : undefined}
-                    className={cn('bg-surface transition-colors even:bg-surface-muted/60 hover:bg-primary-500/[0.08] dark:even:bg-surface-muted/30 data-selected:bg-primary-100 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer')}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('border-[1.5px] border-line-strong px-3 py-1.5 text-fg first:border-l-0 last:border-r-0', ALIGN[cell.column.columnDef.meta?.align ?? 'left'])}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                    ))}
-                  </tr>
-                ))}
+              : rows.map((row) => {
+                  const subRow = renderSubRow?.(row.original)
+                  return (
+                    <Fragment key={row.id}>
+                      <tr
+                        id={id ? `${id}Row${row.id}` : undefined}
+                        data-selected={row.getIsSelected() || undefined}
+                        onClick={onRowClick ? (event) => { if (!isInteractiveTarget(event.target)) onRowClick(row.original) } : undefined}
+                        className={cn('bg-surface transition-colors even:bg-surface-muted/60 hover:bg-primary-500/[0.08] dark:even:bg-surface-muted/30 data-selected:bg-primary-100 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer')}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <td key={cell.id} className={cn('border-[1.5px] border-line-strong px-3 py-1.5 text-fg first:border-l-0 last:border-r-0', ALIGN[cell.column.columnDef.meta?.align ?? 'left'])}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                      {subRow !== null && subRow !== undefined && (
+                        <tr id={id ? `${id}Row${row.id}Detail` : undefined}>
+                          <td colSpan={visibleColumnCount} className="border-[1.5px] border-line-strong bg-surface-muted/40 px-3 py-3 first:border-l-0 last:border-r-0">{subRow}</td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  )
+                })}
           </tbody>
         </table>
         {!loading && rows.length === 0 && <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />}

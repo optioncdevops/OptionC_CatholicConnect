@@ -1,8 +1,8 @@
 ﻿# Phase 3 - Donor Online Giving and Payments
 
-State: In Progress | Started: 2026-11-17 | Depends on: 2 | Scope: make donation, wishlist, my giving, recurring, failed donations, payment model and IPaymentGateway (provider deferred) | Items: 8 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
+State: Testing | Started: 2026-11-17 | Depends on: 2 | Scope: make donation, wishlist, my giving, recurring, failed donations, payment model and IPaymentGateway (provider deferred) | Items: 8 to build (rows of `Doc/Migration/Donor/MAPPING.md` with this phase number)
 
-Design written 2026-11-17 (sections 1.1 and 2); owner GO 2026-11-17. Slice A is built and tested (section 3); slices B and C are open.
+Design written 2026-11-17 (sections 1.1 and 2); owner GO 2026-11-17. Slices A, B and C are built and tested (section 3); the gateway e2e run, `TEST.md`, `SUMMARY.md` and the owner's click-through are open.
 
 ## 1. Scope (items)
 
@@ -10,13 +10,13 @@ Design written 2026-11-17 (sections 1.1 and 2); owner GO 2026-11-17. Slice A is 
 |---|---|---|---|---|
 | D-A.3 | Payment return handled by `Make_Donation` GET query string; `UpdatePaymentInfo` trusted. Need signed gateway callback and server-side ver... | Build | Tested | slice A |
 | D-A.4 | `api/UpdatePaymentStatus` and `api/MattMoneySettings` anonymous POST endpoints (ACH settlement and MM org settings). Need signed webhook ... | Build | In Progress | slice A: settlement callback; MattMoneySettings with MattMoney |
-| D-A.27 | Make Donation: online money donation with 5 frequencies (immediate, scheduled, weekly with days, monthly with day, annual), authorised-un... | Build | In Progress | slice A: new donations; edit in slice B |
+| D-A.27 | Make Donation: online money donation with 5 frequencies (immediate, scheduled, weekly with days, monthly with day, annual), authorised-un... | Build | Tested | slice A: new donations; slice B: edit and stop |
 | D-A.29 | MattMoney integration: access-token redirect, return handler, auto-payment per wishlist item, failed-transaction recording, ACH status ca... | Deferred | Deferred | MattMoney gateway: interface built, provider integration deferred |
-| D-A.30 | Wishlist (add, remove, edit amount, pay selected, payment summary) and Add-to-Cart mock. | Build | Analyzed |  |
-| D-A.31 | My Giving: donations, active/inactive recurring, in-hand, filters (online yes/no, type cash/gift/check/CC/eCheck, status processing/funde... | Build | Analyzed |  |
-| D-A.41 | Wishlist payment parsing defects (comma/dollar delimited query, float money, mismatched param names, synchronous MM loop). | Build | Analyzed |  |
-| D-B.8 | Event donation API: `get-event-info`, `get-donation-info`, `save-donation-details` (frequencies 1 to 5, schedule rules, gateway token), `... | Build | In Progress | slice A: form and save; edit in slice B |
-| D-B.9 | In-kind commitments API `save-committment` -> `Donor.SaveCommittments` (CSV lists, donor from DonatedDonorId). | Build | Analyzed |  |
+| D-A.30 | Wishlist (add, remove, edit amount, pay selected, payment summary) and Add-to-Cart mock. | Build | Tested | slice C (Add to Cart dropped, PHASE.md 1.1) |
+| D-A.31 | My Giving: donations, active/inactive recurring, in-hand, filters (online yes/no, type cash/gift/check/CC/eCheck, status processing/funde... | Build | Tested | slice B: My Giving, Stop Recurring, Failed Donations |
+| D-A.41 | Wishlist payment parsing defects (comma/dollar delimited query, float money, mismatched param names, synchronous MM loop). | Build | Tested | slice C: typed rows, decimal amounts checked on the server, one donation id per row |
+| D-B.8 | Event donation API: `get-event-info`, `get-donation-info`, `save-donation-details` (frequencies 1 to 5, schedule rules, gateway token), `... | Build | Tested | slice A: form and save; slice B: edit |
+| D-B.9 | In-kind commitments API `save-committment` -> `Donor.SaveCommittments` (CSV lists, donor from DonatedDonorId). | Build | Tested | built and tested in phase 2 |
 | D-B.33 | File upload folders: Donor/EventImages, EcoSystem/Survey/{org}, EcoSystem/DefaultSurvey, EMSCoverImage, NonOptionCOrganizationLogo; no va... | Merged | Merged | File folders: ApplicationFilePath per service |
 | D-B.34 | Payment gateway Matt Money (MM/ACH/Fuze): MMAccessToken and MMAutoPayment REST calls, local settings procs, public callback endpoints `ap... | Deferred | Deferred | MattMoney integration |
 
@@ -111,8 +111,8 @@ The donor, the organisation and the scope always come from `UserContextData`. Ne
 | Slice | Contents |
 |---|---|
 | A | script 019 + 020 (ActionIds 1, 4); `IPaymentGateway` + stub; `GivingController` save/form; `PaymentController`; Make Donation page for new donations |
-| B | 020 ActionIds 2, 3, 5 to 8; 022; schedule edit, stop, My Giving, Failed Donations, money-pledge edit, Subscription Paid + Donate |
-| C | 021; `WishlistController`; My Wishlist page |
+| B | `021_Donor_GivingManage.sql` (ActionIds 2, 3, 5 to 8 of `usp_Giving_Manage`); 022; schedule edit, stop, My Giving, Failed Donations, money-pledge edit, Subscription Paid + Donate |
+| C | 023; `WishlistController`; My Wishlist page |
 
 Each slice: scripts applied twice, build 0/0, tests, `e2e-phase3.ps1` grows per slice, `npm run check` in `donor`.
 
@@ -122,19 +122,24 @@ Each slice: scripts applied twice, build 0/0, tests, `e2e-phase3.ps1` grows per 
 - [x] Owner GO (2026-11-17)
 - [ ] Database: numbered scripts applied twice; plan check on realistic volume
   - [x] Slice A: `019_Donor_Payment.sql`, `020_Donor_Giving.sql` (ActionIds 1, 4) applied twice, exit 0; plan check on real data (LOG.md); the 100,000-row seed is open
-  - [ ] Slice B: 020 ActionIds 2, 3, 5 to 8 (new script, `CREATE OR ALTER`), 022
-  - [ ] Slice C: 021
+  - [x] Slice B: `021_Donor_GivingManage.sql` (ActionIds 2, 3, 5 to 8, `CREATE OR ALTER`), `022_Donor_SubscriptionPaid.sql`, each applied twice, exit 0
+  - [x] Slice C: `023_Donor_Wishlist.sql` applied twice, exit 0; plan check on real data (LOG.md)
 - [ ] Backend, tests, build 0 / 0
   - [x] Slice A: `IPaymentGateway` + `StubPaymentGateway` (`PaymentGatewaySetting`), `GivingController` (GetDonationForm, SaveDonation), `PaymentController` (Callback, `PaymentSignatureFilter`), tests (Donor API 542 -> 609, Application 362 -> 398); build 0 / 0
-  - [ ] Slices B, C
+  - [x] Slice B: `GivingController` GetSchedule, UpdateSchedule, StopSchedule, GetSingleGiving, GetRecurringGiving, GetFailedDonations; `SubscriptionController` GetList PaidAmount / CanDonate; tests (Donor API 643, Application 423); build 0 / 0
+  - [x] Slice C: `WishlistController` (GetList, GetCount, Add, Pay, Remove), `WishlistService`, validators, tests (Donor API 694, Application 455); build 0 / 0
 - [ ] End to end: `e2e-phase3.ps1` direct and through the gateway
   - [x] Slice A direct on a working-tree instance (5196, and 5197 with the stub rejecting): 18/18; `e2e-phase2.ps1` 77/77 regression; the gateway run is open
-  - [ ] Slices B, C
+  - [x] Slice B direct on own instances 5196 / 5197: phase 3 29/29, phase 2 77/77, phase 1 91/91
+  - [x] Slice C direct on own instances 5196 / 5197 (Rejected) / 5198 (not ready): phase 3 37/37, phase 2 77/77, phase 1 91/91
 - [ ] Frontend: the pages of the phase in the `donor` app, `npm run check`
   - [x] Slice A: module `giving`, Make Donation `/donation`; `npm run check` passes; not clicked through in a browser
-  - [ ] Slices B, C
+  - [x] Slice B: Make Donation edit mode, `/my-giving`, `/failed-donation`, Subscription Paid + Donate, My Commitments money-pledge Edit; `npm run check` passes; not clicked through in a browser
+  - [x] Slice C: module `wishlist`, My Wishlist `/wishlist`; `npm run check` passes; not clicked through in a browser
 - [ ] Notes in both places, `MAPPING.md`, `LOG.md`, `TEST.md`, `SUMMARY.md`
   - [x] Slice A: notes, `MAPPING.md`, `LOG.md`, `API-CONTRACT.md`; `TEST.md` and `SUMMARY.md` at the phase close
+  - [x] Slice B: `API-CONTRACT.md`, `MAPPING.md`, notes in both places, `LOG.md`
+  - [x] Slice C: `API-CONTRACT.md`, `MAPPING.md`, notes in both places, Optionccom_ed README (023, next 024), `PHASES.md`, `LOG.md`
 
 ## 4. Definition of done
 
