@@ -176,8 +176,23 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>A charitable donation category (Donor.OrgDonationPurposeCategory.CategoryId; Category, InHand).</summary>
             public const string CategoryId = "@CategoryId";
 
-            /// <summary>1 individual, 2 group (Donor.InKindOrCashInHand.DonorTypeId, Donor.Donations.DonorTypeId; InHand, Donation).</summary>
+            /// <summary>1 individual, 2 group (Donor.InKindOrCashInHand.DonorTypeId, Donor.Donations.DonorTypeId; InHand, Donation, Giving).</summary>
             public const string DonorTypeId = "@DonorTypeId";
+
+            /// <summary>An online donation (Donor.Donations.DonationId): a money pledge of the caller (Commitment), the donation a gateway result is applied to (Giving, Payment).</summary>
+            public const string DonationId = "@DonationId";
+
+            /// <summary>An amount (decimal(18,2)): the cash or cheque amount or the estimate of a free-text gift (InHand), the amount of an online donation (Giving).</summary>
+            public const string Amount = "@Amount";
+
+            /// <summary>A payment status (Donor.PaymentStatus 0 to 7) of Donor.usp_Payment_Manage, called by Giving (a gateway result) and Payment (a callback).</summary>
+            public const string PaymentStatusId = "@PaymentStatusId";
+
+            /// <summary>The provider's transaction reference (varchar(100)) of Donor.usp_Payment_Manage (Giving, Payment).</summary>
+            public const string ProviderReference = "@ProviderReference";
+
+            /// <summary>The provider's reason of a rejected payment (nvarchar(250)) of Donor.usp_Payment_Manage (Giving, Payment).</summary>
+            public const string FailedReason = "@FailedReason";
         }
 
         /// <summary>
@@ -363,9 +378,6 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>1 cash, 2 gift, 3 cheque (Donor.InKindOrCashInHand.DonationType).</summary>
             public const string DonationType = "@DonationType";
 
-            /// <summary>The cash or cheque amount, or the estimate of a free-text gift (decimal(18,2)).</summary>
-            public const string Amount = "@Amount";
-
             /// <summary>The free-text gift type (varchar(100)).</summary>
             public const string GiftType = "@GiftType";
 
@@ -416,9 +428,57 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>An item pledge of the caller (Donor.Commitments.CommitmentId).</summary>
             public const string CommitmentId = "@CommitmentId";
+        }
 
-            /// <summary>A money pledge of the caller (Donor.Donations.DonationId).</summary>
-            public const string DonationId = "@DonationId";
+        /// <summary>
+        /// Parameters of the GivingController procedure (Donor.usp_Giving_Manage) that no other controller uses.
+        /// </summary>
+        public static class Giving
+        {
+            /// <summary>1 One Time (Immediate), 2 One Time (Schedule), 3 Weekly, 4 Monthly, 5 Annually (tinyint).</summary>
+            public const string DonationFrequency = "@DonationFrequency";
+
+            /// <summary>The date of a scheduled one-time donation (date).</summary>
+            public const string TransactionOn = "@TransactionOn";
+
+            /// <summary>The first day of a recurring donation (date).</summary>
+            public const string EffectiveFrom = "@EffectiveFrom";
+
+            /// <summary>The last day of a recurring donation (date).</summary>
+            public const string AuthorizedUntil = "@AuthorizedUntil";
+
+            /// <summary>The weekdays of a weekly donation (char(7), Monday first, '1' = a day).</summary>
+            public const string RecurringDays = "@RecurringDays";
+
+            /// <summary>The day of month (1 to 28) of a monthly or annual donation (tinyint).</summary>
+            public const string RecurringDate = "@RecurringDate";
+
+            /// <summary>The prayer intention (varchar(200)).</summary>
+            public const string PrayerIntention = "@PrayerIntention";
+
+            /// <summary>The schedule edited, stopped or read for edit (dbo.RecurringTransactions.RecurringTransactionId, int).</summary>
+            public const string ScheduleId = "@ScheduleId";
+
+            /// <summary>The first day whose open instalments a stop cancels (date).</summary>
+            public const string StopOn = "@StopOn";
+
+            /// <summary>The reason of a stop (varchar(200)).</summary>
+            public const string Comments = "@Comments";
+
+            /// <summary>The My Giving filter Is Online Donation (bit; NULL = all).</summary>
+            public const string IsOnline = "@IsOnline";
+
+            /// <summary>The My Giving filter donation type 1 to 5 (int; NULL = all).</summary>
+            public const string DonationTypeId = "@DonationTypeId";
+
+            /// <summary>The My Giving filter status 1 Processing, 2 Funded, 3 Cancelled (int; NULL = all).</summary>
+            public const string StatusGroupId = "@StatusGroupId";
+
+            /// <summary>The My Giving recurring tab: 1 active, 0 inactive (bit).</summary>
+            public const string IsActive = "@IsActive";
+
+            /// <summary>The Failed Donations tab: 1 online, 2 in-hand cheques (int).</summary>
+            public const string ListKind = "@ListKind";
         }
 
         /// <summary>

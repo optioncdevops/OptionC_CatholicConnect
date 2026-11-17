@@ -40,6 +40,36 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Subscription
         /// Gets or sets a value indicating whether the donor is subscribed to the organisation.
         /// </summary>
         public bool IsSubscribed { get; set; }
+
+        /// <summary>
+        /// Gets or sets "Paid": the donor's counted organisation donations to the organisation (Donor.fn_OrganizationDonation, script 016:
+        /// paid online, cash, approved cheques and gift estimates).
+        /// </summary>
+        public decimal PaidAmount { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the card shows Donate: the organisation has DMS access and IPaymentGateway.CanPay answers
+        /// true (set by the service).
+        /// </summary>
+        public bool CanDonate { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the organisation has DMS access with a licence covering today (read by the service only).
+        /// </summary>
+        [JsonIgnore]
+        public bool HasDmsAccess { get; set; }
+
+        /// <summary>
+        /// Gets or sets the provider's id of the organisation, or null (read by IPaymentGateway.CanPay; never sent to the browser).
+        /// </summary>
+        [JsonIgnore]
+        public int? ProviderOrganizationId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the provider's id of the donor's account, or null (read by IPaymentGateway.CanPay; never sent to the browser).
+        /// </summary>
+        [JsonIgnore]
+        public int? ProviderUserId { get; set; }
     }
 
     /// <summary>
