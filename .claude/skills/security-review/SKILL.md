@@ -45,4 +45,4 @@ Run and attach the result when dependencies change: `dotnet list package --vulne
 
 ## Known open items
 
-Sign-in lockout, token lifetime and refresh, security headers and CSP, fail-closed CORS and environment-gated Swagger are listed as open in `Claude outputs/CatholicConnect_Architecture_Assessment.md` (section C). Do not report them again as new findings of a diff; report only if the diff makes one worse.
+These are known and open (recorded in the architecture assessment of 2026-11-17, since removed from the repository): reversible AES password storage (an owner decision of 2026-11-10), no sign-in lockout or throttling, a 24-hour access token with no refresh token or revocation (stored in `localStorage`), Swagger and Scalar mapped in every environment, CORS falling back to any origin when `Cors:AllowOrigin` is empty, a committed development SQL login in `Diocese.API/appsettings.Development.json`, and missing HTTP security headers and CSP. Do not report them again as new findings of a diff; report only if the diff makes one worse.

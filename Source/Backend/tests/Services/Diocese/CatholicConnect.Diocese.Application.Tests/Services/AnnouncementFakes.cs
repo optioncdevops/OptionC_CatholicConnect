@@ -159,6 +159,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets or sets the value answered by SaveMessageAsync.</summary>
         public int SaveResult { get; set; } = 1;
 
+        /// <summary>Gets the message received by the last SaveMessageAsync.</summary>
+        public string? ReceivedMessage { get; private set; }
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
@@ -174,10 +177,12 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         }
 
         /// <summary>Returns the configured save result.</summary>
-        /// <param name="input">Ignored.</param>
+        /// <param name="input">The input; its text is recorded.</param>
         /// <returns>The configured save result.</returns>
         public Task<int> SaveMessageAsync(BishopMessageDTO input)
         {
+            ArgumentNullException.ThrowIfNull(input);
+            ReceivedMessage = input.Message;
             Calls++;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(SaveResult);
         }

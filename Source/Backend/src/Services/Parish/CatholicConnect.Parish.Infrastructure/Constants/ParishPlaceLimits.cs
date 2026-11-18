@@ -36,5 +36,8 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
 
         /// <summary>The farthest a local calendar can be ahead of UTC (UTC+14): a date "today" anywhere on earth is not in the future.</summary>
         public const int LatestUtcOffsetHours = 14;
+
+        /// <summary>The parameter size of an nvarchar(max) column such as History (ADO.NET's -1), so sanitised rich text is never cut.</summary>
+        public const int UnboundedTextSize = -1;
     }
 }

@@ -59,7 +59,7 @@ namespace CatholicConnect.Diocese.Application.Services.BishopMessage
         /// Purpose: Save the Bishop's Message page.
         /// Request Flow: BishopMessageController.SaveMessage() -> BishopMessageService.SaveMessageAsync() -> IBishopMessageRepository.SaveMessageAsync().
         /// Validation Details: BishopMessageDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: A positive procedure result is "Saved Successfully."; saving the same text again succeeds.
+        /// Business Logic: The message is rich text: it is sanitised with ConversionHelper.ToSafeRichText before the save (script, event attributes, javascript: links and styles are removed). A positive procedure result is "Saved Successfully."; saving the same text again succeeds.
         /// Repository Interaction: Calls IBishopMessageRepository.SaveMessageAsync().
         /// Response Details: Success with "Saved Successfully."; UnAuthorized; InternalServerError (logged).
         /// </remarks>
@@ -78,6 +78,7 @@ namespace CatholicConnect.Diocese.Application.Services.BishopMessage
                 }
                 else
                 {
+                    input.Message = ConversionHelper.ToSafeRichText(input.Message) ?? string.Empty;
                     int saved = await repository.SaveMessageAsync(input);
                     (result.StatusCode, result.StatusMessage) = saved > 0 ? (ErrorCodes.Success, ErrorMessages.SavedSuccessfully) : (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed);
                 }

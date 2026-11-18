@@ -141,7 +141,7 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
         /// Purpose: Save the add form.
         /// Request Flow: ParishController.SaveParish() -> ParishService.AddParishAsync() -> IParishRepository.AddParishAsync().
         /// Validation Details: ParishDTOValidator ran before the action (the administrator password is required and strong); the request must carry a user.
-        /// Business Logic: Passes the administrator password to the procedure, which encrypts it in SQL Server (never returned). A positive
+        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). Passes the administrator password to the procedure, which encrypts it in SQL Server (never returned). A positive
         /// result is the new id (Created, "Saved Successfully."); duplicates are Conflict; a missing code, an invalid vicariate, state, pastor or
         /// clergy is UnprocessableEntity, each with its message.
         /// Repository Interaction: Calls IParishRepository.AddParishAsync().
@@ -162,6 +162,7 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
                 }
                 else
                 {
+                    input.History = ConversionHelper.ToSafeRichText(input.History);
                     int saved = await repository.AddParishAsync(input, input.AdminPassword ?? string.Empty);
                     (result.StatusCode, result.StatusMessage) = saved > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (ParishSaveStatus)saved switch
                     {
@@ -199,7 +200,7 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
         /// Purpose: Save the edit form.
         /// Request Flow: ParishController.UpdateParish() -> ParishService.UpdateParishAsync() -> IParishRepository.UpdateParishAsync().
         /// Validation Details: ParishUpdateDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: A new administrator password is passed on and encrypted by the procedure, an empty one keeps the current password. Done is "Updated Successfully.";
+        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). A new administrator password is passed on and encrypted by the procedure, an empty one keeps the current password. Done is "Updated Successfully.";
         /// NotFound is "No Record Found."; duplicates are Conflict; an invalid vicariate or state, or a new administrator without a password, is
         /// UnprocessableEntity.
         /// Repository Interaction: Calls IParishRepository.UpdateParishAsync().
@@ -220,6 +221,7 @@ namespace CatholicConnect.Diocese.Application.Services.Parish
                 }
                 else
                 {
+                    input.History = ConversionHelper.ToSafeRichText(input.History);
                     var status = await repository.UpdateParishAsync(input, string.IsNullOrEmpty(input.AdminPassword) ? null : input.AdminPassword);
                     (result.StatusCode, result.StatusMessage) = status switch
                     {

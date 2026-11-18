@@ -21,7 +21,7 @@ The graph is built on your own computer, offline, with no API key and no model c
 
 Indexed: `Source/Backend/src` (C#), `Source/Frontend/*/src` (TypeScript, TSX; the shared `src/app` once, from `parish`, plus the copies in `donor` and `event-acutis`), `Source/Database` (T-SQL scripts, except `1.GoLiveScript`).
 
-Not indexed, on purpose: backend tests and `Source/Tests/` (a third of all nodes; they flood every answer), Markdown and `Doc/`, `.claude/`, `Claude outputs/`, configuration that holds passwords or keys (`appsettings*.json`, `.env*`, `launchSettings.json`, `.pubxml`), `.github/`, `deployment/`, `scripts/`, build output.
+Not indexed, on purpose: backend tests and `Source/Tests/` (a third of all nodes; they flood every answer), Markdown and `Doc/`, `.claude/`, configuration that holds passwords or keys (`appsettings*.json`, `.env*`, `launchSettings.json`, `.pubxml`), `.github/`, `deployment/`, `scripts/`, build output.
 
 ## Querying (each call takes about 6 s)
 
@@ -64,4 +64,4 @@ Exit code 3 means the name is ambiguous. Why: a C# type used in other files is a
 
 ## Not used, on purpose
 
-Graphify's hosted service and MCP server, the semantic (LLM) extraction of documents, the `graphify hook install` git hooks, and the always-on Claude Code hook (`graphify claude install`). Decision record: `Claude outputs/CatholicConnect_Architecture_Assessment.md`, section I.
+Graphify's hosted service and MCP server, the semantic (LLM) extraction of documents, the `graphify hook install` git hooks, and the always-on Claude Code hook (`graphify claude install`). Owner decision of 2026-11-17: the graph is built locally by each developer, with no CI or shared graph.

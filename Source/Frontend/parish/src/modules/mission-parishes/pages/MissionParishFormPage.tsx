@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines, FormRichTextEditor } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -114,8 +114,7 @@ export default function MissionParishFormPage() {
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid>
-            <FormTextField control={control} id="txtAddressLine1" name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={MISSION_PARISH_FIELD_LIMITS.address} />
-            <FormTextField control={control} id="txtAddressLine2" name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={MISSION_PARISH_FIELD_LIMITS.address} />
+            <FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={MISSION_PARISH_FIELD_LIMITS.address} />
             <FormTextField control={control} id="txtCity" name="city" label="City" required placeholder="Enter city" maxLength={MISSION_PARISH_FIELD_LIMITS.city} />
             <FormSelect control={control} id="ddlCountry" name="countryId" label="Country" required clearable={false} placeholder="Select country" options={(countries ?? []).map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />
             <Show when={hasStates}>
@@ -132,7 +131,7 @@ export default function MissionParishFormPage() {
         <FormSection id="sectionHistory" title="History And Notes">
           <FormGrid>
             <FormSpan>
-              <FormTextarea control={control} id="txtaHistory" name="history" label="History" placeholder="Enter history" rows={4} />
+              <FormRichTextEditor control={control} id="txtaHistory" name="history" label="History" placeholder="Enter history" minHeight={160} />
             </FormSpan>
             <FormSpan>
               <FormTextarea control={control} id="txtaNotes" name="notes" label="Notes" placeholder="Enter notes" rows={3} />

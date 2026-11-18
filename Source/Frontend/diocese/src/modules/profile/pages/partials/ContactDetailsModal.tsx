@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormAddressLines } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { Alert, Button, Modal, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -60,8 +60,7 @@ function AddressFields({ control, setValue, options, kind }: AddressFieldsProps)
   //#region Render
   return (
     <FormGrid cols={2}>
-      <FormTextField id={`txt${fields.idPrefix}AddressLine1`} control={control} name={fields.line1} label={`${fields.labelPrefix}Address Line 1`} required placeholder={`Enter ${fields.placeholderPrefix}address line 1`} maxLength={PROFILE_FIELD_LIMITS.address} />
-      <FormTextField id={`txt${fields.idPrefix}AddressLine2`} control={control} name={fields.line2} label={`${fields.labelPrefix}Address Line 2`} placeholder={`Enter ${fields.placeholderPrefix}address line 2`} maxLength={PROFILE_FIELD_LIMITS.address} />
+      <FormAddressLines control={control} id={`txta${fields.idPrefix}Address`} name1={fields.line1} name2={fields.line2} label={`${fields.labelPrefix}Address`} required maxLength={PROFILE_FIELD_LIMITS.address} />
       <FormTextField id={`txt${fields.idPrefix}City`} control={control} name={fields.city} label={`${fields.labelPrefix}City`} required placeholder={`Enter ${fields.placeholderPrefix}city`} maxLength={PROFILE_FIELD_LIMITS.city} />
       <FormSelect id={`ddl${fields.idPrefix}Country`} control={control} name={fields.country} label={`${fields.labelPrefix}Country`} required placeholder={`Select ${fields.placeholderPrefix}country`} options={options.countries.map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />
       <Show when={hasStates}>

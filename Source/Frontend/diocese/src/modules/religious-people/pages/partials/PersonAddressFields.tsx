@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useWatch, type Control, type UseFormSetValue } from 'react-hook-form'
-import { FormGrid, FormSelect, FormTextField } from '@app/components/form'
+import { FormGrid, FormSelect, FormTextField, FormAddressLines } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { idToText } from '@app/utilities/valueConvert'
@@ -44,8 +44,7 @@ export function PersonAddressFields({ control, setValue, options, kind }: Person
   //#region Render
   return (
     <FormGrid cols={4}>
-      <FormTextField id={`txt${prefix}AddressLine1`} control={control} name={names.line1} label="Address Line 1" required placeholder="Enter address line 1" maxLength={RELIGIOUS_FIELD_LIMITS.address} />
-      <FormTextField id={`txt${prefix}AddressLine2`} control={control} name={names.line2} label="Address Line 2" placeholder="Enter address line 2" maxLength={RELIGIOUS_FIELD_LIMITS.address} />
+      <FormAddressLines control={control} id={`txta${prefix}Address`} name1={names.line1} name2={names.line2} label="Address" required maxLength={RELIGIOUS_FIELD_LIMITS.address} />
       <FormTextField id={`txt${prefix}City`} control={control} name={names.city} label="City" required placeholder="Enter city" maxLength={RELIGIOUS_FIELD_LIMITS.city} />
       <FormSelect id={`ddl${prefix}Country`} control={control} name={names.country} label="Country" required placeholder="Select country" options={options.countries.map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />
       <Show when={hasStates}>
