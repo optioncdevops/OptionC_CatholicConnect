@@ -260,6 +260,45 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
             Assert.Equal(message, result.StatusMessage);
         }
 
+        [Theory]
+        [InlineData("Ongoing")]
+        [InlineData("Past")]
+        public async Task UpdateEventAsync_EventHasStarted_ReturnsConflictWithoutCallingTheProcedure(string phase)
+        {
+            _repository.Row = new EventDetailResult { Id = 5, Phase = phase };
+
+            var result = await Service().UpdateEventAsync(5, new EventDTO());
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(EventMessages.EventNotUpcoming, result.StatusMessage);
+            Assert.Equal(1, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task UpdateEventAsync_UpcomingEvent_UpdatesIt()
+        {
+            _repository.Row = new EventDetailResult { Id = 5, Phase = EventPhase.Upcoming };
+
+            var result = await Service().UpdateEventAsync(5, new EventDTO { Name = "Fair" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(2, _repository.Calls);
+        }
+
+        [Theory]
+        [InlineData("Ongoing")]
+        [InlineData("Past")]
+        public async Task DeleteEventAsync_EventHasStarted_ReturnsConflictWithoutCallingTheProcedure(string phase)
+        {
+            _repository.Row = new EventDetailResult { Id = 8, Phase = phase };
+
+            var result = await Service().DeleteEventAsync(8);
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(EventMessages.EventNotUpcoming, result.StatusMessage);
+            Assert.Equal(1, _repository.Calls);
+        }
+
         [Fact]
         public async Task UpdateEventAsync_NoUser_ReturnsUnAuthorized()
         {

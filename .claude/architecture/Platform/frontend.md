@@ -173,3 +173,4 @@ Found 2026-11-12 (Parish phase 5 step A): `event` and `donor` never received the
 - Payment window hardening and two shared converters (2026-11-18): `withoutTrailingSlash` and `queryParam` in `valueConvert.ts` of all six apps (byte-identical, used by `env.ts` and the event `app.config.ts`); `event-acutis` only: sandboxed `FrameEmbed` and a same-origin framing policy in its `web.config`; see `Event/frontend.md`.
 
 - `event` app parity build (2026-11-18): `EventBand` and `answerColumns` in `modules/event-context`, `modules/profile` (Change Password); event app only, nothing shared changed; see `Event/frontend.md`.
+- `event` app (2026-11-18): dashboard Ongoing Events and Upcoming Events cards, the whole-list CSV export of Attendees and Check-In (`loadAllPages` in `modules/event-context`, the shared `DataTable` untouched) and the Completed lock of Event Settings; event app only; see `Event/frontend.md`.

@@ -69,7 +69,7 @@ export function ExpenseModal({ eventId, budgetId, balanceAmount, expense, curren
       setError('amount', { message: BUDGET_MESSAGES.expenseOverBalance })
       return
     }
-    const file = files[0]
+    const file = values.status === BUDGET_CODES.expensePaid ? files[0] : undefined
     const problem = file ? validateExpenseAttachment(file) : undefined
     if (problem) {
       notify.warning(pageTitle, problem)
@@ -142,11 +142,11 @@ export function ExpenseModal({ eventId, budgetId, balanceAmount, expense, curren
         <Show when={expense?.hasAttachment}>
           <Fact id="txtExpenseAttachmentName" label="Current Attachment" value={expense?.attachmentName} />
         </Show>
-        <Show when={canChange}>
+        <Show when={canChange && status === BUDGET_CODES.expensePaid}>
           <FileUpload
             id="fileExpenseAttachment"
             label={expense?.hasAttachment ? 'Replace Attachment' : 'Attachment'}
-            hint="A PDF, PNG or JPEG file of at most 2 MB, sent after the expense is saved."
+            hint="A PDF, PNG or JPEG file of at most 2 MB, sent after the expense is saved. Only a paid expense can have an attachment."
             value={files}
             onChange={setFiles}
             extensions={BUDGET_FILE_LIMITS.extensions}

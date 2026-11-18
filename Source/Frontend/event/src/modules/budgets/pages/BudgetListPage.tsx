@@ -125,6 +125,7 @@ export default function BudgetListPage() {
           <BudgetLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
           <Grid cols={4}>
             <StatCard label="Total Estimated" value={amountText(data?.totalEstimated ?? 0, currency)} />
+            <StatCard label="Fund Raised" value={amountText(data?.fundRaised ?? 0, currency)} />
             <StatCard label="Total Allotted" value={amountText(data?.totalAllotted ?? 0, currency)} />
             <StatCard label="Total Expenses" value={amountText(data?.totalExpenses ?? 0, currency)} />
             <StatCard label="Total Paid" value={amountText(data?.totalPaid ?? 0, currency)} />

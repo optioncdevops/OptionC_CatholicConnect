@@ -335,6 +335,9 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
         /// <summary>The event already has the most images.</summary>
         ImageLimit = -8,
 
+        /// <summary>The event has started: only an upcoming event can be edited or deleted (set by the service, not by the procedure).</summary>
+        NotUpcoming = -9,
+
         /// <summary>The event does not exist in the parish.</summary>
         NotFound = 0,
 

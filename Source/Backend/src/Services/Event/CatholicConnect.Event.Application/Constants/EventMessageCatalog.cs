@@ -204,14 +204,17 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The event has not started, so it cannot be Completed.</summary>
         public const string EventNotStarted = "An Event Cannot Be Completed Before It Has Started.";
 
+        /// <summary>The event has started, so it can no longer be edited or deleted (the legacy rule: only an upcoming event).</summary>
+        public const string EventNotUpcoming = "Only An Upcoming Event Can Be Edited Or Deleted.";
+
         /// <summary>Something refers to the event, so it cannot be deleted.</summary>
         public const string EventInUse = "This Event Is In Use And Cannot Be Deleted.";
 
         /// <summary>The event already has ten images.</summary>
         public const string EventImageLimit = "An Event Can Have At Most 10 Images.";
 
-        /// <summary>The Discounts switch of a Completed event cannot change.</summary>
-        public const string DiscountsLocked = "The Discounts Setting Cannot Be Changed While The Event Is Completed.";
+        /// <summary>The settings of a Completed event cannot change (none of the nine switches).</summary>
+        public const string EventSettingsLocked = "The Settings Of A Completed Event Cannot Be Changed.";
 
         /// <summary>Validation: the organization name is missing.</summary>
         public const string OrganizationNameRequired = "Organization Name Is Required.";
@@ -926,6 +929,9 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Validation: no attachment file was sent.</summary>
         public const string ExpenseAttachmentRequired = "An Attachment File Is Required.";
+
+        /// <summary>An attachment can only be added to a Paid expense (the legacy rule).</summary>
+        public const string ExpenseAttachmentNeedsPaid = "An Attachment Can Only Be Added To A Paid Expense.";
 
         /// <summary>Validation: the attachment is not a PDF, PNG or JPEG file by its extension and first bytes.</summary>
         public const string ExpenseAttachmentInvalidType = "The Attachment Must Be A PDF, PNG Or JPEG File.";

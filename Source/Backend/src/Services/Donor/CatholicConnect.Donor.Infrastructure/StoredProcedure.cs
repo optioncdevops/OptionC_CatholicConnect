@@ -105,8 +105,8 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>The table type of a members save of a group (MemberId int, IsGroupAdmin bit, RelationType int NULL; script 012).</summary>
         public const string GroupMemberUpdateListType = "Donor.GroupMemberUpdateList";
 
-        /// <summary>The table type of the organisation access rights (OrganizationId int, IsDMSAccess bit; script 008).</summary>
-        public const string OrganizationAccessListType = "Donor.OrganizationAccessList";
+        /// <summary>The table type of the organisation access rights (OrganizationId int, IsDMSAccess bit, IsEMSAccess bit; script 023, replaces Donor.OrganizationAccessList of script 008).</summary>
+        public const string OrganizationAccessListType = "Donor.OrganizationAccessRightList";
 
         /// <summary>The table type of the donor access rights (UserId int, IsDMSAccess bit; script 008).</summary>
         public const string DonorAccessListType = "Donor.DonorAccessList";

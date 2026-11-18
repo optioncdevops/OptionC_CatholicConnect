@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormSwitch, Switch } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
-import { Button, PrimaryCard, Icon } from '@app/components/ui'
+import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { EventBand } from '@modules/event-context'
 import { useUpdateEventSetting } from '../../hooks/useEventSettings'
@@ -24,7 +24,7 @@ export interface EventSettingFormProps {
   pageTitle: string
 }
 
-/** The switches of one event. Event Basic Info is shown on and cannot be switched off; the Discounts switch is locked for a Completed event (the API refuses a change too). */
+/** The switches of one event. Event Basic Info is shown on and cannot be switched off; every switch and Save are locked for a Completed event (the API refuses a change too). */
 export function EventSettingForm({ eventId, detail, canWrite, pageTitle }: EventSettingFormProps) {
   //#region Hooks
   const navigate = useNavigate()
@@ -61,6 +61,9 @@ export function EventSettingForm({ eventId, detail, canWrite, pageTitle }: Event
   return (
     <Form id="formEventSetting" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <EventBand id="txtSettingEventName" eventId={eventId} name={detail.eventName} />
+      <Show when={detail.isCompleted}>
+        <Alert tone="warning" title={pageTitle}>This event is completed: its settings can be viewed but not changed.</Alert>
+      </Show>
       <PrimaryCard title="Event Modules" description="Switch on the modules this event uses.">
         <Stack gap={4}>
           <Switch id="chkEventBasicInfo" label="Event Basic Info" description="Always on." checked disabled onChange={() => undefined} />
@@ -71,13 +74,13 @@ export function EventSettingForm({ eventId, detail, canWrite, pageTitle }: Event
               id={item.id}
               name={item.name}
               label={item.label}
-              disabled={!canWrite || (item.name === 'discountsEnabled' && detail.isCompleted)}
+              disabled={!canWrite || detail.isCompleted}
             />
           ))}
         </Stack>
       </PrimaryCard>
       <FormActions>
-        <Show when={canWrite}>
+        <Show when={canWrite && !detail.isCompleted}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveEventSetting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
         <Button startIcon={<Icon as={X} />} id="btnCancelEventSetting" variant="outline" onClick={() => { void navigate('/events') }} disabled={isSubmitting}>Cancel</Button>

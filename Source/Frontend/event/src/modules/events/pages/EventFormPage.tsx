@@ -8,7 +8,7 @@ import { useSession } from '@app/stores/sessionStore'
 import { EventBand, useLastEvent } from '@modules/event-context'
 import { EventStatusCard } from '../components/EventStatusCard'
 import { useEvent, useEventModuleSwitches, useEventOptions } from '../hooks/useEvents'
-import { BASIC_INFO_TAB, eventIdFromParam, eventModuleLink, toEventPageTabs } from '../utils/eventUtils'
+import { BASIC_INFO_TAB, canEditEvent, eventIdFromParam, eventModuleLink, toEventPageTabs } from '../utils/eventUtils'
 import { EventForm } from './partials/EventForm'
 import { EventImagesCard } from './partials/EventImagesCard'
 import { OrganizerLogoCard } from './partials/OrganizerLogoCard'
@@ -63,11 +63,12 @@ export default function EventFormPage() {
   if (!options.data || (isEdit && !existing.data)) return <PageSpinner />
 
   const event = existing.data
-  const locked = event?.isCompleted ?? false
+  const locked = event ? !canEditEvent(event) : false
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
       {event && <EventBand id="txtEventName" eventId={event.id} name={event.name} />}
+      {event && !event.isCompleted && locked && <Alert tone="info" title={pageTitle}>This event has started: only an upcoming event can be edited. Its status can still be changed below.</Alert>}
       {event && <Tabs id="tabsEvent" items={toEventPageTabs(event, switches.data, menu)} value={BASIC_INFO_TAB} onChange={handleTab} />}
       {switches.error && <Alert tone="danger" title={pageTitle}>{errorMessage(switches.error)}</Alert>}
       <EventForm key={event?.id ?? 0} event={event} currentStatusId={event?.statusId} options={options.data} locked={locked} pageTitle={pageTitle} />

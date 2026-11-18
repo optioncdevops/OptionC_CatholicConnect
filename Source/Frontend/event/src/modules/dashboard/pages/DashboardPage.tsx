@@ -4,11 +4,13 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Grid, PageHeader, Row, Stack, StatCard, Text, WelcomeBanner } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
-import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
+import { formatDate } from '@app/utilities/dateFormat'
 import { formatAmount } from '@app/utilities/format'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useCompleteDashboardTask, useDashboard } from '../hooks/useDashboard'
 import type { DashboardTask } from '../types/Dashboard.types'
+import { CARD_PHASES, cardsOfPhase } from '../utils/dashboardUtils'
+import { DashboardEventCardsSection } from './partials/DashboardEventCardsSection'
 import { DashboardLink } from './partials/DashboardLink'
 
 const PAGE_TITLE = 'Dashboard'
@@ -72,6 +74,26 @@ export default function DashboardPage() {
         <DashboardLink id="lnkDashboardSponsors" feature="/sponsors" to="/sponsors"><StatCard label="Sponsors" value={intToText(data.totalSponsors)} icon={<Icon as={Handshake} />} /></DashboardLink>
       </Grid>
       <Grid cols={2}>
+        <DashboardEventCardsSection
+          id="sectionOngoingEvents"
+          title="Ongoing Events"
+          cards={cardsOfPhase(data.cards, CARD_PHASES.ongoing)}
+          total={data.ongoingEvents}
+          viewMoreTo="/events?tab=ongoing"
+          emptyTitle="No Ongoing Events"
+          emptyDescription="Events that have started and not ended appear here."
+        />
+        <DashboardEventCardsSection
+          id="sectionUpcomingEvents"
+          title="Upcoming Events"
+          cards={cardsOfPhase(data.cards, CARD_PHASES.upcoming)}
+          total={data.upcomingEvents}
+          viewMoreTo="/events?tab=upcoming"
+          emptyTitle="No Upcoming Events"
+          emptyDescription="Events that have not started appear here."
+        />
+      </Grid>
+      <Grid cols={2}>
         <PrimaryCard id="sectionRevenue" title="Revenue">
           {data.revenue.length === 0
             ? <EmptyState icon={<Icon as={Wallet} size="lg" />} title="No Revenue Yet" description="Confirmed bookings appear here by currency." />
@@ -88,28 +110,6 @@ export default function DashboardPage() {
                 </Stack>
               )}
         </PrimaryCard>
-        <PrimaryCard id="sectionNextEvents" title="Next Events">
-          {data.nextEvents.length === 0
-            ? <EmptyState icon={<Icon as={CalendarClock} size="lg" />} title="No Upcoming Events" description="Events that have not ended appear here." />
-            : (
-                <Stack gap={3}>
-                  {data.nextEvents.map((event) => (
-                    <DashboardLink key={event.id} id={`lnkDashboardEvent${String(event.id)}`} feature="/events" to={`/events/${String(event.id)}`} state={{ from: '/' }}>
-                      <SecondaryCard>
-                      <Stack gap={1}>
-                        <Text weight="semibold">{event.name}</Text>
-                        <Text tone="muted">{joinFilled([formatDateTime(event.startsAt), event.locationName], ' - ')}</Text>
-                        <Text tone="muted">{joinFilled([intToText(event.attendeeCount), 'Attendees'], ' ')}</Text>
-                      </Stack>
-                      </SecondaryCard>
-                    </DashboardLink>
-                  ))}
-                  <DashboardLink id="lnkDashboardViewMoreEvents" feature="/events" to="/events?tab=upcoming"><Text weight="semibold">View More</Text></DashboardLink>
-                </Stack>
-              )}
-        </PrimaryCard>
-      </Grid>
-      <Grid cols={2}>
         <PrimaryCard id="sectionIncome" title="Donations And Sponsorships">
           {data.income.length === 0
             ? <EmptyState icon={<Icon as={Handshake} size="lg" />} title="No Income Yet" description="Donations and cash sponsorships appear here by currency." />
@@ -127,6 +127,8 @@ export default function DashboardPage() {
                 </Stack>
               )}
         </PrimaryCard>
+      </Grid>
+      <Grid cols={1}>
         <PrimaryCard id="sectionTasks" title="Tasks To Do">
           {data.tasks.length === 0
             ? <EmptyState icon={<Icon as={ClipboardCheck} size="lg" />} title="No Pending Tasks" description="The most urgent checklist tasks appear here, overdue first." />

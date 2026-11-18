@@ -32,6 +32,44 @@ export interface DashboardTask {
   isOverdue: boolean
 }
 
+/** A sponsor or a speaker shown under an event card; `logoFileName` is the stored file name (null = no logo or photo). */
+export interface DashboardCardPerson {
+  eventId: number
+  id: number
+  name: string
+  logoFileName: string | null
+}
+
+/** A sponsor of a card: `sponsorshipType` 1 is a Title Sponsor, 2 an Associate Sponsor. */
+export interface DashboardCardSponsor extends DashboardCardPerson {
+  sponsorshipType: number
+}
+
+/** A speaker of a card with the e-mail address. */
+export interface DashboardCardSpeaker extends DashboardCardPerson {
+  email: string
+}
+
+/** One event card of the dashboard (the legacy Ongoing Events and Upcoming Events columns): `phase` is `Ongoing` or `Upcoming`, the dates are in the time zone of the event. */
+export interface DashboardCard {
+  id: number
+  name: string
+  phase: string
+  startsAt: string
+  endsAt: string
+  locationName: string
+  eventTypeName: string
+  isFundRaising: boolean
+  targetAmount: number | null
+  collectedAmount: number
+  currencyCode: string
+  coverImageId: number | null
+  checklistTotal: number
+  checklistDone: number
+  sponsors: DashboardCardSponsor[]
+  speakers: DashboardCardSpeaker[]
+}
+
 /** The figures of the Event dashboard of the signed-in user's parish (`Dashboard/GetDashboard`). */
 export interface DashboardData {
   totalEvents: number
@@ -49,4 +87,5 @@ export interface DashboardData {
   nextEvents: DashboardEvent[]
   income: DashboardIncome[]
   tasks: DashboardTask[]
+  cards: DashboardCard[]
 }

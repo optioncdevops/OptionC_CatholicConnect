@@ -211,7 +211,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.CoordinatorInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventCoordinatorInvalid),
                         EventSaveStatus.DateInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventDateInvalid),
                         EventSaveStatus.NotStarted => (ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted),
-                        EventSaveStatus.InUse or EventSaveStatus.Completed or EventSaveStatus.ImageLimit or EventSaveStatus.NotFound or EventSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        EventSaveStatus.InUse or EventSaveStatus.Completed or EventSaveStatus.ImageLimit or EventSaveStatus.NotFound or EventSaveStatus.Done or EventSaveStatus.NotUpcoming => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -238,9 +238,10 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Purpose: Save the edit form.
         /// Request Flow: EventController.UpdateEvent() -> EventService.UpdateEventAsync() -> IEventRepository.UpdateEventAsync().
         /// Validation Details: EventDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a duplicate name or a Completed event,
+        /// Business Logic: Only an upcoming event can be edited (the legacy rule): the event is read first and one that has started answers Conflict with "Only An Upcoming Event Can Be Edited Or Deleted."
+        /// without calling the procedure. Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for a duplicate name or a Completed event,
         /// UnprocessableEntity for a lookup, coordinator, date or completion rule.
-        /// Repository Interaction: Calls IEventRepository.UpdateEventAsync().
+        /// Repository Interaction: Calls IEventRepository.GetEventByIdAsync() and IEventRepository.UpdateEventAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The event identifier.</param>
@@ -259,7 +260,8 @@ namespace CatholicConnect.Event.Application.Services.Event
                 }
                 else
                 {
-                    var saved = await repository.UpdateEventAsync(id, input);
+                    var current = await repository.GetEventByIdAsync(id);
+                    var saved = current is not null && current.Phase != EventPhase.Upcoming ? new EventSaveResult { Result = (int)EventSaveStatus.NotUpcoming } : await repository.UpdateEventAsync(id, input);
                     (result.StatusCode, result.StatusMessage) = (EventSaveStatus)saved.Result switch
                     {
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
@@ -270,6 +272,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.CoordinatorInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventCoordinatorInvalid),
                         EventSaveStatus.DateInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventDateInvalid),
                         EventSaveStatus.NotStarted => (ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted),
+                        EventSaveStatus.NotUpcoming => (ErrorCodes.Conflict, EventMessages.EventNotUpcoming),
                         EventSaveStatus.InUse or EventSaveStatus.ImageLimit => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
@@ -319,7 +322,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.EventLookupInvalid),
                         EventSaveStatus.NotStarted => (ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted),
-                        EventSaveStatus.NameExists or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.Completed or EventSaveStatus.ImageLimit => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        EventSaveStatus.NameExists or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.Completed or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -367,7 +370,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
-                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.InUse or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit or EventSaveStatus.NotUpcoming => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -393,8 +396,9 @@ namespace CatholicConnect.Event.Application.Services.Event
         /// Purpose: The delete action of the grid.
         /// Request Flow: EventController.DeleteEvent() -> EventService.DeleteEventAsync() -> IEventRepository.DeleteEventAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for a Completed event and for an event in use.
-        /// Repository Interaction: Calls IEventRepository.DeleteEventAsync().
+        /// Business Logic: Only an upcoming event can be deleted (the legacy rule): the event is read first and one that has started answers Conflict without calling the procedure.
+        /// Maps the procedure outcome: Success with "Deleted Successfully.", NotFound, Conflict for a Completed event and for an event in use.
+        /// Repository Interaction: Calls IEventRepository.GetEventByIdAsync() and IEventRepository.DeleteEventAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The event identifier.</param>
@@ -411,13 +415,15 @@ namespace CatholicConnect.Event.Application.Services.Event
                 }
                 else
                 {
-                    var deleted = await repository.DeleteEventAsync(id);
+                    var current = await repository.GetEventByIdAsync(id);
+                    var deleted = current is not null && current.Phase != EventPhase.Upcoming ? new EventSaveResult { Result = (int)EventSaveStatus.NotUpcoming } : await repository.DeleteEventAsync(id);
                     (result.StatusCode, result.StatusMessage) = (EventSaveStatus)deleted.Result switch
                     {
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         EventSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         EventSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         EventSaveStatus.InUse => (ErrorCodes.Conflict, EventMessages.EventInUse),
+                        EventSaveStatus.NotUpcoming => (ErrorCodes.Conflict, EventMessages.EventNotUpcoming),
                         EventSaveStatus.NameExists or EventSaveStatus.LookupInvalid or EventSaveStatus.CoordinatorInvalid or EventSaveStatus.DateInvalid or EventSaveStatus.NotStarted or EventSaveStatus.ImageLimit => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };

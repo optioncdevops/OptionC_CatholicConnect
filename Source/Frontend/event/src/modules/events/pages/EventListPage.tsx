@@ -11,7 +11,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteEvent, useEventList } from '../hooks/useEvents'
 import type { EventListSummaryRow, EventTabKey } from '../types/Event.types'
-import { EVENT_TABS, checklistText, eventTabFromQuery, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
+import { EVENT_TABS, canEditEvent, checklistText, eventTabFromQuery, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
 import { EventCoverThumb } from './partials/EventCoverThumb'
 
 const PAGE_TITLE = 'Events'
@@ -19,7 +19,7 @@ const PAGE_TITLE = 'Events'
 /**
  * Events: the events of the signed-in user's parish in four tabs (All, Ongoing, Upcoming, Past; the API derives them from the dates on its own
  * clock), paged, searched (prefix of the name) and sorted on the server (the column ids are the sort keys the API whitelists: `name`, `startsAt`,
- * `endsAt`, `location`, `status`). Every role with Read can open an event; Edit and Delete show only with Write and never for a Completed event.
+ * `endsAt`, `location`, `status`). Every role with Read can open an event; Edit and Delete show only with Write and only for an Upcoming event (the legacy rule).
  */
 export default function EventListPage() {
   //#region Hooks
@@ -68,7 +68,7 @@ export default function EventListPage() {
     { id: 'checklist', header: 'Checklist', accessorFn: (row) => checklistText(row), enableSorting: false, meta: { align: 'right' } },
     { id: 'status', header: 'Status', accessorKey: 'statusName', cell: ({ row }) => <Badge tone={row.original.isCompleted ? 'success' : 'primary'}>{row.original.statusName}</Badge> },
     actionsColumn<EventListSummaryRow>((row) => {
-      const canChange = access.canWrite && !row.isCompleted
+      const canChange = access.canWrite && canEditEvent(row)
       return [
         { key: 'view', id: 'menuItemViewEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(`/events/${String(row.id)}`) } },
         ...(canChange

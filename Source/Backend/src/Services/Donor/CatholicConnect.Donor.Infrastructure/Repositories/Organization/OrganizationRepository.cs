@@ -190,7 +190,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Organization
         /// Purpose: The Save button of the organisation access rights.
         /// Request Flow: OrganizationService.SaveAccessRightsAsync() -> OrganizationRepository.SaveAccessRightsAsync() -> Donor.usp_Organization_Manage.
         /// Validation Details: None; OrganizationAccessDTOValidator ran before the action (1 to 100 distinct rows).
-        /// Business Logic: The rows travel as the table type StoredProcedure.OrganizationAccessListType.
+        /// Business Logic: The rows (organisation, Donor switch, Event switch) travel as the table type StoredProcedure.OrganizationAccessListType.
         /// Repository Interaction: Donor.usp_Organization_Manage ActionId 7 (DefaultNumber.Seven) with @AccessList.
         /// Response Details: The outcome row (Outcome, RowsAffected).
         /// </remarks>
@@ -202,9 +202,10 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Organization
             using var rows = new DataTable();
             rows.Columns.Add(nameof(OrganizationAccessItemDTO.OrganizationId), typeof(int));
             rows.Columns.Add(nameof(OrganizationAccessItemDTO.IsDmsAccess), typeof(bool));
+            rows.Columns.Add(nameof(OrganizationAccessItemDTO.IsEventAccess), typeof(bool));
             foreach (var item in input.Items)
             {
-                rows.Rows.Add(item.OrganizationId, item.IsDmsAccess);
+                rows.Rows.Add(item.OrganizationId, item.IsDmsAccess, item.IsEventAccess);
             }
 
             var parameters = new DynamicParameters();
@@ -253,6 +254,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Organization
             parameters.Add(Params.Common.PhoneNumber, input.PhoneNumber, DbType.AnsiString, size: OrganizationLimits.PhoneColumnLength);
             parameters.Add(Params.Organization.Fax, input.Fax, DbType.AnsiString, size: OrganizationLimits.PhoneColumnLength);
             parameters.Add(Params.Organization.IsDMSAccess, input.IsDmsAccess, DbType.Boolean);
+            parameters.Add(Params.Organization.IsEMSAccess, input.IsEventAccess, DbType.Boolean);
             parameters.Add(Params.Organization.DMSStartDate, input.DmsStartDate, DbType.Date);
             parameters.Add(Params.Organization.DMSEndDate, input.DmsEndDate, DbType.Date);
         }

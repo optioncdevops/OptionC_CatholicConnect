@@ -322,7 +322,7 @@ namespace CatholicConnect.Donor.Application.Services.Organization
         /// Purpose: Edit Organization (legacy save-organization, IsUpdate 1).
         /// Request Flow: OrganizationController.Update() -> OrganizationService.UpdateAsync() -> IOrganizationRepository.UpdateAsync().
         /// Validation Details: OrganizationUpdateDTOValidator ran before the action.
-        /// Business Logic: One transaction in the procedure; with DMS on, the account with the organisation e-mail holds role Admin there.
+        /// Business Logic: One transaction in the procedure; with DMS on, the account with the organisation e-mail holds role Admin there; switching Event Access ON also makes the Admin accounts of the organisation Event Managers (switching it off clears only the organisation flag).
         /// Outcomes: Done Success; NotFound NotFound; LookupInvalid UnprocessableEntity; any other code InternalServerError.
         /// Repository Interaction: Calls IOrganizationRepository.UpdateAsync() (Donor.usp_Organization_Manage ActionId 2).
         /// Response Details: Success "Updated Successfully."; NotFound "No Record Found."; UnprocessableEntity; InternalServerError (logged).

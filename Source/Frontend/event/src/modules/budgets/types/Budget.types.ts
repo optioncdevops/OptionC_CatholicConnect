@@ -39,6 +39,8 @@ export interface BudgetHeader {
 export interface BudgetPage extends PagedResult<Budget>, BudgetHeader {
   totalEstimated: number
   totalAllotted: number
+  /** The money the event has raised: its donations plus the amounts of its sponsors (the legacy Fund Raised tile). */
+  fundRaised: number
   totalExpenses: number
   totalPaid: number
   totalPages: number

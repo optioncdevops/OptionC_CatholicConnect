@@ -41,13 +41,13 @@ Donor is a system of its own, with no connection to the other Catholic Connect p
 ## Where work stands (2026-11-16) and how to resume
 
 - **Phases 0 and 1 are Closed (2026-11-16)** with the owner's waivers (`phase-1-directory/SUMMARY.md`). Development sign-in accounts: `dev-accounts.ps1` (prints a new password once; `-Remove` deletes them).
-- **Phase 2 is Closed (2026-11-16)** (`phase-2-donations-core/SUMMARY.md`). Phase 3 also takes the Subscription "Paid" amount and the money-pledge edit. Scripts continue at `023` (`018` is the password-key conversion from master).
+- **Phase 2 is Closed (2026-11-16)** (`phase-2-donations-core/SUMMARY.md`). Phase 3 also takes the Subscription "Paid" amount and the money-pledge edit. Scripts continue at `024` (`018` is the password-key conversion from master, `023` Event Access).
 - **Branch:** `dev_donor`, created from `master` on 2026-11-14.
 - **Running locally:** the gateway must run on its **http** profile (the app calls `http://localhost:5080`); run frontend tests from PowerShell (vitest fails under Git Bash on this machine).
 
 ### Next steps, in order
 
-1. Phase 3 (Online Giving and Payments) is In Progress: slice A (payment model, stub gateway, Make Donation for new donations, signed callback) is built and tested (`phase-3-online-giving-and-payments/LOG.md`). Next: slice B (020 ActionIds 2, 3, 5 to 8 in a new script with `CREATE OR ALTER`, script 022, schedule edit and stop, My Giving, Failed Donations, money-pledge edit, Subscription Paid + Donate), then slice C (023, Wishlist). Scripts continue at `023`. The callback secret is in the Donor API user-secrets (`PaymentGateway:CallbackSecret`).
+1. Phase 3 (Online Giving and Payments) is In Progress: slice A (payment model, stub gateway, Make Donation for new donations, signed callback) is built and tested (`phase-3-online-giving-and-payments/LOG.md`). Next: slice B (020 ActionIds 2, 3, 5 to 8 in a new script with `CREATE OR ALTER`, script 022, schedule edit and stop, My Giving, Failed Donations, money-pledge edit, Subscription Paid + Donate), then slice C (023, Wishlist). Scripts continue at `024`. The callback secret is in the Donor API user-secrets (`PaymentGateway:CallbackSecret`).
 
 ## Plan changes
 

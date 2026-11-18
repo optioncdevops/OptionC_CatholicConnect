@@ -214,7 +214,7 @@ namespace CatholicConnect.Event.API.Constants
             public const string UpdateEventSettingSummary = "Update the event settings";
 
             /// <summary>Description of UpdateEventSetting.</summary>
-            public const string UpdateEventSettingDescription = "Updates the nine module switches of an event; the Discounts switch cannot change while the event is Completed.";
+            public const string UpdateEventSettingDescription = "Updates the nine module switches of an event; none of them can change while the event is Completed.";
         }
 
         /// <summary>

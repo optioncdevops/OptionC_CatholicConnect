@@ -14,6 +14,7 @@ import type {
   EventGreetingsFormValues,
   EventGreetingsInput,
   EventInput,
+  EventListRow,
   EventListSummaryRow,
   EventLookup,
   EventQuery,
@@ -248,3 +249,9 @@ export const toEventOrigin = (state: unknown): EventOrigin => {
   const from = (state as { from?: unknown } | null | undefined)?.from
   return EVENT_ORIGINS.find((origin) => origin.path === from) ?? { path: '/events', label: 'Back To Events' }
 }
+
+/** The phases the API computes from the dates (`EventListRow.phase`); only an Upcoming event can be edited or deleted (the legacy rule, enforced by the API too). */
+export const EVENT_PHASE = Object.freeze({ upcoming: 'Upcoming' } as const)
+
+/** True when the event can still be edited or deleted: it is not Completed and it has not started. */
+export const canEditEvent = (event: Pick<EventListRow, 'isCompleted' | 'phase'>): boolean => !event.isCompleted && event.phase === EVENT_PHASE.upcoming
