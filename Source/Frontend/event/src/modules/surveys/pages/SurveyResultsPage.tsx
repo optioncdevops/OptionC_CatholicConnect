@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
 import { FilterBar, Heading, PageHeader, Show, Stack, Text } from '@app/components/layout'
@@ -11,6 +11,7 @@ import { toResultEventOptions, toResultsState } from '../utils/surveyUtils'
 import { SURVEY_CODES } from '../validators/Survey.validator'
 import { QuestionResultCard } from './partials/QuestionResultCard'
 import { RespondentsTable } from './partials/RespondentsTable'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Survey Results'
 
@@ -22,8 +23,7 @@ const PAGE_TITLE = 'Survey Results'
 export default function SurveyResultsPage() {
   //#region Hooks
   const navigate = useNavigate()
-  const location = useLocation()
-  const resultsState = toResultsState(location.state)
+  const resultsState = toResultsState(useRouteIdentity())
   const id = resultsState?.id ?? 0
   const survey = useSurveyEdit(id)
   //#endregion

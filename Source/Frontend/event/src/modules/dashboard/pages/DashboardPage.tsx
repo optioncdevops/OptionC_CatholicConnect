@@ -1,11 +1,14 @@
-import { CalendarCheck, CalendarClock, CalendarDays, CalendarX, CircleAlert, ClipboardList, Ticket, Users, Wallet } from 'lucide-react'
+import { CalendarCheck, CalendarClock, CalendarDays, CalendarX, CircleAlert, ClipboardCheck, ClipboardList, Mic, Ticket, Users, Wallet, Handshake } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import { notify } from '@app/components/feedback'
 import { Grid, PageHeader, Row, Stack, StatCard, Text, WelcomeBanner } from '@app/components/layout'
-import { Alert, EmptyState, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { Alert, Badge, Button, EmptyState, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
+import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { formatAmount } from '@app/utilities/format'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
-import { useDashboard } from '../hooks/useDashboard'
+import { useCompleteDashboardTask, useDashboard } from '../hooks/useDashboard'
+import type { DashboardTask } from '../types/Dashboard.types'
+import { DashboardLink } from './partials/DashboardLink'
 
 const PAGE_TITLE = 'Dashboard'
 
@@ -16,6 +19,16 @@ const PAGE_TITLE = 'Dashboard'
 export default function DashboardPage() {
   //#region Hooks
   const dashboard = useDashboard()
+  const completeTask = useCompleteDashboardTask()
+  //#endregion
+
+  //#region Handlers
+  const complete = (task: DashboardTask) => {
+    completeTask.mutate({ eventId: task.eventId, id: task.id }, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e) },
+    })
+  }
   //#endregion
 
   //#region Render
@@ -29,19 +42,21 @@ export default function DashboardPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <WelcomeBanner description="Here's what's happening with your events." />
       <Grid cols={4}>
-        <StatCard label="Total Events" value={intToText(data.totalEvents)} icon={<Icon as={CalendarDays} />} />
-        <StatCard label="Ongoing Events" value={intToText(data.ongoingEvents)} icon={<Icon as={CalendarCheck} />} tone="info" />
-        <StatCard label="Upcoming Events" value={intToText(data.upcomingEvents)} icon={<Icon as={CalendarClock} />} tone="warning" />
-        <StatCard label="Past Events" value={intToText(data.pastEvents)} icon={<Icon as={CalendarX} />} />
+        <DashboardLink id="lnkDashboardTotalEvents" feature="/events" to="/events?tab=all"><StatCard label="Total Events" value={intToText(data.totalEvents)} icon={<Icon as={CalendarDays} />} /></DashboardLink>
+        <DashboardLink id="lnkDashboardOngoingEvents" feature="/events" to="/events?tab=ongoing"><StatCard label="Ongoing Events" value={intToText(data.ongoingEvents)} icon={<Icon as={CalendarCheck} />} tone="info" /></DashboardLink>
+        <DashboardLink id="lnkDashboardUpcomingEvents" feature="/events" to="/events?tab=upcoming"><StatCard label="Upcoming Events" value={intToText(data.upcomingEvents)} icon={<Icon as={CalendarClock} />} tone="warning" /></DashboardLink>
+        <DashboardLink id="lnkDashboardPastEvents" feature="/events" to="/events?tab=past"><StatCard label="Past Events" value={intToText(data.pastEvents)} icon={<Icon as={CalendarX} />} /></DashboardLink>
       </Grid>
       <Grid cols={3}>
-        <StatCard label="Attendees" value={intToText(data.totalAttendees)} icon={<Icon as={Users} />} />
-        <StatCard label="Confirmed Bookings" value={intToText(data.confirmedBookings)} icon={<Icon as={Ticket} />} tone="info" />
-        <StatCard label="Bookings Awaiting Payment" value={intToText(data.pendingBookings)} icon={<Icon as={Wallet} />} tone="warning" />
+        <DashboardLink id="lnkDashboardAttendees" feature="/attendees" to="/attendees"><StatCard label="Attendees" value={intToText(data.totalAttendees)} icon={<Icon as={Users} />} /></DashboardLink>
+        <DashboardLink id="lnkDashboardConfirmedBookings" feature="/orders" to="/orders"><StatCard label="Confirmed Bookings" value={intToText(data.confirmedBookings)} icon={<Icon as={Ticket} />} tone="info" /></DashboardLink>
+        <DashboardLink id="lnkDashboardPendingBookings" feature="/orders" to="/orders"><StatCard label="Bookings Awaiting Payment" value={intToText(data.pendingBookings)} icon={<Icon as={Wallet} />} tone="warning" /></DashboardLink>
       </Grid>
-      <Grid cols={2}>
-        <StatCard label="Pending Checklist Tasks" value={intToText(data.pendingTasks)} icon={<Icon as={ClipboardList} />} />
-        <StatCard label="Overdue Checklist Tasks" value={intToText(data.overdueTasks)} icon={<Icon as={CircleAlert} />} tone="danger" />
+      <Grid cols={4}>
+        <DashboardLink id="lnkDashboardPendingTasks" feature="/checklist" to="/checklist"><StatCard label="Pending Checklist Tasks" value={intToText(data.pendingTasks)} icon={<Icon as={ClipboardList} />} /></DashboardLink>
+        <DashboardLink id="lnkDashboardOverdueTasks" feature="/checklist" to="/checklist"><StatCard label="Overdue Checklist Tasks" value={intToText(data.overdueTasks)} icon={<Icon as={CircleAlert} />} tone="danger" /></DashboardLink>
+        <DashboardLink id="lnkDashboardSpeakers" feature="/speakers" to="/speakers"><StatCard label="Speakers" value={intToText(data.totalSpeakers)} icon={<Icon as={Mic} />} /></DashboardLink>
+        <DashboardLink id="lnkDashboardSponsors" feature="/sponsors" to="/sponsors"><StatCard label="Sponsors" value={intToText(data.totalSponsors)} icon={<Icon as={Handshake} />} /></DashboardLink>
       </Grid>
       <Grid cols={2}>
         <PrimaryCard id="sectionRevenue" title="Revenue">
@@ -66,12 +81,56 @@ export default function DashboardPage() {
             : (
                 <Stack gap={3}>
                   {data.nextEvents.map((event) => (
-                    <SecondaryCard key={event.id}>
+                    <DashboardLink key={event.id} id={`lnkDashboardEvent${String(event.id)}`} feature="/events" to={`/events/${String(event.id)}`} state={{ from: '/' }}>
+                      <SecondaryCard>
                       <Stack gap={1}>
                         <Text weight="semibold">{event.name}</Text>
                         <Text tone="muted">{joinFilled([formatDateTime(event.startsAt), event.locationName], ' - ')}</Text>
                         <Text tone="muted">{joinFilled([intToText(event.attendeeCount), 'Attendees'], ' ')}</Text>
                       </Stack>
+                      </SecondaryCard>
+                    </DashboardLink>
+                  ))}
+                </Stack>
+              )}
+        </PrimaryCard>
+      </Grid>
+      <Grid cols={2}>
+        <PrimaryCard id="sectionIncome" title="Donations And Sponsorships">
+          {data.income.length === 0
+            ? <EmptyState icon={<Icon as={Handshake} size="lg" />} title="No Income Yet" description="Donations and cash sponsorships appear here by currency." />
+            : (
+                <Stack gap={3}>
+                  {data.income.map((row) => (
+                    <SecondaryCard key={row.currencyCode}>
+                      <Stack gap={1}>
+                        <Text weight="semibold">{row.currencyCode}</Text>
+                        <Row justify="between"><Text tone="muted">Donations</Text><Text>{formatAmount(row.donationAmount)}</Text></Row>
+                        <Row justify="between"><Text tone="muted">Cash Sponsorships</Text><Text>{formatAmount(row.sponsorAmount)}</Text></Row>
+                      </Stack>
+                    </SecondaryCard>
+                  ))}
+                </Stack>
+              )}
+        </PrimaryCard>
+        <PrimaryCard id="sectionTasks" title="Tasks To Do">
+          {data.tasks.length === 0
+            ? <EmptyState icon={<Icon as={ClipboardCheck} size="lg" />} title="No Pending Tasks" description="The most urgent checklist tasks appear here, overdue first." />
+            : (
+                <Stack gap={3}>
+                  {data.tasks.map((task) => (
+                    <SecondaryCard key={task.id}>
+                      <Row justify="between">
+                        <Stack gap={1}>
+                          <Text weight="semibold">{task.title}</Text>
+                          <Text tone="muted">{joinFilled([task.eventName, task.dueDate === null ? '' : formatDate(task.dueDate)], ' - ')}</Text>
+                          <Row gap={2}>
+                            {task.isOverdue ? <Badge tone="danger">Overdue</Badge> : null}
+                            {task.isImportant ? <Badge tone="warning">Important</Badge> : null}
+                          </Row>
+                        </Stack>
+                        <Button id={`btnCompleteTask${String(task.id)}`} size="sm" variant="outline" loading={completeTask.isPending} onClick={() => { complete(task) }}>Complete</Button>
+                      </Row>
                     </SecondaryCard>
                   ))}
                 </Stack>

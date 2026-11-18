@@ -9,6 +9,9 @@ import { calendarEventId, calendarRange, toCalendarEvents } from '../utils/event
 
 const PAGE_TITLE = 'Events Calendar'
 
+/** The route of this page: the view page of an event returns here (router state `from`). */
+const CALENDAR_PATH = '/events-calendar'
+
 /** Events Calendar (legacy `calendar-events`): the events of the parish one month at a time, read only; an event opens its view page. */
 export default function EventsCalendarPage() {
   //#region Hooks
@@ -23,7 +26,7 @@ export default function EventsCalendarPage() {
   //#endregion
 
   //#region Handlers
-  const openEvent = (event: CalendarEvent) => { void navigate(`/events/${calendarEventId(event)}`) }
+  const openEvent = (event: CalendarEvent) => { void navigate(`/events/${calendarEventId(event)}`, { state: { from: CALENDAR_PATH } }) }
   //#endregion
 
   //#region Render

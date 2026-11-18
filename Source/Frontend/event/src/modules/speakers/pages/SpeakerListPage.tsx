@@ -69,7 +69,7 @@ export default function SpeakerListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<Speaker>[]>(() => [
-    { id: 'logo', header: 'Logo', enableSorting: false, cell: ({ row }) => <SpeakerAvatar eventId={eventId ?? 0} speaker={row.original} /> },
+    { id: 'logo', header: 'Photo', enableSorting: false, cell: ({ row }) => <SpeakerAvatar eventId={eventId ?? 0} speaker={row.original} /> },
     { id: 'name', header: 'Name', accessorFn: (row) => speakerName(row) },
     { id: 'email', header: 'Email', accessorKey: 'email' },
     { id: 'jobTitle', header: 'Job Title', accessorKey: 'jobTitle', enableSorting: false },

@@ -164,7 +164,7 @@ Route: `BaseController` has `[Route("api/v1/[controller]/[action]")]`, `[ApiCont
 
 ### 2.6 CORS
 
-`AddCorsSetup` (gateway and every service) registers the policy `AllowSpecificOrigins`. With no `Cors:AllowOrigin` setting (the committed state) **any origin is allowed, without credentials**; a comma-separated `Cors:AllowOrigin` restricts to those origins and then allows credentials. Any method, any header.
+`AddCorsSetup(configuration, environment)` (gateway and every service) registers the policy `AllowSpecificOrigins`. A comma-separated `Cors:AllowOrigin` allows only those origins and then allows credentials; `*` allows any origin without credentials. With **no** `Cors:AllowOrigin` setting any origin is allowed **only in Development**; in Pilot, Staging and Live no cross-origin call is allowed until the setting is deployed (security review L4, 2026-11-17: the browsers call the gateway, so Live and Pilot must set `Cors:AllowOrigin` on the gateway to the frontend origins; the services behind it need none). Any method, any header. `SwaggerExposure.IsEnabled` (Unified) decides where the documentation is served: **Swagger UI, the Swagger JSON, the document list, the Scalar page and the start page of every service and of the gateway exist only in Development and Staging**; in Pilot and Live they answer 404, and the gateway start page then shows no documentation links. Tests: `Unified.Tests/CorsAndSwaggerExposureTests.cs`, `Core.Tests/CommonAppExtensionTests.cs`, `Gateway.Tests/GatewayStartPageTests.cs`.
 
 ### 2.7 Logging (Serilog)
 
@@ -238,3 +238,7 @@ Not decided yet, because there is no schema (database note, section 5): decide t
 9. **Mail is off by default** (`SendMailFlag` `"0"`) in every environment.
 10. The `.csproj.user` files and `.vs` are git-ignored.
 11. **SQL schema of the group libraries: settled 2026-11-12.** The owner chose `dbo` for the objects of `DPCommon` (scripts 071 and 072: `dbo.Designation`, `dbo.FormationStage`, `dbo.EducationLevel`, `dbo.EducationProgram`, `dbo.ReligiousPerson*`, `dbo.usp_ReligiousPerson_Manage`), a recorded reading of rule 0.25 for a group library (database note, section 5); `EDCommon` will follow the same choice unless the owner says otherwise.
+
+Event service security review (2026-11-17): anonymous and credential endpoints of Event now have a rate limit (own copy of the Parish class, settings `RateLimit:CredentialPermitLimit` / `RateLimit:PublicPermitLimit`); the other services still have none on sign-in (open item).
+
+Event service: `JWTSetting:AccessTokenMinutes` is 480 in its environment files (the shared `JWTSetting` default stays 1440 for the other services); the Event Development SQL login is in user-secrets, not in the repository (see Event/backend.md, security review L1).

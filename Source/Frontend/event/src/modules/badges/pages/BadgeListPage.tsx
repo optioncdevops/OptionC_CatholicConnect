@@ -138,7 +138,7 @@ export default function BadgeListPage() {
               onChange={(e) => { setTemplateText(e.target.value) }}
             />
             <Row gap={3} wrap>
-              <Button id="btnPreviewBadge" variant="outline" startIcon={<Icon as={Eye} />} loading={preview.isPending} onClick={previewBadge}>Preview Badge</Button>
+              <Button id="btnPreviewBadge" variant="outline" startIcon={<Icon as={Eye} />} loading={preview.isPending} onClick={previewBadge}>Preview Badge In New Tab</Button>
               <Show when={access.canWrite}>
                 <Button id="btnPrintBadges" startIcon={<Icon as={Printer} />} loading={print.isPending} onClick={printBadges}>Print Badges</Button>
               </Show>

@@ -54,3 +54,5 @@ npm run check    # tsc -b + eslint + vite build, zero warnings (the frontend has
 ## 6. Keep this note current
 
 Update it in the same change as the frontend code of this app: a new module, route, service, hook, type or a settled or new open item. **Also update the Platform note**: `../Platform/frontend.md` section "API usage per service" (the row of this app) and, for a change to the shared code, the same change in every other app and its note.
+
+- **Shared fixes of 2026-11-18 (Event review, rule F-15, details in `../Platform/frontend.md`):** profile menu stacking and width, client-side validation shown inline only (a refused submit scrolls to and focuses the first invalid field, no toast), one reserved message line under every field, wider table search box, `TextField` `startSymbol` / `endSymbol`, dark-mode logo chip, one highlighted menu entry with `NAV_ACTIVE_FOR` in `nav.ts`, Title Case 404 and empty title, `useUnsavedChangesGuard` / `UnsavedChangesDialog`.

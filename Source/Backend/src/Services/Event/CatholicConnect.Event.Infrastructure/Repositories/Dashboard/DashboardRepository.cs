@@ -16,7 +16,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Dashboard
         /// Purpose: The Dashboard page.
         /// Request Flow: IDashboardService.GetDashboardAsync() -> DashboardRepository.GetDashboardAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Reads the summary row, the revenue rows and the next events from the three result sets of one procedure call; a missing summary row gives an empty result.
+        /// Business Logic: Reads the summary row, the revenue rows, the next events, the income rows and the urgent tasks from the five result sets of one procedure call; a missing summary row gives an empty result.
         /// Repository Interaction: Runs StoredProcedure.DashboardGet (one action, no ActionId) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A DashboardResult.
         /// </remarks>
@@ -30,6 +30,8 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Dashboard
                 var summary = await grid.ReadFirstOrDefaultAsync<DashboardResult>() ?? new DashboardResult();
                 summary.Revenue = [.. await grid.ReadAsync<DashboardRevenueResult>()];
                 summary.NextEvents = [.. await grid.ReadAsync<DashboardEventResult>()];
+                summary.Income = [.. await grid.ReadAsync<DashboardIncomeResult>()];
+                summary.Tasks = [.. await grid.ReadAsync<DashboardTaskResult>()];
                 return summary;
             }, CommandType.StoredProcedure);
             return dashboard;

@@ -16,6 +16,10 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   /** Icon at the start of the field. Left out, the input type picks one (email, password, tel, url, search, number, date, time); `null` shows none. */
   startIcon?: ReactNode
   endAdornment?: ReactNode
+  /** A short text at the start of the field instead of the icon: a currency symbol (`$`). A `type="number"` price or amount field passes it so the default `#` icon gives way. */
+  startSymbol?: string
+  /** A short text at the end of the field: a unit or a percent sign (`%`, `USD`, `km`). */
+  endSymbol?: string
   /** Restricts and shapes what is typed or pasted: `phone` is `(999) 999-9999`, `zip` is `12345` or `12345-6789`, `digits` keeps digits only. The field gets a numeric keypad; `phone` and `zip` set no `maxLength` (the format cuts the text, so a long pasted number is not clipped before it is shaped), `digits` keeps the `maxLength` given. */
   inputFormat?: InputFormat
   ref?: Ref<HTMLInputElement>
@@ -37,7 +41,7 @@ const TYPE_ICON: Partial<Record<string, ReactNode>> = {
  * Single-line input: text, email, tel, url, search, number, date, time, datetime-local and password (with a show / hide toggle).
  * It forwards `register()` props, so it works with react-hook-form directly; `FormTextField` in `bound.tsx` is the Controller version.
  */
-export function TextField({ label, hint, error, hideLabel, startIcon: startIconProp, endAdornment, inputFormat, type = 'text', id, required, ref, size = 'md', action, onChange, onKeyDown, onKeyUp, onBlur, maxLength, inputMode, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, hideLabel, startIcon: startIconProp, endAdornment, startSymbol, endSymbol, inputFormat, type = 'text', id, required, ref, size = 'md', action, onChange, onKeyDown, onKeyUp, onBlur, maxLength, inputMode, ...rest }: TextFieldProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
   const [shown, setShown] = useState(false)
@@ -45,7 +49,7 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
   const [capsLock, setCapsLock] = useState(false)
   const trackCaps = (e: KeyboardEvent<HTMLInputElement>) => { if (isPassword) setCapsLock(e.getModifierState('CapsLock')) }
   const shownHint = capsLock ? 'Caps Lock is on' : hint
-  const startIcon = startIconProp === undefined ? TYPE_ICON[type] : startIconProp
+  const startIcon = startSymbol ? <span className="text-[15px] font-semibold">{startSymbol}</span> : startIconProp === undefined ? TYPE_ICON[type] : startIconProp
 
   return (
     <FieldShell id={fieldId} label={label} required={required} hint={shownHint} error={error} hideLabel={hideLabel} large={size === 'lg'} action={action}>
@@ -58,7 +62,7 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(fieldId, error, shownHint)}
-          className={cn(fieldBase, fieldHeight(size), fieldBorder(error), startIcon && 'pl-10', (isPassword || endAdornment) && 'pr-10')}
+          className={cn(fieldBase, fieldHeight(size), fieldBorder(error), startIcon && 'pl-10', (isPassword || endAdornment) && 'pr-10', endSymbol && !isPassword && !endAdornment && 'pr-12')}
           maxLength={inputFormat === 'phone' || inputFormat === 'zip' ? undefined : maxLength}
           inputMode={inputFormat ? 'numeric' : inputMode}
           onChange={(e) => { if (inputFormat) e.target.value = applyInputFormat(inputFormat, e.target.value); onChange?.(e) }}
@@ -72,7 +76,7 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
             {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         ) : (
-          endAdornment && <span className="absolute inset-y-0 right-3 flex items-center text-fg-subtle">{endAdornment}</span>
+          (endAdornment ?? endSymbol) && <span className="absolute inset-y-0 right-3 flex items-center text-sm font-semibold text-fg-subtle">{endAdornment ?? endSymbol}</span>
         )}
       </div>
     </FieldShell>

@@ -72,14 +72,14 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: the identifier of a support data row is missing.</summary>
         public const string SupportDataIdRequired = "Id Is Required.";
 
-        /// <summary>Validation: the name of a support data row is missing.</summary>
-        public const string SupportDataNameRequired = "Name Is Required.";
+        /// <summary>Validation: the name of a support data row is missing; {0} is the node name from SupportDataNodeName ("Location Is Required.").</summary>
+        public static readonly System.Text.CompositeFormat SupportDataNameRequired = System.Text.CompositeFormat.Parse("{0} Is Required.");
 
-        /// <summary>Validation: the name of a support data row is too long.</summary>
-        public const string SupportDataNameTooLong = "Name Must Be At Most 50 Characters.";
+        /// <summary>Validation: the name of a support data row is too long; {0} is the node name from SupportDataNodeName.</summary>
+        public static readonly System.Text.CompositeFormat SupportDataNameTooLong = System.Text.CompositeFormat.Parse("{0} Must Be At Most 50 Characters.");
 
-        /// <summary>Validation: the name of a support data row holds a character that is not allowed.</summary>
-        public const string SupportDataNameInvalid = "Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands And Periods.";
+        /// <summary>Validation: the name of a support data row holds a character that is not allowed; {0} is the node name from SupportDataNodeName.</summary>
+        public static readonly System.Text.CompositeFormat SupportDataNameInvalid = System.Text.CompositeFormat.Parse("{0} Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands And Periods.");
 
         /// <summary>Validation: the country filter of the state list is not a positive identifier.</summary>
         public const string CountryIdInvalid = "Country Is Invalid.";
@@ -232,7 +232,10 @@ namespace CatholicConnect.Event.Application.Constants
         public const string OrganizationPhoneRequired = "Phone Is Required.";
 
         /// <summary>Validation: the phone is not valid.</summary>
-        public const string OrganizationPhoneInvalid = "Phone Must Hold Digits And The Characters + - ( ) Only, At Most 15.";
+        public const string OrganizationPhoneInvalid = "Phone Number Must Have 10 To 15 Digits.";
+
+        /// <summary>Validation: the web address is not an http or https address.</summary>
+        public const string OrganizationWebAddressInvalid = "Web Address Must Be A Valid Http Or Https Address.";
 
         /// <summary>Validation: a link is too long.</summary>
         public const string OrganizationLinkTooLong = "Web Address, Twitter And Facebook Must Be At Most 255 Characters.";
@@ -507,6 +510,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: the input values are not 2 to 20 values of at most 50 characters.</summary>
         public const string QuestionOptionsInvalid = "Input Values Must Be 2 To 20 Comma Separated Values Of At Most 50 Characters Each.";
 
+        /// <summary>Validation: a radio button or dropdown lists the same input value more than once (any letter case).</summary>
+        public const string QuestionOptionsDuplicate = "Each Input Value Can Be Used Only Once In A Question.";
+
         /// <summary>Validation: a question identifier is negative.</summary>
         public const string QuestionIdInvalid = "Question Id Cannot Be Negative.";
 
@@ -549,11 +555,8 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Start-up fault: JWTSetting:Audience is empty, so participant tokens could not be told apart from staff tokens (decision P5-1).</summary>
         public const string JwtAudienceMissing = "The JWTSetting:Audience Setting Is Required By The Event API.";
 
-        /// <summary>A participant signed up.</summary>
-        public const string ParticipantSignedUp = "Registered Successfully.";
-
-        /// <summary>Sign-up refused: an account with the e-mail address exists.</summary>
-        public const string ParticipantEmailExists = "An Account With This Email Address Already Exists.";
+        /// <summary>A sign-up was received: the same answer for a new e-mail address and for one that already has an account (security review M3), so the form cannot be used to find out who has an account; the participant signs in next.</summary>
+        public const string ParticipantSignUpReceived = "Registration Received. Please Sign In To Continue.";
 
         /// <summary>The participant account is disabled.</summary>
         public const string ParticipantDisabled = "Your Account Is Disabled.";
@@ -577,7 +580,7 @@ namespace CatholicConnect.Event.Application.Constants
         public const string VerificationCodeWrong = "The Verification Code Is Not Correct.";
 
         /// <summary>Too many wrong verification codes.</summary>
-        public const string VerificationTooManyTries = "Too Many Wrong Codes. Please Request A New One.";
+        public const string VerificationTooManyTries = "Too Many Wrong Codes. Please Try Again Later.";
 
         /// <summary>A free booking was saved: it is confirmed.</summary>
         public const string BookingConfirmed = "Your Booking Is Confirmed.";
@@ -605,6 +608,9 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The setting EventPortal:RequireVerifiedEmail is on and the e-mail address is not verified.</summary>
         public const string EmailNotVerified = "Please Verify Your Email Address Before Booking.";
+
+        /// <summary>A client address made too many calls to an anonymous or credential endpoint in one minute (security review M2).</summary>
+        public const string TooManyRequests = "Too Many Requests. Try Again In A Minute.";
 
         /// <summary>No payment provider is set up (decision EV6).</summary>
         public const string PaymentNotAvailable = "Online Payment Is Not Available Yet. The Booking Stays Pending Payment.";
@@ -728,6 +734,9 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The attendee was checked in.</summary>
         public const string AttendeeCheckedIn = "Checked In Successfully.";
+
+        /// <summary>The check-in code typed or scanned is not the code of an attendee of the event.</summary>
+        public const string AttendeeCodeNotFound = "No Attendee Found For This Code.";
 
         /// <summary>The check-in was undone.</summary>
         public const string AttendeeCheckInUndone = "Check-In Undone Successfully.";
@@ -1066,7 +1075,7 @@ namespace CatholicConnect.Event.Application.Constants
         public const string SurveyAnswerNotAllowed = "An Answer Is Not One Of The Allowed Options.";
 
         /// <summary>No Published staff survey exists for the event or the parish (decision P9-10).</summary>
-        public const string SurveyNoEvaluationForm = "No Evaluation Form Is Published For This Parish.";
+        public const string SurveyNoEvaluationForm = "No Evaluation Form Is Published For This Organization.";
 
         /// <summary>The donor name of a donation is empty or longer than 100 (decision P8-4).</summary>
         public const string DonationNameRequired = "Donor Name Is Required And Must Be At Most 100 Characters.";
@@ -1383,6 +1392,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>A public image is in the database but not in the file folder.</summary>
         public const string PublicFileMissing = "The public file {FileName} of event {EventId} is missing from the file folder";
 
+        /// <summary>The account-exists mail of a sign-up was not sent (the address is not logged).</summary>
+        public const string AccountExistsMailNotSent = "The account-exists mail of a sign-up was not sent";
+
         /// <summary>A participant sign-up failed with an exception.</summary>
         public const string ParticipantSignUpFailed = "Error while signing a participant up";
 
@@ -1692,6 +1704,12 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The body of the e-mail verification mail: {0} the encoded first name, {1} the code, {2} the minutes it stays valid.</summary>
         public static readonly System.Text.CompositeFormat VerificationBody = System.Text.CompositeFormat.Parse("<p>Dear {0},</p><p>Your verification code is <strong>{1}</strong>. It is valid for {2} minutes.</p>");
+
+        /// <summary>The subject of the mail an address gets when someone signs up with it and it already has an account.</summary>
+        public const string AccountExistsSubject = "You Already Have An Account";
+
+        /// <summary>The body of the account-exists mail.</summary>
+        public const string AccountExistsBody = "<p>Someone used this email address to register for an event, but an account with it already exists. Please sign in with your password. If you did not try to register, you can ignore this message.</p>";
 
         /// <summary>The subject of the booking mail: {0} the encoded event name.</summary>
         public static readonly System.Text.CompositeFormat BookingSubject = System.Text.CompositeFormat.Parse("Your Booking For {0}");

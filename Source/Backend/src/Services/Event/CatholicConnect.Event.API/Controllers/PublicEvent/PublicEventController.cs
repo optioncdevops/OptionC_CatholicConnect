@@ -8,6 +8,7 @@ namespace CatholicConnect.Event.API.Controllers.PublicEvent
     /// - IPublicEventService applies the rules and returns ResultArgs.
     /// </summary>
     [AllowAnonymous]
+    [EnableRateLimiting(PublicRateLimit.PublicPolicy)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Event)]
     [SwaggerTag(EventSwaggerOperationDocs.PublicEvent.ControllerDescription)]
     public class PublicEventController(IPublicEventService service): BaseController

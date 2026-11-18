@@ -4,7 +4,7 @@
 # script 113, the controllers, services and validators of the Event API.
 # Usage (the Event API must be running; direct: https://localhost:5085, through the gateway: http://localhost:5080/event):
 #   powershell -File e2e-phase7-ed.ps1 [-BaseUrl https://localhost:5085] [-ShowActual]   (-ShowActual prints the actual value of passing cases too)
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password travels only in the SQLCMDPASSWORD environment
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password travels only in the SQLCMDPASSWORD environment
 # variable of this process. Nothing secret is printed or written (no connection string, password, JWT key or token). DDL is never run: only SELECT, INSERT, DELETE of
 # fixture rows and one UPDATE (the licence end date DMSEndDate of the script's own fixture organisation A; dbo.Organizations has no trigger). dbo.UserDetails is only
 # INSERTed into and DELETEd from (its SSO triggers never fire on that). The module switches and the Completed status go through the Event API (EventSetting, Event).
@@ -21,10 +21,11 @@ $ErrorActionPreference = 'Stop'
 $runStart = Get-Date
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 $DocBasePath = $settings.ApplicationFilePath.Doc_BasePath
 $ExpenseDir = Join-Path $DocBasePath 'Events\Expenses'
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 function Invoke-Sql([string]$query)
@@ -925,9 +926,9 @@ SELECT $($ev.H), N'Bulk ' + RIGHT('000' + CAST(n AS varchar(3)), 3), $catA, 10, 
 
         # users tab
         $ut = Api 'GET' 'Contact/GetParishUsers' 'pageSize=100' $null $adminToken
-        $sqlUsers = @((Rows "SELECT CAST(u.UserId AS varchar(12)) + '|' + LTRIM(RTRIM(ISNULL(u.FirstName,'') + ' ' + ISNULL(u.LastName,''))) + '|' + ISNULL(u.Email,'') + '|' + ISNULL(r.RoleName,'') FROM dbo.UserDetails u LEFT JOIN dbo.Roles r ON r.RoleId = u.EMSRoleId WHERE u.OrgId = $orgA AND (u.IsDeleted = 0 OR u.IsDeleted IS NULL) ORDER BY u.UserId"))
+        $sqlUsers = @((Rows "SELECT CAST(u.UserId AS varchar(12)) + '|' + LTRIM(RTRIM(ISNULL(u.FirstName,'') + ' ' + ISNULL(u.LastName,''))) + '|' + ISNULL(u.Email,'') + '|' + CASE WHEN u.EMSRoleId = 2 THEN 'Event Manager' ELSE ISNULL(r.RoleName,'') END FROM dbo.UserDetails u LEFT JOIN dbo.Roles r ON r.RoleId = u.EMSRoleId WHERE u.OrgId = $orgA AND (u.IsDeleted = 0 OR u.IsDeleted IS NULL) ORDER BY u.UserId"))
         $apiUsers = @($ut.Data.items | Sort-Object userId | ForEach-Object { "$($_.userId)|$($_.name)|$($_.email)|$($_.roleName)" })
-        Add-Case 'GetParishUsers (users tab): the active (non-deleted) accounts of THIS organisation only with name, e-mail and the role NAME of dbo.Roles by EMSRoleId (organiser, the EMSRoleId 3 and EMSRoleId 1 accounts); not the deleted account and not organisation B; the list equals the table' 'rows = SQL; roles' "total=$($ut.Data.totalCount); roles: $roleName2 / $roleName3 / $roleName1; api=$($apiUsers -join ' ; ')" ($ut.Status -eq 200 -and ($apiUsers -join '#') -eq ($sqlUsers -join '#') -and $ut.Data.totalCount -eq $sqlUsers.Count -and @($ut.Data.items | Where-Object { $_.userId -in @($uid.deleted, $uid.userB, $uid.adminB) }).Count -eq 0 -and ((@($ut.Data.items | Where-Object { $_.userId -eq $uid.admin })[0].roleName) -ceq $roleName2))
+        Add-Case 'GetParishUsers (users tab): the active (non-deleted) accounts of THIS organisation only with name, e-mail and the role NAME (EMSRoleId 2 is shown as Event Manager, the one role of the portal, as the header; any other role is its dbo.Roles name) by EMSRoleId (organiser, the EMSRoleId 3 and EMSRoleId 1 accounts); not the deleted account and not organisation B; the list equals the table' 'rows = SQL; roles' "total=$($ut.Data.totalCount); roles: $roleName2 / $roleName3 / $roleName1; api=$($apiUsers -join ' ; ')" ($ut.Status -eq 200 -and ($apiUsers -join '#') -eq ($sqlUsers -join '#') -and $ut.Data.totalCount -eq $sqlUsers.Count -and @($ut.Data.items | Where-Object { $_.userId -in @($uid.deleted, $uid.userB, $uid.adminB) }).Count -eq 0 -and ((@($ut.Data.items | Where-Object { $_.userId -eq $uid.admin })[0].roleName) -ceq 'Event Manager'))
         $uf1 = Api 'PUT' 'Contact/SetUserFavourite' "userId=$($uid.admin2)&isFavourite=true" $null $adminToken
         $uf1b = Api 'PUT' 'Contact/SetUserFavourite' "userId=$($uid.admin2)&isFavourite=true" $null $adminToken
         $ut2 = Api 'GET' 'Contact/GetParishUsers' 'pageSize=100' $null $adminToken

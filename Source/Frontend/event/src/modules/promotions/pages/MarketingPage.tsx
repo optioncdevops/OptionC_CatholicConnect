@@ -76,7 +76,7 @@ export default function MarketingPage() {
           <Show when={links.data.isCompleted}>
             <Alert tone="warning" title={PAGE_TITLE}>This event is completed: its links are shown for reference.</Alert>
           </Show>
-          <PrimaryCard title="Links" description="The public pages of the event open once the participant portal is live.">
+          <PrimaryCard title="Links" description="These links open the public pages of the event in the participant portal.">
             <Stack gap={4}>
               <TextField
                 id="txtRegistrationLink"

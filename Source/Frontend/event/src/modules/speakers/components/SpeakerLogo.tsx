@@ -40,7 +40,7 @@ export function SpeakerLogoTile({ eventId, speaker, actions }: SpeakerLogoTilePr
       id={`imgSpeakerLogo${String(speaker.id)}`}
       src={url}
       alt={speakerName(speaker)}
-      caption={speaker.logoFileName ? 'Speaker Logo' : 'No Logo'}
+      caption={speaker.logoFileName ? 'Speaker Photo' : 'No Photo'}
       loading={Boolean(speaker.logoFileName) && file.isLoading}
       aspect="square"
       actions={actions}

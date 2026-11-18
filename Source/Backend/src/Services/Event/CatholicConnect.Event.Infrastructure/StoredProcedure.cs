@@ -93,7 +93,7 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>Checklist operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 list, 6 set completed, 7 set important, 8 save order). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @Title, @DueDate, @CategoryId, @AssignedUserId, @IsCompleted, @IsImportant, @Ids.</summary>
         public const string ChecklistManage = "Event.usp_Checklist_Manage";
 
-        /// <summary>The dashboard figures of the parish (one action, no @ActionId): three result sets, the summary row, the revenue per currency and the next events. Parameters: @ParishId.</summary>
+        /// <summary>The dashboard figures of the parish (one action, no @ActionId): five result sets, the summary row, the revenue per currency, the next events, the income per currency and the most urgent pending tasks. Parameters: @ParishId.</summary>
         public const string DashboardGet = "Event.usp_Dashboard_Get";
 
         /// <summary>The events of the parish that overlap a window of dates, for the calendar (one action, no @ActionId): one result set. Parameters: @ParishId, @StartDate, @EndDate, @EventTypeId.</summary>

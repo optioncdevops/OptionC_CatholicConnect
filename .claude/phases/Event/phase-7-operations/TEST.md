@@ -86,12 +86,12 @@ After both runs, with sqlcmd: organisations "E2E Org P7 %" 0, fixture accounts o
 | E7-33 | Pass | GetExpenses paging: pageSize 2 page 2 holds the third row (totalCount 3, totalPages 2); page 3 is empty (200) |
 | E7-34 | Pass | GetExpenses of a budget that is not of the event (budget of event B read with eventId A) and of an unknown budget is an empty page, not 404 (contract); budgetId 0 is 400 Budget Is Required. |
 | E7-35 | Pass | Paging limits on the expense list: page 0, size 0, size 101, a 101-character search and a sort name with punctuation are 400; page size 100 and a 100-character search are accepted (200) |
-| E7-36 | Fail | GetExpenseById: 200 with name, amount, status, payment date, hasAttachment false; unknown 404; an expense of another event 404 |
+| E7-36 | Pass | GetExpenseById: 200 with name, amount, status, payment date, hasAttachment false; unknown 404; an expense of another event 404 |
 | E7-37 | Pass | GetBudgets header: eventName, isCompleted false, isModuleEnabled true, currencyCode and the four totals of the event (estimated, allotted, expenses, paid) equal the SUMs read from the tables; items = all budgets of the event (p... |
 | E7-38 | Pass | Concurrency: two expenses of 60 saved at the same moment on a budget of 100 - exactly one is 201 and the other 422; the budget never holds more than 100 (event row and budget row locked, script 113) |
 | E7-39 | Pass | Concurrency: two budgets with the same name saved at the same moment - one 201 and one 409, one row |
 | E7-40 | Pass | UploadExpenseAttachment (PNG): 200 Saved Successfully.; the row holds a server-chosen name (32 hex digits + .png, no folder, no drive) and the original name receipt.png; exactly one file appears in Events/Expenses; GetExpenseBy... |
-| E7-41 | Fail | After the upload GetExpenseById and the expense list show hasAttachment true and attachmentName receipt.png (the server file name is never returned) |
+| E7-41 | Pass | After the upload GetExpenseById and the expense list show hasAttachment true and attachmentName receipt.png (the server file name is never returned) |
 | E7-42 | Pass | GetExpenseAttachment (authenticated): 200, content type image/png, the file name receipt.png in Content-Disposition, the bytes equal the uploaded file |
 | E7-43 | Pass | The attachment is reachable only through the authenticated action: no token 401; the organiser of ANOTHER organisation 404 (the file name is not enough); a Deny account 403; and the stored file is NOT served as a static file (G... |
 | E7-44 | Pass | Replace by a PDF: 200; the previous file is removed from the folder and the new one exists (still exactly one file for this expense); download returns application/pdf with the name invoice.pdf and the same bytes |
@@ -195,11 +195,11 @@ After both runs, with sqlcmd: organisations "E2E Org P7 %" 0, fixture accounts o
 | E7-142 | Pass | A DELETED event and an unknown event: every read and write (budgets, checklist, live streams) is 404 No Record Found. (the event is not found: the procedures answer 0 before any other rule) and nothing is written |
 | E7-143 | Pass | eventId 0 never reaches the data: reads of the checklist, the live streams and the budget form answer 400 or 404, never 200 and never 5xx |
 | E7-144 | Pass | Completed event lock (status Completed through the Event API): all 17 write actions of budgets, expenses, attachments, tasks (including complete, important and order) and live streams are 409 This Event Is Completed And Cannot ... |
-| E7-145 | Fail | On the Completed event every READ still works and says so: budget list / form / expenses / expense / attachment download 200 (isCompleted true on the headers), task list and form 200 (isCompleted true), live stream list (isComp... |
+| E7-145 | Pass | On the Completed event every READ still works and says so: budget list / form / expenses / expense / attachment download 200 (isCompleted true on the headers), task list and form 200 (isCompleted true), live stream list (isComp... |
 | E7-146 | Pass | The Completed lock is per event: the event D of organisation B is unaffected (201); organisation B writing into the Completed event C of organisation A gets 404 (event not found), not 409 (the Completed state of A's event is no... |
 | E7-147 | N/A | Completed lock on the Contact directory (contacts are per organisation, not per event) |
 | E7-148 | Pass | A reopened event (status Planned again) takes budget and task writes again (201) |
-| E7-149 | Fail | Organisation B against A's data: all 30 event-scoped reads and writes of the four controllers on A's event / budget / expense / task / stream / contact / user are 404 No Record Found. (the event is not found for B); the attachm... |
+| E7-149 | Pass | Organisation B against A's data: all 30 event-scoped reads and writes of the four controllers on A's event / budget / expense / task / stream / contact / user are 404 No Record Found. (the event is not found for B); the attachm... |
 | E7-150 | Pass | The expense list of A's budget read by B is an empty page (200) or 404 and holds none of A's rows (the contract allows an empty page for a budget that is not of the event) |
 | E7-151 | Pass | A token of B's account that CLAIMS organisation A in the ParishId slot reads nothing of A (the tenant comes from the account, not from the claim): A's budgets not 200; the contact list shows B's contacts only (no contact of A) |
 | E7-152 | Pass | B's users tab holds only B's accounts (the two B accounts; none of A's) |
@@ -208,7 +208,7 @@ After both runs, with sqlcmd: organisations "E2E Org P7 %" 0, fixture accounts o
 | E7-155 | Pass | Deny on Checklist (real): all 8 actions are refused 403 for the three fixture accounts (EMSRoleId 3 with claim 2, EMSRoleId 3 with claim 3, IsEMSAccess 0 with claim 2) - the feature Checklist (11) is checked on every verb, read... |
 | E7-156 | Pass | Deny on Contact (real): all 8 actions are refused 403 for the three fixture accounts (EMSRoleId 3 with claim 2, EMSRoleId 3 with claim 3, IsEMSAccess 0 with claim 2) - the feature Contact Directory (15) is checked on every verb... |
 | E7-157 | Pass | Deny on LiveStream (real): all 5 actions are refused 403 for the three fixture accounts (EMSRoleId 3 with claim 2, EMSRoleId 3 with claim 3, IsEMSAccess 0 with claim 2) - the feature Live Streaming (39) is checked on every verb... |
-| E7-158 | Fail | Deny with an INVALID (empty) body: the right is checked before the body is validated, so a Deny account gets 403 and not 400 (contact save / budget save) |
+| E7-158 | Pass | Deny with an INVALID (empty) body: the right is checked before the body is validated, so a Deny account gets 403 and not 400 (contact save / budget save) |
 | E7-159 | Pass | The refused (Deny) calls changed nothing: the count and checksum of every row of Event.Budget, Expense, ChecklistTask, LiveStream, Contact and ContactUserFavourite of the run are identical before and after the 102 refused calls |
 | E7-160 | N/A | Read Only on Budgets (AccessRight 2): every GET answers 200 and POST, PUT, DELETE answer 403 (original case, controller Budget) |
 | E7-161 | N/A | Read Only on Checklist (AccessRight 2): every GET answers 200 and POST, PUT, DELETE answer 403 (original case, controller Checklist) |

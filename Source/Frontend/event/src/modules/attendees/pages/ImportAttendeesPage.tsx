@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
@@ -12,6 +12,7 @@ import { ATTENDEE_IMPORT_STEPS, attendeeListPath, isImportRefusal, toAttendeeFor
 import { ImportResultStep } from './partials/ImportResultStep'
 import { ImportTemplateStep } from './partials/ImportTemplateStep'
 import { ImportUploadStep } from './partials/ImportUploadStep'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Import Attendees'
 
@@ -25,10 +26,9 @@ const STEP_RESULT = 2
  */
 export default function ImportAttendeesPage() {
   //#region Hooks
-  const location = useLocation()
   const navigate = useNavigate()
   const access = useFeatureAccess('/attendees')
-  const formState = toAttendeeFormState(location.state)
+  const formState = toAttendeeFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const header = useAttendeeDetail(eventId, formState ? 0 : undefined)
   const importer = useImportAttendees()

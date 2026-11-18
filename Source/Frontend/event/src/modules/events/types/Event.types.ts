@@ -147,8 +147,14 @@ export interface Coordinator {
 /** The query of the coordinator search: the server paging and the typed text. */
 export type CoordinatorQuery = PageQuery
 
+/** The two greeting texts of the event form (saved by their own endpoint together with the event). */
+export interface EventGreetingsFormValues {
+  greeting1: string
+  greeting2: string
+}
+
 /** The values of the event form. Selects hold the id as text; the numbers are `undefined` while the field is empty. */
-export interface EventFormValues extends EventSchedule {
+export interface EventFormValues extends EventSchedule, EventGreetingsFormValues {
   name: string
   description: string
   /** `'0'` Offline or `'1'` Online. */
@@ -165,10 +171,4 @@ export interface EventFormValues extends EventSchedule {
   eventTypeId: string | null
   statusId: string
   coordinatorUserId: string
-}
-
-/** The values of the greetings card. */
-export interface EventGreetingsFormValues {
-  greeting1: string
-  greeting2: string
 }

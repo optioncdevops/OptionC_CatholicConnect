@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
 import { Heading, PageHeader, Stack } from '@app/components/layout'
@@ -8,6 +8,7 @@ import { SponsorLockNotice } from '../components/SponsorLockNotice'
 import { useSponsor, useSponsorList } from '../hooks/useSponsors'
 import { sponsorListPath, toSponsorFormState, toSponsorQuery } from '../utils/sponsorUtils'
 import { SponsorForm } from './partials/SponsorForm'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Sponsor Details'
 
@@ -21,9 +22,8 @@ const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 1 }
  */
 export default function SponsorFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/sponsors')
-  const formState = toSponsorFormState(location.state)
+  const formState = toSponsorFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const header = useSponsorList(toSponsorQuery(eventId, HEADER_STATE))
   const existing = useSponsor(eventId, formState?.id)

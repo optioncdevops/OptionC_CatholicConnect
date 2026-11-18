@@ -103,10 +103,25 @@ One set of loaders: `PageSpinner` (route change through `AppLayout` and the rout
 
 ## Messages and toasts (rule F-11)
 
-The UI writes no message text. A toast is `notify.{type}(pageTitle, apiMessage)`; in practice `notify.result(pageTitle, result)` for a successful call and `notify.failure(pageTitle, error)` for a failed one pick the type from the status code (2xx success, 4xx warning, 5xx and no answer error). A form shows a refused save in `<Form error errorTitle>` and a page shows a failed load in an `Alert` titled with the page title. The toast title is the page title ("Parish Details"); the message is the API's `statusMessage` verbatim ("Saved Successfully.", "Updated Successfully.", "Deleted Successfully."), and the type follows the status code. The API guarantees a clear message on every outcome (`backend-api-standards` rule 0.27, shared texts in `ErrorMessages`).
+The UI writes no message text. A toast is `notify.{type}(pageTitle, apiMessage)`; in practice `notify.result(pageTitle, result)` for a successful call and `notify.failure(pageTitle, error)` for a failed one pick the type from the status code (2xx success, 4xx warning, 5xx and no answer error). A form shows a refused save in `<Form error errorTitle>` and a page shows a failed load in an `Alert` titled with the page title. The toast title is the page title ("Parish Details"); the message is the API's `statusMessage` verbatim ("Saved Successfully.", "Updated Successfully.", "Deleted Successfully."), and the type follows the status code. Client-side validation errors are shown inline only (2026-11-18): a refused submit scrolls to and focuses the first invalid field and shows no toast. The API guarantees a clear message on every outcome (`backend-api-standards` rule 0.27, shared texts in `ErrorMessages`).
 
 Control labels, button text, tab and menu labels, column headers and page titles are Title Case (rule F-12); they were audited and corrected on 2026-11-06 (icon-button labels, aria-labels, card, section, dialog and alert titles included).
 
+
+## Shared fixes of the Event review (2026-11-18, all apps; `event-acutis` only where it has the file)
+
+Made in `src/app` of the six apps (shared files stay byte-identical to `parish`; `event-acutis` has no `AppLayout`, `BrandLogo` or `navActive.ts`):
+
+- **User menu stacking.** `AppLayout`: the top bar is `relative z-30`, the top menu bar `relative z-20`, so the profile dropdown is above the section dropdowns. The `MenuDropdown` panel is `w-max min-w-48` up to 20 rem (and the window width minus 2 rem) and its header wraps anywhere, so a long name or e-mail is shown in full.
+- **Client-side validation is inline only.** `notify.error(title, string[])` (the list `collectFieldErrorMessages` returns) no longer toasts: `utilities/formFocus.ts` `focusFirstInvalidField()` scrolls to and focuses the first field with an error line (inside the open dialog when there is one); only when no field shows an error does the list become one toast under a fixed id (a second refused submit replaces it). A single string still toasts; `notify.result` / `notify.failure` (API outcomes) are unchanged.
+- **No layout jump.** `FieldShell` reserves one line (`min-h-5`) under every field for its hint or error (`reserveMessage`, default on, off for `hideLabel` table-cell fields).
+- **Search box** of `DataTable` is `sm:w-80` (was `sm:w-56`).
+- **Number fields.** `TextField` takes `startSymbol` (text at the start instead of the icon, for example `startSymbol="$"`) and `endSymbol` (text at the end, for example `endSymbol="%"`); without them nothing changes (a number field keeps its `#` icon). `startIcon` / `endAdornment` work as before.
+- **Logo in dark mode.** `BrandLogo` puts the mark on a white rounded chip in dark mode only; the light look is unchanged.
+- **Menu highlight.** `layout/navActive.ts` `findActiveNavPath(pathname, links, activeFor)` picks the ONE link to light: the longest link that is the page or above it; else a link that lists the page in `NAV_ACTIVE_FOR` (`nav.ts`, per app, for example `{ '/events': ['/edit-event', '/checklist'] }`, a page under a listed route counts); else the link of the same feature by name (`/edit-speaker` lights `/speakers`, `/dioceses-users` lights `/dioceses`). `NavLink` prefix matching is gone from the sidebar and the top bar.
+- **Title Case.** 404 text "This Page Could Not Be Found" (the button "Back To The Dashboard" stays; `event-acutis` keeps "Back To Find Events"), the `DataTable` default empty title "Nothing To Show", the sign-in side headline. Body paragraphs, placeholders and "No results" stay sentence case (F-12).
+- **Export.** `DataTable` shows the CSV and Print buttons only when the page passes `exportFileName` (add `exportAll` for the whole filtered list in server mode). A list without that prop has no Export button.
+- **Unsaved changes.** `hooks/useUnsavedChangesGuard(isDirty)` returns `{ dialogProps, requestLeave(leave), allowLeave() }`; `components/ui/UnsavedChangesDialog` ("Discard Changes?", Discard / Stay). It blocks in-app navigation (router blocker) and tab close (`beforeunload`) while dirty. Call `allowLeave()` right before navigating after a successful save.
 
 ## Page width and cards (2026-11-16, rule F-28)
 

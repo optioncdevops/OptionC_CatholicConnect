@@ -7,9 +7,12 @@ const route = (action: string) => apiPath('event', 'Dashboard', action)
 
 /**
  * Dashboard (Event API, `DashboardController`): every figure of the Dashboard page in one call. The parish is the signed-in user's; nothing is sent. The answer carries
- * the API's message (rule F-11).
+ * the API's message (rule F-11). `completeTask` marks a task of the dashboard widget completed through the Checklist API (the right and the event rules are that API's).
  */
 export const dashboardService = {
   get: async (): Promise<ApiResult<DashboardData>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<DashboardData>>(route('GetDashboard'))),
+
+  completeTask: async (eventId: number, id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(apiPath('event', 'Checklist', 'SetTaskCompleted'), undefined, { params: { eventId, id, isCompleted: true } })),
 }

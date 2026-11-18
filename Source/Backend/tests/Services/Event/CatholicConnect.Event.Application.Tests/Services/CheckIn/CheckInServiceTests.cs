@@ -62,7 +62,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.CheckIn
         }
 
         [Theory]
-        [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(0, ErrorCodes.NotFound, EventMessages.AttendeeCodeNotFound)]
         [InlineData(-6, ErrorCodes.Conflict, EventMessages.EventCompleted)]
         [InlineData(-21, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task CheckInAsync_ProcedureRefuses_AnswersItsStatusWithoutAnAttendee(int code, long status, string message)
@@ -101,6 +101,19 @@ namespace CatholicConnect.Event.Application.Tests.Services.CheckIn
             Assert.Equal((status, message), (result.StatusCode, result.StatusMessage));
             Assert.Equal((5, 41), (_repository.ReceivedEventId, _repository.ReceivedId));
             Assert.Equal([nameof(IAttendeeRepository.CheckInByIdAsync)], _repository.CallNames);
+        }
+
+        [Theory]
+        [InlineData(0, 41)]
+        [InlineData(5, 0)]
+        [InlineData(5, -3)]
+        public async Task CheckInAndUndoAsync_IdBelowOne_AnswerBadRequest(int eventId, int id)
+        {
+            var checkedIn = await Service().CheckInAttendeeAsync(eventId, id);
+            var undone = await Service().UndoCheckInAsync(eventId, id);
+
+            Assert.Equal((ErrorCodes.BadRequest, ErrorMessages.BadRequest), (checkedIn.StatusCode, checkedIn.StatusMessage));
+            Assert.Equal((ErrorCodes.BadRequest, ErrorMessages.BadRequest), (undone.StatusCode, undone.StatusMessage));
         }
 
         [Fact]

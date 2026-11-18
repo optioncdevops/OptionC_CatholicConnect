@@ -32,11 +32,17 @@ export const EVENT_TABS: readonly EventTab[] = [
 /** The tab the list opens on (the legacy list opened on the ongoing events). */
 export const DEFAULT_EVENT_TAB: EventTabKey = 'ongoing'
 
+/** The name of Coordinated Universal Time in the time zone list. */
+const UTC_TIME_ZONE = 'UTC'
+
 /** The largest page the API serves (backend rule 0.28): the coordinator search asks for pages of at most this size. */
 export const COORDINATOR_PAGE_SIZE = 25
 
 /** The mode of event as the form holds it: the text of the API's 0 (Offline) and 1 (Online). */
 export const EVENT_MODES = Object.freeze({ offline: '0', online: '1' } as const)
+
+/** The tab named in the address (`/events?tab=upcoming`, as the Dashboard cards link to it), or the default tab when there is none or the name is unknown. */
+export const eventTabFromQuery = (value: string | null): EventTabKey => EVENT_TABS.find((tab) => tab.key === value)?.key ?? DEFAULT_EVENT_TAB
 
 /** The value the API takes for a tab key. */
 export const tabValueOf = (key: EventTabKey): EventTabValue => EVENT_TABS.find((tab) => tab.key === key)?.value ?? 0
@@ -87,8 +93,20 @@ export const toCoordinatorOptions = (items: readonly Coordinator[] | undefined, 
   return missing ? [{ value: idToText(stored.id), label: stored.name }, ...options] : options
 }
 
+/**
+ * The time zone a new event starts with: the time zone of the browser when the list of the API holds it, else UTC when the list holds that, else
+ * none (the person must choose; the form never sends a zone the person did not see). The API lists Windows names (`sys.time_zone_info`), so a
+ * browser name such as `Europe/Paris` finds no match there and the form falls back to UTC.
+ */
+export const defaultTimeZone = (names: readonly string[] | undefined): string => {
+  const list = names ?? []
+  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  if (list.includes(browserZone)) return browserZone
+  return list.includes(UTC_TIME_ZONE) ? UTC_TIME_ZONE : ''
+}
+
 /** A new form: nothing typed, offline, no fund raising, no volunteers. */
-export const emptyEvent = (): EventFormValues => ({
+export const emptyEvent = (timeZoneId = ''): EventFormValues => ({
   name: '',
   description: '',
   modeOfEvent: EVENT_MODES.offline,
@@ -97,7 +115,7 @@ export const emptyEvent = (): EventFormValues => ({
   startTime: '',
   endDate: '',
   endTime: '',
-  timeZoneId: '',
+  timeZoneId,
   isFundRaising: false,
   isVolunteerRequired: false,
   isGlobalShare: false,
@@ -106,6 +124,8 @@ export const emptyEvent = (): EventFormValues => ({
   eventTypeId: null,
   statusId: '',
   coordinatorUserId: '',
+  greeting1: '',
+  greeting2: '',
 })
 
 /** Fills the edit form from the API event. */
@@ -130,6 +150,8 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
   eventTypeId: event.eventTypeId === null ? null : idToText(event.eventTypeId),
   statusId: idToText(event.statusId),
   coordinatorUserId: idToText(event.coordinatorUserId),
+  greeting1: event.greeting1 ?? '',
+  greeting2: event.greeting2 ?? '',
 })
 
 /**
@@ -159,10 +181,7 @@ export const toInput = (values: EventFormValues, statusId?: number): EventInput 
   coordinatorUserId: toPositiveInt(values.coordinatorUserId) ?? 0,
 })
 
-/** Fills the greetings card from the API event. */
-export const toGreetingsValues = (event: EventDetail): EventGreetingsFormValues => ({ greeting1: event.greeting1 ?? '', greeting2: event.greeting2 ?? '' })
-
-/** The body of the greetings save: the trimmed texts. */
+/** The body of the greetings save: the trimmed texts of the event form. */
 export const toGreetingsInput = (values: EventGreetingsFormValues): EventGreetingsInput => ({ greeting1: values.greeting1.trim(), greeting2: values.greeting2.trim() })
 
 /** The first tab of the edit page: the event form itself. */
@@ -206,3 +225,21 @@ export const toEventPageTabs = (event: EventDetail, switches: EventModuleSwitche
 
 /** The address of a module page opened on the event (`/checklist?eventId=12`). */
 export const eventModuleLink = (path: string, eventId: number): string => `${path}?eventId=${idToText(eventId)}`
+
+/** Where the view page of an event was opened from, as it travels in the router state (`{ from: '/events-calendar' }`): the page it returns to and the label of its Back button. */
+export interface EventOrigin {
+  path: string
+  label: string
+}
+
+/** The pages that open an event and the Back button each one gets; any other value falls back to the event list. */
+const EVENT_ORIGINS: readonly EventOrigin[] = [
+  { path: '/events-calendar', label: 'Back To Events Calendar' },
+  { path: '/', label: 'Back To Dashboard' },
+]
+
+/** The origin named in the router state of the view page, or the event list. */
+export const toEventOrigin = (state: unknown): EventOrigin => {
+  const from = (state as { from?: unknown } | null | undefined)?.from
+  return EVENT_ORIGINS.find((origin) => origin.path === from) ?? { path: '/events', label: 'Back To Events' }
+}

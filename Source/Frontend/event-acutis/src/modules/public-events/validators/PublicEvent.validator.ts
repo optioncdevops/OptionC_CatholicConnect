@@ -10,7 +10,7 @@ export const PUBLIC_EVENT_LIMITS = Object.freeze({
 export const PUBLIC_EVENT_MESSAGES = Object.freeze({
   eventRequired: 'Event Is Required.',
   ticketRequired: 'Choose At Least One Ticket.',
-  quantityInvalid: 'Quantity Must Be A Whole Number Of Tickets.',
+  quantityInvalid: 'Quantity Must Be A Whole Number Of Tickets, Zero Or More.',
   quantityRemaining: 'Quantity Is More Than The Tickets Left.',
 } as const)
 

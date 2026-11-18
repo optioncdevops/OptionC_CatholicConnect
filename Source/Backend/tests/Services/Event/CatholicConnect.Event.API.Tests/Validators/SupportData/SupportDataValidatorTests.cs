@@ -41,7 +41,23 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
         [InlineData("   ")]
         public void Dto_NameMissing_FailsWithNameRequired(string name)
         {
-            Assert.Equal([EventMessages.SupportDataNameRequired], Messages(new SupportDataDTO { NodeId = 1, Name = name }));
+            Assert.Equal(["Location Is Required."], Messages(new SupportDataDTO { NodeId = 1, Name = name }));
+        }
+
+        [Theory]
+        [InlineData(1, "Location")]
+        [InlineData(2, "Category")]
+        [InlineData(3, "Event Type")]
+        [InlineData(4, "Status")]
+        [InlineData(5, "Offer Type")]
+        [InlineData(6, "Payment Type")]
+        [InlineData(7, "Task Category")]
+        [InlineData(8, "Ticket Type")]
+        public void Dto_NameMessages_NameTheNodeOfTheList(int node, string label)
+        {
+            Assert.Equal([$"{label} Is Required."], Messages(new SupportDataDTO { NodeId = node, Name = "" }));
+            Assert.Equal([$"{label} Must Be At Most 50 Characters."], Messages(new SupportDataDTO { NodeId = node, Name = new string('a', 51) }));
+            Assert.Equal([$"{label} Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands And Periods."], Messages(new SupportDataDTO { NodeId = node, Name = "Hall 2" }));
         }
 
         [Fact]
@@ -53,7 +69,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
         [Fact]
         public void Dto_NameLongerThanTheColumn_FailsWithNameTooLong()
         {
-            Assert.Equal([EventMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { NodeId = 1, Name = new string('a', 51) }));
+            Assert.Equal(["Location Must Be At Most 50 Characters."], Messages(new SupportDataDTO { NodeId = 1, Name = new string('a', 51) }));
         }
 
         [Theory]
@@ -62,7 +78,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
         [InlineData("<b>x</b>")]
         public void Dto_CharacterNotAllowed_FailsWithNameInvalid(string name)
         {
-            Assert.Equal([EventMessages.SupportDataNameInvalid], Messages(new SupportDataDTO { NodeId = 1, Name = name }));
+            Assert.Equal(["Location Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands And Periods."], Messages(new SupportDataDTO { NodeId = 1, Name = name }));
         }
 
         [Fact]

@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Heading, PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
@@ -7,6 +7,7 @@ import { AttendeeLockNotice } from '../components/AttendeeLockNotice'
 import { useAttendeeDetail } from '../hooks/useAttendees'
 import { attendeeListPath, toAttendeeFormState } from '../utils/attendeeUtils'
 import { AttendeeForm } from './partials/AttendeeForm'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Attendee Details'
 
@@ -17,9 +18,8 @@ const PAGE_TITLE = 'Attendee Details'
  */
 export default function AttendeeFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/attendees')
-  const formState = toAttendeeFormState(location.state)
+  const formState = toAttendeeFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const detail = useAttendeeDetail(eventId, formState ? (formState.id ?? 0) : undefined)
   //#endregion

@@ -12,7 +12,9 @@ export function BrandLogo({ size = 'md', tagline = false, className }: { size?: 
   const [first, ...rest] = appConfig.appName.split(' ')
   return (
     <span className={cn('inline-flex items-center gap-3', className)}>
-      <img src={logoIcon} alt="" className={cn('w-auto shrink-0', SIZE[size].icon)} />
+      <span className="flex shrink-0 rounded-xl dark:bg-white dark:p-1 dark:shadow-card">
+        <img src={logoIcon} alt="" className={cn('w-auto', SIZE[size].icon)} />
+      </span>
       <span className="flex flex-col leading-none">
         <span className={cn('font-heading font-bold tracking-tight text-fg', SIZE[size].name)}>
           {first} <span className="text-primary-700 dark:text-primary-300">{rest.join(' ')}</span>

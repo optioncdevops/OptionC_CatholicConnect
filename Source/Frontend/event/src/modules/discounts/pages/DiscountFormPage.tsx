@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
 import { Heading, PageHeader, Stack } from '@app/components/layout'
@@ -8,6 +8,7 @@ import { DiscountLockNotice } from '../components/DiscountLockNotice'
 import { useDiscount, useDiscountList, useDiscountTickets } from '../hooks/useDiscounts'
 import { discountListPath, toDiscountFormState, toDiscountQuery } from '../utils/discountUtils'
 import { DiscountForm } from './partials/DiscountForm'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Discount Details'
 
@@ -21,9 +22,8 @@ const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 1 }
  */
 export default function DiscountFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/discounts')
-  const formState = toDiscountFormState(location.state)
+  const formState = toDiscountFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const header = useDiscountList(toDiscountQuery(eventId, HEADER_STATE))
   const existing = useDiscount(eventId, formState?.id)

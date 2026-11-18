@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
 import { Heading, PageHeader, Stack } from '@app/components/layout'
@@ -8,6 +8,7 @@ import { SpeakerLockNotice } from '../components/SpeakerLockNotice'
 import { useSpeaker, useSpeakerList } from '../hooks/useSpeakers'
 import { speakerListPath, toSpeakerFormState, toSpeakerQuery } from '../utils/speakerUtils'
 import { SpeakerForm } from './partials/SpeakerForm'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Speaker Details'
 
@@ -21,9 +22,8 @@ const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 1 }
  */
 export default function SpeakerFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/speakers')
-  const formState = toSpeakerFormState(location.state)
+  const formState = toSpeakerFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const header = useSpeakerList(toSpeakerQuery(eventId, HEADER_STATE))
   const existing = useSpeaker(eventId, formState?.id)

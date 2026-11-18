@@ -82,7 +82,11 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
                 TotalEvents = 4,
                 UpcomingEvents = 2,
                 Revenue = [new DashboardRevenueResult { CurrencyCode = "USD", Amount = 120.50m }],
-                NextEvents = [new DashboardEventResult { Id = 7, Name = "Retreat" }]
+                NextEvents = [new DashboardEventResult { Id = 7, Name = "Retreat" }],
+                TotalSpeakers = 3,
+                TotalSponsors = 2,
+                Income = [new DashboardIncomeResult { CurrencyCode = "USD", DonationAmount = 50m, SponsorAmount = 25m }],
+                Tasks = [new DashboardTaskResult { Id = 9, EventId = 7, EventName = "Retreat", Title = "Book The Hall", IsOverdue = true }]
             };
 
             var result = await Service().GetDashboardAsync();
@@ -90,6 +94,11 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             Assert.Same(_repository.Dashboard, result.ResultData);
+            var dashboard = Assert.IsType<DashboardResult>(result.ResultData);
+            Assert.Equal(3, dashboard.TotalSpeakers);
+            Assert.Equal(2, dashboard.TotalSponsors);
+            Assert.Equal(75m, dashboard.Income[0].DonationAmount + dashboard.Income[0].SponsorAmount);
+            Assert.True(dashboard.Tasks[0].IsOverdue);
             Assert.Equal(1, _repository.Calls);
         }
 
@@ -103,6 +112,9 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
             Assert.Equal(0, dashboard.TotalEvents);
             Assert.Empty(dashboard.Revenue);
             Assert.Empty(dashboard.NextEvents);
+            Assert.Empty(dashboard.Income);
+            Assert.Empty(dashboard.Tasks);
+            Assert.Equal(0, dashboard.TotalSpeakers);
         }
 
         [Fact]

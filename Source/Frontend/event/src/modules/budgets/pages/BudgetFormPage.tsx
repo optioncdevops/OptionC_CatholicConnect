@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
@@ -8,6 +8,7 @@ import { useBudgetForm } from '../hooks/useBudgets'
 import { budgetListPath, toBudgetFormState } from '../utils/budgetUtils'
 import { BudgetForm } from './partials/BudgetForm'
 import { ExpensesCard } from './partials/ExpensesCard'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Budget Details'
 
@@ -19,9 +20,8 @@ const PAGE_TITLE = 'Budget Details'
  */
 export default function BudgetFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/budgets')
-  const formState = toBudgetFormState(location.state)
+  const formState = toBudgetFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const form = useBudgetForm(eventId, formState?.id ?? 0)
   //#endregion

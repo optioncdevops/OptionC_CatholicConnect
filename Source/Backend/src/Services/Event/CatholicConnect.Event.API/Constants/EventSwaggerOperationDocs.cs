@@ -628,7 +628,7 @@ namespace CatholicConnect.Event.API.Constants
             public const string SignUpSummary = "Sign up";
 
             /// <summary>Description of SignUp.</summary>
-            public const string SignUpDescription = "Creates a participant account and returns a participant token.";
+            public const string SignUpDescription = "Creates a participant account. The answer is the same whether or not the e-mail address already has one and carries no token; the participant signs in next.";
 
             /// <summary>Summary of SignIn.</summary>
             public const string SignInSummary = "Sign in";

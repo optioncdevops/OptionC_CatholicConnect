@@ -1,6 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Ticket, TicketChoice, TicketEventPick, TicketEventPickQuery, TicketFormState, TicketFormValues, TicketInput, TicketQuery, TicketType } from '../types/Ticket.types'
 import { TICKET_FIELD_LIMITS, TICKET_PRICING } from '../validators/Ticket.validator'
@@ -55,7 +56,7 @@ export const toTicketEventOptions = (items: readonly TicketEventPick[] | undefin
 export const toTicketTypeOptions = (items: readonly TicketType[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
 /** The price of a ticket as the grid shows it: `Free` for a free ticket, else the amount. */
-export const priceText = (ticket: Ticket): string => (ticket.isPaid ? String(ticket.price) : 'Free')
+export const priceText = (ticket: Ticket): string => (ticket.isPaid ? formatAmount(ticket.price) : 'Free')
 
 /** The available quantity as the grid shows it: `Unlimited` for 0. */
 export const quantityText = (ticket: Ticket): string => (ticket.quantity === 0 ? 'Unlimited' : String(ticket.quantity))

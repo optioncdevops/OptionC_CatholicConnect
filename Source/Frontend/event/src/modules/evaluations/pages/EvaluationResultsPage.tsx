@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
@@ -9,6 +9,7 @@ import { Alert, Button, PrimaryCard, Icon, PageSpinner, ProgressBar } from '@app
 import { useEvaluationReport } from '../hooks/useEvaluations'
 import type { EvaluationRespondent } from '../types/Evaluation.types'
 import { isChoiceQuestion, optionCountLabel, submittedText, toEvaluationState } from '../utils/evaluationUtils'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Event Evaluation Results'
 
@@ -20,8 +21,7 @@ const PAGE_TITLE = 'Event Evaluation Results'
 export default function EvaluationResultsPage() {
   //#region Hooks
   const navigate = useNavigate()
-  const location = useLocation()
-  const evaluationState = toEvaluationState(location.state)
+  const evaluationState = toEvaluationState(useRouteIdentity())
   const report = useEvaluationReport(evaluationState?.eventId ?? 0)
   //#endregion
 
@@ -35,7 +35,14 @@ export default function EvaluationResultsPage() {
   //#region Render
   if (!evaluationState) return <Navigate to="/event-evaluations" replace />
   if (report.isLoading) return <PageSpinner />
-  if (report.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(report.error)}</Alert>
+  if (report.error) {
+    return (
+      <Stack gap={6}>
+        <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={<Button id="btnBackToEventEvaluations" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/event-evaluations') }}>Back To Event Evaluations</Button>} />
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(report.error)}</Alert>
+      </Stack>
+    )
+  }
   if (!report.data) return <PageSpinner />
 
   const result = report.data

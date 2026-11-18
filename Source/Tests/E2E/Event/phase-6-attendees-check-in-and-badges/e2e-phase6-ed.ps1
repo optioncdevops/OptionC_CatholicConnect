@@ -5,7 +5,7 @@
 # controllers, services and validators of the Event API.
 # Usage (the Event API must be running; direct: https://localhost:5085, through the gateway: http://localhost:5080/event):
 #   powershell -File e2e-phase6-ed.ps1 [-BaseUrl https://localhost:5085] [-ShowActual]   (-ShowActual prints the actual value of passing cases too)
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password travels only in the SQLCMDPASSWORD environment
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password travels only in the SQLCMDPASSWORD environment
 # variable of this process. Nothing secret is printed or written (no connection string, password, JWT key or token). DDL is never run: only SELECT, INSERT, DELETE of
 # fixture rows and one UPDATE (the licence end date DMSEndDate of the script's own fixture organisation A; dbo.Organizations has no trigger). dbo.UserDetails is only
 # INSERTed into and DELETEd from (its SSO triggers never fire on that). The Completed status goes through the Event API (Event/UpdateEventStatus).
@@ -22,10 +22,11 @@ $runStart = Get-Date
 Add-Type -AssemblyName System.IO.Compression
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 $DocBasePath = $settings.ApplicationFilePath.Doc_BasePath
 $BadgeDir = Join-Path $DocBasePath 'Events\Badges'
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 #region Helpers
@@ -633,12 +634,12 @@ SELECT @bg, CASE WHEN n % 2 = 1 THEN @ig1 ELSE @ig2 END, $($ev.G), CASE WHEN n %
         $n2 = Api 'POST' 'CheckIn/CheckIn' "eventId=$($ev.A)" @{ attendeeCode = $bCode } $adminToken
         $n3 = Api 'POST' 'CheckIn/CheckIn' "eventId=$($ev.A)" @{ attendeeCode = $dCode } $adminToken
         $n4 = Api 'POST' 'CheckIn/CheckIn' "eventId=$($ev.D)" @{ attendeeCode = $dCode } $adminToken
-        Add-Case 'The code must be one of THIS event of THIS organisation: an unknown code, the code of an attendee of ANOTHER event (B), the code of an attendee of ANOTHER organisation (event D) used on event A, and the same used by organisation A on event D are 404 No Record Found.; none is checked in' '404 x4; none checked in' "$(S $n1) | $(S $n2) | $(S $n3) | $(S $n4); checkedIn=$(Cnt "SELECT COUNT(*) FROM Event.Attendee WHERE Id IN ($g1Other, $dAtt) AND CheckedInAt IS NOT NULL")" ((E $n1 404 'No Record Found.') -and (E $n2 404 'No Record Found.') -and (E $n3 404 'No Record Found.') -and (E $n4 404 'No Record Found.') -and (Cnt "SELECT COUNT(*) FROM Event.Attendee WHERE Id IN ($g1Other, $dAtt) AND CheckedInAt IS NOT NULL") -eq 0)
+        Add-Case 'The code must be one of THIS event of THIS organisation: an unknown code, the code of an attendee of ANOTHER event (B), the code of an attendee of ANOTHER organisation (event D) used on event A, and the same used by organisation A on event D are 404 No Attendee Found For This Code.; none is checked in' '404 x4; none checked in' "$(S $n1) | $(S $n2) | $(S $n3) | $(S $n4); checkedIn=$(Cnt "SELECT COUNT(*) FROM Event.Attendee WHERE Id IN ($g1Other, $dAtt) AND CheckedInAt IS NOT NULL")" ((E $n1 404 'No Attendee Found For This Code.') -and (E $n2 404 'No Attendee Found For This Code.') -and (E $n3 404 'No Attendee Found For This Code.') -and (E $n4 404 'No Attendee Found For This Code.') -and (Cnt "SELECT COUNT(*) FROM Event.Attendee WHERE Id IN ($g1Other, $dAtt) AND CheckedInAt IS NOT NULL") -eq 0)
         $cg = Api 'GET' 'Attendee/GetAttendeeById' "eventId=$($ev.A)&id=$cAtt" $null $adminToken
         $cu = Api 'PUT' 'Attendee/UpdateAttendee' "eventId=$($ev.A)&id=$cAtt" (UpdBody 'Cancelled' 'Person' $null @((Ans $qShirt 'M'))) $adminToken
         $cr = Api 'PUT' 'CheckIn/CheckInAttendee' "eventId=$($ev.A)&id=$cAtt2" $null $adminToken
         $cc = Api 'POST' 'CheckIn/CheckIn' "eventId=$($ev.A)" @{ attendeeCode = $cancelCode } $adminToken
-        Add-Case 'An attendee of a CANCELLED booking is not an attendee of the event any more (the list never shows it): by id (read, update), by the row action and by the scan-box code every call is 404 No Record Found. and the attendee is NOT checked in (a cancelled ticket must not get through the door)' '404 x4; not checked in' "read $($cg.Status) | update $($cu.Status) | row check-in $($cr.Status) | code check-in $(S $cc); checkedIn=$(Cnt "SELECT COUNT(*) FROM Event.Attendee WHERE Id IN ($cAtt, $cAtt2) AND CheckedInAt IS NOT NULL")" ($cg.Status -eq 404 -and $cu.Status -eq 404 -and $cr.Status -eq 404 -and (E $cc 404 'No Record Found.') -and (Cnt "SELECT COUNT(*) FROM Event.Attendee WHERE Id IN ($cAtt, $cAtt2) AND CheckedInAt IS NOT NULL") -eq 0)
+        Add-Case 'An attendee of a CANCELLED booking is not an attendee of the event any more (the list never shows it): by id (read, update), by the row action and by the scan-box code every call is 404 No Record Found. and the attendee is NOT checked in (a cancelled ticket must not get through the door)' '404 x4; not checked in' "read $($cg.Status) | update $($cu.Status) | row check-in $($cr.Status) | code check-in $(S $cc); checkedIn=$(Cnt "SELECT COUNT(*) FROM Event.Attendee WHERE Id IN ($cAtt, $cAtt2) AND CheckedInAt IS NOT NULL")" ($cg.Status -eq 404 -and $cu.Status -eq 404 -and $cr.Status -eq 404 -and (E $cc 404 'No Attendee Found For This Code.') -and (Cnt "SELECT COUNT(*) FROM Event.Attendee WHERE Id IN ($cAtt, $cAtt2) AND CheckedInAt IS NOT NULL") -eq 0)
         $rowId = [int](Api 'POST' 'Attendee/SaveAttendee' "eventId=$($ev.A)" (AttBody $t.a2 'Row' 'Action' $null @((Ans $qShirt 'M'))) $adminToken).Data
         $r1 = Api 'PUT' 'CheckIn/CheckInAttendee' "eventId=$($ev.A)&id=$rowId" $null $adminToken
         $r2 = Api 'PUT' 'CheckIn/CheckInAttendee' "eventId=$($ev.A)&id=$rowId" $null $adminToken

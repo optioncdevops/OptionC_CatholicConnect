@@ -46,6 +46,7 @@ export const REGISTRATION_MESSAGES = Object.freeze({
   inputTypeInvalid: 'Input Type Must Be Text, Radio Button, Dropdown Or Date.',
   optionsRequired: 'Input Values Are Required For A Radio Button Or Dropdown.',
   optionsInvalid: 'Input Values Must Be 2 To 20 Comma Separated Values Of At Most 50 Characters Each.',
+  optionsDuplicate: 'Each Input Value Can Be Used Only Once In A Question.',
 } as const)
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -62,6 +63,12 @@ const areValidOptions = (text: string): boolean => {
     && values.every((value) => value.length > 0 && value.length <= REGISTRATION_FIELD_LIMITS.optionValue)
 }
 
+/** True when one input value is listed more than once, ignoring letter case (the API rule). */
+const hasDuplicateOptions = (text: string): boolean => {
+  const values = text.split(REGISTRATION_OPTION_SEPARATOR).map((value) => value.trim().toLowerCase())
+  return new Set(values).size !== values.length
+}
+
 const questionSchema = z
   .object({
     questionId: z.number(),
@@ -74,6 +81,7 @@ const questionSchema = z
     if (!needsOptions(v.inputType)) return
     if (v.options === '') ctx.addIssue({ code: 'custom', path: ['options'], message: REGISTRATION_MESSAGES.optionsRequired })
     else if (!areValidOptions(v.options)) ctx.addIssue({ code: 'custom', path: ['options'], message: REGISTRATION_MESSAGES.optionsInvalid })
+    else if (hasDuplicateOptions(v.options)) ctx.addIssue({ code: 'custom', path: ['options'], message: REGISTRATION_MESSAGES.optionsDuplicate })
   })
 
 /**

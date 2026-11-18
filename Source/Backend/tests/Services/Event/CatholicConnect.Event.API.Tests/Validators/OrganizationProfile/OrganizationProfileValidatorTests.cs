@@ -124,12 +124,53 @@ namespace CatholicConnect.Event.API.Tests.Validators.OrganizationProfile
         [InlineData("555-CALL-NOW")]
         [InlineData("1234567890123456")]
         [InlineData("555;123")]
+        [InlineData("123456789")]
+        [InlineData("+1 (555) 123-4567 ext 9")]
         public void Dto_BadPhone_FailsWithPhoneInvalid(string phone)
         {
             var input = Valid();
             input.Phone = phone;
 
             Assert.Equal([EventMessages.OrganizationPhoneInvalid], Messages(input));
+        }
+
+        [Theory]
+        [InlineData("+1 (555) 123-4567")]
+        [InlineData("555.123.4567")]
+        [InlineData("+911234567890")]
+        public void Dto_PhoneOfTheContactRule_IsValid(string phone)
+        {
+            var input = Valid();
+            input.Phone = phone;
+
+            Assert.True(new OrganizationProfileDTOValidator().Validate(input).IsValid);
+        }
+
+        [Theory]
+        [InlineData("not a url")]
+        [InlineData("example.org")]
+        [InlineData("ftp://example.org")]
+        [InlineData("javascript:alert(1)")]
+        [InlineData("https://")]
+        public void Dto_WebAddressNotHttpOrHttps_FailsWithWebAddressInvalid(string address)
+        {
+            var input = Valid();
+            input.WebAddress = address;
+
+            Assert.Equal([EventMessages.OrganizationWebAddressInvalid], Messages(input));
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("  ")]
+        [InlineData("http://example.org")]
+        [InlineData("https://www.example.org/parish?x=1")]
+        public void Dto_WebAddressEmptyOrHttpOrHttps_IsValid(string address)
+        {
+            var input = Valid();
+            input.WebAddress = address;
+
+            Assert.True(new OrganizationProfileDTOValidator().Validate(input).IsValid);
         }
 
         [Fact]

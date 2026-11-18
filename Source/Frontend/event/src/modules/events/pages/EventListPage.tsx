@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -11,7 +11,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteEvent, useEventList } from '../hooks/useEvents'
 import type { EventListRow, EventTabKey } from '../types/Event.types'
-import { DEFAULT_EVENT_TAB, EVENT_TABS, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
+import { EVENT_TABS, eventTabFromQuery, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Events'
 
@@ -23,12 +23,13 @@ const PAGE_TITLE = 'Events'
 export default function EventListPage() {
   //#region Hooks
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const access = useFeatureAccess('/events')
   const remove = useDeleteEvent()
   //#endregion
 
   //#region States
-  const [tab, setTab] = useState<EventTabKey>(DEFAULT_EVENT_TAB)
+  const [tab, setTab] = useState<EventTabKey>(() => eventTabFromQuery(params.get('tab')))
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [toDelete, setToDelete] = useState<EventListRow | null>(null)
   const { data, isLoading, isFetching, error } = useEventList(toEventQuery(tab, state))

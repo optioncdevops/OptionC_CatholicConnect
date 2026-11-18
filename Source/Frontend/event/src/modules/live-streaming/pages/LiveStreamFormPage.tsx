@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Heading, PageHeader, Stack, Text } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
@@ -7,6 +7,7 @@ import { LiveStreamLockNotice } from '../components/LiveStreamLockNotice'
 import { useLiveStream, useLiveStreamList } from '../hooks/useLiveStreams'
 import { liveStreamListPath, toLiveStreamFormState } from '../utils/liveStreamUtils'
 import { LiveStreamForm } from './partials/LiveStreamForm'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Live Stream Details'
 
@@ -17,9 +18,8 @@ const PAGE_TITLE = 'Live Stream Details'
  */
 export default function LiveStreamFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/live-streaming')
-  const formState = toLiveStreamFormState(location.state)
+  const formState = toLiveStreamFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const header = useLiveStreamList(eventId)
   const existing = useLiveStream(eventId, formState?.id)

@@ -110,13 +110,13 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
         <FormGrid>
           <FormTextField control={control} id="txtPhone" name="phone" label="Phone" type="tel" required placeholder="Enter phone" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.phone} disabled={!canWrite} />
           <FormTextField control={control} id="txtOrganizationEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.email} disabled={!canWrite} autoComplete="off" />
-          <FormTextField control={control} id="txtWebAddress" name="webAddress" label="Web Address" type="url" placeholder="Enter web address" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
+          <FormTextField control={control} id="txtWebAddress" name="webAddress" label="Web Address" type="url" placeholder="Enter web address" hint="Starts with http:// or https://." maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
         </FormGrid>
       </FormSection>
 
       <FormSection id="sectionOrganizationSocial" title="Social Media">
         <FormGrid cols={2}>
-          <FormTextField control={control} id="txtTwitter" name="twitter" label="Twitter" placeholder="Enter twitter" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
+          <FormTextField control={control} id="txtTwitter" name="twitter" label="X / Twitter" placeholder="Enter link or handle" hint="A link or a handle. It is saved as typed (up to 255 characters); the address is not checked." maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
           <FormTextField control={control} id="txtFacebook" name="facebook" label="Facebook" placeholder="Enter facebook" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
         </FormGrid>
       </FormSection>

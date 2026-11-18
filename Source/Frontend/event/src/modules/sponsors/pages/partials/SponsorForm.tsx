@@ -9,6 +9,7 @@ import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNo
 import { Grid, Show } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { SponsorLogoTile } from '../../components/SponsorLogo'
 import { useCreateSponsor, useDeleteSponsorLogo, useUpdateSponsor, useUploadSponsorLogo } from '../../hooks/useSponsors'
 import type { Sponsor, SponsorFormState, SponsorFormValues } from '../../types/Sponsor.types'
@@ -46,7 +47,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SponsorFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<SponsorFormValues>({
     resolver: zodResolver(sponsorSchema),
     defaultValues: sponsor ? toFormValues(sponsor) : emptySponsor(),
   })
@@ -57,6 +58,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
   const isAmount = donationType === SPONSOR_CODES.amount
   const donationOptions = useMemo(() => DONATION_TYPES.map((option) => ({ ...option, disabled: !canChange })), [canChange])
   const goToList = () => { void navigate(sponsorListPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -184,8 +186,9 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveSponsor" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelSponsor" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSponsor" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardSponsor" {...guard.dialogProps} />
       <ConfirmDialog
         id="dlgRemoveSponsorLogo"
         open={confirmRemoveLogo}

@@ -2,7 +2,7 @@
 # (script 108_Event_Content_LegacyED.sql over 107). Ported from e2e-phase3.ps1 (the parish-keyed scratch schema), which must not be run against optionccom_ed.
 # Usage (the Event API must be running; direct: https://localhost:5085, through the gateway: http://localhost:5080/event):
 #   powershell -File e2e-phase3-ed.ps1 [-BaseUrl https://localhost:5085] [-DocBasePath <the Doc_BasePath folder of the running API>]
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password travels only in the SQLCMDPASSWORD
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password travels only in the SQLCMDPASSWORD
 # environment variable of this process. Nothing secret is printed or written. DDL is never run: only SELECT, INSERT, DELETE and UPDATE of fixture rows.
 # The script creates two fictional organisations (current EMS licence), fictional accounts (e-mail ending @e2e.catholicconnect.local, random passwords), their
 # lookup rows and four events, runs the cases, and removes everything it created in the finally block (rows by this run's tag, uploaded files by the names this
@@ -31,9 +31,10 @@ public static class LocalCert
 
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 if (-not $DocBasePath) { $DocBasePath = $settings.ApplicationFilePath.Doc_BasePath }
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 function Invoke-Sql([string]$query)

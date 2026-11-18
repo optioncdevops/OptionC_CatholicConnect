@@ -33,7 +33,7 @@ export const SPEAKER_MESSAGES = Object.freeze({
   organizationTooLong: 'Organization Must Be At Most 100 Characters.',
   profileTooLong: 'Profile Must Be At Most 500 Characters.',
   logoType: 'Only PNG Or JPEG Images Are Allowed.',
-  logoSize: 'The Logo Must Be At Most 1 MB.',
+  logoSize: 'The Photo Must Be At Most 1 MB.',
   fileNameTooLong: 'The File Name Must Be At Most 100 Characters.',
 } as const)
 

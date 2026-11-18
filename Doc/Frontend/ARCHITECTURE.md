@@ -9,3 +9,12 @@ The app shell gives the page the full width next to the sidebar. Every screen is
 ## Diocese differences (Unified Directory restyle)
 
 The Diocese app was restyled after the SaaS reference app (buttons, form fields, page title bar, form action bar, data table). The table has a fullscreen toggle, a column menu with switches and Show All, a Refresh button and row actions as icon buttons (more than four go into a "More Actions" menu). A form page ends in a centred action bar that stays at the bottom of the window; a dialog has a centred Save and Cancel (Save on the left). All six apps carry the restyle (rolled out to Parish and Parish Acutis on 2026-11-16 and to Event, Event Acutis and Donor on 2026-11-17, all without the phone and zip masks). Event Acutis, the public portal, keeps its own header layout and draws the same main card around each page. The list of changes and of what was not taken over is in `.claude/architecture/Diocese/frontend.md`.
+
+## Forms, messages and menu behaviour (2026-11-18)
+
+- A refused submit (client-side validation) shows the error under each invalid field, scrolls to the first one and focuses it; there is no toast for it. Toasts are for the API's answer.
+- Every form field keeps one line free for its message, so the fields below do not move when a message appears.
+- `TextField` takes `startSymbol` (a currency symbol) and `endSymbol` (`%`, a unit).
+- Only one sidebar or top-bar entry is highlighted: the page's own link, a page listed for it in `NAV_ACTIVE_FOR` (`nav.ts` of the app), or the add / edit page of the same feature.
+- `useUnsavedChangesGuard(isDirty)` with `UnsavedChangesDialog` asks "Discard Changes?" (Discard / Stay) before a form with unsaved changes is left by Cancel, a link, the back button or closing the tab.
+- A table shows its Export (CSV, Print) buttons only when the page passes `exportFileName`.

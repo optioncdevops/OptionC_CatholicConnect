@@ -9,6 +9,7 @@ import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNo
 import { Grid, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, IconButton, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { SurveyImageTile } from '../../components/SurveyImage'
 import { useCreateSurvey, useDeleteSurveyImage, useUpdateSurvey, useUploadSurveyImage } from '../../hooks/useSurveys'
 import type { SurveyDetail, SurveyEventLookup, SurveyFormState, SurveyFormValues } from '../../types/Survey.types'
@@ -49,7 +50,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<SurveyFormValues>({
+  const { control, handleSubmit, formState: { errors, isSubmitting, isDirty } } = useForm<SurveyFormValues>({
     resolver: zodResolver(surveySchema),
     defaultValues: survey ? toFormValues(survey) : emptySurvey(),
   })
@@ -63,6 +64,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
   const audienceOptions = useMemo(() => SURVEY_AUDIENCES.map((option) => ({ ...option, disabled: !canChangeStructure })), [canChangeStructure])
   const questionsError = errors.questions?.root?.message ?? errors.questions?.message
   const goToList = () => { void navigate('/surveys') }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -177,8 +179,9 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveSurvey" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelSurvey" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSurvey" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardSurvey" {...guard.dialogProps} />
       <ConfirmDialog
         id="dlgRemoveSurveyImage"
         open={confirmRemoveImage}

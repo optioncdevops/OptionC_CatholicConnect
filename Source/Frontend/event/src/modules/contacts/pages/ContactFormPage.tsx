@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
@@ -6,6 +6,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useContactForm } from '../hooks/useContacts'
 import { CONTACT_LIST_PATH, toContactFormState } from '../utils/contactUtils'
 import { ContactForm } from './partials/ContactForm'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Contact Details'
 
@@ -15,9 +16,8 @@ const PAGE_TITLE = 'Contact Details'
  */
 export default function ContactFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/contact-directory')
-  const formState = toContactFormState(location.state)
+  const formState = toContactFormState(useRouteIdentity())
   const form = useContactForm(formState.id ?? 0)
   //#endregion
 

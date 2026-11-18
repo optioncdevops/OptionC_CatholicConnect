@@ -78,7 +78,7 @@ const isInteractiveTarget = (target: EventTarget): boolean => target instanceof 
 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, columnMenu = true,
-  onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing to show', emptyDescription, emptyAction, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
+  onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
@@ -210,7 +210,7 @@ export function DataTable<T>({
             {columnMenu && <ColumnMenu id={id} columns={table.getAllLeafColumns().filter((c) => c.getCanHide() && !c.columnDef.meta?.system)} />}
             <IconButton id={id ? `${id}Fullscreen` : undefined} label={fullscreen ? 'Exit Fullscreen' : 'Fullscreen'} size="sm" icon={fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />} onClick={() => { setFullscreen((v) => !v) }} className="border border-line-strong bg-surface" />
             {searchable && (
-              <div className="relative w-full sm:w-56">
+              <div className="relative w-full sm:w-80">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden />
                 <input
                   id={id ? `${id}Search` : undefined}

@@ -19,6 +19,7 @@ const PAGE_TITLE = 'Registration Form'
  * Registration Form (feature 5, menu path `/registration-form`): the registration form (custom questions) and the registration settings of one
  * event, as two tabs. The event comes from the address (`/registration-form?eventId=12`); without it the page shows the event picker. Save and the
  * question controls show only with Write, for an event that is not Completed; the form also needs the Registration Form module of the event on.
+ * Both tabs are loaded and mounted together (the inactive one is only hidden), so a question typed on one tab survives a visit to the other.
  */
 export default function RegistrationFormPage() {
   //#region Hooks
@@ -29,8 +30,8 @@ export default function RegistrationFormPage() {
   //#region States
   const eventId = eventIdFromQuery(params.get('eventId'))
   const [tab, setTab] = useState<RegistrationTab>('form')
-  const form = useRegistrationForm(tab === 'form' ? eventId : undefined)
-  const settings = useRegistrationSettings(tab === 'settings' ? eventId : undefined)
+  const form = useRegistrationForm(eventId)
+  const settings = useRegistrationSettings(eventId)
   //#endregion
 
   //#region Functions
@@ -69,16 +70,17 @@ export default function RegistrationFormPage() {
         <Show when={active.error}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(active.error)}</Alert>
         </Show>
-        {tab === 'form' && eventId !== undefined && form.data && (
-          <Stack gap={6}>
-            <Heading id="txtRegistrationEventName" level={3}>{form.data.eventName}</Heading>
+        <Show when={form.data ?? settings.data}>
+          <Heading id="txtRegistrationEventName" level={3}>{form.data?.eventName ?? settings.data?.eventName}</Heading>
+        </Show>
+        {eventId !== undefined && form.data && (
+          <Stack gap={6} hidden={tab !== 'form'}>
             <RegistrationLockNotice pageTitle={PAGE_TITLE} isCompleted={form.data.isCompleted} isModuleEnabled={form.data.isModuleEnabled} />
             <RegistrationFormEditor key={`${String(eventId)}-${String(form.dataUpdatedAt)}`} eventId={eventId} form={form.data} canChange={canChangeForm} pageTitle={PAGE_TITLE} />
           </Stack>
         )}
-        {tab === 'settings' && eventId !== undefined && settings.data && (
-          <Stack gap={6}>
-            <Heading id="txtRegistrationEventName" level={3}>{settings.data.eventName}</Heading>
+        {eventId !== undefined && settings.data && (
+          <Stack gap={6} hidden={tab !== 'settings'}>
             <RegistrationLockNotice pageTitle={PAGE_TITLE} isCompleted={settings.data.isCompleted} isModuleEnabled />
             <RegistrationSettingsForm key={`${String(eventId)}-${String(settings.dataUpdatedAt)}`} eventId={eventId} settings={settings.data} canChange={canChangeSettings} pageTitle={PAGE_TITLE} />
           </Stack>

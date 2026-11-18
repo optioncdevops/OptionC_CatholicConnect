@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
 import { Heading, PageHeader, Stack } from '@app/components/layout'
@@ -8,6 +8,7 @@ import { TicketLockNotice } from '../components/TicketLockNotice'
 import { useTicket, useTicketList, useTicketTypes } from '../hooks/useTickets'
 import { ticketListPath, toTicketFormState, toTicketQuery } from '../utils/ticketUtils'
 import { TicketForm } from './partials/TicketForm'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Ticket Details'
 
@@ -21,9 +22,8 @@ const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 1 }
  */
 export default function TicketFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/tickets')
-  const formState = toTicketFormState(location.state)
+  const formState = toTicketFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const header = useTicketList(toTicketQuery(eventId, HEADER_STATE))
   const existing = useTicket(eventId, formState?.id)

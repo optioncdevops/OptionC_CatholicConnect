@@ -7,8 +7,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Row } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { usePreviewBadge, useSaveBadgeTemplate } from '../../hooks/useBadges'
 import type { BadgeTemplateFormValues } from '../../types/Badge.types'
 import { BADGE_ALIGNMENT_CHOICES, appendPlaceholder, badgeTemplatesPath, emptyBadgeTemplate, openBadgeDocument, placeholderButtonId, toTemplateInput } from '../../utils/badgeUtils'
@@ -38,7 +39,7 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, getValues, setValue, formState: { isSubmitting } } = useForm<BadgeTemplateFormValues>({
+  const { control, handleSubmit, getValues, setValue, formState: { isSubmitting, isDirty } } = useForm<BadgeTemplateFormValues>({
     resolver: zodResolver(badgeTemplateSchema),
     defaultValues: emptyBadgeTemplate(),
   })
@@ -46,6 +47,7 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
 
   //#region Functions
   const goToList = () => { void navigate(badgeTemplatesPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
 
   const saveTemplate = async (values: BadgeTemplateFormValues, showPreview: boolean) => {
     setFormError(undefined)
@@ -146,9 +148,10 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
 
       <FormActions>
         <Button startIcon={<Icon as={Save} />} id="btnSaveBadgeTemplate" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-        <Button startIcon={<Icon as={Eye} />} id="btnSaveAndPreviewBadgeTemplate" variant="outline" disabled={isSubmitting} onClick={() => { void handleSubmit(onValidPreview, onInvalid)() }}>Save And Preview</Button>
-        <Button startIcon={<Icon as={X} />} id="btnCancelBadgeTemplate" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={Eye} />} id="btnSaveAndPreviewBadgeTemplate" variant="outline" disabled={isSubmitting} onClick={() => { void handleSubmit(onValidPreview, onInvalid)() }}>Save And Preview In New Tab</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelBadgeTemplate" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardBadgeTemplate" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

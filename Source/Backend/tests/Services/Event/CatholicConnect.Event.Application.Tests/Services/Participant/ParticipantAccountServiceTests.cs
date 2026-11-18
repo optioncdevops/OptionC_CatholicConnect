@@ -1,7 +1,7 @@
 namespace CatholicConnect.Event.Application.Tests.Services.Participant
 {
     /// <summary>
-    /// Tests for <see cref="ParticipantAccountService"/>: the profile, the sign-up (token at once, duplicate e-mail), the sign-in (same text for an unknown e-mail
+    /// Tests for <see cref="ParticipantAccountService"/>: the profile, the sign-up (the same answer and no token for a new and for a used e-mail), the sign-in (same text for an unknown e-mail
     /// and a wrong password, disabled account), the password change, the verification code (random six digits, mailed, never returned; already verified; mail off)
     /// and the verification with every procedure code, the unauthenticated refusals and the exception paths.
     /// </summary>
@@ -55,30 +55,55 @@ namespace CatholicConnect.Event.Application.Tests.Services.Participant
         }
 
         [Fact]
-        public async Task SignUpAsync_NewEmail_CreatesTheAccountAndSignsItIn()
+        public async Task SignUpAsync_NewEmail_AnswersTheNeutralTextWithNoTokenAndSendsNoMail()
         {
             var result = await Service(TestUsers.Anonymous()).SignUpAsync(SignUp());
 
             Assert.Equal(ErrorCodes.Created, result.StatusCode);
-            Assert.Equal(EventMessages.ParticipantSignedUp, result.StatusMessage);
-            var answer = Assert.IsType<ParticipantSignInResult>(result.ResultData);
-            Assert.Equal("participant-token", answer.Token);
-            Assert.Equal((4, "ann@x.org", "Ann", "Lee", false), (answer.Participant.Id, answer.Participant.Email, answer.Participant.FirstName, answer.Participant.LastName, answer.Participant.IsEmailVerified));
-            Assert.Same(answer.Participant, _tokens.Signed);
+            Assert.Equal(EventMessages.ParticipantSignUpReceived, result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Null(_tokens.Signed);
+            Assert.Empty(_mail.Asked);
         }
 
-        [Theory]
-        [InlineData(-1, ErrorCodes.Conflict, EventMessages.ParticipantEmailExists)]
-        [InlineData(0, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
-        public async Task SignUpAsync_ProcedureRefuses_MapsTheCodeAndIssuesNoToken(int code, int status, string message)
+        [Fact]
+        public async Task SignUpAsync_ExistingEmail_AnswersExactlyLikeANewOneAndMailsTheOwner()
         {
-            _repository.Outcome = new TicketingSaveResult { Result = code };
+            var fresh = await Service(TestUsers.Anonymous()).SignUpAsync(SignUp());
+            _repository.Outcome = new TicketingSaveResult { Result = -1 };
+            _mail.Accepts.Add("ann@x.org");
+
+            var existing = await Service(TestUsers.Anonymous()).SignUpAsync(SignUp());
+
+            Assert.Equal((fresh.StatusCode, fresh.StatusMessage, fresh.ResultData), (existing.StatusCode, existing.StatusMessage, existing.ResultData));
+            Assert.Null(_tokens.Signed);
+            Assert.Equal(["ann@x.org"], _mail.Asked);
+            Assert.Contains("already exists", _mail.LastBody, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task SignUpAsync_ExistingEmailAndMailOff_StillAnswersTheNeutralText()
+        {
+            _repository.Outcome = new TicketingSaveResult { Result = -1 };
 
             var result = await Service(TestUsers.Anonymous()).SignUpAsync(SignUp());
 
-            Assert.Equal(status, result.StatusCode);
-            Assert.Equal(message, result.StatusMessage);
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(EventMessages.ParticipantSignUpReceived, result.StatusMessage);
+            Assert.Equal(["ann@x.org"], _mail.Asked);
+        }
+
+        [Fact]
+        public async Task SignUpAsync_ProcedureFails_AnswersSaveFailedAndIssuesNoToken()
+        {
+            _repository.Outcome = new TicketingSaveResult { Result = 0 };
+
+            var result = await Service(TestUsers.Anonymous()).SignUpAsync(SignUp());
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.SaveFailed, result.StatusMessage);
             Assert.Null(_tokens.Signed);
+            Assert.Empty(_mail.Asked);
         }
 
         [Fact]

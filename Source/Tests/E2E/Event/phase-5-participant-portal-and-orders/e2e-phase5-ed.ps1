@@ -4,7 +4,7 @@
 # PHASE.md (P5-1 to P5-17), the header and procedures of script 111, the controllers, services and validators of the Event API.
 # Usage (the Event API must be running; direct: https://localhost:5085, through the gateway: http://localhost:5080/event):
 #   powershell -File e2e-phase5-ed.ps1 [-BaseUrl https://localhost:5085] [-ShowActual]   (-ShowActual prints the actual value of passing cases too)
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password travels only in the SQLCMDPASSWORD environment
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password travels only in the SQLCMDPASSWORD environment
 # variable of this process. Nothing secret is printed or written (no connection string, password, JWT key or token). DDL is never run: only SELECT, INSERT, DELETE of
 # fixture rows and one UPDATE (the licence end date DMSEndDate of the script's own fixture organisation A; dbo.Organizations has no trigger). dbo.UserDetails is only
 # INSERTed into and DELETEd from (its SSO triggers never fire on that).
@@ -24,9 +24,10 @@ $ErrorActionPreference = 'Stop'
 $runStart = Get-Date
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 $DocBasePath = $settings.ApplicationFilePath.Doc_BasePath
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 function Invoke-Sql([string]$query)
@@ -202,6 +203,8 @@ function Guests([int]$ticketId, [int]$quantity, [string]$first, $answers = @())
 }
 function Book([string]$token, [int]$eventId, $items, $attendees) { return Invoke-Api 'POST' 'ParticipantBooking' 'SaveBooking' "eventId=$eventId" @{ items = @($items); attendees = @($attendees) } $token }
 function Count-Bookings([int]$eventId) { return [int](Get-Scalar "SELECT COUNT(*) FROM Event.Booking WHERE EventId = $eventId") }
+# security review M3: sign-up answers 201 with no token (the same for a new and a used e-mail), so the account signs in next; the answer keeps the sign-up status and message, its Data is the sign-in data
+function SignUp-And-In($body) { $r = Invoke-Api 'POST' 'ParticipantAccount' 'SignUp' '' $body ''; $in = Invoke-Api 'POST' 'ParticipantAccount' 'SignIn' '' @{ email = "$($body.email)".Trim(); password = $body.password } ''; return [pscustomobject]@{ Status = $r.Status; Message = $r.Message; Data = $in.Data; Raw = $r.Raw; SignUpData = $r.Data; SignInStatus = $in.Status } }
 #endregion
 
 $tag = "$(Get-Random -Minimum 100000 -Maximum 999999)"
@@ -437,18 +440,19 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
 
     #region Participant account: sign-up, validation, duplicates, sign-in, token, profile, change password, e-mail verification (mail off)
     $su = Invoke-Api 'POST' 'ParticipantAccount' 'SignUp' '' @{ email = $pmail.p1; password = $pass1; confirmPassword = $pass1; firstName = ' Pat '; middleName = 'Q'; lastName = 'Joiner'; dateOfBirth = '1990-01-31'; gender = 2; phone = '5551234567'; addressLine1 = '1 Test Street'; addressLine2 = 'Apt 2'; city = 'Testville'; stateId = $(if ($stateId -gt 0) { $stateId } else { $null }); zipCode = '12345'; countryId = $countryId } ''
-    $t1 = $su.Data.token; $id1 = [int]$su.Data.participant.id; if ($id1 -gt 0) { $pIds.Add($id1) }
+    $si1 = Invoke-Api 'POST' 'ParticipantAccount' 'SignIn' '' @{ email = $pmail.p1; password = $pass1 } ''
+    $t1 = $si1.Data.token; $id1 = [int]$si1.Data.participant.id; if ($id1 -gt 0) { $pIds.Add($id1) }
     $row = Get-Scalar "SELECT Email + '|' + FirstName + '|' + CAST(IsEmailVerified AS varchar(1)) + '|' + CAST(IsActive AS varchar(1)) + '|' + CAST(DATALENGTH(PasswordEncrypted) AS varchar(8)) + '|' + CASE WHEN PasswordEncrypted = CAST(N'$pass1' AS varbinary(512)) THEN 'plain' ELSE 'enc' END FROM Event.Participant WHERE Id = $id1"
     $leak = @($pass1, $passAdmin) | Where-Object { $su.Raw.Contains($_) }
-    Add-Case 'E5-30' 'Participant sign-up (anonymous): 201 Registered Successfully., signed in at once (token + account), name trimmed, unverified and active, the password stored encrypted (never plain) and in no answer (P5-2, P5-3, 111 usp_Participant_Manage 1)' "201 Registered Successfully.; $($pmail.p1)|Pat|0|1|<enc>" "$($su.Status) $($su.Message); $row; token=$([bool]$t1) leak=$($leak.Count)" ($su.Status -eq 201 -and $su.Message -eq 'Registered Successfully.' -and [bool]$t1 -and $id1 -gt 0 -and $row -match "^$([regex]::Escape($pmail.p1))\|Pat\|0\|1\|\d+\|enc$" -and $leak.Count -eq 0 -and $su.Raw -notmatch '(?i)password')
+    Add-Case 'E5-30' 'Participant sign-up (anonymous): 201 Registration Received. Please Sign In To Continue., no token and no data in the answer, the account signs in next (token + account), name trimmed, unverified and active, the password stored encrypted (never plain) and in no answer (P5-2, P5-3, 111 usp_Participant_Manage 1)' "201 Registration Received. Please Sign In To Continue.; $($pmail.p1)|Pat|0|1|<enc>" "$($su.Status) $($su.Message); $row; token=$([bool]$t1) leak=$($leak.Count)" ($su.Status -eq 201 -and $su.Message -eq 'Registration Received. Please Sign In To Continue.' -and $null -eq $su.Data -and [bool]$t1 -and $id1 -gt 0 -and $row -match "^$([regex]::Escape($pmail.p1))\|Pat\|0\|1\|\d+\|enc$" -and $leak.Count -eq 0 -and $su.Raw -notmatch '(?i)password')
     $claims = Get-TokenClaims $t1
     $cn = @($claims.PSObject.Properties | ForEach-Object { $_.Name }) | Sort-Object
-    Add-Case 'E5-31' 'The participant token (P5-1): audience <Audience>.Participant, claims UserId (= the participant id), UserName, Email, FirstName, LastName only; NO RoleId, ParishId or DioceseId; it expires in the configured minutes' 'aud CatholicConnect.Clients.Participant; claims without RoleId/ParishId/DioceseId' "aud=$($claims.aud) iss=$($claims.iss) claims=$($cn -join ',') user=$($claims.UserId -eq "$id1")" ($claims.aud -eq ($settings.JWTSetting.Audience + '.Participant') -and $claims.iss -eq $settings.JWTSetting.Issuer -and $claims.UserId -eq "$id1" -and $cn -notcontains 'RoleId' -and $cn -notcontains 'ParishId' -and $cn -notcontains 'DioceseId' -and $cn -contains 'Email' -and $cn -contains 'exp')
+    Add-Case 'E5-31' 'The participant token (P5-1, security review L2): audience <Audience>.Participant, valid for exactly the configured JWTSetting:AccessTokenMinutes (480), claims UserId (= the participant id), UserName, Email, FirstName, LastName only; NO RoleId, ParishId or DioceseId; it expires in the configured minutes' 'aud CatholicConnect.Clients.Participant; claims without RoleId/ParishId/DioceseId' "aud=$($claims.aud) iss=$($claims.iss) claims=$($cn -join ',') user=$($claims.UserId -eq "$id1")" (([int]($claims.exp - $claims.nbf) -eq (60 * [int]$settings.JWTSetting.AccessTokenMinutes)) -and $claims.aud -eq ($settings.JWTSetting.Audience + '.Participant') -and $claims.iss -eq $settings.JWTSetting.Issuer -and $claims.UserId -eq "$id1" -and $cn -notcontains 'RoleId' -and $cn -notcontains 'ParishId' -and $cn -notcontains 'DioceseId' -and $cn -contains 'Email' -and $cn -contains 'exp')
     $dup1 = Invoke-Api 'POST' 'ParticipantAccount' 'SignUp' '' (Signup-Body $pmail.p1 $pass1) ''
     $dup2 = Invoke-Api 'POST' 'ParticipantAccount' 'SignUp' '' (Signup-Body $pmail.p1.ToUpper() $pass1) ''
     $dup3 = Invoke-Api 'POST' 'ParticipantAccount' 'SignUp' '' (Signup-Body "  $($pmail.p1)" $pass1) ''
     $cnt = Get-Scalar "SELECT COUNT(*) FROM Event.Participant WHERE Email LIKE '$tag.p1%'"
-    Add-Case 'E5-32' 'Duplicate e-mail (same, upper case) is 409 An Account With This Email Address Already Exists. (-1); the same with leading spaces is refused 400 by the e-mail pattern; nothing is created' '409 409 400; one row' "$($dup1.Status) $($dup2.Status) $($dup3.Status) $($dup1.Message); rows=$cnt" ($dup1.Status -eq 409 -and $dup2.Status -eq 409 -and $dup3.Status -eq 400 -and $dup1.Message -eq 'An Account With This Email Address Already Exists.' -and $cnt -eq '1')
+    Add-Case 'E5-32' 'Duplicate e-mail (same, upper case) is answered exactly like a new one, 201 Registration Received. Please Sign In To Continue. with no data (-1 is not told, security review M3); the same with leading spaces is refused 400 by the e-mail pattern; nothing is created' '201 201 400, same message and no data; one row' "$($dup1.Status) $($dup2.Status) $($dup3.Status) $($dup1.Message); rows=$cnt" ($dup1.Status -eq 201 -and $dup2.Status -eq 201 -and $dup3.Status -eq 400 -and $dup1.Message -eq $su.Message -and $dup2.Message -eq $su.Message -and $null -eq $dup1.Data -and $null -eq $dup2.Data -and $cnt -eq '1')
     $base = Signup-Body "$tag.v@e2e.catholicconnect.local" (New-Password)
     $badSignups = @(
         @('no email', (With $base 'email' '')), @('bad email', (With $base 'email' 'not-an-email')), @('email 256', (With $base 'email' (('a' * 64) + '@' + ('d' * 63) + '.' + ('d' * 63) + '.' + ('d' * 63)))),
@@ -464,12 +468,12 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     Add-Case 'E5-33' 'Sign-up validation (FluentValidation 400 before the action): 30 invalid forms (e-mail, password rules and limits, confirm, every name / phone / address / city / zip limit, birth date today and future, gender, ids)' 'all 400; no row created' "$($badStatus -join ' '); created=$noneCreated" (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0 -and $badStatus.Count -eq 30 -and $noneCreated -eq '0')
     $okFields = (@{ email = $pmail.max; password = ('Aa1!' + ('x' * 36)); confirmPassword = ('Aa1!' + ('x' * 36)); firstName = ('F' * 50); middleName = ('M' * 50); lastName = ('L' * 50); dateOfBirth = '1990-01-31'; gender = 3; phone = ('1' * 20); addressLine1 = ('A' * 100); addressLine2 = ('B' * 100); city = ('C' * 50); zipCode = ('9' * 10); countryId = $countryId })
     $mx = Invoke-Api 'POST' 'ParticipantAccount' 'SignUp' '' $okFields ''
-    $idMax = [int]$mx.Data.participant.id; if ($idMax -gt 0) { $pIds.Add($idMax) }
+    $idMax = [int](Get-Scalar "SELECT Id FROM Event.Participant WHERE Email = '$($pmail.max)'"); if ($idMax -gt 0) { $pIds.Add($idMax) }
     $row = Get-Scalar "SELECT CAST(LEN(Email) AS varchar(4)) + '|' + CAST(LEN(FirstName) AS varchar(4)) + '|' + CAST(LEN(MiddleName) AS varchar(4)) + '|' + CAST(LEN(LastName) AS varchar(4)) + '|' + CAST(LEN(Phone) AS varchar(4)) + '|' + CAST(LEN(AddressLine1) AS varchar(4)) + '|' + CAST(LEN(AddressLine2) AS varchar(4)) + '|' + CAST(LEN(City) AS varchar(4)) + '|' + CAST(LEN(ZipCode) AS varchar(4)) FROM Event.Participant WHERE Id = $idMax"
     $siMax = Invoke-Api 'POST' 'ParticipantAccount' 'SignIn' '' @{ email = $pmail.max; password = ('Aa1!' + ('x' * 36)) } ''
     Add-Case 'E5-34' 'Sign-up maximums are stored and the account signs in: e-mail 255, password 40, names 50, phone 20, addresses 100, city 50, zip 10' '201; 255|50|50|50|20|100|100|50|10; sign-in 200' "$($mx.Status) $($mx.Message); $row; sign-in $($siMax.Status) $($siMax.Message)" ($mx.Status -eq 201 -and $row -eq '255|50|50|50|20|100|100|50|10' -and $siMax.Status -eq 200)
     $mn = Invoke-Api 'POST' 'ParticipantAccount' 'SignUp' '' (With (With (Signup-Body "$tag.min@e2e.catholicconnect.local" 'Aa1!aaaa') 'phone' '1') 'zipCode' '1') ''
-    $idMin = [int]$mn.Data.participant.id; if ($idMin -gt 0) { $pIds.Add($idMin) }
+    $idMin = [int](Get-Scalar "SELECT Id FROM Event.Participant WHERE Email = '$tag.min@e2e.catholicconnect.local'"); if ($idMin -gt 0) { $pIds.Add($idMin) }
     Add-Case 'E5-35' 'Sign-up minimums: a password of exactly 8 characters, one-character phone and zip, no state, no country, no birth date, no gender are accepted' '201' "$($mn.Status) $($mn.Message)" ($mn.Status -eq 201)
     $race = Invoke-Parallel @(
         @{ Method = 'POST'; Controller = 'ParticipantAccount'; Action = 'SignUp'; Query = ''; Body = (Signup-Body $pmail.dup 'Aa1!aaaa'); Token = '' },
@@ -477,7 +481,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
         @{ Method = 'POST'; Controller = 'ParticipantAccount'; Action = 'SignUp'; Query = ''; Body = (Signup-Body $pmail.dup 'Aa1!aaaa'); Token = '' })
     $dupRows = Get-Scalar "SELECT COUNT(*) FROM Event.Participant WHERE Email = '$($pmail.dup)'"
     foreach ($x in @(Get-Scalar "SELECT Id FROM Event.Participant WHERE Email = '$($pmail.dup)'")) { if ($x) { $pIds.Add([int]$x) } }
-    Add-Case 'E5-36' 'Three sign-ups of the same new e-mail started at the same moment: exactly one 201, the others 409, one row (UPDLOCK/HOLDLOCK and the unique index; 111 usp_Participant_Manage 1)' 'one 201, two 409; 1 row' "$(($race | ForEach-Object { $_.Status }) -join ',') rows=$dupRows" ((@($race | Where-Object { $_.Status -eq 201 }).Count -eq 1) -and (@($race | Where-Object { $_.Status -eq 409 }).Count -eq 2) -and $dupRows -eq '1')
+    Add-Case 'E5-36' 'Three sign-ups of the same new e-mail started at the same moment: all three are answered 201 with the same neutral text, and exactly one account row is made (UPDLOCK/HOLDLOCK and the unique index; 111 usp_Participant_Manage 1)' 'three 201; 1 row' "$(($race | ForEach-Object { $_.Status }) -join ',') rows=$dupRows" ((@($race | Where-Object { $_.Status -eq 201 }).Count -eq 3) -and $dupRows -eq '1')
     $si = Invoke-Api 'POST' 'ParticipantAccount' 'SignIn' '' @{ email = $pmail.p1; password = $pass1 } ''
     $siCase = Invoke-Api 'POST' 'ParticipantAccount' 'SignIn' '' @{ email = $pmail.p1.ToUpper(); password = $pass1 } ''
     $siWrong = Invoke-Api 'POST' 'ParticipantAccount' 'SignIn' '' @{ email = $pmail.p1; password = 'Wrong!Pass1' } ''
@@ -515,7 +519,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $final = Invoke-Api 'POST' 'ParticipantAccount' 'SignIn' '' @{ email = $pmail.p1; password = $pass1 } ''
     Add-Case 'E5-43' 'Change password works: 200 Password Changed Successfully., the old password stops signing in, the new one signs in; boundaries 8 and 40 characters are accepted; the password is restored' '200 Password Changed Successfully.; old 401, new 200; 200; 200; 200; sign-in 200' "$($cp.Status) $($cp.Message); old $($oldNow.Status) new $($newNow.Status); 8: $($cp8.Status); 40: $($cp40.Status); back $($back.Status) $($final.Status)" ($cp.Status -eq 200 -and $cp.Message -eq 'Password Changed Successfully.' -and $oldNow.Status -eq 401 -and $newNow.Status -eq 200 -and $cp8.Status -eq 200 -and $cp40.Status -eq 200 -and $back.Status -eq 200 -and $final.Status -eq 200)
     # e-mail verification with mail off, on participant p3
-    $s3 = Invoke-Api 'POST' 'ParticipantAccount' 'SignUp' '' (Signup-Body $pmail.p3 $pass3) ''
+    $s3 = SignUp-And-In (Signup-Body $pmail.p3 $pass3)
     $t3 = $s3.Data.token; $id3 = [int]$s3.Data.participant.id; if ($id3 -gt 0) { $pIds.Add($id3) }
     $codeRows0 = Get-Scalar "SELECT COUNT(*) FROM Event.ParticipantCode WHERE ParticipantId = $id3"
     $vc = Invoke-Api 'POST' 'ParticipantAccount' 'SendVerificationCode' '' $null $t3
@@ -530,7 +534,12 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $w = New-Object System.Collections.Generic.List[object]
     1..5 | ForEach-Object { $w.Add((Invoke-Api 'POST' 'ParticipantAccount' 'VerifyEmail' '' @{ code = $wrongCode } $t3)) }
     $rightLocked = Invoke-Api 'POST' 'ParticipantAccount' 'VerifyEmail' '' @{ code = $code1 } $t3
-    Add-Case 'E5-45' 'Verify e-mail: a code that is not six digits is 400 and counts no try; four wrong codes are 422 The Verification Code Is Not Correct. (-5), the fifth is 422 Too Many Wrong Codes. Please Request A New One. (-7), and then even the right code is refused (-7)' 'five 400, tries 0; 422 x4 not correct; 5th too many; right code 422 too many' "$($vBad -join ' ') tries=$triesAfterBad; $(($w | ForEach-Object { $_.Status }) -join ',') '$($w[0].Message)' '$($w[4].Message)'; right $($rightLocked.Status) '$($rightLocked.Message)'" (@($vBad | Where-Object { $_ -notlike '*=400' }).Count -eq 0 -and $triesAfterBad -eq '0' -and (@($w[0..3] | Where-Object { $_.Status -ne 422 -or $_.Message -ne 'The Verification Code Is Not Correct.' }).Count -eq 0) -and $w[4].Status -eq 422 -and $w[4].Message -eq 'Too Many Wrong Codes. Please Request A New One.' -and $rightLocked.Status -eq 422 -and $rightLocked.Message -eq 'Too Many Wrong Codes. Please Request A New One.')
+    Add-Case 'E5-45' 'Verify e-mail: a code that is not six digits is 400 and counts no try; four wrong codes are 422 The Verification Code Is Not Correct. (-5), the fifth is 422 Too Many Wrong Codes. Please Try Again Later. (-7), and then even the right code is refused (-7)' 'five 400, tries 0; 422 x4 not correct; 5th too many; right code 422 too many' "$($vBad -join ' ') tries=$triesAfterBad; $(($w | ForEach-Object { $_.Status }) -join ',') '$($w[0].Message)' '$($w[4].Message)'; right $($rightLocked.Status) '$($rightLocked.Message)'" (@($vBad | Where-Object { $_ -notlike '*=400' }).Count -eq 0 -and $triesAfterBad -eq '0' -and (@($w[0..3] | Where-Object { $_.Status -ne 422 -or $_.Message -ne 'The Verification Code Is Not Correct.' }).Count -eq 0) -and $w[4].Status -eq 422 -and $w[4].Message -eq 'Too Many Wrong Codes. Please Try Again Later.' -and $rightLocked.Status -eq 422 -and $rightLocked.Message -eq 'Too Many Wrong Codes. Please Try Again Later.')
+    $vcL = Invoke-Api 'POST' 'ParticipantAccount' 'SendVerificationCode' '' $null $t3
+    $hashL = Get-Scalar "SELECT CONVERT(varchar(64), CodeHash, 2) FROM Event.ParticipantCode WHERE ParticipantId = $id3"
+    $stillLocked = Invoke-Api 'POST' 'ParticipantAccount' 'VerifyEmail' '' @{ code = [CodeFinder]::Find($id3, $hashL) } $t3
+    $triesLocked = Get-Scalar "SELECT Attempts FROM Event.ParticipantCode WHERE ParticipantId = $id3"
+    Invoke-Sql "UPDATE Event.ParticipantCode SET CreatedAt = DATEADD(minute, -61, SYSUTCDATETIME()) WHERE ParticipantId = $id3" | Out-Null
     $vc2 = Invoke-Api 'POST' 'ParticipantAccount' 'SendVerificationCode' '' $null $t3
     $hash2 = Get-Scalar "SELECT CONVERT(varchar(64), CodeHash, 2) FROM Event.ParticipantCode WHERE ParticipantId = $id3"
     $triesNew = Get-Scalar "SELECT Attempts FROM Event.ParticipantCode WHERE ParticipantId = $id3"
@@ -539,9 +548,9 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $flag = Get-Scalar "SELECT CAST(IsEmailVerified AS varchar(1)) + '|' + CAST((SELECT COUNT(*) FROM Event.ParticipantCode WHERE ParticipantId = $id3) AS varchar(3)) FROM Event.Participant WHERE Id = $id3"
     $again = Invoke-Api 'POST' 'ParticipantAccount' 'VerifyEmail' '' @{ code = $code2 } $t3
     $resend = Invoke-Api 'POST' 'ParticipantAccount' 'SendVerificationCode' '' $null $t3
-    Add-Case 'E5-46' 'A new code replaces the old one and resets the tries (new hash, 0 tries); the right code verifies (200 Email Address Verified Successfully., flag 1, code row deleted); a second verify has no live code (422 The Verification Code Has Expired. Please Request A New One., -4); asking for a code of a verified account is 409 Your Email Address Is Already Verified.' 'hash changed, 0 tries; 200; 1|0; 422 expired; 409' "hash changed=$($hash1 -ne $hash2) tries=$triesNew; $($ver.Status) $($ver.Message); $flag; $($again.Status) $($again.Message); $($resend.Status) $($resend.Message)" ($hash1 -ne $hash2 -and $triesNew -eq '0' -and $ver.Status -eq 200 -and $ver.Message -eq 'Email Address Verified Successfully.' -and $flag -eq '1|0' -and $again.Status -eq 422 -and $again.Message -eq 'The Verification Code Has Expired. Please Request A New One.' -and $resend.Status -eq 409 -and $resend.Message -eq 'Your Email Address Is Already Verified.')
+    Add-Case 'E5-46' 'Asking for a new code while locked does not clear the lock (5 tries kept, the new right code is still 422 Too Many Wrong Codes. Please Try Again Later.); once the one-hour window is over (backdated by SQL) a new code replaces the old one and resets the tries (new hash, 0 tries); the right code verifies (200 Email Address Verified Successfully., flag 1, code row deleted); a second verify has no live code (422 The Verification Code Has Expired. Please Request A New One., -4); asking for a code of a verified account is 409 Your Email Address Is Already Verified.' 'hash changed, 0 tries; 200; 1|0; 422 expired; 409' "hash changed=$($hash1 -ne $hash2) tries=$triesNew; $($ver.Status) $($ver.Message); $flag; $($again.Status) $($again.Message); $($resend.Status) $($resend.Message)" ($hash1 -ne $hash2 -and $triesNew -eq '0' -and $triesLocked -eq '5' -and $stillLocked.Status -eq 422 -and $stillLocked.Message -eq 'Too Many Wrong Codes. Please Try Again Later.' -and $ver.Status -eq 200 -and $ver.Message -eq 'Email Address Verified Successfully.' -and $flag -eq '1|0' -and $again.Status -eq 422 -and $again.Message -eq 'The Verification Code Has Expired. Please Request A New One.' -and $resend.Status -eq 409 -and $resend.Message -eq 'Your Email Address Is Already Verified.')
     # an expired code: a code row inserted by SQL for p2-style account (the second participant, unverified)
-    $s2 = Invoke-Api 'POST' 'ParticipantAccount' 'SignUp' '' (Signup-Body $pmail.p2 $pass2) ''
+    $s2 = SignUp-And-In (Signup-Body $pmail.p2 $pass2)
     $t2 = $s2.Data.token; $id2 = [int]$s2.Data.participant.id; if ($id2 -gt 0) { $pIds.Add($id2) }
     $h = [CodeFinder]::Hash($id2, '424242')
     Invoke-Sql "INSERT INTO Event.ParticipantCode (ParticipantId, CodeHash, ExpiresAtUtc, Attempts) VALUES ($id2, 0x$h, DATEADD(minute, -1, SYSUTCDATETIME()), 0);" | Out-Null
@@ -741,6 +750,23 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $dbk = Book $t1 $evD @((Line $tD 2)) (Guests $tD 2 'Bee' @(@{ questionId = $qD; answer = 'buzz' }))
     $bkD = [int]$dbk.Data.id
     Add-Case 'E5-76' 'A participant is not tied to an organisation (P5-2): participant 1 also books event D of organisation B (2 x 12.00 = 24.00 Pending)' '201; 24.00|1' "$($dbk.Status); $(Get-Scalar "SELECT CAST(TotalAmount AS varchar(20)) + '|' + CAST(Status AS varchar(2)) FROM Event.Booking WHERE Id = $bkD")" ($dbk.Status -eq 201 -and (Get-Scalar "SELECT CAST(TotalAmount AS varchar(20)) + '|' + CAST(Status AS varchar(2)) FROM Event.Booking WHERE Id = $bkD") -eq '24.00|1')
+    # security review L6: buy 2 get 1 free (B2G1) and a 100 percent discount on the SAME ticket together give more than the line amount; the server caps them at the line amount
+    # the API refuses a second discount on a ticket number (-11, an offer 1 covers all numbers), so the second discount is inserted by SQL: the cap is a safety net behind that rule
+    $dCap = [int](Get-Scalar "INSERT INTO Event.Discount (EventId, TicketId, Code, OfferType, Value, AppliesTo) VALUES ($evA, $tEb, N'CAP100', 3, 100, 1); DECLARE @d int = CAST(SCOPE_IDENTITY() AS int); INSERT INTO Event.DiscountRange (DiscountId, FromNumber, ToNumber) VALUES (@d, 1, 2147483647); SELECT @d")
+    $capBook = Book $t1 $evA @((Line $tEb 3)) (Guests $tEb 3 'Cap' $shirt)
+    $capId = [int]$capBook.Data.id
+    $capRow = Get-Scalar "SELECT CAST(TicketAmount AS varchar(20)) + '|' + CAST(DiscountAmount AS varchar(20)) + '|' + CAST(TotalAmount AS varchar(20)) + '|' + CAST(Status AS varchar(2)) + '|' + CAST((SELECT SUM(bi.DiscountAmount) FROM Event.BookingItem AS bi WHERE bi.BookingId = $capId) AS varchar(20)) + '|' + CAST((SELECT SUM(bd.Amount) FROM Event.BookingDiscount AS bd INNER JOIN Event.BookingItem AS bi ON bi.Id = bd.BookingItemId WHERE bi.BookingId = $capId) AS varchar(20)) FROM Event.Booking WHERE Id = $capId"
+    if ($dCap -gt 0) { Invoke-Sql "UPDATE Event.Discount SET IsDeleted = 1 WHERE Id = $dCap" | Out-Null }
+    Add-Case 'E5-76a' 'Discount cap (security review L6; the second discount is inserted by SQL because the API refuses it): Early Bird 3 x 10.00 with buy 2 get 1 free (10.00) AND a 100 percent discount (30.00) on the same ticket: the discounts are capped at the line amount, so ticket 30.00, discount 30.00, total 0.00, the booking is Confirmed (2), and the item and discount rows add up to 30.00 (never a negative total)' '201; 30.00|30.00|0.00|2|30.00|30.00' "discount saved=$($dCap -gt 0); $($capBook.Status); $capRow" ($dCap -gt 0 -and $capBook.Status -eq 201 -and $capRow -eq '30.00|30.00|0.00|2|30.00|30.00')
+    # security review L5: an event that has ended but is not Completed is hidden from the find list and can no longer be booked by an id built by hand
+    $evTimes = Get-Scalar "SELECT CONVERT(varchar(33), StartsAtUtc, 126) + '|' + CONVERT(varchar(33), EndsAtUtc, 126) FROM dbo.Event WHERE Id = $evA"
+    $evStart, $evEnd = $evTimes.Split('|')
+    $cntBefore = Count-Bookings $evA
+    Invoke-Sql "UPDATE dbo.Event SET StartsAtUtc = DATEADD(day, -3, SYSUTCDATETIME()), EndsAtUtc = DATEADD(hour, -1, SYSUTCDATETIME()) WHERE Id = $evA" | Out-Null
+    $endedBook = Book $t1 $evA @((Line $tVip 1)) (Guests $tVip 1 'Late' $shirt)
+    $cntAfter = Count-Bookings $evA
+    Invoke-Sql "UPDATE dbo.Event SET StartsAtUtc = '$evStart', EndsAtUtc = '$evEnd' WHERE Id = $evA" | Out-Null
+    Add-Case 'E5-76b' 'Ended event (security review L5): event A with its end in the past (status not Completed) is refused 409 This Event Is Completed And Cannot Be Changed. (-6) and nothing is written; its times are restored afterwards' '409 completed; bookings unchanged' "$($endedBook.Status) '$($endedBook.Message)'; bookings $cntBefore -> $cntAfter" ($endedBook.Status -eq 409 -and $endedBook.Message -eq 'This Event Is Completed And Cannot Be Changed.' -and $cntBefore -eq $cntAfter)
     #endregion
 
     #region My bookings, my booking, edit my details, payment seam, notifications
@@ -887,7 +913,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $lBack = Invoke-Api 'GET' 'Order' 'GetOrders' "eventId=$evA" $null $adminToken
     Add-Case 'E5-120' 'Expired licence of the event''s organisation (organisation A, DMSEndDate set to yesterday by SQL): the STAFF side is refused (a token issued before: orders 403; a new staff sign-in 403 Your Account Is Disabled. Contact Your Administrator.; organisation B unaffected). The PARTICIPANT side does NOT check the licence (no such check in the Event procedures of 111, owner question in its header): the public event and the find list still show A''s events and a participant can still book (201). After the licence is renewed the same staff token works again' 'orders 403; sign-in 403; B 200; public 200; list shows A; booking 201; my bookings 200; renewed 200' "orders $($lOrders.Status); staff sign-in $($lStaffSignIn.Status) $($lStaffSignIn.Message); B $($lOtherOrg.Status); public $($lPub.Status) open=$($lPub.Data.registrationOpen); list A=$((@($lList.Data.items | ForEach-Object { $_.name.Substring($prefix.Length + 1) }) -contains 'A')); booking $($lBook.Status); mine $($lMine.Status); renewed $($lBack.Status)" ($lOrders.Status -eq 403 -and $lStaffSignIn.Status -eq 403 -and $lStaffSignIn.Message -eq 'Your Account Is Disabled. Contact Your Administrator.' -and $lOtherOrg.Status -eq 200 -and $lPub.Status -eq 200 -and (@($lList.Data.items | ForEach-Object { $_.name.Substring($prefix.Length + 1) }) -contains 'A') -and $lBook.Status -eq 201 -and $lMine.Status -eq 200 -and $lBack.Status -eq 200)
     # participant deleted afterwards (row DELETEd by SQL while the token is still valid)
-    $sg = Invoke-Api 'POST' 'ParticipantAccount' 'SignUp' '' (Signup-Body $pmail.gone $pass3) ''
+    $sg = SignUp-And-In (Signup-Body $pmail.gone $pass3)
     $tg = $sg.Data.token; $idg = [int]$sg.Data.participant.id; if ($idg -gt 0) { $pIds.Add($idg) }
     $beforeG = Invoke-Api 'GET' 'ParticipantAccount' 'GetProfile' '' $null $tg
     Invoke-Sql "DELETE FROM Event.ParticipantNotification WHERE ParticipantId = $idg; DELETE FROM Event.ParticipantCode WHERE ParticipantId = $idg; DELETE FROM Event.Participant WHERE Id = $idg;" | Out-Null

@@ -1,5 +1,5 @@
 import { Suspense, useMemo, useState, type ReactNode } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
 import { Church, ChevronDown, LogOut, Menu, Moon, Repeat, Sun, UserRound, X } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
@@ -13,7 +13,8 @@ import { Avatar, IconButton, MenuDropdown, PageSpinner, type MenuItemDef } from 
 import { notify } from '@app/components/feedback'
 import { AppFooter } from './AppFooter'
 import { BrandLogo } from './BrandLogo'
-import { NAV_ITEMS } from './nav'
+import { NAV_ACTIVE_FOR, NAV_ITEMS } from './nav'
+import { findActiveNavPath } from './navActive'
 import { navIcon } from './navIcons'
 import { buildNav, buildSections, isTopNav, type NavGroupNode, type NavLinkNode, type NavNode } from './navTree'
 
@@ -34,17 +35,18 @@ function Brand({ place }: { place: string }) {
 /** The id of a sidebar link: `lnk`, the sidebar it is in (`Side` or `Mobile`), `Nav` and the path (`lnkSideNavParishes`; the dashboard is `Home`). */
 const navLinkId = (place: string, to: string) => `lnk${place}Nav${toPascalCase(to) || 'Home'}`
 
-function SideLink({ place, node, nested, onNavigate }: { place: string; node: NavLinkNode; nested?: boolean; onNavigate?: () => void }) {
+function SideLink({ place, node, nested, activePath, onNavigate }: { place: string; node: NavLinkNode; nested?: boolean; activePath?: string; onNavigate?: () => void }) {
   const Icon = navIcon(node.icon)
+  const isActive = node.to === activePath
   return (
-    <NavLink id={navLinkId(place, node.to)} to={node.to} end={node.to === '/'} onClick={onNavigate} className={(state) => cn(linkClass(state), nested && 'pl-11')}>
+    <Link id={navLinkId(place, node.to)} to={node.to} onClick={onNavigate} aria-current={isActive ? 'page' : undefined} className={cn(linkClass({ isActive }), nested && 'pl-11')}>
       {!nested && <Icon className="size-5" aria-hidden />}
       {node.label}
-    </NavLink>
+    </Link>
   )
 }
 
-function SideGroup({ place, node, onNavigate }: { place: string; node: NavGroupNode; onNavigate?: () => void }) {
+function SideGroup({ place, node, activePath, onNavigate }: { place: string; node: NavGroupNode; activePath?: string; onNavigate?: () => void }) {
   const [open, setOpen] = useState(true)
   const Icon = navIcon(node.icon)
   return (
@@ -60,7 +62,7 @@ function SideGroup({ place, node, onNavigate }: { place: string; node: NavGroupN
         <span className="flex-1 text-left">{node.label}</span>
         <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
-      {open && <div className="mt-1 flex flex-col gap-1">{node.children.map((child) => <SideLink key={child.key} place={place} node={child} nested onNavigate={onNavigate} />)}</div>}
+      {open && <div className="mt-1 flex flex-col gap-1">{node.children.map((child) => <SideLink key={child.key} place={place} node={child} nested activePath={activePath} onNavigate={onNavigate} />)}</div>}
     </div>
   )
 }
@@ -80,29 +82,35 @@ function useNavNodes() {
   return { menu, nodes }
 }
 
-/** True when the current path is the link's page or a page under it. */
-const isCurrent = (pathname: string, to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`))
+/** The routes of every link of the menu (the children of its groups included). */
+const linkPaths = (nodes: NavNode[]) => nodes.flatMap((node) => (node.type === 'link' ? [node.to] : node.type === 'group' ? node.children.map((child) => child.to) : []))
+
+/** The one menu link that is highlighted for the current page (its own page, a registered `NAV_ACTIVE_FOR` page or an add / edit page of the same feature). */
+function useActivePath(nodes: NavNode[]) {
+  const { pathname } = useLocation()
+  return useMemo(() => findActiveNavPath(pathname, linkPaths(nodes), NAV_ACTIVE_FOR), [pathname, nodes])
+}
 
 /** The menu as a bar under the top bar (large screens, `appConfig.navLayout` 'top'): each section header opens a dropdown of its pages; links before the first header stand alone. */
 function TopNav() {
   const { nodes } = useNavNodes()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const activePath = useActivePath(nodes)
   return (
-    <nav aria-label="Main" className="hidden flex-wrap items-center gap-1 border-b border-line bg-surface px-4 py-1.5 sm:px-6 lg:flex">
+    <nav aria-label="Main" className="relative z-20 hidden flex-wrap items-center gap-1 border-b border-line bg-surface px-4 py-1.5 sm:px-6 lg:flex">
       {buildSections(nodes).map((section) => {
         if (!section.label) {
           return section.links.map((link) => {
             const Icon = navIcon(link.icon)
             return (
-              <NavLink key={link.key} id={navLinkId('Top', link.to)} to={link.to} end={link.to === '/'} className={linkClass}>
+              <Link key={link.key} id={navLinkId('Top', link.to)} to={link.to} aria-current={link.to === activePath ? 'page' : undefined} className={linkClass({ isActive: link.to === activePath })}>
                 <Icon className="size-5" aria-hidden />
                 {link.label}
-              </NavLink>
+              </Link>
             )
           })
         }
-        const active = section.links.some((link) => isCurrent(pathname, link.to))
+        const active = section.links.some((link) => link.to === activePath)
         const items: MenuItemDef[] = section.links.map((link) => {
           const Icon = navIcon(link.icon)
           return { key: link.key, id: navLinkId('Top', link.to), label: link.label, icon: <Icon className="size-4" aria-hidden />, onSelect: () => { void navigate(link.to) } }
@@ -130,21 +138,22 @@ function TopNav() {
 function SideNav({ place, onNavigate }: { place: string; onNavigate?: () => void }) {
   const { menu, nodes } = useNavNodes()
   const staticIcons = new Map(NAV_ITEMS.map(({ to, icon }) => [to, icon]))
+  const activePath = useActivePath(nodes)
   return (
     <nav aria-label="Main" className="flex flex-col gap-1 overflow-y-auto p-3">
       {nodes.map((node) => {
         if (node.type === 'header') return <p key={node.key} className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{node.label}</p>
-        if (node.type === 'group') return <SideGroup key={node.key} place={place} node={node} onNavigate={onNavigate} />
+        if (node.type === 'group') return <SideGroup key={node.key} place={place} node={node} activePath={activePath} onNavigate={onNavigate} />
         const StaticIcon = staticIcons.get(node.to)
         if (menu.length === 0 && StaticIcon) {
           return (
-            <NavLink key={node.key} id={navLinkId(place, node.to)} to={node.to} end={node.to === '/'} onClick={onNavigate} className={linkClass}>
+            <Link key={node.key} id={navLinkId(place, node.to)} to={node.to} onClick={onNavigate} aria-current={node.to === activePath ? 'page' : undefined} className={linkClass({ isActive: node.to === activePath })}>
               <StaticIcon className="size-5" aria-hidden />
               {node.label}
-            </NavLink>
+            </Link>
           )
         }
-        return <SideLink key={node.key} place={place} node={node} onNavigate={onNavigate} />
+        return <SideLink key={node.key} place={place} node={node} activePath={activePath} onNavigate={onNavigate} />
       })}
     </nav>
   )
@@ -208,7 +217,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
       )}
 
       <div className="sticky top-0 z-20 print:hidden">
-        <header className="flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <header className="relative z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6 lg:px-8">
           <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
           <div className="hidden min-w-0 max-w-72 items-center gap-2 rounded-xl border border-line bg-surface px-3 py-1 text-sm font-semibold text-fg shadow-card sm:flex">

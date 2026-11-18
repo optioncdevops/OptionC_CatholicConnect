@@ -92,6 +92,8 @@ namespace CatholicConnect.Event.API.Tests.Validators.Registration
         [InlineData(0, "Q", 2, null, EventMessages.QuestionOptionsRequired)]
         [InlineData(0, "Q", 2, "Only", EventMessages.QuestionOptionsInvalid)]
         [InlineData(0, "Q", 3, "A,,B", EventMessages.QuestionOptionsInvalid)]
+        [InlineData(0, "Q", 2, "Veg, veg", EventMessages.QuestionOptionsDuplicate)]
+        [InlineData(0, "Q", 3, "A,B,a", EventMessages.QuestionOptionsDuplicate)]
         public void Question_Invalid_FailsWithItsMessage(int id, string label, int inputType, string? options, string message)
         {
             var input = new RegistrationFormDTO { Questions = [new RegistrationQuestionDTO { Id = id, Label = label, InputType = inputType, Options = options }] };

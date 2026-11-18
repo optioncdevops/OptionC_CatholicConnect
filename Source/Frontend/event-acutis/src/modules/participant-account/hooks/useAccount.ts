@@ -35,14 +35,8 @@ export function useSignIn() {
   })
 }
 
-/** Signs up: the new account is signed in at once. */
-export function useSignUp() {
-  const login = useSession((s) => s.login)
-  return useMutation({
-    mutationFn: (input: SignUpInput): Promise<ApiResult<SignInAnswer>> => accountService.signUp(input),
-    onSuccess: (result) => { login(result.data.token, toSessionUser(result.data.participant)) },
-  })
-}
+/** Signs up: answers with the `ApiResult` for the toast; no session is made, the participant signs in next (security review M3). */
+export const useSignUp = () => useMutation({ mutationFn: (input: SignUpInput): Promise<ApiResult<null>> => accountService.signUp(input) })
 
 /** Changes the password; answers with the `ApiResult` for the toast. */
 export const useChangePassword = () => useMutation({ mutationFn: (input: ChangePasswordInput): Promise<ApiResult<null>> => accountService.changePassword(input) })

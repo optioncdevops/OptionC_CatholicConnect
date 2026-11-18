@@ -7,8 +7,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateLiveStream, useUpdateLiveStream } from '../../hooks/useLiveStreams'
 import type { LiveStream, LiveStreamFormValues, LiveStreamList } from '../../types/LiveStream.types'
 import { emptyLiveStream, liveStreamListPath, toFormValues, toInput } from '../../utils/liveStreamUtils'
@@ -43,7 +44,7 @@ export function LiveStreamForm({ eventId, event, stream, canChange, pageTitle }:
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<LiveStreamFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<LiveStreamFormValues>({
     resolver: zodResolver(liveStreamSchema),
     defaultValues: stream ? toFormValues(stream) : emptyLiveStream(event),
   })
@@ -51,6 +52,7 @@ export function LiveStreamForm({ eventId, event, stream, canChange, pageTitle }:
 
   //#region Functions
   const goToList = () => { void navigate(liveStreamListPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -99,8 +101,9 @@ export function LiveStreamForm({ eventId, event, stream, canChange, pageTitle }:
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveLiveStream" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelLiveStream" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelLiveStream" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardLiveStream" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

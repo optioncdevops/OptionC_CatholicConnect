@@ -103,6 +103,8 @@ export const eventSchema = z
     eventTypeId: z.string().nullable(),
     statusId: z.string().min(1, EVENT_MESSAGES.statusRequired),
     coordinatorUserId: z.string().min(1, EVENT_MESSAGES.coordinatorRequired),
+    greeting1: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
+    greeting2: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
   })
   .superRefine((v, ctx) => {
     if (DATE_PATTERN.test(v.startDate) && DATE_PATTERN.test(v.endDate)) {
@@ -124,12 +126,6 @@ export const eventSchema = z
       }
     }
   })
-
-/** Form rules of the greetings card: two optional texts of at most 200 characters. */
-export const eventGreetingsSchema = z.object({
-  greeting1: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
-  greeting2: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
-})
 
 /** The extension of a file name in lower case, without the dot (`''` when there is none). */
 const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''

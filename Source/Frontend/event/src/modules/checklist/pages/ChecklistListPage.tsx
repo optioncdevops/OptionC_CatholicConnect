@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Heading, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PageSpinner, Tabs, type TabItem } from '@app/components/ui'
+import { Badge, Alert, Button, ConfirmDialog, Icon, PageSpinner, Tabs, type TabItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useChecklist, useDeleteTask, useSaveTaskOrder, useSetTaskCompleted, useSetTaskImportant } from '../hooks/useChecklist'
 import type { ChecklistTask } from '../types/Checklist.types'
@@ -54,8 +54,8 @@ export default function ChecklistListPage() {
   const pending = applyOrder(pendingTasks(data?.items ?? []), order)
   const completed = completedTasks(data?.items ?? [])
   const tabs: TabItem<ChecklistTab>[] = [
-    { key: 'pending', id: 'tabPendingTasks', label: 'Pending Tasks', badge: data?.pendingCount },
-    { key: 'completed', id: 'tabCompletedTasks', label: 'Completed Tasks', badge: data?.completedCount },
+    { key: 'pending', id: 'tabPendingTasks', label: 'Pending Tasks', badge: <Badge tone="primary">{data?.pendingCount ?? 0}</Badge> },
+    { key: 'completed', id: 'tabCompletedTasks', label: 'Completed Tasks', badge: <Badge tone="neutral">{data?.completedCount ?? 0}</Badge> },
   ]
   //#endregion
 

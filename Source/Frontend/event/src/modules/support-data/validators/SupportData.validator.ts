@@ -5,7 +5,7 @@ export const SUPPORT_DATA_FIELD_LIMITS = Object.freeze({ name: 50 } as const)
 
 /** The texts of the form rules (the same as the API validator). */
 export const SUPPORT_DATA_MESSAGES = Object.freeze({
-  nameRequired: 'Name Is Required.',
+  nameRequired: (label: string) => `${label} Is Required.`,
   nameTooLong: 'Name Must Be At Most 50 Characters.',
   nameInvalid: 'Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands And Periods.',
 } as const)
@@ -13,12 +13,12 @@ export const SUPPORT_DATA_MESSAGES = Object.freeze({
 /** Letters (any language), spaces and the punctuation ' - & . */
 const NAME_PATTERN = /^[\p{L} '\-&.]+$/u
 
-/** Form rules of the add and edit dialog: a preview of the API validator that shows the same texts. The server stays authoritative (it also refuses a duplicate name). */
-export const supportDataSchema = z.object({
+/** Form rules of the add and edit dialog for the list named `label` ("Location Is Required."): a preview of the API validator that shows the same texts. The server stays authoritative (it also refuses a duplicate name). */
+export const supportDataSchema = (label: string) => z.object({
   name: z
     .string()
     .trim()
-    .min(1, SUPPORT_DATA_MESSAGES.nameRequired)
+    .min(1, SUPPORT_DATA_MESSAGES.nameRequired(label))
     .max(SUPPORT_DATA_FIELD_LIMITS.name, SUPPORT_DATA_MESSAGES.nameTooLong)
     .regex(NAME_PATTERN, SUPPORT_DATA_MESSAGES.nameInvalid),
 })

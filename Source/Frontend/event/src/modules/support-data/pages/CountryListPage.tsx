@@ -47,7 +47,7 @@ export default function CountryListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by country"
+        searchPlaceholder="Search By Country"
         emptyTitle="No Countries Found"
         emptyDescription="Try a different search."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

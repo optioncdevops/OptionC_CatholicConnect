@@ -102,14 +102,11 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The longest zip code (nvarchar(10)).</summary>
         public const int ZipMaxLength = 10;
 
-        /// <summary>The longest phone number (nvarchar(15)).</summary>
-        public const int PhoneMaxLength = 15;
+        /// <summary>The longest phone number as typed (nvarchar(20), script 129); the phone rule is the one of the contact directory (ContactLimits): the same length, characters and 10 to 15 digits.</summary>
+        public const int PhoneMaxLength = ContactLimits.PhoneMaxLength;
 
         /// <summary>The longest e-mail address, web address or social link (nvarchar(255)).</summary>
         public const int LinkMaxLength = 255;
-
-        /// <summary>The characters a phone number may hold: digits and the usual mask characters.</summary>
-        public const string PhonePattern = @"^[0-9+\-() ]+$";
     }
 
     /// <summary>

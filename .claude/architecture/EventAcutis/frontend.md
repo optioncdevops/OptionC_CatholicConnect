@@ -38,3 +38,5 @@ npm run check    # tsc -b + eslint + vite build, zero warnings (the frontend has
 ## 5. Keep this note current
 
 Update it in the same change as the code of this app, **and** `Event/pages.md` section 2.1 and `../Platform/api-usage.md`.
+
+- **Shared fixes of 2026-11-18 (Event review, rule F-15, details in `../Platform/frontend.md`):** profile menu stacking and width, client-side validation shown inline only (a refused submit scrolls to and focuses the first invalid field, no toast), one reserved message line under every field, wider table search box, `TextField` `startSymbol` / `endSymbol`, dark-mode logo chip, one highlighted menu entry with `NAV_ACTIVE_FOR` in `nav.ts` (not applicable here: the portal has no sidebar), Title Case 404 and empty title, `useUnsavedChangesGuard` / `UnsavedChangesDialog`.
