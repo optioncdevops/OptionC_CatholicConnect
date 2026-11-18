@@ -1,3 +1,4 @@
+import { useFormReadOnly } from './FormReadOnly'
 import { TextareaField } from './TextareaField'
 
 /** The two address lines a form keeps in separate fields. */
@@ -32,13 +33,15 @@ const oneLine = (text: string): string => text.replace(/\s*[\r\n]+\s*/g, ' ')
  * API and its validators see line 1 and line 2 exactly as before. In a `FormGrid` the pair takes the full width.
  */
 export function AddressLinesField({ id, label, required, disabled, autoFocus, maxLength, value, onChange, onBlur, errors }: AddressLinesFieldProps) {
+  const readOnly = useFormReadOnly()
+  const locked = disabled || readOnly
   return (
     <div className="col-span-full grid grid-cols-1 gap-4 md:grid-cols-2">
       <TextareaField
         id={id ? `${id}Line1` : undefined}
         label={`${label} Line 1`}
         required={required}
-        disabled={disabled}
+        disabled={locked}
         autoFocus={autoFocus}
         placeholder="Enter address line 1"
         rows={2}
@@ -51,7 +54,7 @@ export function AddressLinesField({ id, label, required, disabled, autoFocus, ma
       <TextareaField
         id={id ? `${id}Line2` : undefined}
         label={`${label} Line 2`}
-        disabled={disabled}
+        disabled={locked}
         placeholder="Enter address line 2"
         rows={2}
         maxLength={maxLength}

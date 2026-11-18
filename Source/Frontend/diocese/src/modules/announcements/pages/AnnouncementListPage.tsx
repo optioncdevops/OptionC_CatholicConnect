@@ -37,7 +37,7 @@ export default function AnnouncementListPage() {
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = useAnnouncementList(toAnnouncementQuery(state, appliedRange))
+  const { data, isLoading, isFetching, error, refetch } = useAnnouncementList(toAnnouncementQuery(state, appliedRange))
   //#endregion
 
   //#region Handlers
@@ -82,7 +82,7 @@ export default function AnnouncementListPage() {
             { key: 'delete', id: 'menuItemDeleteAnnouncement', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(announcement) } },
           ]
         : []),
-    ]),
+    ], (announcement) => announcement.title),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -121,6 +121,8 @@ export default function AnnouncementListPage() {
         searchPlaceholder="Search by title..."
         exportFileName="announcements"
         onRowClick={(row) => { setViewId(row.id) }}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         emptyTitle="No Announcements Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first announcement.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
