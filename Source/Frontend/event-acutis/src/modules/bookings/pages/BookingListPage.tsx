@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ClipboardList, Eye, Pencil, Video } from 'lucide-react'
+import { ClipboardList, Eye, Pencil, Ticket, Video } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -8,7 +8,7 @@ import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Icon } from '@app/components/ui'
 import { useMyBookings } from '../hooks/useBookings'
 import type { BookingState, MyBooking } from '../types/Booking.types'
-import { amountText, bookingStatusLabel, bookingStatusTone, canEditDetails, eventStartText, hasLiveStreams, hasSurveys, toBookingQuery } from '../utils/bookingUtils'
+import { amountText, bookingStatusLabel, bookingStatusTone, canEditDetails, eventStartText, hasLiveStreams, hasSurveys, hasTickets, toBookingQuery } from '../utils/bookingUtils'
 
 const PAGE_TITLE = 'My Events'
 
@@ -38,9 +38,11 @@ export default function BookingListPage() {
       const bookingState: BookingState = { id: row.id }
       const view = { key: 'view', id: 'menuItemViewBooking', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/booking-confirmation', { state: bookingState }) } }
       const edit = { key: 'edit', id: 'menuItemEditMyDetails', label: 'Edit My Details', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-my-details', { state: bookingState }) } }
+      const tickets = { key: 'tickets', id: 'menuItemMyTickets', label: 'Tickets', icon: <Icon as={Ticket} />, onSelect: () => { void navigate('/booking-tickets', { state: bookingState }) } }
       const surveys = { key: 'surveys', id: 'menuItemMySurveys', label: 'Surveys', icon: <Icon as={ClipboardList} />, onSelect: () => { void navigate('/my-surveys', { state: { bookingId: row.id } }) } }
       const liveStreams = { key: 'liveStreams', id: 'menuItemMyLiveStreams', label: 'Live Streams', icon: <Icon as={Video} />, onSelect: () => { void navigate('/my-live-streams', { state: { bookingId: row.id } }) } }
-      const items = canEditDetails(row) ? [view, edit] : [view]
+      const viewed = hasTickets(row) ? [view, tickets] : [view]
+      const items = canEditDetails(row) ? [...viewed, edit] : viewed
       const withSurveys = hasSurveys(row) ? [...items, surveys] : items
       return hasLiveStreams(row) ? [...withSurveys, liveStreams] : withSurveys
     }),

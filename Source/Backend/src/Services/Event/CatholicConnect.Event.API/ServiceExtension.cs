@@ -43,6 +43,7 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IChecklistRepository, ChecklistRepository>();
             services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IContactRepository, ContactRepository>();
+            services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ILiveStreamRepository, LiveStreamRepository>();
             services.AddScoped<IDonationRepository, DonationRepository>();
             services.AddScoped<IInKindItemRepository, InKindItemRepository>();
@@ -76,6 +77,7 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IChecklistService, ChecklistService>();
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IContactService, ContactService>();
+            services.AddScoped<IUserService, UserService>();
             services.AddScoped<ILiveStreamService, LiveStreamService>();
             services.AddScoped<IDonationService, DonationService>();
             services.AddScoped<IInKindItemService, InKindItemService>();
@@ -83,8 +85,9 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IEvaluationService, EvaluationService>();
             services.AddScoped<IParticipantSurveyService, ParticipantSurveyService>();
 
-            // Payment provider of the bookings: none until the owner supplies it (decision EV6); replace this registration with the provider's gateway
-            services.AddScoped<IPaymentGateway, NotConfiguredPaymentGateway>();
+            // Payment provider of the bookings: MattMoney as in the legacy portal (MattMoney:BaseUrl; empty = no provider, a paid booking stays Pending Payment)
+            services.Configure<MattMoneySetting>(configuration.GetSection(MattMoneySetting.SectionName));
+            services.AddHttpClient<IPaymentGateway, MattMoneyPaymentGateway>();
 
             // Security: the Event service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

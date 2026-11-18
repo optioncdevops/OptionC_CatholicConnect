@@ -51,5 +51,33 @@ namespace CatholicConnect.Event.API.Tests.Controllers.ParticipantBooking
 
             Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
         }
+
+        [Fact]
+        public void CompletePayment_IsAPost()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpPostAttribute>(typeof(ParticipantBookingController), nameof(ParticipantBookingController.CompletePayment)));
+        }
+
+        [Fact]
+        public async Task CompletePayment_ServiceSucceeds_ReturnsOkAndPassesTheBody()
+        {
+            var input = new PaymentReturnDTO { PaymentId = 5 };
+
+            var result = await Controller().CompletePayment(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IBookingService.CompletePaymentAsync)], _bookings.Calls);
+            Assert.Same(input, _bookings.LastArgument);
+        }
+
+        [Fact]
+        public async Task CompletePayment_ServiceAnswersConflict_Returns409()
+        {
+            _bookings.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = EventMessages.PaymentFailed };
+
+            var result = await Controller().CompletePayment(new PaymentReturnDTO { PaymentId = 5 });
+
+            Assert.Equal(StatusCodes.Status409Conflict, ActionResults.StatusOf(result));
+        }
     }
 }

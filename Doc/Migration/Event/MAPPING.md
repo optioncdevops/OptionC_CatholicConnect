@@ -41,7 +41,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-A.35 | Export blank attendee Excel template (`export-attendees`). | 6 | Build | Tested |  |
 | E-A.36 | Public registration landing: banner, speakers, sponsors, gallery, ticket picker with live discounts (`registration`). | 5 | Build | Tested | `event-acutis` `/registration?eventId=` on `PublicEvent/{GetEvent, GetTickets, GetPricePreview, GetEventFile}` (P5-6, P5-15) |
 | E-A.37 | Registration summary with participant questions per ticket (`registration-summary`). | 5 | Build | Tested | `event-acutis` `/checkout`: one attendee block per ticket with the form's questions (P5-10) |
-| E-A.38 | Registration confirmation, payment modal, payment-return handler (`registration-confirmation`). | 5 | Build | Migrated | `event-acutis` `/booking-confirmation`; Pay Now calls `ParticipantBooking/StartPayment`, which answers 409 until a provider exists (P5-14, EV6) |
+| E-A.38 | Registration confirmation, payment modal, payment-return handler (`registration-confirmation`). | 5 | Build | Migrated | `event-acutis` `/booking-confirmation`; Pay Now calls `ParticipantBooking/StartPayment` (MattMoney payment window, `/payment-return` hands the result to `CompletePayment`; 2026-11-18) |
 | E-A.39 | Participant sign-in (`participant-login`). | 5 | Build | Tested | `event-acutis` `/sign-in` on `ParticipantAccount/SignIn` (Participant JWT scheme, P5-1, P5-4) |
 | E-A.40 | Participant sign-up with e-mail OTP (`user-registration`). | 5 | Build | Tested | `event-acutis` `/sign-up`, `/verify-email` on `ParticipantAccount/{SignUp, SendVerificationCode, VerifyEmail}` (code on the server, not required while mail is off, P5-3) |
 | E-A.41 | Find more events (`find-more-events`). | 5 | Build | Tested | `event-acutis` `/` (`FindEventsPage`) on `PublicEvent/GetEvents` |
@@ -112,14 +112,14 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-A.106 | `verify-email` OTP mail (anonymous). | 5 | Build | Tested | `ParticipantAccount/SendVerificationCode` (hashed 6-digit code, never returned, P5-3) |
 | E-A.107 | `verify-otp` (anonymous). | 5 | Build | Tested | `ParticipantAccount/VerifyEmail` (checked on the server) |
 | E-A.108 | `confirmation-email` (anonymous). | 5 | Build | Tested | The booking mail: a fixed text to the participant, sent by `SaveBooking` through the mail service (off: logged, P5-17) |
-| E-A.109 | `participate-payment` payment record + gateway token + ConfirmBooking. | 5 | Build | Migrated | `ParticipantBooking/StartPayment` through `IPaymentGateway` (stub: not configured, 409); the provider is EV6 |
+| E-A.109 | `participate-payment` payment record + gateway token + ConfirmBooking. | 5 | Build | Migrated | `ParticipantBooking/StartPayment` through `IPaymentGateway` (`MattMoneyPaymentGateway`; script 131; the booking is confirmed only by `CompletePayment`, never on start; 2026-11-18) |
 | E-A.110 | `mail-sent-invitations`. | 4 | Build | Tested | `Invitation/SendInvitation` (one call with E-A.111; mail off: recipients stored Not Sent, P4-18) |
 | E-A.111 | `save-send-invitations`. | 4 | Build | Tested | `Invitation/SendInvitation` |
 | E-A.112 | `get-send-invitations-details`. | 4 | Build | Tested | `Invitation/GetInvitations` (paged) |
 | E-A.113 | Participant registration end to end (paid and free). | 5 | Build | Migrated | The flow of `PHASE.md` section 2.5; free bookings are Confirmed, paid ones stay Pending Payment (P5-11); not yet clicked through |
 | E-A.114 | Event lifecycle, status and menu gating. | 2 | Build | Tested |  |
 | E-A.115 | Ticket sale rules and discount calculation. | 5 | Build | Tested | `Event.fn_TicketOrderDiscount` and `usp_Booking_Manage` 1 (P5-7 to P5-9) |
-| E-A.116 | Payment flow with gateway redirect and return handler. | 5 | Deferred | Deferred | Gateway redirect and the signed return need the provider and its callback contract from the owner (EV6); `IPaymentGateway` is the seam |
+| E-A.116 | Payment flow with gateway redirect and return handler. | 5 | Build | Migrated | Built 2026-11-18 as the legacy did (token call, payment window, browser return); MattMoney gives no signed callback, so the server checks the return (own Started payment, result 0, stored amount, idempotent); a signed callback stays open (EV6) |
 | E-A.117 | Attendee check-in flow. | 6 | Build | Tested |  |
 | E-B.1 | MVC page Speakers `/speakers`: card list with add/edit modal, logo upload, existing-user toggle. | 3 | Build | Tested | `event` app `/speakers`, `/add-speaker`, `/edit-speaker` (`modules/speakers`) |
 | E-B.2 | MVC `/add-speaker` static mock (orphan). | - | Dropped | Dropped | Mock / stub |
@@ -280,3 +280,5 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-B.157 | Script `dashboard.js` (checklist widget filter/sort/complete, only calendar and old dashboard). | 10 | Build | Tested | see E-B.43 |
 
 
+
+**Note (2026-11-18): phase 12 Users has no row here.** It is a new feature requested by the owner (an Event Manager adds the staff who work on the events of the organisation), not a migration of a legacy page: the legacy EMS created its users in the CHMS / EcoSystem portals (`dbo.RegisterUser`, `dbo.SaveOrganizations`). Its rules are re-specified in `.claude/phases/Event/phase-12-users/PHASE.md`; the item count above (274) is unchanged.

@@ -81,6 +81,9 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>Bookings selected by @ActionId (1 create, 2 my bookings, 3 my booking, 4 update attendees, 5 orders of an event). Parameters: @ActionId, @ParticipantId, @ParishId, @EventId, @BookingId, @Items, @Attendees, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string BookingManage = "Event.usp_Booking_Manage";
 
+        /// <summary>Online payment of a booking selected by @ActionId (1 start, 2 complete). Parameters: @ActionId, @ParticipantId, @BookingId, @PaymentId, @ProviderReference, @ResultCode, @ResultDetails, @Amount.</summary>
+        public const string PaymentManage = "Event.usp_Payment_Manage";
+
         /// <summary>Attendee operations selected by @ActionId (1 list with the event header, 2 by id with the form, 3 add, 4 update, 5 delete, 6 import, 7 check in, 8 undo check-in, 9 import template). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @TicketId, @FirstName, @LastName, @Email, @Code, @Answers, @Rows, @IsPaid, @CheckedIn, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string AttendeeManage = "Event.usp_Attendee_Manage";
 
@@ -101,6 +104,9 @@ namespace CatholicConnect.Event.Infrastructure
 
         /// <summary>Contact directory operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 contacts, 6 parish users, 7 contact favourite, 8 user favourite). Parameters: @ActionId, @ParishId, @UserId, @Id, @ContactUserId, @FirstName, @LastName, @CategoryId, @Company, @JobTitle, @Email, @Phone, @Notes, @IsFavourite, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string ContactManage = "Event.usp_Contact_Manage";
+
+        /// <summary>Event staff user operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 list, 6 set password). Parameters: @ActionId, @ParishId, @UserId, @Id, @FirstName, @LastName, @Email, @Phone, @Password, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
+        public const string UserManage = "Event.usp_User_Manage";
 
         /// <summary>Live stream operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 list, 6 streams of a participant's booking). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @Title, @Description, @JoinUrl, @MeetingId, @Passcode, @StartsAt, @EndsAt.</summary>
         public const string LiveStreamManage = "Event.usp_LiveStream_Manage";

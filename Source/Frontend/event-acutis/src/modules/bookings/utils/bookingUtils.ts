@@ -1,15 +1,19 @@
-﻿import type { TableState } from '@app/components/dataTable'
+﻿import { errorMessage, type ApiResult } from '@app/api/unwrapEnvelope'
+import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import type { BadgeTone } from '@app/components/ui'
+import { ApiError } from '@app/config/httpClient'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/format'
 import { emptyToUndefined } from '@app/utilities/valueConvert'
 import type {
   AttendeeAnswerInput,
   AttendeeFormValues,
+  BookingAttendee,
   BookingAttendeesInput,
   BookingDetail,
   BookingFormValues,
+  PaymentOutcome,
   BookingHeader,
   BookingInput,
   BookingListQuery,
@@ -146,3 +150,25 @@ export const toAttendeesInput = (values: BookingFormValues, questions: readonly 
 })
 
 
+
+/** The outcome of a payment return the API refused (409 and the like): its status, its message and, in the body, the booking. */
+export const paymentOutcomeFromError = (error: unknown): PaymentOutcome => {
+  const body = error instanceof ApiError ? (error.body as { resultData?: unknown } | undefined) : undefined
+  const bookingId = typeof body?.resultData === 'number' && body.resultData > 0 ? body.resultData : null
+  return { bookingId, statusCode: error instanceof ApiError ? error.status : 0, statusMessage: errorMessage(error) }
+}
+
+/** The outcome of a payment return the API accepted: the status, the message and the booking it answered. */
+export const paymentOutcomeFromResult = (result: ApiResult<number | null>): PaymentOutcome => ({ bookingId: result.data, statusCode: result.statusCode, statusMessage: result.statusMessage })
+
+/** The alert tone of a payment outcome: success for a 2xx answer, a warning for a refusal of the participant's payment, danger for anything else. */
+export const paymentOutcomeTone = (outcome: PaymentOutcome): 'success' | 'warning' | 'danger' => {
+  if (outcome.statusCode >= 200 && outcome.statusCode < 300) return 'success'
+  return outcome.statusCode >= 400 && outcome.statusCode < 500 ? 'warning' : 'danger'
+}
+
+/** True when the participant may open and print the tickets of the booking: only a Confirmed booking has tickets. */
+export const hasTickets = (booking: Pick<BookingHeader, 'status'>): boolean => booking.status === BOOKING_STATUS.confirmed
+
+/** The line of a ticket that names it: the ticket and its number (`Adult #2`). */
+export const ticketPassTitle = (attendee: Pick<BookingAttendee, 'ticketName' | 'ticketNumber'>): string => `${attendee.ticketName} #${String(attendee.ticketNumber)}`

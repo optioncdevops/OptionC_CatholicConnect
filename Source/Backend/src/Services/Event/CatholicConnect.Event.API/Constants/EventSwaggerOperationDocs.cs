@@ -697,7 +697,13 @@ namespace CatholicConnect.Event.API.Constants
             public const string StartPaymentSummary = "Pay a booking";
 
             /// <summary>Description of StartPayment.</summary>
-            public const string StartPaymentDescription = "Starts the online payment of a booking that waits for payment (not available until a payment provider is set up).";
+            public const string StartPaymentDescription = "Starts the online payment of a booking that waits for payment and answers the address of the payment provider's page (409 while no provider is set up).";
+
+            /// <summary>Summary of CompletePayment.</summary>
+            public const string CompletePaymentSummary = "Finish a payment";
+
+            /// <summary>Description of CompletePayment.</summary>
+            public const string CompletePaymentDescription = "Takes the result the payment provider sent back and confirms the booking only when the participant's own started payment was paid with the stored amount.";
 
             /// <summary>Summary of GetMyLiveStreams.</summary>
             public const string GetMyLiveStreamsSummary = "Get my live streams";
@@ -1052,6 +1058,51 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of SaveTaskOrder.</summary>
             public const string SaveTaskOrderDescription = "Saves the order of the pending tasks; the list must hold every pending task of the event once.";
+        }
+
+        /// <summary>
+        /// Swagger text of UserController.
+        /// </summary>
+        public static class User
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The staff who work on the events of the organization: list, add, edit, set the password of and remove Event Manager accounts.";
+
+            /// <summary>Summary of GetUsers.</summary>
+            public const string GetUsersSummary = "Get the users";
+
+            /// <summary>Description of GetUsers.</summary>
+            public const string GetUsersDescription = "Returns one page of the staff users of the organization, with search and sort; a password is never returned.";
+
+            /// <summary>Summary of GetUserById.</summary>
+            public const string GetUserByIdSummary = "Get a user";
+
+            /// <summary>Description of GetUserById.</summary>
+            public const string GetUserByIdDescription = "Returns one staff user of the organization; a user of another organization answers 404.";
+
+            /// <summary>Summary of SaveUser.</summary>
+            public const string SaveUserSummary = "Add a user";
+
+            /// <summary>Description of SaveUser.</summary>
+            public const string SaveUserDescription = "Adds an Event Manager account for a new e-mail; an e-mail that already has an account answers 409 and the account is never taken over.";
+
+            /// <summary>Summary of UpdateUser.</summary>
+            public const string UpdateUserSummary = "Update a user";
+
+            /// <summary>Description of UpdateUser.</summary>
+            public const string UpdateUserDescription = "Updates the name and the phone of a staff user of the organization; the e-mail never changes.";
+
+            /// <summary>Summary of SetUserPassword.</summary>
+            public const string SetUserPasswordSummary = "Set a password";
+
+            /// <summary>Description of SetUserPassword.</summary>
+            public const string SetUserPasswordDescription = "Sets the password of a staff user; it is encrypted in SQL Server and never returned or logged.";
+
+            /// <summary>Summary of DeleteUser.</summary>
+            public const string DeleteUserSummary = "Delete a user";
+
+            /// <summary>Description of DeleteUser.</summary>
+            public const string DeleteUserDescription = "Deletes (soft) a staff user; the caller himself and the last Event Manager of the organization cannot be deleted.";
         }
 
         /// <summary>

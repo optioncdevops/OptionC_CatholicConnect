@@ -39,3 +39,6 @@ export const toPascalCase = (text: string | null | undefined): string =>
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join('')
+
+/** The text trimmed and cut to at most `maxLength` characters (no marker added), for a value that must fit a column; `''` for `null`, `undefined` or blank text. */
+export const limitText = (text: string | null | undefined, maxLength: number): string => (text ?? '').trim().slice(0, maxLength)

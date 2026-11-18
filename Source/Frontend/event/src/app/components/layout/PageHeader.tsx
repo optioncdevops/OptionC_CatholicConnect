@@ -1,14 +1,25 @@
 import type { ReactNode } from 'react'
-import { ChevronRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ChevronRight, Eye } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { appConfig } from '@app/config/app.config'
 import { usePageTitle } from '@app/hooks/usePageTitle'
 import { toPascalCase } from '@app/utilities/valueConvert'
+import { Button } from '../ui/Button'
 import { PAGE_HEADER_NOTE_SLOT_ID } from './pageHeaderSlot'
 
 export interface Crumb {
   label: string
   to?: string
 }
+
+/** Where a page's Preview button leads: a full address, opened in a new tab. */
+export interface PagePreviewLink {
+  label: string
+  href: string
+}
+
+/** The app's rule for the Preview button: from the address and router state of the current page, the link to show, or null for a page with nothing to preview. */
+export type PagePreviewResolver = (location: { pathname: string; search: string; state: unknown }) => PagePreviewLink | null
 
 export interface PageHeaderProps {
   /** Id of the title (`txtPageTitle`). */
@@ -27,6 +38,8 @@ export interface PageHeaderProps {
  */
 export function PageHeader({ id, title, description, breadcrumbs, actions }: PageHeaderProps) {
   usePageTitle(title)
+  const location = useLocation()
+  const preview = appConfig.pagePreview?.(location) ?? null
   return (
     <div className="page-band -mx-4 -mt-4 flex min-h-14 flex-col justify-center gap-1 rounded-t-2xl bg-primary-950 px-4 py-2.5 text-white sm:-mx-5 sm:-mt-5 sm:px-5">
       {breadcrumbs && breadcrumbs.length > 0 && (
@@ -47,7 +60,14 @@ export function PageHeader({ id, title, description, breadcrumbs, actions }: Pag
           <h1 id={id} className="min-w-0 font-display text-xl leading-7 font-bold tracking-tight text-white">{title}</h1>
         </div>
         <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-2">
-          {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+          {(preview || actions) && (
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {preview && (
+                <Button id="btnPagePreview" variant="outline" startIcon={<Eye aria-hidden />} onClick={() => { window.open(preview.href, '_blank', 'noopener,noreferrer') }}>{preview.label}</Button>
+              )}
+              {actions}
+            </div>
+          )}
           <div id={PAGE_HEADER_NOTE_SLOT_ID} className="empty:hidden" />
         </div>
       </div>

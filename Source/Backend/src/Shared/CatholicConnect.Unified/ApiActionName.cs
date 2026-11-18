@@ -2218,6 +2218,9 @@ namespace CatholicConnect.Unified
             /// <summary>Starts the payment of a booking that waits for payment (ParticipantBookingController).</summary>
             public const string StartPayment = nameof(StartPayment);
 
+            /// <summary>Takes the result the payment provider sent back (ParticipantBookingController).</summary>
+            public const string CompletePayment = nameof(CompletePayment);
+
             /// <summary>Returns one page of the notifications of the signed-in participant (ParticipantNotificationController).</summary>
             public const string GetNotifications = nameof(GetNotifications);
 
@@ -2379,6 +2382,24 @@ namespace CatholicConnect.Unified
 
             /// <summary>Sets the favourite flag of a user of the parish (ContactController).</summary>
             public const string SetUserFavourite = nameof(SetUserFavourite);
+
+            /// <summary>Returns one page of the staff users of the organisation (UserController).</summary>
+            public const string GetUsers = nameof(GetUsers);
+
+            /// <summary>Returns one staff user of the organisation (UserController).</summary>
+            public const string GetUserById = nameof(GetUserById);
+
+            /// <summary>Adds a staff user (UserController).</summary>
+            public const string SaveUser = nameof(SaveUser);
+
+            /// <summary>Updates the name and the phone of a staff user (UserController).</summary>
+            public const string UpdateUser = nameof(UpdateUser);
+
+            /// <summary>Sets the password of a staff user (UserController).</summary>
+            public const string SetUserPassword = nameof(SetUserPassword);
+
+            /// <summary>Deletes a staff user (UserController).</summary>
+            public const string DeleteUser = nameof(DeleteUser);
 
             /// <summary>Returns the live streams of an event (LiveStreamController).</summary>
             public const string GetLiveStreams = nameof(GetLiveStreams);

@@ -351,6 +351,9 @@ namespace CatholicConnect.Event.Infrastructure.Constants
     /// </summary>
     public static class ParticipantLimits
     {
+        /// <summary>The characters a participant first, middle or last name may hold: letters, spaces, apostrophes, hyphens and periods (the rule of the speaker names).</summary>
+        public const string NamePattern = @"^[\p{L}\p{M} '\-\.]+$";
+
         /// <summary>The longest first, middle or last name (nvarchar(50), legacy 50).</summary>
         public const int NameMaxLength = 50;
 
@@ -390,6 +393,9 @@ namespace CatholicConnect.Event.Infrastructure.Constants
     /// </summary>
     public static class BookingLimits
     {
+        /// <summary>The characters an attendee first or last name may hold: letters, spaces, apostrophes, hyphens and periods (the rule of the speaker names).</summary>
+        public const string NamePattern = @"^[\p{L}\p{M} '\-\.]+$";
+
         /// <summary>The most ticket lines of one booking (an event holds at most 50 tickets).</summary>
         public const int ItemsMax = 50;
 

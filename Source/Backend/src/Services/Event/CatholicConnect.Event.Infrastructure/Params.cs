@@ -350,6 +350,14 @@ namespace CatholicConnect.Event.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the UserController procedure (Event.usp_User_Manage) that no other controller uses: none, its parameters (ActionId, ParishId, UserId, Id, FirstName,
+        /// LastName, Email, Phone, Password and the paging values) are all in Params.Common.
+        /// </summary>
+        public static class User
+        {
+        }
+
+        /// <summary>
         /// Parameters of the PhotoGalleryController procedure (Event.usp_EventPhoto_Manage) that no other controller uses: none, its parameters (ActionId, ParishId,
         /// UserId, EventId, Id, FileName and the paging values) are all in Params.Common.
         /// </summary>
@@ -479,6 +487,21 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The attendees of a booking with their answers: a JSON array.</summary>
             public const string Attendees = "@Attendees";
+
+            /// <summary>The payment of a booking (Event.BookingPayment.Id).</summary>
+            public const string PaymentId = "@PaymentId";
+
+            /// <summary>The reference of the payment at the provider.</summary>
+            public const string ProviderReference = "@ProviderReference";
+
+            /// <summary>The result code the provider sent back (0 = paid).</summary>
+            public const string ResultCode = "@ResultCode";
+
+            /// <summary>The result text the provider sent back.</summary>
+            public const string ResultDetails = "@ResultDetails";
+
+            /// <summary>The amount the provider reports as paid.</summary>
+            public const string Amount = "@Amount";
         }
 
         /// <summary>

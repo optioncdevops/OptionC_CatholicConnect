@@ -618,6 +618,30 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The booking is not pending payment.</summary>
         public const string BookingNeedsNoPayment = "This Booking Does Not Wait For Payment.";
 
+        /// <summary>The provider reported the payment as paid and the booking is Confirmed.</summary>
+        public const string PaymentConfirmed = "Payment Received. Your Booking Is Confirmed.";
+
+        /// <summary>The provider reported that the payment was not completed.</summary>
+        public const string PaymentFailed = "Payment Was Not Completed. The Booking Still Waits For Payment.";
+
+        /// <summary>The payment was already closed as failed; the participant starts a new one.</summary>
+        public const string PaymentClosed = "This Payment Is Already Closed. Start A New Payment From The Booking.";
+
+        /// <summary>The amount the provider reported is not the amount of the booking.</summary>
+        public const string PaymentAmountMismatch = "The Amount Paid Does Not Match The Booking. The Booking Still Waits For Payment.";
+
+        /// <summary>Validation: the payment is missing or not a number above 0.</summary>
+        public const string PaymentIdInvalid = "Payment Is Not Valid.";
+
+        /// <summary>Validation: the provider reference is too long.</summary>
+        public const string PaymentReferenceTooLong = "Payment Reference Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: the provider result text is too long.</summary>
+        public const string PaymentDetailsTooLong = "Payment Details Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: the amount reported is below 0.</summary>
+        public const string PaymentAmountInvalid = "Amount Paid Is Not Valid.";
+
         /// <summary>Validation: e-mail missing.</summary>
         public const string ParticipantEmailRequired = "Email Is Required.";
 
@@ -701,6 +725,12 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Validation: attendee last name missing or too long.</summary>
         public const string AttendeeLastNameInvalid = "Attendee Last Name Is Required And Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: an attendee first or last name holds a character that is not a letter, space, apostrophe, hyphen or period.</summary>
+        public const string AttendeeNameInvalid = "Attendee First Name And Last Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens And Periods.";
+
+        /// <summary>Validation: a participant first, middle or last name holds a character that is not a letter, space, apostrophe, hyphen or period.</summary>
+        public const string ParticipantNameInvalid = "First Name, Middle Name And Last Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens And Periods.";
 
         /// <summary>Validation: attendee e-mail not valid.</summary>
         public const string AttendeeEmailInvalid = "Attendee Email Must Be A Valid Email Address Of At Most 255 Characters.";
@@ -950,6 +980,54 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Validation: the phone number does not have 10 to 15 digits, holds another character or is too long.</summary>
         public const string ContactPhoneInvalid = "Phone Number Must Have 10 To 15 Digits.";
+
+        /// <summary>Validation: the user first name is missing or too long.</summary>
+        public const string UserFirstNameRequired = "First Name Is Required And Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: the user last name is too long.</summary>
+        public const string UserLastNameTooLong = "Last Name Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: a user name holds a character other than letters, spaces, apostrophes, hyphens and dots.</summary>
+        public const string UserNameInvalid = "Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.";
+
+        /// <summary>Validation: the user e-mail is missing, not valid or too long.</summary>
+        public const string UserEmailInvalid = "Email Must Be A Valid Email Address Of At Most 50 Characters.";
+
+        /// <summary>Validation: the user phone number does not have 10 to 15 digits, holds another character or is too long.</summary>
+        public const string UserPhoneInvalid = "Phone Number Must Have 10 To 15 Digits.";
+
+        /// <summary>Validation: the user password is missing.</summary>
+        public const string UserPasswordRequired = "Password Is Required.";
+
+        /// <summary>Validation: the user password is shorter than 8 characters.</summary>
+        public const string UserPasswordTooShort = "Password Must Be At Least 8 Characters.";
+
+        /// <summary>Validation: the user password is longer than 40 characters.</summary>
+        public const string UserPasswordTooLong = "Password Must Be At Most 40 Characters.";
+
+        /// <summary>Validation: the user password lacks an upper-case letter, a lower-case letter, a digit or a special character.</summary>
+        public const string UserPasswordWeak = "Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.";
+
+        /// <summary>The user identifier is below 1 (400).</summary>
+        public const string UserIdInvalid = "User Is Invalid.";
+
+        /// <summary>An active account already has this e-mail (-1); it is not taken over.</summary>
+        public const string UserEmailExists = "An Account With This Email Already Exists.";
+
+        /// <summary>A deleted account has this e-mail (-2); it is not revived here.</summary>
+        public const string UserEmailRemoved = "A Removed Account Uses This Email. Contact Support To Restore It.";
+
+        /// <summary>The caller tries to delete himself (-3).</summary>
+        public const string UserCannotDeleteSelf = "You Cannot Delete Your Own Account.";
+
+        /// <summary>The user is the last Event Manager of the organisation (-4).</summary>
+        public const string UserLastManager = "The Last Event Manager Of The Organization Cannot Be Deleted.";
+
+        /// <summary>The user belongs to another organisation and is read only here (-5).</summary>
+        public const string UserOtherOrganization = "This User Belongs To Another Organization And Cannot Be Changed Here.";
+
+        /// <summary>A name or the e-mail holds a character that cannot be stored, or the password is empty (-6).</summary>
+        public const string UserValueRejected = "A Value Contains A Character That Cannot Be Saved.";
 
         /// <summary>Validation: the live stream title is missing or too long.</summary>
         public const string LiveStreamTitleRequired = "Title Is Required And Must Be At Most 100 Characters.";
@@ -1419,6 +1497,15 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>A payment was asked for but no payment provider is set up.</summary>
         public const string PaymentNotConfigured = "Payment of booking {BookingId} asked for, but no payment provider is set up";
 
+        /// <summary>The payment provider refused the access token call.</summary>
+        public const string PaymentTokenRefused = "The payment provider refused the access token of payment {PaymentId} (HTTP {StatusCode})";
+
+        /// <summary>The call to the payment provider failed.</summary>
+        public const string PaymentTokenFailed = "The call to the payment provider for payment {PaymentId} failed";
+
+        /// <summary>The payment provider gave no payment page for a started payment.</summary>
+        public const string PaymentPageNotOpened = "The payment provider gave no payment page for payment {PaymentId} of booking {BookingId}";
+
         /// <summary>The orders list failed with an exception.</summary>
         public const string GetOrdersFailed = "Error while reading the orders of event {EventId} for user {UserId}";
 
@@ -1547,6 +1634,24 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Deleting a contact failed with an exception.</summary>
         public const string DeleteContactFailed = "Error while deleting contact {Id} for user {UserId}";
+
+        /// <summary>The user list failed with an exception.</summary>
+        public const string GetUsersFailed = "Error while reading the users of the organization for user {UserId}";
+
+        /// <summary>The user form failed with an exception.</summary>
+        public const string GetUserByIdFailed = "Error while reading user {Id} for user {UserId}";
+
+        /// <summary>Adding a user failed with an exception.</summary>
+        public const string SaveUserFailed = "Error while adding a user for user {UserId}";
+
+        /// <summary>Updating a user failed with an exception.</summary>
+        public const string UpdateUserFailed = "Error while updating user {Id} for user {UserId}";
+
+        /// <summary>Setting the password of a user failed with an exception.</summary>
+        public const string SetUserPasswordFailed = "Error while setting the password of user {Id} for user {UserId}";
+
+        /// <summary>Deleting a user failed with an exception.</summary>
+        public const string DeleteUserFailed = "Error while deleting user {Id} for user {UserId}";
 
         /// <summary>The live stream list failed with an exception.</summary>
         public const string GetLiveStreamsFailed = "Error while reading the live streams of event {EventId} for user {UserId}";

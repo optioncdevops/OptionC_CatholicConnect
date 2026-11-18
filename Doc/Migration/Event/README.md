@@ -63,3 +63,5 @@ One migration, two target services. Source: the legacy EcoSystem solution (`D:\C
 ## 4. Process
 
 The phases of `.claude/phases/Event/PHASES.md` run in order. Each phase writes `PHASE.md` first (scope, design, checklist), keeps `LOG.md`, and closes with `TEST.md` (the coverage check of skill section 11 against the inventory items of the phase) and `SUMMARY.md`; the `MAPPING.md` states change with the code. A discovery that changes the plan is written to `PHASES.md` ("Plan changes") the same day.
+
+**EV6 update (2026-11-18, owner request "do it how the old project did"):** online payment is built with MattMoney as the legacy used it (token call, payment window, return page). MattMoney gives no signed callback, so the browser return is kept but the server decides (own started payment, result 0, stored amount, idempotent); see `.claude/architecture/Event/backend.md`. Open: a signed callback or status lookup from MattMoney, and the `MattMoney:BaseUrl` of each environment.

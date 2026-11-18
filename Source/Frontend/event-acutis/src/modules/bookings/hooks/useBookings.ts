@@ -1,8 +1,10 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { useSession } from '@app/stores/sessionStore'
 import { bookingService } from '../services/bookingService'
-import type { BookingAttendeesInput, BookingDetail, BookingInput, BookingListQuery, CheckoutLine, PricePreview, PricePreviewQuery } from '../types/Booking.types'
+import type { BookingAttendeesInput, BookingDetail, BookingInput, BookingListQuery, CheckoutLine, PaymentOutcome, PaymentReturnInput, PricePreview, PricePreviewQuery } from '../types/Booking.types'
+import { parsePaymentMessage } from '../validators/Booking.validator'
 
 /** Query keys of the bookings module: one place, so a mutation invalidates exactly what it changed. */
 export const bookingKeys = {
@@ -77,3 +79,24 @@ export function useUpdateAttendees() {
 
 /** Starts the payment of a booking; answers with the `ApiResult` (the payment page address) for the toast. */
 export const useStartPayment = () => useMutation({ mutationFn: (id: number): Promise<ApiResult<string>> => bookingService.startPayment(id) })
+/** Hands the API the return of the payment provider; answers the `ApiResult` (the booking) for the page; the bookings refetch. */
+export function useCompletePayment() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: PaymentReturnInput): Promise<ApiResult<number | null>> => bookingService.completePayment(input),
+    onSettled: () => invalidateBookings(client),
+  })
+}
+
+/** Listens, while `active`, for the outcome the return page sends from the payment frame (same origin only) and hands it to `onOutcome`. */
+export function usePaymentOutcomeListener(active: boolean, onOutcome: (outcome: PaymentOutcome) => void) {
+  useEffect(() => {
+    if (!active) return
+    const listener = (event: MessageEvent<unknown>) => {
+      const outcome = event.origin === window.location.origin ? parsePaymentMessage(event.data) : undefined
+      if (outcome) onOutcome(outcome)
+    }
+    window.addEventListener('message', listener)
+    return () => { window.removeEventListener('message', listener) }
+  }, [active, onOutcome])
+}
