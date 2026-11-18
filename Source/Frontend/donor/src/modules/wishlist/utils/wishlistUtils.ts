@@ -8,7 +8,7 @@ import type { WishlistEntry, WishlistGroup, WishlistItem, WishlistPayInput, Wish
 import { DONATE_AS_IDS } from '../validators/Wishlist.validator'
 
 /** The path of My Wishlist (the Donor menu path 311, seeded by the database). */
-export const WISHLIST_PATHS = Object.freeze({ list: '/wishlist' } as const)
+export const WISHLIST_PATHS = Object.freeze({ list: '/wishlist', eventDetails: '/event-details' } as const)
 
 /** Donate As (legacy Individual / Group). */
 export const DONATE_AS_OPTIONS: readonly Option[] = Object.freeze([

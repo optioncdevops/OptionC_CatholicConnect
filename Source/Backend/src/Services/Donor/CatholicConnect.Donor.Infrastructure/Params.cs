@@ -193,6 +193,12 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>The provider's reason of a rejected payment (nvarchar(250)) of Donor.usp_Payment_Manage (Giving, Payment).</summary>
             public const string FailedReason = "@FailedReason";
+
+            /// <summary>An event status: 1 Planning, 2 Active, 3 Completed, 4 Suspended (the stored value on a save, the shown value as a list filter; Event, EventDonor).</summary>
+            public const string StatusId = "@StatusId";
+
+            /// <summary>An image of an event (Donor.EventImage.EventImageId; Event, EventDonor).</summary>
+            public const string EventImageId = "@EventImageId";
         }
 
         /// <summary>
@@ -339,17 +345,11 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>The fund-raising target (decimal(18,2)).</summary>
             public const string TargetAmount = "@TargetAmount";
 
-            /// <summary>The status: 1 Planning, 2 Active, 3 Completed, 4 Suspended (the stored value on a save, the shown value as a list filter).</summary>
-            public const string StatusId = "@StatusId";
-
             /// <summary>1 for a global share event.</summary>
             public const string IsGlobalShare = "@IsGlobalShare";
 
             /// <summary>The whole item list of the form (table type Donor.EventItemList).</summary>
             public const string Items = "@Items";
-
-            /// <summary>An image of the event (Donor.EventImage.EventImageId).</summary>
-            public const string EventImageId = "@EventImageId";
 
             /// <summary>The server-generated file name of a stored image (Donor.EventImage.FileName varchar(100)).</summary>
             public const string FileName = "@FileName";
@@ -488,6 +488,33 @@ namespace CatholicConnect.Donor.Infrastructure
         {
             /// <summary>The wishlist row a remove names (Donor.MyWishlist.WishlistId, int).</summary>
             public const string WishlistId = "@WishlistId";
+        }
+
+        /// <summary>
+        /// Parameters of the EventSettingController actions of Donor.usp_EventDonor_Manage that no other controller uses.
+        /// </summary>
+        public static class EventSetting
+        {
+            /// <summary>The switches of a settings save (table type Donor.EventSettingList).</summary>
+            public const string Settings = "@Settings";
+        }
+
+        /// <summary>
+        /// Parameters of the EventShareController procedure (Donor.usp_EventShare_Manage) that no other controller uses.
+        /// </summary>
+        public static class EventShare
+        {
+            /// <summary>The channel of a share: 1 Facebook, 2 Twitter, 3 Email (tinyint).</summary>
+            public const string Channel = "@Channel";
+
+            /// <summary>The hashed links of a share (table type Donor.ShareLinkList).</summary>
+            public const string Links = "@Links";
+
+            /// <summary>The SHA-256 hash of a share token as 64 hexadecimal characters (char(64)).</summary>
+            public const string TokenHash = "@TokenHash";
+
+            /// <summary>The groups of a group share (table type Donor.IdList).</summary>
+            public const string Groups = "@Groups";
         }
 
         /// <summary>

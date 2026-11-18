@@ -2,11 +2,12 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
-  DonationForm, DonationInput, DonationSaved, DonationTarget, DonationValuesInput, FailedDonation, FailedDonationQuery, GivingPage, RecurringGiving,
+  DonationEventImages, DonationForm, DonationInput, DonationSaved, DonationTarget, DonationValuesInput, FailedDonation, FailedDonationQuery, GivingPage, RecurringGiving,
   RecurringGivingQuery, ScheduleForm, ScheduleKey, ScheduleStopInput, SingleGiving, SingleGivingQuery,
 } from '../types/Giving.types'
 
 const route = (action: string) => apiPath('donor', 'Giving', action)
+const eventRoute = (action: string) => apiPath('donor', 'EventDonor', action)
 
 /**
  * Make Donation, My Giving and Failed Donations of the signed-in donor (Donor API, `GivingController`, Donor only; the donor is always the
@@ -45,4 +46,12 @@ export const givingService = {
   /** Failed Donations (the rejected online donations or in-hand checks of the caller): `sortBy` `date` / `event` / `amount`. */
   failedDonations: async (query: FailedDonationQuery): Promise<ApiResult<GivingPage<FailedDonation>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<GivingPage<FailedDonation>>>(route('GetFailedDonations'), { params: query })),
+
+  /** The images of the event of the form (`EventDonor/GetEventDetails`: an event the donor may see). */
+  eventImages: async (eventId: number): Promise<ApiResult<DonationEventImages>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DonationEventImages>>(eventRoute('GetEventDetails'), { params: { eventId } })),
+
+  /** An image of the event (`EventDonor/GetImage`; it needs the bearer token, so an `<img src>` cannot fetch it). */
+  eventImage: async (eventId: number, imageId: number): Promise<Blob> =>
+    await httpClient.get<Blob>(eventRoute('GetImage'), { params: { eventId, imageId }, responseType: 'blob', skipRetry: true }),
 }

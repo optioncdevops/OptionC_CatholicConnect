@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Mail, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { DateRangeField, NativeSelect, type DateRange } from '@app/components/form'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, Icon, LinkButton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
@@ -16,6 +16,8 @@ import { useDeleteEvent, useEventList } from '../hooks/useEvents'
 import type { EventListQuery, EventSummary } from '../types/Event.types'
 import { EVENT_PATHS, EVENT_STATUS_OPTIONS, eventStatusLabel, eventStatusTone, statusFilterToId, toPageQuery } from '../utils/eventUtils'
 import { EVENT_MESSAGES, isValidDateRange } from '../validators/Event.validator'
+import { DONOR_EVENT_PATHS, canInviteDonors } from '../utils/donorEventUtils'
+import { InviteDonorsModal } from './partials/InviteDonorsModal'
 
 const PAGE_TITLE = 'Event Details'
 
@@ -36,6 +38,7 @@ export default function EventListPage() {
   const [status, setStatus] = useState('')
   const [dates, setDates] = useState<DateRange>({ from: '', to: '' })
   const [toDelete, setToDelete] = useState<EventSummary | null>(null)
+  const [toInvite, setToInvite] = useState<EventSummary | null>(null)
   const datesValid = isValidDateRange(dates.from, dates.to)
   const query: EventListQuery = {
     ...toPageQuery(state),
@@ -77,7 +80,12 @@ export default function EventListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<EventSummary>[]>(() => [
-    { id: 'name', header: 'Event Name', accessorKey: 'eventName' },
+    {
+      id: 'name',
+      header: 'Event Name',
+      accessorKey: 'eventName',
+      cell: ({ row }) => <LinkButton id={`lnkEventDetails${row.id}`} onClick={() => { void navigate(DONOR_EVENT_PATHS.details, { state: { eventId: row.original.eventId } }) }}>{row.original.eventName}</LinkButton>,
+    },
     { id: 'start', header: 'Start Date', accessorFn: (row) => formatDate(row.startDate) },
     { id: 'endDate', header: 'End Date', accessorFn: (row) => formatDate(row.endDate), enableSorting: false },
     { id: 'location', header: 'Location', accessorFn: (row) => row.location || '-', enableSorting: false },
@@ -89,6 +97,10 @@ export default function EventListPage() {
       cell: ({ row }) => <Badge tone={row.original.isFundRaising ? 'success' : 'neutral'} dot>{row.original.isFundRaising ? 'Yes' : 'No'}</Badge>,
     },
     { id: 'targetAmount', header: 'Target Amount', accessorFn: (row) => (row.isFundRaising ? formatMoney(row.targetAmount) : '-'), enableSorting: false, meta: { align: 'right' } },
+    { id: 'raisedAmount', header: 'Overall Funds Raised', accessorFn: (row) => (row.isFundRaising ? formatMoney(row.raisedAmount) : '-'), enableSorting: false, meta: { align: 'right' } },
+    { id: 'donorCount', header: 'Donor Count', accessorKey: 'donorCount', enableSorting: false, meta: { align: 'right' } },
+    { id: 'inKind', header: 'In Kind Gifts', accessorFn: (row) => (row.hasInKindItems ? 'Yes' : '-'), enableSorting: false },
+    { id: 'postedOn', header: 'Posted On', accessorFn: (row) => formatDate(row.postedOn), enableSorting: false },
     {
       id: 'status',
       header: 'Status',
@@ -100,6 +112,7 @@ export default function EventListPage() {
     ...(access.canWrite
       ? [actionsColumn<EventSummary>((row) => [
           { key: 'edit', id: 'menuItemEditEvent', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(EVENT_PATHS.edit, { state: { id: row.eventId } }) } },
+          ...(canInviteDonors(row) ? [{ key: 'invite', id: 'menuItemInviteDonors', label: 'Invite Donors', icon: <Icon as={Mail} />, onSelect: () => { setToInvite(row) } }] : []),
           { key: 'delete', id: 'menuItemDeleteEvent', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ])]
       : []),
@@ -151,6 +164,7 @@ export default function EventListPage() {
         onConfirm={confirmDelete}
         onCancel={() => { setToDelete(null) }}
       />
+      <InviteDonorsModal event={toInvite} pageTitle={PAGE_TITLE} onClose={() => { setToInvite(null) }} />
     </Stack>
   )
   //#endregion

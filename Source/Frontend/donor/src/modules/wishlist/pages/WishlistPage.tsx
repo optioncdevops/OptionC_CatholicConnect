@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { CreditCard, Trash2 } from 'lucide-react'
+import { CreditCard, Eye, Trash2 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
@@ -20,15 +21,17 @@ import { WishlistAmountField, WishlistDonateAsField, WishlistGroupField } from '
 const PAGE_TITLE = 'My Wishlist'
 
 /**
- * My Wishlist (`/wishlist`, Donor, menu 311; legacy `addtowishlist`): the events the donor marked Interested (the event card's button comes in
- * phase 4), paged, sorted (`added`, the default newest first, `event`, `organization`) and searched on the server. Each row shows the
+ * My Wishlist (`/wishlist`, Donor, menu 311; legacy `addtowishlist`): the events the donor marked Interested (on the event
+ * cards or the event details), paged, sorted (`added`, the default newest first, `event`, `organization`) and searched on the server. Each row shows the
  * organisation "Name (Id)", the event, its description with "Goal / Raised", and takes an Amount, Donate As (Individual / Group) and the Group
  * (the donor's joined groups); a row whose organisation cannot take payments is disabled and named in the note above the grid. The amounts are
  * kept by event across the pages; the total of the typed amounts is shown, and Pay (enabled above 0) sends every row with an amount: the server
- * saves and charges each as a one-time donation and the Payment Statement Summary shows the result per row. Remove asks Yes / No first.
+ * saves and charges each as a one-time donation and the Payment Statement Summary shows the result per row. View opens the event details (without Add
+ * To Wishlist); Remove asks Yes / No first.
  */
 export default function WishlistPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const access = useFeatureAccess(WISHLIST_PATHS.list)
   const remove = useRemoveFromWishlist()
   const pay = usePayWishlist()
@@ -97,12 +100,17 @@ export default function WishlistPage() {
       enableSorting: false,
       meta: { system: true },
       cell: ({ row }) => (
-        <Button id={`btnRemoveWishlist${row.id}`} size="sm" variant="danger" startIcon={<Icon as={Trash2} />} onClick={() => { setToRemove(row.original) }}>Remove</Button>
+        <Row gap={2}>
+          <Button id={`btnViewWishlist${row.id}`} size="sm" variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { void navigate(WISHLIST_PATHS.eventDetails, { state: { eventId: row.original.eventId, fromWishlist: true } }) }}>View</Button>
+          <Show when={access.canWrite}>
+            <Button id={`btnRemoveWishlist${row.id}`} size="sm" variant="danger" startIcon={<Icon as={Trash2} />} onClick={() => { setToRemove(row.original) }}>Remove</Button>
+          </Show>
+        </Row>
       ),
     }
     const entryOf = (row: WishlistItem): WishlistEntry => entries[row.eventId] ?? emptyEntry(row)
     return [
-      ...(access.canWrite ? [action] : []),
+      action,
       { id: 'organization', header: 'Organization Name', accessorFn: (row) => organizationLabel(row) },
       { id: 'event', header: 'Event Name', accessorFn: (row) => row.eventName },
       {
@@ -139,7 +147,7 @@ export default function WishlistPage() {
         cell: ({ row }) => <WishlistGroupField rowId={row.id} entry={entryOf(row.original)} enabled={row.original.canPay && access.canWrite} groups={groups} onChange={(patch) => { change(row.original, patch) }} />,
       },
     ]
-  }, [access.canWrite, change, entries, groups])
+  }, [access.canWrite, change, entries, groups, navigate])
   //#endregion
 
   //#region Render

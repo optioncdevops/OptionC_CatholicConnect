@@ -13,6 +13,9 @@ export const givingKeys = {
   single: (query: SingleGivingQuery) => ['giving', 'single', query] as const,
   recurring: (query: RecurringGivingQuery) => ['giving', 'recurring', query] as const,
   failed: (query: FailedDonationQuery) => ['giving', 'failed', query] as const,
+  eventImages: (eventId: number) => ['giving', 'event-images', eventId] as const,
+  /** Outside `all`, so a save does not fetch the image files again (an image never changes). */
+  eventImage: (eventId: number, imageId: number) => ['giving-event-image', eventId, imageId] as const,
 }
 
 /** The Make Donation form of an event or an organisation; idle without a target. */
@@ -65,3 +68,11 @@ export const useUpdateSchedule = () => useGivingMutation(({ key, input }: { key:
 
 /** Stops a schedule. */
 export const useStopSchedule = () => useGivingMutation((input: ScheduleStopInput) => givingService.stopSchedule(input))
+
+/** The images of the event of Make Donation; idle without an event. */
+export const useDonationEventImages = (eventId: number | undefined) =>
+  useQuery({ queryKey: givingKeys.eventImages(eventId ?? 0), queryFn: () => givingService.eventImages(eventId ?? 0), select: (result) => result.data.images, enabled: Boolean(eventId) })
+
+/** An image file of the event; the page turns it into an object URL. */
+export const useDonationEventImage = (eventId: number, imageId: number) =>
+  useQuery({ queryKey: givingKeys.eventImage(eventId, imageId), queryFn: () => givingService.eventImage(eventId, imageId), retry: false, staleTime: Infinity })

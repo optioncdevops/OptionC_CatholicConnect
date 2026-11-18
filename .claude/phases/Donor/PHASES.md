@@ -16,7 +16,7 @@ Updated: 2026-11-16. State words: skill section 3.1. "Closed" means every gate o
 | 1 | Directory: donor list (individual, group), add and profile (39 fields), groups (family, friends), organisations, import wizard (template, validate, batches, duplicates, welcome mail off) and revert, subscription, donor rights, promote / demote (D-A.18 to D-A.20, D-A.34, D-A.35, D-A.39, D-A.40, D-A.44, D-B.29) | 8 | 0 | **Closed** (owner waived the 100,000-row check and the six-app shared-file gate, delegated the click-through): scripts 007 to 012, 8 controllers (55 actions), 326 + 267 unit tests, `e2e-phase1.ps1` 91 / 91 direct and through the gateway, headless-Chrome pass 29 / 29 (`TEST.md`) | 2026-11-16 | 2026-11-16 | [phase-1-directory](phase-1-directory) |
 | 2 | Donations Core: **Donor's own events** (create, edit, delete, cover image: the donation target, owner decision 2026-11-14, D-B.5 rebuilt), charitable categories, in-hand donations (cash, gift, cheque), in-kind items and pledges / commitments, donation list with cheque approve / reject, donor's own donations and commitments (D-A.22 to D-A.26, D-A.28, D-A.32, D-B.5) | 8 | 1 | **Closed** (owner waivers as for 0 / 1): scripts 013 to 017, 6 controllers, 542 + 362 unit tests, `e2e-phase2.ps1` 77 / 77 direct and through the gateway, headless-Chrome pass (`TEST.md`) | 2026-11-16 | 2026-11-16 | [phase-2-donations-core](phase-2-donations-core) |
 | 3 | Online Giving and Payments: make donation (5 frequencies, authorised-until, prayer intention, pay-as individual / group / organisation), wishlist, my giving, stop recurring, failed donations, payment model and `IPaymentGateway` (provider deferred: signed callbacks, server-side amounts) (D-A.3, D-A.4, D-A.27, D-A.30, D-A.31, D-A.41, D-B.8, D-B.9) | 8 | 2 | **Closed** (owner waived the 100,000-row check: scripts 019 to 023, controllers Giving, Payment, Wishlist + Subscription Paid, 694 + 455 unit tests, `e2e-phase3.ps1` 37 / 37 direct, 33 / 37 + 4 Not Run through the gateway, headless-Chrome 8 / 8; MattMoney last) | 2026-11-17 | 2026-11-17 | [phase-3-online-giving-and-payments](phase-3-online-giving-and-payments) |
-| 4 | Donor Events (on the events of phase 2): event list for donors and admin, upcoming events, event settings (show raised amount, survey switches), explore and share (link, group, e-mail), invitation tree and giving tree (D-A.12, D-A.36, D-A.37, D-B.1 to D-B.4, D-B.6, D-B.7, D-B.26) | 10 | 2 | Not Started | - | - | [phase-4-donor-events](phase-4-donor-events) |
+| 4 | Donor Events (on the events of phase 2): event list for donors and admin, upcoming events, event settings (show raised amount, survey switches), explore and share (link, group, e-mail), invitation tree and giving tree (D-A.12, D-A.36, D-A.37, D-B.1 to D-B.4, D-B.6, D-B.7, D-B.26) | 10 | 2 | **Closed** (owner waived the 100,000-row check: scripts 024 to 027, controllers EventDonor, EventSetting, EventShare, EventTree + Event admin list, 826 + 498 unit tests, `e2e-phase4.ps1` 28 / 28 direct and through the gateway, regressions 0 to 3 pass, headless-Chrome 6 / 6; share link joins automatically, owner 2026-11-17) | 2026-11-17 | 2026-11-18 | [phase-4-donor-events](phase-4-donor-events) |
 | 5 | Feedback and Donor Surveys: donor feedback with admin replies, surveys built in Donor itself (event and default surveys, builder, public participant survey, answers by option id and report, survey settings) (D-B.10, D-B.11, D-B.13 to D-B.19) | 9 | 0, 2 | Not Started | - | - | [phase-5-feedback-and-donor-surveys](phase-5-feedback-and-donor-surveys) |
 | 6 | Reports: donor list, event-based, organisation-based, family and individual donation, failed donation, group, top donor reports with filters, paging and server XLSX export (D-A.21, D-A.33, D-B.21 to D-B.25, D-B.27, D-B.28) | 9 | 2, 3 | Not Started | - | - | [phase-6-reports](phase-6-reports) |
 | 7 | Dashboards: donor dashboard and admin dashboard (D-A.15, D-A.16) | 2 | 1 to 6 | Not Started | - | - | [phase-7-dashboards](phase-7-dashboards) |
@@ -38,17 +38,17 @@ Donor is a system of its own, with no connection to the other Catholic Connect p
 
 0, 1, 2, then 3 to 6 (3 and 6 need 2; 4 and 5 need the events of 2), then 7 (dashboards read everything), then 8 (close-out). No phase waits on another service.
 
-## Where work stands (2026-11-17) and how to resume
+## Where work stands (2026-11-18) and how to resume
 
 - **Phases 0 and 1 are Closed (2026-11-16)** with the owner's waivers (`phase-1-directory/SUMMARY.md`). Development sign-in accounts: `dev-accounts.ps1` (prints a new password once; `-Remove` deletes them).
-- **Phase 2 is Closed (2026-11-16)** (`phase-2-donations-core/SUMMARY.md`). Phase 3 also takes the Subscription "Paid" amount and the money-pledge edit. Scripts continue at `024` (`018` is the password-key conversion from master; `023` is the wishlist).
+- **Phase 2 is Closed (2026-11-16)** (`phase-2-donations-core/SUMMARY.md`). Phase 3 also takes the Subscription "Paid" amount and the money-pledge edit. Scripts continued at `024` (`018` is the password-key conversion from master; `023` is the wishlist).
 - **Branch:** `dev_donor`, created from `master` on 2026-11-14.
 - **Running locally:** the gateway must run on its **http** profile (the app calls `http://localhost:5080`); run frontend tests from PowerShell (vitest fails under Git Bash on this machine).
 
 ### Next steps, in order
 
-1. **Phase 3 is Closed (2026-11-17)** (`phase-3-online-giving-and-payments/SUMMARY.md`). Scripts continue at `024`.
-2. Phase 4 (Donor Events): re-read the legacy, write the design, then the owner GO.
+1. **Phase 3 is Closed (2026-11-17)** and **phase 4 is Closed (2026-11-18)** (`phase-4-donor-events/SUMMARY.md`). Scripts continue at `028`. The owner does not want the 100,000-row plan check (waived for every phase so far).
+2. Phase 5 (Feedback and Donor Surveys): re-read the legacy, write the design, then the owner GO. It uses the Event Survey / Default Survey switch stored in phase 4.
 3. Last, after phase 8: the MattMoney integration (owner 2026-11-17; open item 1).
 
 ## Plan changes

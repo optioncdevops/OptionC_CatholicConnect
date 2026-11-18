@@ -84,6 +84,15 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>My Wishlist of the signed-in donor selected by @ActionId: 1 add (restore a removed row; AlreadyAdded), 2 remove an own row, 3 list (paged, Goal, Raised, the payment check data, the joined groups), 4 count (script 023).</summary>
         public const string WishlistManage = "Donor.usp_Wishlist_Manage";
 
+        /// <summary>Donor events, upcoming events and Event Settings selected by @ActionId: 1 donor event list (paged), 2 event details with its images, 3 image file name of an event the caller may see, 4 upcoming events (Admin, paged), 5 settings list (Admin, paged), 6 save settings (Admin, typed list; script 024).</summary>
+        public const string EventDonorManage = "Donor.usp_EventDonor_Manage";
+
+        /// <summary>Event sharing selected by @ActionId: 1 create links (social, e-mail), 2 resolve a link (anonymous: the two names), 3 accept a link (referral and membership), 4 group picker, 5 share to groups, 6 shared events of the caller's groups (paged; script 026).</summary>
+        public const string EventShareManage = "Donor.usp_EventShare_Manage";
+
+        /// <summary>The Invited Tree and the Giving Tree selected by @ActionId: 1 Invited Tree events, 2 Invited Tree (Donor), 3 Giving Tree events, 4 Giving Tree (Admin; script 027).</summary>
+        public const string EventTreeManage = "Donor.usp_EventTree_Manage";
+
         /// <summary>The table type of the items of an event save (ItemId int NULL, ItemName nvarchar(50), RequiredQuantity int, Purpose nvarchar(500) NULL, DateFrom date NULL, DateTo date NULL, IsActive bit; script 013).</summary>
         public const string EventItemListType = "Donor.EventItemList";
 
@@ -113,5 +122,14 @@ namespace CatholicConnect.Donor.Infrastructure
 
         /// <summary>The table type of the donor access rights (UserId int, IsDMSAccess bit; script 008).</summary>
         public const string DonorAccessListType = "Donor.DonorAccessList";
+
+        /// <summary>The table type of an Event Settings save (EventId int PRIMARY KEY, IsShowRaised bit, IsEventSurvey bit; script 024).</summary>
+        public const string EventSettingListType = "Donor.EventSettingList";
+
+        /// <summary>The table type of the links of a share (TokenHash char(64) PRIMARY KEY, RecipientEmail varchar(50) NULL; script 026).</summary>
+        public const string ShareLinkListType = "Donor.ShareLinkList";
+
+        /// <summary>The table type of a list of ids (Id int PRIMARY KEY; script 008).</summary>
+        public const string IdListType = "Donor.IdList";
     }
 }

@@ -15,20 +15,23 @@ import { organizationRoutes } from '@modules/organizations'
 import { passwordPublicRoutes, passwordRoutes } from '@modules/password'
 import { placeholderRoutes } from '@modules/placeholder/routes'
 import { pledgeRoutes } from '@modules/pledges'
+import { shareRoutes } from '@modules/share'
 import { signInRoutes } from '@modules/sign-in'
 import { signUpRoutes } from '@modules/sign-up'
 import { subscriptionRoutes } from '@modules/subscription'
+import { treeRoutes } from '@modules/trees'
 import { wishlistRoutes } from '@modules/wishlist'
 
 /**
  * The router only assembles: each module owns its routes and lazy-loads its pages. The Donor app signs in with its own module (`sign-in`, with the
- * organisation chooser) instead of the shared `authentication` pages. Inside the layout, `placeholderRoutes` is the catch-all: "Coming Soon" for a
+ * organisation chooser) instead of the shared `authentication` pages; the share link landing (`/share/{token}`) is public like the sign-in. Inside the layout, `placeholderRoutes` is the catch-all: "Coming Soon" for a
  * menu path not built yet, "Not Found" for any other.
  */
 export const router = createBrowserRouter([
   ...signInRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...passwordPublicRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...signUpRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
+  ...shareRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   {
     element: <RequireAuth />,
     HydrateFallback: PageSpinner,
@@ -36,7 +39,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...givingRoutes, ...wishlistRoutes, ...placeholderRoutes],
+        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...givingRoutes, ...wishlistRoutes, ...treeRoutes, ...placeholderRoutes],
       },
     ],
   },

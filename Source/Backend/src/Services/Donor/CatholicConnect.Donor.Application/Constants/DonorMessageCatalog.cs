@@ -770,6 +770,66 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A wishlist payment whose rows were not all funded: some were rejected or could not be charged.</summary>
         public const string WishlistPaymentPartial = "Some Of Your Payments Were Not Successful.";
+
+        /// <summary>Validation: an event read or save without an event.</summary>
+        public const string EventSelectRequired = "Select An Event.";
+
+        /// <summary>Validation: an event image read without an image.</summary>
+        public const string EventImageSelectRequired = "Select An Image.";
+
+        /// <summary>Validation: an Event Settings save without any row, or with more than 100.</summary>
+        public const string EventSettingsRange = "Select Between 1 And 100 Events To Save.";
+
+        /// <summary>Validation: an Event Settings save naming the same event twice.</summary>
+        public const string EventSettingsEventTwice = "An Event Can Be Saved Only Once.";
+
+        /// <summary>A social share link was created.</summary>
+        public const string ShareLinkCreated = "Share Link Created Successfully.";
+
+        /// <summary>An e-mail share was stored (one link per address) while mail is off: no message left the server.</summary>
+        public const string ShareMailOff = "Share Saved. Mail Is Off, So No Email Was Sent.";
+
+        /// <summary>A donor's social or e-mail share of an event that only allows group sharing (legacy: the Facebook, Email and Twitter rows hidden).</summary>
+        public const string ShareNotGlobal = "This Event Can Only Be Shared In Groups.";
+
+        /// <summary>One answer for every link that is unknown, malformed or no longer valid, so a link cannot be probed.</summary>
+        public const string ShareLinkInvalid = "This Link Is Not Valid Or Has Expired.";
+
+        /// <summary>A link accepted: the referral recorded and the organisation joined.</summary>
+        public const string ShareAccepted = "Invitation Accepted Successfully.";
+
+        /// <summary>A link of an organisation whose Admin removed the caller's membership.</summary>
+        public const string ShareMembershipRemoved = "You Are No Longer A Member Of This Organization, Please Contact Administrator.";
+
+        /// <summary>An event shared in at least one new group (legacy "This event shared successfully in below groups").</summary>
+        public const string ShareGroupsDone = "Event Shared Successfully.";
+
+        /// <summary>A group share whose groups all had the event already (legacy "This event already shared in below groups").</summary>
+        public const string ShareGroupsAlreadyShared = "This Event Is Already Shared In The Selected Groups.";
+
+        /// <summary>Validation: a share link of a channel other than 1 Facebook or 2 Twitter.</summary>
+        public const string ShareChannelInvalid = "Select A Valid Share Channel.";
+
+        /// <summary>Validation: an e-mail share without an address, or with more than 10.</summary>
+        public const string ShareEmailsRange = "Enter Between 1 And 10 Email Addresses.";
+
+        /// <summary>Validation: an e-mail share naming the same address twice.</summary>
+        public const string ShareEmailsDuplicate = "Each Email Address Can Be Entered Only Once.";
+
+        /// <summary>Validation: an e-mail share without content.</summary>
+        public const string ShareContentRequired = "Content Is Required.";
+
+        /// <summary>Validation: an e-mail share content longer than 100 characters.</summary>
+        public const string ShareContentTooLong = "Content Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: a group share without a group, or with more than 50.</summary>
+        public const string ShareGroupsRange = "Select Between 1 And 50 Groups.";
+
+        /// <summary>Validation: a group share naming the same group twice.</summary>
+        public const string ShareGroupsDuplicate = "Each Group Can Be Selected Only Once.";
+
+        /// <summary>Validation: a group share description longer than 500 characters.</summary>
+        public const string ShareDescriptionTooLong = "Description Must Be At Most 500 Characters.";
     }
 
     /// <summary>
@@ -983,5 +1043,41 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>The save of a wishlist payment row was refused by the procedure (the row is reported as not saved; nothing was charged).</summary>
         public const string WishlistRowRefused = "The wishlist payment row of event {EventId} was refused with outcome {Outcome}.";
+
+        /// <summary>The donor event cards could not be read.</summary>
+        public const string GetDonorEventsFailed = "Reading the event cards of user {UserId} failed.";
+
+        /// <summary>The details of an event could not be read.</summary>
+        public const string GetDonorEventDetailsFailed = "Reading the details of event {EventId} for user {UserId} failed.";
+
+        /// <summary>The upcoming events could not be read.</summary>
+        public const string GetUpcomingEventsFailed = "Reading the upcoming events of organisation {OrganizationId} failed.";
+
+        /// <summary>The Event Settings list could not be read.</summary>
+        public const string GetEventSettingsFailed = "Reading the event settings of organisation {OrganizationId} failed.";
+
+        /// <summary>An Event Settings save failed with an exception.</summary>
+        public const string SaveEventSettingsFailed = "Saving the event settings of organisation {OrganizationId} failed.";
+
+        /// <summary>A share (link, e-mail or group) failed with an exception.</summary>
+        public const string ShareEventFailed = "Sharing event {EventId} by user {UserId} failed.";
+
+        /// <summary>An e-mail share was stored while mail is off: the number of messages and the sharer only, never an address or a token.</summary>
+        public const string ShareMailNotSent = "{Count} share mails of user {UserId} would be sent, but mail is off.";
+
+        /// <summary>The group picker or the Shared Events list could not be read.</summary>
+        public const string GetSharedEventsFailed = "Reading the shared events of user {UserId} failed.";
+
+        /// <summary>A share link could not be resolved (anonymous; never the token).</summary>
+        public const string ResolveShareFailed = "Resolving a share link failed.";
+
+        /// <summary>A share link could not be accepted (never the token).</summary>
+        public const string AcceptShareFailed = "Accepting a share link by user {UserId} failed.";
+
+        /// <summary>A tree event picker could not be read.</summary>
+        public const string GetTreeEventsFailed = "Reading the tree events of user {UserId} failed.";
+
+        /// <summary>A tree of an event could not be read.</summary>
+        public const string GetEventTreeFailed = "Reading the tree of event {EventId} for user {UserId} failed.";
     }
 }

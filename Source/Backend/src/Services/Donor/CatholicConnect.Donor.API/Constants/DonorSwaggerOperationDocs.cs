@@ -863,5 +863,143 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of Pay.</summary>
             public const string PayDescription = "Checks every row (event, group, payment set-up), then saves each row as a one-time donation, charges it with the stored method and returns the result per row.";
         }
+
+        /// <summary>
+        /// Swagger texts of EventDonorController (the donor-side events).
+        /// </summary>
+        public static class EventDonor
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The events a donor may see: the event cards of his organisations with Goal and Raised, the event details with the images, and the image files.";
+
+            /// <summary>Summary of GetEvents.</summary>
+            public const string GetEventsSummary = "Get event cards";
+
+            /// <summary>Description of GetEvents.</summary>
+            public const string GetEventsDescription = "Returns one page of the fund-raising events of the signed-in donor's organisations (Planning and Active by default, or one shown status), with Goal, Raised when shown, the share switch and whether Donate is offered.";
+
+            /// <summary>Summary of GetEventDetails.</summary>
+            public const string GetEventDetailsSummary = "Get event details";
+
+            /// <summary>Description of GetEventDetails.</summary>
+            public const string GetEventDetailsDescription = "Returns the details of an event the caller may see (a donor: of his organisations; an Admin: of his organisation, read only) with No of Donors Donated, the invitation and the images.";
+
+            /// <summary>Summary of GetImage.</summary>
+            public const string GetImageSummary = "Get event image";
+
+            /// <summary>Description of GetImage.</summary>
+            public const string GetImageDescription = "Returns an image file of an event the caller may see.";
+        }
+
+        /// <summary>
+        /// Swagger texts of EventSettingController (Upcoming Events and Event Settings of the Admin).
+        /// </summary>
+        public static class EventSetting
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Upcoming Events and Event Settings of the Admin's organisation: the fund-raising events that start after today, and the Show Raised Amount and Event Survey switches of each event.";
+
+            /// <summary>Summary of GetUpcoming.</summary>
+            public const string GetUpcomingSummary = "Get upcoming events";
+
+            /// <summary>Description of GetUpcoming.</summary>
+            public const string GetUpcomingDescription = "Returns one page of the fund-raising, Planning or Active events of the organisation that start after today, with Goal and Raised.";
+
+            /// <summary>Summary of GetSettings.</summary>
+            public const string GetSettingsSummary = "Get event settings";
+
+            /// <summary>Description of GetSettings.</summary>
+            public const string GetSettingsDescription = "Returns one page of the fund-raising events of the organisation with their Show Raised Amount and Event Survey switches.";
+
+            /// <summary>Summary of SaveSettings.</summary>
+            public const string SaveSettingsSummary = "Save event settings";
+
+            /// <summary>Description of SaveSettings.</summary>
+            public const string SaveSettingsDescription = "Saves the two switches of events of the organisation, all or nothing.";
+        }
+
+        /// <summary>
+        /// Swagger texts of EventShareController (event sharing).
+        /// </summary>
+        public static class EventShare
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Event sharing: share links for Facebook and Twitter, e-mail shares and Invite Donors (mail is off), group shares and the Shared Events of the donor's groups, and the share link landing (resolve before sign-in, accept after).";
+
+            /// <summary>Summary of GetGroups.</summary>
+            public const string GetGroupsSummary = "Get groups to share in";
+
+            /// <summary>Description of GetGroups.</summary>
+            public const string GetGroupsDescription = "Returns the signed-in donor's joined groups of the event's organisation where the event is not shared yet.";
+
+            /// <summary>Summary of GetGroupSharedEvents.</summary>
+            public const string GetGroupSharedEventsSummary = "Get shared events";
+
+            /// <summary>Description of GetGroupSharedEvents.</summary>
+            public const string GetGroupSharedEventsDescription = "Returns one page of the events shared in the signed-in donor's joined, subscribed groups (optionally one group).";
+
+            /// <summary>Summary of CreateLink.</summary>
+            public const string CreateLinkSummary = "Create share link";
+
+            /// <summary>Description of CreateLink.</summary>
+            public const string CreateLinkDescription = "Creates a share link (/share/{token}) of an event for Facebook or Twitter; the server keeps only the hash of the token.";
+
+            /// <summary>Summary of ShareByEmail.</summary>
+            public const string ShareByEmailSummary = "Share by e-mail";
+
+            /// <summary>Description of ShareByEmail.</summary>
+            public const string ShareByEmailDescription = "Creates one share link per address (1 to 10) for a donor's share or the Admin's Invite Donors; mail is off, so nothing is sent yet.";
+
+            /// <summary>Summary of ShareToGroups.</summary>
+            public const string ShareToGroupsSummary = "Share to groups";
+
+            /// <summary>Description of ShareToGroups.</summary>
+            public const string ShareToGroupsDescription = "Shares an event in joined groups of the signed-in donor (one share per event and group) and answers per group whether it was shared now.";
+
+            /// <summary>Summary of Resolve.</summary>
+            public const string ResolveSummary = "Resolve share link";
+
+            /// <summary>Description of Resolve.</summary>
+            public const string ResolveDescription = "Anonymous: returns only the event name and the organisation name of a valid share link; any other link gets one generic answer.";
+
+            /// <summary>Summary of Accept.</summary>
+            public const string AcceptSummary = "Accept share link";
+
+            /// <summary>Description of Accept.</summary>
+            public const string AcceptDescription = "Records the referral of the signed-in donor and makes him an accepted, subscribed member of the event's organisation; returns the event to open.";
+        }
+
+        /// <summary>
+        /// Swagger texts of EventTreeController (Invited Tree and Giving Tree).
+        /// </summary>
+        public static class EventTree
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The referral trees of an event: the Invited Tree of the signed-in donor and the Giving Tree of the Admin's organisation, at most five levels, with each person's donated amount.";
+
+            /// <summary>Summary of GetInvitedEvents.</summary>
+            public const string GetInvitedEventsSummary = "Get Invited Tree events";
+
+            /// <summary>Description of GetInvitedEvents.</summary>
+            public const string GetInvitedEventsDescription = "Returns the fund-raising events of the signed-in donor's organisations for the Invited Tree picker.";
+
+            /// <summary>Summary of GetInvitedTree.</summary>
+            public const string GetInvitedTreeSummary = "Get Invited Tree";
+
+            /// <summary>Description of GetInvitedTree.</summary>
+            public const string GetInvitedTreeDescription = "Returns the signed-in donor and the people he referred to the event, down to five levels, with each one's donated amount and the event total.";
+
+            /// <summary>Summary of GetGivingTreeEvents.</summary>
+            public const string GetGivingTreeEventsSummary = "Get Giving Tree events";
+
+            /// <summary>Description of GetGivingTreeEvents.</summary>
+            public const string GetGivingTreeEventsDescription = "Returns the fund-raising events of the organisation for the Giving Tree picker.";
+
+            /// <summary>Summary of GetGivingTree.</summary>
+            public const string GetGivingTreeSummary = "Get Giving Tree";
+
+            /// <summary>Description of GetGivingTree.</summary>
+            public const string GetGivingTreeDescription = "Returns the referral forest of an event of the organisation, keeping the branches where someone gave, with each donor's amount and the event total.";
+        }
     }
 }

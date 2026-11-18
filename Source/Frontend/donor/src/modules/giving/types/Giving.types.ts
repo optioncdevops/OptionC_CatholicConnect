@@ -271,3 +271,19 @@ export interface PaymentOutcome {
 }
 
 //#endregion
+
+//#region Event images
+
+/** An image of the event of Make Donation (from `EventDonor/GetEventDetails`), read through `EventDonor/GetImage`. */
+export interface DonationEventImage {
+  eventImageId: number
+  sortOrder: number
+}
+
+/** The part of `EventDonor/GetEventDetails` Make Donation reads: the images of the event. */
+export interface DonationEventImages {
+  eventId: number
+  images: DonationEventImage[]
+}
+
+//#endregion

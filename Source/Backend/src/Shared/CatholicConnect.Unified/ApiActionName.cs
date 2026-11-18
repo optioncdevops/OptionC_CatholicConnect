@@ -2766,6 +2766,51 @@ namespace CatholicConnect.Unified
 
             /// <summary>Pays rows of the caller's wishlist, each as a one-time donation charged through the payment gateway (WishlistController).</summary>
             public const string Pay = nameof(Pay);
+
+            /// <summary>Returns one page of the event cards of the signed-in donor's organisations (EventDonorController).</summary>
+            public const string GetEvents = nameof(GetEvents);
+
+            /// <summary>Returns the details of an event the caller may see, with its images (EventDonorController).</summary>
+            public const string GetEventDetails = nameof(GetEventDetails);
+
+            /// <summary>Returns one page of the upcoming fund-raising events of the Admin's organisation (EventSettingController).</summary>
+            public const string GetUpcoming = nameof(GetUpcoming);
+
+            /// <summary>Returns one page of the Event Settings switches of the Admin's organisation (EventSettingController).</summary>
+            public const string GetSettings = nameof(GetSettings);
+
+            /// <summary>Saves the Event Settings switches of events of the Admin's organisation (EventSettingController).</summary>
+            public const string SaveSettings = nameof(SaveSettings);
+
+            /// <summary>Creates a share link of an event for Facebook or Twitter (EventShareController).</summary>
+            public const string CreateLink = nameof(CreateLink);
+
+            /// <summary>Shares an event by e-mail, one link per address; mail is off (EventShareController).</summary>
+            public const string ShareByEmail = nameof(ShareByEmail);
+
+            /// <summary>Shares an event to groups the caller has joined (EventShareController).</summary>
+            public const string ShareToGroups = nameof(ShareToGroups);
+
+            /// <summary>Returns one page of the events shared in the caller's joined groups (EventShareController).</summary>
+            public const string GetGroupSharedEvents = nameof(GetGroupSharedEvents);
+
+            /// <summary>Resolves a share link to the event and organisation names; anonymous (EventShareController).</summary>
+            public const string Resolve = nameof(Resolve);
+
+            /// <summary>Accepts a share link: records the referral and joins the event's organisation (EventShareController).</summary>
+            public const string Accept = nameof(Accept);
+
+            /// <summary>Returns the events of the signed-in donor's Invited Tree picker (EventTreeController).</summary>
+            public const string GetInvitedEvents = nameof(GetInvitedEvents);
+
+            /// <summary>Returns the Invited Tree of an event for the signed-in donor (EventTreeController).</summary>
+            public const string GetInvitedTree = nameof(GetInvitedTree);
+
+            /// <summary>Returns the events of the Giving Tree picker of the Admin's organisation (EventTreeController).</summary>
+            public const string GetGivingTreeEvents = nameof(GetGivingTreeEvents);
+
+            /// <summary>Returns the Giving Tree of an event of the Admin's organisation (EventTreeController).</summary>
+            public const string GetGivingTree = nameof(GetGivingTree);
         }
     }
 }

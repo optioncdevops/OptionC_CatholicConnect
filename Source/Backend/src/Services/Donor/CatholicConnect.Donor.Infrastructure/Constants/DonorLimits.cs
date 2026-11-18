@@ -568,4 +568,64 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The statuses a provider may send: New 0, Processing 1, Rejected 2, Funded 3, Reversal 5, Disputed 6 (never Cancelled 4 or Pending 7).</summary>
         public static readonly IReadOnlyList<int> CallbackStatuses = [0, 1, 2, 3, 5, 6];
     }
+
+    /// <summary>
+    /// Limits of the donor event list and Event Settings (script 024).
+    /// </summary>
+    public static class EventDonorLimits
+    {
+        /// <summary>The lowest shown status a donor can filter on (1 Planning).</summary>
+        public const int StatusFilterMin = 1;
+
+        /// <summary>The highest shown status a donor can filter on (3 Completed; 4 Suspended is never listed).</summary>
+        public const int StatusFilterMax = 3;
+
+        /// <summary>The fewest rows of an Event Settings save.</summary>
+        public const int SettingsMin = 1;
+
+        /// <summary>The most rows of an Event Settings save (one page of the list at the largest page size).</summary>
+        public const int SettingsMax = 100;
+    }
+
+    /// <summary>
+    /// Limits and codes of event sharing (script 026; PHASE.md 1.1 Q1, Q5, Q11).
+    /// </summary>
+    public static class EventShareLimits
+    {
+        /// <summary>The random bytes of a share token (from a cryptographic generator; 43 URL-safe Base64 characters).</summary>
+        public const int TokenByteLength = 32;
+
+        /// <summary>The longest token a resolve or an accept takes; anything longer cannot be a link of this service.</summary>
+        public const int TokenMaxLength = 64;
+
+        /// <summary>The length of the SHA-256 hash of a token as hexadecimal text.</summary>
+        public const int TokenHashLength = 64;
+
+        /// <summary>The Facebook channel (legacy Sharedthrough 1).</summary>
+        public const int ChannelFacebook = 1;
+
+        /// <summary>The Twitter channel (legacy Sharedthrough 2).</summary>
+        public const int ChannelTwitter = 2;
+
+        /// <summary>The e-mail channel (legacy Sharedthrough 3).</summary>
+        public const int ChannelEmail = 3;
+
+        /// <summary>The fewest addresses of an e-mail share.</summary>
+        public const int EmailsMin = 1;
+
+        /// <summary>The most addresses of an e-mail share.</summary>
+        public const int EmailsMax = 10;
+
+        /// <summary>The longest content of an e-mail share (the legacy field).</summary>
+        public const int ContentMaxLength = 100;
+
+        /// <summary>The fewest groups of a group share.</summary>
+        public const int GroupsMin = 1;
+
+        /// <summary>The most groups of a group share.</summary>
+        public const int GroupsMax = 50;
+
+        /// <summary>The longest description of a group share (Donor.EventsSharedViaGroup.Description varchar(500)).</summary>
+        public const int DescriptionMaxLength = 500;
+    }
 }

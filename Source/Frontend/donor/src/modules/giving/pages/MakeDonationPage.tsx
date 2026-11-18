@@ -14,13 +14,14 @@ import { Alert, Button, Icon, LinkButton, PageSpinner, PrimaryCard } from '@app/
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, toInputTime, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useDonationForm, useSaveDonation, useSchedule, useUpdateSchedule } from '../hooks/useGiving'
+import { useDonationEventImages, useDonationForm, useSaveDonation, useSchedule, useUpdateSchedule } from '../hooks/useGiving'
 import type { AmountChoice, DonationFormValues, DonationSaved, PaymentOutcome } from '../types/Giving.types'
 import {
   AMOUNT_OPTIONS, DAY_OF_MONTH_OPTIONS, FREQUENCY_OPTIONS, GIVING_PATHS, WEEKDAY_OPTIONS, categoryOptions, chosenAmount, editFrequencyOptions, emptyDonationForm,
   groupOptions, payAsOptions, savedFromError, scheduleKeyFromState, targetFromState, toDonationInput, toDonationValues, toScheduleFormValues,
 } from '../utils/givingUtils'
 import { FREQUENCY_IDS, GIVING_FIELD_LIMITS, GIVING_MESSAGES, PAY_AS_IDS, donationSchema, isRecurringFrequency } from '../validators/Giving.validator'
+import { DonationEventImageTile } from './partials/DonationEventImageTile'
 import { PaymentResultModal } from './partials/PaymentResultModal'
 
 const PAGE_TITLE = 'Make Donation'
@@ -58,6 +59,7 @@ export default function MakeDonationPage() {
   const loadError = isEdit ? schedule.error : form.error
   const groups = data?.groups ?? []
   const isEditable = !isEdit || schedule.data?.isEditable === true
+  const eventImages = useDonationEventImages(data && data.header.eventId > 0 ? data.header.eventId : undefined)
   //#endregion
 
   //#region Form
@@ -150,6 +152,13 @@ export default function MakeDonationPage() {
                 <Fact id="txtEventDescription" label="Description" value={header.description} multiline />
               </Show>
             </Grid>
+            <Show when={(eventImages.data ?? []).length > 0}>
+              <Grid cols={4}>
+                {(eventImages.data ?? []).map((image, index) => (
+                  <DonationEventImageTile key={image.eventImageId} eventId={header.eventId} imageId={image.eventImageId} caption={`Image ${String(index + 1)}`} />
+                ))}
+              </Grid>
+            </Show>
             <Show when={header.hasItems && !isEdit}>
               <LinkButton id="lnkPledgeInKind" onClick={handlePledge}>Pledge In-Kind Gifts</LinkButton>
             </Show>
