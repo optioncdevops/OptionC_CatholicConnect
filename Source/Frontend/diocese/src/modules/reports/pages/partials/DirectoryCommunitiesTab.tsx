@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { ReportTable } from '../../components/ReportTable'
+import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useDirectoryCommunities } from '../../hooks/useReports'
 import type { DirectoryCommunity } from '../../types/Report.types'
 import { REPORT_TITLES, toReportQuery } from '../../utils/reportUtils'
 
 /** The Communities tab of the Directory: the active communities with their president and active member count, paged, sorted and searched on the server. */
-export function DirectoryCommunitiesTab() {
+export function DirectoryCommunitiesTab({ onPrintChange }: ReportTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   //#endregion
@@ -40,6 +40,8 @@ export function DirectoryCommunitiesTab() {
       exportFileName="directory-communities"
       getRowId={(row) => String(row.id)}
       searchPlaceholder="Search by community name..."
+      printSubtitle={['Communities']}
+      onPrintChange={onPrintChange}
       emptyTitle="No Communities Found"
       emptyDescription="Try a different search."
     />

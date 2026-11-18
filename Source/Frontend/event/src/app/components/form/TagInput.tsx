@@ -36,7 +36,7 @@ export function TagInput({ id: givenId, label, hint = 'Press Enter to add', erro
         {value.map((tag) => (
           <span key={tag} className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-200">
             {tag}
-            <button id={`${id}Remove${toPascalCase(tag)}`} type="button" aria-label={`Remove ${tag}`} onClick={() => { onChange(value.filter((t) => t !== tag)) }} className="hover:text-danger-600"><X className="size-3" /></button>
+            <button id={`${id}Remove${toPascalCase(tag)}`} type="button" aria-label={`Remove ${tag}`} onClick={() => { onChange(value.filter((t) => t !== tag)) }} className="relative hover:text-danger-700 before:absolute before:-inset-1.5 dark:hover:text-danger-400"><X className="size-3" /></button>
           </span>
         ))}
         <input
@@ -49,7 +49,7 @@ export function TagInput({ id: givenId, label, hint = 'Press Enter to add', erro
             if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(text) }
             else if (e.key === 'Backspace' && !text && value.length) onChange(value.slice(0, -1))
           }}
-          className="min-w-24 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-subtle"
+          className="min-w-24 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-fg-subtle"
         />
       </div>
     </FieldShell>

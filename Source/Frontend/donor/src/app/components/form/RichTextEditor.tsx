@@ -4,6 +4,7 @@ import { cn } from '@app/utilities/cn'
 import { normalizeRichText } from '@app/utilities/richText'
 import { Skeleton } from '../ui'
 import { describedBy, FieldShell } from './FieldShell'
+import { useFormReadOnly } from './FormReadOnly'
 
 /** The editor is loaded on first use, so pages without one do not carry it. Jodit (`jodit-react`, MIT), the editor the legacy portal used (P67). */
 const JoditEditor = lazy(() => import('jodit-react'))
@@ -50,9 +51,12 @@ export interface RichTextEditorProps {
 export function RichTextEditor({ id, label, hint, error, required, placeholder, value, onChange, onBlur, disabled = false, autoFocus = false, minHeight = 150 }: RichTextEditorProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
+  const readOnly = useFormReadOnly()
+  const locked = disabled || readOnly
   const mode = useTheme((state) => state.mode)
   const config = useMemo(() => ({
-    readonly: disabled,
+    readonly: locked,
+    toolbar: !locked,
     autofocus: autoFocus,
     placeholder: placeholder ?? '',
     theme: mode === 'dark' ? 'dark' : 'default',
@@ -70,7 +74,7 @@ export function RichTextEditor({ id, label, hint, error, required, placeholder, 
     statusbar: false,
     spellcheck: true,
     tabIndex: 0,
-  }), [disabled, autoFocus, placeholder, mode, minHeight])
+  }), [locked, autoFocus, placeholder, mode, minHeight])
 
   return (
     <FieldShell id={fieldId} label={label} required={required} hint={hint} error={error}>

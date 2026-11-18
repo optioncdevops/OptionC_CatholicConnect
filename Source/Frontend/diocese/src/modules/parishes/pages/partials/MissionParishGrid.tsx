@@ -7,7 +7,7 @@ import { PARISH_MISSION_PATHS } from '../../utils/parishUtils'
 
 /**
  * The mission parishes of one parish (the legacy "Mission Parish Details" grid of the parish edit and profile pages). The list is small
- * and comes with the parish, so it is shown in client mode; a row opens the mission parish when the user may edit it.
+ * and comes with the parish, so it is shown in client mode; a row opens the mission parish when the user may read it.
  */
 export function MissionParishGrid({ rows, canOpen }: { rows: MissionParishLink[]; canOpen: boolean }) {
   //#region Hooks

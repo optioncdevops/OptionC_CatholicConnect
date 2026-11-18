@@ -9,8 +9,8 @@ export type CardLevel = 'primary' | 'secondary' | 'tertiary'
  * surface, secondary a soft tint without a shadow, tertiary a white tile with a lighter border.
  */
 export const CARD_SURFACE: Record<CardLevel, string> = {
-  primary: 'rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised',
-  secondary: 'rounded-xl border border-line bg-surface-muted dark:bg-surface',
+  primary: 'rounded-xl border border-line bg-surface shadow-card dark:bg-surface-raised',
+  secondary: 'rounded-lg border border-line bg-surface-muted/60 dark:bg-surface',
   tertiary: 'rounded-lg border border-line/70 bg-surface dark:bg-surface-raised',
 }
 
