@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, FileText } from 'lucide-react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { Heading, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { Heading, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, PageSpinner, ProgressBar } from '@app/components/ui'
 import { useEvaluationReport } from '../hooks/useEvaluations'
 import type { EvaluationRespondent } from '../types/Evaluation.types'
@@ -57,7 +57,15 @@ export default function EvaluationResultsPage() {
       <Text id="txtEvaluationResponseCount" tone="muted">{`${String(result.responseCount)} Evaluations`}</Text>
       {result.questions.map((question) => (
         <PrimaryCard key={question.id} title={question.text} description={`${String(question.answerCount)} Of ${String(result.responseCount)} Evaluations Answered This Question`}>
-          <Show when={isChoiceQuestion(question.questionType)} fallback={<Text tone="muted">Written answers are listed in Survey Results of the evaluation form.</Text>}>
+          <Show
+            when={isChoiceQuestion(question.questionType)}
+            fallback={(
+              <Row gap={3} wrap>
+                <Text tone="muted">The written answers are in the survey results of the evaluation form.</Text>
+                <Button id={`btnEvaluationAnswers${String(question.id)}`} size="sm" variant="outline" startIcon={<Icon as={FileText} />} onClick={() => { void navigate('/survey-results', { state: { id: result.surveyId, eventId: result.eventId ?? evaluationState.eventId } }) }}>View Written Answers</Button>
+              </Row>
+            )}
+          >
             <Stack gap={3}>
               {question.options.map((option) => (
                 <ProgressBar key={option.id} label={optionCountLabel(option)} value={option.count} max={Math.max(result.responseCount, 1)} showValue />

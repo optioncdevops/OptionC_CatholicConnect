@@ -86,7 +86,16 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
                 TotalSpeakers = 3,
                 TotalSponsors = 2,
                 Income = [new DashboardIncomeResult { CurrencyCode = "USD", DonationAmount = 50m, SponsorAmount = 25m }],
-                Tasks = [new DashboardTaskResult { Id = 9, EventId = 7, EventName = "Retreat", Title = "Book The Hall", IsOverdue = true }]
+                Tasks = [new DashboardTaskResult { Id = 9, EventId = 7, EventName = "Retreat", Title = "Book The Hall", IsOverdue = true }],
+                Cards =
+                [
+                    new DashboardCardResult
+                    {
+                        Id = 7, Name = "Retreat", Phase = "Ongoing", EventTypeName = "Retreat", IsFundRaising = true, TargetAmount = 5000m, CollectedAmount = 1250m, CurrencyCode = "USD", CoverImageId = 31, ChecklistTotal = 8, ChecklistDone = 3,
+                        Sponsors = [new DashboardCardSponsorResult { EventId = 7, Id = 1, Name = "Parish Council", SponsorshipType = 1, LogoFileName = "logo.png" }],
+                        Speakers = [new DashboardCardSpeakerResult { EventId = 7, Id = 2, Name = "Maria Santos", Email = "maria@example.com" }]
+                    }
+                ]
             };
 
             var result = await Service().GetDashboardAsync();
@@ -99,6 +108,12 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
             Assert.Equal(2, dashboard.TotalSponsors);
             Assert.Equal(75m, dashboard.Income[0].DonationAmount + dashboard.Income[0].SponsorAmount);
             Assert.True(dashboard.Tasks[0].IsOverdue);
+            var card = Assert.Single(dashboard.Cards);
+            Assert.Equal("Ongoing", card.Phase);
+            Assert.Equal(1250m, card.CollectedAmount);
+            Assert.Equal(3, card.ChecklistDone);
+            Assert.Equal(1, card.Sponsors[0].SponsorshipType);
+            Assert.Equal("maria@example.com", card.Speakers[0].Email);
             Assert.Equal(1, _repository.Calls);
         }
 
@@ -114,6 +129,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
             Assert.Empty(dashboard.NextEvents);
             Assert.Empty(dashboard.Income);
             Assert.Empty(dashboard.Tasks);
+            Assert.Empty(dashboard.Cards);
             Assert.Equal(0, dashboard.TotalSpeakers);
         }
 

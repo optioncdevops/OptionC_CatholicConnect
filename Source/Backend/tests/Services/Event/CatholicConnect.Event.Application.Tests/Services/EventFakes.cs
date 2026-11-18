@@ -6,7 +6,7 @@ namespace CatholicConnect.Event.Application.Tests.Services
     public sealed class FakeEventRepository: IEventRepository
     {
         /// <summary>Gets or sets the page answered by GetEventListAsync.</summary>
-        public PagedResult<EventListResult> Page { get; set; } = new();
+        public PagedResult<EventListSummaryResult> Page { get; set; } = new();
 
         /// <summary>Gets or sets the event answered by GetEventByIdAsync.</summary>
         public EventDetailResult? Row { get; set; }
@@ -35,7 +35,7 @@ namespace CatholicConnect.Event.Application.Tests.Services
         /// <summary>Records the query and returns the configured page.</summary>
         /// <param name="query">The query.</param>
         /// <returns>The configured page.</returns>
-        public Task<PagedResult<EventListResult>> GetEventListAsync(EventQueryDTO query)
+        public Task<PagedResult<EventListSummaryResult>> GetEventListAsync(EventQueryDTO query)
         {
             Calls++;
             ReceivedArgument = query;

@@ -85,7 +85,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
       <FormRequiredNote id="txtDiscountRequiredNote" />
       <FormSection id="sectionDiscount" title="Discount">
         <FormGrid>
-          <FormNativeSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required autoFocus placeholder="Select ticket" options={toDiscountTicketOptions(tickets)} disabled={!canChange} />
+          <FormNativeSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required autoFocus placeholder="Select ticket" hint={discount ? 'The ticket of a saved discount cannot be changed.' : 'Only paid tickets are listed.'} options={toDiscountTicketOptions(tickets)} disabled={!canChange || discount !== undefined} />
           <FormTextField control={control} id="txtDiscountCode" name="code" label="Discount Code" required placeholder="Enter discount code" maxLength={DISCOUNT_FIELD_LIMITS.code} disabled={!canChange} />
         </FormGrid>
       </FormSection>

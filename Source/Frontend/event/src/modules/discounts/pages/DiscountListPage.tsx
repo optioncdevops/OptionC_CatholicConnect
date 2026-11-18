@@ -5,9 +5,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand } from '@modules/event-context'
 import { DiscountLockNotice } from '../components/DiscountLockNotice'
 import { useDeleteDiscount, useDiscountList } from '../hooks/useDiscounts'
 import type { Discount, DiscountFormState } from '../types/Discount.types'
@@ -110,7 +111,7 @@ export default function DiscountListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtDiscountEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtDiscountEventName" eventId={eventId} name={data?.eventName} />
           <DiscountLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
         </Show>
         <DataTable

@@ -7,11 +7,11 @@ export const SUPPORT_DATA_FIELD_LIMITS = Object.freeze({ name: 50 } as const)
 export const SUPPORT_DATA_MESSAGES = Object.freeze({
   nameRequired: (label: string) => `${label} Is Required.`,
   nameTooLong: 'Name Must Be At Most 50 Characters.',
-  nameInvalid: 'Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands And Periods.',
+  nameInvalid: 'Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands, Periods, Commas, Slashes And Parentheses.',
 } as const)
 
-/** Letters (any language), spaces and the punctuation ' - & . */
-const NAME_PATTERN = /^[\p{L} '\-&.]+$/u
+/** Letters (any language), spaces and the punctuation ' - & . , / ( ) (the legacy input allowed the comma, the slash and the parentheses). */
+const NAME_PATTERN = /^[\p{L} '\-&.,/()]+$/u
 
 /** Form rules of the add and edit dialog for the list named `label` ("Location Is Required."): a preview of the API validator that shows the same texts. The server stays authoritative (it also refuses a duplicate name). */
 export const supportDataSchema = (label: string) => z.object({

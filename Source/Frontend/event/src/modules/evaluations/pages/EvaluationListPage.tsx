@@ -9,7 +9,7 @@ import { Alert, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useEvaluationForm, useEvaluationList } from '../hooks/useEvaluations'
 import type { EvaluationRow, EvaluationState } from '../types/Evaluation.types'
-import { myEvaluationText, startsAtText, toEvaluationQuery } from '../utils/evaluationUtils'
+import { hasEventStarted, myEvaluationText, startsAtText, toEvaluationQuery } from '../utils/evaluationUtils'
 
 const PAGE_TITLE = 'Event Evaluations'
 
@@ -41,7 +41,7 @@ export default function EvaluationListPage() {
     actionsColumn<EvaluationRow>((row) => {
       const eventState: EvaluationState = { eventId: row.eventId }
       const results = { key: 'results', id: 'menuItemEventEvaluationResults', label: 'Results', disabled: formMissing, icon: <Icon as={ChartColumn} />, onSelect: () => { void navigate('/event-evaluation-results', { state: eventState }) } }
-      const evaluate = { key: 'evaluate', id: 'menuItemEvaluateEvent', label: row.myEvaluationAt === null ? 'Evaluate' : 'Update My Evaluation', disabled: formMissing, icon: <Icon as={ClipboardCheck} />, onSelect: () => { void navigate('/evaluate-event', { state: eventState }) } }
+      const evaluate = { key: 'evaluate', id: 'menuItemEvaluateEvent', label: row.myEvaluationAt === null ? 'Evaluate' : 'Update My Evaluation', disabled: formMissing || !hasEventStarted(row), icon: <Icon as={ClipboardCheck} />, onSelect: () => { void navigate('/evaluate-event', { state: eventState }) } }
       return access.canWrite ? [evaluate, results] : [results]
     }),
   ], [access.canWrite, formMissing, navigate])
@@ -50,10 +50,11 @@ export default function EvaluationListPage() {
   //#region Render
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="Completed events alone are listed for evaluation." />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
+      <Alert tone="info" title={PAGE_TITLE}>Evaluate an event after it has finished. Evaluate is off for an event that has not started yet.</Alert>
       <Show when={formMissing}>
         <Alert tone="info" title={PAGE_TITLE}>{errorMessage(probe.error)}</Alert>
       </Show>
@@ -66,7 +67,7 @@ export default function EvaluationListPage() {
         searchPlaceholder="Search By Event Name"
         exportFileName="event-evaluations"
         emptyTitle="No Events Found"
-        emptyDescription="Try a different search."
+        emptyDescription="Only completed events can be evaluated. Try a different search."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
     </Stack>

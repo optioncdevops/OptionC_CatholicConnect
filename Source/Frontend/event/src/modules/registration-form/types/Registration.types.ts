@@ -50,6 +50,8 @@ export interface RegistrationQuestion {
 export interface RegistrationForm extends RegistrationEventHeader {
   /** False when the Registration Form module is switched off in the Event Settings of the event: every write is refused (409). */
   isModuleEnabled: boolean
+  /** True when the event has attendees: the questions are locked (a change or a delete is refused with 409); the title and the description may still change. */
+  hasRegistrations: boolean
   title: string | null
   description: string | null
   questions: RegistrationQuestion[]

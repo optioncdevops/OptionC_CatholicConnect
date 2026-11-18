@@ -8,7 +8,8 @@ import { CONTACT_LIST_PATH, toContactFormState } from '../utils/contactUtils'
 import { ContactForm } from './partials/ContactForm'
 import { useRouteIdentity } from '@modules/event-context'
 
-const PAGE_TITLE = 'Contact Details'
+/** The title of the page and of every toast: Add Contact for a new contact, Edit Contact for one that can be changed, else View Contact. */
+const pageTitleOf = (isNew: boolean, canChange: boolean): string => (isNew ? 'Add Contact' : canChange ? 'Edit Contact' : 'View Contact')
 
 /**
  * Add (`/add-contact`) and edit (`/edit-contact`) a contact of the parish; the contact id travels in the router state (rule F-22), an add has none. A
@@ -22,6 +23,7 @@ export default function ContactFormPage() {
   //#endregion
 
   //#region Render
+  const PAGE_TITLE = pageTitleOf(formState.id === undefined, access.canWrite)
   if (formState.id === undefined && !access.canWrite) return <Navigate to={CONTACT_LIST_PATH} replace />
   if (form.isLoading) return <PageSpinner />
   if (form.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(form.error)}</Alert>

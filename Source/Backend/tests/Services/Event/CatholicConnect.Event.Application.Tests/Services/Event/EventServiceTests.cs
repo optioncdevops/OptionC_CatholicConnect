@@ -21,7 +21,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
         [Fact]
         public async Task GetEventListAsync_Page_ReturnsSuccessWithThePage()
         {
-            _repository.Page = new PagedResult<EventListResult> { Items = [new EventListResult { Id = 3, Name = "Fair" }], TotalCount = 1 };
+            _repository.Page = new PagedResult<EventListSummaryResult> { Items = [new EventListSummaryResult { Id = 3, Name = "Fair" }], TotalCount = 1 };
             var query = new EventQueryDTO { Tab = 2 };
 
             var result = await Service().GetEventListAsync(query);
@@ -30,6 +30,25 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             Assert.Same(_repository.Page, result.ResultData);
             Assert.Same(query, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task GetEventListAsync_PageWithSummary_KeepsCoverImageChecklistAndParticipantCount()
+        {
+            _repository.Page = new PagedResult<EventListSummaryResult>
+            {
+                Items = [new EventListSummaryResult { Id = 3, Name = "Fair", CoverImageId = 12, ChecklistTotal = 8, ChecklistDone = 3, ParticipantCount = 41 }],
+                TotalCount = 1
+            };
+
+            var result = await Service().GetEventListAsync(new EventQueryDTO { Tab = 0 });
+
+            var page = Assert.IsType<PagedResult<EventListSummaryResult>>(result.ResultData);
+            var row = Assert.Single(page.Items);
+            Assert.Equal(12, row.CoverImageId);
+            Assert.Equal(8, row.ChecklistTotal);
+            Assert.Equal(3, row.ChecklistDone);
+            Assert.Equal(41, row.ParticipantCount);
         }
 
         [Fact]

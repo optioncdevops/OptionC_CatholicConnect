@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { withoutTrailingSlash } from '@app/utilities/valueConvert'
 
 /**
  * Typed, validated runtime environment. The only place that reads `import.meta.env`.
@@ -21,6 +22,6 @@ const environment = APP_ENVIRONMENTS.find((name) => name.toLowerCase() === impor
 export const env = Object.freeze({
   environment,
   apiBaseUrl: parsed.data.VITE_API_BASE_URL,
-  publicPortalUrl: parsed.data.VITE_PUBLIC_PORTAL_URL.replace(/\/+$/, ''),
+  publicPortalUrl: withoutTrailingSlash(parsed.data.VITE_PUBLIC_PORTAL_URL),
   isDev: import.meta.env.DEV,
 })

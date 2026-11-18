@@ -35,6 +35,9 @@ export const REGISTRATION_TABS: readonly { key: RegistrationTab; id: string; lab
 /** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */
 export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
+/** The Tickets page of an event (`/tickets?eventId=12`): the step after the registration form, as a shortcut. */
+export const ticketsLink = (eventId: number): string => `/tickets?eventId=${idToText(eventId)}`
+
 /** The query of the event picker: every event, searched by the start of the typed name, the first page, by name. */
 export const toRegistrationEventPickQuery = (search: string): RegistrationEventPickQuery => ({
   tab: 0,

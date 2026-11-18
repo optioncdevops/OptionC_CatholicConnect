@@ -1,6 +1,7 @@
 ﻿import { errorMessage, type ApiResult } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
+import { toastTypeOf, type ToastType } from '@app/components/feedback/notify'
 import type { BadgeTone } from '@app/components/ui'
 import { ApiError } from '@app/config/httpClient'
 import { formatDateTime } from '@app/utilities/dateFormat'
@@ -13,12 +14,12 @@ import type {
   BookingAttendeesInput,
   BookingDetail,
   BookingFormValues,
-  PaymentOutcome,
   BookingHeader,
   BookingInput,
   BookingListQuery,
   BookingProfile,
   CheckoutLine,
+  PaymentOutcome,
   PricePreview,
   PublicTicket,
   RegistrationQuestion,
@@ -161,11 +162,11 @@ export const paymentOutcomeFromError = (error: unknown): PaymentOutcome => {
 /** The outcome of a payment return the API accepted: the status, the message and the booking it answered. */
 export const paymentOutcomeFromResult = (result: ApiResult<number | null>): PaymentOutcome => ({ bookingId: result.data, statusCode: result.statusCode, statusMessage: result.statusMessage })
 
+/** The alert tone of each toast type: the outcome of a payment return follows the toast of its status code (`toastTypeOf`), so the alert and the toast agree. */
+const OUTCOME_TONE: Record<ToastType, 'success' | 'warning' | 'danger'> = { success: 'success', warning: 'warning', error: 'danger', info: 'danger' }
+
 /** The alert tone of a payment outcome: success for a 2xx answer, a warning for a refusal of the participant's payment, danger for anything else. */
-export const paymentOutcomeTone = (outcome: PaymentOutcome): 'success' | 'warning' | 'danger' => {
-  if (outcome.statusCode >= 200 && outcome.statusCode < 300) return 'success'
-  return outcome.statusCode >= 400 && outcome.statusCode < 500 ? 'warning' : 'danger'
-}
+export const paymentOutcomeTone = (outcome: PaymentOutcome): 'success' | 'warning' | 'danger' => OUTCOME_TONE[toastTypeOf(outcome.statusCode)]
 
 /** True when the participant may open and print the tickets of the booking: only a Confirmed booking has tickets. */
 export const hasTickets = (booking: Pick<BookingHeader, 'status'>): boolean => booking.status === BOOKING_STATUS.confirmed

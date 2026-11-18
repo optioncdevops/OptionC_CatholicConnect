@@ -1,8 +1,9 @@
-import { CalendarCheck, CalendarClock, CalendarDays, CalendarX, CircleAlert, ClipboardCheck, ClipboardList, Mic, Ticket, Users, Wallet, Handshake } from 'lucide-react'
+import { useState } from 'react'
+import { CalendarCheck, CalendarClock, CalendarDays, CalendarX, CircleAlert, ClipboardCheck, ClipboardList, Mic, RefreshCw, Ticket, Users, Wallet, Handshake } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Grid, PageHeader, Row, Stack, StatCard, Text, WelcomeBanner } from '@app/components/layout'
-import { Alert, Badge, Button, EmptyState, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
+import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { formatAmount } from '@app/utilities/format'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
@@ -22,18 +23,30 @@ export default function DashboardPage() {
   const completeTask = useCompleteDashboardTask()
   //#endregion
 
+  //#region States
+  const [taskToComplete, setTaskToComplete] = useState<DashboardTask | null>(null)
+  //#endregion
+
   //#region Handlers
-  const complete = (task: DashboardTask) => {
-    completeTask.mutate({ eventId: task.eventId, id: task.id }, {
-      onSuccess: (result) => { notify.result(PAGE_TITLE, result) },
-      onError: (e) => { notify.failure(PAGE_TITLE, e) },
+  const confirmComplete = () => {
+    if (!taskToComplete) return
+    completeTask.mutate({ eventId: taskToComplete.eventId, id: taskToComplete.id }, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setTaskToComplete(null) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e); setTaskToComplete(null) },
     })
   }
   //#endregion
 
   //#region Render
   if (dashboard.isLoading) return <PageSpinner />
-  if (dashboard.error || !dashboard.data) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(dashboard.error)}</Alert>
+  if (dashboard.error || !dashboard.data) {
+    return (
+      <Stack gap={4}>
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(dashboard.error)}</Alert>
+        <Row><Button id="btnRetryDashboard" variant="outline" startIcon={<Icon as={RefreshCw} />} loading={dashboard.isFetching} onClick={() => { void dashboard.refetch() }}>Retry</Button></Row>
+      </Stack>
+    )
+  }
 
   const data = dashboard.data
 
@@ -91,6 +104,7 @@ export default function DashboardPage() {
                       </SecondaryCard>
                     </DashboardLink>
                   ))}
+                  <DashboardLink id="lnkDashboardViewMoreEvents" feature="/events" to="/events?tab=upcoming"><Text weight="semibold">View More</Text></DashboardLink>
                 </Stack>
               )}
         </PrimaryCard>
@@ -129,7 +143,7 @@ export default function DashboardPage() {
                             {task.isImportant ? <Badge tone="warning">Important</Badge> : null}
                           </Row>
                         </Stack>
-                        <Button id={`btnCompleteTask${String(task.id)}`} size="sm" variant="outline" loading={completeTask.isPending} onClick={() => { complete(task) }}>Complete</Button>
+                        <Button id={`btnCompleteTask${String(task.id)}`} size="sm" variant="outline" loading={completeTask.isPending && completeTask.variables.id === task.id} onClick={() => { setTaskToComplete(task) }}>Complete</Button>
                       </Row>
                     </SecondaryCard>
                   ))}
@@ -137,6 +151,16 @@ export default function DashboardPage() {
               )}
         </PrimaryCard>
       </Grid>
+      <ConfirmDialog
+        id="dlgCompleteTask"
+        open={taskToComplete !== null}
+        title="Complete Task"
+        message={taskToComplete ? `${taskToComplete.title} Will Be Marked As Completed.` : ''}
+        confirmLabel="Complete"
+        loading={completeTask.isPending}
+        onConfirm={confirmComplete}
+        onCancel={() => { setTaskToComplete(null) }}
+      />
     </Stack>
   )
   //#endregion

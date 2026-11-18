@@ -72,6 +72,9 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Booking
         /// <summary>The amount the provider reports is not the stored amount; the payment is Failed.</summary>
         AmountMismatch = -24,
 
+        /// <summary>The provider took the payment (it is Succeeded), but the booking can no longer be confirmed: it was Cancelled or its event is Completed.</summary>
+        BookingClosed = -25,
+
         /// <summary>Not a payment of the participant.</summary>
         NotFound = 0,
 

@@ -5,9 +5,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Heading, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
+import { Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand } from '@modules/event-context'
 import { BudgetLockNotice } from '../components/BudgetLockNotice'
 import { useBudgetList, useDeleteBudgets } from '../hooks/useBudgets'
 import type { Budget, BudgetFormState } from '../types/Budget.types'
@@ -76,6 +77,7 @@ export default function BudgetListPage() {
     { id: 'allotted', header: 'Fund Allotted', accessorFn: (row) => amountText(row.fundAllotted, currency), meta: { align: 'right' } },
     { id: 'expenseTotal', header: 'Expenses', accessorFn: (row) => amountText(row.expenseTotal, currency), enableSorting: false, meta: { align: 'right' } },
     { id: 'paidTotal', header: 'Paid', accessorFn: (row) => amountText(row.paidTotal, currency), enableSorting: false, meta: { align: 'right' } },
+    { id: 'expenseCount', header: 'No Of Payments', accessorFn: (row) => row.expenseCount, enableSorting: false, meta: { align: 'right' } },
     { id: 'balance', header: 'Balance', accessorFn: (row) => amountText(row.balanceAmount, currency), meta: { align: 'right' } },
     {
       id: 'status',
@@ -119,7 +121,7 @@ export default function BudgetListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtBudgetEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtBudgetEventName" eventId={eventId} name={data?.eventName} />
           <BudgetLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
           <Grid cols={4}>
             <StatCard label="Total Estimated" value={amountText(data?.totalEstimated ?? 0, currency)} />

@@ -7,7 +7,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/form'
 import { Grid, Show } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { Avatar, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { SponsorLogoTile } from '../../components/SponsorLogo'
@@ -57,6 +58,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
   //#region Functions
   const isAmount = donationType === SPONSOR_CODES.amount
   const donationOptions = useMemo(() => DONATION_TYPES.map((option) => ({ ...option, disabled: !canChange })), [canChange])
+  const chosenLogoUrl = useObjectUrl(files[0])
   const goToList = () => { void navigate(sponsorListPath(eventId)) }
   const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
@@ -132,6 +134,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
               type="number"
               required
               placeholder="Enter donation amount"
+              hint="Enter the amount in the currency of the event."
               min={SPONSOR_FIELD_LIMITS.amountMin}
               max={SPONSOR_FIELD_LIMITS.amountMax}
               step={SPONSOR_FIELD_LIMITS.amountStep}
@@ -175,6 +178,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
             label={sponsor?.logoFileName ? 'Replace Logo' : 'Upload Logo'}
             value={files}
             onChange={setFiles}
+            preview={chosenLogoUrl ? <Avatar name="Chosen Logo" src={chosenLogoUrl} size="lg" /> : undefined}
             extensions={SPONSOR_FILE_LIMITS.extensions}
             maxSizeMb={SPONSOR_FILE_LIMITS.logoMaxSizeMb}
             onReject={(message) => { notify.warning(pageTitle, message) }}

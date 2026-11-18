@@ -24,6 +24,10 @@ export interface CheckInPage extends PagedResult<CheckInAttendee> {
   /** True when the event is Completed: check in and undo are refused (409), the page is read only. */
   isCompleted: boolean
   totalPages: number
+  /** The registration questions of the event in the order of the form: the list shows one column per question. */
+  questions: { id: number; label: string }[]
+  /** The answers of the attendees of this page. */
+  answers: { attendeeId: number; questionId: number; answer: string }[]
 }
 
 /** The query of the check-in list: the event, the page, sort (`name`, `ticket`, `email`, `checkedInAt`), search (start of name, e-mail or code) and the status filter. */

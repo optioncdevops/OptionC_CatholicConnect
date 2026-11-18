@@ -282,6 +282,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Booking
         [InlineData(-22, ErrorCodes.Conflict, EventMessages.PaymentFailed)]
         [InlineData(-23, ErrorCodes.Conflict, EventMessages.PaymentClosed)]
         [InlineData(-24, ErrorCodes.Conflict, EventMessages.PaymentAmountMismatch)]
+        [InlineData(-25, ErrorCodes.Conflict, EventMessages.PaymentBookingClosed)]
         [InlineData(-99, ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)]
         public async Task CompletePaymentAsync_ProcedureOutcome_MapsTheCodeAndAnswersTheBooking(int code, int status, string message)
         {

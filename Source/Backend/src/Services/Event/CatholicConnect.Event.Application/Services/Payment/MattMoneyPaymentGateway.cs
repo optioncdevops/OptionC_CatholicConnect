@@ -7,15 +7,6 @@ namespace CatholicConnect.Event.Application.Services.Payment
     /// </summary>
     public sealed class MattMoneyPaymentGateway(HttpClient httpClient, IOptions<MattMoneySetting> setting, IOptions<EventPortalSetting> portal, ILogger<MattMoneyPaymentGateway> logger): IPaymentGateway
     {
-        /// <summary>The path of the access token call at MattMoney.</summary>
-        private const string TokenPath = "api/MMPayment/MMAccessToken";
-
-        /// <summary>The path of the payment page at MattMoney.</summary>
-        private const string ProfilePath = "profile";
-
-        /// <summary>The page of the portal MattMoney sends the participant back to.</summary>
-        public const string ReturnPath = "payment-return";
-
         /// <summary>
         /// Gets a value indicating whether MattMoney (MattMoney:BaseUrl) and the public address of the portal (EventPortal:PublicBaseUrl) are set up.
         /// </summary>
@@ -29,7 +20,7 @@ namespace CatholicConnect.Event.Application.Services.Payment
         /// Request Flow: BookingService.StartPaymentAsync() -> MattMoneyPaymentGateway.CreatePaymentUrlAsync() -> MattMoney.
         /// Validation Details: None.
         /// Business Logic: The query carries OrgId (the organisation of the event), Amount (two decimals), Id (the payment), RedirectUrl (the portal's payment-return page)
-        /// and IsCCaccountonly=true as the legacy did; MMUserId is 0 because an Event participant has no MattMoney account. A failed call or an answer with no token is logged and
+        /// and IsCCaccountonly=true as the legacy did; MMUserId is 0 because an Event participant has no MattMoney account. A failed call, a call that takes longer than the provider timeout or an answer with no token is logged and
         /// answers null.
         /// Repository Interaction: None.
         /// Response Details: MattMoney profile address with the token, or null.
@@ -39,12 +30,20 @@ namespace CatholicConnect.Event.Application.Services.Payment
         public async Task<string?> CreatePaymentUrlAsync(PaymentStartResult start)
         {
             ArgumentNullException.ThrowIfNull(start);
-            string redirectUrl = portal.Value.PublicBaseUrl.TrimEnd('/') + "/" + ReturnPath;
-            string query = string.Format(CultureInfo.InvariantCulture, "?OrgId={0}&Amount={1}&Id={2}&RedirectUrl={3}&MMUserId=0&IsCCaccountonly=true", start.OrgId, start.Amount.ToString("0.00", CultureInfo.InvariantCulture), start.Result, Uri.EscapeDataString(redirectUrl));
+            string redirectUrl = ConversionHelper.JoinAddress(portal.Value.PublicBaseUrl, PaymentProviderText.ReturnPath);
+            string query = ConversionHelper.ToQueryString(
+            [
+                new(PaymentProviderText.OrgIdName, ConversionHelper.ToText(start.OrgId)),
+                new(PaymentProviderText.AmountName, ConversionHelper.ToStringF2<decimal>(start.Amount)),
+                new(PaymentProviderText.IdName, ConversionHelper.ToText(start.Result)),
+                new(PaymentProviderText.RedirectUrlName, redirectUrl),
+                new(PaymentProviderText.UserIdName, PaymentProviderText.NoUserId),
+                new(PaymentProviderText.CardAccountOnlyName, PaymentProviderText.CardAccountOnly),
+            ]);
             string? token = null;
             try
             {
-                using var response = await httpClient.PostAsync(new Uri(setting.Value.BaseUrl + TokenPath + query), null);
+                using var response = await httpClient.PostAsync(new Uri(setting.Value.BaseUrl + PaymentProviderText.TokenPath + query), null);
                 if (response.IsSuccessStatusCode)
                 {
                     var answer = CommonMethods.DeserializeObject<MattMoneyTokenAnswer>(await response.Content.ReadAsStringAsync());
@@ -55,28 +54,12 @@ namespace CatholicConnect.Event.Application.Services.Payment
                     AppLogger.LogWarning(logger, null, EventLogMessages.PaymentTokenRefused, start.Result, (int)response.StatusCode);
                 }
             }
-            catch (HttpRequestException ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 AppLogger.LogError(logger, ex, EventLogMessages.PaymentTokenFailed, start.Result);
             }
 
-            return token is null ? null : setting.Value.BaseUrl + ProfilePath + "?AccessToken=" + Uri.EscapeDataString(token);
+            return token is null ? null : setting.Value.BaseUrl + PaymentProviderText.ProfilePath + ConversionHelper.ToQueryString([new(PaymentProviderText.AccessTokenName, token)]);
         }
-    }
-
-    /// <summary>
-    /// The answer of the MattMoney access token call: a result code and, as the result detail, the access token.
-    /// </summary>
-    public sealed class MattMoneyTokenAnswer
-    {
-        /// <summary>
-        /// Gets or sets the result code of MattMoney.
-        /// </summary>
-        public int ResultCode { get; set; }
-
-        /// <summary>
-        /// Gets or sets the result detail: the access token when the call worked.
-        /// </summary>
-        public string? ResultDetail { get; set; }
     }
 }

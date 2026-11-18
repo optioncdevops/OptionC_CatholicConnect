@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRadioGroup, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Fact, Show } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatDateTime, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateTicket, useUpdateTicket } from '../../hooks/useTickets'
@@ -131,9 +131,9 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
 
       <FormSection id="sectionTicketSales" title="Sales Period" description={`Dates and times are in the time zone of the event (${event.timeZoneId}). Sales end no later than the end of the event.`}>
         <FormGrid cols={4}>
-          <FormTextField control={control} id="dtpTicketSalesStartDate" name="salesStartDate" label="Sales Start Date" type="date" required placeholder="Select sales start date" max={event.eventEndDate} disabled={!canChange} />
+          <FormTextField control={control} id="dtpTicketSalesStartDate" name="salesStartDate" label="Sales Start Date" type="date" required placeholder="Select sales start date" min={ticket ? undefined : todayIsoDate()} max={event.eventEndDate} disabled={!canChange} />
           <FormTextField control={control} id="dtpTicketSalesStartTime" name="salesStartTime" label="Sales Start Time" type="time" required placeholder="Select sales start time" disabled={!canChange} />
-          <FormTextField control={control} id="dtpTicketSalesEndDate" name="salesEndDate" label="Sales End Date" type="date" required placeholder="Select sales end date" max={event.eventEndDate} disabled={!canChange} />
+          <FormTextField control={control} id="dtpTicketSalesEndDate" name="salesEndDate" label="Sales End Date" type="date" required placeholder="Select sales end date" min={todayIsoDate()} max={event.eventEndDate} disabled={!canChange} />
           <FormTextField control={control} id="dtpTicketSalesEndTime" name="salesEndTime" label="Sales End Time" type="time" required placeholder="Select sales end time" disabled={!canChange} />
         </FormGrid>
       </FormSection>

@@ -524,6 +524,9 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>Whether the list is limited to checked-in attendees (1) or not checked in (0), or NULL for both.</summary>
             public const string CheckedIn = "@CheckedIn";
+
+            /// <summary>The attendees of one page of the list: a comma separated list of attendee ids (Event.usp_AttendeeAnswer_List).</summary>
+            public const string AttendeeIds = "@AttendeeIds";
         }
 
         /// <summary>

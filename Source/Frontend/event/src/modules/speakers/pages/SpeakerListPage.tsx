@@ -5,9 +5,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand } from '@modules/event-context'
 import { SpeakerAvatar } from '../components/SpeakerLogo'
 import { SpeakerLockNotice } from '../components/SpeakerLockNotice'
 import { useDeleteSpeaker, useSpeakerList } from '../hooks/useSpeakers'
@@ -109,7 +110,7 @@ export default function SpeakerListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtSpeakerEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtSpeakerEventName" eventId={eventId} name={data?.eventName} />
           <SpeakerLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
         </Show>
         <DataTable
@@ -121,7 +122,7 @@ export default function SpeakerListPage() {
           searchPlaceholder="Search By First Or Last Name"
           exportFileName="speakers"
           emptyTitle="No Speakers Found"
-          emptyDescription={canChange ? 'Try a different search, or add the first speaker.' : 'Try a different search.'}
+          emptyDescription={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first speaker to get started.' : 'No speakers have been added to this event.')}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         />
       </Show>

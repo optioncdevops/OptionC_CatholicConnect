@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Heading, PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
-import { useLastEvent } from '@modules/event-context'
+import { EventBand, useLastEvent } from '@modules/event-context'
 import { EventStatusCard } from '../components/EventStatusCard'
 import { useEvent, useEventModuleSwitches, useEventOptions } from '../hooks/useEvents'
 import { BASIC_INFO_TAB, eventIdFromParam, eventModuleLink, toEventPageTabs } from '../utils/eventUtils'
@@ -67,7 +67,7 @@ export default function EventFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      {event && <Heading id="txtEventName" level={3}>{event.name}</Heading>}
+      {event && <EventBand id="txtEventName" eventId={event.id} name={event.name} />}
       {event && <Tabs id="tabsEvent" items={toEventPageTabs(event, switches.data, menu)} value={BASIC_INFO_TAB} onChange={handleTab} />}
       {switches.error && <Alert tone="danger" title={pageTitle}>{errorMessage(switches.error)}</Alert>}
       <EventForm key={event?.id ?? 0} event={event} currentStatusId={event?.statusId} options={options.data} locked={locked} pageTitle={pageTitle} />

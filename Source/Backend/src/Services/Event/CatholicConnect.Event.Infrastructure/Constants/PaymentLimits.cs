@@ -11,5 +11,8 @@ namespace CatholicConnect.Event.Infrastructure.Constants
 
         /// <summary>The longest provider result text (Event.BookingPayment.ResultDetails nvarchar(500)).</summary>
         public const int DetailsMaxLength = 500;
+
+        /// <summary>How long the Event service waits for the payment provider to answer, in seconds, before it gives up and the booking stays Pending Payment.</summary>
+        public const int ProviderTimeoutSeconds = 10;
     }
 }

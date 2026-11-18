@@ -30,10 +30,7 @@ export function QuickAddTask({ eventId, pageTitle }: QuickAddTaskProps) {
   const add = () => {
     const problem = validateTaskTitle(title)
     setError(problem)
-    if (problem) {
-      notify.error(pageTitle, problem)
-      return
-    }
+    if (problem) return
     create.mutate({ eventId, input: toQuickInput(title) }, {
       onSuccess: (result) => { notify.result(pageTitle, result); setTitle('') },
       onError: (e) => { setError(errorMessage(e)); notify.failure(pageTitle, e) },

@@ -6,8 +6,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormRequiredNote, FormSelect, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateTask, useTaskForm, useUpdateTask } from '../../hooks/useChecklist'
 import type { ChecklistForm, ChecklistFormValues } from '../../types/Checklist.types'
 import { dueDateValue, emptyTask, toFormValues, toInput, toLookupOptions } from '../../utils/checklistUtils'
@@ -36,10 +37,11 @@ function TaskForm({ eventId, form, canChange, pageTitle, onClose }: TaskFormProp
   //#region Form
   const task = form.task
   const schema = useMemo(() => taskSchema(form.eventEndDate, dueDateValue(task)), [form.eventEndDate, task])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<ChecklistFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<ChecklistFormValues>({
     resolver: zodResolver(schema),
     defaultValues: task ? toFormValues(task) : emptyTask(),
   })
+  const guard = useUnsavedChangesGuard(isDirty, onClose)
   //#endregion
 
   //#region Functions
@@ -76,8 +78,9 @@ function TaskForm({ eventId, form, canChange, pageTitle, onClose }: TaskFormProp
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveTask" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelTask" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelTask" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardTask" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

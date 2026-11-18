@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Eye, Save, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, type FieldErrors } from 'react-hook-form'
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Row } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Avatar, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { usePreviewBadge, useSaveBadgeTemplate } from '../../hooks/useBadges'
@@ -43,9 +44,11 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
     resolver: zodResolver(badgeTemplateSchema),
     defaultValues: emptyBadgeTemplate(),
   })
+  const files = useWatch({ control, name: 'image' })
   //#endregion
 
   //#region Functions
+  const chosenImageUrl = useObjectUrl(files[0])
   const goToList = () => { void navigate(badgeTemplatesPath(eventId)) }
   const guard = useUnsavedChangesGuard(isDirty, goToList)
 
@@ -142,6 +145,7 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
           label="Upload Background Image"
           extensions={BADGE_FILE_LIMITS.extensions}
           maxSizeMb={BADGE_FILE_LIMITS.imageMaxSizeMb}
+          preview={chosenImageUrl ? <Avatar name="Chosen Background" src={chosenImageUrl} size="lg" /> : undefined}
           onReject={(message) => { notify.warning(pageTitle, message) }}
         />
       </FormSection>

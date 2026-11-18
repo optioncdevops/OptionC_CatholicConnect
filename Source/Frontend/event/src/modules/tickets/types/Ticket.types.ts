@@ -38,6 +38,8 @@ export interface Ticket {
   maxPerOrder: number
   /** The code the server generated; it never changes. */
   barcode: string
+  /** The tickets sold: the attendees of the bookings that are not cancelled (the list only; 0 on the edit form). */
+  soldCount: number
 }
 
 /** The query of the ticket list: the event and the page, sort (`name`, `price`, `salesStart`) and search (start of the name). */

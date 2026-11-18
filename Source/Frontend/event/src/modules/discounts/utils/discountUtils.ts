@@ -1,6 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import { formatDate } from '@app/utilities/dateFormat'
+import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Discount,
@@ -88,7 +89,7 @@ export const valueText = (discount: Discount): string => {
   const offer = idToText(discount.offerType)
   if (offer === DISCOUNT_CODES.buyGetFree) return `Buy ${String(discount.buyQuantity ?? '')} Get ${String(discount.getQuantity ?? '')} Free`
   if (offer === DISCOUNT_CODES.percentage) return `${String(discount.value ?? '')}%`
-  return String(discount.value ?? '')
+  return discount.value === null ? '' : formatAmount(discount.value)
 }
 
 /** The tickets the offer covers: every number for offer 1 and `All Tickets`, else the numbers or the range. */

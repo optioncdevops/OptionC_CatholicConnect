@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { ArrowDown, ArrowUp, Check, Eye, Pencil, RotateCcw, Star, Trash2 } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
-import { Badge, Icon, type MenuItemDef } from '@app/components/ui'
+import { Checkbox } from '@app/components/form'
+import { Badge, Icon, IconButton, type MenuItemDef } from '@app/components/ui'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import type { ChecklistTask } from '../../types/Checklist.types'
 
@@ -30,14 +31,41 @@ export interface TaskTableProps {
 export function TaskTable({ id, tasks, isPendingList, canChange, loading, onOpen, onToggleCompleted, onToggleImportant, onMove, onDelete }: TaskTableProps) {
   //#region Columns
   const columns = useMemo<ColumnDef<ChecklistTask>[]>(() => {
+    const doneColumn: ColumnDef<ChecklistTask> = {
+      id: 'isCompleted',
+      header: 'Done',
+      accessorFn: (row) => (row.isCompleted ? 'Yes' : 'No'),
+      enableSorting: false,
+      cell: ({ row }) => (
+        <Checkbox
+          id={`chkTaskDone${String(row.original.id)}`}
+          label={null}
+          aria-label={row.original.isCompleted ? 'Mark As Pending' : 'Mark As Completed'}
+          checked={row.original.isCompleted}
+          onChange={() => { onToggleCompleted(row.original) }}
+        />
+      ),
+    }
     const base: ColumnDef<ChecklistTask>[] = [
+      ...(canChange ? [doneColumn] : []),
       { id: 'title', header: 'Task Name', accessorKey: 'title', enableSorting: false },
       {
         id: 'isImportant',
         header: 'Important',
         accessorFn: (row) => (row.isImportant ? 'Important' : ''),
         enableSorting: false,
-        cell: ({ row }) => (row.original.isImportant ? <Badge tone="gold" dot>Important</Badge> : null),
+        cell: ({ row }) => (canChange
+          ? (
+            <IconButton
+              id={`ibtnTaskImportant${String(row.original.id)}`}
+              label={row.original.isImportant ? 'Remove Important' : 'Mark As Important'}
+              icon={<Icon as={Star} />}
+              size="sm"
+              tone={row.original.isImportant ? 'warning' : 'neutral'}
+              onClick={() => { onToggleImportant(row.original) }}
+            />
+          )
+          : (row.original.isImportant ? <Badge tone="gold" dot>Important</Badge> : null)),
       },
       { id: 'categoryName', header: 'Category', accessorFn: (row) => row.categoryName ?? '', enableSorting: false },
       { id: 'assignedUserName', header: 'Assigned To', accessorFn: (row) => row.assignedUserName ?? '', enableSorting: false },

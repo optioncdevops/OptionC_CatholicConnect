@@ -1,7 +1,7 @@
 import type { NavLayout } from '@app/components/layout/navTree'
 import type { AccountPhotoSource } from '@app/hooks/useAccountPhoto'
 import type { PagePreviewResolver } from '@app/components/layout/PageHeader'
-import { toPositiveInt } from '@app/utilities/valueConvert'
+import { idToText, queryParam, toPositiveInt } from '@app/utilities/valueConvert'
 import type { ApiService } from './apiRoutes'
 import { env } from './env'
 
@@ -9,7 +9,7 @@ import { env } from './env'
 const authApi: ApiService | null = 'event'
 
 /** The route of the signed-in user's own profile page, or null when the app has none (the account menu then has no Profile entry). */
-const profilePath: string | null = null
+const profilePath: string | null = '/profile'
 
 /** Where the API serves the signed-in user's own photo (the header avatar), or null when the app serves none (the avatar shows the initials). */
 const accountPhoto: AccountPhotoSource | null = null
@@ -24,7 +24,7 @@ const EVENT_PATH = /^\/events\/(\d+)(?:\/|$)/
 const eventIdOfPage: (location: { pathname: string; search: string; state: unknown }) => number | undefined = ({ pathname, search, state }) => {
   const fromPath = toPositiveInt(EVENT_PATH.exec(pathname)?.[1])
   if (fromPath !== undefined) return fromPath
-  const fromQuery = toPositiveInt(new URLSearchParams(search).get('eventId'))
+  const fromQuery = toPositiveInt(queryParam(search, 'eventId'))
   if (fromQuery !== undefined) return fromQuery
   if (typeof state === 'object' && state !== null && 'eventId' in state && typeof state.eventId === 'number' && state.eventId > 0) return state.eventId
   return undefined
@@ -38,7 +38,7 @@ const pagePreview: PagePreviewResolver | null = env.publicPortalUrl === ''
   ? null
   : (location) => {
       const eventId = eventIdOfPage(location)
-      return eventId === undefined ? null : { label: 'Preview', href: `${env.publicPortalUrl}/registration?eventId=${String(eventId)}` }
+      return eventId === undefined ? null : { label: 'Preview', href: `${env.publicPortalUrl}/registration?eventId=${idToText(eventId)}` }
     }
 
 /** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */

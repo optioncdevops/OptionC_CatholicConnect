@@ -10,6 +10,7 @@ import { Show } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
+import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCoordinators, useCreateEvent, useUpdateEvent, useUpdateGreetings } from '../../hooks/useEvents'
@@ -53,7 +54,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle }
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, trigger, formState: { isSubmitting, isDirty } } = useForm<EventFormValues>({
+  const { control, handleSubmit, trigger, setValue, formState: { isSubmitting, isDirty } } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
     defaultValues: event ? toFormValues(event) : emptyEvent(defaultTimeZone(options.timeZones)),
   })
@@ -73,6 +74,11 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle }
   //#endregion
 
   //#region Effects
+  // As in the legacy, the end date follows the start date while the end is empty or before the start (a one-day event needs no second pick).
+  useEffect(() => {
+    if (startDate !== '' && (endDate === '' || endDate < startDate)) setValue('endDate', startDate, { shouldDirty: true })
+  }, [startDate, endDate, setValue])
+
   // The end is checked against the start as soon as either changes, so an end time before the start time on the same day shows its error at once.
   useEffect(() => {
     if (isDirty && startDate !== '' && startTime !== '' && endDate !== '' && endTime !== '') void trigger(['endDate', 'endTime'])
@@ -91,7 +97,8 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle }
       } else {
         const result = await create.mutateAsync(toInput(values))
         notify.result(pageTitle, result)
-        void navigate(`/events/${String(result.data)}/edit`, { replace: true })
+        // As in the legacy, a new event goes on to its Event Settings (the modules it uses); the images are added on its edit page.
+        void navigate(`/event-settings?eventId=${String(result.data)}`, { replace: true })
       }
     } catch (e) {
       setFormError(errorMessage(e))
@@ -121,9 +128,9 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle }
 
       <FormSection id="sectionEventSchedule" title="Schedule">
         <FormGrid cols={4}>
-          <FormTextField control={control} id="dtpEventStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" disabled={locked} />
+          <FormTextField control={control} id="dtpEventStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={event ? undefined : todayIsoDate()} disabled={locked} />
           <FormTextField control={control} id="dtpEventStartTime" name="startTime" label="Start Time" type="time" required placeholder="Select start time" disabled={locked} />
-          <FormTextField control={control} id="dtpEventEndDate" name="endDate" label="End Date" type="date" required placeholder="Select end date" disabled={locked} />
+          <FormTextField control={control} id="dtpEventEndDate" name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || undefined} disabled={locked} />
           <FormTextField control={control} id="dtpEventEndTime" name="endTime" label="End Time" type="time" required placeholder="Select end time" disabled={locked} />
         </FormGrid>
         <FormGrid>

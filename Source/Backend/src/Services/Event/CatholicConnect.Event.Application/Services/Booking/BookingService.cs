@@ -331,6 +331,7 @@ namespace CatholicConnect.Event.Application.Services.Booking
                         PaymentCompleteStatus.Failed => (ErrorCodes.Conflict, EventMessages.PaymentFailed),
                         PaymentCompleteStatus.AlreadyClosed => (ErrorCodes.Conflict, EventMessages.PaymentClosed),
                         PaymentCompleteStatus.AmountMismatch => (ErrorCodes.Conflict, EventMessages.PaymentAmountMismatch),
+                        PaymentCompleteStatus.BookingClosed => (ErrorCodes.Conflict, EventMessages.PaymentBookingClosed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                     };
                     result.ResultData = completed.BookingId > 0 ? completed.BookingId : null;

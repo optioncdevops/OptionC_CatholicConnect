@@ -79,7 +79,7 @@ namespace CatholicConnect.Event.Application.Constants
         public static readonly System.Text.CompositeFormat SupportDataNameTooLong = System.Text.CompositeFormat.Parse("{0} Must Be At Most 50 Characters.");
 
         /// <summary>Validation: the name of a support data row holds a character that is not allowed; {0} is the node name from SupportDataNodeName.</summary>
-        public static readonly System.Text.CompositeFormat SupportDataNameInvalid = System.Text.CompositeFormat.Parse("{0} Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands And Periods.");
+        public static readonly System.Text.CompositeFormat SupportDataNameInvalid = System.Text.CompositeFormat.Parse("{0} Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands, Periods, Commas, Slashes And Parentheses.");
 
         /// <summary>Validation: the country filter of the state list is not a positive identifier.</summary>
         public const string CountryIdInvalid = "Country Is Invalid.";
@@ -396,6 +396,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The Registration Form module of the event is switched off (tickets and the registration form).</summary>
         public const string RegistrationFormDisabled = "The Registration Form Module Is Switched Off For This Event.";
 
+        /// <summary>The questions of the registration form are locked because the event has attendees (-15).</summary>
+        public const string RegistrationQuestionsLocked = "The Questions Cannot Be Changed After Registrations Have Started.";
+
         /// <summary>Validation: no ticket was chosen (discount form, price preview).</summary>
         public const string DiscountTicketRequired = "Ticket Is Required.";
 
@@ -629,6 +632,9 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The amount the provider reported is not the amount of the booking.</summary>
         public const string PaymentAmountMismatch = "The Amount Paid Does Not Match The Booking. The Booking Still Waits For Payment.";
+
+        /// <summary>The payment was received, but the booking was Cancelled or its event is Completed, so it is not confirmed.</summary>
+        public const string PaymentBookingClosed = "Payment Received, But This Booking Is No Longer Open. Please Contact The Organizer.";
 
         /// <summary>Validation: the payment is missing or not a number above 0.</summary>
         public const string PaymentIdInvalid = "Payment Is Not Valid.";

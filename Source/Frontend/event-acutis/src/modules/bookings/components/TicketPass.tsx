@@ -1,5 +1,6 @@
 import { Row, Stack, Text } from '@app/components/layout'
 import { QrCode, TertiaryCard } from '@app/components/ui'
+import { idToText } from '@app/utilities/valueConvert'
 import type { BookingAttendee, BookingDetail } from '../types/Booking.types'
 import { eventStartText, ticketPassTitle } from '../utils/bookingUtils'
 
@@ -11,7 +12,7 @@ export interface TicketPassProps {
 /** One ticket of a booking, as the legacy ticket sheet showed it: the event, when it starts, the ticket and its holder, the booking code and a QR code of the attendee code. */
 export function TicketPass({ booking, attendee }: TicketPassProps) {
   //#region Render
-  const key = String(attendee.id)
+  const key = idToText(attendee.id)
   return (
     <TertiaryCard id={`cardTicket${key}`}>
       <Row justify="between" align="start" gap={4}>

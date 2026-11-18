@@ -1,8 +1,8 @@
 namespace CatholicConnect.Event.Infrastructure.Models.Output.Dashboard
 {
     /// <summary>
-    /// Output model of the staff dashboard of a parish: the summary figures, the revenue per currency, the next events, the income per currency and the most urgent tasks.
-    /// The summary columns are mapped by Dapper from the first result set of Event.usp_Dashboard_Get; the lists come from the second to the fifth result sets.
+    /// Output model of the staff dashboard of a parish: the summary figures, the revenue per currency, the next events, the income per currency, the most urgent tasks and the event cards.
+    /// The summary columns are mapped by Dapper from the first result set of Event.usp_Dashboard_Get; the lists come from the second to the eighth result sets.
     /// </summary>
     public class DashboardResult
     {
@@ -80,5 +80,10 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Dashboard
         /// Gets or sets the pending checklist tasks that are the most urgent, overdue first (at most ten).
         /// </summary>
         public List<DashboardTaskResult> Tasks { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the event cards: at most five ongoing events, then at most five upcoming events (by Phase), each with its sponsors and speakers.
+        /// </summary>
+        public List<DashboardCardResult> Cards { get; set; } = [];
     }
 }

@@ -42,6 +42,7 @@ export default function SurveyListPage() {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [toDelete, setToDelete] = useState<SurveyRow | null>(null)
   const [toShare, setToShare] = useState<SurveyRow | null>(null)
+  const [pendingStatus, setPendingStatus] = useState<{ row: SurveyRow; status: number } | null>(null)
   const scope = tab === 'event' ? SURVEY_CODES.scopeEvent : SURVEY_CODES.scopeDefault
   const { data, isLoading, isFetching, error } = useSurveyList(toSurveyQuery(scope, audience, eventFilter, state))
   //#endregion
@@ -63,12 +64,16 @@ export default function SurveyListPage() {
   }
 
   const { mutate: mutateStatus } = setStatus
-  const changeStatus = useCallback((row: SurveyRow, status: number) => {
-    mutateStatus({ id: row.id, status }, {
-      onSuccess: (result) => { notify.result(PAGE_TITLE, result) },
-      onError: (e) => { notify.failure(PAGE_TITLE, e) },
+  /** Publish and Close ask first (Close stops answers, Publish opens the survey to attendees). */
+  const changeStatus = useCallback((row: SurveyRow, status: number) => { setPendingStatus({ row, status }) }, [])
+
+  const confirmStatus = () => {
+    if (!pendingStatus) return
+    mutateStatus({ id: pendingStatus.row.id, status: pendingStatus.status }, {
+      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setPendingStatus(null) },
+      onError: (e) => { notify.failure(PAGE_TITLE, e); setPendingStatus(null) },
     })
-  }, [mutateStatus])
+  }
 
   const confirmDelete = () => {
     if (!toDelete) return
@@ -156,6 +161,16 @@ export default function SurveyListPage() {
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <ShareSurveyModal survey={toShare} pageTitle={PAGE_TITLE} onClose={() => { setToShare(null) }} />
+      <ConfirmDialog
+        id="dlgSurveyStatus"
+        open={pendingStatus !== null}
+        title={pendingStatus?.status === SURVEY_STATUS_VALUES.published ? 'Publish Survey' : 'Close Survey'}
+        message={pendingStatus ? (pendingStatus.status === SURVEY_STATUS_VALUES.published ? `${pendingStatus.row.title} Will Be Published. Attendees Can Answer It.` : `${pendingStatus.row.title} Will Be Closed. Nobody Can Answer It Until It Is Published Again.`) : ''}
+        confirmLabel={pendingStatus?.status === SURVEY_STATUS_VALUES.published ? 'Publish' : 'Close'}
+        loading={setStatus.isPending}
+        onConfirm={confirmStatus}
+        onCancel={() => { setPendingStatus(null) }}
+      />
       <ConfirmDialog
         id="dlgDeleteSurvey"
         open={toDelete !== null}

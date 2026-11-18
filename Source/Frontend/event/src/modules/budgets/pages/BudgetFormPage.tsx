@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { BudgetLockNotice } from '../components/BudgetLockNotice'
@@ -8,7 +8,7 @@ import { useBudgetForm } from '../hooks/useBudgets'
 import { budgetListPath, toBudgetFormState } from '../utils/budgetUtils'
 import { BudgetForm } from './partials/BudgetForm'
 import { ExpensesCard } from './partials/ExpensesCard'
-import { useRouteIdentity } from '@modules/event-context'
+import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Budget Details'
 
@@ -38,11 +38,11 @@ export default function BudgetFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Heading id="txtBudgetEventName" level={3}>{data.eventName}</Heading>
+      <EventBand id="txtBudgetEventName" eventId={eventId} name={data.eventName} />
       <BudgetLockNotice pageTitle={PAGE_TITLE} isCompleted={data.isCompleted} isModuleEnabled={data.isModuleEnabled} />
       <BudgetForm key={data.budget?.id ?? 0} eventId={eventId} budget={data.budget} categories={data.categories} currencyCode={data.currencyCode} canChange={canChange} pageTitle={PAGE_TITLE} />
       <Show when={data.budget}>
-        <ExpensesCard eventId={eventId} budgetId={data.budget?.id ?? 0} currencyCode={data.currencyCode} canChange={canChange} pageTitle={PAGE_TITLE} />
+        <ExpensesCard eventId={eventId} budgetId={data.budget?.id ?? 0} balanceAmount={data.budget?.balanceAmount ?? 0} currencyCode={data.currencyCode} canChange={canChange} pageTitle={PAGE_TITLE} />
       </Show>
     </Stack>
   )

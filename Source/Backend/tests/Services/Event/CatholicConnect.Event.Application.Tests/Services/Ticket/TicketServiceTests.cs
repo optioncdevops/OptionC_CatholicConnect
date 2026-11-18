@@ -33,6 +33,17 @@ namespace CatholicConnect.Event.Application.Tests.Services.Ticket
         }
 
         [Fact]
+        public async Task GetTicketListAsync_TicketWithSales_KeepsTheSoldCount()
+        {
+            _repository.Page = new TicketPage { EventName = "Retreat", Items = [new TicketResult { Id = 4, Quantity = 100, SoldCount = 37 }], TotalCount = 1 };
+
+            var result = await Service().GetTicketListAsync(new EventContentQueryDTO { EventId = 3 });
+
+            var page = Assert.IsType<TicketPage>(result.ResultData);
+            Assert.Equal(37, Assert.Single(page.Items).SoldCount);
+        }
+
+        [Fact]
         public async Task GetTicketListAsync_EventNotOfTheParish_ReturnsNotFound()
         {
             _repository.Page = null;

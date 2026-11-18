@@ -5,9 +5,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand } from '@modules/event-context'
 import { SponsorAvatar } from '../components/SponsorLogo'
 import { SponsorLockNotice } from '../components/SponsorLockNotice'
 import { useDeleteSponsor, useSponsorList } from '../hooks/useSponsors'
@@ -109,7 +110,7 @@ export default function SponsorListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtSponsorEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtSponsorEventName" eventId={eventId} name={data?.eventName} />
           <SponsorLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
         </Show>
         <DataTable
@@ -121,7 +122,7 @@ export default function SponsorListPage() {
           searchPlaceholder="Search By Sponsor Name"
           exportFileName="sponsors"
           emptyTitle="No Sponsors Found"
-          emptyDescription={canChange ? 'Try a different search, or add the first sponsor.' : 'Try a different search.'}
+          emptyDescription={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first sponsor to get started.' : 'No sponsors have been added to this event.')}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         />
       </Show>

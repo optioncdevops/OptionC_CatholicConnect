@@ -7,9 +7,10 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Grid, Show } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { Avatar, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
+import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { SpeakerLogoTile } from '../../components/SpeakerLogo'
@@ -63,6 +64,7 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
   const users = useExistingUsers(toExistingUserQuery(eventId, userSearch), isExisting && canChange)
   const userOptions = useMemo(() => toExistingUserOptions(users.data, speaker), [users.data, speaker])
   const kindOptions = useMemo(() => SPEAKER_KINDS.map((option) => ({ ...option, disabled: !canChange })), [canChange])
+  const chosenPhotoUrl = useObjectUrl(files[0])
   const goToList = () => { void navigate(speakerListPath(eventId)) }
   const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
@@ -169,6 +171,7 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
             label={speaker?.logoFileName ? 'Replace Photo' : 'Upload Photo'}
             value={files}
             onChange={setFiles}
+            preview={chosenPhotoUrl ? <Avatar name="Chosen Photo" src={chosenPhotoUrl} size="lg" /> : undefined}
             extensions={SPEAKER_FILE_LIMITS.extensions}
             maxSizeMb={SPEAKER_FILE_LIMITS.logoMaxSizeMb}
             onReject={(message) => { notify.warning(pageTitle, message) }}

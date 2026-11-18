@@ -87,6 +87,9 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>Attendee operations selected by @ActionId (1 list with the event header, 2 by id with the form, 3 add, 4 update, 5 delete, 6 import, 7 check in, 8 undo check-in, 9 import template). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @TicketId, @FirstName, @LastName, @Email, @Code, @Answers, @Rows, @IsPaid, @CheckedIn, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string AttendeeManage = "Event.usp_Attendee_Manage";
 
+        /// <summary>The questions of an event and the answers of the attendees of one page of its attendee list (script 134). Parameters: @ParishId, @EventId, @AttendeeIds (a comma separated list of attendee ids).</summary>
+        public const string AttendeeAnswerList = "Event.usp_AttendeeAnswer_List";
+
         /// <summary>Badge operations selected by @ActionId (1 people, 2 templates, 3 template by id, 4 add a template, 5 delete a template, 6 print data, 7 background file). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @Title, @BodyText, @TextColor, @FontSize, @Alignment, @FileName, @Role, @Keys, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string BadgeManage = "Event.usp_Badge_Manage";
 

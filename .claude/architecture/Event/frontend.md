@@ -85,3 +85,37 @@ Update it in the same change as the frontend code of this app: a new module, rou
 Payment window (2026-11-18, `event-acutis` only): `app/components/ui/FrameEmbed.tsx`, `app/utilities/frameContext.ts` (`isInFrame`, `postToParent`) and `limitText` in `app/utilities/valueConvert.ts` are new in this app's own copy of the shared code (not in the byte-identical set).
 
 Tickets (2026-11-18, `event-acutis` only): new in this app's own copy of the shared code: `app/components/ui/QrCode.tsx`, `app/utilities/printPage.ts`, `print:hidden` on `PageHeader` and the `PortalLayout` header; new dependency `qrcode` (+ `@types/qrcode`). Module `bookings`: `TicketPass`, `BookingTicketsPage`, route `booking-tickets`, `hasTickets` and `ticketPassTitle` in `bookingUtils`.
+
+Payment window hardening (2026-11-18, `event-acutis`): `FrameEmbed` is sandboxed (`allow-scripts allow-forms allow-same-origin allow-popups`, no referrer); `public/web.config` of this app sends `X-Frame-Options: SAMEORIGIN` and `frame-ancestors 'self'` (it was DENY and 'none', which would have blocked the payment return page inside the frame; the other apps keep DENY). Shared `valueConvert.ts` (all six apps) gains `withoutTrailingSlash` and `queryParam`, used by `env.ts` and the event app config.
+
+Legacy parity review (2026-11-18, `event` app only, no shared file changed; `npm run check` passes): after Add Event the app goes to `/event-settings?eventId=<id>` (as the legacy), Start Date has min today on add and End Date has min = start date and follows it while empty or earlier; changing the event status asks first (`ConfirmDialog` "Change Status"); `PricePreviewCard` shows Ticket / Discount / Total as formatted amounts and says only paid tickets can be previewed, the discount grid shows a reduction as a formatted amount, the Discount form Ticket select has a hint and is disabled when editing; Ticket form Sales Start Date min today on add, Sales End Date min today. Second batch of the same day (front end only, no backend or database change; `npm run check` passes):
+- Attendees, check-in, badges: the check-in time is shown the same on both lists; names read "Last, First"; the check-in list has Add Attendee and View; a last-checked-in card; a badge background preview; read-only notices; date questions have max today.
+- Dashboard, calendar, surveys, evaluations: the calendar has a day modal, a legend and an empty-month note; evaluation results link to the written answers; Evaluate is disabled for events not started, with an info alert; Share Survey warns when no mail is sent; confirm dialogs for Publish, Close, Remove Question and Complete task; dashboard View More and Retry; survey form hints.
+- Checklist, budgets, contacts, live streaming: a reorder hint, a Done checkbox and a one-click star, a "No Of Payments" column; unsaved-changes guards on the task drawer and the expense dialog; Add / Edit Contact titles; live stream Open Link, a Created column, dates limited to the event window, a masked passcode.
+- Donations, in-kind, sponsors, speakers, photo gallery: image previews before save; Activate is not styled as danger; clearer delete texts; the donation dialog has a guard and a no-payment-types hint; a gallery loading indicator; state-aware empty states.
+- Registration, promotions, orders, support data, profile: unsaved-changes guards; max registration count hidden when off; a Tickets shortcut; Copied resets; a last-event shortcut on the promotion picker; a live recipient count; an order Status badge; a read-only notice on Countries and States; matching social placeholders; a password rule checklist.
+
+Open parity gaps (the two marked Done are built; the list after them is what is still open and needs an owner decision or backend / database work):
+- Done 2026-11-18: Tickets Sold column on the ticket grid (script 133, `TicketResult.SoldCount`; right-aligned, not sortable).
+- Barcode image per ticket (decision P4-3: text code only).
+- "Volunteers taken within the organization" flag (needs a backend field).
+- Done 2026-11-18: the events list has Cover (`EventCoverThumb`, loads through `useEventImage`, initials fallback), Participants and Checklist (`checklistText` in `eventUtils`: "3 / 8" or "-") columns, from `EventListSummaryResult` (script 133). The participants count excludes Cancelled bookings; the dashboard counts all attendees. Browser click-through not done.
+- Edit and Delete are allowed on ongoing events, the legacy allows them on upcoming only: owner decision pending.
+- ~~Preview link to the public registration page~~: not a gap. `PageHeader` already shows Preview on every event page when `VITE_PUBLIC_PORTAL_URL` is set (`app.config.ts` `pagePreview`; the earlier review only searched the events module).
+- Event Settings and Edit Event now show the event header (`EventBand`: name, dates, location, status; 2026-11-18). Still open: the countdown line and the Completed-event lock of all switches.
+- Column filters on the ticket and discount grids, and per-column filters on the other list grids.
+- Evaluation answer limit is 1000, the legacy 500; and the invitation Message is required in the legacy (needs an API validator).
+- CSV export of the attendee and check-in lists exports only the current page; the answer columns read the current page. Options: remove the export button, or extend the shared `answerColumns`.
+- Dashboard per-event cards (funds, sponsors, checklist %, speakers, the ongoing list) need backend.
+- Registration form starter questions (First Name, Last Name, Email, locked) and the lock once a form is in use need backend.
+- Checklist volunteers (Volunteers Required, assignment) and the budget "Fund Raised" card need backend.
+- Sponsor-linked in-kind items.
+- Image rules: GIF, size limits, expense attachment types.
+- Real sending of survey and invitation mail; a public survey answer link; default registration greetings.
+- Industry / Business Type on the organization profile; images on the add-event form.
+- Badge templates (designed shapes, fonts); QR / barcode images at check-in (with the barcode item above).
+- Contact list sorting by job title, phone and category needs a backend whitelist.
+- Event-window rule for live stream dates beyond the new input limits.
+- Calendar 2 / 3-week views.
+
+Parity build (2026-11-18, parity review against the legacy EMS screens, owner request "build the gaps"): new `modules/profile` (My Profile: the account from the token and the change password card; `appConfig.profilePath` = `/profile`, the account menu's Profile item; endpoint `Authentication/ChangePassword`); `event-context` gains `EventBand` (the event header of 28 event pages: name, start and end in the event's time zone, location, status; one `Event/GetEventById` call, never blocks the page), `useEventBand` and `answerColumns` (one column per registration question on Attendees and Check-In); Budgets: `ExpensesCard` disables Add Expense when no balance is left and `ExpenseModal` shows and checks the balance available (`hasBalance`, `availableBalance`, `isOverBalance` in `Budget.validator.ts`); Marketing: a Share Preview card with the event description; Registration Form: the questions are read only once the event has attendees (`hasRegistrations`, notice in `RegistrationLockNotice`); Evaluations: a hint that only completed events are listed; Orders: the amount is formatted; support data names accept `, / ( )`.

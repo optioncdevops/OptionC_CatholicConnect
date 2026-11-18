@@ -93,6 +93,7 @@ global using CatholicConnect.Event.Infrastructure.Models.Output.Attendee;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Authentication;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Badge;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Booking;
+global using CatholicConnect.Event.Infrastructure.Models.Output.Payment;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Event;
 global using CatholicConnect.Event.Infrastructure.Models.Output.EventContent;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Invitation;

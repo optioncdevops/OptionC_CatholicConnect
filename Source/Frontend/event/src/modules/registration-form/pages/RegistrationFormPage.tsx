@@ -1,13 +1,14 @@
-import { ArrowLeftRight } from 'lucide-react'
+import { ArrowLeftRight, Ticket } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, PageSpinner, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand } from '@modules/event-context'
 import { useRegistrationForm, useRegistrationSettings } from '../hooks/useRegistration'
 import type { RegistrationTab } from '../types/Registration.types'
-import { REGISTRATION_TABS, eventIdFromQuery } from '../utils/registrationUtils'
+import { REGISTRATION_TABS, eventIdFromQuery, ticketsLink } from '../utils/registrationUtils'
 import { RegistrationEventPicker } from './partials/RegistrationEventPicker'
 import { RegistrationFormEditor } from './partials/RegistrationFormEditor'
 import { RegistrationLockNotice } from './partials/RegistrationLockNotice'
@@ -24,6 +25,7 @@ const PAGE_TITLE = 'Registration Form'
 export default function RegistrationFormPage() {
   //#region Hooks
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
   const access = useFeatureAccess('/registration-form')
   //#endregion
 
@@ -55,7 +57,10 @@ export default function RegistrationFormPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <>
+              <Button id="btnOpenEventTickets" variant="outline" startIcon={<Icon as={Ticket} />} onClick={() => { if (eventId !== undefined) void navigate(ticketsLink(eventId)) }}>Tickets</Button>
+              <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            </>
           </Show>
         }
       />
@@ -71,11 +76,11 @@ export default function RegistrationFormPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(active.error)}</Alert>
         </Show>
         <Show when={form.data ?? settings.data}>
-          <Heading id="txtRegistrationEventName" level={3}>{form.data?.eventName ?? settings.data?.eventName}</Heading>
+          <EventBand id="txtRegistrationEventName" eventId={eventId} name={form.data?.eventName ?? settings.data?.eventName} />
         </Show>
         {eventId !== undefined && form.data && (
           <Stack gap={6} hidden={tab !== 'form'}>
-            <RegistrationLockNotice pageTitle={PAGE_TITLE} isCompleted={form.data.isCompleted} isModuleEnabled={form.data.isModuleEnabled} />
+            <RegistrationLockNotice pageTitle={PAGE_TITLE} isCompleted={form.data.isCompleted} isModuleEnabled={form.data.isModuleEnabled} hasRegistrations={form.data.hasRegistrations} />
             <RegistrationFormEditor key={`${String(eventId)}-${String(form.dataUpdatedAt)}`} eventId={eventId} form={form.data} canChange={canChangeForm} pageTitle={PAGE_TITLE} />
           </Stack>
         )}

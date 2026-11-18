@@ -7,6 +7,9 @@ import { splitRecipients } from '../validators/Promotion.validator'
 /** The page size of the server search of the event picker. */
 export const PROMOTION_PICK_PAGE_SIZE = 25
 
+/** How long a Copy button shows Copied before it shows Copy again (milliseconds). */
+export const COPIED_RESET_MS = 2000
+
 /** The recipient status Sent of the API (1 is Not Sent). */
 const STATUS_SENT = 2
 

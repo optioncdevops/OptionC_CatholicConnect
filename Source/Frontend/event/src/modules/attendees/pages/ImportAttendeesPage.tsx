@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, PageSpinner, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { AttendeeLockNotice } from '../components/AttendeeLockNotice'
@@ -12,7 +12,7 @@ import { ATTENDEE_IMPORT_STEPS, attendeeListPath, isImportRefusal, toAttendeeFor
 import { ImportResultStep } from './partials/ImportResultStep'
 import { ImportTemplateStep } from './partials/ImportTemplateStep'
 import { ImportUploadStep } from './partials/ImportUploadStep'
-import { useRouteIdentity } from '@modules/event-context'
+import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Import Attendees'
 
@@ -77,8 +77,8 @@ export default function ImportAttendeesPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Heading id="txtAttendeeEventName" level={3}>{header.data.eventName}</Heading>
-      <AttendeeLockNotice pageTitle={PAGE_TITLE} isCompleted={header.data.isCompleted} />
+      <EventBand id="txtAttendeeEventName" eventId={eventId} name={header.data.eventName} />
+      <AttendeeLockNotice pageTitle={PAGE_TITLE} isCompleted={header.data.isCompleted} isReadOnly={!access.canWrite} />
       <Stepper steps={ATTENDEE_IMPORT_STEPS} current={step} />
       <Show when={step === STEP_TEMPLATE}>
         <ImportTemplateStep eventId={eventId} pageTitle={PAGE_TITLE} onNext={() => { setStep(STEP_UPLOAD) }} onCancel={goToList} />

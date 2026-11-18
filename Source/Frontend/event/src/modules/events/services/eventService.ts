@@ -7,7 +7,7 @@ import type {
   EventDetail,
   EventGreetingsInput,
   EventInput,
-  EventListRow,
+  EventListSummaryRow,
   EventModuleSwitches,
   EventOptions,
   EventQuery,
@@ -22,8 +22,8 @@ const route = (action: string) => apiPath('event', 'Event', action)
  * returns an `ApiResult` with the API's message (rule F-11).
  */
 export const eventService = {
-  list: async (query: EventQuery): Promise<ApiResult<PagedResult<EventListRow>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<EventListRow>>>(route('GetEvents'), { params: query })),
+  list: async (query: EventQuery): Promise<ApiResult<PagedResult<EventListSummaryRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<EventListSummaryRow>>>(route('GetEvents'), { params: query })),
 
   get: async (id: number): Promise<ApiResult<EventDetail>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<EventDetail>>(route('GetEventById'), { params: { id } })),

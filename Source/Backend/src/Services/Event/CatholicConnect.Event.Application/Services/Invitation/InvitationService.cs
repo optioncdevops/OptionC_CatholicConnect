@@ -198,7 +198,7 @@ namespace CatholicConnect.Event.Application.Services.Invitation
                             TicketingSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                             TicketingSaveStatus.Exists => (ErrorCodes.Conflict, EventMessages.InvitationRecipientExists),
                             TicketingSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
-                            TicketingSaveStatus.LookupInvalid or TicketingSaveStatus.DateInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.ModuleDisabled or TicketingSaveStatus.CapacityExceeded or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder or TicketingSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                            TicketingSaveStatus.LookupInvalid or TicketingSaveStatus.DateInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.ModuleDisabled or TicketingSaveStatus.CapacityExceeded or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder or TicketingSaveStatus.Done or TicketingSaveStatus.QuestionsLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                             _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                         };
                     }

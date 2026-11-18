@@ -87,7 +87,7 @@ namespace CatholicConnect.Event.API
 
             // Payment provider of the bookings: MattMoney as in the legacy portal (MattMoney:BaseUrl; empty = no provider, a paid booking stays Pending Payment)
             services.Configure<MattMoneySetting>(configuration.GetSection(MattMoneySetting.SectionName));
-            services.AddHttpClient<IPaymentGateway, MattMoneyPaymentGateway>();
+            services.AddHttpClient<IPaymentGateway, MattMoneyPaymentGateway>(client => client.Timeout = TimeSpan.FromSeconds(PaymentLimits.ProviderTimeoutSeconds));
 
             // Security: the Event service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

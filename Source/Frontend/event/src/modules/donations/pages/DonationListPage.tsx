@@ -5,10 +5,11 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Heading, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
+import { Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
+import { EventBand } from '@modules/event-context'
 import { DonationLockNotice } from '../components/DonationLockNotice'
 import { useDeleteDonation, useDonationList } from '../hooks/useDonations'
 import type { Donation } from '../types/Donation.types'
@@ -105,7 +106,7 @@ export default function DonationListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtDonationEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtDonationEventName" eventId={eventId} name={data?.eventName} />
           <DonationLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
           <Grid cols={4}>
             <StatCard label="Total Donations" value={amountText(data?.totalAmount ?? 0, currency)} />
@@ -120,7 +121,7 @@ export default function DonationListPage() {
           searchPlaceholder="Search By Donor Name"
           exportFileName="donations"
           emptyTitle="No Donations Found"
-          emptyDescription={canChange ? 'Try a different search, or add the first donation.' : 'Try a different search.'}
+          emptyDescription={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first donation to get started.' : 'No donations have been recorded for this event.')}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         />
       </Show>

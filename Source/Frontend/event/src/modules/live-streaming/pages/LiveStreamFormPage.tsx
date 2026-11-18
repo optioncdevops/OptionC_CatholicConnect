@@ -1,13 +1,13 @@
 import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Heading, PageHeader, Stack, Text } from '@app/components/layout'
+import { PageHeader, Stack, Text } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { LiveStreamLockNotice } from '../components/LiveStreamLockNotice'
 import { useLiveStream, useLiveStreamList } from '../hooks/useLiveStreams'
 import { liveStreamListPath, toLiveStreamFormState } from '../utils/liveStreamUtils'
 import { LiveStreamForm } from './partials/LiveStreamForm'
-import { useRouteIdentity } from '@modules/event-context'
+import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Live Stream Details'
 
@@ -38,7 +38,7 @@ export default function LiveStreamFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Heading id="txtLiveStreamEventName" level={3}>{event.eventName}</Heading>
+      <EventBand id="txtLiveStreamEventName" eventId={eventId} name={event.eventName} />
       <Text id="txtLiveStreamTimeZone" tone="muted">{`Times are in the time zone of the event: ${event.timeZoneId}.`}</Text>
       <LiveStreamLockNotice pageTitle={PAGE_TITLE} isCompleted={event.isCompleted} isOnline={event.isOnline} />
       <LiveStreamForm key={existing.data?.id ?? 0} eventId={eventId} event={event} stream={existing.data} canChange={canChange} pageTitle={PAGE_TITLE} />

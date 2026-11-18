@@ -6,6 +6,10 @@ export interface AttendeePage extends PagedResult<AttendeeRow> {
   /** True when the event is Completed: every write is refused (409), the page is read only. */
   isCompleted: boolean
   totalPages: number
+  /** The registration questions of the event in the order of the form: the list shows one column per question. */
+  questions: { id: number; label: string }[]
+  /** The answers of the attendees of this page. */
+  answers: { attendeeId: number; questionId: number; answer: string }[]
 }
 
 /** An attendee of an event, a list row. `source`: 1 booked by a participant, 2 added by staff, 3 imported. */

@@ -7,9 +7,10 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useSaveRegistrationSettings } from '../../hooks/useRegistration'
 import type { RegistrationSettings, RegistrationSettingsFormValues } from '../../types/Registration.types'
 import { toSettingsFormValues, toSettingsInput } from '../../utils/registrationUtils'
@@ -39,11 +40,13 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<RegistrationSettingsFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<RegistrationSettingsFormValues>({
     resolver: zodResolver(registrationSettingsSchema(settings.eventEndDate)),
     defaultValues: toSettingsFormValues(settings),
   })
   const isEnabled = useWatch({ control, name: 'isRegistrationEnabled' })
+  const goToList = () => { void navigate('/events') }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -68,21 +71,21 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
       <FormSection id="sectionRegistrationSettings" title="Registration" description={`The event ends on ${formatDate(settings.eventEndDate)}: registration closes no later than that day.`}>
         <FormGrid cols={4}>
           <FormCheckbox control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" autoFocus disabled={!canChange} />
-          <FormTextField
-            control={control}
-            id="txtMaxRegistrations"
-            name="maxRegistrations"
-            label="Max Registration Count"
-            type="number"
-            required
-            placeholder="Enter max registration count"
-            hint="Zero is no limit."
-            min={REGISTRATION_FIELD_LIMITS.maxRegistrationsMin}
-            max={REGISTRATION_FIELD_LIMITS.maxRegistrationsMax}
-            step={REGISTRATION_FIELD_LIMITS.maxRegistrationsStep}
-            disabled={!canChange}
-          />
           <Show when={isEnabled}>
+            <FormTextField
+              control={control}
+              id="txtMaxRegistrations"
+              name="maxRegistrations"
+              label="Max Registration Count"
+              type="number"
+              required
+              placeholder="Enter max registration count"
+              hint="Zero is no limit."
+              min={REGISTRATION_FIELD_LIMITS.maxRegistrationsMin}
+              max={REGISTRATION_FIELD_LIMITS.maxRegistrationsMax}
+              step={REGISTRATION_FIELD_LIMITS.maxRegistrationsStep}
+              disabled={!canChange}
+            />
             <FormTextField control={control} id="dtpRegistrationStartDate" name="startDate" label="Registration Start Date" type="date" required placeholder="Select registration start date" max={settings.eventEndDate} disabled={!canChange} />
             <FormTextField control={control} id="dtpRegistrationEndDate" name="endDate" label="Registration End Date" type="date" required placeholder="Select registration end date" max={settings.eventEndDate} disabled={!canChange} />
           </Show>
@@ -92,8 +95,9 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveRegistrationSettings" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationSettings" variant="outline" onClick={() => { void navigate('/events') }} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationSettings" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardRegistrationSettings" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

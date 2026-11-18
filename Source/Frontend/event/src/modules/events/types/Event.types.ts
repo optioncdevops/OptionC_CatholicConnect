@@ -35,6 +35,17 @@ export interface EventListRow extends EventSchedule {
   phase: string
 }
 
+/** One row of the event list (`Event/GetEvents`): the list columns plus the summary the legacy event cards showed. */
+export interface EventListSummaryRow extends EventListRow {
+  /** The id of the cover image (the first image; the file is read through `EventFile/GetEventImage`), or null when the event has no image. */
+  coverImageId: number | null
+  /** The checklist tasks of the event and how many are completed. */
+  checklistTotal: number
+  checklistDone: number
+  /** The attendees of the bookings that are not cancelled. */
+  participantCount: number
+}
+
 /** A stored cover image of an event (the file itself is read through `EventFile/GetEventImage`). */
 export interface EventImage {
   id: number

@@ -10,8 +10,9 @@ import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useDeleteEvent, useEventList } from '../hooks/useEvents'
-import type { EventListRow, EventTabKey } from '../types/Event.types'
-import { EVENT_TABS, eventTabFromQuery, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
+import type { EventListSummaryRow, EventTabKey } from '../types/Event.types'
+import { EVENT_TABS, checklistText, eventTabFromQuery, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
+import { EventCoverThumb } from './partials/EventCoverThumb'
 
 const PAGE_TITLE = 'Events'
 
@@ -31,7 +32,7 @@ export default function EventListPage() {
   //#region States
   const [tab, setTab] = useState<EventTabKey>(() => eventTabFromQuery(params.get('tab')))
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [toDelete, setToDelete] = useState<EventListRow | null>(null)
+  const [toDelete, setToDelete] = useState<EventListSummaryRow | null>(null)
   const { data, isLoading, isFetching, error } = useEventList(toEventQuery(tab, state))
   //#endregion
 
@@ -56,14 +57,17 @@ export default function EventListPage() {
   //#endregion
 
   //#region Columns
-  const columns = useMemo<ColumnDef<EventListRow>[]>(() => [
+  const columns = useMemo<ColumnDef<EventListSummaryRow>[]>(() => [
+    { id: 'cover', header: 'Cover', enableSorting: false, cell: ({ row }) => <EventCoverThumb eventId={row.original.id} imageId={row.original.coverImageId} eventName={row.original.name} /> },
     { id: 'name', header: 'Event Name', accessorKey: 'name' },
     { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTime(toLocalDateTime(row.startDate, row.startTime)) },
     { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTime(toLocalDateTime(row.endDate, row.endTime)) },
     { id: 'location', header: 'Location', accessorKey: 'locationName' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
+    { id: 'participants', header: 'Participants', accessorFn: (row) => row.participantCount, enableSorting: false, meta: { align: 'right' } },
+    { id: 'checklist', header: 'Checklist', accessorFn: (row) => checklistText(row), enableSorting: false, meta: { align: 'right' } },
     { id: 'status', header: 'Status', accessorKey: 'statusName', cell: ({ row }) => <Badge tone={row.original.isCompleted ? 'success' : 'primary'}>{row.original.statusName}</Badge> },
-    actionsColumn<EventListRow>((row) => {
+    actionsColumn<EventListSummaryRow>((row) => {
       const canChange = access.canWrite && !row.isCompleted
       return [
         { key: 'view', id: 'menuItemViewEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(`/events/${String(row.id)}`) } },

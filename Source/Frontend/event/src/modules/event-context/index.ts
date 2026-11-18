@@ -5,3 +5,8 @@
 export { useLastEvent, type LastEvent } from './hooks/useLastEvent'
 export { useRouteIdentity, type RouteIdentity } from './hooks/useRouteIdentity'
 export { useUnsavedChangesGuard, type UnsavedChangesDialogProps } from './hooks/useUnsavedChangesGuard'
+export { EventBand, type EventBandProps } from './components/EventBand'
+export type { EventBandData } from './services/eventBandService'
+export { useEventBand } from './hooks/useEventBand'
+export { answerColumns, answerKey, type AnswerQuestion, type AnswerValue } from './utils/answerColumns'
+export { loadAllPages, EXPORT_PAGE_SIZE, type ExportPage } from './utils/exportAllPages'

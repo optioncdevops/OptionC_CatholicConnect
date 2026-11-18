@@ -1,13 +1,13 @@
 import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Heading, PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { AttendeeLockNotice } from '../components/AttendeeLockNotice'
 import { useAttendeeDetail } from '../hooks/useAttendees'
 import { attendeeListPath, toAttendeeFormState } from '../utils/attendeeUtils'
 import { AttendeeForm } from './partials/AttendeeForm'
-import { useRouteIdentity } from '@modules/event-context'
+import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Attendee Details'
 
@@ -36,7 +36,7 @@ export default function AttendeeFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Heading id="txtAttendeeEventName" level={3}>{data.eventName}</Heading>
+      <EventBand id="txtAttendeeEventName" eventId={eventId} name={data.eventName} />
       <AttendeeLockNotice pageTitle={PAGE_TITLE} isCompleted={data.isCompleted} />
       <AttendeeForm key={data.attendee?.id ?? 0} eventId={eventId} detail={data} canChange={canChange} pageTitle={PAGE_TITLE} />
     </Stack>

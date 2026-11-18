@@ -14,6 +14,7 @@ import type {
   EventGreetingsFormValues,
   EventGreetingsInput,
   EventInput,
+  EventListSummaryRow,
   EventLookup,
   EventQuery,
   EventTab,
@@ -64,6 +65,10 @@ export const toCoordinatorQuery = (search: string): CoordinatorQuery => ({ pageN
 
 /** The start or end of an event as one local date-time text (`2026-11-20T09:30`), for the shared date formatter; the zone is never applied. */
 export const toLocalDateTime = (date: string, time: string): string => `${date}T${time}`
+
+/** The checklist progress of a list row as the legacy cards showed it: `3 / 8` (done of all tasks), `-` when the event has no task. */
+export const checklistText = (row: Pick<EventListSummaryRow, 'checklistDone' | 'checklistTotal'>): string =>
+  (row.checklistTotal > 0 ? `${String(row.checklistDone)} / ${String(row.checklistTotal)}` : '-')
 
 /** The label of the mode of event the API stores (0 Offline, 1 Online). */
 export const modeLabelOf = (mode: number): string => (String(mode) === EVENT_MODES.online ? 'Online' : 'Offline')

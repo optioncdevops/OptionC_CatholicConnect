@@ -57,7 +57,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
         {
             Assert.Equal([$"{label} Is Required."], Messages(new SupportDataDTO { NodeId = node, Name = "" }));
             Assert.Equal([$"{label} Must Be At Most 50 Characters."], Messages(new SupportDataDTO { NodeId = node, Name = new string('a', 51) }));
-            Assert.Equal([$"{label} Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands And Periods."], Messages(new SupportDataDTO { NodeId = node, Name = "Hall 2" }));
+            Assert.Equal([$"{label} Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands, Periods, Commas, Slashes And Parentheses."], Messages(new SupportDataDTO { NodeId = node, Name = "Hall 2" }));
         }
 
         [Fact]
@@ -78,7 +78,17 @@ namespace CatholicConnect.Event.API.Tests.Validators.SupportData
         [InlineData("<b>x</b>")]
         public void Dto_CharacterNotAllowed_FailsWithNameInvalid(string name)
         {
-            Assert.Equal(["Location Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands And Periods."], Messages(new SupportDataDTO { NodeId = 1, Name = name }));
+            Assert.Equal(["Location Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands, Periods, Commas, Slashes And Parentheses."], Messages(new SupportDataDTO { NodeId = 1, Name = name }));
+        }
+
+        [Theory]
+        [InlineData("Hall (Main)")]
+        [InlineData("A/V Room")]
+        [InlineData("Music, Dance & Song")]
+        [InlineData("St. Mary's Hall - North")]
+        public void Dto_LegacyPunctuation_IsValid(string name)
+        {
+            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { NodeId = 1, Name = name }).IsValid);
         }
 
         [Fact]

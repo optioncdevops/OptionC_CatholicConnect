@@ -9,6 +9,7 @@ import { Form, FormActions, FormSwitch, Switch } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'
 import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { EventBand } from '@modules/event-context'
 import { useUpdateEventSetting } from '../../hooks/useEventSettings'
 import type { EventSettingDetail, EventSettingFormValues } from '../../types/EventSetting.types'
 import { EVENT_SETTING_SWITCHES, toFormValues, toInput } from '../../utils/eventSettingUtils'
@@ -59,7 +60,8 @@ export function EventSettingForm({ eventId, detail, canWrite, pageTitle }: Event
   //#region Render
   return (
     <Form id="formEventSetting" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <PrimaryCard title={detail.eventName} description="Switch on the modules this event uses.">
+      <EventBand id="txtSettingEventName" eventId={eventId} name={detail.eventName} />
+      <PrimaryCard title="Event Modules" description="Switch on the modules this event uses.">
         <Stack gap={4}>
           <Switch id="chkEventBasicInfo" label="Event Basic Info" description="Always on." checked disabled onChange={() => undefined} />
           {EVENT_SETTING_SWITCHES.map((item) => (

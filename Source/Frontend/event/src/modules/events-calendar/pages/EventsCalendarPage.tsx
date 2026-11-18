@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { currentMonth, MonthCalendar, type CalendarEvent } from '@app/components/calendar'
-import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert } from '@app/components/ui'
+import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, Modal } from '@app/components/ui'
+import { formatDate } from '@app/utilities/dateFormat'
 import { useEventsCalendar } from '../hooks/useEventsCalendar'
 import { calendarEventId, calendarRange, toCalendarEvents } from '../utils/eventsCalendarUtils'
 
@@ -12,7 +13,10 @@ const PAGE_TITLE = 'Events Calendar'
 /** The route of this page: the view page of an event returns here (router state `from`). */
 const CALENDAR_PATH = '/events-calendar'
 
-/** Events Calendar (legacy `calendar-events`): the events of the parish one month at a time, read only; an event opens its view page. */
+/**
+ * Events Calendar (legacy `calendar-events`): the events of the parish one month at a time, read only; an event opens its view page. A day number or
+ * "+N More" opens the list of that day's events, a legend explains the three colours and an empty month says so.
+ */
 export default function EventsCalendarPage() {
   //#region Hooks
   const navigate = useNavigate()
@@ -20,9 +24,12 @@ export default function EventsCalendarPage() {
 
   //#region States
   const [month, setMonth] = useState<Date>(currentMonth)
+  const [day, setDay] = useState<string | null>(null)
   const range = useMemo(() => calendarRange(month), [month])
   const entries = useEventsCalendar(range.startDate, range.endDate)
   const events = useMemo(() => toCalendarEvents(entries.data ?? [], range.startDate, range.endDate), [entries.data, range])
+  const dayEvents = useMemo(() => (day === null ? [] : events.filter((event) => event.date === day)), [events, day])
+  const isEmpty = !entries.isLoading && !entries.isFetching && !entries.error && events.length === 0
   //#endregion
 
   //#region Handlers
@@ -36,7 +43,34 @@ export default function EventsCalendarPage() {
       <Show when={entries.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(entries.error)}</Alert>
       </Show>
-      <MonthCalendar id="calEvents" month={month} onMonthChange={setMonth} events={events} onEventClick={openEvent} loading={entries.isLoading || entries.isFetching} maxEventsPerDay={2} />
+      <Row gap={3} wrap>
+        <Badge tone="neutral">Past</Badge>
+        <Badge tone="success">Running</Badge>
+        <Badge tone="primary">Upcoming</Badge>
+      </Row>
+      <Show when={isEmpty}>
+        <Alert tone="info" title={PAGE_TITLE}>There are no events in this month. Use Previous Month or Next Month to look at another one.</Alert>
+      </Show>
+      <MonthCalendar
+        id="calEvents"
+        month={month}
+        onMonthChange={setMonth}
+        events={events}
+        onEventClick={openEvent}
+        onDayClick={setDay}
+        loading={entries.isLoading || entries.isFetching}
+        maxEventsPerDay={2}
+      />
+      <Modal id="dlgCalendarDay" open={day !== null} onClose={() => { setDay(null) }} title={day === null ? 'Events' : `Events On ${formatDate(day)}`} size="md">
+        <Stack gap={2}>
+          <Show when={dayEvents.length === 0}>
+            <Text id="txtCalendarDayEmpty" tone="muted">No events on this day.</Text>
+          </Show>
+          {dayEvents.map((event) => (
+            <Button key={event.id} id={`btnCalendarDayEvent${String(event.id)}`} variant="outline" onClick={() => { openEvent(event) }}>{event.title}</Button>
+          ))}
+        </Stack>
+      </Modal>
     </Stack>
   )
   //#endregion

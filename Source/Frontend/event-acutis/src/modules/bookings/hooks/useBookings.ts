@@ -79,6 +79,7 @@ export function useUpdateAttendees() {
 
 /** Starts the payment of a booking; answers with the `ApiResult` (the payment page address) for the toast. */
 export const useStartPayment = () => useMutation({ mutationFn: (id: number): Promise<ApiResult<string>> => bookingService.startPayment(id) })
+
 /** Hands the API the return of the payment provider; answers the `ApiResult` (the booking) for the page; the bookings refetch. */
 export function useCompletePayment() {
   const client = useQueryClient()
