@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { useBadgeTemplates, useDeleteBadgeTemplate } from '../hooks/useBadges'
 import type { BadgeFormState, BadgeTemplate } from '../types/Badge.types'
 import { badgeListPath, eventIdFromQuery } from '../utils/badgeUtils'
@@ -79,8 +79,13 @@ export default function BadgeTemplateListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
-            <Button id="btnPrintBadges" variant="outline" startIcon={<Icon as={Printer} />} onClick={() => { void navigate(badgeListPath(eventId ?? 0)) }}>Print Badges</Button>
+            <EventMoreMenu
+              id="menuBadgeTemplateMore"
+              items={[
+                { key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } },
+                { key: 'print', id: 'menuItemPrintBadges', label: 'Print Badges', icon: <Icon as={Printer} />, onSelect: () => { void navigate(badgeListPath(eventId ?? 0)) } },
+              ]}
+            />
             <Show when={access.canWrite}>
               <Button id="btnAddBadgeTemplate" startIcon={<Icon as={Plus} />} onClick={addTemplate}>Add Badge Template</Button>
             </Show>

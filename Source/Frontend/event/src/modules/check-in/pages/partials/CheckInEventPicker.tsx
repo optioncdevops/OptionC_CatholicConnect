@@ -60,7 +60,7 @@ export function CheckInEventPicker({ pageTitle, onPick }: CheckInEventPickerProp
         <Text id="txtCheckInEventReason" size="xs" tone="muted">{reason}</Text>
       </Show>
       <Show when={targetId}>
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (targetId) onPick(targetId) }}>{ongoing ? 'Open Event In Progress' : 'Open Last Used Event'}</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (targetId) onPick(targetId) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

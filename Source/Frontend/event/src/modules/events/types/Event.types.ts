@@ -63,8 +63,6 @@ export interface EventDetail extends EventListRow {
   isFundRaising: boolean
   targetAmount: number | null
   currencyCode: string | null
-  isVolunteerRequired: boolean
-  maxVolunteers: number
   isGlobalShare: boolean
   locationId: number
   categoryId: number
@@ -93,8 +91,6 @@ export interface EventInput extends EventSchedule {
   tags: string | null
   isFundRaising: boolean
   targetAmount: number | null
-  isVolunteerRequired: boolean
-  maxVolunteers: number
   isGlobalShare: boolean
   locationId: number
   categoryId: number
@@ -155,8 +151,6 @@ export interface EventFormValues extends EventSchedule, EventGreetingsFormValues
   tags: string
   isFundRaising: boolean
   targetAmount?: number | undefined
-  isVolunteerRequired: boolean
-  maxVolunteers?: number | undefined
   isGlobalShare: boolean
   locationId: string
   categoryId: string

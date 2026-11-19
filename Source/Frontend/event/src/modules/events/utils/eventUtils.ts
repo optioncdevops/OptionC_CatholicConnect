@@ -96,18 +96,26 @@ export const toCoordinatorOptions = (items: readonly Coordinator[] | undefined, 
 }
 
 /**
- * The time zone a new event starts with: the time zone of the browser when the list of the API holds it, else UTC when the list holds that, else
- * none (the person must choose; the form never sends a zone the person did not see). The API lists Windows names (`sys.time_zone_info`), so a
- * browser name such as `Europe/Paris` finds no match there and the form falls back to UTC.
+ * The time zone a new event starts with: the time zone of the browser. The API lists Windows names (`sys.time_zone_info`, for example
+ * `Afghanistan Standard Time`) while a browser reports an IANA name (`Asia/Kabul`), so the browser's long English name (`Afghanistan Time`,
+ * `Pacific Daylight Time`) is turned into the Windows form (`Afghanistan Standard Time`, `Pacific Standard Time`) and looked up in the list; when
+ * neither form is in the list the form falls back to UTC when the list holds it, else none (the person must choose; the form never sends a zone
+ * the person did not see). The match is by name, so a zone whose English names differ in the two systems still falls back to UTC.
  */
 export const defaultTimeZone = (names: readonly string[] | undefined): string => {
   const list = names ?? []
-  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const options = Intl.DateTimeFormat('en-US', { timeZoneName: 'long' })
+  const browserZone = options.resolvedOptions().timeZone
   if (list.includes(browserZone)) return browserZone
+  const longName = options.formatToParts(new Date()).find((part) => part.type === 'timeZoneName')?.value ?? ''
+  const standard = longName.replace(' Daylight ', ' Standard ')
+  const windowsName = standard.includes(' Standard ') ? standard : standard.replace(/ Time$/, ' Standard Time')
+  const match = [longName, standard, windowsName].find((candidate) => candidate !== '' && list.includes(candidate))
+  if (match !== undefined) return match
   return list.includes(UTC_TIME_ZONE) ? UTC_TIME_ZONE : ''
 }
 
-/** A new form: nothing typed, offline, no fund raising, no volunteers. */
+/** A new form: nothing typed, offline, no fund raising. */
 export const emptyEvent = (timeZoneId = ''): EventFormValues => ({
   name: '',
   description: '',
@@ -119,7 +127,6 @@ export const emptyEvent = (timeZoneId = ''): EventFormValues => ({
   endTime: '',
   timeZoneId,
   isFundRaising: false,
-  isVolunteerRequired: false,
   isGlobalShare: false,
   locationId: '',
   categoryId: '',
@@ -144,8 +151,6 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
   timeZoneId: event.timeZoneId,
   isFundRaising: event.isFundRaising,
   targetAmount: event.targetAmount ?? undefined,
-  isVolunteerRequired: event.isVolunteerRequired,
-  maxVolunteers: event.isVolunteerRequired ? event.maxVolunteers : undefined,
   isGlobalShare: event.isGlobalShare,
   locationId: idToText(event.locationId),
   categoryId: idToText(event.categoryId),
@@ -158,7 +163,7 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
 
 /**
  * The body of an add or an update from the form values. The validated form always holds the required numbers and ids, so the fallbacks here are
- * never used; a switch that is off sends no amount and no volunteers (0), as the API rules expect.
+ * never used; a switch that is off sends no amount.
  */
 export const toInput = (values: EventFormValues, statusId?: number): EventInput => ({
   name: values.name.trim(),
@@ -173,8 +178,6 @@ export const toInput = (values: EventFormValues, statusId?: number): EventInput 
   timeZoneId: values.timeZoneId,
   isFundRaising: values.isFundRaising,
   targetAmount: values.isFundRaising ? (values.targetAmount ?? null) : null,
-  isVolunteerRequired: values.isVolunteerRequired,
-  maxVolunteers: values.isVolunteerRequired ? (values.maxVolunteers ?? 0) : 0,
   isGlobalShare: values.isGlobalShare,
   locationId: toPositiveInt(values.locationId) ?? 0,
   categoryId: toPositiveInt(values.categoryId) ?? 0,

@@ -52,7 +52,7 @@ export function PromotionEventPicker({ id, pageTitle, description, onPick }: Pro
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id={`${id}OpenLast`} variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id={`${id}OpenLast`} variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

@@ -48,7 +48,7 @@ export function RegistrationEventPicker({ pageTitle, onPick }: RegistrationEvent
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

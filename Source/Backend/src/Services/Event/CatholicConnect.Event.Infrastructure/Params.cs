@@ -237,12 +237,6 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>The fund-raising target, or NULL.</summary>
             public const string TargetAmount = "@TargetAmount";
 
-            /// <summary>Whether volunteers are required.</summary>
-            public const string IsVolunteerRequired = "@IsVolunteerRequired";
-
-            /// <summary>The maximum number of volunteers.</summary>
-            public const string MaxVolunteers = "@MaxVolunteers";
-
             /// <summary>Whether the event is shared globally.</summary>
             public const string IsGlobalShare = "@IsGlobalShare";
 

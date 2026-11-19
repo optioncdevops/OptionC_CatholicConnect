@@ -156,16 +156,6 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
         public string CurrencyCode { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets a value indicating whether volunteers are required.
-        /// </summary>
-        public bool IsVolunteerRequired { get; set; }
-
-        /// <summary>
-        /// Gets or sets the largest number of volunteers.
-        /// </summary>
-        public int MaxVolunteers { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether the event is shared globally.
         /// </summary>
         public bool IsGlobalShare { get; set; }

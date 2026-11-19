@@ -24,9 +24,6 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The longest tags text (Event.EventDetail.Tags nvarchar(200)).</summary>
         public const int TagsMaxLength = 200;
 
-        /// <summary>The largest number of volunteers (legacy: 3 digits).</summary>
-        public const int VolunteersMax = 999;
-
         /// <summary>The longest greeting (Event.EventDetail.Greeting1 and Greeting2 nvarchar(200)).</summary>
         public const int GreetingMaxLength = 200;
 

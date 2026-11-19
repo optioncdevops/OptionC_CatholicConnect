@@ -156,9 +156,6 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: a fund-raising event has no target above 0.</summary>
         public const string EventTargetAmountRequired = "Target Amount Must Be Greater Than 0 For A Fund Raising Event.";
 
-        /// <summary>Validation: the number of volunteers is out of range.</summary>
-        public const string EventMaxVolunteersInvalid = "Max Volunteers Must Be Between 0 And 999.";
-
         /// <summary>Validation: a greeting is too long.</summary>
         public const string EventGreetingTooLong = "Greeting Must Be At Most 200 Characters.";
 

@@ -99,16 +99,6 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Event
         public decimal? TargetAmount { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether volunteers are required.
-        /// </summary>
-        public bool IsVolunteerRequired { get; set; }
-
-        /// <summary>
-        /// Gets or sets the largest number of volunteers (0 to 999).
-        /// </summary>
-        public int MaxVolunteers { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether the event is shared globally.
         /// </summary>
         public bool IsGlobalShare { get; set; }

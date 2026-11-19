@@ -261,7 +261,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                 else
                 {
                     var current = await repository.GetEventByIdAsync(id);
-                    var saved = current is not null && current.Phase != EventPhase.Upcoming ? new EventSaveResult { Result = (int)EventSaveStatus.NotUpcoming } : await repository.UpdateEventAsync(id, input);
+                    var saved = current is not null && !current.IsCompleted && current.Phase != EventPhase.Upcoming ? new EventSaveResult { Result = (int)EventSaveStatus.NotUpcoming } : await repository.UpdateEventAsync(id, input);
                     (result.StatusCode, result.StatusMessage) = (EventSaveStatus)saved.Result switch
                     {
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
@@ -416,7 +416,7 @@ namespace CatholicConnect.Event.Application.Services.Event
                 else
                 {
                     var current = await repository.GetEventByIdAsync(id);
-                    var deleted = current is not null && current.Phase != EventPhase.Upcoming ? new EventSaveResult { Result = (int)EventSaveStatus.NotUpcoming } : await repository.DeleteEventAsync(id);
+                    var deleted = current is not null && !current.IsCompleted && current.Phase != EventPhase.Upcoming ? new EventSaveResult { Result = (int)EventSaveStatus.NotUpcoming } : await repository.DeleteEventAsync(id);
                     (result.StatusCode, result.StatusMessage) = (EventSaveStatus)deleted.Result switch
                     {
                         EventSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
