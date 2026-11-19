@@ -175,3 +175,5 @@ Source: `Doc/Frontend/UIUX/IMPLEMENTATION-CHANGELOG.md`, palette in `DESIGN-SYST
 ## Pilot polish (2026-11-18, all apps except `event-acutis`, byte-identical, F-15)
 
 Shared: `FormSection` (optional `icon`; split title/fields layout from xl), `FormGrid` (container-query columns, wrapped in an `@container` box), `PageHeader` (lavender wash and arch drawing), `AppLayout` (denser sidebar, a group opens only when it holds the current page), `StatCard` (slimmer), `EmptyState` (smaller compact mode), `Grid` variant `cards-3`, new generic `IdentityCard` (`layout/IdentityCard.tsx`), `DataTable` (light header, hairline rows, no zebra, `min-w-24` cells), chart category labels in two lines, tabular figures in tables. Risk: every list and every form of the other apps changes look. `event-acutis` not synced.
+
+- 2026-11-19: Diocese uses `@app/components/formControls` instead of `form` (see `Diocese/frontend.md`); the other apps are unchanged.

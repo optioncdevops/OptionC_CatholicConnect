@@ -51,10 +51,10 @@ export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone 
       {to && <ChevronRight className="hidden size-4 shrink-0 sm:block self-center text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700 dark:group-hover:text-primary-300" aria-hidden />}
     </>
   )
-  const surface = 'group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-card dark:bg-surface-raised'
+  const surface = 'group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-card dark:bg-surface-raised animate-rise'
   if (to) {
     return (
-      <Link id={id} to={to} className={cn(surface, 'transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:border-primary-500 dark:hover:bg-surface-muted')}>
+      <Link id={id} to={to} className={cn(surface, 'transition hover:-translate-y-0.5 hover:border-primary-200 hover:bg-primary-50/40 hover:shadow-pop motion-reduce:hover:translate-y-0 focus-visible:border-primary-500 dark:hover:bg-surface-muted')}>
         {body}
       </Link>
     )

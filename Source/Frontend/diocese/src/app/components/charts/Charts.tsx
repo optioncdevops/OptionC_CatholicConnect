@@ -133,9 +133,10 @@ export function AreaChartCard({ title, description, data, height = 260 }: ChartC
   )
 }
 
-export function DonutChartCard({ title, description, data, totalLabel, height = 220 }: ChartCardProps) {
+export function DonutChartCard({ title, description, data, totalLabel, height = 220, emptyTitle, emptyDescription }: ChartCardProps) {
   const still = usePrefersReducedMotion()
   const total = data.reduce((sum, d) => sum + d.value, 0)
+  if (hasNoData(data)) return <PrimaryCard title={title} description={description}><NoChartData title={emptyTitle} description={emptyDescription} /></PrimaryCard>
   return (
     <PrimaryCard title={title} description={description}>
       <div className="flex flex-col items-center gap-4 sm:flex-row">
