@@ -72,6 +72,9 @@ export interface DataTableProps<T> {
   renderSubRow?: (row: T) => ReactNode
 }
 
+/** The row-actions column (`actionsColumn`) always leads the table, so the buttons sit at the same place on every list; the other columns keep their order. */
+const actionsFirst = <T,>(columns: ColumnDef<T>[]): ColumnDef<T>[] => [...columns.filter((c) => c.id === 'actions'), ...columns.filter((c) => c.id !== 'actions')]
+
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
 
 /**
@@ -136,8 +139,8 @@ export function DataTable<T>({
             <input id={id ? `${id}SelectAll` : undefined} type="checkbox" aria-label="Select All Rows" className="size-4 accent-primary-600" checked={t.getIsAllPageRowsSelected()} ref={(el) => { if (el) el.indeterminate = t.getIsSomePageRowsSelected() }} onChange={t.getToggleAllPageRowsSelectedHandler()} />
           ),
           cell: ({ row }) => <input id={id ? `${id}Row${row.id}Select` : undefined} type="checkbox" aria-label="Select Row" className="size-4 accent-primary-600" checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} onClick={(e) => { e.stopPropagation() }} />,
-        }, ...columns]
-      : columns,
+        }, ...actionsFirst(columns)]
+      : actionsFirst(columns),
     [columns, selectable, id],
   )
 

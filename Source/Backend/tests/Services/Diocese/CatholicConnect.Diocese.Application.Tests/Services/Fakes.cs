@@ -132,6 +132,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets or sets the status answered by UpdateDioceseAsync.</summary>
         public DioceseUpdateStatus UpdateStatus { get; set; } = DioceseUpdateStatus.Updated;
 
+        /// <summary>Gets the history received by the last UpdateDioceseAsync.</summary>
+        public string? ReceivedHistory { get; private set; }
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
@@ -150,10 +153,12 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         }
 
         /// <summary>Returns the configured status.</summary>
-        /// <param name="input">Ignored.</param>
+        /// <param name="input">The input; its text is recorded.</param>
         /// <returns>The configured status.</returns>
         public Task<DioceseUpdateStatus> UpdateDioceseAsync(DioceseDTO input)
         {
+            ArgumentNullException.ThrowIfNull(input);
+            ReceivedHistory = input.History;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(UpdateStatus);
         }
     }

@@ -109,9 +109,8 @@ export default function OrganizationFormPage() {
       <Form id="formOrganization" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionOrganizationDetails" title="Organization Details">
-          <Stack gap={4}>
-            <Avatar name={organizationName.trim() || 'Organization'} src={shownLogoUrl} size="lg" />
-            <FormFileUpload id="fileOrganizationLogo" control={control} name="logo" label="Organization Logo" extensions={ORGANIZATION_FILE_LIMITS.extensions} maxSizeMb={ORGANIZATION_FILE_LIMITS.maxSizeMb} />
+          <Stack gap={2}>
+            <FormFileUpload id="fileOrganizationLogo" control={control} name="logo" label="Organization Logo" extensions={ORGANIZATION_FILE_LIMITS.extensions} maxSizeMb={ORGANIZATION_FILE_LIMITS.maxSizeMb} preview={<Avatar name={organizationName.trim() || 'Organization'} src={shownLogoUrl} size="lg" />} />
           </Stack>
           <FormGrid cols={4}>
             <FormTextField id="txtOrganizationName" control={control} name="organizationName" label="Organization Name" required autoFocus placeholder="Enter organization name" maxLength={ORGANIZATION_FIELD_LIMITS.organizationName} />

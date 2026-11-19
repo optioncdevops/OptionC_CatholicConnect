@@ -149,9 +149,8 @@ export default function StaffFormPage() {
         </FormSection>
 
         <FormSection id="sectionPhoto" title="Photo">
-          <Stack gap={4}>
-            <Avatar name={`${firstName} ${lastName}`.trim() || 'Staff'} src={shownPhotoUrl} size="lg" />
-            <FormFileUpload control={control} id="filePhoto" name="photo" label="Upload Photo" extensions={STAFF_FILE_LIMITS.extensions} maxSizeMb={STAFF_FILE_LIMITS.maxSizeMb} />
+          <Stack gap={2}>
+            <FormFileUpload control={control} id="filePhoto" name="photo" label="Upload Photo" extensions={STAFF_FILE_LIMITS.extensions} maxSizeMb={STAFF_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim() || 'Staff'} src={shownPhotoUrl} size="lg" />} />
             <Show when={hasSavedPhoto && photo.length === 0}>
               <Button startIcon={<Icon as={removePhoto ? Undo2 : Trash2} />} id="btnRemovePhoto" variant="outline" onClick={() => { setValue('removePhoto', !removePhoto, { shouldDirty: true }) }}>{removePhoto ? 'Keep Photo' : 'Remove Photo'}</Button>
             </Show>

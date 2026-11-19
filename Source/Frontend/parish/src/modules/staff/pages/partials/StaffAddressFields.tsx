@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useWatch, type Control, type UseFormSetValue } from 'react-hook-form'
-import { FormGrid, FormSelect, FormTextField } from '@app/components/form'
+import { FormGrid, FormSelect, FormTextField, FormAddressLines } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { idToText } from '@app/utilities/valueConvert'
@@ -39,8 +39,7 @@ export function StaffAddressFields({ control, setValue, options, kind }: StaffAd
   //#region Render
   return (
     <FormGrid>
-      <FormTextField id={`txt${prefix}AddressLine1`} control={control} name={kind === 'mailing' ? 'mailingAddressLine1' : 'physicalAddressLine1'} label="Address Line 1" required placeholder="Enter address line 1" maxLength={STAFF_FIELD_LIMITS.address} />
-      <FormTextField id={`txt${prefix}AddressLine2`} control={control} name={kind === 'mailing' ? 'mailingAddressLine2' : 'physicalAddressLine2'} label="Address Line 2" placeholder="Enter address line 2" maxLength={STAFF_FIELD_LIMITS.address} />
+      <FormAddressLines control={control} id={`txta${prefix}Address`} name1={kind === 'mailing' ? 'mailingAddressLine1' : 'physicalAddressLine1'} name2={kind === 'mailing' ? 'mailingAddressLine2' : 'physicalAddressLine2'} label="Address" required maxLength={STAFF_FIELD_LIMITS.address} />
       <FormTextField id={`txt${prefix}City`} control={control} name={kind === 'mailing' ? 'mailingCity' : 'physicalCity'} label="City" required placeholder="Enter city" maxLength={STAFF_FIELD_LIMITS.city} />
       <FormSelect id={`ddl${prefix}Country`} control={control} name={countryName} label="Country" required placeholder="Select country" options={options.countries.map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />
       <Show when={hasStates}>

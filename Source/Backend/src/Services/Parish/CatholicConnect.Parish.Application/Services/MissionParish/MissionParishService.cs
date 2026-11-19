@@ -142,7 +142,7 @@ namespace CatholicConnect.Parish.Application.Services.MissionParish
         /// Purpose: Save the add form.
         /// Request Flow: MissionParishController.SaveMissionParish() -> MissionParishService.AddMissionParishAsync() -> IMissionParishRepository.AddMissionParishAsync().
         /// Validation Details: MissionParishDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", Conflict for a code or e-mail in use, UnprocessableEntity for a missing code, the parish or the state.
+        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). Maps the procedure outcome: Created with the new id and "Saved Successfully.", Conflict for a code or e-mail in use, UnprocessableEntity for a missing code, the parish or the state.
         /// Repository Interaction: Calls IMissionParishRepository.AddMissionParishAsync().
         /// Response Details: Created; UnAuthorized; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -161,6 +161,7 @@ namespace CatholicConnect.Parish.Application.Services.MissionParish
                 }
                 else
                 {
+                    input.History = ConversionHelper.ToSafeRichText(input.History);
                     var saved = await repository.AddMissionParishAsync(input);
                     (result.StatusCode, result.StatusMessage) = saved.Result > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (MissionParishSaveStatus)saved.Result switch
                     {
@@ -197,7 +198,7 @@ namespace CatholicConnect.Parish.Application.Services.MissionParish
         /// Purpose: Save the edit form.
         /// Request Flow: MissionParishController.UpdateMissionParish() -> MissionParishService.UpdateMissionParishAsync() -> IMissionParishRepository.UpdateMissionParishAsync().
         /// Validation Details: MissionParishUpdateDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for an e-mail in use, UnprocessableEntity for the state.
+        /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). Maps the procedure outcome: Success with "Updated Successfully.", NotFound, Conflict for an e-mail in use, UnprocessableEntity for the state.
         /// Repository Interaction: Calls IMissionParishRepository.UpdateMissionParishAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -216,6 +217,7 @@ namespace CatholicConnect.Parish.Application.Services.MissionParish
                 }
                 else
                 {
+                    input.History = ConversionHelper.ToSafeRichText(input.History);
                     var saved = await repository.UpdateMissionParishAsync(input);
                     (result.StatusCode, result.StatusMessage) = (MissionParishSaveStatus)saved.Result switch
                     {

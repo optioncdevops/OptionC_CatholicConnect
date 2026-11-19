@@ -10,7 +10,7 @@ const MAX_DIRECT_ACTIONS = 4
 const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (item.tone === 'danger' ? 'danger' : 'primary')
 
 /**
- * A trailing actions column whose icon buttons are built per row (view, edit, delete ...). An item without an icon, or the items beyond
+ * The actions column (`DataTable` always places it first) whose icon buttons are built per row (view, edit, delete ...). An item without an icon, or the items beyond
  * four, open from a "..." menu instead. Excluded from the column menu and the CSV. When the table has an `id` (`tblUsers`) the "..." trigger is
  * `{id}Row{rowId}Actions` and the open menu `{id}Row{rowId}Menu`; every icon button and menu item carries the id of its definition.
  */
@@ -20,7 +20,7 @@ export function actionsColumn<T>(items: (row: T) => MenuItemDef[]): ColumnDef<T>
     header: () => <span className="sr-only">Actions</span>,
     enableSorting: false,
     enableHiding: false,
-    meta: { align: 'right', system: true },
+    meta: { align: 'left', system: true },
     cell: ({ row, table }) => {
       const rowId = table.options.meta?.tableId ? `${table.options.meta.tableId}Row${row.id}` : undefined
       const all = items(row.original)
@@ -28,7 +28,7 @@ export function actionsColumn<T>(items: (row: T) => MenuItemDef[]): ColumnDef<T>
       const direct = withIcon.length === all.length && all.length <= MAX_DIRECT_ACTIONS ? all : withIcon.slice(0, MAX_DIRECT_ACTIONS - 1)
       const overflow = all.filter((item) => !direct.includes(item))
       return (
-        <div className="flex flex-nowrap items-center justify-end gap-0.5">
+        <div className="flex flex-nowrap items-center justify-start gap-0.5">
           {direct.map((item) => (
             <IconButton key={item.key} id={item.id} label={item.label} tone={toneOf(item)} size="sm" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
           ))}

@@ -4,7 +4,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/form'
 import { PageHeader, Stack, Text } from '@app/components/layout'
 import { Button } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -100,8 +100,7 @@ export default function SignUpPage() {
         </FormSection>
         <FormSection id="sectionSignUpAddress" title="Address">
           <FormGrid>
-            <FormTextField control={control} id="txtSignUpAddressLine1" name="addressLine1" label="Address Line 1" autoComplete="address-line1" required placeholder="Enter address line 1" maxLength={ACCOUNT_FIELD_LIMITS.address} />
-            <FormTextField control={control} id="txtSignUpAddressLine2" name="addressLine2" label="Address Line 2" autoComplete="address-line2" placeholder="Enter address line 2" maxLength={ACCOUNT_FIELD_LIMITS.address} />
+            <FormAddressLines control={control} id="txtaSignUpAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={ACCOUNT_FIELD_LIMITS.address} />
             <FormTextField control={control} id="txtSignUpCity" name="city" label="City" autoComplete="address-level2" required placeholder="Enter city" maxLength={ACCOUNT_FIELD_LIMITS.city} />
             <FormTextField control={control} id="txtSignUpZipCode" name="zipCode" label="Zip Code" autoComplete="postal-code" required placeholder="Enter zip code" maxLength={ACCOUNT_FIELD_LIMITS.zipCode} />
             <FormSelect control={control} id="ddlSignUpCountry" name="countryId" label="Country" placeholder="Select country" options={toCountryOptions(countries.data)} loading={countries.isFetching} onSearch={setCountrySearch} />

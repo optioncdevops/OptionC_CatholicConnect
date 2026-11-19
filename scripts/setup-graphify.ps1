@@ -34,7 +34,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# The version validated in Phase 2 (Claude outputs/CatholicConnect_Architecture_Assessment.md, section I).
+# The version validated in Phase 2 of the Graphify rollout (2026-11-17).
 # Change it only together with a re-run of the golden probes (Doc/Tooling/Graphify.md).
 $PinnedVersion = '0.9.111'
 $PythonVersion = '3.12'

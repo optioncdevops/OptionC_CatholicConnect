@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, TextField } from '@app/components/form'
+import { Form, FormActions, FormFileUpload, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, TextField, FormAddressLines, FormRichTextEditor } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -118,9 +118,8 @@ export default function ParishFormPage() {
         </FormSection>
 
         <FormSection id="sectionLogo" title="Parish Logo">
-          <Stack gap={4}>
-            <Avatar name={name.trim() || 'Parish'} src={shownLogoUrl} size="lg" />
-            <FormFileUpload control={control} id="fileParishLogo" name="logo" label="Upload Parish Logo" extensions={PARISH_PROFILE_FILE_LIMITS.extensions} maxSizeMb={PARISH_PROFILE_FILE_LIMITS.maxSizeMb} />
+          <Stack gap={2}>
+            <FormFileUpload control={control} id="fileParishLogo" name="logo" label="Upload Parish Logo" extensions={PARISH_PROFILE_FILE_LIMITS.extensions} maxSizeMb={PARISH_PROFILE_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Parish'} src={shownLogoUrl} size="lg" />} />
             <Show when={parish.hasLogo && logo.length === 0}>
               <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveParishLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
             </Show>
@@ -129,8 +128,7 @@ export default function ParishFormPage() {
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={4}>
-            <FormTextField control={control} id="txtAddressLine1" name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={PARISH_PROFILE_FIELD_LIMITS.address} />
-            <FormTextField control={control} id="txtAddressLine2" name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={PARISH_PROFILE_FIELD_LIMITS.address} />
+            <FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={PARISH_PROFILE_FIELD_LIMITS.address} />
             <FormTextField control={control} id="txtCity" name="city" label="City" required placeholder="Enter city" maxLength={PARISH_PROFILE_FIELD_LIMITS.city} />
             <FormSelect control={control} id="ddlCountry" name="countryId" label="Country" required clearable={false} placeholder="Select country" options={(countries ?? []).map((country) => ({ value: idToText(country.countryId), label: country.countryName }))} />
             <Show when={hasStates}>
@@ -148,7 +146,7 @@ export default function ParishFormPage() {
         <FormSection id="sectionHistory" title="History And Notes">
           <FormGrid>
             <FormSpan>
-              <FormTextarea control={control} id="txtaHistory" name="history" label="History" placeholder="Enter history" rows={4} />
+              <FormRichTextEditor control={control} id="txtaHistory" name="history" label="History" placeholder="Enter history" minHeight={160} />
             </FormSpan>
             <FormSpan>
               <FormTextarea control={control} id="txtaNotes" name="notes" label="Notes" placeholder="Enter notes" rows={3} />

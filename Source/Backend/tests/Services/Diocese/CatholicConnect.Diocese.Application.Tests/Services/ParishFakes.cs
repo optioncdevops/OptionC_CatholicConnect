@@ -23,6 +23,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the password of the last add or update.</summary>
         public string? ReceivedPassword { get; private set; }
 
+        /// <summary>Gets the history of the last add or update.</summary>
+        public string? ReceivedHistory { get; private set; }
+
         /// <summary>Returns an empty page.</summary>
         /// <param name="query">The query.</param>
         /// <returns>An empty page.</returns>
@@ -48,21 +51,25 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         }
 
         /// <summary>Records the password and returns the configured add result.</summary>
-        /// <param name="input">Ignored.</param>
+        /// <param name="input">The input; its text is recorded.</param>
         /// <param name="adminPassword">The password.</param>
         /// <returns>The configured add result.</returns>
         public Task<int> AddParishAsync(ParishDTO input, string adminPassword)
         {
+            ArgumentNullException.ThrowIfNull(input);
+            ReceivedHistory = input.History;
             ReceivedPassword = adminPassword;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
         }
 
         /// <summary>Records the password and returns the configured status.</summary>
-        /// <param name="input">Ignored.</param>
+        /// <param name="input">The input; its text is recorded.</param>
         /// <param name="adminPassword">The password or null.</param>
         /// <returns>The configured status.</returns>
         public Task<ParishSaveStatus> UpdateParishAsync(ParishUpdateDTO input, string? adminPassword)
         {
+            ArgumentNullException.ThrowIfNull(input);
+            ReceivedHistory = input.History;
             ReceivedPassword = adminPassword;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
         }
@@ -93,6 +100,9 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
+        /// <summary>Gets the history of the last add or update.</summary>
+        public string? ReceivedHistory { get; private set; }
+
         /// <summary>Returns an empty page.</summary>
         /// <param name="query">The query.</param>
         /// <returns>An empty page.</returns>
@@ -118,18 +128,22 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         }
 
         /// <summary>Returns the configured add result.</summary>
-        /// <param name="input">Ignored.</param>
+        /// <param name="input">The input; its text is recorded.</param>
         /// <returns>The configured add result.</returns>
         public Task<int> AddMissionParishAsync(MissionParishDTO input)
         {
+            ArgumentNullException.ThrowIfNull(input);
+            ReceivedHistory = input.History;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(AddResult);
         }
 
         /// <summary>Returns the configured status.</summary>
-        /// <param name="input">Ignored.</param>
+        /// <param name="input">The input; its text is recorded.</param>
         /// <returns>The configured status.</returns>
         public Task<ParishSaveStatus> UpdateMissionParishAsync(MissionParishUpdateDTO input)
         {
+            ArgumentNullException.ThrowIfNull(input);
+            ReceivedHistory = input.History;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
         }
 
