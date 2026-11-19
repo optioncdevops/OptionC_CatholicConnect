@@ -6,11 +6,11 @@ import { ApiError } from '@app/config/httpClient'
 import { toInputDate } from '@app/utilities/dateFormat'
 import { idToText, intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  AmountChoice, DonationFormCategory, DonationFormGroup, DonationFormValues, DonationFrequency, DonationInput, DonationSaved, DonationTarget,
+  AmountChoice, DonationFormCategory, DonationSurvey, DonationSurveyFormValues, DonationSurveyInput, DonationSurveyQuestion, DonationFormGroup, DonationFormValues, DonationFrequency, DonationInput, DonationSaved, DonationTarget,
   DonationValuesInput, MyGivingFilterValues, ScheduleKey, ScheduleStopInput, ScheduleValues, SingleGiving, SingleGivingQuery, StopFormValues,
 } from '../types/Giving.types'
 import {
-  DONATION_TYPE_IDS, FREQUENCY_IDS, GIVING_FIELD_LIMITS, ONLINE_FILTER_IDS, PAY_AS_IDS, STATUS_GROUP_IDS, allowedDonationTypes, isRecurringFrequency,
+  DONATION_SURVEY_TYPES, DONATION_TYPE_IDS, FREQUENCY_IDS, GIVING_FIELD_LIMITS, ONLINE_FILTER_IDS, PAY_AS_IDS, STATUS_GROUP_IDS, allowedDonationTypes, isRecurringFrequency, isSurveyLineAnswered,
 } from '../validators/Giving.validator'
 
 /** The paths of the giving screens: Make Donation (no menu row, legacy), My Giving (whose menu right governs Make Donation) and Failed Donations. */
@@ -293,3 +293,29 @@ export const toStopInput = (scheduleId: number, values: StopFormValues): Schedul
 }
 
 //#endregion
+
+/** The live questions of the post-donation survey (a removed question is never answered). */
+export const liveSurveyQuestions = (survey: DonationSurvey): DonationSurveyQuestion[] => survey.questions.filter((question) => !question.isRemoved)
+
+/** An empty survey dialog for the live questions. */
+export const emptySurveyAnswers = (questions: readonly DonationSurveyQuestion[]): DonationSurveyFormValues => ({
+  answers: questions.map((question) => ({ questionId: question.questionId, questionType: question.questionType, answerText: '', optionId: '', optionIds: [] })),
+})
+
+/** The options of a survey question as choices (the value is the option id). */
+export const surveyQuestionOptions = (question: DonationSurveyQuestion): Option[] =>
+  question.options.map((option) => ({ value: idToText(option.optionId), label: option.optionText }))
+
+/** The title of a survey question: "Question 1". */
+export const surveyQuestionLabel = (index: number): string => `Question ${String(index + 1)}`
+
+/** The body of `SurveyAnswer/Save`: only the answered questions, the text for a Textbox and the options for a choice. */
+export const toDonationSurveyInput = (survey: DonationSurvey, values: DonationSurveyFormValues): DonationSurveyInput => ({
+  surveyId: survey.surveyId,
+  eventId: survey.eventId,
+  answers: values.answers.filter(isSurveyLineAnswered).map((line) => {
+    if (line.questionType === DONATION_SURVEY_TYPES.singleChoice) return { questionId: line.questionId, optionIds: [toPositiveInt(line.optionId) ?? 0] }
+    if (line.questionType === DONATION_SURVEY_TYPES.multipleChoice) return { questionId: line.questionId, optionIds: line.optionIds.map((id) => toPositiveInt(id) ?? 0) }
+    return { questionId: line.questionId, answerText: line.answerText.trim() }
+  }),
+})

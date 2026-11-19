@@ -93,6 +93,48 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>The Invited Tree and the Giving Tree selected by @ActionId: 1 Invited Tree events, 2 Invited Tree (Donor), 3 Giving Tree events, 4 Giving Tree (Admin; script 027).</summary>
         public const string EventTreeManage = "Donor.usp_EventTree_Manage";
 
+        /// <summary>Donor feedback and the Admin's replies selected by @ActionId: 1 save, 2 my organisations, 3 event picker, 4 my feedback (Donor); 5 donor summary, 6 feedback list, 7 donor picker, 8 reply (Admin; script 028).</summary>
+        public const string FeedbackManage = "Donor.usp_Feedback_Manage";
+
+        /// <summary>The survey builder selected by @ActionId: 1 create, 2 update, 3 delete, 4 get by id, 5 list, 6 event picker, 7 default survey id, 8 Default Survey tab, 9 set image, 10 image for a read (script 029).</summary>
+        public const string SurveyManage = "Donor.usp_Survey_Manage";
+
+        /// <summary>The organisation's Survey Settings selected by @ActionId: 1 get, 2 save (script 029).</summary>
+        public const string SurveySettingManage = "Donor.usp_SurveySetting_Manage";
+
+        /// <summary>Answering a survey selected by @ActionId: 1 the survey of an event, 2 save, 3 my answered surveys, 4 my answers (script 030).</summary>
+        public const string SurveyAnswerManage = "Donor.usp_SurveyAnswer_Manage";
+
+        /// <summary>The survey reports selected by @ActionId: 1 survey picker, 2 summary, 3 respondents, 4 export rows (script 031).</summary>
+        public const string SurveyReportManage = "Donor.usp_SurveyReport_Manage";
+
+        /// <summary>Survey sharing selected by @ActionId: 1 donor picker, 2 group picker, 3 resolve recipients, 4 share, 5 resolve a link (anonymous), 6 open a link (script 032).</summary>
+        public const string SurveyShareManage = "Donor.usp_SurveyShare_Manage";
+
+        /// <summary>The Donor List and Top Donor reports selected by @ActionId: 1 filter bounds, 2 Donor List, 3 Top Donors (script 034).</summary>
+        public const string DonorReportManage = "Donor.usp_DonorReport_Manage";
+
+        /// <summary>The donation reports selected by @ActionId: 1 Event Based, 2 Organization Based, 3 Donation By Family, 4 Donation By Individuals (script 035).</summary>
+        public const string DonationReportManage = "Donor.usp_DonationReport_Manage";
+
+        /// <summary>The Admin Failed Donations report selected by @ActionId: 1 Online Donations, 2 Check Donations (script 036).</summary>
+        public const string FailedDonationReportManage = "Donor.usp_FailedDonationReport_Manage";
+
+        /// <summary>The Donor Groups report selected by @ActionId: 1 group picker, 2 Donor Groups (script 037).</summary>
+        public const string GroupReportManage = "Donor.usp_GroupReport_Manage";
+
+        /// <summary>The table type of the recipients of a survey share (DonorId int, TokenHash char(64); script 032).</summary>
+        public const string SurveyShareRecipientListType = "Donor.SurveyShareRecipientList";
+
+        /// <summary>The table type of the questions of a survey save (RowNo int, QuestionId int (0 = new), QuestionText varchar(200), QuestionType tinyint, SortOrder int; script 029).</summary>
+        public const string SurveyQuestionListType = "Donor.SurveyQuestionList";
+
+        /// <summary>The table type of the options of a survey save (RowNo int, SortOrder tinyint, OptionText nvarchar(100); script 029).</summary>
+        public const string SurveyOptionListType = "Donor.SurveyOptionList";
+
+        /// <summary>The table type of the answers of a survey answer save (QuestionId int, OptionId int NULL, AnswerText varchar(100) NULL; script 030).</summary>
+        public const string SurveyAnswerListType = "Donor.SurveyAnswerList";
+
         /// <summary>The table type of the items of an event save (ItemId int NULL, ItemName nvarchar(50), RequiredQuantity int, Purpose nvarchar(500) NULL, DateFrom date NULL, DateTo date NULL, IsActive bit; script 013).</summary>
         public const string EventItemListType = "Donor.EventItemList";
 
@@ -117,8 +159,8 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>The table type of a members save of a group (MemberId int, IsGroupAdmin bit, RelationType int NULL; script 012).</summary>
         public const string GroupMemberUpdateListType = "Donor.GroupMemberUpdateList";
 
-        /// <summary>The table type of the organisation access rights (OrganizationId int, IsDMSAccess bit; script 008).</summary>
-        public const string OrganizationAccessListType = "Donor.OrganizationAccessList";
+        /// <summary>The table type of the organisation access rights (OrganizationId int, IsDMSAccess bit, IsEMSAccess bit; script 033).</summary>
+        public const string OrganizationAccessRightListType = "Donor.OrganizationAccessRightList";
 
         /// <summary>The table type of the donor access rights (UserId int, IsDMSAccess bit; script 008).</summary>
         public const string DonorAccessListType = "Donor.DonorAccessList";

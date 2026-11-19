@@ -2811,6 +2811,84 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the Giving Tree of an event of the Admin's organisation (EventTreeController).</summary>
             public const string GetGivingTree = nameof(GetGivingTree);
+
+            /// <summary>Returns the signed-in donor's organisations with his feedback counts (FeedbackController).</summary>
+            public const string GetMyOrganizations = nameof(GetMyOrganizations);
+
+            /// <summary>Saves a record (FeedbackController: a donor's feedback; SurveyAnswerController: a donor's answers; SurveySettingController: the survey settings).</summary>
+            public const string Save = nameof(Save);
+
+            /// <summary>Returns one page of the donors with feedback to the Admin's organisation, with their counts (FeedbackController).</summary>
+            public const string GetDonorSummary = nameof(GetDonorSummary);
+
+            /// <summary>Returns a donor picker (FeedbackController: the donors who posted feedback; SurveyShareController: the donors a survey can be sent to).</summary>
+            public const string GetDonors = nameof(GetDonors);
+
+            /// <summary>Replies to a donor's feedback (FeedbackController).</summary>
+            public const string Reply = nameof(Reply);
+
+            /// <summary>Returns one page of the Admin organisation's events with answers to the default survey (SurveyController).</summary>
+            public const string GetDefaultSurveyEvents = nameof(GetDefaultSurveyEvents);
+
+            /// <summary>Returns the id of the default survey for the SuperAdmin (SurveyController).</summary>
+            public const string GetDefault = nameof(GetDefault);
+
+            /// <summary>Returns the survey offered to the signed-in donor for an event (SurveyAnswerController).</summary>
+            public const string GetForEvent = nameof(GetForEvent);
+
+            /// <summary>Returns the signed-in donor's answers of one survey and event (SurveyAnswerController).</summary>
+            public const string GetMyAnswers = nameof(GetMyAnswers);
+
+            /// <summary>Returns the surveys of the report picker (SurveyReportController).</summary>
+            public const string GetSurveys = nameof(GetSurveys);
+
+            /// <summary>Returns the summary of a survey: its questions with the answered counts and option percentages (SurveyReportController).</summary>
+            public const string GetSummary = nameof(GetSummary);
+
+            /// <summary>Returns one page of the respondents of a survey with their answers (SurveyReportController).</summary>
+            public const string GetRespondents = nameof(GetRespondents);
+
+            /// <summary>Returns the survey report as an Excel workbook (SurveyReportController).</summary>
+            public const string Export = nameof(Export);
+
+            /// <summary>Shares a survey with donors and groups (SurveyShareController).</summary>
+            public const string Share = nameof(Share);
+
+            /// <summary>Opens a survey share link for its recipient (SurveyShareController).</summary>
+            public const string Open = nameof(Open);
+
+            /// <summary>Returns the bounds of the Donor List range filters (DonorReportController).</summary>
+            public const string GetFilters = nameof(GetFilters);
+
+            /// <summary>Returns one page of the Top Donor List (DonorReportController).</summary>
+            public const string GetTopDonors = nameof(GetTopDonors);
+
+            /// <summary>Returns the Top Donor List as an Excel workbook (DonorReportController).</summary>
+            public const string ExportTopDonors = nameof(ExportTopDonors);
+
+            /// <summary>Returns one page of the Event Based Donation report (DonationReportController).</summary>
+            public const string GetEventBased = nameof(GetEventBased);
+
+            /// <summary>Returns the Event Based Donation report as an Excel workbook (DonationReportController).</summary>
+            public const string ExportEventBased = nameof(ExportEventBased);
+
+            /// <summary>Returns one page of the Organization Based Donation report (DonationReportController).</summary>
+            public const string GetOrganizationBased = nameof(GetOrganizationBased);
+
+            /// <summary>Returns the Organization Based Donation report as an Excel workbook (DonationReportController).</summary>
+            public const string ExportOrganizationBased = nameof(ExportOrganizationBased);
+
+            /// <summary>Returns one page of Donation By Family (DonationReportController).</summary>
+            public const string GetFamily = nameof(GetFamily);
+
+            /// <summary>Returns Donation By Family as an Excel workbook (DonationReportController).</summary>
+            public const string ExportFamily = nameof(ExportFamily);
+
+            /// <summary>Returns one page of Donation By Individuals (DonationReportController).</summary>
+            public const string GetIndividual = nameof(GetIndividual);
+
+            /// <summary>Returns Donation By Individuals as an Excel workbook (DonationReportController).</summary>
+            public const string ExportIndividual = nameof(ExportIndividual);
         }
     }
 }

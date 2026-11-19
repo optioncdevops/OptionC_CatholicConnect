@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { givingService } from '../services/givingService'
 import type {
-  DonationInput, DonationTarget, DonationValuesInput, FailedDonationQuery, RecurringGivingQuery, ScheduleKey, ScheduleStopInput, SingleGivingQuery,
+  DonationInput, DonationSurveyInput, DonationTarget, DonationValuesInput, FailedDonationQuery, RecurringGivingQuery, ScheduleKey, ScheduleStopInput, SingleGivingQuery,
 } from '../types/Giving.types'
 import { scheduleKeyText, targetKey } from '../utils/givingUtils'
 
@@ -14,6 +14,7 @@ export const givingKeys = {
   recurring: (query: RecurringGivingQuery) => ['giving', 'recurring', query] as const,
   failed: (query: FailedDonationQuery) => ['giving', 'failed', query] as const,
   eventImages: (eventId: number) => ['giving', 'event-images', eventId] as const,
+  survey: (eventId: number) => ['giving', 'survey', eventId] as const,
   /** Outside `all`, so a save does not fetch the image files again (an image never changes). */
   eventImage: (eventId: number, imageId: number) => ['giving-event-image', eventId, imageId] as const,
 }
@@ -76,3 +77,15 @@ export const useDonationEventImages = (eventId: number | undefined) =>
 /** An image file of the event; the page turns it into an object URL. */
 export const useDonationEventImage = (eventId: number, imageId: number) =>
   useQuery({ queryKey: givingKeys.eventImage(eventId, imageId), queryFn: () => givingService.eventImage(eventId, imageId), retry: false, staleTime: Infinity })
+
+/** Reads the survey an event offers after a donation, when the payment dialog is closed (always fresh: an answer removes the offer). */
+export const useFetchDonationSurvey = () => {
+  const client = useQueryClient()
+  return (eventId: number) => client.fetchQuery({ queryKey: givingKeys.survey(eventId), queryFn: () => givingService.donationSurvey(eventId), staleTime: 0 })
+}
+
+/** Saves the answers of the post-donation survey; the donor's survey lists are read again. */
+export const useSaveDonationSurvey = () => {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: (input: DonationSurveyInput) => givingService.saveDonationSurvey(input), onSuccess: () => client.invalidateQueries({ queryKey: ['surveys'] }) })
+}

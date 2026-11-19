@@ -628,4 +628,164 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The longest description of a group share (Donor.EventsSharedViaGroup.Description varchar(500)).</summary>
         public const int DescriptionMaxLength = 500;
     }
+
+    /// <summary>
+    /// Limits of donor feedback and the Admin's replies (script 028; PHASE.md 1.1 "Feedback (G7)"): the legacy browser limits (the columns
+    /// Donor.Feedback.FeedBack and Response are varchar(2000)) and the feedback types.
+    /// </summary>
+    public static class FeedbackLimits
+    {
+        /// <summary>The longest feedback text (the legacy 500-character counter).</summary>
+        public const int TextMaxLength = 500;
+
+        /// <summary>The longest reply (the legacy 500-character counter).</summary>
+        public const int ReplyMaxLength = 500;
+
+        /// <summary>The first feedback type (1 Appreciation).</summary>
+        public const int TypeMin = 1;
+
+        /// <summary>The last feedback type (3 Positive Notes).</summary>
+        public const int TypeMax = 3;
+    }
+
+    /// <summary>
+    /// Limits and codes of the surveys (scripts 029 to 032; PHASE.md 1.1 "Builder limits", "Answering", API-CONTRACT.md slices B and C): the
+    /// columns of the reused legacy tables (Survey.SurveyDetails.SurveyTitle varchar(100), Survey.DonorAnsweredDetails.Answer varchar(100)), the
+    /// legacy editor (200-character questions, 2 to 4 options of at most 100 characters) and the server caps.
+    /// </summary>
+    public static class SurveyLimits
+    {
+        /// <summary>The longest survey title (Survey.SurveyDetails.SurveyTitle varchar(100)).</summary>
+        public const int TitleMaxLength = 100;
+
+        /// <summary>The fewest questions of a survey.</summary>
+        public const int QuestionsMin = 1;
+
+        /// <summary>The most questions of a survey (a server cap; the legacy had none).</summary>
+        public const int QuestionsMax = 50;
+
+        /// <summary>The longest question (the legacy Admin editor; Survey.QuestionDetails.Question is varchar(250)).</summary>
+        public const int QuestionMaxLength = 200;
+
+        /// <summary>The question type Textbox.</summary>
+        public const int TypeTextbox = 1;
+
+        /// <summary>The question type Single Choice.</summary>
+        public const int TypeSingleChoice = 2;
+
+        /// <summary>The question type Multiple Choice.</summary>
+        public const int TypeMultipleChoice = 3;
+
+        /// <summary>The fewest options of a choice question (the two required inputs of the legacy editor).</summary>
+        public const int OptionsMin = 2;
+
+        /// <summary>The most options of a choice question (the four inputs of the legacy editor).</summary>
+        public const int OptionsMax = 4;
+
+        /// <summary>The longest option (the legacy maxlength; Donor.SurveyOption.OptionText nvarchar(100)).</summary>
+        public const int OptionMaxLength = 100;
+
+        /// <summary>The longest stored image name (Survey.SurveyDetails.ImageName varchar(100)).</summary>
+        public const int ImageNameMaxLength = 100;
+
+        /// <summary>The longest text answer (the legacy maxlength; Survey.DonorAnsweredDetails.Answer varchar(100)).</summary>
+        public const int AnswerMaxLength = 100;
+
+        /// <summary>The most respondents of an Excel export.</summary>
+        public const int ExportMaxRows = 10000;
+
+        /// <summary>The most donors of one survey share.</summary>
+        public const int ShareDonorsMax = 100;
+
+        /// <summary>The most groups of one survey share.</summary>
+        public const int ShareGroupsMax = 50;
+
+        /// <summary>The file name of the survey report export.</summary>
+        public const string ExportFileName = "SurveyReport.xlsx";
+
+        /// <summary>The media type of the survey report export (an Office Open XML workbook).</summary>
+        public const string ExportContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    }
+
+    /// <summary>
+    /// Limits, codes, sort lists and export names of the Admin reports (scripts 034 to 037; PHASE.md 1.1 "Export and Print", API-CONTRACT.md of
+    /// phase 6): the export cap, the tabs, the donor status, the range bounds, the sortBy values each list takes and the legacy export titles.
+    /// </summary>
+    public static class ReportLimits
+    {
+        /// <summary>The most rows of an Excel export (more answers 422).</summary>
+        public const int ExportMaxRows = 10000;
+
+        /// <summary>The media type of every report export (an Office Open XML workbook).</summary>
+        public const string ExportContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+        /// <summary>The date format of the export cells (the legacy US dates).</summary>
+        public const string DateFormat = "MM/dd/yyyy";
+
+        /// <summary>The tab Cash / Online Transfers (legacy FilterId 1).</summary>
+        public const int KindCash = 1;
+
+        /// <summary>The tab Gifts (legacy FilterId 2).</summary>
+        public const int KindGift = 2;
+
+        /// <summary>The donor status Active (membership not deleted).</summary>
+        public const int DonorStatusActive = 0;
+
+        /// <summary>The donor status Inactive (membership deleted).</summary>
+        public const int DonorStatusInactive = 1;
+
+        /// <summary>The largest Donor's Association filter in whole years.</summary>
+        public const int AssociationYearsMax = 100;
+
+        /// <summary>The Failed Donations tab Online Donations.</summary>
+        public const int ListOnline = 1;
+
+        /// <summary>The Failed Donations tab Check Donations.</summary>
+        public const int ListCheque = 2;
+
+        /// <summary>The sortBy values of the Donor List (name is the default).</summary>
+        public static readonly IReadOnlyList<string> DonorListSorts = ["name", "joined", "events", "amount"];
+
+        /// <summary>The sortBy values of the Top Donor List (name is the default).</summary>
+        public static readonly IReadOnlyList<string> TopDonorSorts = ["name", "funds", "gifts"];
+
+        /// <summary>The sortBy values of Donation By Family (member is the default).</summary>
+        public static readonly IReadOnlyList<string> FamilySorts = ["member", "date", "amount"];
+
+        /// <summary>The sortBy values of Donation By Individuals (event is the default).</summary>
+        public static readonly IReadOnlyList<string> IndividualSorts = ["event", "date", "amount"];
+
+        /// <summary>The sortBy values of the Failed Donations report (date, newest first, is the default).</summary>
+        public static readonly IReadOnlyList<string> FailedSorts = ["date", "donor", "amount"];
+
+        /// <summary>The sortBy values of the Donor Groups report (name is the default; Family groups always first).</summary>
+        public static readonly IReadOnlyList<string> GroupSorts = ["name", "active", "inactive"];
+
+        /// <summary>The names of the shown event statuses 1 to 4, in order (the Event Status filter of an export).</summary>
+        public static readonly IReadOnlyList<string> EventStatusNames = ["Planning", "Active", "Completed", "Suspended"];
+
+        /// <summary>The file name of the Donor List export.</summary>
+        public const string DonorListFileName = "DonorList.xlsx";
+
+        /// <summary>The file name of the Top Donor List export.</summary>
+        public const string TopDonorFileName = "TopDonorList.xlsx";
+
+        /// <summary>The file name of the Event Based Donation export.</summary>
+        public const string EventBasedFileName = "EventDonations.xlsx";
+
+        /// <summary>The file name of the Organization Based Donation export.</summary>
+        public const string OrganizationBasedFileName = "OrganizationDonation.xlsx";
+
+        /// <summary>The file name of the Donation By Family export.</summary>
+        public const string FamilyFileName = "FamilyDonation.xlsx";
+
+        /// <summary>The file name of the Donation By Individuals export.</summary>
+        public const string IndividualFileName = "IndividualDonation.xlsx";
+
+        /// <summary>The file name of the Failed Donations export.</summary>
+        public const string FailedFileName = "FailedDonations.xlsx";
+
+        /// <summary>The file name of the Donor Groups export.</summary>
+        public const string GroupFileName = "DonorGroups.xlsx";
+    }
 }

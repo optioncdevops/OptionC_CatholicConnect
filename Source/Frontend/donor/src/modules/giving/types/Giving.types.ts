@@ -287,3 +287,60 @@ export interface DonationEventImages {
 }
 
 //#endregion
+
+//#region Post-donation survey
+
+/** One option of a question of the post-donation survey. */
+export interface DonationSurveyOption {
+  optionId: number
+  questionId: number
+  optionText: string
+}
+
+/** One question of the post-donation survey: 1 Textbox, 2 Single Choice, 3 Multiple Choice. */
+export interface DonationSurveyQuestion {
+  questionId: number
+  questionText: string
+  questionType: number
+  isRemoved: boolean
+  options: DonationSurveyOption[]
+}
+
+/** The survey an event offers the donor after a donation (`SurveyAnswer/GetForEvent`; null when none). */
+export interface DonationSurvey {
+  surveyId: number
+  surveyTitle: string
+  eventId: number
+  eventName: string
+  questions: DonationSurveyQuestion[]
+}
+
+/** One answered question of `SurveyAnswer/Save` (the text for a Textbox, the options for a choice). */
+export interface DonationSurveyAnswer {
+  questionId: number
+  answerText?: string
+  optionIds?: number[]
+}
+
+/** The body of `SurveyAnswer/Save`: only the answered questions. */
+export interface DonationSurveyInput {
+  surveyId: number
+  eventId: number
+  answers: DonationSurveyAnswer[]
+}
+
+/** One question of the survey dialog: the text, the chosen option of a single choice, the chosen options of a multiple choice. */
+export interface DonationSurveyLine {
+  questionId: number
+  questionType: number
+  answerText: string
+  optionId: string
+  optionIds: string[]
+}
+
+/** The values of the survey dialog. */
+export interface DonationSurveyFormValues {
+  answers: DonationSurveyLine[]
+}
+
+//#endregion

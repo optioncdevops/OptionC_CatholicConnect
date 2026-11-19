@@ -11,15 +11,16 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { idToText } from '@app/utilities/valueConvert'
 import { useOrganizationAccessRights, useSaveOrganizationAccessRights } from '../hooks/useOrganizations'
-import type { OrganizationAccessRight } from '../types/Organization.types'
+import type { OrganizationAccessRight, OrganizationAccessSwitches } from '../types/Organization.types'
 import { ORGANIZATION_PATHS, toAccessItems } from '../utils/organizationUtils'
 
 const PAGE_TITLE = 'Organization Access Rights'
 
 /**
  * Organization Access Rights (`/organization-access-rights`, SuperAdmin; legacy `GetEcoSystemAccessRights` ActionId 1): the organisations whose
- * licence has not ended, paged on the server, with a DMS Access switch per row. Changed rows are kept on the page across pages and sent
- * together with Save (at most 100 rows, the API limit); an ended organisation is changed through its Edit form.
+ * licence has not ended, paged on the server, with a DMS Access and an Event Access switch per row. Changed rows (both switches) are kept
+ * on the page across pages and sent together with Save (at most 100 rows, the API limit); an ended organisation is changed through its
+ * Edit form.
  */
 export default function OrganizationAccessRightsPage() {
   //#region Hooks
@@ -29,7 +30,7 @@ export default function OrganizationAccessRightsPage() {
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [changes, setChanges] = useState<Record<number, boolean>>({})
+  const [changes, setChanges] = useState<Record<number, OrganizationAccessSwitches>>({})
   const query: PageQuery = {
     pageNumber: state.pageIndex + 1,
     pageSize: state.pageSize,
@@ -42,11 +43,12 @@ export default function OrganizationAccessRightsPage() {
   //#endregion
 
   //#region Handlers
-  const handleToggle = (row: OrganizationAccessRight, checked: boolean) => {
+  const handleToggle = (row: OrganizationAccessRight, field: keyof OrganizationAccessSwitches, checked: boolean) => {
     setChanges((current) => {
       const next = { ...current }
-      if (checked === row.isDmsAccess) delete next[row.organizationId]
-      else next[row.organizationId] = checked
+      const switches = { isDmsAccess: row.isDmsAccess, isEventAccess: row.isEventAccess, ...current[row.organizationId], [field]: checked }
+      if (switches.isDmsAccess === row.isDmsAccess && switches.isEventAccess === row.isEventAccess) delete next[row.organizationId]
+      else next[row.organizationId] = switches
       return next
     })
   }
@@ -71,14 +73,29 @@ export default function OrganizationAccessRightsPage() {
       id: 'dmsAccess',
       header: 'DMS Access',
       enableSorting: false,
-      accessorFn: (row) => ((changes[row.organizationId] ?? row.isDmsAccess) ? 'Yes' : 'No'),
+      accessorFn: (row) => ((changes[row.organizationId]?.isDmsAccess ?? row.isDmsAccess) ? 'Yes' : 'No'),
       cell: ({ row }) => (
         <Switch
           id={`chkDmsAccess${idToText(row.original.organizationId)}`}
           label="DMS Access"
-          checked={changes[row.original.organizationId] ?? row.original.isDmsAccess}
+          checked={changes[row.original.organizationId]?.isDmsAccess ?? row.original.isDmsAccess}
           disabled={!access.canWrite}
-          onChange={(checked) => { handleToggle(row.original, checked) }}
+          onChange={(checked) => { handleToggle(row.original, 'isDmsAccess', checked) }}
+        />
+      ),
+    },
+    {
+      id: 'eventAccess',
+      header: 'Event Access',
+      enableSorting: false,
+      accessorFn: (row) => ((changes[row.organizationId]?.isEventAccess ?? row.isEventAccess) ? 'Yes' : 'No'),
+      cell: ({ row }) => (
+        <Switch
+          id={`chkEventAccess${idToText(row.original.organizationId)}`}
+          label="Event Access"
+          checked={changes[row.original.organizationId]?.isEventAccess ?? row.original.isEventAccess}
+          disabled={!access.canWrite}
+          onChange={(checked) => { handleToggle(row.original, 'isEventAccess', checked) }}
         />
       ),
     },

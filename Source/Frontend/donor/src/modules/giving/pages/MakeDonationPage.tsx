@@ -14,14 +14,15 @@ import { Alert, Button, Icon, LinkButton, PageSpinner, PrimaryCard } from '@app/
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, toInputTime, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useDonationEventImages, useDonationForm, useSaveDonation, useSchedule, useUpdateSchedule } from '../hooks/useGiving'
-import type { AmountChoice, DonationFormValues, DonationSaved, PaymentOutcome } from '../types/Giving.types'
+import { useDonationEventImages, useDonationForm, useFetchDonationSurvey, useSaveDonation, useSchedule, useUpdateSchedule } from '../hooks/useGiving'
+import type { AmountChoice, DonationFormValues, DonationSaved, DonationSurvey, PaymentOutcome } from '../types/Giving.types'
 import {
   AMOUNT_OPTIONS, DAY_OF_MONTH_OPTIONS, FREQUENCY_OPTIONS, GIVING_PATHS, WEEKDAY_OPTIONS, categoryOptions, chosenAmount, editFrequencyOptions, emptyDonationForm,
-  groupOptions, payAsOptions, savedFromError, scheduleKeyFromState, targetFromState, toDonationInput, toDonationValues, toScheduleFormValues,
+  groupOptions, liveSurveyQuestions, payAsOptions, savedFromError, scheduleKeyFromState, targetFromState, toDonationInput, toDonationValues, toScheduleFormValues,
 } from '../utils/givingUtils'
 import { FREQUENCY_IDS, GIVING_FIELD_LIMITS, GIVING_MESSAGES, PAY_AS_IDS, donationSchema, isRecurringFrequency } from '../validators/Giving.validator'
 import { DonationEventImageTile } from './partials/DonationEventImageTile'
+import { DonationSurveyModal } from './partials/DonationSurveyModal'
 import { PaymentResultModal } from './partials/PaymentResultModal'
 
 const PAGE_TITLE = 'Make Donation'
@@ -33,8 +34,8 @@ const PAGE_TITLE = 'Make Donation'
  * fields (an organisation donation is always one-time and names a category), Pay As Individual or one of the donor's joined groups, the prayer
  * intention. Pay sends a new donation: the server charges a one-time donation at once through its payment gateway and creates the instalments
  * of a schedule as Pending. In edit mode the form is filled from the record and Update changes it in place (only a money pledge may become One
- * Time (Immediate), which is paid now). The API's message is shown in a toast and, for a payment, in the Payment Details dialog; closing it goes
- * back. Pay and Update are disabled when the organisation cannot take payments or the record can no longer be changed.
+ * Time (Immediate), which is paid now). The API's message is shown in a toast and, for a payment, in the Payment Details dialog; closing it opens
+ * the survey the event offers (Submit or Skip, phase 5) and then goes back. Pay and Update are disabled when the organisation cannot take payments or the record can no longer be changed.
  */
 export default function MakeDonationPage() {
   //#region Hooks
@@ -47,11 +48,14 @@ export default function MakeDonationPage() {
   const schedule = useSchedule(scheduleKey)
   const save = useSaveDonation()
   const update = useUpdateSchedule()
+  const fetchSurvey = useFetchDonationSurvey()
   //#endregion
 
   //#region States
   const [formError, setFormError] = useState<string>()
   const [outcome, setOutcome] = useState<PaymentOutcome | null>(null)
+  const [closing, setClosing] = useState(false)
+  const [survey, setSurvey] = useState<DonationSurvey | null>(null)
   const today = todayIsoDate()
   const isEdit = scheduleKey !== undefined
   const isOrganization = target !== undefined && 'organizationId' in target
@@ -113,8 +117,30 @@ export default function MakeDonationPage() {
 
   const handleCancel = () => { void navigate(-1) }
 
-  const handleCloseResult = () => {
+  /** Closing the payment result of an event donation reads the survey the event offers (legacy): when one is offered it opens, else the page goes back. */
+  const handleCloseResult = async () => {
+    const eventId = data?.header.eventId ?? 0
+    if (eventId > 0) {
+      setClosing(true)
+      try {
+        const offered = (await fetchSurvey(eventId)).data
+        if (offered && liveSurveyQuestions(offered).length > 0) {
+          setOutcome(null)
+          setSurvey(offered)
+          return
+        }
+      } catch (e) {
+        notify.failure(PAGE_TITLE, e)
+      } finally {
+        setClosing(false)
+      }
+    }
     setOutcome(null)
+    void navigate(-1)
+  }
+
+  const handleCloseSurvey = () => {
+    setSurvey(null)
     void navigate(-1)
   }
 
@@ -244,7 +270,8 @@ export default function MakeDonationPage() {
           </Form>
         </>
       )}
-      <PaymentResultModal outcome={outcome} onClose={handleCloseResult} />
+      <PaymentResultModal outcome={outcome} closing={closing} onClose={() => { void handleCloseResult() }} />
+      {survey && <DonationSurveyModal survey={survey} onClose={handleCloseSurvey} />}
     </Stack>
   )
   //#endregion

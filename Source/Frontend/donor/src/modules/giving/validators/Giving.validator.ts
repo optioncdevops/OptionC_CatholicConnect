@@ -150,3 +150,33 @@ export const donationSchema = (today: string, isOrganization: boolean) =>
       if (values.donorTypeId === PAY_AS_IDS.group && values.groupId === '') issue(['groupId'], GIVING_MESSAGES.groupRequired)
       if (values.hasPrayer && values.prayerIntention.length > GIVING_FIELD_LIMITS.prayerIntention) issue(['prayerIntention'], GIVING_MESSAGES.prayerIntentionTooLong)
     })
+
+/** The answer limits of the post-donation survey (`Survey.DonorAnsweredDetails.Answer` varchar(100), the API's `SurveyAnswerValidator`). */
+export const DONATION_SURVEY_LIMITS = Object.freeze({ answerText: 100 } as const)
+
+/** The question types of the post-donation survey: 1 Textbox, 2 Single Choice, 3 Multiple Choice. */
+export const DONATION_SURVEY_TYPES = Object.freeze({ textbox: 1, singleChoice: 2, multipleChoice: 3 } as const)
+
+/** The texts of the survey dialog: the API's own texts. */
+export const DONATION_SURVEY_MESSAGES = Object.freeze({
+  answerAtLeastOne: 'Answer At Least One Question.',
+  answerTooLong: `Answer Must Be At Most ${String(DONATION_SURVEY_LIMITS.answerText)} Characters.`,
+} as const)
+
+/** True when a line of the survey dialog holds an answer. */
+export const isSurveyLineAnswered = (line: { questionType: number; answerText: string; optionId: string; optionIds: string[] }): boolean => {
+  if (line.questionType === DONATION_SURVEY_TYPES.singleChoice) return line.optionId !== ''
+  if (line.questionType === DONATION_SURVEY_TYPES.multipleChoice) return line.optionIds.length > 0
+  return line.answerText.trim() !== ''
+}
+
+/** The schema of the survey dialog (legacy "Please answer any one question."): a text answer at most 100 characters, at least one answer. */
+export const donationSurveySchema = z.object({
+  answers: z.array(z.object({
+    questionId: z.number(),
+    questionType: z.number(),
+    answerText: z.string().trim().max(DONATION_SURVEY_LIMITS.answerText, DONATION_SURVEY_MESSAGES.answerTooLong),
+    optionId: z.string(),
+    optionIds: z.array(z.string()),
+  })).refine((answers) => answers.some(isSurveyLineAnswered), DONATION_SURVEY_MESSAGES.answerAtLeastOne),
+})

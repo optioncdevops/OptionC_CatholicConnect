@@ -830,6 +830,177 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>Validation: a group share description longer than 500 characters.</summary>
         public const string ShareDescriptionTooLong = "Description Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: feedback without an organisation.</summary>
+        public const string FeedbackOrganizationRequired = "Select An Organization.";
+
+        /// <summary>Validation: a feedback event or a filter id that is not a positive id.</summary>
+        public const string FeedbackEventInvalid = "Select A Valid Event.";
+
+        /// <summary>Validation: a feedback type other than 1 to 3.</summary>
+        public const string FeedbackTypeInvalid = "Select A Valid Feedback Type.";
+
+        /// <summary>Validation: empty feedback.</summary>
+        public const string FeedbackRequired = "Feedback Is Required.";
+
+        /// <summary>Validation: feedback longer than 500 characters.</summary>
+        public const string FeedbackTooLong = "Feedback Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: a reply without a feedback.</summary>
+        public const string FeedbackSelectRequired = "Select A Feedback.";
+
+        /// <summary>Validation: an empty reply.</summary>
+        public const string FeedbackReplyRequired = "Reply Is Required.";
+
+        /// <summary>Validation: a reply longer than 500 characters.</summary>
+        public const string FeedbackReplyTooLong = "Reply Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: a donor filter that is not a positive id.</summary>
+        public const string FeedbackDonorInvalid = "Select A Valid Donor.";
+
+        /// <summary>Validation: the end date of a filter before its start date (legacy "End Date can not be less than Start Date.").</summary>
+        public const string FeedbackEndDateBeforeStart = "End Date Cannot Be Before Start Date.";
+
+        /// <summary>A reply was saved (legacy text).</summary>
+        public const string FeedbackReplied = "Replied Successfully.";
+
+        /// <summary>The feedback has a reply already (one reply per feedback).</summary>
+        public const string FeedbackAlreadyReplied = "This Feedback Is Already Replied.";
+
+        /// <summary>Validation: a survey without a title.</summary>
+        public const string SurveyTitleRequired = "Survey Title Is Required.";
+
+        /// <summary>Validation: a survey title longer than 100 characters.</summary>
+        public const string SurveyTitleTooLong = "Survey Title Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: a survey id that is missing (0).</summary>
+        public const string SurveySelectRequired = "Select A Survey.";
+
+        /// <summary>Validation: a survey without a question.</summary>
+        public const string SurveyQuestionsRequired = "Add At Least One Question.";
+
+        /// <summary>Validation: a survey with more than 50 questions.</summary>
+        public const string SurveyQuestionsTooMany = "A Survey Can Have At Most 50 Questions.";
+
+        /// <summary>Validation: an empty question.</summary>
+        public const string SurveyQuestionRequired = "Question Is Required.";
+
+        /// <summary>Validation: a question longer than 200 characters.</summary>
+        public const string SurveyQuestionTooLong = "Question Must Be At Most 200 Characters.";
+
+        /// <summary>Validation: a question type other than 1 to 3.</summary>
+        public const string SurveyQuestionTypeInvalid = "Select A Valid Question Type.";
+
+        /// <summary>Validation: the same saved question twice in one survey.</summary>
+        public const string SurveyQuestionDuplicate = "Each Question Can Be Entered Only Once.";
+
+        /// <summary>Validation: a choice question with fewer than 2 or more than 4 options.</summary>
+        public const string SurveyOptionsRange = "Enter Between 2 And 4 Options.";
+
+        /// <summary>Validation: an empty option.</summary>
+        public const string SurveyOptionRequired = "Option Is Required.";
+
+        /// <summary>Validation: an option longer than 100 characters.</summary>
+        public const string SurveyOptionTooLong = "Option Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: two options of a question that match ignoring case (legacy "This option already exist.").</summary>
+        public const string SurveyOptionDuplicate = "Each Option Can Be Entered Only Once.";
+
+        /// <summary>Validation: a Textbox question with options.</summary>
+        public const string SurveyTextboxNoOptions = "A Textbox Question Has No Options.";
+
+        /// <summary>Another live survey of the organisation has the title (legacy "Already Exist Survey Title.").</summary>
+        public const string SurveyTitleExists = "Survey Title Already Exists.";
+
+        /// <summary>The event has a live survey already.</summary>
+        public const string SurveyEventHasSurvey = "This Event Already Has A Survey.";
+
+        /// <summary>The default survey exists already.</summary>
+        public const string SurveyDefaultExists = "The Default Survey Already Exists.";
+
+        /// <summary>A survey with answers cannot be deleted (the legacy page note, now enforced on the server).</summary>
+        public const string SurveyAnswered = "Surveys Once Responded Cannot Be Deleted.";
+
+        /// <summary>Validation: the survey settings must enable exactly one kind (legacy "enable any one.").</summary>
+        public const string SurveySettingExactlyOne = "Enable Exactly One Survey Type.";
+
+        /// <summary>Validation: an answer save without an answer (legacy "Please answer any one question.").</summary>
+        public const string SurveyAnswersRequired = "Answer At Least One Question.";
+
+        /// <summary>Validation: the same question answered twice in one save.</summary>
+        public const string SurveyAnswerQuestionDuplicate = "Each Question Can Be Answered Only Once.";
+
+        /// <summary>Validation: a text answer longer than 100 characters.</summary>
+        public const string SurveyAnswerTooLong = "Answer Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: the same option chosen twice in one answer.</summary>
+        public const string SurveyOptionSelectedTwice = "Each Option Can Be Selected Only Once.";
+
+        /// <summary>A single-choice question answered with more than one option.</summary>
+        public const string SurveySingleOption = "Select One Option.";
+
+        /// <summary>A choice question answered without an option, or a text question answered with options.</summary>
+        public const string SurveyAnswerMismatch = "The Answers Do Not Match The Questions.";
+
+        /// <summary>The donor answered the survey for this event already (one response per donor, survey and event).</summary>
+        public const string SurveyAlreadyAnswered = "You Have Already Answered This Survey.";
+
+        /// <summary>Validation: an option id that is not a positive id.</summary>
+        public const string SurveyOptionInvalid = "Select A Valid Option.";
+
+        /// <summary>Validation: a question filter that is not a positive id.</summary>
+        public const string SurveyQuestionInvalid = "Select A Valid Question.";
+
+        /// <summary>Validation: an option filter without a question, or not a positive id.</summary>
+        public const string SurveyOptionFilterInvalid = "Select A Question Before An Option.";
+
+        /// <summary>Validation: a survey share without a donor or a group.</summary>
+        public const string SurveyShareRecipientsRequired = "Select At Least One Donor Or Group.";
+
+        /// <summary>Validation: a survey share with more than 100 donors.</summary>
+        public const string SurveyShareDonorsTooMany = "Select At Most 100 Donors.";
+
+        /// <summary>Validation: a survey share with more than 50 groups.</summary>
+        public const string SurveyShareGroupsTooMany = "Select At Most 50 Groups.";
+
+        /// <summary>Validation: a survey share naming the same donor twice.</summary>
+        public const string SurveyShareDonorDuplicate = "Each Donor Can Be Selected Only Once.";
+
+        /// <summary>A survey was shared with at least one new recipient; mail is off.</summary>
+        public const string SurveyShared = "Survey Shared. Mail Is Off, So No Email Was Sent.";
+
+        /// <summary>Every selected recipient had the survey already.</summary>
+        public const string SurveyAlreadyShared = "This Survey Is Already Shared With The Selected Donors.";
+
+        /// <summary>Validation: a report end date before its start date.</summary>
+        public const string ReportDateRangeInvalid = "End Date Cannot Be Before Start Date.";
+
+        /// <summary>Validation: a report sortBy that is not in the list of the action.</summary>
+        public const string ReportSortInvalid = "Select A Valid Sort.";
+
+        /// <summary>Validation: a Donor List donor status other than 0 Active or 1 Inactive.</summary>
+        public const string ReportDonorStatusInvalid = "Select A Valid Donor Status.";
+
+        /// <summary>Validation: a negative range bound, or a from above its to (events, amount, association).</summary>
+        public const string ReportRangeInvalid = "Select A Valid Range.";
+
+        /// <summary>Validation: an event status filter outside 1 to 4.</summary>
+        public const string ReportEventStatusInvalid = "Select A Valid Event Status.";
+
+        /// <summary>Validation: a category filter that is not a valid id.</summary>
+        public const string ReportCategoryInvalid = "Select A Valid Category.";
+
+        /// <summary>Validation: Donation By Family without a family group.</summary>
+        public const string ReportFamilyGroupRequired = "Select A Family Group.";
+
+        /// <summary>Validation: Donation By Individuals without a donor.</summary>
+        public const string ReportDonorRequired = "Select A Donor.";
+
+        /// <summary>Validation: a Donor Groups group filter that is not a positive id.</summary>
+        public const string ReportGroupInvalid = "Select A Valid Group.";
+
+        /// <summary>An export of more rows than the cap (10,000).</summary>
+        public const string ReportTooManyRows = "Too Many Rows To Export. Narrow The Filters.";
     }
 
     /// <summary>
@@ -1079,5 +1250,38 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A tree of an event could not be read.</summary>
         public const string GetEventTreeFailed = "Reading the tree of event {EventId} for user {UserId} failed.";
+
+        /// <summary>A feedback read or write failed with an exception.</summary>
+        public const string FeedbackFailed = "A feedback action of user {UserId} in organisation {OrganizationId} failed.";
+
+        /// <summary>A survey read or write of the builder failed with an exception.</summary>
+        public const string SurveyFailed = "A survey action on survey {SurveyId} by user {UserId} failed.";
+
+        /// <summary>A stored survey image file is not in the folder.</summary>
+        public const string SurveyImageFileMissing = "The image file of survey {SurveyId} is missing.";
+
+        /// <summary>The survey settings could not be read or saved.</summary>
+        public const string SurveySettingFailed = "The survey settings of organisation {OrganizationId} failed.";
+
+        /// <summary>A survey answer read or save failed with an exception.</summary>
+        public const string SurveyAnswerFailed = "A survey answer action on survey {SurveyId} for event {EventId} by user {UserId} failed.";
+
+        /// <summary>A survey report read or export failed with an exception.</summary>
+        public const string SurveyReportFailed = "A survey report on survey {SurveyId} by user {UserId} failed.";
+
+        /// <summary>A survey share read or save failed with an exception.</summary>
+        public const string SurveyShareFailed = "Sharing survey {SurveyId} by user {UserId} failed.";
+
+        /// <summary>A survey share was stored while mail is off: the number of messages and the sharer only, never an address or a token.</summary>
+        public const string SurveyShareMailNotSent = "{Count} survey share mails of user {UserId} would be sent, but mail is off.";
+
+        /// <summary>A survey share link could not be resolved (anonymous; never the token).</summary>
+        public const string ResolveSurveyShareFailed = "Resolving a survey share link failed.";
+
+        /// <summary>A survey share link could not be opened (never the token).</summary>
+        public const string OpenSurveyShareFailed = "Opening a survey share link by user {UserId} failed.";
+
+        /// <summary>A report read or export failed with an exception.</summary>
+        public const string ReportFailed = "The {Report} report of user {UserId} in organisation {OrganizationId} failed.";
     }
 }

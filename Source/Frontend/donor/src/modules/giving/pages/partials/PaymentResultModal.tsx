@@ -8,15 +8,17 @@ import { paymentStatusLabel } from '../../utils/givingUtils'
 
 interface PaymentResultModalProps {
   outcome: PaymentOutcome | null
+  /** True while closing reads the survey the event offers (the Close button waits). */
+  closing?: boolean
   onClose: () => void
 }
 
 /**
  * The "Payment Details" dialog after Pay (legacy modal "Payment Details"): the API's message unchanged and, when the API saved something, the
  * amount, the payment status, the provider's reference, the reason of a rejection and, for a schedule, the number of instalments. It closes
- * only through its Close button.
+ * only through its Close button (which, for an event, first reads the post-donation survey).
  */
-export function PaymentResultModal({ outcome, onClose }: PaymentResultModalProps) {
+export function PaymentResultModal({ outcome, closing, onClose }: PaymentResultModalProps) {
   //#region Render
   const saved = outcome?.saved
   return (
@@ -28,7 +30,7 @@ export function PaymentResultModal({ outcome, onClose }: PaymentResultModalProps
       size="md"
       footer={(
         <FormActions variant="inline">
-          <Button id="btnClosePaymentResult" variant="primary" startIcon={<Icon as={Check} />} onClick={onClose}>Close</Button>
+          <Button id="btnClosePaymentResult" variant="primary" startIcon={<Icon as={Check} />} loading={closing} onClick={onClose}>Close</Button>
         </FormActions>
       )}
     >

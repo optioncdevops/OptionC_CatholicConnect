@@ -2,12 +2,13 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
-  DonationEventImages, DonationForm, DonationInput, DonationSaved, DonationTarget, DonationValuesInput, FailedDonation, FailedDonationQuery, GivingPage, RecurringGiving,
+  DonationEventImages, DonationForm, DonationSurvey, DonationSurveyInput, DonationInput, DonationSaved, DonationTarget, DonationValuesInput, FailedDonation, FailedDonationQuery, GivingPage, RecurringGiving,
   RecurringGivingQuery, ScheduleForm, ScheduleKey, ScheduleStopInput, SingleGiving, SingleGivingQuery,
 } from '../types/Giving.types'
 
 const route = (action: string) => apiPath('donor', 'Giving', action)
 const eventRoute = (action: string) => apiPath('donor', 'EventDonor', action)
+const surveyRoute = (action: string) => apiPath('donor', 'SurveyAnswer', action)
 
 /**
  * Make Donation, My Giving and Failed Donations of the signed-in donor (Donor API, `GivingController`, Donor only; the donor is always the
@@ -54,4 +55,12 @@ export const givingService = {
   /** An image of the event (`EventDonor/GetImage`; it needs the bearer token, so an `<img src>` cannot fetch it). */
   eventImage: async (eventId: number, imageId: number): Promise<Blob> =>
     await httpClient.get<Blob>(eventRoute('GetImage'), { params: { eventId, imageId }, responseType: 'blob', skipRetry: true }),
+
+  /** The survey the event offers the donor after a donation (`SurveyAnswer/GetForEvent`), or `null` when none (or already answered). */
+  donationSurvey: async (eventId: number): Promise<ApiResult<DonationSurvey | null>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DonationSurvey | null>>(surveyRoute('GetForEvent'), { params: { eventId } })),
+
+  /** Saves the answered questions of the post-donation survey ("Saved Successfully."). */
+  saveDonationSurvey: async (input: DonationSurveyInput): Promise<ApiResult<unknown>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<unknown>>(surveyRoute('Save'), input)),
 }

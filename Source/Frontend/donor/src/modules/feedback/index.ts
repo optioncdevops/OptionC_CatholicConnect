@@ -1,0 +1,5 @@
+export { feedbackRoutes } from './routes'
+export * from './types/Feedback.types'
+export * from './services/feedbackService'
+export * from './utils/feedbackUtils'
+export * from './validators/Feedback.validator'

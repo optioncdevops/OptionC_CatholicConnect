@@ -126,7 +126,10 @@ export default function OrganizationFormPage() {
         </FormSection>
 
         <FormSection id="sectionDmsAccess" title="DMS Access">
-          <FormSwitch id="chkDmsAccess" control={control} name="isDmsAccess" label="Enable DMS Access" />
+          <FormGrid>
+            <FormSwitch id="chkDmsAccess" control={control} name="isDmsAccess" label="Enable DMS Access" />
+            <FormSwitch id="chkEventAccess" control={control} name="isEventAccess" label="Enable Event Access" />
+          </FormGrid>
           <FormGrid>
             <FormTextField id="dtpStartDate" control={control} name="dmsStartDate" label="Start Date" type="date" required placeholder="Select start date" min={isEdit ? undefined : today} />
             <FormTextField id="dtpEndDate" control={control} name="dmsEndDate" label="End Date" type="date" required placeholder="Select end date" />

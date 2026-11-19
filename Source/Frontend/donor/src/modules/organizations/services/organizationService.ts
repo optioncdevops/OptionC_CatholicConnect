@@ -36,7 +36,7 @@ export const organizationService = {
   logo: async (organizationId: number): Promise<Blob> =>
     await httpClient.get<Blob>(route('GetLogo'), { params: { organizationId }, responseType: 'blob', skipRetry: true }),
 
-  /** The organisations whose licence has not ended, with their DMS access. */
+  /** The organisations whose licence has not ended, with their DMS and Event access. */
   accessRights: async (query: PageQuery): Promise<ApiResult<PagedResult<OrganizationAccessRight>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<OrganizationAccessRight>>>(route('GetAccessRights'), { params: query })),
 
