@@ -1283,5 +1283,8 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A report read or export failed with an exception.</summary>
         public const string ReportFailed = "The {Report} report of user {UserId} in organisation {OrganizationId} failed.";
+
+        /// <summary>A dashboard or notification read failed with an exception.</summary>
+        public const string DashboardFailed = "The {Dashboard} dashboard of user {UserId} in organisation {OrganizationId} failed.";
     }
 }

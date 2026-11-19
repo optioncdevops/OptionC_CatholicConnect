@@ -1397,5 +1397,38 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of Export.</summary>
             public const string ExportDescription = "Returns the Donor Groups report as an Excel workbook (at most 10,000 rows).";
         }
+
+        /// <summary>
+        /// Swagger texts of DashboardController (the Donor, Admin and Super Admin dashboards and the donor's notification bell).
+        /// </summary>
+        public static class Dashboard
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The home dashboards of the donor app: the donor's giving totals and recent activity, the Admin's funds, donors, events and chart, the Super Admin's organisation counters, and the donor's notification bell.";
+
+            /// <summary>Summary of GetDonorDashboard.</summary>
+            public const string GetDonorDashboardSummary = "Get donor dashboard";
+
+            /// <summary>Description of GetDonorDashboard.</summary>
+            public const string GetDonorDashboardDescription = "Returns the signed-in donor's totals, the 10 newest donations and commitments, and the 5 newest events shared with the donor's groups.";
+
+            /// <summary>Summary of GetAdminDashboard.</summary>
+            public const string GetAdminDashboardSummary = "Get admin dashboard";
+
+            /// <summary>Description of GetAdminDashboard.</summary>
+            public const string GetAdminDashboardDescription = "Returns the organisation's funds, donor, retention and event counts, licence days left, next and upcoming events, top donors, target-exceeded events and the funds chart of this year.";
+
+            /// <summary>Summary of GetSuperAdminDashboard.</summary>
+            public const string GetSuperAdminDashboardSummary = "Get super admin dashboard";
+
+            /// <summary>Description of GetSuperAdminDashboard.</summary>
+            public const string GetSuperAdminDashboardDescription = "Returns the number of organisations overall and of those created this calendar year.";
+
+            /// <summary>Summary of GetNotifications.</summary>
+            public const string GetNotificationsSummary = "Get notifications";
+
+            /// <summary>Description of GetNotifications.</summary>
+            public const string GetNotificationsDescription = "Returns the signed-in donor's 20 newest unread group invitations and their total count.";
+        }
     }
 }

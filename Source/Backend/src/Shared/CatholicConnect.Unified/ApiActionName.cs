@@ -2925,6 +2925,18 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns Donation By Individuals as an Excel workbook (DonationReportController).</summary>
             public const string ExportIndividual = nameof(ExportIndividual);
+
+            /// <summary>Returns the Donor dashboard of the signed-in donor (DashboardController).</summary>
+            public const string GetDonorDashboard = nameof(GetDonorDashboard);
+
+            /// <summary>Returns the Admin dashboard of the token's organisation (DashboardController).</summary>
+            public const string GetAdminDashboard = nameof(GetAdminDashboard);
+
+            /// <summary>Returns the Super Admin organisation counters (DashboardController).</summary>
+            public const string GetSuperAdminDashboard = nameof(GetSuperAdminDashboard);
+
+            /// <summary>Returns the signed-in donor's unread group invitations of the notification bell (DashboardController).</summary>
+            public const string GetNotifications = nameof(GetNotifications);
         }
     }
 }

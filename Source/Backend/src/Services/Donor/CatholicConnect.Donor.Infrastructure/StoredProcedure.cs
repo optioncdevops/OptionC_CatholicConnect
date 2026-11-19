@@ -123,6 +123,9 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>The Donor Groups report selected by @ActionId: 1 group picker, 2 Donor Groups (script 037).</summary>
         public const string GroupReportManage = "Donor.usp_GroupReport_Manage";
 
+        /// <summary>The dashboards selected by @ActionId: 1 Donor dashboard, 2 Admin dashboard, 3 Super Admin counters, 4 donor notifications (script 039).</summary>
+        public const string DashboardManage = "Donor.usp_Dashboard_Manage";
+
         /// <summary>The table type of the recipients of a survey share (DonorId int, TokenHash char(64); script 032).</summary>
         public const string SurveyShareRecipientListType = "Donor.SurveyShareRecipientList";
 
