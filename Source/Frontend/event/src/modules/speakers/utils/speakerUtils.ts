@@ -13,6 +13,7 @@ import type {
   SpeakerKind,
   SpeakerQuery,
 } from '../types/Speaker.types'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server searches of the pickers (events, existing users). */
 export const SPEAKER_PICK_PAGE_SIZE = 25
@@ -66,7 +67,7 @@ export const toSpeakerEventPickQuery = (search: string): SpeakerEventPickQuery =
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toSpeakerEventOptions = (items: readonly SpeakerEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toSpeakerEventOptions = (items: readonly SpeakerEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /**
  * The users of the search as options of a select: a user who is already a speaker of the event is disabled (the API would answer 409), except
@@ -81,6 +82,15 @@ export const toExistingUserOptions = (items: readonly ExistingUser[] | undefined
 
 /** The name of a speaker as one text (`Ann Alpha`). */
 export const speakerName = (speaker: Pick<Speaker, 'firstName' | 'lastName'>): string => `${speaker.firstName} ${speaker.lastName}`.trim()
+
+/** The longest profile text a speaker card shows; the whole profile is on the edit page. */
+const PROFILE_EXCERPT_LENGTH = 120
+
+/** The profile of a speaker for a card: the first 120 characters, with an ellipsis when it is longer; empty when the speaker has none. */
+export const profileExcerpt = (profile: string | null): string => {
+  const text = (profile ?? '').trim()
+  return text.length > PROFILE_EXCERPT_LENGTH ? `${text.slice(0, PROFILE_EXCERPT_LENGTH).trimEnd()}...` : text
+}
 
 /** A new form: a typed speaker, nothing filled. */
 export const emptySpeaker = (): SpeakerFormValues => ({ kind: 'new', userId: '', firstName: '', lastName: '', email: '', jobTitle: '', organization: '', profile: '' })

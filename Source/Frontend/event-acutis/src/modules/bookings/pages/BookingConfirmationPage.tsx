@@ -1,21 +1,24 @@
-import { CreditCard } from 'lucide-react'
+import { CreditCard, Ticket } from 'lucide-react'
+import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
-import { openInNewTab } from '@app/utilities/openInNewTab'
 import { BookingItems } from '../components/BookingItems'
 import { useBooking, useStartPayment } from '../hooks/useBookings'
-import { bookingStatusLabel, bookingStatusTone, eventStartText, isPendingPayment } from '../utils/bookingUtils'
+import { bookingStatusLabel, bookingStatusTone, eventStartText, hasTickets, isPendingPayment } from '../utils/bookingUtils'
+import type { PaymentOutcome } from '../types/Booking.types'
 import { parseBookingState } from '../validators/Booking.validator'
+import { PaymentModal } from './partials/PaymentModal'
 
 const PAGE_TITLE = 'Booking Confirmation'
 
 /**
  * Booking Confirmation (`/booking-confirmation`): one booking of the signed-in participant, the id in the router state (rule F-22). It shows the booking
  * code, the event, the ticket lines with their discounts, the totals and the status. A booking that waits for payment offers Pay Now, which asks the API to
- * start the payment and shows the API's answer unchanged (the API refuses while no payment provider is set up).
+ * start the payment, opens the provider's payment page in a window (as the legacy portal did) and shows the API's answers unchanged; the return page inside that
+ * window tells the API what the provider sent back, and this page then reads the booking again.
  */
 export default function BookingConfirmationPage() {
   //#region Hooks
@@ -26,17 +29,28 @@ export default function BookingConfirmationPage() {
   const pay = useStartPayment()
   //#endregion
 
+  //#region States
+  const [paymentUrl, setPaymentUrl] = useState<string | null>(null)
+  //#endregion
+
   //#region Handlers
   const goToMyEvents = () => { void navigate('/my-events') }
+  const openTickets = (id: number) => { void navigate('/booking-tickets', { state: { id } }) }
 
   const payNow = (id: number) => {
     pay.mutate(id, {
       onSuccess: (result) => {
         notify.result(PAGE_TITLE, result)
-        openInNewTab(result.data)
+        setPaymentUrl(result.data)
       },
       onError: (e) => { notify.failure(PAGE_TITLE, e) },
     })
+  }
+
+  const paymentFinished = (outcome: PaymentOutcome) => {
+    setPaymentUrl(null)
+    notify.result(PAGE_TITLE, outcome)
+    void booking.refetch()
   }
   //#endregion
 
@@ -62,6 +76,9 @@ export default function BookingConfirmationPage() {
         actions={
           <>
             <Button id="btnMyEvents" variant="outline" onClick={goToMyEvents}>My Events</Button>
+            <Show when={hasTickets(data)}>
+              <Button id="btnViewTickets" startIcon={<Icon as={Ticket} />} onClick={() => { openTickets(data.id) }}>View Tickets</Button>
+            </Show>
             <Show when={isPendingPayment(data)}>
               <Button id="btnPayNow" startIcon={<Icon as={CreditCard} />} loading={pay.isPending} onClick={() => { payNow(data.id) }}>Pay Now</Button>
             </Show>
@@ -77,6 +94,7 @@ export default function BookingConfirmationPage() {
         </Grid>
       </PrimaryCard>
       <BookingItems items={data.items} ticketAmount={data.ticketAmount} discountAmount={data.discountAmount} totalAmount={data.totalAmount} />
+      <PaymentModal url={paymentUrl} onClose={() => { setPaymentUrl(null) }} onOutcome={paymentFinished} />
     </Stack>
   )
   //#endregion

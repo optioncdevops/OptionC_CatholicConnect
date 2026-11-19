@@ -16,20 +16,35 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Dashboard
         /// Purpose: The Dashboard page.
         /// Request Flow: IDashboardService.GetDashboardAsync() -> DashboardRepository.GetDashboardAsync() -> SQL Server.
         /// Validation Details: None.
-        /// Business Logic: Reads the summary row, the revenue rows and the next events from the three result sets of one procedure call; a missing summary row gives an empty result.
+        /// Business Logic: Reads the summary row, the revenue rows, the next events, the income rows, the urgent tasks and the event cards (ongoing and upcoming, each with its sponsors and speakers) from the eight result sets of one procedure call; a missing summary row gives an empty result.
         /// Repository Interaction: Runs StoredProcedure.DashboardGet (one action, no ActionId) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A DashboardResult.
         /// </remarks>
+        /// <param name="query">The optional month filter (year and month together, or neither for every event).</param>
         /// <returns>The dashboard figures.</returns>
-        public async Task<DashboardResult> GetDashboardAsync()
+        public async Task<DashboardResult> GetDashboardAsync(DashboardQueryDTO query)
         {
+            ArgumentNullException.ThrowIfNull(query);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Dashboard.Year, query.Year, DbType.Int32);
+            parameters.Add(Params.Dashboard.Month, query.Month, DbType.Int32);
             var dashboard = await dapperHandler.QueryMultipleAsync(StoredProcedure.DashboardGet, parameters, async grid =>
             {
                 var summary = await grid.ReadFirstOrDefaultAsync<DashboardResult>() ?? new DashboardResult();
                 summary.Revenue = [.. await grid.ReadAsync<DashboardRevenueResult>()];
                 summary.NextEvents = [.. await grid.ReadAsync<DashboardEventResult>()];
+                summary.Income = [.. await grid.ReadAsync<DashboardIncomeResult>()];
+                summary.Tasks = [.. await grid.ReadAsync<DashboardTaskResult>()];
+                summary.Cards = [.. await grid.ReadAsync<DashboardCardResult>()];
+                var sponsors = (await grid.ReadAsync<DashboardCardSponsorResult>()).ToList();
+                var speakers = (await grid.ReadAsync<DashboardCardSpeakerResult>()).ToList();
+                foreach (var card in summary.Cards)
+                {
+                    card.Sponsors = [.. sponsors.Where(sponsor => sponsor.EventId == card.Id)];
+                    card.Speakers = [.. speakers.Where(speaker => speaker.EventId == card.Id)];
+                }
+
                 return summary;
             }, CommandType.StoredProcedure);
             return dashboard;

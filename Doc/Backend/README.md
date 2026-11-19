@@ -46,7 +46,7 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http
 dotnet test CatholicConnect.slnx
 ```
 
-The gateway and every service open a start page at `/` (every launch profile has `"launchUrl": ""`, present but empty): choose **Swagger UI** (`/swagger`) or **Scalar** (`/scalar`). The build must show 0 errors and 0 warnings: warnings are treated as errors and every analyzer rule in `.editorconfig` is an error. `net10.0` needs Visual Studio 2026 or the .NET 10 SDK.
+The gateway and every service open a start page at `/` (every launch profile has `"launchUrl": ""`, present but empty): choose **Swagger UI** (`/swagger`) or **Scalar** (`/scalar`). These pages exist only in Development and Staging (Pilot and Live answer 404); outside Development CORS allows no origin until `Cors:AllowOrigin` is set (on the gateway: the frontend origins). The build must show 0 errors and 0 warnings: warnings are treated as errors and every analyzer rule in `.editorconfig` is an error. `net10.0` needs Visual Studio 2026 or the .NET 10 SDK.
 
 ## Settings
 

@@ -1,6 +1,7 @@
+import { BarChartCard } from '@app/components/charts'
 import { Grid, Show, Stack } from '@app/components/layout'
 import type { Dashboard } from '../../types/Dashboard.types'
-import { toDashboardStats } from '../../utils/dashboardUtils'
+import { toClergyDistribution, toDashboardStatGroups } from '../../utils/dashboardUtils'
 import { DashboardAnnouncementsCard } from './DashboardAnnouncementsCard'
 import { DashboardBirthdaysCard } from './DashboardBirthdaysCard'
 import { DashboardBishopMessageCard } from './DashboardBishopMessageCard'
@@ -15,18 +16,19 @@ export interface DashboardContentProps {
 export function DashboardContent({ data }: DashboardContentProps) {
   //#region Render
   return (
-    <Stack gap={6}>
-      <DashboardStatGrid stats={toDashboardStats(data.counts)} />
-      <Show when={data.canSeePeople}>
-        <Grid cols={2}>
+    <Stack gap={5}>
+      <DashboardStatGrid groups={toDashboardStatGroups(data.counts)} />
+      <Grid cols="2-1">
+        <BarChartCard title="Clergy And Religious Distribution" description="Current counts of the diocese" data={toClergyDistribution(data.counts)} height={220} emptyTitle="No Clergy Or Religious Recorded" emptyDescription="Figures appear here once pastors, religious and seminarians are added." />
+        <DashboardBishopMessageCard message={data.bishopMessage} />
+      </Grid>
+      <Show when={data.canSeePeople} fallback={<DashboardAnnouncementsCard announcements={data.announcements} />}>
+        <Grid cols="cards-3">
           <DashboardBirthdaysCard birthdays={data.birthdays} />
           <DashboardJubileesCard jubilees={data.jubilees} />
+          <DashboardAnnouncementsCard announcements={data.announcements} />
         </Grid>
       </Show>
-      <Grid cols={2}>
-        <DashboardBishopMessageCard message={data.bishopMessage} />
-        <DashboardAnnouncementsCard announcements={data.announcements} />
-      </Grid>
     </Stack>
   )
   //#endregion

@@ -7,6 +7,8 @@ import type {
   SurveyAttendeePick,
   SurveyAttendeePickQuery,
   SurveyChoice,
+  SurveyListView,
+  SurveyListViewKey,
   SurveyEventLookup,
   SurveyEventPick,
   SurveyEventPickQuery,
@@ -26,6 +28,7 @@ import type {
   SurveyTextAnswerQuery,
 } from '../types/Survey.types'
 import { SURVEY_CODES } from '../validators/Survey.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event and attendee pickers. */
 export const SURVEY_PICK_PAGE_SIZE = 25
@@ -33,8 +36,23 @@ export const SURVEY_PICK_PAGE_SIZE = 25
 /** The audiences the Event service accepts, in the order shown (the Donors audience belongs to the Donor service). */
 export const SURVEY_AUDIENCES: readonly SurveyChoice[] = [
   { value: SURVEY_CODES.audienceParticipants, label: 'Participants', id: 'rdoSurveyAudienceParticipants' },
-  { value: SURVEY_CODES.audienceStaff, label: 'Staff Evaluation', id: 'rdoSurveyAudienceStaff' },
+  { value: SURVEY_CODES.audienceStaff, label: 'Staff Questionnaire', id: 'rdoSurveyAudienceStaff' },
 ]
+
+/** The tab the survey list opens on, and the answer for an unknown key. */
+const EVENT_PARTICIPANTS_VIEW: SurveyListView = {
+  key: 'eventParticipants', label: 'Event Participants', id: 'tabSurveyEventParticipants', scope: SURVEY_CODES.scopeEvent, audience: SURVEY_CODES.audienceParticipants, description: 'Surveys of one event, answered by the people who attend it. Use Filter By Event to see one event.' }
+
+/** The tabs of the survey list, in the order shown: one tab for each combination of who the survey is for and who answers it. */
+export const SURVEY_LIST_VIEWS: readonly SurveyListView[] = [
+  EVENT_PARTICIPANTS_VIEW,
+  { key: 'eventStaff', label: 'Event Staff', id: 'tabSurveyEventStaff', scope: SURVEY_CODES.scopeEvent, audience: SURVEY_CODES.audienceStaff, description: 'Questionnaires of one event, answered by the staff of the parish. Use Filter By Event to see one event.' },
+  { key: 'defaultParticipants', label: 'Default Participants', id: 'tabSurveyDefaultParticipants', scope: SURVEY_CODES.scopeDefault, audience: SURVEY_CODES.audienceParticipants, description: 'Surveys that apply to every event, answered by the people who attend.' },
+  { key: 'defaultStaff', label: 'Default Staff', id: 'tabSurveyDefaultStaff', scope: SURVEY_CODES.scopeDefault, audience: SURVEY_CODES.audienceStaff, description: 'Questionnaires that apply to every event, answered by the staff of the parish.' },
+]
+
+/** The tab of a key (the first one for an unknown key). */
+export const surveyListView = (key: SurveyListViewKey): SurveyListView => SURVEY_LIST_VIEWS.find((item) => item.key === key) ?? EVENT_PARTICIPANTS_VIEW
 
 /** The statuses of a survey, in the order shown. */
 export const SURVEY_STATUSES: readonly SurveyChoice[] = [
@@ -145,7 +163,7 @@ export const toSurveyAttendeePickQuery = (eventId: number, search: string): Surv
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toSurveyEventOptions = (items: readonly SurveyEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toSurveyEventOptions = (items: readonly SurveyEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The events of the form as the options of the event select: `Default Survey` (every event) first, then the events. */
 export const toFormEventOptions = (events: readonly SurveyEventLookup[]): Option[] => [

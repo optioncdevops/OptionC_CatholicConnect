@@ -8,7 +8,7 @@ builder.Services.AddFluentValidationSetup();
 builder.Services.AddDIServicesSetup(builder.Configuration);
 builder.Services.AddSwaggerGenSetup(SwaggerModuleDoc.Donor, typeof(Program).Assembly);
 builder.Services.AddAuthenticationSetup(builder.Configuration);
-builder.Services.AddCorsSetup(builder.Configuration);
+builder.Services.AddCorsSetup(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 

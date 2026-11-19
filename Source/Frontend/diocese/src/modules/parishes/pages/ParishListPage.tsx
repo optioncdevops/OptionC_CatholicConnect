@@ -29,7 +29,7 @@ export default function ParishListPage() {
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = useParishList(toParishQuery(state))
+  const { data, isLoading, isFetching, error, refetch } = useParishList(toParishQuery(state))
   //#endregion
 
   //#region Handlers
@@ -60,7 +60,7 @@ export default function ParishListPage() {
             { key: 'delete', id: 'menuItemDeleteParish', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(parish) } },
           ]
         : []),
-    ]),
+    ], (parish) => parish.name),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -89,6 +89,8 @@ export default function ParishListPage() {
         searchPlaceholder="Search by name or id..."
         exportFileName="parish-details"
         onRowClick={(row) => { void navigate(PARISH_PATHS.profile, { state: { id: row.id } }) }}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         emptyTitle="No Parishes Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first parish.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

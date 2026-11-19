@@ -15,7 +15,7 @@ export interface QuickAddTaskProps {
   pageTitle: string
 }
 
-/** The quick add box: a task name and Add Task, which saves a pending task with only a name (the dialog sets the due date, category and assignee). */
+/** The quick add box: a task name and Add, which saves a pending task with only a name (the dialog sets the due date, category and assignee). */
 export function QuickAddTask({ eventId, pageTitle }: QuickAddTaskProps) {
   //#region Hooks
   const create = useCreateTask()
@@ -30,10 +30,7 @@ export function QuickAddTask({ eventId, pageTitle }: QuickAddTaskProps) {
   const add = () => {
     const problem = validateTaskTitle(title)
     setError(problem)
-    if (problem) {
-      notify.error(pageTitle, problem)
-      return
-    }
+    if (problem) return
     create.mutate({ eventId, input: toQuickInput(title) }, {
       onSuccess: (result) => { notify.result(pageTitle, result); setTitle('') },
       onError: (e) => { setError(errorMessage(e)); notify.failure(pageTitle, e) },
@@ -54,7 +51,7 @@ export function QuickAddTask({ eventId, pageTitle }: QuickAddTaskProps) {
         onChange={(e) => { setTitle(e.target.value); setError(undefined) }}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }}
       />
-      <Button id="btnQuickAddTask" startIcon={<Icon as={Plus} />} loading={create.isPending} onClick={add}>Add Task</Button>
+      <Button id="btnQuickAddTask" startIcon={<Icon as={Plus} />} loading={create.isPending} onClick={add}>Add</Button>
     </Row>
   )
   //#endregion

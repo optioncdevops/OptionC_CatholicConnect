@@ -299,6 +299,18 @@ namespace CatholicConnect.Event.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the DashboardController procedure (Event.usp_Dashboard_Get) that no other controller uses; the parish is Params.Common.ParishId.
+        /// </summary>
+        public static class Dashboard
+        {
+            /// <summary>The year of the month filter.</summary>
+            public const string Year = "@Year";
+
+            /// <summary>The month of the month filter.</summary>
+            public const string Month = "@Month";
+        }
+
+        /// <summary>
         /// Parameters of the OrganizationProfileController procedure (Event.usp_OrganizationProfile_Manage) that no other controller uses.
         /// </summary>
         public static class OrganizationProfile
@@ -314,6 +326,12 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The Facebook link.</summary>
             public const string Facebook = "@Facebook";
+
+            /// <summary>The industry identifier.</summary>
+            public const string IndustryId = "@IndustryId";
+
+            /// <summary>The business type identifier.</summary>
+            public const string BusinessTypeId = "@BusinessTypeId";
         }
 
         /// <summary>
@@ -347,6 +365,14 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The number of donated items (donation type 2), or NULL.</summary>
             public const string ItemCount = "@ItemCount";
+        }
+
+        /// <summary>
+        /// Parameters of the UserController procedure (Event.usp_User_Manage) that no other controller uses: none, its parameters (ActionId, ParishId, UserId, Id, FirstName,
+        /// LastName, Email, Phone, Password and the paging values) are all in Params.Common.
+        /// </summary>
+        public static class User
+        {
         }
 
         /// <summary>
@@ -479,6 +505,21 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The attendees of a booking with their answers: a JSON array.</summary>
             public const string Attendees = "@Attendees";
+
+            /// <summary>The payment of a booking (Event.BookingPayment.Id).</summary>
+            public const string PaymentId = "@PaymentId";
+
+            /// <summary>The reference of the payment at the provider.</summary>
+            public const string ProviderReference = "@ProviderReference";
+
+            /// <summary>The result code the provider sent back (0 = paid).</summary>
+            public const string ResultCode = "@ResultCode";
+
+            /// <summary>The result text the provider sent back.</summary>
+            public const string ResultDetails = "@ResultDetails";
+
+            /// <summary>The amount the provider reports as paid.</summary>
+            public const string Amount = "@Amount";
         }
 
         /// <summary>
@@ -501,6 +542,9 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>Whether the list is limited to checked-in attendees (1) or not checked in (0), or NULL for both.</summary>
             public const string CheckedIn = "@CheckedIn";
+
+            /// <summary>The attendees of one page of the list: a comma separated list of attendee ids (Event.usp_AttendeeAnswer_List).</summary>
+            public const string AttendeeIds = "@AttendeeIds";
         }
 
         /// <summary>
@@ -613,6 +657,12 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The date of a donation (a date, in the event's time zone).</summary>
             public const string DonationDate = "@DonationDate";
+
+            /// <summary>The minutes during which the same e-mail address cannot pledge to the same event again (Event.usp_DonationPledge_Manage).</summary>
+            public const string CooldownMinutes = "@CooldownMinutes";
+
+            /// <summary>The most pledges one event takes in an hour (Event.usp_DonationPledge_Manage).</summary>
+            public const string MaxPerHour = "@MaxPerHour";
         }
 
         /// <summary>

@@ -49,6 +49,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Registration
         public bool IsModuleEnabled { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the event has attendees: the questions are then locked (a change or a delete is refused).
+        /// </summary>
+        public bool HasRegistrations { get; set; }
+
+        /// <summary>
         /// Gets or sets the title of the form, or null.
         /// </summary>
         public string? Title { get; set; }

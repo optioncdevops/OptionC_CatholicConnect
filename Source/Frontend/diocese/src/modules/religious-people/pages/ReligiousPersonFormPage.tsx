@@ -63,7 +63,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
   const schema = useMemo(() => religiousPersonSchema({ kind, choosesParish: RELIGIOUS_CHOOSES_PARISH, passwordRequired: !isEdit, stateRequired }), [kind, isEdit, stateRequired])
   const values = useMemo(() => (existing.data ? toReligiousPersonFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<ReligiousPersonFormValues>({
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<ReligiousPersonFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyReligiousPerson(),
     values,
@@ -114,7 +114,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={config.formTitle} />
-      <Form id="formReligiousPerson" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={config.formTitle}>
+      <Form id="formReligiousPerson" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={config.formTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

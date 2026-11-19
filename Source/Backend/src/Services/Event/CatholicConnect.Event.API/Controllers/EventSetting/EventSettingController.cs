@@ -60,7 +60,7 @@ namespace CatholicConnect.Event.API.Controllers.EventSetting
         /// <response code="200">Updated.</response>
         /// <response code="403">No Read/Write right on the Event Settings feature.</response>
         /// <response code="404">No such event in the parish.</response>
-        /// <response code="409">The Discounts switch of a Completed event cannot change.</response>
+        /// <response code="409">The event is Completed: none of its settings can change.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
         [ActionName(ApiActionName.Event.UpdateEventSetting)]

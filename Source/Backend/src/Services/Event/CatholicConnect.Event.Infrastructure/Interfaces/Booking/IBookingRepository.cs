@@ -76,6 +76,36 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Booking
         /// <returns>The outcome row.</returns>
         Task<TicketingSaveResult> AddBookingAsync(int eventId, BookingDTO input);
 
+        /// <summary>
+        /// Starts the payment of a booking of the participant: writes a Started payment of the stored total.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Pay Now of the booking confirmation.
+        /// Request Flow: IBookingService.StartPaymentAsync() -> IBookingRepository.StartPaymentAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The amount is read by the procedure from the booking; nothing about it comes from the client; the booking is not changed.
+        /// Repository Interaction: Runs StoredProcedure.PaymentManage with ActionId DefaultNumber.One (start) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The start row: the new payment identifier or a PaymentStartStatus, the amount, the organisation and the booking code.
+        /// </remarks>
+        /// <param name="bookingId">The booking identifier.</param>
+        /// <returns>The start row.</returns>
+        Task<PaymentStartResult> StartPaymentAsync(int bookingId);
+
+        /// <summary>
+        /// Completes a started payment with what the provider sent back and confirms the booking when it was paid.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The payment return page of the portal.
+        /// Request Flow: IBookingService.CompletePaymentAsync() -> IBookingRepository.CompletePaymentAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The procedure confirms the booking only for the participant's own Started payment with result 0 and the stored amount, in one transaction.
+        /// Repository Interaction: Runs StoredProcedure.PaymentManage with ActionId DefaultNumber.Two (complete) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: a PaymentCompleteStatus and the booking identifier.
+        /// </remarks>
+        /// <param name="input">What the provider sent back.</param>
+        /// <returns>The outcome row.</returns>
+        Task<PaymentCompleteResult> CompletePaymentAsync(PaymentReturnDTO input);
+
         #endregion POST Methods
 
         #region PUT Methods

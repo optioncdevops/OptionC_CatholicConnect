@@ -1,11 +1,12 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Heading, PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useBadgeTemplates } from '../hooks/useBadges'
 import { badgeTemplatesPath, toBadgeFormState } from '../utils/badgeUtils'
 import { BadgeTemplateForm } from './partials/BadgeTemplateForm'
+import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Add Badge Template'
 
@@ -15,9 +16,8 @@ const PAGE_TITLE = 'Add Badge Template'
  */
 export default function BadgeTemplateFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/badges')
-  const formState = toBadgeFormState(location.state)
+  const formState = toBadgeFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const templates = useBadgeTemplates(eventId)
   //#endregion
@@ -31,7 +31,7 @@ export default function BadgeTemplateFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Heading id="txtBadgeTemplateEventName" level={3}>{templates.data.eventName}</Heading>
+      <EventBand id="txtBadgeTemplateEventName" eventId={eventId} name={templates.data.eventName} />
       <BadgeTemplateForm eventId={eventId} pageTitle={PAGE_TITLE} />
     </Stack>
   )

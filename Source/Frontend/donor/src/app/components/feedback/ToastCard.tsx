@@ -17,9 +17,9 @@ export interface ToastCardProps {
 }
 
 const TONE: Record<ToastType, string> = {
-  success: 'bg-success-600 text-white',
+  success: 'bg-success-700 text-white',
   info: 'bg-info-600 text-white',
-  warning: 'bg-warning-600 text-white',
+  warning: 'bg-warning-700 text-white',
   error: 'bg-danger-600 text-white',
 }
 
@@ -42,7 +42,7 @@ export function ToastCard({ id, type, title, messages, duration }: ToastCardProp
             {messages.map((message, index) => <li key={`${String(index)}-${message}`}>{message}</li>)}
           </ul>
         </div>
-        <button type="button" aria-label="Close Toast" onClick={() => { toast.dismiss(id) }} className="-mt-0.5 -mr-1 rounded-md p-1 text-white/90 transition-colors hover:bg-white/20 hover:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none">
+        <button type="button" aria-label="Close Toast" onClick={() => { toast.dismiss(id) }} className="relative -mt-0.5 -mr-1 rounded-md p-1 before:absolute before:-inset-1 text-white transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none">
           <X className="size-4" aria-hidden />
         </button>
       </div>

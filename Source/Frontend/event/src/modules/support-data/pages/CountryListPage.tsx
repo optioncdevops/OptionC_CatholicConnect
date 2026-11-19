@@ -6,7 +6,7 @@ import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge } from '@app/components/ui'
 import { useCountryList } from '../hooks/useSupportData'
 import type { CountryRow } from '../types/SupportData.types'
-import { toPageQuery } from '../utils/supportDataUtils'
+import { READ_ONLY_LIST_NOTICE, toPageQuery } from '../utils/supportDataUtils'
 
 const PAGE_TITLE = 'Countries'
 
@@ -38,6 +38,7 @@ export default function CountryListPage() {
   return (
     <Stack gap={6}>
       <PageHeader title={PAGE_TITLE} />
+      <Alert tone="info" title={PAGE_TITLE}>{READ_ONLY_LIST_NOTICE}</Alert>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
@@ -47,7 +48,7 @@ export default function CountryListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by country"
+        searchPlaceholder="Search By Country"
         emptyTitle="No Countries Found"
         emptyDescription="Try a different search."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

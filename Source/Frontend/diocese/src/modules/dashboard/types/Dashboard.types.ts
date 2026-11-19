@@ -65,4 +65,12 @@ export interface DashboardStat {
   key: keyof DashboardCounts
   label: string
   value: string
+  /** Route of the module behind the figure, when the app has one. */
+  to?: string
+}
+
+/** The two groups of the count grid. */
+export interface DashboardStatGroup {
+  title: string
+  stats: DashboardStat[]
 }

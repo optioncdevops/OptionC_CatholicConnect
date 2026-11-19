@@ -147,6 +147,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Speaker
         [Theory]
         [InlineData("l.png", EventFilePaths.PngContentType)]
         [InlineData("l.jpg", EventFilePaths.JpegContentType)]
+        [InlineData("l.gif", EventFilePaths.GifContentType)]
         public async Task GetSpeakerLogoAsync_FileExists_ReturnsTheFileWithItsContentType(string name, string contentType)
         {
             _repository.Outcome = new ContentSaveResult { Result = 1, FileName = name };

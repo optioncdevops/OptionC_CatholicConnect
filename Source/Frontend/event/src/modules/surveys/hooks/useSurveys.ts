@@ -22,6 +22,8 @@ export const surveyKeys = {
   results: (id: number, eventId: number | undefined) => ['surveys', 'results', id, eventId ?? 0] as const,
   textAnswers: (query: SurveyTextAnswerQuery) => ['surveys', 'textAnswers', query] as const,
   respondents: (query: SurveyScopeQuery) => ['surveys', 'respondents', query] as const,
+  pendingAll: ['surveys', 'pending'] as const,
+  pending: (query: SurveyScopeQuery) => ['surveys', 'pending', query] as const,
   images: ['surveys', 'image'] as const,
   image: (id: number) => ['surveys', 'image', id] as const,
   events: (query: SurveyEventPickQuery) => ['surveys', 'events', query] as const,
@@ -57,6 +59,10 @@ export const useSurveyTextAnswers = (query: SurveyTextAnswerQuery) =>
 /** One page of the respondents of a survey; the previous rows stay while the next page loads. */
 export const useSurveyRespondents = (query: SurveyScopeQuery) =>
   useQuery({ queryKey: surveyKeys.respondents(query), queryFn: () => surveyService.respondents(query), select: (result) => result.data, enabled: query.id > 0, placeholderData: keepPreviousData })
+
+/** One page of the attendees who were sent a survey and have not answered it; the previous rows stay while the next page loads. */
+export const useSurveyPending = (query: SurveyScopeQuery) =>
+  useQuery({ queryKey: surveyKeys.pending(query), queryFn: () => surveyService.pending(query), select: (result) => result.data, enabled: query.id > 0, placeholderData: keepPreviousData })
 
 /** The cover image of a survey; a change of a survey refetches it, no image, no call. */
 export const useSurveyImage = (id: number, hasImage: boolean) =>
@@ -121,6 +127,15 @@ export function useUploadSurveyImage() {
   })
 }
 
+/** The Remove button of one saved question: answers with the `ApiResult` for the page's toast; the surveys refetch. */
+export function useDeleteSurveyQuestion() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, questionId }: { id: number; questionId: number }): Promise<ApiResult<null>> => surveyService.removeQuestion(id, questionId),
+    onSuccess: () => invalidateSurveys(client),
+  })
+}
+
 /** An image removal answers with the `ApiResult` for the page's toast; the surveys refetch. */
 export function useDeleteSurveyImage() {
   const client = useQueryClient()
@@ -130,9 +145,11 @@ export function useDeleteSurveyImage() {
   })
 }
 
-/** A share answers with the `ApiResult` (the recorded count and status) for the page's toast; nothing to refetch. */
+/** A share answers with the `ApiResult` (the recorded count and status) for the page's toast; the not-answered list refetches. */
 export function useShareSurvey() {
+  const client = useQueryClient()
   return useMutation({
     mutationFn: ({ id, eventId, input }: { id: number; eventId: number; input: SurveyShareInput }): Promise<ApiResult<SurveyShareResult>> => surveyService.share(id, eventId, input),
+    onSuccess: () => client.invalidateQueries({ queryKey: surveyKeys.pendingAll }),
   })
 }

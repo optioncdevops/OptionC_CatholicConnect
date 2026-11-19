@@ -497,7 +497,7 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     #region Event evaluation (the staff survey sEval is Draft until published)
     $r = Invoke-Api 'GET' 'Evaluation' 'GetEvaluationForm' "eventId=$evA" $null $adminToken
     $r2 = Invoke-Api 'GET' 'Evaluation' 'GetEventEvaluation' "eventId=$evA" $null $adminToken
-    Add-Case 'E9-100' 'No Published staff survey: the form and the results are 404' '404 No Evaluation Form Is Published For This Parish.; 404' "$($r.Status) $($r.Message) | $($r2.Status)" ($r.Status -eq 404 -and $r.Message -eq 'No Evaluation Form Is Published For This Parish.' -and $r2.Status -eq 404)
+    Add-Case 'E9-100' 'No Published staff survey: the form and the results are 404' '404 No Evaluation Form Is Published For This Organization.; 404' "$($r.Status) $($r.Message) | $($r2.Status)" ($r.Status -eq 404 -and $r.Message -eq 'No Evaluation Form Is Published For This Organization.' -and $r2.Status -eq 404)
     $null = Invoke-Api 'PUT' 'Survey' 'SetSurveyStatus' "id=$sEval&status=2" $null $adminToken
     $r = Invoke-Api 'GET' 'Evaluation' 'GetEvaluationForm' "eventId=$evA" $null $adminToken
     $r2 = Invoke-Api 'GET' 'Evaluation' 'GetEvaluationForm' "eventId=$evD" $null $adminToken

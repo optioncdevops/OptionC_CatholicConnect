@@ -11,6 +11,15 @@ export interface EvaluationRow {
   myEvaluationAt: string | null
 }
 
+/** The tabs of the event list the empty state counts: Ongoing and Upcoming events (the tab values of `Event/GetEvents`). */
+export type EvaluationCountTab = 1 | 2
+
+/** How many events are happening now and how many are still to come, for the empty state of the list. */
+export interface EvaluationEventCounts {
+  ongoing: number
+  upcoming: number
+}
+
 /** The query of the evaluation list: the page, sort (`start` newest first by default, `name`) and search (start of the event name). */
 export type EvaluationQuery = PageQuery
 

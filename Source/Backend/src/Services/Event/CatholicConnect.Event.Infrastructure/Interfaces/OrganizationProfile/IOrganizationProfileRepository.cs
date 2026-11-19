@@ -24,7 +24,7 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.OrganizationProfile
         Task<OrganizationProfileResult?> GetOrganizationProfileAsync();
 
         /// <summary>
-        /// Reads the countries and the states of one country.
+        /// Reads the countries, the states of one country, the industries and the business types.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the dependent Country and State selects.

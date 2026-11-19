@@ -26,7 +26,7 @@ export function VicariateParishGrid({ vicariateId, title }: { vicariateId: numbe
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = useVicariateParishes(toVicariateParishQuery(state, vicariateId), access.canRead)
+  const { data, isLoading, isFetching, error, refetch } = useVicariateParishes(toVicariateParishQuery(state, vicariateId), access.canRead)
   //#endregion
 
   //#region Columns
@@ -51,7 +51,9 @@ export function VicariateParishGrid({ vicariateId, title }: { vicariateId: numbe
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         searchPlaceholder="Search by name or id..."
-        onRowClick={access.canWrite ? (row) => { void navigate(VICARIATE_PARISH_PATHS.edit, { state: { id: row.id, returnTo: VICARIATE_PATHS.edit, returnId: vicariateId } }) } : undefined}
+        onRowClick={access.canRead ? (row) => { void navigate(VICARIATE_PARISH_PATHS.edit, { state: { id: row.id, returnTo: VICARIATE_PATHS.edit, returnId: vicariateId } }) } : undefined}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         emptyTitle="No Parishes"
         emptyDescription="No parish belongs to this vicariate yet."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

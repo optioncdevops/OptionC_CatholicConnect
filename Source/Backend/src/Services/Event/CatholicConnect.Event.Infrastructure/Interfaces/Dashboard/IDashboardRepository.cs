@@ -20,8 +20,9 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Dashboard
         /// Repository Interaction: Runs StoredProcedure.DashboardGet through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A DashboardResult.
         /// </remarks>
+        /// <param name="query">The optional month filter (year and month together, or neither for every event).</param>
         /// <returns>The dashboard figures.</returns>
-        Task<DashboardResult> GetDashboardAsync();
+        Task<DashboardResult> GetDashboardAsync(DashboardQueryDTO query);
 
         /// <summary>
         /// Reads the events of the signed-in user's parish that overlap a window of dates.

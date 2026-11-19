@@ -104,7 +104,7 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
         /// Validation Details: The request must carry a user.
         /// Business Logic: Reads under the service file root only (EventFilePaths.SponsorLogoFolder); no logo, another event or parish, or a missing file answers NotFound.
         /// Repository Interaction: Calls ISponsorRepository.GetSponsorLogoFileNameAsync().
-        /// Response Details: Success with a FileDownloadResult (image/png or image/jpeg); UnAuthorized; NotFound; InternalServerError (logged).
+        /// Response Details: Success with a FileDownloadResult (image/png, image/jpeg or image/gif); UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The sponsor identifier.</param>
@@ -140,7 +140,7 @@ namespace CatholicConnect.Event.Application.Services.Sponsor
                         result.ResultData = new FileDownloadResult
                         {
                             Content = content,
-                            ContentType = string.Equals(Path.GetExtension(found.FileName), EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.PngContentType : EventFilePaths.JpegContentType
+                            ContentType = string.Equals(Path.GetExtension(found.FileName), EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.PngContentType : string.Equals(Path.GetExtension(found.FileName), EventLimits.GifExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.GifContentType : EventFilePaths.JpegContentType
                         };
                     }
                 }

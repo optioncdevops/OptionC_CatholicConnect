@@ -3,7 +3,7 @@
 # calendar agree on the same fixture events.
 # Usage (the Event API must be running; direct: https://localhost:5085, through the gateway: http://localhost:5080/event):
 #   powershell -File e2e-phase10-ed.ps1 [-BaseUrl https://localhost:5085] [-ShowActual]   (-ShowActual prints the actual value of passing cases too)
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password travels only in the SQLCMDPASSWORD environment variable of
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password travels only in the SQLCMDPASSWORD environment variable of
 # this process. Nothing secret is printed or written. DDL is never run: only SELECT, INSERT and DELETE of fixture rows (dbo.UserDetails is only INSERTed into and DELETEd from).
 # Fixtures: two fictional organisations "E2E Org P10 <tag> A/B", fictional staff accounts <tag>.*@e2e.catholicconnect.local, six events of organisation A (single day, multi day,
 # a month later, deleted, typed, in the Eastern time zone) and one of B, all inserted by SQL as script 107 defines dbo.Event; everything is removed by this run's own tag.
@@ -15,8 +15,9 @@ param([string]$BaseUrl = 'https://localhost:5085', [switch]$ShowActual)
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 #region Helpers
@@ -125,7 +126,7 @@ INSERT INTO dbo.UserDetails (OrgId, MasterUserId, FirstName, LastName, Email, Pa
  (@A, 0, 'E2E', 'Admin',  '$($mail.admin)',  @pm, GETDATE(), 0, 1, 2, 0),
  (@B, 0, 'E2E', 'AdminB', '$($mail.admin2)', @pm, GETDATE(), 0, 1, 2, 0);
 INSERT INTO Event.SupportData (OrgId, NodeId, Name, CreatedAt, SystemKey) VALUES
- (@A, 1, N'E2E Location $tag', SYSUTCDATETIME(), NULL), (@A, 2, N'E2E Category $tag', SYSUTCDATETIME(), NULL), (@A, 3, N'E2E Type $tag', SYSUTCDATETIME(), NULL), (@A, 4, N'E2E Planned $tag', SYSUTCDATETIME(), NULL),
+ (@A, 1, N'E2E Location $tag', SYSUTCDATETIME(), NULL), (@A, 2, N'E2E Category $tag', SYSUTCDATETIME(), NULL), (@A, 3, N'E2E Type $tag', SYSUTCDATETIME(), NULL), (@A, 4, N'E2E Planned $tag', SYSUTCDATETIME(), NULL), (@A, 6, N'E2E Cash $tag', SYSUTCDATETIME(), NULL),
  (@B, 1, N'E2E Location $tag', SYSUTCDATETIME(), NULL), (@B, 2, N'E2E Category $tag', SYSUTCDATETIME(), NULL), (@B, 3, N'E2E Type $tag', SYSUTCDATETIME(), NULL), (@B, 4, N'E2E Planned $tag', SYSUTCDATETIME(), NULL);
 DECLARE @MA int = (SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.admin)'), @MB int = (SELECT UserId FROM dbo.UserDetails WHERE Email = '$($mail.admin2)');
 DECLARE @LA int = (SELECT Id FROM Event.SupportData WHERE OrgId = @A AND NodeId = 1), @CA int = (SELECT Id FROM Event.SupportData WHERE OrgId = @A AND NodeId = 2), @TA int = (SELECT Id FROM Event.SupportData WHERE OrgId = @A AND NodeId = 3), @PA int = (SELECT Id FROM Event.SupportData WHERE OrgId = @A AND NodeId = 4);
@@ -141,6 +142,13 @@ INSERT INTO dbo.Event (OrgId, Name, Description, ModeOfEvent, StartsAtUtc, EndsA
 INSERT INTO Event.EventDetail (EventId, NumberOfParticipants, Tags, IsVolunteerRequired, MaxVolunteers, Greeting1, Greeting2, OrganizerLogoFileName, CreatedBy)
 SELECT Id, 25, N'e2e,p10', 0, 0, N'Welcome E2E', N'Thanks E2E', NULL, CoordinatorUserId FROM dbo.Event WHERE OrgId IN (@A, @B);
 INSERT INTO Event.EventSetting (EventId) SELECT Id FROM dbo.Event WHERE OrgId IN (@A, @B);
+DECLARE @EvS int = (SELECT Id FROM dbo.Event WHERE Name = '$prefix Single'), @EvD int = (SELECT Id FROM dbo.Event WHERE Name = '$prefix Deleted'), @EvO int = (SELECT Id FROM dbo.Event WHERE Name = '$prefix Other'), @PayA int = (SELECT Id FROM Event.SupportData WHERE OrgId = @A AND NodeId = 6);
+INSERT INTO Event.Speaker (EventId, FirstName, LastName, Email) VALUES (@EvS, N'Sam', N'Speaker', N'$tag.speaker@e2e.catholicconnect.local'), (@EvD, N'Gone', N'Speaker', N'$tag.gonespeaker@e2e.catholicconnect.local'), (@EvO, N'Other', N'Speaker', N'$tag.otherspeaker@e2e.catholicconnect.local');
+INSERT INTO Event.Sponsor (EventId, Name, SponsorshipType, DonationType, Amount, ItemName, ItemCount) VALUES (@EvS, N'E2E Cash Sponsor', 1, 1, 100.00, NULL, NULL), (@EvS, N'E2E Item Sponsor', 1, 2, NULL, N'Chairs', 10), (@EvO, N'E2E Other Sponsor', 1, 1, 999.00, NULL, NULL);
+INSERT INTO Event.Donation (EventId, Name, PaymentTypeId, Amount, DonationDate) VALUES (@EvS, N'E2E Donor', @PayA, 25.50, CAST(GETDATE() AS date));
+INSERT INTO Event.ChecklistTask (EventId, Title, DueDate, IsCompleted, IsImportant, SortOrder) VALUES
+ (@EvS, N'E2E Overdue Task', DATEADD(day, -3, CAST(GETDATE() AS date)), 0, 0, 1), (@EvS, N'E2E Future Important', DATEADD(day, 20, CAST(GETDATE() AS date)), 0, 1, 2), (@EvS, N'E2E Undated Task', NULL, 0, 0, 3),
+ (@EvS, N'E2E Done Task', DATEADD(day, -5, CAST(GETDATE() AS date)), 1, 0, 4), (@EvO, N'E2E Other Task', DATEADD(day, -9, CAST(GETDATE() AS date)), 0, 0, 1);
 SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@TA AS varchar(12)) + '|' + CAST(@TB AS varchar(12)) + '|' + CAST(@MA AS varchar(12));
 "@
     $ids = (Invoke-Sql $setup | Select-Object -Last 1).Split('|')
@@ -234,6 +242,21 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@TA 
     Add-Case 'E10-70' 'The dashboard of organisation A counts the 5 live events (not the deleted one, not B''s) and lists the not-ended ones as next events, the same events the calendar shows' 'totalEvents 5; Multi, Single, Typed, Eastern, Later next' "$($d.Status) total=$($d.Data.totalEvents) upcoming=$($d.Data.upcomingEvents) next=$($dn -join ',')" ($d.Status -eq 200 -and $d.Data.totalEvents -eq 5 -and $d.Data.upcomingEvents -ge 4 -and $dn -ccontains "$prefix Single" -and $dn -ccontains "$prefix Later" -and $dn -cnotcontains "$prefix Deleted" -and $dn -cnotcontains "$prefix Other")
     #endregion
 
+    $dt = @(@($d.Data.tasks) | ForEach-Object { $_.title })
+    Add-Case 'E10-71' 'Dashboard speakers and sponsors: counts of the live events of the organisation only (1 speaker: not the one of the deleted event nor of B; 2 sponsors: the cash and the in-kind one, not B''s)' 'totalSpeakers 1; totalSponsors 2' "speakers=$($d.Data.totalSpeakers) sponsors=$($d.Data.totalSponsors)" ($d.Data.totalSpeakers -eq 1 -and $d.Data.totalSponsors -eq 2)
+    $inc = @(@($d.Data.income) | Where-Object { $_.currencyCode -ceq 'USD' })[0]
+    Add-Case 'E10-72' 'Dashboard income per currency: the donation (25.50) and the CASH sponsorship (100.00) are summed per currency; the in-kind sponsor and the other organisation add nothing' 'one USD row: donationAmount 25.50, sponsorAmount 100.00' "rows=$(@($d.Data.income).Count) donation=$($inc.donationAmount) sponsor=$($inc.sponsorAmount)" (@($d.Data.income).Count -eq 1 -and $inc.donationAmount -eq 25.5 -and $inc.sponsorAmount -eq 100)
+    Add-Case 'E10-73' 'Dashboard task widget: pending tasks only (not the completed one, not B''s), overdue first, then by due date, the undated last' 'Overdue, Future Important, Undated in that order' "$($dt -join ' | ')" (($dt -join '|') -ceq 'E2E Overdue Task|E2E Future Important|E2E Undated Task')
+    $t0 = @($d.Data.tasks)[0]
+    Add-Case 'E10-74' 'Dashboard task fields: the overdue task carries its event name and event id, isOverdue true; the future one is important and not overdue; pendingTasks and overdueTasks agree' 'overdue true; important true; pending 3; overdue 1' "t0 overdue=$($t0.isOverdue) event=$($t0.eventName); t1 important=$(@($d.Data.tasks)[1].isImportant) overdue=$(@($d.Data.tasks)[1].isOverdue); pending=$($d.Data.pendingTasks) overdue=$($d.Data.overdueTasks)" ($t0.isOverdue -eq $true -and $t0.eventName -ceq "$prefix Single" -and $t0.eventId -gt 0 -and @($d.Data.tasks)[1].isImportant -eq $true -and @($d.Data.tasks)[1].isOverdue -eq $false -and $d.Data.pendingTasks -eq 3 -and $d.Data.overdueTasks -eq 1)
+    $cid = [int](Get-Scalar "SELECT Id FROM Event.ChecklistTask WHERE Title = N'E2E Overdue Task' AND EventId IN ($evSel)")
+    $comp = Invoke-Api 'PUT' 'Checklist' 'SetTaskCompleted' "eventId=$($t0.eventId)&id=$cid&isCompleted=true" $null $adminToken
+    $d2 = Invoke-Api 'GET' 'Dashboard' 'GetDashboard' '' $null $adminToken
+    $dt2 = @(@($d2.Data.tasks) | ForEach-Object { $_.title })
+    Add-Case 'E10-75' 'Completing a task through the existing Checklist endpoint (what the widget button calls) removes it from the widget and lowers the counts' 'complete 200; widget: Future Important, Undated; pending 2; overdue 0' "complete=$($comp.Status) $($comp.Message); widget=$($dt2 -join ' | '); pending=$($d2.Data.pendingTasks) overdue=$($d2.Data.overdueTasks)" ($comp.Status -eq 200 -and ($dt2 -join '|') -ceq 'E2E Future Important|E2E Undated Task' -and $d2.Data.pendingTasks -eq 2 -and $d2.Data.overdueTasks -eq 0)
+    $db = Invoke-Api 'GET' 'Dashboard' 'GetDashboard' '' $null $admin2Token
+    Add-Case 'E10-76' 'Organisation B sees only its own figures on the dashboard (1 speaker, 1 sponsor, income 999.00 USD, its one overdue task)' 'speakers 1; sponsors 1; sponsor income 999; 1 task' "speakers=$($db.Data.totalSpeakers) sponsors=$($db.Data.totalSponsors) income=$(@($db.Data.income)[0].sponsorAmount) tasks=$(@($db.Data.tasks).Count)" ($db.Data.totalSpeakers -eq 1 -and $db.Data.totalSponsors -eq 1 -and @($db.Data.income)[0].sponsorAmount -eq 999 -and @($db.Data.tasks).Count -eq 1)
+
     Add-Case 'E10-80' 'Read only: no call of this script changed any event row (count and checksum of the fixture events before and after)' 'same snapshot' "$snap0 vs $(Snap)" ($snap0 -eq (Snap))
 }
 catch
@@ -247,6 +270,10 @@ finally
     try
     {
         $cleanup = @"
+DELETE FROM Event.ChecklistTask WHERE EventId IN ($evSel);
+DELETE FROM Event.Donation WHERE EventId IN ($evSel);
+DELETE FROM Event.Sponsor WHERE EventId IN ($evSel);
+DELETE FROM Event.Speaker WHERE EventId IN ($evSel);
 DELETE FROM Event.EventSetting WHERE EventId IN ($evSel);
 DELETE FROM Event.EventDetail WHERE EventId IN ($evSel);
 DELETE FROM dbo.Event WHERE OrgId IN ($orgSel);

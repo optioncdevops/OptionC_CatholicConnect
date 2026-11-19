@@ -198,4 +198,19 @@ namespace CatholicConnect.Event.API.Validators.Survey
             RuleFor(input => input.Id).GreaterThan(0).WithMessage(EventMessages.SurveyIdRequired);
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for SurveyPendingQueryDTO: the shared paging rules and a survey.
+    /// </summary>
+    public class SurveyPendingQueryDTOValidator: AbstractValidator<SurveyPendingQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the not-answered query.
+        /// </summary>
+        public SurveyPendingQueryDTOValidator()
+        {
+            Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.Id).GreaterThan(0).WithMessage(EventMessages.SurveyIdRequired);
+        }
+    }
 }

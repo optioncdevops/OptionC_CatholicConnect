@@ -38,7 +38,7 @@ export default function VicariateFormPage() {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<VicariateFormValues>({
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<VicariateFormValues>({
     resolver: zodResolver(vicariateSchema),
     defaultValues: emptyVicariate(),
     values: existing.data ? toFormValues(existing.data) : undefined,
@@ -78,7 +78,7 @@ export default function VicariateFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formVicariate" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formVicariate" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the vicariate is saved.' : undefined}>
           <FormGrid>

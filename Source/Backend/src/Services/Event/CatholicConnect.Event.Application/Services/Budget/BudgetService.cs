@@ -359,10 +359,10 @@ namespace CatholicConnect.Event.Application.Services.Budget
         /// Purpose: The attachment field of the expense form (sent after the expense is saved).
         /// Request Flow: BudgetController.UploadExpenseAttachment() -> BudgetService.UploadExpenseAttachmentAsync() -> IFileHandlerService.SaveFileAsAsync() and IBudgetRepository.SetExpenseAttachmentAsync().
         /// Validation Details: ExpenseAttachmentDTOValidator ran before the action (type by extension and first bytes, size, name length); the request must carry a user.
-        /// Business Logic: The file is saved first under a server-chosen name in EventFilePaths.ExpenseFolder and recorded second with its original name; when the row is
+        /// Business Logic: Only a Paid expense can carry an attachment (the legacy rule): a Pending expense answers Conflict and nothing is saved. The file is saved first under a server-chosen name in EventFilePaths.ExpenseFolder and recorded second with its original name; when the row is
         /// not changed (not found, Completed, module off, or an exception) the new file is removed again; after a success the previous file is removed (a failed
         /// removal is logged, not shown).
-        /// Repository Interaction: Calls IBudgetRepository.SetExpenseAttachmentAsync().
+        /// Repository Interaction: Calls IBudgetRepository.GetExpenseByIdAsync() and IBudgetRepository.SetExpenseAttachmentAsync().
         /// Response Details: Success with "Saved Successfully."; BadRequest; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
@@ -388,20 +388,29 @@ namespace CatholicConnect.Event.Application.Services.Budget
                 }
                 else
                 {
-                    string fileName = $"{Guid.NewGuid():N}{Path.GetExtension(input.File.FileName).ToLowerInvariant()}";
-                    await fileHandler.SaveFileAsAsync(input.File, EventFilePaths.ExpenseFolder, fileName);
-                    staleFile = fileName;
-                    var set = await repository.SetExpenseAttachmentAsync(eventId, id, new StoredAttachmentDTO { FileName = fileName, AttachmentName = Path.GetFileName(input.File.FileName) });
-                    (result.StatusCode, result.StatusMessage) = (OperationsSaveStatus)set.Result switch
+                    var expense = await repository.GetExpenseByIdAsync(eventId, id);
+                    if (expense is not null && expense.Status != BudgetLimits.StatusPaid)
                     {
-                        OperationsSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.SavedSuccessfully),
-                        OperationsSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        OperationsSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
-                        OperationsSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.BudgetsDisabled),
-                        OperationsSaveStatus.Exists or OperationsSaveStatus.LookupInvalid or OperationsSaveStatus.UserInvalid or OperationsSaveStatus.DateInvalid or OperationsSaveStatus.Limit or OperationsSaveStatus.AllottedBelowExpenses or OperationsSaveStatus.OverBalance or OperationsSaveStatus.NotOnline => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
-                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
-                    };
-                    staleFile = (OperationsSaveStatus)set.Result == OperationsSaveStatus.Done ? set.FileName : fileName;
+                        result.StatusCode = ErrorCodes.Conflict;
+                        result.StatusMessage = EventMessages.ExpenseAttachmentNeedsPaid;
+                    }
+                    else
+                    {
+                        string fileName = $"{Guid.NewGuid():N}{Path.GetExtension(input.File.FileName).ToLowerInvariant()}";
+                        await fileHandler.SaveFileAsAsync(input.File, EventFilePaths.ExpenseFolder, fileName);
+                        staleFile = fileName;
+                        var set = await repository.SetExpenseAttachmentAsync(eventId, id, new StoredAttachmentDTO { FileName = fileName, AttachmentName = Path.GetFileName(input.File.FileName) });
+                        (result.StatusCode, result.StatusMessage) = (OperationsSaveStatus)set.Result switch
+                        {
+                            OperationsSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.SavedSuccessfully),
+                            OperationsSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                            OperationsSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
+                            OperationsSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.BudgetsDisabled),
+                            OperationsSaveStatus.Exists or OperationsSaveStatus.LookupInvalid or OperationsSaveStatus.UserInvalid or OperationsSaveStatus.DateInvalid or OperationsSaveStatus.Limit or OperationsSaveStatus.AllottedBelowExpenses or OperationsSaveStatus.OverBalance or OperationsSaveStatus.NotOnline => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                            _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                        };
+                        staleFile = (OperationsSaveStatus)set.Result == OperationsSaveStatus.Done ? set.FileName : fileName;
+                    }
                 }
             }
             catch (Exception ex)

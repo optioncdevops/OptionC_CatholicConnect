@@ -149,6 +149,33 @@ namespace CatholicConnect.Event.API.Controllers.ParticipantBooking
             return ApiResultArgs(await service.StartPaymentAsync(id), APIHttpType.HttpPost);
         }
 
+        /// <summary>
+        /// Takes the result the payment provider sent back and confirms the booking when it was paid.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The payment return page of the portal.
+        /// Request Flow: Client API POST -> ParticipantBookingController.CompletePayment() -> IBookingService.CompletePaymentAsync() -> Database.
+        /// Validation Details: The Participant scheme validates the token; PaymentReturnDTOValidator checks the values.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IBookingService.CompletePaymentAsync().
+        /// Response Details: Standard ResultArgs holding the booking identifier with status 200, or 400, 401, 404, 409, 500.
+        /// </remarks>
+        /// <param name="input">What the provider sent back.</param>
+        /// <returns>The booking identifier.</returns>
+        /// <response code="200">The payment was received and the booking is Confirmed.</response>
+        /// <response code="400">The values are not valid.</response>
+        /// <response code="401">No valid participant token.</response>
+        /// <response code="404">No such payment of the participant.</response>
+        /// <response code="409">The payment was not completed, was already closed or does not match the booking.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Event.CompletePayment)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.ParticipantBooking.CompletePaymentSummary, Description = EventSwaggerOperationDocs.ParticipantBooking.CompletePaymentDescription)]
+        public async Task<IActionResult> CompletePayment([FromBody] PaymentReturnDTO input)
+        {
+            return ApiResultArgs(await service.CompletePaymentAsync(input), APIHttpType.HttpPost);
+        }
+
         #endregion POST Methods
 
         #region PUT Methods

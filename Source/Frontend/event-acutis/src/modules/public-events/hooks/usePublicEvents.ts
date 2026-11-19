@@ -1,6 +1,6 @@
-import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQueries, useQuery } from '@tanstack/react-query'
 import { publicEventService } from '../services/publicEventService'
-import type { CheckoutLine, LinePreview, PublicEventQuery, PublicFileKind } from '../types/PublicEvent.types'
+import type { CheckoutLine, LinePreview, PledgeInput, PublicEventQuery, PublicFileKind } from '../types/PublicEvent.types'
 
 /** Query keys of the public events module: the list key holds the whole query. */
 export const publicEventKeys = {
@@ -46,3 +46,6 @@ export const usePublicEventFile = (eventId: number, kind: PublicFileKind, id: nu
     retry: false,
     staleTime: Infinity,
   })
+
+/** Records a pledge (Donate Now); the answer is the `ApiResult` with the API's message for the page's thank-you. Nothing is cached: a pledge changes no public read. */
+export const useDonate = () => useMutation({ mutationFn: (input: PledgeInput) => publicEventService.donate(input) })

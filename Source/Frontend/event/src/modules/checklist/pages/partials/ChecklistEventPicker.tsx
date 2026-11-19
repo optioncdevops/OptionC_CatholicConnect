@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Alert, PrimaryCard } from '@app/components/ui'
+import { Alert, Button, PrimaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
-import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useChecklistEventPicks } from '../../hooks/useChecklist'
 import { toChecklistEventOptions, toChecklistEventPickQuery } from '../../utils/checklistUtils'
+import { LastEventNote, useLastEvent } from '@modules/event-context'
 
 export interface ChecklistEventPickerProps {
   /** The title of the page: the title of the error alert (rule F-11). */
@@ -25,6 +25,8 @@ export function ChecklistEventPicker({ pageTitle, onPick }: ChecklistEventPicker
   //#region Functions
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useChecklistEventPicks(toChecklistEventPickQuery(search))
+  const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
+  const options = withLastEvent(toChecklistEventOptions(picks.data))
   //#endregion
 
   //#region Render
@@ -37,13 +39,17 @@ export function ChecklistEventPicker({ pageTitle, onPick }: ChecklistEventPicker
         id="ddlChecklistEvent"
         label="Event"
         placeholder="Select event"
-        value={null}
+        value={selectedValue}
         clearable={false}
-        options={toChecklistEventOptions(picks.data)}
+        options={options}
         loading={picks.isFetching}
         onSearch={setText}
-        onChange={(value) => { const id = toPositiveInt(value); if (id !== undefined) onPick(id) }}
+        onChange={(value) => { chooseEvent(value, options, onPick) }}
       />
+      <Show when={lastEvent}>
+        <LastEventNote />
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+      </Show>
     </PrimaryCard>
   )
   //#endregion

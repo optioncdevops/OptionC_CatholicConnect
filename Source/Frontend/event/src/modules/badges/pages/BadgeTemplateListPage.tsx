@@ -5,9 +5,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand } from '@modules/event-context'
 import { useBadgeTemplates, useDeleteBadgeTemplate } from '../hooks/useBadges'
 import type { BadgeFormState, BadgeTemplate } from '../types/Badge.types'
 import { badgeListPath, eventIdFromQuery } from '../utils/badgeUtils'
@@ -94,7 +95,7 @@ export default function BadgeTemplateListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtBadgeTemplateEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtBadgeTemplateEventName" eventId={eventId} name={data?.eventName} />
         </Show>
         <DataTable
           id="tblBadgeTemplates"

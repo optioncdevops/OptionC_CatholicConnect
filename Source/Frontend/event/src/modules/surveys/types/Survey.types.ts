@@ -1,6 +1,6 @@
 import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
 
-/** A survey as a list shows it (`Survey/GetSurveys`). `audience`: 1 Participants, 3 Staff Evaluation; `status`: 1 Draft, 2 Published, 3 Closed. */
+/** A survey as a list shows it (`Survey/GetSurveys`). `audience`: 1 Participants, 3 Staff Questionnaire (the staff of the parish answer); `status`: 1 Draft, 2 Published, 3 Closed. */
 export interface SurveyRow {
   id: number
   title: string
@@ -103,6 +103,22 @@ export interface SurveyFormValues {
   questions: SurveyQuestionValues[]
 }
 
+/** The four views of the survey list, one tab each: who the survey is for (an event or every event) and who answers it (participants or staff). */
+export type SurveyListViewKey = 'eventParticipants' | 'eventStaff' | 'defaultParticipants' | 'defaultStaff'
+
+/** One tab of the survey list: its key, label and id, the API codes it asks for and the line that says what it shows. */
+export interface SurveyListView {
+  key: SurveyListViewKey
+  label: string
+  id: string
+  /** The `eventScope` the list is asked for (1 event surveys, 2 default surveys). */
+  scope: number
+  /** The audience code the list is asked for. */
+  audience: string
+  /** What the tab shows, for the line under the page title. */
+  description: string
+}
+
 /** One choice of a fixed list of the API: the value as text, its label and the id of its control. */
 export interface SurveyChoice {
   value: string
@@ -193,10 +209,13 @@ export interface SurveyShareFormValues {
   message: string
 }
 
-/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
+/** An event of the picker (`Event/GetEvents`, all tabs): the id, the name, the start date and the phase are read. */
 export interface SurveyEventPick {
   id: number
   name: string
+  startDate: string
+  /** Ongoing, Upcoming or Past, computed by the API from the dates. */
+  phase: string
 }
 
 /** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */
@@ -219,3 +238,12 @@ export interface SurveyAttendeePickQuery extends PageQuery {
 
 /** One page of the attendees of an event (the header of the page is not read). */
 export type SurveyAttendeePickPage = PagedResult<SurveyAttendeePick>
+
+/** One attendee who was sent a survey and has not answered it (`Survey/GetSurveyPending`). */
+export interface SurveyPending {
+  attendeeId: number
+  name: string
+  email: string | null
+  eventName: string
+  invitedAt: string
+}

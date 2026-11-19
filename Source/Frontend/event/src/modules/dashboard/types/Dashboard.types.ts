@@ -14,6 +14,62 @@ export interface DashboardEvent {
   attendeeCount: number
 }
 
+/** The income of the events in one currency: the donations and the cash sponsorships. */
+export interface DashboardIncome {
+  currencyCode: string
+  donationAmount: number
+  sponsorAmount: number
+}
+
+/** One pending checklist task of the dashboard widget; `dueDate` is the API's date text or null. */
+export interface DashboardTask {
+  id: number
+  eventId: number
+  eventName: string
+  title: string
+  dueDate: string | null
+  isImportant: boolean
+  isOverdue: boolean
+}
+
+/** A sponsor or a speaker shown under an event card; `logoFileName` is the stored file name (null = no logo or photo). */
+export interface DashboardCardPerson {
+  eventId: number
+  id: number
+  name: string
+  logoFileName: string | null
+}
+
+/** A sponsor of a card: `sponsorshipType` 1 is a Title Sponsor, 2 an Associate Sponsor. */
+export interface DashboardCardSponsor extends DashboardCardPerson {
+  sponsorshipType: number
+}
+
+/** A speaker of a card with the e-mail address. */
+export interface DashboardCardSpeaker extends DashboardCardPerson {
+  email: string
+}
+
+/** One event card of the dashboard (the legacy Ongoing Events and Upcoming Events columns): `phase` is `Ongoing` or `Upcoming`, the dates are in the time zone of the event. */
+export interface DashboardCard {
+  id: number
+  name: string
+  phase: string
+  startsAt: string
+  endsAt: string
+  locationName: string
+  eventTypeName: string
+  isFundRaising: boolean
+  targetAmount: number | null
+  collectedAmount: number
+  currencyCode: string
+  coverImageId: number | null
+  checklistTotal: number
+  checklistDone: number
+  sponsors: DashboardCardSponsor[]
+  speakers: DashboardCardSpeaker[]
+}
+
 /** The figures of the Event dashboard of the signed-in user's parish (`Dashboard/GetDashboard`). */
 export interface DashboardData {
   totalEvents: number
@@ -25,6 +81,17 @@ export interface DashboardData {
   pendingBookings: number
   pendingTasks: number
   overdueTasks: number
+  totalSpeakers: number
+  totalSponsors: number
   revenue: DashboardRevenue[]
   nextEvents: DashboardEvent[]
+  income: DashboardIncome[]
+  tasks: DashboardTask[]
+  cards: DashboardCard[]
+}
+
+/** The month filter of the dashboard (`Dashboard/GetDashboard?year=&month=`): both set shows the events that start in that month, an empty object shows every event. */
+export interface DashboardFilter {
+  year?: number
+  month?: number
 }

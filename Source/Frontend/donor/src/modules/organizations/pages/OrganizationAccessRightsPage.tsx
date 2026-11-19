@@ -18,9 +18,8 @@ const PAGE_TITLE = 'Organization Access Rights'
 
 /**
  * Organization Access Rights (`/organization-access-rights`, SuperAdmin; legacy `GetEcoSystemAccessRights` ActionId 1): the organisations whose
- * licence has not ended, paged on the server, with a DMS Access and an Event Access switch per row. Changed rows (both switches) are kept
- * on the page across pages and sent together with Save (at most 100 rows, the API limit); an ended organisation is changed through its
- * Edit form.
+ * licence has not ended, paged on the server, with a DMS Access and an Event Access switch per row. Changed rows are kept on the page across pages and sent
+ * together with Save (at most 100 rows, the API limit); an ended organisation is changed through its Edit form.
  */
 export default function OrganizationAccessRightsPage() {
   //#region Hooks
@@ -43,12 +42,12 @@ export default function OrganizationAccessRightsPage() {
   //#endregion
 
   //#region Handlers
-  const handleToggle = (row: OrganizationAccessRight, field: keyof OrganizationAccessSwitches, checked: boolean) => {
+  const handleToggle = (row: OrganizationAccessRight, change: Partial<OrganizationAccessSwitches>) => {
     setChanges((current) => {
       const next = { ...current }
-      const switches = { isDmsAccess: row.isDmsAccess, isEventAccess: row.isEventAccess, ...current[row.organizationId], [field]: checked }
-      if (switches.isDmsAccess === row.isDmsAccess && switches.isEventAccess === row.isEventAccess) delete next[row.organizationId]
-      else next[row.organizationId] = switches
+      const merged = { isDmsAccess: current[row.organizationId]?.isDmsAccess ?? row.isDmsAccess, isEventAccess: current[row.organizationId]?.isEventAccess ?? row.isEventAccess, ...change }
+      if (merged.isDmsAccess === row.isDmsAccess && merged.isEventAccess === row.isEventAccess) delete next[row.organizationId]
+      else next[row.organizationId] = merged
       return next
     })
   }
@@ -80,7 +79,7 @@ export default function OrganizationAccessRightsPage() {
           label="DMS Access"
           checked={changes[row.original.organizationId]?.isDmsAccess ?? row.original.isDmsAccess}
           disabled={!access.canWrite}
-          onChange={(checked) => { handleToggle(row.original, 'isDmsAccess', checked) }}
+          onChange={(checked) => { handleToggle(row.original, { isDmsAccess: checked }) }}
         />
       ),
     },
@@ -95,7 +94,7 @@ export default function OrganizationAccessRightsPage() {
           label="Event Access"
           checked={changes[row.original.organizationId]?.isEventAccess ?? row.original.isEventAccess}
           disabled={!access.canWrite}
-          onChange={(checked) => { handleToggle(row.original, 'isEventAccess', checked) }}
+          onChange={(checked) => { handleToggle(row.original, { isEventAccess: checked }) }}
         />
       ),
     },

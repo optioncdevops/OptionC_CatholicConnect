@@ -41,7 +41,7 @@ export function PortalLayout({ nav, signedInActions, changePasswordPath }: Porta
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-20 border-b border-line bg-surface/85 backdrop-blur">
+      <header className="sticky top-0 z-20 print:hidden border-b border-line bg-surface/85 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Link id="lnkBrand" to="/" className="flex items-center gap-2 font-semibold text-fg">
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary-700 text-white">

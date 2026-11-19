@@ -1,7 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import { emptyToUndefined, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
-import type { PastorTransferMove, PastorTransferQuery, TransferChoice, TransferParish, TransferPastor } from '../types/PastorTransfer.types'
+import type { PastorTransferMove, PastorTransferQuery, TransferChoice, TransferParish, TransferPastor, TransferReviewRow } from '../types/PastorTransfer.types'
 
 /** The route of the transfer screen (rule F-22): one page, no add or edit form. */
 export const PASTOR_TRANSFER_PATHS = Object.freeze({ list: '/pastor-transfer' } as const)
@@ -11,6 +11,9 @@ export const PASTOR_TRANSFER_ROLE_OPTIONS: Option[] = [{ value: '6', label: 'Pas
 
 /** The first option of the Transfer To select: no move for this person. */
 export const SAME_PARISH_LABEL = 'Same As Current Parish'
+
+/** What the review shows for a person who is not posted to a parish now. */
+export const NOT_POSTED_LABEL = 'Not Posted'
 
 /** The first option of the parish filter: every parish. */
 export const ALL_PARISHES_LABEL = 'All Parishes'
@@ -44,7 +47,17 @@ export type TransferSelection = ReadonlyMap<number, TransferChoice>
 export const withTransferTarget = (selection: TransferSelection, pastor: TransferPastor, parishId: string): TransferSelection => {
   const next = new Map(selection)
   if (parishId === '') next.delete(pastor.id)
-  else next.set(pastor.id, { parishId, roleId: selection.get(pastor.id)?.roleId ?? String(pastor.roleId), currentParishId: currentParishText(pastor), currentRoleId: String(pastor.roleId) })
+  else {
+    next.set(pastor.id, {
+      parishId,
+      roleId: selection.get(pastor.id)?.roleId ?? String(pastor.roleId),
+      currentParishId: currentParishText(pastor),
+      currentRoleId: String(pastor.roleId),
+      name: personName(pastor),
+      currentParishName: pastor.parishName ?? NOT_POSTED_LABEL,
+      currentRoleName: pastor.roleName,
+    })
+  }
   return next
 }
 
@@ -60,3 +73,24 @@ export const toTransferMoves = (selection: TransferSelection): PastorTransferMov
   [...selection.entries()]
     .filter(([, choice]) => choice.parishId !== choice.currentParishId || choice.roleId !== choice.currentRoleId)
     .map(([userId, choice]) => ({ userId, targetParishId: toPositiveInt(choice.parishId) ?? 0, targetRoleId: toPositiveInt(choice.roleId) ?? 0 }))
+
+/** The label of a role code in the Role select ("Pastor"); the code itself when it is not one of the three. */
+const roleLabel = (roleId: string): string => PASTOR_TRANSFER_ROLE_OPTIONS.find((option) => option.value === roleId)?.label ?? roleId
+
+/**
+ * The lines of the review before a transfer: one per move that changes something (the same people the transfer sends, in the same order), each with
+ * the name, the parish and role he serves now and the parish and role he goes to. A parish the options no longer list shows its id.
+ */
+export const toTransferReviewRows = (selection: TransferSelection, parishOptions: readonly Option[]): TransferReviewRow[] => {
+  const parishLabel = new Map(parishOptions.map((option) => [option.value, option.label]))
+  return [...selection.entries()]
+    .filter(([, choice]) => choice.parishId !== choice.currentParishId || choice.roleId !== choice.currentRoleId)
+    .map(([userId, choice]) => ({
+      userId,
+      name: choice.name,
+      fromParish: choice.currentParishName,
+      fromRole: choice.currentRoleName,
+      toParish: parishLabel.get(choice.parishId) ?? choice.parishId,
+      toRole: roleLabel(choice.roleId),
+    }))
+}

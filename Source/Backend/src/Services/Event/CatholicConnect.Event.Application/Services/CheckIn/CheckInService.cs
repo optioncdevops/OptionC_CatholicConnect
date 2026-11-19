@@ -64,7 +64,7 @@ namespace CatholicConnect.Event.Application.Services.CheckIn
         /// Purpose: The scan box.
         /// Request Flow: CheckInController.CheckIn() -> CheckInService.CheckInAsync() -> IAttendeeRepository.CheckInByCodeAsync().
         /// Validation Details: CheckInDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Success with "Checked In Successfully." and the attendee; NotFound for a code that is not one of this event; Conflict for an attendee already checked in (-15, with the attendee) or a Completed event (-6).
+        /// Business Logic: Success with "Checked In Successfully." and the attendee; NotFound with "No Attendee Found For This Code." for a code that is not one of this event; Conflict for an attendee already checked in (-15, with the attendee) or a Completed event (-6).
         /// Repository Interaction: Calls IAttendeeRepository.CheckInByCodeAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -88,7 +88,7 @@ namespace CatholicConnect.Event.Application.Services.CheckIn
                     (result.StatusCode, result.StatusMessage) = (AttendeeSaveStatus)outcome.Result switch
                     {
                         AttendeeSaveStatus.Done => (ErrorCodes.Success, EventMessages.AttendeeCheckedIn),
-                        AttendeeSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        AttendeeSaveStatus.NotFound => (ErrorCodes.NotFound, EventMessages.AttendeeCodeNotFound),
                         AttendeeSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         AttendeeSaveStatus.AlreadyCheckedIn => (ErrorCodes.Conflict, EventMessages.AttendeeAlreadyCheckedIn),
                         AttendeeSaveStatus.ParticipantBooking or AttendeeSaveStatus.TicketInvalid or AttendeeSaveStatus.SoldOut or AttendeeSaveStatus.AnswerMissing or AttendeeSaveStatus.AnswerInvalid or AttendeeSaveStatus.NotCheckedIn or AttendeeSaveStatus.RowError => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
@@ -134,6 +134,11 @@ namespace CatholicConnect.Event.Application.Services.CheckIn
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (eventId < 1 || id < 1)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
                 }
                 else
                 {
@@ -183,6 +188,11 @@ namespace CatholicConnect.Event.Application.Services.CheckIn
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (eventId < 1 || id < 1)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
                 }
                 else
                 {

@@ -34,6 +34,18 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Donation
         /// <returns>The form, or null.</returns>
         Task<DonationFormResult?> GetDonationByIdAsync(int eventId, int id);
 
+        /// <summary>
+        /// Reads one page of the pledges visitors made to an event, with the header and the pledged total.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Pledges tab of the Donations page. Request Flow: IDonationService -> IDonationRepository.GetPledgeListAsync() -> SQL Server. Validation Details: None.
+        /// Business Logic: An event of another parish has no header. Repository Interaction: StoredProcedure.DonationPledgeManage, ActionId DefaultNumber.Two.
+        /// Response Details: The page, or null when the event is not of the parish.
+        /// </remarks>
+        /// <param name="query">The event, paging, search and sort values.</param>
+        /// <returns>The page, or null.</returns>
+        Task<PledgePage?> GetPledgeListAsync(EventContentQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -83,6 +95,18 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Donation
         /// <param name="id">The donation identifier.</param>
         /// <returns>The outcome row.</returns>
         Task<ContentSaveResult> DeleteDonationAsync(int eventId, int id);
+
+        /// <summary>
+        /// Deletes a pledge.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The delete button of the Pledges tab. Request Flow: IDonationService -> IDonationRepository.DeletePledgeAsync() -> SQL Server. Validation Details: None.
+        /// Business Logic: Hard delete after the event, Completed and switch checks. Repository Interaction: DonationPledgeManage, ActionId Three. Response Details: 1, or a DonationSaveStatus.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The pledge identifier.</param>
+        /// <returns>The outcome row.</returns>
+        Task<ContentSaveResult> DeletePledgeAsync(int eventId, int id);
 
         #endregion DELETE Methods
     }

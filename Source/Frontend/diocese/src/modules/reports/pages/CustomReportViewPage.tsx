@@ -8,11 +8,12 @@ import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { CustomReportResultTable } from '../components/CustomReportResultTable'
 import { useCustomReport, useCustomReportRun } from '../hooks/useCustomReports'
-import { CUSTOM_REPORT_PATHS, CUSTOM_REPORT_TITLE, customReportFileName, customReportTargetFromState, customReportTypeName, toSavedRunQuery } from '../utils/customReportUtils'
+import type { ReportPrinter } from '../hooks/usePrintRows'
+import { CUSTOM_REPORT_PATHS, CUSTOM_REPORT_TITLE, customReportFileName, customReportPrintLines, customReportTargetFromState, customReportTypeName, toSavedRunQuery } from '../utils/customReportUtils'
 
 /**
  * The viewer of one saved custom report (legacy view of a custom report): the report's facts and its result, paged, searched and exported on the server (Export CSV writes the whole
- * report). The id and the type come in `location.state`; without an id the screen returns to the list. Print opens the browser's print view of the page.
+ * report). The id and the type come in `location.state`; without an id the screen returns to the list. Print reads every row of the report (with the search) and prints them as a report sheet.
  */
 function CustomReportView({ id, typeId }: { id: number; typeId: number | undefined }) {
   //#region Hooks
@@ -23,6 +24,7 @@ function CustomReportView({ id, typeId }: { id: number; typeId: number | undefin
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [printer, setPrinter] = useState<ReportPrinter | undefined>(undefined)
   //#endregion
 
   //#region Functions
@@ -42,7 +44,7 @@ function CustomReportView({ id, typeId }: { id: number; typeId: number | undefin
             <Show when={access.canWrite}>
               <Button id="btnEditCustomReport" variant="outline" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(CUSTOM_REPORT_PATHS.edit, { state: { id, typeId } }) }}>Edit</Button>
             </Show>
-            <Button id="btnPrintCustomReport" variant="primary" startIcon={<Icon as={Printer} />} onClick={() => { window.print() }}>Print</Button>
+            <Button id="btnPrintCustomReport" variant="primary" startIcon={<Icon as={Printer} />} loading={printer?.printing} disabled={printer === undefined} onClick={() => { void printer?.print() }}>Print</Button>
           </>
         )}
       />
@@ -66,6 +68,9 @@ function CustomReportView({ id, typeId }: { id: number; typeId: number | undefin
         onStateChange={setState}
         loadAll={loadAll}
         exportFileName={customReportFileName(data?.code)}
+        printTitle={data?.name}
+        printSubtitle={customReportPrintLines(data?.code, data?.typeName ?? customReportTypeName(typeId))}
+        onPrintChange={setPrinter}
       />
     </Stack>
   )

@@ -2218,6 +2218,9 @@ namespace CatholicConnect.Unified
             /// <summary>Starts the payment of a booking that waits for payment (ParticipantBookingController).</summary>
             public const string StartPayment = nameof(StartPayment);
 
+            /// <summary>Takes the result the payment provider sent back (ParticipantBookingController).</summary>
+            public const string CompletePayment = nameof(CompletePayment);
+
             /// <summary>Returns one page of the notifications of the signed-in participant (ParticipantNotificationController).</summary>
             public const string GetNotifications = nameof(GetNotifications);
 
@@ -2380,6 +2383,24 @@ namespace CatholicConnect.Unified
             /// <summary>Sets the favourite flag of a user of the parish (ContactController).</summary>
             public const string SetUserFavourite = nameof(SetUserFavourite);
 
+            /// <summary>Returns one page of the staff users of the organisation (UserController).</summary>
+            public const string GetUsers = nameof(GetUsers);
+
+            /// <summary>Returns one staff user of the organisation (UserController).</summary>
+            public const string GetUserById = nameof(GetUserById);
+
+            /// <summary>Adds a staff user (UserController).</summary>
+            public const string SaveUser = nameof(SaveUser);
+
+            /// <summary>Updates the name and the phone of a staff user (UserController).</summary>
+            public const string UpdateUser = nameof(UpdateUser);
+
+            /// <summary>Sets the password of a staff user (UserController).</summary>
+            public const string SetUserPassword = nameof(SetUserPassword);
+
+            /// <summary>Deletes a staff user (UserController).</summary>
+            public const string DeleteUser = nameof(DeleteUser);
+
             /// <summary>Returns the live streams of an event (LiveStreamController).</summary>
             public const string GetLiveStreams = nameof(GetLiveStreams);
 
@@ -2403,6 +2424,15 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns one donation, or the blank form (DonationController of the Event service).</summary>
             public const string GetDonationById = nameof(GetDonationById);
+
+            /// <summary>Returns one page of the pledges visitors made to an event (DonationController of the Event service).</summary>
+            public const string GetPledges = nameof(GetPledges);
+
+            /// <summary>Deletes a pledge a visitor made (DonationController of the Event service).</summary>
+            public const string DeletePledge = nameof(DeletePledge);
+
+            /// <summary>Records a pledge from the public event page, Donate Now (PublicEventController of the Event service).</summary>
+            public const string Donate = nameof(Donate);
 
             /// <summary>Adds a donation to an event (DonationController of the Event service).</summary>
             public const string SaveDonation = nameof(SaveDonation);
@@ -2464,6 +2494,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one page of the respondents of a survey (SurveyController).</summary>
             public const string GetSurveyRespondents = nameof(GetSurveyRespondents);
 
+            /// <summary>Returns one page of the attendees who were sent a survey and have not answered it (SurveyController).</summary>
+            public const string GetSurveyPending = nameof(GetSurveyPending);
+
             /// <summary>Adds a survey (SurveyController).</summary>
             public const string SaveSurvey = nameof(SaveSurvey);
 
@@ -2481,6 +2514,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a survey (SurveyController).</summary>
             public const string DeleteSurvey = nameof(DeleteSurvey);
+
+            /// <summary>Deletes one question of a survey (SurveyController).</summary>
+            public const string DeleteSurveyQuestion = nameof(DeleteSurveyQuestion);
 
             /// <summary>Removes the cover image of a survey (SurveyController).</summary>
             public const string DeleteSurveyImage = nameof(DeleteSurveyImage);

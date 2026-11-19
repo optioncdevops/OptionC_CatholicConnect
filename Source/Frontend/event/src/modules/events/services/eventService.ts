@@ -7,8 +7,7 @@ import type {
   EventDetail,
   EventGreetingsInput,
   EventInput,
-  EventListRow,
-  EventModuleSwitches,
+  EventListSummaryRow,
   EventOptions,
   EventQuery,
   EventStatusInput,
@@ -22,8 +21,8 @@ const route = (action: string) => apiPath('event', 'Event', action)
  * returns an `ApiResult` with the API's message (rule F-11).
  */
 export const eventService = {
-  list: async (query: EventQuery): Promise<ApiResult<PagedResult<EventListRow>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<EventListRow>>>(route('GetEvents'), { params: query })),
+  list: async (query: EventQuery): Promise<ApiResult<PagedResult<EventListSummaryRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<EventListSummaryRow>>>(route('GetEvents'), { params: query })),
 
   get: async (id: number): Promise<ApiResult<EventDetail>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<EventDetail>>(route('GetEventById'), { params: { id } })),
@@ -55,7 +54,4 @@ export const eventService = {
   coordinators: async (query: CoordinatorQuery): Promise<ApiResult<PagedResult<Coordinator>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<Coordinator>>>(route('GetCoordinators'), { params: query })),
 
-  /** The module switches of one event (`EventSettingController`), for the tabs of the edit page. */
-  moduleSwitches: async (eventId: number): Promise<ApiResult<EventModuleSwitches>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<EventModuleSwitches>>(apiPath('event', 'EventSetting', 'GetEventSetting'), { params: { eventId } })),
 }

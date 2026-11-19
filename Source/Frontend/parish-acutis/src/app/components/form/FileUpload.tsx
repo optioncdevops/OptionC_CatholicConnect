@@ -54,10 +54,10 @@ export function FileUpload({ id: givenId, label, hint, error, required, value, o
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => { setDragging(false) }}
         onDrop={(e) => { e.preventDefault(); setDragging(false); accept(e.dataTransfer.files) }}
-        className={cn('flex items-center gap-3 rounded-lg border-2 border-dashed px-3 py-2 transition-colors', dragging ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-line-strong bg-surface-muted hover:border-primary-400', (error ?? problem) && 'border-danger-500')}
+        className={cn('flex items-center gap-3 rounded-lg border-2 border-dashed px-3 py-2 transition-colors', dragging ? 'border-primary-500 bg-primary-50 dark:bg-primary-950' : 'border-field-border bg-surface-muted hover:border-primary-500', (error ?? problem) && 'border-danger-500')}
       >
         {preview && <div className="shrink-0">{preview}</div>}
-        <UploadCloud className="size-6 shrink-0 text-primary-600" aria-hidden />
+        <UploadCloud className="size-6 shrink-0 text-primary-600 dark:text-primary-300" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-fg">
             Drag {multiple ? 'files' : 'a file'} here or{' '}
@@ -82,7 +82,7 @@ export function FileUpload({ id: givenId, label, hint, error, required, value, o
               <FileText className="size-5 shrink-0 text-fg-subtle" aria-hidden />
               <span className="min-w-0 flex-1 truncate text-sm text-fg">{file.name}</span>
               <span className="text-xs text-fg-muted">{formatFileSize(file.size)}</span>
-              <button id={`${id}Remove${toPascalCase(file.name)}`} type="button" aria-label={`Remove ${file.name}`} onClick={() => { onChange(value.filter((_, i) => i !== index)) }} className="text-fg-subtle hover:text-danger-600"><Trash2 className="size-4" /></button>
+              <button id={`${id}Remove${toPascalCase(file.name)}`} type="button" aria-label={`Remove ${file.name}`} onClick={() => { onChange(value.filter((_, i) => i !== index)) }} className="inline-flex size-6 items-center justify-center rounded text-fg-subtle hover:text-danger-700 dark:hover:text-danger-400"><Trash2 className="size-4" aria-hidden /></button>
             </li>
           ))}
         </ul>

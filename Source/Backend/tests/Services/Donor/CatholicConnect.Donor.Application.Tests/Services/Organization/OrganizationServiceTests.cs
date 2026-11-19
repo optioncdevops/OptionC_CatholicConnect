@@ -193,7 +193,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Organization
         [Fact]
         public async Task SaveAccessRightsAsync_Rows_ReturnsUpdated()
         {
-            var input = new OrganizationAccessDTO { Items = [new OrganizationAccessItemDTO { OrganizationId = 1104, IsDmsAccess = true }] };
+            var input = new OrganizationAccessDTO { Items = [new OrganizationAccessItemDTO { OrganizationId = 1104, IsDmsAccess = true, IsEventAccess = true }] };
 
             var result = await Service().SaveAccessRightsAsync(input);
 

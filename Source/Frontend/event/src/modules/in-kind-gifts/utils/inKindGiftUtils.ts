@@ -13,6 +13,7 @@ import type {
   InKindItemFormValues,
   InKindItemInput,
 } from '../types/InKindGift.types'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const INKIND_PICK_PAGE_SIZE = 25
@@ -47,7 +48,7 @@ export const toInKindEventPickQuery = (search: string): InKindEventPickQuery => 
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toInKindEventOptions = (items: readonly InKindEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toInKindEventOptions = (items: readonly InKindEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** A quantity as the page shows it, with thousands separators (`12,500`). */
 export const quantityText = (quantity: number): string => quantityFormat.format(quantity)

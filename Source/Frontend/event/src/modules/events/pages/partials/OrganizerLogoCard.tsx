@@ -18,7 +18,7 @@ export interface OrganizerLogoCardProps {
   pageTitle: string
 }
 
-/** The Organizer Logo card of the event form: the stored logo and, unless the event is locked, the upload of a new one (PNG or JPEG, at most 1 MB; it replaces the stored one). */
+/** The Organizer Logo card of the event form: the stored logo and, unless the event is locked, the upload of a new one (PNG, JPEG or GIF, at most 1 MB; it replaces the stored one). */
 export function OrganizerLogoCard({ eventId, fileName, locked, pageTitle }: OrganizerLogoCardProps) {
   //#region Hooks
   const upload = useUploadOrganizerLogo()

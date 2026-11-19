@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2, Upload } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -29,7 +29,7 @@ export default function VicariateListPage() {
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = useVicariateList(toVicariateQuery(state))
+  const { data, isLoading, isFetching, error, refetch } = useVicariateList(toVicariateQuery(state))
   //#endregion
 
   //#region Handlers
@@ -49,12 +49,14 @@ export default function VicariateListPage() {
     { id: 'vicarName', header: 'Vicar General', accessorFn: (vicariate) => vicariate.vicarName ?? '-' },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (vicariate) => formatDate(vicariate.establishedOn) },
     { id: 'email', header: 'Email', accessorKey: 'email' },
-    ...(access.canWrite
-      ? [actionsColumn<VicariateSummary>((vicariate) => [
+    actionsColumn<VicariateSummary>((vicariate) => access.canWrite
+      ? [
           { key: 'edit', id: 'menuItemEditVicariate', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(VICARIATE_PATHS.edit, { state: { id: vicariate.id } }) } },
           { key: 'delete', id: 'menuItemDeleteVicariate', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(vicariate) } },
-        ])]
-      : []),
+        ]
+      : [
+          { key: 'view', id: 'menuItemViewVicariate', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(VICARIATE_PATHS.edit, { state: { id: vicariate.id } }) } },
+        ], (vicariate) => vicariate.name),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -82,7 +84,9 @@ export default function VicariateListPage() {
         loading={isLoading || isFetching}
         searchPlaceholder="Search by name or id..."
         exportFileName="vicariate-details"
-        onRowClick={access.canWrite ? (row) => { void navigate(VICARIATE_PATHS.edit, { state: { id: row.id } }) } : undefined}
+        onRowClick={(row) => { void navigate(VICARIATE_PATHS.edit, { state: { id: row.id } }) }}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         emptyTitle="No Vicariates Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first vicariate.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

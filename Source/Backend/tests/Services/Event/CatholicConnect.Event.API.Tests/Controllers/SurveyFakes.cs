@@ -91,6 +91,24 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             return Record(nameof(ShareSurveyAsync), eventId, id);
         }
 
+        /// <summary>Records GetSurveyPendingAsync.</summary>
+        /// <param name="query">The survey, event and paging.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetSurveyPendingAsync(SurveyPendingQueryDTO query)
+        {
+            LastArgument = query;
+            return Record(nameof(GetSurveyPendingAsync), 0, 0);
+        }
+
+        /// <summary>Records DeleteSurveyQuestionAsync.</summary>
+        /// <param name="id">The survey identifier.</param>
+        /// <param name="questionId">The question identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteSurveyQuestionAsync(int id, int questionId)
+        {
+            return Record(nameof(DeleteSurveyQuestionAsync), questionId, id);
+        }
+
         /// <summary>Records UpdateSurveyAsync.</summary>
         /// <param name="id">The survey identifier.</param>
         /// <param name="input">The body.</param>

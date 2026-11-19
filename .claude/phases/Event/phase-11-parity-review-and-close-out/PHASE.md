@@ -1,6 +1,6 @@
 # Phase 11 - Event Parity Review and Close-out
 
-State: Analysing (started 2026-11-17, owner instruction "next start it"; phases 0 to 10 are not closed, rule "one phase at a time" waived) | Depends on: all Event phases | Scope: coverage check of every Event row, security list, re-run of every end-to-end script, owner click-through collection | Items: 0 to build (rows of `Doc/Migration/Event/MAPPING.md` with this phase number)
+State: Testing (started 2026-11-17, owner instruction "next start it"; phases 0 to 10 are not closed, rule "one phase at a time" waived) | Depends on: all Event phases | Scope: coverage check of every Event row, security list, re-run of every end-to-end script, owner click-through collection | Items: 0 to build (rows of `Doc/Migration/Event/MAPPING.md` with this phase number)
 
 Planning file only. The design (tables, procedures, endpoints, pages), the optimisations and the work breakdown are written when the phase starts, after the legacy pages and procedures of its items are read again (skill `legacy-migration`, sections 3 and 4). Nothing is built.
 

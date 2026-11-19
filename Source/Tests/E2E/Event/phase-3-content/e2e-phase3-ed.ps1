@@ -2,7 +2,7 @@
 # (script 108_Event_Content_LegacyED.sql over 107). Ported from e2e-phase3.ps1 (the parish-keyed scratch schema), which must not be run against optionccom_ed.
 # Usage (the Event API must be running; direct: https://localhost:5085, through the gateway: http://localhost:5080/event):
 #   powershell -File e2e-phase3-ed.ps1 [-BaseUrl https://localhost:5085] [-DocBasePath <the Doc_BasePath folder of the running API>]
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password travels only in the SQLCMDPASSWORD
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password travels only in the SQLCMDPASSWORD
 # environment variable of this process. Nothing secret is printed or written. DDL is never run: only SELECT, INSERT, DELETE and UPDATE of fixture rows.
 # The script creates two fictional organisations (current EMS licence), fictional accounts (e-mail ending @e2e.catholicconnect.local, random passwords), their
 # lookup rows and four events, runs the cases, and removes everything it created in the finally block (rows by this run's tag, uploaded files by the names this
@@ -31,9 +31,10 @@ public static class LocalCert
 
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 if (-not $DocBasePath) { $DocBasePath = $settings.ApplicationFilePath.Doc_BasePath }
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 function Invoke-Sql([string]$query)
@@ -327,11 +328,11 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $r = Invoke-Api 'GET' 'Speaker' 'GetSpeakers' "eventId=$evA&search=Ann" $null $adminToken
     Add-Case 'E3-44' 'The list names the logo file' $logo2 "$($r.Data.items[0].logoFileName)" ($r.Data.items[0].logoFileName -eq $logo2)
     $badStatus = @(
-        "gif=$((Upload-Logo 'Speaker' 'UploadSpeakerLogo' $evA $spAnn 'a.gif' ([byte[]](0x47, 0x49, 0x46, 0x38, 0x39, 0x61)) $adminToken).Status)",
+        "bmp=$((Upload-Logo 'Speaker' 'UploadSpeakerLogo' $evA $spAnn 'a.bmp' ([byte[]](0x42, 0x4D, 0x00, 0x00, 0x00, 0x00)) $adminToken).Status)",
         "fake=$((Upload-Logo 'Speaker' 'UploadSpeakerLogo' $evA $spAnn 'a.png' ([Text.Encoding]::UTF8.GetBytes('<svg onload=alert(1)>')) $adminToken).Status)",
         "none=$((Invoke-Api 'POST' 'Speaker' 'UploadSpeakerLogo' "eventId=$evA&id=$spAnn" $null $adminToken (New-Multipart @(@{ Part = 'other'; Name = 'x.png'; Bytes = $png }))).Status)"
     )
-    Add-Case 'E3-45' 'Refused logos: gif, fake signature, no file (the over-1-MB logo is N/A, see E3-45b)' 'all 400' ($badStatus -join ' ') (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0)
+    Add-Case 'E3-45' 'Refused logos: bmp (GIF is accepted since 2026-11-19), fake signature, no file (the over-1-MB logo is N/A, see E3-45b)' 'all 400' ($badStatus -join ' ') (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0)
     $speakerRowsBig = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(8)) + '|' + ISNULL(CAST(CHECKSUM_AGG(CHECKSUM(LogoFileName)) AS varchar(20)), 'null') FROM Event.Speaker WHERE EventId = $evA"
     $speakersDiskBig = Files-OnDisk 'Events/Speakers'
     $big = New-BigImageBytes 'png' (1024 * 1024 + 1)
@@ -443,7 +444,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     Add-Case 'E3-84' 'Another organisation, or another event, asks for a photo or the list' '404, 404, 404' "$($r.Status) $($r2.Status) $($r3.Status)" ($r.Status -eq 404 -and $r2.Status -eq 404 -and $r3.Status -eq 404)
     $rowsBefore = Get-Scalar "SELECT COUNT(*) FROM Event.EventPhoto WHERE EventId = $evA"; $diskBefore = Files-OnDisk 'Events/Gallery'
     $badStatus = @(
-        "gif=$((Upload-Photos $evA @(@{ Name = 'a.gif'; Bytes = [byte[]](0x47, 0x49, 0x46, 0x38, 0x39, 0x61) }) $adminToken).Status)",
+        "bmp=$((Upload-Photos $evA @(@{ Name = 'a.bmp'; Bytes = [byte[]](0x42, 0x4D, 0x00, 0x00, 0x00, 0x00) }) $adminToken).Status)",
         "fake=$((Upload-Photos $evA @(@{ Name = 'a.png'; Bytes = [Text.Encoding]::UTF8.GetBytes('<html>x</html>') }) $adminToken).Status)",
         "png-as-jpg=$((Upload-Photos $evA @(@{ Name = 'a.jpg'; Bytes = $png }) $adminToken).Status)",
         "eleven=$((Upload-Photos $evA @(1..11 | ForEach-Object { @{ Name = "$_.png"; Bytes = $png } }) $adminToken).Status)",
@@ -451,7 +452,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
         "none=$((Invoke-Api 'POST' 'PhotoGallery' 'UploadPhotos' "eventId=$evA" $null $adminToken (New-Multipart @(@{ Part = 'other'; Name = 'x.png'; Bytes = $png }))).Status)"
     )
     $rowsAfter = Get-Scalar "SELECT COUNT(*) FROM Event.EventPhoto WHERE EventId = $evA"; $diskAfter = Files-OnDisk 'Events/Gallery'
-    Add-Case 'E3-85' 'Refused uploads: gif, fake signature, wrong extension, 11 files, long name, no file; nothing stored (the size cases are N/A, see E3-85b)' "all 400; rows $rowsBefore and files unchanged" "$($badStatus -join ' ') rows=$rowsAfter files=$diskAfter/$diskBefore" (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0 -and $rowsAfter -eq $rowsBefore -and $diskAfter -eq $diskBefore)
+    Add-Case 'E3-85' 'Refused uploads: bmp (GIF is accepted since 2026-11-19), fake signature, wrong extension, 11 files, long name, no file; nothing stored (the size cases are N/A, see E3-85b)' "all 400; rows $rowsBefore and files unchanged" "$($badStatus -join ' ') rows=$rowsAfter files=$diskAfter/$diskBefore" (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0 -and $rowsAfter -eq $rowsBefore -and $diskAfter -eq $diskBefore)
     $rowsBeforeBig = Get-Scalar "SELECT COUNT(*) FROM Event.EventPhoto WHERE EventId = $evA"; $diskBeforeBig = Files-OnDisk 'Events/Gallery'
     $over5 = New-BigImageBytes 'png' (5 * 1024 * 1024 + 1)
     $rA = Upload-Photos $evA @(@{ Name = 'big.png'; Bytes = $over5 }) $adminToken

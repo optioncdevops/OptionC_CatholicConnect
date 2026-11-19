@@ -455,6 +455,18 @@ namespace CatholicConnect.Event.API.Tests.Validators.Survey
         }
 
         [Fact]
+        public void PendingQuery_Valid_HasNoError()
+        {
+            Assert.Empty(Messages(new SurveyPendingQueryDTOValidator(), new SurveyPendingQueryDTO { Id = 4 }));
+        }
+
+        [Fact]
+        public void PendingQuery_SurveyMissing_FailsWithSurveyRequired()
+        {
+            Assert.Equal([EventMessages.SurveyIdRequired], Messages(new SurveyPendingQueryDTOValidator(), new SurveyPendingQueryDTO()));
+        }
+
+        [Fact]
         public void RespondentQuery_Valid_HasNoError()
         {
             Assert.Empty(Messages(new SurveyRespondentQueryDTOValidator(), new SurveyRespondentQueryDTO { Id = 4 }));

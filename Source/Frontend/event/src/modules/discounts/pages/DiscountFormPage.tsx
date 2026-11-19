@@ -1,13 +1,14 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
-import { Heading, PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { DiscountLockNotice } from '../components/DiscountLockNotice'
 import { useDiscount, useDiscountList, useDiscountTickets } from '../hooks/useDiscounts'
 import { discountListPath, toDiscountFormState, toDiscountQuery } from '../utils/discountUtils'
 import { DiscountForm } from './partials/DiscountForm'
+import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Discount Details'
 
@@ -21,9 +22,8 @@ const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 1 }
  */
 export default function DiscountFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/discounts')
-  const formState = toDiscountFormState(location.state)
+  const formState = toDiscountFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const header = useDiscountList(toDiscountQuery(eventId, HEADER_STATE))
   const existing = useDiscount(eventId, formState?.id)
@@ -44,7 +44,7 @@ export default function DiscountFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Heading id="txtDiscountEventName" level={3}>{event.eventName}</Heading>
+      <EventBand id="txtDiscountEventName" eventId={eventId} name={event.eventName} />
       <DiscountLockNotice pageTitle={PAGE_TITLE} isCompleted={event.isCompleted} isModuleEnabled={event.isModuleEnabled} />
       <DiscountForm key={existing.data?.id ?? 0} eventId={eventId} discount={existing.data} tickets={tickets.data} canChange={canChange} pageTitle={PAGE_TITLE} />
     </Stack>

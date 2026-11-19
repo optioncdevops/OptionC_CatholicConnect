@@ -57,6 +57,21 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.EventSurvey
         /// <returns>The outcome row.</returns>
         Task<SurveySaveResult> GetMySurveyImageFileNameAsync(int bookingId, int surveyId);
 
+        /// <summary>
+        /// Reads one page of the attendees who were sent a survey and have not answered it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The "Not Answered" list of the Survey Results page.
+        /// Request Flow: ISurveyService.GetSurveyPendingAsync() -> IEventSurveyRepository.GetSurveyPendingAsync() -> SQL Server.
+        /// Validation Details: None; the query was validated.
+        /// Business Logic: The parish is the signed-in user's; the procedure lists the invited attendees whose participant has no response, filtered and sorted in SQL.
+        /// Repository Interaction: Runs StoredProcedure.EventSurveyManage with ActionId DefaultNumber.Six (pending) through IDapperHandler.QueryMultipleAsync (the page, then the total count).
+        /// Response Details: A PagedResult of SurveyPendingResult.
+        /// </remarks>
+        /// <param name="query">The survey, the optional event and the paging.</param>
+        /// <returns>The page and the total count.</returns>
+        Task<PagedResult<SurveyPendingResult>> GetSurveyPendingAsync(SurveyPendingQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -97,5 +112,25 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.EventSurvey
         Task<SurveyResponseSaveResult> SaveMySurveyAsync(int bookingId, int surveyId, SurveyAnswersDTO input);
 
         #endregion POST Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Deletes one question, with its options, of a survey of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The delete button of one question in the survey builder.
+        /// Request Flow: ISurveyService.DeleteSurveyQuestionAsync() -> IEventSurveyRepository.DeleteSurveyQuestionAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The procedure refuses a survey that has responses and a survey that would be left without a question; the remaining questions are renumbered.
+        /// Repository Interaction: Runs StoredProcedure.EventSurveyManage with ActionId DefaultNumber.Seven (delete question) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1 done, 0 not found, -28 the survey has responses, -2 the last question.
+        /// </remarks>
+        /// <param name="id">The survey identifier.</param>
+        /// <param name="questionId">The question identifier.</param>
+        /// <returns>The outcome row.</returns>
+        Task<SurveySaveResult> DeleteSurveyQuestionAsync(int id, int questionId);
+
+        #endregion DELETE Methods
     }
 }
