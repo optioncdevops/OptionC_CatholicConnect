@@ -10,7 +10,7 @@ import { FilterAction, FilterBar, PageHeader, Row, Show, Stack, Text } from '@ap
 import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { useBadgePeople, useBadgeTemplates, usePreviewBadge, usePrintBadges } from '../hooks/useBadges'
 import type { BadgePerson, BadgeRoleFilter } from '../types/Badge.types'
 import { BADGE_ROLE_FILTERS, badgeTemplatesPath, eventIdFromQuery, mergeSelection, openBadgeDocument, toBadgePeopleQuery, toBadgeTemplateOptions } from '../utils/badgeUtils'
@@ -110,8 +110,13 @@ export default function BadgeListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={chooseAnotherEvent}>Choose Another Event</Button>
-            <Button id="btnBadgeTemplates" variant="outline" startIcon={<Icon as={Tags} />} onClick={() => { void navigate(badgeTemplatesPath(eventId ?? 0)) }}>Badge Templates</Button>
+            <EventMoreMenu
+              id="menuBadgeMore"
+              items={[
+                { key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: chooseAnotherEvent },
+                { key: 'templates', id: 'menuItemBadgeTemplates', label: 'Badge Templates', icon: <Icon as={Tags} />, onSelect: () => { void navigate(badgeTemplatesPath(eventId ?? 0)) } },
+              ]}
+            />
           </Show>
         }
       />

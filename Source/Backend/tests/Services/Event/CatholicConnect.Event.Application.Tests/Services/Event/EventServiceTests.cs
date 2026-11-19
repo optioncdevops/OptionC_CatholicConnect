@@ -274,6 +274,20 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
             Assert.Equal(1, _repository.Calls);
         }
 
+        /// <summary>A Completed event that has also started answers with the more specific Completed message, from the procedure, not the Upcoming-only message.</summary>
+        [Fact]
+        public async Task UpdateEventAsync_CompletedPastEvent_ReturnsCompletedConflict()
+        {
+            _repository.Row = new EventDetailResult { Id = 5, Phase = "Past", IsCompleted = true };
+            _repository.Outcome = Outcome(EventSaveStatus.Completed);
+
+            var result = await Service().UpdateEventAsync(5, new EventDTO());
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(EventMessages.EventCompleted, result.StatusMessage);
+            Assert.Equal(2, _repository.Calls);
+        }
+
         [Fact]
         public async Task UpdateEventAsync_UpcomingEvent_UpdatesIt()
         {

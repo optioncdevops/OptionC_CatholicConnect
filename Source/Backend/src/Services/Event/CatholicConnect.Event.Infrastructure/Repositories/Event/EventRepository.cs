@@ -173,8 +173,6 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Event.Tags, input.Tags, DbType.String, size: EventLimits.TagsMaxLength);
             parameters.Add(Params.Event.IsFundRaising, input.IsFundRaising, DbType.Boolean);
             parameters.Add(Params.Event.TargetAmount, input.TargetAmount, DbType.Decimal);
-            parameters.Add(Params.Event.IsVolunteerRequired, input.IsVolunteerRequired, DbType.Boolean);
-            parameters.Add(Params.Event.MaxVolunteers, input.MaxVolunteers, DbType.Int16);
             parameters.Add(Params.Event.IsGlobalShare, input.IsGlobalShare, DbType.Boolean);
             var outcome = await dapperHandler.QuerySingleAsync<EventSaveResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -221,8 +219,6 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Event.Tags, input.Tags, DbType.String, size: EventLimits.TagsMaxLength);
             parameters.Add(Params.Event.IsFundRaising, input.IsFundRaising, DbType.Boolean);
             parameters.Add(Params.Event.TargetAmount, input.TargetAmount, DbType.Decimal);
-            parameters.Add(Params.Event.IsVolunteerRequired, input.IsVolunteerRequired, DbType.Boolean);
-            parameters.Add(Params.Event.MaxVolunteers, input.MaxVolunteers, DbType.Int16);
             parameters.Add(Params.Event.IsGlobalShare, input.IsGlobalShare, DbType.Boolean);
             var outcome = await dapperHandler.QuerySingleAsync<EventSaveResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return outcome;
