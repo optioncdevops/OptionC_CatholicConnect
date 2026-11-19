@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { ReportTable } from '../../components/ReportTable'
+import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useInstitutionReport } from '../../hooks/useReports'
 import type { InstitutionReportRow } from '../../types/Report.types'
 import { REPORT_TITLES, toReportQuery, yesNoText } from '../../utils/reportUtils'
 
 /** The Institutions tab of the Institute Report: the institutions of the diocese's parishes with their parish, contact and member count, paged, sorted and searched on the server. */
-export function InstitutionsTab() {
+export function InstitutionsTab({ onPrintChange }: ReportTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   //#endregion
@@ -44,6 +44,8 @@ export function InstitutionsTab() {
       exportFileName="institutions"
       getRowId={(row) => String(row.id)}
       searchPlaceholder="Search by institution name..."
+      printSubtitle={['Institutions']}
+      onPrintChange={onPrintChange}
       emptyTitle="No Institutions Found"
       emptyDescription="Try a different search."
     />

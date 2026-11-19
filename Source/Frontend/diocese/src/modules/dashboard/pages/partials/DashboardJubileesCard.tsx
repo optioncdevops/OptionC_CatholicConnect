@@ -14,14 +14,14 @@ export function DashboardJubileesCard({ jubilees }: DashboardJubileesCardProps) 
   return (
     <PrimaryCard title="Jubilees This Year">
       {jubilees.length === 0 ? (
-        <EmptyState icon={<Icon as={Award} size="lg" />} title="No Jubilees This Year" description="No pastor reaches 25, 40 or 50 years of ordination this year." />
+        <EmptyState compact icon={<Icon as={Award} size="lg" />} title="No Jubilees This Year" description="No pastor reaches 25, 40 or 50 years of ordination this year." />
       ) : (
         <Stack gap={3}>
           {jubilees.map((jubilee) => (
             <Row key={`${jubilee.name}-${jubilee.anniversaryDate}`} justify="between" gap={3}>
               <Stack gap={0}>
                 <Text weight="semibold">{jubilee.name}</Text>
-                <Text size="xs" tone="muted">{jubileeDetail(jubilee)}</Text>
+                <Text tone="muted">{jubileeDetail(jubilee)}</Text>
               </Stack>
               <Badge tone="gold">{jubileeBadge(jubilee)}</Badge>
             </Row>

@@ -174,3 +174,29 @@ Found 2026-11-12 (Parish phase 5 step A): `event` and `donor` never received the
 
 - `event` app parity build (2026-11-18): `EventBand` and `answerColumns` in `modules/event-context`, `modules/profile` (Change Password); event app only, nothing shared changed; see `Event/frontend.md`.
 - `event` app (2026-11-18): dashboard Ongoing Events and Upcoming Events cards, the whole-list CSV export of Attendees and Check-In (`loadAllPages` in `modules/event-context`, the shared `DataTable` untouched) and the Completed lock of Event Settings; event app only; see `Event/frontend.md`.
+
+- **Merge of `dev` into `dev_event` (2026-11-19):** in the seven shared files both branches had changed (`AppLayout`, `BrandLogo`, `NotFoundPage`, `PageHeader`, `MenuDropdown`, `Tabs`, `DataTable`), the `dev` theme version was kept in all five apps and our changes were re-applied: `Tabs` `wrap`, the `PageHeader` Preview button, the `MenuDropdown` width limit, the one-highlighted-entry logic of `AppLayout` (`Link` + `findActiveNavPath` + `NAV_ACTIVE_FOR`; the collapsed sidebar and group opening use it too), the Title Case 404 heading and the `DataTable` empty title. The dark-mode logo chip was dropped (the new logo is transparent). `donor` keeps its two `organizationName` lines in `AppLayout`.
+
+## Phase 1 UI/UX shared changes (2026-11-18, all apps except `event-acutis`, byte-identical, F-15)
+
+Source: `Doc/Frontend/UIUX/`. Shared code added or changed:
+- **Dialogs and keyboard:** `app/hooks/useDialogFocus.ts` (focus in, Tab trap, `inert` `#root`, focus return, nested stack) used by `Modal` and the mobile menu (a real dialog now); skip link `lnkSkipToMain`; `MenuDropdown` menu-button pattern; `Tabs` focus moves (`TabPanel`, `tabButtonId`); `OptionPicker` combobox pattern; `Tooltip` portal.
+- **Forms:** `Form` props `dirty`, `submitting`, `readOnly`; `useUnsavedChangesGuard`; `FormReadOnlyContext` read by every `Form*` binding in `bound.tsx`.
+- **DataTable:** keyboard rows, `error` and `onRetry`, `hidePrint`, `actionsColumn(items, rowLabel?)` with row-suffixed ids (`menuItemEditPriest12`; a script or note that builds the old ids must use the suffix), `RowActionItem.disabledReason`, print rules.
+- **Tokens:** `--field-border`, `*-400`, `*-text`, `--chart-*`, `--z-*` in `theme.css`; success and warning buttons on 700 fills; `PageHeader` and tables print rules in `base.css`.
+- **Dates:** `formatDate` `MM/dd/yyyy`, `formatDateTime` `MM/dd/yyyy h:mm a`, new `formatLongDate`; `utilities/liturgicalCalendar.ts` (season only).
+- **Printing:** `PrintableTable` and `PrintableDocument` take `printOnly`; `PrintableTable.getRowKey` also receives the index.
+- **Bundle:** `vite.config.ts` `codeSplitting` groups keep the chart library out of the entry (initial JavaScript 1.22 MB to 0.86 MB); logo 6 kB.
+- **Open:** `event-acutis` not synced (its own copy; 19 files differ or are missing); `parish-acutis` needs `npm ci` for `jodit-react` before its `tsc` passes; `Modal`, `AppLayout` and toast z-index literals; pages using `Tabs` still need `TabPanel`.
+
+## Dashboard and form refinement (2026-11-18, all apps except `event-acutis`, byte-identical, F-15)
+
+Source: `Doc/Frontend/UIUX/IMPLEMENTATION-CHANGELOG.md`. Shared: `FormSection` is a headed `role="group"` section (not a fieldset with a legend); `FieldShell` adds an error icon and a hidden "(required)" and hides both in a read-only form (`data-readonly`); read-only fields keep full-strength text; single selects are 36 px; `FormRequiredNote` is hidden when read-only; `StatCard` (`muted`, chevron, focus), `WelcomeBanner` (one compact row), `EmptyState compact`, chart empty state (`emptyTitle`, `emptyDescription`), `Grid` variants `kpi` and `kpi-5`, sidebar section spacing, `scroll-padding-bottom` for the sticky action bar. Risk: every form and every dashboard of the other apps changes look; `event-acutis` not synced.
+
+## Light theme pilot (2026-11-18, all apps except `event-acutis`, byte-identical, F-15)
+
+Source: `Doc/Frontend/UIUX/IMPLEMENTATION-CHANGELOG.md`, palette in `DESIGN-SYSTEM.md`. New tokens in `theme.css` (page #F7F7FB, text #344054, purple scale on #6D45C5, gold accent #D8B66A, hairline #EAECF0, field border #858D9D); `PageHeader` has no dark band and takes a short `description`; `AppLayout` draws no main card (rules F-25 and F-28 amended); white sidebar with lavender active state; white top bar; `WelcomeBanner` is a light strip; `StatCard` 30 px figures; `Card` 12 px radius and a hairline shadow; `Grid kpi` is 2 columns to 1279 px then 4. The `.page-band` CSS is removed from `base.css`. `event-acutis` not synced. The roll-out to the other 45 pages waits for the owner's approval of the pilot.
+
+## Pilot polish (2026-11-18, all apps except `event-acutis`, byte-identical, F-15)
+
+Shared: `FormSection` (optional `icon`; split title/fields layout from xl), `FormGrid` (container-query columns, wrapped in an `@container` box), `PageHeader` (lavender wash and arch drawing), `AppLayout` (denser sidebar, a group opens only when it holds the current page), `StatCard` (slimmer), `EmptyState` (smaller compact mode), `Grid` variant `cards-3`, new generic `IdentityCard` (`layout/IdentityCard.tsx`), `DataTable` (light header, hairline rows, no zebra, `min-w-24` cells), chart category labels in two lines, tabular figures in tables. Risk: every list and every form of the other apps changes look. `event-acutis` not synced.

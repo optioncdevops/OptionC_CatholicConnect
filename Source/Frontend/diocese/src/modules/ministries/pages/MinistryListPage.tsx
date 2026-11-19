@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -27,7 +27,7 @@ function MinistryList({ kind }: { kind: MinistryKindConfig }) {
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = useMinistryList(kind, toMinistryQuery(state))
+  const { data, isLoading, isFetching, error, refetch } = useMinistryList(kind, toMinistryQuery(state))
   //#endregion
 
   //#region Handlers
@@ -52,12 +52,12 @@ function MinistryList({ kind }: { kind: MinistryKindConfig }) {
       accessorFn: (ministry) => statusLabel(ministry.isActive),
       cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'} dot>{statusLabel(row.original.isActive)}</Badge>,
     },
-    ...(access.canWrite
-      ? [actionsColumn<MinistrySummary>((ministry) => [
-          { key: 'edit', id: `menuItemEdit${kind.label}`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(kind.paths.edit, { state: { id: ministry.id } }) } },
-          { key: 'delete', id: `menuItemDelete${kind.label}`, label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(ministry) } },
-        ])]
-      : []),
+    actionsColumn<MinistrySummary>((ministry) => [
+          { key: 'edit', id: access.canWrite ? `menuItemEdit${kind.label}` : `menuItemView${kind.label}`, label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={access.canWrite ? Pencil : Eye} />, onSelect: () => { void navigate(kind.paths.edit, { state: { id: ministry.id } }) } },
+          ...(access.canWrite ? [
+            { key: 'delete', id: `menuItemDelete${kind.label}`, label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(ministry) } }
+          ] : []),
+        ], (ministry) => ministry.name),
   ], [navigate, access.canWrite, kind])
   //#endregion
 
@@ -80,9 +80,11 @@ function MinistryList({ kind }: { kind: MinistryKindConfig }) {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         searchPlaceholder={kind.searchPlaceholder}
         exportFileName={kind.exportFileName}
-        onRowClick={access.canWrite ? (row) => { void navigate(kind.paths.edit, { state: { id: row.id } }) } : undefined}
+        onRowClick={(row) => { void navigate(kind.paths.edit, { state: { id: row.id } }) }}
         emptyTitle={kind.emptyTitle}
         emptyDescription={access.canWrite ? `Try a different search, or add ${kind.emptyDescription}.` : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

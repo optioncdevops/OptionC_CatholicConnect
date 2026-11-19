@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -18,6 +18,7 @@ const PAGE_TITLE = 'Data Acquisition'
 /** The form the dialog is open for: an add (no id) or an edit of one row. */
 interface ModalTarget {
   editId?: number
+  readOnly?: boolean
 }
 
 /**
@@ -44,7 +45,7 @@ export default function DataAcquisitionListPage() {
   const isProgram = nodeId === PROGRAM_NODE_ID
   const canEdit = access.canWrite && node.editable
   const tabs = useMemo(() => SUPPORT_NODES.map((item) => ({ key: String(item.id), id: `tab${toPascalCase(item.label)}`, label: item.label })), [])
-  const { data, isLoading, isFetching, error } = useSupportDataList(toSupportDataQuery(nodeId, state))
+  const { data, isLoading, isFetching, error, refetch } = useSupportDataList(toSupportDataQuery(nodeId, state))
   //#endregion
 
   //#region Handlers
@@ -89,11 +90,15 @@ export default function DataAcquisitionListPage() {
         },
       )
     }
-    if (canEdit) {
-      list.push(actionsColumn<SupportDataRow>((row) => [
-        { key: 'edit', id: 'menuItemEditSupportData', label: 'Edit', icon: <Icon as={Pencil} />, disabled: row.isSystem, onSelect: () => { setModal({ editId: row.id }) } },
-        { key: 'delete', id: 'menuItemDeleteSupportData', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', disabled: row.isSystem || row.inUse, onSelect: () => { setToDelete(row) } },
-      ]))
+    if (node.editable) {
+      list.push(actionsColumn<SupportDataRow>((row) => canEdit
+        ? [
+            { key: 'edit', id: 'menuItemEditSupportData', label: 'Edit', icon: <Icon as={Pencil} />, disabled: row.isSystem, onSelect: () => { setModal({ editId: row.id }) } },
+            { key: 'delete', id: 'menuItemDeleteSupportData', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', disabled: row.isSystem || row.inUse, onSelect: () => { setToDelete(row) } },
+          ]
+        : [
+            { key: 'view', id: 'menuItemViewSupportData', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { setModal({ editId: row.id, readOnly: true }) } },
+          ], (row) => row.name))
     }
     return list
   }, [node.label, node.editable, isProgram, canEdit])
@@ -126,11 +131,14 @@ export default function DataAcquisitionListPage() {
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         searchPlaceholder="Search by name"
+        onRowClick={node.editable ? (row) => { if (canEdit) { if (!row.isSystem) setModal({ editId: row.id }) } else setModal({ editId: row.id, readOnly: true }) } : undefined}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         emptyTitle={`No ${node.label} Found`}
         emptyDescription={canEdit ? 'Try a different search, or add the first one.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <SupportDataModal node={node} open={modal !== null} editId={modal?.editId} pageTitle={PAGE_TITLE} onClose={() => { setModal(null) }} />
+      <SupportDataModal node={node} open={modal !== null} editId={modal?.editId} readOnly={modal?.readOnly} pageTitle={PAGE_TITLE} onClose={() => { setModal(null) }} />
       <ConfirmDialog
         id="dlgDeleteSupportData"
         open={toDelete !== null}

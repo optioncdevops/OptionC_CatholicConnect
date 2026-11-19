@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { PAGE_HEADER_NOTE_SLOT_ID } from '@app/components/layout/pageHeaderSlot'
 import { Text } from '@app/components/layout/primitives'
+import { useFormReadOnly } from './FormReadOnly'
 
 export interface FormRequiredNoteProps {
   /** Id of the note (`txtRequiredNote`). */
@@ -21,8 +22,10 @@ const noSlot = () => null
  */
 export function FormRequiredNote({ id, placement = 'header' }: FormRequiredNoteProps) {
   const slot = useSyncExternalStore(subscribe, readSlot, noSlot)
+  const readOnly = useFormReadOnly()
+  if (readOnly) return null
   if (placement === 'header' && slot) {
-    return createPortal(<span id={id} className="text-xs whitespace-nowrap text-primary-200"><span className="text-danger-500">*</span> Indicates A Required Field</span>, slot)
+    return createPortal(<span id={id} className="text-sm whitespace-nowrap text-fg-muted"><span className="text-danger-700 dark:text-danger-400">*</span> Indicates A Required Field</span>, slot)
   }
   return <Text id={id} size="xs" tone="subtle">* Indicates A Required Field</Text>
 }

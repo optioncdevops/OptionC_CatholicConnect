@@ -57,3 +57,30 @@ npm run check    # tsc -b + eslint + vite build, zero warnings (the frontend has
 Update it in the same change as the frontend code of this app: a new module, route, service, hook, type or a settled or new open item. **Also update the Platform note**: `../Platform/frontend.md` section "API usage per service" (the row of this app) and, for a change to the shared code, the same change in every other app and its note.
 
 - **Shared fixes of 2026-11-18 (Event review, rule F-15, details in `../Platform/frontend.md`):** profile menu stacking and width, client-side validation shown inline only (a refused submit scrolls to and focuses the first invalid field, no toast), one reserved message line under every field, wider table search box, `TextField` `startSymbol` / `endSymbol`, dark-mode logo chip, one highlighted menu entry with `NAV_ACTIVE_FOR` in `nav.ts`, Title Case 404 and empty title, `useUnsavedChangesGuard` / `UnsavedChangesDialog`.
+
+- **Merge of `dev` into `dev_event` (2026-11-19):** in the seven shared files both branches had changed (`AppLayout`, `BrandLogo`, `NotFoundPage`, `PageHeader`, `MenuDropdown`, `Tabs`, `DataTable`), the `dev` theme version was kept in all five apps and our changes were re-applied: `Tabs` `wrap`, the `PageHeader` Preview button, the `MenuDropdown` width limit, the one-highlighted-entry logic of `AppLayout` (`Link` + `findActiveNavPath` + `NAV_ACTIVE_FOR`; the collapsed sidebar and group opening use it too), the Title Case 404 heading and the `DataTable` empty title. The dark-mode logo chip was dropped (the new logo is transparent). `donor` keeps its two `organizationName` lines in `AppLayout`.
+
+## Theme and shell redesign (2026-11-18, Diocese app only)
+
+Catholic palette tokens in `designSystem/theme/theme.css` (ecclesiastical purple scale, liturgical gold, ivory page, navy text); collapsible sidebar with tooltips (state kept in localStorage `cc.sidebarCollapsed`), gold active indicator, role badge in the top bar; `WelcomeBanner` shows the long date and the liturgical season (`app/utilities/liturgicalCalendar.ts`); dashboard count cards are grouped and link to their module, plus a clergy and religious distribution chart from the real counts. These shared files were rolled out to `parish`, `parish-acutis`, `event` and `donor` with Phase 1 (below), so they are identical again; `event-acutis` (its own copy) was not synced.
+
+## Phase 1 UI/UX (2026-11-18)
+
+Details in `Doc/Frontend/UIUX/` (audit, plan, design system, validation report, changelog). Done in this app and copied byte-identical to the other four apps:
+- **Unsaved changes and read-only:** `Form` takes `dirty`, `submitting`, `readOnly` (guard: `app/hooks/useUnsavedChangesGuard.tsx`; read-only context: `form/FormReadOnly.ts`). Every full-page form passes them; every list opens its record for every user (row click and a `View` action), `Edit` and `Delete` stay writer-only; the Bishop's Message page is a reading view for non-writers; User Rights is guarded and confirms a role switch with unsaved changes.
+- **Pastor Transfer:** `pages/partials/PastorTransferReviewModal.tsx` lists each move (name, from parish and role, to parish and role) with the number of people and the effective date before Confirm Transfer. The API takes no date (the procedure stamps the confirmation time, UTC), so the date shown is the day of confirmation; a chosen date needs a backend field.
+- **Reports:** one Print button per report fetches every page of the current query and prints a letterhead sheet (`reports/components/ReportPrintSheet.tsx`, `reports/hooks/usePrintRows.ts`); meeting minutes print as a `PrintableDocument`.
+- **Dates:** `formatDate` is `MM/dd/yyyy`, `formatDateTime` `MM/dd/yyyy h:mm a` (ISO stays on the wire).
+- Not validated at runtime (no backend); see the validation report.
+
+## Dashboard and Diocese Details refinement (2026-11-18)
+
+Dashboard: title band first, compact greeting strip, three KPI groups (4, 4 and 5 cards, five link to their module), clergy chart with an empty state, compact empty cards, Bishop's Message with a link to `/bishop-message`. Diocese Details: the State field is no longer cleared on load (the form has no default values, so `useWatch` is undefined on the first render; the stale check now waits for the values), which also keeps the unsaved-changes guard quiet on an untouched form; History and Notes are tab panels; "Select administrator" placeholder. Verified in the browser with stubbed answers only (no backend).
+
+## Light theme pilot (2026-11-18)
+
+Dashboard and Diocese Details are the pilot pages of the light theme (see the Platform note). Diocese Details has a one-line description under its title. Screenshots: `Doc/Frontend/UIUX/screenshots/`.
+
+## Pilot polish (2026-11-18)
+
+Diocese Details has an `IdentityCard` (name, motto, bishop, established, location, read from the form with `useWatch`; `toDioceseFacts` in `dioceseUtils.ts`) and icons on its three sections. The Dashboard shows Birthdays, Jubilees and Latest Announcements in one row.

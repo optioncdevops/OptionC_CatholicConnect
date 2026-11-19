@@ -1,9 +1,18 @@
+import { useEffect } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PagedResult } from '@app/api/unwrapEnvelope'
 import { DataTable, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
 import { Alert } from '@app/components/ui'
+import { usePrintRows, type ReportPrinter } from '../hooks/usePrintRows'
+import { searchLine } from '../utils/reportUtils'
+import { ReportPrintSheet } from './ReportPrintSheet'
+
+/** What a report tab takes from its page: the way to hand the page-header Print button the tab's printer. */
+export interface ReportTabProps {
+  onPrintChange?: (printer: ReportPrinter | undefined) => void
+}
 
 export interface ReportTableProps<T> {
   /** Id of the table (`tblDirectoryParishes`). */
@@ -28,6 +37,10 @@ export interface ReportTableProps<T> {
   searchable?: boolean
   emptyTitle: string
   emptyDescription?: string
+  /** The filter lines printed under the title (`Parish: X`); the search line is added from the table state. */
+  printSubtitle?: readonly string[]
+  /** Receives the printer of this table (and `undefined` when it goes away) so the page-header Print button can print every row of the list. */
+  onPrintChange?: (printer: ReportPrinter | undefined) => void
 }
 
 /**
@@ -35,8 +48,19 @@ export interface ReportTableProps<T> {
  * only the page on screen. A failed load shows an alert titled with the page title; a failed export shows the toast.
  */
 export function ReportTable<T>({
-  id, pageTitle, columns, page, loading, error, state, onStateChange, loadAll, exportFileName, getRowId, searchPlaceholder, searchable, emptyTitle, emptyDescription,
+  id, pageTitle, columns, page, loading, error, state, onStateChange, loadAll, exportFileName, getRowId, searchPlaceholder, searchable, emptyTitle, emptyDescription, printSubtitle, onPrintChange,
 }: ReportTableProps<T>) {
+  //#region Hooks
+  const { rows, printing, print } = usePrintRows(loadAll, pageTitle)
+  //#endregion
+
+  //#region Effects
+  useEffect(() => {
+    onPrintChange?.({ print, printing })
+    return () => { onPrintChange?.(undefined) }
+  }, [onPrintChange, print, printing])
+  //#endregion
+
   //#region Render
   return (
     <Stack gap={3}>
@@ -52,10 +76,19 @@ export function ReportTable<T>({
         searchable={searchable}
         searchPlaceholder={searchPlaceholder}
         exportFileName={exportFileName}
+        hidePrint
         emptyTitle={emptyTitle}
         emptyDescription={emptyDescription}
         server={{ total: page?.totalCount ?? 0, state, onStateChange }}
         exportAll={{ load: loadAll, onError: (e) => { notify.failure(pageTitle, e) } }}
+      />
+      <ReportPrintSheet
+        id={`doc${id.charAt(0).toUpperCase()}${id.slice(1)}`}
+        title={pageTitle}
+        subtitle={[...(printSubtitle ?? []), searchable === false ? undefined : searchLine(state.search)]}
+        columns={columns}
+        rows={rows}
+        getRowKey={(row, index) => `${getRowId(row)}-${String(index)}`}
       />
     </Stack>
   )

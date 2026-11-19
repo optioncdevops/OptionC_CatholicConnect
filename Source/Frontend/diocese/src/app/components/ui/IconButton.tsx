@@ -17,11 +17,11 @@ const badgeText = (count: number): string => (count > 99 ? '99+' : String(count)
 
 const TONE: Record<NonNullable<IconButtonProps['tone']>, string> = {
   neutral: 'text-fg-muted hover:bg-surface-muted hover:text-fg',
-  danger: 'text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-700/20',
+  danger: 'text-danger-600 hover:bg-danger-50 dark:text-danger-400 dark:hover:bg-danger-700/20',
   primary: 'text-primary-600 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-primary-950',
-  success: 'text-success-600 hover:bg-success-50 dark:hover:bg-success-700/20',
-  warning: 'text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-700/20',
-  info: 'text-info-600 hover:bg-info-50 dark:hover:bg-info-700/20',
+  success: 'text-success-700 hover:bg-success-50 dark:text-success-400 dark:hover:bg-success-700/20',
+  warning: 'text-warning-700 hover:bg-warning-50 dark:text-warning-400 dark:hover:bg-warning-700/20',
+  info: 'text-info-600 hover:bg-info-50 dark:text-info-400 dark:hover:bg-info-700/20',
 }
 
 /** Square sizes: 24, 28, 36 and 40 px. */

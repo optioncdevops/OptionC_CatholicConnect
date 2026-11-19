@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
+import { CircleAlert } from 'lucide-react'
 import { cn } from '@app/utilities/cn'
 
-/** Classes every text-like control shares, so inputs, selects and pickers look alike. */
+/** Classes every text-like control shares, so inputs, selects and pickers look alike. The text is 16 px so a phone browser does not zoom in on focus. */
 export const fieldBase =
-  'block w-full rounded-lg border bg-field px-3 text-fg shadow-card placeholder:text-fg-subtle transition-[border-color,box-shadow,background-color] focus:border-primary-500 focus:ring-2 focus:ring-primary-500/35 dark:focus:ring-primary-400/50 focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-subtle disabled:opacity-60 disabled:shadow-none read-only:cursor-default read-only:bg-surface-muted/60 read-only:shadow-none read-only:hover:border-line-strong read-only:focus:border-line-strong read-only:focus:ring-0'
-/** Border of a field: a validation error also tints the surface (Unified Directory look), so a wrong field is visible beside the message. */
-export const fieldBorder = (error?: string) => (error ? 'border-danger-500 bg-danger-50/40 focus:border-danger-500 focus:ring-danger-500/25 dark:bg-danger-700/10' : 'border-line-strong hover:border-primary-400')
+  'block w-full rounded-lg border bg-field px-3 text-base text-fg shadow-card placeholder:text-fg-subtle transition-[border-color,box-shadow,background-color] focus:border-primary-500 focus:ring-2 focus:ring-primary-500/35 dark:focus:ring-primary-400/50 focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-subtle disabled:opacity-60 disabled:shadow-none in-data-[readonly=true]:disabled:cursor-default in-data-[readonly=true]:disabled:text-fg in-data-[readonly=true]:disabled:opacity-100 read-only:cursor-default read-only:bg-surface-muted/60 read-only:shadow-none read-only:hover:border-field-border read-only:focus:border-field-border read-only:focus:ring-0'
+/** Border of a field (`field-border` is 3:1 on the field in light and dark): a validation error also tints the surface (Unified Directory look), so a wrong field is visible beside the message. */
+export const fieldBorder = (error?: string) => (error ? 'border-danger-500 bg-danger-50/40 focus:border-danger-500 focus:ring-danger-500/25 dark:bg-danger-700/10' : 'border-field-border hover:border-primary-500')
 /** Height and text size of a single-line field: 36 px in the app, 48 px (`lg`) where a bigger target helps, as on the sign-in page. */
-export const fieldHeight = (size: 'md' | 'lg' = 'md') => (size === 'lg' ? 'h-12 text-base' : 'h-9 text-[15px]')
-export const fieldMinHeight = 'min-h-9 text-[15px]'
+export const fieldHeight = (size: 'md' | 'lg' = 'md') => (size === 'lg' ? 'h-12 text-base' : 'h-9 text-base')
+export const fieldMinHeight = 'min-h-9 text-base'
 
 export interface FieldShellProps {
   id: string
@@ -32,7 +33,10 @@ export interface FieldShellProps {
 export function FieldShell({ id, label, required, hint, error, hideLabel, large, action, reserveMessage, className, children }: FieldShellProps) {
   const reserve = reserveMessage ?? !hideLabel
   const message = error ? (
-    <p id={`${id}-error`} role="alert" className="text-sm text-danger-600 dark:text-danger-500">{error}</p>
+    <p id={`${id}-error`} role="alert" className="flex items-start gap-1.5 text-sm text-danger-700 dark:text-danger-400">
+      <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <span>{error}</span>
+    </p>
   ) : hint ? (
     <p id={`${id}-hint`} className="text-sm text-fg-muted">{hint}</p>
   ) : null
@@ -41,7 +45,12 @@ export function FieldShell({ id, label, required, hint, error, hideLabel, large,
       {label && (
         <label htmlFor={id} className={cn(large ? 'text-base' : 'text-[15px]', 'font-medium text-fg', hideLabel && 'sr-only')}>
           {label}
-          {required && <span className="ml-0.5 text-danger-600" aria-hidden>*</span>}
+          {required && (
+            <>
+              <span className="ml-0.5 text-danger-700 in-data-[readonly=true]:hidden dark:text-danger-400" aria-hidden>*</span>
+              <span className="sr-only in-data-[readonly=true]:hidden"> (required)</span>
+            </>
+          )}
         </label>
       )}
       {children}

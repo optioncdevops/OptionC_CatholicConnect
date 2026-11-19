@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { ReportTable } from '../../components/ReportTable'
+import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useDirectoryAssociations } from '../../hooks/useReports'
 import type { DirectoryAssociation } from '../../types/Report.types'
 import { REPORT_TITLES, toReportQuery } from '../../utils/reportUtils'
 
 /** The Associations tab of the Directory: the active associations with their office-bearers and active member count, paged, sorted and searched on the server. */
-export function DirectoryAssociationsTab() {
+export function DirectoryAssociationsTab({ onPrintChange }: ReportTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   //#endregion
@@ -40,6 +40,8 @@ export function DirectoryAssociationsTab() {
       exportFileName="directory-associations"
       getRowId={(row) => String(row.id)}
       searchPlaceholder="Search by association name..."
+      printSubtitle={['Associations']}
+      onPrintChange={onPrintChange}
       emptyTitle="No Associations Found"
       emptyDescription="Try a different search."
     />

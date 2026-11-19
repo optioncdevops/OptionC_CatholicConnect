@@ -25,6 +25,7 @@ export interface PageHeaderProps {
   /** Id of the title (`txtPageTitle`). */
   id?: string
   title: string
+  /** One short line under the title that says what the page is for. */
   description?: string
   breadcrumbs?: Crumb[]
   /** The primary action (Add ...), on the right of the title row. */
@@ -32,46 +33,59 @@ export interface PageHeaderProps {
 }
 
 /**
- * The dark title band at the top of the page's main card (the card is drawn by `AppLayout`; the band runs to its edges through the negative
- * margins that undo the card's padding). Gold accent and serif title on the left, the actions and, on a form page, the required-field note on the right of the same row (the buttons inside
- * are recoloured by `.page-band` in `base.css`); breadcrumbs sit above the title and the description below it.
+ * The heading of a page: charcoal title (24 px semibold) with a short gold rule under it, an optional one-line description, breadcrumbs above, and the
+ * page actions and, on a form page, the required-field note on the right of the same row. A soft lavender wash fades out behind it (it runs under the top bar
+ * through negative margins that undo the page padding) with a faint three-arch window line drawing at the right on a wide screen. On paper only the title
+ * and description print.
  */
 export function PageHeader({ id, title, description, breadcrumbs, actions }: PageHeaderProps) {
   usePageTitle(title)
   const location = useLocation()
   const preview = appConfig.pagePreview?.(location) ?? null
   return (
-    <div className="page-band -mx-4 -mt-4 flex min-h-14 flex-col justify-center gap-1 rounded-t-2xl bg-primary-950 px-4 py-2.5 text-white sm:-mx-5 sm:-mt-5 sm:px-5">
-      {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-1 text-xs text-primary-200">
-            {breadcrumbs.map((crumb, index) => (
-              <li key={crumb.label} className="flex items-center gap-1">
-                {index > 0 && <ChevronRight className="size-3" aria-hidden />}
-                {crumb.to ? <Link id={`lnkBreadcrumb${toPascalCase(crumb.label)}`} to={crumb.to} className="hover:text-white hover:underline">{crumb.label}</Link> : <span aria-current="page" className="text-white">{crumb.label}</span>}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="h-5 w-1 shrink-0 rounded-full bg-gold-400" aria-hidden />
-          <h1 id={id} className="min-w-0 font-display text-xl leading-7 font-bold tracking-tight text-white">{title}</h1>
-        </div>
-        <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-2">
-          {(preview || actions) && (
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {preview && (
-                <Button id="btnPagePreview" variant="outline" startIcon={<Eye aria-hidden />} onClick={() => { window.open(preview.href, '_blank', 'noopener,noreferrer') }}>{preview.label}</Button>
-              )}
-              {actions}
-            </div>
-          )}
-          <div id={PAGE_HEADER_NOTE_SLOT_ID} className="empty:hidden" />
+    <header className="relative -mx-4 -mt-6 overflow-hidden px-4 pt-6 pb-1 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 print:m-0 print:border-b-2 print:border-black print:p-0 print:pb-2">
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-primary-50 to-transparent print:hidden dark:from-primary-950/50" aria-hidden />
+      <svg className="pointer-events-none absolute top-0 right-6 hidden h-full w-60 text-primary-700 opacity-[0.07] md:block print:hidden dark:text-primary-300" viewBox="0 0 240 96" preserveAspectRatio="xMaxYMin slice" aria-hidden>
+        <g fill="none" stroke="currentColor" strokeWidth="1.4">
+          <path d="M20 96V52a28 28 0 0 1 56 0v44" />
+          <path d="M92 96V34a36 36 0 0 1 72 0v62" />
+          <path d="M104 96V38a24 24 0 0 1 48 0v58" />
+          <path d="M180 96V52a28 28 0 0 1 56 0v44" />
+          <circle cx="128" cy="20" r="6" />
+        </g>
+      </svg>
+      <div className="relative flex flex-col gap-1">
+        {breadcrumbs && breadcrumbs.length > 0 && (
+          <nav aria-label="Breadcrumb" className="print:hidden">
+            <ol className="flex flex-wrap items-center gap-1 text-sm text-fg-muted">
+              {breadcrumbs.map((crumb, index) => (
+                <li key={crumb.label} className="flex items-center gap-1">
+                  {index > 0 && <ChevronRight className="size-3.5" aria-hidden />}
+                  {crumb.to ? <Link id={`lnkBreadcrumb${toPascalCase(crumb.label)}`} to={crumb.to} className="rounded-sm hover:text-primary-700 hover:underline dark:hover:text-primary-300">{crumb.label}</Link> : <span aria-current="page" className="text-fg">{crumb.label}</span>}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+          <div className="min-w-0">
+            <h1 id={id} className="font-heading text-2xl leading-8 font-semibold tracking-tight text-fg print:text-black">{title}</h1>
+            <span className="mt-1.5 block h-0.5 w-9 rounded-full bg-gold-400 print:hidden" aria-hidden />
+            {description && <p className="mt-2 text-sm text-fg-muted print:text-black">{description}</p>}
+          </div>
+          <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 print:hidden">
+            {(preview || actions) && (
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {preview && (
+                  <Button id="btnPagePreview" variant="outline" startIcon={<Eye aria-hidden />} onClick={() => { window.open(preview.href, '_blank', 'noopener,noreferrer') }}>{preview.label}</Button>
+                )}
+                {actions}
+              </div>
+            )}
+            <div id={PAGE_HEADER_NOTE_SLOT_ID} className="empty:hidden" />
+          </div>
         </div>
       </div>
-      {description && <p className="text-sm text-primary-200">{description}</p>}
-    </div>
+    </header>
   )
 }

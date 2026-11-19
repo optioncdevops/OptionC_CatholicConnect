@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { useDisclosure } from '@app/hooks/useDisclosure'
 import { cn } from '@app/utilities/cn'
@@ -14,27 +14,87 @@ export interface MenuItemDef {
   onSelect: () => void
 }
 
+/** What the trigger element must receive (spread it on the button). */
+export interface MenuTriggerProps {
+  onClick: () => void
+  onKeyDown: (e: KeyboardEvent) => void
+  'aria-expanded': boolean
+  'aria-haspopup': 'menu'
+  'aria-controls': string | undefined
+}
+
 export interface MenuDropdownProps {
   /** Id of the open menu (`menuUserRow`). */
   id?: string
-  /** The element that opens the menu (a button). It receives the toggle through `render`. */
-  render: (props: { onClick: () => void; 'aria-expanded': boolean; 'aria-haspopup': 'menu' }) => ReactNode
+  /** The element that opens the menu (a button). It receives the toggle, the keys and the ARIA attributes through `render`. */
+  render: (props: MenuTriggerProps) => ReactNode
   items: MenuItemDef[]
   align?: 'left' | 'right'
   header?: ReactNode
 }
 
-/** A small action menu that closes on a pick, an outside press or Escape. */
+/**
+ * A small action menu following the WAI-ARIA menu button pattern: opening moves focus to an item, Arrow Up and Down, Home and End move between the enabled items,
+ * Escape closes and returns to the trigger, Tab closes. It also closes on a pick or an outside press.
+ */
 export function MenuDropdown({ id, render, items, align = 'right', header }: MenuDropdownProps) {
-  const { open, onToggle, onClose } = useDisclosure()
+  const { open, onClose, setOpen } = useDisclosure()
+  const autoId = useId()
+  const menuId = id ?? autoId
   const ref = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const pending = useRef<'first' | 'last' | null>(null)
+  const [current, setCurrent] = useState<string | null>(null)
   useClickOutside(ref, onClose, open)
 
+  const trigger = () => ref.current?.querySelector<HTMLElement>('[aria-haspopup="menu"]') ?? null
+  const enabled = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [])
+
+  const openWith = (where: 'first' | 'last') => {
+    pending.current = where
+    setOpen(true)
+  }
+  const close = (restore: boolean) => {
+    onClose()
+    setCurrent(null)
+    if (restore) trigger()?.focus()
+  }
+
+  useEffect(() => {
+    if (!open || !pending.current) return
+    const list = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [])
+    const target = pending.current === 'last' ? list[list.length - 1] : list[0]
+    pending.current = null
+    target?.focus()
+  }, [open])
+
+  const onTriggerKey = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (open) enabled()[0]?.focus(); else openWith('first') }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (open) { const list = enabled(); list[list.length - 1]?.focus() } else openWith('last') }
+  }
+
+  const onMenuKey = (e: KeyboardEvent) => {
+    const list = enabled()
+    const index = list.indexOf(document.activeElement as HTMLElement)
+    if (e.key === 'ArrowDown') { e.preventDefault(); list[(index + 1) % list.length]?.focus() }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); list[(index - 1 + list.length) % list.length]?.focus() }
+    else if (e.key === 'Home') { e.preventDefault(); list[0]?.focus() }
+    else if (e.key === 'End') { e.preventDefault(); list[list.length - 1]?.focus() }
+    else if (e.key === 'Escape') { e.preventDefault(); close(true) }
+    else if (e.key === 'Tab') { trigger()?.focus(); close(false) }
+  }
+
   return (
-    <div ref={ref} className="relative inline-block">
-      {render({ onClick: onToggle, 'aria-expanded': open, 'aria-haspopup': 'menu' })}
+    <div ref={ref} className="relative inline-block" onKeyDown={(e) => { if (open && e.key === 'Escape' && !menuRef.current?.contains(e.target as Node)) close(true) }}>
+      {render({
+        onClick: () => { if (open) close(false); else openWith('first') },
+        onKeyDown: onTriggerKey,
+        'aria-expanded': open,
+        'aria-haspopup': 'menu',
+        'aria-controls': open ? menuId : undefined,
+      })}
       {open && (
-        <div id={id} role="menu" className={cn('absolute z-40 mt-2 w-max min-w-48 max-w-[min(20rem,calc(100vw-2rem))] animate-pop-in rounded-lg border border-line bg-surface-raised p-1 shadow-pop', align === 'right' ? 'right-0' : 'left-0')}>
+        <div ref={menuRef} id={menuId} role="menu" onKeyDown={onMenuKey} className={cn('absolute z-40 mt-2 w-max min-w-48 max-w-[min(20rem,calc(100vw-2rem))] animate-pop-in rounded-lg border border-line bg-surface-raised p-1 shadow-pop', align === 'right' ? 'right-0' : 'left-0')}>
           {header && <div className="border-b border-line px-3 py-2 [overflow-wrap:anywhere]">{header}</div>}
           {items.map((item) => (
             <button
@@ -42,11 +102,13 @@ export function MenuDropdown({ id, render, items, align = 'right', header }: Men
               id={item.id}
               type="button"
               role="menuitem"
+              tabIndex={current === item.key ? 0 : -1}
               disabled={item.disabled}
-              onClick={() => { onClose(); item.onSelect() }}
+              onFocus={() => { setCurrent(item.key) }}
+              onClick={() => { close(true); item.onSelect() }}
               className={cn(
-                'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors disabled:opacity-40',
-                item.tone === 'danger' ? 'text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-700/20' : 'text-fg hover:bg-surface-muted',
+                'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors focus-visible:bg-surface-muted focus-visible:outline-none disabled:opacity-40',
+                item.tone === 'danger' ? 'text-danger-600 hover:bg-danger-50 focus-visible:bg-danger-50 dark:text-danger-400 dark:hover:bg-danger-700/20 dark:focus-visible:bg-danger-700/20' : 'text-fg hover:bg-surface-muted',
               )}
             >
               {item.icon}
