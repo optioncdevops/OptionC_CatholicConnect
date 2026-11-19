@@ -1,4 +1,4 @@
-import { useId, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
+import { useId, useState, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { CalendarDays, Clock, Eye, EyeOff, Hash, Link, Lock, Mail, Phone, Search } from 'lucide-react'
 import { cn } from '@app/utilities/cn'
 import { applyInputFormat, type InputFormat } from '@app/utilities/inputFormat'
@@ -33,11 +33,14 @@ const TYPE_ICON: Partial<Record<string, ReactNode>> = {
   time: <Clock className="size-4" />,
 }
 
+/** The input types that open a browser calendar or clock. */
+const PICKER_TYPES: ReadonlySet<string> = new Set(['date', 'datetime-local', 'time'])
+
 /**
  * Single-line input: text, email, tel, url, search, number, date, time, datetime-local and password (with a show / hide toggle).
  * It forwards `register()` props, so it works with react-hook-form directly; `FormTextField` in `bound.tsx` is the Controller version.
  */
-export function TextField({ label, hint, error, hideLabel, startIcon: startIconProp, endAdornment, inputFormat, type = 'text', id, required, ref, size = 'md', action, onChange, onKeyDown, onKeyUp, onBlur, maxLength, inputMode, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, hideLabel, startIcon: startIconProp, endAdornment, inputFormat, type = 'text', id, required, ref, size = 'md', action, onChange, onClick, onKeyDown, onKeyUp, onBlur, maxLength, inputMode, ...rest }: TextFieldProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
   const [shown, setShown] = useState(false)
@@ -45,7 +48,15 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
   const [capsLock, setCapsLock] = useState(false)
   const trackCaps = (e: KeyboardEvent<HTMLInputElement>) => { if (isPassword) setCapsLock(e.getModifierState('CapsLock')) }
   const shownHint = capsLock ? 'Caps Lock is on' : hint
-  const startIcon = startIconProp === undefined ? TYPE_ICON[type] : startIconProp
+  const isPicker = PICKER_TYPES.has(type)
+  // A date or time field shows its icon at the end (where the browser's own button was); every other type keeps it at the start.
+  const startIcon = startIconProp === undefined ? (isPicker ? undefined : TYPE_ICON[type]) : startIconProp
+  const pickerIcon = isPicker && startIconProp === undefined ? TYPE_ICON[type] : undefined
+  // The browser opens its calendar only from its small button; a click anywhere in the field opens it here.
+  const openPicker = (e: MouseEvent<HTMLInputElement>) => {
+    onClick?.(e)
+    if (isPicker && !e.currentTarget.readOnly && !e.currentTarget.disabled) e.currentTarget.showPicker()
+  }
 
   return (
     <FieldShell id={fieldId} label={label} required={required} hint={shownHint} error={error} hideLabel={hideLabel} large={size === 'lg'} action={action}>
@@ -58,15 +69,17 @@ export function TextField({ label, hint, error, hideLabel, startIcon: startIconP
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(fieldId, error, shownHint)}
-          className={cn(fieldBase, fieldHeight(size), fieldBorder(error), startIcon && 'pl-10', (isPassword || endAdornment) && 'pr-10')}
+          className={cn(fieldBase, fieldHeight(size), fieldBorder(error), startIcon && 'pl-10', (isPassword || endAdornment || pickerIcon) && 'pr-10', isPicker && 'cursor-pointer [&::-webkit-calendar-picker-indicator]:hidden')}
           maxLength={inputFormat === 'phone' || inputFormat === 'zip' ? undefined : maxLength}
           inputMode={inputFormat ? 'numeric' : inputMode}
           onChange={(e) => { if (inputFormat) e.target.value = applyInputFormat(inputFormat, e.target.value); onChange?.(e) }}
+          onClick={openPicker}
           onKeyDown={(e) => { trackCaps(e); onKeyDown?.(e) }}
           onKeyUp={(e) => { trackCaps(e); onKeyUp?.(e) }}
           onBlur={(e) => { setCapsLock(false); onBlur?.(e) }}
           {...rest}
         />
+        {pickerIcon && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-primary-600 dark:text-primary-300">{pickerIcon}</span>}
         {isPassword ? (
           <button id={`${fieldId}Toggle`} type="button" aria-label={shown ? 'Hide Password' : 'Show Password'} onClick={() => { setShown((v) => !v) }} className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-md text-fg-muted hover:text-fg">
             {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}

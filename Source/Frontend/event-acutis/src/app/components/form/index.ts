@@ -1,3 +1,4 @@
+export * from './AddressLinesField'
 export * from './bound'
 export * from './Choice'
 export * from './DateRangeField'

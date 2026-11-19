@@ -89,4 +89,6 @@ Up to 4 tables per service, 24 in total once the six services have started again
 
 **Script 116 (Event, 2026-11-16):** Event.usp_Dashboard_Get for the Event Dashboard page, on optionccom_ed only; details in Event/database.md.
 
+**Script 120 (Diocese, 2026-11-17):** `Diocese.BishopMessage.Message` widened to nvarchar(max) and `Diocese.usp_BishopMessage_Manage` re-created with `@Message nvarchar(max)` (the Bishop's message is rich text; the API sanitises it and allows 20000 characters); details in Diocese/database.md.
+
 **Script 119 (Event, 2026-11-17):** Event.usp_Calendar_Get for the Events Calendar page, on optionccom_ed only, applied 2026-11-17; details in Event/database.md. Next free number: 120.

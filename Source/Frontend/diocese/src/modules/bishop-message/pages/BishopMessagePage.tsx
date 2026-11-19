@@ -4,7 +4,7 @@ import { Save, X } from 'lucide-react'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormSection, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, FormRichTextEditor, FormSection } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -12,10 +12,10 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useBishopMessage, useSaveBishopMessage } from '../hooks/useBishopMessage'
 import type { BishopMessageFormValues } from '../types/BishopMessage.types'
 import { BISHOP_MESSAGE_PATH, BISHOP_MESSAGE_TITLE, toBishopMessageFormValues, toBishopMessageInput } from '../utils/bishopMessageUtils'
-import { BISHOP_MESSAGE_FIELD_LIMITS, bishopMessageSchema } from '../validators/BishopMessage.validator'
+import { bishopMessageSchema } from '../validators/BishopMessage.validator'
 
 /**
- * The Bishop's Message (legacy `bishop-message`): the one current message of the diocese as plain text. A Read/Write user edits and saves it; a Read Only user sees the text and no Save.
+ * The Bishop's Message (legacy `bishop-message`): the one current message of the diocese as formatted text (the shared rich-text editor; the API keeps only its allow-listed tags). A Read/Write user edits and saves it; a Read Only user sees the text and no Save.
  * Cancel puts back the saved text.
  */
 export default function BishopMessagePage() {
@@ -71,19 +71,7 @@ export default function BishopMessagePage() {
           <FormRequiredNote id="txtRequiredNote" />
         </Show>
         <FormSection id="sectionBishopMessage" title="Message To The Diocese">
-          <FormTextarea
-            id="txtaBishopMessage"
-            control={control}
-            name="message"
-            label="Message"
-            required={access.canWrite}
-            autoFocus
-            readOnly={!access.canWrite}
-            placeholder="Enter message"
-            rows={14}
-            maxLength={BISHOP_MESSAGE_FIELD_LIMITS.message}
-            showCount
-          />
+          <FormRichTextEditor id="txtaBishopMessage" control={control} name="message" label="Message" required={access.canWrite} autoFocus placeholder="Enter message" minHeight={300} disabled={!access.canWrite} />
         </FormSection>
 
         <Show when={access.canWrite}>

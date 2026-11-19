@@ -2,8 +2,6 @@
 # Rules and background: Doc/Tooling/Graphify.md. Keep this file small and explain every group.
 
 # Planning outputs and documents. Claude reads these directly; indexing Markdown would call a model.
-# "Claude outputs/" is excluded on purpose: the architecture assessment describes the graph itself.
-Claude outputs/
 .claude/
 Doc/
 *.md

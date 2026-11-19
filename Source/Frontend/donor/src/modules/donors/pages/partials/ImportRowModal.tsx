@@ -2,7 +2,7 @@ import { Check, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormPhoneField, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, type Option } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormPhoneField, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, type Option, FormAddressLines } from '@app/components/form'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import type { DonorImportFields, DonorImportPreviewRow } from '../../types/Donor.types'
@@ -51,8 +51,7 @@ function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onCl
       </FormSection>
       <FormSection id="sectionImportAddress" title="Physical Address">
         <FormGrid cols={2}>
-          <FormTextField id="txtImportAddress1" control={control} name="physicalAddress1" label="Address 1" placeholder="Enter address 1" maxLength={DONOR_FIELD_LIMITS.address} />
-          <FormTextField id="txtImportAddress2" control={control} name="physicalAddress2" label="Address 2" placeholder="Enter address 2" maxLength={DONOR_FIELD_LIMITS.address} />
+          <FormAddressLines control={control} id="txtaImportAddress" name1="physicalAddress1" name2="physicalAddress2" label="Address" maxLength={DONOR_FIELD_LIMITS.address} />
           <FormTextField id="txtImportCity" control={control} name="physicalCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
           <FormSelect id="ddlImportState" control={control} name="physicalState" label="State" placeholder="Select state" options={stateOptions} />
           <FormTextField id="txtImportZipCode" control={control} name="physicalZipCode" label="Zip Code" placeholder="Enter zip code" maxLength={DONOR_FIELD_LIMITS.zipCode} />

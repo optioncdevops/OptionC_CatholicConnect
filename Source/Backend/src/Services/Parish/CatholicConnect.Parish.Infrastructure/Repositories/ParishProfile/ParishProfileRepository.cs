@@ -150,7 +150,7 @@ namespace CatholicConnect.Parish.Infrastructure.Repositories.ParishProfile
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: ParishPlaceLimits.EmailMaxLength);
             parameters.Add(Params.Common.Website, input.Website, DbType.String, size: ParishPlaceLimits.EmailMaxLength);
             parameters.Add(Params.ParishProfile.Landmark, input.Landmark, DbType.String, size: ParishPlaceLimits.AddressMaxLength);
-            parameters.Add(Params.Common.History, input.History, DbType.String);
+            parameters.Add(Params.Common.History, input.History, DbType.String, size: ParishPlaceLimits.UnboundedTextSize);
             parameters.Add(Params.Common.Notes, input.Notes, DbType.String);
             parameters.Add(Params.ParishProfile.LogoFileName, logoFileName, DbType.String, size: ParishPlaceLimits.LogoFileNameMaxLength);
             parameters.Add(Params.ParishProfile.RemoveLogo, input.RemoveLogo && logoFileName is null, DbType.Boolean);

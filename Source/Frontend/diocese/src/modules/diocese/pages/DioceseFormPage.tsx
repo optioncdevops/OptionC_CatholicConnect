@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines, FormRichTextEditor } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -100,8 +100,7 @@ export default function DioceseFormPage() {
 
         <FormSection id="sectionAddressDetails" title="Address Details">
           <FormGrid cols={4}>
-            <FormSpan><FormTextField id="txtAddressLine1" control={control} name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={DIOCESE_FIELD_LIMITS.address} /></FormSpan>
-            <FormSpan><FormTextField id="txtAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={DIOCESE_FIELD_LIMITS.address} /></FormSpan>
+            <FormSpan><FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={DIOCESE_FIELD_LIMITS.address} /></FormSpan>
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={DIOCESE_FIELD_LIMITS.city} />
             <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toSelectOptions(countries)} />
             <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={toSelectOptions(countryStates)} />
@@ -117,7 +116,7 @@ export default function DioceseFormPage() {
         <FormSection id="sectionHistoryAndNotes" title="History And Notes">
           <Stack gap={3}>
             <Tabs id="tabsHistoryAndNotes" items={[{ key: 'history', id: 'tabHistory', label: 'History' }, { key: 'notes', id: 'tabNotes', label: 'Notes' }]} value={tab} onChange={setTab} />
-            <Show when={tab === 'history'}><FormTextarea id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" rows={6} /></Show>
+            <Show when={tab === 'history'}><FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={160} /></Show>
             <Show when={tab === 'notes'}><FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" rows={6} /></Show>
           </Stack>
         </FormSection>
