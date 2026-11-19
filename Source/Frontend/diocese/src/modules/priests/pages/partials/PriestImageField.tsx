@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
 import { Button, ImagePreview, Icon } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -55,7 +55,7 @@ export function PriestImageField({ title, idStem, saved, hasSaved, loading, pend
     <Stack gap={3}>
       <ImagePreview id={`img${idStem}`} src={url} alt={title} loading={loading} aspect="photo" />
       <Show when={canWrite}>
-        <FileUpload
+        <FileDropzone
           id={`file${idStem}`}
           label={`Upload ${title}`}
           value={pending ? [pending] : []}

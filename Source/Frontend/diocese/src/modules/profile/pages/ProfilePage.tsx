@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Pencil, Trash2, UploadCloud } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Avatar, Button, PrimaryCard, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -78,7 +78,7 @@ export default function ProfilePage() {
               </Show>
             </Stack>
           </Row>
-          <FileUpload id="filePhoto" label="Upload Photo" value={files} onChange={setFiles} extensions={PROFILE_FILE_LIMITS.extensions} maxSizeMb={PROFILE_FILE_LIMITS.maxSizeMb} onReject={(message) => { notify.warning(PAGE_TITLE, message) }} />
+          <FileDropzone id="filePhoto" label="Upload Photo" value={files} onChange={setFiles} extensions={PROFILE_FILE_LIMITS.extensions} maxSizeMb={PROFILE_FILE_LIMITS.maxSizeMb} onReject={(message) => { notify.warning(PAGE_TITLE, message) }} />
           <Row gap={2} wrap>
             <Show when={files.length > 0}>
               <Button id="btnUploadPhoto" startIcon={<Icon as={UploadCloud} />} loading={upload.isPending} onClick={uploadPhoto}>Upload Photo</Button>

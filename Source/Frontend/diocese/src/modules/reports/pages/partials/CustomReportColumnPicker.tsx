@@ -1,4 +1,4 @@
-import { CheckboxGroup } from '@app/components/form'
+import { CheckboxGroup, toDropdownOptions } from '@app/components/formControls'
 import { Show, Stack, Text } from '@app/components/layout'
 import { EmptyState, Skeleton } from '@app/components/ui'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -35,12 +35,12 @@ export function CustomReportColumnPicker({ groups, loading, hasType, selected, o
         return (
           <CheckboxGroup
             key={group.category}
-            id={`chkColumns${toPascalCase(group.category)}`}
-            legend={group.category}
-            inline
-            options={toColumnOptions(group.columns)}
+            name={`chkColumns${toPascalCase(group.category)}`}
+            label={group.category}
+            direction="horizontal"
+            options={toDropdownOptions(toColumnOptions(group.columns))}
             value={selected.filter((id) => categoryIds.includes(id))}
-            onChange={(next) => { onChange(applyCategorySelection(selected, categoryIds, next)) }}
+            onValueChange={(next) => { onChange(applyCategorySelection(selected, categoryIds, next)) }}
           />
         )
       })}

@@ -43,7 +43,7 @@ export function DataTablePagination({ id, pageIndex, pageSize, total, onPageChan
         <select id={sizeId} value={pageSize} onChange={(e) => { onPageSizeChange(toPositiveInt(e.target.value) ?? pageSize) }} className="h-7 rounded-md border border-field-border bg-surface px-2 text-base text-fg sm:text-xs focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none">
           {appConfig.pageSizes.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
-        <span aria-live="polite">Rows: {total} • Page {pageIndex + 1} of {pageCount}</span>
+        <span aria-live="polite">{total === 0 ? 'No Rows' : `Showing ${String(pageIndex * pageSize + 1)}–${String(Math.min(total, (pageIndex + 1) * pageSize))} Of ${String(total)}`}<span className="hidden sm:inline">{` · Page ${String(pageIndex + 1)} Of ${String(pageCount)}`}</span></span>
       </div>
       <div className="flex flex-wrap items-center gap-1">
         {pageCount > 1 && (

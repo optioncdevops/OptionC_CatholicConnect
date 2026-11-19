@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { DateRangeField, Switch } from '@app/components/form'
+import { CommonSwitch, DateRangeField } from '@app/components/formControls'
 import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -99,7 +99,7 @@ export default function AnnouncementListPage() {
       <Show when={access.canWrite}>
         <FilterBar>
           <FilterAction>
-            <Switch id="chkPreviousAnnouncements" label="Previous Announcements" checked={showPrevious} onChange={handleTogglePrevious} />
+            <CommonSwitch name="chkPreviousAnnouncements" label="Previous Announcements" checked={showPrevious} onCheckedChange={handleTogglePrevious} />
           </FilterAction>
           <Show when={showPrevious}>
             <DateRangeField id="dtpPreviousAnnouncements" value={range} onChange={setRange} />

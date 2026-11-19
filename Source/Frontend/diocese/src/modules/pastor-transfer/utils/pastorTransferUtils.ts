@@ -1,5 +1,5 @@
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { emptyToUndefined, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type { PastorTransferMove, PastorTransferQuery, TransferChoice, TransferParish, TransferPastor, TransferReviewRow } from '../types/PastorTransfer.types'
 

@@ -74,3 +74,12 @@ export interface DashboardStatGroup {
   title: string
   stats: DashboardStat[]
 }
+
+/** One step of the setup card: done when the real count of its records is above zero. */
+export interface DashboardSetupStep {
+  key: string
+  label: string
+  action: string
+  to: string
+  done: boolean
+}

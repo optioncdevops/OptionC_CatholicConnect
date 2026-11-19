@@ -210,3 +210,5 @@ Shared: `FormSection` (optional `icon`; split title/fields layout from xl), `For
 - **Tooltips and the page header arch (2026-11-19, shared in `event`, `diocese`, `donor`, `parish`, `parish-acutis`, byte-identical):** `IconButton` and the `DataTablePagination` buttons wrap their button in the shared `Tooltip` (hover and keyboard focus, Escape closes) and no longer set a native `title`; `PageHeader` draws its faint arch line in a flex cell of its own between the title and the actions, so it is never behind an action button.
 
 **`MonthCalendar` multi-day bars (2026-11-19):** `CalendarEvent` has an optional `span` (`start`, `middle`, `end`): the days of one event join into a bar (the title shows on the first day and on the first day of each week row). Changed identically in `parish`, `event`, `diocese`, `parish-acutis` and `donor`; `event-acutis` keeps its own copy (untouched). Only the Event app sets `span` (Events Calendar); the other callers are unchanged.
+
+- 2026-11-19: Diocese uses `@app/components/formControls` instead of `form` (see `Diocese/frontend.md`); the other apps are unchanged.
