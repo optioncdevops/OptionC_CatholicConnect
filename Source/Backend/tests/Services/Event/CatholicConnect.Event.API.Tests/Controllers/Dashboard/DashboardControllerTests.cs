@@ -24,8 +24,9 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Dashboard
             /// <summary>
             /// Counts the call and returns the configured answer.
             /// </summary>
+            /// <param name="query">The month filter.</param>
             /// <returns>The configured answer.</returns>
-            public Task<ResultArgs> GetDashboardAsync()
+            public Task<ResultArgs> GetDashboardAsync(DashboardQueryDTO query)
             {
                 Calls++;
                 return Task.FromResult(Answer);
@@ -78,10 +79,19 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Dashboard
         [Fact]
         public async Task GetDashboard_ServiceSucceeds_ReturnsOkAndCallsTheServiceOnce()
         {
-            var result = await Controller().GetDashboard();
+            var result = await Controller().GetDashboard(new DashboardQueryDTO());
 
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal(1, _service.Calls);
+        }
+
+        [Fact]
+        public void GetDashboard_TakesTheMonthFilterFromTheQueryString()
+        {
+            var parameter = Assert.Single(typeof(DashboardController).GetMethod(nameof(DashboardController.GetDashboard))!.GetParameters());
+
+            Assert.Equal(typeof(DashboardQueryDTO), parameter.ParameterType);
+            Assert.Single(parameter.GetCustomAttributes(typeof(FromQueryAttribute), false));
         }
 
         [Fact]
@@ -89,7 +99,7 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Dashboard
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnAuthorized, StatusMessage = ErrorMessages.UnAuthorized };
 
-            var result = await Controller().GetDashboard();
+            var result = await Controller().GetDashboard(new DashboardQueryDTO());
 
             Assert.Equal(StatusCodes.Status401Unauthorized, ActionResults.StatusOf(result));
         }
@@ -99,7 +109,7 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Dashboard
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.InternalServerError, StatusMessage = ErrorMessages.InternalServerError };
 
-            var result = await Controller().GetDashboard();
+            var result = await Controller().GetDashboard(new DashboardQueryDTO());
 
             Assert.Equal(StatusCodes.Status500InternalServerError, ActionResults.StatusOf(result));
         }

@@ -111,6 +111,29 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Organization
         }
 
         [Fact]
+        public async Task CreateAsync_EventAccess_ReachesTheRepository()
+        {
+            var form = Form();
+            form.IsEventAccess = true;
+
+            var result = await Service().CreateAsync(form);
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.True(Assert.IsType<OrganizationCreateDTO>(_repository.LastInput).IsEventAccess);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_EventAccess_ReachesTheRepository()
+        {
+            var form = new OrganizationUpdateDTO { OrganizationId = 1104, IsEventAccess = true };
+
+            var result = await Service().UpdateAsync(form);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.True(Assert.IsType<OrganizationUpdateDTO>(_repository.LastInput).IsEventAccess);
+        }
+
+        [Fact]
         public async Task CreateAsync_Created_ReturnsTheNewIdAndNoPassword()
         {
             var result = await Service().CreateAsync(Form());
@@ -159,7 +182,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Organization
         [Fact]
         public async Task SaveAccessRightsAsync_Rows_ReturnsUpdated()
         {
-            var input = new OrganizationAccessDTO { Items = [new OrganizationAccessItemDTO { OrganizationId = 1104, IsDmsAccess = true }] };
+            var input = new OrganizationAccessDTO { Items = [new OrganizationAccessItemDTO { OrganizationId = 1104, IsDmsAccess = true, IsEventAccess = true }] };
 
             var result = await Service().SaveAccessRightsAsync(input);
 

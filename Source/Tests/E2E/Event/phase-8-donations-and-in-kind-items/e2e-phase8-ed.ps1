@@ -5,7 +5,7 @@
 # validators of the Event API. Layout and helpers as e2e-phase7-ed.ps1.
 # Usage (the Event API must be running with the phase 8 build; direct: https://localhost:5085, through the gateway: http://localhost:5080/event):
 #   powershell -File e2e-phase8-ed.ps1 [-BaseUrl https://localhost:5085] [-ShowActual]   (-ShowActual prints the actual value of passing cases too)
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password travels only in the SQLCMDPASSWORD environment
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password travels only in the SQLCMDPASSWORD environment
 # variable of this process. Nothing secret is printed or written (no connection string, password, JWT key or token). DDL is never run: only SELECT, INSERT, DELETE of
 # fixture rows and one UPDATE (the licence end date DMSEndDate of the script's own fixture organisation A; dbo.Organizations has no trigger). dbo.UserDetails is only
 # INSERTed into and DELETEd from (its SSO triggers never fire on that). The module switches and the Completed status go through the Event API (EventSetting, Event).
@@ -20,10 +20,11 @@ $ErrorActionPreference = 'Stop'
 $runStart = Get-Date
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 $DocBasePath = $settings.ApplicationFilePath.Doc_BasePath
 $ExpenseDir = Join-Path $DocBasePath 'Events\Expenses'
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 function Invoke-Sql([string]$query)

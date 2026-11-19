@@ -1,7 +1,7 @@
-import { Badge, PrimaryCard } from '@app/components/ui'
+import { PrimaryCard } from '@app/components/ui'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { PUBLIC_FILE_KIND, type PublicEventDetail } from '../../types/PublicEvent.types'
-import { eventDatesText, eventPlaceText } from '../../utils/publicEventUtils'
+import { eventPlaceText } from '../../utils/publicEventUtils'
 import { PublicEventImage } from './PublicEventImage'
 
 export interface EventDetailsCardProps {
@@ -16,10 +16,7 @@ export function EventDetailsCard({ event }: EventDetailsCardProps) {
 
   //#region Render
   return (
-    <PrimaryCard
-      title={event.name}
-      actions={<Badge tone={event.registrationOpen ? 'success' : 'neutral'} dot>{event.registrationOpen ? 'Registration Open' : 'Registration Closed'}</Badge>}
-    >
+    <PrimaryCard title="Event Details">
       <Stack gap={5}>
         <Show when={banner}>
           <PublicEventImage id="imgEventBanner" eventId={event.id} kind={PUBLIC_FILE_KIND.image} fileId={banner?.id ?? 0} alt={event.name} aspect="banner" />
@@ -38,8 +35,6 @@ export function EventDetailsCard({ event }: EventDetailsCardProps) {
           </Stack>
         </Row>
         <Grid cols={3}>
-          <Fact id="txtEventDates" label="Dates" value={eventDatesText(event)} />
-          <Fact id="txtEventTime" label="Time" value={`${event.startTime} - ${event.endTime}`} />
           <Fact id="txtEventTimeZone" label="Time Zone" value={event.timeZoneId} />
           <Fact id="txtEventPlace" label="Location" value={eventPlaceText(event)} />
           <Fact id="txtEventCurrency" label="Currency" value={event.currencyCode} />

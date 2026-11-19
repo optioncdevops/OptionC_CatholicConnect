@@ -5,6 +5,7 @@ import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueC
 import type {
   EvaluationAnswer,
   EvaluationAnswerValues,
+  EvaluationEventCounts,
   EvaluationForm,
   EvaluationFormValues,
   EvaluationInput,
@@ -33,6 +34,10 @@ export const toEvaluationQuery = (state: TableState): EvaluationQuery => ({
 
 /** The start of an event as the list shows it. */
 export const startsAtText = (row: Pick<EvaluationRow, 'startsAt'>): string => formatDateTime(row.startsAt)
+
+/** The empty-list help: how many events are happening now and how many are still to come (page copy; nothing the API says). */
+export const emptyEvaluationText = (counts: EvaluationEventCounts | undefined): string =>
+  counts === undefined ? "An event can be evaluated once it is completed." : `You have ${counts.ongoing} ongoing and ${counts.upcoming} upcoming events. An event can be evaluated once it is completed.`
 
 /** When the signed-in user evaluated the event, or that they have not yet. */
 export const myEvaluationText = (row: Pick<EvaluationRow, 'myEvaluationAt'>): string => (row.myEvaluationAt === null ? 'Not Yet' : formatDateTime(row.myEvaluationAt))

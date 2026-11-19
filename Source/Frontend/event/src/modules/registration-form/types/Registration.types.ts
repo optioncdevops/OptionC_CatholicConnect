@@ -50,6 +50,8 @@ export interface RegistrationQuestion {
 export interface RegistrationForm extends RegistrationEventHeader {
   /** False when the Registration Form module is switched off in the Event Settings of the event: every write is refused (409). */
   isModuleEnabled: boolean
+  /** True when the event has attendees: the questions are locked (a change or a delete is refused with 409); the title and the description may still change. */
+  hasRegistrations: boolean
   title: string | null
   description: string | null
   questions: RegistrationQuestion[]
@@ -96,10 +98,13 @@ export interface RegistrationChoice {
 /** The tabs of the page. */
 export type RegistrationTab = 'form' | 'settings'
 
-/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
+/** An event of the picker (`Event/GetEvents`, all tabs): the id, the name, the start date and the phase are read. */
 export interface RegistrationEventPick {
   id: number
   name: string
+  startDate: string
+  /** Ongoing, Upcoming or Past, computed by the API from the dates. */
+  phase: string
 }
 
 /** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */

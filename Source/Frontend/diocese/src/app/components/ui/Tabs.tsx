@@ -16,6 +16,8 @@ export interface TabsProps<K extends string> {
   items: TabItem<K>[]
   value: K
   onChange: (key: K) => void
+  /** Lets the tabs wrap onto more lines so that all of them show, instead of scrolling sideways. */
+  wrap?: boolean
   className?: string
 }
 
@@ -41,7 +43,7 @@ export function TabPanel({ tabsId, tabKey, tabId, className, children }: TabPane
 }
 
 /** Controlled tab strip: Left, Right, Home and End select the tab and move the focus to it. The caller renders the active panel (a `TabPanel`). */
-export function Tabs<K extends string>({ id, items, value, onChange, className }: TabsProps<K>) {
+export function Tabs<K extends string>({ id, items, value, onChange, wrap, className }: TabsProps<K>) {
   const autoId = useId()
   const baseId = id ?? autoId
   const buttons = useRef(new Map<string, HTMLButtonElement>())
@@ -60,7 +62,7 @@ export function Tabs<K extends string>({ id, items, value, onChange, className }
     <div
       id={id}
       role="tablist"
-      className={cn('flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-line)]', className)}
+      className={cn('flex gap-1 shadow-[inset_0_-1px_0_var(--color-line)]', wrap ? 'flex-wrap' : 'overflow-x-auto overflow-y-hidden', className)}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') { e.preventDefault(); move(1) }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1) }

@@ -81,8 +81,14 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>Bookings selected by @ActionId (1 create, 2 my bookings, 3 my booking, 4 update attendees, 5 orders of an event). Parameters: @ActionId, @ParticipantId, @ParishId, @EventId, @BookingId, @Items, @Attendees, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string BookingManage = "Event.usp_Booking_Manage";
 
+        /// <summary>Online payment of a booking selected by @ActionId (1 start, 2 complete). Parameters: @ActionId, @ParticipantId, @BookingId, @PaymentId, @ProviderReference, @ResultCode, @ResultDetails, @Amount.</summary>
+        public const string PaymentManage = "Event.usp_Payment_Manage";
+
         /// <summary>Attendee operations selected by @ActionId (1 list with the event header, 2 by id with the form, 3 add, 4 update, 5 delete, 6 import, 7 check in, 8 undo check-in, 9 import template). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @TicketId, @FirstName, @LastName, @Email, @Code, @Answers, @Rows, @IsPaid, @CheckedIn, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string AttendeeManage = "Event.usp_Attendee_Manage";
+
+        /// <summary>The questions of an event and the answers of the attendees of one page of its attendee list (script 134). Parameters: @ParishId, @EventId, @AttendeeIds (a comma separated list of attendee ids).</summary>
+        public const string AttendeeAnswerList = "Event.usp_AttendeeAnswer_List";
 
         /// <summary>Badge operations selected by @ActionId (1 people, 2 templates, 3 template by id, 4 add a template, 5 delete a template, 6 print data, 7 background file). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @Title, @BodyText, @TextColor, @FontSize, @Alignment, @FileName, @Role, @Keys, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string BadgeManage = "Event.usp_Badge_Manage";
@@ -93,7 +99,7 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>Checklist operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 list, 6 set completed, 7 set important, 8 save order). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @Title, @DueDate, @CategoryId, @AssignedUserId, @IsCompleted, @IsImportant, @Ids.</summary>
         public const string ChecklistManage = "Event.usp_Checklist_Manage";
 
-        /// <summary>The dashboard figures of the parish (one action, no @ActionId): three result sets, the summary row, the revenue per currency and the next events. Parameters: @ParishId.</summary>
+        /// <summary>The dashboard figures of the parish (one action, no @ActionId): five result sets, the summary row, the revenue per currency, the next events, the income per currency and the most urgent pending tasks. Parameters: @ParishId.</summary>
         public const string DashboardGet = "Event.usp_Dashboard_Get";
 
         /// <summary>The events of the parish that overlap a window of dates, for the calendar (one action, no @ActionId): one result set. Parameters: @ParishId, @StartDate, @EndDate, @EventTypeId.</summary>
@@ -102,11 +108,17 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>Contact directory operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 contacts, 6 parish users, 7 contact favourite, 8 user favourite). Parameters: @ActionId, @ParishId, @UserId, @Id, @ContactUserId, @FirstName, @LastName, @CategoryId, @Company, @JobTitle, @Email, @Phone, @Notes, @IsFavourite, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string ContactManage = "Event.usp_Contact_Manage";
 
+        /// <summary>Event staff user operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 list, 6 set password). Parameters: @ActionId, @ParishId, @UserId, @Id, @FirstName, @LastName, @Email, @Phone, @Password, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
+        public const string UserManage = "Event.usp_User_Manage";
+
         /// <summary>Live stream operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 list, 6 streams of a participant's booking). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @Title, @Description, @JoinUrl, @MeetingId, @Passcode, @StartsAt, @EndsAt.</summary>
         public const string LiveStreamManage = "Event.usp_LiveStream_Manage";
 
         /// <summary>Donation operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id with the payment types, 5 list with the total). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @Name, @PaymentTypeId, @Amount, @DonationDate, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string DonationManage = "Event.usp_Donation_Manage";
+
+        /// <summary>Donation pledge operations selected by @ActionId (1 add a pledge from the public event page, 2 organiser list with the total, 3 organiser delete; script 141). Parameters: @ActionId, @ParishId, @EventId, @Id, @FirstName, @LastName, @Email, @Amount, @Message, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending, @CooldownMinutes, @MaxPerHour.</summary>
+        public const string DonationPledgeManage = "Event.usp_DonationPledge_Manage";
 
         /// <summary>In-kind item and donor gift operations selected by @ActionId (1 insert item, 2 update item, 3 delete item, 4 item by id, 5 list, 6 set active, 7 insert gift, 8 update gift, 9 delete gift, 10 gift by id, 11 gifts of an item). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @ItemId, @Name, @RequiredQuantity, @IsActive, @DonorName, @DonorRole, @Quantity, @GiftDate, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string InKindItemManage = "Event.usp_InKindItem_Manage";

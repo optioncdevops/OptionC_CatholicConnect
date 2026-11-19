@@ -36,6 +36,7 @@ namespace CatholicConnect.Event.API.Validators.Registration
             RuleFor(input => input.Label).NotEmpty().WithMessage(EventMessages.QuestionLabelRequired).Must(label => label.Trim().Length <= RegistrationLimits.LabelMaxLength).WithMessage(EventMessages.QuestionLabelTooLong);
             RuleFor(input => input.InputType).InclusiveBetween(RegistrationLimits.InputText, RegistrationLimits.InputDate).WithMessage(EventMessages.QuestionInputTypeInvalid);
             RuleFor(input => input.Options).NotEmpty().WithMessage(EventMessages.QuestionOptionsRequired).MaximumLength(RegistrationLimits.OptionsMaxLength).WithMessage(EventMessages.QuestionOptionsInvalid).Must(options => options.Split(RegistrationLimits.OptionSeparator).Length is >= RegistrationLimits.OptionsMin and <= RegistrationLimits.OptionsMax && options.Split(RegistrationLimits.OptionSeparator).All(option => option.Trim().Length is > 0 and <= RegistrationLimits.OptionMaxLength)).WithMessage(EventMessages.QuestionOptionsInvalid).When(input => input.InputType is RegistrationLimits.InputRadio or RegistrationLimits.InputDropdown);
+            RuleFor(input => input.Options).Must(options => options!.Split(RegistrationLimits.OptionSeparator).Select(option => option.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == options.Split(RegistrationLimits.OptionSeparator).Length).WithMessage(EventMessages.QuestionOptionsDuplicate).When(input => input.InputType is RegistrationLimits.InputRadio or RegistrationLimits.InputDropdown && !string.IsNullOrEmpty(input.Options));
         }
     }
 

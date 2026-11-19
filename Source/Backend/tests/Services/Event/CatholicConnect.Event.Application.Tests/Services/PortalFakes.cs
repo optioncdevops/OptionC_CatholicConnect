@@ -93,6 +93,20 @@ namespace CatholicConnect.Event.Application.Tests.Services
             ReceivedKind = kind;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(FileName);
         }
+
+        /// <summary>Gets or sets the outcome answered by AddPledgeAsync.</summary>
+        public ContentSaveResult PledgeOutcome { get; set; } = new() { Result = 7 };
+
+        /// <summary>Records the pledge and returns the configured outcome.</summary>
+        /// <param name="input">The pledge.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ContentSaveResult> AddPledgeAsync(PledgeDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            CallNames.Add(nameof(AddPledgeAsync));
+            ReceivedArgument = input;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(PledgeOutcome);
+        }
     }
 
     /// <summary>
@@ -248,6 +262,12 @@ namespace CatholicConnect.Event.Application.Tests.Services
         /// <summary>Gets or sets the outcome answered by AddBookingAsync and UpdateAttendeesAsync.</summary>
         public TicketingSaveResult Outcome { get; set; } = new() { Result = 11 };
 
+        /// <summary>Gets or sets the row answered by StartPaymentAsync.</summary>
+        public PaymentStartResult PaymentStart { get; set; } = new() { Result = 5, Amount = 75, OrgId = 3, BookingCode = "BK0123456789" };
+
+        /// <summary>Gets or sets the row answered by CompletePaymentAsync.</summary>
+        public PaymentCompleteResult PaymentComplete { get; set; } = new() { Result = 1, BookingId = 11 };
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
@@ -302,6 +322,26 @@ namespace CatholicConnect.Event.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 
+        /// <summary>Records the booking and returns the configured start row.</summary>
+        /// <param name="bookingId">The booking identifier.</param>
+        /// <returns>The configured start row.</returns>
+        public Task<PaymentStartResult> StartPaymentAsync(int bookingId)
+        {
+            CallNames.Add(nameof(StartPaymentAsync));
+            ReceivedId = bookingId;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(PaymentStart);
+        }
+
+        /// <summary>Records the body and returns the configured outcome row.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured outcome row.</returns>
+        public Task<PaymentCompleteResult> CompletePaymentAsync(PaymentReturnDTO input)
+        {
+            CallNames.Add(nameof(CompletePaymentAsync));
+            ReceivedArgument = input;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(PaymentComplete);
+        }
+
         /// <summary>Records the body and returns the configured outcome.</summary>
         /// <param name="id">The booking identifier.</param>
         /// <param name="input">The body.</param>
@@ -344,15 +384,15 @@ namespace CatholicConnect.Event.Application.Tests.Services
         /// <summary>Gets or sets the address answered by CreatePaymentUrlAsync.</summary>
         public string? Url { get; set; } = "https://pay.example.org/p/11";
 
-        /// <summary>Gets the booking of the last call.</summary>
-        public BookingDetailResult? Asked { get; private set; }
+        /// <summary>Gets the started payment of the last call.</summary>
+        public PaymentStartResult? Asked { get; private set; }
 
-        /// <summary>Records the booking and returns the configured address.</summary>
-        /// <param name="booking">The booking.</param>
+        /// <summary>Records the started payment and returns the configured address.</summary>
+        /// <param name="start">The started payment.</param>
         /// <returns>The configured address.</returns>
-        public Task<string?> CreatePaymentUrlAsync(BookingDetailResult booking)
+        public Task<string?> CreatePaymentUrlAsync(PaymentStartResult start)
         {
-            Asked = booking;
+            Asked = start;
             return Task.FromResult(Url);
         }
     }

@@ -2,7 +2,7 @@
 # legacy database optionccom_ed (script 105_Event_SupportData_LegacyED.sql; sign-in and rights of script 104). Usage (the API must be running):
 #   powershell -File e2e-phase1-ed.ps1 [-BaseUrl https://localhost:5085]            direct (Visual Studio https profile)
 #   powershell -File e2e-phase1-ed.ps1 -BaseUrl http://localhost:5080/event          through the gateway
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password travels only in the
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password travels only in the
 # SQLCMDPASSWORD environment variable and nothing secret is printed. The script runs no DDL: it INSERTs and DELETEs fictional fixture rows only
 # (organisations "E2E Org P1 <tag> ...", accounts <tag>.*@e2e.catholicconnect.local with random passwords, one dbo.Event row to make a list row
 # "in use") and deletes every one of them, by its own tag, in the finally block. dbo.UserDetails is never UPDATEd (SSO triggers): rows are only
@@ -16,8 +16,9 @@ param([string]$BaseUrl = 'https://localhost:5085')
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 function Invoke-Sql([string]$query)
@@ -236,11 +237,11 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@C A
 
     #region Invalid requests
     $r = Get-List 0 $adminToken
-    Add-Case 'E1-30' 'List with node 0' '400 with field errors' "$($r.Status) errors=$(@($r.Body.errors).Count)" ($r.Status -eq 400 -and @($r.Body.errors).Count -ge 1)
+    Add-Case 'E1-30' 'List with node 0 (a node that maps to no feature: the right is checked before the query is validated, so 403)' '403' "$($r.Status)" ($r.Status -eq 403)
     $r = Get-List 9 $adminToken
-    Add-Case 'E1-31' 'List with node 9' '400' "$($r.Status)" ($r.Status -eq 400)
+    Add-Case 'E1-31' 'List with node 9 (no feature: 403 before validation)' '403' "$($r.Status)" ($r.Status -eq 403)
     $r = Save-Row 9 'Nine' $adminToken
-    Add-Case 'E1-32' 'Save with node 9' '400' "$($r.Status)" ($r.Status -eq 400)
+    Add-Case 'E1-32' 'Save with node 9 (no feature: 403 before validation)' '403' "$($r.Status)" ($r.Status -eq 403)
     $r = Save-Row 1 '' $adminToken
     Add-Case 'E1-33' 'Save with an empty name' '400' "$($r.Status)" ($r.Status -eq 400)
     $r = Save-Row 1 '   ' $adminToken
@@ -256,7 +257,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@C A
     $r = Invoke-Api 'GET' 'SupportData' 'GetSupportDataById' 'nodeId=1&id=0' $null $adminToken
     Add-Case 'E1-39' 'Get by id with id 0' '400' "$($r.Status)" ($r.Status -eq 400)
     $r = Invoke-Api 'DELETE' 'SupportData' 'DeleteSupportData' 'nodeId=0&id=1' $null $adminToken
-    Add-Case 'E1-40' 'Delete with node 0' '400' "$($r.Status)" ($r.Status -eq 400)
+    Add-Case 'E1-40' 'Delete with node 0 (no feature: 403 before validation)' '403' "$($r.Status)" ($r.Status -eq 403)
     $r = Get-List 1 $adminToken '&pageSize=0'
     Add-Case 'E1-41' 'List with page size 0' '400' "$($r.Status)" ($r.Status -eq 400)
     $r = Get-List 1 $adminToken '&pageNumber=0'
@@ -380,7 +381,7 @@ INSERT INTO dbo.UserDetails (OrgId, MasterUserId, FirstName, LastName, Email, Pa
     $denyAll = Get-One "SELECT COUNT(*) FROM Event.SupportData WHERE OrgId = $orgA AND Name LIKE N'Deny %'"
     Add-Case 'E1-79c' 'None of the refused forged-token writes wrote or changed a row' "Padded Name, 0 'Deny %' rows" "$stillAll, $denyAll rows" ($stillAll -eq 'Padded Name' -and $denyAll -eq '0')
     $r = Get-List 9 $adminToken
-    Add-Case 'E1-74' 'An invalid node is answered 400 before the right is checked' '400' "$($r.Status)" ($r.Status -eq 400)
+    Add-Case 'E1-74' 'An invalid node is refused 403 by the right check, which runs BEFORE the validation (changed 2026-11-17: FeatureAccessFilter.FilterOrder, so a refused user never sees validation errors; it was 400 before)' '403' "$($r.Status)" ($r.Status -eq 403)
     #endregion
 
     #region Status "Completed" is a system row (SystemKey 1 of script 105)

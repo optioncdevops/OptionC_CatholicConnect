@@ -21,11 +21,11 @@ export const SPONSOR_CODES = Object.freeze({
   inKind: '2',
 } as const)
 
-/** The logo rules of the API (`Sponsor/UploadSponsorLogo`): PNG or JPEG, at most 1 MB, a declared name of at most 100 characters. */
+/** The logo rules of the API (`Sponsor/UploadSponsorLogo`): PNG, JPEG or GIF, at most 1 MB, a declared name of at most 100 characters. */
 export const SPONSOR_FILE_LIMITS = Object.freeze({
   logoMaxSizeMb: 1,
   maxFileNameLength: 100,
-  extensions: ['png', 'jpg', 'jpeg'],
+  extensions: ['png', 'jpg', 'jpeg', 'gif'],
 } as const)
 
 /** The texts of the form rules: the same as the API validator. */
@@ -41,7 +41,7 @@ export const SPONSOR_MESSAGES = Object.freeze({
   itemNameTooLong: 'Item Name Must Be At Most 150 Characters.',
   itemCountRequired: 'Item Count Is Required.',
   itemCountRange: 'Item Count Must Be Between 1 And 99,999,999.',
-  logoType: 'Only PNG Or JPEG Images Are Allowed.',
+  logoType: 'Only PNG, JPEG Or GIF Images Are Allowed.',
   logoSize: 'The Logo Must Be At Most 1 MB.',
   fileNameTooLong: 'The File Name Must Be At Most 100 Characters.',
 } as const)

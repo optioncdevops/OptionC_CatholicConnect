@@ -51,7 +51,7 @@ namespace CatholicConnect.Event.Application.Services.OrganizationProfile
         }
 
         /// <summary>
-        /// Returns the countries and the states of one country.
+        /// Returns the countries, the states of one country, the industries and the business types.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the dependent Country and State selects.
@@ -128,6 +128,8 @@ namespace CatholicConnect.Event.Application.Services.OrganizationProfile
                         OrganizationProfileSaveStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, EventMessages.OrganizationStateNotInCountry),
                         OrganizationProfileSaveStatus.StateRequired => (ErrorCodes.UnprocessableEntity, EventMessages.OrganizationStateRequired),
                         OrganizationProfileSaveStatus.CountryInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.CountryIdInvalid),
+                        OrganizationProfileSaveStatus.IndustryInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OrganizationIndustryInvalid),
+                        OrganizationProfileSaveStatus.BusinessTypeInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OrganizationBusinessTypeInvalid),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }

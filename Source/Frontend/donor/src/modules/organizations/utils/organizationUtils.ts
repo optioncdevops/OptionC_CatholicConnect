@@ -3,7 +3,7 @@ import { isoDatePart } from '@app/utilities/dateFormat'
 import { toPhoneDigits } from '@app/utilities/phoneFormat'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import type {
-  LookupItem, Organization, OrganizationAccessItem, OrganizationCreateInput, OrganizationFormValues, OrganizationInput, OrganizationRouteState, OrganizationUpdateInput,
+  LookupItem, Organization, OrganizationAccessItem, OrganizationAccessSwitches, OrganizationCreateInput, OrganizationFormValues, OrganizationInput, OrganizationRouteState, OrganizationUpdateInput,
 } from '../types/Organization.types'
 
 /** The paths of the organisation screens (rule F-22): the list, the add and edit forms (the id travels in `location.state`) and the access rights. */
@@ -30,10 +30,10 @@ export const stateOptions = (states: readonly LookupItem[]): Option[] => states.
 /** The Country select: the organisation stores the name, so the value is the `name`. */
 export const countryOptions = (countries: readonly LookupItem[]): Option[] => countries.map((country) => ({ value: country.name, label: country.name }))
 
-/** A new form: DMS on, the licence starting today, the country chosen by the page (the first of the API's list, the United States). */
+/** A new form: DMS on, Event Access off, the licence starting today, the country chosen by the page (the first of the API's list, the United States). */
 export const emptyOrganization = (today: string, country = ''): OrganizationFormValues => ({
   organizationName: '', address: '', city: '', state: '', zipCode: '', country, phoneNumber: '', fax: '', email: '',
-  isDmsAccess: true, dmsStartDate: today, dmsEndDate: '', adminPassword: '', confirmPassword: '', logo: [],
+  isDmsAccess: true, isEventAccess: false, dmsStartDate: today, dmsEndDate: '', adminPassword: '', confirmPassword: '', logo: [],
 })
 
 /** Fills the edit form from the API record (dates as `yyyy-MM-dd`, phone and fax as digits). */
@@ -48,6 +48,7 @@ export const toFormValues = (organization: Organization): OrganizationFormValues
   fax: toPhoneDigits(organization.fax),
   email: organization.email ?? '',
   isDmsAccess: organization.isDmsAccess,
+  isEventAccess: organization.isEventAccess,
   dmsStartDate: isoDatePart(organization.dmsStartDate),
   dmsEndDate: isoDatePart(organization.dmsEndDate),
   adminPassword: '',
@@ -65,6 +66,7 @@ const toInput = (values: OrganizationFormValues): OrganizationInput => ({
   phoneNumber: values.phoneNumber,
   fax: values.fax,
   isDmsAccess: values.isDmsAccess,
+  isEventAccess: values.isEventAccess,
   dmsStartDate: values.dmsStartDate,
   dmsEndDate: values.dmsEndDate,
 })
@@ -76,5 +78,5 @@ export const toCreateInput = (values: OrganizationFormValues): OrganizationCreat
 export const toUpdateInput = (organizationId: number, values: OrganizationFormValues): OrganizationUpdateInput => ({ ...toInput(values), organizationId })
 
 /** The changed rows of the access rights page as the body items (one per organisation). */
-export const toAccessItems = (changes: Readonly<Record<number, boolean>>): OrganizationAccessItem[] =>
-  Object.entries(changes).map(([organizationId, isDmsAccess]) => ({ organizationId: toPositiveInt(organizationId) ?? 0, isDmsAccess }))
+export const toAccessItems = (changes: Readonly<Record<number, OrganizationAccessSwitches>>): OrganizationAccessItem[] =>
+  Object.entries(changes).map(([organizationId, switches]) => ({ organizationId: toPositiveInt(organizationId) ?? 0, ...switches }))

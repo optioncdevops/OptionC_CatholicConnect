@@ -4,12 +4,14 @@ import { useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon } from '@app/components/ui'
+import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatAmount } from '@app/utilities/format'
+import { EventBand } from '@modules/event-context'
 import { useOrderList } from '../hooks/useOrders'
 import type { Order } from '../types/Order.types'
-import { eventIdFromQuery, statusLabel, toOrderQuery } from '../utils/orderUtils'
+import { eventIdFromQuery, statusLabel, statusTone, toOrderQuery } from '../utils/orderUtils'
 import { ORDER_SORT_KEYS } from '../validators/Order.validator'
 import { OrderEventPicker } from './partials/OrderEventPicker'
 
@@ -44,9 +46,15 @@ export default function OrderListPage() {
     { id: 'bookingCode', header: 'Booking Code', accessorKey: 'bookingCode', enableSorting: false },
     { id: ORDER_SORT_KEYS.buyer, header: 'Participant', accessorFn: (row) => `${row.buyerName} (${row.buyerEmail})` },
     { id: 'tickets', header: 'Tickets', accessorFn: (row) => `${row.tickets} (${String(row.ticketCount)})`, enableSorting: false },
-    { id: ORDER_SORT_KEYS.amount, header: 'Total Amount', accessorFn: (row) => String(row.totalAmount) },
+    { id: ORDER_SORT_KEYS.amount, header: 'Total Amount', accessorFn: (row) => formatAmount(row.totalAmount), meta: { align: 'right' } },
     { id: 'discountCodes', header: 'Discount Codes', accessorFn: (row) => row.discountCodes ?? '', enableSorting: false },
-    { id: 'status', header: 'Status', accessorFn: (row) => statusLabel(row.status), enableSorting: false },
+    {
+      id: 'status',
+      header: 'Status',
+      accessorFn: (row) => statusLabel(row.status),
+      enableSorting: false,
+      cell: ({ row }) => <Badge tone={statusTone(row.original.status)}>{statusLabel(row.original.status)}</Badge>,
+    },
     { id: ORDER_SORT_KEYS.createdAt, header: 'Booked On', accessorFn: (row) => formatDateTime(row.bookedAt) },
   ], [])
   //#endregion
@@ -71,7 +79,7 @@ export default function OrderListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtOrderEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtOrderEventName" eventId={eventId} name={data?.eventName} />
         </Show>
         <DataTable
           id="tblOrders"
@@ -82,7 +90,7 @@ export default function OrderListPage() {
           searchPlaceholder="Search By Booking Code Or E-Mail"
           exportFileName="orders"
           emptyTitle="No Orders Found"
-          emptyDescription="Try a different search."
+          emptyDescription={state.search === '' ? 'No bookings yet for this event.' : 'Try a different search.'}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
         />
       </Show>

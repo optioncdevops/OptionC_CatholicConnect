@@ -23,7 +23,7 @@ namespace CatholicConnect.Event.API.Controllers.Event
         /// Validation Details: EventQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the Events feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IEventService.GetEventListAsync().
-        /// Response Details: Standard ResultArgs holding a PagedResult of EventListResult with status 200, or 400, 401, 403, 500.
+        /// Response Details: Standard ResultArgs holding a PagedResult of EventListSummaryResult with status 200, or 400, 401, 403, 500.
         /// </remarks>
         /// <param name="query">The tab, paging, search and sort values.</param>
         /// <returns>The page and the total count.</returns>

@@ -148,6 +148,38 @@ namespace CatholicConnect.Event.API.Tests.Validators.Participant
             Assert.Equal([EventMessages.ParticipantFirstNameRequired], SignUpMessages(input));
         }
 
+        [Theory]
+        [InlineData("R2D2")]
+        [InlineData("<b>x</b>")]
+        [InlineData("Bob;DROP TABLE")]
+        public void SignUp_NameWithAnOtherCharacter_FailsWithNameInvalid(string name)
+        {
+            var first = Valid();
+            first.FirstName = name;
+            var middle = Valid();
+            middle.MiddleName = name;
+            var last = Valid();
+            last.LastName = name;
+
+            Assert.Equal([EventMessages.ParticipantNameInvalid], SignUpMessages(first));
+            Assert.Equal([EventMessages.ParticipantNameInvalid], SignUpMessages(middle));
+            Assert.Equal([EventMessages.ParticipantNameInvalid], SignUpMessages(last));
+        }
+
+        [Theory]
+        [InlineData("Mary-Jane")]
+        [InlineData("O'Brien")]
+        [InlineData("St. John")]
+        [InlineData("José")]
+        public void SignUp_NameWithLettersSpacesApostropheHyphenPeriod_HasNoError(string name)
+        {
+            var input = Valid();
+            input.FirstName = name;
+            input.LastName = name;
+
+            Assert.Empty(SignUpMessages(input));
+        }
+
         [Fact]
         public void SignUp_FirstNameOf51_FailsWithFirstNameTooLong()
         {

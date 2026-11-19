@@ -24,6 +24,18 @@ export const formatDateTime = (value: string | Date | null | undefined): string 
   return date ? format(date, 'MM/dd/yyyy h:mm a') : '-'
 }
 
+/** The short date `18 Nov 2026`, or `-` when the value is empty or not a date (same date-only rule as `formatDate`). */
+export const formatDateMedium = (value: string | Date | null | undefined): string => {
+  const date = toDate(value)
+  return date ? format(date, 'd MMM yyyy') : '-'
+}
+
+/** The short date and 12-hour time `18 Nov 2026, 2:05 PM`, or `-` when empty (same time-zone rule as `formatDateTime`). */
+export const formatDateTimeMedium = (value: string | Date | null | undefined): string => {
+  const date = toDate(value)
+  return date ? format(date, 'd MMM yyyy, h:mm a') : '-'
+}
+
 /** The current moment as `11/18/2026 2:05 PM` (a print footer: when the sheet was printed). */
 export const formatNowDateTime = (): string => formatDateTime(new Date())
 

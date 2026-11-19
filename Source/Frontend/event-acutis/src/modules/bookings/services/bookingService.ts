@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { BookingAttendeesInput, BookingDetail, BookingInput, BookingListQuery, BookingProfile, MyBooking, PricePreview, PricePreviewQuery, PublicTicketPage, RegistrationForm } from '../types/Booking.types'
+import type { BookingAttendeesInput, BookingDetail, BookingInput, BookingListQuery, BookingProfile, MyBooking, PaymentReturnInput, PricePreview, PricePreviewQuery, PublicTicketPage, RegistrationForm } from '../types/Booking.types'
 
 const route = (action: string) => apiPath('event', 'ParticipantBooking', action)
 const publicRoute = (action: string) => apiPath('event', 'PublicEvent', action)
@@ -42,4 +42,8 @@ export const bookingService = {
   /** Starts the payment of a booking that waits for it; answers the payment page address (the API answers 409 while no provider is set up). */
   startPayment: async (id: number): Promise<ApiResult<string>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<string>>(route('StartPayment'), undefined, { params: { id } })),
+
+  /** Hands the API what the payment provider sent back; the API alone decides whether the booking is paid. Answers the booking (the API answers 409 for a payment that was not completed). */
+  completePayment: async (input: PaymentReturnInput): Promise<ApiResult<number | null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<number | null>>(route('CompletePayment'), input)),
 }

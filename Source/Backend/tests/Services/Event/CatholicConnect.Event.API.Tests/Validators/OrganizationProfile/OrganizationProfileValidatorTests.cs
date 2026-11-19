@@ -124,12 +124,53 @@ namespace CatholicConnect.Event.API.Tests.Validators.OrganizationProfile
         [InlineData("555-CALL-NOW")]
         [InlineData("1234567890123456")]
         [InlineData("555;123")]
+        [InlineData("123456789")]
+        [InlineData("+1 (555) 123-4567 ext 9")]
         public void Dto_BadPhone_FailsWithPhoneInvalid(string phone)
         {
             var input = Valid();
             input.Phone = phone;
 
             Assert.Equal([EventMessages.OrganizationPhoneInvalid], Messages(input));
+        }
+
+        [Theory]
+        [InlineData("+1 (555) 123-4567")]
+        [InlineData("555.123.4567")]
+        [InlineData("+911234567890")]
+        public void Dto_PhoneOfTheContactRule_IsValid(string phone)
+        {
+            var input = Valid();
+            input.Phone = phone;
+
+            Assert.True(new OrganizationProfileDTOValidator().Validate(input).IsValid);
+        }
+
+        [Theory]
+        [InlineData("not a url")]
+        [InlineData("example.org")]
+        [InlineData("ftp://example.org")]
+        [InlineData("javascript:alert(1)")]
+        [InlineData("https://")]
+        public void Dto_WebAddressNotHttpOrHttps_FailsWithWebAddressInvalid(string address)
+        {
+            var input = Valid();
+            input.WebAddress = address;
+
+            Assert.Equal([EventMessages.OrganizationWebAddressInvalid], Messages(input));
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("  ")]
+        [InlineData("http://example.org")]
+        [InlineData("https://www.example.org/parish?x=1")]
+        public void Dto_WebAddressEmptyOrHttpOrHttps_IsValid(string address)
+        {
+            var input = Valid();
+            input.WebAddress = address;
+
+            Assert.True(new OrganizationProfileDTOValidator().Validate(input).IsValid);
         }
 
         [Fact]
@@ -171,6 +212,23 @@ namespace CatholicConnect.Event.API.Tests.Validators.OrganizationProfile
             input.Twitter = null;
             input.Facebook = new string('f', 256);
             Assert.Equal([EventMessages.OrganizationLinkTooLong], Messages(input));
+        }
+
+        [Fact]
+        public void Profile_IndustryAndBusinessType_AreOptionalButMustBePositiveWhenGiven()
+        {
+            var input = Valid();
+            input.IndustryId = null;
+            input.BusinessTypeId = null;
+            Assert.Empty(Messages(input));
+            input.IndustryId = 3;
+            input.BusinessTypeId = 2;
+            Assert.Empty(Messages(input));
+            input.IndustryId = 0;
+            Assert.Equal([EventMessages.OrganizationIndustryInvalid], Messages(input));
+            input.IndustryId = null;
+            input.BusinessTypeId = -1;
+            Assert.Equal([EventMessages.OrganizationBusinessTypeInvalid], Messages(input));
         }
 
         [Theory]

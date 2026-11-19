@@ -3,7 +3,7 @@
 # (https://localhost:5085) and through the gateway (http://localhost:5080/event), and writes one JSON line per call to -ResultFile.
 # A staff or participant load call is OK when it answers 200 (a body) or 204 (no record); 401, 403, 404, 500 or a transport error is a FAILURE to analyse.
 # Usage:  powershell -File smoke-all-pages-ed.ps1 [-BaseUrl https://localhost:5085] [-GatewayUrl http://localhost:5080/event] [-ResultFile path.json]
-# Database: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password travels only in the SQLCMDPASSWORD environment
+# Database: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password travels only in the SQLCMDPASSWORD environment
 # variable of this process. Nothing secret is printed or written. No DDL, no UPDATE: SELECT, INSERT and DELETE of this run's own fictional rows only
 # (one organisation "SMOKE Org <tag>", one organiser, two events, a participant); every delete is by the ids of this run. dbo.UserDetails is only INSERTed and DELETEd.
 # Transport: curl.exe (Windows PowerShell 5.1 stops connecting to the https dev server after the first 403/500).
@@ -13,8 +13,9 @@ $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')
 if (-not $ResultFile) { $ResultFile = Join-Path $env:TEMP 'smoke-all-pages-ed.results.json' }
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot 'Get-EventConnectionString.ps1')
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 function Invoke-Sql([string]$query)
@@ -141,7 +142,8 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@MA AS varchar(12)) + '|' + CAST(@EA
 
     # participant through the API: sign-up, one free booking (creates an attendee and an order)
     $su = Invoke-Api $BaseUrl 'POST' 'ParticipantAccount' 'SignUp' '' @{ email = $mailPart; password = $passPart; confirmPassword = $passPart; firstName = 'Smoke'; lastName = 'Participant'; phone = '5551234567'; addressLine1 = '1 Test Street'; city = 'Testville'; zipCode = '12345' } ''
-    $ptok = $su.Data.token; $partId = [int]$su.Data.participant.id
+    $sin = Invoke-Api $BaseUrl 'POST' 'ParticipantAccount' 'SignIn' '' @{ email = $mailPart; password = $passPart } ''   # sign-up answers no token since the security review M3
+    $ptok = $sin.Data.token; $partId = [int]$sin.Data.participant.id
     $setupLog.Add("participant sign-up http=$($su.Status) id=$partId token=$([bool]$ptok)")
     $psi = Invoke-Api $GatewayUrl 'POST' 'ParticipantAccount' 'SignIn' '' @{ email = $mailPart; password = $passPart } ''
     $setupLog.Add("participant sign-in through the gateway http=$($psi.Status) token=$([bool]$psi.Data.token)")

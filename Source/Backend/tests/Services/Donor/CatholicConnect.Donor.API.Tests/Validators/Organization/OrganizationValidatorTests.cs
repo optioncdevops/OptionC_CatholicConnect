@@ -34,6 +34,40 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Organization
         }
 
         [Fact]
+        public void Create_EventAccessOnOrOff_IsValid()
+        {
+            var input = Create();
+            Assert.False(input.IsEventAccess);
+            Assert.True(new OrganizationCreateDTOValidator().Validate(input).IsValid);
+
+            input.IsEventAccess = true;
+            Assert.True(new OrganizationCreateDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
+        public void Update_EventAccessOn_IsValid()
+        {
+            var input = new OrganizationUpdateDTO
+            {
+                OrganizationId = 1104,
+                OrganizationName = "St Mary",
+                Address = "1 Main St",
+                City = "Albany",
+                State = "NY",
+                ZipCode = "12207",
+                Country = "United States",
+                PhoneNumber = "5551234567",
+                Fax = "5551234568",
+                IsDmsAccess = true,
+                IsEventAccess = true,
+                DmsStartDate = DateTime.Today,
+                DmsEndDate = DateTime.Today.AddYears(1)
+            };
+
+            Assert.True(new OrganizationUpdateDTOValidator().Validate(input).IsValid);
+        }
+
+        [Fact]
         public void Create_EmptyForm_FailsWithEveryRequiredMessage()
         {
             var messages = new OrganizationCreateDTOValidator().Validate(new OrganizationCreateDTO()).Errors.Select(error => error.ErrorMessage).ToList();
@@ -123,7 +157,7 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Organization
         [Fact]
         public void Access_ValidRows_AreValid()
         {
-            Assert.True(new OrganizationAccessDTOValidator().Validate(new OrganizationAccessDTO { Items = [new OrganizationAccessItemDTO { OrganizationId = 1104, IsDmsAccess = true }] }).IsValid);
+            Assert.True(new OrganizationAccessDTOValidator().Validate(new OrganizationAccessDTO { Items = [new OrganizationAccessItemDTO { OrganizationId = 1104, IsDmsAccess = true, IsEventAccess = true }] }).IsValid);
         }
 
         [Fact]

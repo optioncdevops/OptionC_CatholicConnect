@@ -1,13 +1,14 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
-import { Heading, PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { TicketLockNotice } from '../components/TicketLockNotice'
 import { useTicket, useTicketList, useTicketTypes } from '../hooks/useTickets'
 import { ticketListPath, toTicketFormState, toTicketQuery } from '../utils/ticketUtils'
 import { TicketForm } from './partials/TicketForm'
+import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Ticket Details'
 
@@ -21,9 +22,8 @@ const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 1 }
  */
 export default function TicketFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/tickets')
-  const formState = toTicketFormState(location.state)
+  const formState = toTicketFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const header = useTicketList(toTicketQuery(eventId, HEADER_STATE))
   const existing = useTicket(eventId, formState?.id)
@@ -44,7 +44,7 @@ export default function TicketFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Heading id="txtTicketEventName" level={3}>{event.eventName}</Heading>
+      <EventBand id="txtTicketEventName" eventId={eventId} name={event.eventName} />
       <TicketLockNotice pageTitle={PAGE_TITLE} isCompleted={event.isCompleted} isModuleEnabled={event.isModuleEnabled} />
       <TicketForm key={existing.data?.id ?? 0} eventId={eventId} event={event} ticket={existing.data} types={types.data} canChange={canChange} pageTitle={PAGE_TITLE} />
     </Stack>

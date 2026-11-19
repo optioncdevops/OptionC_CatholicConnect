@@ -80,6 +80,16 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Attendee
         /// Gets or sets a value indicating whether the event is Completed (the page is read-only).
         /// </summary>
         public bool IsCompleted { get; set; }
+
+        /// <summary>
+        /// Gets or sets the registration questions of the event in the order of the form: the lists show one column per question.
+        /// </summary>
+        public List<RegistrationQuestionResult> Questions { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the answers of the attendees of this page (one row per attendee and question; an unanswered question has no row).
+        /// </summary>
+        public List<AttendeeAnswerResult> Answers { get; set; } = [];
     }
 
     /// <summary>

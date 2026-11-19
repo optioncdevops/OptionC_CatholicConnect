@@ -18,11 +18,11 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Event
         /// Validation Details: None; the query DTO was validated before the action ran.
         /// Business Logic: Passes the tab, paging, search and sort as given; the page and the total count are read in one round trip.
         /// Repository Interaction: Runs ActionId DefaultNumber.Five (list) of Event.usp_Event_Manage.
-        /// Response Details: A PagedResult of EventListResult.
+        /// Response Details: A PagedResult of EventListSummaryResult.
         /// </remarks>
         /// <param name="query">The tab, paging, search and sort values.</param>
         /// <returns>The page and the total count.</returns>
-        Task<PagedResult<EventListResult>> GetEventListAsync(EventQueryDTO query);
+        Task<PagedResult<EventListSummaryResult>> GetEventListAsync(EventQueryDTO query);
 
         /// <summary>
         /// Reads one event with its images.

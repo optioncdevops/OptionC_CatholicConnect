@@ -14,6 +14,7 @@ import type {
   RegistrationTab,
 } from '../types/Registration.types'
 import { REGISTRATION_INPUT_TYPES, REGISTRATION_OPTION_SEPARATOR, needsOptions } from '../validators/Registration.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const REGISTRATION_PICK_PAGE_SIZE = 25
@@ -35,6 +36,9 @@ export const REGISTRATION_TABS: readonly { key: RegistrationTab; id: string; lab
 /** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */
 export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
+/** The Tickets page of an event (`/tickets?eventId=12`): the step after the registration form, as a shortcut. */
+export const ticketsLink = (eventId: number): string => `/tickets?eventId=${idToText(eventId)}`
+
 /** The query of the event picker: every event, searched by the start of the typed name, the first page, by name. */
 export const toRegistrationEventPickQuery = (search: string): RegistrationEventPickQuery => ({
   tab: 0,
@@ -46,7 +50,7 @@ export const toRegistrationEventPickQuery = (search: string): RegistrationEventP
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toRegistrationEventOptions = (items: readonly RegistrationEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toRegistrationEventOptions = (items: readonly RegistrationEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The input types as the options of a select. */
 export const toInputTypeOptions = (): Option[] => INPUT_TYPES.map((choice) => ({ value: choice.value, label: choice.label }))

@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { EvaluationForm, EvaluationInput, EvaluationQuery, EvaluationReport, EvaluationRow } from '../types/Evaluation.types'
+import type { EvaluationCountTab, EvaluationForm, EvaluationInput, EvaluationQuery, EvaluationReport, EvaluationRow } from '../types/Evaluation.types'
 
 const route = (action: string) => apiPath('event', 'Evaluation', action)
 
@@ -14,6 +14,10 @@ export const evaluationService = {
   /** One page of the events of the parish with their evaluation counts. */
   list: async (query: EvaluationQuery): Promise<ApiResult<PagedResult<EvaluationRow>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<EvaluationRow>>>(route('GetEvaluations'), { params: query })),
+
+  /** How many events the Event list holds in a tab (one row is asked for: only the total is read). */
+  eventCount: async (tab: EvaluationCountTab): Promise<ApiResult<PagedResult<unknown>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<unknown>>>(apiPath('event', 'Event', 'GetEvents'), { params: { tab, pageNumber: 1, pageSize: 1 } })),
 
   /** The results of the event's evaluation form and the staff who answered (a 404 when no form is published). */
   report: async (eventId: number): Promise<ApiResult<EvaluationReport>> =>

@@ -249,6 +249,9 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>1 when the organisation has the Donor (DMS) licence switched on.</summary>
             public const string IsDMSAccess = "@IsDMSAccess";
 
+            /// <summary>1 when the organisation has the Event (EMS) licence switched on (Event Access; script 023).</summary>
+            public const string IsEMSAccess = "@IsEMSAccess";
+
             /// <summary>The first day of the licence (date).</summary>
             public const string DMSStartDate = "@DMSStartDate";
 

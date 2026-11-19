@@ -21,8 +21,8 @@
 
 | Lookup | `GetStates`, `GetCountries`, `GetRelationTypes` | GET | - | `[{ id, name, code }]`; 401, 403 | `Donor.usp_Lookup_Get` 1, 2, 3 | controller, service, security, e2e |
 | Organization (SuperAdmin) | `GetList`, `GetById`, `GetLogo`, `GetAccessRights` | GET | paged query / `organizationId` | `PagedResult<OrganizationListResult>`, `OrganizationDetailResult`, the image, `PagedResult<OrganizationBaseResult>`; 404 | `Donor.usp_Organization_Manage` 5, 4, 4, 6 | controller, validator, service, security, e2e |
-| Organization | `Create`, `UploadLogo` | POST | form + `email`, `adminPassword` / multipart `organizationId`, `file` | 201 `{ outcome, organizationId }`, 409, 422 / 200, 400, 404 | 1 / 8 | same |
-| Organization | `Update`, `SaveAccessRights` | PUT | form + `organizationId` / `{ items }` | 200, 404, 422 / 200 | 2 / 7 | same |
+| Organization | `Create`, `UploadLogo` | POST | form + `email`, `adminPassword` / multipart `organizationId`, `file` | 201 `{ outcome, organizationId }`, 409, 422 / 200, 400, 404 | 1 / 8 (form has `isEventAccess`, script 023) | same |
+| Organization | `Update`, `SaveAccessRights` | PUT | form + `organizationId` / `{ items: [{ organizationId, isDmsAccess, isEventAccess }] }` | 200, 404, 422 / 200 | 2 / 7 (script 023) | same |
 | Donor (Admin) | `GetList`, `GetById`, `GetPhoto`, `GetGroups`, `GetGroupMembers`, `GetRights` | GET | paged query (+ `dateFrom`, `dateTo`) / `donorId` / `groupId` | pages, `DonorProfileResult`, the image, members; 404 another organisation's donor or group | `Donor.usp_Donor_Manage` 5, 4, 4, 9, 10, 7 | same |
 | Donor | `Create`, `UploadPhoto` | POST | profile + `email`, `password` / multipart `donorId`, `file` | 201 / 200 joined or restored, 409, 422 / 200, 400, 404 | 1 / 11 | same |
 | Donor | `Update`, `SetPassword`, `ChangeRole`, `SaveRights` | PUT | profile + `donorId` / `{ donorId, newPassword }` / `{ donorId, roleId }` / `{ items }` | 200, 404, 422 | 2 / 12 / 6 / 8 | same |

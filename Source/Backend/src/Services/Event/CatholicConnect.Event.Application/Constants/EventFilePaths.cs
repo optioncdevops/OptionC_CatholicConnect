@@ -35,5 +35,8 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The media type a JPEG image is served with.</summary>
         public const string JpegContentType = "image/jpeg";
+
+        /// <summary>The media type a GIF image is served with.</summary>
+        public const string GifContentType = "image/gif";
     }
 }

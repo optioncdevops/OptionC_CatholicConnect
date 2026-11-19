@@ -1,6 +1,7 @@
 import { emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Option } from '@app/components/form'
 import type { EventPick, EventPickQuery, EventSettingDetail, EventSettingFormValues, EventSettingInput, EventSettingSwitch } from '../types/EventSetting.types'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The largest page the API serves (backend rule 0.28): the picker asks for pages of at most this size. */
 export const EVENT_PICK_PAGE_SIZE = 25
@@ -32,13 +33,13 @@ export const toEventPickQuery = (search: string): EventPickQuery => ({
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toEventOptions = (items: readonly EventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: String(item.id), label: item.name }))
+export const toEventOptions = (items: readonly EventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: String(item.id), label: eventPickLabel(item) }))
 
-/** Fills the form from the API settings: the nine switches only. */
+/** Fills the form from the API settings: the nine switches only. A fund-raising event shows Donation on (its Donations page is always open, as in the legacy page). */
 export const toFormValues = (detail: EventSettingDetail): EventSettingFormValues => ({
   checklistEnabled: detail.checklistEnabled,
   budgetEnabled: detail.budgetEnabled,
-  donationEnabled: detail.donationEnabled,
+  donationEnabled: detail.donationEnabled || detail.isFundRaising,
   inKindGiftsEnabled: detail.inKindGiftsEnabled,
   registrationFormEnabled: detail.registrationFormEnabled,
   discountsEnabled: detail.discountsEnabled,

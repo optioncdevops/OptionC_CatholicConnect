@@ -15,14 +15,16 @@ namespace CatholicConnect.Event.Application.Services.Dashboard
         /// <remarks>
         /// Purpose: The Dashboard page.
         /// Request Flow: DashboardController.GetDashboard() -> DashboardService.GetDashboardAsync() -> IDashboardRepository.GetDashboardAsync().
-        /// Validation Details: The request must carry a user.
-        /// Business Logic: A parish without events gives zeros and empty lists with the success message.
+        /// Validation Details: The request must carry a user; the month filter was checked by its validator.
+        /// Business Logic: A parish without events gives zeros and empty lists with the success message; the month filter is passed on as it arrives.
         /// Repository Interaction: Calls IDashboardRepository.GetDashboardAsync().
         /// Response Details: Success with "Data Retrieved Successfully." and the figures; UnAuthorized; InternalServerError (logged).
         /// </remarks>
+        /// <param name="query">The optional month filter (year and month together, or neither for every event).</param>
         /// <returns>ResultArgs containing the dashboard figures.</returns>
-        public async Task<ResultArgs> GetDashboardAsync()
+        public async Task<ResultArgs> GetDashboardAsync(DashboardQueryDTO query)
         {
+            ArgumentNullException.ThrowIfNull(query);
             var result = new ResultArgs();
             try
             {
@@ -33,7 +35,7 @@ namespace CatholicConnect.Event.Application.Services.Dashboard
                 }
                 else
                 {
-                    result.ResultData = await repository.GetDashboardAsync();
+                    result.ResultData = await repository.GetDashboardAsync(query);
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
                 }

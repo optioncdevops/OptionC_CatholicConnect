@@ -1,5 +1,7 @@
+import { useCallback } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
+import { loadAllPages } from '@modules/event-context'
 import { checkInService } from '../services/checkInService'
 import type { CheckInAttendee, CheckInEventPickQuery, CheckInQuery } from '../types/CheckIn.types'
 
@@ -44,3 +46,11 @@ export function useUndoCheckIn() {
     onSuccess: () => client.invalidateQueries({ queryKey: checkInKeys.lists }),
   })
 }
+
+/** Every attendee of the current filter for the CSV export of the list: all pages are read, and their answers are written into `store`, which the answer columns read. */
+export const useCheckInExport = () =>
+  useCallback(
+    (query: CheckInQuery, store: Map<string, string>) =>
+      loadAllPages((pageNumber, pageSize) => checkInService.list({ ...query, pageNumber, pageSize }).then((result) => result.data), store),
+    [],
+  )

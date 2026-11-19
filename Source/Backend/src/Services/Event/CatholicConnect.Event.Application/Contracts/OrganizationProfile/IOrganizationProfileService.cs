@@ -25,7 +25,7 @@ namespace CatholicConnect.Event.Application.Contracts.OrganizationProfile
         Task<ResultArgs> GetOrganizationProfileAsync();
 
         /// <summary>
-        /// Returns the countries and the states of one country.
+        /// Returns the countries, the states of one country, the industries and the business types.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the dependent Country and State selects.

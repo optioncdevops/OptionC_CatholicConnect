@@ -1,3 +1,4 @@
+global using System.Net;
 global using System.Text;
 
 global using Microsoft.AspNetCore.Http;
@@ -98,10 +99,14 @@ global using CatholicConnect.Event.Infrastructure.Interfaces.Checklist;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Checklist;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Checklist;
 global using CatholicConnect.Event.Application.Services.Contact;
+global using CatholicConnect.Event.Application.Services.User;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Contact;
+global using CatholicConnect.Event.Infrastructure.Interfaces.User;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Contact;
+global using CatholicConnect.Event.Infrastructure.Models.Input.User;
 global using CatholicConnect.Event.Infrastructure.Models.Input.Dashboard;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Contact;
+global using CatholicConnect.Event.Infrastructure.Models.Output.User;
 global using CatholicConnect.Event.Application.Services.LiveStream;
 global using CatholicConnect.Event.Infrastructure.Interfaces.LiveStream;
 global using CatholicConnect.Event.Infrastructure.Models.Input.LiveStream;

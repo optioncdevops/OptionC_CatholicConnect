@@ -296,3 +296,7 @@ The scratch cases E4-101 (Deny on Discounts) and E4-104 / E4-105 run for real (E
 **Cleanup verification.** The script counts its own leftovers (E4-199: 0 rows left on both runs). After the last run an independent `sqlcmd` check found 0 organisations `E2E Org P4 %`, 0 accounts `e2e<digits>.*@e2e.catholicconnect.local`, 0 events `E2Ee2e<digits> %`, 0 `E2E TT %` ticket types, and 0 orphan tickets, discounts, invitations, recipients, questions, forms, settings, support-data and seed rows; 0 files under `D:\CatholicConnectData\Event`.
 
 **Defects found:** none in the API. Observations: (1) the contract (and `API-CONTRACT.md`) says dropdown and radio values are 2 to 20 of at most 50 characters; the real limit is also 1000 characters in all (`RegistrationLimits.OptionsMaxLength`, column `nvarchar(1000)`), refused with the same 400 message. (2) `dbo.UserDetails` has INSERT triggers (`SSOUserInsert`, `EDV_SSOUserInsert`) besides the UPDATE ones: the fixture INSERTs fire them (disabled at the time of the run, per the owner's note).
+
+## 5. Re-run on optionccom_ed, 2026-11-17
+
+`e2e-phase4-ed.ps1` direct on a fresh build, tag e2e912230: 95 cases, 92 Pass, 0 Fail, 3 N/A (the Read Only cases E4-100, E4-102, E4-103, by design: the rights model of `optionccom_ed` has Read/Write or Deny only; their Deny counterparts pass). Same result as the 2026-11-16 runs (direct and gateway). The gateway run was not repeated.

@@ -94,8 +94,8 @@ export function MenuDropdown({ id, render, items, align = 'right', header }: Men
         'aria-controls': open ? menuId : undefined,
       })}
       {open && (
-        <div ref={menuRef} id={menuId} role="menu" onKeyDown={onMenuKey} className={cn('absolute z-40 mt-2 min-w-48 animate-pop-in rounded-lg border border-line bg-surface-raised p-1 shadow-pop', align === 'right' ? 'right-0' : 'left-0')}>
-          {header && <div className="border-b border-line px-3 py-2">{header}</div>}
+        <div ref={menuRef} id={menuId} role="menu" onKeyDown={onMenuKey} className={cn('absolute z-40 mt-2 w-max min-w-48 max-w-[min(20rem,calc(100vw-2rem))] animate-pop-in rounded-lg border border-line bg-surface-raised p-1 shadow-pop', align === 'right' ? 'right-0' : 'left-0')}>
+          {header && <div className="border-b border-line px-3 py-2 [overflow-wrap:anywhere]">{header}</div>}
           {items.map((item) => (
             <button
               key={item.key}

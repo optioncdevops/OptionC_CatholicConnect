@@ -68,6 +68,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.PhotoGallery
         [Theory]
         [InlineData("p.png", EventFilePaths.PngContentType)]
         [InlineData("p.jpeg", EventFilePaths.JpegContentType)]
+        [InlineData("p.gif", EventFilePaths.GifContentType)]
         public async Task GetPhotoAsync_FileExists_ReturnsTheFileWithItsContentType(string name, string contentType)
         {
             _repository.Outcome = new ContentSaveResult { Result = 1, FileName = name };

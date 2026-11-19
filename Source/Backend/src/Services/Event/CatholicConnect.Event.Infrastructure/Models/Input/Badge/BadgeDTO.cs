@@ -21,12 +21,12 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Badge
         /// <summary>
         /// Gets or sets the template title (1 to 100 characters, unique in the event).
         /// </summary>
-        public string Title { get; set; } = string.Empty;
+        public string? Title { get; set; }
 
         /// <summary>
         /// Gets or sets the badge text (1 to 500 characters of plain text) with the placeholders [NAME], [EVENTNAME], [LOCATION] and [USERROLE].
         /// </summary>
-        public string BodyText { get; set; } = string.Empty;
+        public string? BodyText { get; set; }
 
         /// <summary>
         /// Gets or sets the text colour (#rrggbb).

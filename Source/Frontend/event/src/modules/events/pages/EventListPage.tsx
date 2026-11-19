@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
@@ -8,29 +8,31 @@ import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { useDeleteEvent, useEventList } from '../hooks/useEvents'
-import type { EventListRow, EventTabKey } from '../types/Event.types'
-import { DEFAULT_EVENT_TAB, EVENT_TABS, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
+import type { EventListSummaryRow, EventTabKey } from '../types/Event.types'
+import { EVENT_TABS, canEditEvent, checklistText, eventTabFromQuery, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
+import { EventCoverThumb } from './partials/EventCoverThumb'
 
 const PAGE_TITLE = 'Events'
 
 /**
  * Events: the events of the signed-in user's parish in four tabs (All, Ongoing, Upcoming, Past; the API derives them from the dates on its own
  * clock), paged, searched (prefix of the name) and sorted on the server (the column ids are the sort keys the API whitelists: `name`, `startsAt`,
- * `endsAt`, `location`, `status`). Every role with Read can open an event; Edit and Delete show only with Write and never for a Completed event.
+ * `endsAt`, `location`, `status`). Every role with Read can open an event; Edit and Delete show only with Write and only for an Upcoming event (the legacy rule).
  */
 export default function EventListPage() {
   //#region Hooks
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const access = useFeatureAccess('/events')
   const remove = useDeleteEvent()
   //#endregion
 
   //#region States
-  const [tab, setTab] = useState<EventTabKey>(DEFAULT_EVENT_TAB)
+  const [tab, setTab] = useState<EventTabKey>(() => eventTabFromQuery(params.get('tab')))
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [toDelete, setToDelete] = useState<EventListRow | null>(null)
+  const [toDelete, setToDelete] = useState<EventListSummaryRow | null>(null)
   const { data, isLoading, isFetching, error } = useEventList(toEventQuery(tab, state))
   //#endregion
 
@@ -55,15 +57,18 @@ export default function EventListPage() {
   //#endregion
 
   //#region Columns
-  const columns = useMemo<ColumnDef<EventListRow>[]>(() => [
+  const columns = useMemo<ColumnDef<EventListSummaryRow>[]>(() => [
+    { id: 'cover', header: 'Cover', enableSorting: false, cell: ({ row }) => <EventCoverThumb eventId={row.original.id} imageId={row.original.coverImageId} eventName={row.original.name} /> },
     { id: 'name', header: 'Event Name', accessorKey: 'name' },
-    { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTime(toLocalDateTime(row.startDate, row.startTime)) },
-    { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTime(toLocalDateTime(row.endDate, row.endTime)) },
+    { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTimeMedium(toLocalDateTime(row.startDate, row.startTime)) },
+    { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTimeMedium(toLocalDateTime(row.endDate, row.endTime)) },
     { id: 'location', header: 'Location', accessorKey: 'locationName' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
+    { id: 'participants', header: 'Participants', accessorFn: (row) => row.participantCount, enableSorting: false, meta: { align: 'right' } },
+    { id: 'checklist', header: 'Checklist', accessorFn: (row) => checklistText(row), enableSorting: false, meta: { align: 'right' } },
     { id: 'status', header: 'Status', accessorKey: 'statusName', cell: ({ row }) => <Badge tone={row.original.isCompleted ? 'success' : 'primary'}>{row.original.statusName}</Badge> },
-    actionsColumn<EventListRow>((row) => {
-      const canChange = access.canWrite && !row.isCompleted
+    actionsColumn<EventListSummaryRow>((row) => {
+      const canChange = access.canWrite && canEditEvent(row)
       return [
         { key: 'view', id: 'menuItemViewEvent', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(`/events/${String(row.id)}`) } },
         ...(canChange
@@ -73,7 +78,7 @@ export default function EventListPage() {
             ]
           : []),
       ]
-    }),
+    }, (row) => row.name),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -101,6 +106,7 @@ export default function EventListPage() {
         loading={isLoading || isFetching}
         searchPlaceholder="Search By Event Name"
         exportFileName="events"
+        initiallyHidden={['endsAt', 'category']}
         emptyTitle="No Events Found"
         emptyDescription={access.canWrite ? 'Try a different tab or search, or add the first event.' : 'Try a different tab or search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

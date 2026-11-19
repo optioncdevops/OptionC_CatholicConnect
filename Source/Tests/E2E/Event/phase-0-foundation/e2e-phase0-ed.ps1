@@ -1,7 +1,7 @@
 # Sign-in checks of the Event API against the legacy database optionccom_ed (script 104_Event_Authentication_LegacyED.sql).
 # Usage (the Event API must be running; Visual Studio's https profile: https://localhost:5085, dotnet run --launch-profile http: http://localhost:5085):
 #   powershell -File e2e-phase0-ed.ps1 [-BaseUrl https://localhost:5085]
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login). Nothing secret is printed.
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json). Nothing secret is printed.
 # Creates two fictional organisations (one with a current EMS licence, one expired) and fictional accounts (e-mail ending
 # @e2e.catholicconnect.local, random passwords), runs the cases, and deletes everything it created in the finally block. The UserDetails
 # triggers (AFTER UPDATE of Email, names, Password, OrgId, IsDeleted) are not fired: rows are only inserted and deleted, and the password
@@ -11,8 +11,9 @@ param([string]$BaseUrl = 'https://localhost:5085')
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 function Invoke-Sql([string]$query)
@@ -96,7 +97,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST((SEL
     $token = $r.Data.token
     $pages = @($r.Data.menu | Where-Object { $_.routePath }).Count
     $headers = @($r.Data.menu | Where-Object { -not $_.routePath }).Count
-    Add-Case 'ED-03' 'Organiser, right password' "200 Signed In Successfully., org $orgA, role 2, 32 pages, 8 headers" "$($r.Status) $($r.Message), org $($r.Data.user.parishId) ($($r.Data.user.parishName)), role $($r.Data.user.roleId) $($r.Data.user.roleName), $pages pages, $headers headers" ($r.Status -eq 200 -and $token -and $r.Data.user.parishId -eq $orgA -and $r.Data.user.roleId -eq 2 -and $pages -eq 32 -and $headers -eq 8)
+    Add-Case 'ED-03' 'Organiser, right password' "200 Signed In Successfully., org $orgA, role 2, 33 pages, 8 headers" "$($r.Status) $($r.Message), org $($r.Data.user.parishId) ($($r.Data.user.parishName)), role $($r.Data.user.roleId) $($r.Data.user.roleName), $pages pages, $headers headers" ($r.Status -eq 200 -and $token -and $r.Data.user.parishId -eq $orgA -and $r.Data.user.roleId -eq 2 -and $pages -eq 33 -and $headers -eq 8)
     Add-Case 'ED-04' 'No password in the answer' 'no "password"' "contains=$($r.Raw -match '(?i)password')" (-not ($r.Raw -match '(?i)password'))
 
     $claims = Get-Claims $token
