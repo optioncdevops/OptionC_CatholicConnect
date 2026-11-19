@@ -14,6 +14,7 @@ import type {
   RegistrationTab,
 } from '../types/Registration.types'
 import { REGISTRATION_INPUT_TYPES, REGISTRATION_OPTION_SEPARATOR, needsOptions } from '../validators/Registration.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const REGISTRATION_PICK_PAGE_SIZE = 25
@@ -49,7 +50,7 @@ export const toRegistrationEventPickQuery = (search: string): RegistrationEventP
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toRegistrationEventOptions = (items: readonly RegistrationEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toRegistrationEventOptions = (items: readonly RegistrationEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The input types as the options of a select. */
 export const toInputTypeOptions = (): Option[] => INPUT_TYPES.map((choice) => ({ value: choice.value, label: choice.label }))

@@ -193,7 +193,7 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
         /// Validation Details: None.
         /// Business Logic: The folder is the one of the kind (EventFilePaths: images, logos, speakers, sponsors, gallery) under ApplicationFilePath:Doc_BasePath;
         /// an unknown kind, a row that is not of a public event, or a file missing from the folder (logged as a warning) answers NotFound; the content type follows
-        /// the extension (PNG or JPEG).
+        /// the extension (PNG, JPEG or GIF).
         /// Repository Interaction: Calls IPublicEventRepository.GetFileNameAsync().
         /// Response Details: Success with a FileDownloadResult; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -234,7 +234,7 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
                     result.ResultData = new FileDownloadResult
                     {
                         Content = content,
-                        ContentType = string.Equals(Path.GetExtension(fileName), EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.PngContentType : EventFilePaths.JpegContentType
+                        ContentType = string.Equals(Path.GetExtension(fileName), EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.PngContentType : string.Equals(Path.GetExtension(fileName), EventLimits.GifExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.GifContentType : EventFilePaths.JpegContentType
                     };
                 }
             }

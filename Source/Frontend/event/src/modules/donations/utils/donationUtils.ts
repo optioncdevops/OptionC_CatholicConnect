@@ -3,6 +3,7 @@ import type { Option } from '@app/components/form'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Donation, DonationEventPick, DonationEventPickQuery, DonationFormValues, DonationInput, DonationLookup, DonationQuery, Pledge } from '../types/Donation.types'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const DONATION_PICK_PAGE_SIZE = 25
@@ -36,7 +37,7 @@ export const toDonationEventPickQuery = (search: string): DonationEventPickQuery
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toDonationEventOptions = (items: readonly DonationEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toDonationEventOptions = (items: readonly DonationEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The payment types of the parish as the options of the Payment Type select (the id as text). */
 export const toPaymentTypeOptions = (items: readonly DonationLookup[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))

@@ -97,7 +97,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST((SEL
     $token = $r.Data.token
     $pages = @($r.Data.menu | Where-Object { $_.routePath }).Count
     $headers = @($r.Data.menu | Where-Object { -not $_.routePath }).Count
-    Add-Case 'ED-03' 'Organiser, right password' "200 Signed In Successfully., org $orgA, role 2, 32 pages, 8 headers" "$($r.Status) $($r.Message), org $($r.Data.user.parishId) ($($r.Data.user.parishName)), role $($r.Data.user.roleId) $($r.Data.user.roleName), $pages pages, $headers headers" ($r.Status -eq 200 -and $token -and $r.Data.user.parishId -eq $orgA -and $r.Data.user.roleId -eq 2 -and $pages -eq 32 -and $headers -eq 8)
+    Add-Case 'ED-03' 'Organiser, right password' "200 Signed In Successfully., org $orgA, role 2, 33 pages, 8 headers" "$($r.Status) $($r.Message), org $($r.Data.user.parishId) ($($r.Data.user.parishName)), role $($r.Data.user.roleId) $($r.Data.user.roleName), $pages pages, $headers headers" ($r.Status -eq 200 -and $token -and $r.Data.user.parishId -eq $orgA -and $r.Data.user.roleId -eq 2 -and $pages -eq 33 -and $headers -eq 8)
     Add-Case 'ED-04' 'No password in the answer' 'no "password"' "contains=$($r.Raw -match '(?i)password')" (-not ($r.Raw -match '(?i)password'))
 
     $claims = Get-Claims $token

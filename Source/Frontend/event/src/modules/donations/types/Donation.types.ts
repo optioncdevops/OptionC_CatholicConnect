@@ -86,10 +86,13 @@ export interface DonationFormValues {
   donationDate: string
 }
 
-/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
+/** An event of the picker (`Event/GetEvents`, all tabs): the id, the name, the start date and the phase are read. */
 export interface DonationEventPick {
   id: number
   name: string
+  startDate: string
+  /** Ongoing, Upcoming or Past, computed by the API from the dates. */
+  phase: string
 }
 
 /** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */

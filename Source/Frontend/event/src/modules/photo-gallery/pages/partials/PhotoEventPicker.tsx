@@ -7,7 +7,7 @@ import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { usePhotoEventPicks } from '../../hooks/usePhotoGallery'
 import { toPhotoEventOptions, toPhotoEventPickQuery } from '../../utils/photoGalleryUtils'
-import { useLastEvent } from '@modules/event-context'
+import { LastEventNote, useLastEvent } from '@modules/event-context'
 
 export interface PhotoEventPickerProps {
   /** The title of the page: the title of the error alert (rule F-11). */
@@ -47,7 +47,8 @@ export function PhotoEventPicker({ pageTitle, onPick }: PhotoEventPickerProps) {
         onChange={(value) => { chooseEvent(value, options, onPick) }}
       />
       <Show when={lastEvent}>
-        <Button id="btnOpenLastEvent" variant="outline" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Selected Event</Button>
+        <LastEventNote />
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
       </Show>
     </PrimaryCard>
   )

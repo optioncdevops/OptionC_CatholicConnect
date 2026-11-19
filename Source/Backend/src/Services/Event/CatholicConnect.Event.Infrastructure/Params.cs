@@ -299,6 +299,18 @@ namespace CatholicConnect.Event.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the DashboardController procedure (Event.usp_Dashboard_Get) that no other controller uses; the parish is Params.Common.ParishId.
+        /// </summary>
+        public static class Dashboard
+        {
+            /// <summary>The year of the month filter.</summary>
+            public const string Year = "@Year";
+
+            /// <summary>The month of the month filter.</summary>
+            public const string Month = "@Month";
+        }
+
+        /// <summary>
         /// Parameters of the OrganizationProfileController procedure (Event.usp_OrganizationProfile_Manage) that no other controller uses.
         /// </summary>
         public static class OrganizationProfile
@@ -314,6 +326,12 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The Facebook link.</summary>
             public const string Facebook = "@Facebook";
+
+            /// <summary>The industry identifier.</summary>
+            public const string IndustryId = "@IndustryId";
+
+            /// <summary>The business type identifier.</summary>
+            public const string BusinessTypeId = "@BusinessTypeId";
         }
 
         /// <summary>

@@ -28,3 +28,11 @@ The Diocese app was restyled after the SaaS reference app (buttons, form fields,
 - Only one sidebar or top-bar entry is highlighted: the page's own link, a page listed for it in `NAV_ACTIVE_FOR` (`nav.ts` of the app), or the add / edit page of the same feature.
 - `useUnsavedChangesGuard(isDirty)` with `UnsavedChangesDialog` asks "Discard Changes?" (Discard / Stay) before a form with unsaved changes is left by Cancel, a link, the back button or closing the tab.
 - A table shows its Export (CSV, Print) buttons only when the page passes `exportFileName`.
+
+## UI review fixes of 2026-11-19
+
+`DataTable` has text Export and Print buttons, the props `initiallyHidden` and `actionsPlacement` and hides the page buttons when there is one page; the top bar shows the role once and the organization as plain text; dates can be shown as `18 Nov 2026, 2:05 PM` (`formatDateTimeMedium`). Details: `.claude/architecture/Platform/frontend.md`, section "UI review fixes".
+
+### Second pass (2026-11-19)
+
+Check-In asks the API for the event that is happening now (the Ongoing tab) instead of searching the first 25 events by name, and every event picker says why an event is already selected. The survey list has one row of four tabs (Event Participants, Event Staff, Default Participants, Default Staff). The arch drawing of `PageHeader` sits in the space between the title and the actions, and `IconButton` and the table pagination buttons use the shared `Tooltip` instead of the browser's own `title` text. The shared files are identical in `event`, `diocese`, `donor`, `parish` and `parish-acutis`. The sidebar group name "Data Acquisition" is changed by database script 145, not in the app. No browser was used for these changes.

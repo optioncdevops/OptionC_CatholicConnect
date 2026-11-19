@@ -78,6 +78,8 @@ export const organizationProfileSchema = (stateRequired: (countryId: string) => 
       webAddress: link.refine((value) => value === '' || WEB_ADDRESS_PATTERN.test(value), ORGANIZATION_PROFILE_MESSAGES.webAddressInvalid),
       twitter: link,
       facebook: link,
+      industryId: z.string(),
+      businessTypeId: z.string(),
     })
     .superRefine((v, ctx) => {
       if (v.countryId !== '' && stateRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: ORGANIZATION_PROFILE_MESSAGES.stateRequired })

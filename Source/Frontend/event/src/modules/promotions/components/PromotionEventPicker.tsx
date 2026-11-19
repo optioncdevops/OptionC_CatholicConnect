@@ -5,7 +5,7 @@ import { Show } from '@app/components/layout'
 import { Alert, Button, PrimaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
-import { useLastEvent } from '@modules/event-context'
+import { LastEventNote, useLastEvent } from '@modules/event-context'
 import { usePromotionEventPicks } from '../hooks/usePromotions'
 import { toPromotionEventOptions, toPromotionEventPickQuery } from '../utils/promotionUtils'
 
@@ -51,7 +51,8 @@ export function PromotionEventPicker({ id, pageTitle, description, onPick }: Pro
         onChange={(value) => { chooseEvent(value, options, onPick) }}
       />
       <Show when={lastEvent}>
-        <Button id={`${id}OpenLast`} variant="outline" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Selected Event</Button>
+        <LastEventNote />
+        <Button id={`${id}OpenLast`} variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
       </Show>
     </PrimaryCard>
   )

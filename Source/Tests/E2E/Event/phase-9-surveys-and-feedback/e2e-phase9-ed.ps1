@@ -1,4 +1,4 @@
-# End-to-end checks of Event phase 9 (Surveys and Feedback: the survey builder, cover image, results, share with attendees, the staff event evaluation and the participant
+﻿# End-to-end checks of Event phase 9 (Surveys and Feedback: the survey builder, cover image, results, share with attendees, the staff event evaluation and the participant
 # surveys; 21 endpoints of SurveyController, EvaluationController and ParticipantSurveyController) against the Event API running on the legacy database optionccom_ed
 # (scripts 114_dbo_Survey_LegacyED.sql and 115_Event_Survey_LegacyED.sql over 104 to 113). The cases are those of e2e-phase9.ps1 (the scratch-database script, E9-nn ids kept),
 # adapted to the legacy tenant model (dbo.Organizations / dbo.UserDetails, OrgId instead of ParishId, no Event.ModuleRight) plus the checks the ED model adds: the Deny right on
@@ -560,6 +560,8 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $rows = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(12)) FROM dbo.SurveyResponse WHERE SurveyId = $sEval"
     $mine = @($form.answers | Where-Object { $_.questionId -eq $eqText })[0]
     Add-Case 'E9-104' 'Save again: the same row is updated (not a second response) and the form shows the user''s own answers' '200 Updated Successfully.; 1 response; own text' "$($r.Status) $($r.Message) responses=$rows text=$($mine.answerText) answers=$(@($form.answers).Count)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $rows -eq '1' -and $mine.answerText -eq 'Better signage and food.' -and @($form.answers).Count -eq 2)
+    # Only Completed events are listed for evaluation (script 136, the legacy rule): the three fixture events are made Completed for these checks and put back to Planned after them.
+    Invoke-Sql "INSERT INTO Event.SupportData (OrgId, NodeId, Name, CreatedAt, SystemKey) SELECT x.OrgId, 4, N'E2E Completed $tag', SYSUTCDATETIME(), 1 FROM (SELECT DISTINCT OrgId FROM dbo.Event WHERE Name LIKE '$prefix %') AS x; UPDATE e SET StatusId = s.Id FROM dbo.Event AS e INNER JOIN Event.SupportData AS s ON s.OrgId = e.OrgId AND s.SystemKey = 1 AND s.Name = N'E2E Completed $tag' WHERE e.Name LIKE '$prefix %'" | Out-Null
     $r = Invoke-Api 'GET' 'Evaluation' 'GetEvaluations' 'pageNumber=1&pageSize=20' $null $adminToken
     $rowA = @($r.Data.items | Where-Object { $_.eventId -eq $evA })[0]; $rowB = @($r.Data.items | Where-Object { $_.eventId -eq $evB })[0]
     $evIds = @($r.Data.items | ForEach-Object { [int]$_.eventId })
@@ -567,6 +569,7 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $rs = Invoke-Api 'GET' 'Evaluation' 'GetEvaluations' "pageNumber=1&pageSize=20&search=$prefix%20B" $null $adminToken
     $rn = Invoke-Api 'GET' 'Evaluation' 'GetEvaluations' 'pageNumber=1&pageSize=20&sortBy=name' $null $adminToken
     $bad = Invoke-Api 'GET' 'Evaluation' 'GetEvaluations' 'pageNumber=1&pageSize=101' $null $adminToken
+    Invoke-Sql "UPDATE e SET StatusId = p.Id FROM dbo.Event AS e INNER JOIN Event.SupportData AS p ON p.OrgId = e.OrgId AND p.NodeId = 4 AND p.Name = N'E2E Planned $tag' WHERE e.Name LIKE '$prefix %'; DELETE FROM Event.SupportData WHERE Name = N'E2E Completed $tag'" | Out-Null
     Add-Case 'E9-105' 'The evaluations list: the events of the parish with the count and my last save; search by event name; sort by name; another parish sees its own events; page size 101 is 400' "200; A count 1 mine set; B count 0 mine empty; D not listed; search finds B; 200; parish B lists D only; 400" "$($r.Status) A=$($rowA.evaluationCount)/$($rowA.myEvaluationAt) B=$($rowB.evaluationCount)/$($rowB.myEvaluationAt) ids=$($evIds -join ',') search=$(@($rs.Data.items | ForEach-Object { $_.eventId }) -join ',') sort=$($rn.Status) b=$(@($rb.Data.items | ForEach-Object { $_.eventId }) -join ',') bad=$($bad.Status)" ($r.Status -eq 200 -and $rowA.evaluationCount -eq 1 -and $null -ne $rowA.myEvaluationAt -and $rowB.evaluationCount -eq 0 -and $null -eq $rowB.myEvaluationAt -and $evIds -notcontains $evD -and @($rs.Data.items).Count -eq 1 -and $rs.Data.items[0].eventId -eq $evB -and $rn.Status -eq 200 -and @($rb.Data.items | ForEach-Object { [int]$_.eventId }) -contains $evD -and @($rb.Data.items | Where-Object { $_.eventId -eq $evA }).Count -eq 0 -and $bad.Status -eq 400)
     $r = Invoke-Api 'GET' 'Evaluation' 'GetEventEvaluation' "eventId=$evA" $null $adminToken
     $r2 = Invoke-Api 'GET' 'Evaluation' 'GetEventEvaluation' "eventId=$evA" $null $admin2Token

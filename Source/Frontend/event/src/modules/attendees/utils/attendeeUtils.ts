@@ -20,6 +20,7 @@ import type {
   ImportRowError,
 } from '../types/Attendee.types'
 import { splitQuestionOptions } from '../validators/Attendee.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const ATTENDEE_PICK_PAGE_SIZE = 25
@@ -82,7 +83,7 @@ export const toAttendeeEventPickQuery = (search: string): AttendeeEventPickQuery
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toAttendeeEventOptions = (items: readonly AttendeeEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toAttendeeEventOptions = (items: readonly AttendeeEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The tickets of the event as the options of a select (the id as text). */
 export const toTicketOptions = (items: readonly AttendeeTicket[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))

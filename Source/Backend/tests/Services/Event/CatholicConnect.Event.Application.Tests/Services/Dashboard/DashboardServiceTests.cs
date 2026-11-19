@@ -26,12 +26,19 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
             public int Calls { get; private set; }
 
             /// <summary>
+            /// Gets the month filter of the last call.
+            /// </summary>
+            public DashboardQueryDTO? ReceivedQuery { get; private set; }
+
+            /// <summary>
             /// Counts the call, then throws or returns the configured result.
             /// </summary>
+            /// <param name="query">The month filter.</param>
             /// <returns>The configured result.</returns>
-            public Task<DashboardResult> GetDashboardAsync()
+            public Task<DashboardResult> GetDashboardAsync(DashboardQueryDTO query)
             {
                 Calls++;
+                ReceivedQuery = query;
                 if (Throws)
                 {
                     throw new InvalidOperationException("The database is down.");
@@ -98,7 +105,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
                 ]
             };
 
-            var result = await Service().GetDashboardAsync();
+            var result = await Service().GetDashboardAsync(new DashboardQueryDTO());
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
@@ -118,9 +125,26 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
         }
 
         [Fact]
+        public async Task GetDashboardAsync_MonthFilter_IsPassedToTheRepositoryAsItArrives()
+        {
+            var query = new DashboardQueryDTO { Year = 2026, Month = 11 };
+
+            var result = await Service().GetDashboardAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Same(query, _repository.ReceivedQuery);
+        }
+
+        [Fact]
+        public async Task GetDashboardAsync_NoQuery_ThrowsArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().GetDashboardAsync(null!));
+        }
+
+        [Fact]
         public async Task GetDashboardAsync_ParishWithoutEvents_ReturnsZerosAndSuccess()
         {
-            var result = await Service().GetDashboardAsync();
+            var result = await Service().GetDashboardAsync(new DashboardQueryDTO());
 
             var dashboard = Assert.IsType<DashboardResult>(result.ResultData);
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
@@ -136,7 +160,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
         [Fact]
         public async Task GetDashboardAsync_NoSignedInUser_ReturnsUnAuthorizedAndReadsNothing()
         {
-            var result = await Service(new UserContextData()).GetDashboardAsync();
+            var result = await Service(new UserContextData()).GetDashboardAsync(new DashboardQueryDTO());
 
             Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
             Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
@@ -148,7 +172,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Dashboard
         {
             _repository.Throws = true;
 
-            var result = await Service().GetDashboardAsync();
+            var result = await Service().GetDashboardAsync(new DashboardQueryDTO());
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);

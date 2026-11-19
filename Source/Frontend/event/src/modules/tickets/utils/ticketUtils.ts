@@ -5,6 +5,7 @@ import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Ticket, TicketChoice, TicketEventPick, TicketEventPickQuery, TicketFormState, TicketFormValues, TicketInput, TicketQuery, TicketType } from '../types/Ticket.types'
 import { TICKET_FIELD_LIMITS, TICKET_PRICING } from '../validators/Ticket.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const TICKET_PICK_PAGE_SIZE = 25
@@ -50,7 +51,7 @@ export const toTicketEventPickQuery = (search: string): TicketEventPickQuery => 
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toTicketEventOptions = (items: readonly TicketEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toTicketEventOptions = (items: readonly TicketEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The ticket types as the options of a select (the id as text). */
 export const toTicketTypeOptions = (items: readonly TicketType[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))

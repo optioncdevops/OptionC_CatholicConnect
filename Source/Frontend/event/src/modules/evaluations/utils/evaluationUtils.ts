@@ -1,10 +1,11 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
-import { formatDateTime, isoDatePart, todayIsoDate } from '@app/utilities/dateFormat'
+import { formatDateTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   EvaluationAnswer,
   EvaluationAnswerValues,
+  EvaluationEventCounts,
   EvaluationForm,
   EvaluationFormValues,
   EvaluationInput,
@@ -34,8 +35,9 @@ export const toEvaluationQuery = (state: TableState): EvaluationQuery => ({
 /** The start of an event as the list shows it. */
 export const startsAtText = (row: Pick<EvaluationRow, 'startsAt'>): string => formatDateTime(row.startsAt)
 
-/** True when the event has started (its start day is today or earlier): an event that has not started yet is not evaluated (the legacy listed completed events only). */
-export const hasEventStarted = (row: Pick<EvaluationRow, 'startsAt'>): boolean => isoDatePart(row.startsAt) <= todayIsoDate()
+/** The empty-list help: how many events are happening now and how many are still to come (page copy; nothing the API says). */
+export const emptyEvaluationText = (counts: EvaluationEventCounts | undefined): string =>
+  counts === undefined ? "An event can be evaluated once it is completed." : `You have ${counts.ongoing} ongoing and ${counts.upcoming} upcoming events. An event can be evaluated once it is completed.`
 
 /** When the signed-in user evaluated the event, or that they have not yet. */
 export const myEvaluationText = (row: Pick<EvaluationRow, 'myEvaluationAt'>): string => (row.myEvaluationAt === null ? 'Not Yet' : formatDateTime(row.myEvaluationAt))

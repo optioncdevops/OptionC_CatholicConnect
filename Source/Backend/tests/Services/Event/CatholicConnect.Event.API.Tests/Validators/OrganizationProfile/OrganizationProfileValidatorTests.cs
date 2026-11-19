@@ -214,6 +214,23 @@ namespace CatholicConnect.Event.API.Tests.Validators.OrganizationProfile
             Assert.Equal([EventMessages.OrganizationLinkTooLong], Messages(input));
         }
 
+        [Fact]
+        public void Profile_IndustryAndBusinessType_AreOptionalButMustBePositiveWhenGiven()
+        {
+            var input = Valid();
+            input.IndustryId = null;
+            input.BusinessTypeId = null;
+            Assert.Empty(Messages(input));
+            input.IndustryId = 3;
+            input.BusinessTypeId = 2;
+            Assert.Empty(Messages(input));
+            input.IndustryId = 0;
+            Assert.Equal([EventMessages.OrganizationIndustryInvalid], Messages(input));
+            input.IndustryId = null;
+            input.BusinessTypeId = -1;
+            Assert.Equal([EventMessages.OrganizationBusinessTypeInvalid], Messages(input));
+        }
+
         [Theory]
         [InlineData(0, true)]
         [InlineData(7, true)]

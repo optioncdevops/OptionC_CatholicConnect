@@ -1,4 +1,4 @@
-# End-to-end checks of Event phase 6 (Attendees, Check-In and Badges: the attendee list and form, staff add / update / delete, the Excel import and its template, check-in by code and
+﻿# End-to-end checks of Event phase 6 (Attendees, Check-In and Badges: the attendee list and form, staff add / update / delete, the Excel import and its template, check-in by code and
 # by row, undo, badge people, badge templates with background images, printable badge documents and the preview; 19 endpoints of AttendeeController, CheckInController and
 # BadgeController) against the Event API running on the legacy database optionccom_ed (script 112_Event_Attendees_LegacyED.sql over 104 to 111). There is no scratch-database
 # e2e script for phase 6: the cases are written from PHASE.md (P6-1 to P6-12), API-CONTRACT.md, the header and procedures of script 112 (the ED text of 096 and 097), the
@@ -517,7 +517,7 @@ SELECT @bg, CASE WHEN n % 2 = 1 THEN @ig1 ELSE @ig2 END, $($ev.G), CASE WHEN n %
         $before = Cnt "SELECT COUNT(*) FROM Event.Attendee WHERE TicketId = $($t.a3)"
         $dLim = Api 'DELETE' 'Attendee/DeleteAttendee' "eventId=$($ev.A)&id=$([int]$s3.Data)" $null $adminToken
         $again = Api 'POST' 'Attendee/SaveAttendee' "eventId=$($ev.A)" (AttBody $t.a3 'Limit' 'Again' $null @((Ans $qShirt 'M'))) $adminToken
-        Add-Case 'A delete frees the seat: after one of the 3 attendees of the limited ticket is deleted a new one is 201 again, and the next is 422' '200; 201; 422' "$(S $dLim); $($again.Status); $($(Api 'POST' 'Attendee/SaveAttendee' "eventId=$($ev.A)" (AttBody $t.a3 'Limit' 'Over' $null @((Ans $qShirt 'M'))) $adminToken).Status)" ($dLim.Status -eq 200 -and $again.Status -eq 201 -and (Api 'POST' 'Attendee/SaveAttendee' "eventId=$($ev.A)" (AttBody $t.a3 'Limit' 'Over2' $null @((Ans $qShirt 'M'))) $adminToken).Status -eq 422)
+        Add-Case 'A delete frees the seat: after one of the 3 attendees of the limited ticket is deleted a new one is 201 again, and the next is 422' '200; 201; 422' "$(S $dLim); $($again.Status); $($(Api 'POST' 'Attendee/SaveAttendee' "eventId=$($ev.A)" (AttBody $t.a3 'Limit' 'Over' $null @((Ans $qShirt 'M'))) $adminToken).Status)" ($dLim.Status -eq 200 -and $again.Status -eq 201 -and (Api 'POST' 'Attendee/SaveAttendee' "eventId=$($ev.A)" (AttBody $t.a3 'Limit' 'Overb' $null @((Ans $qShirt 'M'))) $adminToken).Status -eq 422)
     }
     catch { Add-Case 'Attendees: update and delete (script error)' 'no error' "$($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)" $false }
     #endregion
@@ -791,7 +791,9 @@ SELECT @bg, CASE WHEN n % 2 = 1 THEN @ig1 ELSE @ig2 END, $($ev.G), CASE WHEN n %
         Add-Case 'The two system templates cannot be deleted: 409 A System Badge Template Cannot Be Deleted. (rows stay); a template of ANOTHER event and an unknown template are 404 and the other event''s template stays' '409 x2; 404 x2' "$(S $ds1) | $(S $ds2) | $(S $dx) | $(S $du); system=$(Cnt "SELECT COUNT(*) FROM Event.BadgeTemplate WHERE IsSystem = 1 AND EventId IS NULL") other=$(Cnt "SELECT COUNT(*) FROM Event.BadgeTemplate WHERE Id = $otherId")" ((E $ds1 409 'A System Badge Template Cannot Be Deleted.') -and (E $ds2 409 'A System Badge Template Cannot Be Deleted.') -and (E $dx 404 'No Record Found.') -and (E $du 404 'No Record Found.') -and (Cnt "SELECT COUNT(*) FROM Event.BadgeTemplate WHERE IsSystem = 1 AND EventId IS NULL") -eq 2 -and (Cnt "SELECT COUNT(*) FROM Event.BadgeTemplate WHERE Id = $otherId") -eq 1)
 
         # printing: a template with every placeholder and an image, three people (two attendees with names that need encoding, a speaker)
-        $evilId = [int](Api 'POST' 'Attendee/SaveAttendee' "eventId=$($ev.A)" (AttBody $t.a2 '<b>X</b>' 'Tom & "Jerry"' $null @((Ans $qShirt 'M'))) $adminToken).Data
+        # The name rule now refuses markup characters, so the attendee is made with plain names and the HTML-looking names are written by SQL (old data can hold them): the badge must still encode them.
+        $evilId = [int](Api 'POST' 'Attendee/SaveAttendee' "eventId=$($ev.A)" (AttBody $t.a2 'Evil' 'Person' $null @((Ans $qShirt 'M'))) $adminToken).Data
+        Invoke-Sql "UPDATE Event.Attendee SET FirstName = N'$(Q '<b>X</b>')', LastName = N'Tom & ' + NCHAR(34) + N'Jerry' + NCHAR(34) WHERE Id = $evilId" | Out-Null
         $tPrint = SaveTpl $ev.A (Tpl $ev.A 'Print Me' "[NAME] ([USERROLE])`n[EVENTNAME] at [LOCATION] - [NAME]" '#112233' 30 3 $png 'print.png') $adminToken; $tPrintId = [int]$tPrint.Data
         $pr = Invoke-Api 'POST' 'Badge' 'PrintBadges' '' @{ eventId = $ev.A; templateId = $tPrintId; keys = @("A$evilId", "A$a1Id", "S$spk") } $adminToken
         $html = $pr.Raw

@@ -178,7 +178,7 @@ namespace CatholicConnect.Event.Application.Constants
         public const string EventLogoTooLarge = "The Logo Must Be At Most 1 MB.";
 
         /// <summary>Validation: a file is not a PNG or JPEG image by extension and content.</summary>
-        public const string EventImageInvalidType = "Only PNG Or JPEG Images Are Allowed.";
+        public const string EventImageInvalidType = "Only PNG, JPEG Or GIF Images Are Allowed.";
 
         /// <summary>Validation: a file name is too long.</summary>
         public const string EventImageNameTooLong = "The File Name Must Be At Most 100 Characters.";
@@ -254,6 +254,12 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The country has states and none was given.</summary>
         public const string OrganizationStateRequired = "State Is Required For This Country.";
+
+        /// <summary>The industry is not an active industry.</summary>
+        public const string OrganizationIndustryInvalid = "Industry Is Invalid.";
+
+        /// <summary>The business type is not an active business type.</summary>
+        public const string OrganizationBusinessTypeInvalid = "Business Type Is Invalid.";
 
         /// <summary>Validation: the event of a content list is not a positive identifier.</summary>
         public const string EventIdRequired = "Event Is Required.";
@@ -1140,6 +1146,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The survey has answers, so its questions, event and audience cannot change (-28).</summary>
         public const string SurveyLocked = "This Survey Already Has Answers. Only The Title, The Image And The Status Can Change.";
 
+        /// <summary>The last question of a survey cannot be deleted.</summary>
+        public const string SurveyQuestionLast = "A Survey Must Keep At Least One Question.";
+
         /// <summary>The parish already has 200 live surveys of the audience (-8).</summary>
         public const string SurveyLimit = "A Parish Can Have At Most 200 Surveys Of This Kind.";
 
@@ -1265,6 +1274,15 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The event type of the calendar filter is not a positive number.</summary>
         public const string CalendarEventTypeInvalid = "Event Type Is Invalid.";
+
+        /// <summary>Only one of the year and the month of the dashboard filter was given.</summary>
+        public const string DashboardPeriodIncomplete = "Year And Month Must Be Given Together.";
+
+        /// <summary>The year of the dashboard filter is outside the supported range.</summary>
+        public const string DashboardYearInvalid = "Year Must Be Between 2000 And 2100.";
+
+        /// <summary>The month of the dashboard filter is not 1 to 12.</summary>
+        public const string DashboardMonthInvalid = "Month Must Be Between 1 And 12.";
     }
 
     /// <summary>
@@ -1805,6 +1823,12 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Deleting a survey failed with an exception.</summary>
         public const string DeleteSurveyFailed = "Error while deleting survey {Id} for user {UserId}";
+
+        /// <summary>Reading the attendees who have not answered a survey failed with an exception.</summary>
+        public const string GetSurveyPendingFailed = "Error while reading the attendees who have not answered survey {Id} for user {UserId}";
+
+        /// <summary>Deleting a survey question failed with an exception.</summary>
+        public const string DeleteSurveyQuestionFailed = "Error while deleting question {QuestionId} of survey {Id} for user {UserId}";
 
         /// <summary>Removing a survey image failed with an exception.</summary>
         public const string DeleteSurveyImageFailed = "Error while removing the image of survey {Id} for user {UserId}";

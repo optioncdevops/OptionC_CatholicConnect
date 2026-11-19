@@ -20,11 +20,15 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Dashboard
         /// Repository Interaction: Runs StoredProcedure.DashboardGet (one action, no ActionId) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A DashboardResult.
         /// </remarks>
+        /// <param name="query">The optional month filter (year and month together, or neither for every event).</param>
         /// <returns>The dashboard figures.</returns>
-        public async Task<DashboardResult> GetDashboardAsync()
+        public async Task<DashboardResult> GetDashboardAsync(DashboardQueryDTO query)
         {
+            ArgumentNullException.ThrowIfNull(query);
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Dashboard.Year, query.Year, DbType.Int32);
+            parameters.Add(Params.Dashboard.Month, query.Month, DbType.Int32);
             var dashboard = await dapperHandler.QueryMultipleAsync(StoredProcedure.DashboardGet, parameters, async grid =>
             {
                 var summary = await grid.ReadFirstOrDefaultAsync<DashboardResult>() ?? new DashboardResult();

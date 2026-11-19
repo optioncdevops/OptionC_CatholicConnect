@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
-import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, ShieldCheck, Sun, UserRound, X } from 'lucide-react'
+import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
@@ -11,7 +11,7 @@ import { useSession } from '@app/stores/sessionStore'
 import { useTheme } from '@app/stores/themeStore'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
-import { Avatar, Badge, IconButton, MenuDropdown, PageSpinner, Tooltip, type MenuItemDef } from '@app/components/ui'
+import { Avatar, IconButton, MenuDropdown, PageSpinner, Tooltip, type MenuItemDef } from '@app/components/ui'
 import { notify } from '@app/components/feedback'
 import { AppFooter } from './AppFooter'
 import { BrandLogo } from './BrandLogo'
@@ -298,7 +298,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         <header className="relative z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-6 lg:px-8">
           <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
-          <div className="hidden min-w-0 max-w-72 items-center gap-2.5 rounded-lg border border-line bg-surface py-1 pr-3 pl-1.5 text-sm font-semibold text-fg sm:flex">
+          <div className="hidden min-w-0 max-w-72 items-center gap-2.5 text-sm font-semibold text-fg sm:flex">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300"><Church className="size-4" aria-hidden /></span>
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="text-xs font-medium text-fg-muted">Organization</span>
@@ -307,7 +307,6 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           </div>
           <div className="ml-auto flex items-center gap-2">
             {headerActions}
-            {user?.role && <span className="hidden md:inline-flex"><Badge tone="gold"><ShieldCheck className="size-3.5" aria-hidden />{user.role}</Badge></span>}
             <IconButton id="ibtnToggleTheme" label={mode === 'dark' ? 'Switch To Light Mode' : 'Switch To Dark Mode'} icon={mode === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />} onClick={toggle} />
             <MenuDropdown
               id="menuAccount"

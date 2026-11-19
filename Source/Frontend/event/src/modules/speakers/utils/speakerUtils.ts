@@ -13,6 +13,7 @@ import type {
   SpeakerKind,
   SpeakerQuery,
 } from '../types/Speaker.types'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server searches of the pickers (events, existing users). */
 export const SPEAKER_PICK_PAGE_SIZE = 25
@@ -66,7 +67,7 @@ export const toSpeakerEventPickQuery = (search: string): SpeakerEventPickQuery =
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toSpeakerEventOptions = (items: readonly SpeakerEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toSpeakerEventOptions = (items: readonly SpeakerEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /**
  * The users of the search as options of a select: a user who is already a speaker of the event is disabled (the API would answer 409), except

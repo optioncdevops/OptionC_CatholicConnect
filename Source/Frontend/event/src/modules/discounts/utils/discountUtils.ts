@@ -16,6 +16,7 @@ import type {
   PricePreviewQuery,
 } from '../types/Discount.types'
 import { DISCOUNT_CODES } from '../validators/Discount.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const DISCOUNT_PICK_PAGE_SIZE = 25
@@ -69,7 +70,7 @@ export const toDiscountEventPickQuery = (search: string): DiscountEventPickQuery
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toDiscountEventOptions = (items: readonly DiscountEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toDiscountEventOptions = (items: readonly DiscountEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The paid tickets of the event as the options of the Ticket select (a free ticket cannot have a discount); the id as text. */
 export const toDiscountTicketOptions = (items: readonly DiscountTicket[] | undefined): Option[] =>

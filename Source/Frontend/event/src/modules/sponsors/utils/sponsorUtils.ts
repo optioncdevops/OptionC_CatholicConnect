@@ -4,6 +4,7 @@ import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Sponsor, SponsorChoice, SponsorEventPick, SponsorEventPickQuery, SponsorFormState, SponsorFormValues, SponsorInput, SponsorQuery } from '../types/Sponsor.types'
 import { SPONSOR_CODES } from '../validators/Sponsor.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const SPONSOR_PICK_PAGE_SIZE = 25
@@ -55,7 +56,7 @@ export const toSponsorEventPickQuery = (search: string): SponsorEventPickQuery =
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toSponsorEventOptions = (items: readonly SponsorEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toSponsorEventOptions = (items: readonly SponsorEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The label of a code of a fixed list (`1` of the types of sponsorship is `Title Sponsor`); `''` for an unknown code. */
 const labelOf = (choices: readonly SponsorChoice[], code: number): string => choices.find((choice) => choice.value === idToText(code))?.label ?? ''

@@ -13,13 +13,13 @@ export const EVENT_FIELD_LIMITS = Object.freeze({
   volunteersMax: 999,
 } as const)
 
-/** The image rules of the API (`EventFile`): PNG or JPEG, a cover image at most 2 MB, a logo at most 1 MB, at most 10 images per event, a declared name at most 100 characters. */
+/** The image rules of the API (`EventFile`): PNG, JPEG or GIF, a cover image at most 2 MB, a logo at most 1 MB, at most 10 images per event, a declared name at most 100 characters. */
 export const EVENT_FILE_LIMITS = Object.freeze({
   imageMaxSizeMb: 2,
   logoMaxSizeMb: 1,
   maxImages: 10,
   maxFileNameLength: 100,
-  extensions: ['png', 'jpg', 'jpeg'],
+  extensions: ['png', 'jpg', 'jpeg', 'gif'],
 } as const)
 
 /** The texts of the form rules (the same as the API validators where the API has one). */
@@ -50,7 +50,7 @@ export const EVENT_MESSAGES = Object.freeze({
   volunteersEmpty: 'Max Volunteers Is Required.',
   volunteersRange: 'Max Volunteers Must Be A Whole Number From 0 To 999.',
   greetingTooLong: 'A Greeting Must Be 200 Characters Or Fewer.',
-  imageType: 'An Event Image Must Be A PNG Or JPEG Image.',
+  imageType: 'An Event Image Must Be A PNG, JPEG Or GIF Image.',
   imageSize: 'An Event Image Must Be 2 MB Or Smaller.',
   logoSize: 'The Organizer Logo Must Be 1 MB Or Smaller.',
   fileNameTooLong: 'A File Name Must Be 100 Characters Or Fewer.',

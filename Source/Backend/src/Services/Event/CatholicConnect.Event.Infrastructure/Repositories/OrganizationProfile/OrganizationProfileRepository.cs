@@ -31,7 +31,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.OrganizationProfile
         }
 
         /// <summary>
-        /// Reads the countries and the states of one country.
+        /// Reads the countries, the states of one country, the industries and the business types.
         /// </summary>
         /// <remarks>
         /// Purpose: Fill the dependent Country and State selects.
@@ -52,7 +52,9 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.OrganizationProfile
             var options = await dapperHandler.QueryMultipleAsync(StoredProcedure.OrganizationProfileManage, parameters, async grid => new OrganizationProfileOptionsResult
             {
                 Countries = [.. await grid.ReadAsync<OrganizationCountryResult>()],
-                States = [.. await grid.ReadAsync<OrganizationStateResult>()]
+                States = [.. await grid.ReadAsync<OrganizationStateResult>()],
+                Industries = [.. await grid.ReadAsync<OrganizationLookupResult>()],
+                BusinessTypes = [.. await grid.ReadAsync<OrganizationLookupResult>()]
             }, CommandType.StoredProcedure);
             return options;
         }
@@ -93,6 +95,8 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.OrganizationProfile
             parameters.Add(Params.OrganizationProfile.WebAddress, input.WebAddress, DbType.String, size: OrganizationProfileLimits.LinkMaxLength);
             parameters.Add(Params.OrganizationProfile.Twitter, input.Twitter, DbType.String, size: OrganizationProfileLimits.LinkMaxLength);
             parameters.Add(Params.OrganizationProfile.Facebook, input.Facebook, DbType.String, size: OrganizationProfileLimits.LinkMaxLength);
+            parameters.Add(Params.OrganizationProfile.IndustryId, input.IndustryId, DbType.Int32);
+            parameters.Add(Params.OrganizationProfile.BusinessTypeId, input.BusinessTypeId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<OrganizationProfileSaveResult>(StoredProcedure.OrganizationProfileManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

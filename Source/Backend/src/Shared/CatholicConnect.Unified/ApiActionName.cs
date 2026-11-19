@@ -2494,6 +2494,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one page of the respondents of a survey (SurveyController).</summary>
             public const string GetSurveyRespondents = nameof(GetSurveyRespondents);
 
+            /// <summary>Returns one page of the attendees who were sent a survey and have not answered it (SurveyController).</summary>
+            public const string GetSurveyPending = nameof(GetSurveyPending);
+
             /// <summary>Adds a survey (SurveyController).</summary>
             public const string SaveSurvey = nameof(SaveSurvey);
 
@@ -2511,6 +2514,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a survey (SurveyController).</summary>
             public const string DeleteSurvey = nameof(DeleteSurvey);
+
+            /// <summary>Deletes one question of a survey (SurveyController).</summary>
+            public const string DeleteSurveyQuestion = nameof(DeleteSurveyQuestion);
 
             /// <summary>Removes the cover image of a survey (SurveyController).</summary>
             public const string DeleteSurveyImage = nameof(DeleteSurveyImage);

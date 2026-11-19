@@ -88,7 +88,7 @@ Generated from the item lists of the inventories in `Inventory/` (one row per le
 | E-A.82 | `delete-attendees`. | 6 | Build | Tested |  |
 | E-A.83 | `set-checkin`. | 6 | Build | Tested |  |
 | E-A.84 | `import-attendees` (API). | 6 | Build | Tested |  |
-| E-A.85 | `save-eventregistration-details` (staff registration, no caller). | 6 | Build | Migrated | Staff registration, no caller: decide in phase |
+| E-A.85 | `save-eventregistration-details` (staff registration, no caller). | 6 | Build | Migrated | Staff registration, no caller: replaced by phase 6 Add Attendee (`Attendee/SaveAttendee`); no separate action built (re-check 2026-11-19) |
 | E-A.86 | `get-orders` (no authorization). | 5 | Build | Tested | `Order/GetOrders` (staff, Registration Form right 5, scoped to the parish, P5-16) |
 | E-A.87 | `get-discounts-details`. | 4 | Build | Tested | `Discount/GetDiscounts` (paged) and `GetDiscountTickets` |
 | E-A.88 | `get-discounts-details-by-id`. | 4 | Build | Tested | `Discount/GetDiscountById` |

@@ -38,6 +38,8 @@ namespace CatholicConnect.Event.API.Validators.OrganizationProfile
             RuleFor(input => input.WebAddress).MaximumLength(OrganizationProfileLimits.LinkMaxLength).WithMessage(EventMessages.OrganizationLinkTooLong).Must(address => Uri.TryCreate(address.Trim(), UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) && !string.IsNullOrEmpty(uri.Host)).WithMessage(EventMessages.OrganizationWebAddressInvalid).When(input => !string.IsNullOrWhiteSpace(input.WebAddress));
             RuleFor(input => input.Twitter).MaximumLength(OrganizationProfileLimits.LinkMaxLength).WithMessage(EventMessages.OrganizationLinkTooLong);
             RuleFor(input => input.Facebook).MaximumLength(OrganizationProfileLimits.LinkMaxLength).WithMessage(EventMessages.OrganizationLinkTooLong);
+            RuleFor(input => input.IndustryId).GreaterThan(0).WithMessage(EventMessages.OrganizationIndustryInvalid).When(input => input.IndustryId is not null);
+            RuleFor(input => input.BusinessTypeId).GreaterThan(0).WithMessage(EventMessages.OrganizationBusinessTypeInvalid).When(input => input.BusinessTypeId is not null);
         }
     }
 }

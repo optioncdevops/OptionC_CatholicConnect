@@ -2,14 +2,15 @@ import { useState } from 'react'
 import { CalendarCheck, CalendarClock, CalendarDays, CalendarX, CircleAlert, ClipboardCheck, ClipboardList, Mic, RefreshCw, Ticket, Users, Wallet, Handshake } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Grid, PageHeader, Row, Stack, StatCard, Text, WelcomeBanner } from '@app/components/layout'
+import { Select } from '@app/components/form'
+import { FilterAction, FilterBar, Grid, PageHeader, Row, Show, Stack, StatCard, Text, WelcomeBanner } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatAmount } from '@app/utilities/format'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useCompleteDashboardTask, useDashboard } from '../hooks/useDashboard'
 import type { DashboardTask } from '../types/Dashboard.types'
-import { CARD_PHASES, cardsOfPhase } from '../utils/dashboardUtils'
+import { CARD_PHASES, MONTH_OPTIONS, cardsOfPhase, dashboardPeriodText, toDashboardFilter, yearOptions } from '../utils/dashboardUtils'
 import { DashboardEventCardsSection } from './partials/DashboardEventCardsSection'
 import { DashboardLink } from './partials/DashboardLink'
 
@@ -21,12 +22,18 @@ const PAGE_TITLE = 'Dashboard'
  */
 export default function DashboardPage() {
   //#region Hooks
-  const dashboard = useDashboard()
+  const [year, setYear] = useState('')
+  const [month, setMonth] = useState('')
+  const dashboard = useDashboard(toDashboardFilter(year, month))
   const completeTask = useCompleteDashboardTask()
   //#endregion
 
   //#region States
   const [taskToComplete, setTaskToComplete] = useState<DashboardTask | null>(null)
+  //#endregion
+
+  //#region Functions
+  const filterHint = (year === '') !== (month === '') ? 'Select Both A Month And A Year To Filter.' : undefined
   //#endregion
 
   //#region Handlers
@@ -56,6 +63,19 @@ export default function DashboardPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <WelcomeBanner description="Here's what's happening with your events." />
+      <PrimaryCard id="sectionDashboardFilter">
+        <FilterBar>
+          <Select id="ddlDashboardMonth" label="Month" placeholder="All months" options={MONTH_OPTIONS} value={month} onChange={(value) => { setMonth(value ?? '') }} hint={filterHint} />
+          <Select id="ddlDashboardYear" label="Year" placeholder="All years" options={yearOptions()} value={year} onChange={(value) => { setYear(value ?? '') }} hint={filterHint} />
+          <FilterAction>
+            <Text tone="muted">Showing:</Text>
+            <Text weight="semibold">{dashboardPeriodText(year, month)}</Text>
+            <Show when={year !== '' || month !== ''}>
+              <Button id="btnClearDashboardFilter" variant="outline" size="sm" onClick={() => { setMonth(''); setYear('') }}>Show All Time</Button>
+            </Show>
+          </FilterAction>
+        </FilterBar>
+      </PrimaryCard>
       <Grid cols={4}>
         <DashboardLink id="lnkDashboardTotalEvents" feature="/events" to="/events?tab=all"><StatCard label="Total Events" value={intToText(data.totalEvents)} icon={<Icon as={CalendarDays} />} /></DashboardLink>
         <DashboardLink id="lnkDashboardOngoingEvents" feature="/events" to="/events?tab=ongoing"><StatCard label="Ongoing Events" value={intToText(data.ongoingEvents)} icon={<Icon as={CalendarCheck} />} tone="info" /></DashboardLink>

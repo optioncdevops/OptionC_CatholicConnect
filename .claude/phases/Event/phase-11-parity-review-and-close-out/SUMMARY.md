@@ -1,5 +1,7 @@
 # Phase 11 - Event Parity Review and Close-out: summary
 
+> **Correction 2026-11-19 (parity re-check):** the payment flow (E-A.116) was built on 2026-11-18, after this summary was written (`MattMoneyPaymentGateway`, scripts 131 and 132, `StartPayment` / `CompletePayment`); `MAPPING.md` shows it as Migrated. Still open: MattMoney gives no signed callback (EV6), and live credentials or a sandbox run are not confirmed. Read "Deferred 1" and "payment flow deferred" below with this in mind.
+
 Written 2026-11-17. State of the phase: **Testing**. Every review step that does not need the owner is done; the phase and the Event service are **not Closed**: the owner click-through, the owner decisions and the payment provider are open.
 
 ## Result

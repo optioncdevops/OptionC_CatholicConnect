@@ -3,6 +3,7 @@ import type { Option } from '@app/components/form'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Invitation, InvitationFormValues, InvitationInput, InvitationQuery, PromotionEventPick, PromotionEventPickQuery } from '../types/Promotion.types'
 import { splitRecipients } from '../validators/Promotion.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const PROMOTION_PICK_PAGE_SIZE = 25
@@ -27,7 +28,7 @@ export const toPromotionEventPickQuery = (search: string): PromotionEventPickQue
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toPromotionEventOptions = (items: readonly PromotionEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toPromotionEventOptions = (items: readonly PromotionEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The query of the history from the event and the table state (sort keys `createdAt` and `email`; newest first when none is chosen). */
 export const toInvitationQuery = (eventId: number | undefined, state: TableState): InvitationQuery => ({

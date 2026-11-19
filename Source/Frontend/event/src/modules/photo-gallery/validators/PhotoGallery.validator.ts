@@ -1,7 +1,7 @@
 import { megabytesToBytes } from '@app/utilities/fileSize'
 
 /**
- * The photo rules of the API (`PhotoGalleryLimits`): PNG or JPEG, at most 5 MB each, 1 to 10 files and at most 9 MB per request (the gateway
+ * The photo rules of the API (`PhotoGalleryLimits`): PNG, JPEG or GIF, at most 5 MB each, 1 to 10 files and at most 9 MB per request (the gateway
  * refuses a body over 10 MB), at most 200 photos per event, a declared name of at most 100 characters. The API is authoritative.
  */
 export const PHOTO_GALLERY_FILE_LIMITS = Object.freeze({
@@ -10,7 +10,7 @@ export const PHOTO_GALLERY_FILE_LIMITS = Object.freeze({
   maxFilesPerUpload: 10,
   maxPhotosPerEvent: 200,
   maxFileNameLength: 100,
-  extensions: ['png', 'jpg', 'jpeg'],
+  extensions: ['png', 'jpg', 'jpeg', 'gif'],
 } as const)
 
 /** The texts of the file rules: the same as the API validator. */
@@ -18,7 +18,7 @@ export const PHOTO_GALLERY_MESSAGES = Object.freeze({
   photoRequired: 'At Least One Photo Is Required.',
   tooManyFiles: 'At Most 10 Photos Can Be Uploaded At Once.',
   photoSize: 'Each Photo Must Be At Most 5 MB.',
-  photoType: 'Only PNG Or JPEG Images Are Allowed.',
+  photoType: 'Only PNG, JPEG Or GIF Images Are Allowed.',
   fileNameTooLong: 'The File Name Must Be At Most 100 Characters.',
   eventFull: 'An Event Can Have At Most 200 Photos.',
 } as const)

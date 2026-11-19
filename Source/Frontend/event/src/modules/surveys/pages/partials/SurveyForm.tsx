@@ -11,7 +11,7 @@ import { Alert, Button, ConfirmDialog, Icon, IconButton, SecondaryCard } from '@
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { SurveyImageTile } from '../../components/SurveyImage'
-import { useCreateSurvey, useDeleteSurveyImage, useUpdateSurvey, useUploadSurveyImage } from '../../hooks/useSurveys'
+import { useCreateSurvey, useDeleteSurveyImage, useDeleteSurveyQuestion, useUpdateSurvey, useUploadSurveyImage } from '../../hooks/useSurveys'
 import type { SurveyDetail, SurveyEventLookup, SurveyFormState, SurveyFormValues } from '../../types/Survey.types'
 import { SURVEY_AUDIENCES, SURVEY_STATUSES, emptyQuestion, emptySurvey, toFormEventOptions, toFormValues, toInput } from '../../utils/surveyUtils'
 import { SURVEY_FIELD_LIMITS, SURVEY_FILE_LIMITS, surveySchema, validateSurveyImage } from '../../validators/Survey.validator'
@@ -41,6 +41,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
   const update = useUpdateSurvey()
   const uploadImage = useUploadSurveyImage()
   const removeImage = useDeleteSurveyImage()
+  const removeStoredQuestion = useDeleteSurveyQuestion()
   //#endregion
 
   //#region States
@@ -50,7 +51,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { errors, isSubmitting, isDirty } } = useForm<SurveyFormValues>({
+  const { control, handleSubmit, getValues, formState: { errors, isSubmitting, isDirty } } = useForm<SurveyFormValues>({
     resolver: zodResolver(surveySchema),
     defaultValues: survey ? toFormValues(survey) : emptySurvey(),
   })
@@ -100,6 +101,20 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
       }
     }
     goToList()
+  }
+
+  // A question that is already saved is deleted on the server at once (the API refuses when the survey has answers or this is its last question); a new one is only dropped from the form.
+  const removeQuestion = (index: number) => {
+    const questionId = getValues('questions')[index]?.serverId ?? 0
+    if (!survey || questionId <= 0) {
+      remove(index)
+      return
+    }
+
+    removeStoredQuestion.mutate({ id: survey.id, questionId }, {
+      onSuccess: (result) => { notify.result(pageTitle, result); remove(index) },
+      onError: (e) => { notify.failure(pageTitle, e) },
+    })
   }
 
   const onInvalid = (invalid: FieldErrors<SurveyFormValues>) => {
@@ -166,7 +181,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
         >
           <Stack gap={4}>
             {fields.map((field, index) => (
-              <SurveyQuestionFields key={field.id} control={control} index={index} count={fields.length} disabled={!canChangeStructure} onMove={move} onRemove={remove} />
+              <SurveyQuestionFields key={field.id} control={control} index={index} count={fields.length} disabled={!canChangeStructure} onMove={move} onRemove={removeQuestion} />
             ))}
             <Show when={questionsError}>
               <Text tone="danger" size="xs">{questionsError}</Text>

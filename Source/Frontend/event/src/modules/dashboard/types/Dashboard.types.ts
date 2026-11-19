@@ -89,3 +89,9 @@ export interface DashboardData {
   tasks: DashboardTask[]
   cards: DashboardCard[]
 }
+
+/** The month filter of the dashboard (`Dashboard/GetDashboard?year=&month=`): both set shows the events that start in that month, an empty object shows every event. */
+export interface DashboardFilter {
+  year?: number
+  month?: number
+}

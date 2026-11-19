@@ -169,7 +169,7 @@ namespace CatholicConnect.Event.API.Constants
             public const string UploadEventImagesSummary = "Upload event images";
 
             /// <summary>Description of UploadEventImages.</summary>
-            public const string UploadEventImagesDescription = "Uploads one to ten PNG or JPEG cover images (at most 2 MB each, checked by content) to an event; an event keeps at most ten.";
+            public const string UploadEventImagesDescription = "Uploads one to ten PNG, JPEG or GIF cover images (at most 2 MB each, checked by content) to an event; an event keeps at most ten.";
 
             /// <summary>Summary of DeleteEventImage.</summary>
             public const string DeleteEventImageSummary = "Delete an event image";
@@ -187,7 +187,7 @@ namespace CatholicConnect.Event.API.Constants
             public const string UploadOrganizerLogoSummary = "Upload the organizer logo";
 
             /// <summary>Description of UploadOrganizerLogo.</summary>
-            public const string UploadOrganizerLogoDescription = "Uploads the PNG or JPEG organizer logo (at most 1 MB, checked by content) of an event, replacing the previous one.";
+            public const string UploadOrganizerLogoDescription = "Uploads the PNG, JPEG or GIF organizer logo (at most 1 MB, checked by content) of an event, replacing the previous one.";
 
             /// <summary>Summary of GetOrganizerLogo.</summary>
             public const string GetOrganizerLogoSummary = "Get the organizer logo";
@@ -235,13 +235,13 @@ namespace CatholicConnect.Event.API.Constants
             public const string GetOrganizationProfileOptionsSummary = "Get the profile form lists";
 
             /// <summary>Description of GetOrganizationProfileOptions.</summary>
-            public const string GetOrganizationProfileOptionsDescription = "Returns the countries (with whether they have states) and the states of the selected country.";
+            public const string GetOrganizationProfileOptionsDescription = "Returns the countries (with whether they have states), the states of the selected country, the industries and the business types.";
 
             /// <summary>Summary of SaveOrganizationProfile.</summary>
             public const string SaveOrganizationProfileSummary = "Save the organization profile";
 
             /// <summary>Description of SaveOrganizationProfile.</summary>
-            public const string SaveOrganizationProfileDescription = "Saves the profile of the parish; the state must belong to the country and is required when the country has states.";
+            public const string SaveOrganizationProfileDescription = "Saves the profile of the parish; the state must belong to the country and is required when the country has states; the industry and the business type are optional.";
         }
 
         /// <summary>
@@ -292,7 +292,7 @@ namespace CatholicConnect.Event.API.Constants
             public const string UploadSpeakerLogoSummary = "Upload a speaker logo";
 
             /// <summary>Description of UploadSpeakerLogo.</summary>
-            public const string UploadSpeakerLogoDescription = "Uploads the logo of a speaker (PNG or JPEG, at most 1 MB), replacing the previous one.";
+            public const string UploadSpeakerLogoDescription = "Uploads the logo of a speaker (PNG, JPEG or GIF, at most 1 MB), replacing the previous one.";
 
             /// <summary>Summary of GetSpeakerLogo.</summary>
             public const string GetSpeakerLogoSummary = "Get a speaker logo";
@@ -349,7 +349,7 @@ namespace CatholicConnect.Event.API.Constants
             public const string UploadSponsorLogoSummary = "Upload a sponsor logo";
 
             /// <summary>Description of UploadSponsorLogo.</summary>
-            public const string UploadSponsorLogoDescription = "Uploads the logo of a sponsor (PNG or JPEG, at most 1 MB), replacing the previous one.";
+            public const string UploadSponsorLogoDescription = "Uploads the logo of a sponsor (PNG, JPEG or GIF, at most 1 MB), replacing the previous one.";
 
             /// <summary>Summary of GetSponsorLogo.</summary>
             public const string GetSponsorLogoSummary = "Get a sponsor logo";
@@ -388,7 +388,7 @@ namespace CatholicConnect.Event.API.Constants
             public const string UploadPhotosSummary = "Upload photos";
 
             /// <summary>Description of UploadPhotos.</summary>
-            public const string UploadPhotosDescription = "Uploads one to ten photos (PNG or JPEG, at most 5 MB each and 9 MB together) to the gallery of an event; an event holds at most 200 photos.";
+            public const string UploadPhotosDescription = "Uploads one to ten photos (PNG, JPEG or GIF, at most 5 MB each and 9 MB together) to the gallery of an event; an event holds at most 200 photos.";
 
             /// <summary>Summary of DeletePhoto.</summary>
             public const string DeletePhotoSummary = "Delete a photo";
@@ -1000,7 +1000,7 @@ namespace CatholicConnect.Event.API.Constants
             public const string GetDashboardSummary = "Get the dashboard";
 
             /// <summary>Description of GetDashboard.</summary>
-            public const string GetDashboardDescription = "Returns the figures of the dashboard for the signed-in user's parish in one answer.";
+            public const string GetDashboardDescription = "Returns the figures of the dashboard for the signed-in user's parish in one answer, for one month when a year and a month are given.";
 
             /// <summary>Summary of GetCalendar.</summary>
             public const string GetCalendarSummary = "Get the calendar";
@@ -1377,6 +1377,12 @@ namespace CatholicConnect.Event.API.Constants
             /// <summary>Description of GetSurveyRespondents.</summary>
             public const string GetSurveyRespondentsDescription = "Returns one page of the people who answered a survey, sorted by submitted time or name.";
 
+            /// <summary>Summary of GetSurveyPending.</summary>
+            public const string GetSurveyPendingSummary = "Get the attendees who have not answered";
+
+            /// <summary>Description of GetSurveyPending.</summary>
+            public const string GetSurveyPendingDescription = "Returns one page of the attendees who were sent a survey and have not answered it yet, sorted by invitation time, name or e-mail.";
+
             /// <summary>Summary of SaveSurvey.</summary>
             public const string SaveSurveySummary = "Add a survey";
 
@@ -1412,6 +1418,12 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of DeleteSurvey.</summary>
             public const string DeleteSurveyDescription = "Deletes a survey (soft delete); its answers stay for the history.";
+
+            /// <summary>Summary of DeleteSurveyQuestion.</summary>
+            public const string DeleteSurveyQuestionSummary = "Delete a survey question";
+
+            /// <summary>Description of DeleteSurveyQuestion.</summary>
+            public const string DeleteSurveyQuestionDescription = "Deletes one question, with its options, of a survey that has no answers yet; the survey keeps at least one question.";
 
             /// <summary>Summary of DeleteSurveyImage.</summary>
             public const string DeleteSurveyImageSummary = "Remove the survey image";

@@ -67,7 +67,7 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         public const int FileNameMaxLength = 100;
 
         /// <summary>The number of leading bytes read to recognise an image.</summary>
-        public const int ImageSignatureLength = 4;
+        public const int ImageSignatureLength = 6;
 
         /// <summary>The extension of a PNG image.</summary>
         public const string PngExtension = ".png";
@@ -83,6 +83,15 @@ namespace CatholicConnect.Event.Infrastructure.Constants
 
         /// <summary>The first bytes of every JPEG file.</summary>
         public static readonly byte[] JpegSignature = [0xFF, 0xD8, 0xFF];
+
+        /// <summary>The extension of a GIF image.</summary>
+        public const string GifExtension = ".gif";
+
+        /// <summary>The first bytes of a GIF87a file.</summary>
+        public static readonly byte[] Gif87aSignature = [0x47, 0x49, 0x46, 0x38, 0x37, 0x61];
+
+        /// <summary>The first bytes of a GIF89a file.</summary>
+        public static readonly byte[] Gif89aSignature = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61];
     }
 
     /// <summary>

@@ -5,25 +5,22 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { SegmentedControl } from '@app/components/form'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SurveyAvatar } from '../components/SurveyImage'
 import { SurveyEventSelect } from '../components/SurveyEventSelect'
 import { useDeleteSurvey, useSetSurveyStatus, useSurveyList } from '../hooks/useSurveys'
-import type { SurveyFormState, SurveyResultsState, SurveyRow } from '../types/Survey.types'
-import { SURVEY_AUDIENCES, audienceLabel, createdText, eventText, isPublished, statusLabel, statusTone, toSurveyQuery } from '../utils/surveyUtils'
-import { SURVEY_CODES, SURVEY_STATUS_VALUES } from '../validators/Survey.validator'
+import type { SurveyFormState, SurveyListViewKey, SurveyResultsState, SurveyRow } from '../types/Survey.types'
+import { SURVEY_LIST_VIEWS, audienceLabel, createdText, eventText, isPublished, statusLabel, statusTone, surveyListView, toSurveyQuery } from '../utils/surveyUtils'
+import { SURVEY_STATUS_VALUES } from '../validators/Survey.validator'
 import { ShareSurveyModal } from './partials/ShareSurveyModal'
 
 const PAGE_TITLE = 'Surveys'
 
-type SurveyTab = 'event' | 'default'
-
 /**
- * Surveys: the surveys of the signed-in user's parish in two tabs (Event Surveys, Default Surveys), for the participants or as the staff
- * evaluation questionnaire, filtered by event on the first tab. The list is paged, searched (start of the title) and sorted on the server (the
+ * Surveys: the surveys of the signed-in user's parish in one row of four tabs (Event Participants, Event Staff, Default Participants, Default Staff: who the
+ * survey is for, then who answers it; the line under the title says which one is shown), filtered by event on the two event tabs. The list is paged, searched (start of the title) and sorted on the server (the
  * column ids `title` and `created` are the sort keys the API whitelists). Add, Edit, Publish, Close, Share and Delete show only with Write;
  * Results show for every role that can read.
  */
@@ -36,26 +33,21 @@ export default function SurveyListPage() {
   //#endregion
 
   //#region States
-  const [tab, setTab] = useState<SurveyTab>('event')
-  const [audience, setAudience] = useState<string>(SURVEY_CODES.audienceParticipants)
+  const [viewKey, setViewKey] = useState<SurveyListViewKey>('eventParticipants')
   const [eventFilter, setEventFilter] = useState<string | null>(null)
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [toDelete, setToDelete] = useState<SurveyRow | null>(null)
   const [toShare, setToShare] = useState<SurveyRow | null>(null)
   const [pendingStatus, setPendingStatus] = useState<{ row: SurveyRow; status: number } | null>(null)
-  const scope = tab === 'event' ? SURVEY_CODES.scopeEvent : SURVEY_CODES.scopeDefault
-  const { data, isLoading, isFetching, error } = useSurveyList(toSurveyQuery(scope, audience, eventFilter, state))
+  const view = surveyListView(viewKey)
+  const isEventView = view.key === 'eventParticipants' || view.key === 'eventStaff'
+  const { data, isLoading, isFetching, error } = useSurveyList(toSurveyQuery(view.scope, view.audience, isEventView ? eventFilter : null, state))
   //#endregion
 
   //#region Handlers
-  const chooseTab = (next: SurveyTab) => {
-    setTab(next)
+  const chooseView = (next: SurveyListViewKey) => {
+    setViewKey(next)
     setState(INITIAL_TABLE_STATE)
-  }
-
-  const chooseAudience = (next: string) => {
-    setAudience(next)
-    setState((current) => ({ ...current, pageIndex: 0 }))
   }
 
   const chooseEvent = (next: string | null) => {
@@ -124,6 +116,7 @@ export default function SurveyListPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
+        description={`${view.label}: ${view.description}`}
         actions={
           <Show when={access.canWrite}>
             <Button id="btnAddSurvey" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-survey') }}>Add Survey</Button>
@@ -132,22 +125,18 @@ export default function SurveyListPage() {
       />
       <Tabs
         id="tabsSurveys"
-        value={tab}
-        onChange={chooseTab}
-        items={[
-          { key: 'event', id: 'tabEventSurveys', label: 'Event Surveys' },
-          { key: 'default', id: 'tabDefaultSurveys', label: 'Default Surveys' },
-        ]}
+        value={viewKey}
+        onChange={chooseView}
+        items={SURVEY_LIST_VIEWS.map((item) => ({ key: item.key, id: item.id, label: item.label }))}
       />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <FilterBar>
-        <SegmentedControl id="filterSurveyAudience" label="Audience" options={SURVEY_AUDIENCES.map((choice) => ({ value: choice.value, label: choice.label }))} value={audience} onChange={chooseAudience} />
-        <Show when={tab === 'event'}>
+      <Show when={isEventView}>
+        <FilterBar>
           <SurveyEventSelect id="filterSurveyEvent" label="Filter By Event" placeholder="All events" value={eventFilter} onChange={chooseEvent} />
-        </Show>
-      </FilterBar>
+        </FilterBar>
+      </Show>
       <DataTable
         id="tblSurveys"
         columns={columns}

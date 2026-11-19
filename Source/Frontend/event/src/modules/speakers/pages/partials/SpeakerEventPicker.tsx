@@ -7,7 +7,7 @@ import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { useSpeakerEventPicks } from '../../hooks/useSpeakers'
 import { toSpeakerEventOptions, toSpeakerEventPickQuery } from '../../utils/speakerUtils'
-import { useLastEvent } from '@modules/event-context'
+import { LastEventNote, useLastEvent } from '@modules/event-context'
 
 export interface SpeakerEventPickerProps {
   /** The title of the page: the title of the error alert (rule F-11). */
@@ -47,7 +47,8 @@ export function SpeakerEventPicker({ pageTitle, onPick }: SpeakerEventPickerProp
         onChange={(value) => { chooseEvent(value, options, onPick) }}
       />
       <Show when={lastEvent}>
-        <Button id="btnOpenLastEvent" variant="outline" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Selected Event</Button>
+        <LastEventNote />
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
       </Show>
     </PrimaryCard>
   )

@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { useDeleteEvent, useEventList } from '../hooks/useEvents'
 import type { EventListSummaryRow, EventTabKey } from '../types/Event.types'
 import { EVENT_TABS, canEditEvent, checklistText, eventTabFromQuery, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
@@ -60,8 +60,8 @@ export default function EventListPage() {
   const columns = useMemo<ColumnDef<EventListSummaryRow>[]>(() => [
     { id: 'cover', header: 'Cover', enableSorting: false, cell: ({ row }) => <EventCoverThumb eventId={row.original.id} imageId={row.original.coverImageId} eventName={row.original.name} /> },
     { id: 'name', header: 'Event Name', accessorKey: 'name' },
-    { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTime(toLocalDateTime(row.startDate, row.startTime)) },
-    { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTime(toLocalDateTime(row.endDate, row.endTime)) },
+    { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTimeMedium(toLocalDateTime(row.startDate, row.startTime)) },
+    { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTimeMedium(toLocalDateTime(row.endDate, row.endTime)) },
     { id: 'location', header: 'Location', accessorKey: 'locationName' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
     { id: 'participants', header: 'Participants', accessorFn: (row) => row.participantCount, enableSorting: false, meta: { align: 'right' } },
@@ -78,7 +78,7 @@ export default function EventListPage() {
             ]
           : []),
       ]
-    }),
+    }, (row) => row.name),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -106,6 +106,7 @@ export default function EventListPage() {
         loading={isLoading || isFetching}
         searchPlaceholder="Search By Event Name"
         exportFileName="events"
+        initiallyHidden={['endsAt', 'category']}
         emptyTitle="No Events Found"
         emptyDescription={access.canWrite ? 'Try a different tab or search, or add the first event.' : 'Try a different tab or search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

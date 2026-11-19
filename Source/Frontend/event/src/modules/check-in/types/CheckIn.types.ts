@@ -42,13 +42,17 @@ export interface CheckInCodeInput {
   attendeeCode: string
 }
 
-/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
+/** An event of the picker (`Event/GetEvents`, all tabs): the id, the name, the start date and the phase are read. */
 export interface CheckInEventPick {
   id: number
   name: string
+  startDate: string
+  /** Ongoing, Upcoming or Past, computed by the API from the dates. */
+  phase: string
 }
 
-/** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */
+/** The query of the event picker: every event (tab 0) or the ongoing ones (tab 1), searched by the start of the name, sorted by name. */
 export interface CheckInEventPickQuery extends PageQuery {
-  tab: 0
+  /** 0 every event, 1 the events that are happening now (the API derives it from the dates). */
+  tab: 0 | 1
 }

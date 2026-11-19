@@ -328,11 +328,11 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     $r = Invoke-Api 'GET' 'Speaker' 'GetSpeakers' "eventId=$evA&search=Ann" $null $adminToken
     Add-Case 'E3-44' 'The list names the logo file' $logo2 "$($r.Data.items[0].logoFileName)" ($r.Data.items[0].logoFileName -eq $logo2)
     $badStatus = @(
-        "gif=$((Upload-Logo 'Speaker' 'UploadSpeakerLogo' $evA $spAnn 'a.gif' ([byte[]](0x47, 0x49, 0x46, 0x38, 0x39, 0x61)) $adminToken).Status)",
+        "bmp=$((Upload-Logo 'Speaker' 'UploadSpeakerLogo' $evA $spAnn 'a.bmp' ([byte[]](0x42, 0x4D, 0x00, 0x00, 0x00, 0x00)) $adminToken).Status)",
         "fake=$((Upload-Logo 'Speaker' 'UploadSpeakerLogo' $evA $spAnn 'a.png' ([Text.Encoding]::UTF8.GetBytes('<svg onload=alert(1)>')) $adminToken).Status)",
         "none=$((Invoke-Api 'POST' 'Speaker' 'UploadSpeakerLogo' "eventId=$evA&id=$spAnn" $null $adminToken (New-Multipart @(@{ Part = 'other'; Name = 'x.png'; Bytes = $png }))).Status)"
     )
-    Add-Case 'E3-45' 'Refused logos: gif, fake signature, no file (the over-1-MB logo is N/A, see E3-45b)' 'all 400' ($badStatus -join ' ') (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0)
+    Add-Case 'E3-45' 'Refused logos: bmp (GIF is accepted since 2026-11-19), fake signature, no file (the over-1-MB logo is N/A, see E3-45b)' 'all 400' ($badStatus -join ' ') (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0)
     $speakerRowsBig = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(8)) + '|' + ISNULL(CAST(CHECKSUM_AGG(CHECKSUM(LogoFileName)) AS varchar(20)), 'null') FROM Event.Speaker WHERE EventId = $evA"
     $speakersDiskBig = Files-OnDisk 'Events/Speakers'
     $big = New-BigImageBytes 'png' (1024 * 1024 + 1)
@@ -444,7 +444,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
     Add-Case 'E3-84' 'Another organisation, or another event, asks for a photo or the list' '404, 404, 404' "$($r.Status) $($r2.Status) $($r3.Status)" ($r.Status -eq 404 -and $r2.Status -eq 404 -and $r3.Status -eq 404)
     $rowsBefore = Get-Scalar "SELECT COUNT(*) FROM Event.EventPhoto WHERE EventId = $evA"; $diskBefore = Files-OnDisk 'Events/Gallery'
     $badStatus = @(
-        "gif=$((Upload-Photos $evA @(@{ Name = 'a.gif'; Bytes = [byte[]](0x47, 0x49, 0x46, 0x38, 0x39, 0x61) }) $adminToken).Status)",
+        "bmp=$((Upload-Photos $evA @(@{ Name = 'a.bmp'; Bytes = [byte[]](0x42, 0x4D, 0x00, 0x00, 0x00, 0x00) }) $adminToken).Status)",
         "fake=$((Upload-Photos $evA @(@{ Name = 'a.png'; Bytes = [Text.Encoding]::UTF8.GetBytes('<html>x</html>') }) $adminToken).Status)",
         "png-as-jpg=$((Upload-Photos $evA @(@{ Name = 'a.jpg'; Bytes = $png }) $adminToken).Status)",
         "eleven=$((Upload-Photos $evA @(1..11 | ForEach-Object { @{ Name = "$_.png"; Bytes = $png } }) $adminToken).Status)",
@@ -452,7 +452,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12)) + '|' + CAST(@MA 
         "none=$((Invoke-Api 'POST' 'PhotoGallery' 'UploadPhotos' "eventId=$evA" $null $adminToken (New-Multipart @(@{ Part = 'other'; Name = 'x.png'; Bytes = $png }))).Status)"
     )
     $rowsAfter = Get-Scalar "SELECT COUNT(*) FROM Event.EventPhoto WHERE EventId = $evA"; $diskAfter = Files-OnDisk 'Events/Gallery'
-    Add-Case 'E3-85' 'Refused uploads: gif, fake signature, wrong extension, 11 files, long name, no file; nothing stored (the size cases are N/A, see E3-85b)' "all 400; rows $rowsBefore and files unchanged" "$($badStatus -join ' ') rows=$rowsAfter files=$diskAfter/$diskBefore" (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0 -and $rowsAfter -eq $rowsBefore -and $diskAfter -eq $diskBefore)
+    Add-Case 'E3-85' 'Refused uploads: bmp (GIF is accepted since 2026-11-19), fake signature, wrong extension, 11 files, long name, no file; nothing stored (the size cases are N/A, see E3-85b)' "all 400; rows $rowsBefore and files unchanged" "$($badStatus -join ' ') rows=$rowsAfter files=$diskAfter/$diskBefore" (@($badStatus | Where-Object { $_ -notlike '*=400' }).Count -eq 0 -and $rowsAfter -eq $rowsBefore -and $diskAfter -eq $diskBefore)
     $rowsBeforeBig = Get-Scalar "SELECT COUNT(*) FROM Event.EventPhoto WHERE EventId = $evA"; $diskBeforeBig = Files-OnDisk 'Events/Gallery'
     $over5 = New-BigImageBytes 'png' (5 * 1024 * 1024 + 1)
     $rA = Upload-Photos $evA @(@{ Name = 'big.png'; Bytes = $over5 }) $adminToken

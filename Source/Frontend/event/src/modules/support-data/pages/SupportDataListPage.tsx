@@ -65,7 +65,7 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
       ? [actionsColumn<SupportDataRow>((row) => [
           { key: 'edit', id: 'menuItemEditSupportData', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setModal({ editId: row.id }) } },
           { key: 'delete', id: 'menuItemDeleteSupportData', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } },
-        ])]
+        ], (row) => row.name)]
       : []),
   ], [node.label, access.canWrite])
   //#endregion
@@ -86,6 +86,7 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
       </Show>
       <DataTable
         id="tblSupportData"
+        actionsPlacement="end"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

@@ -11,11 +11,11 @@ export const SPEAKER_FIELD_LIMITS = Object.freeze({
   profile: 500,
 } as const)
 
-/** The logo rules of the API (`Speaker/UploadSpeakerLogo`): PNG or JPEG, at most 1 MB, a declared name of at most 100 characters. */
+/** The logo rules of the API (`Speaker/UploadSpeakerLogo`): PNG, JPEG or GIF, at most 1 MB, a declared name of at most 100 characters. */
 export const SPEAKER_FILE_LIMITS = Object.freeze({
   logoMaxSizeMb: 1,
   maxFileNameLength: 100,
-  extensions: ['png', 'jpg', 'jpeg'],
+  extensions: ['png', 'jpg', 'jpeg', 'gif'],
 } as const)
 
 /** The texts of the form rules: the same as the API validator. */
@@ -32,7 +32,7 @@ export const SPEAKER_MESSAGES = Object.freeze({
   jobTitleTooLong: 'Job Title Must Be At Most 250 Characters.',
   organizationTooLong: 'Organization Must Be At Most 100 Characters.',
   profileTooLong: 'Profile Must Be At Most 500 Characters.',
-  logoType: 'Only PNG Or JPEG Images Are Allowed.',
+  logoType: 'Only PNG, JPEG Or GIF Images Are Allowed.',
   logoSize: 'The Photo Must Be At Most 1 MB.',
   fileNameTooLong: 'The File Name Must Be At Most 100 Characters.',
 } as const)

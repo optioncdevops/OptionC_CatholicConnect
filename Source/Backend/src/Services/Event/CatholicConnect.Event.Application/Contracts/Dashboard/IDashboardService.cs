@@ -16,13 +16,14 @@ namespace CatholicConnect.Event.Application.Contracts.Dashboard
         /// <remarks>
         /// Purpose: The Dashboard page.
         /// Request Flow: DashboardController -> IDashboardService.GetDashboardAsync() -> IDashboardRepository.GetDashboardAsync().
-        /// Validation Details: The request must carry a signed-in user.
+        /// Validation Details: The request must carry a signed-in user; the month filter was checked by its validator.
         /// Business Logic: Wraps the figures in ResultArgs; a parish without events gives zeros and empty lists, not an error.
         /// Repository Interaction: Calls IDashboardRepository.GetDashboardAsync().
         /// Response Details: Success with "Data Retrieved Successfully." and the figures, UnAuthorized, or InternalServerError.
         /// </remarks>
+        /// <param name="query">The optional month filter (year and month together, or neither for every event).</param>
         /// <returns>ResultArgs containing the dashboard figures.</returns>
-        Task<ResultArgs> GetDashboardAsync();
+        Task<ResultArgs> GetDashboardAsync(DashboardQueryDTO query);
 
         /// <summary>
         /// Returns the events of the signed-in user's parish that overlap a window of dates, for the calendar.

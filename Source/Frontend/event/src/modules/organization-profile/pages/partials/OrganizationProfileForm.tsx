@@ -13,7 +13,7 @@ import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useOrganizationProfileOptions, useSaveOrganizationProfile } from '../../hooks/useOrganizationProfile'
 import type { OrganizationProfileDetail, OrganizationProfileFormValues } from '../../types/OrganizationProfile.types'
-import { countryHasStates, toCountryOptions, toFormValues, toInput, toStateOptions } from '../../utils/organizationProfileUtils'
+import { countryHasStates, toCountryOptions, toFormValues, toInput, toLookupOptions, toStateOptions } from '../../utils/organizationProfileUtils'
 import { ORGANIZATION_PROFILE_FIELD_LIMITS, SOCIAL_LINK_HINT, organizationProfileSchema } from '../../validators/OrganizationProfile.validator'
 
 export interface OrganizationProfileFormProps {
@@ -92,6 +92,10 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
       <FormSection id="sectionOrganization" title="Organization">
         <FormGrid cols={1}>
           <FormTextField control={control} id="txtOrganizationName" name="organizationName" label="Organization Name" required autoFocus placeholder="Enter organization name" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.organizationName} disabled={!canWrite} autoComplete="off" />
+          </FormGrid>
+        <FormGrid cols={2}>
+          <FormSelect control={control} id="ddlIndustry" name="industryId" label="Industry" placeholder="Select industry" options={toLookupOptions(options.data?.industries)} disabled={!canWrite} />
+          <FormSelect control={control} id="ddlBusinessType" name="businessTypeId" label="Business Type" placeholder="Select business type" options={toLookupOptions(options.data?.businessTypes)} disabled={!canWrite} />
         </FormGrid>
       </FormSection>
 

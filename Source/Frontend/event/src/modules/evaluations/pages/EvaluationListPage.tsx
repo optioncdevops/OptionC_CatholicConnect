@@ -5,11 +5,11 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Icon } from '@app/components/ui'
+import { Alert, Icon, TextLink } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { useEvaluationForm, useEvaluationList } from '../hooks/useEvaluations'
+import { useEvaluationEventCounts, useEvaluationForm, useEvaluationList } from '../hooks/useEvaluations'
 import type { EvaluationRow, EvaluationState } from '../types/Evaluation.types'
-import { hasEventStarted, myEvaluationText, startsAtText, toEvaluationQuery } from '../utils/evaluationUtils'
+import { emptyEvaluationText, myEvaluationText, startsAtText, toEvaluationQuery } from '../utils/evaluationUtils'
 
 const PAGE_TITLE = 'Event Evaluations'
 
@@ -30,6 +30,9 @@ export default function EvaluationListPage() {
   // One small call tells whether an evaluation form is published (the form belongs to the parish, not to an event): Evaluate and Results are off when it is not.
   const probe = useEvaluationForm(data?.items[0]?.eventId ?? 0)
   const formMissing = probe.isError
+  // The empty-state help (how many events are ongoing or upcoming) is asked for only when the list is empty and not searched.
+  const isEmptyList = data?.totalCount === 0 && state.search === ''
+  const eventCounts = useEvaluationEventCounts(isEmptyList)
   //#endregion
 
   //#region Columns
@@ -41,7 +44,7 @@ export default function EvaluationListPage() {
     actionsColumn<EvaluationRow>((row) => {
       const eventState: EvaluationState = { eventId: row.eventId }
       const results = { key: 'results', id: 'menuItemEventEvaluationResults', label: 'Results', disabled: formMissing, icon: <Icon as={ChartColumn} />, onSelect: () => { void navigate('/event-evaluation-results', { state: eventState }) } }
-      const evaluate = { key: 'evaluate', id: 'menuItemEvaluateEvent', label: row.myEvaluationAt === null ? 'Evaluate' : 'Update My Evaluation', disabled: formMissing || !hasEventStarted(row), icon: <Icon as={ClipboardCheck} />, onSelect: () => { void navigate('/evaluate-event', { state: eventState }) } }
+      const evaluate = { key: 'evaluate', id: 'menuItemEvaluateEvent', label: row.myEvaluationAt === null ? 'Evaluate' : 'Update My Evaluation', disabled: formMissing, icon: <Icon as={ClipboardCheck} />, onSelect: () => { void navigate('/evaluate-event', { state: eventState }) } }
       return access.canWrite ? [evaluate, results] : [results]
     }),
   ], [access.canWrite, formMissing, navigate])
@@ -50,11 +53,10 @@ export default function EvaluationListPage() {
   //#region Render
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="Completed events alone are listed for evaluation." />
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="Only completed events can be evaluated." />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
-      <Alert tone="info" title={PAGE_TITLE}>Evaluate an event after it has finished. Evaluate is off for an event that has not started yet.</Alert>
       <Show when={formMissing}>
         <Alert tone="info" title={PAGE_TITLE}>{errorMessage(probe.error)}</Alert>
       </Show>
@@ -66,8 +68,9 @@ export default function EvaluationListPage() {
         loading={isLoading || isFetching}
         searchPlaceholder="Search By Event Name"
         exportFileName="event-evaluations"
-        emptyTitle="No Events Found"
-        emptyDescription="Only completed events can be evaluated. Try a different search."
+        emptyTitle={isEmptyList ? 'No Completed Events Yet' : 'No Events Found'}
+        emptyDescription={isEmptyList ? emptyEvaluationText(eventCounts) : 'Try a different search.'}
+        emptyAction={isEmptyList ? <TextLink id="lnkEvaluationGoToEvents" to="/events">Go To Events</TextLink> : undefined}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
     </Stack>
