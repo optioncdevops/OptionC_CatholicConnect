@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   flexRender,
   getCoreRowModel,
@@ -75,6 +75,11 @@ export interface DataTableProps<T> {
   exportAll?: ExportAllConfig<T>
   /** The card level the table is drawn as: `primary` on a page (the default), `secondary` inside a primary card or form section, `tertiary` one level deeper. */
   level?: CardLevel
+  /**
+   * Content of a full-width row under a row (an expanded row, id `{id}Row{rowId}Detail`); `null` or `undefined` shows none. The owner decides
+   * which rows are expanded (for example a toggle button in a column).
+   */
+  renderSubRow?: (row: T) => ReactNode
 }
 
 /** The row-actions column (`actionsColumn`) always leads the table, so the buttons sit at the same place on every list; the other columns keep their order. */
@@ -96,6 +101,7 @@ const isInteractiveTarget = (target: EventTarget): boolean => target instanceof 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
   onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
+  renderSubRow,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
@@ -276,27 +282,36 @@ export function DataTable<T>({
               ? Array.from({ length: Math.min(effPagination.pageSize, 6) }, (_, i) => (
                   <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border-b border-line px-3 py-3"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
                 ))
-              : rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    id={id ? `${id}Row${row.id}` : undefined}
-                    data-selected={row.getIsSelected() || undefined}
-                    data-clickable={onRowClick ? '' : undefined}
-                    tabIndex={onRowClick ? 0 : undefined}
-                    onClick={onRowClick ? (event) => { if (!isInteractiveTarget(event.target)) onRowClick(row.original) } : undefined}
-                    onKeyDown={onRowClick ? (event) => {
-                      // Enter or Space on the row itself (not on a button, link or checkbox inside it) does what a click does.
-                      if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
-                      event.preventDefault()
-                      onRowClick(row.original)
-                    } : undefined}
-                    className={cn('bg-surface transition-colors hover:bg-primary-50/60 data-selected:bg-primary-50 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('min-w-24 border-b border-line px-3 py-2.5 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                    ))}
-                  </tr>
-                ))}
+              : rows.map((row) => {
+                  const subRow = renderSubRow?.(row.original)
+                  return (
+                    <Fragment key={row.id}>
+                      <tr
+                        id={id ? `${id}Row${row.id}` : undefined}
+                        data-selected={row.getIsSelected() || undefined}
+                        data-clickable={onRowClick ? '' : undefined}
+                        tabIndex={onRowClick ? 0 : undefined}
+                        onClick={onRowClick ? (event) => { if (!isInteractiveTarget(event.target)) onRowClick(row.original) } : undefined}
+                        onKeyDown={onRowClick ? (event) => {
+                          // Enter or Space on the row itself (not on a button, link or checkbox inside it) does what a click does.
+                          if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+                          event.preventDefault()
+                          onRowClick(row.original)
+                        } : undefined}
+                        className={cn('bg-surface transition-colors hover:bg-primary-50/60 data-selected:bg-primary-50 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <td key={cell.id} className={cn('min-w-24 border-b border-line px-3 py-2.5 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                        ))}
+                      </tr>
+                      {subRow !== null && subRow !== undefined && (
+                        <tr id={id ? `${id}Row${row.id}Detail` : undefined}>
+                          <td colSpan={visibleColumnCount} className="border-b border-line bg-surface-muted/40 px-3 py-3">{subRow}</td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  )
+                })}
           </tbody>
         </table>
         {failed ? (

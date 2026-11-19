@@ -1,4 +1,4 @@
--- Check of script 023 (Event Access of an organisation), Donor.usp_Organization_Manage in optionccom_ed. Everything runs inside one transaction
+-- Check of script 033 (Event Access of an organisation; written as 023 on the Event team's branch, renumbered at the 2026-11-19 merge), Donor.usp_Organization_Manage in optionccom_ed. Everything runs inside one transaction
 -- that is rolled back at the end, so no row stays. Run: sqlcmd -C -I -b -d optionccom_ed -i db-test-organization-event-access.sql
 -- Every check prints PASS or FAIL; the script ends with the number of FAILs and the rows left behind (both must be 0).
 SET NOCOUNT ON;

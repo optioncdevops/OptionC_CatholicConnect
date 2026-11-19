@@ -39,7 +39,22 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<ICommitmentRepository, CommitmentRepository>();
             services.AddScoped<IPledgeRepository, PledgeRepository>();
             services.AddScoped<IGivingRepository, GivingRepository>();
+            services.AddScoped<IWishlistRepository, WishlistRepository>();
             services.AddScoped<IPaymentRepository, PaymentRepository>();
+            services.AddScoped<IEventDonorRepository, EventDonorRepository>();
+            services.AddScoped<IEventSettingRepository, EventSettingRepository>();
+            services.AddScoped<IEventShareRepository, EventShareRepository>();
+            services.AddScoped<IEventTreeRepository, EventTreeRepository>();
+            services.AddScoped<IFeedbackRepository, FeedbackRepository>();
+            services.AddScoped<ISurveyRepository, SurveyRepository>();
+            services.AddScoped<ISurveySettingRepository, SurveySettingRepository>();
+            services.AddScoped<ISurveyAnswerRepository, SurveyAnswerRepository>();
+            services.AddScoped<ISurveyReportRepository, SurveyReportRepository>();
+            services.AddScoped<ISurveyShareRepository, SurveyShareRepository>();
+            services.AddScoped<IDonorReportRepository, DonorReportRepository>();
+            services.AddScoped<IDonationReportRepository, DonationReportRepository>();
+            services.AddScoped<IFailedDonationReportRepository, FailedDonationReportRepository>();
+            services.AddScoped<IGroupReportRepository, GroupReportRepository>();
 
             // Application
             services.AddScoped<IDonorService, DonorService>();
@@ -60,7 +75,22 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<ICommitmentService, CommitmentService>();
             services.AddScoped<IPledgeService, PledgeService>();
             services.AddScoped<IGivingService, GivingService>();
+            services.AddScoped<IWishlistService, WishlistService>();
             services.AddScoped<IPaymentService, PaymentService>();
+            services.AddScoped<IEventDonorService, EventDonorService>();
+            services.AddScoped<IEventSettingService, EventSettingService>();
+            services.AddScoped<IEventShareService, EventShareService>();
+            services.AddScoped<IEventTreeService, EventTreeService>();
+            services.AddScoped<IFeedbackService, FeedbackService>();
+            services.AddScoped<ISurveyService, SurveyService>();
+            services.AddScoped<ISurveySettingService, SurveySettingService>();
+            services.AddScoped<ISurveyAnswerService, SurveyAnswerService>();
+            services.AddScoped<ISurveyReportService, SurveyReportService>();
+            services.AddScoped<ISurveyShareService, SurveyShareService>();
+            services.AddScoped<IDonorReportService, DonorReportService>();
+            services.AddScoped<IDonationReportService, DonationReportService>();
+            services.AddScoped<IFailedDonationReportService, FailedDonationReportService>();
+            services.AddScoped<IGroupReportService, GroupReportService>();
 
             // Security: the Donor service issues the donor app's tokens (JWTSetting) and checks the role on the server before every guarded action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

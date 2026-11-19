@@ -154,6 +154,32 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Organization
             Assert.True(new OrganizationQueryDTOValidator().Validate(new OrganizationQueryDTO { SortBy = "endDate" }).IsValid);
         }
 
+        [Theory]
+        [InlineData(true, true)]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        [InlineData(false, false)]
+        public void Create_AnyAccessSwitches_IsValid(bool isDmsAccess, bool isEventAccess)
+        {
+            var input = Create();
+            input.IsDmsAccess = isDmsAccess;
+            input.IsEventAccess = isEventAccess;
+
+            Assert.True(new OrganizationCreateDTOValidator().Validate(input).IsValid);
+        }
+
+        [Theory]
+        [InlineData(true, true)]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        [InlineData(false, false)]
+        public void Access_AnyAccessSwitches_AreValid(bool isDmsAccess, bool isEventAccess)
+        {
+            var input = new OrganizationAccessDTO { Items = [new OrganizationAccessItemDTO { OrganizationId = 1104, IsDmsAccess = isDmsAccess, IsEventAccess = isEventAccess }] };
+
+            Assert.True(new OrganizationAccessDTOValidator().Validate(input).IsValid);
+        }
+
         [Fact]
         public void Access_ValidRows_AreValid()
         {

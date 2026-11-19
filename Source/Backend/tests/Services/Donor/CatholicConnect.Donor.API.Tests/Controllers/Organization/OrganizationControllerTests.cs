@@ -142,5 +142,27 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Organization
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Same(input, _service.LastArgument);
         }
+
+        [Fact]
+        public async Task SaveAccessRights_EventAccess_ReachesTheService()
+        {
+            var input = new OrganizationAccessDTO { Items = [new OrganizationAccessItemDTO { OrganizationId = 1104, IsDmsAccess = true, IsEventAccess = true }] };
+
+            await Controller().SaveAccessRights(input);
+
+            Assert.Equal([nameof(IOrganizationService.SaveAccessRightsAsync)], _service.Calls);
+            Assert.True(Assert.Single(Assert.IsType<OrganizationAccessDTO>(_service.LastArgument).Items).IsEventAccess);
+        }
+
+        [Fact]
+        public async Task Update_EventAccess_ReachesTheService()
+        {
+            var input = new OrganizationUpdateDTO { OrganizationId = 1104, IsEventAccess = true };
+
+            await Controller().Update(input);
+
+            Assert.Equal([nameof(IOrganizationService.UpdateAsync)], _service.Calls);
+            Assert.True(Assert.IsType<OrganizationUpdateDTO>(_service.LastArgument).IsEventAccess);
+        }
     }
 }

@@ -52,8 +52,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Organization
         public bool IsDmsAccess { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the Event (EMS) licence is switched on (Event Access; default false). On a create the first Admin
-        /// becomes an Event Manager; the licence dates are the same as the Donor ones.
+        /// Gets or sets a value indicating whether the Event (EMS) access is switched on (dbo.Organizations.IsEMSAccess).
         /// </summary>
         public bool IsEventAccess { get; set; }
 
@@ -119,7 +118,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Organization
         public bool IsDmsAccess { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the Event (EMS) licence is switched on.
+        /// Gets or sets a value indicating whether the Event (EMS) access is switched on (dbo.Organizations.IsEMSAccess).
         /// </summary>
         public bool IsEventAccess { get; set; }
     }

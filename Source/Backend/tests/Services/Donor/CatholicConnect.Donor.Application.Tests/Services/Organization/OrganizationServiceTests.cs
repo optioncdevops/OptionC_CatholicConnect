@@ -56,6 +56,16 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Organization
         }
 
         [Fact]
+        public async Task GetByIdAsync_EventAccess_ReturnsIt()
+        {
+            _repository.Organization = new OrganizationDetailResult { OrganizationId = 1104, IsDmsAccess = true, IsEventAccess = true };
+
+            var result = await Service().GetByIdAsync(1104);
+
+            Assert.True(Assert.IsType<OrganizationDetailResult>(result.ResultData).IsEventAccess);
+        }
+
+        [Fact]
         public async Task GetByIdAsync_Unknown_ReturnsNotFound()
         {
             var result = await Service().GetByIdAsync(1);
@@ -111,29 +121,6 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Organization
         }
 
         [Fact]
-        public async Task CreateAsync_EventAccess_ReachesTheRepository()
-        {
-            var form = Form();
-            form.IsEventAccess = true;
-
-            var result = await Service().CreateAsync(form);
-
-            Assert.Equal(ErrorCodes.Created, result.StatusCode);
-            Assert.True(Assert.IsType<OrganizationCreateDTO>(_repository.LastInput).IsEventAccess);
-        }
-
-        [Fact]
-        public async Task UpdateAsync_EventAccess_ReachesTheRepository()
-        {
-            var form = new OrganizationUpdateDTO { OrganizationId = 1104, IsEventAccess = true };
-
-            var result = await Service().UpdateAsync(form);
-
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.True(Assert.IsType<OrganizationUpdateDTO>(_repository.LastInput).IsEventAccess);
-        }
-
-        [Fact]
         public async Task CreateAsync_Created_ReturnsTheNewIdAndNoPassword()
         {
             var result = await Service().CreateAsync(Form());
@@ -141,6 +128,19 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Organization
             var saved = Assert.IsType<OrganizationSaveResult>(result.ResultData);
             Assert.Equal(1200, saved.OrganizationId);
             Assert.Null(saved.GetType().GetProperty("Password"));
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task CreateAsync_EventAccess_ReachesTheRepository(bool isEventAccess)
+        {
+            var form = Form();
+            form.IsEventAccess = isEventAccess;
+
+            await Service().CreateAsync(form);
+
+            Assert.Equal(isEventAccess, Assert.IsType<OrganizationCreateDTO>(_repository.LastInput).IsEventAccess);
         }
 
         [Fact]
@@ -169,6 +169,17 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Organization
             Assert.Equal(message, result.StatusMessage);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task UpdateAsync_EventAccess_ReachesTheRepository(bool isEventAccess)
+        {
+            var result = await Service().UpdateAsync(new OrganizationUpdateDTO { OrganizationId = 1104, IsEventAccess = isEventAccess });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(isEventAccess, Assert.IsType<OrganizationUpdateDTO>(_repository.LastInput).IsEventAccess);
+        }
+
         [Fact]
         public async Task UpdateAsync_RepositoryThrows_ReturnsInternalServerError()
         {
@@ -189,6 +200,17 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Organization
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
             Assert.Same(input, _repository.LastInput);
+        }
+
+        [Fact]
+        public async Task SaveAccessRightsAsync_EventAccess_ReachesTheRepositoryPerRow()
+        {
+            var input = new OrganizationAccessDTO { Items = [new OrganizationAccessItemDTO { OrganizationId = 1104, IsDmsAccess = true, IsEventAccess = true }, new OrganizationAccessItemDTO { OrganizationId = 1105, IsDmsAccess = true }] };
+
+            var result = await Service().SaveAccessRightsAsync(input);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal([true, false], Assert.IsType<OrganizationAccessDTO>(_repository.LastInput).Items.Select(item => item.IsEventAccess));
         }
 
         [Fact]

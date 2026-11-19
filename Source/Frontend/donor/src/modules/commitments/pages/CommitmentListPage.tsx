@@ -19,8 +19,8 @@ const PAGE_TITLE = 'My Commitments'
 
 /**
  * My Commitments (`/my-commitments`, Donor; legacy `my-commitments`): the caller's open item pledges (any organisation) and unpaid money
- * pledges, paged and sorted on the server (`date`, the default newest first, `event`). An item pledge can be edited (the pledge page of its
- * event) or deleted; a money pledge can only be deleted here (its edit is Make Donation, phase 3). Each delete is confirmed first.
+ * pledges, paged and sorted on the server (`date`, the default newest first, `event`). An item pledge is edited on the pledge page of its
+ * event, a money pledge on Make Donation in edit mode (`{ donationId }`); either can be deleted. Each delete is confirmed first.
  */
 export default function CommitmentListPage() {
   //#region Hooks
@@ -62,17 +62,18 @@ export default function CommitmentListPage() {
       meta: { system: true },
       cell: ({ row }) => (
         <Row gap={2}>
-          <Show when={isItemPledge(row.original)}>
-            <Button
-              id={`btnEditCommitment${row.id}`}
-              size="sm"
-              variant="outline"
-              startIcon={<Icon as={Pencil} />}
-              onClick={() => { void navigate(COMMITMENT_PATHS.pledge, { state: { eventId: row.original.eventId } }) }}
-            >
-              Edit
-            </Button>
-          </Show>
+          <Button
+            id={`btnEditCommitment${row.id}`}
+            size="sm"
+            variant="outline"
+            startIcon={<Icon as={Pencil} />}
+            onClick={() => {
+              if (isItemPledge(row.original)) void navigate(COMMITMENT_PATHS.pledge, { state: { eventId: row.original.eventId } })
+              else void navigate(COMMITMENT_PATHS.donation, { state: { donationId: row.original.donationId } })
+            }}
+          >
+            Edit
+          </Button>
           <Button id={`btnDeleteCommitment${row.id}`} size="sm" variant="danger" startIcon={<Icon as={Trash2} />} onClick={() => { setToDelete(row.original) }}>Delete</Button>
         </Row>
       ),
