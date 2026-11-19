@@ -23,13 +23,15 @@ export interface RegistrationSettingsFormProps {
   canChange: boolean
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
   pageTitle: string
+  /** True while this section is on screen: only then does it draw the required-field note (both sections stay mounted, so it would show twice). */
+  active: boolean
 }
 
 /**
  * The registration settings of the event: whether registration is open, its period (bounded by the end date of the event) and the most registrations
  * (0 is no limit). Turning registration off clears the period. The API checks every rule again.
  */
-export function RegistrationSettingsForm({ eventId, settings, canChange, pageTitle }: RegistrationSettingsFormProps) {
+export function RegistrationSettingsForm({ eventId, settings, canChange, pageTitle, active }: RegistrationSettingsFormProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveRegistrationSettings()
@@ -67,7 +69,9 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
   //#region Render
   return (
     <Form id="formRegistrationSettings" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtRegistrationSettingsRequiredNote" />
+      <Show when={active}>
+        <FormRequiredNote id="txtRegistrationSettingsRequiredNote" />
+      </Show>
       <FormSection id="sectionRegistrationSettings" title="Registration" description={`The event ends on ${formatDate(settings.eventEndDate)}: registration closes no later than that day.`}>
         <FormGrid cols={4}>
           <FormCheckbox control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" autoFocus disabled={!canChange} />

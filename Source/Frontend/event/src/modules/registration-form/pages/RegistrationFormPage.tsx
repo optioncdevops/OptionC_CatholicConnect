@@ -1,5 +1,4 @@
 import { ArrowLeftRight, Ticket } from 'lucide-react'
-import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Show, Stack } from '@app/components/layout'
@@ -31,7 +30,7 @@ export default function RegistrationFormPage() {
 
   //#region States
   const eventId = eventIdFromQuery(params.get('eventId'))
-  const [tab, setTab] = useState<RegistrationTab>('form')
+  const tab: RegistrationTab = params.get('section') === 'settings' ? 'settings' : 'form'
   const form = useRegistrationForm(eventId)
   const settings = useRegistrationSettings(eventId)
   //#endregion
@@ -44,8 +43,12 @@ export default function RegistrationFormPage() {
 
   //#region Handlers
   const pickEvent = (id: number) => {
-    setTab('form')
     setParams({ eventId: String(id) })
+  }
+
+  /** The section is in the address (`?eventId=12&section=settings`), so a refresh and the back button keep the place. */
+  const changeTab = (next: RegistrationTab) => {
+    if (eventId !== undefined) setParams(next === 'form' ? { eventId: String(eventId) } : { eventId: String(eventId), section: next })
   }
   //#endregion
 
@@ -68,26 +71,26 @@ export default function RegistrationFormPage() {
         <RegistrationEventPicker pageTitle={PAGE_TITLE} onPick={pickEvent} />
       </Show>
       <Show when={eventId !== undefined}>
-        <Tabs id="tabsRegistration" items={[...REGISTRATION_TABS]} value={tab} onChange={setTab} />
+        <Show when={form.data ?? settings.data}>
+          <EventBand id="txtRegistrationEventName" eventId={eventId} name={form.data?.eventName ?? settings.data?.eventName} />
+        </Show>
+        <Tabs id="tabsRegistration" items={[...REGISTRATION_TABS]} value={tab} onChange={changeTab} />
         <Show when={active.isLoading}>
           <PageSpinner />
         </Show>
         <Show when={active.error}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(active.error)}</Alert>
         </Show>
-        <Show when={form.data ?? settings.data}>
-          <EventBand id="txtRegistrationEventName" eventId={eventId} name={form.data?.eventName ?? settings.data?.eventName} />
-        </Show>
         {eventId !== undefined && form.data && (
           <Stack gap={6} hidden={tab !== 'form'}>
             <RegistrationLockNotice pageTitle={PAGE_TITLE} isCompleted={form.data.isCompleted} isModuleEnabled={form.data.isModuleEnabled} hasRegistrations={form.data.hasRegistrations} />
-            <RegistrationFormEditor key={`${String(eventId)}-${String(form.dataUpdatedAt)}`} eventId={eventId} form={form.data} canChange={canChangeForm} pageTitle={PAGE_TITLE} />
+            <RegistrationFormEditor key={`${String(eventId)}-${String(form.dataUpdatedAt)}`} eventId={eventId} form={form.data} canChange={canChangeForm} pageTitle={PAGE_TITLE} active={tab === 'form'} />
           </Stack>
         )}
         {eventId !== undefined && settings.data && (
           <Stack gap={6} hidden={tab !== 'settings'}>
             <RegistrationLockNotice pageTitle={PAGE_TITLE} isCompleted={settings.data.isCompleted} isModuleEnabled />
-            <RegistrationSettingsForm key={`${String(eventId)}-${String(settings.dataUpdatedAt)}`} eventId={eventId} settings={settings.data} canChange={canChangeSettings} pageTitle={PAGE_TITLE} />
+            <RegistrationSettingsForm key={`${String(eventId)}-${String(settings.dataUpdatedAt)}`} eventId={eventId} settings={settings.data} canChange={canChangeSettings} pageTitle={PAGE_TITLE} active={tab === 'settings'} />
           </Stack>
         )}
       </Show>
