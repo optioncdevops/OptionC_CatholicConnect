@@ -1,4 +1,4 @@
-import { useId, type FormEventHandler, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type FormEventHandler, type ReactNode } from 'react'
 import { Alert } from '@app/components/ui/Alert'
 import { CARD_SPACING, CARD_SURFACE, type CardLevel } from '@app/components/ui/Card'
 import { useUnsavedChangesGuard } from '@app/hooks/useUnsavedChangesGuard'
@@ -25,11 +25,18 @@ export interface FormProps {
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
 export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
+  const errorRef = useRef<HTMLDivElement>(null)
+
+  // The Save bar is at the bottom of a long form: when a refused save puts its message at the top, bring the message into view.
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [error])
+
   return (
     <FormReadOnlyContext.Provider value={readOnly ?? false}>
       <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-6">
         {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
-        {error && <Alert tone="danger" title={errorTitle}>{error}</Alert>}
+        {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
         {children}
       </form>
       {guard}

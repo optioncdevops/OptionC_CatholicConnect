@@ -1,6 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatDateTime, formatUtcDateTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   EvaluationAnswer,
@@ -40,10 +40,10 @@ export const emptyEvaluationText = (counts: EvaluationEventCounts | undefined): 
   counts === undefined ? "An event can be evaluated once it is completed." : `You have ${counts.ongoing} ongoing and ${counts.upcoming} upcoming events. An event can be evaluated once it is completed.`
 
 /** When the signed-in user evaluated the event, or that they have not yet. */
-export const myEvaluationText = (row: Pick<EvaluationRow, 'myEvaluationAt'>): string => (row.myEvaluationAt === null ? 'Not Yet' : formatDateTime(row.myEvaluationAt))
+export const myEvaluationText = (row: Pick<EvaluationRow, 'myEvaluationAt'>): string => (row.myEvaluationAt === null ? 'Not Yet' : formatUtcDateTime(row.myEvaluationAt))
 
 /** The moment a staff user evaluated the event, as a table shows it. */
-export const submittedText = (value: string): string => formatDateTime(value)
+export const submittedText = (value: string): string => formatUtcDateTime(value)
 
 /** The options of a choice question as the options of a radio or checkbox group (the id as text); all disabled when the form is read only. */
 export const toAnswerOptions = (options: readonly EvaluationOption[], disabled: boolean): Option[] => options.map((option) => ({ value: idToText(option.id), label: option.text, disabled }))

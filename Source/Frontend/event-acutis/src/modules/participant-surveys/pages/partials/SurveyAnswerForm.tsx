@@ -94,7 +94,7 @@ export function SurveyAnswerForm({ bookingId, survey, isAnswered, pageTitle }: S
       </FormSection>
       <FormActions>
         <Show when={!readOnly}>
-          <Button startIcon={<Icon as={Save} />} id="btnSaveMySurvey" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+          <Button startIcon={<Icon as={Save} />} id="btnSubmitMySurvey" type="submit" variant="primary" loading={isSubmitting}>Submit</Button>
         </Show>
         <Button startIcon={<Icon as={X} />} id="btnCancelMySurvey" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
       </FormActions>

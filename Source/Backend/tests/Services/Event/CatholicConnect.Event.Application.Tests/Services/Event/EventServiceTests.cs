@@ -196,6 +196,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
         [InlineData(EventSaveStatus.CoordinatorInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventCoordinatorInvalid)]
         [InlineData(EventSaveStatus.DateInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventDateInvalid)]
         [InlineData(EventSaveStatus.NotStarted, ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted)]
+        [InlineData(EventSaveStatus.CurrencyInvalid, ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid)]
         [InlineData(EventSaveStatus.NotFound, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task AddEventAsync_RuleFailure_MapsTheStatusAndMessage(EventSaveStatus status, int code, string message)
         {
@@ -249,6 +250,8 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
         [InlineData(EventSaveStatus.CoordinatorInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventCoordinatorInvalid)]
         [InlineData(EventSaveStatus.DateInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventDateInvalid)]
         [InlineData(EventSaveStatus.NotStarted, ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted)]
+        [InlineData(EventSaveStatus.CurrencyInvalid, ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid)]
+        [InlineData(EventSaveStatus.CurrencyLocked, ErrorCodes.Conflict, EventMessages.EventCurrencyLocked)]
         [InlineData(EventSaveStatus.ImageLimit, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateEventAsync_Outcome_MapsTheStatusAndMessage(EventSaveStatus status, int code, string message)
         {

@@ -72,12 +72,14 @@ export interface TextProps {
   tone?: keyof typeof TEXT_TONE
   weight?: keyof typeof WEIGHT
   mono?: boolean
+  /** Break a long unbroken word (an e-mail address, a URL) inside the box instead of running past it. */
+  breakWords?: boolean
   as?: 'p' | 'span' | 'strong' | 'code'
   children?: ReactNode
 }
 
-export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, as: Tag = 'p', children }: TextProps) {
-  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono')}>{children}</Tag>
+export function Text({ id, size = 'sm', tone = 'default', weight = 'normal', mono, breakWords, as: Tag = 'p', children }: TextProps) {
+  return <Tag id={id} className={cn(TEXT_SIZE[size], TEXT_TONE[tone], WEIGHT[weight], mono && 'font-mono', breakWords && '[overflow-wrap:anywhere]')}>{children}</Tag>
 }
 
 const HEADING = { 1: 'text-2xl font-bold tracking-tight', 2: 'text-xl font-semibold tracking-tight', 3: 'text-base font-semibold', 4: 'text-sm font-semibold' }
@@ -100,7 +102,7 @@ export function FilterBar({ children }: { children?: ReactNode }) {
   return <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
 }
 
-/** A button or a short note in a `FilterBar` cell, as high as a field (36 px) so it lines up with the fields beside it. */
+/** A button or a short note in a `FilterBar` cell, as high as a field (36 px) and lifted by the line every field reserves for its message (26 px), so it lines up with the input boxes beside it. */
 export function FilterAction({ children }: { children?: ReactNode }) {
-  return <div className="flex h-9 items-center gap-2">{children}</div>
+  return <div className="mb-6.5 flex h-9 items-center gap-2">{children}</div>
 }

@@ -15,13 +15,19 @@ export const REGISTRATION_FIELD_LIMITS = Object.freeze({
   maxRegistrationsStep: 1,
 } as const)
 
-/** The input types of the API as the form holds them (text): 1 Text, 2 Radio Button, 3 Dropdown, 4 Date. */
+/** The input types of the API as the form holds them (text): 1 Text, 2 Radio Button, 3 Dropdown, 4 Date, 5 Email, 6 Phone, 7 Number. */
 export const REGISTRATION_INPUT_TYPES = Object.freeze({
   text: '1',
   radio: '2',
   dropdown: '3',
   date: '4',
+  email: '5',
+  phone: '6',
+  number: '7',
 } as const)
+
+/** The fields every attendee already fills in (First Name, Last Name, Email): a question may not repeat them (the API refuses it too). */
+const BUILT_IN_FIELD_LABELS: readonly string[] = ['first name', 'last name', 'email', 'email address']
 
 /** The separator of the input values of a radio button or a dropdown. */
 export const REGISTRATION_OPTION_SEPARATOR = ','
@@ -43,7 +49,8 @@ export const REGISTRATION_MESSAGES = Object.freeze({
   labelRequired: 'Field Name Is Required.',
   labelTooLong: 'Field Name Must Be At Most 100 Characters.',
   inputTypeRequired: 'Input Type Is Required.',
-  inputTypeInvalid: 'Input Type Must Be Text, Radio Button, Dropdown Or Date.',
+  inputTypeInvalid: 'Input Type Must Be Text, Radio Button, Dropdown, Date, Email, Phone Or Number.',
+  labelBuiltIn: 'First Name, Last Name And Email Are Asked Automatically. Add Only Extra Questions.',
   optionsRequired: 'Input Values Are Required For A Radio Button Or Dropdown.',
   optionsInvalid: 'Input Values Must Be 2 To 20 Comma Separated Values Of At Most 50 Characters Each.',
   optionsDuplicate: 'Each Input Value Can Be Used Only Once In A Question.',
@@ -72,7 +79,7 @@ const hasDuplicateOptions = (text: string): boolean => {
 const questionSchema = z
   .object({
     questionId: z.number(),
-    label: z.string().trim().min(1, REGISTRATION_MESSAGES.labelRequired).max(REGISTRATION_FIELD_LIMITS.label, REGISTRATION_MESSAGES.labelTooLong),
+    label: z.string().trim().min(1, REGISTRATION_MESSAGES.labelRequired).max(REGISTRATION_FIELD_LIMITS.label, REGISTRATION_MESSAGES.labelTooLong).refine((value) => !BUILT_IN_FIELD_LABELS.includes(value.toLowerCase()), REGISTRATION_MESSAGES.labelBuiltIn),
     inputType: z.string().min(1, REGISTRATION_MESSAGES.inputTypeRequired).refine((value) => Object.values(REGISTRATION_INPUT_TYPES).some((code) => code === value), REGISTRATION_MESSAGES.inputTypeInvalid),
     options: z.string().trim(),
     isRequired: z.boolean(),

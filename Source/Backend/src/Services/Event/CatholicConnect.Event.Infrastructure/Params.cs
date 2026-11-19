@@ -34,6 +34,9 @@ namespace CatholicConnect.Event.Infrastructure
             /// <summary>The action the stored procedure performs; pass a DefaultNumber member, for example (int)DefaultNumber.One for an insert.</summary>
             public const string ActionId = "@ActionId";
 
+            /// <summary>The ISO 4217 currency code (three letters) of an event or of an organization.</summary>
+            public const string CurrencyCode = "@CurrencyCode";
+
             /// <summary>The page to return, starting at 1 (PagedQueryDTO.PageNumber).</summary>
             public const string PageNumber = "@PageNumber";
 

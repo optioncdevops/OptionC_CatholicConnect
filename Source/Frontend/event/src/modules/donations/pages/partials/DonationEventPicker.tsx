@@ -26,7 +26,7 @@ export function DonationEventPicker({ pageTitle, onPick }: DonationEventPickerPr
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useDonationEventPicks(toDonationEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toDonationEventOptions(picks.data))
+  const options = withLastEvent(toDonationEventOptions(picks.data), search)
   //#endregion
 
   //#region Render

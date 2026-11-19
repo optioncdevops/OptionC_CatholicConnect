@@ -1,7 +1,7 @@
 import { ArrowLeftRight, Ticket } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PageSpinner, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { EventBand } from '@modules/event-context'
@@ -75,6 +75,14 @@ export default function RegistrationFormPage() {
           <EventBand id="txtRegistrationEventName" eventId={eventId} name={form.data?.eventName ?? settings.data?.eventName} />
         </Show>
         <Tabs id="tabsRegistration" items={[...REGISTRATION_TABS]} value={tab} onChange={changeTab} />
+        <Show when={settings.data?.isRegistrationEnabled === false}>
+          <Alert tone="warning" title={PAGE_TITLE}>
+            <Stack gap={2}>
+              <Text>Registration is turned off, so the public event page cannot take bookings yet.</Text>
+              <Row><Button id="btnOpenRegistrationSettings" variant="outline" size="sm" onClick={() => { changeTab('settings') }}>Open Registration Settings</Button></Row>
+            </Stack>
+          </Alert>
+        </Show>
         <Show when={active.isLoading}>
           <PageSpinner />
         </Show>

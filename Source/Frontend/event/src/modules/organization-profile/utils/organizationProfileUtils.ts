@@ -25,6 +25,7 @@ export const toFormValues = (profile: OrganizationProfileDetail): OrganizationPr
   facebook: profile.facebook ?? '',
   industryId: idToText(profile.industryId),
   businessTypeId: idToText(profile.businessTypeId),
+  currencyCode: profile.currencyCode,
 })
 
 /** The body of the save from the form values: trimmed texts, an empty optional text as `null`, and no state when the country has none. */
@@ -43,6 +44,7 @@ export const toInput = (values: OrganizationProfileFormValues, hasStates: boolea
   facebook: emptyToUndefined(values.facebook) ?? null,
   industryId: toPositiveInt(values.industryId) ?? null,
   businessTypeId: toPositiveInt(values.businessTypeId) ?? null,
+  currencyCode: emptyToUndefined(values.currencyCode) ?? null,
 })
 
 /** The countries as the options of a select (the id as text). */

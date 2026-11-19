@@ -82,5 +82,10 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.OrganizationProfile
         /// Gets or sets the business type (an active row of Event.OrganizationBusinessType), or null when none is chosen.
         /// </summary>
         public int? BusinessTypeId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the default currency of the organization (a three-letter code of an active Event.Currency), or null when none is chosen.
+        /// </summary>
+        public string? CurrencyCode { get; set; }
     }
 }

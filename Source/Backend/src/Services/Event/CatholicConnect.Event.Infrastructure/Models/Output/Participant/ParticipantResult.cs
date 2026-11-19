@@ -72,12 +72,12 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Participant
         /// <summary>
         /// Gets or sets the phone number.
         /// </summary>
-        public string Phone { get; set; } = string.Empty;
+        public string? Phone { get; set; }
 
         /// <summary>
         /// Gets or sets the first address line.
         /// </summary>
-        public string AddressLine1 { get; set; } = string.Empty;
+        public string? AddressLine1 { get; set; }
 
         /// <summary>
         /// Gets or sets the second address line, or null.
@@ -87,7 +87,7 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Participant
         /// <summary>
         /// Gets or sets the city.
         /// </summary>
-        public string City { get; set; } = string.Empty;
+        public string? City { get; set; }
 
         /// <summary>
         /// Gets or sets the state, or null.
@@ -102,7 +102,7 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Participant
         /// <summary>
         /// Gets or sets the zip code.
         /// </summary>
-        public string ZipCode { get; set; } = string.Empty;
+        public string? ZipCode { get; set; }
 
         /// <summary>
         /// Gets or sets the country, or null.

@@ -26,7 +26,7 @@ export function RegistrationEventPicker({ pageTitle, onPick }: RegistrationEvent
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useRegistrationEventPicks(toRegistrationEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toRegistrationEventOptions(picks.data))
+  const options = withLastEvent(toRegistrationEventOptions(picks.data), search)
   //#endregion
 
   //#region Render

@@ -26,7 +26,7 @@ export function EventPicker({ pageTitle, onPick }: EventPickerProps) {
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useEventPicks(toEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toEventOptions(picks.data))
+  const options = withLastEvent(toEventOptions(picks.data), search)
   //#endregion
 
   //#region Render

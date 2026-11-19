@@ -26,7 +26,7 @@ export function SpeakerEventPicker({ pageTitle, onPick }: SpeakerEventPickerProp
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useSpeakerEventPicks(toSpeakerEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toSpeakerEventOptions(picks.data))
+  const options = withLastEvent(toSpeakerEventOptions(picks.data), search)
   //#endregion
 
   //#region Render

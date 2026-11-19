@@ -36,7 +36,7 @@ interface EventTabRule {
  * The pages behind the nine switches of Event Settings, in the order of that page, with the rule of the legacy event menu
  * (`_GetEventMenuNavaigation.cshtml`, `GetSettingsHideShow()`): a page by its switch, Donations also for a fund-raising event, Tickets by the
  * Registration Form switch (the API checks that one for the tickets), Live Streaming (no switch) for an online event that is not completed.
- * Event Settings always shows; Orders follow the Registration Form switch; Marketing and Send Invitations show for an event that is not completed.
+ * Event Settings always shows; Orders follow the Registration Form switch; Promotion Links and Send Invitations show for an event that is not completed.
  */
 const EVENT_TAB_RULES: readonly EventTabRule[] = [
   { path: '/event-settings', group: 'setup', shown: () => true },
@@ -54,7 +54,7 @@ const EVENT_TAB_RULES: readonly EventTabRule[] = [
   { path: '/check-in', group: 'registration', shown: () => true },
   { path: '/badges', group: 'registration', shown: () => true },
   // The legacy "Promotions" group: the promotions follow the Events right and the legacy hides them for a completed event.
-  { path: '/marketing', group: 'promotion', feature: '/events', label: 'Marketing', shown: (event) => !event.isCompleted },
+  { path: '/marketing', group: 'promotion', feature: '/events', label: 'Promotion Links', shown: (event) => !event.isCompleted },
   { path: '/send-invitations', group: 'promotion', feature: '/events', label: 'Send Invitations', shown: (event) => !event.isCompleted },
   { path: '/budgets', group: 'money', shown: (_event, switches) => switches.budgetEnabled },
   { path: '/donations', group: 'money', shown: (event, switches) => event.isFundRaising || switches.donationEnabled },

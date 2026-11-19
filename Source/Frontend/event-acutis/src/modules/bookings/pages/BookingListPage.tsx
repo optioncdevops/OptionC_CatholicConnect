@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { useMyBookings } from '../hooks/useBookings'
@@ -25,6 +25,7 @@ export default function BookingListPage() {
 
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [verifyDismissed, setVerifyDismissed] = useState(false)
   const { data, isLoading, isFetching, error } = useMyBookings(toBookingQuery(state))
   //#endregion
 
@@ -55,9 +56,15 @@ export default function BookingListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Show when={user !== null && !user.emailVerified}>
+      <Show when={user !== null && !user.emailVerified && !verifyDismissed}>
         <Alert tone="info" title="Verify Your Email Address">
-          <Button id="btnVerifyEmail" variant="outline" onClick={() => { void navigate('/verify-email') }}>Verify Email</Button>
+          <Stack gap={2}>
+            <Text>Your tickets are booked. Verifying your email is optional: it lets us reach you if an event changes.</Text>
+            <Row gap={2}>
+              <Button id="btnVerifyEmail" variant="outline" size="sm" onClick={() => { void navigate('/verify-email') }}>Verify Email</Button>
+              <Button id="btnDismissVerifyEmail" variant="ghost" size="sm" onClick={() => { setVerifyDismissed(true) }}>Not Now</Button>
+            </Row>
+          </Stack>
         </Alert>
       </Show>
       <Show when={error}>

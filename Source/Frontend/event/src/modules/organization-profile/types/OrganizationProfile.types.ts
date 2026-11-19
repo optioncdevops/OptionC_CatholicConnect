@@ -1,3 +1,5 @@
+import type { CurrencyRow } from '@modules/event-context'
+
 /** The organization profile of the signed-in user's parish (`OrganizationProfile/GetOrganizationProfile`): the stored row, or one pre-filled from the parish when none is stored yet. */
 export interface OrganizationProfileDetail {
   organizationName: string
@@ -14,6 +16,8 @@ export interface OrganizationProfileDetail {
   facebook: string | null
   industryId: number | null
   businessTypeId: number | null
+  /** The default currency of the organization: the saved choice, else the currency of its country, else USD. */
+  currencyCode: string
 }
 
 /** The body of the save (`OrganizationProfile/SaveOrganizationProfile`). The parish and the user are never sent: the API takes them from the token. An empty optional text is sent as `null`. */
@@ -32,6 +36,7 @@ export interface OrganizationProfileInput {
   facebook: string | null
   industryId: number | null
   businessTypeId: number | null
+  currencyCode: string | null
 }
 
 /** A country of the select (`OrganizationProfile/GetOrganizationProfileOptions`). */
@@ -60,6 +65,7 @@ export interface OrganizationProfileOptions {
   states: ProfileState[]
   industries: ProfileLookup[]
   businessTypes: ProfileLookup[]
+  currencies: CurrencyRow[]
 }
 
 /** The values of the form. Selects hold the id as text. */
@@ -78,4 +84,5 @@ export interface OrganizationProfileFormValues {
   facebook: string
   industryId: string
   businessTypeId: string
+  currencyCode: string
 }

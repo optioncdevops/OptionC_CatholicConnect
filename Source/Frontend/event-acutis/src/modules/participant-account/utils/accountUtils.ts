@@ -44,12 +44,12 @@ export const toSignUpInput = (values: SignUpFormValues): SignUpInput => ({
   lastName: values.lastName.trim(),
   dateOfBirth: emptyToUndefined(values.dateOfBirth) ?? null,
   gender: toPositiveInt(values.gender) ?? null,
-  phone: values.phone.trim(),
-  addressLine1: values.addressLine1.trim(),
+  phone: emptyToUndefined(values.phone) ?? null,
+  addressLine1: emptyToUndefined(values.addressLine1) ?? null,
   addressLine2: emptyToUndefined(values.addressLine2) ?? null,
-  city: values.city.trim(),
+  city: emptyToUndefined(values.city) ?? null,
   stateId: toPositiveInt(values.stateId) ?? null,
-  zipCode: values.zipCode.trim(),
+  zipCode: emptyToUndefined(values.zipCode) ?? null,
   countryId: toPositiveInt(values.countryId) ?? null,
 })
 

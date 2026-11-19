@@ -80,6 +80,7 @@ export const organizationProfileSchema = (stateRequired: (countryId: string) => 
       facebook: link,
       industryId: z.string(),
       businessTypeId: z.string(),
+      currencyCode: z.string(),
     })
     .superRefine((v, ctx) => {
       if (v.countryId !== '' && stateRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: ORGANIZATION_PROFILE_MESSAGES.stateRequired })

@@ -128,7 +128,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         >
           <Stack gap={4}>
             <Show when={fields.length === 0}>
-              <Text id="txtRegistrationNoQuestions" tone="muted">Add the first question. First Name, Last Name and Email are usually needed.</Text>
+              <Text id="txtRegistrationNoQuestions" tone="muted">First Name, Last Name and Email are asked automatically, so add only the extra questions you need.</Text>
             </Show>
             <Show when={isFull && canEditQuestions}>
               <Text id="txtRegistrationQuestionLimit" tone="muted">{`The form has reached the limit of ${String(REGISTRATION_FIELD_LIMITS.questions)} questions. Delete one to add another.`}</Text>

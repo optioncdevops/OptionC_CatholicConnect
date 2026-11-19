@@ -57,6 +57,9 @@ namespace CatholicConnect.Event.Application.Services.Attendee
             {
                 string note = question.InputType == RegistrationLimits.InputDate ? AttendeeImportText.DateFormatNote
                     : question.InputType is RegistrationLimits.InputRadio or RegistrationLimits.InputDropdown ? AttendeeImportText.AllowedValues + string.Join(", ", (question.Options ?? string.Empty).Split(RegistrationLimits.OptionSeparator).Select(option => option.Trim()))
+                    : question.InputType == RegistrationLimits.InputEmail ? AttendeeImportText.EmailNote
+                    : question.InputType == RegistrationLimits.InputPhone ? AttendeeImportText.PhoneNote
+                    : question.InputType == RegistrationLimits.InputNumber ? AttendeeImportText.NumberNote
                     : AttendeeImportText.TextNote;
                 instructions.Add([$"{question.Label} ({(question.IsRequired ? AttendeeImportText.Required : AttendeeImportText.Optional)}): {note}"]);
             }

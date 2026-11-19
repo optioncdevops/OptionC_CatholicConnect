@@ -30,6 +30,9 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The longest time zone name (dbo.Event.TimeZoneId nvarchar(50)).</summary>
         public const int TimeZoneMaxLength = 50;
 
+        /// <summary>The length of a currency code (ISO 4217, char(3)).</summary>
+        public const int CurrencyCodeLength = 3;
+
         /// <summary>The format of a date on the wire.</summary>
         public const string DateFormat = "yyyy-MM-dd";
 
@@ -303,8 +306,20 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The input type Dropdown.</summary>
         public const int InputDropdown = 3;
 
-        /// <summary>The input type Date (the last one).</summary>
+        /// <summary>The input type Date.</summary>
         public const int InputDate = 4;
+
+        /// <summary>The input type Email.</summary>
+        public const int InputEmail = 5;
+
+        /// <summary>The input type Phone.</summary>
+        public const int InputPhone = 6;
+
+        /// <summary>The input type Number (the last one).</summary>
+        public const int InputNumber = 7;
+
+        /// <summary>The labels of the fields every attendee already fills in (First Name, Last Name, Email): a question may not repeat them.</summary>
+        public static readonly string[] BuiltInFieldLabels = ["First Name", "Last Name", "Email", "Email Address"];
 
         /// <summary>The longest input values text (nvarchar(1000)).</summary>
         public const int OptionsMaxLength = 1000;

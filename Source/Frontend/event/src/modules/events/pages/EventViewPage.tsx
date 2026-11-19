@@ -97,6 +97,7 @@ export default function EventViewPage() {
       </PrimaryCard>
       <PrimaryCard title="Fund Raising And Sharing">
         <Grid cols={3}>
+          <Fact id="txtViewCurrency" label="Currency" value={event.currencyCode ?? ''} />
           <Fact id="txtViewFundRaising" label="Is A Fund Raising Event?" value={toYesNo(event.isFundRaising)} />
           <Show when={event.isFundRaising}>
             <Fact id="txtViewTargetAmount" label="Target Amount" value={targetAmountText(event)} />
@@ -154,13 +155,13 @@ export default function EventViewPage() {
               <Button id="btnEventDiscounts" variant="outline" startIcon={<Icon as={Percent} />} onClick={() => { void navigate(`/discounts?eventId=${String(event.id)}`) }}>Discounts</Button>
             </Show>
             <Show when={access.canRead}>
-              <Button id="btnEventMarketing" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { void navigate(`/marketing?eventId=${String(event.id)}`) }}>Marketing</Button>
+              <Button id="btnEventMarketing" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { void navigate(`/marketing?eventId=${String(event.id)}`) }}>Promotion Links</Button>
               <Button id="btnEventSendInvitations" variant="outline" startIcon={<Icon as={Mail} />} onClick={() => { void navigate(`/send-invitations?eventId=${String(event.id)}`) }}>Send Invitations</Button>
             </Show>
           </Row>
         </PrimaryCard>
       </Show>
-      {access.canWrite && options.data && <EventStatusCard eventId={event.id} currentStatusId={event.statusId} statuses={options.data.statuses} pageTitle={PAGE_TITLE} />}
+      {access.canWrite && options.data && <EventStatusCard eventId={event.id} currentStatusId={event.statusId} currentStatusName={event.statusName ?? ''} statuses={options.data.statuses} pageTitle={PAGE_TITLE} />}
     </Stack>
   )
   //#endregion

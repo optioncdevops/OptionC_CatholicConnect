@@ -5,7 +5,7 @@ namespace CatholicConnect.Event.Application.Constants
     /// </summary>
     public static class SupportDataNodeName
     {
-        /// <summary>The word used when the node is not one of the eight lists (the node rule answers its own message).</summary>
+        /// <summary>The word used when the node is not one of the nine lists (the node rule answers its own message).</summary>
         public const string Default = "Name";
 
         /// <summary>The name of each node (SupportDataNode value to the field label).</summary>
@@ -18,7 +18,8 @@ namespace CatholicConnect.Event.Application.Constants
             [(int)SupportDataNode.OfferType] = "Offer Type",
             [(int)SupportDataNode.PaymentType] = "Payment Type",
             [(int)SupportDataNode.TaskCategory] = "Task Category",
-            [(int)SupportDataNode.TicketType] = "Ticket Type"
+            [(int)SupportDataNode.TicketType] = "Ticket Type",
+            [(int)SupportDataNode.BudgetCategory] = "Budget Category"
         };
     }
 }

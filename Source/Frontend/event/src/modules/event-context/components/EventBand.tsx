@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { findActiveNavPath } from '@app/components/layout/navActive'
 import { Heading, Row, Stack, Text } from '@app/components/layout'
@@ -6,6 +6,7 @@ import { Badge, Tabs } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useEventBand, useEventTabSwitches } from '../hooks/useEventBand'
+import { useLastEvent } from '../hooks/useLastEvent'
 import { BASIC_INFO_TAB, eventEditLink, eventTabLink, toEventTabGroups } from '../utils/eventTabs'
 
 export interface EventBandProps {
@@ -29,14 +30,23 @@ export function EventBand({ id, eventId, name }: EventBandProps) {
   const menu = useSession((state) => state.menu)
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const { rememberEvent } = useLastEvent()
   //#endregion
 
   //#region Functions
   const event = band.data
-  const groups = useMemo(() => (event ? toEventTabGroups(event, switches.data, menu) : []), [event, switches.data, menu])
+  // The tab rows wait for the module switches too: built before they arrive they would show only Setup and flash into the full bar.
+  const groups = useMemo(() => (event && !switches.isPending ? toEventTabGroups(event, switches.data, menu) : []), [event, switches.isPending, switches.data, menu])
   const isEditPage = /^\/events\/[^/]+\/edit$/.test(pathname)
   const active = isEditPage ? BASIC_INFO_TAB : findActiveNavPath(pathname, groups.flatMap((group) => group.pages.map((tab) => tab.key))) ?? ''
   const activeGroup = groups.find((group) => group.pages.some((tab) => tab.key === active)) ?? groups[0]
+  //#endregion
+
+  //#region Effects
+  // The event of the page is the one the user used last, so every event picker offers it.
+  useEffect(() => {
+    if (eventId !== undefined && event?.name) rememberEvent(eventId, event.name)
+  }, [eventId, event?.name, rememberEvent])
   //#endregion
 
   //#region Handlers
