@@ -1,5 +1,7 @@
+import { useCallback } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
+import { loadAllPages } from '@modules/event-context'
 import { attendeeService } from '../services/attendeeService'
 import type { AttendeeEventPickQuery, AttendeeInput, AttendeeQuery, ImportResult } from '../types/Attendee.types'
 
@@ -74,3 +76,11 @@ export function useImportAttendees() {
     onSuccess: () => invalidateAttendees(client),
   })
 }
+
+/** Every attendee of the current filter for the CSV export of the list: all pages are read, and their answers are written into `store`, which the answer columns read. */
+export const useAttendeeExport = () =>
+  useCallback(
+    (query: AttendeeQuery, store: Map<string, string>) =>
+      loadAllPages((pageNumber, pageSize) => attendeeService.list({ ...query, pageNumber, pageSize }).then((result) => result.data), store),
+    [],
+  )

@@ -3,7 +3,7 @@ import type { RouteObject } from 'react-router-dom'
 const formPage = async () => ({ Component: (await import('../pages/ContactFormPage')).default })
 
 /**
- * The Contact Directory screens (feature 15, menu path `/contact-directory`): the Contacts and Parish Users tabs, the add (`/add-contact`) and the edit
+ * The Contact Directory screens (feature 15, menu path `/contact-directory`): the contact list, the add (`/add-contact`) and the edit
  * or view (`/edit-contact`); the contact id travels in the router state (rule F-22).
  */
 export const contactRoutes: RouteObject[] = [

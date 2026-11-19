@@ -12,6 +12,8 @@ export const GROUP_PATHS = Object.freeze({
   list: '/groups',
   add: '/groups/add',
   edit: '/groups/edit',
+  /** The event details of a shared event (`{ eventId }` in `location.state`). */
+  eventDetails: '/event-details',
 } as const)
 
 /** The member statuses of `Donor.DonorGroupMembers.StatusId`. */

@@ -4,7 +4,7 @@ This file so far holds the end-to-end run on the legacy database. The unit-test 
 
 ## Run on the legacy database optionccom_ed (2026-11-17)
 
-Script: `e2e-phase6-ed.ps1` (this folder; there is no scratch-database `e2e-phase6.ps1`). Run on 2026-11-17 against the Event API (Development) on `optionccom_ed` with script 112 applied (compatibility level 130, mail off, files under `D:\CatholicConnectData\Event`, `Events/Badges`), **direct** `https://localhost:5085`, tag 684916. Not run through the gateway. Transport `curl.exe`. Nothing secret printed or written; no DDL; the only UPDATE is the licence end date of the script's own organisation A.
+Script: `e2e-phase6-ed.ps1` (this folder; there is no scratch-database `e2e-phase6.ps1`). Run on 2026-11-17 against the Event API (Development) on `optionccom_ed` with script 112 applied (compatibility level 130, mail off, files under `D:\CatholicConnectData\Event`, `Events/Badges`), **direct** `https://localhost:5085`, tag 684916. The same day it was also run through a private gateway (port 15080): 109 Pass, 5 Fail, 3 N/A (see `LOG.md`). After the fixes of the five defects (`LOG.md`, 2026-11-17, script 122 applied) the direct run on a fresh build gave 117 cases, 114 Pass, 0 Fail, 3 N/A; the gateway run was not repeated. The result and defect lists below are the first run. Transport `curl.exe`. Nothing secret printed or written; no DDL; the only UPDATE is the licence end date of the script's own organisation A.
 
 **Fixtures** (random tag, all removed by own ids in `finally`, 0 rows left): organisations "E2E Org P6 <tag> A/B"; accounts <tag>.*@e2e.catholicconnect.local (organiser of A, organiser of B, EMSRoleId 3, EMSRoleId 1 with IsEMSAccess 0, an account deleted during the run); nine events by SQL (A main, B second event of A, C Completed through the Event API, D of B, E import, F capacity 3, G 23 sortable attendees, H 500-row import, X deleted); 14 tickets (one limited to 3, one deleted); a registration form of 3 questions on A and E; two participants with a Confirmed and a Cancelled booking; speakers. The Excel files are built in the script with System.IO.Compression.
 
@@ -26,7 +26,7 @@ All 19 endpoints are called at least once. Result codes reached on the attendee 
 | Badges | E6-62 to E6-89 | people, templates, images, print, preview |
 | Completed lock, tenancy, Deny, tokens, licence, deleted account, files | E6-90 to E6-117 | Deny 57 calls, 5 token variants on every controller, cleanup |
 
-### Defects found (API / contract, not fixed here)
+### Defects found (API / contract; all three fixed later on 2026-11-17, see `LOG.md`)
 
 1. **Ids below 1 are 404, the contract says 400** (E6-08, E6-49). `Attendee/GetAttendeeById` with `id=-1` and with `eventId=0`, `CheckIn/CheckInAttendee` and `CheckIn/UndoCheckIn` with `id=0` or `id=-5`: 404 "No Record Found." with an empty `errors` list. API-CONTRACT: "A negative id: 400" and "400 (id below 1)". Either add the rule to the ids (a validator on the query values) or correct the contract.
 2. **An attendee of a CANCELLED booking is still reachable** (E6-46, E6-84). It is not listed and not on the badge people list, but `GetAttendeeById` (200), `UpdateAttendee` (200), `CheckInAttendee` (200), `CheckIn` by code (200 "Checked In Successfully.") and `PrintBadges` with its key (200, one badge) all work. No cancel flow exists yet (the state is made by SQL), but the procedure rules (`usp_Attendee_Manage` ActionIds 2, 4, 7 and `usp_Badge_Manage` print data) do not exclude `Booking.Status = 3`. A deleted speaker is correctly 404 on print.
@@ -44,4 +44,4 @@ Earlier script errors, all fixed in the script and not API defects: the xlsx tem
 
 ### Not covered
 
-The gateway run, Read Only, a camera or scanner device, the unit-test numbers of this phase (see `LOG.md`).
+The gateway run after the fixes, Read Only, a camera or scanner device, the unit-test numbers of this phase (see `LOG.md`).

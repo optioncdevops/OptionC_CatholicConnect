@@ -1,6 +1,7 @@
 import type { NavLayout } from '@app/components/layout/navTree'
 import type { AccountPhotoSource } from '@app/hooks/useAccountPhoto'
 import type { ApiService } from './apiRoutes'
+import type { PagePreviewResolver } from '@app/components/layout/PageHeader'
 
 /** The API that issues the sign-in token of this app: the Donor API (`Authentication/SignIn`, Donor phase 0). */
 const authApi: ApiService | null = 'donor'
@@ -28,6 +29,8 @@ export const appConfig = {
   profilePath,
   accountPhoto,
   navLayout,
+  /** The Preview button of the page header: this app has none. */
+  pagePreview: null as PagePreviewResolver | null,
   /** Footer links of the sign-in page (Privacy, Terms, Accessibility, Help). Fill in for production; the footer shows only when there are links. */
   supportLinks: [] as readonly { label: string; href: string }[],
 } as const

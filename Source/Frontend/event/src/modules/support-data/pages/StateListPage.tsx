@@ -7,7 +7,7 @@ import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert } from '@app/components/ui'
 import { useCountryOptions, useStateList } from '../hooks/useSupportData'
 import type { StateRow } from '../types/SupportData.types'
-import { COUNTRY_OPTIONS_QUERY, toStateQuery } from '../utils/supportDataUtils'
+import { COUNTRY_OPTIONS_QUERY, READ_ONLY_LIST_NOTICE, toStateQuery } from '../utils/supportDataUtils'
 
 const PAGE_TITLE = 'States'
 
@@ -42,6 +42,7 @@ export default function StateListPage() {
   return (
     <Stack gap={6}>
       <PageHeader title={PAGE_TITLE} />
+      <Alert tone="info" title={PAGE_TITLE}>{READ_ONLY_LIST_NOTICE}</Alert>
       <Show when={countries.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(countries.error)}</Alert>
       </Show>
@@ -65,7 +66,7 @@ export default function StateListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by state"
+        searchPlaceholder="Search By State"
         emptyTitle="No States Found"
         emptyDescription="Try a different search or country."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

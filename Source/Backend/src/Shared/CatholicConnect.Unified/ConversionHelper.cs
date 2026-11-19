@@ -281,6 +281,17 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Joins whole numbers into a comma separated list for a stored procedure that splits it (for example the ids of one page of a list).
+        /// </summary>
+        /// <param name="values">The numbers, in the order given.</param>
+        /// <returns>The list, for example "4,9,12"; an empty string for no numbers.</returns>
+        public static string ToCommaList(IEnumerable<int> values)
+        {
+            ArgumentNullException.ThrowIfNull(values);
+            return string.Join(',', values.Select(value => value.ToString(CultureInfo.InvariantCulture)));
+        }
+
+        /// <summary>
         /// Appends a code as the "code" query-string value of a URL.
         /// </summary>
         /// <param name="baseUrl">The URL, with or without a query string.</param>

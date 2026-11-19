@@ -42,6 +42,32 @@ namespace CatholicConnect.Event.API.Controllers.Donation
         }
 
         /// <summary>
+        /// Returns one page of the pledges visitors made to an event with the header and the pledged total.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Pledges tab of the Donations page. A pledge is a promise made on the public event page; nothing was charged.
+        /// Request Flow: Client API GET -> DonationController.GetPledges() -> IDonationService.GetPledgeListAsync() -> Database.
+        /// Validation Details: EventContentQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on the Donations feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IDonationService.GetPledgeListAsync().
+        /// Response Details: Standard ResultArgs holding a PledgePage with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="query">The event, paging, search and sort values.</param>
+        /// <returns>The page, the total count, the header and the pledged total.</returns>
+        /// <response code="200">The page.</response>
+        /// <response code="400">The query values are invalid.</response>
+        /// <response code="403">No right on the Donations feature.</response>
+        /// <response code="404">No such event in the parish.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Event.GetPledges)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Donation.GetPledgesSummary, Description = EventSwaggerOperationDocs.Donation.GetPledgesDescription)]
+        public async Task<IActionResult> GetPledges([FromQuery] EventContentQueryDTO query)
+        {
+            return ApiResultArgs(await service.GetPledgeListAsync(query), APIHttpType.HttpGet);
+        }
+
+        /// <summary>
         /// Returns one donation with the form options, or the blank form for id 0.
         /// </summary>
         /// <remarks>
@@ -163,6 +189,33 @@ namespace CatholicConnect.Event.API.Controllers.Donation
         public async Task<IActionResult> DeleteDonation([FromQuery] int eventId, [FromQuery] int id)
         {
             return ApiResultArgs(await service.DeleteDonationAsync(eventId, id), APIHttpType.HttpDelete);
+        }
+
+        /// <summary>
+        /// Deletes a pledge a visitor made.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The delete button of the Pledges tab.
+        /// Request Flow: Client API DELETE -> DonationController.DeletePledge() -> IDonationService.DeletePledgeAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks Read/Write on the Donations feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IDonationService.DeletePledgeAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 401, 403, 404, 409, 500.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The pledge identifier.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Deleted.</response>
+        /// <response code="403">No Read/Write right on the Donations feature.</response>
+        /// <response code="404">No such pledge of the event in the parish.</response>
+        /// <response code="409">The event is Completed or its Donation module is switched off.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpDelete]
+        [ActionName(ApiActionName.Event.DeletePledge)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Donation.DeletePledgeSummary, Description = EventSwaggerOperationDocs.Donation.DeletePledgeDescription)]
+        public async Task<IActionResult> DeletePledge([FromQuery] int eventId, [FromQuery] int id)
+        {
+            return ApiResultArgs(await service.DeletePledgeAsync(eventId, id), APIHttpType.HttpDelete);
         }
 
         #endregion DELETE Methods

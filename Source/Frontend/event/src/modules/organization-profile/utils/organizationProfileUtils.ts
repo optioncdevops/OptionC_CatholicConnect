@@ -5,6 +5,7 @@ import type {
   OrganizationProfileFormValues,
   OrganizationProfileInput,
   ProfileCountry,
+  ProfileLookup,
   ProfileState,
 } from '../types/OrganizationProfile.types'
 
@@ -22,6 +23,8 @@ export const toFormValues = (profile: OrganizationProfileDetail): OrganizationPr
   webAddress: profile.webAddress ?? '',
   twitter: profile.twitter ?? '',
   facebook: profile.facebook ?? '',
+  industryId: idToText(profile.industryId),
+  businessTypeId: idToText(profile.businessTypeId),
 })
 
 /** The body of the save from the form values: trimmed texts, an empty optional text as `null`, and no state when the country has none. */
@@ -38,6 +41,8 @@ export const toInput = (values: OrganizationProfileFormValues, hasStates: boolea
   webAddress: emptyToUndefined(values.webAddress) ?? null,
   twitter: emptyToUndefined(values.twitter) ?? null,
   facebook: emptyToUndefined(values.facebook) ?? null,
+  industryId: toPositiveInt(values.industryId) ?? null,
+  businessTypeId: toPositiveInt(values.businessTypeId) ?? null,
 })
 
 /** The countries as the options of a select (the id as text). */
@@ -45,6 +50,9 @@ export const toCountryOptions = (countries: readonly ProfileCountry[] | undefine
 
 /** The states as the options of a select (the id as text). */
 export const toStateOptions = (states: readonly ProfileState[] | undefined): Option[] => (states ?? []).map((state) => ({ value: idToText(state.id), label: state.name }))
+
+/** The industries or the business types as the options of a select (the id as text). */
+export const toLookupOptions = (items: readonly ProfileLookup[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
 /** True when the country with this id (as text) has states; false for an unknown country or before the countries are loaded. */
 export const countryHasStates = (countries: readonly ProfileCountry[] | undefined, countryId: string): boolean =>

@@ -1,5 +1,5 @@
 import { Megaphone } from 'lucide-react'
-import { Fact, Stack, Text } from '@app/components/layout'
+import { Stack, Text } from '@app/components/layout'
 import { PrimaryCard, EmptyState, Icon } from '@app/components/ui'
 import type { DashboardAnnouncement } from '../../types/Dashboard.types'
 import { announcementPeriod } from '../../utils/dashboardUtils'
@@ -14,13 +14,14 @@ export function DashboardAnnouncementsCard({ announcements }: DashboardAnnouncem
   return (
     <PrimaryCard title="Latest Announcements">
       {announcements.length === 0 ? (
-        <EmptyState icon={<Icon as={Megaphone} size="lg" />} title="No Announcements" description="There is no announcement for you right now." />
+        <EmptyState compact icon={<Icon as={Megaphone} size="lg" />} title="No Announcements" description="There is no announcement for you right now." />
       ) : (
         <Stack gap={5}>
           {announcements.map((announcement) => (
             <Stack key={announcement.id} gap={1}>
-              <Fact id={`txtDashboardAnnouncement${String(announcement.id)}`} label={announcement.title} value={announcement.content} multiline />
-              <Text size="xs" tone="subtle">{announcementPeriod(announcement)}, Posted To {announcement.postTo}</Text>
+              <Text id={`txtDashboardAnnouncementTitle${String(announcement.id)}`} weight="semibold">{announcement.title}</Text>
+              <Text id={`txtDashboardAnnouncement${String(announcement.id)}`}>{announcement.content}</Text>
+              <Text tone="muted">{announcementPeriod(announcement)}, Posted To {announcement.postTo}</Text>
             </Stack>
           ))}
         </Stack>

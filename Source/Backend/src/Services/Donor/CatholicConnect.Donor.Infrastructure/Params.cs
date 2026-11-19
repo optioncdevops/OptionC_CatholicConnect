@@ -143,7 +143,7 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>The server-generated file name of a stored photo (dbo.UserDetails.Image varchar(250)).</summary>
             public const string Image = "@Image";
 
-            /// <summary>A table-valued parameter of access rights (Donor.OrganizationAccessList or Donor.DonorAccessList).</summary>
+            /// <summary>A table-valued parameter of access rights (Donor.OrganizationAccessRightList or Donor.DonorAccessList).</summary>
             public const string AccessList = "@AccessList";
 
             /// <summary>An organisation (dbo.Organizations.OrganizationId) named by the request (Organization, Subscription).</summary>
@@ -193,6 +193,18 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>The provider's reason of a rejected payment (nvarchar(250)) of Donor.usp_Payment_Manage (Giving, Payment).</summary>
             public const string FailedReason = "@FailedReason";
+
+            /// <summary>An event status: 1 Planning, 2 Active, 3 Completed, 4 Suspended (the stored value on a save, the shown value as a list filter; Event, EventDonor).</summary>
+            public const string StatusId = "@StatusId";
+
+            /// <summary>An image of an event (Donor.EventImage.EventImageId; Event, EventDonor).</summary>
+            public const string EventImageId = "@EventImageId";
+
+            /// <summary>A survey (Survey.SurveyDetails.SurveyId; Survey, SurveyAnswer, SurveyReport, SurveyShare).</summary>
+            public const string SurveyId = "@SurveyId";
+
+            /// <summary>The shown status of the event a list is filtered on (1 to 4; Donation, DonationReport).</summary>
+            public const string EventStatusId = "@EventStatusId";
         }
 
         /// <summary>
@@ -248,6 +260,9 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>1 when the organisation has the Donor (DMS) licence switched on.</summary>
             public const string IsDMSAccess = "@IsDMSAccess";
+
+            /// <summary>1 when the organisation has the Event (EMS) access switched on (dbo.Organizations.IsEMSAccess; NULL stores off).</summary>
+            public const string IsEMSAccess = "@IsEMSAccess";
 
             /// <summary>The first day of the licence (date).</summary>
             public const string DMSStartDate = "@DMSStartDate";
@@ -339,17 +354,11 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>The fund-raising target (decimal(18,2)).</summary>
             public const string TargetAmount = "@TargetAmount";
 
-            /// <summary>The status: 1 Planning, 2 Active, 3 Completed, 4 Suspended (the stored value on a save, the shown value as a list filter).</summary>
-            public const string StatusId = "@StatusId";
-
             /// <summary>1 for a global share event.</summary>
             public const string IsGlobalShare = "@IsGlobalShare";
 
             /// <summary>The whole item list of the form (table type Donor.EventItemList).</summary>
             public const string Items = "@Items";
-
-            /// <summary>An image of the event (Donor.EventImage.EventImageId).</summary>
-            public const string EventImageId = "@EventImageId";
 
             /// <summary>The server-generated file name of a stored image (Donor.EventImage.FileName varchar(100)).</summary>
             public const string FileName = "@FileName";
@@ -413,9 +422,6 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>The donor or the group a list is filtered on (by @DonorTypeId).</summary>
             public const string DonatedBy = "@DonatedBy";
-
-            /// <summary>The shown status of the event a list is filtered on (1 to 4).</summary>
-            public const string EventStatusId = "@EventStatusId";
         }
 
         /// <summary>
@@ -482,6 +488,42 @@ namespace CatholicConnect.Donor.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the WishlistController procedure (Donor.usp_Wishlist_Manage) that no other controller uses.
+        /// </summary>
+        public static class Wishlist
+        {
+            /// <summary>The wishlist row a remove names (Donor.MyWishlist.WishlistId, int).</summary>
+            public const string WishlistId = "@WishlistId";
+        }
+
+        /// <summary>
+        /// Parameters of the EventSettingController actions of Donor.usp_EventDonor_Manage that no other controller uses.
+        /// </summary>
+        public static class EventSetting
+        {
+            /// <summary>The switches of a settings save (table type Donor.EventSettingList).</summary>
+            public const string Settings = "@Settings";
+        }
+
+        /// <summary>
+        /// Parameters of the EventShareController procedure (Donor.usp_EventShare_Manage) that no other controller uses.
+        /// </summary>
+        public static class EventShare
+        {
+            /// <summary>The channel of a share: 1 Facebook, 2 Twitter, 3 Email (tinyint).</summary>
+            public const string Channel = "@Channel";
+
+            /// <summary>The hashed links of a share (table type Donor.ShareLinkList).</summary>
+            public const string Links = "@Links";
+
+            /// <summary>The SHA-256 hash of a share token as 64 hexadecimal characters (char(64)).</summary>
+            public const string TokenHash = "@TokenHash";
+
+            /// <summary>The groups of a group share (table type Donor.IdList).</summary>
+            public const string Groups = "@Groups";
+        }
+
+        /// <summary>
         /// Parameters of the PledgeController actions of Donor.usp_Commitment_Manage that no other controller uses.
         /// </summary>
         public static class Pledge
@@ -500,6 +542,126 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>The validated rows of an import (table type Donor.DonorImportRow).</summary>
             public const string Rows = "@Rows";
+        }
+
+        /// <summary>
+        /// Parameters of the FeedbackController procedure (Donor.usp_Feedback_Manage) that no other controller uses.
+        /// </summary>
+        public static class Feedback
+        {
+            /// <summary>The feedback type: 1 Appreciation, 2 Improvement, 3 Positive Notes.</summary>
+            public const string FeedbackTypeId = "@FeedbackTypeId";
+
+            /// <summary>The feedback text (varchar(500)).</summary>
+            public const string Text = "@Feedback";
+
+            /// <summary>The feedback a reply is for.</summary>
+            public const string FeedbackId = "@FeedbackId";
+
+            /// <summary>The reply text (varchar(500)).</summary>
+            public const string Response = "@Response";
+        }
+
+        /// <summary>
+        /// Parameters of the SurveyController procedure (Donor.usp_Survey_Manage) that no other controller uses.
+        /// </summary>
+        public static class Survey
+        {
+            /// <summary>The survey title (varchar(100)).</summary>
+            public const string SurveyTitle = "@SurveyTitle";
+
+            /// <summary>The questions of a save (table type Donor.SurveyQuestionList).</summary>
+            public const string Questions = "@Questions";
+
+            /// <summary>The options of a save (table type Donor.SurveyOptionList).</summary>
+            public const string Options = "@Options";
+        }
+
+        /// <summary>
+        /// Parameters of the SurveySettingController procedure (Donor.usp_SurveySetting_Manage).
+        /// </summary>
+        public static class SurveySetting
+        {
+            /// <summary>Whether the default survey is enabled for the organisation.</summary>
+            public const string IsDefaultEnabled = "@IsDefaultEnabled";
+
+            /// <summary>Whether the event surveys are enabled for the organisation.</summary>
+            public const string IsEventEnabled = "@IsEventEnabled";
+        }
+
+        /// <summary>
+        /// Parameters of the SurveyAnswerController procedure (Donor.usp_SurveyAnswer_Manage) that no other controller uses.
+        /// </summary>
+        public static class SurveyAnswer
+        {
+            /// <summary>The answers of a save (table type Donor.SurveyAnswerList).</summary>
+            public const string Answers = "@Answers";
+        }
+
+        /// <summary>
+        /// Parameters of the SurveyReportController procedure (Donor.usp_SurveyReport_Manage) that no other controller uses.
+        /// </summary>
+        public static class SurveyReport
+        {
+            /// <summary>The question filter.</summary>
+            public const string QuestionId = "@QuestionId";
+
+            /// <summary>The option filter (with a question).</summary>
+            public const string OptionId = "@OptionId";
+        }
+
+        /// <summary>
+        /// Parameters of the SurveyShareController procedure (Donor.usp_SurveyShare_Manage).
+        /// </summary>
+        public static class SurveyShare
+        {
+            /// <summary>The chosen donors (table type Donor.IdList).</summary>
+            public const string Donors = "@Donors";
+
+            /// <summary>The chosen groups (table type Donor.IdList).</summary>
+            public const string Groups = "@Groups";
+
+            /// <summary>The recipients with their token hashes (table type Donor.SurveyShareRecipientList).</summary>
+            public const string Recipients = "@Recipients";
+
+            /// <summary>The SHA-256 hash of a share token as hexadecimal text.</summary>
+            public const string TokenHash = "@TokenHash";
+        }
+
+        /// <summary>
+        /// Parameters of the DonorReportController procedure (Donor.usp_DonorReport_Manage) that no other controller uses.
+        /// </summary>
+        public static class DonorReport
+        {
+            /// <summary>The state filter (dbo.States_Full.ID on PhysicalState).</summary>
+            public const string StateId = "@StateId";
+
+            /// <summary>The donor status filter: 0 Active, 1 Inactive, NULL All.</summary>
+            public const string IsDeleted = "@IsDeleted";
+
+            /// <summary>The fewest donated events.</summary>
+            public const string EventsFrom = "@EventsFrom";
+
+            /// <summary>The most donated events.</summary>
+            public const string EventsTo = "@EventsTo";
+
+            /// <summary>The smallest funds donated.</summary>
+            public const string AmountFrom = "@AmountFrom";
+
+            /// <summary>The largest funds donated.</summary>
+            public const string AmountTo = "@AmountTo";
+
+            /// <summary>The whole years of membership (0 = Below 1 Year).</summary>
+            public const string AssociationYears = "@AssociationYears";
+        }
+
+        /// <summary>
+        /// Parameters of the DonationReportController procedure (Donor.usp_DonationReport_Manage) that no other controller uses.
+        /// </summary>
+        public static class DonationReport
+        {
+            /// <summary>The tab: 1 Cash / Online Transfers, 2 Gifts.</summary>
+            public const string Kind = "@Kind";
         }
     }
 }

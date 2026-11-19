@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { toast } from 'sonner'
 import { errorMessage, type ApiResult } from '@app/api/unwrapEnvelope'
 import { ApiError } from '@app/config/httpClient'
+import { focusFirstInvalidField } from '@app/utilities/formFocus'
 import { ToastCard, type ToastType } from './ToastCard'
 
 export type { ToastType }
@@ -20,10 +21,25 @@ const DURATION: Record<ToastType, number> = { success: 4000, info: 4000, warning
 /** One message, or the list of messages of a refused submit (each is shown on its own line). */
 type Messages = string | readonly string[]
 
-const show = (type: ToastType, title: string, message: Messages) => {
+const show = (type: ToastType, title: string, message: Messages, toastId?: string) => {
   const messages = typeof message === 'string' ? [message] : message
   const duration = DURATION[type]
-  toast.custom((id) => createElement(ToastCard, { id, type, title, messages, duration }), { duration })
+  toast.custom((id) => createElement(ToastCard, { id, type, title, messages, duration }), { duration, id: toastId })
+}
+
+/** The id of the one toast a refused submit may leave (a second refused submit replaces it). */
+const INVALID_SUBMIT_TOAST = 'invalid-submit'
+
+/**
+ * A refused submit (client-side validation): the invalid fields already show their own message, so the page scrolls to the first one and
+ * focuses it instead of repeating every message in a toast. Only when no field shows an error (a rule the form cannot place on a field) the
+ * messages are toasted, once, under a fixed id.
+ */
+const invalidSubmit = (title: string, messages: readonly string[]) => {
+  toast.dismiss(INVALID_SUBMIT_TOAST)
+  window.setTimeout(() => {
+    if (!focusFirstInvalidField() && messages.length > 0) show('error', title, messages, INVALID_SUBMIT_TOAST)
+  }, 60)
 }
 
 /**
@@ -33,8 +49,11 @@ const show = (type: ToastType, title: string, message: Messages) => {
  */
 export const notify = {
   success: (title: string, message: Messages) => { show('success', title, message) },
-  /** A refused submit passes the list of field messages: each one is a line of the toast. */
-  error: (title: string, message: Messages) => { show('error', title, message) },
+  /**
+   * One message is an error toast. A **list** is the refused submit of a form (`collectFieldErrorMessages`, rule F-21): the field errors are shown
+   * inline, so it scrolls to and focuses the first invalid field and shows no toast (API outcomes use `result` and `failure`, always a toast).
+   */
+  error: (title: string, message: Messages) => { if (typeof message === 'string') show('error', title, message); else invalidSubmit(title, message) },
   info: (title: string, message: Messages) => { show('info', title, message) },
   warning: (title: string, message: Messages) => { show('warning', title, message) },
   /** A successful call: the API's `statusMessage`, typed by its `statusCode`. */

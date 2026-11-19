@@ -1,12 +1,15 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { RotateCcw } from 'lucide-react'
-import { Alert, Button } from '@app/components/ui'
+import { LayoutDashboard, RotateCcw } from 'lucide-react'
+import { Alert, buttonClass, Button } from '@app/components/ui'
 
 interface State {
   error: Error | null
 }
 
-/** Keeps a render error in one subtree from blanking the whole app. */
+/**
+ * Keeps a render error in one subtree from blanking the whole app. The person sees a plain explanation and two ways out; the real error
+ * goes to the console only (an error message can carry internal detail, so it is never drawn on the page).
+ */
 export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   override state: State = { error: null }
 
@@ -21,9 +24,15 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   override render() {
     if (!this.state.error) return this.props.children
     return (
-      <div className="mx-auto max-w-lg space-y-3 p-8">
-        <Alert tone="danger" title="Something Went Wrong">{this.state.error.message}</Alert>
-        <Button id="btnTryAgain" startIcon={<RotateCcw className="size-4" />} onClick={() => { this.setState({ error: null }) }}>Try Again</Button>
+      <div className="mx-auto max-w-lg space-y-4 p-8">
+        <Alert tone="danger" title="Something Went Wrong">This page could not be shown because of an unexpected problem. Reload the page to try again; if it keeps happening, go back to the dashboard and tell your administrator.</Alert>
+        <div className="flex flex-wrap gap-2">
+          <Button id="btnReloadPage" startIcon={<RotateCcw className="size-4" aria-hidden />} onClick={() => { window.location.reload() }}>Reload Page</Button>
+          <a id="lnkGoToDashboard" href="/" className={buttonClass('outline', 'md')}>
+            <LayoutDashboard className="size-4" aria-hidden />
+            Go To Dashboard
+          </a>
+        </div>
       </div>
     )
   }

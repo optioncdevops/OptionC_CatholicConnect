@@ -16,13 +16,13 @@ export function Checkbox({ label, description, error, id, ref, ...rest }: Checkb
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={fieldId} className="flex cursor-pointer items-start gap-2.5 has-disabled:cursor-not-allowed has-disabled:opacity-60">
-        <input ref={ref} id={fieldId} type="checkbox" aria-invalid={error ? true : undefined} className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-line-strong accent-primary-600" {...rest} />
+        <input ref={ref} id={fieldId} type="checkbox" aria-invalid={error ? true : undefined} className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-field-border accent-primary-600 dark:accent-primary-400" {...rest} />
         <span className="text-sm text-fg">
           {label}
           {description && <span className="block text-xs text-fg-muted">{description}</span>}
         </span>
       </label>
-      {error && <p role="alert" className="text-xs text-danger-600">{error}</p>}
+      {error && <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{error}</p>}
     </div>
   )
 }
@@ -44,9 +44,9 @@ interface GroupShellProps {
 function GroupShell({ id, legend, hint, error, required, inline, children }: GroupShellProps) {
   return (
     <fieldset id={id} className="flex min-w-0 flex-col gap-2">
-      {legend && <legend className="mb-1 text-sm font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600" aria-hidden>*</span>}</legend>}
+      {legend && <legend className="mb-1 text-sm font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600 dark:text-danger-400" aria-hidden>*</span>}</legend>}
       <div className={cn('flex gap-x-6 gap-y-2', inline ? 'flex-row flex-wrap' : 'flex-col')}>{children}</div>
-      {error ? <p role="alert" className="text-xs text-danger-600">{error}</p> : hint && <p className="text-xs text-fg-muted">{hint}</p>}
+      {error ? <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{error}</p> : hint && <p className="text-xs text-fg-muted">{hint}</p>}
     </fieldset>
   )
 }
@@ -79,7 +79,7 @@ export function RadioGroup({ name, options, value, onChange, ...shell }: RadioGr
     <GroupShell {...shell}>
       {options.map((o) => (
         <label key={o.value} className="flex cursor-pointer items-start gap-2.5 has-disabled:cursor-not-allowed has-disabled:opacity-60">
-          <input id={optionId(shell.id, o)} type="radio" name={name} value={o.value} disabled={o.disabled} checked={value === o.value} onChange={() => { onChange(o.value) }} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary-600" />
+          <input id={optionId(shell.id, o)} type="radio" name={name} value={o.value} disabled={o.disabled} checked={value === o.value} onChange={() => { onChange(o.value) }} className="mt-0.5 size-4 shrink-0 cursor-pointer border-field-border accent-primary-600 dark:accent-primary-400" />
           <span className="text-sm text-fg">
             {o.label}
             {o.description && <span className="block text-xs text-fg-muted">{o.description}</span>}
@@ -116,7 +116,7 @@ export function Switch({ label, description, checked, onChange, disabled, id }: 
         aria-checked={checked}
         disabled={disabled}
         onClick={() => { onChange(!checked) }}
-        className={cn('relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50', checked ? 'bg-primary-600' : 'bg-line-strong')}
+        className={cn('relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50', checked ? 'bg-primary-600 dark:bg-primary-400' : 'bg-field-border')}
       >
         <span className={cn('inline-block size-5 rounded-full bg-white shadow transition-transform', checked ? 'translate-x-5.5' : 'translate-x-0.5')} />
       </button>

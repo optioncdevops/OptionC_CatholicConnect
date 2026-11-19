@@ -18,5 +18,10 @@ namespace CatholicConnect.Event.Infrastructure
     /// </example>
     public static class QueryText
     {
+        /// <summary>
+        /// The money an event has raised, as the legacy budget page showed it ("Fund Raised"): the donations entered for the event plus the amounts of its sponsors that are money (a sponsor of the
+        /// Amount type, DonationType 1; an in-kind sponsor has no amount) and not deleted. One scalar of two seeks on the EventId indexes; run only for an event the parish owns.
+        /// </summary>
+        public const string BudgetFundRaised = "SELECT (SELECT ISNULL(SUM(d.Amount), 0) FROM Event.Donation AS d WHERE d.EventId = @EventId) + (SELECT ISNULL(SUM(s.Amount), 0) FROM Event.Sponsor AS s WHERE s.EventId = @EventId AND s.IsDeleted = 0 AND s.DonationType = 1)";
     }
 }

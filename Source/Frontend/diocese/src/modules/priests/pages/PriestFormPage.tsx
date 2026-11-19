@@ -63,7 +63,7 @@ export default function PriestFormPage() {
 
   //#region Form
   const schema = useMemo(() => priestSchema(!isEdit), [isEdit])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<PriestFormValues>({
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<PriestFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyPriest(),
     values: existing.data ? toFormValues(existing.data) : undefined,
@@ -161,7 +161,7 @@ export default function PriestFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formPriest" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formPriest" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

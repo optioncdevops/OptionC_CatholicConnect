@@ -71,10 +71,10 @@ export function TicketPicker({ pageTitle, eventId, page, onCheckout }: TicketPic
         <Show when={page.tickets.length > 0}>
           <Row justify="between" wrap>
             <Stack gap={1}>
-              <Text size="xs" tone="muted">Total</Text>
+              <Text size="xs" tone="muted">Subtotal</Text>
               <Text id="txtOrderTotal" size="lg" weight="bold">{moneyText(previewTotal(previews), page.currencyCode)}</Text>
             </Stack>
-            <Button id="btnCheckout" size="lg" startIcon={<Icon as={ShoppingCart} />} disabled={!page.registrationOpen} onClick={checkout}>Checkout</Button>
+            <Button id="btnCheckout" size="lg" startIcon={<Icon as={ShoppingCart} />} disabled={!page.registrationOpen} onClick={checkout}>Checkout Now</Button>
           </Row>
         </Show>
       </Stack>

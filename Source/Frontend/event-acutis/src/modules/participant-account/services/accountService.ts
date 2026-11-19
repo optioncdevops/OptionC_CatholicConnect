@@ -15,9 +15,9 @@ export const accountService = {
   signIn: async (input: SignInInput): Promise<ApiResult<SignInAnswer>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<SignInAnswer>>(route('SignIn'), input, { skipAuthRedirect: true })),
 
-  /** Creates the account (201) and answers with a participant token at once. */
-  signUp: async (input: SignUpInput): Promise<ApiResult<SignInAnswer>> =>
-    unwrapEnvelope(await httpClient.post<ApiResponse<SignInAnswer>>(route('SignUp'), input, { skipAuthRedirect: true })),
+  /** Creates the account (201). The answer is the same for a new and a used e-mail and carries no token: the participant signs in next (security review M3). */
+  signUp: async (input: SignUpInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<null>>(route('SignUp'), input, { skipAuthRedirect: true })),
 
   profile: async (): Promise<ApiResult<ParticipantProfile>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<ParticipantProfile>>(route('GetProfile'))),

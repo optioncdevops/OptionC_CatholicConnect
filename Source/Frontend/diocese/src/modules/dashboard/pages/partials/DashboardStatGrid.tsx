@@ -1,7 +1,7 @@
 import { BookOpen, Briefcase, Church, GraduationCap, HandHeart, House, Landmark, Map, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
-import { Grid, StatCard } from '@app/components/layout'
+import { Grid, Heading, Stack, StatCard } from '@app/components/layout'
 import { Icon } from '@app/components/ui'
-import type { DashboardCounts, DashboardStat } from '../../types/Dashboard.types'
+import type { DashboardCounts, DashboardStatGroup } from '../../types/Dashboard.types'
 
 const STAT_ICONS: Record<keyof DashboardCounts, LucideIcon> = {
   parishes: Church,
@@ -20,18 +20,25 @@ const STAT_ICONS: Record<keyof DashboardCounts, LucideIcon> = {
 }
 
 export interface DashboardStatGridProps {
-  stats: DashboardStat[]
+  groups: DashboardStatGroup[]
 }
 
-/** The count cards of the dashboard (the shared `StatCard`): one card per figure of the diocese. */
-export function DashboardStatGrid({ stats }: DashboardStatGridProps) {
+/** The count cards of the dashboard (the shared `StatCard`), in groups; a card whose module exists opens it. */
+export function DashboardStatGrid({ groups }: DashboardStatGridProps) {
   //#region Render
   return (
-    <Grid cols={4}>
-      {stats.map((stat) => (
-        <StatCard key={stat.key} label={stat.label} value={stat.value} icon={<Icon as={STAT_ICONS[stat.key]} size="lg" />} />
+    <Stack gap={5}>
+      {groups.map((group) => (
+        <Stack key={group.title} gap={2}>
+          <Heading level={4}>{group.title}</Heading>
+          <Grid cols={group.stats.length === 5 ? 'kpi-5' : 'kpi'}>
+            {group.stats.map((stat) => (
+              <StatCard key={stat.key} id={`lnkStat${stat.key.charAt(0).toUpperCase()}${stat.key.slice(1)}`} to={stat.to} label={stat.label} value={stat.value} muted={stat.value === '0' || stat.value === '-'} icon={<Icon as={STAT_ICONS[stat.key]} size="lg" />} />
+            ))}
+          </Grid>
+        </Stack>
       ))}
-    </Grid>
+    </Stack>
   )
   //#endregion
 }

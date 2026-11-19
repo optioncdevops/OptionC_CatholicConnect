@@ -408,6 +408,15 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             return Record(nameof(StartPaymentAsync), 0, id);
         }
 
+        /// <summary>Records CompletePaymentAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> CompletePaymentAsync(PaymentReturnDTO input)
+        {
+            LastArgument = input;
+            return Record(nameof(CompletePaymentAsync), 0, 0);
+        }
+
         /// <summary>Records UpdateAttendeesAsync.</summary>
         /// <param name="id">The booking identifier.</param>
         /// <param name="input">The body.</param>

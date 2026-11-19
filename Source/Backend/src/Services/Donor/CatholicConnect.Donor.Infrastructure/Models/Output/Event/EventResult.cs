@@ -34,6 +34,18 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Event
 
         /// <summary>Gets or sets the number of images.</summary>
         public int ImageCount { get; set; }
+
+        /// <summary>Gets or sets Overall Funds Raised: the counted donations of the event (Donor.fn_OrganizationDonation; script 025).</summary>
+        public decimal RaisedAmount { get; set; }
+
+        /// <summary>Gets or sets Donor Count: the distinct donors of the counted donations of the event (script 025).</summary>
+        public int DonorCount { get; set; }
+
+        /// <summary>Gets or sets In Kind Gifts: whether the event has an active, not-deleted item (script 025).</summary>
+        public bool HasInKindItems { get; set; }
+
+        /// <summary>Gets or sets Posted On: when the event was created (script 025).</summary>
+        public DateTime PostedOn { get; set; }
     }
 
     /// <summary>

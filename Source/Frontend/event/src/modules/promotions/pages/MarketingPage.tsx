@@ -1,16 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowLeftRight, Copy, Mail, Share2 } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { TextField } from '@app/components/form'
-import { Heading, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { openInNewTab } from '@app/utilities/openInNewTab'
+import { EventBand, useEventBand } from '@modules/event-context'
 import { PromotionEventPicker } from '../components/PromotionEventPicker'
 import { useShareLinks } from '../hooks/usePromotions'
-import { copyText, eventIdFromQuery, promotionPath } from '../utils/promotionUtils'
+import { COPIED_RESET_MS, copyText, eventIdFromQuery, promotionPath } from '../utils/promotionUtils'
 
 const PAGE_TITLE = 'Marketing'
 
@@ -33,6 +34,16 @@ export default function MarketingPage() {
   const eventId = eventIdFromQuery(params.get('eventId'))
   const [copied, setCopied] = useState<CopiedLink>(null)
   const links = useShareLinks(eventId)
+  const band = useEventBand(eventId ?? 0)
+  //#endregion
+
+  //#region Effects
+  // The Copied label goes back to Copy after a short while.
+  useEffect(() => {
+    if (copied === null) return undefined
+    const timer = window.setTimeout(() => { setCopied(null) }, COPIED_RESET_MS)
+    return () => { window.clearTimeout(timer) }
+  }, [copied])
   //#endregion
 
   //#region Handlers
@@ -72,11 +83,19 @@ export default function MarketingPage() {
       </Show>
       {eventId !== undefined && links.data && (
         <Stack gap={6}>
-          <Heading id="txtMarketingEventName" level={3}>{links.data.eventName}</Heading>
+          <EventBand id="txtMarketingEventName" eventId={eventId} name={links.data.eventName} />
           <Show when={links.data.isCompleted}>
             <Alert tone="warning" title={PAGE_TITLE}>This event is completed: its links are shown for reference.</Alert>
           </Show>
-          <PrimaryCard title="Links" description="The public pages of the event open once the participant portal is live.">
+          <Show when={band.data}>
+            <PrimaryCard title="Share Preview" description="What the people you share with will read about the event.">
+              <Stack gap={2}>
+                <Text id="txtMarketingPreviewName" weight="semibold">{links.data.eventName}</Text>
+                <Text id="txtMarketingPreviewDescription">{band.data?.description}</Text>
+              </Stack>
+            </PrimaryCard>
+          </Show>
+          <PrimaryCard title="Links" description="These links open the public pages of the event in the participant portal.">
             <Stack gap={4}>
               <TextField
                 id="txtRegistrationLink"

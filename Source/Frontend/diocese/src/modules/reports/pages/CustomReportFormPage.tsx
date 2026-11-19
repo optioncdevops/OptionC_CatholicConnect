@@ -48,7 +48,7 @@ function CustomReportForm({ isEdit, id }: { isEdit: boolean; id: number | undefi
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<CustomReportFormValues>({
+  const { control, handleSubmit, setValue, formState: { errors, isDirty, isSubmitting } } = useForm<CustomReportFormValues>({
     resolver: zodResolver(customReportSchema),
     defaultValues: emptyCustomReport(),
     values: existing.data ? toCustomReportFormValues(existing.data) : undefined,
@@ -108,7 +108,7 @@ function CustomReportForm({ isEdit, id }: { isEdit: boolean; id: number | undefi
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={CUSTOM_REPORT_TITLE} />
-      <Form id="formCustomReport" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={CUSTOM_REPORT_TITLE}>
+      <Form id="formCustomReport" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={CUSTOM_REPORT_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionCustomReportDetails" title="Report Details">
           <FormGrid>

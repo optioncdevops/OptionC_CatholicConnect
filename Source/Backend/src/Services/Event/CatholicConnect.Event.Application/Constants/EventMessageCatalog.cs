@@ -72,14 +72,14 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: the identifier of a support data row is missing.</summary>
         public const string SupportDataIdRequired = "Id Is Required.";
 
-        /// <summary>Validation: the name of a support data row is missing.</summary>
-        public const string SupportDataNameRequired = "Name Is Required.";
+        /// <summary>Validation: the name of a support data row is missing; {0} is the node name from SupportDataNodeName ("Location Is Required.").</summary>
+        public static readonly System.Text.CompositeFormat SupportDataNameRequired = System.Text.CompositeFormat.Parse("{0} Is Required.");
 
-        /// <summary>Validation: the name of a support data row is too long.</summary>
-        public const string SupportDataNameTooLong = "Name Must Be At Most 50 Characters.";
+        /// <summary>Validation: the name of a support data row is too long; {0} is the node name from SupportDataNodeName.</summary>
+        public static readonly System.Text.CompositeFormat SupportDataNameTooLong = System.Text.CompositeFormat.Parse("{0} Must Be At Most 50 Characters.");
 
-        /// <summary>Validation: the name of a support data row holds a character that is not allowed.</summary>
-        public const string SupportDataNameInvalid = "Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands And Periods.";
+        /// <summary>Validation: the name of a support data row holds a character that is not allowed; {0} is the node name from SupportDataNodeName.</summary>
+        public static readonly System.Text.CompositeFormat SupportDataNameInvalid = System.Text.CompositeFormat.Parse("{0} Can Only Contain Letters, Spaces, Apostrophes, Hyphens, Ampersands, Periods, Commas, Slashes And Parentheses.");
 
         /// <summary>Validation: the country filter of the state list is not a positive identifier.</summary>
         public const string CountryIdInvalid = "Country Is Invalid.";
@@ -178,7 +178,7 @@ namespace CatholicConnect.Event.Application.Constants
         public const string EventLogoTooLarge = "The Logo Must Be At Most 1 MB.";
 
         /// <summary>Validation: a file is not a PNG or JPEG image by extension and content.</summary>
-        public const string EventImageInvalidType = "Only PNG Or JPEG Images Are Allowed.";
+        public const string EventImageInvalidType = "Only PNG, JPEG Or GIF Images Are Allowed.";
 
         /// <summary>Validation: a file name is too long.</summary>
         public const string EventImageNameTooLong = "The File Name Must Be At Most 100 Characters.";
@@ -204,14 +204,17 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The event has not started, so it cannot be Completed.</summary>
         public const string EventNotStarted = "An Event Cannot Be Completed Before It Has Started.";
 
+        /// <summary>The event has started, so it can no longer be edited or deleted (the legacy rule: only an upcoming event).</summary>
+        public const string EventNotUpcoming = "Only An Upcoming Event Can Be Edited Or Deleted.";
+
         /// <summary>Something refers to the event, so it cannot be deleted.</summary>
         public const string EventInUse = "This Event Is In Use And Cannot Be Deleted.";
 
         /// <summary>The event already has ten images.</summary>
         public const string EventImageLimit = "An Event Can Have At Most 10 Images.";
 
-        /// <summary>The Discounts switch of a Completed event cannot change.</summary>
-        public const string DiscountsLocked = "The Discounts Setting Cannot Be Changed While The Event Is Completed.";
+        /// <summary>The settings of a Completed event cannot change (none of the nine switches).</summary>
+        public const string EventSettingsLocked = "The Settings Of A Completed Event Cannot Be Changed.";
 
         /// <summary>Validation: the organization name is missing.</summary>
         public const string OrganizationNameRequired = "Organization Name Is Required.";
@@ -232,7 +235,10 @@ namespace CatholicConnect.Event.Application.Constants
         public const string OrganizationPhoneRequired = "Phone Is Required.";
 
         /// <summary>Validation: the phone is not valid.</summary>
-        public const string OrganizationPhoneInvalid = "Phone Must Hold Digits And The Characters + - ( ) Only, At Most 15.";
+        public const string OrganizationPhoneInvalid = "Phone Number Must Have 10 To 15 Digits.";
+
+        /// <summary>Validation: the web address is not an http or https address.</summary>
+        public const string OrganizationWebAddressInvalid = "Web Address Must Be A Valid Http Or Https Address.";
 
         /// <summary>Validation: a link is too long.</summary>
         public const string OrganizationLinkTooLong = "Web Address, Twitter And Facebook Must Be At Most 255 Characters.";
@@ -248,6 +254,12 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The country has states and none was given.</summary>
         public const string OrganizationStateRequired = "State Is Required For This Country.";
+
+        /// <summary>The industry is not an active industry.</summary>
+        public const string OrganizationIndustryInvalid = "Industry Is Invalid.";
+
+        /// <summary>The business type is not an active business type.</summary>
+        public const string OrganizationBusinessTypeInvalid = "Business Type Is Invalid.";
 
         /// <summary>Validation: the event of a content list is not a positive identifier.</summary>
         public const string EventIdRequired = "Event Is Required.";
@@ -393,6 +405,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The Registration Form module of the event is switched off (tickets and the registration form).</summary>
         public const string RegistrationFormDisabled = "The Registration Form Module Is Switched Off For This Event.";
 
+        /// <summary>The questions of the registration form are locked because the event has attendees (-15).</summary>
+        public const string RegistrationQuestionsLocked = "The Questions Cannot Be Changed After Registrations Have Started.";
+
         /// <summary>Validation: no ticket was chosen (discount form, price preview).</summary>
         public const string DiscountTicketRequired = "Ticket Is Required.";
 
@@ -507,6 +522,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: the input values are not 2 to 20 values of at most 50 characters.</summary>
         public const string QuestionOptionsInvalid = "Input Values Must Be 2 To 20 Comma Separated Values Of At Most 50 Characters Each.";
 
+        /// <summary>Validation: a radio button or dropdown lists the same input value more than once (any letter case).</summary>
+        public const string QuestionOptionsDuplicate = "Each Input Value Can Be Used Only Once In A Question.";
+
         /// <summary>Validation: a question identifier is negative.</summary>
         public const string QuestionIdInvalid = "Question Id Cannot Be Negative.";
 
@@ -549,11 +567,8 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Start-up fault: JWTSetting:Audience is empty, so participant tokens could not be told apart from staff tokens (decision P5-1).</summary>
         public const string JwtAudienceMissing = "The JWTSetting:Audience Setting Is Required By The Event API.";
 
-        /// <summary>A participant signed up.</summary>
-        public const string ParticipantSignedUp = "Registered Successfully.";
-
-        /// <summary>Sign-up refused: an account with the e-mail address exists.</summary>
-        public const string ParticipantEmailExists = "An Account With This Email Address Already Exists.";
+        /// <summary>A sign-up was received: the same answer for a new e-mail address and for one that already has an account (security review M3), so the form cannot be used to find out who has an account; the participant signs in next.</summary>
+        public const string ParticipantSignUpReceived = "Registration Received. Please Sign In To Continue.";
 
         /// <summary>The participant account is disabled.</summary>
         public const string ParticipantDisabled = "Your Account Is Disabled.";
@@ -577,7 +592,7 @@ namespace CatholicConnect.Event.Application.Constants
         public const string VerificationCodeWrong = "The Verification Code Is Not Correct.";
 
         /// <summary>Too many wrong verification codes.</summary>
-        public const string VerificationTooManyTries = "Too Many Wrong Codes. Please Request A New One.";
+        public const string VerificationTooManyTries = "Too Many Wrong Codes. Please Try Again Later.";
 
         /// <summary>A free booking was saved: it is confirmed.</summary>
         public const string BookingConfirmed = "Your Booking Is Confirmed.";
@@ -606,11 +621,41 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The setting EventPortal:RequireVerifiedEmail is on and the e-mail address is not verified.</summary>
         public const string EmailNotVerified = "Please Verify Your Email Address Before Booking.";
 
+        /// <summary>A client address made too many calls to an anonymous or credential endpoint in one minute (security review M2).</summary>
+        public const string TooManyRequests = "Too Many Requests. Try Again In A Minute.";
+
         /// <summary>No payment provider is set up (decision EV6).</summary>
         public const string PaymentNotAvailable = "Online Payment Is Not Available Yet. The Booking Stays Pending Payment.";
 
         /// <summary>The booking is not pending payment.</summary>
         public const string BookingNeedsNoPayment = "This Booking Does Not Wait For Payment.";
+
+        /// <summary>The provider reported the payment as paid and the booking is Confirmed.</summary>
+        public const string PaymentConfirmed = "Payment Received. Your Booking Is Confirmed.";
+
+        /// <summary>The provider reported that the payment was not completed.</summary>
+        public const string PaymentFailed = "Payment Was Not Completed. The Booking Still Waits For Payment.";
+
+        /// <summary>The payment was already closed as failed; the participant starts a new one.</summary>
+        public const string PaymentClosed = "This Payment Is Already Closed. Start A New Payment From The Booking.";
+
+        /// <summary>The amount the provider reported is not the amount of the booking.</summary>
+        public const string PaymentAmountMismatch = "The Amount Paid Does Not Match The Booking. The Booking Still Waits For Payment.";
+
+        /// <summary>The payment was received, but the booking was Cancelled or its event is Completed, so it is not confirmed.</summary>
+        public const string PaymentBookingClosed = "Payment Received, But This Booking Is No Longer Open. Please Contact The Organizer.";
+
+        /// <summary>Validation: the payment is missing or not a number above 0.</summary>
+        public const string PaymentIdInvalid = "Payment Is Not Valid.";
+
+        /// <summary>Validation: the provider reference is too long.</summary>
+        public const string PaymentReferenceTooLong = "Payment Reference Must Be At Most 100 Characters.";
+
+        /// <summary>Validation: the provider result text is too long.</summary>
+        public const string PaymentDetailsTooLong = "Payment Details Must Be At Most 500 Characters.";
+
+        /// <summary>Validation: the amount reported is below 0.</summary>
+        public const string PaymentAmountInvalid = "Amount Paid Is Not Valid.";
 
         /// <summary>Validation: e-mail missing.</summary>
         public const string ParticipantEmailRequired = "Email Is Required.";
@@ -696,6 +741,12 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: attendee last name missing or too long.</summary>
         public const string AttendeeLastNameInvalid = "Attendee Last Name Is Required And Must Be At Most 50 Characters.";
 
+        /// <summary>Validation: an attendee first or last name holds a character that is not a letter, space, apostrophe, hyphen or period.</summary>
+        public const string AttendeeNameInvalid = "Attendee First Name And Last Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens And Periods.";
+
+        /// <summary>Validation: a participant first, middle or last name holds a character that is not a letter, space, apostrophe, hyphen or period.</summary>
+        public const string ParticipantNameInvalid = "First Name, Middle Name And Last Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens And Periods.";
+
         /// <summary>Validation: attendee e-mail not valid.</summary>
         public const string AttendeeEmailInvalid = "Attendee Email Must Be A Valid Email Address Of At Most 255 Characters.";
 
@@ -728,6 +779,9 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The attendee was checked in.</summary>
         public const string AttendeeCheckedIn = "Checked In Successfully.";
+
+        /// <summary>The check-in code typed or scanned is not the code of an attendee of the event.</summary>
+        public const string AttendeeCodeNotFound = "No Attendee Found For This Code.";
 
         /// <summary>The check-in was undone.</summary>
         public const string AttendeeCheckInUndone = "Check-In Undone Successfully.";
@@ -882,6 +936,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: no attachment file was sent.</summary>
         public const string ExpenseAttachmentRequired = "An Attachment File Is Required.";
 
+        /// <summary>An attachment can only be added to a Paid expense (the legacy rule).</summary>
+        public const string ExpenseAttachmentNeedsPaid = "An Attachment Can Only Be Added To A Paid Expense.";
+
         /// <summary>Validation: the attachment is not a PDF, PNG or JPEG file by its extension and first bytes.</summary>
         public const string ExpenseAttachmentInvalidType = "The Attachment Must Be A PDF, PNG Or JPEG File.";
 
@@ -941,6 +998,54 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Validation: the phone number does not have 10 to 15 digits, holds another character or is too long.</summary>
         public const string ContactPhoneInvalid = "Phone Number Must Have 10 To 15 Digits.";
+
+        /// <summary>Validation: the user first name is missing or too long.</summary>
+        public const string UserFirstNameRequired = "First Name Is Required And Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: the user last name is too long.</summary>
+        public const string UserLastNameTooLong = "Last Name Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: a user name holds a character other than letters, spaces, apostrophes, hyphens and dots.</summary>
+        public const string UserNameInvalid = "Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.";
+
+        /// <summary>Validation: the user e-mail is missing, not valid or too long.</summary>
+        public const string UserEmailInvalid = "Email Must Be A Valid Email Address Of At Most 50 Characters.";
+
+        /// <summary>Validation: the user phone number does not have 10 to 15 digits, holds another character or is too long.</summary>
+        public const string UserPhoneInvalid = "Phone Number Must Have 10 To 15 Digits.";
+
+        /// <summary>Validation: the user password is missing.</summary>
+        public const string UserPasswordRequired = "Password Is Required.";
+
+        /// <summary>Validation: the user password is shorter than 8 characters.</summary>
+        public const string UserPasswordTooShort = "Password Must Be At Least 8 Characters.";
+
+        /// <summary>Validation: the user password is longer than 40 characters.</summary>
+        public const string UserPasswordTooLong = "Password Must Be At Most 40 Characters.";
+
+        /// <summary>Validation: the user password lacks an upper-case letter, a lower-case letter, a digit or a special character.</summary>
+        public const string UserPasswordWeak = "Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.";
+
+        /// <summary>The user identifier is below 1 (400).</summary>
+        public const string UserIdInvalid = "User Is Invalid.";
+
+        /// <summary>An active account already has this e-mail (-1); it is not taken over.</summary>
+        public const string UserEmailExists = "An Account With This Email Already Exists.";
+
+        /// <summary>A deleted account has this e-mail (-2); it is not revived here.</summary>
+        public const string UserEmailRemoved = "A Removed Account Uses This Email. Contact Support To Restore It.";
+
+        /// <summary>The caller tries to delete himself (-3).</summary>
+        public const string UserCannotDeleteSelf = "You Cannot Delete Your Own Account.";
+
+        /// <summary>The user is the last Event Manager of the organisation (-4).</summary>
+        public const string UserLastManager = "The Last Event Manager Of The Organization Cannot Be Deleted.";
+
+        /// <summary>The user belongs to another organisation and is read only here (-5).</summary>
+        public const string UserOtherOrganization = "This User Belongs To Another Organization And Cannot Be Changed Here.";
+
+        /// <summary>A name or the e-mail holds a character that cannot be stored, or the password is empty (-6).</summary>
+        public const string UserValueRejected = "A Value Contains A Character That Cannot Be Saved.";
 
         /// <summary>Validation: the live stream title is missing or too long.</summary>
         public const string LiveStreamTitleRequired = "Title Is Required And Must Be At Most 100 Characters.";
@@ -1041,6 +1146,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The survey has answers, so its questions, event and audience cannot change (-28).</summary>
         public const string SurveyLocked = "This Survey Already Has Answers. Only The Title, The Image And The Status Can Change.";
 
+        /// <summary>The last question of a survey cannot be deleted.</summary>
+        public const string SurveyQuestionLast = "A Survey Must Keep At Least One Question.";
+
         /// <summary>The parish already has 200 live surveys of the audience (-8).</summary>
         public const string SurveyLimit = "A Parish Can Have At Most 200 Surveys Of This Kind.";
 
@@ -1066,7 +1174,7 @@ namespace CatholicConnect.Event.Application.Constants
         public const string SurveyAnswerNotAllowed = "An Answer Is Not One Of The Allowed Options.";
 
         /// <summary>No Published staff survey exists for the event or the parish (decision P9-10).</summary>
-        public const string SurveyNoEvaluationForm = "No Evaluation Form Is Published For This Parish.";
+        public const string SurveyNoEvaluationForm = "No Evaluation Form Is Published For This Organization.";
 
         /// <summary>The donor name of a donation is empty or longer than 100 (decision P8-4).</summary>
         public const string DonationNameRequired = "Donor Name Is Required And Must Be At Most 100 Characters.";
@@ -1085,6 +1193,36 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The Donation module of the event is switched off (-9).</summary>
         public const string DonationsDisabled = "The Donation Module Is Switched Off For This Event.";
+
+        /// <summary>The pledge was recorded (the 201 answer of Donate Now); nothing is charged.</summary>
+        public const string PledgeRecorded = "Thank You. Your Pledge Has Been Recorded.";
+
+        /// <summary>The first name of a pledge is empty, too long or holds characters a name cannot hold.</summary>
+        public const string PledgeFirstNameInvalid = "First Name Is Required, At Most 50 Characters, And Can Only Hold Letters, Spaces, Apostrophes, Hyphens And Periods.";
+
+        /// <summary>The last name of a pledge is empty, too long or holds characters a name cannot hold.</summary>
+        public const string PledgeLastNameInvalid = "Last Name Is Required, At Most 50 Characters, And Can Only Hold Letters, Spaces, Apostrophes, Hyphens And Periods.";
+
+        /// <summary>The e-mail address of a pledge is empty, too long or not an address.</summary>
+        public const string PledgeEmailInvalid = "Enter A Valid Email Address Of At Most 255 Characters.";
+
+        /// <summary>The pledged amount is outside 1.00 to 99,999,999.99 or has more than two decimals.</summary>
+        public const string PledgeAmountInvalid = "Amount Must Be Between 1.00 And 99,999,999.99 With At Most Two Decimals.";
+
+        /// <summary>The message of a pledge is longer than 500 characters or holds angle brackets.</summary>
+        public const string PledgeMessageInvalid = "Message Must Be At Most 500 Characters And Cannot Hold Angle Brackets.";
+
+        /// <summary>The event of a pledge is missing in the request.</summary>
+        public const string PledgeEventRequired = "Event Is Required.";
+
+        /// <summary>The event raises no funds, so it takes no pledge (-11).</summary>
+        public const string PledgeNotFundRaising = "This Event Does Not Take Donations.";
+
+        /// <summary>The same e-mail address pledged to the event within the last hour (-12).</summary>
+        public const string PledgeTooSoon = "A Pledge From This Email Address Was Just Recorded. Please Try Again Later.";
+
+        /// <summary>The event already has the most pledges one hour takes (-13).</summary>
+        public const string PledgeTooMany = "Too Many Pledges Were Made For This Event Just Now. Please Try Again Later.";
 
         /// <summary>The item identifier of a gift list or gift is missing.</summary>
         public const string InKindItemIdRequired = "Item Is Required.";
@@ -1136,6 +1274,15 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The event type of the calendar filter is not a positive number.</summary>
         public const string CalendarEventTypeInvalid = "Event Type Is Invalid.";
+
+        /// <summary>Only one of the year and the month of the dashboard filter was given.</summary>
+        public const string DashboardPeriodIncomplete = "Year And Month Must Be Given Together.";
+
+        /// <summary>The year of the dashboard filter is outside the supported range.</summary>
+        public const string DashboardYearInvalid = "Year Must Be Between 2000 And 2100.";
+
+        /// <summary>The month of the dashboard filter is not 1 to 12.</summary>
+        public const string DashboardMonthInvalid = "Month Must Be Between 1 And 12.";
     }
 
     /// <summary>
@@ -1383,6 +1530,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>A public image is in the database but not in the file folder.</summary>
         public const string PublicFileMissing = "The public file {FileName} of event {EventId} is missing from the file folder";
 
+        /// <summary>The account-exists mail of a sign-up was not sent (the address is not logged).</summary>
+        public const string AccountExistsMailNotSent = "The account-exists mail of a sign-up was not sent";
+
         /// <summary>A participant sign-up failed with an exception.</summary>
         public const string ParticipantSignUpFailed = "Error while signing a participant up";
 
@@ -1406,6 +1556,15 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>A payment was asked for but no payment provider is set up.</summary>
         public const string PaymentNotConfigured = "Payment of booking {BookingId} asked for, but no payment provider is set up";
+
+        /// <summary>The payment provider refused the access token call.</summary>
+        public const string PaymentTokenRefused = "The payment provider refused the access token of payment {PaymentId} (HTTP {StatusCode})";
+
+        /// <summary>The call to the payment provider failed.</summary>
+        public const string PaymentTokenFailed = "The call to the payment provider for payment {PaymentId} failed";
+
+        /// <summary>The payment provider gave no payment page for a started payment.</summary>
+        public const string PaymentPageNotOpened = "The payment provider gave no payment page for payment {PaymentId} of booking {BookingId}";
 
         /// <summary>The orders list failed with an exception.</summary>
         public const string GetOrdersFailed = "Error while reading the orders of event {EventId} for user {UserId}";
@@ -1536,6 +1695,24 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Deleting a contact failed with an exception.</summary>
         public const string DeleteContactFailed = "Error while deleting contact {Id} for user {UserId}";
 
+        /// <summary>The user list failed with an exception.</summary>
+        public const string GetUsersFailed = "Error while reading the users of the organization for user {UserId}";
+
+        /// <summary>The user form failed with an exception.</summary>
+        public const string GetUserByIdFailed = "Error while reading user {Id} for user {UserId}";
+
+        /// <summary>Adding a user failed with an exception.</summary>
+        public const string SaveUserFailed = "Error while adding a user for user {UserId}";
+
+        /// <summary>Updating a user failed with an exception.</summary>
+        public const string UpdateUserFailed = "Error while updating user {Id} for user {UserId}";
+
+        /// <summary>Setting the password of a user failed with an exception.</summary>
+        public const string SetUserPasswordFailed = "Error while setting the password of user {Id} for user {UserId}";
+
+        /// <summary>Deleting a user failed with an exception.</summary>
+        public const string DeleteUserFailed = "Error while deleting user {Id} for user {UserId}";
+
         /// <summary>The live stream list failed with an exception.</summary>
         public const string GetLiveStreamsFailed = "Error while reading the live streams of event {EventId} for user {UserId}";
 
@@ -1568,6 +1745,15 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Deleting a donation failed with an exception.</summary>
         public const string DeleteDonationFailed = "Error while deleting donation {Id} of event {EventId} for user {UserId}";
+
+        /// <summary>Reading the pledges of an event failed with an exception.</summary>
+        public const string GetPledgesFailed = "Error while reading the pledges of event {EventId} for user {UserId}";
+
+        /// <summary>Deleting a pledge failed with an exception.</summary>
+        public const string DeletePledgeFailed = "Error while deleting pledge {Id} of event {EventId} for user {UserId}";
+
+        /// <summary>Recording a pledge from the public event page failed with an exception (no name, e-mail address or message is logged).</summary>
+        public const string PledgeFailed = "Error while recording a pledge for event {EventId}";
 
         /// <summary>The in-kind item list failed with an exception.</summary>
         public const string GetInKindItemsFailed = "Error while reading the in-kind items of event {EventId} for user {UserId}";
@@ -1638,6 +1824,12 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Deleting a survey failed with an exception.</summary>
         public const string DeleteSurveyFailed = "Error while deleting survey {Id} for user {UserId}";
 
+        /// <summary>Reading the attendees who have not answered a survey failed with an exception.</summary>
+        public const string GetSurveyPendingFailed = "Error while reading the attendees who have not answered survey {Id} for user {UserId}";
+
+        /// <summary>Deleting a survey question failed with an exception.</summary>
+        public const string DeleteSurveyQuestionFailed = "Error while deleting question {QuestionId} of survey {Id} for user {UserId}";
+
         /// <summary>Removing a survey image failed with an exception.</summary>
         public const string DeleteSurveyImageFailed = "Error while removing the image of survey {Id} for user {UserId}";
 
@@ -1692,6 +1884,12 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The body of the e-mail verification mail: {0} the encoded first name, {1} the code, {2} the minutes it stays valid.</summary>
         public static readonly System.Text.CompositeFormat VerificationBody = System.Text.CompositeFormat.Parse("<p>Dear {0},</p><p>Your verification code is <strong>{1}</strong>. It is valid for {2} minutes.</p>");
+
+        /// <summary>The subject of the mail an address gets when someone signs up with it and it already has an account.</summary>
+        public const string AccountExistsSubject = "You Already Have An Account";
+
+        /// <summary>The body of the account-exists mail.</summary>
+        public const string AccountExistsBody = "<p>Someone used this email address to register for an event, but an account with it already exists. Please sign in with your password. If you did not try to register, you can ignore this message.</p>";
 
         /// <summary>The subject of the booking mail: {0} the encoded event name.</summary>
         public static readonly System.Text.CompositeFormat BookingSubject = System.Text.CompositeFormat.Parse("Your Booking For {0}");

@@ -4,6 +4,10 @@ export interface SubscriptionOrganization {
   organizationName: string
   hasLogo: boolean
   isSubscribed: boolean
+  /** "Paid": the donor's counted organisation donations to the organisation (paid online, cash, approved checks, gift estimates). */
+  paidAmount: number
+  /** The card shows Donate: the organisation has DMS access and can take online payments. */
+  canDonate: boolean
 }
 
 /** A group card of the Subscribe page (`Subscription/GetList`): a group the donor joined. */

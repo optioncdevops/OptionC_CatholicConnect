@@ -15,7 +15,7 @@ builder.Services.AddReverseProxy()
 builder.Services.AddSingleton<GatewayDocsCatalog>();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options => options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
-builder.Services.AddCorsSetup(builder.Configuration);
+builder.Services.AddCorsSetup(builder.Configuration, builder.Environment);
 
 // Limits the request body size to prevent denial of service through huge uploads.
 builder.Services.Configure<KestrelServerOptions>(options => options.Limits.MaxRequestBodySize = 10 * 1024 * 1024);
@@ -32,11 +32,15 @@ if (!app.Environment.IsDevelopment())
 app.UseCors(CorsPolicy.AllowSpecificOrigins);
 
 // Service documents are discovered from each service at runtime (GET /swagger/docs.json), not configured here.
-app.UseGatewaySwaggerUi();
-app.MapScalarApiReference("/scalar", GatewayScalarUi.ConfigureAsync);
+bool docsEnabled = SwaggerExposure.IsEnabled(app.Environment);
+if (docsEnabled)
+{
+    app.UseGatewaySwaggerUi();
+    app.MapScalarApiReference("/scalar", GatewayScalarUi.ConfigureAsync);
+}
 
 app.MapReverseProxy();
 
-app.MapGet("/", () => Results.Content(GatewayStartPage.Html(app.Configuration), "text/html")).ExcludeFromDescription();
+app.MapGet("/", () => Results.Content(GatewayStartPage.Html(app.Configuration, docsEnabled), "text/html")).ExcludeFromDescription();
 
 app.Run();

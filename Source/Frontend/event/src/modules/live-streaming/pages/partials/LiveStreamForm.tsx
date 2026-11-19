@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { Save, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, type FieldErrors } from 'react-hook-form'
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { isoDatePart } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateLiveStream, useUpdateLiveStream } from '../../hooks/useLiveStreams'
 import type { LiveStream, LiveStreamFormValues, LiveStreamList } from '../../types/LiveStream.types'
 import { emptyLiveStream, liveStreamListPath, toFormValues, toInput } from '../../utils/liveStreamUtils'
@@ -43,14 +45,18 @@ export function LiveStreamForm({ eventId, event, stream, canChange, pageTitle }:
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<LiveStreamFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<LiveStreamFormValues>({
     resolver: zodResolver(liveStreamSchema),
     defaultValues: stream ? toFormValues(stream) : emptyLiveStream(event),
   })
+  const startDate = useWatch({ control, name: 'startDate' })
   //#endregion
 
   //#region Functions
+  const eventStartDate = isoDatePart(event.eventStart)
+  const eventEndDate = isoDatePart(event.eventEnd)
   const goToList = () => { void navigate(liveStreamListPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -79,7 +85,7 @@ export function LiveStreamForm({ eventId, event, stream, canChange, pageTitle }:
           <FormTextField control={control} id="txtLiveStreamTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={LIVE_STREAM_FIELD_LIMITS.title} disabled={!canChange} />
           <FormTextField control={control} id="txtLiveStreamJoinUrl" name="joinUrl" label="Join Link" type="url" required placeholder="Enter join link, starting with https" maxLength={LIVE_STREAM_FIELD_LIMITS.joinUrl} disabled={!canChange} />
           <FormTextField control={control} id="txtLiveStreamMeetingId" name="meetingId" label="Meeting Id" placeholder="Enter meeting id" maxLength={LIVE_STREAM_FIELD_LIMITS.meetingId} disabled={!canChange} />
-          <FormTextField control={control} id="txtLiveStreamPasscode" name="passcode" label="Passcode" placeholder="Enter passcode" hint="Shown to staff and to attendees with a confirmed booking." maxLength={LIVE_STREAM_FIELD_LIMITS.passcode} autoComplete="off" disabled={!canChange} />
+          <FormTextField control={control} id="txtLiveStreamPasscode" name="passcode" label="Passcode" type="password" placeholder="Enter passcode" hint="Shown to staff and to attendees with a confirmed booking." maxLength={LIVE_STREAM_FIELD_LIMITS.passcode} autoComplete="off" disabled={!canChange} />
           <FormSpan>
             <FormTextarea control={control} id="txtaLiveStreamDescription" name="description" label="Description" placeholder="Enter description" maxLength={LIVE_STREAM_FIELD_LIMITS.description} showCount disabled={!canChange} />
           </FormSpan>
@@ -88,9 +94,9 @@ export function LiveStreamForm({ eventId, event, stream, canChange, pageTitle }:
 
       <FormSection id="sectionLiveStreamTimes" title="Start And End" description="In the time zone of the event, within the start and end of the event.">
         <FormGrid cols={4}>
-          <FormTextField control={control} id="dtpLiveStreamStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" disabled={!canChange} />
+          <FormTextField control={control} id="dtpLiveStreamStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={eventStartDate} max={eventEndDate} disabled={!canChange} />
           <FormTextField control={control} id="dtpLiveStreamStartTime" name="startTime" label="Start Time" type="time" required placeholder="Select start time" disabled={!canChange} />
-          <FormTextField control={control} id="dtpLiveStreamEndDate" name="endDate" label="End Date" type="date" required placeholder="Select end date" disabled={!canChange} />
+          <FormTextField control={control} id="dtpLiveStreamEndDate" name="endDate" label="End Date" type="date" required placeholder="Select end date" min={startDate || eventStartDate} max={eventEndDate} disabled={!canChange} />
           <FormTextField control={control} id="dtpLiveStreamEndTime" name="endTime" label="End Time" type="time" required placeholder="Select end time" disabled={!canChange} />
         </FormGrid>
       </FormSection>
@@ -99,8 +105,9 @@ export function LiveStreamForm({ eventId, event, stream, canChange, pageTitle }:
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveLiveStream" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelLiveStream" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelLiveStream" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardLiveStream" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

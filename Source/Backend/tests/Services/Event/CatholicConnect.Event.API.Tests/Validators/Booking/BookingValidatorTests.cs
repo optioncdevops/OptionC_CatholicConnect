@@ -167,6 +167,26 @@
             Assert.Equal([EventMessages.AttendeeFirstNameInvalid], Messages(new AttendeeBaseDTOValidator(), new AttendeeBaseDTO { FirstName = name, LastName = "Okafor" }));
         }
 
+        [Theory]
+        [InlineData("R2D2")]
+        [InlineData("<b>x</b>")]
+        [InlineData("Bob;DROP TABLE")]
+        public void AttendeeBase_NameWithAnOtherCharacter_FailsWithNameInvalid(string name)
+        {
+            Assert.Equal([EventMessages.AttendeeNameInvalid], Messages(new AttendeeBaseDTOValidator(), new AttendeeBaseDTO { FirstName = name, LastName = "Okafor" }));
+            Assert.Equal([EventMessages.AttendeeNameInvalid], Messages(new AttendeeBaseDTOValidator(), new AttendeeBaseDTO { FirstName = "Ada", LastName = name }));
+        }
+
+        [Theory]
+        [InlineData("Mary-Jane")]
+        [InlineData("O'Brien")]
+        [InlineData("St. John")]
+        [InlineData("José")]
+        public void AttendeeBase_NameWithLettersSpacesApostropheHyphenPeriod_HasNoError(string name)
+        {
+            Assert.Empty(Messages(new AttendeeBaseDTOValidator(), new AttendeeBaseDTO { FirstName = name, LastName = name }));
+        }
+
         [Fact]
         public void AttendeeBase_FirstNameOf51_FailsWithFirstNameInvalid()
         {
@@ -374,6 +394,31 @@
         public void PageQuery_SortWithSymbols_Fails()
         {
             Assert.NotEmpty(Messages(new ParticipantPageQueryDTOValidator(), new ParticipantPageQueryDTO { SortBy = "name;drop" }));
+        }
+
+        [Fact]
+        public void PaymentReturn_Valid_HasNoError()
+        {
+            Assert.Empty(Messages(new PaymentReturnDTOValidator(), new PaymentReturnDTO { PaymentId = 5, ProviderReference = "R1", ResultCode = 0, ResultDetails = "ok", Amount = 75 }));
+        }
+
+        [Fact]
+        public void PaymentReturn_NoPayment_Fails()
+        {
+            Assert.Equal([EventMessages.PaymentIdInvalid], Messages(new PaymentReturnDTOValidator(), new PaymentReturnDTO { PaymentId = 0 }));
+        }
+
+        [Fact]
+        public void PaymentReturn_ReferenceDetailsAndAmount_AreChecked()
+        {
+            var input = new PaymentReturnDTO { PaymentId = 5, ProviderReference = new string('r', PaymentLimits.ReferenceMaxLength + 1), ResultDetails = new string('d', PaymentLimits.DetailsMaxLength + 1), Amount = -1 };
+
+            string[] messages = Messages(new PaymentReturnDTOValidator(), input);
+
+            Assert.Equal(3, messages.Length);
+            Assert.Contains(EventMessages.PaymentReferenceTooLong, messages);
+            Assert.Contains(EventMessages.PaymentDetailsTooLong, messages);
+            Assert.Contains(EventMessages.PaymentAmountInvalid, messages);
         }
     }
 }

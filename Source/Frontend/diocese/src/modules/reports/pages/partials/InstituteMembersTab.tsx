@@ -3,16 +3,16 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Select } from '@app/components/form'
 import { FilterBar, Stack } from '@app/components/layout'
-import { ReportTable } from '../../components/ReportTable'
+import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useInstituteMemberReport, useInstituteOptions } from '../../hooks/useReports'
 import type { InstituteMemberReportRow } from '../../types/Report.types'
-import { ALL_INSTITUTES_LABEL, REPORT_TITLES, toInstituteMemberQuery, toInstituteOptions } from '../../utils/reportUtils'
+import { ALL_INSTITUTES_LABEL, REPORT_TITLES, instituteLine, toInstituteMemberQuery, toInstituteOptions } from '../../utils/reportUtils'
 
 /**
  * The Members tab of the Institute Report: the pastors who belong to an institute, paged, sorted and searched on the server. The Institute filter on top limits the list to one
  * institute; its options are the institutes of the diocese, and a change of the filter returns the list to the first page.
  */
-export function InstituteMembersTab() {
+export function InstituteMembersTab({ onPrintChange }: ReportTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [instituteFilter, setInstituteFilter] = useState('')
@@ -70,6 +70,8 @@ export function InstituteMembersTab() {
         exportFileName="institute-members"
         getRowId={(row) => String(row.id)}
         searchPlaceholder="Search by first or last name..."
+        printSubtitle={['Members', instituteLine(instituteFilter, instituteOptions)]}
+        onPrintChange={onPrintChange}
         emptyTitle="No Members Found"
         emptyDescription="Try a different search or institute."
       />

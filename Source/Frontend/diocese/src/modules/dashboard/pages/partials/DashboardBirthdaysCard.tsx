@@ -15,14 +15,14 @@ export function DashboardBirthdaysCard({ birthdays }: DashboardBirthdaysCardProp
   return (
     <PrimaryCard title="Birthdays">
       {birthdays.length === 0 ? (
-        <EmptyState icon={<Icon as={Cake} size="lg" />} title="No Upcoming Birthdays" description="No birthday falls in the next 30 days." />
+        <EmptyState compact icon={<Icon as={Cake} size="lg" />} title="No Upcoming Birthdays" description="No birthday falls in the next 30 days." />
       ) : (
         <Stack gap={3}>
           {birthdays.map((birthday) => (
             <Row key={`${birthday.name}-${birthday.nextBirthday}`} justify="between" gap={3}>
               <Stack gap={0}>
                 <Text weight="semibold">{birthday.name}</Text>
-                <Text size="xs" tone="muted">{birthdayDetail(birthday)}</Text>
+                <Text tone="muted">{birthdayDetail(birthday)}</Text>
               </Stack>
               <Badge tone="primary">{formatDate(birthday.nextBirthday)}</Badge>
             </Row>

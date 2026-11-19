@@ -16,11 +16,13 @@ export interface TabsProps<K extends string> {
   items: TabItem<K>[]
   value: K
   onChange: (key: K) => void
+  /** Lets the tabs wrap onto more lines so that all of them show, instead of scrolling sideways. */
+  wrap?: boolean
   className?: string
 }
 
 /** Controlled tab strip with arrow-key navigation. The caller renders the active panel. */
-export function Tabs<K extends string>({ id, items, value, onChange, className }: TabsProps<K>) {
+export function Tabs<K extends string>({ id, items, value, onChange, wrap, className }: TabsProps<K>) {
   const enabled = items.filter((item) => !item.disabled)
   const move = (step: number) => {
     const index = enabled.findIndex((item) => item.key === value)
@@ -31,7 +33,7 @@ export function Tabs<K extends string>({ id, items, value, onChange, className }
     <div
       id={id}
       role="tablist"
-      className={cn('flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-line)]', className)}
+      className={cn('flex gap-1 shadow-[inset_0_-1px_0_var(--color-line)]', wrap ? 'flex-wrap' : 'overflow-x-auto overflow-y-hidden', className)}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') { e.preventDefault(); move(1) }
         if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1) }

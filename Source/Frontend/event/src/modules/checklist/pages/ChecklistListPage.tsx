@@ -3,9 +3,10 @@ import { ArrowLeftRight, Plus, RotateCcw, Save } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PageSpinner, Tabs, type TabItem } from '@app/components/ui'
+import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { Badge, Alert, Button, ConfirmDialog, Icon, PageSpinner, Tabs, type TabItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand } from '@modules/event-context'
 import { useChecklist, useDeleteTask, useSaveTaskOrder, useSetTaskCompleted, useSetTaskImportant } from '../hooks/useChecklist'
 import type { ChecklistTask } from '../types/Checklist.types'
 import { applyOrder, completedTasks, eventIdFromQuery, moveId, pendingTasks, toTaskIds } from '../utils/checklistUtils'
@@ -54,8 +55,8 @@ export default function ChecklistListPage() {
   const pending = applyOrder(pendingTasks(data?.items ?? []), order)
   const completed = completedTasks(data?.items ?? [])
   const tabs: TabItem<ChecklistTab>[] = [
-    { key: 'pending', id: 'tabPendingTasks', label: 'Pending Tasks', badge: data?.pendingCount },
-    { key: 'completed', id: 'tabCompletedTasks', label: 'Completed Tasks', badge: data?.completedCount },
+    { key: 'pending', id: 'tabPendingTasks', label: 'Pending Tasks', badge: <Badge tone="primary">{data?.pendingCount ?? 0}</Badge> },
+    { key: 'completed', id: 'tabCompletedTasks', label: 'Completed Tasks', badge: <Badge tone="neutral">{data?.completedCount ?? 0}</Badge> },
   ]
   //#endregion
 
@@ -128,13 +129,16 @@ export default function ChecklistListPage() {
           <PageSpinner />
         </Show>
         <Show when={data}>
-          <Heading id="txtChecklistEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtChecklistEventName" eventId={eventId} name={data?.eventName} />
           <ChecklistLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
           <Show when={canChange}>
             <QuickAddTask eventId={eventId ?? 0} pageTitle={PAGE_TITLE} />
           </Show>
           <Tabs id="tabsChecklist" items={tabs} value={tab} onChange={setTab} />
           <Show when={tab === 'pending'}>
+            <Show when={canChange && pending.length > 1}>
+              <Text id="txtChecklistReorderHint" tone="muted" size="sm">To change the order of the tasks, open the row menu and choose Move Up or Move Down, then press Save Order.</Text>
+            </Show>
             <Show when={canChange && order !== null}>
               <Row gap={3} wrap>
                 <Text id="txtChecklistOrderNote" tone="muted">The new order is not saved yet.</Text>

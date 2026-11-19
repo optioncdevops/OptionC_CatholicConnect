@@ -12,6 +12,8 @@ export interface OrganizationProfileDetail {
   webAddress: string | null
   twitter: string | null
   facebook: string | null
+  industryId: number | null
+  businessTypeId: number | null
 }
 
 /** The body of the save (`OrganizationProfile/SaveOrganizationProfile`). The parish and the user are never sent: the API takes them from the token. An empty optional text is sent as `null`. */
@@ -28,6 +30,8 @@ export interface OrganizationProfileInput {
   webAddress: string | null
   twitter: string | null
   facebook: string | null
+  industryId: number | null
+  businessTypeId: number | null
 }
 
 /** A country of the select (`OrganizationProfile/GetOrganizationProfileOptions`). */
@@ -44,10 +48,18 @@ export interface ProfileState {
   name: string
 }
 
-/** The lists of the form: every country and the states of the country asked for. */
+/** An industry or a business type of the form (`OrganizationProfile/GetOrganizationProfileOptions`). */
+export interface ProfileLookup {
+  id: number
+  name: string
+}
+
+/** The lists of the form: every country, the states of the country asked for, the industries and the business types. */
 export interface OrganizationProfileOptions {
   countries: ProfileCountry[]
   states: ProfileState[]
+  industries: ProfileLookup[]
+  businessTypes: ProfileLookup[]
 }
 
 /** The values of the form. Selects hold the id as text. */
@@ -64,4 +76,6 @@ export interface OrganizationProfileFormValues {
   webAddress: string
   twitter: string
   facebook: string
+  industryId: string
+  businessTypeId: string
 }

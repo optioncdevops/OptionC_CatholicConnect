@@ -83,6 +83,45 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Donation
             return form;
         }
 
+        /// <summary>
+        /// Reads one page of the pledges visitors made to an event, with the header and the pledged total.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Pledges tab of the Donations page.
+        /// Request Flow: DonationService -> DonationRepository.GetPledgeListAsync() -> Event.usp_DonationPledge_Manage.
+        /// Validation Details: None; EventContentQueryDTOValidator ran before the action.
+        /// Business Logic: Passes the signed-in user's parish, so an event of another parish has no header.
+        /// Repository Interaction: Event.usp_DonationPledge_Manage ActionId 2 (DefaultNumber.Two) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: The page, or null.
+        /// </remarks>
+        /// <param name="query">The event, paging, search and sort values.</param>
+        /// <returns>The page, or null.</returns>
+        public async Task<PledgePage?> GetPledgeListAsync(EventContentQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, query.EventId, DbType.Int32);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonationPledgeManage, parameters, async grid =>
+            {
+                var header = await grid.ReadFirstOrDefaultAsync<PledgePage>();
+                var items = await grid.ReadAsync<PledgeResult>();
+                int total = await grid.ReadSingleAsync<int>();
+                header?.Items = [.. items];
+                header?.TotalCount = total;
+                header?.PageNumber = query.PageNumber;
+                header?.PageSize = query.PageSize;
+                return header;
+            }, CommandType.StoredProcedure);
+            return page;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -181,6 +220,31 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Donation
             parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
             parameters.Add(Params.Common.Id, id, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.DonationManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Deletes a pledge.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The delete button of the Pledges tab.
+        /// Request Flow: DonationService -> DonationRepository.DeletePledgeAsync() -> Event.usp_DonationPledge_Manage.
+        /// Validation Details: None; the ids are checked by the procedure against the signed-in user's parish.
+        /// Business Logic: Hard delete after the event, Completed and switch checks.
+        /// Repository Interaction: Event.usp_DonationPledge_Manage ActionId 3 (DefaultNumber.Three) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1, or a DonationSaveStatus.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The pledge identifier.</param>
+        /// <returns>The outcome row.</returns>
+        public async Task<ContentSaveResult> DeletePledgeAsync(int eventId, int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.DonationPledgeManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 

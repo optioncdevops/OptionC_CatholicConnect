@@ -28,8 +28,8 @@ namespace CatholicConnect.Event.API.Validators.Badge
         /// </summary>
         public BadgeTemplateDTOValidator()
         {
-            RuleFor(input => input.Title).Must(title => title.Trim().Length is > 0 and <= BadgeLimits.TitleMaxLength).WithMessage(EventMessages.BadgeTitleRequired);
-            RuleFor(input => input.BodyText).Must(text => text.Trim().Length is > 0 and <= BadgeLimits.BodyMaxLength).WithMessage(EventMessages.BadgeBodyRequired);
+            RuleFor(input => input.Title).Must(title => title is not null && title.Trim().Length is > 0 and <= BadgeLimits.TitleMaxLength).WithMessage(EventMessages.BadgeTitleRequired);
+            RuleFor(input => input.BodyText).Must(text => text is not null && text.Trim().Length is > 0 and <= BadgeLimits.BodyMaxLength).WithMessage(EventMessages.BadgeBodyRequired);
             RuleFor(input => input.TextColor).Matches(BadgeLimits.ColorPattern).WithMessage(EventMessages.BadgeColorInvalid);
             RuleFor(input => input.FontSize).InclusiveBetween(BadgeLimits.FontSizeMin, BadgeLimits.FontSizeMax).WithMessage(EventMessages.BadgeFontSizeInvalid);
             RuleFor(input => input.Alignment).InclusiveBetween(BadgeLimits.AlignmentLeft, BadgeLimits.AlignmentRight).WithMessage(EventMessages.BadgeAlignmentInvalid);

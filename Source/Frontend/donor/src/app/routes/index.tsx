@@ -8,26 +8,35 @@ import { donationRoutes } from '@modules/donations'
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { donorRoutes } from '@modules/donors'
 import { eventRoutes } from '@modules/events'
-import { givingRoutes } from '@modules/giving'
+import { feedbackRoutes } from '@modules/feedback'
+import { failedDonationRoutes, givingRoutes } from '@modules/giving'
 import { groupRoutes } from '@modules/groups'
 import { membershipRoutes } from '@modules/organization'
 import { organizationRoutes } from '@modules/organizations'
 import { passwordPublicRoutes, passwordRoutes } from '@modules/password'
 import { placeholderRoutes } from '@modules/placeholder/routes'
 import { pledgeRoutes } from '@modules/pledges'
+import { failedDonationByRoleRoute, reportRoutes } from '@modules/reports'
+import { shareRoutes } from '@modules/share'
 import { signInRoutes } from '@modules/sign-in'
 import { signUpRoutes } from '@modules/sign-up'
 import { subscriptionRoutes } from '@modules/subscription'
+import { surveyPublicRoutes, surveyRoutes } from '@modules/surveys'
+import { treeRoutes } from '@modules/trees'
+import { wishlistRoutes } from '@modules/wishlist'
 
 /**
  * The router only assembles: each module owns its routes and lazy-loads its pages. The Donor app signs in with its own module (`sign-in`, with the
- * organisation chooser) instead of the shared `authentication` pages. Inside the layout, `placeholderRoutes` is the catch-all: "Coming Soon" for a
- * menu path not built yet, "Not Found" for any other.
+ * organisation chooser) instead of the shared `authentication` pages; the share link landing (`/share/{token}`) and the survey link landing (`/survey/{token}`) are public like the sign-in. Inside the layout, `placeholderRoutes` is the catch-all: "Coming Soon" for a
+ * menu path not built yet, "Not Found" for any other. `/failed-donation` renders by role: the `reports` route (the Admin report) holds the `giving`
+ * module's donor page as its index child.
  */
 export const router = createBrowserRouter([
   ...signInRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...passwordPublicRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...signUpRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
+  ...shareRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
+  ...surveyPublicRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   {
     element: <RequireAuth />,
     HydrateFallback: PageSpinner,
@@ -35,7 +44,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...givingRoutes, ...placeholderRoutes],
+        children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...givingRoutes, ...wishlistRoutes, ...treeRoutes, ...feedbackRoutes, ...surveyRoutes, ...reportRoutes, { ...failedDonationByRoleRoute, children: failedDonationRoutes }, ...placeholderRoutes],
       },
     ],
   },

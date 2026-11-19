@@ -19,21 +19,23 @@ namespace CatholicConnect.Event.API.Controllers.Dashboard
         /// <remarks>
         /// Purpose: The Dashboard page (events by phase, attendees, bookings, revenue, checklist tasks and the next events).
         /// Request Flow: Client API GET -> DashboardController.GetDashboard() -> IDashboardService.GetDashboardAsync() -> Database.
-        /// Validation Details: None; the action has no input.
+        /// Validation Details: DashboardQueryDTOValidator runs first: the year and the month come together or not at all, the year is 2000 to 2100 and the month 1 to 12.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IDashboardService.GetDashboardAsync().
-        /// Response Details: Standard ResultArgs holding a DashboardResult with status 200, or 401, 500.
+        /// Response Details: Standard ResultArgs holding a DashboardResult with status 200, or 400, 401, 500.
         /// </remarks>
+        /// <param name="query">The optional month filter (year and month together).</param>
         /// <returns>The dashboard figures.</returns>
         /// <response code="200">The figures.</response>
+        /// <response code="400">Only one of year and month was given, or a value is out of range.</response>
         /// <response code="401">Not signed in.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
         [ActionName(ApiActionName.Event.GetDashboard)]
         [SwaggerOperation(Summary = EventSwaggerOperationDocs.Dashboard.GetDashboardSummary, Description = EventSwaggerOperationDocs.Dashboard.GetDashboardDescription)]
-        public async Task<IActionResult> GetDashboard()
+        public async Task<IActionResult> GetDashboard([FromQuery] DashboardQueryDTO query)
         {
-            return ApiResultArgs(await service.GetDashboardAsync(), APIHttpType.HttpGet);
+            return ApiResultArgs(await service.GetDashboardAsync(query), APIHttpType.HttpGet);
         }
 
         /// <summary>

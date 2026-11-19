@@ -72,6 +72,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Ticket
         /// Gets or sets the server-generated ticket code ("TK" and 10 characters), unique and never changed.
         /// </summary>
         public string Barcode { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the tickets sold: the attendees (one per seat) of the bookings that are not Cancelled. Filled by the list (ActionId 5) only; 0 on the edit form.
+        /// </summary>
+        public int SoldCount { get; set; }
     }
 
     /// <summary>

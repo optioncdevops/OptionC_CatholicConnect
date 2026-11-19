@@ -40,9 +40,9 @@ export interface MonthCalendarProps {
 const TONE: Record<CalendarTone, string> = {
   neutral: 'bg-surface-muted text-fg-muted ring-line',
   primary: 'bg-primary-50 text-primary-700 ring-primary-200 dark:bg-primary-950 dark:text-primary-200 dark:ring-primary-800',
-  success: 'bg-success-50 text-success-700 ring-success-500/30 dark:bg-success-700/20 dark:text-success-500',
-  warning: 'bg-warning-50 text-warning-700 ring-warning-500/30 dark:bg-warning-700/20 dark:text-warning-500',
-  danger: 'bg-danger-50 text-danger-700 ring-danger-500/30 dark:bg-danger-700/20 dark:text-danger-500',
+  success: 'bg-success-50 text-success-700 ring-success-500/30 dark:bg-success-700/20 dark:text-success-400',
+  warning: 'bg-warning-50 text-warning-700 ring-warning-500/30 dark:bg-warning-700/20 dark:text-warning-400',
+  danger: 'bg-danger-50 text-danger-700 ring-danger-500/30 dark:bg-danger-700/20 dark:text-danger-400',
 }
 
 /**
@@ -121,7 +121,7 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
                             aria-label={`${event.title}, ${longDate(event.date)}`}
                             title={event.title}
                             onClick={() => { onEventClick?.(event) }}
-                            className={cn('block w-full truncate rounded px-1.5 py-0.5 text-left text-xs font-medium ring-1 ring-inset transition-opacity hover:opacity-80', TONE[event.tone ?? 'primary'], !day.inMonth && 'opacity-60')}
+                            className={cn('block min-h-6 w-full truncate rounded px-1.5 py-1 text-left text-xs font-medium ring-1 ring-inset transition-opacity hover:opacity-80', TONE[event.tone ?? 'primary'], !day.inMonth && 'opacity-60')}
                           >
                             {event.title}
                           </button>
@@ -132,7 +132,7 @@ export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, 
                             type="button"
                             aria-label={`${String(hidden)} More ${hidden === 1 ? 'Event' : 'Events'}, ${longDate(day.iso)}`}
                             onClick={() => { onDayClick?.(day.iso) }}
-                            className="rounded px-1.5 py-0.5 text-left text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
+                            className="min-h-6 rounded px-1.5 py-1 text-left text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
                           >
                             +{hidden} More
                           </button>

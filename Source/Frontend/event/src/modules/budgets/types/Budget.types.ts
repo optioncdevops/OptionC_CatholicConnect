@@ -39,6 +39,8 @@ export interface BudgetHeader {
 export interface BudgetPage extends PagedResult<Budget>, BudgetHeader {
   totalEstimated: number
   totalAllotted: number
+  /** The money the event has raised: its donations plus the amounts of its sponsors (the legacy Fund Raised tile). */
+  fundRaised: number
   totalExpenses: number
   totalPaid: number
   totalPages: number
@@ -126,10 +128,13 @@ export interface BudgetFormState {
   id?: number
 }
 
-/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
+/** An event of the picker (`Event/GetEvents`, all tabs): the id, the name, the start date and the phase are read. */
 export interface BudgetEventPick {
   id: number
   name: string
+  startDate: string
+  /** Ongoing, Upcoming or Past, computed by the API from the dates. */
+  phase: string
 }
 
 /** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */

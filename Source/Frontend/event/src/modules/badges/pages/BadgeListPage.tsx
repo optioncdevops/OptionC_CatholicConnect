@@ -6,10 +6,11 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { NativeSelect, SegmentedControl } from '@app/components/form'
-import { FilterAction, FilterBar, Heading, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
+import { EventBand } from '@modules/event-context'
 import { useBadgePeople, useBadgeTemplates, usePreviewBadge, usePrintBadges } from '../hooks/useBadges'
 import type { BadgePerson, BadgeRoleFilter } from '../types/Badge.types'
 import { BADGE_ROLE_FILTERS, badgeTemplatesPath, eventIdFromQuery, mergeSelection, openBadgeDocument, toBadgePeopleQuery, toBadgeTemplateOptions } from '../utils/badgeUtils'
@@ -125,7 +126,7 @@ export default function BadgeListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(templates.error)}</Alert>
         </Show>
         <Show when={people.data}>
-          <Heading id="txtBadgeEventName" level={3}>{people.data?.eventName}</Heading>
+          <EventBand id="txtBadgeEventName" eventId={eventId} name={people.data?.eventName} />
         </Show>
         <PrimaryCard title="Badge Options" description={`Choose a template, then select up to ${String(BADGE_SELECTION_LIMITS.maxPeople)} people to print.`}>
           <Stack gap={4}>
@@ -138,7 +139,7 @@ export default function BadgeListPage() {
               onChange={(e) => { setTemplateText(e.target.value) }}
             />
             <Row gap={3} wrap>
-              <Button id="btnPreviewBadge" variant="outline" startIcon={<Icon as={Eye} />} loading={preview.isPending} onClick={previewBadge}>Preview Badge</Button>
+              <Button id="btnPreviewBadge" variant="outline" startIcon={<Icon as={Eye} />} loading={preview.isPending} onClick={previewBadge}>Preview Badge In New Tab</Button>
               <Show when={access.canWrite}>
                 <Button id="btnPrintBadges" startIcon={<Icon as={Printer} />} loading={print.isPending} onClick={printBadges}>Print Badges</Button>
               </Show>

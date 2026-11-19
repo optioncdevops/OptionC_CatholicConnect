@@ -3,7 +3,7 @@
 # parish-keyed scratch schema): the tenant is dbo.Organizations (OrgId, carried in the ParishId slot), the users are the legacy dbo.UserDetails.
 # Usage (the Event API must be running; Visual Studio https profile https://localhost:5085, gateway http://localhost:5080/event):
 #   powershell -File e2e-phase2-ed.ps1 [-BaseUrl https://localhost:5085] [-DocBasePath <the Doc_BasePath folder of the running API>]
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password goes only through the
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password goes only through the
 # SQLCMDPASSWORD environment variable and nothing secret is printed. No DDL and no script is run: the script only SELECTs, and INSERTs and DELETEs its own
 # fictional rows (organisations 'E2E Org <tag> ...', accounts <tag>.xxx@e2e.catholicconnect.local with random passwords, events named E2E<tag> ...).
 # The UserDetails triggers (AFTER UPDATE of Email, names, Password, OrgId, IsDeleted) are never fired: accounts are only inserted and deleted.
@@ -18,8 +18,9 @@ Add-Type -TypeDefinition 'using System.Net; using System.Net.Security; using Sys
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 if (-not $DocBasePath) { $DocBasePath = $settings.ApplicationFilePath.Doc_BasePath }
 $DocBasePath = $DocBasePath.TrimEnd('\')
@@ -613,7 +614,7 @@ SELECT 'ok';
     $badProfiles = @(
         @('empty name', @{ organizationName = '' }), @('name 251', @{ organizationName = ('n' * 251) }), @('address 101', @{ addressLine1 = ('a' * 101) }), @('city 51', @{ city = ('c' * 51) }),
         @('zip 11', @{ zipCode = '12345678901' }), @('phone letters', @{ phone = '555-CALL-NOW' }), @('phone 16', @{ phone = '1234567890123456' }), @('empty phone', @{ phone = '' }),
-        @('bad e-mail', @{ email = 'not-an-email' }), @('empty e-mail', @{ email = '' }), @('web 256', @{ webAddress = ('w' * 256) }), @('no country', @{ countryId = 0 })
+        @('bad e-mail', @{ email = 'not-an-email' }), @('empty e-mail', @{ email = '' }), @('web 256', @{ webAddress = ('w' * 256) }), @('web not a url', @{ webAddress = 'not a url' }), @('phone 9 digits', @{ phone = '123456789' }), @('no country', @{ countryId = 0 })
     )
     $badStatus = @()
     foreach ($b in $badProfiles)
