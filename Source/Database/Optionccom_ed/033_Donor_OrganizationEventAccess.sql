@@ -1,35 +1,30 @@
--- Event Access of an organisation (Donor phase 1 follow-up, 2026-11-18, owner request). A new organisation made by the Super Admin had only the
--- Donor (DMS) side, so nobody could sign in to the Event app for it. Legacy re-specified (read with OBJECT_DEFINITION in optionccom_ed):
--- dbo.SaveOrganizations with @IsEMSAccess = 1 sets dbo.Organizations.IsEMSAccess = 1 and gives the first Admin (dbo.UserDetails) IsEMSAccess = 1 and
--- EMSRoleId = 2 (Event Manager) next to the Donor admin values, and for an e-mail that already has an account it adds a dbo.Ref_EventManagerDetails
--- row (UserId, OrgId, 1, 2). The Event app (Event.usp_Authentication_GetUser, script 104 in 2.Script) lets such an account in while the
--- organisation has IsEMSAccess = 1 and the licence dates (the same DMSStartDate / DMSEndDate as DMS) are current.
+-- Event access of an organisation (EMS switch) in the Donor organisation procedure. Adopts, as a script, the change made directly in
+-- optionccom_ed on 2026-11-18 11:57 for the Event service (which signs in organisers through dbo.UserDetails.IsEMSAccess / EMSRoleId and
+-- dbo.Ref_EventManagerDetails, 2.Script 104); the body below is that live definition, unchanged (read with OBJECT_DEFINITION 2026-11-19).
+-- It brings back the legacy EMS switch that 009 had left out (Donor PHASES.md open item 9).
 --
--- Changes to Donor.usp_Organization_Manage (script 009 stays as applied; this is the new definition, same ActionIds 1 to 8, no gap, no reuse):
---   new parameter @IsEMSAccess bit = NULL (the Event Access switch; the C# default is false).
---   1 = create: the organisation row gets IsEMSAccess = @IsEMSAccess (was 0). With Event Access on, the first Admin account gets IsEMSAccess = 1 and
---       EMSRoleId = 2 (the Donor values are unchanged); an e-mail that already has an account gets a dbo.Ref_EventManagerDetails row (UserId,
---       OrgId, 1, 2) when none exists for that organisation, and keeps its own password and home organisation.
---   2 = update: dbo.Organizations.IsEMSAccess = @IsEMSAccess. Only when it changes from off to ON: the Admin accounts of the organisation (home OrgId
---       = the organisation, DMSRoleId = 2, not deleted) get IsEMSAccess = 1 and EMSRoleId = 2, and the account with the organisation e-mail, when it
---       lives in another organisation, gets the dbo.Ref_EventManagerDetails row (inserted, or set to 1 / 2). Switching OFF clears only the
---       organisation flag; no user role flag is ever cleared (they matter for other organisations).
---   4 = get and 5 = list: a column IsEventAccess (bit) next to IsDmsAccess. 6 = access-rights list: the same column.
---   7 = save access rights: the list type is now Donor.OrganizationAccessRightList (OrganizationId, IsDMSAccess, IsEMSAccess; a table type cannot be
---       altered, a change is a new type; Donor.OrganizationAccessList of 008 stays, unused). Sets IsDMSAccess and IsEMSAccess of every listed
---       organisation whose licence has not ended; for the organisations whose Event Access went from off to ON, the Admin accounts are updated as
---       in action 2 (set-based, one statement per table).
--- Everything else (validation outcomes 1, 2, 3, 12, licence dates, UserDetails audit columns, paging, sorting) is as in 009.
--- Indexes relied on: the primary key of dbo.Organizations, IX_UserDetails_OrgId_LastName (008) for the Admin update by OrgId,
--- IX_Ref_EventManagerDetails_UserId (104) is not needed (the Ref lookup is by UserId, OrgId on a table of a few hundred rows).
--- Plan check: the list and access-rights list read the same page as 009 plus one column of dbo.Organizations (no extra reads).
--- Depends on: 008 (indexes), 009 (procedure it replaces). Safe to run more than once.
--- Run with sqlcmd -C -I -b -d optionccom_ed.
+-- Objects:
+--   Donor.OrganizationAccessRightList (OrganizationId int, IsDMSAccess bit, IsEMSAccess bit; primary key OrganizationId)
+--       replaces Donor.OrganizationAccessList (008) as the @AccessList of Donor.usp_Organization_Manage 7. The old type stays (nothing uses it).
+--   Donor.usp_Organization_Manage, the ActionIds of 009 unchanged (1 create, 2 update, 3 reserved, 4 get, 5 list, 6 access-rights list,
+--   7 save access rights, 8 set logo), with:
+--       @IsEMSAccess (bit, NULL = off): 1 and 2 store it in dbo.Organizations.IsEMSAccess.
+--         1: the new Admin account gets IsEMSAccess / EMSRoleId 2 when it is on; an existing account with the e-mail gets a
+--            dbo.Ref_EventManagerDetails row (Event Manager, role 2).
+--         2: when it goes from off to on, the organisation's Admin accounts (DMSRoleId 2, not deleted) become Event Managers, and the account
+--            with the organisation e-mail at home elsewhere gets or keeps its dbo.Ref_EventManagerDetails row. Nothing is cleared when it
+--            goes off (legacy rule).
+--       4, 5, 6 answer IsEventAccess.
+--       7 stores IsDMSAccess and IsEMSAccess of each listed organisation whose licence has not ended; the organisations switched on get
+--         their Admin accounts as Event Managers, as in 2.
+-- Indexes relied on: as 009; dbo.Ref_EventManagerDetails by UserId (IX_Ref_EventManagerDetails_UserId, 2.Script 104 on optionccom_ed).
+-- Plan check: the reads of 009 are unchanged; the new writes touch the Admin rows of one organisation (IX_UserDetails_OrgId_LastName) or
+-- one account. The 100,000-row check is waived by the owner.
+-- Depends on: 001, 008, 009. Safe to run more than once. Run with sqlcmd -C -I -b -d optionccom_ed.
 
 IF TYPE_ID(N'Donor.OrganizationAccessRightList') IS NULL
     CREATE TYPE Donor.OrganizationAccessRightList AS TABLE (OrganizationId int NOT NULL PRIMARY KEY, IsDMSAccess bit NOT NULL, IsEMSAccess bit NOT NULL);
 GO
-
 CREATE OR ALTER PROCEDURE Donor.usp_Organization_Manage
     @ActionId         int,
     @UserId           int          = NULL,

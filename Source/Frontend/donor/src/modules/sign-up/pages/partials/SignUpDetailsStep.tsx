@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock, UserPlus, UserRound, X } from 'lucide-react'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormTextField } from '@app/components/form'
@@ -32,6 +32,7 @@ interface SignUpDetailsStepProps {
 export function SignUpDetailsStep({ pageTitle, checked, organizationName, onBack }: SignUpDetailsStepProps) {
   //#region Hooks
   const navigate = useNavigate()
+  const { state: routeState } = useLocation()
   const signUp = useSignUp()
   //#endregion
 
@@ -50,7 +51,7 @@ export function SignUpDetailsStep({ pageTitle, checked, organizationName, onBack
     setFormError(undefined)
     try {
       notify.result(pageTitle, await signUp.mutateAsync(toSignUpInput(checked, values)))
-      void navigate(SIGN_UP_PATHS.login, { replace: true })
+      void navigate(SIGN_UP_PATHS.login, { replace: true, state: routeState })
     } catch (e) {
       setFormError(errorMessage(e))
     }

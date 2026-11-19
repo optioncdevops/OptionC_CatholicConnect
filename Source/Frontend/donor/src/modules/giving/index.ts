@@ -1,4 +1,4 @@
-export { givingRoutes } from './routes'
+export { failedDonationRoutes, givingRoutes } from './routes'
 export * from './types/Giving.types'
 export * from './services/givingService'
 export * from './utils/givingUtils'

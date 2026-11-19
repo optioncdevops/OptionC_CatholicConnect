@@ -65,13 +65,13 @@ export interface OrganizationAccessRight {
   dmsEndDate: string | null
 }
 
-/** The two switches of one row of the access rights page (Donor and Event licence). */
+/** The two switches of an access rights row: Donor (DMS) and Event (EMS) access. */
 export interface OrganizationAccessSwitches {
   isDmsAccess: boolean
   isEventAccess: boolean
 }
 
-/** One changed row of the access rights page. */
+/** One changed row of the access rights page (both switches travel, the procedure stores both). */
 export interface OrganizationAccessItem extends OrganizationAccessSwitches {
   organizationId: number
 }

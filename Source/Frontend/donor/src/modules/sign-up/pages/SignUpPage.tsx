@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { AuthShell, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, TextLink } from '@app/components/ui'
+import { Alert, LinkButton } from '@app/components/ui'
 import { useSignUpOrganizations } from '../hooks/useSignUp'
 import type { CheckedEmail } from '../types/SignUp.types'
 import { SIGN_UP_PATHS, organizationNameOf } from '../utils/signUpUtils'
@@ -16,6 +17,8 @@ const PAGE_TITLE = 'Create An Account'
  */
 export default function SignUpPage() {
   //#region Hooks
+  const navigate = useNavigate()
+  const { state: routeState } = useLocation()
   const organizations = useSignUpOrganizations()
   //#endregion
 
@@ -49,7 +52,7 @@ export default function SignUpPage() {
           : <CheckEmailStep pageTitle={PAGE_TITLE} organizations={list} loading={organizations.isLoading} previous={previous} onChecked={handleChecked} />}
         <Row gap={2} wrap>
           <Text tone="muted" size="sm">Already have an account?</Text>
-          <TextLink id="lnkSignIn" to={SIGN_UP_PATHS.login}>Sign In</TextLink>
+          <LinkButton id="lnkSignIn" onClick={() => { void navigate(SIGN_UP_PATHS.login, { state: routeState }) }}>Sign In</LinkButton>
         </Row>
       </Stack>
     </AuthShell>

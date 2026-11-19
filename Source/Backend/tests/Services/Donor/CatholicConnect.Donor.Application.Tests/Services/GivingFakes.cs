@@ -8,8 +8,17 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets or sets the form; null = an event or organisation that is not the caller's.</summary>
         public DonationFormResult? Form { get; set; } = new() { Header = new DonationFormHeaderResult { EventId = 27, EventName = "Annual Retreat", OrganizationId = 1040 }, Setup = new PaymentSetupResult { OrganizationId = 1040, ProviderOrganizationId = 55, ProviderUserId = 66 } };
 
+        /// <summary>Gets the forms per event id; an event listed here answers its form (null = not the caller's) instead of Form.</summary>
+        public Dictionary<int, DonationFormResult?> Forms { get; } = [];
+
         /// <summary>Gets or sets the outcome code of a save.</summary>
         public int Outcome { get; set; } = (int)GivingOutcome.Done;
+
+        /// <summary>Gets the outcome codes of the next creates, in order; when empty a create answers Outcome.</summary>
+        public Queue<int> Outcomes { get; } = new();
+
+        /// <summary>Gets the inputs of every create, in order.</summary>
+        public List<DonationSaveDTO> Creates { get; } = [];
 
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
@@ -25,19 +34,22 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <returns>The form.</returns>
         public Task<DonationFormResult?> GetFormAsync(DonationTargetDTO target)
         {
+            ArgumentNullException.ThrowIfNull(target);
             Seen(nameof(GetFormAsync), target);
-            return Task.FromResult(Form);
+            return Task.FromResult(target.EventId is int eventId && Forms.TryGetValue(eventId, out var form) ? form : Form);
         }
 
-        /// <summary>Returns the configured outcome: donation 501, schedule 0 for one-time or 77 with 12 instalments.</summary>
+        /// <summary>Returns the next queued outcome, else the configured one: donation 501 for the first create (502 for the second, and so on), schedule 0 for one-time or 77 with 12 instalments.</summary>
         /// <param name="input">The donation.</param>
         /// <returns>The outcome.</returns>
         public Task<GivingSaveResult> CreateAsync(DonationSaveDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             Seen(nameof(CreateAsync), input);
+            Creates.Add(input);
             bool oneTime = input.DonationFrequency == GivingLimits.FrequencyOneTime;
-            return Task.FromResult(new GivingSaveResult { Outcome = Outcome, DonationId = 501, ScheduleId = oneTime ? 0 : 77, InstalmentCount = oneTime ? 1 : 12, OrganizationId = 1040 });
+            int outcome = Outcomes.Count > 0 ? Outcomes.Dequeue() : Outcome;
+            return Task.FromResult(new GivingSaveResult { Outcome = outcome, DonationId = 500 + Creates.Count, ScheduleId = oneTime ? 0 : 77, InstalmentCount = oneTime ? 1 : 12, OrganizationId = 1040 });
         }
 
         /// <summary>Gets or sets the schedule form; null = a record that is not the caller's.</summary>
@@ -122,8 +134,14 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets or sets the outcome code.</summary>
         public int Outcome { get; set; } = (int)GivingOutcome.Done;
 
+        /// <summary>Gets the outcome codes of the next applies, in order; when empty an apply answers Outcome.</summary>
+        public Queue<int> Outcomes { get; } = new();
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
+
+        /// <summary>Gets the inputs of every apply, in order.</summary>
+        public List<PaymentApplyDTO> Applies { get; } = [];
 
         /// <summary>Gets the last apply input.</summary>
         public PaymentApplyDTO? LastApply { get; private set; }
@@ -131,19 +149,21 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets the last callback input.</summary>
         public PaymentCallbackDTO? LastCallback { get; private set; }
 
-        /// <summary>Records the apply and answers the configured outcome with the sent status and reference.</summary>
+        /// <summary>Records the apply and answers the next queued outcome, else the configured one, with the sent status and reference.</summary>
         /// <param name="input">The donation and the gateway result.</param>
         /// <returns>The outcome.</returns>
         public Task<PaymentApplyResult> ApplyResultAsync(PaymentApplyDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
             LastApply = input;
+            Applies.Add(input);
             if (Throws)
             {
                 throw new InvalidOperationException(nameof(ApplyResultAsync));
             }
 
-            return Task.FromResult(new PaymentApplyResult { Outcome = Outcome, DonationId = input.DonationId, PaymentStatusId = Outcome == (int)GivingOutcome.Done ? input.PaymentStatusId : (int)PaymentStatus.Pending, ProviderReference = input.ProviderReference });
+            int outcome = Outcomes.Count > 0 ? Outcomes.Dequeue() : Outcome;
+            return Task.FromResult(new PaymentApplyResult { Outcome = outcome, DonationId = input.DonationId, PaymentStatusId = outcome == (int)GivingOutcome.Done ? input.PaymentStatusId : (int)PaymentStatus.Pending, ProviderReference = input.ProviderReference });
         }
 
         /// <summary>Records the callback and answers the configured outcome.</summary>
@@ -173,6 +193,18 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets or sets the answer of a payment.</summary>
         public PaymentGatewayResult Answer { get; set; } = new() { PaymentStatusId = (int)PaymentStatus.Funded, ProviderReference = "STUB-1" };
 
+        /// <summary>Gets the answers of the next payments, in order; when empty a payment answers Answer.</summary>
+        public Queue<PaymentGatewayResult> Answers { get; } = new();
+
+        /// <summary>Gets the organisations CanPay answers false for, whatever Ready says.</summary>
+        public List<int> UnreadyOrganizations { get; } = [];
+
+        /// <summary>Gets every set-up given to CanPay, in order.</summary>
+        public List<PaymentSetupResult> Setups { get; } = [];
+
+        /// <summary>Gets the names of the payment methods called, in order.</summary>
+        public List<string> Methods { get; } = [];
+
         /// <summary>Gets or sets a value indicating whether a payment throws.</summary>
         public bool Throws { get; set; }
 
@@ -182,33 +214,33 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets the payment requests received.</summary>
         public List<PaymentRequestDTO> Requests { get; } = [];
 
-        /// <summary>Records the set-up and answers Ready.</summary>
+        /// <summary>Records the set-up and answers Ready, false for an organisation listed in UnreadyOrganizations.</summary>
         /// <param name="setup">The set-up.</param>
-        /// <returns>Ready.</returns>
+        /// <returns>Whether the organisation can take the payment.</returns>
         public bool CanPay(PaymentSetupResult setup)
         {
+            ArgumentNullException.ThrowIfNull(setup);
             LastSetup = setup;
-            return Ready;
+            Setups.Add(setup);
+            return Ready && !UnreadyOrganizations.Contains(setup.OrganizationId);
         }
 
-        /// <summary>Records the request and answers the configured result.</summary>
+        /// <summary>Records the request and answers the next queued result, else the configured one.</summary>
         /// <param name="request">The request.</param>
         /// <param name="cancellationToken">Ignored.</param>
         /// <returns>The configured result.</returns>
         public Task<PaymentGatewayResult> StartPaymentAsync(PaymentRequestDTO request, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(request);
-            Requests.Add(request);
-            return Throws ? throw new HttpRequestException(nameof(StartPaymentAsync)) : Task.FromResult(Answer);
+            return Pay(nameof(StartPaymentAsync), request);
         }
 
-        /// <summary>Records the request and answers the configured result.</summary>
+        /// <summary>Records the request and answers the next queued result, else the configured one.</summary>
         /// <param name="request">The request.</param>
         /// <param name="cancellationToken">Ignored.</param>
         /// <returns>The configured result.</returns>
         public Task<PaymentGatewayResult> ChargeStoredMethodAsync(PaymentRequestDTO request, CancellationToken cancellationToken = default)
         {
-            return StartPaymentAsync(request, cancellationToken);
+            return Pay(nameof(ChargeStoredMethodAsync), request);
         }
 
         /// <summary>Not used by these tests.</summary>
@@ -218,6 +250,18 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         public bool VerifyCallback(string? signature, string body)
         {
             return false;
+        }
+
+        /// <summary>Records a payment call and its request, then throws or answers the next queued result, else the configured one.</summary>
+        /// <param name="method">The gateway method called.</param>
+        /// <param name="request">The request.</param>
+        /// <returns>The result.</returns>
+        private Task<PaymentGatewayResult> Pay(string method, PaymentRequestDTO request)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            Methods.Add(method);
+            Requests.Add(request);
+            return Throws ? throw new HttpRequestException(method) : Task.FromResult(Answers.Count > 0 ? Answers.Dequeue() : Answer);
         }
     }
 }

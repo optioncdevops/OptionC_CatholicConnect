@@ -131,3 +131,16 @@ export interface GroupFormValues {
 export interface GroupInviteFormValues {
   emails: string[]
 }
+
+/** One event shared in one of the caller's joined groups (`EventShare/GetGroupSharedEvents`, the Shared Events tab). */
+export interface GroupSharedEvent {
+  groupId: number
+  groupName: string
+  isFamilyGroup: boolean
+  eventId: number
+  eventName: string
+  description: string
+  sharedByName: string
+  sharedOn: string | null
+  shareDescription: string | null
+}

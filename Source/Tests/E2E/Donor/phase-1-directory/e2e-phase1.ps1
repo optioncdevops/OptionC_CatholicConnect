@@ -204,7 +204,7 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     Add-Case 'D1-O05' 'Organization list with a page size above the maximum' '400' "$($r.Status)" ($r.Status -eq 400)
 
     $today = (Get-Date).ToString('yyyy-MM-dd'); $nextYear = (Get-Date).AddYears(1).ToString('yyyy-MM-dd')
-    $orgForm = @{ organizationName = "E2E Org N $tag"; address = '1 Main St'; city = 'Albany'; state = 'NY'; zipCode = '12207'; country = 'United States'; phoneNumber = '5551234567'; fax = '5551234568'; email = $mail.newOrg; isDmsAccess = $true; dmsStartDate = $today; dmsEndDate = $nextYear; adminPassword = $passNewOrgAdmin }
+    $orgForm = @{ organizationName = "E2E Org N $tag"; address = '1 Main St'; city = 'Albany'; state = 'NY'; zipCode = '12207'; country = 'United States'; phoneNumber = '5551234567'; fax = '5551234568'; email = $mail.newOrg; isDmsAccess = $true; isEventAccess = $false; dmsStartDate = $today; dmsEndDate = $nextYear; adminPassword = $passNewOrgAdmin }
 
     $bad = $orgForm.Clone(); $bad.zipCode = '12'; $bad.fax = ''; $bad.dmsStartDate = (Get-Date).AddDays(-3).ToString('yyyy-MM-dd'); $bad.adminPassword = 'weak'
     $r = Invoke-Api 'POST' 'Organization/Create' $bad $saToken
@@ -228,9 +228,9 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
 
     $r = Invoke-Api 'GET' "Organization/GetById?organizationId=$newOrg" $null $saToken
     $u = Invoke-Api 'GET' 'Organization/GetById?organizationId=0' $null $saToken
-    Add-Case 'D1-O11' 'GetById of the new organisation; of an unknown one' '200 with the e-mail; 404' "$($r.Status) $($r.Data.email) hasLogo=$($r.Data.hasLogo); $($u.Status)" ($r.Status -eq 200 -and $r.Data.email -eq $mail.newOrg -and $r.Data.state -eq 'NY' -and $r.Data.hasLogo -eq $false -and $u.Status -eq 404)
+    Add-Case 'D1-O11' 'GetById of the new organisation; of an unknown one' '200 with the e-mail, Event access off; 404' "$($r.Status) $($r.Data.email) hasLogo=$($r.Data.hasLogo) eventAccess=$($r.Data.isEventAccess); $($u.Status)" ($r.Status -eq 200 -and $r.Data.email -eq $mail.newOrg -and $r.Data.state -eq 'NY' -and $r.Data.hasLogo -eq $false -and $r.Data.isEventAccess -eq $false -and $u.Status -eq 404)
 
-    $upd = @{ organizationId = $newOrg; organizationName = "E2E Org N $tag"; address = '2 Main St'; city = 'Troy'; state = 'NY'; zipCode = '12180-1234'; country = 'United States'; phoneNumber = '5551234567'; fax = '5551234568'; isDmsAccess = $true; dmsStartDate = (Get-Date).AddDays(-10).ToString('yyyy-MM-dd'); dmsEndDate = $nextYear }
+    $upd = @{ organizationId = $newOrg; organizationName = "E2E Org N $tag"; address = '2 Main St'; city = 'Troy'; state = 'NY'; zipCode = '12180-1234'; country = 'United States'; phoneNumber = '5551234567'; fax = '5551234568'; isDmsAccess = $true; isEventAccess = $false; dmsStartDate = (Get-Date).AddDays(-10).ToString('yyyy-MM-dd'); dmsEndDate = $nextYear }
     $r = Invoke-Api 'PUT' 'Organization/Update' $upd $saToken
     $city = Get-SqlValue "SELECT CONCAT(OrgCity, '|', OrgPostalCode, '|', SchoolEMail) FROM dbo.Organizations WHERE OrganizationId = $newOrg"
     $upd2 = $upd.Clone(); $upd2.organizationId = 2147483000
@@ -257,9 +257,9 @@ SELECT CONCAT(@A, '|', @B, '|', @DonorA, '|', @DonorB, '|', (SELECT UserId FROM 
     $r = Invoke-Api 'GET' "Organization/GetAccessRights?search=E2E%20Org%20N%20$tag" $null $saToken
     Add-Case 'D1-O17' 'Access rights list (licence not ended) shows the new organisation' '200, 1 row, isDmsAccess true' "$($r.Status) total=$($r.Data.totalCount) access=$(@($r.Data.items)[0].isDmsAccess)" ($r.Status -eq 200 -and $r.Data.totalCount -eq 1 -and @($r.Data.items)[0].isDmsAccess -eq $true)
 
-    $r = Invoke-Api 'PUT' 'Organization/SaveAccessRights' @{ items = @(@{ organizationId = $newOrg; isDmsAccess = $false }) } $saToken
+    $r = Invoke-Api 'PUT' 'Organization/SaveAccessRights' @{ items = @(@{ organizationId = $newOrg; isDmsAccess = $false; isEventAccess = $false }) } $saToken
     $flag = Get-SqlValue "SELECT CAST(IsDMSAccess AS int) FROM dbo.Organizations WHERE OrganizationId = $newOrg"
-    $back = Invoke-Api 'PUT' 'Organization/SaveAccessRights' @{ items = @(@{ organizationId = $newOrg; isDmsAccess = $true }) } $saToken
+    $back = Invoke-Api 'PUT' 'Organization/SaveAccessRights' @{ items = @(@{ organizationId = $newOrg; isDmsAccess = $true; isEventAccess = $false }) } $saToken
     Add-Case 'D1-O18' 'Save access rights: switch the licence off, then on' '200, flag 0, 200' "$($r.Status) $($r.Message) flag=$flag $($back.Status)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $flag -eq '0' -and $back.Status -eq 200)
 
     $r = Invoke-Api 'PUT' 'Organization/SaveAccessRights' @{ items = @() } $saToken

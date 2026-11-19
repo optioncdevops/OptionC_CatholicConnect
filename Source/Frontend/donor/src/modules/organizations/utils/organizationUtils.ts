@@ -30,7 +30,7 @@ export const stateOptions = (states: readonly LookupItem[]): Option[] => states.
 /** The Country select: the organisation stores the name, so the value is the `name`. */
 export const countryOptions = (countries: readonly LookupItem[]): Option[] => countries.map((country) => ({ value: country.name, label: country.name }))
 
-/** A new form: DMS on, Event Access off, the licence starting today, the country chosen by the page (the first of the API's list, the United States). */
+/** A new form: DMS on, Event access off, the licence starting today, the country chosen by the page (the first of the API's list, the United States). */
 export const emptyOrganization = (today: string, country = ''): OrganizationFormValues => ({
   organizationName: '', address: '', city: '', state: '', zipCode: '', country, phoneNumber: '', fax: '', email: '',
   isDmsAccess: true, isEventAccess: false, dmsStartDate: today, dmsEndDate: '', adminPassword: '', confirmPassword: '', logo: [],
@@ -77,6 +77,6 @@ export const toCreateInput = (values: OrganizationFormValues): OrganizationCreat
 /** The body of an update: no e-mail and no password. */
 export const toUpdateInput = (organizationId: number, values: OrganizationFormValues): OrganizationUpdateInput => ({ ...toInput(values), organizationId })
 
-/** The changed rows of the access rights page as the body items (one per organisation). */
+/** The changed rows of the access rights page as the body items (one per organisation, with both switches). */
 export const toAccessItems = (changes: Readonly<Record<number, OrganizationAccessSwitches>>): OrganizationAccessItem[] =>
   Object.entries(changes).map(([organizationId, switches]) => ({ organizationId: toPositiveInt(organizationId) ?? 0, ...switches }))

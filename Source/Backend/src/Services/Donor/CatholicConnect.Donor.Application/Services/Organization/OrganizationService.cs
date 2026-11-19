@@ -322,7 +322,8 @@ namespace CatholicConnect.Donor.Application.Services.Organization
         /// Purpose: Edit Organization (legacy save-organization, IsUpdate 1).
         /// Request Flow: OrganizationController.Update() -> OrganizationService.UpdateAsync() -> IOrganizationRepository.UpdateAsync().
         /// Validation Details: OrganizationUpdateDTOValidator ran before the action.
-        /// Business Logic: One transaction in the procedure; with DMS on, the account with the organisation e-mail holds role Admin there; switching Event Access ON also makes the Admin accounts of the organisation Event Managers (switching it off clears only the organisation flag).
+        /// Business Logic: One transaction in the procedure; with DMS on, the account with the organisation e-mail holds role Admin there;
+        /// with the Event (EMS) access switched on from off, the Admin accounts become Event Managers (nothing is cleared when it goes off).
         /// Outcomes: Done Success; NotFound NotFound; LookupInvalid UnprocessableEntity; any other code InternalServerError.
         /// Repository Interaction: Calls IOrganizationRepository.UpdateAsync() (Donor.usp_Organization_Manage ActionId 2).
         /// Response Details: Success "Updated Successfully."; NotFound "No Record Found."; UnprocessableEntity; InternalServerError (logged).
@@ -382,7 +383,8 @@ namespace CatholicConnect.Donor.Application.Services.Organization
         /// Purpose: The Save button of the organisation access rights (legacy get-ecosystem-accessrights ActionId 2, a WHILE loop over CSV lists).
         /// Request Flow: OrganizationController.SaveAccessRights() -> OrganizationService.SaveAccessRightsAsync() -> IOrganizationRepository.SaveAccessRightsAsync().
         /// Validation Details: OrganizationAccessDTOValidator ran before the action (1 to 100 distinct rows).
-        /// Business Logic: One set-based statement; organisations whose licence has ended are not changed (they are changed through Edit).
+        /// Business Logic: One set-based statement over the Donor and Event access of each row; organisations whose licence has ended are not changed
+        /// (they are changed through Edit); an organisation whose Event access goes on gets its Admin accounts as Event Managers.
         /// Repository Interaction: Calls IOrganizationRepository.SaveAccessRightsAsync() (Donor.usp_Organization_Manage ActionId 7).
         /// Response Details: Success "Updated Successfully."; InternalServerError (logged).
         /// </remarks>

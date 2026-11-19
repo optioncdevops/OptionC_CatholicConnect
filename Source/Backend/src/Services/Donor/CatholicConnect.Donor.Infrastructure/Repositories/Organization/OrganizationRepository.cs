@@ -190,7 +190,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Organization
         /// Purpose: The Save button of the organisation access rights.
         /// Request Flow: OrganizationService.SaveAccessRightsAsync() -> OrganizationRepository.SaveAccessRightsAsync() -> Donor.usp_Organization_Manage.
         /// Validation Details: None; OrganizationAccessDTOValidator ran before the action (1 to 100 distinct rows).
-        /// Business Logic: The rows (organisation, Donor switch, Event switch) travel as the table type StoredProcedure.OrganizationAccessListType.
+        /// Business Logic: The rows travel as the table type StoredProcedure.OrganizationAccessRightListType (OrganizationId, IsDMSAccess, IsEMSAccess).
         /// Repository Interaction: Donor.usp_Organization_Manage ActionId 7 (DefaultNumber.Seven) with @AccessList.
         /// Response Details: The outcome row (Outcome, RowsAffected).
         /// </remarks>
@@ -210,7 +210,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Organization
 
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
-            parameters.Add(Params.Common.AccessList, rows.AsTableValuedParameter(StoredProcedure.OrganizationAccessListType));
+            parameters.Add(Params.Common.AccessList, rows.AsTableValuedParameter(StoredProcedure.OrganizationAccessRightListType));
             var outcome = await dapperHandler.QuerySingleAsync<AccessSaveResult>(StoredProcedure.OrganizationManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

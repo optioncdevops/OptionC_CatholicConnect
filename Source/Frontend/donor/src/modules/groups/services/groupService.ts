@@ -2,12 +2,13 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type 
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
-  GroupCreateInput, GroupCreated, GroupDetail, GroupInvitation, GroupInviteInput, GroupInviteResult, GroupMembersInput, GroupRespondInput, GroupSummary,
+  GroupCreateInput, GroupCreated, GroupSharedEvent, GroupDetail, GroupInvitation, GroupInviteInput, GroupInviteResult, GroupMembersInput, GroupRespondInput, GroupSummary,
   GroupUpdateInput, RelationType,
 } from '../types/Group.types'
 
 const route = (action: string) => apiPath('donor', 'Group', action)
 const lookupRoute = (action: string) => apiPath('donor', 'Lookup', action)
+const shareRoute = (action: string) => apiPath('donor', 'EventShare', action)
 
 /**
  * The signed-in donor's groups (Donor API, `GroupController`, Donor only; the caller is the token's user). Lists are paged, sorted (`name`,
@@ -63,4 +64,8 @@ export const groupService = {
   /** The relation types of family group members (Mother, Father). */
   relationTypes: async (): Promise<ApiResult<RelationType[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<RelationType[]>>(lookupRoute('GetRelationTypes'))),
+
+  /** Shared Events: the events shared in the caller's joined groups (`sortBy` `shared` / `event` / `group`). */
+  sharedEvents: async (query: PageQuery): Promise<ApiResult<PagedResult<GroupSharedEvent>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<GroupSharedEvent>>>(shareRoute('GetGroupSharedEvents'), { params: query })),
 }
