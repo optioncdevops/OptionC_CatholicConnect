@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { Row, Show, Text } from '@app/components/layout'
 import { notify } from '@app/components/feedback'
 import { Flag } from 'lucide-react'
-import { Button, PrimaryCard, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, PrimaryCard, Icon } from '@app/components/ui'
 import { useUpdateEventStatus } from '../hooks/useEvents'
 import type { EventLookup } from '../types/Event.types'
 
@@ -23,11 +24,16 @@ export function EventStatusCard({ eventId, currentStatusId, statuses, pageTitle 
   const update = useUpdateEventStatus()
   //#endregion
 
+  //#region States
+  const [pending, setPending] = useState<EventLookup | null>(null)
+  //#endregion
+
   //#region Handlers
-  const change = (statusId: number) => {
-    update.mutate({ id: eventId, statusId }, {
-      onSuccess: (result) => { notify.result(pageTitle, result) },
-      onError: (e) => { notify.failure(pageTitle, e) },
+  const confirm = () => {
+    if (!pending) return
+    update.mutate({ id: eventId, statusId: pending.id }, {
+      onSuccess: (result) => { notify.result(pageTitle, result); setPending(null) },
+      onError: (e) => { notify.failure(pageTitle, e); setPending(null) },
     })
   }
   //#endregion
@@ -47,12 +53,22 @@ export function EventStatusCard({ eventId, currentStatusId, statuses, pageTitle 
             startIcon={<Icon as={Flag} />}
             loading={update.isPending && update.variables.statusId === status.id}
             disabled={update.isPending || status.id === currentStatusId}
-            onClick={() => { change(status.id) }}
+            onClick={() => { setPending(status) }}
           >
             {status.name}
           </Button>
         ))}
       </Row>
+      <ConfirmDialog
+        id="dlgEventStatus"
+        open={pending !== null}
+        title="Change Status"
+        message={`Move this event to ${pending?.name ?? ''}?`}
+        confirmLabel="Change Status"
+        loading={update.isPending}
+        onConfirm={confirm}
+        onCancel={() => { setPending(null) }}
+      />
     </PrimaryCard>
   )
   //#endregion

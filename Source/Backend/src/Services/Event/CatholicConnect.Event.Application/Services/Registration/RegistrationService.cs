@@ -131,7 +131,7 @@ namespace CatholicConnect.Event.Application.Services.Registration
                         TicketingSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         TicketingSaveStatus.DateInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.RegistrationPeriodInvalid),
                         TicketingSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
-                        TicketingSaveStatus.Exists or TicketingSaveStatus.LookupInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.ModuleDisabled or TicketingSaveStatus.CapacityExceeded or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        TicketingSaveStatus.Exists or TicketingSaveStatus.LookupInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.ModuleDisabled or TicketingSaveStatus.CapacityExceeded or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder or TicketingSaveStatus.QuestionsLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -153,8 +153,8 @@ namespace CatholicConnect.Event.Application.Services.Registration
         /// Purpose: Save the Registration Form page.
         /// Request Flow: RegistrationController.SaveRegistrationForm() -> RegistrationService.SaveRegistrationFormAsync() -> IRegistrationRepository.SaveRegistrationFormAsync().
         /// Validation Details: RegistrationFormDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Maps the procedure outcome: Success with "Saved Successfully.", NotFound, Conflict for a Completed event (-6) or a switched-off Registration
-        /// Form module (-9), UnprocessableEntity for a question that is not of the event (-2).
+        /// Business Logic: Maps the procedure outcome: Success with "Saved Successfully.", NotFound, Conflict for a Completed event (-6), a switched-off Registration
+        /// Form module (-9) or questions locked by attendees (-15), UnprocessableEntity for a question that is not of the event (-2).
         /// Repository Interaction: Calls IRegistrationRepository.SaveRegistrationFormAsync().
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -182,7 +182,8 @@ namespace CatholicConnect.Event.Application.Services.Registration
                         TicketingSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.QuestionNotOfEvent),
                         TicketingSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         TicketingSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.RegistrationFormDisabled),
-                        TicketingSaveStatus.Exists or TicketingSaveStatus.DateInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.CapacityExceeded or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        TicketingSaveStatus.QuestionsLocked => (ErrorCodes.Conflict, EventMessages.RegistrationQuestionsLocked),
+                        TicketingSaveStatus.Exists or TicketingSaveStatus.DateInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.CapacityExceeded or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder or TicketingSaveStatus.QuestionsLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -234,7 +235,8 @@ namespace CatholicConnect.Event.Application.Services.Registration
                         TicketingSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         TicketingSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         TicketingSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.RegistrationFormDisabled),
-                        TicketingSaveStatus.Exists or TicketingSaveStatus.LookupInvalid or TicketingSaveStatus.DateInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.CapacityExceeded or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        TicketingSaveStatus.QuestionsLocked => (ErrorCodes.Conflict, EventMessages.RegistrationQuestionsLocked),
+                        TicketingSaveStatus.Exists or TicketingSaveStatus.LookupInvalid or TicketingSaveStatus.DateInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.CapacityExceeded or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder or TicketingSaveStatus.QuestionsLocked => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                 }

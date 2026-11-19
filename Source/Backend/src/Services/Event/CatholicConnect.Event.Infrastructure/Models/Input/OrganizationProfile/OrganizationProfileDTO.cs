@@ -72,5 +72,15 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.OrganizationProfile
         /// Gets or sets the Facebook link (at most 255 characters), or null.
         /// </summary>
         public string? Facebook { get; set; }
+
+        /// <summary>
+        /// Gets or sets the industry (an active row of Event.OrganizationIndustry), or null when none is chosen.
+        /// </summary>
+        public int? IndustryId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the business type (an active row of Event.OrganizationBusinessType), or null when none is chosen.
+        /// </summary>
+        public int? BusinessTypeId { get; set; }
     }
 }

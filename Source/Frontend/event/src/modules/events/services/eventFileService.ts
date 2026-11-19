@@ -11,7 +11,7 @@ const route = (action: string) => apiPath('event', 'EventFile', action)
  * `ApiResult` with the API's message (rule F-11), except `image` and `logo`, which are the image files themselves.
  */
 export const eventFileService = {
-  /** Uploads 1 to 10 cover images (PNG or JPEG, at most 2 MB each) in one request, the part name is `files`. */
+  /** Uploads 1 to 10 cover images (PNG, JPEG or GIF, at most 2 MB each) in one request, the part name is `files`. */
   uploadImages: async (eventId: number, files: File[]): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<null>>(route('UploadEventImages'), toFormData({ files }), { params: { eventId } })),
 
@@ -22,7 +22,7 @@ export const eventFileService = {
   image: async (eventId: number, imageId: number): Promise<Blob> =>
     await httpClient.get<Blob>(route('GetEventImage'), { params: { eventId, imageId }, responseType: 'blob' }),
 
-  /** Uploads the organizer logo (PNG or JPEG, at most 1 MB, replaces the stored one), the part name is `file`. */
+  /** Uploads the organizer logo (PNG, JPEG or GIF, at most 1 MB, replaces the stored one), the part name is `file`. */
   uploadLogo: async (eventId: number, file: File): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<null>>(route('UploadOrganizerLogo'), toFormData({ file }), { params: { eventId } })),
 

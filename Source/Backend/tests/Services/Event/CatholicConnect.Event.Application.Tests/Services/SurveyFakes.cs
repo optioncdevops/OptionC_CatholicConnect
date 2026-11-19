@@ -277,6 +277,30 @@ namespace CatholicConnect.Event.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
 
+        /// <summary>Gets or sets the page the fake returns for the not-answered list.</summary>
+        public PagedResult<SurveyPendingResult> PendingPage { get; set; } = new PagedResult<SurveyPendingResult>();
+
+        /// <summary>Records the query and returns the configured page.</summary>
+        /// <param name="query">The survey, event and paging.</param>
+        /// <returns>The configured page.</returns>
+        public Task<PagedResult<SurveyPendingResult>> GetSurveyPendingAsync(SurveyPendingQueryDTO query)
+        {
+            CallNames.Add(nameof(GetSurveyPendingAsync));
+            ReceivedArgument = query;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(PendingPage);
+        }
+
+        /// <summary>Records the identifiers and returns the configured outcome.</summary>
+        /// <param name="id">The survey identifier.</param>
+        /// <param name="questionId">The question identifier.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<SurveySaveResult> DeleteSurveyQuestionAsync(int id, int questionId)
+        {
+            CallNames.Add(nameof(DeleteSurveyQuestionAsync));
+            (ReceivedId, ReceivedSecondId) = (id, questionId);
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
         /// <summary>Records the identifiers and body and returns the configured outcome.</summary>
         /// <param name="bookingId">The booking identifier.</param>
         /// <param name="surveyId">The survey identifier.</param>

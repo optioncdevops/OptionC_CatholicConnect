@@ -7,6 +7,8 @@ import type { DonationEventPickQuery, DonationInput, DonationQuery } from '../ty
 export const donationKeys = {
   lists: ['donations', 'list'] as const,
   list: (query: DonationQuery) => ['donations', 'list', query] as const,
+  pledgeLists: ['donations', 'pledges'] as const,
+  pledgeList: (query: DonationQuery) => ['donations', 'pledges', query] as const,
   details: ['donations', 'detail'] as const,
   detail: (eventId: number, id: number) => ['donations', 'detail', eventId, id] as const,
   events: (query: DonationEventPickQuery) => ['donations', 'events', query] as const,
@@ -54,6 +56,19 @@ export function useUpdateDonation() {
   return useMutation({
     mutationFn: ({ eventId, id, input }: { eventId: number; id: number; input: DonationInput }): Promise<ApiResult<null>> => donationService.update(eventId, id, input),
     onSuccess: () => invalidateDonations(client),
+  })
+}
+
+/** One page of the pledges visitors made to the event; the previous rows stay on screen while the next page loads. No event (id 0), no call. */
+export const usePledgeList = (query: DonationQuery) =>
+  useQuery({ queryKey: donationKeys.pledgeList(query), queryFn: () => donationService.pledges(query), select: (result) => result.data, enabled: query.eventId > 0, placeholderData: keepPreviousData })
+
+/** A pledge delete answers with the `ApiResult` for the page's toast; the pledges refetch. */
+export function useDeletePledge() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ eventId, id }: { eventId: number; id: number }): Promise<ApiResult<null>> => donationService.removePledge(eventId, id),
+    onSuccess: () => client.invalidateQueries({ queryKey: donationKeys.pledgeLists }),
   })
 }
 

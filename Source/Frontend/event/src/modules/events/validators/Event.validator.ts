@@ -9,17 +9,15 @@ export const EVENT_FIELD_LIMITS = Object.freeze({
   greeting: 200,
   participantsMin: 1,
   participantsMax: 99999,
-  volunteersMin: 0,
-  volunteersMax: 999,
 } as const)
 
-/** The image rules of the API (`EventFile`): PNG or JPEG, a cover image at most 2 MB, a logo at most 1 MB, at most 10 images per event, a declared name at most 100 characters. */
+/** The image rules of the API (`EventFile`): PNG, JPEG or GIF, a cover image at most 2 MB, a logo at most 1 MB, at most 10 images per event, a declared name at most 100 characters. */
 export const EVENT_FILE_LIMITS = Object.freeze({
   imageMaxSizeMb: 2,
   logoMaxSizeMb: 1,
   maxImages: 10,
   maxFileNameLength: 100,
-  extensions: ['png', 'jpg', 'jpeg'],
+  extensions: ['png', 'jpg', 'jpeg', 'gif'],
 } as const)
 
 /** The texts of the form rules (the same as the API validators where the API has one). */
@@ -47,10 +45,8 @@ export const EVENT_MESSAGES = Object.freeze({
   coordinatorRequired: 'Coordinator Is Required.',
   targetAmountEmpty: 'Target Amount Is Required.',
   targetAmountRequired: 'Target Amount Must Be Greater Than 0 For A Fund Raising Event.',
-  volunteersEmpty: 'Max Volunteers Is Required.',
-  volunteersRange: 'Max Volunteers Must Be A Whole Number From 0 To 999.',
   greetingTooLong: 'A Greeting Must Be 200 Characters Or Fewer.',
-  imageType: 'An Event Image Must Be A PNG Or JPEG Image.',
+  imageType: 'An Event Image Must Be A PNG, JPEG Or GIF Image.',
   imageSize: 'An Event Image Must Be 2 MB Or Smaller.',
   logoSize: 'The Organizer Logo Must Be 1 MB Or Smaller.',
   fileNameTooLong: 'A File Name Must Be 100 Characters Or Fewer.',
@@ -95,14 +91,14 @@ export const eventSchema = z
     timeZoneId: z.string().min(1, EVENT_MESSAGES.timeZoneRequired),
     isFundRaising: z.boolean(),
     targetAmount: z.number().optional(),
-    isVolunteerRequired: z.boolean(),
-    maxVolunteers: z.number().optional(),
     isGlobalShare: z.boolean(),
     locationId: z.string().min(1, EVENT_MESSAGES.locationRequired),
     categoryId: z.string().min(1, EVENT_MESSAGES.categoryRequired),
     eventTypeId: z.string().nullable(),
     statusId: z.string().min(1, EVENT_MESSAGES.statusRequired),
     coordinatorUserId: z.string().min(1, EVENT_MESSAGES.coordinatorRequired),
+    greeting1: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
+    greeting2: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
   })
   .superRefine((v, ctx) => {
     if (DATE_PATTERN.test(v.startDate) && DATE_PATTERN.test(v.endDate)) {
@@ -115,21 +111,7 @@ export const eventSchema = z
       if (v.targetAmount === undefined) ctx.addIssue({ code: 'custom', path: ['targetAmount'], message: EVENT_MESSAGES.targetAmountEmpty })
       else if (v.targetAmount <= 0) ctx.addIssue({ code: 'custom', path: ['targetAmount'], message: EVENT_MESSAGES.targetAmountRequired })
     }
-    if (v.isVolunteerRequired) {
-      const volunteers = v.maxVolunteers
-      if (volunteers === undefined) {
-        ctx.addIssue({ code: 'custom', path: ['maxVolunteers'], message: EVENT_MESSAGES.volunteersEmpty })
-      } else if (!Number.isInteger(volunteers) || volunteers < EVENT_FIELD_LIMITS.volunteersMin || volunteers > EVENT_FIELD_LIMITS.volunteersMax) {
-        ctx.addIssue({ code: 'custom', path: ['maxVolunteers'], message: EVENT_MESSAGES.volunteersRange })
-      }
-    }
   })
-
-/** Form rules of the greetings card: two optional texts of at most 200 characters. */
-export const eventGreetingsSchema = z.object({
-  greeting1: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
-  greeting2: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
-})
 
 /** The extension of a file name in lower case, without the dot (`''` when there is none). */
 const extensionOf = (name: string): string => name.split('.').pop()?.toLowerCase() ?? ''

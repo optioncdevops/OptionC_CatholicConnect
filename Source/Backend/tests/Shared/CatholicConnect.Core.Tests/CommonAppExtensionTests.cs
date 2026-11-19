@@ -147,9 +147,9 @@ namespace CatholicConnect.Core.Tests
         /// <summary>
         /// Starts a real local server whose only endpoints are the ones <see cref="CommonAppExtension.MapApiHomeSetup"/> maps.
         /// </summary>
-        private static async Task<WebApplication> StartHomeHostAsync(string title, params string[] documentNames)
+        private static async Task<WebApplication> StartHomeHostAsync(string environmentName, string title, params string[] documentNames)
         {
-            var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
+            var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = environmentName });
             builder.WebHost.UseUrls("http://127.0.0.1:0");
             builder.Logging.ClearProviders();
             var app = builder.Build();
@@ -185,7 +185,7 @@ namespace CatholicConnect.Core.Tests
         [Fact]
         public async Task MapApiHomeSetup_GetOnTheRoot_AnswersTheStartPageWithTheTwoChoices()
         {
-            await using var app = await StartHomeHostAsync("Grant", "Grant");
+            await using var app = await StartHomeHostAsync("Staging", "Grant", "Grant");
             using var client = new HttpClient();
 
             using var response = await client.GetAsync(new Uri(AddressOf(app) + "/"));
@@ -197,19 +197,34 @@ namespace CatholicConnect.Core.Tests
             Assert.Contains("href=\"/swagger\"", html, StringComparison.Ordinal);
             Assert.Contains("href=\"/scalar\"", html, StringComparison.Ordinal);
             Assert.DoesNotContain("/health", html, StringComparison.Ordinal);
-            Assert.Contains("Environment: Testing", html, StringComparison.Ordinal);
+            Assert.Contains("Environment: Staging", html, StringComparison.Ordinal);
         }
 
         [Fact]
         public async Task MapApiHomeSetup_GetOnScalar_AnswersTheApiReferencePage()
         {
-            await using var app = await StartHomeHostAsync("Grant", "Grant", "Other");
+            await using var app = await StartHomeHostAsync("Staging", "Grant", "Grant", "Other");
             using var client = new HttpClient();
 
             using var response = await client.GetAsync(new Uri(AddressOf(app) + "/scalar"));
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        }
+
+        [Theory]
+        [InlineData("Live", "/")]
+        [InlineData("Live", "/scalar")]
+        [InlineData("Pilot", "/")]
+        [InlineData("Pilot", "/scalar")]
+        public async Task MapApiHomeSetup_OutsideDevelopmentAndStaging_MapsNothing(string environmentName, string path)
+        {
+            await using var app = await StartHomeHostAsync(environmentName, "Grant", "Grant");
+            using var client = new HttpClient();
+
+            using var response = await client.GetAsync(new Uri(AddressOf(app) + path));
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
     }
 }

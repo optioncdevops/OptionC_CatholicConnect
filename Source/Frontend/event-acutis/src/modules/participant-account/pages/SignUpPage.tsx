@@ -14,13 +14,13 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { useCountries, useSignUp, useStates } from '../hooks/useAccount'
 import type { SignUpFormValues } from '../types/Account.types'
-import { emptySignUp, toCountryOptions, toCountryQuery, toGenderOptions, toReturnState, toSignUpInput, toStateOptions, toStateQuery } from '../utils/accountUtils'
+import { emptySignUp, toCountryOptions, toCountryQuery, toGenderOptions, toSignUpInput, toStateOptions, toStateQuery } from '../utils/accountUtils'
 import { ACCOUNT_FIELD_LIMITS, signUpSchema } from '../validators/Account.validator'
 
 const PAGE_TITLE = 'Create Account'
 
 /**
- * Participant sign-up: one account per e-mail, signed in at once. The country and the state are searched on the server; a state that does not
+ * Participant sign-up: one account per e-mail. The answer is the same for a new and a used e-mail and no session is made: the participant is sent to Sign In next. The country and the state are searched on the server; a state that does not
  * belong to the chosen country is cleared. The account is verified later with a mailed code (Verify Email).
  */
 export default function SignUpPage() {
@@ -48,7 +48,6 @@ export default function SignUpPage() {
   //#endregion
 
   //#region Functions
-  const returnState = toReturnState(location.state)
   const clearState = useCallback(() => { setValue('stateId', '') }, [setValue])
   const stateOptions = toStateOptions(states.data)
   //#endregion
@@ -63,7 +62,7 @@ export default function SignUpPage() {
     try {
       const result = await signUp.mutateAsync(toSignUpInput(values))
       notify.result(PAGE_TITLE, result)
-      void navigate(returnState.from ?? '/my-events', { replace: true, state: returnState.fromState })
+      void navigate('/sign-in', { replace: true, state: location.state })
     } catch (e) {
       setFormError(errorMessage(e))
     }

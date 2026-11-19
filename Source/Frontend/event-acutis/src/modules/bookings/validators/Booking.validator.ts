@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import type { BookingState, CheckoutLine, CheckoutState, RegistrationQuestion } from '../types/Booking.types'
+import { limitText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
+import type { BookingState, CheckoutLine, CheckoutState, PaymentOutcome, PaymentReturnInput, RegistrationQuestion } from '../types/Booking.types'
 
 /** The limits of a booking (`BookingLimits` of the Event API and the nvarchar sizes of Event.Attendee and Event.AttendeeAnswer); the API validator is authoritative. */
 export const BOOKING_FIELD_LIMITS = Object.freeze({
@@ -20,6 +21,7 @@ export const BOOKING_QUESTION_TYPE = Object.freeze({ text: 1, radio: 2, dropdown
 export const BOOKING_MESSAGES = Object.freeze({
   firstNameInvalid: 'Attendee First Name Is Required And Must Be At Most 50 Characters.',
   lastNameInvalid: 'Attendee Last Name Is Required And Must Be At Most 50 Characters.',
+  nameInvalid: 'Attendee First Name And Last Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens And Periods.',
   emailInvalid: 'Attendee Email Must Be A Valid Email Address Of At Most 255 Characters.',
   attendeesInvalid: 'A Booking Must Have 1 To 100 Attendees.',
   answerTooLong: 'An Answer Must Be At Most 1000 Characters.',
@@ -32,6 +34,7 @@ export const BOOKING_MESSAGES = Object.freeze({
 } as const)
 
 const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/
+const NAME_PATTERN = /^[\p{L}\p{M} '\-.]+$/u
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 /** A value that is a whole number greater than zero. */
@@ -92,8 +95,8 @@ export const attendeesSchema = (questions: readonly RegistrationQuestion[]) =>
             ticketId: z.number(),
             attendeeId: z.number(),
             ticketName: z.string(),
-            firstName: z.string().trim().min(1, BOOKING_MESSAGES.firstNameInvalid).max(BOOKING_FIELD_LIMITS.name, BOOKING_MESSAGES.firstNameInvalid),
-            lastName: z.string().trim().min(1, BOOKING_MESSAGES.lastNameInvalid).max(BOOKING_FIELD_LIMITS.name, BOOKING_MESSAGES.lastNameInvalid),
+            firstName: z.string().trim().min(1, BOOKING_MESSAGES.firstNameInvalid).max(BOOKING_FIELD_LIMITS.name, BOOKING_MESSAGES.firstNameInvalid).regex(NAME_PATTERN, BOOKING_MESSAGES.nameInvalid),
+            lastName: z.string().trim().min(1, BOOKING_MESSAGES.lastNameInvalid).max(BOOKING_FIELD_LIMITS.name, BOOKING_MESSAGES.lastNameInvalid).regex(NAME_PATTERN, BOOKING_MESSAGES.nameInvalid),
             email: z.string().trim().max(BOOKING_FIELD_LIMITS.email, BOOKING_MESSAGES.emailInvalid).refine((value) => value === '' || EMAIL_PATTERN.test(value), BOOKING_MESSAGES.emailInvalid),
             answers: z.array(z.string()),
           }),
@@ -109,3 +112,36 @@ export const attendeesSchema = (questions: readonly RegistrationQuestion[]) =>
         })
       })
     })
+
+/** The query string names MattMoney sends back to the return page (the legacy Confirmation parameters). */
+export const PAYMENT_PARAMS = Object.freeze({ paymentId: 'Id', providerReference: 'RefId', resultCode: 'ResultCode', resultDetails: 'ResultDetails', amount: 'TotalAmount' } as const)
+
+/** Column sizes of Event.BookingPayment (`PaymentLimits` of the Event API); the API validator is authoritative. */
+export const PAYMENT_FIELD_LIMITS = Object.freeze({ reference: 100, details: 500 } as const)
+
+/** The type of the message the return page sends to the page that holds its frame. */
+export const PAYMENT_MESSAGE_TYPE = 'catholic-connect-payment'
+
+/** The return values of the payment provider in the query string, or `undefined` when there is no payment or no result code in it. */
+export const parsePaymentReturn = (params: URLSearchParams): PaymentReturnInput | undefined => {
+  const paymentId = toPositiveInt(params.get(PAYMENT_PARAMS.paymentId))
+  const resultCode = toNumberOrUndefined(params.get(PAYMENT_PARAMS.resultCode))
+  if (paymentId === undefined || resultCode === undefined) return undefined
+  const reference = params.get(PAYMENT_PARAMS.providerReference)
+  const details = params.get(PAYMENT_PARAMS.resultDetails)
+  const amount = toNumberOrUndefined(params.get(PAYMENT_PARAMS.amount))
+  return {
+    paymentId,
+    resultCode,
+    ...(reference ? { providerReference: limitText(reference, PAYMENT_FIELD_LIMITS.reference) } : {}),
+    ...(details ? { resultDetails: limitText(details, PAYMENT_FIELD_LIMITS.details) } : {}),
+    ...(amount === undefined ? {} : { amount }),
+  }
+}
+
+/** The outcome in a message from the payment frame, or `undefined` when the message is not one of the return page. */
+export const parsePaymentMessage = (data: unknown): PaymentOutcome | undefined => {
+  const value = data as { type?: unknown; bookingId?: unknown; statusCode?: unknown; statusMessage?: unknown } | null | undefined
+  if (value?.type !== PAYMENT_MESSAGE_TYPE || typeof value.statusCode !== 'number' || typeof value.statusMessage !== 'string') return undefined
+  return { bookingId: isPositiveInt(value.bookingId) ? value.bookingId : null, statusCode: value.statusCode, statusMessage: value.statusMessage }
+}

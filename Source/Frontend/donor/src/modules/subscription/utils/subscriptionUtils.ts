@@ -1,8 +1,8 @@
 import { idToText } from '@app/utilities/valueConvert'
 import type { SubscriptionGroup, SubscriptionOrganization, SubscriptionTarget } from '../types/Subscription.types'
 
-/** The path of the Subscribe page (the Donor menu path, seeded by the database). */
-export const SUBSCRIPTION_PATHS = Object.freeze({ view: '/subscription' } as const)
+/** The path of the Subscribe page (the Donor menu path, seeded by the database) and of Make Donation, which the Donate link opens. */
+export const SUBSCRIPTION_PATHS = Object.freeze({ view: '/subscription', donation: '/donation' } as const)
 
 /** "Name (Id)", as the legacy card shows an organisation. */
 export const organizationLabel = (row: SubscriptionOrganization): string => `${row.organizationName} (${idToText(row.organizationId)})`

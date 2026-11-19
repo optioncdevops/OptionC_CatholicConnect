@@ -18,7 +18,7 @@ namespace CatholicConnect.Event.API.Validators.SupportData
 
     /// <summary>
     /// FluentValidation validator for SupportDataDTO (add and update): the node and the name (required, at most the column size, letters, spaces and
-    /// the apostrophe, hyphen, ampersand and period). Whether the name is free is a business rule of the procedure.
+    /// the apostrophe, hyphen, ampersand and period); the name messages name the node ("Location Is Required.", SupportDataNodeName). Whether the name is free is a business rule of the procedure.
     /// </summary>
     public class SupportDataDTOValidator: AbstractValidator<SupportDataDTO>
     {
@@ -29,7 +29,7 @@ namespace CatholicConnect.Event.API.Validators.SupportData
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.NodeId).InclusiveBetween((int)SupportDataNode.Location, (int)SupportDataNode.TicketType).WithMessage(EventMessages.SupportDataNodeInvalid);
-            RuleFor(input => input.Name).NotEmpty().WithMessage(EventMessages.SupportDataNameRequired).MaximumLength(SupportDataLimits.NameMaxLength).WithMessage(EventMessages.SupportDataNameTooLong).Matches(SupportDataLimits.NamePattern).WithMessage(EventMessages.SupportDataNameInvalid);
+            RuleFor(input => input.Name).NotEmpty().WithMessage(input => string.Format(CultureInfo.InvariantCulture, EventMessages.SupportDataNameRequired, SupportDataNodeName.Map.GetValueOrDefault(input.NodeId, SupportDataNodeName.Default))).MaximumLength(SupportDataLimits.NameMaxLength).WithMessage(input => string.Format(CultureInfo.InvariantCulture, EventMessages.SupportDataNameTooLong, SupportDataNodeName.Map.GetValueOrDefault(input.NodeId, SupportDataNodeName.Default))).Matches(SupportDataLimits.NamePattern).WithMessage(input => string.Format(CultureInfo.InvariantCulture, EventMessages.SupportDataNameInvalid, SupportDataNodeName.Map.GetValueOrDefault(input.NodeId, SupportDataNodeName.Default)));
         }
     }
 

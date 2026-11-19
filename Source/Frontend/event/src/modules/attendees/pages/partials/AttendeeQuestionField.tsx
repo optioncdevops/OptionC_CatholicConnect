@@ -1,5 +1,6 @@
 import type { Control } from 'react-hook-form'
 import { FormNativeSelect, FormRadioGroup, FormTextField } from '@app/components/form'
+import { todayIsoDate } from '@app/utilities/dateFormat'
 import type { AttendeeFormValues, AttendeeQuestion } from '../../types/Attendee.types'
 import { answerControlId, answerName, toQuestionOptions } from '../../utils/attendeeUtils'
 import { ATTENDEE_FIELD_LIMITS, ATTENDEE_QUESTION_TYPE } from '../../validators/Attendee.validator'
@@ -25,7 +26,7 @@ export function AttendeeQuestionField({ control, question, index, canChange }: A
     return <FormNativeSelect control={control} id={answerControlId('ddl', question)} name={name} label={question.label} required={question.isRequired} placeholder="Select answer" options={toQuestionOptions(question)} disabled={!canChange} />
   }
   if (question.inputType === ATTENDEE_QUESTION_TYPE.date) {
-    return <FormTextField control={control} id={answerControlId('dtp', question)} name={name} label={question.label} type="date" required={question.isRequired} placeholder="Select answer" disabled={!canChange} />
+    return <FormTextField control={control} id={answerControlId('dtp', question)} name={name} label={question.label} type="date" required={question.isRequired} placeholder="Select answer" max={todayIsoDate()} disabled={!canChange} />
   }
   return <FormTextField control={control} id={answerControlId('txt', question)} name={name} label={question.label} required={question.isRequired} placeholder="Enter answer" maxLength={ATTENDEE_FIELD_LIMITS.answer} disabled={!canChange} />
   //#endregion

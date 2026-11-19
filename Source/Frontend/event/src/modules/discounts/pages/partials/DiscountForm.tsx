@@ -7,8 +7,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRadioGroup, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateDiscount, useUpdateDiscount } from '../../hooks/useDiscounts'
 import type { Discount, DiscountFormValues, DiscountTicket } from '../../types/Discount.types'
 import { APPLIES_TO_CHOICES, OFFER_TYPES, discountListPath, emptyDiscount, toChoiceOptions, toDiscountTicketOptions, toFormValues, toInput } from '../../utils/discountUtils'
@@ -43,7 +44,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<DiscountFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<DiscountFormValues>({
     resolver: zodResolver(discountSchema),
     defaultValues: discount ? toFormValues(discount) : emptyDiscount(),
   })
@@ -58,6 +59,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
   const offerOptions = useMemo(() => toChoiceOptions(OFFER_TYPES).map((option) => ({ ...option, disabled: !canChange })), [canChange])
   const appliesToOptions = useMemo(() => toChoiceOptions(APPLIES_TO_CHOICES).map((option) => ({ ...option, disabled: !canChange })), [canChange])
   const goToList = () => { void navigate(discountListPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -83,7 +85,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
       <FormRequiredNote id="txtDiscountRequiredNote" />
       <FormSection id="sectionDiscount" title="Discount">
         <FormGrid>
-          <FormNativeSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required autoFocus placeholder="Select ticket" options={toDiscountTicketOptions(tickets)} disabled={!canChange} />
+          <FormNativeSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required autoFocus placeholder="Select ticket" hint={discount ? 'The ticket of a saved discount cannot be changed.' : 'Only paid tickets are listed.'} options={toDiscountTicketOptions(tickets)} disabled={!canChange || discount !== undefined} />
           <FormTextField control={control} id="txtDiscountCode" name="code" label="Discount Code" required placeholder="Enter discount code" maxLength={DISCOUNT_FIELD_LIMITS.code} disabled={!canChange} />
         </FormGrid>
       </FormSection>
@@ -178,8 +180,9 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveDiscount" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelDiscount" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelDiscount" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardDiscount" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

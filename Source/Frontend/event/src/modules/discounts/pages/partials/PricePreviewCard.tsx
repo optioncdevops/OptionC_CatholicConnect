@@ -4,6 +4,7 @@ import { notify } from '@app/components/feedback'
 import { Select, TextField } from '@app/components/form'
 import { Fact, Grid, Row, Show, Stack } from '@app/components/layout'
 import { Button, PrimaryCard, Icon } from '@app/components/ui'
+import { formatAmount } from '@app/utilities/format'
 import { useDiscountTickets, usePricePreview } from '../../hooks/useDiscounts'
 import type { PricePreview } from '../../types/Discount.types'
 import { toDiscountTicketOptions, toPreviewQuantity, toPreviewQuery } from '../../utils/discountUtils'
@@ -52,7 +53,7 @@ export function PricePreviewCard({ eventId, pageTitle }: PricePreviewCardProps) 
 
   //#region Render
   return (
-    <PrimaryCard title="Price Preview" description="See what an order of one ticket costs with the discounts that apply today.">
+    <PrimaryCard title="Price Preview" description="See what an order costs with the discounts that apply today. Only paid tickets can be previewed.">
       <Stack gap={4}>
         <Grid cols={3}>
           <Select
@@ -85,9 +86,9 @@ export function PricePreviewCard({ eventId, pageTitle }: PricePreviewCardProps) 
         <Show when={shown}>
           <Grid cols={4}>
             <Fact id="txtPreviewTicket" label="Ticket" value={shown?.ticketName} />
-            <Fact id="txtPreviewTicketAmount" label="Ticket Amount" value={String(shown?.ticketAmount ?? '')} />
-            <Fact id="txtPreviewDiscountAmount" label="Discount Amount" value={String(shown?.discountAmount ?? '')} />
-            <Fact id="txtPreviewTotalAmount" label="Total Amount" value={String(shown?.totalAmount ?? '')} />
+            <Fact id="txtPreviewTicketAmount" label="Ticket Amount" value={shown ? formatAmount(shown.ticketAmount) : ''} />
+            <Fact id="txtPreviewDiscountAmount" label="Discount Amount" value={shown ? formatAmount(shown.discountAmount) : ''} />
+            <Fact id="txtPreviewTotalAmount" label="Total Amount" value={shown ? formatAmount(shown.totalAmount) : ''} />
             <Fact id="txtPreviewDiscountCodes" label="Discount Codes" value={shown?.discountCodes} />
           </Grid>
         </Show>

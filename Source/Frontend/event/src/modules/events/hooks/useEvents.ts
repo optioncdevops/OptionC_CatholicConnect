@@ -13,7 +13,6 @@ export const eventKeys = {
   coordinators: (query: CoordinatorQuery) => ['events', 'coordinators', query] as const,
   image: (eventId: number, imageId: number) => ['events', 'image', eventId, imageId] as const,
   logo: (eventId: number, fileName: string) => ['events', 'logo', eventId, fileName] as const,
-  switches: (eventId: number) => ['events', 'switches', eventId] as const,
 }
 
 /** Refetches the lists and the open events after a change; the image and logo files are never refetched (they do not change under the same key). */
@@ -30,17 +29,6 @@ export const useEvent = (id: number | undefined) =>
   useQuery({
     queryKey: eventKeys.detail(id ?? 0),
     queryFn: () => eventService.get(id ?? 0),
-    select: (result) => result.data,
-    enabled: id !== undefined,
-    gcTime: 0,
-    refetchOnWindowFocus: false,
-  })
-
-/** The module switches of the event of the edit page, read every time the page opens (a switch just changed on Event Settings shows at once). */
-export const useEventModuleSwitches = (id: number | undefined) =>
-  useQuery({
-    queryKey: eventKeys.switches(id ?? 0),
-    queryFn: () => eventService.moduleSwitches(id ?? 0),
     select: (result) => result.data,
     enabled: id !== undefined,
     gcTime: 0,

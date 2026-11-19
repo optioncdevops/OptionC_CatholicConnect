@@ -48,6 +48,20 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Attendee
                 header?.PageSize = query.PageSize;
                 return header;
             }, CommandType.StoredProcedure);
+            if (page is not null && page.Items.Count > 0)
+            {
+                var answerParameters = new DynamicParameters();
+                answerParameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+                answerParameters.Add(Params.Common.EventId, query.EventId, DbType.Int32);
+                answerParameters.Add(Params.Attendee.AttendeeIds, ConversionHelper.ToCommaList(page.Items.Select(item => item.Id)), DbType.AnsiString, size: AttendeeAnswerLimits.IdListMaxLength);
+                await dapperHandler.QueryMultipleAsync(StoredProcedure.AttendeeAnswerList, answerParameters, async grid =>
+                {
+                    page.Questions = [.. await grid.ReadAsync<RegistrationQuestionResult>()];
+                    page.Answers = [.. await grid.ReadAsync<AttendeeAnswerResult>()];
+                    return true;
+                }, CommandType.StoredProcedure);
+            }
+
             return page;
         }
 

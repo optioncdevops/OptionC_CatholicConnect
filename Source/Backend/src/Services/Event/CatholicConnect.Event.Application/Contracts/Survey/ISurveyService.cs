@@ -101,6 +101,21 @@ namespace CatholicConnect.Event.Application.Contracts.Survey
         /// <returns>ResultArgs containing the page.</returns>
         Task<ResultArgs> GetSurveyRespondentsAsync(SurveyRespondentQueryDTO query);
 
+        /// <summary>
+        /// Returns one page of the attendees who were sent a survey and have not answered it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The "Not Answered" list of the Survey Results page.
+        /// Request Flow: SurveyController.GetSurveyPending() -> ISurveyService.GetSurveyPendingAsync() -> IEventSurveyRepository.GetSurveyPendingAsync().
+        /// Validation Details: SurveyPendingQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Sorted by invitation time, name or e-mail, paged in SQL.
+        /// Repository Interaction: Calls IEventSurveyRepository.GetSurveyPendingAsync().
+        /// Response Details: Success with a PagedResult of SurveyPendingResult; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The survey, event and paging.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        Task<ResultArgs> GetSurveyPendingAsync(SurveyPendingQueryDTO query);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -211,6 +226,22 @@ namespace CatholicConnect.Event.Application.Contracts.Survey
         /// <param name="id">The survey identifier.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> DeleteSurveyAsync(int id);
+
+        /// <summary>
+        /// Deletes one question, with its options, of a survey.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The delete button of one question in the survey builder.
+        /// Request Flow: SurveyController.DeleteSurveyQuestion() -> ISurveyService.DeleteSurveyQuestionAsync() -> IEventSurveyRepository.DeleteSurveyQuestionAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Success with "Deleted Successfully."; a survey that already has answers is locked (409) and a survey with one question keeps it (422).
+        /// Repository Interaction: Calls IEventSurveyRepository.DeleteSurveyQuestionAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="id">The survey identifier.</param>
+        /// <param name="questionId">The question identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> DeleteSurveyQuestionAsync(int id, int questionId);
 
         /// <summary>
         /// Removes the cover image of a survey.

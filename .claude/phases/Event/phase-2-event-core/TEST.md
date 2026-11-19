@@ -81,7 +81,7 @@ Direct (5085): 154 cases, 154 Pass, 0 Fail. Through the gateway (5080 `/event`):
 | E2-65 | Update to the name of another event (-1) | 409 | Pass | Pass |
 | E2-66 | Another parish updates the event | 404 and the name is unchanged | Pass | Pass |
 | E2-67 | Update moving the start into the past (-5) | 422 | Pass | Pass |
-| E2-68 | A running event can be edited when its start does not change (P2-15) | 200 | Pass | Pass |
+| E2-68 | A running (Ongoing) event cannot be edited (owner decision 2026-11-19, P2-15) | 409 Only An Upcoming Event Can Be Edited Or Deleted. | Not run since the change | |
 | E2-69 | Update the greetings (an empty one is stored as none) | 200; Welcome all, no second | Pass | Pass |
 | E2-70 | A greeting of 201 characters | 400 | Pass | Pass |
 | E2-71 | Another parish updates the greetings | 404 | Pass | Pass |

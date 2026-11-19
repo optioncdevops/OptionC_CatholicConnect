@@ -23,12 +23,15 @@ export interface FieldShellProps {
   large?: boolean
   /** A control on the same line as the hint or error, at the end (for example a "Forgot Password?" link). */
   action?: ReactNode
+  /** Keep one line free under the field for its hint or error, so the fields below do not jump when a message appears or goes. On by default; off when the label is hidden (a field inside a table cell). */
+  reserveMessage?: boolean
   className?: string
   children: ReactNode
 }
 
 /** Label, control slot, hint and error line of one form field. Every control renders inside it. */
-export function FieldShell({ id, label, required, hint, error, hideLabel, large, action, className, children }: FieldShellProps) {
+export function FieldShell({ id, label, required, hint, error, hideLabel, large, action, reserveMessage, className, children }: FieldShellProps) {
+  const reserve = reserveMessage ?? !hideLabel
   const message = error ? (
     <p id={`${id}-error`} role="alert" className="flex items-start gap-1.5 text-sm text-danger-700 dark:text-danger-400">
       <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -51,8 +54,8 @@ export function FieldShell({ id, label, required, hint, error, hideLabel, large,
         </label>
       )}
       {children}
-      {(message || action) && (
-        <div className="flex items-start justify-between gap-3">
+      {(message || action || reserve) && (
+        <div className={cn('flex items-start justify-between gap-3', reserve && 'min-h-5')}>
           <div className="min-w-0 flex-1">{message}</div>
           {action}
         </div>

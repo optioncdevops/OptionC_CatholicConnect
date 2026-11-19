@@ -54,3 +54,9 @@ export const toPascalCase = (text: string | null | undefined): string =>
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join('')
+
+/** The text without the slashes at its end (`'https://host/'` becomes `'https://host'`); `''` for `null`, `undefined` or blank text. */
+export const withoutTrailingSlash = (text: string | null | undefined): string => (text ?? '').trim().replace(/\/+$/, '')
+
+/** The value of one name of a query string (`'?eventId=5'` and `'eventId'` give `'5'`); `null` when the name is not there. */
+export const queryParam = (search: string, name: string): string | null => new URLSearchParams(search).get(name)

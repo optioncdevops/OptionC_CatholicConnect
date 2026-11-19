@@ -4,10 +4,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
+import { EventBand } from '@modules/event-context'
 import { PromotionEventPicker } from '../components/PromotionEventPicker'
 import { useInvitationList } from '../hooks/usePromotions'
 import type { Invitation } from '../types/Promotion.types'
@@ -76,7 +77,7 @@ export default function SendInvitationsPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtInvitationEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtInvitationEventName" eventId={eventId} name={data?.eventName} />
           <Show when={data?.isCompleted}>
             <Alert tone="warning" title={PAGE_TITLE}>This event is completed: its invitations can be viewed but no new one can be sent.</Alert>
           </Show>

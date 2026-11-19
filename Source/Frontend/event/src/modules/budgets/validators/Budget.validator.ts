@@ -41,6 +41,8 @@ export const BUDGET_MESSAGES = Object.freeze({
   expenseNameRequired: 'Payment For Is Required And Must Be At Most 150 Characters.',
   expenseAmountRequired: 'Amount Is Required.',
   expenseAmountInvalid: 'Amount Must Be Between 0.01 And 99,999,999.99.',
+  expenseOverBalance: 'Amount Is More Than The Balance Available Of The Budget.',
+  noBalance: 'No Balance Is Left Of The Fund Allotted, So No Expense Can Be Added. Raise The Fund Allotted To Add One.',
   expenseStatusInvalid: 'Payment Status Must Be Pending Or Paid.',
   paymentDateRequired: 'Payment Date Is Required.',
   paymentDateInvalid: 'Payment Date Is Required For A Paid Expense And Cannot Be In The Future.',
@@ -101,3 +103,12 @@ export const validateExpenseAttachment = (file: File): string | undefined => {
   if (file.name.length > BUDGET_FILE_LIMITS.nameMaxLength) return BUDGET_MESSAGES.attachmentNameTooLong
   return undefined
 }
+
+/** True while something is left of the fund allotted (the balance is the fund allotted minus the expenses); with nothing left no expense can be added. */
+export const hasBalance = (balanceAmount: number): boolean => Math.round(balanceAmount * 100) > 0
+
+/** What a saved expense may be at most: the balance of the budget plus the amount the expense already uses (a new expense uses none). */
+export const availableBalance = (balanceAmount: number, ownAmount: number | undefined): number => balanceAmount + (ownAmount ?? 0)
+
+/** True when the amount is more than the balance available, compared in cents (the API refuses it too and is authoritative). */
+export const isOverBalance = (amount: number, available: number): boolean => Math.round(amount * 100) > Math.round(available * 100)

@@ -70,7 +70,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.EventSetting
 
         [Theory]
         [InlineData(EventSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
-        [InlineData(EventSaveStatus.Completed, ErrorCodes.Conflict, EventMessages.DiscountsLocked)]
+        [InlineData(EventSaveStatus.Completed, ErrorCodes.Conflict, EventMessages.EventSettingsLocked)]
         [InlineData(EventSaveStatus.NameExists, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateEventSettingAsync_Outcome_MapsTheStatusAndMessage(EventSaveStatus status, int code, string message)
         {

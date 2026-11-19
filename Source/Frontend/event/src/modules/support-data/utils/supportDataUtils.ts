@@ -15,6 +15,9 @@ export const SUPPORT_NODES: readonly SupportDataNode[] = [
   { id: 8, title: 'Ticket Types', label: 'Ticket Type', namePlaceholder: 'Enter ticket type', routePath: '/ticket-types' },
 ]
 
+/** The note on the read-only lists of countries and states: they are maintained in the Parish Acutis app, not here. */
+export const READ_ONLY_LIST_NOTICE = 'This list is read only here. Countries and states are maintained in the Parish Acutis app.'
+
 /** The largest page the API serves (backend rule 0.28): the country select of the state page asks for one page of this size. */
 export const MAX_PAGE_SIZE = 100
 

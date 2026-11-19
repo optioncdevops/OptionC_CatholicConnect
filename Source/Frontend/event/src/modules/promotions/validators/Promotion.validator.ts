@@ -30,6 +30,10 @@ const RECIPIENT_SEPARATOR = /[,;\r\n]+/
 /** The addresses of the recipients box, trimmed, blanks left out, in the order typed. */
 export const splitRecipients = (text: string): string[] => text.split(RECIPIENT_SEPARATOR).map((part) => part.trim()).filter((part) => part !== '')
 
+/** The addresses of the recipients box that are not valid (too long or not an address), for the live hint under the box; the rules are those of the schema below. */
+export const invalidRecipients = (text: string): string[] =>
+  splitRecipients(text).filter((email) => email.length > INVITATION_FIELD_LIMITS.email || !EMAIL_PATTERN.test(email))
+
 /**
  * Form rules of the Send Invitation form, a preview of the API validator with the same texts: a subject, an optional message and 1 to 50 distinct
  * valid recipient addresses. The API also refuses an address already invited to the event (409).

@@ -229,7 +229,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donation
             parameters.Add(Params.Common.DonorTypeId, query.DonorTypeId, DbType.Int32);
             parameters.Add(Params.Donation.DonatedBy, query.DonatedBy, DbType.Int32);
             parameters.Add(Params.Common.EventId, query.EventId, DbType.Int32);
-            parameters.Add(Params.Donation.EventStatusId, query.EventStatusId, DbType.Int32);
+            parameters.Add(Params.Common.EventStatusId, query.EventStatusId, DbType.Int32);
             parameters.Add(Params.Common.DateFrom, query.DateFrom?.Date, DbType.Date);
             parameters.Add(Params.Common.DateTo, query.DateTo?.Date, DbType.Date);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.DonationManage, parameters, async grid =>

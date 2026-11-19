@@ -10,10 +10,15 @@ export const groupKeys = {
   referred: (query: PageQuery) => ['groups', 'referred', query] as const,
   detail: (id: number) => ['groups', 'detail', id] as const,
   pending: (id: number) => ['groups', 'pending', id] as const,
+  sharedEvents: (query: PageQuery) => ['groups', 'shared-events', query] as const,
   relationTypes: ['groups', 'lookups', 'relation-types'] as const,
 }
 
 const ONE_DAY_MS = 24 * 60 * 60_000
+
+/** The Shared Events tab (paged on the server); only while the tab is open. */
+export const useGroupSharedEvents = (query: PageQuery, enabled = true) =>
+  useQuery({ queryKey: groupKeys.sharedEvents(query), queryFn: () => groupService.sharedEvents(query), select: (result) => result.data, placeholderData: keepPreviousData, enabled })
 
 export const useCreatedGroups = (query: PageQuery, enabled = true) =>
   useQuery({ queryKey: groupKeys.created(query), queryFn: () => groupService.created(query), select: (result) => result.data, placeholderData: keepPreviousData, enabled })

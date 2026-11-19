@@ -14,14 +14,16 @@ import { useCreatedGroups, useDeleteGroup, useExitGroup, useMarkGroupRead, useRe
 import type { GroupSummary } from '../types/Group.types'
 import { GROUP_PATHS, canDeleteGroup, canEditGroup, canExitGroup, groupTypeLabel, isInvitation, toPageQuery } from '../utils/groupUtils'
 import { GroupMembersModal } from './partials/GroupMembersModal'
+import { SharedEventsTable } from './partials/SharedEventsTable'
 
 const PAGE_TITLE = 'Group Details'
 
-type GroupTab = 'created' | 'referred'
+type GroupTab = 'created' | 'referred' | 'shared'
 
 const TABS: { key: GroupTab; id: string; label: string }[] = [
   { key: 'created', id: 'tabCreatedGroups', label: 'Created Groups' },
   { key: 'referred', id: 'tabReferredGroups', label: 'Referred Groups' },
+  { key: 'shared', id: 'tabSharedEvents', label: 'Shared Events' },
 ]
 
 type GroupActionKind = 'join' | 'reject' | 'exit' | 'delete'
@@ -55,7 +57,8 @@ const CONFIRM: Record<GroupActionKind, { title: string; message: string; label: 
  * Group Details (`/groups`, Donor; legacy `group-list`): Created Groups (groups the donor created and still belongs to) and Referred Groups
  * (his open invitations and the groups he joined but did not create), each paged, sorted (`name`, `created`) and searched on the server.
  * Row actions follow the legacy rules (Join / Reject for an invitation, Edit for a group admin, Exit for a joined member, Delete for the
- * creator or a group admin); the API enforces them again. Group chat, Shared Events and the group donations are not part of this phase.
+ * creator or a group admin); the API enforces them again. Shared Events (phase 4) lists the events shared in the groups the donor has joined.
+ * Group chat and the group donations are not part of this phase.
  */
 export default function GroupListPage() {
   //#region Hooks
@@ -149,21 +152,26 @@ export default function GroupListPage() {
         actions={access.canWrite ? <Button id="btnAddGroup" startIcon={<Icon as={Plus} />} onClick={handleAdd}>Add Group</Button> : undefined}
       />
       <Tabs id="tabsGroups" items={TABS} value={tab} onChange={handleTab} />
-      <Show when={list.error}>
+      <Show when={tab === 'shared'}>
+        <SharedEventsTable pageTitle={PAGE_TITLE} />
+      </Show>
+      <Show when={tab !== 'shared' && list.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(list.error)}</Alert>
       </Show>
-      <DataTable
-        id={tab === 'created' ? 'tblCreatedGroups' : 'tblReferredGroups'}
-        columns={columns}
-        data={list.data?.items ?? []}
-        getRowId={(row) => idToText(row.groupId)}
-        loading={list.isLoading || list.isFetching}
-        searchPlaceholder="Search by group name..."
-        onRowClick={handleView}
-        emptyTitle="No Groups Found"
-        emptyDescription={tab === 'created' ? 'Try a different search, or add the first group.' : 'Groups you are invited to or have joined appear here.'}
-        server={{ total: list.data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
+      <Show when={tab !== 'shared'}>
+        <DataTable
+          id={tab === 'created' ? 'tblCreatedGroups' : 'tblReferredGroups'}
+          columns={columns}
+          data={list.data?.items ?? []}
+          getRowId={(row) => idToText(row.groupId)}
+          loading={list.isLoading || list.isFetching}
+          searchPlaceholder="Search by group name..."
+          onRowClick={handleView}
+          emptyTitle="No Groups Found"
+          emptyDescription={tab === 'created' ? 'Try a different search, or add the first group.' : 'Groups you are invited to or have joined appear here.'}
+          server={{ total: list.data?.totalCount ?? 0, state, onStateChange: setState }}
+        />
+      </Show>
       <GroupMembersModal group={membersOf} pageTitle={PAGE_TITLE} onClose={() => { setMembersOf(null) }} />
       <ConfirmDialog
         id="dlgGroupAction"

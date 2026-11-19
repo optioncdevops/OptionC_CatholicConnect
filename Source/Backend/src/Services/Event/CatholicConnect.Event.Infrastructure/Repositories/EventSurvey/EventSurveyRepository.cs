@@ -108,6 +108,42 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.EventSurvey
             return outcome;
         }
 
+        /// <summary>
+        /// Reads one page of the attendees who were sent a survey and have not answered it.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The "Not Answered" list of the Survey Results page.
+        /// Request Flow: ISurveyService.GetSurveyPendingAsync() -> EventSurveyRepository.GetSurveyPendingAsync() -> SQL Server.
+        /// Validation Details: None; the query was validated.
+        /// Business Logic: The parish is the signed-in user's; the procedure lists the invited attendees whose participant has no response, filtered and sorted in SQL.
+        /// Repository Interaction: Runs StoredProcedure.EventSurveyManage with ActionId DefaultNumber.Six (pending) through IDapperHandler.QueryMultipleAsync (the page, then the total count).
+        /// Response Details: A PagedResult of SurveyPendingResult.
+        /// </remarks>
+        /// <param name="query">The survey, the optional event and the paging.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<SurveyPendingResult>> GetSurveyPendingAsync(SurveyPendingQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Six, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.Id, query.Id, DbType.Int32);
+            parameters.Add(Params.Common.EventId, query.EventId, DbType.Int32);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.EventSurveyManage, parameters, async grid => new PagedResult<SurveyPendingResult>
+            {
+                Items = [.. await grid.ReadAsync<SurveyPendingResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+            return page;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -174,5 +210,35 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.EventSurvey
         }
 
         #endregion POST Methods
+
+        #region DELETE Methods
+
+        /// <summary>
+        /// Deletes one question, with its options, of a survey of the signed-in user's parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The delete button of one question in the survey builder.
+        /// Request Flow: ISurveyService.DeleteSurveyQuestionAsync() -> EventSurveyRepository.DeleteSurveyQuestionAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The procedure refuses a survey that has responses and a survey that would be left without a question; the remaining questions are renumbered.
+        /// Repository Interaction: Runs StoredProcedure.EventSurveyManage with ActionId DefaultNumber.Seven (delete question) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: 1 done, 0 not found, -28 the survey has responses, -2 the last question.
+        /// </remarks>
+        /// <param name="id">The survey identifier.</param>
+        /// <param name="questionId">The question identifier.</param>
+        /// <returns>The outcome row.</returns>
+        public async Task<SurveySaveResult> DeleteSurveyQuestionAsync(int id, int questionId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.Id, id, DbType.Int32);
+            parameters.Add(Params.Survey.QuestionId, questionId, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<SurveySaveResult>(StoredProcedure.EventSurveyManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        #endregion DELETE Methods
     }
 }

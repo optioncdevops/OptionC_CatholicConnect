@@ -76,6 +76,10 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
   inputFormat?: InputFormat
   /** A control at the end of the label line (a "Forgot Password?" link). */
   action?: ReactNode
+  /** A short text at the start of the field instead of the icon: a currency symbol. */
+  startSymbol?: string
+  /** A short text at the end of the field: a unit or a percent sign. */
+  endSymbol?: string
   min?: string | number
   max?: string | number
 }
@@ -84,7 +88,7 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
  * A text field. `type="date"` is the calendar picker (US order, the form keeps `yyyy-MM-dd`), `type="time"` the time picker (`HH:mm`), `type="number"` stores a number
  * (or `undefined` when empty); every other type is the single-line input with the type's icon.
  */
-export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startIcon, className, ...rest }: FormTextFieldProps<T>) {
+export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, ...rest }: FormTextFieldProps<T>) {
   const readOnly = useFormReadOnly()
   return (
     <Controller control={control} name={name} render={({ field, fieldState }) => {
@@ -112,7 +116,8 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
           infoTooltip={hint}
           labelAction={action}
           disabled={disabled}
-          startIcon={startIcon === undefined ? TYPE_ICON[type] : startIcon}
+          startIcon={startSymbol ? <span className="text-[15px] font-semibold">{startSymbol}</span> : startIcon === undefined ? TYPE_ICON[type] : startIcon}
+          endIcon={endSymbol ? <span className="text-sm font-semibold">{endSymbol}</span> : endIcon}
           validationRule={inputFormat ? INPUT_RULES[inputFormat] : rest.validationRule}
           inputMode={inputFormat ? 'numeric' : rest.inputMode}
           maxLength={inputFormat === 'phone' || inputFormat === 'zip' ? undefined : rest.maxLength}

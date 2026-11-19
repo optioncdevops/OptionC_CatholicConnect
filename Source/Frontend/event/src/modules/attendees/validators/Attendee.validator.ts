@@ -24,11 +24,13 @@ export const ATTENDEE_MESSAGES = Object.freeze({
   ticketRequired: 'Ticket Is Required.',
   firstName: 'Attendee First Name Is Required And Must Be At Most 50 Characters.',
   lastName: 'Attendee Last Name Is Required And Must Be At Most 50 Characters.',
+  nameInvalid: 'Attendee First Name And Last Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens And Periods.',
   email: 'Attendee Email Must Be A Valid Email Address Of At Most 255 Characters.',
   fileRequired: 'An Excel File Is Required.',
 } as const)
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const NAME_PATTERN = /^[\p{L}\p{M} '\-.]+$/u
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 /** The values of a radio or dropdown question: its comma separated options, trimmed, blanks left out. */
@@ -49,8 +51,8 @@ export const attendeeSchema = (questions: readonly AttendeeQuestion[], isNew: bo
   z
     .object({
       ticketId: z.string(),
-      firstName: z.string().trim().min(1, ATTENDEE_MESSAGES.firstName).max(ATTENDEE_FIELD_LIMITS.firstName, ATTENDEE_MESSAGES.firstName),
-      lastName: z.string().trim().min(1, ATTENDEE_MESSAGES.lastName).max(ATTENDEE_FIELD_LIMITS.lastName, ATTENDEE_MESSAGES.lastName),
+      firstName: z.string().trim().min(1, ATTENDEE_MESSAGES.firstName).max(ATTENDEE_FIELD_LIMITS.firstName, ATTENDEE_MESSAGES.firstName).regex(NAME_PATTERN, ATTENDEE_MESSAGES.nameInvalid),
+      lastName: z.string().trim().min(1, ATTENDEE_MESSAGES.lastName).max(ATTENDEE_FIELD_LIMITS.lastName, ATTENDEE_MESSAGES.lastName).regex(NAME_PATTERN, ATTENDEE_MESSAGES.nameInvalid),
       email: z.string().trim().max(ATTENDEE_FIELD_LIMITS.email, ATTENDEE_MESSAGES.email).refine((value) => value === '' || EMAIL_PATTERN.test(value), ATTENDEE_MESSAGES.email),
       answers: z.array(z.string()),
     })

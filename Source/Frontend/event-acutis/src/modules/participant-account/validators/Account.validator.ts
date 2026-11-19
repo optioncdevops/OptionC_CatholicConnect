@@ -26,11 +26,13 @@ export const ACCOUNT_MESSAGES = Object.freeze({
   passwordWeak: 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
   passwordsDoNotMatch: 'Password And Confirm Password Do Not Match.',
   currentPasswordRequired: 'Current Password Is Required.',
+  newPasswordRequired: 'New Password Is Required.',
   newPasswordTooShort: 'New Password Must Be At Least 8 Characters.',
   newPasswordWeak: 'New Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
   newPasswordsDoNotMatch: 'New Password And Confirm Password Do Not Match.',
   firstNameRequired: 'First Name Is Required.',
   firstNameTooLong: 'First Name Must Be At Most 50 Characters.',
+  nameInvalid: 'First Name, Middle Name And Last Name Can Only Contain Letters, Spaces, Apostrophes, Hyphens And Periods.',
   middleNameTooLong: 'Middle Name Must Be At Most 50 Characters.',
   lastNameRequired: 'Last Name Is Required.',
   lastNameTooLong: 'Last Name Must Be At Most 50 Characters.',
@@ -50,6 +52,7 @@ export const ACCOUNT_MESSAGES = Object.freeze({
 
 const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}$/
 const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).+$/
+const NAME_PATTERN = /^[\p{L}\p{M} '\-.]+$/u
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const CODE_PATTERN = /^\d{6}$/
 
@@ -71,9 +74,9 @@ export const signUpSchema = (today: string) =>
       email: emailRule,
       password: z.string().min(1, ACCOUNT_MESSAGES.passwordRequired).min(ACCOUNT_FIELD_LIMITS.passwordMin, ACCOUNT_MESSAGES.passwordTooShort).max(ACCOUNT_FIELD_LIMITS.passwordMax, ACCOUNT_MESSAGES.passwordTooLong).regex(PASSWORD_PATTERN, ACCOUNT_MESSAGES.passwordWeak),
       confirmPassword: z.string(),
-      firstName: z.string().trim().min(1, ACCOUNT_MESSAGES.firstNameRequired).max(ACCOUNT_FIELD_LIMITS.name, ACCOUNT_MESSAGES.firstNameTooLong),
-      middleName: z.string().trim().max(ACCOUNT_FIELD_LIMITS.name, ACCOUNT_MESSAGES.middleNameTooLong),
-      lastName: z.string().trim().min(1, ACCOUNT_MESSAGES.lastNameRequired).max(ACCOUNT_FIELD_LIMITS.name, ACCOUNT_MESSAGES.lastNameTooLong),
+      firstName: z.string().trim().min(1, ACCOUNT_MESSAGES.firstNameRequired).max(ACCOUNT_FIELD_LIMITS.name, ACCOUNT_MESSAGES.firstNameTooLong).regex(NAME_PATTERN, ACCOUNT_MESSAGES.nameInvalid),
+      middleName: z.string().trim().max(ACCOUNT_FIELD_LIMITS.name, ACCOUNT_MESSAGES.middleNameTooLong).refine((value) => value === '' || NAME_PATTERN.test(value), ACCOUNT_MESSAGES.nameInvalid),
+      lastName: z.string().trim().min(1, ACCOUNT_MESSAGES.lastNameRequired).max(ACCOUNT_FIELD_LIMITS.name, ACCOUNT_MESSAGES.lastNameTooLong).regex(NAME_PATTERN, ACCOUNT_MESSAGES.nameInvalid),
       dateOfBirth: z.string().refine((value) => value === '' || (DATE_PATTERN.test(value) && value < today), ACCOUNT_MESSAGES.dateOfBirthInvalid),
       gender: z.string().refine((value) => value === '' || Object.values(ACCOUNT_GENDERS).some((code) => code === value), ACCOUNT_MESSAGES.genderInvalid),
       phone: z.string().trim().min(1, ACCOUNT_MESSAGES.phoneRequired).max(ACCOUNT_FIELD_LIMITS.phone, ACCOUNT_MESSAGES.phoneTooLong),
@@ -90,7 +93,7 @@ export const signUpSchema = (today: string) =>
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, ACCOUNT_MESSAGES.currentPasswordRequired).max(ACCOUNT_FIELD_LIMITS.passwordMax, ACCOUNT_MESSAGES.passwordTooLong),
-    newPassword: z.string().min(1, ACCOUNT_MESSAGES.passwordRequired).min(ACCOUNT_FIELD_LIMITS.passwordMin, ACCOUNT_MESSAGES.newPasswordTooShort).max(ACCOUNT_FIELD_LIMITS.passwordMax, ACCOUNT_MESSAGES.passwordTooLong).regex(PASSWORD_PATTERN, ACCOUNT_MESSAGES.newPasswordWeak),
+    newPassword: z.string().min(1, ACCOUNT_MESSAGES.newPasswordRequired).min(ACCOUNT_FIELD_LIMITS.passwordMin, ACCOUNT_MESSAGES.newPasswordTooShort).max(ACCOUNT_FIELD_LIMITS.passwordMax, ACCOUNT_MESSAGES.passwordTooLong).regex(PASSWORD_PATTERN, ACCOUNT_MESSAGES.newPasswordWeak),
     confirmPassword: z.string(),
   })
   .refine((v) => v.confirmPassword === v.newPassword, { path: ['confirmPassword'], message: ACCOUNT_MESSAGES.newPasswordsDoNotMatch })

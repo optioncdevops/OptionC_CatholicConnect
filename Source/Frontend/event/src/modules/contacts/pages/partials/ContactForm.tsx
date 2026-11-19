@@ -7,8 +7,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateContact, useUpdateContact } from '../../hooks/useContacts'
 import type { ContactDetail, ContactFormValues, ContactLookup } from '../../types/Contact.types'
 import { CONTACT_LIST_PATH, emptyContact, toCategoryOptions, toFormValues, toInput } from '../../utils/contactUtils'
@@ -41,7 +42,7 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<ContactFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: contact ? toFormValues(contact) : emptyContact(),
   })
@@ -50,6 +51,7 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
   //#region Functions
   const categoryOptions = useMemo(() => toCategoryOptions(categories), [categories])
   const goToList = () => { void navigate(CONTACT_LIST_PATH) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -80,7 +82,7 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
           <FormTextField control={control} id="txtContactCompany" name="company" label="Company Or Individual Name" required placeholder="Enter company or individual name" maxLength={CONTACT_FIELD_LIMITS.company} disabled={!canChange} />
           <FormTextField control={control} id="txtContactJobTitle" name="jobTitle" label="Job Title" required placeholder="Enter job title" maxLength={CONTACT_FIELD_LIMITS.jobTitle} disabled={!canChange} />
           <FormTextField control={control} id="txtContactEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={CONTACT_FIELD_LIMITS.email} disabled={!canChange} />
-          <FormTextField control={control} id="txtContactPhone" name="phone" label="Phone Number" type="tel" required placeholder="Enter phone number" hint="10 to 15 digits." maxLength={CONTACT_FIELD_LIMITS.phone} disabled={!canChange} />
+          <FormTextField control={control} id="txtContactPhone" name="phone" label="Phone Number" type="tel" required placeholder="Enter phone number, for example (555) 123-4567" hint="10 to 15 digits. Spaces, hyphens, dots, parentheses and a leading plus are allowed." maxLength={CONTACT_FIELD_LIMITS.phone} disabled={!canChange} />
           <FormSpan>
             <FormTextarea control={control} id="txtaContactNotes" name="notes" label="Notes" placeholder="Enter notes" maxLength={CONTACT_FIELD_LIMITS.notes} showCount disabled={!canChange} />
           </FormSpan>
@@ -90,8 +92,9 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveContact" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelContact" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelContact" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardContact" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

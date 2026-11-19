@@ -35,6 +35,17 @@ export interface EventListRow extends EventSchedule {
   phase: string
 }
 
+/** One row of the event list (`Event/GetEvents`): the list columns plus the summary the legacy event cards showed. */
+export interface EventListSummaryRow extends EventListRow {
+  /** The id of the cover image (the first image; the file is read through `EventFile/GetEventImage`), or null when the event has no image. */
+  coverImageId: number | null
+  /** The checklist tasks of the event and how many are completed. */
+  checklistTotal: number
+  checklistDone: number
+  /** The attendees of the bookings that are not cancelled. */
+  participantCount: number
+}
+
 /** A stored cover image of an event (the file itself is read through `EventFile/GetEventImage`). */
 export interface EventImage {
   id: number
@@ -52,8 +63,6 @@ export interface EventDetail extends EventListRow {
   isFundRaising: boolean
   targetAmount: number | null
   currencyCode: string | null
-  isVolunteerRequired: boolean
-  maxVolunteers: number
   isGlobalShare: boolean
   locationId: number
   categoryId: number
@@ -66,25 +75,6 @@ export interface EventDetail extends EventListRow {
   greeting2: string | null
   organizerLogoFileName: string | null
   images: EventImage[]
-}
-
-/** The nine module switches of one event, as on Event Settings (`EventSetting/GetEventSetting`; the API sends more). */
-export interface EventModuleSwitches {
-  checklistEnabled: boolean
-  budgetEnabled: boolean
-  donationEnabled: boolean
-  inKindGiftsEnabled: boolean
-  registrationFormEnabled: boolean
-  discountsEnabled: boolean
-  sponsorsEnabled: boolean
-  speakersEnabled: boolean
-  photoGalleryEnabled: boolean
-}
-
-/** One page of the edit page's tabs: its menu path and when the event shows it. */
-export interface EventModuleRule {
-  path: string
-  shown: (event: EventDetail, switches: EventModuleSwitches) => boolean
 }
 
 /** The query of the event list: the tab and the server paging (`sortBy`: `name`, `startsAt`, `endsAt`, `location`, `status`). */
@@ -101,8 +91,6 @@ export interface EventInput extends EventSchedule {
   tags: string | null
   isFundRaising: boolean
   targetAmount: number | null
-  isVolunteerRequired: boolean
-  maxVolunteers: number
   isGlobalShare: boolean
   locationId: number
   categoryId: number
@@ -147,8 +135,14 @@ export interface Coordinator {
 /** The query of the coordinator search: the server paging and the typed text. */
 export type CoordinatorQuery = PageQuery
 
+/** The two greeting texts of the event form (saved by their own endpoint together with the event). */
+export interface EventGreetingsFormValues {
+  greeting1: string
+  greeting2: string
+}
+
 /** The values of the event form. Selects hold the id as text; the numbers are `undefined` while the field is empty. */
-export interface EventFormValues extends EventSchedule {
+export interface EventFormValues extends EventSchedule, EventGreetingsFormValues {
   name: string
   description: string
   /** `'0'` Offline or `'1'` Online. */
@@ -157,18 +151,10 @@ export interface EventFormValues extends EventSchedule {
   tags: string
   isFundRaising: boolean
   targetAmount?: number | undefined
-  isVolunteerRequired: boolean
-  maxVolunteers?: number | undefined
   isGlobalShare: boolean
   locationId: string
   categoryId: string
   eventTypeId: string | null
   statusId: string
   coordinatorUserId: string
-}
-
-/** The values of the greetings card. */
-export interface EventGreetingsFormValues {
-  greeting1: string
-  greeting2: string
 }

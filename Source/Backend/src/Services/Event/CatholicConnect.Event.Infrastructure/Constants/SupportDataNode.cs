@@ -40,7 +40,7 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The longest name of a row (Event.SupportData.Name nvarchar(50)).</summary>
         public const int NameMaxLength = 50;
 
-        /// <summary>The characters a name may hold (decision P1-2): letters, spaces, the apostrophe, the hyphen, the ampersand and the period.</summary>
-        public const string NamePattern = @"^[\p{L} '\-&.]+$";
+        /// <summary>The characters a name may hold (decision P1-2, widened 2026-11-18 to the legacy input rule): letters, spaces, the apostrophe, the hyphen, the ampersand, the period, the comma, the slash and the parentheses.</summary>
+        public const string NamePattern = @"^[\p{L} '\-&.,/()]+$";
     }
 }

@@ -24,9 +24,6 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The longest tags text (Event.EventDetail.Tags nvarchar(200)).</summary>
         public const int TagsMaxLength = 200;
 
-        /// <summary>The largest number of volunteers (legacy: 3 digits).</summary>
-        public const int VolunteersMax = 999;
-
         /// <summary>The longest greeting (Event.EventDetail.Greeting1 and Greeting2 nvarchar(200)).</summary>
         public const int GreetingMaxLength = 200;
 
@@ -67,7 +64,7 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         public const int FileNameMaxLength = 100;
 
         /// <summary>The number of leading bytes read to recognise an image.</summary>
-        public const int ImageSignatureLength = 4;
+        public const int ImageSignatureLength = 6;
 
         /// <summary>The extension of a PNG image.</summary>
         public const string PngExtension = ".png";
@@ -83,6 +80,15 @@ namespace CatholicConnect.Event.Infrastructure.Constants
 
         /// <summary>The first bytes of every JPEG file.</summary>
         public static readonly byte[] JpegSignature = [0xFF, 0xD8, 0xFF];
+
+        /// <summary>The extension of a GIF image.</summary>
+        public const string GifExtension = ".gif";
+
+        /// <summary>The first bytes of a GIF87a file.</summary>
+        public static readonly byte[] Gif87aSignature = [0x47, 0x49, 0x46, 0x38, 0x37, 0x61];
+
+        /// <summary>The first bytes of a GIF89a file.</summary>
+        public static readonly byte[] Gif89aSignature = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61];
     }
 
     /// <summary>
@@ -102,14 +108,11 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>The longest zip code (nvarchar(10)).</summary>
         public const int ZipMaxLength = 10;
 
-        /// <summary>The longest phone number (nvarchar(15)).</summary>
-        public const int PhoneMaxLength = 15;
+        /// <summary>The longest phone number as typed (nvarchar(20), script 129); the phone rule is the one of the contact directory (ContactLimits): the same length, characters and 10 to 15 digits.</summary>
+        public const int PhoneMaxLength = ContactLimits.PhoneMaxLength;
 
         /// <summary>The longest e-mail address, web address or social link (nvarchar(255)).</summary>
         public const int LinkMaxLength = 255;
-
-        /// <summary>The characters a phone number may hold: digits and the usual mask characters.</summary>
-        public const string PhonePattern = @"^[0-9+\-() ]+$";
     }
 
     /// <summary>
@@ -354,6 +357,9 @@ namespace CatholicConnect.Event.Infrastructure.Constants
     /// </summary>
     public static class ParticipantLimits
     {
+        /// <summary>The characters a participant first, middle or last name may hold: letters, spaces, apostrophes, hyphens and periods (the rule of the speaker names).</summary>
+        public const string NamePattern = @"^[\p{L}\p{M} '\-\.]+$";
+
         /// <summary>The longest first, middle or last name (nvarchar(50), legacy 50).</summary>
         public const int NameMaxLength = 50;
 
@@ -393,6 +399,9 @@ namespace CatholicConnect.Event.Infrastructure.Constants
     /// </summary>
     public static class BookingLimits
     {
+        /// <summary>The characters an attendee first or last name may hold: letters, spaces, apostrophes, hyphens and periods (the rule of the speaker names).</summary>
+        public const string NamePattern = @"^[\p{L}\p{M} '\-\.]+$";
+
         /// <summary>The most ticket lines of one booking (an event holds at most 50 tickets).</summary>
         public const int ItemsMax = 50;
 
