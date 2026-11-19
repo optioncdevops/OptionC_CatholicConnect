@@ -36,7 +36,7 @@ export default function AnnouncementFormPage() {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit } = useForm<AnnouncementFormValues>({
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<AnnouncementFormValues>({
     resolver: zodResolver(announcementSchema),
     defaultValues: emptyAnnouncement(),
     values: existing.data ? toAnnouncementFormValues(existing.data) : undefined,
@@ -70,7 +70,7 @@ export default function AnnouncementFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={ANNOUNCEMENT_TITLE} />
-      <Form id="formAnnouncement" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={ANNOUNCEMENT_TITLE}>
+      <Form id="formAnnouncement" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={ANNOUNCEMENT_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <Show when={options.error}>
           <Alert tone="danger" title={ANNOUNCEMENT_TITLE}>{errorMessage(options.error)}</Alert>

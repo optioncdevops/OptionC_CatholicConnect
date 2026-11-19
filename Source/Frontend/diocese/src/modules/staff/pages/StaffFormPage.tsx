@@ -50,7 +50,7 @@ export default function StaffFormPage() {
   //#region Form
   const isAutoCode = options.data?.codeSetting.isAutoCode ?? false
   const schema = useMemo(() => staffSchema(!isEdit, !isAutoCode), [isEdit, isAutoCode])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<StaffFormValues>({
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<StaffFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyStaff(),
     values: existing.data ? toFormValues(existing.data) : undefined,
@@ -138,7 +138,7 @@ export default function StaffFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formStaff" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formStaff" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

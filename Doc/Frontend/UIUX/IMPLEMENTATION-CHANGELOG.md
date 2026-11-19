@@ -1,0 +1,175 @@
+# Implementation Changelog: Diocese App UI/UX
+
+## 2026-11-18: Theme, shell and dashboard (round 1, Diocese app only)
+
+Built before the audit, at the owner's request. The shared files changed here now differ from `parish` (accepted deviation from F-15; roll-out to the other five apps not yet decided).
+
+| Change | Files |
+|---|---|
+| Catholic palette: ecclesiastical purple scale (#4B238A family), liturgical gold (#C6A15B, text shades #8F6D28 and #6F5419), ivory page, navy text, tokens `navy-900`, `ivory`, `sage-100`; radius lg 10 px, xl 12 px; dark surfaces retuned | `src/designSystem/theme/theme.css` |
+| Collapsible sidebar (72 px, tooltips on the right, remembered per browser), gold active marker, gold section labels, role badge in the top bar | `src/app/components/layout/AppLayout.tsx`, `BrandLogo.tsx` (icon-only), `ui/Tooltip.tsx` (`side="right"`) |
+| Welcome banner: long US date and liturgical season chip, line-art arches and a gold cross | `layout/WelcomeBanner.tsx`, new `utilities/liturgicalCalendar.ts`, `utilities/dateFormat.ts` (`formatLongDate`) |
+| Stat cards can link to their module | `layout/StatCard.tsx` (`to`, `id`) |
+| Dashboard: counts in two groups ("Diocesan Structure"; "Clergy, Religious And Community"), five cards link to their lists, a clergy and religious distribution chart from the real counts, Bishop's Message beside it, announcements full width | `modules/dashboard/*` |
+
+**Correction:** in the first pass the purple and gold scales did not apply. The replacement did not match the file's CRLF line endings and the script did not report the miss, so only the semantic surface and text colours changed. Fixed the same day (the values above are now in the file), and `npm run check` was run again.
+
+## 2026-11-18: Pilot polish: more character, less wasted space
+
+Feedback on the pilot (screenshots of the real Diocese Details and Dashboard): the pages looked plain, stacked boxes with a lot of empty space. This round keeps the light theme and the palette and changes layout, density and a few identity touches. Shared files were changed in `diocese` and copied byte-identical to `parish`, `parish-acutis`, `event` and `donor` (F-15).
+
+| Area | Change |
+|---|---|
+| Page heading | A soft lavender wash fades out behind the title, running under the top bar, with a faint three-arch window line drawing at the right on a wide screen (7 % opacity, hidden on paper and on a phone) |
+| Form sections | On a wide screen (xl, 1280 and up) a primary section is split: icon, title and a one-line description in a 192 px column at the left, the fields at the right (the "settings page" pattern). Below xl the heading sits above the fields as before. `FormSection` takes an optional `icon` |
+| Form grid | `FormGrid` follows the width of its own box (container queries): 1 column under 448 px, 2 from 448, 3 from 672, 4 from 896 (for a grid asked for four). The same grid is right full-width, beside a section title and in a dialog |
+| Identity card | New generic `IdentityCard` (tile with a gold ring, name, italic line, up to four facts). Diocese Details shows the diocese name, motto (italic serif, "Ut Unum Sint"), bishop, established date and location, and it follows the form while the person types. It replaces the description line |
+| Sidebar | About 15 % denser (item 32 px, sub-item 28 px, tighter section gaps); a group opens only when it holds the current page (it was every group open, so the menu needed scrolling); the group of the page you navigate to opens by itself |
+| Dashboard | KPI card 64 px high instead of 84; group titles smaller; Birthdays, Jubilees and Latest Announcements share one row (3 across from 1280, 2 from 768) instead of two rows; chart 220 px; empty cards are shorter. The page is about 20 % shorter with the same content |
+| Chart | Category names split over two lines so every category shows (the zero-value "Religious Men" label was being dropped when labels overlapped) |
+| Tables | Light grey header instead of the lavender band, hairline row dividers instead of the boxed 1.5 px cell grid, no zebra stripes, a lighter toolbar and footer, a minimum cell width so ids such as VIC-001 stay on one line, figures aligned (tabular numbers) |
+| Typography | Unchanged on purpose: Inter for the interface and numbers (the industry-standard UI sans), Public Sans for headings (a US government typeface, which suits the market), Merriweather only for the italic motto. No new font package, so no new dependency |
+
+### Verified (stubbed data, as before)
+| Check | Result |
+|---|---|
+| Diocese Details 1440, 1280, 1024, 768, 390 | No horizontal scroll; grids measured at 3 columns (1440 and 1280), 1 to 2 (1024 and 768), 1 (390) |
+| Dashboard 1440, 1280, 1024 | No horizontal scroll; groups collapsed in the sidebar; the three widgets in one row |
+| Vicariates list 1280 and 1024 (four sample rows) | Restyled table renders; ids on one line |
+| `npm run check` | Passes in `diocese`, `parish`, `event`, `donor`; `parish-acutis` ESLint passes, its `tsc` only the missing-`jodit-react` errors |
+
+The browser pane here is 1024 px wide, so screenshots taken at an emulated 1440 or 1280 show only the left part of the page; widths and overflow for those sizes were measured by script, and the screenshots in the folder named `polish-*-1024` are complete.
+
+### Not verified
+Keyboard behaviour of the opening and closing groups, the screen-reader reading of the split section headings, print, the other pages' tables with real data and with many columns, and the four other apps in a browser. The table restyle reaches every list of every app.
+
+### Regression risks in the other apps
+Every list gets the new table look; every form section on a page 1280 px or wider gets the split layout (a form whose fields need the full width, for example a table inside a section, will have 192 px less); the page heading now has a wash behind it. A `FormGrid` inside an element that has no width of its own (a flex row item) would collapse because it is now a container; none found.
+
+## 2026-11-18: Light theme pilot (Dashboard and Diocese Details)
+
+Brief: replace the dark-purple, boxed administrative look with a premium light theme; pilot on the Dashboard and Diocese Details, then wait for approval before the other pages. The shell, tokens and shared components are shared code, so the change reaches every page of every app (rule F-15); the two pilot pages are the ones reviewed in detail. Screenshots are in `Doc/Frontend/UIUX/screenshots/`: `before-dashboard-1440.webp` (supplied), `before-diocese-details-1440.jpg` (the previous round, dark band), and the `after-*` files.
+
+| Area | Change |
+|---|---|
+| Design tokens | New palette in `theme.css` (page #F7F7FB, text #344054, secondary text #5B6478, hairline #EAECF0, purple scale on #6D45C5, soft gold #D8B66A, field border #858D9D, very light shadows). Values and measured contrast in `DESIGN-SYSTEM.md`. The secondary text is #5B6478 instead of the brief's #667085 because the latter is 4.24:1 on lavender |
+| Page heading | `PageHeader` has no dark band: charcoal 24 px title, a short gold rule, an optional description, actions at the right. The page-band CSS in `base.css` is gone |
+| Main area | `AppLayout` no longer draws a card around every page; pages sit on the light background; `FormActions` bar adjusted to the new padding |
+| Sidebar and top bar | White sidebar, lavender active state with a purple marker, quieter section labels, indented sub-menus with a hairline rule, slim scrollbar, wider mobile drawer (brand on one line); white top bar, the organization as an outlined label with a lavender tile |
+| Cards | 12 px radius, hairline border, 1 px 5 % shadow (`Card.tsx`) |
+| Dashboard | Light welcome strip (gold cross tile, date, season badge), 30 px KPI figures on lavender tiles, KPI grids 2 columns up to 1279 px then 4 (`kpi`, `kpi-5`), calmer chart (dashed grid, capped bars) |
+| Diocese Details | A one-line page description; sections, fields and the action bar follow the new tokens |
+
+### Verified (stubbed data; the gateway answered at its root but no login was available, so the pages were opened with fake answers injected into the browser session only)
+| Check | Result |
+|---|---|
+| Dashboard 1440, 1280, 1024, 768, 390, 360 | No horizontal scroll at any width. At 1024 the first version had four tight KPI columns (label touching the chevron); fixed to two columns until 1280 |
+| Diocese Details 1440, 390, 360 | No horizontal scroll |
+| Mobile menu 360 | A 288 px dialog; the brand wrapped onto two lines at 256 px and was fixed |
+| Collapsed sidebar 1440, dark mode 1440 | Layout holds; dark values readable |
+| Contrast, rendered elements | All measured pairs 5.03 to 10.46:1 (table in `DESIGN-SYSTEM.md`) |
+| `npm run check` | Passes in `diocese`, `parish`, `event`, `donor`; `parish-acutis` ESLint passes, its `tsc` shows only the missing-`jodit-react` errors |
+
+**A mistake caught on the way:** my first token script left literal `$1` text in `theme.css` (a replacement bug), so the new colours were not applied while I was looking at the first screenshots. Found when the page background still read #FAF9F6, repaired, and every screenshot of the new look was retaken after that.
+
+### Not verified
+Keyboard behaviour and the focus ring of the new sidebar states, the screen-reader reading, print, widths 1280, 1024 and 768 on Diocese Details, and any page other than the two pilot pages. Pages other than the pilot inherit the new shell and tokens but were not reviewed one by one; tables (the DataTable header still uses the lavender header band) and forms with many tabs need their own pass in the roll-out.
+
+### Rule changes the owner should confirm
+- **F-25** said the page header is the title only (no description): it now allows one short description line.
+- **F-28** described the main card drawn by `AppLayout` around every page (owner instruction 2026-11-16): it is removed.
+
+### Regression risks in the other apps
+Every page of `parish`, `parish-acutis`, `event` and `donor` changes look (palette, page heading, no main card, sidebar, top bar, cards); `donor`'s AppLayout was merged by hand. Anything that depended on the dark title band or the main card's padding (a page with its own negative margins) would look off; the repository search found none, but the other four apps' pages were not opened in a browser.
+
+## 2026-11-18: Visual refinement of the Dashboard and Diocese Details pages
+
+Scope: only the two screens. The two reference screenshots were not attached to the request, so the work is based on the source, the earlier audit and what the pages actually render; no side-by-side comparison with the screenshots was possible. Shared parts were changed in `diocese` and copied byte-identical to `parish`, `parish-acutis`, `event` and `donor` (rule F-15); `event-acutis` keeps its own copy and was not touched.
+
+| Area | Change | Status |
+|---|---|---|
+| Dashboard header | The page title band comes first and the greeting strip sits under it (it was after the strip, so the band bled into the middle of the card). The strip is one row of about 60 px on a desktop (greeting and line on the left, date and season chip on the right), stacked on a phone; the greeting is an `h2` under the `h1` | Browser tested (stubbed data) |
+| KPI cards | Smaller icon tile (40 px), 24 px tabular figure, label wraps instead of truncating, a chevron and a hover/keyboard state on cards that open a module, zero and unknown figures in the quiet text colour. Three groups of 4, 4 and 5 cards ("Diocesan Structure", "Clergy And Religious", "Community And Operations"); new `Grid` variants `kpi` (2 columns on a phone, 4 from 768) and `kpi-5` (3 columns, 5 from 1536) | Browser tested |
+| Charts and empty states | A chart with no values shows a short empty message instead of zero-height bars (`emptyTitle`, `emptyDescription`); `EmptyState` has a `compact` mode; the dashboard cards use it; the Bishop's Message card drops its redundant "Message" label and links to the full message; birthday, jubilee and announcement lines are 14 px (were 12 px) and the announcement title is a real title | Browser tested |
+| Dashboard loading | The skeleton shows the same three groups, so the page does not jump | Not browser tested (loading state not captured) |
+| Sidebar | The first section label has no top gap, later ones 20 px; collapse and tooltips unchanged | Browser tested |
+| Form sections | `FormSection` is a heading (`h2`, 16 px) with a rule under it inside a card, instead of a legend on the border; it is a `role="group"` named by its heading | Browser tested |
+| Fields | Required fields add a hidden "(required)" for screen readers; an error shows an icon with the text (still `role="alert"`, linked by `aria-describedby`); single selects are 36 px like the inputs (they were 38); the sticky Save/Cancel bar no longer hides a focused field (`scroll-padding-bottom`); date fields show "Format: MM/DD/YYYY" | Browser tested |
+| Diocese Details | Defect fixed: the State field was cleared on every load (the form has no default values, so its first render read the state as stale), which also made the form dirty and would have triggered the unsaved-changes prompt. Placeholder "Select administrator" (was "Select bishop") and "Assigned By The System" on the Id; the History/Notes panels are real tab panels | Browser tested |
+| Read-only | View-only values stay legible (full-strength text, default cursor instead of the faded disabled look); required markers and the required-field note are hidden; the editor is read-only | Browser tested |
+
+### Checked in the browser (stubbed data, not the backend)
+The backend was unavailable, so the pages were opened with fake answers injected into the browser session only (nothing in the repository). The data was invented for the test, so this checks layout, behaviour and states, not integration.
+
+| Check | Result |
+|---|---|
+| Widths 1440, 1280, 768, 390, 360 on the dashboard | No horizontal scroll at any width (`scrollWidth` equals the viewport); KPI cards two per row on a phone |
+| Widths 1440, 768, 390 on Diocese Details | No horizontal scroll; fields stack to one column on a phone; the last section is not covered by the action bar at the end of the page |
+| Zero-data dashboard | Zeros muted, the chart and cards show their empty messages |
+| Validation | An empty required field shows the icon and "Diocese Name Is Required." and the toast |
+| Unsaved changes | A real sidebar link click with a dirty form opens "Leave Without Saving?"; focus is inside, the page behind is inert, Tab stays in the dialog; Stay On Page keeps the typed text and returns focus to the link. A pristine form (State no longer cleared) lets the link through |
+| Read-only role | 20 of 22 controls disabled (the other two are the editor's internal textareas, the editor itself is read-only), Save hidden, Cancel kept |
+| Dark mode | Diocese Details: value text 11.95:1, labels and headings 12.85:1, field border 3.56:1 |
+| Skip link | Appears on keyboard focus with a visible ring |
+
+Not browser tested: the KPI card keyboard ring, print, the screen-reader reading of the new headings and required text, widths 1280 and 360 on Diocese Details, and any page other than the two.
+
+### Files
+- **Shared (copied to the four apps):** `components/form/Form.tsx`, `FieldShell.tsx`, `FormRequiredNote.tsx`, `OptionPicker.tsx`; `components/layout/StatCard.tsx`, `WelcomeBanner.tsx`, `primitives.tsx`, `AppLayout.tsx` (sidebar spacing; in `donor` merged by hand); `components/ui/EmptyState.tsx`; `components/charts/Charts.tsx`; `designSystem/theme/base.css`.
+- **Diocese only:** `modules/dashboard` (page, content, stat grid, utils, four cards), `modules/diocese/pages/DioceseFormPage.tsx`.
+- `npm run check` passes in `diocese`, `parish`, `event` and `donor` (the last two through a temporary link to the diocese packages, removed); `parish-acutis` ESLint passes and its `tsc` shows only the existing missing-`jodit-react` errors.
+
+### Regression risk in the other apps
+- **`FormSection`** is a `section` with a heading, not a `fieldset` with a legend: every form in the five apps gets the new look; a script or style that targets `fieldset` or `legend` of a section will no longer match (none found in the repository).
+- **Required fields** gain hidden text, and **errors** gain an icon in every form of every app.
+- **`StatCard`** and **`WelcomeBanner`** change on every dashboard of the other four apps (the banner is now one compact row); their dashboards were not reviewed.
+- **Single selects** are 2 px shorter everywhere.
+
+### Remaining improvements
+- Compare with the two reference screenshots once they are supplied.
+- Dashboard: a trend line needs history from the API; a diocese and date-range selector, an export action and the other widgets of the original brief need backend data.
+- Diocese Details: the native date picker follows the browser's language, so US format depends on the browser setting; a custom date field would fix it everywhere.
+- The Jodit editor toolbar and its content area still use the editor's own styling.
+
+## 2026-11-18: Phase 1 (approved scope)
+
+Approved decisions: US date presentation (ISO stays on the wire), read-only users can view every record in their scope, rule F-15 preserved. The shared files below were made in `diocese` and copied byte-identical into `parish`, `parish-acutis`, `event` and `donor` (the round-1 theme and shell files went with them, so these five apps now share them). Only the Phase 1 items below were done; Phase 2 and later items were deliberately left out.
+
+Status words: **Implemented** (in the code, compiles, lints), **Unit tested** (none: the frontend has no tests by rule F-7), **Browser tested** (opened and checked in a browser), **Backend tested** (none: the backend was unavailable), **Not validated** (not run).
+
+| Area | What changed | Status |
+|---|---|---|
+| Unsaved changes | `useUnsavedChangesGuard` (react-router `useBlocker` + `beforeunload`, dialog "Leave Without Saving?" with Leave / Stay On Page, no prompt when the form is pristine, suppressed while `isSubmitting`); `Form` takes `dirty`, `submitting`, `readOnly`; applied to the full-page forms of the Diocese app and to the User Rights grid (which also confirms before switching role with unsaved changes) | Implemented. Not validated at runtime |
+| Read-only | `Form readOnly` disables every bound control (each `Form*` binding reads `FormReadOnlyContext`) and shows a view-only note; the Jodit editor goes read-only with no toolbar; every list opens its record for every user (row click, `View` action), `Edit` and `Delete` stay writer-only; Bishop's Message has a reading view for non-writers. No API or permission change | Implemented. Not validated at runtime |
+| Dialog accessibility | `useDialogFocus`: focus moves into the dialog, Tab is trapped, `#root` is `inert`, focus returns to the trigger, nested dialogs only trap the top one; used by `Modal` and by the mobile menu (now a real dialog, Escape closes it); skip link; the collapsed sidebar scrolls; menu button, tabs, option picker and tooltip follow the WAI-ARIA patterns | Implemented. Not validated at runtime |
+| Pastor Transfer | The confirmation is a review dialog: people affected, name, from parish and role, to parish and role, effective date, Confirm Transfer and Cancel. Nothing is sent before Confirm Transfer. The effective date shown is the day of confirmation: the API takes no date and the procedure stamps the confirmation time (UTC) | Implemented. Not validated at runtime. A real effective date needs a backend field |
+| Contrast and dark tokens | New semantic tokens (`--field-border`, `*-400` and `*-text` status colours, `--chart-*`, `--z-*`); success and warning buttons on 700 fills; gold text on gold-700; `dark:` variants; reduced motion stops loops; 16 px inputs; 24 px minimum targets (ratios in `DESIGN-SYSTEM.md`) | Implemented. Ratios computed from the token values. Field border and 16 px input text **browser tested** on Forgot Password |
+| Print | One Print button per report fetches every page of the current query and prints a letterhead sheet with the report title, the applied filters, a repeating header row and no controls; meeting minutes print as a document; the table toolbar's own Print icon is hidden on report tables (`hidePrint`); `DataTable` and `PageHeader` carry print rules | Implemented. Not validated: print preview never opened |
+| Dates | `formatDate` is `MM/dd/yyyy`, `formatDateTime` is `MM/dd/yyyy h:mm a`; wire helpers unchanged; there is no time-zone setting in the app or the API, so the browser zone is used | Implemented |
+| Performance | The chart library is no longer preloaded (initial JavaScript 1,223,721 B to 857,711 B); named vendor chunks; logo 125 kB to 6 kB; `color-scheme` meta is `light` | Implemented and built. No chart request on Forgot Password and no chart preload in `dist/index.html` (**browser tested**) |
+| DataTable | Keyboard-operable rows, `error` and `onRetry`, `rowLabel` (accessible row-action names) and unique row-action ids (`menuItemEditPriest12`), `hidePrint`, wrapping pagination, a header that sticks, fullscreen under dialogs | Implemented |
+
+### Files
+- **Diocese app (105 changed):** 46 shared files under `src/app`, `src/designSystem`, `src/assets`, plus `vite.config.ts` and `index.html` (4 are new: `hooks/useDialogFocus.ts`, `hooks/useUnsavedChangesGuard.tsx`, `form/FormReadOnly.ts`, `utilities/liturgicalCalendar.ts`); 59 files in the modules announcements, bishop-message, dashboard, data-acquisition, diocese, general-settings, institutes, ministries, ministry-groups, mission-parishes, parishes, pastor-transfer (new `PastorTransferReviewModal`), priests, religious-people, reports (print sheet and hook), staff, user-rights and vicariates.
+- **parish, parish-acutis, event, donor (46 each):** the shared files. `vite.config.ts` keeps each app's own port. In `donor` the two files with its own code (`AppLayout` organization name, `bound.tsx` `FormPhoneField`) were merged by hand, and its phone field also honors read-only.
+- **event-acutis:** not synced (see outstanding).
+
+### Checks
+`npm run check` (tsc, ESLint with zero warnings, Vite build) passes in `diocese`, `parish`, `event` and `donor`. `event` and `donor` have no installed packages, so the check ran through a temporary link to the diocese packages (same dependency versions), removed afterwards. `parish-acutis`: ESLint passes; `tsc` stops on 2 errors caused by `jodit-react` missing from its `node_modules` (declared in its `package.json`; the unchanged code fails the same way), so its build was not run. There are no frontend unit tests (rule F-7) and the backend was not touched.
+
+### Outstanding
+- `event-acutis` keeps its own copy of the shared code (outside the byte-identical set): 19 files differ or are missing, so none were copied. It needs its own pass.
+- `parish-acutis` needs a package install (`npm ci`) to finish its check and build.
+- Backend needs: an effective date (and reason) on Pastor Transfer; the other needs listed in `UIUX-IMPROVEMENT-PLAN.md`.
+- Print: a blank trailing sheet is possible, because the rest of the page is hidden with `visibility` and still takes space. Check in print preview.
+- Disabled overflow-menu row actions cannot show a reason (`MenuDropdown` has no slot); only direct row buttons do.
+- Pages that use `Tabs` have not wrapped their panels in `TabPanel` yet, so the active tab's `aria-controls` points to an id that no panel has.
+- `Modal`, `AppLayout` and the toast keep their own z-index numbers; the `--z-*` scale is defined but only the table follows it.
+- The other four apps now show the new violet welcome banner and palette on their dashboards (shared code).
+- Phase 2 has not been started.
+
+## 2026-11-18: Audit documents
+`UIUX-AUDIT-REPORT.md`, `UIUX-IMPROVEMENT-PLAN.md`, `DESIGN-SYSTEM.md`, `PAGE-VALIDATION-REPORT.md` and this file, in `Doc/Frontend/UIUX/`.
+
+## Outstanding
+Everything in `UIUX-IMPROVEMENT-PLAN.md` (phases 1–5) waits for approval. The architecture notes record the round-1 deviation in `.claude/architecture/Diocese/frontend.md`; `.claude/architecture/Platform/frontend.md` is not yet updated.

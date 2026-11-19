@@ -8,9 +8,10 @@ import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, RadioGroup, Select, type Option } from '@app/components/form'
 import { FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { useUnsavedChangesGuard } from '@app/hooks/useUnsavedChangesGuard'
 import { useSession } from '@app/stores/sessionStore'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
@@ -18,7 +19,7 @@ import { useRightRoles, useRights, useSaveRights } from '../hooks/useUserRights'
 import type { UserRightFormValues, UserRightRow } from '../types/UserRight.types'
 import {
   USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, accessGroupId, accessGroupName, accessOptions, accessText, applyAccess, commitChanges, discardChanges, emptyUserRights,
-  hasLockedRow, textToAccess, toRightsQuery, toRows, toSaveInput,
+  changedRights, hasLockedRow, textToAccess, toRightsQuery, toRows, toSaveInput,
 } from '../utils/userRightUtils'
 import { userRightSchema } from '../validators/UserRight.validator'
 
@@ -39,6 +40,7 @@ export default function UserRightPage() {
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [pendingRole, setPendingRole] = useState<string | null>(null)
   //#endregion
 
   //#region Form
@@ -57,6 +59,8 @@ export default function UserRightPage() {
   const clearRole = useCallback(() => { setValue('roleId', '') }, [setValue])
   const isEmpty = rights.length === 0
   const canSave = access.canWrite && !isEmpty
+  const isDirty = changedRights(rights).length > 0
+  const guard = useUnsavedChangesGuard({ dirty: isDirty, submitting: save.isPending })
   //#endregion
 
   //#region Effects
@@ -70,9 +74,20 @@ export default function UserRightPage() {
   //#endregion
 
   //#region Handlers
-  const selectRole = (value: string | null) => {
+  const applyRole = (value: string | null) => {
     setValue('roleId', value ?? '')
     setFormError(undefined)
+  }
+
+  // Switching the role drops the unsaved choices of the current one, so a dirty grid asks first.
+  const selectRole = (value: string | null) => {
+    if (isDirty && (value ?? '') !== roleId) setPendingRole(value ?? '')
+    else applyRole(value)
+  }
+
+  const confirmSwitchRole = () => {
+    applyRole(pendingRole)
+    setPendingRole(null)
   }
 
   const changeAccess = useCallback((featureId: number, value: string) => {
@@ -137,7 +152,7 @@ export default function UserRightPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formUserRights" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formUserRights" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FilterBar>
           <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} loading={roles.isFetching} onChange={selectRole} />
@@ -167,6 +182,17 @@ export default function UserRightPage() {
           <Button startIcon={<Icon as={X} />} id="btnCancelUserRights" variant="outline" onClick={cancel} disabled={isEmpty || save.isPending}>Cancel</Button>
         </FormActions>
       </Form>
+      {guard}
+      <ConfirmDialog
+        id="dlgSwitchRole"
+        open={pendingRole !== null}
+        title="Switch Role?"
+        message="You have changes that are not saved for this role. Switching will discard them."
+        confirmLabel="Switch Role"
+        tone="danger"
+        onConfirm={confirmSwitchRole}
+        onCancel={() => { setPendingRole(null) }}
+      />
     </Stack>
   )
   //#endregion
