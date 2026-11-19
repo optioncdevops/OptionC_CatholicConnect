@@ -22,3 +22,5 @@ Parity build (2026-11-18, parity review against the legacy EMS screens, owner re
 Dashboard cards and Event Settings lock (2026-11-18): `DashboardServiceTests` extended (cards with sponsors and speakers), `EventSettingServiceTests` and `EventSettingControllerTests` (Completed answers 409 `EventSettingsLocked`); Event Application tests 1,143 and API tests 1,559 pass. `e2e-phase10-ed.ps1` 23 / 23 (does not check the card fields).
 
 Decision items (2026-11-18, owner request "build the remaining decision items"): `EventServiceTests` (update and delete refused for an Ongoing or Past event, allowed for an Upcoming one), `BudgetServiceTests` (attachment refused for a Pending expense, stored for a Paid one), `EventSettingServiceTests` (EventSettingsLocked).
+
+Donation pledges (2026-11-19): `PledgeServiceTests`, `DonateServiceTests`, `PledgeControllerTests`, `PledgeDTOValidatorTests`; Event Application 1,171 and API 1,599 pass. DB hand test `Source/Tests/Database/Event/phase-8-donations/db-test-donation-pledge-141.sql` (13 cases, pass). API checked on a scratch instance (400, 409, 404, 401, 201, repeat 409). Not done: e2e script for pledges, 100,000-row plan check.

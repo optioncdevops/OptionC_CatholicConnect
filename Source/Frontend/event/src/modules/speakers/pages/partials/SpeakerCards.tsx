@@ -3,7 +3,7 @@ import { Grid, Row, Stack, Text } from '@app/components/layout'
 import { Icon, IconButton, TertiaryCard } from '@app/components/ui'
 import { SpeakerLogoTile } from '../../components/SpeakerLogo'
 import type { Speaker } from '../../types/Speaker.types'
-import { speakerName } from '../../utils/speakerUtils'
+import { profileExcerpt, speakerName } from '../../utils/speakerUtils'
 
 export interface SpeakerCardsProps {
   eventId: number
@@ -14,7 +14,7 @@ export interface SpeakerCardsProps {
   onDelete: (speaker: Speaker) => void
 }
 
-/** The speakers as cards, like the legacy page: the photo large, the name, the job title and organization, then View or Edit and Delete. */
+/** The speakers as cards, like the legacy page: the photo large, the name, the job title and organization, the email and a short profile, then View or Edit and Delete. */
 export function SpeakerCards({ eventId, items, canChange, onEdit, onDelete }: SpeakerCardsProps) {
   //#region Render
   return (
@@ -27,6 +27,8 @@ export function SpeakerCards({ eventId, items, canChange, onEdit, onDelete }: Sp
               <SpeakerLogoTile eventId={eventId} speaker={speaker} />
               <Text id={`txtSpeaker${key}Name`} weight="semibold">{speakerName(speaker)}</Text>
               <Text id={`txtSpeaker${key}Role`} size="sm" tone="muted">{[speaker.jobTitle, speaker.organization].filter(Boolean).join(', ')}</Text>
+              <Text id={`txtSpeaker${key}Email`} size="sm" tone="muted">{speaker.email}</Text>
+              {speaker.profile && <Text id={`txtSpeaker${key}Profile`} size="sm">{profileExcerpt(speaker.profile)}</Text>}
               <Row gap={1}>
                 <IconButton id={`ibtnEditSpeaker${key}`} label={canChange ? 'Edit' : 'View'} icon={<Icon as={canChange ? Pencil : Eye} />} onClick={() => { onEdit(speaker) }} />
                 {canChange && <IconButton id={`ibtnDeleteSpeaker${key}`} label="Delete" tone="danger" icon={<Icon as={Trash2} />} onClick={() => { onDelete(speaker) }} />}

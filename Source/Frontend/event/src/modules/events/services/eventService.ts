@@ -8,7 +8,6 @@ import type {
   EventGreetingsInput,
   EventInput,
   EventListSummaryRow,
-  EventModuleSwitches,
   EventOptions,
   EventQuery,
   EventStatusInput,
@@ -55,7 +54,4 @@ export const eventService = {
   coordinators: async (query: CoordinatorQuery): Promise<ApiResult<PagedResult<Coordinator>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<Coordinator>>>(route('GetCoordinators'), { params: query })),
 
-  /** The module switches of one event (`EventSettingController`), for the tabs of the edit page. */
-  moduleSwitches: async (eventId: number): Promise<ApiResult<EventModuleSwitches>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<EventModuleSwitches>>(apiPath('event', 'EventSetting', 'GetEventSetting'), { params: { eventId } })),
 }

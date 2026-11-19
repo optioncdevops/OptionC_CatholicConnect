@@ -1185,6 +1185,36 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The Donation module of the event is switched off (-9).</summary>
         public const string DonationsDisabled = "The Donation Module Is Switched Off For This Event.";
 
+        /// <summary>The pledge was recorded (the 201 answer of Donate Now); nothing is charged.</summary>
+        public const string PledgeRecorded = "Thank You. Your Pledge Has Been Recorded.";
+
+        /// <summary>The first name of a pledge is empty, too long or holds characters a name cannot hold.</summary>
+        public const string PledgeFirstNameInvalid = "First Name Is Required, At Most 50 Characters, And Can Only Hold Letters, Spaces, Apostrophes, Hyphens And Periods.";
+
+        /// <summary>The last name of a pledge is empty, too long or holds characters a name cannot hold.</summary>
+        public const string PledgeLastNameInvalid = "Last Name Is Required, At Most 50 Characters, And Can Only Hold Letters, Spaces, Apostrophes, Hyphens And Periods.";
+
+        /// <summary>The e-mail address of a pledge is empty, too long or not an address.</summary>
+        public const string PledgeEmailInvalid = "Enter A Valid Email Address Of At Most 255 Characters.";
+
+        /// <summary>The pledged amount is outside 1.00 to 99,999,999.99 or has more than two decimals.</summary>
+        public const string PledgeAmountInvalid = "Amount Must Be Between 1.00 And 99,999,999.99 With At Most Two Decimals.";
+
+        /// <summary>The message of a pledge is longer than 500 characters or holds angle brackets.</summary>
+        public const string PledgeMessageInvalid = "Message Must Be At Most 500 Characters And Cannot Hold Angle Brackets.";
+
+        /// <summary>The event of a pledge is missing in the request.</summary>
+        public const string PledgeEventRequired = "Event Is Required.";
+
+        /// <summary>The event raises no funds, so it takes no pledge (-11).</summary>
+        public const string PledgeNotFundRaising = "This Event Does Not Take Donations.";
+
+        /// <summary>The same e-mail address pledged to the event within the last hour (-12).</summary>
+        public const string PledgeTooSoon = "A Pledge From This Email Address Was Just Recorded. Please Try Again Later.";
+
+        /// <summary>The event already has the most pledges one hour takes (-13).</summary>
+        public const string PledgeTooMany = "Too Many Pledges Were Made For This Event Just Now. Please Try Again Later.";
+
         /// <summary>The item identifier of a gift list or gift is missing.</summary>
         public const string InKindItemIdRequired = "Item Is Required.";
 
@@ -1697,6 +1727,15 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Deleting a donation failed with an exception.</summary>
         public const string DeleteDonationFailed = "Error while deleting donation {Id} of event {EventId} for user {UserId}";
+
+        /// <summary>Reading the pledges of an event failed with an exception.</summary>
+        public const string GetPledgesFailed = "Error while reading the pledges of event {EventId} for user {UserId}";
+
+        /// <summary>Deleting a pledge failed with an exception.</summary>
+        public const string DeletePledgeFailed = "Error while deleting pledge {Id} of event {EventId} for user {UserId}";
+
+        /// <summary>Recording a pledge from the public event page failed with an exception (no name, e-mail address or message is logged).</summary>
+        public const string PledgeFailed = "Error while recording a pledge for event {EventId}";
 
         /// <summary>The in-kind item list failed with an exception.</summary>
         public const string GetInKindItemsFailed = "Error while reading the in-kind items of event {EventId} for user {UserId}";

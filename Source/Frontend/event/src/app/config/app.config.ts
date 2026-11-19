@@ -14,8 +14,8 @@ const profilePath: string | null = '/profile'
 /** Where the API serves the signed-in user's own photo (the header avatar), or null when the app serves none (the avatar shows the initials). */
 const accountPhoto: AccountPhotoSource | null = null
 
-/** Where the menu shows on a large screen: 'top' = a bar of section dropdowns under the top bar (owner request 2026-11-16), 'side' = the left sidebar. */
-const navLayout: NavLayout = 'top'
+/** Where the menu shows on a large screen: 'top' = a bar of section dropdowns under the top bar, 'side' = the left sidebar (owner request 2026-11-18, back from 'top'). */
+const navLayout: NavLayout = 'side'
 
 /** The event pages that carry the event in the path (`/events/12`, `/events/12/edit`); every other event page carries it as `?eventId=12` or in the router state (`{ eventId: 12 }`). */
 const EVENT_PATH = /^\/events\/(\d+)(?:\/|$)/

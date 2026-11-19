@@ -614,6 +614,12 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of GetStates.</summary>
             public const string GetStatesDescription = "Returns one page of the states of a country for the sign-up form.";
+
+            /// <summary>Summary of Donate.</summary>
+            public const string DonateSummary = "Make a pledge";
+
+            /// <summary>Description of Donate.</summary>
+            public const string DonateDescription = "Records a pledge (first and last name, e-mail address, amount from 1.00, optional message) a visitor makes to a public fund-raising event that takes donations; nothing is charged. The same e-mail address cannot pledge to the event again within an hour.";
         }
 
         /// <summary>
@@ -1238,6 +1244,18 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of DeleteDonation.</summary>
             public const string DeleteDonationDescription = "Deletes a donation of the event.";
+
+            /// <summary>Summary of GetPledges.</summary>
+            public const string GetPledgesSummary = "Get the pledges";
+
+            /// <summary>Description of GetPledges.</summary>
+            public const string GetPledgesDescription = "Returns one page of the pledges visitors made to an event on the public event page, searched by the start of the name or e-mail address and sorted by date, name or amount, with the pledged total (a promise, not money received).";
+
+            /// <summary>Summary of DeletePledge.</summary>
+            public const string DeletePledgeSummary = "Delete a pledge";
+
+            /// <summary>Description of DeletePledge.</summary>
+            public const string DeletePledgeDescription = "Deletes a pledge of the event.";
         }
 
         /// <summary>

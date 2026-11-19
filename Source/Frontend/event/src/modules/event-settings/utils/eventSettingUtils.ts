@@ -34,11 +34,11 @@ export const toEventPickQuery = (search: string): EventPickQuery => ({
 /** The events of the search as the options of a select (the id as text). */
 export const toEventOptions = (items: readonly EventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: String(item.id), label: item.name }))
 
-/** Fills the form from the API settings: the nine switches only. */
+/** Fills the form from the API settings: the nine switches only. A fund-raising event shows Donation on (its Donations page is always open, as in the legacy page). */
 export const toFormValues = (detail: EventSettingDetail): EventSettingFormValues => ({
   checklistEnabled: detail.checklistEnabled,
   budgetEnabled: detail.budgetEnabled,
-  donationEnabled: detail.donationEnabled,
+  donationEnabled: detail.donationEnabled || detail.isFundRaising,
   inKindGiftsEnabled: detail.inKindGiftsEnabled,
   registrationFormEnabled: detail.registrationFormEnabled,
   discountsEnabled: detail.discountsEnabled,

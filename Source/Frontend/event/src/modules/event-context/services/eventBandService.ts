@@ -15,10 +15,30 @@ export interface EventBandData {
   locationName: string
   statusName: string
   isCompleted: boolean
+  /** 0 Offline, 1 Online (the Live Streaming tab shows for an online event). */
+  modeOfEvent: number
+  /** A fund-raising event always shows the Donations tab. */
+  isFundRaising: boolean
 }
 
-/** The one call of the event header: the event of an event page. The parish and the user are never sent: the API takes them from the token. */
+/** The module switches of one event (`EventSetting/GetEventSetting`): which pages the event's tab row holds. */
+export interface EventModuleSwitches {
+  checklistEnabled: boolean
+  budgetEnabled: boolean
+  donationEnabled: boolean
+  inKindGiftsEnabled: boolean
+  registrationFormEnabled: boolean
+  discountsEnabled: boolean
+  sponsorsEnabled: boolean
+  speakersEnabled: boolean
+  photoGalleryEnabled: boolean
+}
+
+/** The calls of the event header: the event of an event page and its module switches. The parish and the user are never sent: the API takes them from the token. */
 export const eventBandService = {
   get: async (eventId: number): Promise<ApiResult<EventBandData>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<EventBandData>>(apiPath('event', 'Event', 'GetEventById'), { params: { id: eventId } })),
+
+  switches: async (eventId: number): Promise<ApiResult<EventModuleSwitches>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<EventModuleSwitches>>(apiPath('event', 'EventSetting', 'GetEventSetting'), { params: { eventId } })),
 }

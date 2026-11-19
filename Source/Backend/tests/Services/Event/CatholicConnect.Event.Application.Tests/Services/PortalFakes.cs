@@ -93,6 +93,20 @@ namespace CatholicConnect.Event.Application.Tests.Services
             ReceivedKind = kind;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(FileName);
         }
+
+        /// <summary>Gets or sets the outcome answered by AddPledgeAsync.</summary>
+        public ContentSaveResult PledgeOutcome { get; set; } = new() { Result = 7 };
+
+        /// <summary>Records the pledge and returns the configured outcome.</summary>
+        /// <param name="input">The pledge.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<ContentSaveResult> AddPledgeAsync(PledgeDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            CallNames.Add(nameof(AddPledgeAsync));
+            ReceivedArgument = input;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(PledgeOutcome);
+        }
     }
 
     /// <summary>

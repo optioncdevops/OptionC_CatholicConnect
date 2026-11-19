@@ -5,7 +5,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Icon } from '@app/components/ui'
+import { Alert, Badge, Button, Icon } from '@app/components/ui'
+import { useSession } from '@app/stores/sessionStore'
 import { useMyBookings } from '../hooks/useBookings'
 import type { BookingState, MyBooking } from '../types/Booking.types'
 import { amountText, bookingStatusLabel, bookingStatusTone, canEditDetails, eventStartText, hasLiveStreams, hasSurveys, hasTickets, toBookingQuery } from '../utils/bookingUtils'
@@ -14,11 +15,12 @@ const PAGE_TITLE = 'My Events'
 
 /**
  * My Events (`/my-events`): the bookings of the signed-in participant, newest first, paged on the server. A row opens the booking (View) or, while the
- * event is not Completed, Edit My Details; both carry the booking id in the router state (rule F-22).
+ * event is not Completed, Edit My Details; both carry the booking id in the router state (rule F-22). A participant whose email is not verified yet sees a notice with a Verify Email button (the only way into `/verify-email`).
  */
 export default function BookingListPage() {
   //#region Hooks
   const navigate = useNavigate()
+  const user = useSession((s) => s.user)
   //#endregion
 
   //#region States
@@ -53,6 +55,11 @@ export default function BookingListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <Show when={user !== null && !user.emailVerified}>
+        <Alert tone="info" title="Verify Your Email Address">
+          <Button id="btnVerifyEmail" variant="outline" onClick={() => { void navigate('/verify-email') }}>Verify Email</Button>
+        </Alert>
+      </Show>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

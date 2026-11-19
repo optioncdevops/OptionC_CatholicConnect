@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { DonationEventPick, DonationEventPickQuery, DonationForm, DonationInput, DonationPage, DonationQuery } from '../types/Donation.types'
+import type { DonationEventPick, DonationEventPickQuery, DonationForm, DonationInput, DonationPage, DonationQuery, PledgePage } from '../types/Donation.types'
 
 const route = (action: string) => apiPath('event', 'Donation', action)
 
@@ -27,6 +27,14 @@ export const donationService = {
 
   remove: async (eventId: number, id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteDonation'), { params: { eventId, id } })),
+
+  /** One page of the pledges visitors made to the event on the public page, with the pledged total; the query is the one of the donation list (`date`, `name`, `amount`). */
+  pledges: async (query: DonationQuery): Promise<ApiResult<PledgePage>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PledgePage>>(route('GetPledges'), { params: query })),
+
+  /** Deletes a pledge. */
+  removePledge: async (eventId: number, id: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeletePledge'), { params: { eventId, id } })),
 
   /** One page of the events of the parish for the event picker (`Event/GetEvents`). */
   events: async (query: DonationEventPickQuery): Promise<ApiResult<PagedResult<DonationEventPick>>> =>

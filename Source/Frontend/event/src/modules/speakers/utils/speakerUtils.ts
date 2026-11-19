@@ -82,6 +82,15 @@ export const toExistingUserOptions = (items: readonly ExistingUser[] | undefined
 /** The name of a speaker as one text (`Ann Alpha`). */
 export const speakerName = (speaker: Pick<Speaker, 'firstName' | 'lastName'>): string => `${speaker.firstName} ${speaker.lastName}`.trim()
 
+/** The longest profile text a speaker card shows; the whole profile is on the edit page. */
+const PROFILE_EXCERPT_LENGTH = 120
+
+/** The profile of a speaker for a card: the first 120 characters, with an ellipsis when it is longer; empty when the speaker has none. */
+export const profileExcerpt = (profile: string | null): string => {
+  const text = (profile ?? '').trim()
+  return text.length > PROFILE_EXCERPT_LENGTH ? `${text.slice(0, PROFILE_EXCERPT_LENGTH).trimEnd()}...` : text
+}
+
 /** A new form: a typed speaker, nothing filled. */
 export const emptySpeaker = (): SpeakerFormValues => ({ kind: 'new', userId: '', firstName: '', lastName: '', email: '', jobTitle: '', organization: '', profile: '' })
 

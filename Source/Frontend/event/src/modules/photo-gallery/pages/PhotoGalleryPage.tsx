@@ -127,7 +127,7 @@ export default function PhotoGalleryPage() {
               </Stack>
             </Show>
           </PrimaryCard>
-          {toView && <PhotoViewerModal eventId={eventId} photo={toView} onClose={() => { setToView(null) }} />}
+          {toView && <PhotoViewerModal eventId={eventId} photo={toView} photos={photos} onChange={setToView} onClose={() => { setToView(null) }} />}
         </Stack>
       )}
       <ConfirmDialog

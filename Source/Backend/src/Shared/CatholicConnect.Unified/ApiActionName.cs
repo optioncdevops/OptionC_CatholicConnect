@@ -2425,6 +2425,15 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one donation, or the blank form (DonationController of the Event service).</summary>
             public const string GetDonationById = nameof(GetDonationById);
 
+            /// <summary>Returns one page of the pledges visitors made to an event (DonationController of the Event service).</summary>
+            public const string GetPledges = nameof(GetPledges);
+
+            /// <summary>Deletes a pledge a visitor made (DonationController of the Event service).</summary>
+            public const string DeletePledge = nameof(DeletePledge);
+
+            /// <summary>Records a pledge from the public event page, Donate Now (PublicEventController of the Event service).</summary>
+            public const string Donate = nameof(Donate);
+
             /// <summary>Adds a donation to an event (DonationController of the Event service).</summary>
             public const string SaveDonation = nameof(SaveDonation);
 

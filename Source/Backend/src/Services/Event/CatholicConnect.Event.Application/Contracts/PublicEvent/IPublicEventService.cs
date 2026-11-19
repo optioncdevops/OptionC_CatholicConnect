@@ -131,5 +131,24 @@ namespace CatholicConnect.Event.Application.Contracts.PublicEvent
         Task<ResultArgs> GetStateListAsync(StateQueryDTO query);
 
         #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Records a pledge a visitor made on the public event page (Donate Now).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Donate Now page of the portal; nothing is charged, the organiser sees the pledge in the Pledges tab of the Donations page.
+        /// Request Flow: PublicEventController.Donate() -> IPublicEventService.DonateAsync() -> IPublicEventRepository.AddPledgeAsync().
+        /// Validation Details: PledgeDTOValidator ran before the action.
+        /// Business Logic: Maps the procedure outcome to a status code and a catalog message: not found, Completed, module off, not fund-raising, a repeat and a full hour.
+        /// Repository Interaction: Calls IPublicEventRepository.AddPledgeAsync().
+        /// Response Details: Created with "Thank You. Your Pledge Has Been Recorded." and the new id; NotFound; Conflict (Completed, module off, not fund-raising, a repeat or a full hour); InternalServerError (logged without personal data).
+        /// </remarks>
+        /// <param name="input">The pledge.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> DonateAsync(PledgeDTO input);
+
+        #endregion POST Methods
     }
 }

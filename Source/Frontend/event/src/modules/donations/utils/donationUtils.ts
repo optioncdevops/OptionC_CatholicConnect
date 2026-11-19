@@ -2,7 +2,7 @@ import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Donation, DonationEventPick, DonationEventPickQuery, DonationFormValues, DonationInput, DonationLookup, DonationQuery } from '../types/Donation.types'
+import type { Donation, DonationEventPick, DonationEventPickQuery, DonationFormValues, DonationInput, DonationLookup, DonationQuery, Pledge } from '../types/Donation.types'
 
 /** The page size of the server search of the event picker. */
 export const DONATION_PICK_PAGE_SIZE = 25
@@ -43,6 +43,9 @@ export const toPaymentTypeOptions = (items: readonly DonationLookup[] | undefine
 
 /** An amount as the page shows it: two decimals with thousands separators and the currency code of the event (`1,250.00 USD`). */
 export const amountText = (amount: number, currencyCode: string): string => `${amountFormat.format(amount)} ${currencyCode}`.trim()
+
+/** The name of the visitor of a pledge as the list shows it: the first name, then the last name. */
+export const pledgeName = (pledge: Pledge): string => `${pledge.firstName} ${pledge.lastName}`.trim()
 
 /** A new donation form: nothing typed. */
 export const emptyDonation = (): DonationFormValues => ({ name: '', paymentTypeId: '', donationDate: '' })

@@ -79,25 +79,6 @@ export interface EventDetail extends EventListRow {
   images: EventImage[]
 }
 
-/** The nine module switches of one event, as on Event Settings (`EventSetting/GetEventSetting`; the API sends more). */
-export interface EventModuleSwitches {
-  checklistEnabled: boolean
-  budgetEnabled: boolean
-  donationEnabled: boolean
-  inKindGiftsEnabled: boolean
-  registrationFormEnabled: boolean
-  discountsEnabled: boolean
-  sponsorsEnabled: boolean
-  speakersEnabled: boolean
-  photoGalleryEnabled: boolean
-}
-
-/** One page of the edit page's tabs: its menu path and when the event shows it. */
-export interface EventModuleRule {
-  path: string
-  shown: (event: EventDetail, switches: EventModuleSwitches) => boolean
-}
-
 /** The query of the event list: the tab and the server paging (`sortBy`: `name`, `startsAt`, `endsAt`, `location`, `status`). */
 export interface EventQuery extends PageQuery {
   tab: EventTabValue

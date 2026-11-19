@@ -1,15 +1,11 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
-import type { TabItem } from '@app/components/ui'
-import type { MenuEntry } from '@app/types/session'
-import { emptyToUndefined, idToText, toPascalCase, toPositiveInt } from '@app/utilities/valueConvert'
+import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Coordinator,
   CoordinatorQuery,
   EventDetail,
-  EventModuleRule,
-  EventModuleSwitches,
   EventFormValues,
   EventGreetingsFormValues,
   EventGreetingsInput,
@@ -190,47 +186,6 @@ export const toInput = (values: EventFormValues, statusId?: number): EventInput 
 /** The body of the greetings save: the trimmed texts of the event form. */
 export const toGreetingsInput = (values: EventGreetingsFormValues): EventGreetingsInput => ({ greeting1: values.greeting1.trim(), greeting2: values.greeting2.trim() })
 
-/** The first tab of the edit page: the event form itself. */
-export const BASIC_INFO_TAB = 'basic-info'
-
-/** `ModeOfEvent` of an online event. */
-const ONLINE_EVENT = 1
-
-/**
- * The pages behind the nine switches of Event Settings, in the order of that page, with the rule of the legacy event menu
- * (`_GetEventMenuNavaigation.cshtml`, `GetSettingsHideShow()`): a page by its switch, Donations also for a fund-raising event, Tickets by the
- * Registration Form switch (the API checks that one for the tickets), Live Streaming (no switch) for an online event that is not completed.
- */
-export const EVENT_MODULE_RULES: readonly EventModuleRule[] = [
-  { path: '/checklist', shown: (_event, switches) => switches.checklistEnabled },
-  { path: '/budgets', shown: (_event, switches) => switches.budgetEnabled },
-  { path: '/donations', shown: (event, switches) => event.isFundRaising || switches.donationEnabled },
-  { path: '/in-kind-gifts', shown: (_event, switches) => switches.inKindGiftsEnabled },
-  { path: '/registration-form', shown: (_event, switches) => switches.registrationFormEnabled },
-  { path: '/tickets', shown: (_event, switches) => switches.registrationFormEnabled },
-  { path: '/discounts', shown: (_event, switches) => switches.discountsEnabled },
-  { path: '/sponsors', shown: (_event, switches) => switches.sponsorsEnabled },
-  { path: '/speakers', shown: (_event, switches) => switches.speakersEnabled },
-  { path: '/photo-gallery', shown: (_event, switches) => switches.photoGalleryEnabled },
-  { path: '/live-streaming', shown: (event) => event.modeOfEvent === ONLINE_EVENT && !event.isCompleted },
-]
-
-/**
- * The tabs of the edit page: Event Basic Info first, then one tab per page whose switch is on for the event and that the role may open (the
- * session menu holds it), in the order of Event Settings, titled as in the menu. Without the switches (still loading) only Event Basic Info.
- */
-export const toEventPageTabs = (event: EventDetail, switches: EventModuleSwitches | undefined, menu: readonly MenuEntry[]): TabItem[] => [
-  { key: BASIC_INFO_TAB, id: 'tabEventBasicInfo', label: 'Event Basic Info' },
-  ...(switches
-    ? EVENT_MODULE_RULES.flatMap((rule) => {
-      const entry = menu.find((item) => item.kind !== 0 && item.routePath === rule.path)
-      return entry && rule.shown(event, switches) ? [{ key: rule.path, id: `tabEvent${toPascalCase(rule.path)}`, label: entry.title }] : []
-    })
-    : []),
-]
-
-/** The address of a module page opened on the event (`/checklist?eventId=12`). */
-export const eventModuleLink = (path: string, eventId: number): string => `${path}?eventId=${idToText(eventId)}`
 
 /** Where the view page of an event was opened from, as it travels in the router state (`{ from: '/events-calendar' }`): the page it returns to and the label of its Back button. */
 export interface EventOrigin {

@@ -12,3 +12,15 @@ export const useEventBand = (eventId: number) =>
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   })
+
+/** The module switches of an event for its tab row, read every time a page opens (a switch just changed on Event Settings shows at once). Same cache key as the events module. */
+export const useEventTabSwitches = (eventId: number) =>
+  useQuery({
+    queryKey: ['events', 'switches', eventId] as const,
+    queryFn: () => eventBandService.switches(eventId),
+    select: (result) => result.data,
+    enabled: eventId > 0,
+    retry: false,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  })

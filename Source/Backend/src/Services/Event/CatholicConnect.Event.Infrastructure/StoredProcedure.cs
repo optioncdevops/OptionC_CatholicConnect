@@ -117,6 +117,9 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>Donation operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id with the payment types, 5 list with the total). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @Name, @PaymentTypeId, @Amount, @DonationDate, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string DonationManage = "Event.usp_Donation_Manage";
 
+        /// <summary>Donation pledge operations selected by @ActionId (1 add a pledge from the public event page, 2 organiser list with the total, 3 organiser delete; script 141). Parameters: @ActionId, @ParishId, @EventId, @Id, @FirstName, @LastName, @Email, @Amount, @Message, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending, @CooldownMinutes, @MaxPerHour.</summary>
+        public const string DonationPledgeManage = "Event.usp_DonationPledge_Manage";
+
         /// <summary>In-kind item and donor gift operations selected by @ActionId (1 insert item, 2 update item, 3 delete item, 4 item by id, 5 list, 6 set active, 7 insert gift, 8 update gift, 9 delete gift, 10 gift by id, 11 gifts of an item). Parameters: @ActionId, @ParishId, @UserId, @EventId, @Id, @ItemId, @Name, @RequiredQuantity, @IsActive, @DonorName, @DonorRole, @Quantity, @GiftDate, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string InKindItemManage = "Event.usp_InKindItem_Manage";
 

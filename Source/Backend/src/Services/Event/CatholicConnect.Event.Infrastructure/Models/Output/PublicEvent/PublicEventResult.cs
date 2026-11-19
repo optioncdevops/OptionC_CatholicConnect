@@ -119,6 +119,16 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.PublicEvent
         public DateTime? RegistrationEndDate { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the event raises funds (the portal shows Donate Now only then).
+        /// </summary>
+        public bool IsFundRaising { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the Donation module of the event is switched on (on when the event has no setting row).
+        /// </summary>
+        public bool DonationEnabled { get; set; }
+
+        /// <summary>
         /// Gets or sets the images of the event in their order.
         /// </summary>
         public List<PublicImageResult> Images { get; set; } = [];

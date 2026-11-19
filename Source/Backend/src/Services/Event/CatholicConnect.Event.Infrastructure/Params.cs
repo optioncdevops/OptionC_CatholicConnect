@@ -639,6 +639,12 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The date of a donation (a date, in the event's time zone).</summary>
             public const string DonationDate = "@DonationDate";
+
+            /// <summary>The minutes during which the same e-mail address cannot pledge to the same event again (Event.usp_DonationPledge_Manage).</summary>
+            public const string CooldownMinutes = "@CooldownMinutes";
+
+            /// <summary>The most pledges one event takes in an hour (Event.usp_DonationPledge_Manage).</summary>
+            public const string MaxPerHour = "@MaxPerHour";
         }
 
         /// <summary>

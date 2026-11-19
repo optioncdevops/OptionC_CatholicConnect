@@ -49,6 +49,27 @@ export interface DonationQuery extends PageQuery {
   eventId: number
 }
 
+/** A pledge a visitor made on the public event page (`Donation/GetPledges`): a promise of money, not money received. */
+export interface Pledge {
+  id: number
+  firstName: string
+  lastName: string
+  email: string
+  amount: number
+  message: string | null
+  createdAt: string
+}
+
+/** One page of the pledges of an event with the header and the pledged total (a promise: it is not part of the donations total). */
+export interface PledgePage extends PagedResult<Pledge> {
+  eventName: string
+  isCompleted: boolean
+  isModuleEnabled: boolean
+  currencyCode: string
+  totalAmount: number
+  totalPages: number
+}
+
 /** The body of `Donation/SaveDonation` and `Donation/UpdateDonation`; the event and the donation id travel in the query string. */
 export interface DonationInput {
   name: string
