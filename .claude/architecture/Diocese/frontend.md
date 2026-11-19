@@ -120,3 +120,23 @@ Charts and season pass (2026-11-19): the distribution is a donut (`DonutChartCar
 - 2026-11-19: `DataTable` header is a solid light blue band (dark blue in dark mode) and every second row is shaded; hover and selected rows keep their own colour.
 
 - 2026-11-19: Preloader. `index.html` paints a first-frame splash inside `#root` before any script (brand mark, name, slim indeterminate bar; dark mode and reduced motion respected) that React replaces on render. `PageSpinner` (route and card waits, rule F-13) is a short brand bar with a "Loading…" label that fades in after 250 ms so a quick load shows nothing (`.loader-delay` in `base.css`).
+
+- 2026-11-19: One tooltip (`ui/Tooltip`, prop `content`, `side` with flip, `delay` 300 ms, arrow, `role=tooltip`, Escape, hover-persistent); `tooltips/Tooltip` re-exports it for the form controls; the rich-text toolbar uses it instead of native `title`. Button order (USA convention): `FormActions` and the `Modal` footer put the secondary action (Cancel, Close) first and the primary last, right-aligned, in DOM order too (`ui/actionOrder.tsx`; a page still writes primary first). Disabled buttons show `cursor-not-allowed` (no `pointer-events-none`).
+
+- 2026-11-19: `DataTable` export is "Export :" with three icon buttons: Print (`{id}Print`), Excel (`{id}ExportExcel`, a real `.xlsx` with a bold shaded header, frozen header row and column widths) and Word (`{id}ExportWord`, a real `.docx`, landscape, title and bordered table). Both are written by `dataTable/exportOffice.ts` (stored zip of OOXML parts, no library); the CSV button and `{id}Export` id are gone, `exportCsv.ts` keeps `columnTitle`. In server mode with `exportAll` the whole filtered list is exported.
+
+- 2026-11-19: Long forms get an "On This Page" bar: new shared `SectionNav` (`layout/SectionNav.tsx`, sticky under the top bar, pills that follow the scroll and jump to a section, `aria-current`, reduced motion respected), used on Diocese Details; `FormSection` panels are plain white with a hairline under the header and a `scroll-mt` so the sticky bars never cover a title.
+
+- 2026-11-19: The sticky "On This Page" bar (`SectionNav`) was removed (it took space). Page-level `FormSection` panels now fold: the header (icon tile, title, info, chevron) is the control (`aria-expanded`); fields stay mounted while folded and every folded panel reopens on submit so an error is never hidden (`FoldingSection` in `formControls/Form.tsx`).
+
+- 2026-11-19: Dashboard review fixes: the welcome banner is about a third shorter; a headline tile with a zero says "None yet. Add the first one."; the open setup steps are buttons (the next one primary, the rest outline); an empty Notices tab offers "Create Announcement" to a role that may write announcements. No trend arrows on the KPI tiles: the dashboard API sends no history, and the app shows no invented figures.
+
+- 2026-11-19: Form controls are 40 px high (back from 44 px): text inputs, dropdowns, date and time pickers; the multi-select grows with its chips (min 40 px); the sign-in `size="lg"` field stays 48 px.
+
+- 2026-11-19: Tighter panels: a text area is at least 64 px high (was 96 px; the two address lines now 66 px) and the gap between the panels of a form is 20 px (was 24 px).
+
+- 2026-11-19: Section panel header is the theme light blue (`primary-50`, a darker wash in dark mode) with a white icon tile and a light-blue divider.
+
+- 2026-11-19: `FormSection` takes `progress` ({ done, total } of the required fields): a chip at the end of the header reads "2 Of 3 Required" and turns into a green "Complete" tick once all are filled (a status region, announced politely). Diocese Details counts the required fields of Basic Information and Address Details (`toSectionProgress` in `dioceseUtils.ts`, the fields the validator requires).
+
+- 2026-11-19: Section header redesign: a soft blue-to-white gradient, a 4 px colour edge at the left (blue while required fields are open, green when all are filled), a hairline under the header that fills with the required-field progress, and an icon tile that turns into a green tick when the section is complete; the chip at the end reads "2 Of 3 Required" or "Complete".

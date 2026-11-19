@@ -1,11 +1,21 @@
-import { Info } from 'lucide-react'
-import { useId, type FormEventHandler, type ReactNode } from 'react'
+import { Check, ChevronDown, Info } from 'lucide-react'
+import { createContext, useContext, useEffect, useId, useState, type FormEventHandler, type ReactNode } from 'react'
 import { Alert } from '@app/components/ui/Alert'
+import { inActionOrder } from '@app/components/ui/actionOrder'
 import { Tooltip } from '@app/components/ui/Tooltip'
+
+/** How far the required fields of a section are filled: shown at the end of its header. */
+export interface SectionProgress {
+  done: number
+  total: number
+}
 import { CARD_SPACING, CARD_SURFACE, type CardLevel } from '@app/components/ui/Card'
 import { useUnsavedChangesGuard } from '@app/hooks/useUnsavedChangesGuard'
 import { cn } from '@app/utilities/cn'
 import { FormReadOnlyContext } from './FormReadOnly'
+
+/** Counts the submits of the surrounding form: a section that was folded opens again on each, so a field with an error is never hidden. */
+const FormSubmitContext = createContext(0)
 
 export interface FormProps {
   /** Id of the form (`formUser`). */
@@ -27,13 +37,16 @@ export interface FormProps {
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
 export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
+  const [submits, setSubmits] = useState(0)
   return (
     <FormReadOnlyContext.Provider value={readOnly ?? false}>
-      <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-6">
+      <FormSubmitContext.Provider value={submits}>
+      <form id={id} onSubmit={(event) => { setSubmits((count) => count + 1); onSubmit(event) }} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-5">
         {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
         {error && <Alert tone="danger" title={errorTitle}>{error}</Alert>}
         {children}
       </form>
+      </FormSubmitContext.Provider>
       {guard}
     </FormReadOnlyContext.Provider>
   )
@@ -41,33 +54,67 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
 
 /**
  * A titled group of fields inside a form, drawn as a card of its own level: a primary section has a full-width header band (icon tile, title, and the description as an info icon with a tooltip) over the fields; the others have the heading above the fields with a rule under it (`primary` on the page, `secondary` inside a primary card, `tertiary` inside
- * a secondary one). `id` is the section id (`sectionAddress`).
+ * a secondary one). `id` is the section id (`sectionAddress`). A primary section folds (see `FoldingSection`).
  */
-export function FormSection({ id, title, description, icon, level = 'primary', children }: { id?: string; title: string; description?: string; icon?: ReactNode; level?: CardLevel; children: ReactNode }) {
+type HeadingTag = 'h2' | 'h3' | 'h4'
+
+/** The chip at the end of a section header: a ring-less count while required fields are open, a green tick when every one is filled. Announced politely. */
+function SectionStatus({ progress }: { progress: SectionProgress }) {
+  const complete = progress.done >= progress.total
+  return (
+    <span role="status" aria-live="polite" className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap', complete ? 'bg-success-50 text-success-700 dark:bg-success-700/20 dark:text-success-400' : 'bg-surface text-fg-muted ring-1 ring-primary-100 dark:bg-primary-950 dark:ring-primary-800')}>
+      {complete ? <><Check className="size-3.5" aria-hidden />Complete</> : `${String(progress.done)} Of ${String(progress.total)} Required`}
+    </span>
+  )
+}
+
+/**
+ * A page-level panel that folds: the header is the control (icon tile, title, chevron) and a click or Enter folds the fields away, so a long form can be scanned and the
+ * person sees only what they need. The fields stay mounted while folded (their values and errors are kept) and the panel opens again when the form is submitted.
+ */
+function FoldingSection({ id, headingId, Heading, title, description, icon, level, tile, progress, children }: { id?: string; headingId: string; Heading: HeadingTag; title: string; description?: string; icon?: ReactNode; level: CardLevel; tile: string; progress?: SectionProgress; children: ReactNode }) {
+  const bodyId = useId()
+  const submits = useContext(FormSubmitContext)
+  const [open, setOpen] = useState(true)
+  useEffect(() => {
+    if (submits > 0) setOpen(true)
+  }, [submits])
+  const hasProgress = progress !== undefined && progress.total > 0
+  const complete = hasProgress && progress.done >= progress.total
+  return (
+    <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0 scroll-mt-20 overflow-hidden', CARD_SURFACE[level])}>
+      <header className={cn('relative flex items-center gap-2 bg-gradient-to-r from-primary-50 via-primary-50/50 to-surface px-4 py-2.5 sm:px-5 dark:from-primary-950/50 dark:via-primary-950/20 dark:to-transparent', open && 'border-b border-primary-100 dark:border-line')}>
+        {/* A colour edge that is blue while work is open and green once the required fields are filled, and a hairline under the header that fills with the progress. */}
+        <span aria-hidden className={cn('absolute inset-y-0 left-0 w-1 transition-colors', complete ? 'bg-success-600' : 'bg-primary-600')} />
+        {hasProgress && open && <span aria-hidden className={cn('absolute -bottom-px left-0 h-0.5 transition-[width] duration-300 motion-reduce:transition-none', complete ? 'bg-success-600' : 'bg-primary-600')} style={{ width: `${String(Math.round((progress.done / progress.total) * 100))}%` }} />}
+        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => { setOpen((value) => !value) }} className="flex min-w-0 items-center gap-3 rounded-lg py-0.5 text-left focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none">
+          {(icon || complete) && <span className={cn(tile, 'size-8 transition-colors', complete && 'bg-success-50 text-success-700 ring-success-200 dark:bg-success-700/20 dark:text-success-400 dark:ring-success-700/40')} aria-hidden>{complete ? <Check className="size-4" /> : icon}</span>}
+          <Heading id={headingId} className="font-sans text-base leading-6 font-semibold tracking-tight text-fg">{title}</Heading>
+        </button>
+        {description && (
+          <Tooltip content={description} side="bottom">
+            <button type="button" aria-label={`About ${title}`} className="flex size-6 items-center justify-center rounded-full text-fg-subtle transition hover:bg-primary-100 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
+              <Info className="size-4" aria-hidden />
+            </button>
+          </Tooltip>
+        )}
+        <span className="flex-1 self-stretch cursor-pointer" aria-hidden onClick={() => { setOpen((value) => !value) }} />
+        {hasProgress && <SectionStatus progress={progress} />}
+        <button type="button" aria-expanded={open} aria-controls={bodyId} aria-label={open ? `Collapse ${title}` : `Expand ${title}`} onClick={() => { setOpen((value) => !value) }} className="flex size-7 items-center justify-center rounded-full text-fg-muted transition hover:bg-surface-muted hover:text-fg focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none">
+          <ChevronDown className={cn('size-4 transition-transform motion-reduce:transition-none', !open && '-rotate-90')} aria-hidden />
+        </button>
+      </header>
+      <div id={bodyId} hidden={!open} className="flex min-w-0 flex-col gap-4 px-4 py-4 sm:px-5">{children}</div>
+    </section>
+  )
+}
+
+export function FormSection({ id, title, description, icon, level = 'primary', progress, children }: { id?: string; title: string; description?: string; icon?: ReactNode; level?: CardLevel; /** The required fields filled so far (a page-level section only): a chip in the header says "3 of 7 Required", or ticks once all are filled. */ progress?: SectionProgress; children: ReactNode }) {
   const headingId = useId()
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
   const split = level === 'primary'
-  const tile = 'flex shrink-0 items-center justify-center rounded-xl bg-primary-100 text-primary-700 dark:bg-primary-950 dark:text-primary-300'
-  if (split) {
-    return (
-      <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0 overflow-hidden', CARD_SURFACE[level])}>
-        <header className="flex items-center gap-3 border-b border-line bg-surface-muted/60 px-4 py-2.5 sm:px-5">
-          {icon && <span className={cn(tile, 'size-8')} aria-hidden>{icon}</span>}
-          <div className="flex min-w-0 items-center gap-2">
-            <Heading id={headingId} className="font-sans text-base leading-6 font-semibold tracking-tight text-fg">{title}</Heading>
-            {description && (
-              <Tooltip text={description} side="bottom">
-                <button type="button" aria-label={`About ${title}`} className="flex size-6 items-center justify-center rounded-full text-fg-subtle transition hover:bg-primary-100 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:hover:bg-primary-950 dark:hover:text-primary-300">
-                  <Info className="size-4" aria-hidden />
-                </button>
-              </Tooltip>
-            )}
-          </div>
-        </header>
-        <div className="flex min-w-0 flex-col gap-4 px-4 py-4 sm:px-5">{children}</div>
-      </section>
-    )
-  }
+  const tile = 'flex shrink-0 items-center justify-center rounded-xl bg-surface text-primary-700 ring-1 ring-primary-100 dark:bg-primary-950 dark:text-primary-300 dark:ring-primary-800'
+  if (split) return <FoldingSection id={id} headingId={headingId} Heading={Heading} title={title} description={description} icon={icon} level={level} tile={tile} progress={progress}>{children}</FoldingSection>
   return (
     <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', CARD_SURFACE[level], CARD_SPACING[level].body)}>
       <div className="grid gap-x-6 gap-y-4">
@@ -106,11 +153,11 @@ export function FormSpan({ children }: { children: ReactNode }) {
  * main card (it undoes the card's padding, so use it only as the last child of a form on a page), and sticky to the bottom of the window while the fields scroll. `inline` is the plain centred row for a dialog, a sign-in style page or a card inside a page.
  */
 export function FormActions({ children, status, variant = 'bar' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. */ status?: ReactNode; variant?: 'bar' | 'inline' }) {
-  if (variant === 'inline') return <div className="flex flex-wrap items-center justify-center gap-2">{children}</div>
+  if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
   return (
-    <div className={cn('sticky bottom-0 z-20 -mx-4 -mb-6 flex flex-wrap items-center gap-2 border-t border-line bg-surface/95 px-4 py-3 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-6 lg:-mx-8 dark:bg-surface-raised/95', status ? 'justify-between' : 'justify-center')}>
+    <div className={cn('sticky bottom-0 z-20 -mx-4 -mb-6 flex flex-wrap items-center gap-2 border-t border-line bg-surface/95 px-4 py-3 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-6 lg:-mx-8 dark:bg-surface-raised/95', status ? 'justify-between' : 'justify-end')}>
       {status && <div className="min-w-0">{status}</div>}
-      <div className="flex flex-wrap items-center justify-end gap-2">{children}</div>
+      <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
     </div>
   )
 }
