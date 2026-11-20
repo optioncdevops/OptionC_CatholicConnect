@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/form'
+import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -97,7 +97,7 @@ export default function UserFormPage() {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <Stack gap={2}>
-            <FormFileUpload id="filePhoto" control={control} name="photo" label="Upload Image" extensions={USER_FILE_LIMITS.extensions} maxSizeMb={USER_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim() || 'User'} src={shownPhotoUrl} size="lg" />} />
+            <FormFileDropzone id="filePhoto" control={control} name="photo" label="Upload Image" extensions={USER_FILE_LIMITS.extensions} maxSizeMb={USER_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim() || 'User'} src={shownPhotoUrl} size="lg" />} />
             <Show when={isEdit && existing.data?.hasPhoto && photo.length === 0}>
               <Button startIcon={<Icon as={removePhoto ? Undo2 : Trash2} />} id="btnRemovePhoto" variant="outline" onClick={handleTogglePhoto}>{removePhoto ? 'Keep Photo' : 'Remove Photo'}</Button>
             </Show>

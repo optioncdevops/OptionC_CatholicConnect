@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Plus, Upload } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { notify } from '@app/components/feedback'
-import { RadioGroup } from '@app/components/form'
+import { RadioGroup, toDropdownOptions } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -68,7 +68,7 @@ export default function LiturgyReadingListPage() {
         ) : undefined}
       />
       <FilterBar>
-        <RadioGroup id="rdoChooseView" name="chooseView" legend="Choose View" inline options={[...LITURGY_VIEW_OPTIONS]} value={view} onChange={handleViewChange} />
+        <RadioGroup name="chooseView" label="Choose View" direction="horizontal" options={toDropdownOptions(LITURGY_VIEW_OPTIONS)} value={view} onValueChange={handleViewChange} />
       </FilterBar>
       <Show when={view === 'calendar'}>
         <LiturgyCalendarView canWrite={access.canWrite} onOpen={setOpenId} onAddDay={handleAddDay} />

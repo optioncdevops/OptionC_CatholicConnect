@@ -6,7 +6,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, RadioGroup, Select, type Option } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, RadioGroup, Select, toDropdownOptions, type Option } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -19,7 +19,7 @@ import { idToText } from '@app/utilities/valueConvert'
 import { useRightDioceses, useRightParishes, useRightRoles, useRights, useSaveRights } from '../hooks/useUserRights'
 import type { UserRightFormValues, UserRightRow } from '../types/UserRight.types'
 import {
-  USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, USER_RIGHT_PORTAL_OPTIONS, accessGroupId, accessGroupName, accessOptions, accessText, applyAccess, canLoadRoles, commitChanges, dioceseListHint,
+  USER_RIGHTS_PATH, USER_RIGHT_GRID_PAGE_SIZE, USER_RIGHT_PORTAL_OPTIONS, accessGroupName, accessOptions, accessText, applyAccess, canLoadRoles, commitChanges, dioceseListHint,
   dioceseOptions, discardChanges, emptyUserRights, hasLockedRow, isDiocesePortal, isParishPortal, parishListHint, parishOptions, textToAccess, toDioceseQuery, toParishQuery, toRightsQuery,
   toRolesQuery, toRows, toSaveInput,
 } from '../utils/userRightUtils'
@@ -166,12 +166,13 @@ export default function UserRightPage() {
       cell: ({ row }) =>
         row.original.kind === 0 ? null : (
           <RadioGroup
-            id={accessGroupId(row.original)}
             name={accessGroupName(row.original)}
-            inline
-            options={accessOptions(row.original, access.canWrite)}
-            value={accessText(row.original)}
-            onChange={(value) => { changeAccess(row.original.featureId, value) }}
+            label={`Access Of ${row.original.title}`}
+            hideLabel
+            direction="horizontal"
+            options={toDropdownOptions(accessOptions(row.original, access.canWrite))}
+            value={accessText(row.original) ?? undefined}
+            onValueChange={(value) => { changeAccess(row.original.featureId, value) }}
           />
         ),
     },
@@ -188,6 +189,7 @@ export default function UserRightPage() {
         <FilterBar>
             <Select id="ddlPortal" label="Portal" required clearable={false} searchable={false} placeholder="Select portal" options={[...USER_RIGHT_PORTAL_OPTIONS]} value={portalId} onChange={selectPortal} />
             <Show when={dioceseMode}>
+              <Stack gap={1}>
               <Select
                 id="ddlDiocese"
                 label="Diocese"
@@ -198,10 +200,12 @@ export default function UserRightPage() {
                 loading={dioceses.isFetching}
                 onSearch={setDioceseSearch}
                 onChange={selectDiocese}
-                footer={dioceseHint ? <Text size="xs" tone="muted">{dioceseHint}</Text> : undefined}
               />
+              {dioceseHint ? <Text size="xs" tone="muted">{dioceseHint}</Text> : null}
+              </Stack>
             </Show>
             <Show when={parishMode}>
+              <Stack gap={1}>
               <Select
                 id="ddlParish"
                 label="Parish"
@@ -212,8 +216,9 @@ export default function UserRightPage() {
                 loading={parishes.isFetching}
                 onSearch={setParishSearch}
                 onChange={selectParish}
-                footer={parishHint ? <Text size="xs" tone="muted">{parishHint}</Text> : undefined}
               />
+              {parishHint ? <Text size="xs" tone="muted">{parishHint}</Text> : null}
+              </Stack>
             </Show>
             <Select id="ddlRole" label="Role" required placeholder="Select role" options={roleChoices} value={roleId} disabled={!rolesEnabled} loading={roles.isFetching} onChange={selectRole} />
         </FilterBar>

@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { FormActions } from '@app/components/form'
+import { FormActions } from '@app/components/formControls'
 import { Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, Modal, RichTextView, Skeleton } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'

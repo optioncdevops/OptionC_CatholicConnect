@@ -35,7 +35,7 @@ const SIZE: Record<NonNullable<IconButtonProps['size']>, string> = {
 
 export function IconButton({ label, icon, size = 'md', tone = 'neutral', badge, className, type = 'button', ref, ...rest }: IconButtonProps) {
   return (
-    <Tooltip text={label}>
+    <Tooltip content={label}>
       <button
         ref={ref}
         type={type}

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -49,7 +49,7 @@ export default function ParishMinistriesReportPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <FilterBar>
-        <NativeSelect id="ddlMinistryType" label="Ministry Type" value={kind} placeholder="All" options={[...MINISTRY_KIND_OPTIONS]} onChange={(e) => { changeKind(e.target.value) }} />
+        <Select id="ddlMinistryType" label="Ministry Type" value={kind} placeholder="All" options={[...MINISTRY_KIND_OPTIONS]} searchable={false} onChange={(value) => { changeKind((value ?? '')) }} />
       </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>

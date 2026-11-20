@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckboxGroup, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormCheckboxGroup, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -107,7 +107,7 @@ function MassScheduleForm({ route }: { route: MassScheduleRouteState }) {
             </Show>
             <Show when={dayChoices.length > 0}>
               <FormSpan>
-                <FormCheckboxGroup control={control} id="chkMassDays" name="dayIds" legend="Days" required inline options={dayChoices} />
+                <FormCheckboxGroup control={control} id="chkMassDays" name="dayIds" legend="Days" inline options={dayChoices} />
               </FormSpan>
             </Show>
             <FormSpan>

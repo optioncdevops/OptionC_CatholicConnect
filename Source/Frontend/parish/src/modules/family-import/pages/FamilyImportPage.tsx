@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, PrimaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -110,7 +110,7 @@ export default function FamilyImportPage() {
       <Show when={access.canWrite}>
         <PrimaryCard title="Upload File" description={pending ? 'A new upload replaces the pending one.' : undefined}>
           <Stack gap={4}>
-            <FileUpload id="fileFamilyImport" label="Families And Members File" value={files} onChange={setFiles} extensions={FAMILY_IMPORT_FILE_LIMITS.extensions} maxSizeMb={FAMILY_IMPORT_FILE_LIMITS.maxSizeMb} />
+            <FileDropzone id="fileFamilyImport" label="Families And Members File" value={files} onChange={setFiles} extensions={FAMILY_IMPORT_FILE_LIMITS.extensions} maxSizeMb={FAMILY_IMPORT_FILE_LIMITS.maxSizeMb} />
             <Row justify="end">
               <Button id="btnUploadFamilyFile" startIcon={<Icon as={Upload} />} disabled={files.length === 0} loading={upload.isPending} onClick={uploadFile}>Upload</Button>
             </Row>

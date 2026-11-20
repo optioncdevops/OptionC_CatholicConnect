@@ -3,7 +3,7 @@ import { Save, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormRequiredNote } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormRequiredNote } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import type { PersonFormValues } from '../../types/PublicRegistration.types'
@@ -48,7 +48,7 @@ export function PersonDialog({ open, initial, headTaken, options, pageTitle, onS
       <Form id="formRegistrationPerson" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} errorTitle={pageTitle}>
         <FormRequiredNote id="txtPersonRequiredNote" placement="inline" />
         <PersonFields control={control} options={options} emailRequired={false} />
-        <FormCheckbox control={control} id="chkIsHead" name="isHead" label="Head Of The Family" description="At most one member is the head; the first member becomes the head when none is chosen." />
+        <FormCheckbox control={control} id="chkIsHead" name="isHead" label="Head Of The Family" hint="At most one member is the head; the first member becomes the head when none is chosen." />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={Save} />} id="btnSaveRegistrationPerson" type="submit" variant="primary">Save</Button>
           <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationPerson" variant="outline" onClick={onClose}>Cancel</Button>

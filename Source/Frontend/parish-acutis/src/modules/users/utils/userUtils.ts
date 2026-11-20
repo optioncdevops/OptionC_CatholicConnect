@@ -1,4 +1,4 @@
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { Country, RoleOption, State, User, UserCreateInput, UserFormValues, UserInput, UserRouteState, UserSummary, UserUpdateInput } from '../types/User.types'
 

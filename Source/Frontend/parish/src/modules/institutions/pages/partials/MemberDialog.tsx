@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSelect, FormSwitch, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormSelect, FormRequiredNote, FormSwitch, FormTextField } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
 import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -97,7 +97,7 @@ function MemberForm({ institutionId, establishedOn, options, member, pageTitle, 
   return (
     <Form id="formInstitutionMember" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormGrid cols={2}>
-        <FormNativeSelect control={control} id="ddlMemberType" name="personType" label="Member Type" required autoFocus placeholder="Select member type" options={options.personTypes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
+        <FormSelect control={control} id="ddlMemberType" name="personType" label="Member Type" required placeholder="Select member type" options={options.personTypes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
         <FormSelect control={control} id="ddlMember" name="personId" label="Member" required placeholder="Select member" options={personOptions} loading={people.isFetching} onSearch={setSearchText} hint="Type the beginning of the last or first name." />
         <FormSelect control={control} id="ddlRole" name="managementRoleId" label="Role" required placeholder="Select role" options={options.managementRoles.map((item) => ({ value: idToText(item.id), label: item.name }))} />
         <FormTextField control={control} id="dtpDateFrom" name="dateFrom" label="Date From" type="date" required placeholder="Select date from" min={establishedOn} max={today} />

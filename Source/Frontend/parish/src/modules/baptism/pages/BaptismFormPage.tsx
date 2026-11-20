@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -133,7 +133,7 @@ export default function BaptismFormPage() {
             <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={BAPTISM_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtMiddleName" name="middleName" label="Middle Name" placeholder="Enter middle name" maxLength={BAPTISM_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtLastName" name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={BAPTISM_FIELD_LIMITS.name} />
-            <FormNativeSelect control={control} id="ddlGender" name="gender" label="Gender" required placeholder="Select gender" options={[...GENDER_OPTIONS]} />
+            <FormSelect control={control} id="ddlGender" name="gender" label="Gender" required placeholder="Select gender" options={[...GENDER_OPTIONS]} />
             <FormTextField control={control} id="dtpDateOfBirth" name="dateOfBirth" label="Date Of Birth" type="date" placeholder="Select date of birth" max={today} />
             <FormTextField control={control} id="txtPlaceOfBirth" name="placeOfBirth" label="Place Of Birth" placeholder="Enter place of birth" maxLength={BAPTISM_FIELD_LIMITS.personName} />
             <FormTextField control={control} id="txtFatherName" name="fatherName" label="Father Name" required placeholder="Enter father name" maxLength={BAPTISM_FIELD_LIMITS.personName} />

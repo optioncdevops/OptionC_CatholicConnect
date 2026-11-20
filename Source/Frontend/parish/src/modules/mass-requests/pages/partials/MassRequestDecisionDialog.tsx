@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -108,7 +108,7 @@ function RejectForm({ request, pageTitle, onClose }: DecisionFormProps) {
   return (
     <Form id="formRejectMassRequest" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <RequestSummary request={request} />
-      <FormTextarea control={control} id="txtaRejectReason" name="reason" label="Reason For Rejection" required autoFocus placeholder="Enter reason for rejection" rows={4} maxLength={MASS_REQUEST_FIELD_LIMITS.reason} />
+      <FormTextarea control={control} id="txtaRejectReason" name="reason" label="Reason For Rejection" required placeholder="Enter reason for rejection" rows={4} maxLength={MASS_REQUEST_FIELD_LIMITS.reason} />
       <FormRequiredNote id="txtRejectRequiredNote" placement="inline" />
       <FormActions variant="inline">
         <Button startIcon={<Icon as={Check} />} id="btnRejectMassRequest" type="submit" variant="danger" loading={isSubmitting}>Reject</Button>

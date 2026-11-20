@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Tags } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, LabelSheet } from '@app/components/ui'
 import { useMailingLabels } from '../hooks/useReports'
@@ -39,8 +39,8 @@ export default function MailingLabelsPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <FilterBar>
-        <NativeSelect id="ddlTarget" label="Target" value={target} options={[...MAILING_LABEL_TARGET_OPTIONS]} onChange={(e) => { changeTarget(e.target.value) }} />
-        <NativeSelect id="ddlLabelFormat" label="Label Format" value={format} options={[...mailingLabelFormatOptions(target)]} onChange={(e) => { setFormat(e.target.value) }} />
+        <Select id="ddlTarget" label="Target" value={target} options={[...MAILING_LABEL_TARGET_OPTIONS]} searchable={false} clearable={false} onChange={(value) => { changeTarget((value ?? '')) }} />
+        <Select id="ddlLabelFormat" label="Label Format" value={format} options={[...mailingLabelFormatOptions(target)]} searchable={false} clearable={false} onChange={(value) => { setFormat((value ?? '')) }} />
         <FilterAction>
           <Button id="btnGenerateLabels" variant="primary" startIcon={<Icon as={Tags} />} loading={isFetching} onClick={generate}>Generate Labels</Button>
         </FilterAction>

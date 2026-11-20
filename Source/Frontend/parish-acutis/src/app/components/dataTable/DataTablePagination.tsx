@@ -23,7 +23,7 @@ const PAGE_BUTTON =
 
 function PageButton({ id, label, icon, text, disabled, onClick }: { id?: string; label: string; icon: ReactNode; text?: string; disabled?: boolean; onClick: () => void }) {
   return (
-    <Tooltip text={label}>
+    <Tooltip content={label}>
       <button id={id} type="button" aria-label={label} disabled={disabled} onClick={onClick} className={cn(PAGE_BUTTON, text ? 'w-7 sm:w-auto sm:px-3' : 'w-7')}>
         {icon}
         {text && <span className="hidden sm:inline">{text}</span>}

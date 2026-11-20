@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, TextField, FormAddressLines, FormRichTextEditor } from '@app/components/form'
+import { Form, FormActions, FormFileDropzone, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, InputField, FormAddressLines, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -104,8 +104,8 @@ export default function ParishFormPage() {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid cols={2}>
-            <TextField id="txtParishCode" label="Id" value={parish.code} readOnly disabled placeholder="Enter id" hint="The id cannot be changed." />
-            <TextField id="txtDiocese" label="Diocese" value={parish.dioceseName} readOnly disabled placeholder="Enter diocese" hint="The diocese cannot be changed." />
+            <InputField id="txtParishCode" label="Id" value={parish.code} readOnly disabled placeholder="Enter id" helperText="The id cannot be changed." />
+            <InputField id="txtDiocese" label="Diocese" value={parish.dioceseName} readOnly disabled placeholder="Enter diocese" helperText="The diocese cannot be changed." />
             <FormTextField control={control} id="txtParishName" name="name" label="Parish Name" required autoFocus placeholder="Enter parish name" maxLength={PARISH_PROFILE_FIELD_LIMITS.name} />
             <FormTextField control={control} id="txtPatron" name="patron" label="Patron" required placeholder="Enter patron" maxLength={PARISH_PROFILE_FIELD_LIMITS.patron} />
             <FormSelect control={control} id="ddlVicariate" name="vicariateId" label="Vicariate" placeholder="Select vicariate" options={vicariates} />
@@ -119,7 +119,7 @@ export default function ParishFormPage() {
 
         <FormSection id="sectionLogo" title="Parish Logo">
           <Stack gap={2}>
-            <FormFileUpload control={control} id="fileParishLogo" name="logo" label="Upload Parish Logo" extensions={PARISH_PROFILE_FILE_LIMITS.extensions} maxSizeMb={PARISH_PROFILE_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Parish'} src={shownLogoUrl} size="lg" />} />
+            <FormFileDropzone control={control} id="fileParishLogo" name="logo" label="Upload Parish Logo" extensions={PARISH_PROFILE_FILE_LIMITS.extensions} maxSizeMb={PARISH_PROFILE_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Parish'} src={shownLogoUrl} size="lg" />} />
             <Show when={parish.hasLogo && logo.length === 0}>
               <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveParishLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
             </Show>

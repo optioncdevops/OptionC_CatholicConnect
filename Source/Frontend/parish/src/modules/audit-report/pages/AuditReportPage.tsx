@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { BarChartCard } from '@app/components/charts'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormNativeSelect, FormRequiredNote, FormTextField } from '@app/components/form'
+import { Form, FormSelect, FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { FilterAction, FilterBar, Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Button, Icon, Skeleton } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -57,7 +57,7 @@ export default function AuditReportPage() {
         <FilterBar>
           <FormTextField control={control} id="txtFromYear" name="fromYear" label="From Year" required autoFocus inputMode="numeric" placeholder="Enter from year" maxLength={AUDIT_REPORT_LIMITS.yearDigits} />
           <FormTextField control={control} id="txtToYear" name="toYear" label="To Year" required inputMode="numeric" placeholder="Enter to year" maxLength={AUDIT_REPORT_LIMITS.yearDigits} hint="At most 50 years in one report." />
-          <FormNativeSelect control={control} id="ddlAuditCategory" name="category" label="Category" required placeholder="Select category" options={[...AUDIT_REPORT_CATEGORY_OPTIONS]} />
+          <FormSelect control={control} id="ddlAuditCategory" name="category" label="Category" required placeholder="Select category" options={[...AUDIT_REPORT_CATEGORY_OPTIONS]} />
           <FilterAction>
             <Button startIcon={<Icon as={ChartColumn} />} id="btnShowAuditReport" type="submit" variant="primary" loading={report.isFetching}>Show Report</Button>
           </FilterAction>
