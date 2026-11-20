@@ -1,9 +1,12 @@
 global using System.Globalization;
+global using System.Net.Http.Json;
 global using System.Security.Cryptography;
 global using System.Text;
+global using System.Text.Json;
 global using System.Text.RegularExpressions;
 
 global using Microsoft.AspNetCore.Http;
+global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Hosting;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Options;
@@ -12,6 +15,7 @@ global using CatholicConnect.Donor.Application.Constants;
 global using CatholicConnect.Donor.Application.Contracts.Authentication;
 global using CatholicConnect.Donor.Application.Contracts.Category;
 global using CatholicConnect.Donor.Application.Contracts.Commitment;
+global using CatholicConnect.Donor.Application.Contracts.Dashboard;
 global using CatholicConnect.Donor.Application.Contracts.Donation;
 global using CatholicConnect.Donor.Application.Contracts.DonationReport;
 global using CatholicConnect.Donor.Application.Contracts.Donor;
@@ -48,6 +52,7 @@ global using CatholicConnect.Donor.Infrastructure.Constants;
 global using CatholicConnect.Donor.Infrastructure.Interfaces.Authentication;
 global using CatholicConnect.Donor.Infrastructure.Interfaces.Category;
 global using CatholicConnect.Donor.Infrastructure.Interfaces.Commitment;
+global using CatholicConnect.Donor.Infrastructure.Interfaces.Dashboard;
 global using CatholicConnect.Donor.Infrastructure.Interfaces.Donation;
 global using CatholicConnect.Donor.Infrastructure.Interfaces.DonationReport;
 global using CatholicConnect.Donor.Infrastructure.Interfaces.Donor;

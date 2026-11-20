@@ -8,12 +8,14 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
     {
         private readonly FakePaymentRepository _repository = new();
 
+        private readonly FakePaymentProviderRepository _providers = new();
+
         /// <summary>Builds the service over the stub gateway with the given secret.</summary>
         /// <param name="secret">The callback secret.</param>
         /// <returns>The service.</returns>
         private PaymentService Service(string secret = "")
         {
-            return new PaymentService(_repository, new StubPaymentGateway(Options.Create(new PaymentGatewaySetting { CallbackSecret = secret })), NullLogger<PaymentService>.Instance);
+            return new PaymentService(_repository, _providers, new StubPaymentGateway(Options.Create(new PaymentGatewaySetting { CallbackSecret = secret })), NullLogger<PaymentService>.Instance);
         }
 
         /// <summary>A valid signature passes; a wrong one is UnAuthorized "Invalid Signature.".</summary>
@@ -61,6 +63,38 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             _repository.Throws = true;
 
             var result = await Service().RecordCallbackAsync(new PaymentCallbackDTO { ProviderReference = "STUB-1", PaymentStatusId = 3 });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        /// <summary>Every outcome of a settings push maps to its status and message; the body reaches the repository.</summary>
+        /// <param name="outcome">The procedure outcome.</param>
+        /// <param name="status">The expected status.</param>
+        /// <param name="message">The expected message.</param>
+        [Theory]
+        [InlineData(GivingOutcome.Done, ErrorCodes.Success, DonorMessages.OrganizationPaymentSettingsUpdated)]
+        [InlineData(GivingOutcome.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(GivingOutcome.InvalidState, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        public async Task ApplyOrganizationSettingsAsync_Outcome_MapsToStatusAndMessage(GivingOutcome outcome, int status, string message)
+        {
+            _providers.Outcome = (int)outcome;
+            var input = new PaymentOrganizationSettingsDTO { PartnerOrganizationId = 1040, MMOrganizationId = 77, IsActive = true, IsCardEnabled = true };
+
+            var result = await Service().ApplyOrganizationSettingsAsync(input);
+
+            Assert.Equal(status, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Same(input, Assert.Single(_providers.Settings));
+        }
+
+        /// <summary>A failing repository on a settings push is a 500.</summary>
+        [Fact]
+        public async Task ApplyOrganizationSettingsAsync_Throws_ReturnsInternalServerError()
+        {
+            _providers.Throws = true;
+
+            var result = await Service().ApplyOrganizationSettingsAsync(new PaymentOrganizationSettingsDTO { PartnerOrganizationId = 1040, MMOrganizationId = 77 });
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);

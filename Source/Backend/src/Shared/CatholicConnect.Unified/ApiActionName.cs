@@ -2860,6 +2860,18 @@ namespace CatholicConnect.Unified
             /// <summary>Records and applies a signed callback of the payment provider (PaymentController); anonymous, signature required.</summary>
             public const string Callback = nameof(Callback);
 
+            /// <summary>Applies a signed MattMoney settings push of an organisation (PaymentController); anonymous, signature required.</summary>
+            public const string OrganizationSettings = nameof(OrganizationSettings);
+
+            /// <summary>Opens the MattMoney page to add or change the caller's saved account (PaymentAccountController).</summary>
+            public const string StartSetup = nameof(StartSetup);
+
+            /// <summary>Records a signed MattMoney hosted-page return of the caller (PaymentAccountController).</summary>
+            public const string Return = nameof(Return);
+
+            /// <summary>Registers an organisation with MattMoney (PaymentAccountController, SuperAdmin).</summary>
+            public const string RegisterOrganization = nameof(RegisterOrganization);
+
             /// <summary>Adds an event to the caller's wishlist (WishlistController).</summary>
             public const string Add = nameof(Add);
 
@@ -2994,6 +3006,18 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns Donation By Individuals as an Excel workbook (DonationReportController).</summary>
             public const string ExportIndividual = nameof(ExportIndividual);
+
+            /// <summary>Returns the Donor dashboard of the signed-in donor (DashboardController).</summary>
+            public const string GetDonorDashboard = nameof(GetDonorDashboard);
+
+            /// <summary>Returns the Admin dashboard of the token's organisation (DashboardController).</summary>
+            public const string GetAdminDashboard = nameof(GetAdminDashboard);
+
+            /// <summary>Returns the Super Admin organisation counters (DashboardController).</summary>
+            public const string GetSuperAdminDashboard = nameof(GetSuperAdminDashboard);
+
+            /// <summary>Returns the signed-in donor's unread group invitations of the notification bell (DashboardController).</summary>
+            public const string GetNotifications = nameof(GetNotifications);
         }
     }
 }

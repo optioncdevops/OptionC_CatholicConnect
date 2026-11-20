@@ -717,6 +717,75 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Start-up: PaymentGateway:Provider names a provider that has no implementation (only Stub exists until MattMoney).</summary>
         public const string PaymentProviderNotSupported = "The Payment Provider Is Not Supported.";
 
+        /// <summary>Start-up: MattMoney:Enabled is true but a MattMoney setting or the callback secret is missing or invalid.</summary>
+        public const string MattMoneySettingsInvalid = "The MattMoney Settings Are Incomplete.";
+
+        /// <summary>Wishlist Pay (a charge of the saved account) by a donor who has no MattMoney account yet.</summary>
+        public const string PaymentAccountRequired = "Set Up Your Payment Account Before Paying.";
+
+        /// <summary>The reason stored when an automatic charge is declined by MattMoney (its ResultDetail is logged, never shown).</summary>
+        public const string PaymentDeclinedReason = "Declined By The Payment Provider.";
+
+        /// <summary>The reason stored, and the answer, when the hosted page was declined or cancelled without a transaction.</summary>
+        public const string PaymentNotCompleted = "Your Payment Was Not Completed.";
+
+        /// <summary>MattMoney refused to open the hosted page or could not be reached; nothing was charged.</summary>
+        public const string PaymentProviderUnavailable = "The Payment Provider Is Not Available. Please Try Again Later.";
+
+        /// <summary>The hosted-page return carries an invalid or expired signature.</summary>
+        public const string PaymentReturnInvalid = "The Payment Page Answer Could Not Be Verified.";
+
+        /// <summary>A hosted-page return of an account set-up was stored.</summary>
+        public const string PaymentAccountSaved = "Your Payment Account Has Been Saved.";
+
+        /// <summary>The hosted page opens (account set-up).</summary>
+        public const string PaymentPageOpening = "Opening The Payment Page.";
+
+        /// <summary>The provider has no hosted page for an account set-up (the stub).</summary>
+        public const string PaymentAccountNotNeeded = "No Payment Account Set-Up Is Needed.";
+
+        /// <summary>A SuperAdmin registered an organisation with MattMoney (MMUpdateOrgDetails).</summary>
+        public const string OrganizationPaymentRegistered = "Organization Registered For Online Payments.";
+
+        /// <summary>The organisation is already registered with MattMoney.</summary>
+        public const string OrganizationPaymentAlreadyRegistered = "The Organization Is Already Registered For Online Payments.";
+
+        /// <summary>An OptionC school never takes online payments.</summary>
+        public const string OrganizationPaymentNotAllowed = "This Organization Cannot Take Online Payments.";
+
+        /// <summary>MattMoney refused the registration of the organisation.</summary>
+        public const string OrganizationPaymentRefused = "The Payment Provider Refused The Organization.";
+
+        /// <summary>The MattMoney id answered for a registration already belongs to another organisation.</summary>
+        public const string OrganizationPaymentIdTaken = "The Payment Provider Id Belongs To Another Organization.";
+
+        /// <summary>A signed settings push of MattMoney was applied.</summary>
+        public const string OrganizationPaymentSettingsUpdated = "Organization Payment Settings Updated.";
+
+        /// <summary>Validation: the MattMoney organisation id of a settings push that is not above 0.</summary>
+        public const string ProviderOrganizationRequired = "MattMoney Organization Id Is Required.";
+
+        /// <summary>Validation: a payment id or MattMoney user id of a return that is negative.</summary>
+        public const string PaymentReturnIdInvalid = "Payment Id And MattMoney User Id Must Not Be Negative.";
+
+        /// <summary>Validation: the echoed payer id of a return (contract v2) that is not above 0.</summary>
+        public const string PaymentReturnPartnerRequired = "Partner User Id Is Required.";
+
+        /// <summary>Validation: the echoed donation or payer id of a callback (contract v2) that is negative.</summary>
+        public const string PaymentCallbackIdsInvalid = "Payment Id And Partner User Id Must Not Be Negative.";
+
+        /// <summary>Validation: a result code of a return that is not 0, 1 or 2.</summary>
+        public const string PaymentReturnResultInvalid = "Result Code Is Not Valid.";
+
+        /// <summary>Validation: a total amount text of a return that is too long.</summary>
+        public const string PaymentReturnAmountTooLong = "Total Amount Must Be At Most 20 Characters.";
+
+        /// <summary>Validation: a return signature that is not 64 hexadecimal characters.</summary>
+        public const string PaymentReturnSignatureInvalid = "Signature Must Be 64 Hexadecimal Characters.";
+
+        /// <summary>Validation: a return time that is not above 0.</summary>
+        public const string PaymentReturnTimeRequired = "Time Is Required.";
+
         /// <summary>A schedule or money pledge that can no longer be changed (stopped, or the pledge is paid, charged or cancelled).</summary>
         public const string ScheduleNotEditable = "This Donation Can No Longer Be Changed.";
 
@@ -1001,6 +1070,9 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>An export of more rows than the cap (10,000).</summary>
         public const string ReportTooManyRows = "Too Many Rows To Export. Narrow The Filters.";
+
+        /// <summary>A client address made too many calls to an anonymous or credential endpoint in one minute (phase 8 security review).</summary>
+        public const string TooManyRequests = "Too Many Requests. Try Again In A Minute.";
     }
 
     /// <summary>
@@ -1188,6 +1260,45 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>A payment callback without a valid signature was refused (the body is not logged).</summary>
         public const string PaymentSignatureRefused = "A payment callback with an invalid signature was refused.";
 
+        /// <summary>A MattMoney call failed at the transport or answered a non-success HTTP status (no secret or body logged).</summary>
+        public const string MattMoneyCallFailed = "The MattMoney call {Operation} for organisation {OrganizationId} failed with HTTP status {StatusCode}.";
+
+        /// <summary>MattMoney refused a call (ResultCode 1 or 2); ResultDetail is a message for the logs (contract, Parties and keys).</summary>
+        public const string MattMoneyRefused = "MattMoney refused {Operation} for organisation {OrganizationId} with result code {ResultCode}: {ResultDetail}";
+
+        /// <summary>An organisation has no usable MattMoney key (not registered, or the key cannot be decrypted).</summary>
+        public const string MattMoneyKeyMissing = "Organisation {OrganizationId} has no usable MattMoney key.";
+
+        /// <summary>A hosted-page return with an invalid or expired signature was refused.</summary>
+        public const string PaymentReturnRefused = "A hosted-page return with an invalid or expired signature was refused for user {UserId}.";
+
+        /// <summary>A signed hosted-page return naming another payer than the signed-in user was refused (contract v2: no replay onto another account).</summary>
+        public const string PaymentReturnOtherUser = "A hosted-page return of payer {PartnerUserId} was refused for user {UserId}.";
+
+        /// <summary>A hosted-page return could not be recorded.</summary>
+        public const string PaymentReturnFailed = "Recording the hosted-page return of user {UserId} failed.";
+
+        /// <summary>A hosted-page return was not applied by the procedure.</summary>
+        public const string PaymentReturnNotApplied = "The hosted-page return of donation {DonationId} was not applied, outcome {Outcome}.";
+
+        /// <summary>The account set-up page could not be started.</summary>
+        public const string StartAccountSetupFailed = "Starting the payment account set-up of user {UserId} failed.";
+
+        /// <summary>The registration of an organisation with MattMoney failed.</summary>
+        public const string RegisterOrganizationPaymentFailed = "Registering organisation {OrganizationId} with MattMoney failed.";
+
+        /// <summary>A signed settings push could not be applied.</summary>
+        public const string OrganizationSettingsFailed = "Applying the MattMoney settings of organisation {OrganizationId} failed.";
+
+        /// <summary>The summary of one run of the daily job of the automatic instalments.</summary>
+        public const string RecurringChargeRun = "The recurring charge run claimed {Claimed}, charged {Charged} and failed {Failed} instalments.";
+
+        /// <summary>One instalment of the daily job could not be charged or applied (it is retried the next day).</summary>
+        public const string RecurringChargeItemFailed = "Charging instalment {DonationId} failed.";
+
+        /// <summary>A run of the daily job failed.</summary>
+        public const string RecurringChargeRunFailed = "The recurring charge run failed.";
+
         /// <summary>A schedule or money pledge could not be read for edit.</summary>
         public const string GetScheduleFailed = "Reading a schedule for edit of user {UserId} failed.";
 
@@ -1283,5 +1394,8 @@ namespace CatholicConnect.Donor.Application.Constants
 
         /// <summary>A report read or export failed with an exception.</summary>
         public const string ReportFailed = "The {Report} report of user {UserId} in organisation {OrganizationId} failed.";
+
+        /// <summary>A dashboard or notification read failed with an exception.</summary>
+        public const string DashboardFailed = "The {Dashboard} dashboard of user {UserId} in organisation {OrganizationId} failed.";
     }
 }

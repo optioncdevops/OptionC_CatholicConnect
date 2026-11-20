@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { givingService } from '../services/givingService'
 import type {
-  DonationInput, DonationSurveyInput, DonationTarget, DonationValuesInput, FailedDonationQuery, RecurringGivingQuery, ScheduleKey, ScheduleStopInput, SingleGivingQuery,
+  DonationInput, DonationSurveyInput, PaymentReturnInput, DonationTarget, DonationValuesInput, FailedDonationQuery, RecurringGivingQuery, ScheduleKey, ScheduleStopInput, SingleGivingQuery,
 } from '../types/Giving.types'
 import { scheduleKeyText, targetKey } from '../utils/givingUtils'
 
@@ -88,4 +88,16 @@ export const useFetchDonationSurvey = () => {
 export const useSaveDonationSurvey = () => {
   const client = useQueryClient()
   return useMutation({ mutationFn: (input: DonationSurveyInput) => givingService.saveDonationSurvey(input), onSuccess: () => client.invalidateQueries({ queryKey: ['surveys'] }) })
+}
+
+/** Records the return of the MattMoney page; My Giving, the commitments and the wishlist are read again. */
+export const usePaymentReturn = () => {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: PaymentReturnInput) => givingService.paymentReturn(input),
+    onSettled: async () => {
+      await client.invalidateQueries({ queryKey: givingKeys.all })
+      await client.invalidateQueries({ queryKey: ['wishlist'] })
+    },
+  })
 }
