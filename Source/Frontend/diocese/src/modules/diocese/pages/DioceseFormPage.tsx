@@ -5,9 +5,11 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines, FormRichTextEditor } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines, FormRichTextEditor } from '@app/components/formControls'
 import { IdentityCard, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, TabPanel, Tabs } from '@app/components/ui'
+import { EditStatus } from './partials/EditStatus'
+import { ProfileCompleteness } from './partials/ProfileCompleteness'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -15,10 +17,12 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
 import { useDioceseOptions, useDioceseProfile, useUpdateDiocese } from '../hooks/useDiocese'
 import type { DioceseFormValues } from '../types/Diocese.types'
-import { DIOCESE_PATHS, toDioceseFacts, toFormValues, toInput, toSelectOptions } from '../utils/dioceseUtils'
+import { DIOCESE_PATHS, toDioceseFacts, toFormValues, toInput, toSectionProgress, toSelectOptions } from '../utils/dioceseUtils'
 import { DIOCESE_FIELD_LIMITS, dioceseSchema } from '../validators/Diocese.validator'
 
 const PAGE_TITLE = 'Diocese Details'
+const PAGE_DESCRIPTION = 'Keep the identity, contact details and history of your diocese up to date.'
+const PAGE_CRUMBS = [{ label: 'Organization' }, { label: PAGE_TITLE }]
 
 /** The signed-in user's diocese (legacy `/diocese-details`): edit only, the diocese is the one in the user's token. */
 export default function DioceseFormPage() {
@@ -33,6 +37,7 @@ export default function DioceseFormPage() {
   //#region States
   const [formError, setFormError] = useState<string>()
   const [tab, setTab] = useState<'history' | 'notes'>('history')
+  const [justSaved, setJustSaved] = useState(false)
   //#endregion
 
   //#region Form
@@ -43,11 +48,13 @@ export default function DioceseFormPage() {
   // The form has no default values (it is filled from the API record), so on the first render both values are still undefined.
   // What the form holds now, for the identity card at the top: undefined on the first render, before the record is loaded into the form.
   const [shownName, shownMotto, shownCity, shownBishopId, shownEstablishedOn] = useWatch({ control, name: ['name', 'motto', 'city', 'bishopId', 'establishedOn'] }) as (string | undefined)[]
+  const allValues = useWatch({ control }) as Partial<DioceseFormValues>
   const [countryId, stateId] = useWatch({ control, name: ['countryId', 'stateId'] }) as [string | undefined, string | undefined]
   //#endregion
 
   //#region Functions
   const today = todayIsoDate()
+  const sectionProgress = toSectionProgress(allValues)
   const allStates = options.data?.states
   const countryStates = useMemo(() => (allStates ?? []).filter((state) => idToText(state.countryId) === countryId), [allStates, countryId])
   const shownStateName = allStates?.find((state) => idToText(state.id) === stateId)?.name
@@ -64,8 +71,10 @@ export default function DioceseFormPage() {
   //#region Handlers
   const handleValid = async (values: DioceseFormValues) => {
     setFormError(undefined)
+    setJustSaved(false)
     try {
       notify.result(PAGE_TITLE, await save.mutateAsync(toInput(values)))
+      setJustSaved(true)
     } catch (e) {
       setFormError(errorMessage(e))
     }
@@ -86,11 +95,11 @@ export default function DioceseFormPage() {
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <IdentityCard id="cardDioceseIdentity" icon={<Icon as={Church} size="lg" />} title={shownName || 'Diocese'} subtitle={shownMotto} facts={toDioceseFacts(shownBishopName, shownEstablishedOn, shownCity, shownStateName)} />
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} description={PAGE_DESCRIPTION} breadcrumbs={PAGE_CRUMBS} />
+        <IdentityCard id="cardDioceseIdentity" icon={<Icon as={Church} size="lg" />} title={shownName || 'Diocese'} subtitle={shownMotto} facts={toDioceseFacts(shownBishopName, shownEstablishedOn, shownCity, shownStateName)} aside={<ProfileCompleteness values={allValues} />} />
       <Form id="formDiocese" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionBasicInformation" title="Basic Information" description="Name, motto and leadership of the diocese." icon={<Icon as={Landmark} />}>
+        <FormSection id="sectionBasicInformation" title="Basic Information" description="Name, motto and leadership of the diocese." icon={<Icon as={Landmark} />} progress={sectionProgress.basic}>
           <FormGrid>
             <FormTextField id="txtCode" control={control} name="code" label="Id" placeholder="Assigned By The System" disabled />
             <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required autoFocus placeholder="Enter diocese name" maxLength={DIOCESE_FIELD_LIMITS.name} />
@@ -104,7 +113,7 @@ export default function DioceseFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionAddressDetails" title="Address Details" description="Where the chancery is and how to reach it." icon={<Icon as={MapPin} />}>
+        <FormSection id="sectionAddressDetails" title="Address Details" description="Where the chancery is and how to reach it." icon={<Icon as={MapPin} />} progress={sectionProgress.address}>
           <FormGrid cols={4}>
             <FormSpan><FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={DIOCESE_FIELD_LIMITS.address} /></FormSpan>
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={DIOCESE_FIELD_LIMITS.city} />
@@ -135,9 +144,9 @@ export default function DioceseFormPage() {
           </Stack>
         </FormSection>
 
-        <FormActions>
+        <FormActions status={<EditStatus id="badgeEditStatus" canWrite={access.canWrite} dirty={isDirty} saved={justSaved} />}>
           <Show when={access.canWrite}>
-            <Button startIcon={<Icon as={Save} />} id="btnSaveDiocese" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveDiocese" type="submit" variant="primary" loading={isSubmitting} disabled={!isDirty}>Save</Button>
           </Show>
           <Button startIcon={<Icon as={X} />} id="btnCancelDiocese" variant="outline" onClick={() => { void navigate(DIOCESE_PATHS.home) }}>Cancel</Button>
         </FormActions>

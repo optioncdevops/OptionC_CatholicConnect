@@ -76,6 +76,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.OrganizationProfile
         public int? BusinessTypeId { get; set; }
 
         /// <summary>
+        /// Gets or sets the default currency of the organization: the saved choice, else the currency of its country, else USD.
+        /// </summary>
+        public string CurrencyCode { get; set; } = string.Empty;
+
+        /// <summary>
         /// Gets or sets a value indicating whether the row was pre-filled from the parish because no profile is saved yet.
         /// </summary>
         public bool IsPrefilled { get; set; }
@@ -142,6 +147,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.OrganizationProfile
         /// Gets or sets the active business types.
         /// </summary>
         public List<OrganizationLookupResult> BusinessTypes { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the active currencies.
+        /// </summary>
+        public List<CurrencyOptionResult> Currencies { get; set; } = [];
     }
 
     /// <summary>
@@ -190,6 +200,9 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.OrganizationProfile
 
         /// <summary>The business type is not an active business type.</summary>
         BusinessTypeInvalid = -6,
+
+        /// <summary>The currency is not an active currency.</summary>
+        CurrencyInvalid = -7,
 
         /// <summary>The profile was saved.</summary>
         Done = 1

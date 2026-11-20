@@ -7,9 +7,9 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, type MenuItemDef } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand, answerColumns } from '@modules/event-context'
+import { EventBand, EventMoreMenu, answerColumns } from '@modules/event-context'
 import { AttendeeLockNotice } from '../components/AttendeeLockNotice'
 import { useAttendeeDetail, useAttendeeExport, useAttendeeList, useDeleteAttendee } from '../hooks/useAttendees'
 import type { AttendeeFormState, AttendeeRow } from '../types/Attendee.types'
@@ -59,6 +59,10 @@ export default function AttendeeListPage() {
 
   //#region Functions
   const canChange = access.canWrite && data !== undefined && !data.isCompleted
+  const moreItems: MenuItemDef[] = [
+    { key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } },
+    ...(canChange ? [{ key: 'import', id: 'menuItemImportAttendees', label: 'Import Attendees', icon: <Icon as={FileUp} />, onSelect: () => { importAttendees() } }] : []),
+  ]
   //#endregion
 
   //#region Handlers
@@ -132,9 +136,8 @@ export default function AttendeeListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuAttendeeMore" items={moreItems} />
             <Show when={canChange}>
-              <Button id="btnImportAttendees" variant="outline" startIcon={<Icon as={FileUp} />} onClick={importAttendees}>Import Attendees</Button>
               <Button id="btnAddAttendee" startIcon={<Icon as={Plus} />} onClick={addAttendee}>Add Attendee</Button>
             </Show>
           </Show>

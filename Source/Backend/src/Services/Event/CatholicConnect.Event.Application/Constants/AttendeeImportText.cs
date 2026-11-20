@@ -50,6 +50,15 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The note of a date question.</summary>
         public const string DateFormatNote = "Date, written yyyy-MM-dd";
 
+        /// <summary>The note of an email question.</summary>
+        public const string EmailNote = "Email address, like name@example.com";
+
+        /// <summary>The note of a phone question.</summary>
+        public const string PhoneNote = "Phone number of 7 to 15 digits, a leading + is allowed";
+
+        /// <summary>The note of a number question.</summary>
+        public const string NumberNote = "Number, like 12 or 12.5";
+
         /// <summary>The note of a text question.</summary>
         public const string TextNote = "Text, at most 1000 characters";
 

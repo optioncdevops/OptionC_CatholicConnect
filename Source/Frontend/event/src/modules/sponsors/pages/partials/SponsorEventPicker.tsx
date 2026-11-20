@@ -26,7 +26,7 @@ export function SponsorEventPicker({ pageTitle, onPick }: SponsorEventPickerProp
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useSponsorEventPicks(toSponsorEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toSponsorEventOptions(picks.data))
+  const options = withLastEvent(toSponsorEventOptions(picks.data), search)
   //#endregion
 
   //#region Render
@@ -48,7 +48,7 @@ export function SponsorEventPicker({ pageTitle, onPick }: SponsorEventPickerProp
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

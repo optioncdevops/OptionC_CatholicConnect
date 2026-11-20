@@ -12,10 +12,19 @@ export const formatDate = (value: string | Date | null | undefined): string => {
   return date ? format(date, 'dd MMM yyyy') : '-'
 }
 
-/** `06 Nov 2026, 14:05`. */
+/** `06 Nov 2026, 2:05 PM` (12-hour, the same as the admin app). */
 export const formatDateTime = (value: string | Date | null | undefined): string => {
   const date = toDate(value)
-  return date ? format(date, 'dd MMM yyyy, HH:mm') : '-'
+  return date ? format(date, 'dd MMM yyyy, h:mm a') : '-'
+}
+
+/** Matches a date-time that already carries `Z` or an offset (`+05:30`). */
+const HAS_OFFSET = /(Z|[+-]d{2}:?d{2})$/i
+
+/** A UTC audit timestamp (created, answered) in the browser's time zone; the API sends it without `Z`; `-` when empty. */
+export const formatUtcDateTime = (value: string | null | undefined): string => {
+  const text = value?.trim() ?? ''
+  return text === '' ? '-' : formatDateTime(HAS_OFFSET.test(text) ? text : `${text}Z`)
 }
 
 /** `yyyy-MM-dd`, the value of a native date input. */

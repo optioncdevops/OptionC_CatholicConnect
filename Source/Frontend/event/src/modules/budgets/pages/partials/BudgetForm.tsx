@@ -88,7 +88,7 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
       <FormSection id="sectionBudget" title="Budget">
         <FormGrid cols={2}>
           <FormTextField control={control} id="txtBudgetName" name="name" label="Budget Name" required autoFocus placeholder="Enter budget name" maxLength={BUDGET_FIELD_LIMITS.name} disabled={!canChange} />
-          <FormNativeSelect control={control} id="ddlBudgetCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} disabled={!canChange} />
+          <FormNativeSelect control={control} id="ddlBudgetCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} hint="The kind of cost, like Venue or Food And Drink. Change the list under Setup, Budget Categories." disabled={!canChange} />
           <FormTextField
             control={control}
             id="txtBudgetEstimated"

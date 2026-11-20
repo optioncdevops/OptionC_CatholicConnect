@@ -26,7 +26,7 @@ export function ChecklistEventPicker({ pageTitle, onPick }: ChecklistEventPicker
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useChecklistEventPicks(toChecklistEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toChecklistEventOptions(picks.data))
+  const options = withLastEvent(toChecklistEventOptions(picks.data), search)
   //#endregion
 
   //#region Render
@@ -48,7 +48,7 @@ export function ChecklistEventPicker({ pageTitle, onPick }: ChecklistEventPicker
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

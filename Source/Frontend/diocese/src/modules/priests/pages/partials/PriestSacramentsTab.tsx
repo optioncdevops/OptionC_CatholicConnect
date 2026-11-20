@@ -1,5 +1,5 @@
 import type { Control } from 'react-hook-form'
-import { FormGrid, FormSection, FormTextField } from '@app/components/form'
+import { FormGrid, FormSection, FormTextField } from '@app/components/formControls'
 import { Stack } from '@app/components/layout'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import type { PriestFormValues } from '../../types/Priest.types'

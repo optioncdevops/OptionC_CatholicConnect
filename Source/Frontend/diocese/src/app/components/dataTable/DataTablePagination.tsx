@@ -19,11 +19,11 @@ export interface DataTablePaginationProps {
 
 /** The rounded page buttons of the bar (Unified Directory look): 28 px high, a circle for an icon, a pill for a word. */
 const PAGE_BUTTON =
-  'inline-flex h-7 items-center justify-center gap-1.5 rounded-full border border-field-border bg-surface text-xs text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 disabled:pointer-events-none disabled:opacity-50'
+  'inline-flex h-7 items-center justify-center gap-1.5 rounded-full border border-field-border bg-surface text-xs text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 disabled:cursor-not-allowed disabled:opacity-50'
 
 function PageButton({ id, label, icon, text, disabled, onClick }: { id?: string; label: string; icon: ReactNode; text?: string; disabled?: boolean; onClick: () => void }) {
   return (
-    <Tooltip text={label}>
+    <Tooltip content={label}>
       <button id={id} type="button" aria-label={label} disabled={disabled} onClick={onClick} className={cn(PAGE_BUTTON, text ? 'w-7 sm:w-auto sm:px-3' : 'w-7')}>
         {icon}
         {text && <span className="hidden sm:inline">{text}</span>}
@@ -43,7 +43,7 @@ export function DataTablePagination({ id, pageIndex, pageSize, total, onPageChan
         <select id={sizeId} value={pageSize} onChange={(e) => { onPageSizeChange(toPositiveInt(e.target.value) ?? pageSize) }} className="h-7 rounded-md border border-field-border bg-surface px-2 text-base text-fg sm:text-xs focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none">
           {appConfig.pageSizes.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
-        <span aria-live="polite">Rows: {total} • Page {pageIndex + 1} of {pageCount}</span>
+        <span aria-live="polite">{total === 0 ? 'No Rows' : `Showing ${String(pageIndex * pageSize + 1)}–${String(Math.min(total, (pageIndex + 1) * pageSize))} Of ${String(total)}`}<span className="hidden sm:inline">{` · Page ${String(pageIndex + 1)} Of ${String(pageCount)}`}</span></span>
       </div>
       <div className="flex flex-wrap items-center gap-1">
         {pageCount > 1 && (

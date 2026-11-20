@@ -26,7 +26,7 @@ export function BudgetEventPicker({ pageTitle, onPick }: BudgetEventPickerProps)
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useBudgetEventPicks(toBudgetEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toBudgetEventOptions(picks.data))
+  const options = withLastEvent(toBudgetEventOptions(picks.data), search)
   //#endregion
 
   //#region Render
@@ -48,7 +48,7 @@ export function BudgetEventPicker({ pageTitle, onPick }: BudgetEventPickerProps)
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

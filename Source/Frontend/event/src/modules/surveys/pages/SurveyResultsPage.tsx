@@ -7,7 +7,7 @@ import { FilterBar, Heading, PageHeader, Show, Stack, Text } from '@app/componen
 import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { idToText, intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useSurveyEdit, useSurveyReport } from '../hooks/useSurveys'
-import { toResultEventOptions, toResultsState } from '../utils/surveyUtils'
+import { responseCountText, toResultEventOptions, toResultsState } from '../utils/surveyUtils'
 import { SURVEY_CODES } from '../validators/Survey.validator'
 import { QuestionResultCard } from './partials/QuestionResultCard'
 import { PendingRespondentsTable } from './partials/PendingRespondentsTable'
@@ -52,7 +52,7 @@ export default function SurveyResultsPage() {
         actions={<Button id="btnBackToSurveys" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/surveys') }}>Back To Surveys</Button>}
       />
       <Heading id="txtSurveyResultsTitle" level={3}>{result.title}</Heading>
-      <Text id="txtSurveyResponseCount" tone="muted">{`${String(result.responseCount)} Responses`}</Text>
+      <Text id="txtSurveyResponseCount" tone="muted">{responseCountText(result.responseCount)}</Text>
       <Show when={isDefault}>
         <FilterBar>
           <Select

@@ -96,19 +96,27 @@ export const toCoordinatorOptions = (items: readonly Coordinator[] | undefined, 
 }
 
 /**
- * The time zone a new event starts with: the time zone of the browser when the list of the API holds it, else UTC when the list holds that, else
- * none (the person must choose; the form never sends a zone the person did not see). The API lists Windows names (`sys.time_zone_info`), so a
- * browser name such as `Europe/Paris` finds no match there and the form falls back to UTC.
+ * The time zone a new event starts with: the time zone of the browser. The API lists Windows names (`sys.time_zone_info`, for example
+ * `Afghanistan Standard Time`) while a browser reports an IANA name (`Asia/Kabul`), so the browser's long English name (`Afghanistan Time`,
+ * `Pacific Daylight Time`) is turned into the Windows form (`Afghanistan Standard Time`, `Pacific Standard Time`) and looked up in the list; when
+ * neither form is in the list the form falls back to UTC when the list holds it, else none (the person must choose; the form never sends a zone
+ * the person did not see). The match is by name, so a zone whose English names differ in the two systems still falls back to UTC.
  */
 export const defaultTimeZone = (names: readonly string[] | undefined): string => {
   const list = names ?? []
-  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const options = Intl.DateTimeFormat('en-US', { timeZoneName: 'long' })
+  const browserZone = options.resolvedOptions().timeZone
   if (list.includes(browserZone)) return browserZone
+  const longName = options.formatToParts(new Date()).find((part) => part.type === 'timeZoneName')?.value ?? ''
+  const standard = longName.replace(' Daylight ', ' Standard ')
+  const windowsName = standard.includes(' Standard ') ? standard : standard.replace(/ Time$/, ' Standard Time')
+  const match = [longName, standard, windowsName].find((candidate) => candidate !== '' && list.includes(candidate))
+  if (match !== undefined) return match
   return list.includes(UTC_TIME_ZONE) ? UTC_TIME_ZONE : ''
 }
 
-/** A new form: nothing typed, offline, no fund raising, no volunteers. */
-export const emptyEvent = (timeZoneId = ''): EventFormValues => ({
+/** A new form: nothing typed, offline, no fund raising. */
+export const emptyEvent = (timeZoneId = '', currencyCode = ''): EventFormValues => ({
   name: '',
   description: '',
   modeOfEvent: EVENT_MODES.offline,
@@ -118,8 +126,8 @@ export const emptyEvent = (timeZoneId = ''): EventFormValues => ({
   endDate: '',
   endTime: '',
   timeZoneId,
+  currencyCode,
   isFundRaising: false,
-  isVolunteerRequired: false,
   isGlobalShare: false,
   locationId: '',
   categoryId: '',
@@ -142,10 +150,9 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
   endDate: event.endDate,
   endTime: event.endTime,
   timeZoneId: event.timeZoneId,
+  currencyCode: event.currencyCode ?? '',
   isFundRaising: event.isFundRaising,
   targetAmount: event.targetAmount ?? undefined,
-  isVolunteerRequired: event.isVolunteerRequired,
-  maxVolunteers: event.isVolunteerRequired ? event.maxVolunteers : undefined,
   isGlobalShare: event.isGlobalShare,
   locationId: idToText(event.locationId),
   categoryId: idToText(event.categoryId),
@@ -158,7 +165,7 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
 
 /**
  * The body of an add or an update from the form values. The validated form always holds the required numbers and ids, so the fallbacks here are
- * never used; a switch that is off sends no amount and no volunteers (0), as the API rules expect.
+ * never used; a switch that is off sends no amount.
  */
 export const toInput = (values: EventFormValues, statusId?: number): EventInput => ({
   name: values.name.trim(),
@@ -171,10 +178,9 @@ export const toInput = (values: EventFormValues, statusId?: number): EventInput 
   endDate: values.endDate,
   endTime: values.endTime,
   timeZoneId: values.timeZoneId,
+  currencyCode: values.currencyCode,
   isFundRaising: values.isFundRaising,
   targetAmount: values.isFundRaising ? (values.targetAmount ?? null) : null,
-  isVolunteerRequired: values.isVolunteerRequired,
-  maxVolunteers: values.isVolunteerRequired ? (values.maxVolunteers ?? 0) : 0,
   isGlobalShare: values.isGlobalShare,
   locationId: toPositiveInt(values.locationId) ?? 0,
   categoryId: toPositiveInt(values.categoryId) ?? 0,
@@ -210,3 +216,23 @@ export const EVENT_PHASE = Object.freeze({ upcoming: 'Upcoming' } as const)
 
 /** True when the event can still be edited or deleted: it is not Completed and it has not started. */
 export const canEditEvent = (event: Pick<EventListRow, 'isCompleted' | 'phase'>): boolean => !event.isCompleted && event.phase === EVENT_PHASE.upcoming
+
+/** The status names of the event life cycle, in order; any other status of the parish follows them, and Cancelled is always last (it is a separate, destructive action). */
+export const EVENT_STATUS_ORDER = Object.freeze(['planned', 'ongoing', 'completed'] as const)
+
+/** The life-cycle keys of the status rows (`Event.SupportData.SystemKey`, script 151): Completed locks the event, Cancelled is a manual choice, Planned and Ongoing follow the dates. */
+export const EVENT_STATUS_KEYS = Object.freeze({ completed: 1, planned: 2, ongoing: 3, cancelled: 4 } as const)
+
+/** The name of the Cancelled status (compared in lower case). */
+export const EVENT_STATUS_CANCELLED = 'cancelled'
+
+/** Orders the statuses of the parish by the life cycle (Planned, Ongoing, Completed, the others by name) with Cancelled last. */
+export const orderStatuses = <T extends EventLookup>(statuses: T[]): T[] => {
+  const rank = (name: string): number => {
+    const key = name.toLowerCase()
+    if (key === EVENT_STATUS_CANCELLED) return 1000
+    const index = (EVENT_STATUS_ORDER as readonly string[]).indexOf(key)
+    return index === -1 ? 100 : index
+  }
+  return [...statuses].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
+}

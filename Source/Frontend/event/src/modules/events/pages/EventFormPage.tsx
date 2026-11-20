@@ -59,14 +59,15 @@ export default function EventFormPage() {
       <PageHeader id="txtPageTitle" title={pageTitle} />
       {event && <EventBand id="txtEventName" eventId={event.id} name={event.name} />}
       {event && !event.isCompleted && locked && <Alert tone="info" title={pageTitle}>This event has started: only an upcoming event can be edited. Its status can still be changed below.</Alert>}
-      <EventForm key={event?.id ?? 0} event={event} currentStatusId={event?.statusId} options={options.data} locked={locked} pageTitle={pageTitle} />
-      {event && (
-        <Stack gap={6}>
-          <EventStatusCard eventId={event.id} currentStatusId={event.statusId} statuses={options.data.statuses} pageTitle={pageTitle} />
-          <EventImagesCard eventId={event.id} images={event.images} locked={locked} pageTitle={pageTitle} />
-          <OrganizerLogoCard eventId={event.id} fileName={event.organizerLogoFileName} locked={locked} pageTitle={pageTitle} />
-                  </Stack>
-      )}
+      <EventForm key={event?.id ?? 0} event={event} currentStatusId={event?.statusId} options={options.data} locked={locked} pageTitle={pageTitle}>
+        {event && (
+          <Stack gap={6}>
+            <EventStatusCard eventId={event.id} currentStatusId={event.statusId} currentStatusName={event.statusName ?? ''} statuses={options.data.statuses} pageTitle={pageTitle} />
+            <EventImagesCard eventId={event.id} images={event.images} locked={locked} pageTitle={pageTitle} />
+            <OrganizerLogoCard eventId={event.id} fileName={event.organizerLogoFileName} locked={locked} pageTitle={pageTitle} />
+          </Stack>
+        )}
+      </EventForm>
     </Stack>
   )
   //#endregion

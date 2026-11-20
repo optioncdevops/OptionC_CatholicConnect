@@ -401,8 +401,9 @@ SELECT 'ok';
     $running = Event-Body "$prefix Ongoing A" $locId $catId $plannedId $adminId $utcNow.ToString('yyyy-MM-dd') $utcNow.ToString('yyyy-MM-dd')
     $runInfo = Invoke-Api 'GET' 'Event' 'GetEventById' "id=$ongoingA" $null $adminToken
     $running.description = 'Edited while running'; $running.startDate = $runInfo.Data.startDate; $running.startTime = $runInfo.Data.startTime; $running.endDate = $runInfo.Data.endDate; $running.endTime = $runInfo.Data.endTime
+    # $running holds the unchanged dates of an Ongoing event: the rule is Upcoming only, so the answer is 409.
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEvent' "id=$ongoingA" $running $adminToken
-    Add-Case 'E2-68' 'A running event can be edited when its start does not change (P2-15)' '200' "$($r.Status) $($r.Message)" ($r.Status -eq 200)
+    Add-Case 'E2-68' 'A running (Ongoing) event cannot be edited (owner decision 2026-11-19: only an Upcoming event)' '409 Only An Upcoming Event Can Be Edited Or Deleted.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'Only An Upcoming Event Can Be Edited Or Deleted.')
     $greet = @{ greeting1 = 'Welcome all'; greeting2 = '' }
     $r = Invoke-Api 'PUT' 'Event' 'UpdateGreetings' "id=$evA" $greet $adminToken
     $g = (Invoke-Api 'GET' 'Event' 'GetEventById' "id=$evA" $null $adminToken).Data
@@ -459,7 +460,7 @@ SELECT 'ok';
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEventStatus' "id=$pastC" @{ statusId = $plannedId } $adminToken
     Add-Case 'E2-96' 'Reopen: the status change is the one write a Completed event accepts' '200' "$($r.Status)" ($r.Status -eq 200)
     $r = Invoke-Api 'PUT' 'Event' 'UpdateEvent' "id=$pastC" $locked $adminToken
-    Add-Case 'E2-97' 'After the reopen the event can be edited again' '200' "$($r.Status) $($r.Message)" ($r.Status -eq 200)
+    Add-Case 'E2-97' 'After the reopen a started event is still not editable (only an Upcoming event can be)' '409 Only An Upcoming Event Can Be Edited Or Deleted.' "$($r.Status) $($r.Message)" ($r.Status -eq 409 -and $r.Message -eq 'Only An Upcoming Event Can Be Edited Or Deleted.')
     #endregion
 
     #region Soft delete and re-use of the name

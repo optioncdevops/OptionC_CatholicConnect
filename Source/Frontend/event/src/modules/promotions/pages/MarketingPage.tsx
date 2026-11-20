@@ -13,7 +13,7 @@ import { PromotionEventPicker } from '../components/PromotionEventPicker'
 import { useShareLinks } from '../hooks/usePromotions'
 import { COPIED_RESET_MS, copyText, eventIdFromQuery, promotionPath } from '../utils/promotionUtils'
 
-const PAGE_TITLE = 'Marketing'
+const PAGE_TITLE = 'Promotion Links'
 
 /** Which link was copied last: its Copy button shows Copied. */
 type CopiedLink = 'registration' | 'invitation' | null

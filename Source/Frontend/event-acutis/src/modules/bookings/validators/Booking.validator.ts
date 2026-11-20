@@ -14,8 +14,30 @@ export const BOOKING_FIELD_LIMITS = Object.freeze({
   answersMax: 30,
 } as const)
 
-/** The input types of a registration question: 1 Text, 2 Radio Button, 3 Dropdown, 4 Date. */
-export const BOOKING_QUESTION_TYPE = Object.freeze({ text: 1, radio: 2, dropdown: 3, date: 4 } as const)
+/** The input types of a registration question: 1 Text, 2 Radio Button, 3 Dropdown, 4 Date, 5 Email, 6 Phone, 7 Number. */
+export const BOOKING_QUESTION_TYPE = Object.freeze({ text: 1, radio: 2, dropdown: 3, date: 4, email: 5, phone: 6, number: 7 } as const)
+
+/** The format rules of the Email, Phone and Number questions: the same as `Event.fn_RegistrationAnswerInvalid` (script 147), which the API applies again. */
+const ANSWER_EMAIL_PATTERN = /^[A-Za-z0-9.%+_-]+@[A-Za-z0-9%+_-][A-Za-z0-9.%+_-]*\.[A-Za-z0-9.%+_-]{2,}$/
+const ANSWER_EMAIL_DOT_PROBLEM = /\.\.|^\.|\.$|\.@|@\./
+const ANSWER_PHONE_PATTERN = /^\+?[0-9 ()-]+$/
+const ANSWER_NUMBER_PATTERN = /^-?(\d+\.?\d*|\.\d+)$/
+
+/** The kind of answer an Email, Phone or Number question expects, or `undefined` for the other types. */
+export const typedAnswerKind = (inputType: number): 'Email Address' | 'Phone Number' | 'Number' | undefined =>
+  inputType === BOOKING_QUESTION_TYPE.email ? 'Email Address' : inputType === BOOKING_QUESTION_TYPE.phone ? 'Phone Number' : inputType === BOOKING_QUESTION_TYPE.number ? 'Number' : undefined
+
+/** True when the answer has the format of an Email, Phone or Number question (any other type: true). */
+export const isValidTypedAnswer = (inputType: number, answer: string): boolean => {
+  if (inputType === BOOKING_QUESTION_TYPE.email) return answer.length <= 254 && ANSWER_EMAIL_PATTERN.test(answer) && !ANSWER_EMAIL_DOT_PROBLEM.test(answer)
+  if (inputType === BOOKING_QUESTION_TYPE.phone) {
+    const digits = answer.replace(/\D/g, '').length
+    return ANSWER_PHONE_PATTERN.test(answer) && digits >= 7 && digits <= 15
+  }
+  if (inputType === BOOKING_QUESTION_TYPE.number) return answer.length <= 20 && ANSWER_NUMBER_PATTERN.test(answer)
+  return true
+}
+
 
 /** The texts of the form rules: the same as the API validators (`AttendeeBaseDTOValidator`) where the API has one. */
 export const BOOKING_MESSAGES = Object.freeze({
@@ -28,6 +50,8 @@ export const BOOKING_MESSAGES = Object.freeze({
   /** `Attendee 2 Shirt Size Is Required.` */
   answerRequired: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} Is Required.`,
   /** `Attendee 2 Birth Date Must Be A Valid Date.` */
+  /** `Attendee 2 Contact Email Must Be A Valid Email Address.` */
+  answerTypedInvalid: (attendeeNumber: number, label: string, kind: string) => `Attendee ${String(attendeeNumber)} ${label} Must Be A Valid ${kind}.`,
   answerDateInvalid: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} Must Be A Valid Date.`,
   /** `Attendee 2 Shirt Size Must Be One Of The Listed Values.` */
   answerOptionInvalid: (attendeeNumber: number, label: string) => `Attendee ${String(attendeeNumber)} ${label} Must Be One Of The Listed Values.`,
@@ -76,6 +100,8 @@ const answerProblem = (attendeeNumber: number, question: RegistrationQuestion, a
   if (text === '') return question.isRequired ? BOOKING_MESSAGES.answerRequired(attendeeNumber, question.label) : undefined
   if (answer.length > BOOKING_FIELD_LIMITS.answer) return BOOKING_MESSAGES.answerTooLong
   if (question.inputType === BOOKING_QUESTION_TYPE.date && !DATE_PATTERN.test(text)) return BOOKING_MESSAGES.answerDateInvalid(attendeeNumber, question.label)
+  const kind = typedAnswerKind(question.inputType)
+  if (kind !== undefined && !isValidTypedAnswer(question.inputType, text)) return BOOKING_MESSAGES.answerTypedInvalid(attendeeNumber, question.label, kind)
   const isChoice = question.inputType === BOOKING_QUESTION_TYPE.radio || question.inputType === BOOKING_QUESTION_TYPE.dropdown
   if (isChoice && !questionOptionValues(question.options).includes(text)) return BOOKING_MESSAGES.answerOptionInvalid(attendeeNumber, question.label)
   return undefined

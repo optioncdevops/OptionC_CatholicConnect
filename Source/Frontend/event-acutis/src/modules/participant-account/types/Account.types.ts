@@ -14,13 +14,13 @@ export interface ParticipantProfile extends ParticipantAccount {
   middleName: string | null
   dateOfBirth: string | null
   gender: number | null
-  phone: string
-  addressLine1: string
+  phone: string | null
+  addressLine1: string | null
   addressLine2: string | null
-  city: string
+  city: string | null
   stateId: number | null
   stateName: string | null
-  zipCode: string
+  zipCode: string | null
   countryId: number | null
   countryName: string | null
 }
@@ -51,12 +51,12 @@ export interface SignUpInput {
   lastName: string
   dateOfBirth: string | null
   gender: number | null
-  phone: string
-  addressLine1: string
+  phone: string | null
+  addressLine1: string | null
   addressLine2: string | null
-  city: string
+  city: string | null
   stateId: number | null
-  zipCode: string
+  zipCode: string | null
   countryId: number | null
 }
 

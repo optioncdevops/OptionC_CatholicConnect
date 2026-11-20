@@ -95,3 +95,19 @@ export interface DashboardFilter {
   year?: number
   month?: number
 }
+
+/** The period chosen in the header: a preset (`all`, `this`, `last`, `next`, `custom`) and, for `custom`, the year and month as text. It lives in the address. */
+export interface DashboardPeriod {
+  period: string
+  year: string
+  month: string
+}
+
+/** The Finance card row of one currency: bookings, donations and cash sponsorships with their total. */
+export interface DashboardFinanceRow {
+  currencyCode: string
+  bookings: number
+  donations: number
+  sponsorships: number
+  total: number
+}

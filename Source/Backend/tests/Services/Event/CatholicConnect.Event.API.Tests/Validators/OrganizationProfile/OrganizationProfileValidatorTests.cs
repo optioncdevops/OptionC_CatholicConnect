@@ -214,6 +214,19 @@ namespace CatholicConnect.Event.API.Tests.Validators.OrganizationProfile
             Assert.Equal([EventMessages.OrganizationLinkTooLong], Messages(input));
         }
 
+        [Theory]
+        [InlineData(null, true)]
+        [InlineData("INR", true)]
+        [InlineData("IN", false)]
+        [InlineData("I5R", false)]
+        public void Profile_Currency_IsOptionalButMustBeThreeLettersWhenGiven(string? currency, bool valid)
+        {
+            var input = Valid();
+            input.CurrencyCode = currency;
+
+            Assert.Equal(valid ? [] : [EventMessages.CurrencyInvalid], Messages(input));
+        }
+
         [Fact]
         public void Profile_IndustryAndBusinessType_AreOptionalButMustBePositiveWhenGiven()
         {

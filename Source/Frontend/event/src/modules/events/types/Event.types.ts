@@ -1,4 +1,5 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
+import type { CurrencyRow } from '@modules/event-context'
 
 /** The tabs of the event list as the API sends them (`tab`): 0 All, 1 Ongoing, 2 Upcoming, 3 Past. The API derives them from the dates and its own clock. */
 export type EventTabValue = 0 | 1 | 2 | 3
@@ -63,8 +64,6 @@ export interface EventDetail extends EventListRow {
   isFundRaising: boolean
   targetAmount: number | null
   currencyCode: string | null
-  isVolunteerRequired: boolean
-  maxVolunteers: number
   isGlobalShare: boolean
   locationId: number
   categoryId: number
@@ -91,10 +90,10 @@ export interface EventInput extends EventSchedule {
   modeOfEvent: number
   numberOfParticipants: number
   tags: string | null
+  /** The currency of the event (ISO 4217); the API keeps the current one when it is empty. */
+  currencyCode: string
   isFundRaising: boolean
   targetAmount: number | null
-  isVolunteerRequired: boolean
-  maxVolunteers: number
   isGlobalShare: boolean
   locationId: number
   categoryId: number
@@ -120,13 +119,23 @@ export interface EventLookup {
   name: string
 }
 
+/** A status of the parish (`Event/GetEventOptions`): `systemKey` is 1 Completed, 2 Planned, 3 Ongoing, 4 Cancelled, `null` for a status the parish added. Planned and Ongoing follow the dates of the event. */
+export interface EventStatusOption extends EventLookup {
+  isCompleted: boolean
+  systemKey: number | null
+}
+
 /** The lists of the form (`Event/GetEventOptions`): the lookups of the parish (at most 500 each) and the time zone names. */
 export interface EventOptions {
   locations: EventLookup[]
   categories: EventLookup[]
   eventTypes: EventLookup[]
-  statuses: EventLookup[]
+  statuses: EventStatusOption[]
   timeZones: string[]
+  /** The active currencies an event can use. */
+  currencies: CurrencyRow[]
+  /** The currency a new event of the organization starts with. */
+  defaultCurrencyCode: string
 }
 
 /** A user of the parish who may coordinate an event (`Event/GetCoordinators`). */
@@ -153,10 +162,9 @@ export interface EventFormValues extends EventSchedule, EventGreetingsFormValues
   modeOfEvent: string
   numberOfParticipants?: number | undefined
   tags: string
+  currencyCode: string
   isFundRaising: boolean
   targetAmount?: number | undefined
-  isVolunteerRequired: boolean
-  maxVolunteers?: number | undefined
   isGlobalShare: boolean
   locationId: string
   categoryId: string

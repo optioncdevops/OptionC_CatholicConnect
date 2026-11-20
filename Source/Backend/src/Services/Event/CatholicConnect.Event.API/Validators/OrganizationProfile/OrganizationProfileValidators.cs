@@ -39,6 +39,7 @@ namespace CatholicConnect.Event.API.Validators.OrganizationProfile
             RuleFor(input => input.Twitter).MaximumLength(OrganizationProfileLimits.LinkMaxLength).WithMessage(EventMessages.OrganizationLinkTooLong);
             RuleFor(input => input.Facebook).MaximumLength(OrganizationProfileLimits.LinkMaxLength).WithMessage(EventMessages.OrganizationLinkTooLong);
             RuleFor(input => input.IndustryId).GreaterThan(0).WithMessage(EventMessages.OrganizationIndustryInvalid).When(input => input.IndustryId is not null);
+            RuleFor(input => input.CurrencyCode).Matches("^[A-Za-z]{3}$").WithMessage(EventMessages.CurrencyInvalid).When(input => !string.IsNullOrWhiteSpace(input.CurrencyCode));
             RuleFor(input => input.BusinessTypeId).GreaterThan(0).WithMessage(EventMessages.OrganizationBusinessTypeInvalid).When(input => input.BusinessTypeId is not null);
         }
     }

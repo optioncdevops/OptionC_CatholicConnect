@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { TextField } from '@app/components/form'
-import { Row } from '@app/components/layout'
+import { FilterAction, Row } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
 import { useCreateTask } from '../../hooks/useChecklist'
 import { toQuickInput } from '../../utils/checklistUtils'
@@ -51,7 +51,9 @@ export function QuickAddTask({ eventId, pageTitle }: QuickAddTaskProps) {
         onChange={(e) => { setTitle(e.target.value); setError(undefined) }}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }}
       />
-      <Button id="btnQuickAddTask" startIcon={<Icon as={Plus} />} loading={create.isPending} onClick={add}>Add</Button>
+      <FilterAction>
+        <Button id="btnQuickAddTask" startIcon={<Icon as={Plus} />} loading={create.isPending} onClick={add}>Add</Button>
+      </FilterAction>
     </Row>
   )
   //#endregion

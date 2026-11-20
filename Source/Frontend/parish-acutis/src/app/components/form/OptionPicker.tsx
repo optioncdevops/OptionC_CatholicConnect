@@ -59,7 +59,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
     listRef.current?.querySelectorAll<HTMLElement>('[role="option"]')[active]?.scrollIntoView({ block: 'nearest' })
   }, [open, active])
 
-  const focusTrigger = () => { triggerRef.current?.focus() }
+  const focusTrigger = () => { triggerRef.current?.focus({ preventScroll: true }) }
 
   const pick = (value: string) => {
     if (multiple) onChange(selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value])

@@ -22,6 +22,8 @@ export interface RegistrationFormEditorProps {
   canChange: boolean
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
   pageTitle: string
+  /** True while this section is on screen: only then does it draw the required-field note (both sections stay mounted, so it would show twice). */
+  active: boolean
 }
 
 /** A saved question waiting for the delete confirmation: its place in the editor and its id. */
@@ -36,7 +38,7 @@ interface PendingDelete {
  * or a dropdown, required), in their order. Save sends the whole form (a question removed here is removed by the save); the trash icon of a saved
  * question deletes it at once after a confirmation, a new row is only taken out. The ids of the question rows are their place in the form (1 to 30).
  */
-export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: RegistrationFormEditorProps) {
+export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active }: RegistrationFormEditorProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveRegistrationForm()
@@ -106,7 +108,9 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
   //#region Render
   return (
     <Form id="formRegistration" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtRegistrationRequiredNote" />
+      <Show when={active}>
+        <FormRequiredNote id="txtRegistrationRequiredNote" />
+      </Show>
       <FormSection id="sectionRegistrationForm" title="Form">
         <FormGrid cols={1}>
           <FormTextField control={control} id="txtRegistrationTitle" name="title" label="Form Title" autoFocus placeholder="Enter form title" maxLength={REGISTRATION_FIELD_LIMITS.title} disabled={!canChange} autoComplete="off" />
@@ -124,7 +128,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
         >
           <Stack gap={4}>
             <Show when={fields.length === 0}>
-              <Text id="txtRegistrationNoQuestions" tone="muted">Add the first question. First Name, Last Name and Email are usually needed.</Text>
+              <Text id="txtRegistrationNoQuestions" tone="muted">First Name, Last Name and Email are asked automatically, so add only the extra questions you need.</Text>
             </Show>
             <Show when={isFull && canEditQuestions}>
               <Text id="txtRegistrationQuestionLimit" tone="muted">{`The form has reached the limit of ${String(REGISTRATION_FIELD_LIMITS.questions)} questions. Delete one to add another.`}</Text>

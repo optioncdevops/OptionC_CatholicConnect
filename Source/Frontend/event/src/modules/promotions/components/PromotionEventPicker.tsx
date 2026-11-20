@@ -30,7 +30,7 @@ export function PromotionEventPicker({ id, pageTitle, description, onPick }: Pro
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = usePromotionEventPicks(toPromotionEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toPromotionEventOptions(picks.data))
+  const options = withLastEvent(toPromotionEventOptions(picks.data), search)
   //#endregion
 
   //#region Render
@@ -52,7 +52,7 @@ export function PromotionEventPicker({ id, pageTitle, description, onPick }: Pro
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id={`${id}OpenLast`} variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id={`${id}OpenLast`} variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

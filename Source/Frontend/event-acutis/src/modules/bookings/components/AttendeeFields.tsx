@@ -49,6 +49,15 @@ export function AttendeeFields({ control, index, ticketName, questions, autoFocu
           if (question.inputType === BOOKING_QUESTION_TYPE.date) {
             return <FormTextField key={question.id} control={control} id={`dtp${prefix}Question${id}`} name={name} label={question.label} type="date" required={question.isRequired} placeholder="Select date" />
           }
+          if (question.inputType === BOOKING_QUESTION_TYPE.email) {
+            return <FormTextField key={question.id} control={control} id={`txt${prefix}Question${id}`} name={name} label={question.label} type="email" required={question.isRequired} placeholder="Enter email" maxLength={BOOKING_FIELD_LIMITS.answer} />
+          }
+          if (question.inputType === BOOKING_QUESTION_TYPE.phone) {
+            return <FormTextField key={question.id} control={control} id={`txt${prefix}Question${id}`} name={name} label={question.label} type="tel" required={question.isRequired} placeholder="Enter phone number" maxLength={BOOKING_FIELD_LIMITS.answer} />
+          }
+          if (question.inputType === BOOKING_QUESTION_TYPE.number) {
+            return <FormTextField key={question.id} control={control} id={`txt${prefix}Question${id}`} name={name} label={question.label} inputMode="decimal" required={question.isRequired} placeholder="Enter number" maxLength={BOOKING_FIELD_LIMITS.answer} />
+          }
           return <FormTextField key={question.id} control={control} id={`txt${prefix}Question${id}`} name={name} label={question.label} required={question.isRequired} placeholder="Enter answer" maxLength={BOOKING_FIELD_LIMITS.answer} />
         })}
       </FormGrid>

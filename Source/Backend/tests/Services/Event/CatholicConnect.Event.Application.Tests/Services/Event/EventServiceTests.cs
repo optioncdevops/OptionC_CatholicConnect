@@ -196,6 +196,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
         [InlineData(EventSaveStatus.CoordinatorInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventCoordinatorInvalid)]
         [InlineData(EventSaveStatus.DateInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventDateInvalid)]
         [InlineData(EventSaveStatus.NotStarted, ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted)]
+        [InlineData(EventSaveStatus.CurrencyInvalid, ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid)]
         [InlineData(EventSaveStatus.NotFound, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task AddEventAsync_RuleFailure_MapsTheStatusAndMessage(EventSaveStatus status, int code, string message)
         {
@@ -249,6 +250,8 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
         [InlineData(EventSaveStatus.CoordinatorInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventCoordinatorInvalid)]
         [InlineData(EventSaveStatus.DateInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventDateInvalid)]
         [InlineData(EventSaveStatus.NotStarted, ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted)]
+        [InlineData(EventSaveStatus.CurrencyInvalid, ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid)]
+        [InlineData(EventSaveStatus.CurrencyLocked, ErrorCodes.Conflict, EventMessages.EventCurrencyLocked)]
         [InlineData(EventSaveStatus.ImageLimit, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateEventAsync_Outcome_MapsTheStatusAndMessage(EventSaveStatus status, int code, string message)
         {
@@ -272,6 +275,20 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
             Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
             Assert.Equal(EventMessages.EventNotUpcoming, result.StatusMessage);
             Assert.Equal(1, _repository.Calls);
+        }
+
+        /// <summary>A Completed event that has also started answers with the more specific Completed message, from the procedure, not the Upcoming-only message.</summary>
+        [Fact]
+        public async Task UpdateEventAsync_CompletedPastEvent_ReturnsCompletedConflict()
+        {
+            _repository.Row = new EventDetailResult { Id = 5, Phase = "Past", IsCompleted = true };
+            _repository.Outcome = Outcome(EventSaveStatus.Completed);
+
+            var result = await Service().UpdateEventAsync(5, new EventDTO());
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(EventMessages.EventCompleted, result.StatusMessage);
+            Assert.Equal(2, _repository.Calls);
         }
 
         [Fact]

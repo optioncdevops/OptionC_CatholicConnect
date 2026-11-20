@@ -130,6 +130,7 @@ namespace CatholicConnect.Event.Application.Services.OrganizationProfile
                         OrganizationProfileSaveStatus.CountryInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.CountryIdInvalid),
                         OrganizationProfileSaveStatus.IndustryInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OrganizationIndustryInvalid),
                         OrganizationProfileSaveStatus.BusinessTypeInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OrganizationBusinessTypeInvalid),
+                        OrganizationProfileSaveStatus.CurrencyInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }

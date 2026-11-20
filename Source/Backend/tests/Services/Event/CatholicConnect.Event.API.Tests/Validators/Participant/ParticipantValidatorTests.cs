@@ -275,15 +275,27 @@ namespace CatholicConnect.Event.API.Tests.Validators.Participant
             Assert.Empty(SignUpMessages(input));
         }
 
+        [Fact]
+        public void SignUp_WithoutPhoneAndAddress_IsValid()
+        {
+            var input = Valid();
+            input.Phone = null;
+            input.AddressLine1 = null;
+            input.City = null;
+            input.ZipCode = null;
+
+            Assert.Empty(SignUpMessages(input));
+        }
+
         [Theory]
         [InlineData("")]
         [InlineData("  ")]
-        public void SignUp_PhoneMissing_FailsWithPhoneRequired(string phone)
+        public void SignUp_PhoneMissing_IsValid(string phone)
         {
             var input = Valid();
             input.Phone = phone;
 
-            Assert.Equal([EventMessages.ParticipantPhoneRequired], SignUpMessages(input));
+            Assert.Empty(SignUpMessages(input));
         }
 
         [Fact]
@@ -298,12 +310,12 @@ namespace CatholicConnect.Event.API.Tests.Validators.Participant
         [Theory]
         [InlineData("")]
         [InlineData("  ")]
-        public void SignUp_AddressMissing_FailsWithAddressRequired(string line)
+        public void SignUp_AddressMissing_IsValid(string line)
         {
             var input = Valid();
             input.AddressLine1 = line;
 
-            Assert.Equal([EventMessages.ParticipantAddressRequired], SignUpMessages(input));
+            Assert.Empty(SignUpMessages(input));
         }
 
         [Fact]
@@ -327,12 +339,12 @@ namespace CatholicConnect.Event.API.Tests.Validators.Participant
         [Theory]
         [InlineData("")]
         [InlineData("  ")]
-        public void SignUp_CityMissing_FailsWithCityRequired(string city)
+        public void SignUp_CityMissing_IsValid(string city)
         {
             var input = Valid();
             input.City = city;
 
-            Assert.Equal([EventMessages.ParticipantCityRequired], SignUpMessages(input));
+            Assert.Empty(SignUpMessages(input));
         }
 
         [Fact]
@@ -347,12 +359,12 @@ namespace CatholicConnect.Event.API.Tests.Validators.Participant
         [Theory]
         [InlineData("")]
         [InlineData("  ")]
-        public void SignUp_ZipCodeMissing_FailsWithZipCodeRequired(string zip)
+        public void SignUp_ZipCodeMissing_IsValid(string zip)
         {
             var input = Valid();
             input.ZipCode = zip;
 
-            Assert.Equal([EventMessages.ParticipantZipCodeRequired], SignUpMessages(input));
+            Assert.Empty(SignUpMessages(input));
         }
 
         [Fact]

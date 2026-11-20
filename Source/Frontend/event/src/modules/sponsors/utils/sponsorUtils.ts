@@ -68,8 +68,8 @@ export const sponsorshipLabel = (sponsor: Sponsor): string => labelOf(SPONSORSHI
 export const donationLabel = (sponsor: Sponsor): string => labelOf(DONATION_TYPES, sponsor.donationType)
 
 /** What the sponsor gives: the amount (`1500.5`) for a donation of type Amount, the count and the item (`20 x Chairs`) for In Kind Gifts. */
-export const donationText = (sponsor: Sponsor): string =>
-  idToText(sponsor.donationType) === SPONSOR_CODES.amount ? (sponsor.amount === null ? '' : formatAmount(sponsor.amount)) : [idToText(sponsor.itemCount), sponsor.itemName ?? ''].filter(Boolean).join(' x ')
+export const donationText = (sponsor: Sponsor, currencyCode = ''): string =>
+  idToText(sponsor.donationType) === SPONSOR_CODES.amount ? (sponsor.amount === null ? '' : `${formatAmount(sponsor.amount)} ${currencyCode}`.trim()) : [idToText(sponsor.itemCount), sponsor.itemName ?? ''].filter(Boolean).join(' x ')
 
 /** A new form: a Title Sponsor giving an amount, nothing typed. */
 export const emptySponsor = (): SponsorFormValues => ({ name: '', sponsorshipType: SPONSOR_CODES.titleSponsor, donationType: SPONSOR_CODES.amount, itemName: '' })

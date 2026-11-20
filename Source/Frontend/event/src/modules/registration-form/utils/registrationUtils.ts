@@ -1,4 +1,5 @@
 import type { Option } from '@app/components/form'
+import { todayIsoDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   RegistrationChoice,
@@ -25,6 +26,9 @@ export const INPUT_TYPES: readonly RegistrationChoice[] = [
   { value: REGISTRATION_INPUT_TYPES.radio, label: 'Radio Button' },
   { value: REGISTRATION_INPUT_TYPES.dropdown, label: 'Dropdown' },
   { value: REGISTRATION_INPUT_TYPES.date, label: 'Date' },
+  { value: REGISTRATION_INPUT_TYPES.email, label: 'Email' },
+  { value: REGISTRATION_INPUT_TYPES.phone, label: 'Phone' },
+  { value: REGISTRATION_INPUT_TYPES.number, label: 'Number' },
 ]
 
 /** The tabs of the page, in the order shown. */
@@ -97,6 +101,17 @@ export const toSettingsFormValues = (settings: RegistrationSettings): Registrati
   endDate: settings.endDate ?? '',
   maxRegistrations: settings.maxRegistrations,
 })
+
+/**
+ * The registration period offered when registration is switched on and no dates were entered: from today until the event starts (until the event ends
+ * when it has started already); never later than the end of the event, so the organiser only changes it when needed.
+ */
+export const defaultRegistrationPeriod = (settings: Pick<RegistrationSettings, 'eventStartDate' | 'eventEndDate'>, today: string = todayIsoDate()): { startDate: string; endDate: string } => {
+  const lastDay = settings.eventEndDate
+  const startDate = today > lastDay ? lastDay : today
+  const endDate = settings.eventStartDate >= startDate ? settings.eventStartDate : lastDay
+  return { startDate, endDate }
+}
 
 /** The body of a save of the settings: the dates only when registration is on (the API clears them when it is off). */
 export const toSettingsInput = (values: RegistrationSettingsFormValues): RegistrationSettingsInput => ({

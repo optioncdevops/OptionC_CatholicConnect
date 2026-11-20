@@ -24,6 +24,15 @@ export const formatDateTime = (value: string | Date | null | undefined): string 
   return date ? format(date, 'MM/dd/yyyy h:mm a') : '-'
 }
 
+/** Matches a date-time that already carries `Z` or an offset (`+05:30`). */
+const HAS_OFFSET = /(Z|[+-]d{2}:?d{2})$/i
+
+/** The `MM/dd/yyyy h:mm a` text of a UTC audit timestamp (created, booked, submitted, completed). The API sends these without `Z`; they are read as UTC and shown in the browser's time zone; `-` when empty. */
+export const formatUtcDateTime = (value: string | null | undefined): string => {
+  const text = value?.trim() ?? ''
+  return text === '' ? '-' : formatDateTime(HAS_OFFSET.test(text) ? text : `${text}Z`)
+}
+
 /** The short date `18 Nov 2026`, or `-` when the value is empty or not a date (same date-only rule as `formatDate`). */
 export const formatDateMedium = (value: string | Date | null | undefined): string => {
   const date = toDate(value)

@@ -54,7 +54,8 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.OrganizationProfile
                 Countries = [.. await grid.ReadAsync<OrganizationCountryResult>()],
                 States = [.. await grid.ReadAsync<OrganizationStateResult>()],
                 Industries = [.. await grid.ReadAsync<OrganizationLookupResult>()],
-                BusinessTypes = [.. await grid.ReadAsync<OrganizationLookupResult>()]
+                BusinessTypes = [.. await grid.ReadAsync<OrganizationLookupResult>()],
+                Currencies = [.. await grid.ReadAsync<CurrencyOptionResult>()]
             }, CommandType.StoredProcedure);
             return options;
         }
@@ -97,6 +98,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.OrganizationProfile
             parameters.Add(Params.OrganizationProfile.Facebook, input.Facebook, DbType.String, size: OrganizationProfileLimits.LinkMaxLength);
             parameters.Add(Params.OrganizationProfile.IndustryId, input.IndustryId, DbType.Int32);
             parameters.Add(Params.OrganizationProfile.BusinessTypeId, input.BusinessTypeId, DbType.Int32);
+            parameters.Add(Params.Common.CurrencyCode, input.CurrencyCode, DbType.AnsiStringFixedLength, size: EventLimits.CurrencyCodeLength);
             var outcome = await dapperHandler.QuerySingleAsync<OrganizationProfileSaveResult>(StoredProcedure.OrganizationProfileManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

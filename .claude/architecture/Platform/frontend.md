@@ -208,3 +208,16 @@ Shared: `FormSection` (optional `icon`; split title/fields layout from xl), `For
 - `dateFormat.ts`: new `formatDateMedium` (`18 Nov 2026`) and `formatDateTimeMedium` (`18 Nov 2026, 2:05 PM`) in the five apps above.
 
 - **Tooltips and the page header arch (2026-11-19, shared in `event`, `diocese`, `donor`, `parish`, `parish-acutis`, byte-identical):** `IconButton` and the `DataTablePagination` buttons wrap their button in the shared `Tooltip` (hover and keyboard focus, Escape closes) and no longer set a native `title`; `PageHeader` draws its faint arch line in a flex cell of its own between the title and the actions, so it is never behind an action button.
+
+**`MonthCalendar` multi-day bars (2026-11-19):** `CalendarEvent` has an optional `span` (`start`, `middle`, `end`): the days of one event join into a bar (the title shows on the first day and on the first day of each week row). Changed identically in `parish`, `event`, `diocese`, `parish-acutis` and `donor`; `event-acutis` keeps its own copy (untouched). Only the Event app sets `span` (Events Calendar); the other callers are unchanged.
+
+**Choice group legend and inline rows (2026-11-19, shared, all six apps including `event-acutis`, which has its own identical edit):** `components/form/Choice.tsx` `GroupShell` (used by `CheckboxGroup`, `RadioGroup`): the legend is `text-[15px]` with `mb-1.5` (was `text-sm mb-1`); an inline option row has `min-h-9` and `items-center`, so a radio row (Offline / Online) lines up with a 36px input beside it. Detail of the Event form: `Event/frontend.md`.
+
+## Test-report UI fixes (2026-11-19, shared in `event`, `diocese`, `donor`, `parish`, `parish-acutis`, byte-identical, F-15; `event-acutis` keeps its own copies)
+
+- `dateFormat.ts`: new `formatUtcDateTime` for a UTC audit timestamp (created, booked, submitted, completed). The API sends these as `datetime2` without `Z`, so `formatDateTime` showed UTC as local time; the new function reads the text as UTC and shows it in the browser time zone. `event-acutis` has the same function and shows 12-hour time (`dd MMM yyyy, h:mm a`) like the admin app.
+- `MenuDropdown` draws its menu in `document.body` (portal, fixed position, opens upward when there is no room below, closes on scroll or resize) so a table or card that scrolls never cuts it off.
+- `Form` scrolls its top error alert into view when a refused save sets it. `FilterAction` is lifted by the 26 px every field reserves for its message so it lines up with the input boxes. `Text` has a `breakWords` prop. `RadioGroup` inputs carry `aria-label`. `OptionPicker` refocuses its trigger with `preventScroll`.
+
+- `event` app (2026-11-19): dashboard review fixes (period filter in the page header and the address, one Finance card, compact event cards); module-only change, no shared code touched. Details in `Event/frontend.md`.
+- 2026-11-19: Diocese uses `@app/components/formControls` instead of `form` (see `Diocese/frontend.md`); the other apps are unchanged.

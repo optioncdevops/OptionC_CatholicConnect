@@ -9,8 +9,6 @@ export const EVENT_FIELD_LIMITS = Object.freeze({
   greeting: 200,
   participantsMin: 1,
   participantsMax: 99999,
-  volunteersMin: 0,
-  volunteersMax: 999,
 } as const)
 
 /** The image rules of the API (`EventFile`): PNG, JPEG or GIF, a cover image at most 2 MB, a logo at most 1 MB, at most 10 images per event, a declared name at most 100 characters. */
@@ -41,14 +39,13 @@ export const EVENT_MESSAGES = Object.freeze({
   endBeforeStart: 'End Date Cannot Be Before The Start Date.',
   endTimeBeforeStart: 'End Time Must Be After The Start Time.',
   timeZoneRequired: 'Time Zone Is Required.',
+  currencyRequired: 'Currency Is Required.',
   locationRequired: 'Location Is Required.',
   categoryRequired: 'Category Is Required.',
   statusRequired: 'Status Is Required.',
   coordinatorRequired: 'Coordinator Is Required.',
   targetAmountEmpty: 'Target Amount Is Required.',
   targetAmountRequired: 'Target Amount Must Be Greater Than 0 For A Fund Raising Event.',
-  volunteersEmpty: 'Max Volunteers Is Required.',
-  volunteersRange: 'Max Volunteers Must Be A Whole Number From 0 To 999.',
   greetingTooLong: 'A Greeting Must Be 200 Characters Or Fewer.',
   imageType: 'An Event Image Must Be A PNG, JPEG Or GIF Image.',
   imageSize: 'An Event Image Must Be 2 MB Or Smaller.',
@@ -93,10 +90,9 @@ export const eventSchema = z
     endDate: dateField(EVENT_MESSAGES.endDateRequired),
     endTime: timeField(EVENT_MESSAGES.endTimeRequired),
     timeZoneId: z.string().min(1, EVENT_MESSAGES.timeZoneRequired),
+    currencyCode: z.string().min(1, EVENT_MESSAGES.currencyRequired),
     isFundRaising: z.boolean(),
     targetAmount: z.number().optional(),
-    isVolunteerRequired: z.boolean(),
-    maxVolunteers: z.number().optional(),
     isGlobalShare: z.boolean(),
     locationId: z.string().min(1, EVENT_MESSAGES.locationRequired),
     categoryId: z.string().min(1, EVENT_MESSAGES.categoryRequired),
@@ -116,14 +112,6 @@ export const eventSchema = z
     if (v.isFundRaising) {
       if (v.targetAmount === undefined) ctx.addIssue({ code: 'custom', path: ['targetAmount'], message: EVENT_MESSAGES.targetAmountEmpty })
       else if (v.targetAmount <= 0) ctx.addIssue({ code: 'custom', path: ['targetAmount'], message: EVENT_MESSAGES.targetAmountRequired })
-    }
-    if (v.isVolunteerRequired) {
-      const volunteers = v.maxVolunteers
-      if (volunteers === undefined) {
-        ctx.addIssue({ code: 'custom', path: ['maxVolunteers'], message: EVENT_MESSAGES.volunteersEmpty })
-      } else if (!Number.isInteger(volunteers) || volunteers < EVENT_FIELD_LIMITS.volunteersMin || volunteers > EVENT_FIELD_LIMITS.volunteersMax) {
-        ctx.addIssue({ code: 'custom', path: ['maxVolunteers'], message: EVENT_MESSAGES.volunteersRange })
-      }
     }
   })
 

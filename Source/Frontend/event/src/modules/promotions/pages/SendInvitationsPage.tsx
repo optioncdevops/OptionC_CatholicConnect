@@ -7,7 +7,7 @@ import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { EventBand } from '@modules/event-context'
 import { PromotionEventPicker } from '../components/PromotionEventPicker'
 import { useInvitationList } from '../hooks/usePromotions'
@@ -51,8 +51,8 @@ export default function SendInvitationsPage() {
     { id: 'email', header: 'Email', accessorKey: 'email' },
     { id: 'subject', header: 'Subject', accessorKey: 'subject', enableSorting: false },
     { id: 'status', header: 'Status', accessorFn: (row) => statusText(row), enableSorting: false },
-    { id: 'createdAt', header: 'Invited (UTC)', accessorFn: (row) => formatDateTime(row.createdAt) },
-    { id: 'sentAt', header: 'Sent (UTC)', accessorFn: (row) => formatDateTime(row.sentAt), enableSorting: false },
+    { id: 'createdAt', header: 'Invited On', accessorFn: (row) => formatUtcDateTime(row.createdAt) },
+    { id: 'sentAt', header: 'Sent On', accessorFn: (row) => formatUtcDateTime(row.sentAt), enableSorting: false },
   ], [])
   //#endregion
 
