@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { AssociationProcess, AssociationProcessInput, Ministry, MinistryInput, MinistryOptions, MinistrySummary } from '../types/Ministry.types'
+import type { AssociationProcess, AssociationProcessInput, Ministry, MinistryInput, MinistryOptions, MinistryOverviewQuery, MinistryOverviewRow, MinistrySummary } from '../types/Ministry.types'
 import type { MinistryKindConfig } from '../utils/ministryUtils'
 import { MINISTRY_FIELD_LIMITS } from '../validators/Ministry.validator'
 
@@ -57,4 +57,10 @@ export const associationProcessService = {
   /** Deletes a process; the active one is refused by the server (422). */
   remove: async (associationId: number, id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(processRoute('DeleteAssociationProcess'), { params: { associationId, id } })),
+}
+
+/** The "Ministries" page (Diocese API, `MinistryOverviewController`, feature 50): every body of the diocese, paged, sorted, searched and filtered by kind on the server. */
+export const ministryOverviewService = {
+  list: async (query: MinistryOverviewQuery): Promise<ApiResult<PagedResult<MinistryOverviewRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<MinistryOverviewRow>>>(apiPath('diocese', 'MinistryOverview', 'GetMinistryOverview'), { params: query })),
 }

@@ -1371,5 +1371,92 @@ namespace CatholicConnect.Diocese.API.Constants
             /// <summary>Description of DeletePerson.</summary>
             public const string DeletePersonDescription = "Deletes (soft delete) a person of the controller's type in the signed-in user's diocese with the sign-in account and the photo.";
         }
+
+        /// <summary>
+        /// Swagger text of MinistryOverviewController.
+        /// </summary>
+        public static class MinistryOverview
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Every ministry body of the signed-in user's diocese in one list: associations, councils, commissions and communities.";
+
+            /// <summary>Summary of GetMinistryOverview.</summary>
+            public const string GetMinistryOverviewSummary = "List every ministry body";
+
+            /// <summary>Description of GetMinistryOverview.</summary>
+            public const string GetMinistryOverviewDescription = "Returns one page of the diocese's ministry bodies of every kind, or of one kind, with the kind, the active Directors and the number of active members.";
+        }
+
+        /// <summary>
+        /// Swagger text of LegacyDioceseController.
+        /// </summary>
+        public static class LegacyDiocese
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Calls to the legacy OptionC school system (schools, notifications, data requests, file library, training, scholarships, school reports) on behalf of the signed-in user's diocese. Only the allowed legacy endpoints can be called, each with the right of its menu.";
+
+            /// <summary>Summary of ForwardLegacyGet.</summary>
+            public const string ForwardLegacyGetSummary = "Read from the legacy school system";
+
+            /// <summary>Description of ForwardLegacyGet.</summary>
+            public const string ForwardLegacyGetDescription = "Forwards a GET call to api/v1/{legacyController}/{legacyAction} of the legacy OptionC Diocese API with the same query string and returns its answer unchanged.";
+
+            /// <summary>Summary of ForwardLegacyPost.</summary>
+            public const string ForwardLegacyPostSummary = "Send to the legacy school system";
+
+            /// <summary>Description of ForwardLegacyPost.</summary>
+            public const string ForwardLegacyPostDescription = "Forwards a POST call (JSON or a file upload) to api/v1/{legacyController}/{legacyAction} of the legacy OptionC Diocese API and returns its answer unchanged.";
+
+            /// <summary>Summary of ForwardLegacyPut.</summary>
+            public const string ForwardLegacyPutSummary = "Update in the legacy school system";
+
+            /// <summary>Description of ForwardLegacyPut.</summary>
+            public const string ForwardLegacyPutDescription = "Forwards a PUT call to api/v1/{legacyController}/{legacyAction} of the legacy OptionC Diocese API and returns its answer unchanged.";
+
+            /// <summary>Summary of ForwardLegacyDelete.</summary>
+            public const string ForwardLegacyDeleteSummary = "Delete in the legacy school system";
+
+            /// <summary>Description of ForwardLegacyDelete.</summary>
+            public const string ForwardLegacyDeleteDescription = "Forwards a DELETE call to api/v1/{legacyController}/{legacyAction} of the legacy OptionC Diocese API and returns its answer unchanged.";
+        }
+
+        /// <summary>
+        /// Swagger text of ParishNotificationController.
+        /// </summary>
+        public static class ParishNotification
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The notifications the signed-in user's diocese sends to its parishes: each parish administrator or staff member chosen gets it in the Parish portal's notification bell.";
+
+            /// <summary>Summary of GetParishNotifications.</summary>
+            public const string GetParishNotificationsSummary = "List parish notifications";
+
+            /// <summary>Description of GetParishNotifications.</summary>
+            public const string GetParishNotificationsDescription = "Returns one page of the notifications the diocese sent to parishes, newest first by default, searched and sorted on the server, with the total count.";
+
+            /// <summary>Summary of GetParishNotification.</summary>
+            public const string GetParishNotificationSummary = "Get parish notification";
+
+            /// <summary>Description of GetParishNotification.</summary>
+            public const string GetParishNotificationDescription = "Returns one notification the diocese sent to parishes, with its text and the parishes it was sent to.";
+
+            /// <summary>Summary of GetParishNotificationOptions.</summary>
+            public const string GetParishNotificationOptionsSummary = "List vicariates and parishes";
+
+            /// <summary>Description of GetParishNotificationOptions.</summary>
+            public const string GetParishNotificationOptionsDescription = "Returns the vicariates and the parishes of the diocese a notification can be sent to.";
+
+            /// <summary>Summary of SaveParishNotification.</summary>
+            public const string SaveParishNotificationSummary = "Send parish notification";
+
+            /// <summary>Description of SaveParishNotification.</summary>
+            public const string SaveParishNotificationDescription = "Sends a notification to every parish, the parishes of one vicariate or chosen parishes of the diocese; each active administrator or staff member chosen receives it.";
+
+            /// <summary>Summary of CancelParishNotification.</summary>
+            public const string CancelParishNotificationSummary = "Cancel parish notification";
+
+            /// <summary>Description of CancelParishNotification.</summary>
+            public const string CancelParishNotificationDescription = "Cancels a notification the diocese sent to parishes and removes it from the recipients' notification bells.";
+        }
     }
 }

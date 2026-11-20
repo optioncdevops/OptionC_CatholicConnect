@@ -19,6 +19,15 @@ namespace CatholicConnect.Unified
         public static class ApiRouteConstants
         {
             public const string APIController = "api/v1/[controller]/[action]";
+
+            /// <summary>
+            /// The route of the Diocese calls forwarded to the legacy OptionC Diocese API (LegacyDioceseController): absolute, so the APIController
+            /// route of BaseController is not combined with it; the legacy controller and action are route values.
+            /// </summary>
+            public const string LegacyForward = "~/api/v1/Legacy/{legacyController}/{legacyAction}";
+
+            /// <summary>The start of every route of the legacy OptionC APIs; a forwarded call goes to LegacyApiPrefix + "{Controller}/{Action}".</summary>
+            public const string LegacyApiPrefix = "/api/v1/";
             public const string VersionV1 = "1";
         }
 

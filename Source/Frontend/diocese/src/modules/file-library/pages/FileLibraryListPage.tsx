@@ -1,0 +1,110 @@
+import { useMemo, useState } from 'react'
+import { Eye, History, Pencil, Plus, Trash2 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import type { ColumnDef } from '@tanstack/react-table'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { DataTable, actionsColumn } from '@app/components/dataTable'
+import { notify } from '@app/components/feedback'
+import { PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { formatDate } from '@app/utilities/dateFormat'
+import { FilePreviewModal } from '../components/FilePreviewModal'
+import { useDeleteLibraryFile, useFileLibraryList } from '../hooks/useFileLibrary'
+import type { LibraryFile } from '../types/FileLibrary.types'
+import { FILE_LIBRARY_PATHS, FILE_LIBRARY_TITLE } from '../utils/fileLibraryUtils'
+import { FileAccessLogModal } from './partials/FileAccessLogModal'
+
+/**
+ * The diocese's File Library in the legacy school system (legacy `/file-library-list`; menu feature 54): the files the diocese shares with
+ * its schools, newest first. The legacy API cannot page, so the whole list comes at once and the table pages, sorts and searches in the
+ * browser (client mode). Preview and the access log are open to every reader; add, edit and delete need Read/Write, which the Diocese API
+ * checks again (the legacy API checks no right).
+ */
+export default function FileLibraryListPage() {
+  //#region Hooks
+  const navigate = useNavigate()
+  const access = useFeatureAccess(FILE_LIBRARY_PATHS.list)
+  const { data, isLoading, isFetching, error } = useFileLibraryList()
+  const remove = useDeleteLibraryFile()
+  //#endregion
+
+  //#region States
+  const [toDelete, setToDelete] = useState<LibraryFile | null>(null)
+  const [toPreview, setToPreview] = useState<LibraryFile | null>(null)
+  const [logFile, setLogFile] = useState<LibraryFile | null>(null)
+  //#endregion
+
+  //#region Handlers
+  const handleConfirmDelete = () => {
+    if (!toDelete) return
+    remove.mutate(toDelete.id, {
+      onSuccess: (result) => { notify.result(FILE_LIBRARY_TITLE, result); setToDelete(null) },
+      onError: (e) => { notify.failure(FILE_LIBRARY_TITLE, e); setToDelete(null) },
+    })
+  }
+  //#endregion
+
+  //#region Columns
+  const columns = useMemo<ColumnDef<LibraryFile>[]>(() => [
+    { id: 'title', header: 'Title', accessorKey: 'title' },
+    { id: 'description', header: 'Description', accessorKey: 'description' },
+    { id: 'targetSchools', header: 'Target Schools', accessorKey: 'targetSchools' },
+    { id: 'targetAudience', header: 'Target Audience', accessorKey: 'targetAudience' },
+    { id: 'addedDate', header: 'Date Added', accessorKey: 'addedDate', cell: ({ row }) => formatDate(row.original.addedDate) },
+    { id: 'startDate', header: 'Start Date', accessorKey: 'startDate', cell: ({ row }) => formatDate(row.original.startDate) },
+    { id: 'endDate', header: 'End Date', accessorKey: 'endDate', cell: ({ row }) => formatDate(row.original.endDate) },
+    { id: 'isAvailable', header: 'Available', accessorFn: (file) => (file.isAvailable ? 'Yes' : 'No') },
+    actionsColumn<LibraryFile>((file) => [
+      { key: 'preview', id: 'menuItemPreviewFile', label: 'Preview', icon: <Icon as={Eye} />, onSelect: () => { setToPreview(file) } },
+      { key: 'log', id: 'menuItemFileAccessLog', label: 'Access Log', icon: <Icon as={History} />, onSelect: () => { setLogFile(file) } },
+      ...(access.canWrite
+        ? [
+            { key: 'edit', id: 'menuItemEditFile', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(FILE_LIBRARY_PATHS.edit, { state: { id: file.id } }) } },
+            { key: 'delete', id: 'menuItemDeleteFile', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(file) } },
+          ]
+        : []),
+    ]),
+  ], [navigate, access.canWrite])
+  //#endregion
+
+  //#region Render
+  return (
+    <Stack gap={6}>
+      <PageHeader
+        id="txtPageTitle"
+        title={FILE_LIBRARY_TITLE}
+        actions={access.canWrite ? <Button id="btnAddFile" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(FILE_LIBRARY_PATHS.add) }}>Add File</Button> : undefined}
+      />
+      <Show when={error}>
+        <Alert tone="danger" title={FILE_LIBRARY_TITLE}>{errorMessage(error)}</Alert>
+      </Show>
+      <DataTable
+        id="tblFileLibrary"
+        columns={columns}
+        data={data ?? []}
+        getRowId={(row) => String(row.id)}
+        loading={isLoading || isFetching}
+        searchPlaceholder="Search by title, description or target..."
+        exportFileName="file-library"
+        onRowClick={access.canWrite ? (row) => { void navigate(FILE_LIBRARY_PATHS.edit, { state: { id: row.id } }) } : undefined}
+        emptyTitle="No Files Found"
+        emptyDescription={access.canWrite ? 'Add the first file of the library.' : 'The diocese has no file in the library.'}
+      />
+      <FilePreviewModal file={toPreview} pageTitle={FILE_LIBRARY_TITLE} onClose={() => { setToPreview(null) }} />
+      <FileAccessLogModal file={logFile} pageTitle={FILE_LIBRARY_TITLE} onClose={() => { setLogFile(null) }} />
+      <ConfirmDialog
+        id="dlgDeleteFile"
+        open={toDelete !== null}
+        title="Delete File"
+        message={`Delete ${toDelete?.title ?? 'This File'}? This Cannot Be Undone.`}
+        confirmLabel="Delete"
+        tone="danger"
+        loading={remove.isPending}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => { setToDelete(null) }}
+      />
+    </Stack>
+  )
+  //#endregion
+}

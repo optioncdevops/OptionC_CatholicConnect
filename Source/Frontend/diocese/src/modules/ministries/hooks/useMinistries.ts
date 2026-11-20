@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult, PageQuery } from '@app/api/unwrapEnvelope'
-import { associationProcessService, ministryService } from '../services/ministryService'
-import type { AssociationProcessInput, MinistryInput } from '../types/Ministry.types'
+import { associationProcessService, ministryOverviewService, ministryService } from '../services/ministryService'
+import type { AssociationProcessInput, MinistryInput, MinistryOverviewQuery } from '../types/Ministry.types'
 import type { MinistryKindConfig } from '../utils/ministryUtils'
 
 /** Query keys of the ministry module: one place, so a mutation invalidates exactly what it changed. Every key starts with the kind, so the four bodies never share a cache entry. */
@@ -61,3 +61,7 @@ export function useChangeAssociationProcess(associationId: number) {
     onSuccess: () => client.invalidateQueries({ queryKey: ministryKeys.processes(associationId) }),
   })
 }
+
+/** One page of every body of the diocese for the "Ministries" page (the previous page stays while the next loads, rule F-14). */
+export const useMinistryOverview = (query: MinistryOverviewQuery) =>
+  useQuery({ queryKey: ['ministries', 'overview', query] as const, queryFn: () => ministryOverviewService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })

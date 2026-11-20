@@ -133,3 +133,37 @@ export const joinDateTime = (date: string, time: string): string => (isoDatePart
 
 /** The calendar year of a date in the local time zone (`2026`), today's by default; `0` for an invalid date. */
 export const currentYear = (now: Date = new Date()): number => (isValid(now) ? now.getFullYear() : 0)
+
+/** Matches a US `MM/dd/yyyy` date, the form a legacy API sends (SQL Server `CONVERT(..., 101)`). */
+const US_DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/
+
+/**
+ * A US `MM/dd/yyyy` date of a legacy API as `yyyy-MM-dd`; an ISO date or date-time gives its date part; `''` when there is none or it is not a
+ * real date. The text is only re-ordered, never read as a time, so no time zone can shift it.
+ */
+export const fromUsDate = (value: string | null | undefined): string => {
+  const text = value?.trim() ?? ''
+  const match = US_DATE.exec(text)
+  return isoDatePart(match ? `${match[3] ?? ''}-${match[1] ?? ''}-${match[2] ?? ''}` : text)
+}
+
+/** A `yyyy-MM-dd` date (or the date of an ISO date-time) as the US `MM/dd/yyyy` a legacy API reads; `''` when there is none or it is not a real date. */
+export const toUsDate = (value: string | null | undefined): string => {
+  const iso = isoDatePart(value)
+  return iso === '' ? '' : `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}`
+}
+
+/** Whether a text starts with an ISO date-time (`yyyy-MM-ddTHH:mm`). */
+export const isIsoDateTime = (value: string | null | undefined): boolean => ISO_DATE_TIME_START.test(value?.trim() ?? '')
+
+/** Matches a SQL Server date-time sent as text with a space between the date and the time (`yyyy-MM-dd HH:mm:ss`). */
+const SPACED_DATE_TIME_START = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/
+
+/** A date-time sent with a space (`yyyy-MM-dd HH:mm:ss`, a legacy API) in the ISO form (`yyyy-MM-ddTHH:mm:ss`); other text is returned trimmed; `''` when empty. */
+export const spacedToIsoDateTime = (value: string | null | undefined): string => (value ?? '').trim().replace(SPACED_DATE_TIME_START, '$1T$2')
+
+/** The year of an ISO date or date-time (`2026` for `2026-11-19`); undefined when there is no real date. */
+export const isoYear = (value: string | null | undefined): number | undefined => {
+  const date = isoDatePart(value)
+  return date === '' ? undefined : Number(date.slice(0, 4))
+}

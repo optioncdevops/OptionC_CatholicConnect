@@ -17,7 +17,8 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
         /// Purpose: Fill the Parish page and the edit form.
         /// Request Flow: ParishProfileController.GetProfile() -> ParishProfileService.GetProfileAsync() -> IParishProfileRepository.GetProfileAsync().
         /// Validation Details: The request must carry a user.
-        /// Business Logic: A parish that is gone answers NotFound with "No Record Found.".
+        /// Business Logic: A parish that is gone answers NotFound with "No Record Found.". The parish notes are internal to the parish staff: a parishioner of
+        /// role 10 (ParishRoleIds.Member, Read Only on the Parish page since script 148) gets the profile with Notes blanked.
         /// Repository Interaction: Calls IParishProfileRepository.GetProfileAsync().
         /// Response Details: Success with "Data Retrieved Successfully." and the profile; UnAuthorized; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -35,6 +36,11 @@ namespace CatholicConnect.Parish.Application.Services.ParishProfile
                 else
                 {
                     var profile = await repository.GetProfileAsync();
+                    if (profile is not null && userContext.RoleId == ParishRoleIds.Member)
+                    {
+                        profile.Parish.Notes = null;
+                    }
+
                     result.StatusCode = profile is null ? ErrorCodes.NotFound : ErrorCodes.Success;
                     result.StatusMessage = profile is null ? ErrorMessages.NoRecordFound : ErrorMessages.DataRetrievedSuccessfully;
                     result.ResultData = profile;

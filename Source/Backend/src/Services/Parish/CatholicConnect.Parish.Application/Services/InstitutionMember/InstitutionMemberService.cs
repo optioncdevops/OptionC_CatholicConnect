@@ -98,9 +98,9 @@ namespace CatholicConnect.Parish.Application.Services.InstitutionMember
         /// Purpose: The person picker of the office bearer dialog (server-side search; the legacy searched CONCAT(FirstName, LastName) LIKE '%text%').
         /// Request Flow: InstitutionMemberController.SearchPeople() -> InstitutionMemberService.SearchPeopleAsync() -> IInstitutionMemberRepository.SearchPeopleAsync().
         /// Validation Details: PersonSearchQueryDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Members and religious people of the parish, pastors of the parish's diocese.
+        /// Business Logic: Members and religious people of the parish, pastors of the parish's diocese; a parishioner (role 10) is refused (Forbidden).
         /// Repository Interaction: Calls IInstitutionMemberRepository.SearchPeopleAsync().
-        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with "Data Retrieved Successfully." and the page; UnAuthorized; Forbidden for role 10; InternalServerError (logged).
         /// </remarks>
         /// <param name="query">The kind, the paging and the search.</param>
         /// <returns>ResultArgs containing the page.</returns>
@@ -114,6 +114,13 @@ namespace CatholicConnect.Parish.Application.Services.InstitutionMember
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.RoleId == ParishRoleIds.Member)
+                {
+                    // The picker lists every member, religious person and priest with contact details: a staff tool, never for a parishioner
+                    // (role 10 reads Institutions by default since script 148; security review 2026-11-19).
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
                 }
                 else
                 {

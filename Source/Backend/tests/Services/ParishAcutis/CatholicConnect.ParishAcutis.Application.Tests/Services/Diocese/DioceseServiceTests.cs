@@ -268,6 +268,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
         [InlineData(DioceseSaveStatus.InvalidCountry, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.CountryInvalid)]
         [InlineData(DioceseSaveStatus.InvalidState, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry)]
         [InlineData(DioceseSaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired)]
+        [InlineData(DioceseSaveStatus.LegacyDioceseExists, ErrorCodes.Conflict, ParishAcutisMessages.DioceseLegacyDioceseExists)]
         public async Task AddDioceseAsync_Refused_ReturnsTheRuleAndRemovesTheStoredLogo(DioceseSaveStatus status, int code, string message)
         {
             _repository.Outcome = new DioceseSaveResult { Result = (int)status };
@@ -377,6 +378,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
         [InlineData(DioceseSaveStatus.InvalidState, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry)]
         [InlineData(DioceseSaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired)]
         [InlineData(DioceseSaveStatus.AdminPasswordRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.DioceseAdminPasswordRequired)]
+        [InlineData(DioceseSaveStatus.LegacyDioceseExists, ErrorCodes.Conflict, ParishAcutisMessages.DioceseLegacyDioceseExists)]
         [InlineData(DioceseSaveStatus.InUse, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateDioceseAsync_Refused_ReturnsTheRuleAndRemovesTheNewLogo(DioceseSaveStatus status, int code, string message)
         {
@@ -441,6 +443,7 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
         [InlineData(DioceseSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(DioceseSaveStatus.InUse, ErrorCodes.Conflict, ParishAcutisMessages.DioceseInUse)]
         [InlineData(DioceseSaveStatus.CodeExists, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
+        [InlineData(DioceseSaveStatus.LegacyDioceseExists, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
         public async Task DeleteDioceseAsync_Refused_ReturnsTheTruthAndRemovesNothing(DioceseSaveStatus status, int code, string message)
         {
             _repository.Outcome = new DioceseSaveResult { Result = (int)status, PreviousLogoFileName = "old.png" };

@@ -6,15 +6,15 @@
 --   The Parish API checks the right on every action (read needs 1 or 2, a change needs 1); the sidebar shows features with 1 or 2.
 -- Kind: 0 = section header, 1 = top item (a link, or a group when RoutePath is NULL), 2 = child of ParentId.
 -- Seed: the legacy catalogue (legacy Parish.ModuleFeatures) with the legacy feature ids, the routes of the new app and lucide icon names.
---   IsActive = 0 (kept for their ids, not shown): menu entries that had no page in the legacy app (35 Ordained Priests, 41 Commissions,
---   50 Revenue, 51 Expenses, 52 Budgets, 53 Transferring Money, 55 Accounting Reports), the hand-overs to other systems (22 Giving,
---   23 Event, 24 Volunteer, 99 E-Forms: deferred integrations), the Accounting block the legacy menu procedures hid as not yet developed
---   (45 to 49, 54, 85) and 107 (its one child, 108 Budget, is a top item here).
+--   Changed 2026-11-17 (owner request): only the entries in the scope of the migration are seeded. The entries outside it (the dropped
+--   modules 25 to 29 Facility Management, 62 Mass Requests, 75 Mass Requests report, 108 Budget; the never active 22 Giving, 23 Event,
+--   24 Volunteer, 99 E-Forms, 35 Ordained Priests, 41 Commissions, 107 Accounts & Payroll, the Accounting block 45 to 55 and 85) were
+--   removed from the seed, and from existing databases by 120_Parish_ModuleFeature_RemoveOutOfScope.sql; their ids are not reused.
 --   Changed from the legacy tree: 59 Planning And Setup is a group holding 92 Worship Services, 93 Templates and 89 Settings (the legacy
 --   59 and 92 opened the same page); 84 Custom Report is a group of the Reports section.
 -- Default rights (ParishId NULL; decision P5 of Doc/Migration/ParishPortal/README.md): Read/Write on every page for 1 Admin, 6 Pastor and
---   7 Staff; the same for 11 Associate Pastor and 12 Assistant Pastor with Read Only on 106 Programs, 108 Budget and 110 Forums (the
---   legacy template); nothing for 8 Religious Men, 9 Religious Women and 10 Member until a parish grants it. A default that already
+--   7 Staff; the same for 11 Associate Pastor and 12 Assistant Pastor with Read Only on 106 Programs and 110 Forums (the legacy
+--   template); nothing for 8 Religious Men, 9 Religious Women and 10 Member until a parish grants it. A default that already
 --   exists is left as it is.
 -- Depends on: 001_dbo_Schemas.sql, 004_dbo_Role.sql, 013_dbo_Parish.sql. Safe to run more than once. Run with sqlcmd -I.
 -- Indexes: UX_ModuleRight_ParishId_RoleId_FeatureId (menu and access look-ups of Parish.usp_Authentication_GetUser and
@@ -95,48 +95,23 @@ INSERT INTO @Feature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsA
     (91,  17,   N'Pastor Message',            2, N'/pastor-message',         NULL,               24,  1),
     (109, 17,   N'Blogs',                     2, N'/blogs',                  NULL,               25,  1),
     (110, 17,   N'Forums',                    2, N'/forums',                 NULL,               26,  1),
-    (99,  17,   N'E-Forms',                   2, N'/e-forms',                NULL,               27,  0),
-    (22,  NULL, N'Community Impact (Giving)', 1, N'/giving',                 N'HandCoins',       28,  0),
-    (23,  NULL, N'Event',                     1, N'/events',                 N'CalendarDays',    29,  0),
-    (24,  NULL, N'Volunteer',                 1, N'/volunteers',             N'HeartHandshake',  30,  0),
-    (107, NULL, N'Accounts & Payroll',        1, NULL,                       N'Receipt',         31,  0),
-    (108, NULL, N'Budget',                    1, N'/budget',                 N'PiggyBank',       32,  1),
-    (25,  NULL, N'Facility Management',       1, NULL,                       N'Building2',       33,  1),
-    (26,  25,   N'Buildings And Rooms',       2, N'/buildings-rooms',        NULL,               34,  1),
-    (27,  25,   N'Assets',                    2, N'/assets',                 NULL,               35,  1),
-    (28,  25,   N'Request Form',              2, N'/facility-requests',      NULL,               36,  1),
-    (29,  25,   N'Maintenance',               2, N'/maintenance',            NULL,               37,  1),
     (30,  NULL, N'Parish Profile',            0, NULL,                       NULL,               38,  1),
     (31,  NULL, N'Diocese',                   1, N'/diocese',                N'Landmark',        39,  1),
     (32,  NULL, N'Vicariate',                 1, N'/vicariate',              N'Map',             40,  1),
     (33,  NULL, N'Parish',                    1, N'/parish',                 N'Church',          41,  1),
     (34,  NULL, N'Mission Parishes',          1, N'/mission-parishes',       N'House',           42,  1),
     (101, NULL, N'Our Pastors',               1, N'/our-pastors',            N'UserRound',       43,  1),
-    (35,  NULL, N'Ordained Priests',          1, N'/priests',                N'Cross',           44,  0),
     (105, NULL, N'Seminarian',                1, N'/seminarians',            N'GraduationCap',   45,  1),
     (38,  NULL, N'Institute',                 1, N'/institutes',             N'School',          46,  1),
     (100, NULL, N'Institutions',              1, N'/institutions',           N'University',      47,  1),
     (39,  NULL, N'Ministries',                0, NULL,                       NULL,               48,  1),
     (40,  NULL, N'Council',                   1, N'/councils',               N'Gavel',           49,  1),
-    (41,  NULL, N'Commissions',               1, N'/commissions',            N'Briefcase',       50,  0),
     (42,  NULL, N'Associations',              1, N'/associations',           N'Handshake',       51,  1),
     (43,  NULL, N'Communities',               1, N'/communities',            N'UsersRound',      52,  1),
     (102, NULL, N'Groups',                    1, N'/ministry-groups',        N'Group',           53,  1),
     (44,  NULL, N'Base Community',            1, N'/base-communities',       N'Network',         54,  1),
     (106, NULL, N'Programs',                  1, N'/programs',               N'ClipboardList',   55,  1),
     (98,  NULL, N'Activities',                1, N'/activities',             N'Activity',        56,  1),
-    (45,  NULL, N'Accounting',                0, NULL,                       NULL,               57,  0),
-    (46,  NULL, N'Accounts',                  1, N'/accounts',               N'Wallet',          58,  0),
-    (47,  NULL, N'Categories',                1, N'/categories',             N'Tags',            59,  0),
-    (48,  NULL, N'Funds',                     1, N'/funds',                  N'Coins',           60,  0),
-    (49,  NULL, N'Register Transaction',      1, N'/transactions',           N'ReceiptText',     61,  0),
-    (85,  NULL, N'Transaction Summary',       1, N'/transaction-summary',    N'ChartColumn',     62,  0),
-    (50,  NULL, N'Revenue',                   1, N'/revenue',                N'TrendingUp',      63,  0),
-    (51,  NULL, N'Expenses',                  1, N'/expenses',               N'TrendingDown',    64,  0),
-    (52,  NULL, N'Budgets',                   1, N'/budgets',                N'PiggyBank',       65,  0),
-    (53,  NULL, N'Transferring Money',        1, N'/money-transfers',        N'ArrowLeftRight',  66,  0),
-    (54,  NULL, N'Saved Payees',              1, N'/saved-payees',           N'Contact',         67,  0),
-    (55,  NULL, N'Accounting Reports',        1, N'/accounting-reports',     N'FileChartColumn', 68,  0),
     (56,  NULL, N'Worship & Scheduling',      0, NULL,                       NULL,               69,  1),
     (57,  NULL, N'Mass Schedule',             1, N'/mass-schedule',          N'CalendarClock',   70,  1),
     (58,  NULL, N'Liturgy Calendar',          1, N'/liturgy-calendar',       N'Calendar',        71,  1),
@@ -146,7 +121,6 @@ INSERT INTO @Feature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsA
     (89,  59,   N'Settings',                  2, N'/worship-settings',       NULL,               75,  1),
     (60,  NULL, N'Teams And Roles',           1, N'/teams-roles',            N'UsersRound',      76,  1),
     (61,  NULL, N'Song Library',              1, N'/song-library',           N'Music',           77,  1),
-    (62,  NULL, N'Mass Requests',             1, N'/mass-requests',          N'HandHeart',       78,  1),
     (63,  NULL, N'Daily Reading',             1, N'/daily-readings',         N'BookOpenText',    79,  1),
     (64,  NULL, N'General',                   0, NULL,                       NULL,               80,  1),
     (65,  NULL, N'General Settings',          1, N'/general-settings',       N'Settings',        81,  1),
@@ -162,7 +136,6 @@ INSERT INTO @Feature (Id, ParentId, Title, Kind, RoutePath, Icon, SortOrder, IsA
     (72,  69,   N'Birthday Reports',          2, N'/birthday-report',        NULL,               91,  1),
     (73,  69,   N'Family Statistics',         2, N'/family-statistics',      NULL,               92,  1),
     (74,  69,   N'Member Statistics',         2, N'/member-statistics',      NULL,               93,  1),
-    (75,  69,   N'Mass Requests',             2, N'/mass-request-report',    NULL,               94,  1),
     (76,  69,   N'Member Directories',        2, N'/member-directory',       NULL,               95,  1),
     (77,  69,   N'Member Notes',              2, N'/member-notes-report',    NULL,               96,  1),
     (95,  69,   N'Tags',                      2, N'/tags',                   NULL,               97,  1),
@@ -195,7 +168,7 @@ GO
 
 -- Default rights (ParishId NULL) of the staff roles on every feature that has a page. A default that already exists is not changed.
 INSERT INTO Parish.ModuleRight (ParishId, RoleId, FeatureId, AccessRight)
-SELECT NULL, r.Id, f.Id, CASE WHEN r.Id IN (11, 12) AND f.Id IN (106, 108, 110) THEN 2 ELSE 1 END
+SELECT NULL, r.Id, f.Id, CASE WHEN r.Id IN (11, 12) AND f.Id IN (106, 110) THEN 2 ELSE 1 END
 FROM dbo.Role AS r
 CROSS JOIN Parish.ModuleFeature AS f
 WHERE r.Id IN (1, 6, 7, 11, 12)
