@@ -51,6 +51,12 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public const string CongregationPortalManage = "dbo.usp_CongregationPortal_Manage";
 
+        /// <summary>
+        /// The congregation reports (dbo, Religious Congregations RC9, scripts 420 and 423) selected by @ActionId: 1 summary, 2 away members, 3 assignments ending, 4 houses, 5 works
+        /// (each a page, then the total count). Scope from the token: @DioceseId (CongregationReportController) or @CongregationId, @ProvinceId, @HouseId (PortalReportController).
+        /// </summary>
+        public const string CongregationReportGet = "dbo.usp_CongregationReport_Get";
+
         /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @DioceseId, @UserId, @RoleId, @FeatureId.</summary>
         public const string ModuleRightGetAccess = "Diocese.usp_ModuleRight_GetAccess";
 

@@ -115,7 +115,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.CongregationPortal
             parameters.Add(Params.Common.CongregationId, userContext.CongregationId, DbType.Int32);
             parameters.Add(Params.Common.ProvinceId, userContext.ProvinceId > 0 ? userContext.ProvinceId : null, DbType.Int32);
             parameters.Add(Params.Common.HouseId, userContext.HouseId > 0 ? userContext.HouseId : null, DbType.Int32);
-            parameters.Add(Params.PortalHouse.PresenceId, query.PresenceId, DbType.Int32);
+            parameters.Add(Params.Common.PresenceId, query.PresenceId, DbType.Int32);
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
             var options = await dapperHandler.QueryMultipleAsync(StoredProcedure.CongregationPortalManage, parameters, async grid => new PortalHouseOptionsResult
             {

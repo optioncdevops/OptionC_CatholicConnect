@@ -13,7 +13,7 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.CongregationPortal
         private readonly FakePortalUserService _users = new();
 
         /// <summary>Gets every controller of the portal.</summary>
-        public static TheoryData<Type> PortalControllers { get; } = new() { typeof(CongregationAuthenticationController), typeof(PortalDashboardController), typeof(PortalPresenceController), typeof(PortalHouseController), typeof(PortalUserController) };
+        public static TheoryData<Type> PortalControllers { get; } = new() { typeof(CongregationAuthenticationController), typeof(PortalDashboardController), typeof(PortalPresenceController), typeof(PortalHouseController), typeof(PortalUserController), typeof(PortalReportController) };
 
         private static T WithContext<T>(T controller)
             where T : ControllerBase

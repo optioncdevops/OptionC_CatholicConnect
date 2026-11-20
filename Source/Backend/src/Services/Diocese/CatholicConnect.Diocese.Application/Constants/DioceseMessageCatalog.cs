@@ -1162,6 +1162,9 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Reports: a parish or institute filter is not a valid identifier.</summary>
         public const string ReportFilterInvalid = "The Selected Filter Is Not Valid.";
 
+        /// <summary>Congregation reports: the window of the assignments ending report is outside 1 to 365 days.</summary>
+        public const string ReportDaysOutOfRange = "Days Must Be Between 1 And 365.";
+
         /// <summary>Custom reports: the name is missing.</summary>
         public const string CustomReportNameRequired = "Report Name Is Required.";
 
@@ -1650,6 +1653,21 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Loading the Parish filter of the pastor transfer report failed with an exception.</summary>
         public const string GetPastorTransferReportOptionsFailed = "Error while loading the pastor transfer report parish filter of diocese {DioceseId}";
+
+        /// <summary>Loading the summary of the Congregation Report failed with an exception.</summary>
+        public const string GetCongregationSummaryFailed = "Error while loading the congregation summary report of diocese {DioceseId}";
+
+        /// <summary>Loading the away members of the Congregation Report failed with an exception.</summary>
+        public const string GetCongregationAwayMembersFailed = "Error while loading the congregation away members report of diocese {DioceseId}";
+
+        /// <summary>Loading the assignments ending of the Congregation Report failed with an exception.</summary>
+        public const string GetCongregationAssignmentsEndingFailed = "Error while loading the congregation assignments ending report of diocese {DioceseId}";
+
+        /// <summary>Loading the houses of the Congregation Report failed with an exception.</summary>
+        public const string GetCongregationHousesFailed = "Error while loading the congregation houses report of diocese {DioceseId}";
+
+        /// <summary>Loading the works of the Congregation Report failed with an exception.</summary>
+        public const string GetCongregationWorksFailed = "Error while loading the congregation works report of diocese {DioceseId}";
 
         /// <summary>Loading the custom report list failed with an exception.</summary>
         public const string GetCustomReportsFailed = "Error while loading the custom reports of diocese {DioceseId}";

@@ -18,6 +18,8 @@ const STAT_LABELS: readonly { key: keyof DashboardCounts; label: string }[] = [
   { key: 'religiousWomen', label: 'Religious Women' },
   { key: 'seminarians', label: 'Seminarians' },
   { key: 'institutes', label: 'Institutes' },
+  { key: 'congregations', label: 'Congregations' },
+  { key: 'religiousAwayNow', label: 'Religious Away Now' },
   { key: 'ministryBodies', label: 'Ministry Bodies' },
   { key: 'programs', label: 'Programs' },
   { key: 'families', label: 'Families' },

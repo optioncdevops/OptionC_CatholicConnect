@@ -1175,6 +1175,72 @@ namespace CatholicConnect.Diocese.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of CongregationReportController (Religious Congregations RC9).
+        /// </summary>
+        public static class CongregationReport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Congregation Report of the signed-in user's diocese: the summary per congregation, the religious away and overdue, the temporary assignments ending, the houses and the works, paged, searched and sorted on the server.";
+
+            /// <summary>Summary of GetSummary.</summary>
+            public const string GetSummarySummary = "Congregation report: summary";
+
+            /// <summary>Description of GetSummary.</summary>
+            public const string GetSummaryDescription = "Returns one page of the congregations present in the diocese with their houses, members by status, members in formation, away now, overdue, works and parishes.";
+
+            /// <summary>Summary of GetAwayMembers.</summary>
+            public const string GetAwayMembersSummary = "Congregation report: away and overdue";
+
+            /// <summary>Description of GetAwayMembers.</summary>
+            public const string GetAwayMembersDescription = "Returns one page of the religious of the diocese who are away now (status 1, the default) or overdue (status 2), with the abroad flag and filter.";
+
+            /// <summary>Summary of GetAssignmentsEnding.</summary>
+            public const string GetAssignmentsEndingSummary = "Congregation report: assignments ending";
+
+            /// <summary>Description of GetAssignmentsEnding.</summary>
+            public const string GetAssignmentsEndingDescription = "Returns one page of the temporary assignments that end within the given number of days (1 to 365, default 30) or are overdue.";
+
+            /// <summary>Summary of GetHouses.</summary>
+            public const string GetHousesSummary = "Congregation report: houses";
+
+            /// <summary>Description of GetHouses.</summary>
+            public const string GetHousesDescription = "Returns one page of the houses of the congregations present in the diocese with their Local Superior and residents.";
+
+            /// <summary>Summary of GetWorks.</summary>
+            public const string GetWorksSummary = "Congregation report: works";
+
+            /// <summary>Description of GetWorks.</summary>
+            public const string GetWorksDescription = "Returns one page of the works of the congregations present in the diocese with their head.";
+        }
+
+        /// <summary>
+        /// Swagger text of PortalReportController (Congregation portal, Religious Congregations RC9).
+        /// </summary>
+        public static class PortalReport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The reports of the Congregation portal in the scope of the signed-in account: the summary per diocese, the members away and overdue and the temporary assignments ending.";
+
+            /// <summary>Summary of GetSummary.</summary>
+            public const string GetSummarySummary = "Portal report: summary";
+
+            /// <summary>Description of GetSummary.</summary>
+            public const string GetSummaryDescription = "Returns one page of the dioceses where the congregation is present (in the province, or the Local Superior's house) with the member and house counts.";
+
+            /// <summary>Summary of GetAwayMembers.</summary>
+            public const string GetAwayMembersSummary = "Portal report: away and overdue";
+
+            /// <summary>Description of GetAwayMembers.</summary>
+            public const string GetAwayMembersDescription = "Returns one page of the members in scope who are away now or overdue, with the abroad flag.";
+
+            /// <summary>Summary of GetAssignmentsEnding.</summary>
+            public const string GetAssignmentsEndingSummary = "Portal report: assignments ending";
+
+            /// <summary>Description of GetAssignmentsEnding.</summary>
+            public const string GetAssignmentsEndingDescription = "Returns one page of the temporary assignments of the members in scope that end within the given number of days or are overdue.";
+        }
+
+        /// <summary>
         /// Swagger text of DashboardController.
         /// </summary>
         public static class Dashboard

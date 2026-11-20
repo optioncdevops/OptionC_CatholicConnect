@@ -13,6 +13,10 @@ export interface DashboardCounts {
   programs: number
   families: number | null
   members: number | null
+  /** The religious congregations present in the diocese (RC9). */
+  congregations: number
+  /** The congregation members of the diocese away now (RC9). */
+  religiousAwayNow: number
 }
 
 /** One upcoming birthday (the "Wishes" card): the date of the next occurrence and the age reached that day. */

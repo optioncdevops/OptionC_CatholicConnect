@@ -1,4 +1,4 @@
-import { BookOpen, Briefcase, Church, GraduationCap, HandHeart, House, Landmark, Map, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { BookOpen, BookUser, Briefcase, Church, GraduationCap, HandHeart, House, Landmark, Map, PlaneTakeoff, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
 import { Grid, StatCard } from '@app/components/layout'
 import { Icon } from '@app/components/ui'
 import type { DashboardCounts, DashboardStat } from '../../types/Dashboard.types'
@@ -17,6 +17,8 @@ const STAT_ICONS: Record<keyof DashboardCounts, LucideIcon> = {
   programs: BookOpen,
   families: House,
   members: Users,
+  congregations: BookUser,
+  religiousAwayNow: PlaneTakeoff,
 }
 
 export interface DashboardStatGridProps {

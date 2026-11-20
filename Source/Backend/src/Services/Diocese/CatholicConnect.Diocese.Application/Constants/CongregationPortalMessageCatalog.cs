@@ -125,6 +125,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>The reset link failed with an exception.</summary>
         public const string ResetUserPasswordFailed = "Error while resetting the password of the Congregation portal user {Id} by user {UserId}";
+
+        /// <summary>The summary report could not be read.</summary>
+        public const string GetReportSummaryFailed = "Error while reading the Congregation portal summary report of user {UserId}";
+
+        /// <summary>The away members report could not be read.</summary>
+        public const string GetReportAwayMembersFailed = "Error while reading the Congregation portal away members report of user {UserId}";
+
+        /// <summary>The assignments ending report could not be read.</summary>
+        public const string GetReportAssignmentsEndingFailed = "Error while reading the Congregation portal assignments ending report of user {UserId}";
     }
 
     /// <summary>

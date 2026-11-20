@@ -51,6 +51,7 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<ICongregationAuthenticationRepository, CongregationAuthenticationRepository>();
             services.AddScoped<ICongregationPortalRepository, CongregationPortalRepository>();
             services.AddScoped<IPortalUserRepository, PortalUserRepository>();
+            services.AddScoped<ICongregationReportRepository, CongregationReportRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -86,6 +87,8 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IPortalPresenceService, PortalPresenceService>();
             services.AddScoped<IPortalHouseService, PortalHouseService>();
             services.AddScoped<IPortalUserService, PortalUserService>();
+            services.AddScoped<IPortalReportService, PortalReportService>();
+            services.AddScoped<ICongregationReportService, CongregationReportService>();
 
             // Security: the Diocese service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

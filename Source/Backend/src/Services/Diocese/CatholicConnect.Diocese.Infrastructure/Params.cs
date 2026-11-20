@@ -249,6 +249,15 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The house of a Local Superior (from the token for the scope, or the house of an invited Local Superior).</summary>
             public const string HouseId = "@HouseId";
+
+            /// <summary>A congregation presence: the presence whose houses and parishes are wanted (PortalHouse), or the presence filter of a report (CongregationReport, PortalReport).</summary>
+            public const string PresenceId = "@PresenceId";
+
+            /// <summary>The abroad filter of the away members report (1 abroad, 0 in the diocese's country, NULL both).</summary>
+            public const string IsAbroad = "@IsAbroad";
+
+            /// <summary>The window of the assignments ending report, in days from today.</summary>
+            public const string Days = "@Days";
         }
 
         /// <summary>
@@ -267,12 +276,13 @@ namespace CatholicConnect.Diocese.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of the PortalHouseController procedure (dbo.usp_CongregationPortal_Manage ActionId 4) that no other controller uses.
+        /// Parameters of the CongregationReportController procedure (dbo.usp_CongregationReport_Get) that no other controller uses. The scope, presence, status, abroad, active and
+        /// window parameters are in <see cref="Common"/> (the PortalReportController uses them too).
         /// </summary>
-        public static class PortalHouse
+        public static class CongregationReport
         {
-            /// <summary>The presence whose houses and parishes are wanted, or NULL for every house in scope.</summary>
-            public const string PresenceId = "@PresenceId";
+            /// <summary>The congregation type filter (1 Men, 2 Women), or NULL for both.</summary>
+            public const string CongregationType = "@CongregationType";
         }
 
         /// <summary>

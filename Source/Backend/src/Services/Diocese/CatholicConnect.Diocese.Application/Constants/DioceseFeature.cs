@@ -70,8 +70,8 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The Parish Details report, the Directory (menu "Reports" > "Parish Details").</summary>
         DirectoryReport = 32,
 
-        /// <summary>The Institute Report (menu "Reports" > "Institute Report").</summary>
-        InstituteReport = 37,
+        /// <summary>The Congregation Report (menu "Reports" > "Congregation Report", Religious Congregations RC9; until RC9 the Institute Report, whose endpoints keep this feature).</summary>
+        CongregationReport = 37,
 
         /// <summary>The Custom Report pages (menu "Reports" > "Custom Report").</summary>
         CustomReport = 42,

@@ -883,6 +883,15 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
             public const string GetWork = nameof(GetWork);
 
+            /// <summary>Returns one page of the congregation summary report (CongregationReportController; PortalReportController, Congregation portal).</summary>
+            public const string GetSummary = nameof(GetSummary);
+
+            /// <summary>Returns one page of the members away now and overdue (CongregationReportController; PortalReportController, Congregation portal).</summary>
+            public const string GetAwayMembers = nameof(GetAwayMembers);
+
+            /// <summary>Returns one page of the temporary assignments ending soon or overdue (CongregationReportController; PortalReportController, Congregation portal).</summary>
+            public const string GetAssignmentsEnding = nameof(GetAssignmentsEnding);
+
             /// <summary>Returns the work types and the works of every congregation in the diocese (MenCongregationWork and WomenCongregationWork controllers).</summary>
             public const string GetWorkOptions = nameof(GetWorkOptions);
 
