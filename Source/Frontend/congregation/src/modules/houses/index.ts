@@ -1,0 +1,5 @@
+export { houseRoutes } from './routes'
+export * from './types/House.types'
+export * from './services/houseService'
+export * from './utils/houseUtils'
+export * from './validators/House.validator'
