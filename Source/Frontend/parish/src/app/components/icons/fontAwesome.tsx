@@ -67,6 +67,7 @@ import {
   faFileExcel,
   faFileImage,
   faFileLines,
+  faFileWord,
   faFilter,
   faFlag,
   faFloppyDisk,
@@ -250,6 +251,7 @@ export const FileDown = make(faFileArrowDown, 'FileDown')
 export const FileImage = make(faFileImage, 'FileImage')
 export const FileSpreadsheet = make(faFileExcel, 'FileSpreadsheet')
 export const FileText = make(faFileLines, 'FileText')
+export const FileWord = make(faFileWord, 'FileWord')
 export const Filter = make(faFilter, 'Filter')
 export const Flag = make(faFlag, 'Flag')
 export const Gavel = make(faGavel, 'Gavel')

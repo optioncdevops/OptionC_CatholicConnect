@@ -15,7 +15,7 @@ import {
   type VisibilityState,
 } from '@tanstack/react-table'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Eye, FileSpreadsheet, FileText, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from '@app/components/icons/fontAwesome'
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Eye, FileSpreadsheet, FileWord, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -221,11 +221,12 @@ export function DataTable<T>({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2.5 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
             {exportFileName && (
-              <div className="flex items-center gap-1" role="group" aria-label="Export">
-                <span className="mr-1 text-xs font-medium text-fg-muted">Export :</span>
-                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-[18px]" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
-                <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="success" icon={exporting ? <Loader2 className="size-[18px] animate-spin" /> : <FileSpreadsheet className="size-[18px]" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
-                <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="info" icon={<FileText className="size-[18px]" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
+              <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-line bg-surface pr-0.5 pl-3" role="group" aria-label="Export">
+                <span className="mr-1 text-sm font-medium text-fg-muted">Export</span>
+                <span className="mr-0.5 h-4 w-px bg-line" aria-hidden />
+                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
+                <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
+                <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="primary" icon={<FileWord className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
               </div>
             )}
             {selectedRows.length > 0 && bulkActions?.(selectedRows)}
