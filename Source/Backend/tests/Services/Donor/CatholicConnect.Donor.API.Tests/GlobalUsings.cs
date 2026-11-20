@@ -168,3 +168,4 @@ global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.Models;
 
 global using Xunit;
+global using CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrLaunch;

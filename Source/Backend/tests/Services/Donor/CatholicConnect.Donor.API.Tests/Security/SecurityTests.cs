@@ -24,7 +24,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
 
         private static async Task<(bool Ran, ObjectResult? Refusal)> Run(UserContextData user, bool databaseAllows, params object[] metadata)
         {
-            var service = new AuthenticationService(new FakeAccessRepository(databaseAllows), new FakeTokenGenerator(), user, NullLogger<AuthenticationService>.Instance);
+            var service = new AuthenticationService(new FakeAccessRepository(databaseAllows), new FakeTokenGenerator(), new FakeCfrLaunchClient(), new FakeCfrLaunchRouter(), user, NullLogger<AuthenticationService>.Instance);
             var context = Context(metadata);
             bool ran = false;
 

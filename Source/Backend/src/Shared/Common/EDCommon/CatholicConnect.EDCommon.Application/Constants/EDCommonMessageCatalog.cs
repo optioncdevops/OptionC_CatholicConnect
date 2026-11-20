@@ -63,6 +63,18 @@ namespace CatholicConnect.EDCommon.Application.Constants
     /// </summary>
     public static class EDCommonLogMessages
     {
+        /// <summary>Deciding which app a CFR launch opens failed with an exception; the person stays in the app they opened.</summary>
+        public const string LaunchRoutingFailed = "Error while choosing the app of a CFR launch for user {UserId}.";
+
+        /// <summary>Recording the app of a sign-in failed with an exception.</summary>
+        public const string RecordLastAppFailed = "Error while recording the last app of user {UserId}.";
+
+        /// <summary>Storing the hand-over of a person who has no access in the app they opened failed with an exception.</summary>
+        public const string LaunchHandOverFailed = "Error while handing a CFR launch over to the other app.";
+
+        /// <summary>Redeeming the hand-over token of a CFR launch failed with an exception.</summary>
+        public const string RedeemTransferFailed = "Error while redeeming the hand-over token of a CFR launch.";
+
         /// <summary>Reading the CFR sync status failed with an exception.</summary>
         public const string GetCfrSyncStatusFailed = "Error while reading the CFR sync status of organisation {OrganizationId}.";
 

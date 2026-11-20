@@ -157,3 +157,5 @@ global using CatholicConnect.Unified.PasswordReset;
 global using CatholicConnect.Unified.Services;
 
 global using Xunit;
+global using CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrLaunch;
+global using CatholicConnect.EDCommon.Application.Constants;

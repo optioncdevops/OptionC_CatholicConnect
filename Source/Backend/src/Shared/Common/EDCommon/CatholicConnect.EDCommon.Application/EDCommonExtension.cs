@@ -38,12 +38,16 @@ namespace CatholicConnect.EDCommon.Application
 
             // Infrastructure
             services.AddScoped<ICfrSyncRepository, CfrSyncRepository>();
+            services.AddScoped<ICfrLaunchRepository, CfrLaunchRepository>();
 
             // Application
             services.Configure<CfrSyncSetting>(configuration.GetSection(CfrSyncSetting.SectionName));
+            services.Configure<CfrLaunchSetting>(configuration.GetSection(CfrLaunchSetting.SectionName));
             services.AddHttpBearerTokenCacheSetup();
             services.AddHttpClient(CfrSyncConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(CfrSyncConstants.TimeoutSeconds));
             services.AddSingleton<ICfrSyncClient, CfrSyncClient>();
+            services.AddSingleton<ICfrLaunchClient, CfrLaunchClient>();
+            services.AddScoped<ICfrLaunchRouter, CfrLaunchRouter>();
             services.AddScoped<ICfrPushService, CfrPushService>();
             services.AddScoped<ICfrSyncService, CfrSyncService>();
 

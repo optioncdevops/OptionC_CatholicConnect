@@ -104,6 +104,7 @@ global using CatholicConnect.Event.Infrastructure.Models.Output.SupportData;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Survey;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Ticketing;
 global using CatholicConnect.Event.Infrastructure.Models.Output.User;
+global using CatholicConnect.EDCommon.Application.Constants;
 global using CatholicConnect.EDCommon.Application.Contracts.CfrSync;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.EventPortal;

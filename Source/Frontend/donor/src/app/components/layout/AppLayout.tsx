@@ -9,11 +9,13 @@ import { useDisclosure } from '@app/hooks/useDisclosure'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
 import { useTheme } from '@app/stores/themeStore'
+import { getCfrSignOutTarget } from '@app/utilities/cfrSession'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { Avatar, IconButton, MenuDropdown, PageSpinner, Tooltip, type MenuItemDef } from '@app/components/ui'
 import { notify } from '@app/components/feedback'
 import { AppFooter } from './AppFooter'
+import { AppSwitcherSlot } from './AppSwitcherSlot'
 import { BrandLogo } from './BrandLogo'
 import { NAV_ACTIVE_FOR, NAV_ITEMS } from './nav'
 import { findActiveNavPath } from './navActive'
@@ -320,7 +322,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
                   </dl>
                 </>
               )}
-              items={[...profileItems, ...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
+              items={[...profileItems, ...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { const cfrLoginUrl = getCfrSignOutTarget(); logout(); if (cfrLoginUrl) globalThis.location.replace(cfrLoginUrl); else void navigate('/login') } }]}
               render={(props) => (
                 <button id="btnAccountMenu" type="button" aria-label="Account Menu" className="flex items-center gap-2 rounded-full" {...props}>
                   <span className="hidden text-right leading-tight md:block">
@@ -331,6 +333,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
                 </button>
               )}
             />
+            <AppSwitcherSlot />
           </div>
         </header>
         {topNav && <TopNav />}

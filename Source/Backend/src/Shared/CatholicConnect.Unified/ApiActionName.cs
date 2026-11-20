@@ -1972,6 +1972,9 @@ namespace CatholicConnect.Unified
             /// <summary>Signs an Event portal user in and issues the access token (AuthenticationController).</summary>
             public const string SignIn = nameof(SignIn);
 
+            /// <summary>Signs an Event portal user in from the CFR app hub with a one-time launch code; anonymous (AuthenticationController).</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
+
             /// <summary>Issues a new token for another role the signed-in user holds (AuthenticationController).</summary>
             public const string SwitchRole = nameof(SwitchRole);
 
@@ -2553,6 +2556,9 @@ namespace CatholicConnect.Unified
         {
             /// <summary>Signs a donor-app user in and issues the access token, or a token limited to choosing an organisation (AuthenticationController); anonymous.</summary>
             public const string SignIn = nameof(SignIn);
+
+            /// <summary>Signs a donor-app user in from the CFR app hub with a one-time launch code; anonymous (AuthenticationController).</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
 
             /// <summary>Issues a new token for the organisation an Admin chooses (AuthenticationController).</summary>
             public const string SelectOrganization = nameof(SelectOrganization);

@@ -20,6 +20,9 @@ Source/Backend/
                           no API and no port; the host registers it with AddDPCommonSetup() / AddEDCommonSetup() in ServiceExtension
                           (EDCommon also holds the CFR sync used by both: AddCfrSyncSetup(configuration) registers it; see .claude/architecture/Donor/backend.md)
                           (the CFR list takes an optional status tab filter, CfrSyncStatusFilter; script Optionccom_ed/041)
+                          (CFR app-hub launch sign-in: Event and Donor each have an anonymous Authentication/AuthenticateLaunch { code };
+                           ICfrLaunchClient in EDCommon exchanges the code at CFR with the same CfrSync settings; ICfrLaunchRouter sends a launch to the app signed in to last, or to the other app when the person has no access here, through a single-use hand-over,
+                           CfrLaunch settings, scripts Optionccom_ed/043 dbo.usp_UserLastApp_Manage and 044 dbo.usp_CfrLaunchTransfer_Manage)
   tests/                  xUnit projects: one pair (API, Application) per service, tests/Shared (Unified, Core), tests/Shared/Common (DPCommon, EDCommon) and the gateway
 Source/Database/          all SQL: 1.GoLiveScript (one-time) and 2.Script (numbered, re-runnable)
 ```

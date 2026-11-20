@@ -140,3 +140,5 @@ global using CatholicConnect.Event.Infrastructure.Models.Output.Donation;
 global using CatholicConnect.Event.Infrastructure.Models.Output.InKindItem;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Dashboard;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Dashboard;
+global using CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrLaunch;
+global using CatholicConnect.EDCommon.Application.Constants;

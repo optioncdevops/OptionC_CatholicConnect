@@ -35,6 +35,15 @@ namespace CatholicConnect.EDCommon.Application.Constants
         /// <summary>CFR.Sync sign-in path.</summary>
         public const string LoginPath = "/api/v1/Auth/Login";
 
+        /// <summary>CFR path that exchanges the one-time code of an app hub launch.</summary>
+        public const string ExchangeTokenPath = "/api/v1/CFRLaunch/ExchangeToken";
+
+        /// <summary>The launch page of the Event and Donor apps (CFR sends a person here with a code; the other app is sent here with a transfer).</summary>
+        public const string LaunchPagePath = "/sso/authorization";
+
+        /// <summary>The query parameter of the launch page that carries the hand-over token to the other app.</summary>
+        public const string TransferQueryName = "transfer";
+
         /// <summary>CFR.Sync path that creates or updates an organisation.</summary>
         public const string UpsertOrganizationPath = "/api/v1/Organizations/UpsertOrganization";
 

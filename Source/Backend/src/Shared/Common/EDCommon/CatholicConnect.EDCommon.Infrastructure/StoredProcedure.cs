@@ -19,5 +19,17 @@ namespace CatholicConnect.EDCommon.Infrastructure
         /// @RunId, @EntityType, @Identifier, @DisplayName, @Success, @Outcome, @ErrorMessage, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
         /// </summary>
         public const string CfrSyncManage = "dbo.usp_CfrSync_Manage";
+
+        /// <summary>
+        /// Which of the two ED apps a person signed in to last, selected by @ActionId: 1 last app, 2 record a sign-in (script Optionccom_ed/043, in dbo because both ED services use the one account).
+        /// Parameters: @ActionId, @UserId, @AppId.
+        /// </summary>
+        public const string UserLastAppManage = "dbo.usp_UserLastApp_Manage";
+
+        /// <summary>
+        /// The hand-over of a person from one ED app to the other after a CFR launch, selected by @ActionId: 1 create, 2 redeem (script Optionccom_ed/044, in dbo).
+        /// Parameters: @ActionId, @Email, @CfrUserId, @CfrLaunchToken, @CfrProductId, @TransferToken.
+        /// </summary>
+        public const string CfrLaunchTransferManage = "dbo.usp_CfrLaunchTransfer_Manage";
     }
 }

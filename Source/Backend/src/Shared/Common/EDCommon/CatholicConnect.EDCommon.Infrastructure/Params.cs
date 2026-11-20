@@ -89,5 +89,35 @@ namespace CatholicConnect.EDCommon.Infrastructure
             /// <summary>The status tab of the list (ActionId 5): 1 Success, 2 Failed, 3 Yet To Sync, NULL for every row.</summary>
             public const string StatusFilter = "@StatusFilter";
         }
+
+        /// <summary>
+        /// Parameters of dbo.usp_UserLastApp_Manage that no other procedure of the library uses.
+        /// </summary>
+        public static class UserLastApp
+        {
+            /// <summary>The app: 1 Event, 2 Donor.</summary>
+            public const string AppId = "@AppId";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CfrLaunchTransfer_Manage.
+        /// </summary>
+        public static class CfrLaunchTransfer
+        {
+            /// <summary>The e-mail address CFR proved.</summary>
+            public const string Email = "@Email";
+
+            /// <summary>The identifier of the person in CFR.</summary>
+            public const string CfrUserId = "@CfrUserId";
+
+            /// <summary>The CFR user token the App Switcher widget needs.</summary>
+            public const string CfrLaunchToken = "@CfrLaunchToken";
+
+            /// <summary>The identifier of the product in CFR.</summary>
+            public const string CfrProductId = "@CfrProductId";
+
+            /// <summary>The hand-over token.</summary>
+            public const string TransferToken = "@TransferToken";
+        }
     }
 }

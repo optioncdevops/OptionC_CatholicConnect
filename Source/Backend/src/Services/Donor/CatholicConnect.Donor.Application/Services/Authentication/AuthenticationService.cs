@@ -6,7 +6,7 @@ namespace CatholicConnect.Donor.Application.Services.Authentication
     /// - Acts on the password check, the roles, the organisation and the licence worked out in SQL Server (Donor.usp_Authentication_GetUser),
     ///   issues tokens through IJwtTokenGenerator, checks roles on the server and owns every ResultArgs.
     /// </summary>
-    public class AuthenticationService(IAuthenticationRepository repository, IJwtTokenGenerator tokenGenerator, UserContextData userContext, ILogger<AuthenticationService> logger): IAuthenticationService
+    public class AuthenticationService(IAuthenticationRepository repository, IJwtTokenGenerator tokenGenerator, ICfrLaunchClient launchClient, ICfrLaunchRouter launchRouter, UserContextData userContext, ILogger<AuthenticationService> logger): IAuthenticationService
     {
         #region GET Methods
 
@@ -156,6 +156,7 @@ namespace CatholicConnect.Donor.Application.Services.Authentication
                 else
                 {
                     var user = new AccountBaseResult { UserId = account.UserId, Email = account.Email, FirstName = account.FirstName, LastName = account.LastName, RoleId = account.RoleId, RoleName = account.RoleName, OrganizationId = account.OrganizationId, OrganizationName = account.OrganizationName };
+                    await launchRouter.RecordSignInAsync(account.UserId, EDApp.Donor);
                     var token = tokenGenerator.CreateToken(user);
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = account.RequiresOrganization ? DonorMessages.ChooseOrganization : DonorMessages.SignedInSuccessfully;
@@ -216,6 +217,102 @@ namespace CatholicConnect.Donor.Application.Services.Authentication
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, DonorLogMessages.SelectOrganizationFailed, input.OrganizationId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Signs a donor-app user in from the CFR app hub.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The CFR launch page of the app.
+        /// Request Flow: AuthenticationController.AuthenticateLaunch() -> AuthenticationService.AuthenticateLaunchAsync() -> ICfrLaunchClient.ExchangeCodeAsync().
+        /// Validation Details: CfrLaunchDTOValidator ran before the action.
+        /// Business Logic: CFR proves the e-mail by exchanging the one-time code; the browser never sends it. The account is looked up by that e-mail with no
+        /// password (PasswordMatches is not used); an unknown e-mail answers NotFound, a deactivated account or one without an active licence Forbidden. An
+        /// Admin of several organisations gets the same organisation choice as at a password sign-in. When the person signed in to the other app last, a hand-over
+        /// is stored and the address of that app is answered instead, with nothing issued here (ICfrLaunchRouter); otherwise this app is recorded as the last one. The
+        /// other app is opened with a transfer token instead of a CFR code: the e-mail then comes from the redeemed hand-over, and this app is recorded.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync() with an empty password.
+        /// Response Details: Success with "Signed In Successfully." (or the organisation choice text) and a LaunchSignInResult; UnAuthorized; Forbidden; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The one-time launch code.</param>
+        /// <returns>ResultArgs containing the session, the token and the CFR App Switcher values.</returns>
+        public async Task<ResultArgs> AuthenticateLaunchAsync(CfrLaunchDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                bool fromTransfer = !string.IsNullOrWhiteSpace(input.Transfer);
+                var exchange = fromTransfer ? await launchRouter.RedeemTransferAsync(input.Transfer.Trim()) : await launchClient.ExchangeCodeAsync(input.Code.Trim());
+                if (exchange is null)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = DonorMessages.LaunchFailed;
+                }
+                else
+                {
+                    string email = exchange.Email.Trim();
+                    var lookup = email.Length > AuthenticationLimits.EmailMaxLength ? new AccountLookupResult() : await repository.GetAccountByEmailAsync(email, string.Empty);
+                    var account = lookup.Account;
+                    string? noAccessUrl = fromTransfer || !(account is null || account.IsDeactivated || !account.CanSignIn) ? null : await launchRouter.GetHandOverUrlAsync(EDApp.Donor, exchange);
+                    if (noAccessUrl is not null)
+                    {
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = DonorMessages.SignedInSuccessfully;
+                        result.ResultData = new LaunchSignInResult { RedirectUrl = noAccessUrl, CfrUserId = exchange.CfrUserId, CfrEmail = email, CfrLaunchToken = exchange.Token, CfrProductId = exchange.ProductId };
+                    }
+                    else if (account is null)
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = DonorMessages.LaunchAccountNotFound;
+                    }
+                    else if (account.IsDeactivated)
+                    {
+                        result.StatusCode = ErrorCodes.Forbidden;
+                        result.StatusMessage = DonorMessages.AccountDeactivated;
+                    }
+                    else if (!account.CanSignIn)
+                    {
+                        result.StatusCode = ErrorCodes.Forbidden;
+                        result.StatusMessage = DonorMessages.LicenceInactive;
+                    }
+                    else
+                    {
+                        string? redirectUrl = null;
+                        if (fromTransfer)
+                        {
+                            await launchRouter.RecordSignInAsync(account.UserId, EDApp.Donor);
+                        }
+                        else
+                        {
+                            redirectUrl = await launchRouter.GetRedirectUrlAsync(account.UserId, EDApp.Donor, exchange);
+                        }
+
+                        if (redirectUrl is not null)
+                        {
+                            result.StatusCode = ErrorCodes.Success;
+                            result.StatusMessage = DonorMessages.SignedInSuccessfully;
+                            result.ResultData = new LaunchSignInResult { RedirectUrl = redirectUrl, CfrUserId = exchange.CfrUserId, CfrEmail = email, CfrLaunchToken = exchange.Token, CfrProductId = exchange.ProductId };
+                        }
+                        else
+                        {
+                            var user = new AccountBaseResult { UserId = account.UserId, Email = account.Email, FirstName = account.FirstName, LastName = account.LastName, RoleId = account.RoleId, RoleName = account.RoleName, OrganizationId = account.OrganizationId, OrganizationName = account.OrganizationName };
+                            var token = tokenGenerator.CreateToken(user);
+                            result.StatusCode = ErrorCodes.Success;
+                            result.StatusMessage = account.RequiresOrganization ? DonorMessages.ChooseOrganization : DonorMessages.SignedInSuccessfully;
+                            result.ResultData = new LaunchSignInResult { User = user, Roles = lookup.Roles, Menu = lookup.Menu, Organizations = lookup.Organizations, RequiresOrganization = account.RequiresOrganization, Token = token.Token, ExpiresAt = token.ExpiresAt, CfrUserId = exchange.CfrUserId, CfrEmail = email, CfrLaunchToken = exchange.Token, CfrProductId = exchange.ProductId };
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DonorLogMessages.LaunchSignInFailed);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
