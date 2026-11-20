@@ -19,11 +19,11 @@ export interface DataTablePaginationProps {
 
 /** The rounded page buttons of the bar (Unified Directory look): 28 px high, a circle for an icon, a pill for a word. */
 const PAGE_BUTTON =
-  'inline-flex h-7 items-center justify-center gap-1.5 rounded-full border border-field-border bg-surface text-xs text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 disabled:pointer-events-none disabled:opacity-50'
+  'inline-flex h-7 items-center justify-center gap-1.5 rounded-full border border-field-border bg-surface text-xs text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 disabled:cursor-not-allowed disabled:opacity-50'
 
 function PageButton({ id, label, icon, text, disabled, onClick }: { id?: string; label: string; icon: ReactNode; text?: string; disabled?: boolean; onClick: () => void }) {
   return (
-    <Tooltip text={label}>
+    <Tooltip content={label}>
       <button id={id} type="button" aria-label={label} disabled={disabled} onClick={onClick} className={cn(PAGE_BUTTON, text ? 'w-7 sm:w-auto sm:px-3' : 'w-7')}>
         {icon}
         {text && <span className="hidden sm:inline">{text}</span>}

@@ -35,12 +35,12 @@ const SIZE: Record<NonNullable<IconButtonProps['size']>, string> = {
 
 export function IconButton({ label, icon, size = 'md', tone = 'neutral', badge, className, type = 'button', ref, ...rest }: IconButtonProps) {
   return (
-    <Tooltip text={label}>
+    <Tooltip content={label}>
       <button
         ref={ref}
         type={type}
         aria-label={label}
-        className={cn('relative inline-flex shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-50', SIZE[size], TONE[tone], className)}
+        className={cn('relative inline-flex shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80 focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50', SIZE[size], TONE[tone], className)}
         {...rest}
       >
         {icon}

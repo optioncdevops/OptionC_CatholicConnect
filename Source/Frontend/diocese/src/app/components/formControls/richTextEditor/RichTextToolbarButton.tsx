@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Tooltip } from "@app/components/ui/Tooltip";
 import { cn } from "@app/utilities/cn";
 import { themeFieldDisabledActionButtonClass } from "@designSystem/theme/styles/componentStyle";
 
@@ -18,9 +19,9 @@ export function RichTextToolbarButton({
   onClick,
 }: RichTextToolbarButtonProps) {
   return (
+    <Tooltip content={label}>
     <button
       type="button"
-      title={label}
       aria-label={label}
       aria-pressed={pressed}
       disabled={disabled}
@@ -38,5 +39,6 @@ export function RichTextToolbarButton({
     >
       {icon}
     </button>
+    </Tooltip>
   );
 }

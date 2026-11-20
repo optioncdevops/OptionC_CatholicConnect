@@ -7,8 +7,8 @@ const RING = 'focus:border-primary-500 focus:ring-2 focus:ring-primary-500/35 fo
 
 //#region Field
 export const themeFieldWrapperClass = 'flex min-w-0 flex-col gap-1.5'
-export const themeFieldBaseClass = `h-11 w-full rounded-lg border border-field-border bg-field px-3 text-base text-fg shadow-card placeholder:text-fg-subtle transition-[border-color,box-shadow,background-color] hover:border-line-strong ${RING}`
-export const themeFieldShellClass = 'h-11 w-full rounded-lg border border-field-border bg-surface-muted/60 px-3 text-base text-fg placeholder:text-fg-subtle focus:outline-none'
+export const themeFieldBaseClass = `h-10 w-full rounded-lg border border-field-border bg-field px-3 text-base text-fg shadow-card placeholder:text-fg-subtle transition-[border-color,box-shadow,background-color] hover:border-line-strong ${RING}`
+export const themeFieldShellClass = 'h-10 w-full rounded-lg border border-field-border bg-surface-muted/60 px-3 text-base text-fg placeholder:text-fg-subtle focus:outline-none'
 export const themeFieldBorderNormalClass = ''
 export const themeFieldBorderErrorClass = 'border-danger-500 hover:border-danger-500 focus:border-danger-600 focus:ring-2 focus:ring-danger-500/25'
 export const themeFieldDisabledClass = 'cursor-not-allowed bg-surface-muted text-fg-subtle opacity-70 shadow-none'
@@ -16,8 +16,8 @@ export const themeFieldDisabledSurfaceClass = 'bg-surface-muted text-fg-subtle'
 export const themeFieldDisabledIconClass = 'opacity-60'
 export const themeFieldDisabledActionButtonClass = 'cursor-not-allowed opacity-50'
 export const themeFieldReadonlyClass = 'cursor-default bg-surface-muted/60 shadow-none hover:border-field-border focus:border-field-border focus:ring-0'
-export const themeFieldTextareaBaseClass = `block min-h-24 w-full rounded-lg border border-field-border bg-field px-3 py-2 text-base text-fg shadow-card placeholder:text-fg-subtle transition-[border-color,box-shadow,background-color] hover:border-line-strong ${RING}`
-export const themeFieldTextareaShellClass = 'block min-h-24 w-full rounded-lg border border-field-border bg-surface-muted/60 px-3 py-2 text-base text-fg placeholder:text-fg-subtle focus:outline-none'
+export const themeFieldTextareaBaseClass = `block min-h-16 w-full rounded-lg border border-field-border bg-field px-3 py-2 text-base text-fg shadow-card placeholder:text-fg-subtle transition-[border-color,box-shadow,background-color] hover:border-line-strong ${RING}`
+export const themeFieldTextareaShellClass = 'block min-h-16 w-full rounded-lg border border-field-border bg-surface-muted/60 px-3 py-2 text-base text-fg placeholder:text-fg-subtle focus:outline-none'
 export const themeFormControlPlaceholderClass = 'text-fg-subtle'
 export const themeFormControlTextClass = 'text-base text-fg'
 //#endregion
@@ -55,8 +55,8 @@ export const themeFormDropdownOptionDisabledClass = 'cursor-not-allowed opacity-
 export const themeFormDropdownGroupOptionsClass = 'flex flex-col'
 export const themeFormDropdownGroupDividerClass = 'my-1 border-t border-line'
 export const themeFormDropdownGroupHeadingClass = 'px-3 pt-2 pb-1 text-xs font-semibold tracking-wide text-fg-subtle uppercase'
-export const themeMultiSelectFieldBaseClass = 'min-h-11 h-auto'
-export const themeMultiSelectTriggerShellClass = `relative flex min-h-11 w-full items-center gap-2 rounded-lg border border-field-border bg-field px-2 py-1 text-left text-base text-fg shadow-card hover:border-line-strong ${RING}`
+export const themeMultiSelectFieldBaseClass = 'min-h-10 h-auto'
+export const themeMultiSelectTriggerShellClass = `relative flex min-h-10 w-full items-center gap-2 rounded-lg border border-field-border bg-field px-2 py-1 text-left text-base text-fg shadow-card hover:border-line-strong ${RING}`
 export const themeMultiSelectTriggerValueClass = 'flex min-w-0 flex-1 flex-wrap items-center gap-1'
 export const themeMultiSelectTriggerActionsClass = 'ml-auto flex shrink-0 items-center gap-1'
 export const themeMultiSelectChipClass = 'inline-flex max-w-full items-center gap-1 rounded-md bg-primary-50 px-2 py-0.5 text-sm font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-300'
