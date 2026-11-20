@@ -2925,6 +2925,18 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns Donation By Individuals as an Excel workbook (DonationReportController).</summary>
             public const string ExportIndividual = nameof(ExportIndividual);
+
+            /// <summary>Returns the CFR sync status of an organisation (CfrSyncController).</summary>
+            public const string GetCfrSyncStatus = nameof(GetCfrSyncStatus);
+
+            /// <summary>Returns one page of the organisation and its users with their CFR status (CfrSyncController).</summary>
+            public const string GetCfrSyncList = nameof(GetCfrSyncList);
+
+            /// <summary>Turns Enable CFR on or off for an organisation (CfrSyncController).</summary>
+            public const string UpdateCfrEnabled = nameof(UpdateCfrEnabled);
+
+            /// <summary>Sends an organisation and its users to CFR (CfrSyncController).</summary>
+            public const string RunCfrSync = nameof(RunCfrSync);
         }
     }
 }

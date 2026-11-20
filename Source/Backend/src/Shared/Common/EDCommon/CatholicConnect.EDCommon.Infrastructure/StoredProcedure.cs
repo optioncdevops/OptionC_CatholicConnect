@@ -13,5 +13,11 @@ namespace CatholicConnect.EDCommon.Infrastructure
     /// </summary>
     public static class StoredProcedure
     {
+        /// <summary>
+        /// CFR sync operations selected by @ActionId: 1 status, 2 set enabled, 3 source data of a push, 4 write an audit row, 5 list the organisation and its users with their status
+        /// (script Optionccom_ed/040, in dbo because both ED services use the one store). Parameters: @ActionId, @OrganizationId, @UserId, @TargetUserId, @PrimaryOnly, @BatchSize, @IsEnabled,
+        /// @RunId, @EntityType, @Identifier, @DisplayName, @Success, @Outcome, @ErrorMessage, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string CfrSyncManage = "dbo.usp_CfrSync_Manage";
     }
 }

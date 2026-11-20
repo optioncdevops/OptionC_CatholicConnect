@@ -7,10 +7,11 @@ namespace CatholicConnect.Event.Application.Tests.Services.User
     public class UserServiceTests
     {
         private readonly FakeUserRepository _repository = new();
+        private readonly FakeCfrSyncService _cfr = new();
 
         private UserService Service(UserContextData? user = null)
         {
-            return new UserService(_repository, user ?? TestUsers.SignedIn(), NullLogger<UserService>.Instance);
+            return new UserService(_repository, _cfr, user ?? TestUsers.SignedIn(), NullLogger<UserService>.Instance);
         }
 
         private static UserDTO NewUser()
@@ -117,6 +118,47 @@ namespace CatholicConnect.Event.Application.Tests.Services.User
             Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
             Assert.Equal(9, result.ResultData);
             Assert.Same(input, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task AddUserAsync_Created_SendsTheNewUserToCfrOfTheSignedInOrganization()
+        {
+            _repository.Outcome = new ContentSaveResult { Result = 9 };
+
+            await Service().AddUserAsync(NewUser());
+
+            Assert.Equal([(12, 9)], _cfr.SavedUsers);
+        }
+
+        [Fact]
+        public async Task AddUserAsync_Refused_SendsNothingToCfr()
+        {
+            _repository.Outcome = new ContentSaveResult { Result = (int)UserSaveStatus.EmailExists };
+
+            await Service().AddUserAsync(NewUser());
+
+            Assert.Empty(_cfr.SavedUsers);
+        }
+
+        [Fact]
+        public async Task UpdateUserAsync_Done_SendsTheEditedUserToCfr()
+        {
+            await Service().UpdateUserAsync(4, new UserBaseDTO { FirstName = "Ann" });
+
+            Assert.Equal([(12, 4)], _cfr.SavedUsers);
+        }
+
+        [Theory]
+        [InlineData(UserSaveStatus.NotFound)]
+        [InlineData(UserSaveStatus.OtherOrganization)]
+        [InlineData(UserSaveStatus.ValueRejected)]
+        public async Task UpdateUserAsync_Refused_SendsNothingToCfr(UserSaveStatus status)
+        {
+            _repository.Outcome = new ContentSaveResult { Result = (int)status };
+
+            await Service().UpdateUserAsync(4, new UserBaseDTO());
+
+            Assert.Empty(_cfr.SavedUsers);
         }
 
         [Theory]

@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileUpload, FormGrid, FormPhoneField, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Avatar, Button, Icon, PageSpinner, TabPanel, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -15,16 +15,18 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import {
   useCreateOrganization, useOrganization, useOrganizationCountries, useOrganizationLogo, useOrganizationStates, useUpdateOrganization, useUploadOrganizationLogo,
 } from '../hooks/useOrganizations'
-import type { OrganizationFormValues } from '../types/Organization.types'
+import type { OrganizationFormValues, OrganizationTabKey } from '../types/Organization.types'
 import {
-  DEFAULT_COUNTRY_NAME, ORGANIZATION_PATHS, countryOptions, emptyOrganization, organizationIdFromState, stateOptions, toCreateInput, toFormValues, toUpdateInput,
+  DEFAULT_COUNTRY_NAME, ORGANIZATION_PATHS, ORGANIZATION_TABS, countryOptions, emptyOrganization, organizationIdFromState, stateOptions, toCreateInput, toFormValues, toUpdateInput,
 } from '../utils/organizationUtils'
 import { ORGANIZATION_FIELD_LIMITS, ORGANIZATION_FILE_LIMITS, ORGANIZATION_PASSWORD_HINT, organizationSchema } from '../validators/Organization.validator'
+import { OrganizationCfrSyncTab } from './partials/OrganizationCfrSyncTab'
 
 /**
  * Add (`/add-organization`) and edit (`/edit-organization`, the id in `location.state`) an organisation (legacy `add-organization`, the
  * Non-OptionC form). An add also creates the first Admin ("Admin Admin" with the organisation e-mail and the typed password); the e-mail
- * cannot change on an edit. The logo is uploaded after the save, with the id of the saved organisation.
+ * cannot change on an edit. The logo is uploaded after the save, with the id of the saved organisation. An edit has two tabs, Organization Details (this form) and
+ * CFR Sync (send the organisation and its Admin account to CFR); an add shows the form only.
  */
 export default function OrganizationFormPage() {
   //#region Hooks
@@ -46,6 +48,7 @@ export default function OrganizationFormPage() {
   //#region States
   const pageTitle = isEdit ? 'Edit Organization' : 'Add Organization'
   const [formError, setFormError] = useState<string>()
+  const [tab, setTab] = useState<OrganizationTabKey>('details')
   const today = todayIsoDate()
   //#endregion
 
@@ -106,50 +109,60 @@ export default function OrganizationFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
-      <Form id="formOrganization" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-        <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionOrganizationDetails" title="Organization Details">
-          <Stack gap={2}>
-            <FormFileUpload id="fileOrganizationLogo" control={control} name="logo" label="Organization Logo" extensions={ORGANIZATION_FILE_LIMITS.extensions} maxSizeMb={ORGANIZATION_FILE_LIMITS.maxSizeMb} preview={<Avatar name={organizationName.trim() || 'Organization'} src={shownLogoUrl} size="lg" />} />
-          </Stack>
-          <FormGrid cols={4}>
-            <FormTextField id="txtOrganizationName" control={control} name="organizationName" label="Organization Name" required autoFocus placeholder="Enter organization name" maxLength={ORGANIZATION_FIELD_LIMITS.organizationName} />
-            <FormTextField id="txtAddress" control={control} name="address" label="Address" required placeholder="Enter address" maxLength={ORGANIZATION_FIELD_LIMITS.address} />
-            <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={ORGANIZATION_FIELD_LIMITS.city} />
-            <FormSelect id="ddlState" control={control} name="state" label="State" required placeholder="Select state" options={stateOptions(states.data ?? [])} />
-            <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" maxLength={ORGANIZATION_FIELD_LIMITS.zipCode} />
-            <FormSelect id="ddlCountry" control={control} name="country" label="Country" required placeholder="Select country" options={countryOptions(countries.data ?? [])} />
-            <FormPhoneField id="txtPhoneNumber" control={control} name="phoneNumber" label="Phone Number" required placeholder="(###) ###-####" />
-            <FormPhoneField id="txtFax" control={control} name="fax" label="Fax" required placeholder="(###) ###-####" />
-          </FormGrid>
-        </FormSection>
-
-        <FormSection id="sectionDmsAccess" title="Access" description="The Donor and Event licences use the same start and end dates.">
-          <FormSwitch id="chkDmsAccess" control={control} name="isDmsAccess" label="Enable DMS Access" />
-          <FormSwitch id="chkEventAccess" control={control} name="isEventAccess" label="Event Access" />
-          <FormGrid>
-            <FormTextField id="dtpStartDate" control={control} name="dmsStartDate" label="Start Date" type="date" required placeholder="Select start date" min={isEdit ? undefined : today} />
-            <FormTextField id="dtpEndDate" control={control} name="dmsEndDate" label="End Date" type="date" required placeholder="Select end date" />
-          </FormGrid>
-        </FormSection>
-
-        <FormSection id="sectionAdminAccount" title="Admin Account" description={isEdit ? 'The organization email is the sign-in of its first Admin and cannot be changed.' : 'An Admin account is created with this email to sign in to the Donor portal.'}>
-          <FormGrid>
-            <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required={!isEdit} disabled={isEdit} placeholder="Enter email" maxLength={ORGANIZATION_FIELD_LIMITS.email} autoComplete="off" />
-            <Show when={!isEdit}>
-              <FormTextField id="txtPassword" control={control} name="adminPassword" label="Password" type="password" required placeholder="Enter password" maxLength={ORGANIZATION_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={ORGANIZATION_PASSWORD_HINT} />
-              <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={ORGANIZATION_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
+      <Show when={isEdit}>
+        <Tabs id="tabsOrganization" value={tab} onChange={setTab} items={ORGANIZATION_TABS} />
+      </Show>
+      <Show when={tab === 'details'}>
+        <Form id="formOrganization" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+          <FormRequiredNote id="txtRequiredNote" />
+          <FormSection id="sectionOrganizationDetails" title="Organization Details">
+            <Stack gap={2}>
+              <FormFileUpload id="fileOrganizationLogo" control={control} name="logo" label="Organization Logo" extensions={ORGANIZATION_FILE_LIMITS.extensions} maxSizeMb={ORGANIZATION_FILE_LIMITS.maxSizeMb} preview={<Avatar name={organizationName.trim() || 'Organization'} src={shownLogoUrl} size="lg" />} />
+            </Stack>
+            <FormGrid cols={4}>
+              <FormTextField id="txtOrganizationName" control={control} name="organizationName" label="Organization Name" required autoFocus placeholder="Enter organization name" maxLength={ORGANIZATION_FIELD_LIMITS.organizationName} />
+              <FormTextField id="txtAddress" control={control} name="address" label="Address" required placeholder="Enter address" maxLength={ORGANIZATION_FIELD_LIMITS.address} />
+              <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={ORGANIZATION_FIELD_LIMITS.city} />
+              <FormSelect id="ddlState" control={control} name="state" label="State" required placeholder="Select state" options={stateOptions(states.data ?? [])} />
+              <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" maxLength={ORGANIZATION_FIELD_LIMITS.zipCode} />
+              <FormSelect id="ddlCountry" control={control} name="country" label="Country" required placeholder="Select country" options={countryOptions(countries.data ?? [])} />
+              <FormPhoneField id="txtPhoneNumber" control={control} name="phoneNumber" label="Phone Number" required placeholder="(###) ###-####" />
+              <FormPhoneField id="txtFax" control={control} name="fax" label="Fax" required placeholder="(###) ###-####" />
+            </FormGrid>
+          </FormSection>
+  
+          <FormSection id="sectionDmsAccess" title="Access" description="The Donor and Event licences use the same start and end dates.">
+            <FormSwitch id="chkDmsAccess" control={control} name="isDmsAccess" label="Enable DMS Access" />
+            <FormSwitch id="chkEventAccess" control={control} name="isEventAccess" label="Event Access" />
+            <FormGrid>
+              <FormTextField id="dtpStartDate" control={control} name="dmsStartDate" label="Start Date" type="date" required placeholder="Select start date" min={isEdit ? undefined : today} />
+              <FormTextField id="dtpEndDate" control={control} name="dmsEndDate" label="End Date" type="date" required placeholder="Select end date" />
+            </FormGrid>
+          </FormSection>
+  
+          <FormSection id="sectionAdminAccount" title="Admin Account" description={isEdit ? 'The organization email is the sign-in of its first Admin and cannot be changed.' : 'An Admin account is created with this email to sign in to the Donor portal.'}>
+            <FormGrid>
+              <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required={!isEdit} disabled={isEdit} placeholder="Enter email" maxLength={ORGANIZATION_FIELD_LIMITS.email} autoComplete="off" />
+              <Show when={!isEdit}>
+                <FormTextField id="txtPassword" control={control} name="adminPassword" label="Password" type="password" required placeholder="Enter password" maxLength={ORGANIZATION_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={ORGANIZATION_PASSWORD_HINT} />
+                <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={ORGANIZATION_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
+              </Show>
+            </FormGrid>
+          </FormSection>
+  
+          <FormActions>
+            <Show when={access.canWrite}>
+              <Button startIcon={<Icon as={Save} />} id="btnSaveOrganization" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
             </Show>
-          </FormGrid>
-        </FormSection>
-
-        <FormActions>
-          <Show when={access.canWrite}>
-            <Button startIcon={<Icon as={Save} />} id="btnSaveOrganization" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-          </Show>
-          <Button startIcon={<Icon as={X} />} id="btnCancelOrganization" variant="outline" onClick={handleCancel}>Cancel</Button>
-        </FormActions>
-      </Form>
+            <Button startIcon={<Icon as={X} />} id="btnCancelOrganization" variant="outline" onClick={handleCancel}>Cancel</Button>
+          </FormActions>
+        </Form>
+      </Show>
+      {tab === 'cfrSync' && id !== undefined && (
+        <TabPanel tabsId="tabsOrganization" tabKey="cfrSync" tabId="tabCfrSync">
+          <OrganizationCfrSyncTab organizationId={id} canWrite={access.canWrite} pageTitle={pageTitle} />
+        </TabPanel>
+      )}
     </Stack>
   )
   //#endregion

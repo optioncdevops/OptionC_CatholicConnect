@@ -18,6 +18,8 @@ Source/Backend/
                           CatholicConnect.Unified (constants, ResultArgs, AppEnvironment, helpers, mail, files)
   src/Shared/Common/      DPCommon (shared by Diocese and Parish) and EDCommon (shared by Event and Donor): each has .Application and .Infrastructure only,
                           no API and no port; the host registers it with AddDPCommonSetup() / AddEDCommonSetup() in ServiceExtension
+                          (EDCommon also holds the CFR sync used by both: AddCfrSyncSetup(configuration) registers it; see .claude/architecture/Donor/backend.md)
+                          (the CFR list takes an optional status tab filter, CfrSyncStatusFilter; script Optionccom_ed/041)
   tests/                  xUnit projects: one pair (API, Application) per service, tests/Shared (Unified, Core), tests/Shared/Common (DPCommon, EDCommon) and the gateway
 Source/Database/          all SQL: 1.GoLiveScript (one-time) and 2.Script (numbered, re-runnable)
 ```

@@ -12,6 +12,50 @@ namespace CatholicConnect.EDCommon.Application.Constants
     /// </summary>
     public static class EDCommonMessages
     {
+        /// <summary>Validation: the CFR sync organisation is missing or not a positive id.</summary>
+        public const string CfrSyncOrganizationInvalid = "Select A Valid Organization.";
+
+        /// <summary>Validation: the status tab of the CFR sync list is not Success, Failed or Yet To Sync.</summary>
+        public const string CfrSyncStatusInvalid = "Select A Valid Status.";
+
+        /// <summary>Validation: a user of the Sync Users request is not a positive id, or there are too many.</summary>
+        public const string CfrSyncUsersInvalid = "Select Between 1 And 50 Valid Users.";
+
+        /// <summary>CFR.Sync is not configured (base URL, client id or client secret missing).</summary>
+        public const string CfrSyncNotConfigured = "CFR Sync Is Not Configured.";
+
+        /// <summary>The organisation has no staff account with an e-mail address, so it cannot be pushed to CFR.</summary>
+        public const string CfrSyncAdminRequired = "An Admin Account With An Email Address Is Required Before CFR Sync Can Be Enabled.";
+
+        /// <summary>A sync run was asked for while Enable CFR is off.</summary>
+        public const string CfrSyncNotEnabled = "Enable CFR Before Running The Sync.";
+
+        /// <summary>The sync ran without a refused row.</summary>
+        public const string CfrSyncCompleted = "Synced With CFR Successfully.";
+
+        /// <summary>The enable switch was saved but a push was refused or could not be made.</summary>
+        public const string CfrSyncSavedIncomplete = "Saved, But The CFR Sync Did Not Complete. Use Retry.";
+
+        /// <summary>A sync run was refused or could not be made.</summary>
+        public const string CfrSyncIncomplete = "The CFR Sync Did Not Complete. Check The Status And Try Again.";
+
+        /// <summary>Nothing had to be pushed: every row is already synced.</summary>
+        public const string CfrSyncAlreadySynced = "Already Synced With CFR.";
+
+        /// <summary>The users were asked for before the organisation itself was synced.</summary>
+        public const string CfrSyncOrganizationNotSynced = "Sync The Organization With CFR Before Syncing Its Users.";
+
+        /// <summary>Warning of a run: some chosen users cannot be sent (not staff of the organisation, deleted or without an e-mail). Placeholder: how many.</summary>
+        public static readonly System.Text.CompositeFormat CfrSyncUsersNotEligible = System.Text.CompositeFormat.Parse("{0} Of The Selected Users Cannot Be Sent To CFR.");
+
+        /// <summary>Audit text: CFR.Sync refused a request. Placeholders: status code, start of the body.</summary>
+        public static readonly System.Text.CompositeFormat CfrSyncHttpFailed = System.Text.CompositeFormat.Parse("CFR Refused The Request. Status {0}: {1}");
+
+        /// <summary>Audit text: a user has no first or last name, which CFR.Sync requires, so nothing was sent.</summary>
+        public const string CfrSyncUserNameRequired = "A First Name And A Last Name Are Required To Send A User To CFR. Update The User, Then Use Retry.";
+
+        /// <summary>Audit text: the request to CFR.Sync could not be made.</summary>
+        public const string CfrSyncRequestFailed = "The Request To CFR Failed. Try Again Later.";
     }
 
     /// <summary>
@@ -19,5 +63,37 @@ namespace CatholicConnect.EDCommon.Application.Constants
     /// </summary>
     public static class EDCommonLogMessages
     {
+        /// <summary>Reading the CFR sync status failed with an exception.</summary>
+        public const string GetCfrSyncStatusFailed = "Error while reading the CFR sync status of organisation {OrganizationId}.";
+
+        /// <summary>Reading the CFR sync list failed with an exception.</summary>
+        public const string GetCfrSyncListFailed = "Error while reading the CFR sync list of organisation {OrganizationId}.";
+
+        /// <summary>Saving Enable CFR failed with an exception.</summary>
+        public const string UpdateCfrEnabledFailed = "Error while saving Enable CFR of organisation {OrganizationId} by user {UserId}.";
+
+        /// <summary>A CFR sync run failed with an exception.</summary>
+        public const string RunCfrSyncFailed = "Error while running the CFR sync of organisation {OrganizationId}.";
+
+        /// <summary>A push to CFR.Sync threw an exception.</summary>
+        public const string PushCfrFailed = "Error while pushing {EntityType} {Identifier} of organisation {OrganizationId} to CFR.";
+
+        /// <summary>The audit row of a push could not be written.</summary>
+        public const string WriteCfrAuditFailed = "Error while writing the CFR audit row of organisation {OrganizationId}.";
+
+        /// <summary>A saved user was not sent because CFR.Sync is not configured.</summary>
+        public const string SyncSavedCfrUserNotConfigured = "User {UserId} of organisation {OrganizationId} was not sent to CFR: CFR.Sync is not configured.";
+
+        /// <summary>A saved user was not sent because the organisation is not migrated to CFR.</summary>
+        public const string SyncSavedCfrUserOrganizationNotMigrated = "User {UserId} of organisation {OrganizationId} was not sent to CFR: the organisation is not migrated.";
+
+        /// <summary>A saved user was not sent because it is not eligible for CFR.</summary>
+        public const string SyncSavedCfrUserNotEligible = "User {UserId} of organisation {OrganizationId} was not sent to CFR: the user is not eligible.";
+
+        /// <summary>CFR.Sync refused a saved user. Placeholder 3: the reason.</summary>
+        public const string PushSavedCfrUserRejected = "CFR refused user {UserId} of organisation {OrganizationId}: {Reason}.";
+
+        /// <summary>Sending a saved user failed with an exception.</summary>
+        public const string SyncSavedCfrUserFailed = "Error while sending the saved user {UserId} of organisation {OrganizationId} to CFR.";
     }
 }

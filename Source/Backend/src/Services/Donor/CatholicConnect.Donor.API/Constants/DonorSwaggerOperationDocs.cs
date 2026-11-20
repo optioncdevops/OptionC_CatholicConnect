@@ -1397,5 +1397,38 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of Export.</summary>
             public const string ExportDescription = "Returns the Donor Groups report as an Excel workbook (at most 10,000 rows).";
         }
+
+        /// <summary>
+        /// Swagger text of CfrSyncController.
+        /// </summary>
+        public static class CfrSync
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The CFR sync of an organisation, for the SuperAdmin: the Enable CFR switch, the push of the organisation and its users to CFR, who is already migrated, and the status of each push.";
+
+            /// <summary>Summary of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusSummary = "Get the CFR sync status";
+
+            /// <summary>Description of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusDescription = "Returns whether CFR is enabled for the organisation, whether it was synced, the primary administrator, the counts of synced, failed and not yet synced rows and the latest result of each push.";
+
+            /// <summary>Summary of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListSummary = "List the CFR sync rows";
+
+            /// <summary>Description of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListDescription = "Returns one page of the organisation and its eligible users with the CFR status of each (Success, Failed or Yet To Sync), searched by name or e-mail and sorted on the server.";
+
+            /// <summary>Summary of UpdateCfrEnabled.</summary>
+            public const string UpdateCfrEnabledSummary = "Enable or disable CFR";
+
+            /// <summary>Description of UpdateCfrEnabled.</summary>
+            public const string UpdateCfrEnabledDescription = "Turns CFR on or off for the organisation; turning it on needs an Admin account and pushes the organisation and the Admin account to CFR.";
+
+            /// <summary>Summary of RunCfrSync.</summary>
+            public const string RunCfrSyncSummary = "Sync users with CFR";
+
+            /// <summary>Description of RunCfrSync.</summary>
+            public const string RunCfrSyncDescription = "Sends the organisation, when it is not synced, and then the chosen users, or the next batch of users that are not synced yet, to CFR; users that already succeeded are skipped.";
+        }
     }
 }

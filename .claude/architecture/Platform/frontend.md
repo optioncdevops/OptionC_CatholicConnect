@@ -221,3 +221,5 @@ Shared: `FormSection` (optional `icon`; split title/fields layout from xl), `For
 
 - `event` app (2026-11-19): dashboard review fixes (period filter in the page header and the address, one Finance card, compact event cards); module-only change, no shared code touched. Details in `Event/frontend.md`.
 - 2026-11-19: Diocese uses `@app/components/formControls` instead of `form` (see `Diocese/frontend.md`); the other apps are unchanged.
+
+Donor CFR sync (2026-11-20): the Organizations edit page of the `donor` app has a "CFR Sync" tab (Enable CFR switch, counts, Sync Users, a server-bound table of who is migrated with Retry on a failed row); no shared file changed; the Event app has no CFR screen; see `Donor/pages.md`.
