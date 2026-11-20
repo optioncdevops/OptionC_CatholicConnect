@@ -16,6 +16,9 @@ import type {
   FuneralReportRow,
   MailingLabel,
   MailingLabelQuery,
+  MassRequestReportFilter,
+  MassRequestReportQuery,
+  MassRequestReportRow,
   MatrimonyReportRow,
   MemberListReportRow,
   MemberNoteReportRow,
@@ -40,6 +43,7 @@ const directoryRoute = (action: string) => apiPath('parish', 'DirectoryReport', 
 const parishReportRoute = (action: string) => apiPath('parish', 'ParishReport', action)
 const sacramentRoute = (action: string) => apiPath('parish', 'SacramentReport', action)
 const mailingLabelRoute = (action: string) => apiPath('parish', 'MailingLabel', action)
+const massRequestRoute = (action: string) => apiPath('parish', 'MassRequestReport', action)
 
 /**
  * The member reports (Parish API, `MemberReportController`: features 72 Birthday Report, 74 Member Statistics, 96 Parish Member, 77 Member Notes) and the
@@ -177,4 +181,14 @@ export const reportService = {
 
   mailingLabels: async (query: MailingLabelQuery): Promise<ApiResult<MailingLabel[]>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<MailingLabel[]>>(mailingLabelRoute('GetMailingLabels'), { params: query })),
+
+  /** One page of the Mass Request Report (`MassRequestReportController`, feature 75): the requests of the parish by request date and status. */
+  massRequests: async (query: MassRequestReportQuery): Promise<ApiResult<PagedResult<MassRequestReportRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<MassRequestReportRow>>>(massRequestRoute('GetMassRequestReport'), { params: query })),
+
+  printMassRequests: async (filter: MassRequestReportFilter): Promise<ApiResult<ReportPrint<MassRequestReportRow>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<ReportPrint<MassRequestReportRow>>>(massRequestRoute('PrintMassRequestReport'), { params: filter })),
+
+  exportMassRequests: async (filter: MassRequestReportFilter): Promise<Blob> =>
+    await httpClient.get<Blob>(massRequestRoute('ExportMassRequestReport'), { params: filter, responseType: 'blob' }),
 }

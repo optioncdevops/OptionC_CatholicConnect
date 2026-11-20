@@ -29,3 +29,6 @@ export const useRemoveFromWishlist = () => useWishlistMutation((wishlistId: numb
 
 /** Pays rows. */
 export const usePayWishlist = () => useWishlistMutation((input: WishlistPayInput) => wishlistService.pay(input))
+
+/** Opens the MattMoney account page (nothing to read again: the page leaves the app). */
+export const useStartAccountSetup = () => useMutation({ mutationFn: (organizationId: number) => wishlistService.startAccountSetup(organizationId) })

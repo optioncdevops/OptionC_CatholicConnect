@@ -50,5 +50,25 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.Payment
             Assert.Equal([nameof(IPaymentService.RecordCallbackAsync)], _service.Calls);
             Assert.Same(input, _service.LastArguments[0]);
         }
+
+        /// <summary>OrganizationSettings is a signed POST that forwards the body and maps the status.</summary>
+        /// <param name="status">The service status.</param>
+        /// <param name="http">The HTTP status.</param>
+        [Theory]
+        [InlineData(ErrorCodes.Success, StatusCodes.Status200OK)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task OrganizationSettings_ForwardsAndMapsTheStatus(int status, int http)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.Success };
+            var input = new PaymentOrganizationSettingsDTO { PartnerOrganizationId = 1040, MMOrganizationId = 77, IsActive = true, IsCardEnabled = true };
+
+            var result = await Controller().OrganizationSettings(input);
+
+            Assert.Contains(ActionResults.AttributesOf<HttpMethodAttribute>(typeof(PaymentController), nameof(PaymentController.OrganizationSettings)), attribute => attribute is HttpPostAttribute);
+            Assert.Equal(http, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IPaymentService.ApplyOrganizationSettingsAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArguments[0]);
+        }
     }
 }

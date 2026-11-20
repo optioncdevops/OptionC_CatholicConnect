@@ -25,6 +25,7 @@ import { funeralRoutes } from '@modules/funeral'
 import { generalSettingRoutes } from '@modules/general-settings'
 import { institutionRoutes } from '@modules/institutions'
 import { liturgyCalendarRoutes } from '@modules/liturgy-calendar'
+import { massRequestRoutes } from '@modules/mass-requests'
 import { massScheduleRoutes } from '@modules/mass-schedule'
 import { matrimonyRoutes } from '@modules/matrimony'
 import { meetingRoutes } from '@modules/meetings'
@@ -35,6 +36,7 @@ import { myMinistryRoutes } from '@modules/my-ministries'
 import { newsletterRoutes } from '@modules/newsletters'
 import { NotificationBell, notificationRoutes } from '@modules/notifications'
 import { ourPastorsRoutes } from '@modules/our-pastors'
+import { parish360Routes } from '@modules/parish-360'
 import { parishProfileRoutes } from '@modules/parish-profile'
 import { pastorMessageRoutes } from '@modules/pastor-message'
 import { placeholderRoutes } from '@modules/placeholder/routes'
@@ -70,6 +72,7 @@ export const router = createBrowserRouter([
         element: <AppLayout headerActions={<NotificationBell />} />,
         children: [
           ...dashboardRoutes,
+          ...parish360Routes,
           ...userRightRoutes,
           ...dataAcquisitionRoutes,
           ...generalSettingRoutes,
@@ -94,6 +97,7 @@ export const router = createBrowserRouter([
           ...dailyReadingRoutes,
           ...songRoutes,
           ...massScheduleRoutes,
+          ...massRequestRoutes,
           ...liturgyCalendarRoutes,
           ...worshipPlannerRoutes,
           ...pastorMessageRoutes,

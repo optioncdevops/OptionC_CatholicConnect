@@ -61,6 +61,7 @@ namespace CatholicConnect.Donor.API.Controllers.Authentication
         /// <response code="403">The account is deactivated or has no organisation with an active Donor licence.</response>
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
+        [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
         [HttpPost]
         [ActionName(ApiActionName.Donor.SignIn)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Authentication.SignInSummary, Description = DonorSwaggerOperationDocs.Authentication.SignInDescription)]
@@ -164,6 +165,7 @@ namespace CatholicConnect.Donor.API.Controllers.Authentication
         /// <response code="400">The body is invalid.</response>
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
+        [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
         [HttpPost]
         [ActionName(ApiActionName.Donor.ForgotPassword)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Authentication.ForgotPasswordSummary, Description = DonorSwaggerOperationDocs.Authentication.ForgotPasswordDescription)]
@@ -190,6 +192,7 @@ namespace CatholicConnect.Donor.API.Controllers.Authentication
         /// <response code="422">The link is invalid, used or expired.</response>
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
+        [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
         [HttpPost]
         [ActionName(ApiActionName.Donor.ResetPassword)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Authentication.ResetPasswordSummary, Description = DonorSwaggerOperationDocs.Authentication.ResetPasswordDescription)]

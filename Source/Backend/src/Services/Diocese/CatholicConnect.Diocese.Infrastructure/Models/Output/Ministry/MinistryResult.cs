@@ -44,6 +44,17 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Ministry
     }
 
     /// <summary>
+    /// One row of the "Ministries" page: a ministry list row with its kind.
+    /// </summary>
+    public class MinistryOverviewResult: MinistrySummaryResult
+    {
+        /// <summary>
+        /// Gets or sets the kind of body (1 association, 2 council, 3 commission, 4 community).
+        /// </summary>
+        public byte Kind { get; set; }
+    }
+
+    /// <summary>
     /// One member of a ministry body with the names of the person and the role.
     /// </summary>
     public class MinistryMemberResult

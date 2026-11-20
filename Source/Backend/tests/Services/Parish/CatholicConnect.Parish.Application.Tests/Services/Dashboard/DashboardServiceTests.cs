@@ -192,5 +192,29 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Dashboard
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal([ParishLogMessages.GetDashboardBannerFailed], _logger.Entries.Where(entry => entry.Level == LogLevel.Error).Select(entry => entry.Template ?? string.Empty));
         }
+
+        /// <summary>
+        /// A parishioner of role 10 gets the dashboard without the pastor's mobile (a private number); the pastor's e-mail and the parish's own contact stay. A staff
+        /// role keeps the mobile.
+        /// </summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetDashboardAsync_Member_BlanksThePastorMobileOnly()
+        {
+            _repository.Dashboard!.Parish.PastorMobile = "5550001111";
+            _repository.Dashboard.Parish.PastorEmail = "pastor@example.org";
+            _repository.Dashboard.Parish.Mobile = "5550002222";
+            var staff = Assert.IsType<DashboardResult>((await Service().GetDashboardAsync()).ResultData);
+            Assert.Equal("5550001111", staff.Parish.PastorMobile);
+
+            var member = new UserContextData { UserId = 8, DioceseId = 1, ParishId = 12, RoleId = ParishRoleIds.Member };
+            var result = await Service(member).GetDashboardAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var dashboard = Assert.IsType<DashboardResult>(result.ResultData);
+            Assert.Null(dashboard.Parish.PastorMobile);
+            Assert.Equal("pastor@example.org", dashboard.Parish.PastorEmail);
+            Assert.Equal("5550002222", dashboard.Parish.Mobile);
+        }
     }
 }

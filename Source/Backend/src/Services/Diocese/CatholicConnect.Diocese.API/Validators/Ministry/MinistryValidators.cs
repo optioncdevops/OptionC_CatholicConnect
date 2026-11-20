@@ -96,6 +96,22 @@ namespace CatholicConnect.Diocese.API.Validators.Ministry
     }
 
     /// <summary>
+    /// Validates the query of the "Ministries" page: the shared paging rules and a kind that is one of the four, or none.
+    /// </summary>
+    public class MinistryOverviewQueryDTOValidator: AbstractValidator<MinistryOverviewQueryDTO>
+    {
+        /// <summary>
+        /// Initializes the rules of the "Ministries" page query.
+        /// </summary>
+        public MinistryOverviewQueryDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.Kind).Must(kind => kind is null || Enum.IsDefined(typeof(MinistryKind), kind.Value)).WithMessage(DioceseMessages.MinistryKindInvalid);
+        }
+    }
+
+    /// <summary>
     /// Validates the search of the people a member may be chosen from.
     /// </summary>
     public class MinistryPersonQueryDTOValidator: AbstractValidator<MinistryPersonQueryDTO>

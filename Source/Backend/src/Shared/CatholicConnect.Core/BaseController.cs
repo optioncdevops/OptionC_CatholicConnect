@@ -130,6 +130,7 @@ namespace CatholicConnect.Core
                 StatusCodes.Status415UnsupportedMediaType => StatusCode(StatusCodes.Status415UnsupportedMediaType, resultArgs),
                 StatusCodes.Status422UnprocessableEntity => UnprocessableEntity(resultArgs),
                 StatusCodes.Status500InternalServerError => StatusCode(StatusCodes.Status500InternalServerError, resultArgs),
+                StatusCodes.Status503ServiceUnavailable => StatusCode(StatusCodes.Status503ServiceUnavailable, resultArgs),
                 ErrorCodes.Deleted => Ok(resultArgs),
                 ErrorCodes.Exist => Conflict(resultArgs),
                 ErrorCodes.AlreadyExist => Conflict(resultArgs),

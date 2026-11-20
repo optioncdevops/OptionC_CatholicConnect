@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { PrimaryCard } from '@app/components/ui/Card'
 import { EmptyState } from '@app/components/ui/EmptyState'
 
@@ -59,6 +59,8 @@ interface ChartCardProps {
   /** Shown instead of the chart when every value is zero (or there is no value). */
   emptyTitle?: string
   emptyDescription?: string
+  /** Donut only: how a value is written in the centre total, the legend and the tooltip (a money amount); the plain number without it. */
+  formatValue?: (value: number) => string
 }
 
 /** True when there is nothing to draw: no value, or every value is zero. */
@@ -133,9 +135,11 @@ export function AreaChartCard({ title, description, data, height = 260 }: ChartC
   )
 }
 
-export function DonutChartCard({ title, description, data, totalLabel, height = 220 }: ChartCardProps) {
+export function DonutChartCard({ title, description, data, totalLabel, height = 220, emptyTitle, emptyDescription, formatValue }: ChartCardProps) {
   const still = usePrefersReducedMotion()
   const total = data.reduce((sum, d) => sum + d.value, 0)
+  const show = (value: number) => (formatValue ? formatValue(value) : String(value))
+  if (hasNoData(data)) return <PrimaryCard title={title} description={description}><NoChartData title={emptyTitle} description={emptyDescription} /></PrimaryCard>
   return (
     <PrimaryCard title={title} description={description}>
       <div className="flex flex-col items-center gap-4 sm:flex-row">
@@ -146,11 +150,11 @@ export function DonutChartCard({ title, description, data, totalLabel, height = 
               <Pie data={data} dataKey="value" nameKey="name" innerRadius="60%" outerRadius="85%" paddingAngle={2} stroke="none" isAnimationActive={!still}>
                 {data.map((d, i) => <Cell key={d.name} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
               </Pie>
-              <Tooltip contentStyle={tooltipStyle} />
+              <Tooltip contentStyle={tooltipStyle} formatter={(value) => (typeof value === 'number' ? show(value) : String(value))} />
             </PieChart>
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-heading text-3xl font-bold text-fg">{total}</span>
+            <span className="font-heading text-3xl font-bold text-fg">{show(total)}</span>
             {totalLabel && <span className="text-sm text-fg-muted">{totalLabel}</span>}
           </div>
         </div>
@@ -158,10 +162,64 @@ export function DonutChartCard({ title, description, data, totalLabel, height = 
           {data.map((d, i) => (
             <li key={d.name} className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-fg"><span className="size-2.5 rounded-full" style={{ background: CHART_COLORS[i % CHART_COLORS.length] }} />{d.name}</span>
-              <span className="font-medium text-fg-muted">{d.value} ({total ? Math.round((d.value / total) * 100) : 0}%)</span>
+              <span className="font-medium text-fg-muted">{show(d.value)} ({total ? Math.round((d.value / total) * 100) : 0}%)</span>
             </li>
           ))}
         </ul>
+      </div>
+    </PrimaryCard>
+  )
+}
+
+/** One line of a `LineChartCard`: a stable key, the name in the legend and one value per category. */
+export interface LineSeries {
+  key: string
+  name: string
+  values: number[]
+}
+
+interface LineChartCardProps {
+  title: string
+  description?: string
+  /** The labels of the x axis, in order (the months). */
+  categories: string[]
+  /** The lines; each has one value per category. */
+  series: LineSeries[]
+  height?: number
+  /** Shown instead of the chart when there is no line or every value is zero. */
+  emptyTitle?: string
+  emptyDescription?: string
+  /** How a value is written on the axis and in the tooltip (a money amount); the plain number without it. */
+  formatValue?: (value: number) => string
+}
+
+/** A chart of several lines over the same categories (one line per series, colours from the chart tokens, a legend under it). */
+export function LineChartCard({ title, description, categories, series, height = 300, emptyTitle, emptyDescription, formatValue }: LineChartCardProps) {
+  const still = usePrefersReducedMotion()
+  const show = (value: number) => (formatValue ? formatValue(value) : String(value))
+  const empty = series.length === 0 || series.every((line) => line.values.every((value) => value === 0))
+  if (empty) return <PrimaryCard title={title} description={description}><NoChartData title={emptyTitle} description={emptyDescription} /></PrimaryCard>
+  const rows = categories.map((name, index) => ({ name, ...Object.fromEntries(series.map((line) => [line.key, line.values[index] ?? 0])) }))
+  return (
+    <PrimaryCard title={title} description={description}>
+      <table className="sr-only">
+        <caption>{title}</caption>
+        <thead><tr><th scope="col">Name</th>{categories.map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
+        <tbody>{series.map((line) => <tr key={line.key}><th scope="row">{line.name}</th>{categories.map((name, index) => <td key={name}>{show(line.values[index] ?? 0)}</td>)}</tr>)}</tbody>
+      </table>
+      <div role="group" aria-label={`${title} chart`} style={{ height }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart accessibilityLayer data={rows} margin={{ left: 8, right: 16, top: 8 }}>
+            <CartesianGrid {...gridProps} />
+            <XAxis dataKey="name" {...axisProps} />
+            <YAxis {...axisProps} width={80} tickFormatter={(value: number) => show(value)} />
+            <Tooltip contentStyle={tooltipStyle} formatter={(value) => (typeof value === 'number' ? show(value) : String(value))} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
+            {series.map((line, index) => (
+              <Line key={line.key} type="monotone" dataKey={line.key} name={line.name} stroke={CHART_COLORS[index % CHART_COLORS.length]} strokeWidth={2} dot={{ r: 3 }} isAnimationActive={!still} />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
       </div>
     </PrimaryCard>
   )

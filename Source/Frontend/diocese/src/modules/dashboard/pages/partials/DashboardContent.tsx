@@ -7,6 +7,7 @@ import { DashboardClergy } from './DashboardClergy'
 import { DashboardCommunity } from './DashboardCommunity'
 import { DashboardLife } from './DashboardLife'
 import { DashboardQuickActions } from './DashboardQuickActions'
+import { DashboardSchoolsCard } from './DashboardSchoolsCard'
 import { DashboardSetupStepper } from './DashboardSetupStepper'
 
 export interface DashboardContentProps {
@@ -15,8 +16,9 @@ export interface DashboardContentProps {
 }
 
 /**
- * The loaded dashboard under the hero (which holds the four headline tiles): the slim setup band (only while a step is open), Clergy And Religious beside the warm
- * Bishop's Message (equal height, so no gap), the Community And Operations strip, Diocese Life (Birthdays, Jubilees This Year, Latest Announcements) and the Quick Actions.
+ * The loaded dashboard under the title row and the headline band: the setup tracker (only while a step is open), Clergy And Religious beside the Bishop's Message
+ * (equal height, so no gap), the Community And Operations strip, the Schools panel (only for a role that may read the Catholic Schools and a diocese linked to the
+ * school system), Diocese Life (Birthdays, Jubilees This Year, Latest Announcements) and the Quick Actions.
  */
 export function DashboardContent({ data, actions }: DashboardContentProps) {
   //#region Render
@@ -32,6 +34,7 @@ export function DashboardContent({ data, actions }: DashboardContentProps) {
         <DashboardBishopMessageCard message={data.bishopMessage} canPost={actions.canWriteBishopMessage} />
       </Grid>
       <DashboardCommunity stats={toCommunityStats(data.counts)} />
+      <DashboardSchoolsCard />
       <DashboardLife data={data} canCreateAnnouncement={actions.canWriteAnnouncement} />
       <DashboardQuickActions actions={actions.all} />
     </Stack>

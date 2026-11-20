@@ -1,5 +1,6 @@
+import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { formatDate } from '@app/utilities/dateFormat'
-import type { DashboardAnnouncement, DashboardBreakdown, DashboardBirthday, DashboardCounts, DashboardJubilee, DashboardSetupStep, DashboardStat } from '../types/Dashboard.types'
+import type { DashboardAnnouncement, DashboardBirthday, DashboardBreakdown, DashboardCounts, DashboardJubilee, DashboardSchools, DashboardSetupStep, DashboardStat, LegacyDashboardSchools } from '../types/Dashboard.types'
 
 /** The page title of the dashboard (and the title of its failed-load alert). */
 export const DASHBOARD_TITLE = 'Dashboard'
@@ -87,6 +88,14 @@ export const jubileeBadge = (jubilee: DashboardJubilee): string => `${jubilee.ju
 export const announcementPeriod = (announcement: DashboardAnnouncement): string =>
   `${formatDate(announcement.dateFrom)} To ${announcement.dateTo === null ? 'No End' : formatDate(announcement.dateTo)}`
 
+/** The Schools card from the legacy answer: a missing figure is 0 (the legacy procedure leaves out a sum with no school behind it). */
+export const toDashboardSchools = (data: LegacyDashboardSchools | null | undefined): DashboardSchools => ({
+  catholicSchools: toNumberOrUndefined(data?.CatholicSchoolCount) ?? 0,
+  usingOptionC: toNumberOrUndefined(data?.CatholicSchoolCustomers) ?? 0,
+  sharingData: toNumberOrUndefined(data?.CatholicSchoolsSharingWithDiocese) ?? 0,
+  students: toNumberOrUndefined(data?.CatholicEnrollment) ?? 0,
+})
+
 /** The steps of the setup card, from the real counts: a step is done once its first record exists. */
 export const toSetupSteps = (counts: DashboardCounts): DashboardSetupStep[] => [
   { key: 'Vicariates', label: 'Create A Vicariate', action: 'Add Vicariate', to: '/add-vicariate', done: counts.vicariates > 0 },
@@ -94,4 +103,3 @@ export const toSetupSteps = (counts: DashboardCounts): DashboardSetupStep[] => [
   { key: 'Pastors', label: 'Add A Pastor', action: 'Add Pastor', to: '/add-priest', done: counts.pastors > 0 },
   { key: 'Institutes', label: 'Add An Institute', action: 'Add Institute', to: '/add-institute', done: counts.institutes > 0 },
 ]
-

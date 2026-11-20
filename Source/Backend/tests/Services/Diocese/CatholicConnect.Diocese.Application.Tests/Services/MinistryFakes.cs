@@ -48,6 +48,25 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
             return Task.FromResult(new PagedResult<MinistrySummaryResult> { PageNumber = query.PageNumber, PageSize = query.PageSize });
         }
 
+        /// <summary>Gets the query of the last "Ministries" page call.</summary>
+        public MinistryOverviewQueryDTO? LastOverviewQuery { get; private set; }
+
+        /// <summary>Returns an empty page of every kind and records the query; throws when told to.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>A page with the query's paging.</returns>
+        public Task<PagedResult<MinistryOverviewResult>> GetAllMinistryListAsync(MinistryOverviewQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            Calls++;
+            LastOverviewQuery = query;
+            if (Throws)
+            {
+                throw new InvalidOperationException("test");
+            }
+
+            return Task.FromResult(new PagedResult<MinistryOverviewResult> { PageNumber = query.PageNumber, PageSize = query.PageSize });
+        }
+
         /// <summary>Returns the preset body.</summary>
         /// <param name="kind">The kind of body.</param>
         /// <param name="id">The identifier.</param>

@@ -43,6 +43,32 @@ namespace CatholicConnect.Donor.API.Controllers.Payment
             return ApiResultArgs(await service.RecordCallbackAsync(input), APIHttpType.HttpPost);
         }
 
+        /// <summary>
+        /// Applies a signed MattMoney settings push of an organisation (contract 6).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: MattMoney tells whether a registered organisation is active and which methods it takes (legacy anonymous api/MattMoneySettings).
+        /// Request Flow: MattMoney POST -> PaymentSignatureFilter -> PaymentController.OrganizationSettings() -> IPaymentService.ApplyOrganizationSettingsAsync() -> Database.
+        /// Validation Details: The signature is checked first (401); then PaymentOrganizationSettingsDTOValidator (400).
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IPaymentService.ApplyOrganizationSettingsAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 404, 500.
+        /// </remarks>
+        /// <param name="input">The organisation, MattMoney's id and the flags.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Applied.</response>
+        /// <response code="400">The body is invalid.</response>
+        /// <response code="401">The signature is missing or invalid.</response>
+        /// <response code="404">The organisation is not registered with this MattMoney id.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Donor.OrganizationSettings)]
+        [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Payment.OrganizationSettingsSummary, Description = DonorSwaggerOperationDocs.Payment.OrganizationSettingsDescription)]
+        public async Task<IActionResult> OrganizationSettings([FromBody] PaymentOrganizationSettingsDTO input)
+        {
+            return ApiResultArgs(await service.ApplyOrganizationSettingsAsync(input), APIHttpType.HttpPost);
+        }
+
         #endregion POST Methods
     }
 }

@@ -205,6 +205,21 @@ namespace CatholicConnect.Donor.Infrastructure
 
             /// <summary>The shown status of the event a list is filtered on (1 to 4; Donation, DonationReport).</summary>
             public const string EventStatusId = "@EventStatusId";
+
+            /// <summary>An active flag (bit): the My Giving recurring tab, 1 active, 0 inactive (Giving); MattMoney has activated the organisation (Payment).</summary>
+            public const string IsActive = "@IsActive";
+
+            /// <summary>The MattMoney id of an organisation (Donor.PaymentOrganization.ProviderOrganizationId; Payment, PaymentAccount).</summary>
+            public const string ProviderOrganizationId = "@ProviderOrganizationId";
+
+            /// <summary>The MattMoney id of a payer (dbo.UserDetails.MM_UserId) of a hosted-page return (PaymentAccount) and of a claimed instalment.</summary>
+            public const string ProviderUserId = "@ProviderUserId";
+
+            /// <summary>The OrgKey MattMoney issued to an organisation (nvarchar(200), stored only encrypted; PaymentAccount).</summary>
+            public const string OrgKey = "@OrgKey";
+
+            /// <summary>The passphrase the OrgKeys are encrypted with (MattMoney:OrgKeyEncryptionKey, nvarchar(128); Payment, PaymentAccount).</summary>
+            public const string EncryptionKey = "@EncryptionKey";
         }
 
         /// <summary>
@@ -480,11 +495,30 @@ namespace CatholicConnect.Donor.Infrastructure
             /// <summary>The My Giving filter status 1 Processing, 2 Funded, 3 Cancelled (int; NULL = all).</summary>
             public const string StatusGroupId = "@StatusGroupId";
 
-            /// <summary>The My Giving recurring tab: 1 active, 0 inactive (bit).</summary>
-            public const string IsActive = "@IsActive";
-
             /// <summary>The Failed Donations tab: 1 online, 2 in-hand cheques (int).</summary>
             public const string ListKind = "@ListKind";
+        }
+
+        /// <summary>
+        /// Parameters of the PaymentController procedures (Donor.usp_PaymentProvider_Manage ActionId 4, the settings push) and of the daily job of
+        /// the automatic instalments (Donor.usp_Payment_Manage ActionId 4) that no other controller uses.
+        /// </summary>
+        public static class Payment
+        {
+            /// <summary>Whether the organisation takes cards (bit).</summary>
+            public const string IsCardEnabled = "@IsCardEnabled";
+
+            /// <summary>Whether the organisation takes bank accounts (eCheck / ACH, bit).</summary>
+            public const string IsAchEnabled = "@IsAchEnabled";
+
+            /// <summary>The day the job runs for (date, server clock).</summary>
+            public const string Today = "@Today";
+
+            /// <summary>The oldest instalment date the job still charges (date).</summary>
+            public const string EarliestDate = "@EarliestDate";
+
+            /// <summary>The most instalments one run claims (int).</summary>
+            public const string BatchSize = "@BatchSize";
         }
 
         /// <summary>

@@ -48,6 +48,8 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IReportRepository, ReportRepository>();
             services.AddScoped<ICustomReportRepository, CustomReportRepository>();
+            services.AddScoped<IParishNotificationRepository, ParishNotificationRepository>();
+            services.AddScoped<ILegacyDioceseRepository, LegacyDioceseRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -78,6 +80,14 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IReportService, ReportService>();
             services.AddScoped<ICustomReportService, CustomReportService>();
+            services.AddScoped<ILegacyDioceseService, LegacyDioceseService>();
+            services.AddScoped<IParishNotificationService, ParishNotificationService>();
+
+            // Legacy OptionC Diocese API: the guarded forwarder of the school system pages (LegacyDioceseApi; the signing key only in user-secrets)
+            services.Configure<LegacyDioceseApiSetting>(configuration.GetSection(LegacyDioceseApiSetting.SectionName));
+            services.AddHttpForwarder();
+            services.AddScoped<ILegacyDioceseTokenGenerator, LegacyDioceseTokenGenerator>();
+            services.AddScoped<ILegacyDioceseForwarder, LegacyDioceseForwarder>();
 
             // Security: the Diocese service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
