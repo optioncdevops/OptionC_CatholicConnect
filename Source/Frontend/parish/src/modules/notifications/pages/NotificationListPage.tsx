@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CheckCheck, ExternalLink, MailCheck, Trash2 } from 'lucide-react'
+import { CheckCheck, ExternalLink, MailCheck, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'

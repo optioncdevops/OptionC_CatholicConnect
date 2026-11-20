@@ -1,4 +1,4 @@
-import { Award, Cake, HeartHandshake, Megaphone, Plus, type LucideIcon } from 'lucide-react'
+import { Award, Cake, HeartHandshake, Megaphone, Plus, type AppIconComponent } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { Row, Stack, Text } from '@app/components/layout'
 import { Badge, Button, Icon } from '@app/components/ui'
@@ -15,7 +15,7 @@ export interface DashboardLifeProps {
 }
 
 interface SectionHeadingProps {
-  icon: LucideIcon
+  icon: AppIconComponent
   title: string
 }
 

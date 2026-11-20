@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Download, Save, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Download, Save, X } from '@app/components/icons/fontAwesome'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'

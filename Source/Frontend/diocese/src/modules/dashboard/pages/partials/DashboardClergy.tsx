@@ -1,10 +1,10 @@
-import { GraduationCap, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { GraduationCap, UserRound, Users, UsersRound, type AppIconComponent } from '@app/components/icons/fontAwesome'
 import { Text } from '@app/components/layout'
 import { Icon } from '@app/components/ui'
 import { CompositionBar, Panel } from '@app/components/workspace'
 import type { DashboardBreakdown, DashboardCounts, DashboardStat } from '../../types/Dashboard.types'
 
-const ICONS: Partial<Record<keyof DashboardCounts, LucideIcon>> = {
+const ICONS: Partial<Record<keyof DashboardCounts, AppIconComponent>> = {
   pastors: UserRound,
   religiousMen: Users,
   religiousWomen: UsersRound,

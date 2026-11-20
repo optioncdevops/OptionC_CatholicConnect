@@ -1,4 +1,4 @@
-import { FileSpreadsheet, Printer } from 'lucide-react'
+import { FileSpreadsheet, Printer } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { notify } from '@app/components/feedback'
 import { Row } from '@app/components/layout'

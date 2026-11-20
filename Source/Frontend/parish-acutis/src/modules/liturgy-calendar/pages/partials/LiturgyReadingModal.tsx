@@ -1,4 +1,4 @@
-import { Pencil, Trash2, X } from 'lucide-react'
+import { Pencil, Trash2, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, Modal, Skeleton } from '@app/components/ui'

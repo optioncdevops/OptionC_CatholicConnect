@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Filter, Printer, RotateCcw } from 'lucide-react'
+import { Filter, Printer, RotateCcw } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'

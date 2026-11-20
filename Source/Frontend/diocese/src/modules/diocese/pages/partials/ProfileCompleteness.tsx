@@ -1,4 +1,4 @@
-import { Check, CircleDashed, ListChecks } from 'lucide-react'
+import { Check, CircleDashed, ListChecks } from '@app/components/icons/fontAwesome'
 import { Stack, Text } from '@app/components/layout'
 import { Badge, Button, Icon, MenuDropdown, ProgressBar, type MenuItemDef } from '@app/components/ui'
 import type { DioceseFormValues } from '../../types/Diocese.types'

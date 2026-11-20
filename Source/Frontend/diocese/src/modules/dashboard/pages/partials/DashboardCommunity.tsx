@@ -1,9 +1,9 @@
-import { BookOpen, Briefcase, HandHeart, House, Layers, Users, type LucideIcon } from 'lucide-react'
+import { BookOpen, Briefcase, HandHeart, House, Layers, Users, type AppIconComponent } from '@app/components/icons/fontAwesome'
 import { Icon } from '@app/components/ui'
 import { Panel, StatBlocks } from '@app/components/workspace'
 import type { DashboardCounts, DashboardStat } from '../../types/Dashboard.types'
 
-const ICONS: Partial<Record<keyof DashboardCounts, LucideIcon>> = {
+const ICONS: Partial<Record<keyof DashboardCounts, AppIconComponent>> = {
   staff: Briefcase,
   members: Users,
   families: House,

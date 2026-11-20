@@ -1,4 +1,4 @@
-import { Church, Landmark, Map, Megaphone, UserPlus, type LucideIcon } from 'lucide-react'
+import { Church, Landmark, Map, Megaphone, UserPlus, type AppIconComponent } from '@app/components/icons/fontAwesome'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { ANNOUNCEMENT_PATHS } from '@modules/announcements/utils/announcementUtils'
 
@@ -6,7 +6,7 @@ import { ANNOUNCEMENT_PATHS } from '@modules/announcements/utils/announcementUti
 export interface DashboardAction {
   key: string
   label: string
-  icon: LucideIcon
+  icon: AppIconComponent
   to: string
 }
 

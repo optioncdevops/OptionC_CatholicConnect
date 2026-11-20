@@ -1,4 +1,4 @@
-import { MessageSquareText, Quote } from 'lucide-react'
+import { MessageSquareText, Quote } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { Row, Stack, Text } from '@app/components/layout'
 import { Button, EmptyState, Icon, RichTextView, TextLink } from '@app/components/ui'

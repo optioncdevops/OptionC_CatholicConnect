@@ -1,4 +1,4 @@
-import { Church, Landmark, Map, UserRound } from 'lucide-react'
+import { Church, Landmark, Map, UserRound } from '@app/components/icons/fontAwesome'
 import { Icon } from '@app/components/ui'
 import { MetricGrid, MetricTile } from '@app/components/workspace'
 import type { DashboardActions } from '../../hooks/useDashboardActions'

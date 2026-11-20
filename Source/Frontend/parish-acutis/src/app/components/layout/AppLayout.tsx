@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
-import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from 'lucide-react'
+import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'

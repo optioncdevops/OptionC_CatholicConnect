@@ -1,4 +1,4 @@
-import { Building2, GraduationCap, School, Share2, Users } from 'lucide-react'
+import { Building2, GraduationCap, School, Share2, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { ApiError } from '@app/config/httpClient'
 import { Grid } from '@app/components/layout'

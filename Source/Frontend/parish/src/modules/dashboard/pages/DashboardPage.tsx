@@ -1,5 +1,5 @@
-import { Building2, Church, Home, Landmark, Network, School, UserRound, Users, UsersRound } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { Building2, Church, Home, Landmark, Network, School, UserRound, Users, UsersRound } from '@app/components/icons/fontAwesome'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, StatCard, Text, WelcomeBanner } from '@app/components/layout'
@@ -15,7 +15,7 @@ import { DashboardListCard } from './partials/DashboardListCard'
 const PAGE_TITLE = 'Dashboard'
 
 /** The icon of each figure, by the menu feature it counts. */
-const TILE_ICONS: Readonly<Record<number, LucideIcon>> = { 34: Church, 5: Home, 6: Users, 40: Landmark, 42: UsersRound, 43: Network, 100: School }
+const TILE_ICONS: Readonly<Record<number, AppIconComponent>> = { 34: Church, 5: Home, 6: Users, 40: Landmark, 42: UsersRound, 43: Network, 100: School }
 
 /**
  * The dashboard of the Parish app (legacy `dashboard`, P76): the parish header with its logo and pastor, a figure per page the role may read, the banners,

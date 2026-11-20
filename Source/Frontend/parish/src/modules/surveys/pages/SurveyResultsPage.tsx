@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { BarChartCard } from '@app/components/charts'

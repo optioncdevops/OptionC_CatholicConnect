@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '@app/components/icons/fontAwesome'
 import { FormActions } from '@app/components/formControls'
 import { Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'

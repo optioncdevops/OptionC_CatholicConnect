@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Archive, ArrowLeft, Check, Download, Pencil, RotateCcw, Undo2, X } from 'lucide-react'
+import { Archive, ArrowLeft, Check, Download, Pencil, RotateCcw, Undo2, X } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'

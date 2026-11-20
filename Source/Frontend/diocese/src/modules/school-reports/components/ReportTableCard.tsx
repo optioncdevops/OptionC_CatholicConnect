@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Icon, PrimaryCard } from '@app/components/ui'

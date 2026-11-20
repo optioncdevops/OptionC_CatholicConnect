@@ -1,4 +1,4 @@
-import { Flag } from 'lucide-react'
+import { Flag } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { Badge, Button, Icon } from '@app/components/ui'
 import { Panel, StepTrack, type StepTrackItem } from '@app/components/workspace'

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RefreshCw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, RefreshCw } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { cn } from '@app/utilities/cn'
 import { Tooltip } from '@app/components/ui/Tooltip'

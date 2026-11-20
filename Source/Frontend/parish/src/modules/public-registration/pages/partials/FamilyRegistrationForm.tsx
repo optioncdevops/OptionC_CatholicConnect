@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { Pencil, Plus, Send, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Send, Trash2 } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Check, Trash2, X } from 'lucide-react'
+import { Check, Trash2, X } from '@app/components/icons/fontAwesome'
 import { Button } from './Button'
 import { Modal } from './Modal'
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
-import { CalendarDays, Clock, Hash, Link as LinkIcon, Mail, Phone, Search } from 'lucide-react'
+import { CalendarDays, Clock, Hash, Link as LinkIcon, Mail, Phone, Search } from '@app/components/icons/fontAwesome'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { AddressLinesField, type AddressLinesFieldProps } from './AddressLinesField'
 import { CheckboxGroup } from './CheckboxGroup'

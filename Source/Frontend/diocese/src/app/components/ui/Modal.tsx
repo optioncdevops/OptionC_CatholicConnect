@@ -1,6 +1,6 @@
 import { useCallback, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { X } from '@app/components/icons/fontAwesome'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
 import { cn } from '@app/utilities/cn'
 import { inActionOrder } from './actionOrder'

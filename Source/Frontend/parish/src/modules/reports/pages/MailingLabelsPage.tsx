@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Tags } from 'lucide-react'
+import { Tags } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'

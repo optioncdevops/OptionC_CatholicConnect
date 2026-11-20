@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Users } from 'lucide-react'
+import { Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'

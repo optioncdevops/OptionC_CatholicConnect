@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Check } from 'lucide-react'
+import { Check } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export type StepState = 'done' | 'next' | 'todo'

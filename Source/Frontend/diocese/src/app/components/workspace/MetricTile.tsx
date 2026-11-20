@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Plus } from 'lucide-react'
+import { ArrowUpRight, Plus } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export type MetricAccent = 'purple' | 'gold' | 'blue' | 'green'

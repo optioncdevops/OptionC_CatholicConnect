@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import { MoreHorizontal } from 'lucide-react'
+import { MoreHorizontal } from '@app/components/icons/fontAwesome'
 import { IconButton, type IconButtonProps } from '@app/components/ui/IconButton'
 import { MenuDropdown, type MenuItemDef } from '@app/components/ui/MenuDropdown'
 import { Tooltip } from '@app/components/ui/Tooltip'

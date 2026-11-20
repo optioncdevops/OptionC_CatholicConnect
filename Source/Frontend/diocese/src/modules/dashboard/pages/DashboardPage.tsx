@@ -1,4 +1,4 @@
-import { Church, Plus } from 'lucide-react'
+import { Church, Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Show, Stack } from '@app/components/layout'

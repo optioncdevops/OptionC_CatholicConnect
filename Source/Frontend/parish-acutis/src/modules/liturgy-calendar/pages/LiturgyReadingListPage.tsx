@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Upload } from 'lucide-react'
+import { Plus, Upload } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { notify } from '@app/components/feedback'
 import { RadioGroup, toDropdownOptions } from '@app/components/formControls'

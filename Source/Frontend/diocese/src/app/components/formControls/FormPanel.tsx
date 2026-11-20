@@ -1,4 +1,4 @@
-import { Check, Info } from 'lucide-react'
+import { Check, Info } from '@app/components/icons/fontAwesome'
 import { useId, type ReactNode } from 'react'
 import { Tooltip } from '@app/components/ui/Tooltip'
 import type { SectionProgress } from './Form'

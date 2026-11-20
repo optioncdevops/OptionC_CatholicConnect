@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ChevronRight, Eye } from 'lucide-react'
+import { ChevronRight, Eye } from '@app/components/icons/fontAwesome'
 import { Link, useLocation } from 'react-router-dom'
 import { appConfig } from '@app/config/app.config'
 import { usePageTitle } from '@app/hooks/usePageTitle'

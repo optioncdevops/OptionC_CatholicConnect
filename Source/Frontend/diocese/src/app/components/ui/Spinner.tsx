@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2 } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export function Spinner({ label = 'Loading', className }: { label?: string; className?: string }) {

@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Info } from 'lucide-react'
+import { Check, ChevronDown, Info } from '@app/components/icons/fontAwesome'
 import { createContext, useContext, useEffect, useId, useRef, useState, type FormEventHandler, type ReactNode } from 'react'
 import { Alert } from '@app/components/ui/Alert'
 import { inActionOrder } from '@app/components/ui/actionOrder'

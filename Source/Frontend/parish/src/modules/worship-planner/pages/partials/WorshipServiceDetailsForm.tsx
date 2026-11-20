@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Clock, Save, X } from 'lucide-react'
+import { Clock, Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
