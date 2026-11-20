@@ -1,9 +1,10 @@
 namespace CatholicConnect.Donor.API.Security
 {
     /// <summary>
-    /// Signs the access tokens of the Donor app. It uses the shared JWTSetting section (key, issuer, audience), so every Catholic Connect
-    /// service accepts the token; the claim names are Constant.SessionField. It lives in the API project because JWTSetting belongs to
-    /// CatholicConnect.Core; the Application layer uses it through IJwtTokenGenerator.
+    /// Signs the access tokens of the Donor app with the JWTSetting section of the Donor API (key, issuer, audience). The Donor audience
+    /// (`CatholicConnect.Donor`) is its own (phase 8 security review, 2026-11-19): Donor is a separate system (owner 2026-11-14), so the Donor
+    /// API accepts only its own tokens and no other service accepts a Donor token. The claim names are Constant.SessionField. It lives in the
+    /// API project because JWTSetting belongs to CatholicConnect.Core; the Application layer uses it through IJwtTokenGenerator.
     /// </summary>
     public sealed class JwtTokenGenerator(IOptions<JWTSetting> options): IJwtTokenGenerator
     {

@@ -7,7 +7,7 @@ import { toInputDate } from '@app/utilities/dateFormat'
 import { idToText, intToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   AmountChoice, DonationFormCategory, DonationSurvey, DonationSurveyFormValues, DonationSurveyInput, DonationSurveyQuestion, DonationFormGroup, DonationFormValues, DonationFrequency, DonationInput, DonationSaved, DonationTarget,
-  DonationValuesInput, MyGivingFilterValues, ScheduleKey, ScheduleStopInput, ScheduleValues, SingleGiving, SingleGivingQuery, StopFormValues,
+  DonationValuesInput, MyGivingFilterValues, PaymentReturnInput, ScheduleKey, ScheduleStopInput, ScheduleValues, SingleGiving, SingleGivingQuery, StopFormValues,
 } from '../types/Giving.types'
 import {
   DONATION_SURVEY_TYPES, DONATION_TYPE_IDS, FREQUENCY_IDS, GIVING_FIELD_LIMITS, ONLINE_FILTER_IDS, PAY_AS_IDS, STATUS_GROUP_IDS, allowedDonationTypes, isRecurringFrequency, isSurveyLineAnswered,
@@ -319,3 +319,23 @@ export const toDonationSurveyInput = (survey: DonationSurvey, values: DonationSu
     return { questionId: line.questionId, answerText: line.answerText.trim() }
   }),
 })
+
+/** Opens the MattMoney page in this tab (a full-page redirect, contract 2: the page returns to `/payment-return`). */
+export const openPaymentPage = (url: string): void => { window.location.assign(url) }
+
+/** The return query of the MattMoney page as the API takes it; the text values are kept exactly as signed. */
+export const paymentReturnFromQuery = (query: URLSearchParams): PaymentReturnInput => ({
+  paymentId: toPositiveInt(query.get('PaymentId')) ?? 0,
+  partnerUserId: toPositiveInt(query.get('PartnerUserId')) ?? 0,
+  mmUserId: toPositiveInt(query.get('MMUserId')) ?? 0,
+  resultCode: toPositiveInt(query.get('ResultCode')) ?? 0,
+  refId: query.get('RefId') ?? '',
+  totalAmount: query.get('TotalAmount') ?? '',
+  accountType: toPositiveInt(query.get('AccountType')) ?? null,
+  paymentStatus: toPositiveInt(query.get('PaymentStatus')) ?? null,
+  t: toPositiveInt(query.get('t')) ?? 0,
+  sig: query.get('sig') ?? '',
+})
+
+/** Where the return page leads: the giving list. */
+export const PAYMENT_RETURN_PATHS = Object.freeze({ return: '/payment-return', myGiving: '/my-giving', wishlist: '/wishlist' } as const)

@@ -2791,6 +2791,18 @@ namespace CatholicConnect.Unified
             /// <summary>Records and applies a signed callback of the payment provider (PaymentController); anonymous, signature required.</summary>
             public const string Callback = nameof(Callback);
 
+            /// <summary>Applies a signed MattMoney settings push of an organisation (PaymentController); anonymous, signature required.</summary>
+            public const string OrganizationSettings = nameof(OrganizationSettings);
+
+            /// <summary>Opens the MattMoney page to add or change the caller's saved account (PaymentAccountController).</summary>
+            public const string StartSetup = nameof(StartSetup);
+
+            /// <summary>Records a signed MattMoney hosted-page return of the caller (PaymentAccountController).</summary>
+            public const string Return = nameof(Return);
+
+            /// <summary>Registers an organisation with MattMoney (PaymentAccountController, SuperAdmin).</summary>
+            public const string RegisterOrganization = nameof(RegisterOrganization);
+
             /// <summary>Adds an event to the caller's wishlist (WishlistController).</summary>
             public const string Add = nameof(Add);
 
