@@ -258,7 +258,7 @@ export function DataTable<T>({
                   const canSort = header.column.getCanSort()
                   const align = header.column.columnDef.meta?.align ?? 'left'
                   return (
-                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
+                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
                       {header.isPlaceholder ? null : canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
@@ -274,7 +274,7 @@ export function DataTable<T>({
           <tbody className="[&>tr:last-child>td]:border-b-0">
             {failed ? null : loading
               ? Array.from({ length: Math.min(effPagination.pageSize, 6) }, (_, i) => (
-                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border-b border-line px-3 py-3"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
+                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-3"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
                 ))
               : rows.map((row) => (
                   <tr
@@ -293,7 +293,7 @@ export function DataTable<T>({
                     className={cn('bg-surface transition-colors hover:bg-primary-50/60 data-selected:bg-primary-50 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('min-w-24 border-b border-line px-3 py-2.5 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      <td key={cell.id} className={cn('min-w-24 border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2.5 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                     ))}
                   </tr>
                 ))}
