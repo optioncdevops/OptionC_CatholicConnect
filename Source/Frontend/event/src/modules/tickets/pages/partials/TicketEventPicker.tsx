@@ -26,7 +26,7 @@ export function TicketEventPicker({ pageTitle, onPick }: TicketEventPickerProps)
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useTicketEventPicks(toTicketEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toTicketEventOptions(picks.data))
+  const options = withLastEvent(toTicketEventOptions(picks.data), search)
   //#endregion
 
   //#region Render

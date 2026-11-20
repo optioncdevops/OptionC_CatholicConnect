@@ -26,7 +26,7 @@ export function BadgeEventPicker({ pageTitle, onPick }: BadgeEventPickerProps) {
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useBadgeEventPicks(toBadgeEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toBadgeEventOptions(picks.data))
+  const options = withLastEvent(toBadgeEventOptions(picks.data), search)
   //#endregion
 
   //#region Render

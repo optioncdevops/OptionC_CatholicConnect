@@ -38,8 +38,8 @@ export interface LastEventPicker {
   lastEvent: LastEvent | undefined
   /** The option value to show as the selection (the id as text), or `null` when no event was chosen yet. */
   selectedValue: string | null
-  /** The options with the last event first when the search result does not hold it, so the select can show its name. */
-  withLastEvent: (options: Option[]) => Option[]
+  /** The options with the last event first when the search result does not hold it, so the select can show its name; while a search text is typed the list is exactly the search result. */
+  withLastEvent: (options: Option[], search?: string) => Option[]
   /** Handles a choice of the select: remembers the event (its name is read from the options) and passes its id on. */
   chooseEvent: (value: string | null, options: readonly Option[], onPick: (eventId: number) => void) => void
   /** Remembers an event the page already knows (opened from a list or an event page). */
@@ -59,8 +59,8 @@ export function useLastEvent(): LastEventPicker {
     setLastEvent(event)
   }, [])
 
-  const withLastEvent = useCallback((options: Option[]): Option[] => {
-    if (lastEvent === undefined) return options
+  const withLastEvent = useCallback((options: Option[], search = ''): Option[] => {
+    if (lastEvent === undefined || search.trim() !== '') return options
     const value = idToText(lastEvent.id)
     return options.some((option) => option.value === value) ? options : [{ value, label: lastEvent.name }, ...options]
   }, [lastEvent])

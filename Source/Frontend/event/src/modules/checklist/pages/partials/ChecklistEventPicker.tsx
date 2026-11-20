@@ -26,7 +26,7 @@ export function ChecklistEventPicker({ pageTitle, onPick }: ChecklistEventPicker
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useChecklistEventPicks(toChecklistEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toChecklistEventOptions(picks.data))
+  const options = withLastEvent(toChecklistEventOptions(picks.data), search)
   //#endregion
 
   //#region Render

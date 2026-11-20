@@ -1,6 +1,6 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import { CHECK_IN_STATUS } from '../validators/CheckIn.validator'
 import type { CheckInAttendee, CheckInEventPick, CheckInEventPickQuery, CheckInQuery } from '../types/CheckIn.types'
@@ -54,4 +54,4 @@ export const toCheckInEventOptions = (items: readonly CheckInEventPick[] | undef
 export const attendeeNameText = (row: CheckInAttendee): string => joinFilled([row.lastName, row.firstName])
 
 /** The check-in time as the grid shows it: the API time is UTC without a zone suffix, shown in the local time zone; blank when not checked in. */
-export const checkedInAtText = (row: CheckInAttendee): string => (row.checkedInAt ? formatDateTime(`${row.checkedInAt}Z`) : '')
+export const checkedInAtText = (row: CheckInAttendee): string => (row.checkedInAt ? formatUtcDateTime(row.checkedInAt) : '')

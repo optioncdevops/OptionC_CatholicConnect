@@ -59,7 +59,7 @@ export function TicketRow({ ticket, currencyCode, registrationOpen, quantity, qu
           </Row>
         </Show>
         <Show when={canBuy}>
-          <Row gap={4} align="start" wrap>
+          <Grid cols={3} gap={4}>
             <TextField
               id={`txtQuantity${String(ticket.id)}`}
               label="Quantity"
@@ -80,7 +80,7 @@ export function TicketRow({ ticket, currencyCode, registrationOpen, quantity, qu
                 </Show>
               </Stack>
             </Show>
-          </Row>
+          </Grid>
         </Show>
       </Stack>
     </SecondaryCard>

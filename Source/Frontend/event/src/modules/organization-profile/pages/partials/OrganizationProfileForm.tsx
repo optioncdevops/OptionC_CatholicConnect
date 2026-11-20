@@ -10,7 +10,7 @@ import { Alert, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toPositiveInt } from '@app/utilities/valueConvert'
-import { useUnsavedChangesGuard } from '@modules/event-context'
+import { toCurrencyOptions, useUnsavedChangesGuard } from '@modules/event-context'
 import { useOrganizationProfileOptions, useSaveOrganizationProfile } from '../../hooks/useOrganizationProfile'
 import type { OrganizationProfileDetail, OrganizationProfileFormValues } from '../../types/OrganizationProfile.types'
 import { countryHasStates, toCountryOptions, toFormValues, toInput, toLookupOptions, toStateOptions } from '../../utils/organizationProfileUtils'
@@ -96,6 +96,7 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
         <FormGrid cols={2}>
           <FormSelect control={control} id="ddlIndustry" name="industryId" label="Industry" placeholder="Select industry" options={toLookupOptions(options.data?.industries)} disabled={!canWrite} />
           <FormSelect control={control} id="ddlBusinessType" name="businessTypeId" label="Business Type" placeholder="Select business type" options={toLookupOptions(options.data?.businessTypes)} disabled={!canWrite} />
+          <FormSelect control={control} id="ddlOrganizationCurrency" name="currencyCode" label="Default Currency" placeholder="Select currency" options={toCurrencyOptions(options.data?.currencies)} disabled={!canWrite} hint="A new event starts with this currency; each event can use another." />
         </FormGrid>
       </FormSection>
 

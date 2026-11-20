@@ -26,7 +26,7 @@ export function InKindEventPicker({ pageTitle, onPick }: InKindEventPickerProps)
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useInKindEventPicks(toInKindEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toInKindEventOptions(picks.data))
+  const options = withLastEvent(toInKindEventOptions(picks.data), search)
   //#endregion
 
   //#region Render

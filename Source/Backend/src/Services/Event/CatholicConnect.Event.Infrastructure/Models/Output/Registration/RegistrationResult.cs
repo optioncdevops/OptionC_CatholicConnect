@@ -85,7 +85,7 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Registration
         public string Label { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the input type: 1 Text, 2 Radio Button, 3 Dropdown, 4 Date.
+        /// Gets or sets the input type: 1 Text, 2 Radio Button, 3 Dropdown, 4 Date, 5 Email, 6 Phone, 7 Number.
         /// </summary>
         public int InputType { get; set; }
 

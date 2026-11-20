@@ -13,6 +13,9 @@ export const useEventBand = (eventId: number) =>
     refetchOnWindowFocus: false,
   })
 
+/** The currency code of an event (`USD`), or `''` while it loads: the amount fields and tables of the event's pages show it so no amount is read without a currency. */
+export const useEventCurrency = (eventId: number | undefined): string => useEventBand(eventId ?? 0).data?.currencyCode ?? ''
+
 /** The module switches of an event for its tab row, read every time a page opens (a switch just changed on Event Settings shows at once). Same cache key as the events module. */
 export const useEventTabSwitches = (eventId: number) =>
   useQuery({

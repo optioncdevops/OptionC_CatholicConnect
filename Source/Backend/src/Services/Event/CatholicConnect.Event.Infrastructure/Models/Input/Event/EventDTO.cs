@@ -104,6 +104,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Event
         public bool IsGlobalShare { get; set; }
 
         /// <summary>
+        /// Gets or sets the currency of the event (a three-letter code of an active Event.Currency), or null: an add then uses the default currency of the organization and an update keeps the current one.
+        /// </summary>
+        public string? CurrencyCode { get; set; }
+
+        /// <summary>
         /// Gets or sets the location (a row of node 1 of the parish's support data).
         /// </summary>
         public int LocationId { get; set; }

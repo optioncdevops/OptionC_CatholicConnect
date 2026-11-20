@@ -1,30 +1,34 @@
 import { useState } from 'react'
-import { CalendarCheck, CalendarClock, CalendarDays, CalendarX, CircleAlert, ClipboardCheck, ClipboardList, Mic, RefreshCw, Ticket, Users, Wallet, Handshake } from 'lucide-react'
+import { CalendarCheck, CalendarClock, CircleAlert, ClipboardCheck, RefreshCw, Ticket, Wallet } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
-import { FilterAction, FilterBar, Grid, PageHeader, Row, Show, Stack, StatCard, Text, WelcomeBanner } from '@app/components/layout'
+import { Grid, PageHeader, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
+import { useSession } from '@app/stores/sessionStore'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatAmount } from '@app/utilities/format'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { useCompleteDashboardTask, useDashboard } from '../hooks/useDashboard'
 import type { DashboardTask } from '../types/Dashboard.types'
-import { CARD_PHASES, MONTH_OPTIONS, cardsOfPhase, dashboardPeriodText, toDashboardFilter, yearOptions } from '../utils/dashboardUtils'
+import { CARD_PHASES, MONTH_OPTIONS, PERIOD, PERIOD_OPTIONS, cardsOfPhase, dashboardHeaderLine, dashboardPeriodText, financeRows, toDashboardFilter, toDashboardPeriod, yearOptions } from '../utils/dashboardUtils'
 import { DashboardEventCardsSection } from './partials/DashboardEventCardsSection'
 import { DashboardLink } from './partials/DashboardLink'
 
 const PAGE_TITLE = 'Dashboard'
 
 /**
- * The dashboard of the Event app (legacy `event-dashboard`): the events by phase, the attendees and bookings, the checklist tasks, the revenue of the Confirmed bookings
- * per currency and the next events of the signed-in user's parish. Every figure comes from one API call (`Dashboard/GetDashboard`); a parish without events shows zeros.
+ * The dashboard of the Event app (legacy `event-dashboard`): the events by phase, the attendees and bookings, the checklist tasks, the finance of the events per currency and the next
+ * events of the signed-in user's parish. Every figure comes from one API call (`Dashboard/GetDashboard`); a parish without events shows zeros. The period filter sits in the page
+ * header and lives in the address (`?period=&year=&month=`), so a refresh or a shared link keeps the same view.
  */
 export default function DashboardPage() {
   //#region Hooks
-  const [year, setYear] = useState('')
-  const [month, setMonth] = useState('')
-  const dashboard = useDashboard(toDashboardFilter(year, month))
+  const [searchParams, setSearchParams] = useSearchParams()
+  const user = useSession((state) => state.user)
+  const period = toDashboardPeriod(searchParams.get('period'), searchParams.get('year'), searchParams.get('month'))
+  const dashboard = useDashboard(toDashboardFilter(period))
   const completeTask = useCompleteDashboardTask()
   //#endregion
 
@@ -33,7 +37,13 @@ export default function DashboardPage() {
   //#endregion
 
   //#region Functions
-  const filterHint = (year === '') !== (month === '') ? 'Select Both A Month And A Year To Filter.' : undefined
+  const periodText = dashboardPeriodText(period)
+  const isFiltered = period.period !== PERIOD.allTime
+  const filterHint = period.period === PERIOD.custom && (period.year === '') !== (period.month === '') ? 'Select Both A Month And A Year.' : undefined
+  const changePeriod = (next: { period?: string; year?: string; month?: string }) => {
+    const merged = { period: period.period, year: period.year, month: period.month, ...next }
+    setSearchParams(merged.period === PERIOD.allTime ? {} : merged.period === PERIOD.custom ? { period: merged.period, year: merged.year, month: merged.month } : { period: merged.period }, { replace: true })
+  }
   //#endregion
 
   //#region Handlers
@@ -58,41 +68,60 @@ export default function DashboardPage() {
   }
 
   const data = dashboard.data
+  const finance = financeRows(data.revenue, data.income)
 
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <WelcomeBanner description="Here's what's happening with your events." />
-      <PrimaryCard id="sectionDashboardFilter">
-        <FilterBar>
-          <Select id="ddlDashboardMonth" label="Month" placeholder="All months" options={MONTH_OPTIONS} value={month} onChange={(value) => { setMonth(value ?? '') }} hint={filterHint} />
-          <Select id="ddlDashboardYear" label="Year" placeholder="All years" options={yearOptions()} value={year} onChange={(value) => { setYear(value ?? '') }} hint={filterHint} />
-          <FilterAction>
-            <Text tone="muted">Showing:</Text>
-            <Text weight="semibold">{dashboardPeriodText(year, month)}</Text>
-            <Show when={year !== '' || month !== ''}>
-              <Button id="btnClearDashboardFilter" variant="outline" size="sm" onClick={() => { setMonth(''); setYear('') }}>Show All Time</Button>
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        description={dashboardHeaderLine(user?.name)}
+        actions={(
+          <Row gap={3} align="end" wrap>
+            <Select id="ddlDashboardPeriod" label="Period" placeholder="Select period" options={PERIOD_OPTIONS} value={period.period} onChange={(value) => { changePeriod({ period: value ?? PERIOD.allTime }) }} />
+            <Show when={period.period === PERIOD.custom}>
+              <Select id="ddlDashboardMonth" label="Month" placeholder="Select month" options={MONTH_OPTIONS} value={period.month} onChange={(value) => { changePeriod({ month: value ?? '' }) }} hint={filterHint} />
+              <Select id="ddlDashboardYear" label="Year" placeholder="Select year" options={yearOptions()} value={period.year} onChange={(value) => { changePeriod({ year: value ?? '' }) }} hint={filterHint} />
             </Show>
-          </FilterAction>
-        </FilterBar>
+          </Row>
+        )}
+      />
+      <Show when={isFiltered}>
+        <Row gap={2} align="center" wrap>
+          <Text tone="muted" size="sm">Showing Events Starting In</Text>
+          <Badge tone="primary">{periodText}</Badge>
+          <Button id="btnClearDashboardFilter" variant="outline" size="sm" onClick={() => { changePeriod({ period: PERIOD.allTime }) }}>Clear All</Button>
+        </Row>
+      </Show>
+      <Grid cols={4}>
+        <DashboardLink id="lnkDashboardOngoingEvents" feature="/events" to="/events?tab=ongoing"><StatCard label="Ongoing Events" value={intToText(data.ongoingEvents)} hint={periodText} icon={<Icon as={CalendarCheck} />} tone="info" muted={data.ongoingEvents === 0} /></DashboardLink>
+        <DashboardLink id="lnkDashboardUpcomingEvents" feature="/events" to="/events?tab=upcoming"><StatCard label="Upcoming Events" value={intToText(data.upcomingEvents)} hint={periodText} icon={<Icon as={CalendarClock} />} tone="warning" muted={data.upcomingEvents === 0} /></DashboardLink>
+        <DashboardLink id="lnkDashboardConfirmedBookings" feature="/orders" to="/orders"><StatCard label="Confirmed Bookings" value={intToText(data.confirmedBookings)} hint={periodText} icon={<Icon as={Ticket} />} muted={data.confirmedBookings === 0} /></DashboardLink>
+        <DashboardLink id="lnkDashboardOverdueTasks" feature="/checklist" to="/checklist"><StatCard label="Overdue Tasks" value={intToText(data.overdueTasks)} hint={periodText} icon={<Icon as={CircleAlert} />} tone={data.overdueTasks > 0 ? 'danger' : 'primary'} muted={data.overdueTasks === 0} /></DashboardLink>
+      </Grid>
+      <PrimaryCard id="sectionTasks" title="Needs Attention">
+        {data.tasks.length === 0
+          ? <EmptyState compact icon={<Icon as={ClipboardCheck} size="lg" />} title="No Pending Tasks" />
+          : (
+              <Stack gap={3}>
+                {data.tasks.map((task) => (
+                  <SecondaryCard key={task.id}>
+                    <Row justify="between">
+                      <Stack gap={1}>
+                        <Text weight="semibold">{task.title}</Text>
+                        <Text tone="muted">{joinFilled([task.eventName, task.dueDate === null ? '' : formatDate(task.dueDate)], ' - ')}</Text>
+                        <Row gap={2}>
+                          {task.isOverdue ? <Badge tone="danger">Overdue</Badge> : null}
+                          {task.isImportant ? <Badge tone="warning">Important</Badge> : null}
+                        </Row>
+                      </Stack>
+                      <Button id={`btnCompleteTask${String(task.id)}`} size="sm" variant="outline" loading={completeTask.isPending && completeTask.variables.id === task.id} onClick={() => { setTaskToComplete(task) }}>Complete</Button>
+                    </Row>
+                  </SecondaryCard>
+                ))}
+              </Stack>
+            )}
       </PrimaryCard>
-      <Grid cols={4}>
-        <DashboardLink id="lnkDashboardTotalEvents" feature="/events" to="/events?tab=all"><StatCard label="Total Events" value={intToText(data.totalEvents)} icon={<Icon as={CalendarDays} />} /></DashboardLink>
-        <DashboardLink id="lnkDashboardOngoingEvents" feature="/events" to="/events?tab=ongoing"><StatCard label="Ongoing Events" value={intToText(data.ongoingEvents)} icon={<Icon as={CalendarCheck} />} tone="info" /></DashboardLink>
-        <DashboardLink id="lnkDashboardUpcomingEvents" feature="/events" to="/events?tab=upcoming"><StatCard label="Upcoming Events" value={intToText(data.upcomingEvents)} icon={<Icon as={CalendarClock} />} tone="warning" /></DashboardLink>
-        <DashboardLink id="lnkDashboardPastEvents" feature="/events" to="/events?tab=past"><StatCard label="Past Events" value={intToText(data.pastEvents)} icon={<Icon as={CalendarX} />} /></DashboardLink>
-      </Grid>
-      <Grid cols={3}>
-        <DashboardLink id="lnkDashboardAttendees" feature="/attendees" to="/attendees"><StatCard label="Attendees" value={intToText(data.totalAttendees)} icon={<Icon as={Users} />} /></DashboardLink>
-        <DashboardLink id="lnkDashboardConfirmedBookings" feature="/orders" to="/orders"><StatCard label="Confirmed Bookings" value={intToText(data.confirmedBookings)} icon={<Icon as={Ticket} />} tone="info" /></DashboardLink>
-        <DashboardLink id="lnkDashboardPendingBookings" feature="/orders" to="/orders"><StatCard label="Bookings Awaiting Payment" value={intToText(data.pendingBookings)} icon={<Icon as={Wallet} />} tone="warning" /></DashboardLink>
-      </Grid>
-      <Grid cols={4}>
-        <DashboardLink id="lnkDashboardPendingTasks" feature="/checklist" to="/checklist"><StatCard label="Pending Checklist Tasks" value={intToText(data.pendingTasks)} icon={<Icon as={ClipboardList} />} /></DashboardLink>
-        <DashboardLink id="lnkDashboardOverdueTasks" feature="/checklist" to="/checklist"><StatCard label="Overdue Checklist Tasks" value={intToText(data.overdueTasks)} icon={<Icon as={CircleAlert} />} tone="danger" /></DashboardLink>
-        <DashboardLink id="lnkDashboardSpeakers" feature="/speakers" to="/speakers"><StatCard label="Speakers" value={intToText(data.totalSpeakers)} icon={<Icon as={Mic} />} /></DashboardLink>
-        <DashboardLink id="lnkDashboardSponsors" feature="/sponsors" to="/sponsors"><StatCard label="Sponsors" value={intToText(data.totalSponsors)} icon={<Icon as={Handshake} />} /></DashboardLink>
-      </Grid>
       <Grid cols={2}>
         <DashboardEventCardsSection
           id="sectionOngoingEvents"
@@ -113,65 +142,31 @@ export default function DashboardPage() {
           emptyDescription="Events that have not started appear here."
         />
       </Grid>
-      <Grid cols={2}>
-        <PrimaryCard id="sectionRevenue" title="Revenue">
-          {data.revenue.length === 0
-            ? <EmptyState icon={<Icon as={Wallet} size="lg" />} title="No Revenue Yet" description="Confirmed bookings appear here by currency." />
-            : (
-                <Stack gap={3}>
-                  {data.revenue.map((row) => (
-                    <SecondaryCard key={row.currencyCode}>
-                      <Row justify="between">
-                        <Text weight="semibold">{row.currencyCode}</Text>
-                        <Text>{formatAmount(row.amount)}</Text>
-                      </Row>
-                    </SecondaryCard>
-                  ))}
-                </Stack>
-              )}
-        </PrimaryCard>
-        <PrimaryCard id="sectionIncome" title="Donations And Sponsorships">
-          {data.income.length === 0
-            ? <EmptyState icon={<Icon as={Handshake} size="lg" />} title="No Income Yet" description="Donations and cash sponsorships appear here by currency." />
-            : (
-                <Stack gap={3}>
-                  {data.income.map((row) => (
-                    <SecondaryCard key={row.currencyCode}>
-                      <Stack gap={1}>
-                        <Text weight="semibold">{row.currencyCode}</Text>
-                        <Row justify="between"><Text tone="muted">Donations</Text><Text>{formatAmount(row.donationAmount)}</Text></Row>
-                        <Row justify="between"><Text tone="muted">Cash Sponsorships</Text><Text>{formatAmount(row.sponsorAmount)}</Text></Row>
-                      </Stack>
-                    </SecondaryCard>
-                  ))}
-                </Stack>
-              )}
-        </PrimaryCard>
-      </Grid>
-      <Grid cols={1}>
-        <PrimaryCard id="sectionTasks" title="Tasks To Do">
-          {data.tasks.length === 0
-            ? <EmptyState icon={<Icon as={ClipboardCheck} size="lg" />} title="No Pending Tasks" description="The most urgent checklist tasks appear here, overdue first." />
-            : (
-                <Stack gap={3}>
-                  {data.tasks.map((task) => (
-                    <SecondaryCard key={task.id}>
-                      <Row justify="between">
-                        <Stack gap={1}>
-                          <Text weight="semibold">{task.title}</Text>
-                          <Text tone="muted">{joinFilled([task.eventName, task.dueDate === null ? '' : formatDate(task.dueDate)], ' - ')}</Text>
-                          <Row gap={2}>
-                            {task.isOverdue ? <Badge tone="danger">Overdue</Badge> : null}
-                            {task.isImportant ? <Badge tone="warning">Important</Badge> : null}
-                          </Row>
-                        </Stack>
-                        <Button id={`btnCompleteTask${String(task.id)}`} size="sm" variant="outline" loading={completeTask.isPending && completeTask.variables.id === task.id} onClick={() => { setTaskToComplete(task) }}>Complete</Button>
-                      </Row>
-                    </SecondaryCard>
-                  ))}
-                </Stack>
-              )}
-        </PrimaryCard>
+      <PrimaryCard id="sectionFinance" title={`Finance · ${periodText}`}>
+        {finance.length === 0
+          ? <EmptyState compact icon={<Icon as={Wallet} size="lg" />} title="No Income Yet" description="Confirmed bookings, donations and cash sponsorships appear here by currency." />
+          : (
+              <Grid cols={2}>
+                {finance.map((row) => (
+                  <SecondaryCard key={row.currencyCode}>
+                    <Stack gap={1}>
+                      <Row justify="between"><Text weight="semibold">{`Total (${row.currencyCode})`}</Text><Text weight="semibold">{formatAmount(row.total)}</Text></Row>
+                      <Row justify="between"><Text tone="muted">Bookings</Text><Text>{formatAmount(row.bookings)}</Text></Row>
+                      <Row justify="between"><Text tone="muted">Donations</Text><Text>{formatAmount(row.donations)}</Text></Row>
+                      <Row justify="between"><Text tone="muted">Sponsorships</Text><Text>{formatAmount(row.sponsorships)}</Text></Row>
+                    </Stack>
+                  </SecondaryCard>
+                ))}
+              </Grid>
+            )}
+      </PrimaryCard>
+      <Grid cols={3}>
+        <DashboardLink id="lnkDashboardTotalEvents" feature="/events" to="/events?tab=all"><StatCard label="Total Events" value={intToText(data.totalEvents)} muted={data.totalEvents === 0} /></DashboardLink>
+        <DashboardLink id="lnkDashboardPastEvents" feature="/events" to="/events?tab=past"><StatCard label="Past Events" value={intToText(data.pastEvents)} muted={data.pastEvents === 0} /></DashboardLink>
+        <DashboardLink id="lnkDashboardAttendees" feature="/attendees" to="/attendees"><StatCard label="Attendees" value={intToText(data.totalAttendees)} muted={data.totalAttendees === 0} /></DashboardLink>
+        <DashboardLink id="lnkDashboardPendingBookings" feature="/orders" to="/orders"><StatCard label="Awaiting Payment" value={intToText(data.pendingBookings)} muted={data.pendingBookings === 0} /></DashboardLink>
+        <DashboardLink id="lnkDashboardSpeakers" feature="/speakers" to="/speakers"><StatCard label="Speakers" value={intToText(data.totalSpeakers)} muted={data.totalSpeakers === 0} /></DashboardLink>
+        <DashboardLink id="lnkDashboardSponsors" feature="/sponsors" to="/sponsors"><StatCard label="Sponsors" value={intToText(data.totalSponsors)} muted={data.totalSponsors === 0} /></DashboardLink>
       </Grid>
       <ConfirmDialog
         id="dlgCompleteTask"

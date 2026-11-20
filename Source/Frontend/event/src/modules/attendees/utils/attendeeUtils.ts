@@ -2,7 +2,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import { ApiError } from '@app/config/httpClient'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   AttendeeDetail,
@@ -104,7 +104,7 @@ export const sourceText = (row: AttendeeRow): string => SOURCE_TEXT[row.source] 
 export const pricingText = (row: AttendeeRow): string => (row.isPaid ? 'Paid' : 'Free')
 
 /** The check-in moment as the grid shows it, or `Not Checked In`: the API time is UTC without a zone suffix, shown in the local time zone (as on the Check-In page). */
-export const checkedInText = (row: AttendeeRow): string => (row.checkedInAt === null ? 'Not Checked In' : formatDateTime(`${row.checkedInAt}Z`))
+export const checkedInText = (row: AttendeeRow): string => (row.checkedInAt === null ? 'Not Checked In' : formatUtcDateTime(row.checkedInAt))
 
 /** The full name of an attendee (`Mary Jones`), for a sentence. */
 export const attendeeName = (row: AttendeeRow): string => `${row.firstName} ${row.lastName}`

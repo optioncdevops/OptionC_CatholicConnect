@@ -26,7 +26,7 @@ export function DiscountEventPicker({ pageTitle, onPick }: DiscountEventPickerPr
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useDiscountEventPicks(toDiscountEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toDiscountEventOptions(picks.data))
+  const options = withLastEvent(toDiscountEventOptions(picks.data), search)
   //#endregion
 
   //#region Render

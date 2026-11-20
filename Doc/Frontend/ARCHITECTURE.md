@@ -40,3 +40,7 @@ Check-In asks the API for the event that is happening now (the Ongoing tab) inst
 ## Second Event UI review (2026-11-19)
 
 Frontend only. The event form and Event Details no longer have a volunteer part; the event form groups Fund Raising and Sharing in one Options card; the event tab row is two short rows (Setup, Registration, Promotion, Money) that always highlight the open page; the secondary buttons of the Attendees and Badges pages are in a "More" menu; the pickers' remembered-event button is `Continue`; the Events Calendar shows a multi-day event as one bar and opens a quick preview. `MonthCalendar` (shared, five apps, byte-identical) has the optional `span` for the bars. See `.claude/architecture/Event/frontend.md`.
+
+## Event form layout (2026-11-19)
+
+The event form is grouped in cards with one-line descriptions (Basic and Where And Who in two columns, Schedule in three, a Fund Raising card); Status, Cover Images and Organizer Logo sit above Save / Cancel; the status card shows the current status and one button per other status. The shared choice group (`CheckboxGroup`, `RadioGroup`) has a 15px legend and 36px inline rows in all six apps. Details: `.claude/architecture/Event/frontend.md` and `Platform/frontend.md`.

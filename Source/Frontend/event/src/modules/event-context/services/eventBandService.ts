@@ -19,6 +19,8 @@ export interface EventBandData {
   modeOfEvent: number
   /** A fund-raising event always shows the Donations tab. */
   isFundRaising: boolean
+  /** The currency of every amount of the event (ISO 4217, `USD`). */
+  currencyCode: string
 }
 
 /** The module switches of one event (`EventSetting/GetEventSetting`): which pages the event's tab row holds. */

@@ -46,6 +46,10 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Donation
                 header?.PageSize = query.PageSize;
                 return header;
             }, CommandType.StoredProcedure);
+            var funds = page is null ? null : await dapperHandler.QueryFirstOrDefaultAsync<EventFundsResult>(QueryText.EventFunds, new { query.EventId }, CommandType.Text);
+            page?.SponsorshipAmount = funds?.SponsorshipAmount ?? 0;
+            page?.FundsRaised = (funds?.DonationAmount ?? 0) + (funds?.SponsorshipAmount ?? 0);
+            page?.TargetAmount = funds?.TargetAmount;
             return page;
         }
 

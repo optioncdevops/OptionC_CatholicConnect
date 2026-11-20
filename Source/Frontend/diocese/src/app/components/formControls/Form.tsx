@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Info } from 'lucide-react'
-import { createContext, useContext, useEffect, useId, useState, type FormEventHandler, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, useState, type FormEventHandler, type ReactNode } from 'react'
 import { Alert } from '@app/components/ui/Alert'
 import { inActionOrder } from '@app/components/ui/actionOrder'
 import { Tooltip } from '@app/components/ui/Tooltip'
@@ -37,13 +37,20 @@ export interface FormProps {
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
 export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
+  const errorRef = useRef<HTMLDivElement>(null)
+
+  // The Save bar is at the bottom of a long form: when a refused save puts its message at the top, bring the message into view.
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [error])
+
   const [submits, setSubmits] = useState(0)
   return (
     <FormReadOnlyContext.Provider value={readOnly ?? false}>
       <FormSubmitContext.Provider value={submits}>
       <form id={id} onSubmit={(event) => { setSubmits((count) => count + 1); onSubmit(event) }} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-5">
         {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
-        {error && <Alert tone="danger" title={errorTitle}>{error}</Alert>}
+        {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
         {children}
       </form>
       </FormSubmitContext.Provider>

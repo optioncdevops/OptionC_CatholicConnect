@@ -105,7 +105,10 @@ namespace CatholicConnect.Event.Application.Constants
         Surveys = 40,
 
         /// <summary>The staff users of the organisation: list, add, edit, set password and delete (menu "Users", script 130).</summary>
-        Users = 41
+        Users = 41,
+
+        /// <summary>The budget categories lookup (menu "Budget Categories", script 150).</summary>
+        BudgetCategories = 42
     }
 
     /// <summary>

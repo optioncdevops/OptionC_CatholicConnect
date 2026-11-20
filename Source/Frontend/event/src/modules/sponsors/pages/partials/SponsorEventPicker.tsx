@@ -26,7 +26,7 @@ export function SponsorEventPicker({ pageTitle, onPick }: SponsorEventPickerProp
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useSponsorEventPicks(toSponsorEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toSponsorEventOptions(picks.data))
+  const options = withLastEvent(toSponsorEventOptions(picks.data), search)
   //#endregion
 
   //#region Render

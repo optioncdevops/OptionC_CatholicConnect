@@ -47,14 +47,14 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Participant
         public int? Gender { get; set; }
 
         /// <summary>
-        /// Gets or sets the phone number.
+        /// Gets or sets the phone number, or null (optional since script 153).
         /// </summary>
-        public string Phone { get; set; } = string.Empty;
+        public string? Phone { get; set; }
 
         /// <summary>
-        /// Gets or sets the first address line.
+        /// Gets or sets the first address line, or null (optional since script 153).
         /// </summary>
-        public string AddressLine1 { get; set; } = string.Empty;
+        public string? AddressLine1 { get; set; }
 
         /// <summary>
         /// Gets or sets the second address line, or null.
@@ -62,9 +62,9 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Participant
         public string? AddressLine2 { get; set; }
 
         /// <summary>
-        /// Gets or sets the city.
+        /// Gets or sets the city, or null (optional since script 153).
         /// </summary>
-        public string City { get; set; } = string.Empty;
+        public string? City { get; set; }
 
         /// <summary>
         /// Gets or sets the state (dbo.State.Id), or null.
@@ -72,9 +72,9 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Participant
         public int? StateId { get; set; }
 
         /// <summary>
-        /// Gets or sets the zip code.
+        /// Gets or sets the zip code, or null (optional since script 153).
         /// </summary>
-        public string ZipCode { get; set; } = string.Empty;
+        public string? ZipCode { get; set; }
 
         /// <summary>
         /// Gets or sets the country (dbo.Country.Id), or null.

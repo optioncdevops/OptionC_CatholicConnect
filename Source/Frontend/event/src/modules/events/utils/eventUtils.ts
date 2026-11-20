@@ -116,7 +116,7 @@ export const defaultTimeZone = (names: readonly string[] | undefined): string =>
 }
 
 /** A new form: nothing typed, offline, no fund raising. */
-export const emptyEvent = (timeZoneId = ''): EventFormValues => ({
+export const emptyEvent = (timeZoneId = '', currencyCode = ''): EventFormValues => ({
   name: '',
   description: '',
   modeOfEvent: EVENT_MODES.offline,
@@ -126,6 +126,7 @@ export const emptyEvent = (timeZoneId = ''): EventFormValues => ({
   endDate: '',
   endTime: '',
   timeZoneId,
+  currencyCode,
   isFundRaising: false,
   isGlobalShare: false,
   locationId: '',
@@ -149,6 +150,7 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
   endDate: event.endDate,
   endTime: event.endTime,
   timeZoneId: event.timeZoneId,
+  currencyCode: event.currencyCode ?? '',
   isFundRaising: event.isFundRaising,
   targetAmount: event.targetAmount ?? undefined,
   isGlobalShare: event.isGlobalShare,
@@ -176,6 +178,7 @@ export const toInput = (values: EventFormValues, statusId?: number): EventInput 
   endDate: values.endDate,
   endTime: values.endTime,
   timeZoneId: values.timeZoneId,
+  currencyCode: values.currencyCode,
   isFundRaising: values.isFundRaising,
   targetAmount: values.isFundRaising ? (values.targetAmount ?? null) : null,
   isGlobalShare: values.isGlobalShare,
@@ -213,3 +216,23 @@ export const EVENT_PHASE = Object.freeze({ upcoming: 'Upcoming' } as const)
 
 /** True when the event can still be edited or deleted: it is not Completed and it has not started. */
 export const canEditEvent = (event: Pick<EventListRow, 'isCompleted' | 'phase'>): boolean => !event.isCompleted && event.phase === EVENT_PHASE.upcoming
+
+/** The status names of the event life cycle, in order; any other status of the parish follows them, and Cancelled is always last (it is a separate, destructive action). */
+export const EVENT_STATUS_ORDER = Object.freeze(['planned', 'ongoing', 'completed'] as const)
+
+/** The life-cycle keys of the status rows (`Event.SupportData.SystemKey`, script 151): Completed locks the event, Cancelled is a manual choice, Planned and Ongoing follow the dates. */
+export const EVENT_STATUS_KEYS = Object.freeze({ completed: 1, planned: 2, ongoing: 3, cancelled: 4 } as const)
+
+/** The name of the Cancelled status (compared in lower case). */
+export const EVENT_STATUS_CANCELLED = 'cancelled'
+
+/** Orders the statuses of the parish by the life cycle (Planned, Ongoing, Completed, the others by name) with Cancelled last. */
+export const orderStatuses = <T extends EventLookup>(statuses: T[]): T[] => {
+  const rank = (name: string): number => {
+    const key = name.toLowerCase()
+    if (key === EVENT_STATUS_CANCELLED) return 1000
+    const index = (EVENT_STATUS_ORDER as readonly string[]).indexOf(key)
+    return index === -1 ? 100 : index
+  }
+  return [...statuses].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
+}

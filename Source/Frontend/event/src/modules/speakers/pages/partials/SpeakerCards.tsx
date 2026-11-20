@@ -27,7 +27,7 @@ export function SpeakerCards({ eventId, items, canChange, onEdit, onDelete }: Sp
               <SpeakerLogoTile eventId={eventId} speaker={speaker} />
               <Text id={`txtSpeaker${key}Name`} weight="semibold">{speakerName(speaker)}</Text>
               <Text id={`txtSpeaker${key}Role`} size="sm" tone="muted">{[speaker.jobTitle, speaker.organization].filter(Boolean).join(', ')}</Text>
-              <Text id={`txtSpeaker${key}Email`} size="sm" tone="muted">{speaker.email}</Text>
+              <Text id={`txtSpeaker${key}Email`} size="sm" tone="muted" breakWords>{speaker.email}</Text>
               {speaker.profile && <Text id={`txtSpeaker${key}Profile`} size="sm">{profileExcerpt(speaker.profile)}</Text>}
               <Row gap={1}>
                 <IconButton id={`ibtnEditSpeaker${key}`} label={canChange ? 'Edit' : 'View'} icon={<Icon as={canChange ? Pencil : Eye} />} onClick={() => { onEdit(speaker) }} />

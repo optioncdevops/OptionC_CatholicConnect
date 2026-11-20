@@ -241,6 +241,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
         /// Gets or sets a value indicating whether this is the Completed status (SystemKey 1).
         /// </summary>
         public bool IsCompleted { get; set; }
+
+        /// <summary>
+        /// Gets or sets the life-cycle key of the status: 1 Completed, 2 Planned, 3 Ongoing, 4 Cancelled (script 151), or null for a status the parish added. Planned and Ongoing follow the dates of the event.
+        /// </summary>
+        public int? SystemKey { get; set; }
     }
 
     /// <summary>
@@ -283,6 +288,53 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
         /// Gets or sets the names of the time zones the server knows.
         /// </summary>
         public List<string> TimeZones { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the active currencies an event can use.
+        /// </summary>
+        public List<CurrencyOptionResult> Currencies { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the currency a new event of the organization starts with.
+        /// </summary>
+        public string DefaultCurrencyCode { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// The funds of an event, the one meaning every page uses (QueryText.EventFunds): the donations received, the cash sponsorships and the fund raising target.
+    /// </summary>
+    public class EventFundsResult
+    {
+        /// <summary>
+        /// Gets or sets the total of the donations received.
+        /// </summary>
+        public decimal DonationAmount { get; set; }
+
+        /// <summary>
+        /// Gets or sets the total of the cash sponsorships (an in-kind sponsor has no amount).
+        /// </summary>
+        public decimal SponsorshipAmount { get; set; }
+
+        /// <summary>
+        /// Gets or sets the fund raising target of the event, or null when it is not a fund raising event.
+        /// </summary>
+        public decimal? TargetAmount { get; set; }
+    }
+
+    /// <summary>
+    /// One currency of a select (Event.Currency): the code and its English name.
+    /// </summary>
+    public class CurrencyOptionResult
+    {
+        /// <summary>
+        /// Gets or sets the ISO 4217 code.
+        /// </summary>
+        public string Code { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the English name.
+        /// </summary>
+        public string Name { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -327,6 +379,12 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
 
         /// <summary>The event has started: only an upcoming event can be edited or deleted (set by the service, not by the procedure).</summary>
         NotUpcoming = -9,
+
+        /// <summary>The currency is not an active currency.</summary>
+        CurrencyInvalid = -10,
+
+        /// <summary>The currency cannot change: the event already has donations, pledges or bookings.</summary>
+        CurrencyLocked = -11,
 
         /// <summary>The event does not exist in the parish.</summary>
         NotFound = 0,

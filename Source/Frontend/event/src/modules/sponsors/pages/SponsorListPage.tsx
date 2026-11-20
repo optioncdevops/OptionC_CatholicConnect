@@ -11,7 +11,7 @@ import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { appConfig } from '@app/config/app.config'
-import { EventBand } from '@modules/event-context'
+import { EventBand, useEventCurrency } from '@modules/event-context'
 import { SponsorAvatar } from '../components/SponsorLogo'
 import { SponsorLockNotice } from '../components/SponsorLockNotice'
 import { useDeleteSponsor, useSponsorList } from '../hooks/useSponsors'
@@ -47,6 +47,7 @@ export default function SponsorListPage() {
   const debouncedSearch = useDebounce(searchText, appConfig.searchDebounceMs)
   const [toDelete, setToDelete] = useState<Sponsor | null>(null)
   const { data, isLoading, isFetching, error } = useSponsorList(toSponsorQuery(eventId, state))
+  const currency = useEventCurrency(eventId)
   //#endregion
 
   //#region Functions
@@ -90,7 +91,7 @@ export default function SponsorListPage() {
     { id: 'name', header: 'Sponsor Name', accessorKey: 'name' },
     { id: 'sponsorshipType', header: 'Type Of Sponsorship', accessorFn: (row) => sponsorshipLabel(row), cell: ({ row }) => <Badge tone="primary">{sponsorshipLabel(row.original)}</Badge> },
     { id: 'donationType', header: 'Type Of Donation', accessorFn: (row) => donationLabel(row), enableSorting: false },
-    { id: 'donation', header: 'Donation', accessorFn: (row) => donationText(row), enableSorting: false },
+    { id: 'donation', header: 'Donation', accessorFn: (row) => donationText(row, currency), enableSorting: false },
     actionsColumn<Sponsor>((row) => {
       const formState: SponsorFormState = { eventId: eventId ?? 0, id: row.id }
       return canChange
@@ -100,7 +101,7 @@ export default function SponsorListPage() {
           ]
         : [{ key: 'view', id: 'menuItemViewSponsor', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/edit-sponsor', { state: formState }) } }]
     }),
-  ], [eventId, canChange, navigate])
+  ], [eventId, canChange, currency, navigate])
   //#endregion
 
   //#region Render

@@ -26,7 +26,7 @@ export function LiveStreamEventPicker({ pageTitle, onPick }: LiveStreamEventPick
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useLiveStreamEventPicks(toLiveStreamEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toLiveStreamEventOptions(picks.data))
+  const options = withLastEvent(toLiveStreamEventOptions(picks.data), search)
   //#endregion
 
   //#region Render

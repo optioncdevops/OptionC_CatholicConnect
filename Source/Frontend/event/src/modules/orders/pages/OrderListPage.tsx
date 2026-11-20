@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { formatAmount } from '@app/utilities/format'
 import { EventBand } from '@modules/event-context'
 import { useOrderList } from '../hooks/useOrders'
@@ -55,7 +55,7 @@ export default function OrderListPage() {
       enableSorting: false,
       cell: ({ row }) => <Badge tone={statusTone(row.original.status)}>{statusLabel(row.original.status)}</Badge>,
     },
-    { id: ORDER_SORT_KEYS.createdAt, header: 'Booked On', accessorFn: (row) => formatDateTime(row.bookedAt) },
+    { id: ORDER_SORT_KEYS.createdAt, header: 'Booked On', accessorFn: (row) => formatUtcDateTime(row.bookedAt) },
   ], [])
   //#endregion
 

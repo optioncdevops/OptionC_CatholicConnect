@@ -75,6 +75,21 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Donation
         /// Gets or sets the total of every donation of the event.
         /// </summary>
         public decimal TotalAmount { get; set; }
+
+        /// <summary>
+        /// Gets or sets the total of the cash sponsorships of the event (an in-kind sponsor has no amount).
+        /// </summary>
+        public decimal SponsorshipAmount { get; set; }
+
+        /// <summary>
+        /// Gets or sets the funds raised: the donations received plus the cash sponsorships (a pledge is a promise and is not part of it).
+        /// </summary>
+        public decimal FundsRaised { get; set; }
+
+        /// <summary>
+        /// Gets or sets the fund raising target of the event, or null when it is not a fund raising event.
+        /// </summary>
+        public decimal? TargetAmount { get; set; }
     }
 
     /// <summary>

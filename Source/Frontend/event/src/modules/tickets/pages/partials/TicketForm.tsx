@@ -10,7 +10,7 @@ import { Fact, Show } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDateTime, todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
-import { useUnsavedChangesGuard } from '@modules/event-context'
+import { useEventCurrency, useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateTicket, useUpdateTicket } from '../../hooks/useTickets'
 import type { Ticket, TicketFormValues, TicketPage, TicketType } from '../../types/Ticket.types'
 import { TICKET_PRICING_CHOICES, emptyTicket, ticketListPath, toFormValues, toInput, toTicketTypeOptions } from '../../utils/ticketUtils'
@@ -49,7 +49,7 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
   //#region Form
   const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<TicketFormValues>({
     resolver: zodResolver(ticketSchema),
-    defaultValues: ticket ? toFormValues(ticket) : emptyTicket(),
+    defaultValues: ticket ? toFormValues(ticket) : emptyTicket(event),
   })
   const [pricing, quantity, salesEndDate, salesEndTime] = useWatch({ control, name: ['isPaid', 'quantity', 'salesEndDate', 'salesEndTime'] })
   const isPaid = pricing === TICKET_PRICING.paid
@@ -57,6 +57,7 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
 
   //#region Functions
   const pricingOptions = useMemo(() => TICKET_PRICING_CHOICES.map((option) => ({ ...option, disabled: !canChange })), [canChange])
+  const currency = useEventCurrency(eventId)
   const goToList = () => { void navigate(ticketListPath(eventId)) }
   const guard = useUnsavedChangesGuard(isDirty, goToList)
   const warnings = ticketWarnings({ quantity, salesEndDate, salesEndTime }, event)
@@ -103,6 +104,7 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
               type="number"
               required
               placeholder="Enter ticket price"
+              endSymbol={currency}
               min={TICKET_FIELD_LIMITS.priceMin}
               max={TICKET_FIELD_LIMITS.priceMax}
               step={TICKET_FIELD_LIMITS.priceStep}

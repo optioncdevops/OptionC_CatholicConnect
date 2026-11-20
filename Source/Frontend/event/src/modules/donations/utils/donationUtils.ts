@@ -45,6 +45,9 @@ export const toPaymentTypeOptions = (items: readonly DonationLookup[] | undefine
 /** An amount as the page shows it: two decimals with thousands separators and the currency code of the event (`1,250.00 USD`). */
 export const amountText = (amount: number, currencyCode: string): string => `${amountFormat.format(amount)} ${currencyCode}`.trim()
 
+/** What is still to raise towards the target: the target less the funds raised, never below zero. */
+export const remainingToRaise = (targetAmount: number, fundsRaised: number): number => Math.max(0, targetAmount - fundsRaised)
+
 /** The name of the visitor of a pledge as the list shows it: the first name, then the last name. */
 export const pledgeName = (pledge: Pledge): string => `${pledge.firstName} ${pledge.lastName}`.trim()
 
