@@ -75,7 +75,7 @@ Up to 4 tables per service, 24 in total once the six services have started again
 3. **Soft delete, audit columns and concurrency.** Choose the common columns (`CreatedAt`, `CreatedBy`, `UpdatedAt`, `UpdatedBy`, `IsDeleted`, a `rowversion` column) once. Column naming: PascalCase, matching the Result properties.
 4. **Money and dates.** `decimal(18,2)` with an explicit currency column when money exists; never floating point. Dates: `datetime2` in UTC, deadlines evaluated on the server clock.
 5. **Who owns which table**: write the owner service next to each table in section 2 and let other services read it only through the owner's API, or accept shared-database coupling consciously.
-6. **Scripts.** Decided: `Source/Database/2.Script/` and `1.GoLiveScript/`. Still to decide: whether Pilot, Staging and Live are applied by hand or by a pipeline.
+6. **Scripts.** Decided: `Source/Database/2.Script/` and `1.GoLiveScript/`. Still to decide: whether Pilot, Staging and Live are applied by hand or by a pipeline. **Legacy data (2026-11-19):** `1.GoLiveScript/003_dbo_ClearChurchData.sql` clears the church data (dioceses, parishes, users and their dependants; seed tables and `ParishAcutis` kept) and `004_dbo_LegacyDataMigration.sql` loads dioceses, vicariates, parishes, diocese users and clergy from `optionccom` (schema `Migration` keeps the id maps and the log), and creates a default administrator per live diocese and main parish (`AdminUserId`, e-mail `{Id}@{name}.com`, for "Sign In As"; `005_dbo_CreateAdministrator.sql` replaces one); see `Doc/Migration/DataMigration/README.md`.
 7. **Seed and reference data**: which lists are reference data (statuses, roles, dioceses, ...) and where they come from.
 
 ## 6. Gotchas and open items
