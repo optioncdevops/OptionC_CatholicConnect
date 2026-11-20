@@ -47,6 +47,8 @@ Phase 9 added two typed settings, bound in `ServiceExtension` and present in eve
 
 ## 6. Tests
 
+Religious Congregations RC6 (2026-11-20) counts: `API.Tests` 1,015 (`Controllers/CongregationUser/`, `Validators/CongregationUser/`, `Controllers/CongregationUserFakes.cs`) and `Application.Tests` 540 (`Services/CongregationUser/`); end-to-end `Source/Tests/E2E/ReligiousCongregation/phase-6-portal-foundation/e2e-rc6.ps1` 58 / 58 (this API on :5091, the Diocese API on :5093).
+
 Religious Congregations RC0 part A (2026-11-19) counts: `API.Tests` 988 (+162: `Controllers/Congregation*/`, `Validators/Congregation*/`, `Security/CongregationAccessTests.cs` over the three controllers, `Controllers/CongregationFakes.cs`) and `Application.Tests` 523 (+84: `Services/Congregation*/`, `Services/CongregationFakes.cs`); end-to-end `Source/Tests/E2E/ReligiousCongregation/phase-0-master-and-requests/e2e-rc0.ps1` 31 / 31.
 
 Phase 9 (2026-11-13) counts: `API.Tests` 826 and `Application.Tests` 439 (the reset and sign-in-as services, controllers, validators, the three new anonymous actions, `CreateLoginTransfer` in the Diocese and Parish access tests); `Unified.Tests` 639 (`MailContents.PasswordResetLink`, `PasswordResetSetting`, `LoginTransferSetting`, `LoginTransferPortal`); end-to-end `e2e-phase9.ps1` 33 / 33 (`.claude/phases/ParishAcutis/phase-9-deferred-items/TEST.md`).

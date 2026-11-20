@@ -39,17 +39,23 @@ namespace CatholicConnect.Unified
             /// <summary>Creates the one-time transfer that signs an Acutis administrator in as the administrator of a diocese or a parish (DioceseController, ParishController).</summary>
             public const string CreateLoginTransfer = nameof(CreateLoginTransfer);
 
-            /// <summary>Returns a page of Acutis users (UserController).</summary>
+            /// <summary>Returns a page of Acutis users (UserController); a page of the portal accounts of a congregation (CongregationUserController).</summary>
             public const string GetUsers = nameof(GetUsers);
 
             /// <summary>Returns one Acutis user (UserController).</summary>
             public const string GetUser = nameof(GetUser);
 
-            /// <summary>Adds an Acutis user (UserController).</summary>
+            /// <summary>Adds an Acutis user (UserController); adds the Provincial of a congregation or province (CongregationUserController).</summary>
             public const string SaveUser = nameof(SaveUser);
 
-            /// <summary>Updates an Acutis user (UserController).</summary>
+            /// <summary>Updates an Acutis user (UserController); updates a portal account of a congregation (CongregationUserController).</summary>
             public const string UpdateUser = nameof(UpdateUser);
+
+            /// <summary>Deactivates a portal account of a congregation (CongregationUserController).</summary>
+            public const string DeactivateUser = nameof(DeactivateUser);
+
+            /// <summary>Sets a new password of a portal account of a congregation (CongregationUserController).</summary>
+            public const string ResetUserPassword = nameof(ResetUserPassword);
 
             /// <summary>Deletes an Acutis user (UserController).</summary>
             public const string DeleteUser = nameof(DeleteUser);
@@ -888,6 +894,30 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
             public const string DeleteWork = nameof(DeleteWork);
+
+            /// <summary>Returns one page of the dioceses where the signed-in account's congregation is present (PortalPresenceController, Congregation portal).</summary>
+            public const string GetPresences = nameof(GetPresences);
+
+            /// <summary>Returns one presence of the signed-in account's congregation (PortalPresenceController, Congregation portal).</summary>
+            public const string GetPresence = nameof(GetPresence);
+
+            /// <summary>Returns one page of the accounts a Provincial manages (PortalUserController, Congregation portal).</summary>
+            public const string GetUsers = nameof(GetUsers);
+
+            /// <summary>Returns one account a Provincial manages (PortalUserController, Congregation portal).</summary>
+            public const string GetUser = nameof(GetUser);
+
+            /// <summary>Invites a Local Superior of a house (PortalUserController, Congregation portal).</summary>
+            public const string SaveUser = nameof(SaveUser);
+
+            /// <summary>Updates a Local Superior (PortalUserController, Congregation portal).</summary>
+            public const string UpdateUser = nameof(UpdateUser);
+
+            /// <summary>Deactivates a Local Superior (PortalUserController, Congregation portal).</summary>
+            public const string DeactivateUser = nameof(DeactivateUser);
+
+            /// <summary>Mails a new password reset link to a Local Superior (PortalUserController, Congregation portal).</summary>
+            public const string ResetUserPassword = nameof(ResetUserPassword);
         }
 
         /// <summary>

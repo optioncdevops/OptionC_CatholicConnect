@@ -133,9 +133,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.User
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
             parameters.Add(Params.Common.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
-            parameters.Add(Params.User.FirstName, input.FirstName, DbType.String, size: UserLimits.FirstNameMaxLength);
+            parameters.Add(Params.Common.FirstName, input.FirstName, DbType.String, size: UserLimits.FirstNameMaxLength);
             parameters.Add(Params.User.MiddleName, input.MiddleName, DbType.String, size: UserLimits.MiddleNameMaxLength);
-            parameters.Add(Params.User.LastName, input.LastName, DbType.String, size: UserLimits.LastNameMaxLength);
+            parameters.Add(Params.Common.LastName, input.LastName, DbType.String, size: UserLimits.LastNameMaxLength);
             parameters.Add(Params.User.Gender, input.Gender, DbType.Byte);
             parameters.Add(Params.User.HomePhone, input.HomePhone, DbType.String, size: UserLimits.PhoneMaxLength);
             parameters.Add(Params.User.CellPhone, input.CellPhone, DbType.String, size: UserLimits.PhoneMaxLength);
@@ -179,9 +179,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.User
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
-            parameters.Add(Params.User.FirstName, input.FirstName, DbType.String, size: UserLimits.FirstNameMaxLength);
+            parameters.Add(Params.Common.FirstName, input.FirstName, DbType.String, size: UserLimits.FirstNameMaxLength);
             parameters.Add(Params.User.MiddleName, input.MiddleName, DbType.String, size: UserLimits.MiddleNameMaxLength);
-            parameters.Add(Params.User.LastName, input.LastName, DbType.String, size: UserLimits.LastNameMaxLength);
+            parameters.Add(Params.Common.LastName, input.LastName, DbType.String, size: UserLimits.LastNameMaxLength);
             parameters.Add(Params.User.Gender, input.Gender, DbType.Byte);
             parameters.Add(Params.User.HomePhone, input.HomePhone, DbType.String, size: UserLimits.PhoneMaxLength);
             parameters.Add(Params.User.CellPhone, input.CellPhone, DbType.String, size: UserLimits.PhoneMaxLength);

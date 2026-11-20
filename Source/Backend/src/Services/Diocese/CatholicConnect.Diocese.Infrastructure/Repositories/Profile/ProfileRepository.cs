@@ -26,7 +26,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Profile
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             var profile = await dapperHandler.QueryFirstOrDefaultAsync<ProfileResult>(StoredProcedure.ProfileManage, parameters, CommandType.StoredProcedure);
             return profile;
         }
@@ -48,7 +48,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Profile
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             var options = await dapperHandler.QueryMultipleAsync(StoredProcedure.ProfileManage, parameters, async grid => new ProfileOptionsResult
             {
                 Countries = [.. await grid.ReadAsync<ProfileCountryOptionResult>()],
@@ -74,7 +74,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Profile
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Four, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             var file = await dapperHandler.QueryFirstOrDefaultAsync<ProfilePhotoFileResult>(StoredProcedure.ProfileManage, parameters, CommandType.StoredProcedure);
             return file;
         }
@@ -102,7 +102,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Profile
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.Mobile, input.Mobile, DbType.String, size: ProfileLimits.MobileMaxLength);
             parameters.Add(Params.Common.AddressLine1, input.AddressLine1, DbType.String, size: ProfileLimits.AddressMaxLength);
             parameters.Add(Params.Common.AddressLine2, input.AddressLine2, DbType.String, size: ProfileLimits.AddressMaxLength);
@@ -140,7 +140,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Profile
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Three, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.FileName, photoFileName, DbType.String, size: ProfileLimits.PhotoFileNameMaxLength);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<ProfilePhotoSaveResult>(StoredProcedure.ProfileManage, parameters, CommandType.StoredProcedure);
@@ -168,7 +168,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Profile
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Six, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<ProfilePhotoSaveResult>(StoredProcedure.ProfileManage, parameters, CommandType.StoredProcedure);
             return outcome;

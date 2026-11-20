@@ -132,5 +132,61 @@ namespace CatholicConnect.Unified.Tests.Models
         {
             Assert.Equal(nameof(UserContextData.OrganizationId), Constant.SessionField.OrganizationId);
         }
+
+        [Fact]
+        public void SessionField_CongregationClaims_MatchTheContextProperties()
+        {
+            Assert.Equal(nameof(UserContextData.CongregationId), Constant.SessionField.CongregationId);
+            Assert.Equal(nameof(UserContextData.ProvinceId), Constant.SessionField.ProvinceId);
+            Assert.Equal(nameof(UserContextData.HouseId), Constant.SessionField.HouseId);
+            Assert.Equal(nameof(UserContextData.PortalRole), Constant.SessionField.PortalRole);
+        }
+
+        [Fact]
+        public void FromClaims_CongregationToken_ReadsTheCongregationClaimsAndNoStaffScope()
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim(Constant.SessionField.UserId, "41"),
+                new Claim(Constant.SessionField.CongregationId, "9"),
+                new Claim(Constant.SessionField.ProvinceId, "5"),
+                new Claim(Constant.SessionField.HouseId, "17"),
+                new Claim(Constant.SessionField.PortalRole, "2"),
+                new Claim(Constant.SessionField.Email, "superior@example.org")
+            ], "Congregation"));
+
+            var context = UserContextData.FromClaims(principal);
+
+            Assert.Equal(41, context.UserId);
+            Assert.Equal(9, context.CongregationId);
+            Assert.Equal(5, context.ProvinceId);
+            Assert.Equal(17, context.HouseId);
+            Assert.Equal(2, context.PortalRole);
+            Assert.Equal(0, context.RoleId);
+            Assert.Equal(0, context.DioceseId);
+            Assert.Equal(0, context.ParishId);
+        }
+
+        [Fact]
+        public void FromClaims_StaffToken_HasNoCongregationScope()
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(Constant.SessionField.UserId, "7"), new Claim(Constant.SessionField.DioceseId, "3"), new Claim(Constant.SessionField.RoleId, "1")], "Bearer"));
+
+            var context = UserContextData.FromClaims(principal);
+
+            Assert.Equal(0, context.CongregationId);
+            Assert.Equal(0, context.ProvinceId);
+            Assert.Equal(0, context.HouseId);
+            Assert.Equal(0, context.PortalRole);
+        }
+
+        [Fact]
+        public void FromClaims_NullPrincipal_HasNoCongregationScope()
+        {
+            var context = UserContextData.FromClaims(null);
+
+            Assert.Equal(0, context.CongregationId);
+            Assert.Equal(0, context.PortalRole);
+        }
     }
 }

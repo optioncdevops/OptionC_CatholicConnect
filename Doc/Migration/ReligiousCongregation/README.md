@@ -365,3 +365,12 @@ Gateway prefix `/diocese`, route template `api/v1/{Controller}/{Action}`, every 
 Acutis side (ParishAcutis, feature 10): `CongregationUser/GetUsers`, `SaveUser` (the first Provincial of a congregation or province), `UpdateUser`, `DeactivateUser`, `ResetUserPassword`. Diocese side (RC8): `CongregationApproval/GetApprovals`, `GetApproval`, `ApproveItem`, `DeclineItem` on features 71 / 72.
 
 The `congregation` app: port 5187, own copy of the shared code (from `parish`, the reference app), outside the F-15 set like `event-acutis`; static menu by role: Dashboard, Dioceses, Houses, Members, Formation, Assignments, Away & Abroad, Works, Parishes, Users (Provincial), My Profile.
+
+**Built in RC6 (2026-11-20, portal foundation).** Database (all `dbo`, scripts 350 to 355): `UserDetails.HasCongregationPortalAccess`, `CongregationUser`, `CongregationPasswordReset`, `usp_CongregationAuthentication_Manage`, `usp_CongregationPasswordReset_Manage`, `usp_CongregationUser_Manage`, `usp_CongregationPortal_Manage`. Diocese API: the `Congregation` scheme (audience `{JWTSetting:Audience}.Congregation`), a fresh account check before every portal request (`CongregationAccessFilter`), and `CongregationAuthentication`, `PortalDashboard`, `PortalPresence`, `PortalHouse` (only `GetHouseOptions`) and `PortalUser` (15 routes). ParishAcutis: `CongregationUser` on feature 10; the parish-acutis app has a Users tab on the congregation form. Mail is off: every link is logged as not sent. What differs from the table above:
+
+- The `SignIn` answer also has `expiresAt`.
+- `PortalUser/SaveUser` takes no password: it sends an invite link that is valid for 7 days. `DeactivateUser` and `ResetUserPassword` are PUT `{ id }`, and the reset sends a new 7-day link (as item 11 of `PORTAL-FRONTEND-SHAPES.md`).
+- `PortalHouse` has only `GetHouseOptions` in RC6; the other actions and the other portal controllers come in RC7. The dashboard `pendingApprovalCount` is 0 until RC8.
+- Acutis `CongregationUser/SaveUser` takes a typed password and confirm, because mail is off. `DeactivateUser` and `ResetUserPassword` are PUT bodies that carry `congregationId` (`{ id, congregationId }`; the reset also carries `newPassword`, `confirmPassword`).
+
+Endpoint detail: `.claude/architecture/Diocese/endpoints.md` and `.claude/architecture/ParishAcutis/endpoints.md`.

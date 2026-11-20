@@ -219,35 +219,20 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The start of an activity or a meeting (date and time).</summary>
             public const string StartsAt = "@StartsAt";
-        }
 
-        /// <summary>
-        /// Parameters of the AuthenticationController procedures.
-        /// </summary>
-        public static class Authentication
-        {
-            /// <summary>The account identifier.</summary>
+            /// <summary>The account identifier (sign-in, profile, password change of the Diocese and the Congregation portal).</summary>
             public const string UserId = "@UserId";
-
-            /// <summary>The feature whose access is checked (Diocese.ModuleFeature.Id).</summary>
-            public const string FeatureId = "@FeatureId";
 
             /// <summary>The current password of a password change, checked by the procedure.</summary>
             public const string CurrentPassword = "@CurrentPassword";
 
-            /// <summary>The new password of a password change, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
+            /// <summary>The new password of a password change or a reset, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
             public const string NewPassword = "@NewPassword";
 
-            /// <summary>The id of a sign-in-as transfer (dbo.LoginTransfer.Id).</summary>
-            public const string TransferId = "@TransferId";
-
-            /// <summary>The portal that consumes the transfer (a LoginTransferPortal value); a transfer made for another portal is neither consumed nor burned.</summary>
-            public const string TargetPortal = "@TargetPortal";
-
-            /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset token; the token itself is never sent to the database.</summary>
+            /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset or invite token; the token itself is never sent to the database.</summary>
             public const string TokenHash = "@TokenHash";
 
-            /// <summary>The minutes a reset token stays valid, passed from PasswordResetLimits.</summary>
+            /// <summary>The minutes a reset or invite token stays valid, passed from PasswordResetLimits or CongregationPortalLimits.</summary>
             public const string ExpiryMinutes = "@ExpiryMinutes";
 
             /// <summary>The most reset tokens one account can be sent within the request window.</summary>
@@ -255,6 +240,58 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The length of the reset request window, in minutes.</summary>
             public const string WindowMinutes = "@WindowMinutes";
+
+            /// <summary>The congregation of the signed-in Congregation portal account (UserContextData.CongregationId), or the congregation an Acutis user manages.</summary>
+            public const string CongregationId = "@CongregationId";
+
+            /// <summary>The province of the signed-in Congregation portal account (UserContextData.ProvinceId), NULL for the whole congregation.</summary>
+            public const string ProvinceId = "@ProvinceId";
+
+            /// <summary>The house of a Local Superior (from the token for the scope, or the house of an invited Local Superior).</summary>
+            public const string HouseId = "@HouseId";
+        }
+
+        /// <summary>
+        /// Parameters of the AuthenticationController procedures. The account, password and token parameters are in <see cref="Common"/> (the Congregation portal uses them too).
+        /// </summary>
+        public static class Authentication
+        {
+            /// <summary>The feature whose access is checked (Diocese.ModuleFeature.Id).</summary>
+            public const string FeatureId = "@FeatureId";
+
+            /// <summary>The id of a sign-in-as transfer (dbo.LoginTransfer.Id).</summary>
+            public const string TransferId = "@TransferId";
+
+            /// <summary>The portal that consumes the transfer (a LoginTransferPortal value); a transfer made for another portal is neither consumed nor burned.</summary>
+            public const string TargetPortal = "@TargetPortal";
+        }
+
+        /// <summary>
+        /// Parameters of the PortalHouseController procedure (dbo.usp_CongregationPortal_Manage ActionId 4) that no other controller uses.
+        /// </summary>
+        public static class PortalHouse
+        {
+            /// <summary>The presence whose houses and parishes are wanted, or NULL for every house in scope.</summary>
+            public const string PresenceId = "@PresenceId";
+        }
+
+        /// <summary>
+        /// Parameters of the PortalUserController procedure (dbo.usp_CongregationUser_Manage) that no other controller uses. The congregation, province, house, names, e-mail,
+        /// password, token and audit parameters are in <see cref="Common"/>.
+        /// </summary>
+        public static class PortalUser
+        {
+            /// <summary>The province of the Provincial who manages the accounts (NULL = the whole congregation).</summary>
+            public const string ScopeProvinceId = "@ScopeProvinceId";
+
+            /// <summary>The only role the caller may change (2 Local Superior for the portal).</summary>
+            public const string ManagedRole = "@ManagedRole";
+
+            /// <summary>The role of a new account (2 Local Superior for the portal).</summary>
+            public const string PortalRole = "@PortalRole";
+
+            /// <summary>The role filter of the list (1 Provincial, 2 Local Superior), or NULL.</summary>
+            public const string Role = "@Role";
         }
 
         /// <summary>

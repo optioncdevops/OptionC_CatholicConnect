@@ -548,5 +548,44 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             /// <summary>Description of RejectRequest.</summary>
             public const string RejectRequestDescription = "Rejects a pending request with a note the diocese reads.";
         }
+
+        /// <summary>
+        /// Operation summaries and descriptions of the CongregationUserController (the Users tab of the congregation form).
+        /// </summary>
+        public static class CongregationUser
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Congregation portal accounts of a congregation of the master: onboard its Provincials, edit, deactivate and reset the password of its accounts.";
+
+            /// <summary>Summary of GetUsers.</summary>
+            public const string GetUsersSummary = "List the portal accounts of a congregation";
+
+            /// <summary>Description of GetUsers.</summary>
+            public const string GetUsersDescription = "Returns one page of the Provincials and Local Superiors of a congregation; search by first name, last name or e-mail prefix, sort by name, email, role, province, house, diocese, status or lastSignInAt, optional role and isActive filters.";
+
+            /// <summary>Summary of SaveUser.</summary>
+            public const string SaveUserSummary = "Add a Provincial";
+
+            /// <summary>Description of SaveUser.</summary>
+            public const string SaveUserDescription = "Creates the Provincial of a congregation, or of one of its provinces (required when the congregation has provinces), with a starting password; the e-mail must not be used by another account.";
+
+            /// <summary>Summary of UpdateUser.</summary>
+            public const string UpdateUserSummary = "Update a portal account";
+
+            /// <summary>Description of UpdateUser.</summary>
+            public const string UpdateUserDescription = "Updates the names, e-mail, status and (for a Provincial) the province of a portal account of the congregation.";
+
+            /// <summary>Summary of DeactivateUser.</summary>
+            public const string DeactivateUserSummary = "Deactivate a portal account";
+
+            /// <summary>Description of DeactivateUser.</summary>
+            public const string DeactivateUserDescription = "Deactivates a portal account of the congregation: it can no longer sign in and its open session is refused on the next request.";
+
+            /// <summary>Summary of ResetUserPassword.</summary>
+            public const string ResetUserPasswordSummary = "Set a new password of a portal account";
+
+            /// <summary>Description of ResetUserPassword.</summary>
+            public const string ResetUserPasswordDescription = "Sets a new password (typed twice, the password rules) of a portal account of the congregation; earlier reset links stop working.";
+        }
     }
 }
