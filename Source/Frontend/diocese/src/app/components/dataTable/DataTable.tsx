@@ -30,6 +30,7 @@ import { DataTablePagination } from './DataTablePagination'
 import { columnTitle } from './exportCsv'
 import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
 import type { ExportAllConfig, ServerSideConfig } from './types'
+import { claimTitleSlot } from '../layout/pageHeaderSlot'
 
 export interface DataTableProps<T> {
   /**
@@ -217,6 +218,7 @@ export function DataTable<T>({
     {fullscreen && <div className="fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-[1px] print:hidden" onClick={() => { setFullscreen(false) }} aria-hidden />}
     <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
       {loading && <div className="absolute inset-x-0 top-0 z-10 h-1 animate-pulse bg-primary-600" role="progressbar" aria-label="Loading" />}
+      {!fullscreen && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line empty:hidden" />}
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2.5 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
