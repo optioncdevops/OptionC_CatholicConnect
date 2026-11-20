@@ -1,34 +1,39 @@
-import { BarChartCard } from '@app/components/charts'
+import { DonutChartCard } from '@app/components/charts'
 import { Grid, Show, Stack } from '@app/components/layout'
 import type { Dashboard } from '../../types/Dashboard.types'
-import { toClergyDistribution, toDashboardStatGroups } from '../../utils/dashboardUtils'
-import { DashboardAnnouncementsCard } from './DashboardAnnouncementsCard'
-import { DashboardBirthdaysCard } from './DashboardBirthdaysCard'
+import { toClergyDistribution, toDashboardStatGroups, toSetupSteps } from '../../utils/dashboardUtils'
 import { DashboardBishopMessageCard } from './DashboardBishopMessageCard'
-import { DashboardJubileesCard } from './DashboardJubileesCard'
-import { DashboardStatGrid } from './DashboardStatGrid'
+import { DashboardHeadlineRow } from './DashboardHeadlineRow'
+import { DashboardSchoolsCard } from './DashboardSchoolsCard'
+import { DashboardGlancePanel } from './DashboardGlancePanel'
+import { DashboardSetupCard } from './DashboardSetupCard'
+import { DashboardUpcomingCard } from './DashboardUpcomingCard'
 
 export interface DashboardContentProps {
   data: Dashboard
 }
 
-/** The loaded dashboard: the count cards, the people cards (only when the role may see people), the Bishop's Message and the latest announcements. */
+/** The loaded dashboard as two columns: the counts, the school figures of the school system (DashboardSchoolsCard) and the distribution chart on the left; setup, the Bishop's Message and what is coming up in a right rail. */
 export function DashboardContent({ data }: DashboardContentProps) {
   //#region Render
+  const steps = toSetupSteps(data.counts)
   return (
     <Stack gap={5}>
-      <DashboardStatGrid groups={toDashboardStatGroups(data.counts)} />
-      <Grid cols="2-1">
-        <BarChartCard title="Clergy And Religious Distribution" description="Current counts of the diocese" data={toClergyDistribution(data.counts)} height={220} emptyTitle="No Clergy Or Religious Recorded" emptyDescription="Figures appear here once pastors, religious and seminarians are added." />
+      <DashboardHeadlineRow counts={data.counts} />
+    <Grid cols="2-1" gap={5}>
+      <Stack gap={5}>
+        <DashboardGlancePanel groups={toDashboardStatGroups(data.counts)} />
+        <DashboardSchoolsCard />
+        <DonutChartCard title="Clergy And Religious Distribution" description="How the people of the diocese are made up" totalLabel="People" data={toClergyDistribution(data.counts)} height={220} emptyTitle="No Clergy Or Religious Recorded" emptyDescription="Figures appear here once pastors, religious and seminarians are added." />
+      </Stack>
+      <Stack gap={5}>
+        <Show when={steps.some((step) => !step.done)}>
+          <DashboardSetupCard steps={steps} />
+        </Show>
         <DashboardBishopMessageCard message={data.bishopMessage} />
-      </Grid>
-      <Show when={data.canSeePeople} fallback={<DashboardAnnouncementsCard announcements={data.announcements} />}>
-        <Grid cols="cards-3">
-          <DashboardBirthdaysCard birthdays={data.birthdays} />
-          <DashboardJubileesCard jubilees={data.jubilees} />
-          <DashboardAnnouncementsCard announcements={data.announcements} />
-        </Grid>
-      </Show>
+        <DashboardUpcomingCard birthdays={data.birthdays} jubilees={data.jubilees} announcements={data.announcements} canSeePeople={data.canSeePeople} />
+      </Stack>
+    </Grid>
     </Stack>
   )
   //#endregion

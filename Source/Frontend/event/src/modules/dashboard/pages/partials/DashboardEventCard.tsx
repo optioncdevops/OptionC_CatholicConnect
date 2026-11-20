@@ -1,7 +1,7 @@
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, ImagePreview, ProgressBar, SecondaryCard } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { useCardEventImage } from '../../hooks/useDashboard'
 import type { DashboardCard } from '../../types/Dashboard.types'
@@ -29,12 +29,14 @@ export function DashboardEventCard({ card }: DashboardEventCardProps) {
   return (
     <SecondaryCard>
       <Stack gap={3}>
-        <ImagePreview id={`imgDashboardEvent${String(card.id)}`} aspect="banner" alt={card.name} caption={card.name} src={url} loading={image.isFetching} />
+        <Show when={card.coverImageId !== null}>
+          <ImagePreview id={`imgDashboardEvent${String(card.id)}`} aspect="banner" alt={card.name} caption="" src={url} loading={image.isFetching} />
+        </Show>
         <Stack gap={1}>
           <DashboardLink id={`lnkDashboardEvent${String(card.id)}`} feature="/events" to={`/events/${String(card.id)}`} state={{ from: '/' }}>
             <Text weight="semibold">{card.name}</Text>
           </DashboardLink>
-          <Text tone="muted" size="sm">{joinFilled([formatDateTime(card.startsAt), formatDateTime(card.endsAt)], ' - ')}</Text>
+          <Text tone="muted" size="sm">{joinFilled([formatDateTimeMedium(card.startsAt), formatDateTimeMedium(card.endsAt)], ' - ')}</Text>
           <Text tone="muted" size="sm">{card.locationName}</Text>
           <Row gap={2} wrap>
             <Show when={card.eventTypeName !== ''}><Badge tone="info">{card.eventTypeName}</Badge></Show>
@@ -59,7 +61,9 @@ export function DashboardEventCard({ card }: DashboardEventCardProps) {
           </Stack>
         </Show>
         <DashboardLink id={`lnkDashboardChecklist${String(card.id)}`} feature="/checklist" to={`/checklist?eventId=${String(card.id)}`}>
-          <ProgressBar label={`Checklist: ${String(card.checklistDone)} Of ${String(card.checklistTotal)} Done`} value={checklistPercent(card)} showValue tone="success" />
+          {card.checklistTotal === 0
+            ? <Text tone="muted" size="sm">No Checklist Yet - Add Tasks</Text>
+            : <ProgressBar label={`Checklist: ${String(card.checklistDone)} Of ${String(card.checklistTotal)} Done`} value={checklistPercent(card)} showValue tone="success" />}
         </DashboardLink>
         <Show when={card.speakers.length > 0}>
           <Stack gap={1}>

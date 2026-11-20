@@ -41,6 +41,21 @@ namespace CatholicConnect.Donor.Application.Contracts.Payment
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> RecordCallbackAsync(PaymentCallbackDTO input);
 
+        /// <summary>
+        /// Applies a signed MattMoney settings push to an organisation (contract 6).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: MattMoney tells whether an organisation is active and which methods it takes (legacy anonymous api/MattMoneySettings).
+        /// Request Flow: PaymentController.OrganizationSettings() -> IPaymentService.ApplyOrganizationSettingsAsync() -> IPaymentProviderRepository.
+        /// Validation Details: The signature was checked and PaymentOrganizationSettingsDTOValidator ran before the action.
+        /// Business Logic: Matched on both the organisation and MattMoney's id; the organisation can take payments only when active with a method.
+        /// Repository Interaction: Calls IPaymentProviderRepository.ApplyOrganizationSettingsAsync().
+        /// Response Details: Success "Organization Payment Settings Updated.", NotFound, or InternalServerError.
+        /// </remarks>
+        /// <param name="input">The settings.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> ApplyOrganizationSettingsAsync(PaymentOrganizationSettingsDTO input);
+
         #endregion POST Methods
     }
 }

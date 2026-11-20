@@ -140,7 +140,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Giving
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Seven, DbType.Int32);
             parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             parameters.Add(Params.Common.DonorTypeId, query.DonorTypeId, DbType.Int32);
-            parameters.Add(Params.Giving.IsActive, query.IsActive, DbType.Boolean);
+            parameters.Add(Params.Common.IsActive, query.IsActive, DbType.Boolean);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
             parameters.Add(Params.Common.Search, string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(), DbType.AnsiString, size: Constant.Paging.MaxSearchLength);

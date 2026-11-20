@@ -39,14 +39,16 @@ export interface BudgetHeader {
 export interface BudgetPage extends PagedResult<Budget>, BudgetHeader {
   totalEstimated: number
   totalAllotted: number
-  /** The money the event has raised: its donations plus the amounts of its sponsors (the legacy Fund Raised tile). */
+  /** The funds raised: the donations received plus the cash sponsorships (the same figure as the Donations page; a pledge is not part of it). */
   fundRaised: number
+  /** The fund raising target of the event; `null` when it is not a fund raising event. */
+  targetAmount: number | null
   totalExpenses: number
   totalPaid: number
   totalPages: number
 }
 
-/** A category of the parish (support data node 2) for the Category select. */
+/** A budget category of the parish (support data node 9, a cost type such as Venue) for the Category select. */
 export interface BudgetLookup {
   id: number
   name: string

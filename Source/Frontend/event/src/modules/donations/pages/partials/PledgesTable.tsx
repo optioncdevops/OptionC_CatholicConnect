@@ -6,7 +6,7 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Grid, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, ConfirmDialog, Icon } from '@app/components/ui'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { shortenText } from '@app/utilities/valueConvert'
 import { useDeletePledge, usePledgeList } from '../../hooks/useDonations'
 import type { Pledge } from '../../types/Donation.types'
@@ -66,7 +66,7 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
     { id: 'email', header: 'Email', accessorKey: 'email', enableSorting: false },
     { id: 'amount', header: 'Pledged Amount', accessorFn: (row) => amountText(row.amount, currency), meta: { align: 'right' } },
     { id: 'message', header: 'Message', accessorFn: (row) => shortenText(row.message, MESSAGE_PREVIEW_LENGTH) || '-', enableSorting: false },
-    { id: 'date', header: 'Pledged On', accessorFn: (row) => formatDateTime(`${row.createdAt}Z`) },
+    { id: 'date', header: 'Pledged On', accessorFn: (row) => formatUtcDateTime(row.createdAt) },
     ...(canChange
       ? [actionsColumn<Pledge>((row) => [
           { key: 'delete', id: 'menuItemDeletePledge', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },

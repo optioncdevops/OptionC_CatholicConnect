@@ -1,7 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import type { BadgeTone } from '@app/components/ui'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   SurveyAttendeePick,
@@ -94,10 +94,13 @@ export const isChoiceType = (questionType: string): boolean => questionType === 
 export const eventText = (survey: Pick<SurveyRow, 'eventName'>): string => survey.eventName ?? 'Default Survey'
 
 /** The creation moment of a survey as a list shows it. */
-export const createdText = (survey: Pick<SurveyRow, 'createdAt'>): string => formatDateTime(survey.createdAt)
+export const createdText = (survey: Pick<SurveyRow, 'createdAt'>): string => formatUtcDateTime(survey.createdAt)
 
 /** The moment an answer or a response was submitted, as a table shows it. */
-export const submittedText = (value: string): string => formatDateTime(value)
+export const submittedText = (value: string): string => formatUtcDateTime(value)
+
+/** The number of responses with its noun: `1 Response`, `2 Responses`. */
+export const responseCountText = (count: number): string => `${String(count)} ${count === 1 ? 'Response' : 'Responses'}`
 
 /** The edit identity of the router state of `/edit-survey`: the survey id, or `undefined` for the add form. */
 export const toSurveyFormState = (state: unknown): SurveyFormState => {

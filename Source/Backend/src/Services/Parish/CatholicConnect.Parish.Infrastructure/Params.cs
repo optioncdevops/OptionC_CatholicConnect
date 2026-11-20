@@ -1104,6 +1104,55 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the MassRequestController and MassRequestReportController procedure (Parish.usp_MassRequest_Manage) that no other controller uses; the
+        /// caller is `Authentication.UserId`, the e-mail, mobile, family and member are `Common.Email`, `Common.Mobile`, `Common.FamilyId`, `Common.MemberId`.
+        /// </summary>
+        public static class MassRequest
+        {
+            /// <summary>The church of the mass: the parish or one of its mission parishes (NULL = the parish).</summary>
+            public const string ChurchId = "@ChurchId";
+
+            /// <summary>The requester kind (tinyint: 1 Family, 2 Visitor, 3 Member).</summary>
+            public const string RequesterKind = "@RequesterKind";
+
+            /// <summary>The visitor's first name (nvarchar(100)).</summary>
+            public const string FirstName = "@FirstName";
+
+            /// <summary>The visitor's last name (nvarchar(100)).</summary>
+            public const string LastName = "@LastName";
+
+            /// <summary>Whom the mass is dedicated to (nvarchar(100)).</summary>
+            public const string DedicatedTo = "@DedicatedTo";
+
+            /// <summary>The intention (nvarchar(100)).</summary>
+            public const string Intention = "@Intention";
+
+            /// <summary>The first choice date (date).</summary>
+            public const string FirstChoiceDate = "@FirstChoiceDate";
+
+            /// <summary>The second choice date (date), or NULL.</summary>
+            public const string SecondChoiceDate = "@SecondChoiceDate";
+
+            /// <summary>The additional information (nvarchar(255)).</summary>
+            public const string AdditionalInformation = "@AdditionalInformation";
+
+            /// <summary>The status: the filter of the list, or the decision (2 approve, 3 reject).</summary>
+            public const string Status = "@Status";
+
+            /// <summary>The amount recorded with an approval (decimal(18,2)).</summary>
+            public const string PaymentAmount = "@PaymentAmount";
+
+            /// <summary>The reason of a rejection (nvarchar(500)).</summary>
+            public const string DecisionReason = "@DecisionReason";
+
+            /// <summary>The first request date of the list (date), or NULL.</summary>
+            public const string FromDate = "@FromDate";
+
+            /// <summary>The last request date of the list (date), or NULL.</summary>
+            public const string ToDate = "@ToDate";
+        }
+
+        /// <summary>
         /// Parameters of LiturgyCalendarController's procedure (Parish.usp_LiturgyCalendar_Get).
         /// </summary>
         public static class LiturgyCalendar

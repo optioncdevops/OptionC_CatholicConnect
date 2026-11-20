@@ -25,6 +25,7 @@ export function CheckInScanBox({ pageTitle, eventId, onCheckedIn }: CheckInScanB
   //#region Hooks
   const scan = useScanCheckIn()
   const inputRef = useRef<HTMLInputElement>(null)
+  const sendingRef = useRef(false)
   //#endregion
 
   //#region States
@@ -34,21 +35,27 @@ export function CheckInScanBox({ pageTitle, eventId, onCheckedIn }: CheckInScanB
   //#region Handlers
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    // A second Enter (scanner or key repeat) while the first code is still being checked in must not send the same code again.
+    if (scan.isPending || sendingRef.current) return
     const refused = validateAttendeeCode(code)
     if (refused) {
       notify.error(pageTitle, refused)
       inputRef.current?.focus()
       return
     }
-    scan.mutate({ eventId, attendeeCode: code.trim() }, {
+    const attendeeCode = code.trim()
+    sendingRef.current = true
+    setCode('')
+    scan.mutate({ eventId, attendeeCode }, {
       onSuccess: (result) => {
         notify.result(pageTitle, result)
         onCheckedIn(result.data)
-        setCode('')
-        inputRef.current?.focus()
       },
       onError: (e) => {
         notify.failure(pageTitle, e)
+      },
+      onSettled: () => {
+        sendingRef.current = false
         inputRef.current?.focus()
       },
     })

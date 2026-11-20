@@ -1,0 +1,2278 @@
+# Portal Menus: Parish, Diocese and Acutis
+
+> **What this is:** the complete catalogue of the sidebar menus of the three portals built so far (Diocese, Parish, Acutis), every menu and submenu with its route, its state (developed or not) and the main columns of its page, followed by a proposal to simplify the menus. Prepared on 2026-11-18.
+>
+> **Sources:** the live menu tables of the development database `optionccom_parish` (`Diocese.ModuleFeature`, `Parish.ModuleFeature`, `ParishAcutis.ModuleFeature` and their `ModuleRight` tables, read on 2026-11-18), the seed scripts `Source/Database/2.Script/008`, `020`, `054` and `096`, the routes and pages of the apps `Source/Frontend/{diocese,parish,parish-acutis}`, and the migration checklists `Doc/Migration/{DiocesePortal,ParishPortal,ParishAcutis}/MAPPING.md` with their `Inventory/` files (for the pages not built yet). Column headers, buttons and form labels are copied from the code.
+>
+> **Scope:** the Event, Donor and EventAcutis portals are not covered. When this document and the code disagree, the code wins.
+>
+> **Superseded for the Diocese portal (2026-11-19).** The owner gave a new Diocese menu on 2026-11-19 (`Doc/Migration/OptionCDioceseApi/03-implementation-plan.md` section 4.1), built by script `Source/Database/2.Script/142_Diocese_ModuleFeature_SchoolMenu.sql`: sections Diocese, Communication, Administration and Reports, 14 new rows 45 to 58 for the legacy school system pages and an all-ministries page (`Diocese.ModuleFeature` 57 rows on the development database). Of the 13 new routes, 12 are developed (Diocese phase 11, 2026-11-19; `.claude/architecture/Diocese/pages.md`): Ministries (`/ministries`, the Diocese API), and, from the legacy school system through the Diocese API, Diocese Directory (`/diocese-directory`), Catholic Schools (`/catholic-schools`, with `/catholic-school-details`), Catholic School Directory (`/catholic-school-directory`), Student Search (`/student-search`), School Group List (`/school-groups`), Notification (`/notifications`, Schools and Parishes tabs; the parish notifications are the Diocese API's), Data Request (`/data-requests`), File Library (`/file-library`), Training (`/training`), Support (`/support`) and School Reports (`/school-reports`). Scholarships (`/scholarships`) is left out by the owner (decision O11): its row 56 is hidden by script 144 and the route shows "Coming Soon". It replaces the Diocese target menu of section 8.3 and, for the Diocese portal, decision 5: **User Rights stays in the Diocese and Parish menus**. The Diocese tables of sections 1, 3 and 6 and Appendix A still show the menu of 2026-11-18. The Parish menu change of that plan (section 4.2) is not built yet, so the Parish sections here are unchanged.
+>
+> **Superseded for the Parish portal (2026-11-19).** The owner gave a new Parish menu on 2026-11-19 (`Doc/Migration/OptionCDioceseApi/03-implementation-plan.md` section 4.2), built by script `Source/Database/2.Script/148_Parish_ModuleFeature_OwnerMenu.sql` (Parish phase 14): sections Parish, Worship & Scheduling, Administration and Reports, 83 rows (81 active: 4 section headers, 8 groups, 69 links of which 67 are developed and 2 Coming Soon, Alerts and Institute), the new rows 111 Parish 360 View and 112 Notifications, and 62 Mass Requests and 75 Mass Requests (General Reports) brought back (owner decision O7); role 10 Member gets default rights (plan section 4.3). Section 4 shows the new tree; the tables of sections 1, 4, 6 and 8 otherwise describe the menu of 2026-11-18.
+
+## Contents
+
+1. [Summary](#1-summary)
+2. [How the menu works](#2-how-the-menu-works)
+3. [Diocese portal menu](#3-diocese-portal-menu)
+4. [Parish portal menu](#4-parish-portal-menu)
+5. [Acutis portal menu](#5-acutis-portal-menu)
+6. [Pages not developed](#6-pages-not-developed)
+7. [The same feature in several portals](#7-the-same-feature-in-several-portals)
+8. [How the menus can be simplified](#8-how-the-menus-can-be-simplified)
+9. [Findings to fix, found while preparing this document](#9-findings-to-fix-found-while-preparing-this-document)
+10. Appendices A to D: page details (one card per menu page: page type, columns, filters, actions, form fields, sub-pages, API, legacy page, notes)
+
+---
+
+## 1. Summary
+
+| Portal | App (dev port) | Menu table | Rows | Section headers | Groups | Menu links | Developed | Coming Soon | Hidden in the seed |
+|---|---|---|---|---|---|---|---|---|---|
+| Diocese | `diocese` (5183) | `Diocese.ModuleFeature` | 43 | 5 | 4 | 34 | 27 | 7 | 0 |
+| Parish | `parish` (5184) | `Parish.ModuleFeature` | 79 shown (106 in the seed) | 6 | 8 | 65 | 63 | 2 | 27 (inactive or dropped) |
+| Acutis | `parish-acutis` (5181) | `ParishAcutis.ModuleFeature` | 9 | 2 | 0 | 7 | 7 | 0 | 0 |
+| **Total** | | | **131 shown** | **13** | **12** | **106** | **97** | **9** | **27** |
+
+- **Developed** = the route opens a real page (list, form, report or calendar) backed by the API. Most of these are "Tested" in the migration checklists (built, unit-tested, checked end to end); the owner's browser click-through is still open for nearly all of them.
+- **Coming Soon** = the menu row is shown, but the route opens the shared "Coming Soon" placeholder (`modules/placeholder/routes.tsx`, list `PENDING_PATHS`). Diocese: Diocese Calendar and the six Sacramental Reports (and `/scholarships`, whose menu row is hidden since 2026-11-19). Parish: Alerts and Institute.
+- **Hidden in the seed** = Parish rows the seed script keeps with `IsActive = 0` so the legacy ids stay reserved (hand-overs to other systems, accounting, facility, mass requests, dead legacy entries). They are not shown and cannot be granted. See section 6.3.
+- The menus are long: the Parish portal shows 65 links in 6 sections and 8 groups. About a third of them are the same screen opened with a different type (four or five ministry kinds, three religious kinds, six sacramental registers, five sacramental reports). Section 8 proposes how to reduce the Diocese menu from 34 links to 16, the Parish menu from 65 to 28, and to regroup the Acutis menu (7 links stay 7), without losing any access right. The owner approved this proposal on 2026-11-18 (decisions in section 8.5).
+
+---
+
+## 2. How the menu works
+
+### 2.1 The tables
+
+Each portal has its own pair of tables in its own schema. The menu is not hard-coded in the app: the API returns it at sign-in (`SignIn`, `SwitchRole`, `GetSession`), filtered by the rights of the signed-in role.
+
+**`{Schema}.ModuleFeature`** (one row per menu entry; the ids are the legacy feature ids, kept so legacy rights can be mapped):
+
+| Column | Type | Meaning |
+|---|---|---|
+| `Id` | int | Feature id. Also the unit an access right is granted on. Legacy ids kept |
+| `ParentId` | int, null | The group a child belongs to (only for `Kind = 2`) |
+| `Title` | nvarchar(100) | The text shown in the sidebar (Title Case, rule F-12) |
+| `Kind` | tinyint | `0` section header, `1` top item (a link, or a group when `RoutePath` is null), `2` child of `ParentId` |
+| `RoutePath` | nvarchar(100), null | The app route the link opens; null for headers and groups |
+| `Icon` | nvarchar(50), null | Lucide icon name (top items only) |
+| `SortOrder` | int | Position in the menu |
+| `IsActive` | bit | `0` = kept for its id but never shown and never granted |
+
+**`{Schema}.ModuleRight`** (the access of a role to a feature): `AccessRight` `1` Read/Write, `2` Read Only, `0` Deny (no row = Deny).
+
+| Portal | Scope of a right | Rows on dev (2026-11-18) |
+|---|---|---|
+| Diocese | per diocese and role (`DioceseId`, `RoleId`, `FeatureId`) | 68: role 1 Admin, 34 features, in 2 dioceses; all Read/Write |
+| Parish | per parish and role; `ParishId NULL` = the default of a role in every parish, a parish row overrides it | 325 default rows for roles 1 Admin, 6 Pastor, 7 Staff, 11 Associate Pastor, 12 Assistant Pastor (65 features; 4 Read Only); no parish-specific row yet |
+| Acutis | per role (`ParishAcutis.Role`) | 7: role 1 Acutis Admin, all Read/Write |
+
+The API checks the right on every action (`FeatureAccessFilter`: read needs 1 or 2, a change needs 1), so hiding a menu link is never the only protection.
+
+### 2.2 How the sidebar is drawn
+
+The shared function `buildNav` (`src/app/components/layout/navTree.ts`, identical in every app) turns the flat list into the sidebar: a header for `Kind 0`, a link for `Kind 1` with a route, a collapsible group for `Kind 1` without a route, holding its `Kind 2` children. A group with no child the role may use, and a header with nothing under it, are left out. All three portals use the left sidebar (`navLayout: 'side'`). The Event app uses the top bar, from the same data.
+
+**What this means for simplification:** titles, order, grouping and visibility are data. They can be changed with a numbered SQL script and no code change, and the rights stay attached to the same feature ids (section 8.4).
+
+---
+
+## 3. Diocese portal menu
+
+App `Source/Frontend/diocese`, API `/diocese`, table `Diocese.ModuleFeature`. Each page is described in detail in Appendix A.
+
+**2026-11-19:** the table below is the menu of 2026-11-18; the current Diocese menu is the owner's menu of 2026-11-19 (script 142, see the note at the top).
+
+**Tree (as shown in the sidebar):**
+
+```
+Dashboard
+ADMINISTRATION
+  User Rights
+  Diocese Calendar                      [Coming Soon]
+  Communication > Announcements, Bishop's Message
+CHURCH PROFILE
+  Diocese, Vicariate, Parish, Mission Parish, Institutes
+  Members > Pastors Details, Religious Men, Religious Women, Seminarians, Staff Details, Transfer
+MINISTRIES
+  Council, Commissions, Associations, Communities, Groups, Programs
+REPORTS
+  Sacramental Reports > Baptism, Holy Eucharist, Confirmation, Matrimony,
+                        Anointing Of The Sick, Bereavement And Funeral      [all Coming Soon]
+  General Reports > Custom Report, Parish Details, Institute Report, Pastor Transfer
+SETTINGS
+  General Settings, Data Acquisition
+```
+
+| Id | Section | Menu | Submenu | Route | Status | Main columns |
+|---|---|---|---|---|---|---|
+| 1 | - | Dashboard |  | `/` | Developed | Widgets: welcome banner, 13 count cards (parishes, clergy, religious, ministries, families, members), Birthdays, Jubilees, Bishop's Message, Latest Announcements |
+| 3 | Administration | User Rights |  | `/user-rights` | Developed | Category, Main Menu, Sub-Menu, Access (radio Read/Write, Read Only, Deny) |
+| 40 | Administration | Diocese Calendar |  | `/diocese-calendar` | Coming Soon | (legacy) none: an `<Iframe>` (100% x 750 px) of the diocese's Google Calendar public URL; "No data available" when empty |
+| 5 | Administration | Communication | Announcements | `/announcements` | Developed | Post To, Announcement Title, Date From, Date To |
+| 6 | Administration | Communication | Bishop's Message | `/bishop-message` | Developed | - |
+| 8 | Church Profile | Diocese |  | `/diocese` | Developed | - |
+| 9 | Church Profile | Vicariate |  | `/vicariates` | Developed | Id, Name, Vicar General, Establishment Date, Email |
+| 10 | Church Profile | Parish |  | `/parishes` | Developed | Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, City, Mobile Number |
+| 11 | Church Profile | Mission Parish |  | `/mission-parishes` | Developed | Id, Name, Parish, Patron, Establishment Date, Mobile Number |
+| 12 | Church Profile | Institutes |  | `/institutes` | Developed | Institute Id, Institute Name, Manage By, Status |
+| 14 | Church Profile | Members | Pastors Details | `/priests` | Developed | First Name, Last Name, Current Parish, Role, Designation, Email, Mobile Number |
+| 15 | Church Profile | Members | Religious Men | `/religious-men` | Developed | Name, Designation, Parish (parish / mission parish), Email, Mobile Number, Sign-In |
+| 16 | Church Profile | Members | Religious Women | `/religious-women` | Developed | Name, Designation, Parish, Email, Mobile Number, Sign-In |
+| 43 | Church Profile | Members | Seminarians | `/seminarians` | Developed | Name, Designation, Parish, Email, Mobile Number, Sign-In |
+| 17 | Church Profile | Members | Staff Details | `/staff` | Developed | Id, First Name, Last Name, Mobile Number, Email, Status |
+| 33 | Church Profile | Members | Transfer | `/pastor-transfer` | Developed | First Name, Last Name, Current Parish, Current Role, Years In Post, Transfer To (parish select per row), Role (select per row) |
+| 19 | Ministries | Council |  | `/councils` | Developed | Name, Establishment Date, Director, Members, Status |
+| 20 | Ministries | Commissions |  | `/commissions` | Developed | Name, Establishment Date, Director, Members, Status |
+| 21 | Ministries | Associations |  | `/associations` | Developed | Name, Establishment Date, Director, Members, Status |
+| 22 | Ministries | Communities |  | `/communities` | Developed | Name, Establishment Date, Director, Members, Status |
+| 39 | Ministries | Groups |  | `/ministry-groups` | Developed | Group, Type, Establishment Date, Members, Activities, Status |
+| 41 | Ministries | Programs |  | `/programs` | Developed | Program, Establishment Date, Status |
+| 25 | Reports | Sacramental Reports | Baptism | `/reports/baptism` | Coming Soon | (legacy) Baptism Name, Date of Birth, Member, Family Name, Baptism Date, Place of Baptism, Parish Name, Pastor Name |
+| 26 | Reports | Sacramental Reports | Holy Eucharist | `/reports/eucharist` | Coming Soon | (legacy) Member, Date of Birth, Date of Holy Eucharist, Place of Holy Eucharist, Parish Name, Pastor Name |
+| 27 | Reports | Sacramental Reports | Confirmation | `/reports/confirmation` | Coming Soon | (legacy) Member, Date of Confirmation, Parish Name, Pastor Name, Father Name, Mother Name |
+| 28 | Reports | Sacramental Reports | Matrimony | `/reports/matrimony` | Coming Soon | (legacy) Bridegroom Name, Bride Name, Marriage Date, Bridegroom Father/Mother, Bride Father/Mother, Witness, Parish Name, City |
+| 29 | Reports | Sacramental Reports | Anointing Of The Sick | `/reports/anointing` | Coming Soon | (legacy) Family Name, Member, Role, Date of Anointing Sick, Parish Name, Pastor Name, Place (city) |
+| 30 | Reports | Sacramental Reports | Bereavement And Funeral | `/reports/funerals` | Coming Soon | (legacy) Member, Role, Date of Death, Parish Name, Pastor Name, Place of Death, Place of Funeral |
+| 42 | Reports | General Reports | Custom Report | `/reports/custom` | Developed | List: Code, Report Name, Report Type, Report Description. Viewer: the columns chosen in the report (dynamic) |
+| 32 | Reports | General Reports | Parish Details | `/reports/directory` | Developed | Parishes: Name, Code, City, State, Phone, Email, Vicariate, Pastors. Mission Parishes: Name, Code, Parish, City. Associations: Name, Office Bearers, Active Members. Communities: Name, President, Active Members |
+| 37 | Reports | General Reports | Institute Report | `/reports/institutes` | Developed | Institutes: Institute Name, Code, Managed By, Status, Members. Members: Name, Role, Institute, Parish, Mobile, Email. Institutions: Institution Name, Code, Parish, City, Managed By Parish, Mobile, Members |
+| 44 | Reports | General Reports | Pastor Transfer | `/reports/pastor-transfer` | Developed | Pastor, Role, Parish, Date From, Date To ("Present" when open) |
+| 35 | Settings | General Settings |  | `/settings` | Developed | Banner Images card (thumbnails with Delete) |
+| 36 | Settings | Data Acquisition |  | `/data-acquisition` | Developed | {tab name} (e.g. User Role), System, In Use (editable tab); Program tab: Program, Education Level |
+
+---
+
+## 4. Parish portal menu
+
+App `Source/Frontend/parish`, API `/parish`, table `Parish.ModuleFeature`. Each page is described in detail in Appendices B and C.
+
+**Current menu (2026-11-19, script 148, owner decisions O3, O5, O6, O7).** Group and header rows have no right; 59 Planning And Setup and 64 General are hidden (`IsActive = 0`). Role 10 Member sees, by default, Dashboard, Parish 360 View, Diocese, Vicariate, Parish, Cluster, Our Pastors, Institutions, Groups, Activities, Mass Schedule, Liturgy Calendar, Daily Reading, Song Library, Mass Requests (Read/Write: only the own requests), Survey Form (Read/Write) and Notifications; every right stays editable on User Rights.
+
+```
+Dashboard
+New Registrations
+Parish 360 View                     (111, new, /parish-360)
+PARISH                              (30, header, was Parish Profile)
+  Diocese, Vicariate, Parish, Cluster (34, was Mission Parishes), Our Pastors, Seminarian,
+  Institute [Coming Soon], Institutions
+  People > Families, Members, Religious Men, Religious Women, Staff, Archive Users
+  Sacramental Register > Baptism, Holy Eucharist, Confirmation, Matrimony,
+                         Anointing Of The Sick, Bereavement And Funerals
+  Ministries (39, now a group) > Council, Associations, Communities, Groups, Base Community,
+                                 Programs, Activities
+WORSHIP & SCHEDULING
+  Mass Schedule, Liturgy Calendar, Worship Services, Song Library,
+  Mass Requests (62, back, /mass-requests), Daily Reading, Templates, Teams And Roles,
+  Worship Settings (89, was Settings)
+ADMINISTRATION
+  User Rights, Data Acquisition, General Settings
+  Communication > Connect Cards, Alerts [Coming Soon], Newsletters, Announcements,
+                  Pastor Message, Blogs, Forums, Notifications (112, new, /notifications)
+  Church Health > Survey, Audit Report, Survey Form
+REPORTS
+  General Reports > Custom Reports, Mailing Labels, Birthday Reports, Family Statistics,
+                    Member Statistics, Mass Requests (75, back, /mass-request-report),
+                    Member Directories, Member Notes, Tags
+  Sacramental Reports > Baptism, Holy Eucharist, Confirmation, Matrimony, Bereavement And Funeral
+  Custom Report > Parish Member, Parish Ministries
+```
+
+The tree and the table below are the menu of 2026-11-18, before script 148.
+
+**Tree (as shown in the sidebar):**
+
+```
+Dashboard
+ADMINISTRATION
+  New Registrations
+  People > Families, Members, Religious Men, Religious Women, Staff, Archive Users
+  Sacramental Register > Baptism, Holy Eucharist, Confirmation, Matrimony,
+                         Anointing Of The Sick, Bereavement And Funerals
+  User Rights
+  Communication > Connect Cards, Alerts [Coming Soon], Newsletters, Announcements,
+                  Pastor Message, Blogs, Forums
+PARISH PROFILE
+  Diocese, Vicariate, Parish, Mission Parishes, Our Pastors, Seminarian,
+  Institute [Coming Soon], Institutions
+MINISTRIES
+  Council, Associations, Communities, Groups, Base Community, Programs, Activities
+WORSHIP & SCHEDULING
+  Mass Schedule, Liturgy Calendar
+  Planning And Setup > Worship Services, Templates, Settings
+  Teams And Roles, Song Library, Daily Reading
+GENERAL
+  General Settings, Data Acquisition
+  Church Health > Survey, Audit Report, Survey Form
+REPORTS
+  General Reports > Custom Reports, Mailing Labels, Birthday Reports, Family Statistics,
+                    Member Statistics, Member Directories, Member Notes, Tags
+  Sacramental Reports > Baptism, Holy Eucharist, Confirmation, Matrimony, Bereavement And Funeral
+  Custom Report > Parish Member, Parish Ministries
+```
+
+| Id | Section | Menu | Submenu | Route | Status | Main columns |
+|---|---|---|---|---|---|---|
+| 1 | - | Dashboard |  | `/` | Developed | Widgets: Parish Details card, count cards (Mission Parishes, Families, Members, Councils, Associations, Communities, Institutions), banners, Announcements, Connect Cards, Councils, Groups And Associations, Institutions |
+| 3 | Administration | New Registrations |  | `/registrations` | Developed | Tabs: Family Requests (Family Name, Head Of The Family, Email, Home Phone, Members, Registration Date, Status); Member Requests; Sacramental Requests (Register, Entry Id, Name, Request For, Status) |
+| 5 | Administration | People | Families | `/families` | Developed | Id, Family Name, Head, Members, Home Phone, Registered On, Status |
+| 6 | Administration | People | Members | `/members` | Developed | Id, Name, Family Id, Family Name, Mobile Number, Registered On, Status |
+| 36 | Administration | People | Religious Men | `/religious-men` | Developed | Name, Designation, Mission Parish, Email, Mobile Number, Sign-In |
+| 37 | Administration | People | Religious Women | `/religious-women` | Developed | Name, Designation, Mission Parish, Email, Mobile Number, Sign-In |
+| 7 | Administration | People | Staff | `/staff` | Developed | Id, Name, Mobile Number, Email, Primary Role, Created Date, Status |
+| 86 | Administration | People | Archive Users | `/archived-members` | Developed | Members tab: Id, Name, Family Id, Family Name, Role, Date Of Birth, Mobile Number, Archived At. Staff tab: Id, Name, Role, Mobile Number, Archived At |
+| 9 | Administration | Sacramental Register | Baptism | `/baptism` | Developed | Baptism Id, Family Name, Member, Date Of Baptism, Baptism Name, God Parents, Minister |
+| 10 | Administration | Sacramental Register | Holy Eucharist | `/eucharist` | Developed | Eucharist Id, Family Name, Member, Date Of Holy Eucharist, Date Of Reconciliation, Minister |
+| 11 | Administration | Sacramental Register | Confirmation | `/confirmation` | Developed | Confirmation Id, Family Name, Member, Date Of Confirmation, Confirmation Name, Sponsor, Minister |
+| 12 | Administration | Sacramental Register | Matrimony | `/matrimony` | Developed | Matrimony Id, Bridegroom, Bride, Date Of Marriage, Minister, Witness 1, Witness 2 |
+| 14 | Administration | Sacramental Register | Anointing Of The Sick | `/anointing-sick` | Developed | Anointing Id, Family Name, Member, Date Of Anointing, Parish Or Hospital, Place, Minister, Mass Conducted On |
+| 15 | Administration | Sacramental Register | Bereavement And Funerals | `/funerals` | Developed | Funeral Id, Family Name, Name, Date Of Death, Place Of Death, Date Of Burial, Minister |
+| 16 | Administration | User Rights |  | `/user-rights` | Developed | Category, Main Menu, Sub-Menu, Source, Access |
+| 18 | Administration | Communication | Connect Cards | `/connect-cards` | Developed | Card Name, Card Type, Show To, Date From, Date To |
+| 19 | Administration | Communication | Alerts | `/alerts` | Coming Soon | (legacy) Alert ID, Sent Status, Alert Name, Alert Type, Launch Date, Email, Voice, Text; status page: Name, Target, Status, Date and Time Sent |
+| 20 | Administration | Communication | Newsletters | `/newsletters` | Developed | Newsletter Name, Date From, Date To, File |
+| 21 | Administration | Communication | Announcements | `/announcements` | Developed | Post To, Announcement Title, Date From, Date To |
+| 91 | Administration | Communication | Pastor Message | `/pastor-message` | Developed | none |
+| 109 | Administration | Communication | Blogs | `/blogs` | Developed | Title, Date, Category, Posted By, Status, Likes / Dislikes, Comments |
+| 110 | Administration | Communication | Forums | `/forums` | Developed | Title, Date, Category, Posted By, Status, Likes / Dislikes, Comments |
+| 31 | Parish Profile | Diocese |  | `/diocese` | Developed | none. Stat cards: Parishes, Mission Parishes, Vicariates. Diocese Information: Name, Id, Motto, Bishop, Bishop Email, Start Date, Establishment Date. Contact Details: Address, Email, Mobile Number, Phone, Fax, Website. History |
+| 32 | Parish Profile | Vicariate |  | `/vicariate` | Developed | none. Stat cards: Parishes, Mission Parishes. Vicariate Information: Name, Id, Diocese, Vicar, Vicar Email, Start Date, Establishment Date. Contact Details: Mobile Number, Phone (Landline), Email. Notes |
+| 33 | Parish Profile | Parish |  | `/parish` | Developed | none. Parish Information: Patron, Diocese, Vicariate, Pastor, Start Date, Establishment Date. Contact Details: Address, Landmark, Mobile Number, Phone (Landline), Email, Website. Pastor And Clergy. Mission Parishes. History. Notes |
+| 34 | Parish Profile | Mission Parishes |  | `/mission-parishes` | Developed | Id, Mission Parish, Patron, Establishment Date, City, Mobile Number |
+| 101 | Parish Profile | Our Pastors |  | `/our-pastors` | Developed | Name, Role, Email |
+| 105 | Parish Profile | Seminarian |  | `/seminarians` | Developed | Name, Designation, Parish, Email, Mobile Number, Sign-In |
+| 38 | Parish Profile | Institute |  | `/institutes` | Coming Soon | (legacy) Institute Id, Institute Name, Manage By, Start Date, Establishment Date, City, Mobile Number |
+| 100 | Parish Profile | Institutions |  | `/institutions` | Developed | Institution Id, Institution Name, Managed By, Establishment Date, Mobile Number, City, Active Members |
+| 40 | Ministries | Council |  | `/councils` | Developed | Council Name, Establishment Date, Director, Active Members, Status |
+| 42 | Ministries | Associations |  | `/associations` | Developed | Association Name, Establishment Date, Director, Active Members, Status |
+| 43 | Ministries | Communities |  | `/communities` | Developed | Community Name, Establishment Date, Director, Active Members, Status |
+| 102 | Ministries | Groups |  | `/ministry-groups` | Developed | Cards (no grid): ministry name, kind, my roles, status, Members / Activities / Meetings counts; detail tables Members, Activities, Minutes Of Meeting |
+| 44 | Ministries | Base Community |  | `/base-communities` | Developed | Community Name, Area Covered, President Name, Date Established, Families, Status |
+| 106 | Ministries | Programs |  | `/programs` | Developed | Name, Establishment Date, Vision, Mission, Status |
+| 98 | Ministries | Activities |  | `/activities` | Developed | Church Activities: Title, Date And Start Time, Headed By, Status |
+| 57 | Worship & Scheduling | Mass Schedule |  | `/mass-schedule` | Developed | Church list: Church, City, Kind, Schedules. Schedule grid: Type, Days Or Date, Description, Time, Place, Language, Note. Places: Place Name, In Use |
+| 58 | Worship & Scheduling | Liturgy Calendar |  | `/liturgy-calendar` | Developed | Calendar events (max 2 per day); dialog lines: Day Of Special, First Reading, Psalms, Second Reading, Alleluia, Gospel, Notes |
+| 92 | Worship & Scheduling | Planning And Setup | Worship Services | `/worship-services` | Developed | Service Title, Date Of Service, Time, Place, Template |
+| 93 | Worship & Scheduling | Planning And Setup | Templates | `/worship-templates` | Developed | Template Name, Date Of Service, Created At |
+| 89 | Worship & Scheduling | Planning And Setup | Settings | `/worship-settings` | Developed | n/a |
+| 60 | Worship & Scheduling | Teams And Roles |  | `/teams-roles` | Developed | Teams: Team Name, Active Member Count, Inactive Member Count. Roles: Role, In Use |
+| 61 | Worship & Scheduling | Song Library |  | `/song-library` | Developed | Category, Song Name, Song Link |
+| 63 | Worship & Scheduling | Daily Reading |  | `/daily-readings` | Developed | Reading Title, Reading Date, Book Name, Bible Verse, Reference |
+| 65 | General | General Settings |  | `/general-settings` | Developed | Banner image thumbnails |
+| 66 | General | Data Acquisition |  | `/data-acquisition` | Developed | {Tab name}, Study Level (Program tab only), System, In Use |
+| 87 | General | Church Health | Survey | `/surveys` | Developed | Survey Name, Description, Questions, Responses, Status, Created On |
+| 88 | General | Church Health | Audit Report | `/audit-report` | Developed | Year, Families, Baptisms, Confirmations, Matrimonies (per category chosen) |
+| 90 | General | Church Health | Survey Form | `/survey-form` | Developed | Survey Name, Description, Questions, Status (Answered {date} / Not Answered) |
+| 70 | Reports | General Reports | Custom Reports | `/custom-reports` | Developed | Code, Report Name, Report Type, Report Description, Columns, Created On |
+| 71 | Reports | General Reports | Mailing Labels | `/mailing-labels` | Developed | n/a (Avery 5160 label sheet) |
+| 72 | Reports | General Reports | Birthday Reports | `/birthday-report` | Developed | Id, Member Name, Family Name, Date Of Birth, Mobile Number, Email |
+| 73 | Reports | General Reports | Family Statistics | `/family-statistics` | Developed | Month, New Families, Active Families, Inactive Families, Deleted Families, Transferred Families |
+| 74 | Reports | General Reports | Member Statistics | `/member-statistics` | Developed | Id, Member Name, Family Name, Email, Mobile Number, Date Of Birth, Registered Date, City, Status |
+| 76 | Reports | General Reports | Member Directories | `/member-directory` | Developed | Tabs: Members (Id, Member Name, Family Name, Gender, Marital Status, Mobile Number, Email, Date Of Birth, Status), Religious, Clergy, Families |
+| 77 | Reports | General Reports | Member Notes | `/member-notes-report` | Developed | Id, Member Name, Mobile Number, Note Date, Title, Notes |
+| 95 | Reports | General Reports | Tags | `/tags` | Developed | Ministry Name, Name, Person Type, Role, Date Of Joining, Date Of Exit, Status |
+| 79 | Reports | Sacramental Reports | Baptism | `/baptism-report` | Developed | Baptism Id, Name, Family Name, Baptism Name, Father Name, Mother Name, Godparents, Date Of Birth, Baptism Date, Place, Minister, Register |
+| 80 | Reports | Sacramental Reports | Holy Eucharist | `/eucharist-report` | Developed | Holy Eucharist Id, Name, Family Name, Father Name, Mother Name, Holy Eucharist Date, First Reconciliation Date, Place, Minister, Register |
+| 81 | Reports | Sacramental Reports | Confirmation | `/confirmation-report` | Developed | Confirmation Id, Name, Family Name, Confirmation Name, Sponsor Name, Confirmation Date, Place, Minister, Register |
+| 82 | Reports | Sacramental Reports | Matrimony | `/matrimony-report` | Developed | Matrimony Id, Bridegroom, Bride, Marriage Date, First Witness, Second Witness, Place, Minister, Register |
+| 83 | Reports | Sacramental Reports | Bereavement And Funeral | `/funeral-report` | Developed | Funeral Id, Name, Family Name, Date Of Death, Place Of Death, Cause Of Death, Burial Date, Burial Place, Minister, Register |
+| 96 | Reports | Custom Report | Parish Member | `/parish-member-report` | Developed | Id, Member Name, Family Name, Gender, Marital Status, Mobile Number, Date Of Birth, Registered Date, City, Status |
+| 97 | Reports | Custom Report | Parish Ministries | `/parish-ministry-report` | Developed | Ministry Type, Ministry Name, Ministry Head, Date Established, Status, Active Members |
+
+---
+
+## 5. Acutis portal menu
+
+App `Source/Frontend/parish-acutis`, API `/parish-acutis`, table `ParishAcutis.ModuleFeature`. This is the platform administrators' portal: it creates dioceses and parishes and their administrator accounts, manages the Acutis staff and their rights, and publishes the liturgy readings. Each page is described in detail in Appendix D.
+
+**Tree (as shown in the sidebar):**
+
+```
+Dashboard
+ADMINISTRATION
+  Diocese, Parish, User Details
+SETTINGS
+  User Rights, Data Acquisition, Liturgy Calendar
+```
+
+| Id | Section | Menu | Submenu | Route | Status | Main columns |
+|---|---|---|---|---|---|---|
+| 1 | - | Dashboard |  | `/` | Developed | Widgets: welcome banner and an empty "No Data Yet" card (no figures yet) |
+| 3 | Administration | Diocese |  | `/diocese-details` | Developed | Id, Diocese Name, Start Date, Establishment Date, Mobile, Address, Email, Status (Open / Closed badge) |
+| 4 | Administration | Parish |  | `/parish-details` | Developed | Id, Parish (the name is a link to `/parish-users`), Diocese, Start Date, Establishment Date, Mobile Number, Address, Email, Mission Parishes |
+| 5 | Administration | User Details |  | `/user-details` | Developed | Name, Email, Phone, Role, Status (Active / Inactive badge) |
+| 7 | Settings | User Rights |  | `/user-rights` | Developed | Category, Main Menu, Sub-Menu, Access (radios Read/Write, Read Only, Deny; header rows have none; a group row sets all its children) |
+| 8 | Settings | Data Acquisition |  | `/data-acquisition` | Developed | Per tab: **Diocese Role**: Diocese Role, System, In Use. **Parish Role**: Parish Role, System, In Use. **Country**: Country, System, In Use. **State**: State, Country, System, In Use |
+| 9 | Settings | Liturgy Calendar |  | `/liturgy-calendar` | Developed | Grid view: Date, Title, First Reading, Gospel (cut texts). Calendar view: month calendar (`MonthCalendar`, readings per day). Import step 3: rows table Row, Date, Title, Status; errors table Row, Column, Message |
+
+All 8 rows of the legacy Acutis menu are kept. Liturgy Calendar was added: the legacy app had its routes but no menu entry. The legacy features that are not a menu page any more (moved, deferred or dropped) are listed in Appendix D.
+
+---
+
+## 6. Pages not developed
+
+### 6.1 Shown in the menu as "Coming Soon" (9)
+
+| Portal | Id | Menu | Route | Why it is not built | What it would show (from the legacy page) | Recommendation |
+|---|---|---|---|---|---|---|
+| Diocese | 40 | Administration > Diocese Calendar | `/diocese-calendar` | Integration deferred (owner decision D4), no planned phase. Not in the legacy menu (no right could be granted) | An iframe of the diocese's public Google Calendar. Its only data (Google Calendar Id and URL) is already on General Settings | Hide (`IsActive = 0`) until D4 is planned; then a Dashboard card |
+| Diocese | 25 | Reports > Sacramental Reports > Baptism | `/reports/baptism` | Diocese phase 10, blocked on Parish phase 5 (the registers) | Baptism Name, Date Of Birth, Member, Family Name, Baptism Date, Place Of Baptism, Parish Name, Pastor Name | Build as **one** page with a Sacrament select (section 8); hide the six rows until then |
+| Diocese | 26 | ... > Holy Eucharist | `/reports/eucharist` | same | Member, Date Of Birth, Date Of Holy Eucharist, Place, Parish Name, Pastor Name | same |
+| Diocese | 27 | ... > Confirmation | `/reports/confirmation` | same | Member, Date Of Confirmation, Parish Name, Pastor Name, Father Name, Mother Name | same |
+| Diocese | 28 | ... > Matrimony | `/reports/matrimony` | same | Bridegroom Name, Bride Name, Marriage Date, parents of both, Witness, Parish Name, City | same |
+| Diocese | 29 | ... > Anointing Of The Sick | `/reports/anointing` | same | Family Name, Member, Role, Date Of Anointing, Parish Name, Pastor Name, Place | same |
+| Diocese | 30 | ... > Bereavement And Funeral | `/reports/funerals` | same | Member, Role, Date Of Death, Parish Name, Pastor Name, Place Of Death, Place Of Funeral | same |
+| Parish | 19 | Communication > Alerts | `/alerts` | Blocked on decision P55 (the outside e-mail / SMS / voice provider); MAPPING 9.1 to 9.6 | Alert Id, Sent Status, Alert Name, Alert Type, Launch Date, Email, Voice, Text; a status page with Name, Target, Status, Date And Time Sent | Hide until P55 is decided |
+| Parish | 38 | Parish Profile > Institute | `/institutes` | Waited on P23 (the diocese's own list of institutes); MAPPING 4.8. The Diocese app now has its Institutes module, so the blocker may be gone | Institute Id, Institute Name, Manage By, Start Date, Establishment Date, City, Mobile Number | Do not build a second page: make "Institute" a type of Institutions (100), or the institute select on the institution form (section 8) |
+
+The legacy sacramental report columns are from `Doc/Migration/DiocesePortal/Inventory/D_admin_auth_reports.md`; the others from the inventories named in the appendices.
+
+### 6.2 Built but not in any menu (reached from a page or public)
+
+| Portal | Pages |
+|---|---|
+| All three | `/login`, `/forgot-password`, `/reset-password` (Parish: forgot password is still Deferred, MAPPING 0.10), `/profile` (My Profile, from the header account menu or the Dashboard) |
+| Diocese | `/parish-profile` (read-only parish view from the Parish list), `/auto-login` (sign-in handed over from the Acutis portal), the `/add-*`, `/edit-*`, `/import-*` and `/view-*` forms |
+| Parish | `/register` (public family and member registration, opened by the parish's link), `/notifications` (also the header bell; a menu entry, 112 Notifications, since script 148 of 2026-11-19), `/my-requests` and `/sacrament-request` (a read-only user's request for a certificate or a correction), `/family-history`, `/bulk-edit-families`, the imports (`/import-families`, `/import-staff`, `/import-baptism`, `/import-eucharist`, `/import-confirmation`, `/import-matrimony`), the five certificate print pages, `/report-print`, `/auto-login` |
+| Acutis | `/diocese-users`, `/parish-users` (read-only account lists of a diocese or a parish), `/import-reading` (readings import wizard), the add and edit forms |
+
+### 6.3 Parish rows hidden in the seed (27; not shown, not grantable)
+
+| Group | Ids and menus | Why | Where it belongs |
+|---|---|---|---|
+| Hand-overs to other systems | 22 Community Impact (Giving), 23 Event, 24 Volunteer, 99 E-Forms | Legacy menu links that jumped to other applications (P8, P9; MAPPING 0.13, Deferred) | Giving: the Donor service; Event: the Event service; Volunteer and E-Forms: outside this repo |
+| Accounting | 45 Accounting (header), 46 Accounts, 47 Categories, 48 Funds, 49 Register Transaction, 85 Transaction Summary, 54 Saved Payees, 107 Accounts & Payroll | Dropped by the owner (P51, 2026-11-13); the legacy app itself hid the block as not developed | Dropped |
+| Accounting, no legacy page | 50 Revenue, 51 Expenses, 52 Budgets, 53 Transferring Money, 55 Accounting Reports | No legacy route (P8) | Dropped (dead) |
+| Facility | 25 Facility Management, 26 Buildings And Rooms, 27 Assets, 28 Request Form, 29 Maintenance | Dropped (P51), removed from the menu (P65, 2026-11-14) by script 096 | Dropped |
+| Mass requests and budget | 62 Mass Requests, 75 Mass Requests report, 108 Budget | Dropped (P51, P65) by script 096. **62 and 75 are back since 2026-11-19** (owner decision O7, script 148, Parish phase 14: `/mass-requests`, `/mass-request-report`); 108 stays dropped | 62, 75: Parish (built); 108: Dropped |
+| Dead legacy entries | 35 Ordained Priests, 41 Commissions | No legacy route (35); routes commented out and the feature deleted in the legacy app (41; P40) | Dropped. Clergy are in Our Pastors and Church Profile; Commissions exist only in the Diocese portal |
+
+The legacy columns of each of these rows are listed in Appendix C ("Hidden, deferred and dropped Parish menu rows").
+
+---
+
+## 7. The same feature in several portals
+
+The three portals show the same kinds of data, under different names and routes. Aligning them is the cheapest simplification for a user who works in more than one portal.
+
+| Feature | Diocese portal | Parish portal | Acutis portal | Comment |
+|---|---|---|---|---|
+| Dashboard | Dashboard `/` | Dashboard `/` | Dashboard `/` (empty) | Acutis shows no figures |
+| Diocese record | Church Profile > Diocese `/diocese` (edit) | Parish Profile > Diocese `/diocese` (read only) | Administration > Diocese `/diocese-details` (create, edit, close) | `dbo.Diocese` is edited in two portals |
+| Vicariates | Vicariate `/vicariates` | Vicariate `/vicariate` (read only, own vicariate) | - | |
+| Parishes | Parish `/parishes` | Parish `/parish` (own parish) | Parish `/parish-details` (create, edit, administrator) | Parish data is edited in two portals |
+| Mission parishes | Mission Parish `/mission-parishes` | Mission Parishes `/mission-parishes` | - | singular vs plural title |
+| Institutes | Institutes `/institutes` | Institute `/institutes` (Coming Soon) and Institutions `/institutions` | - | "Institute" vs "Institutions" confuses users |
+| Clergy | Members > Pastors Details `/priests` | Our Pastors `/our-pastors` (read only) | - | three names for one thing (plus the hidden "Ordained Priests") |
+| Religious men and women | Members > Religious Men, Religious Women | People > Religious Men, Religious Women | - | |
+| Seminarians | Members > Seminarians (child) | Parish Profile > Seminarian (top item) | - | different section and number |
+| Staff | Members > Staff Details `/staff` | People > Staff `/staff` | - | "Members" means clergy and staff in the Diocese portal but lay parishioners in the Parish portal |
+| Ministry bodies | Council, Commissions, Associations, Communities | Council, Associations, Communities, Base Community | - | one shared page per portal (`MINISTRY_KINDS`) |
+| My groups | Groups `/ministry-groups` | Groups `/ministry-groups` (really "My Ministries") | - | |
+| Programs | Programs `/programs` | Programs `/programs` | - | |
+| Announcements | Communication > Announcements | Communication > Announcements | - | same columns |
+| Leader's message | Bishop's Message `/bishop-message` | Pastor Message `/pastor-message` | - | one-field pages |
+| Calendar and readings | Diocese Calendar (Coming Soon) | Liturgy Calendar (read only) and Daily Reading | Settings > Liturgy Calendar (maintained here) | three reading displays to reconcile |
+| Sacramental reports | 6 reports (Coming Soon) | 5 reports (developed) | - | Parish has no Anointing report |
+| Custom reports | General Reports > Custom Report `/reports/custom` | General Reports > Custom Reports `/custom-reports`, plus a group "Custom Report" with two fixed reports | - | |
+| User rights | Administration > User Rights | Administration > User Rights | Settings > User Rights (edits all three portals) | the same right can be changed from two places; decided 2026-11-18: Acutis only (8.5) |
+| General settings | Settings > General Settings `/settings` | General > General Settings `/general-settings` | - | section "Settings" vs "General", route differs |
+| Data acquisition (lookups) | Settings > Data Acquisition (only User Role editable) | General > Data Acquisition (7 lookup tabs) | Settings > Data Acquisition (roles, countries, states) | the global roles are edited in Acutis and shown read only in Diocese |
+
+---
+
+## 8. How the menus can be simplified
+
+### 8.1 What makes the menus long today
+
+1. **One screen, several menu rows.** The code already shares one page between rows, and only the menu repeats it:
+   - Diocese 19, 20, 21, 22 and Parish 40, 42, 43 are one ministries page each (`MINISTRY_KINDS`, same columns: Name, Establishment Date, Director, Members, Status).
+   - Diocese 15, 16, 43 and Parish 36, 37, 105 are one `religious-people` module, with the kind taken from the path.
+   - Parish 92 Worship Services, 93 Templates, 89 Settings and 60 Teams And Roles are all the `worship-planner` module. Templates are services flagged "Use As A Template".
+   - Parish 109 Blogs and 110 Forums share the `posts` module and the same add, edit and view routes.
+   - Parish 79 to 83 share one `SacramentReport` controller and page pattern, and Diocese 25 to 30 follow one legacy pattern.
+2. **The same data in a list and again in a report.** Diocese 32 "Parish Details" repeats the CSV exports of Parish, Mission Parish, Associations and Communities. Diocese 44 Pastor Transfer repeats 33 Transfer and the History tab of the pastor form. Parish 79 to 83 repeat the register lists, which already export. Parish 74 Member Statistics and 96 Parish Member return the same row type.
+3. **Status views shown as menus.** Parish 86 Archive Users is the Members and Staff lists in the "Archived" state. Diocese 39 and Parish 102 "Groups" are the signed-in user's own ministries.
+4. **Placeholders and thin sections.** Nine Coming Soon links. The Diocese "Settings" section holds two items and "Administration" holds User Rights and a placeholder. Parish group 84 "Custom Report" holds two fixed reports that are not custom.
+5. **Misleading or inconsistent names.**
+   - Parish 95 "Tags" is a Ministry Members report, 74 "Member Statistics" is a member list, 102 "Groups" is My Ministries, and 86 "Archive Users" is the page "Archived Users" at `/archived-members`.
+   - Diocese 32 "Parish Details" is also the page title of the Parish list.
+   - Singular and plural titles are mixed inside each portal ("Council" beside "Commissions"), while every route is plural.
+   - Section names differ between portals (section 7).
+6. **Items in the wrong place.**
+   - Parish 105 Seminarian sits under Parish Profile, while its siblings 36 and 37 sit under People.
+   - Parish 88 Audit Report (a statistics report) sits under General > Church Health.
+   - Acutis 9 Liturgy Calendar (content) sits under Settings.
+   - Diocese 40 Diocese Calendar sits under Administration.
+
+### 8.2 Principles
+
+1. **One page per subject, tabs for its kinds.** A menu link opens a subject (Ministries, Religious, Sacramental Register). Its kinds become tabs or a type filter of that page.
+2. **The same section names, titles and routes in every portal.** Section names: Dashboard, People (Parish) or Clergy And Religious (Diocese), Church Profile, Sacraments, Ministries, Worship, Communication, Reports, Administration. Titles are plural for lists ("Parishes", "Institutes"); routes follow F-22 (`/{feature}`, `/add-{feature}`, `/edit-{feature}`).
+3. **No placeholder in the menu.** A row whose page is not built is `IsActive = 0` until it is.
+4. **No section or group with a single item.** One item goes up to its parent level.
+5. **Reports live under Reports, settings under Administration, content where users work with it.**
+6. **Rights never get lost.** Every existing feature id stays and keeps its rights (section 8.4).
+
+### 8.3 Proposed menus
+
+Approved by the owner on 2026-11-18, with User Rights removed from the Diocese and Parish menus (decision 5: rights are edited only in Acutis).
+
+**2026-11-19:** for the Diocese portal, the target menu below and decision 5 are superseded by the owner's menu of 2026-11-19 (`Doc/Migration/OptionCDioceseApi/03-implementation-plan.md` section 4.1, script 142); User Rights stays in the Diocese and Parish menus. The Parish target menu below is superseded too: section 4.2 of that plan was built on 2026-11-19 by script 148 (Parish phase 14; the current tree is in section 4).
+
+#### Diocese portal: 34 links in 5 sections and 4 groups -> 16 links in 5 sections, no group
+
+| New section | New menu link | Page and tabs | Old ids absorbed |
+|---|---|---|---|
+| - | Dashboard | unchanged | 1 |
+| - | Announcements | tabs Announcements, Bishop's Message | 5, 6 |
+| Church Profile | Diocese | unchanged | 8 |
+| | Vicariates | unchanged | 9 |
+| | Parishes | tabs Parishes, Mission Parishes | 10, 11 |
+| | Institutes | tabs Institutes, Members, Institutions (the extra tabs of today's Institute Report) | 12, 37 |
+| Clergy And Religious | Pastors | tabs Pastors, Transfer, Transfer History | 14, 33, 44 |
+| | Religious | tabs Religious Men, Religious Women, Seminarians | 15, 16, 43 |
+| | Staff | unchanged | 17 |
+| Ministries | Ministries | tabs Councils, Commissions, Associations, Communities, My Groups | 19, 20, 21, 22, 39 |
+| | Programs | unchanged | 41 |
+| Reports | Sacramental Reports | one page with a Sacrament select (hidden until built) | 25 to 30 |
+| | Directory | renamed from "Parish Details"; keep only the tabs that are not plain list exports | 32 |
+| | Custom Report | unchanged | 42 |
+| Administration | General Settings | unchanged | 35 |
+| | Data Acquisition | unchanged (the diocese's own roles are still created here; their rights are granted in Acutis) | 36 |
+| hidden | - | Diocese Calendar until decision D4 | 40 |
+| hidden | - | User Rights: edited only in the Acutis portal (decision 5) | 3 |
+
+#### Parish portal: 65 links in 6 sections and 8 groups -> 28 links in 8 sections, no group
+
+| New section | New menu link | Page and tabs | Old ids absorbed |
+|---|---|---|---|
+| - | Dashboard | unchanged | 1 |
+| - | Registrations And Requests | renamed from "New Registrations" (page title is "Registrations") | 3 |
+| People | Families | unchanged (Import, History, Bulk Edit stay sub-pages) | 5 |
+| | Members | Status filter gains "Archived" (Restore action) | 6, 86 (members tab) |
+| | Staff | Status filter gains "Archived" | 7, 86 (staff tab) |
+| | Religious | tabs Religious Men, Religious Women, Seminarians | 36, 37, 105 |
+| Sacraments | Sacramental Register | tabs Baptism, Holy Eucharist, Confirmation, Matrimony, Anointing Of The Sick, Funerals; one shared import page | 9, 10, 11, 12, 14, 15 |
+| | Sacramental Reports | one page with a Sacrament select | 79 to 83 |
+| Communication | Announcements | tabs Announcements, Pastor Message | 21, 91 |
+| | Connect Cards | unchanged | 18 |
+| | Newsletters | unchanged | 20 |
+| | Blogs And Forums | tabs Blogs, Forums | 109, 110 |
+| | Surveys | one page: authoring and results for Read/Write, answering for the others | 87, 90 |
+| Church Profile | Parish Profile | tabs Parish, Diocese, Vicariate, Clergy, Mission Parishes | 33, 31, 32, 101, 34 |
+| | Institutions | gains an Institute type, or an institute select from the diocese list | 100, 38 |
+| Ministries | Ministries | tabs Councils, Associations, Communities, Base Communities, My Ministries | 40, 42, 43, 44, 102 |
+| | Programs | unchanged | 106 |
+| | Activities | calendar and list; the per-ministry activity pages become a filter | 98 |
+| Worship | Mass Schedule | unchanged | 57 |
+| | Readings | tabs Liturgy Calendar (from Acutis), Parish Readings | 58, 63 |
+| | Worship Planner | tabs Services, Templates, Teams And Roles, Settings | 92, 93, 60, 89 |
+| | Song Library | unchanged | 61 |
+| Reports | People Reports | report picker: Member List, Member Directory, Birthdays, Member Notes, Mailing Labels, Family Statistics, Parish Member | 74, 76, 72, 77, 71, 73, 96 |
+| | Ministry Reports | report picker: Ministry Members (today "Tags"), Parish Ministries | 95, 97 |
+| | Audit Report | moved from Church Health | 88 |
+| | Custom Reports | unchanged (the report builder) | 70 |
+| Administration | General Settings | unchanged | 65 |
+| | Data Acquisition | unchanged (the parish's own roles are still created here; their rights are granted in Acutis) | 66 |
+| hidden | - | Alerts until P55 | 19 |
+| hidden | - | User Rights: edited only in the Acutis portal (decision 5) | 16 |
+
+Groups 4, 8, 17, 59, 67, 69, 78 and 84 and the section headers that become empty are no longer needed. They stay in the table (their ids are reserved) with `IsActive = 0`.
+
+#### Acutis portal: 7 links in 2 sections -> 7 links in 3 sections (regroup and rename)
+
+| New section | New menu link | Old id | Change |
+|---|---|---|---|
+| - | Dashboard | 1 | Give it figures (dioceses, parishes, users, readings this week), or land on Dioceses |
+| Directory | Dioceses | 3 | Plural title; route unchanged |
+| | Parishes | 4 | Plural title |
+| | Acutis Users | 5 | Renamed from "User Details" so it is not confused with the diocese and parish accounts |
+| Content | Liturgy Calendar | 9 | Moved out of Settings (new header row) |
+| Administration | User Rights | 7 | Section renamed from "Settings". The only place where rights are edited, for all three portals (decision 5); it gains a "Default (every parish)" choice (8.5) |
+| | Data Acquisition | 8 | Add the missing "Acutis Role" tab (today `ParishAcutis.Role` has no maintenance screen) |
+
+The Acutis menu is already short. The real simplification there is outside the menu: the same records are edited in two portals (diocese and parish data, rights, global roles). Section 8.5 records what the owner decided for each.
+
+### 8.4 How to do it without losing rights
+
+**Level 1: menu data only (one script per portal, no code, low risk).** This changes `Title`, `ParentId`, `SortOrder`, `Kind` and `IsActive` in `{Schema}.ModuleFeature`, as a new numbered script in `Source/Database/2.Script` (`database-change` skill). It is safe to re-run, and no feature id is removed, so every `ModuleRight` row keeps working.
+- Hide the 9 Coming Soon rows (Diocese 40, 25 to 30; Parish 19, 38).
+- Hide User Rights in the Diocese (3) and Parish (16) menus (decision 5), but only after the Acutis page can edit the Parish defaults (8.5, decision 5 follow-ups).
+- Rename: Parish 102 Groups -> My Ministries, 95 Tags -> Ministry Members, 74 Member Statistics -> Member List, 86 Archive Users -> Archived Users, 3 New Registrations -> Registrations And Requests; Diocese 32 Parish Details -> Directory, 33 Transfer -> Pastor Transfer, 44 -> Pastor Transfer History; plural list titles everywhere; Acutis 5 -> Acutis Users.
+- Regroup:
+  - Parish: 105 Seminarian moves under People; 88 Audit Report moves to Reports; 96 and 97 move into General Reports, and group 84 is hidden.
+  - Parish section "Parish Profile" becomes "Church Profile" and "General" becomes "Administration".
+  - Diocese section "Settings" is merged into "Administration".
+  - Acutis gets the new header "Content" for Liturgy Calendar.
+- After the script, the shared `buildNav` already drops empty groups and headers, and the User Rights tree reads the same table, so no code changes.
+
+**Level 2: merge pages into one page with tabs (code, per module).** One menu link then opens a page whose tabs were separate menu rows. To keep a separate right per tab (for example, Read Only on Forums but Read/Write on Blogs, as the Parish defaults already do for roles 11 and 12), keep the old feature ids as **tab rights**:
+- Add `Kind = 3` ("tab: granted in User Rights, not drawn in the sidebar") to `{Schema}.ModuleFeature`. This needs a change to the `CK_ModuleFeature_Kind` check and to the menu procedures.
+- Teach `buildNav` to skip `Kind 3`. This is shared code, so the change goes in all six apps in the same change (rule F-15).
+- The merged page shows a tab only when `useFeatureAccess` grants its feature id, and the API keeps checking the same ids. The existing rights rows therefore keep their meaning, and no data migration is needed.
+- Keep the old routes for a while as redirects to the new page and tab, so bookmarks and the dashboard "View All" links still work.
+
+**Level 3: align titles and routes across portals.** Same title and route for the same feature (section 7), for example `/settings` vs `/general-settings` and `/reports/custom` vs `/custom-reports`. Do this route by route, together with the Level 2 page work, and update the architecture notes and `MAPPING.md` in the same change.
+
+**Suggested order:**
+
+| Step | Work | Portals | Size | Visible result |
+|---|---|---|---|---|
+| 1 | Level 1 script: hide placeholders and User Rights, rename, regroup (after the Acutis default-rights choice of 8.5) | all three | small (3 scripts, plus the Acutis change) | Diocese 34 -> 26 links, Parish 65 -> 62 links, cleaner names and sections |
+| 2 | `Kind 3` tab rights: schema, procedures, `buildNav`, the Acutis User Rights tree | all six apps (shared code) | medium | enables every merge below |
+| 3 | Merge pages that already share one module: Ministries, Religious, Worship Planner, Blogs And Forums, Announcements + leader's message | Diocese, Parish | medium | Diocese 26 -> 19 links, Parish 62 -> 51 |
+| 4 | Merge the sacramental registers, the Archived status, Parish Profile tabs, Readings, Surveys | Parish | large | Parish 51 -> 39 links |
+| 5 | Report pickers (People Reports, Ministry Reports), one Sacramental Reports page, Diocese Pastors, Parishes and Institutes tabs | Diocese, Parish | medium | Diocese 19 -> 15 links (16 once its Sacramental Reports are built), Parish 39 -> 28 |
+| 6 | Route and title alignment across portals | all | small per route | one vocabulary for users of several portals |
+
+### 8.5 Owner decisions
+
+| # | Question | Decision (2026-11-18) | What follows from it |
+|---|---|---|---|
+| 1 | Approve the target menus of 8.3 | **Approved** | Level 1 can start without Level 2 |
+| 2 | Tab rights: a separate right per tab, or one right per merged page | **Each tab keeps its own access right** | `Kind 3` tab rights (8.4 Level 2). No right is lost and no role has to be re-granted |
+| 3 | Institute vs Institutions (Parish 38 and 100) | **Open** | Until decided, Parish 38 stays hidden and 100 stays as it is |
+| 4 | Who edits the diocese and parish records | **Both**: the Acutis portal and the Diocese portal keep editing them | No field becomes read only. The same record has two editors, so both portals must apply the same field rules on the server, and a save must not silently overwrite a newer change from the other portal (show "Last Updated By / At" on both forms) |
+| 5 | Where user rights are edited | **Acutis only**, for all three portals | See the follow-ups below |
+| 6 | Diocese Calendar (D4) and Alerts (P55) | Open; hidden until decided (part of the approved menus) | |
+| 7 | Readings: one source (Acutis Liturgy Calendar vs Parish Daily Reading) | Open | The approved Parish menu shows both as tabs of one Readings page |
+
+**Follow-ups of decision 5 (rights only in Acutis).** The Acutis User Rights page already edits the Diocese portal per diocese and the Parish portal per parish (Portal, Diocese, Parish and Role selectors; `ParishAcutis.usp_UserRight_Manage`, script 068). Before the Diocese and Parish User Rights pages are removed:
+
+1. **Parish defaults.** The Acutis page edits only the rights of one parish (`ParishId` required for portal 3). The defaults that apply to every parish (`Parish.ModuleRight` rows with `ParishId NULL`) are set today only by script 054. Add a "Default (every parish)" choice to the Acutis page, or keep the defaults script-only and say so.
+2. **Local roles.** A diocese and a parish still create their own roles in Data Acquisition (User Role tab), and a new role has no right until one is granted. After the change, Acutis staff grant them. Check that the Acutis role list for the Diocese portal includes the diocese's own roles, as it already does for a parish's own roles.
+3. **Remove the old editors.** Hide features 3 (Diocese) and 16 (Parish) in the menu (Level 1). Then remove the `UserRight` controllers, procedures and pages of the Diocese and Parish services (`Diocese.usp_UserRight_Manage`, `Parish.usp_UserRight_Manage`, their tests and notes). The lock-out guards that keep the Admin role on User Rights in those portals are then no longer needed.
+4. **Tab rights in Acutis.** The `Kind 3` tab rights of decision 2 are granted in the Acutis User Rights tree, so that tree must show them under their page.
+
+---
+
+## 9. Findings to fix, found while preparing this document
+
+| # | Finding | Where | Suggested fix |
+|---|---|---|---|
+| F1 | On the dev database, the 27 Parish rows that the seed keeps inactive (section 6.3) are physically missing: `Parish.ModuleFeature` has 79 rows, while scripts 054 and 096 would give 106 (27 inactive). No numbered script deletes them | dev `optionccom_parish` | Re-run 054 then 096 on dev, or decide to delete them with a numbered script and record the reserved ids in a comment, so the scripts and the database agree |
+| F2 | Diocese auto-login is listed as Deferred, but the `/auto-login` page and `Authentication/ConsumeLoginTransfer` exist (built in Acutis phase 9) | `Doc/Migration/DiocesePortal/MAPPING.md` 0.6, `.claude/architecture/Diocese/backend.md` | Update both documents |
+| F3 | MAPPING gives the Pastor Transfer report's permission as feature 33, but the live menu uses 44 | `Doc/Migration/DiocesePortal/MAPPING.md` 6.2 | Correct the row |
+| F4 | Parish Institute (38) waits on P23 "the diocese's own list of institutes", which the Diocese portal now has | `Doc/Migration/ParishPortal/MAPPING.md` 4.8 | Re-check the blocker (see 8.5 item 3) |
+| F8 | The Acutis User Rights page cannot edit the Parish default rights (`ParishId NULL`); only script 054 writes them | `ParishAcutis.usp_UserRight_Manage` (script 068), Acutis `user-rights` page | Needed before decision 5 is carried out (8.5, follow-up 1) |
+| F5 | Acutis roles (`ParishAcutis.Role`) have no maintenance screen | Acutis Data Acquisition | Add an "Acutis Role" tab |
+| F6 | Small UI gaps: the Diocese Parish list has no Vicariate filter although the API accepts one; the Acutis Diocese list does not offer the API's "closed" filter; Data Acquisition is the only list without export (Diocese and Acutis); Diocese Custom Report has no Seminarians type; column wording differs ("Mobile" vs "Mobile Number", "Manage By" vs "Managed By") | Diocese, Acutis apps | Fix with the Level 3 alignment |
+| F7 | Name mismatches between menu, page title and route: Archive Users / Archived Users / `/archived-members`; Seminarian / Seminarians; `/anointing-sick` vs `/add-anointing`; `/funerals` vs `/add-funeral`; the Diocese pastor form's "Tags" tab holds notes | Parish, Diocese apps | Level 1 (titles) and Level 3 (routes) |
+
+---
+
+## Appendix A. Diocese portal: page details
+
+Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/Migration/DiocesePortal/MAPPING.md` (row numbers below), `Doc/Migration/DiocesePortal/Inventory/*.md`, `.claude/phases/Diocese/PHASES.md`. All API paths are `/diocese/api/v1/{Controller}/{Action}`. Every server-bound grid uses the shared `DataTable`: when it has `exportFileName` its toolbar shows **Download CSV** and **Print** icons (whole filtered list, D19), plus a column menu; "Read/Write only" means the control is hidden for a Read Only role.
+
+#### 1. Dashboard
+| Item | Detail |
+|---|---|
+| Route | `/` |
+| Status | Developed |
+| Page type | Dashboard (read only cards) |
+| Main columns | Widgets: Welcome banner; 13 count cards (Parishes, Mission Parishes, Vicariates, Pastors, Staff, Religious Men, Religious Women, Seminarians, Institutes, Ministry Bodies, Programs, Families, Members); Birthdays (next 30 days) and Jubilees This Year (25 / 40 / 50 years of ordination), both only when the role may see people; Bishop's Message (with Posted On); Latest Announcements |
+| Search and filters | none |
+| Actions | none |
+| Form (main fields) | - |
+| Sub-pages | none |
+| API | `Dashboard/GetDashboard` |
+| Legacy | Dashboard `/dashboard`; MAPPING 1.1 and 1.4 (Gospel 1.2 and Saint of the Day 1.3 deferred, D4) |
+| Notes | Legacy "Upcoming Events" widget stays Blocked with the Diocese Calendar (4.11). Families and Members counts come from the Parish registers. |
+
+#### 3. Administration > User Rights
+| Item | Detail |
+|---|---|
+| Route | `/user-rights` |
+| Status | Developed |
+| Page type | Single form: role picker + rights grid (tree flattened) |
+| Main columns | Category, Main Menu, Sub-Menu, Access (radio Read/Write, Read Only, Deny) |
+| Search and filters | Role dropdown (required); no search box |
+| Actions | Save (Read/Write only), Cancel |
+| Form (main fields) | Role; one Access radio per menu row (group rows show the common access of their children; locked rows for User Rights of the user's own role and Admin) |
+| Sub-pages | none |
+| API | `UserRight/GetRightRoles`, `GetRights`, `SaveRights` |
+| Legacy | User Rights `/user-rights`; MAPPING 5.1 (5.2 User Role dropped, D17) |
+| Notes | Pairs with Data Acquisition > User Role (36), which creates the roles this page grants rights to; the two sit in different sections (Administration vs Settings). |
+
+#### 40. Administration > Diocese Calendar
+| Item | Detail |
+|---|---|
+| Route | `/diocese-calendar` |
+| Status | Coming Soon (placeholder) |
+| Page type | (legacy) Embedded Google Calendar iframe, read only |
+| Main columns | (legacy) none: an `<Iframe>` (100% x 750 px) of the diocese's Google Calendar public URL; "No data available" when empty |
+| Search and filters | (legacy) none |
+| Actions | (legacy) none |
+| Form (main fields) | - (the Calendar Id and URL are entered on General Settings, 35) |
+| Sub-pages | none |
+| API | none (legacy `Settings/GetSettingsbyIdAsync`) |
+| Legacy | `/diocese-google-calendar`; MAPPING 4.11 (Blocked); Inventory C section 17 |
+| Notes | Google Calendar integration deferred (D4; PHASES.md "later": integrations, no folder until the owner asks). In legacy, feature 40 had **no ModuleRights rows**, so it never appeared in any menu. Its only data (Google Calendar Id / Url) is already saved and shown on General Settings, which also had a preview modal in legacy. |
+
+#### 5. Administration > Communication > Announcements
+| Item | Detail |
+|---|---|
+| Route | `/announcements` |
+| Status | Developed |
+| Page type | List + Add/Edit form + View modal |
+| Main columns | Post To, Announcement Title, Date From, Date To |
+| Search and filters | Search "Search by title..."; Previous Announcements switch with a date range and Filter button (Read/Write only) |
+| Actions | Add Announcement; row View (modal "Announcement Details"; also row click), Edit, Delete (author only, enforced on server); CSV / Print |
+| Form (main fields) | Announcement Details: Announcement Title, Post To (multi-select of audiences), Date From, Date To, Announcement (plain text) |
+| Sub-pages | `/add-announcement`, `/edit-announcement` |
+| API | `Announcement/GetAnnouncements`, `GetAnnouncement`, `GetAnnouncementOptions`, `SaveAnnouncement`, `UpdateAnnouncement`, `DeleteAnnouncement` |
+| Legacy | `announcement`, `add-announcement`, `edit-announcement/:id`; MAPPING 5.3 |
+| Notes | Legacy rich text dropped (plain text). Latest ones also appear on the Dashboard card. |
+
+#### 6. Administration > Communication > Bishop's Message
+| Item | Detail |
+|---|---|
+| Route | `/bishop-message` |
+| Status | Developed |
+| Page type | Single form (one record per diocese) |
+| Main columns | - |
+| Search and filters | none |
+| Actions | Save (Read/Write only), Cancel (restores saved text) |
+| Form (main fields) | Message To The Diocese: Message (rich text, sanitised by the API, 20000 chars) |
+| Sub-pages | none |
+| API | `BishopMessage/GetMessage`, `SaveMessage` |
+| Legacy | `bishop-message` ("Message from the Bishop"); MAPPING 5.4 |
+| Notes | One-field page; shown again on the Dashboard card. Rich text here while Announcements are plain text. Parish portal equivalent is "Pastor Message" (plain text). |
+
+#### 8. Church Profile > Diocese
+| Item | Detail |
+|---|---|
+| Route | `/diocese` |
+| Status | Developed |
+| Page type | Single form (edit own diocese only; page title "Diocese Details") |
+| Main columns | - |
+| Search and filters | none |
+| Actions | Save, Cancel (to Dashboard) |
+| Form (main fields) | Basic Information: Id, Diocese Name, Motto, Bishop, Bishop's Secretary, Vicar General, Administrator, Start Date, Establishment Date; Address Details: Address, City, Country, State, Zip Code, Email, Mobile Number, Phone (Landline), Fax, Website; History And Notes (tabs History / Notes) |
+| Sub-pages | none |
+| API | `Diocese/GetDiocese`, `GetDioceseOptions`, `UpdateDiocese` |
+| Legacy | Diocese Details `/diocese-details`; MAPPING 2.1 |
+| Notes | The diocese logo/signature are on General Settings (35), not here. Tab order "History / Notes" here vs "Notes / History" on Mission Parish. |
+
+#### 9. Church Profile > Vicariate
+| Item | Detail |
+|---|---|
+| Route | `/vicariates` |
+| Status | Developed |
+| Page type | List + Add/Edit form + Import wizard (page title "Vicariate Details") |
+| Main columns | Id, Name, Vicar General, Establishment Date, Email |
+| Search and filters | Search "Search by name or id..." |
+| Actions | Import, Add Vicariate (Read/Write only); row Edit (also row click), Delete (refused while parishes use it); CSV / Print |
+| Form (main fields) | Basic Information: Id, Name, Vicar General, Start Date, Establishment Date; Contact Details: Mobile Number, Phone (Landline), Email; Notes: Notes; Parish Details grid (edit only: Parish Name, Parish Id, Pastor Name, City; row opens the parish) |
+| Sub-pages | `/add-vicariate`, `/edit-vicariate`, `/import-vicariate` (Download Template, upload, validate result grid, Back / Next / Save / Cancel) |
+| API | `Vicariate/GetVicariates`, `GetVicariate`, `GetVicariateOptions`, `SaveVicariate`, `UpdateVicariate`, `DeleteVicariate`; `Parish/GetParishes?vicariateId=`; `VicariateImport/GetVicariateTemplate`, `ValidateVicariateImport`, `CommitVicariateImport` |
+| Legacy | `/vicariate-details`, `/add-vicariate-profile`, `/import-vicariate`; MAPPING 2.4, 2.5, 2.6, 2.7 |
+| Notes | Menu title singular, route plural. |
+
+#### 10. Church Profile > Parish
+| Item | Detail |
+|---|---|
+| Route | `/parishes` |
+| Status | Developed |
+| Page type | List + Add/Edit form + read-only profile + Import wizard (page title "Parish Details") |
+| Main columns | Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, City, Mobile Number |
+| Search and filters | Search "Search by name or id..." (no vicariate filter in the UI although the API accepts `vicariateId`) |
+| Actions | Import, Add Parish (Read/Write only); row View (also row click -> Parish Profile), Edit, Delete (refused while it has mission parishes); CSV / Print |
+| Form (main fields) | Basic Information: Id, Name, Patron, Vicariate Name, Start Date, Establishment Date, Pastor, Associate Pastors, Assistant Pastors; Contact Details: Address, City, Country, State, Zip Code, Mobile Number, Phone (Landline), Email, Website; User Account: First Name, Last Name, Email, Password / New Password, Confirm Password; History And Landmark (tabs History / Landmark / Notes); Mission Parish Details grid with Add Mission Parish (edit) |
+| Sub-pages | `/parish-profile`, `/add-parish`, `/edit-parish`, `/import-parish`, `/add-mission-parish` (from the form) |
+| API | `Parish/GetParishes`, `GetParish`, `GetParishOptions`, `SaveParish`, `UpdateParish`, `DeleteParish`; `ParishImport/GetParishTemplate`, `ValidateParishImport`, `CommitParishImport` |
+| Legacy | `/parish-details`, `/add-parish-details`, `/edit-parish-details/:id`, `/parish-profile/:id`, `/import-parish`; MAPPING 2.8, 2.9, 2.10, 2.11 |
+| Notes | Page title "Parish Details" is the same text as the report menu item 32 "Parish Details" (Directory). Parish administrator login is created with the parish (import adds 4 admin columns, D12). |
+
+#### 11. Church Profile > Mission Parish
+| Item | Detail |
+|---|---|
+| Route | `/mission-parishes` |
+| Status | Developed |
+| Page type | List + Add/Edit form (page title "Mission Parish Details") |
+| Main columns | Id, Name, Parish, Patron, Establishment Date, Mobile Number |
+| Search and filters | Search "Search by name or id..."; Parish dropdown (searchable, clearable, applied at once) |
+| Actions | Add Mission Parish (Read/Write only); row Edit (also row click), Delete; CSV / Print |
+| Form (main fields) | Basic Information: Id, Name, Parish, Patron, Start Date, Establishment Date; Contact Details: Address, City, Country, State, Zip Code, Mobile Number, Phone (Landline), Email, Website; Notes And History (tabs Notes / History) |
+| Sub-pages | `/add-mission-parish`, `/edit-mission-parish` (also opened from the Parish form, returns there) |
+| API | `MissionParish/GetMissionParishes`, `GetMissionParish`, `GetMissionParishOptions`, `SaveMissionParish`, `UpdateMissionParish`, `DeleteMissionParish` |
+| Legacy | `/sub-parish-details`, `/add-sub-parish`, `/sub-parish/:id`; MAPPING 2.12, 2.13 |
+| Notes | Same records are also reachable as the Mission Parish grid of the Parish form and the Parish Profile. Parish portal names it "Mission Parishes" (plural). |
+
+#### 12. Church Profile > Institutes
+| Item | Detail |
+|---|---|
+| Route | `/institutes` |
+| Status | Developed |
+| Page type | List + Add/Edit form (page title "Institute Details") |
+| Main columns | Institute Id, Institute Name, Manage By, Status |
+| Search and filters | Search "Search by name or id..." |
+| Actions | Add Institute (Read/Write only); row Edit (also row click), Delete; CSV / Print |
+| Form (main fields) | Institute Information: Institute Id, Institute Name, Manage By, Status |
+| Sub-pages | `/add-institute`, `/edit-institute` |
+| API | `Institute/GetInstitutes`, `GetInstitute`, `SaveInstitute`, `UpdateInstitute`, `DeleteInstitute` |
+| Legacy | `/institute` + modal; MAPPING 4.8 (listed under Ministries in MAPPING, under Church Profile in the menu) |
+| Notes | 4-field form on a full page (legacy was a modal). Column "Manage By" vs "Managed By" in the Institute Report (37). |
+
+#### 14. Church Profile > Members > Pastors Details
+| Item | Detail |
+|---|---|
+| Route | `/priests` |
+| Status | Developed |
+| Page type | List + Add/Edit form with tabs (list title "Pastors Details", form title "Pastor Details") |
+| Main columns | First Name, Last Name, Current Parish, Role, Designation, Email, Mobile Number |
+| Search and filters | Search "Search by name or email..." |
+| Actions | Add Pastor (Read/Write only); row Edit (also row click), Delete (disabled when the pastor is referred); CSV / Print |
+| Form (main fields) | Basic Information: Photo, Prefix, First Name, Middle Name, Last Name, Date Of Birth, Blood Group, Role, Name Of Parish, Name Of Mission Parish, Designation, Consecrators, Mobile Number, Email; Signature; Contact Details: Address, City, Country, State, Zip Code, Same As Physical Address + Mailing fields; Access And Security: Allow Sign-In Access, User Name, Password, Confirm Password, Locked Out Of Account, Account Is Active; More Details tabs: Sacraments (Baptism, Holy Eucharist, Confirmation, Holy Orders, Anointing Of The Sick), Education (Add Education grid), Formation (Add Formation grid), History (edit only: Parish, Date From, Date To, Assignments, Experience), Tags |
+| Sub-pages | `/add-priest`, `/edit-priest` |
+| API | `Priest/GetPriests`, `GetPriest`, `GetPriestOptions`, `SavePriest`, `UpdatePriest`, `DeletePriest`, `GetPriestPhoto`, `SavePriestPhoto`, `DeletePriestPhoto`, `GetPriestSignature`, `SavePriestSignature`, `DeletePriestSignature` |
+| Legacy | `/priests`, `/add-priests[/:id]`; MAPPING 3.1, 3.2 |
+| Notes | Menu "Pastors Details" vs form "Pastor Details" vs Parish portal "Our Pastors"/"Ordained Priests". The tab labelled "Tags" holds the notes field (key `notes`). The History tab overlaps the Pastor Transfer report (44). |
+
+#### 15. Church Profile > Members > Religious Men
+| Item | Detail |
+|---|---|
+| Route | `/religious-men` |
+| Status | Developed |
+| Page type | List + Add/Edit form (shared `religious-people` module, kind from path) |
+| Main columns | Name, Designation, Parish (parish / mission parish), Email, Mobile Number, Sign-In |
+| Search and filters | Search "Search by last name, first name or email" |
+| Actions | Add Religious Man (Read/Write only); row Edit (View for Read Only), Delete; CSV / Print |
+| Form (main fields) | Basic Information: Prefix, First Name, Middle Name, Last Name, Date Of Birth, Blood Group, Name Of Parish, Name Of Mission Parish, Designation, Consecrators, Mobile Number, Email; Photo; Physical Address; Mailing Address (Same As Physical Address); Sacraments; Education (grid); Formation (grid); Notes; Access And Security: Allow Sign-In Access, Sign-In Email, Password, Confirm Password, Account Active, Locked Out Of Account |
+| Sub-pages | `/add-religious-man`, `/edit-religious-man` |
+| API | `ReligiousMen/GetPeople`, `GetPerson`, `GetPersonOptions`, `SavePerson`, `UpdatePerson`, `DeletePerson`, `GetPhoto`, `UploadPhoto`, `RemovePhoto` (DPCommon shared service) |
+| Legacy | `/religious-brothers-details` + add/edit; MAPPING 3.3 |
+| Notes | Same page/columns as 16 and 43; module identical to the Parish app's (only `religiousPortal.ts` differs). Legacy "promote to pastor" not offered. |
+
+#### 16. Church Profile > Members > Religious Women
+| Item | Detail |
+|---|---|
+| Route | `/religious-women` |
+| Status | Developed |
+| Page type | List + Add/Edit form (same module as 15) |
+| Main columns | Name, Designation, Parish, Email, Mobile Number, Sign-In |
+| Search and filters | Search "Search by last name, first name or email" |
+| Actions | Add Religious Woman; row Edit / View, Delete; CSV / Print |
+| Form (main fields) | as 15 |
+| Sub-pages | `/add-religious-woman`, `/edit-religious-woman` |
+| API | `ReligiousWomen/*` (same 9 actions as 15) |
+| Legacy | `/religious-sisters-details`; MAPPING 3.4 |
+| Notes | Identical screen to 15 with another controller. |
+
+#### 43. Church Profile > Members > Seminarians
+| Item | Detail |
+|---|---|
+| Route | `/seminarians` |
+| Status | Developed |
+| Page type | List + Add/Edit form (same module as 15) |
+| Main columns | Name, Designation, Parish, Email, Mobile Number, Sign-In |
+| Search and filters | Search "Search by last name, first name or email" |
+| Actions | Add Seminarian; row Edit / View, Delete; CSV / Print |
+| Form (main fields) | as 15 (a seminarian may have no parish) |
+| Sub-pages | `/add-seminarian`, `/edit-seminarian` |
+| API | `Seminarians/*` (same 9 actions) |
+| Legacy | `/view-semenarian-details` (no menu; broken in legacy: saved seminarians never listed); MAPPING 3.5 |
+| Notes | New menu item (43) not in the legacy menu. Not offered as a Custom Report type (Pastor, Staff, Religious Men, Religious Women only). Parish portal shows "Seminarian" as a top item, not in a group. |
+
+#### 17. Church Profile > Members > Staff Details
+| Item | Detail |
+|---|---|
+| Route | `/staff` |
+| Status | Developed |
+| Page type | List + Add/Edit form + Import wizard (page title "Staff Details") |
+| Main columns | Id, First Name, Last Name, Mobile Number, Email, Status |
+| Search and filters | Search "Search by name, id or email..." |
+| Actions | Import, Add Staff (Read/Write only); row Edit (also row click), Delete; CSV / Print |
+| Form (main fields) | Basic Information: Id, Prefix, First Name, Middle Name, Last Name, Date Of Birth, Blood Group, Parish, Mission Parish, Roles, Primary Role, Mobile Number, Email, photo; Contact Details: Address, City, Country, State, Zip Code, Same As Physical Address + Mailing fields; Access And Security: User Name, Password, Confirm Password, Locked Out Of Account, Account Is Active; Notes |
+| Sub-pages | `/add-staff`, `/edit-staff`, `/import-staff` (Download Template, validate, Save with one default password, D14) |
+| API | `Staff/GetStaffMembers`, `GetStaff`, `GetStaffOptions`, `SaveStaff`, `UpdateStaff`, `DeleteStaff`, `GetStaffPhoto`, `SaveStaffPhoto`, `DeleteStaffPhoto`; `StaffImport/GetStaffTemplate`, `ValidateStaffImport`, `CommitStaffImport` |
+| Legacy | `/staff`, `/add-staff[/:id]`, `/import-user`; MAPPING 3.7, 3.8, 3.9 |
+| Notes | Parish portal calls it "Staff". |
+
+#### 33. Church Profile > Members > Transfer
+| Item | Detail |
+|---|---|
+| Route | `/pastor-transfer` |
+| Status | Developed |
+| Page type | Editable grid (bulk transfer; page title "Pastor Transfer") |
+| Main columns | First Name, Last Name, Current Parish, Current Role, Years In Post, Transfer To (parish select per row), Role (select per row) |
+| Search and filters | Search "Search by first or last name..."; Parish dropdown; "N Selected" counter |
+| Actions | Transfer (confirm dialog "Transfer Pastors"; all or nothing; Read/Write only); CSV / Print |
+| Form (main fields) | per row: Transfer To, Role |
+| Sub-pages | none |
+| API | `PastorTransfer/GetTransferPastors`, `GetTransferParishes`, `TransferPastors` |
+| Legacy | `/pastor-transfer`; MAPPING 3.6 |
+| Notes | Menu title "Transfer" vs page title "Pastor Transfer" vs report 44 "Pastor Transfer". It acts on pastors only, yet sits under "Members" beside religious and staff. |
+
+#### 19. Ministries > Council
+| Item | Detail |
+|---|---|
+| Route | `/councils` |
+| Status | Developed |
+| Page type | List + Add/Edit form with tabs (shared ministry module, kind from path; title "Council Details") |
+| Main columns | Name, Establishment Date, Director, Members, Status |
+| Search and filters | Search "Search by name..." |
+| Actions | Add Council (Read/Write only); row Edit (also row click), Delete; CSV / Print |
+| Form (main fields) | Basic Information: Council Name, Establishment Date, Status; Vision, Mission And Description: Vision, Mission, Description; More Details tabs: Members (Add Member dialog: Member, Role, Date Of Joining, Status, Date Of Exit; grid Member, Role, Date Of Joining, Date Of Exit, Status), Activities (edit only), Minutes Of Meeting (edit only) |
+| Sub-pages | `/add-council`, `/edit-council`, `/add-activity`, `/edit-activity`, `/add-meeting`, `/edit-meeting`, `/view-meeting` (Print, attachments Download) |
+| API | `Council/GetCouncils`, `GetCouncil`, `GetCouncilOptions`, `SaveCouncil`, `UpdateCouncil`, `DeleteCouncil`; `CouncilActivity/*` (Get/Save/Update/Delete Activity, GetActivityOptions); `CouncilMeeting/*` (Get/Save/Update/Delete Meeting, GetMeetingOptions, Get/Save/Delete MeetingAttachment) |
+| Legacy | `/council`, `/add-council-members[/:id]`; MAPPING 4.1, 4.6, 4.7 |
+| Notes | Same list and form page as 20, 21, 22 (`MINISTRY_KINDS`, one `Diocese.Ministry` table, D15). Activity form: Title, Date, Start Time, Status, Sponsored By, Headed By, Men, Women, Children, Expenses, Objective, Results Achieved. Meeting form: Meeting Name, Venue, Attendees, Start/End Date and Time, Agenda, Proceedings, Remarks, Action Items, Attachments. Singular menu title ("Council") vs plural siblings. |
+
+#### 20. Ministries > Commissions
+| Item | Detail |
+|---|---|
+| Route | `/commissions` |
+| Status | Developed |
+| Page type | List + Add/Edit form with tabs (same module as 19; title "Commission Details") |
+| Main columns | Name, Establishment Date, Director, Members, Status |
+| Search and filters | Search "Search by name..." |
+| Actions | Add Commission; row Edit, Delete; CSV / Print |
+| Form (main fields) | as 19 (Commission Name ...) |
+| Sub-pages | `/add-commission`, `/edit-commission` + activity/meeting routes |
+| API | `Commission/*` (6 actions), `CommissionActivity/*`, `CommissionMeeting/*` |
+| Legacy | Commissions list/add/edit; MAPPING 4.2 |
+| Notes | Identical screen to 19 with another controller. Parish portal has Commissions disabled (seed 054, flag 0). |
+
+#### 21. Ministries > Associations
+| Item | Detail |
+|---|---|
+| Route | `/associations` |
+| Status | Developed |
+| Page type | List + Add/Edit form with tabs (same module; title "Association Details") |
+| Main columns | Name, Establishment Date, Director, Members, Status |
+| Search and filters | Search "Search by name..." |
+| Actions | Add Association; row Edit, Delete; CSV / Print |
+| Form (main fields) | as 19 plus Allow Priests And Nuns As Members, Allow Staff As Members; extra tab Process (edit only: Add Association Process; grid Title, Description, Status, Created On; row Edit, Activate / Deactivate, Delete) |
+| Sub-pages | `/add-association`, `/edit-association` + activity/meeting routes |
+| API | `Association/*` (6 actions), `AssociationProcess/GetAssociationProcesses`, `SaveAssociationProcess`, `UpdateAssociationProcess`, `ActivateAssociationProcess`, `DeactivateAssociationProcess`, `DeleteAssociationProcess`; `AssociationActivity/*`, `AssociationMeeting/*` |
+| Legacy | `groups-association` + `/association-tracking/:id` (orphan); MAPPING 4.4, 4.5 |
+| Notes | Only kind with extra settings and the Process tab. Also listed in the Directory report's Associations tab (32). |
+
+#### 22. Ministries > Communities
+| Item | Detail |
+|---|---|
+| Route | `/communities` |
+| Status | Developed |
+| Page type | List + Add/Edit form with tabs (same module; title "Community Details") |
+| Main columns | Name, Establishment Date, Director, Members, Status |
+| Search and filters | Search "Search by name..." |
+| Actions | Add Community; row Edit, Delete; CSV / Print |
+| Form (main fields) | as 19 |
+| Sub-pages | `/add-community`, `/edit-community` + activity/meeting routes |
+| API | `Community/*` (6 actions), `CommunityActivity/*`, `CommunityMeeting/*` |
+| Legacy | Communities list/add/edit; MAPPING 4.3 (legacy: "a functional copy of Commissions") |
+| Notes | Identical screen to 19/20; also the Directory report's Communities tab (32). |
+
+#### 39. Ministries > Groups
+| Item | Detail |
+|---|---|
+| Route | `/ministry-groups` |
+| Status | Developed |
+| Page type | Read-only list + detail page with tabs (title "Ministry Groups") |
+| Main columns | Group, Type, Establishment Date, Members, Activities, Status |
+| Search and filters | Search "Search by name..." |
+| Actions | row View Details (also row click), Edit (leaders only, opens `/edit-council` etc.); CSV / Print; no Add |
+| Form (main fields) | Detail: Type, Establishment Date, Vision, Mission, Description; tabs Members (Member, Role, Date Of Joining, Date Of Exit, Status), Activities (Title, Date And Time, Headed By, Sponsored By, Expenses, Status), Minutes Of Meeting (Meeting, Start, End); Back, Edit |
+| Sub-pages | `/view-ministry-group` |
+| API | `MinistryGroup/GetMyGroups`, `GetGroup`, `GetGroupMembers`, `GetGroupActivities`, `GetGroupMeetings` |
+| Legacy | `/minitries-groups`, `View-Ministries-Group-Details`; MAPPING 4.10 |
+| Notes | Shows only the bodies the **signed-in user** is an active member of: a personal read-only view over 19-22. Legacy item had no rights rows, so it never showed. Parish portal shows the same feature as cards. |
+
+#### 41. Ministries > Programs
+| Item | Detail |
+|---|---|
+| Route | `/programs` |
+| Status | Developed |
+| Page type | List + Add/Edit form (title "Program Details") |
+| Main columns | Program, Establishment Date, Status |
+| Search and filters | Search "Search by name..." |
+| Actions | Add Program (Read/Write only); row Edit (also row click), Delete; CSV / Print |
+| Form (main fields) | Basic Information: Program Name, Establishment Date, Status; Vision, Mission And Description: Vision, Mission, Description; Activities grid (edit only; no meetings) |
+| Sub-pages | `/add-program`, `/edit-program`, `/add-activity`, `/edit-activity` |
+| API | `Program/GetPrograms`, `GetProgram`, `SaveProgram`, `UpdateProgram`, `DeleteProgram`; `ProgramActivity/*` |
+| Legacy | `view-program-details`; MAPPING 4.9 |
+| Notes | Same shape as the ministry bodies minus members and meetings (lives in `modules/ministries`). |
+
+#### 25. Reports > Sacramental Reports > Baptism
+| Item | Detail |
+|---|---|
+| Route | `/reports/baptism` |
+| Status | Coming Soon (placeholder) |
+| Page type | (legacy) Report: filters + grid + export (Excel, PDF, Print) |
+| Main columns | (legacy) Baptism Name, Date of Birth, Member, Family Name, Baptism Date, Place of Baptism, Parish Name, Pastor Name |
+| Search and filters | (legacy) Parish, User Role, Date Range (last 6 months), Filter; client-side search |
+| Actions | (legacy) Export to Excel, Export to Pdf, Print |
+| Form (main fields) | - |
+| Sub-pages | none |
+| API | none yet (legacy `Report/GetBaptismReport`) |
+| Legacy | `baptism` "Baptism Report"; MAPPING 6.1 |
+| Notes | Phase 10 Blocked: needs the Parish service's sacrament registers (Parish phase 5, open question Q10 where they live). Legacy report was anonymous and trusted the client DioceseId; the User Role filter listed only custom diocese roles. |
+
+#### 26. Reports > Sacramental Reports > Holy Eucharist
+| Item | Detail |
+|---|---|
+| Route | `/reports/eucharist` |
+| Status | Coming Soon (placeholder) |
+| Page type | (legacy) Report: filters + grid + export |
+| Main columns | (legacy) Member, Date of Birth, Date of Holy Eucharist, Place of Holy Eucharist, Parish Name, Pastor Name |
+| Search and filters | (legacy) Parish, User Role, Date Range |
+| Actions | (legacy) Export to Excel, Export to Pdf, Print |
+| Form (main fields) | - |
+| Sub-pages | none |
+| API | none yet (legacy `Report/GetHolyCommunionReport`) |
+| Legacy | `eucharist`; MAPPING 6.1 |
+| Notes | As 25 (phase 10, Blocked on Parish phase 5). |
+
+#### 27. Reports > Sacramental Reports > Confirmation
+| Item | Detail |
+|---|---|
+| Route | `/reports/confirmation` |
+| Status | Coming Soon (placeholder) |
+| Page type | (legacy) Report: filters + grid + export |
+| Main columns | (legacy) Member, Date of Confirmation, Parish Name, Pastor Name, Father Name, Mother Name |
+| Search and filters | (legacy) Parish, User Role, Date Range (mandatory) |
+| Actions | (legacy) Export to Excel, Export to Pdf, Print |
+| Form (main fields) | - |
+| Sub-pages | none |
+| API | none yet (legacy `Report/GetConfirmationReport`) |
+| Legacy | `confirmation`; MAPPING 6.1 |
+| Notes | As 25. |
+
+#### 28. Reports > Sacramental Reports > Matrimony
+| Item | Detail |
+|---|---|
+| Route | `/reports/matrimony` |
+| Status | Coming Soon (placeholder) |
+| Page type | (legacy) Report: filters + grid + export |
+| Main columns | (legacy) Bridegroom Name, Bride Name, Marriage Date, Bridegroom Father/Mother, Bride Father/Mother, Witness, Parish Name, City |
+| Search and filters | (legacy) Parish, User Role, Date Range |
+| Actions | (legacy) Export to Excel, Export to Pdf, Print |
+| Form (main fields) | - |
+| Sub-pages | none |
+| API | none yet (legacy `Report/GetMarriageReport`) |
+| Legacy | `marriage`; MAPPING 6.1 |
+| Notes | As 25. |
+
+#### 29. Reports > Sacramental Reports > Anointing Of The Sick
+| Item | Detail |
+|---|---|
+| Route | `/reports/anointing` |
+| Status | Coming Soon (placeholder) |
+| Page type | (legacy) Report: filters + grid + export |
+| Main columns | (legacy) Family Name, Member, Role, Date of Anointing Sick, Parish Name, Pastor Name, Place (city) |
+| Search and filters | (legacy) Parish, User Role, Date Range |
+| Actions | (legacy) Export to Excel, Export to Pdf, Print |
+| Form (main fields) | - |
+| Sub-pages | none |
+| API | none yet (legacy `Report/GetAnointingoftheSickDetails`) |
+| Legacy | `anointingofthe-sick`; MAPPING 6.1 |
+| Notes | As 25. Legacy defect: the Role filter/column used the pastor's role, not the member's. The Parish portal has no Anointing report (only the register). |
+
+#### 30. Reports > Sacramental Reports > Bereavement And Funeral
+| Item | Detail |
+|---|---|
+| Route | `/reports/funerals` |
+| Status | Coming Soon (placeholder) |
+| Page type | (legacy) Report: filters + grid + export |
+| Main columns | (legacy) Member, Role, Date of Death, Parish Name, Pastor Name, Place of Death, Place of Funeral |
+| Search and filters | (legacy) Parish, User Role, Date Range (required) |
+| Actions | (legacy) Export to Excel, Export to Pdf, Print |
+| Form (main fields) | - |
+| Sub-pages | none |
+| API | none yet (legacy `Report/GetBereavementAndFuneralDetails`) |
+| Legacy | `bereavement-funerals`; MAPPING 6.1 |
+| Notes | As 25 (same pastor-role defect as 29). |
+
+#### 42. Reports > General Reports > Custom Report
+| Item | Detail |
+|---|---|
+| Route | `/reports/custom` |
+| Status | Developed |
+| Page type | List + builder form + viewer |
+| Main columns | List: Code, Report Name, Report Type, Report Description. Viewer: the columns chosen in the report (dynamic) |
+| Search and filters | List: "Search by name or code..."; viewer: "Search by first or last name..." |
+| Actions | Add Custom Report (Read/Write only); row View (also row click), Edit, Delete; CSV / Print. Builder: Preview, Save, Cancel. Viewer: Back, Edit, Print, CSV |
+| Form (main fields) | Report Details: Report Type (Pastor, Staff, Religious Men, Religious Women; fixed after save), Report Name, Report Description; Columns (picker grouped by category, in chosen order); Preview grid |
+| Sub-pages | `/add-custom-report`, `/edit-custom-report`, `/view-custom-report` |
+| API | `CustomReport/GetCustomReports`, `GetCustomReport`, `GetCustomReportColumns`, `RunCustomReport`, `SaveCustomReport`, `UpdateCustomReport`, `DeleteCustomReport` |
+| Legacy | `Custom-Report-Details` list / builder / viewer; MAPPING 6.5 |
+| Notes | No Seminarians type. Parish portal: "Custom Reports" at `/custom-reports` (plural, different route pattern). |
+
+#### 32. Reports > General Reports > Parish Details
+| Item | Detail |
+|---|---|
+| Route | `/reports/directory` |
+| Status | Developed |
+| Page type | Report: 4 tabs of read-only grids + export (Directory; page title "Parish Details") |
+| Main columns | Parishes: Name, Code, City, State, Phone, Email, Vicariate, Pastors. Mission Parishes: Name, Code, Parish, City. Associations: Name, Office Bearers, Active Members. Communities: Name, President, Active Members |
+| Search and filters | Tabs Parishes / Mission Parishes / Associations / Communities; per-tab search (by parish / mission parish / association / community name) |
+| Actions | Print (page); per tab CSV / Print |
+| Form (main fields) | - |
+| Sub-pages | none |
+| API | `Report/GetDirectoryParishes`, `GetDirectoryMissionParishes`, `GetDirectoryAssociations`, `GetDirectoryCommunities` |
+| Legacy | `directory` (RDLC PDF in a public folder); MAPPING 6.3 |
+| Notes | Menu and page title "Parish Details" duplicate the Parish list page title (10) although the content is the whole directory. Each tab is close to the CSV export of lists 10, 11, 21, 22 (extra: pastor names, office bearers). Legacy parish logo and base communities have no new home. |
+
+#### 37. Reports > General Reports > Institute Report
+| Item | Detail |
+|---|---|
+| Route | `/reports/institutes` |
+| Status | Developed |
+| Page type | Report: 3 tabs of read-only grids + export |
+| Main columns | Institutes: Institute Name, Code, Managed By, Status, Members. Members: Name, Role, Institute, Parish, Mobile, Email. Institutions: Institution Name, Code, Parish, City, Managed By Parish, Mobile, Members |
+| Search and filters | Tabs Institutes / Members / Institutions; per-tab search; Members tab Institute dropdown (first 100 institutes) |
+| Actions | Print (page); per tab CSV / Print |
+| Form (main fields) | - |
+| Sub-pages | none |
+| API | `Report/GetInstituteReport`, `GetInstituteMemberReport`, `GetInstitutionReport` |
+| Legacy | `institute-report` (RDLC PDF); MAPPING 6.4 |
+| Notes | Institutes tab repeats the Institutes list (12) plus a member count. Institutions are parish-level data (Parish portal "Institutions"); members of an institution are counted only. |
+
+#### 44. Reports > General Reports > Pastor Transfer
+| Item | Detail |
+|---|---|
+| Route | `/reports/pastor-transfer` |
+| Status | Developed |
+| Page type | Report: filters + grid + export (title "Pastor Transfer Report") |
+| Main columns | Pastor, Role, Parish, Date From, Date To ("Present" when open) |
+| Search and filters | Parish dropdown ("All Parishes"), Date range (default last 12 months), Filter, Reset; no search box |
+| Actions | Print (page); CSV / Print |
+| Form (main fields) | - |
+| Sub-pages | none |
+| API | `Report/GetPastorTransferReport`, `GetPastorTransferReportOptions` |
+| Legacy | `/priesttransfer` (no menu in legacy); MAPPING 6.2 |
+| Notes | New menu item 44 (legacy had none; MAPPING 6.2 still names permission 33). Legacy dropped open-ended postings; fixed. Same data as the History tab of the pastor form (14) and as the outcome of Transfer (33). |
+
+#### 35. Settings > General Settings
+| Item | Detail |
+|---|---|
+| Route | `/settings` |
+| Status | Developed |
+| Page type | Single form + image cards |
+| Main columns | Banner Images card (thumbnails with Delete) |
+| Search and filters | none |
+| Actions | Save, Cancel (Read/Write only); Upload Diocese Logo, Upload Digital Signature, Upload N Images (banners), Delete Banner Image |
+| Form (main fields) | Prefix Settings: Id Format (automatic / manual), Vicariate Id Prefix, Parish Id Prefix, Mission Parish Id Prefix, Staff Id Prefix; Google Calendar: Google Calendar Id, Google Calendar Url; Diocese Logo; Digital Signature; Banner Images (max 10, 2 MB) |
+| Sub-pages | none |
+| API | `DioceseSetting/GetSetting`, `SaveSetting`, `GetBanner`, `SaveBanner`, `DeleteBanner`, `GetLogo`, `SaveLogo`, `GetSignature`, `SaveSignature` |
+| Legacy | `/Settings`; MAPPING 2.2, 2.3 (logo and signature were unreachable in legacy) |
+| Notes | Google Calendar fields are saved but inert (D4); they feed only the placeholder Diocese Calendar (40). The logo is not yet shown in the header or parish forms. Parish portal route is `/general-settings`. |
+
+#### 36. Settings > Data Acquisition
+| Item | Detail |
+|---|---|
+| Route | `/data-acquisition` |
+| Status | Developed |
+| Page type | Tabbed lookup lists + Add/Edit modal |
+| Main columns | {tab name} (e.g. User Role), System, In Use (editable tab); Program tab: Program, Education Level |
+| Search and filters | Tabs User Role, Designation, Education Level, Program, Ministries Role; search "Search by name" |
+| Actions | Add {tab} (editable tab only); row Edit (not System), Delete (not System / In Use); no CSV export |
+| Form (main fields) | Modal: Name ({tab label}) |
+| Sub-pages | none (modal) |
+| API | `SupportData/GetSupportData`, `GetSupportDataById`, `SaveSupportData`, `UpdateSupportData`, `DeleteSupportData` |
+| Legacy | `/data-acquisition` + modal; MAPPING 5.5 (5.6 Support Data merged, D17) |
+| Notes | Only User Role is editable; the other four are shared global lookups shown read only ("shared by every diocese"), open question for the owner. MAPPING names the API `DataAcquisition/*`, the code calls `SupportData/*`. |
+
+### Pages outside the menu
+- **My Profile** `/profile` (account menu "Profile"): Account Information (photo Upload Photo / Remove Photo; name, e-mail, role, diocese read only), Contact Details card with "Edit Contact Details" modal (Mobile Number, Address, Mailing Address, Same As Address), Change Password card (Current Password, New Password, Confirm Password). API `Profile/GetProfile`, `GetProfileOptions`, `UpdateContact`, `GetPhoto`, `UploadPhoto`, `RemovePhoto`, `Authentication/ChangePassword`. MAPPING 5.7.
+- **Parish Profile** `/parish-profile` (row click / View of the Parish list, 10): read-only facts (Patron, Vicariate Name, Pastor, dates, contacts), Clergy, User Account, Address, History, Mission Parish Details grid; Back, Edit. API `Parish/GetParish`. MAPPING 2.10.
+- **Auto-login** `/auto-login?transferId=` (public, "sign in as" from the Acutis portal): exchanges a single-use transfer id for a session. API `Authentication/ConsumeLoginTransfer`. MAPPING 0.6 still says Blocked/Deferred (D4) and `.claude/architecture/Diocese/backend.md` line 85 lists "Acutis auto-login" as deferred, but the page and the endpoint exist (built in Acutis migration phase 9): documentation drift.
+- Also public: `/login`, `/forgot-password`, `/reset-password` (MAPPING 0.1, 0.8). Sub-routes reached from menu pages: `/view-meeting`, `/view-ministry-group`, `/view-custom-report`, the `/add-*`, `/edit-*` and `/import-*` routes listed above.
+
+### Simplification observations (Diocese)
+- **Four ministry items are one screen.** Council (19), Commissions (20), Associations (21) and Communities (22) render the same `MinistryListPage` / `MinistryFormPage` from `MINISTRY_KINDS` with identical columns (Name, Establishment Date, Director, Members, Status) over one `Diocese.Ministry` table (D15). They could be one "Ministry Bodies" item with a Type tab or filter. The Dashboard already counts them as "Ministry Bodies", and Groups (39) already shows a Type column. Only Associations has extras (two switches and the Process tab).
+- **Groups (39) is a personal read-only view of 19-22**: "the bodies the signed-in user is an active member of". Its Edit action jumps back to `/edit-council` etc. It could be a "My Groups" tab or filter of the merged ministry page, or a Dashboard card (the Parish portal already shows it as cards). In legacy it never appeared (no rights rows).
+- **Religious Men (15), Religious Women (16) and Seminarians (43) are one module** (`religious-people`) with the same columns and form. Only the controller differs. They could be one "Religious" item with three tabs.
+- **Three views of pastor postings.** Transfer (33, page title "Pastor Transfer"), the Pastor Transfer report (44, "Pastor Transfer Report") and the History tab of the pastor form (14) all show `PriestHistory`. The near-identical names "Transfer" and "Pastor Transfer" are confusing. The report could be a "History" tab of the Transfer page. Transfer also acts on pastors only, yet sits under "Members" with staff and religious; it fits better as an action or tab of Pastors Details (14).
+- **"Parish Details" is used twice**: as the menu title of the Directory report (32) and as the page title of the Parish list (10). The report's four tabs largely repeat the CSV exports of Parish (10), Mission Parish (11), Associations (21) and Communities (22), since every list already has Download CSV and Print. Rename it to "Directory" (its route `/reports/directory` and legacy name) or drop the duplicated tabs.
+- **Institute Report (37) partly duplicates Institutes (12).** Its Institutes tab is the Institutes list plus a member count. Only the Members and Institutions tabs are new. These could be tabs of the Institutes page. The column is spelled "Manage By" on the list/form and "Managed By" in the report.
+- **Six sacramental reports (25-30) are all placeholders with one legacy pattern** (Parish, User Role, Date Range, grid, export). When they are built (phase 10, Blocked on Parish phase 5), one "Sacramental Reports" page with a Sacrament selector would replace six menu rows. Until then, consider hiding the group rather than showing six "Coming Soon" links.
+- **Diocese Calendar (40) is a dead entry.** It is a placeholder whose integration is deferred (D4) with no planned phase, it was never visible in legacy (no rights rows), and its only data (Google Calendar Id / Url) already lives in General Settings (35). It also sits oddly under "Administration". Hide it until D4, then make it a Dashboard card or move it under Communication.
+- **Single-form pages that could merge.** Diocese (8) edits the one own diocese, and General Settings (35) holds that same diocese's prefixes, logo, signature and banners. They could be two tabs of one "Diocese" page. Bishop's Message (6) is a one-field page whose content is also a Dashboard card. With Announcements (5) it makes a two-child "Communication" group, which could be one page with two tabs.
+- **Thin sections.** "Administration" holds User Rights (3), the placeholder Diocese Calendar (40) and the Communication group. "Settings" holds only General Settings (35) and Data Acquisition (36). In Data Acquisition only the User Role tab is editable (the four other tabs are read-only global lookups), so in practice it is the role editor for User Rights. One "Administration" section (User Rights, User Roles / Data Acquisition, General Settings) would remove a section header.
+- **Naming inconsistencies inside the Diocese menu.** Menu titles are singular for Council (19), Vicariate (9), Parish (10) and Mission Parish (11), but plural for Commissions, Associations, Communities, Institutes and Programs, while every route is plural. Menu titles also differ from page titles: Vicariate -> "Vicariate Details", Parish -> "Parish Details", Institutes -> "Institute Details", Groups -> "Ministry Groups", Transfer -> "Pastor Transfer", Diocese -> "Diocese Details". On the Pastor form, the tab "Tags" holds the notes field.
+- **Naming inconsistencies against the Parish portal** (seed `054_Parish_ModuleFeature.sql`):
+  - Section headers: "Church Profile" here vs "Parish Profile" there (the legacy Diocese menu also used "Parish Profile"); "Settings" here vs "General" there.
+  - Item titles: "Mission Parish" vs "Mission Parishes"; "Staff Details" vs "Staff"; "Pastors Details" vs "Our Pastors" / "Ordained Priests"; "Institutes" vs "Institute"; "Custom Report" vs "Custom Reports".
+  - The group "Members" here holds clergy and staff, while in the Parish portal "Members" means lay parishioners, inside a "People" group. Seminarians is a child here and a top item ("Seminarian") there.
+  - Routes: `/settings` vs `/general-settings`; `/reports/custom` vs `/custom-reports`; `/reports/baptism` vs `/baptism-report`.
+- **Small gaps found on the way.** The Parish list (10) has no Vicariate filter although `Parish/GetParishes` accepts `vicariateId`; the Vicariate edit page reaches the same data. The Data Acquisition grid has no CSV export, unlike every other list. Custom Report types omit Seminarians. Two documentation drifts: MAPPING 0.6 calls auto-login Blocked although the page and endpoint are built, and MAPPING 6.2 gives the report permission as 33 while the live menu uses feature 44.
+
+---
+
+## Appendix B. Parish portal: page details (Administration, Communication, Parish Profile)
+
+Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels copied from code), `.claude/architecture/Parish/pages.md`, `Doc/Migration/ParishPortal/MAPPING.md` (row numbers), `Doc/Migration/ParishPortal/Inventory/{B,E}`, `Doc/Migration/ParishPortal/README.md` (owner decisions P..). API names are `{Controller}/{Action}` of the Parish API (`/parish/api/v1/...` through the gateway). "Edit / View" means the first row action is labelled Edit for a Read/Write role and View for a Read Only role; Delete, Archive, Transfer and Add are shown only with the write right. Every server-bound grid also has the shared toolbar search, column menu and "Download CSV" export (`exportFileName`).
+
+#### 1. Dashboard
+| Item | Detail |
+|---|---|
+| Route | `/` |
+| Status | Developed |
+| Page type | Dashboard (read only widgets) |
+| Main columns | none (no grid). Widgets: Welcome banner; "Parish Details" card (logo, name, address, Patron, Diocese, Vicariate, Start Date, Establishment Date, Phone, Email, Parish Pastor, Pastor Email, Pastor Phone); `StatCard` figures Mission Parishes, Families, Members, Councils, Associations, Communities, Institutions (only those the role may read); banner tiles; list cards Announcements, Connect Cards, Councils, Groups And Associations, Institutions (each with View All) |
+| Search and filters | none |
+| Actions | My Profile (button), View All on each list card |
+| Form (main fields) | none |
+| Sub-pages | `/profile`; View All opens `/announcements`, `/connect-cards`, `/councils`, `/associations`, `/institutions` |
+| API | `Dashboard/GetDashboard`, `Dashboard/GetDashboardBanner` |
+| Legacy | `dashboard` (12 widgets, most data from `Parish/GetParishProfile`); MAPPING 13.1 Tested; 13.2 Today's Gospel Deferred (saint of the day too, P9) |
+| Notes | P76: the server sends only the sections the role may read (figures by features 34, 5, 6, 40, 42, 43, 100; sections by 18, 21, 40, 42, 43, 100). The Parish Details card repeats the content of `/parish` (Id 33). |
+
+#### 3. Administration > New Registrations
+| Item | Detail |
+|---|---|
+| Route | `/registrations` |
+| Status | Developed |
+| Page type | Approval queue (3 tabs) + Registration Link card |
+| Main columns | Family Requests tab: Family Name, Head Of The Family, Email, Home Phone, Members, Registration Date, Status, Family Id. Member Requests tab: Member Name, Email, Mobile Number, Registration Date, Status, Family Id. Sacramental Requests tab: Register, Entry Id, Name, Request For, Reason, Requested By, Requested At, Status, Decision Note |
+| Search and filters | Family/Member tabs: search "Search by name or email", Status select (Waiting by default). Sacramental tab: "Search by entry id or requester", Register and Status selects |
+| Actions | Family/Member: View (opens `RegistrationViewDialog` with Approve and Reject while waiting, Read/Write only; a member approval picks the family in a server-searched select, optional, P61). Sacramental: Approve, Reject (`SacramentDecisionDialog`: optional note / required reason). Registration Link card: read-only link `/register?key=...` with Open/Closed badge |
+| Form (main fields) | none (dialogs only) |
+| Sub-pages | none from the menu page; related: `/register` (public), `/sacrament-request`, `/my-requests` |
+| API | `Registration/GetRegistrations`, `GetRegistration`, `GetRegistrationLink`, `ApproveRegistration`, `RejectRegistration`, `SearchRegistrationFamilies`; `SacramentRequest/GetSacramentRequests`, `ApproveSacramentRequest`, `RejectSacramentRequest` |
+| Legacy | `registers` (Family Request, Member Request tabs + Sacramental requests tab); MAPPING 6.1, 6.2 Tested; 6.3: the Facility Request tab Dropped, the Mass Request approval Tested on the Mass Requests list instead of a tab here (Parish phase 14, 2026-11-19) |
+| Notes | Menu title "New Registrations", page title "Registrations". No mail and no sign-in account on approval (P35). The registration switch lives in General Settings. |
+
+#### 5. Administration > People > Families
+| Item | Detail |
+|---|---|
+| Route | `/families` |
+| Status | Developed |
+| Page type | List + Add/Edit form (+ transfer dialog, history, bulk edit, import) |
+| Main columns | Id, Family Name, Head, Members, Home Phone, Registered On, Status |
+| Search and filters | "Search by id or name" |
+| Actions | Toolbar: Import, Bulk Edit, Add Family. Row: Edit / View, History, Transfer, Delete |
+| Form (main fields) | Basic Information: Id (only when codes are typed), Family Name, Home Phone, Email, Base Community, Mission Parish, Head Of The Family, Active. Physical Address: Address, City, Country, State, Zip Code. Mailing Address: "Mailing Address Is The Same As The Physical Address", Mailing Address, Mailing City, Mailing Country, Mailing State, Mailing Zip Code. Members (drafts in a dialog on add; links to `/edit-member` on edit) |
+| Sub-pages | `/add-family`, `/edit-family`, `/family-history`, `/bulk-edit-families`, `/import-families`; Transfer Family dialog (Parish, Mission Parish, Pastor Feedback) |
+| API | `Family/*` (GetFamilies, GetFamily, GetFamilyOptions, SaveFamily, UpdateFamily, DeleteFamily, BulkUpdateFamilies), `FamilyTransfer/*` (GetTransferOptions, TransferFamily, GetFamilyHistory), `FamilyImport/*` |
+| Legacy | `families`, `add-family-details`, `add-family-members`, `family-history-details/:familyId`, `families-bulk-edit`, `import-family-members`; MAPPING 3.1 to 3.5, 4.4 Tested |
+| Notes | A Member (role 10) sees only the own family. Transfer only within the same diocese (P13). Bulk edit at most 500 families. |
+
+#### 6. Administration > People > Members
+| Item | Detail |
+|---|---|
+| Route | `/members` |
+| Status | Developed |
+| Page type | List + Add/Edit form (multipart, with Notes card) |
+| Main columns | Id, Name, Family Id, Family Name, Mobile Number, Registered On, Status |
+| Search and filters | "Search by name, id or family" |
+| Actions | Toolbar: Add Member. Row: Edit / View, Archive, Delete |
+| Form (main fields) | Basic Information: Family, Id, Prefix, First Name, Middle Name, Last Name, Date Of Birth, Gender, Hispanic, Ethnicity, Relationship. Contact Details: Email, Mobile Number, Blood Group, Marital Status, Active. Education And Work: Study Level, Program, Occupation, Annual Income. Photo. Portal Access: Portal Sign-In Access, Sign-In Email, Password. Sacrament blocks: Baptism, Holy Eucharist, Confirmation, Matrimony, Anointing Of The Sick (date, parish, pastor, place, godparents / sponsor / witnesses, burial). Notes card (edit only) |
+| Sub-pages | `/add-member`, `/edit-member` |
+| API | `Member/*` (GetMembers, GetMember, GetMemberOptions, GetMemberPhoto, SaveMember, UpdateMember, ArchiveMember, DeleteMember), `MemberNote/*` |
+| Legacy | `members`, `add-member-details/...`; MAPPING 3.6 to 3.8 Tested |
+| Notes | The family head cannot be archived or deleted. The sacrament blocks on the member form duplicate data also held by the six registers (Id 9 to 15). No Import button here: members are imported with families (`/import-families`). |
+
+#### 36. Administration > People > Religious Men
+| Item | Detail |
+|---|---|
+| Route | `/religious-men` |
+| Status | Developed |
+| Page type | List + Add/Edit form |
+| Main columns | Name, Designation, Mission Parish, Email, Mobile Number, Sign-In |
+| Search and filters | "Search by last name, first name or email" |
+| Actions | Toolbar: Add Religious Man. Row: Edit / View, Delete |
+| Form (main fields) | Basic Information: Prefix, First Name, Middle Name, Last Name, Date Of Birth, Blood Group, Name Of Mission Parish, Designation, Consecrators, Mobile Number, Email. Physical Address, Mailing Address (Same As Physical Address). Sacraments. Education grid, Formation grid (dialogs, max 30 rows). Notes. Access And Security: Allow Sign-In Access, Sign-In Email, Password, Confirm Password, Account Active, Locked Out Of Account. Photo (edit only) |
+| Sub-pages | `/add-religious-man`, `/edit-religious-man` |
+| API | `ReligiousMen/*` (GetPeople, GetPerson, GetPersonOptions, GetPhoto, SavePerson, UpdatePerson, UploadPhoto, RemovePhoto, DeletePerson) |
+| Legacy | `religious-brothers`, `add-religious-brothers`, `edit-religious-brothers/:UserId` (Diocese `Priest/*` API); MAPPING 4.6 Tested |
+| Notes | P21: one record set shared with the Diocese portal (DPCommon, `dbo`); the `religious-people` module is the same in the `diocese` app (only `utils/religiousPortal.ts` differs). In the Parish portal the parish is the token's, so the column is Mission Parish. |
+
+#### 37. Administration > People > Religious Women
+| Item | Detail |
+|---|---|
+| Route | `/religious-women` |
+| Status | Developed |
+| Page type | List + Add/Edit form |
+| Main columns | Name, Designation, Mission Parish, Email, Mobile Number, Sign-In |
+| Search and filters | "Search by last name, first name or email" |
+| Actions | Toolbar: Add Religious Woman. Row: Edit / View, Delete |
+| Form (main fields) | same as Religious Men (Id 36) |
+| Sub-pages | `/add-religious-woman`, `/edit-religious-woman` |
+| API | `ReligiousWomen/*` (same actions as Id 36) |
+| Legacy | `religious-sisters`, `add-religious-sister`, `edit-religious-sister/:UserId`; MAPPING 4.5 Tested |
+| Notes | Same list and form pages as Id 36 and Id 105, kind taken from the path (`RELIGIOUS_KINDS`). Also present in the Diocese portal. |
+
+#### 7. Administration > People > Staff
+| Item | Detail |
+|---|---|
+| Route | `/staff` |
+| Status | Developed |
+| Page type | List + Add/Edit form (multipart, with Notes card) + import |
+| Main columns | Id, Name, Mobile Number, Email, Primary Role, Created Date, Status |
+| Search and filters | "Search by name, id or sign-in email" |
+| Actions | Toolbar: Import, Add Staff. Row: Edit / View, Archive, Delete |
+| Form (main fields) | Basic Information: Id, Prefix, First Name, Middle Name, Last Name, Gender, Date Of Birth, Blood Group, Mission Parish. Roles: Primary Role, Roles. Contact Details: Mobile Number, Email, Mailing Address, Physical Address (Same As Mailing Address). Photo. Access And Security: Sign-In Email, Password, Confirm Password, Account Active, Locked Out Of Account. Notes card (edit only) |
+| Sub-pages | `/add-staff`, `/edit-staff`, `/import-staff` |
+| API | `Staff/*` (GetStaffList, GetStaff, GetStaffOptions, GetStaffPhoto, SaveStaff, UpdateStaff, ArchiveStaff, DeleteStaff), `StaffNote/*`, `StaffImport/*` |
+| Legacy | `staff`, `add-staff[/:userid]`, `import-staff`; MAPPING 4.1 to 4.3 Tested |
+| Notes | Roles offered decided on the server (P24: Admin only by an Admin, never a pastor role). Never the own account. |
+
+#### 86. Administration > People > Archive Users
+| Item | Detail |
+|---|---|
+| Route | `/archived-members` |
+| Status | Developed |
+| Page type | List (2 tabs) with restore |
+| Main columns | Members tab: Id, Name, Family Id, Family Name, Role, Date Of Birth, Mobile Number, Archived At. Staff tab: Id, Name, Role, Mobile Number, Archived At |
+| Search and filters | Members tab: "Search by name, id or family"; Staff tab: "Search by name, id or sign-in email" |
+| Actions | Row: Restore (with confirm) |
+| Form (main fields) | none |
+| Sub-pages | none |
+| API | `Member/GetArchivedMembers`, `Member/RestoreMember`, `Staff/GetArchivedStaff`, `Staff/RestoreStaff` |
+| Legacy | `archive-users`; MAPPING 3.9 Tested (staff part in 4.1) |
+| Notes | Name inconsistency: menu "Archive Users", page title "Archived Users", route `/archived-members` (but it also lists staff). Rights: feature 86 on the archive/restore actions of `MemberController` and `StaffController`. A restored member comes back without sign-in access. |
+
+#### 9. Administration > Sacramental Register > Baptism
+| Item | Detail |
+|---|---|
+| Route | `/baptism` |
+| Status | Developed |
+| Page type | Register list + Add/Edit form + certificate + import |
+| Main columns | Baptism Id, Family Name, Member, Date Of Baptism, Baptism Name, God Parents, Minister |
+| Search and filters | "Search by last name, first name or id"; Date Of Baptism range |
+| Actions | Toolbar: Import, Add Baptism. Row: Edit / View, View Certificate, Delete (write) or Request (read only role) |
+| Form (main fields) | Person: Member (server search, prefills), Baptism Id, First Name, Middle Name, Last Name, Gender, Date Of Birth, Place Of Birth, Father Name, Mother Name. Baptism: Baptism Name, Date Of Baptism, Place Of Baptism, Minister, God Father Name, God Mother Name. Register: Book Number, Page Number, Entry Number, Notations, Remarks |
+| Sub-pages | `/add-baptism`, `/edit-baptism`, `/baptism-certificate`, `/import-baptism`, `/sacrament-request` |
+| API | `Baptism/*` (GetBaptisms, GetBaptism, GetBaptismOptions, SearchBaptismMembers, GetBaptismMember, SaveBaptism, UpdateBaptism, DeleteBaptism, GetBaptismCertificate), `BaptismImport/*` |
+| Legacy | `baptism`, `add-baptism[/:baptismId]`, `import-baptism`; MAPPING 5.1 to 5.3, 5.10, 5.17 Tested |
+| Notes | Page title "Baptism Details". Member or non-member (P30). Certificate is a browser print page (P29). |
+
+#### 10. Administration > Sacramental Register > Holy Eucharist
+| Item | Detail |
+|---|---|
+| Route | `/eucharist` |
+| Status | Developed |
+| Page type | Register list + Add/Edit form + certificate + import |
+| Main columns | Eucharist Id, Family Name, Member, Date Of Holy Eucharist, Date Of Reconciliation, Minister |
+| Search and filters | "Search by last name, first name or id"; Date Of Holy Eucharist range |
+| Actions | Toolbar: Import, Add Holy Eucharist. Row: Edit / View, View Certificate, Delete or Request |
+| Form (main fields) | Person: Member, Eucharist Id, First Name, Middle Name, Last Name, Father Name, Mother Name. Holy Eucharist: Date Of Holy Eucharist, Date Of Reconciliation, Place Of Holy Eucharist, Minister. Register: Book Number, Page Number, Entry Number, Notations, Remarks |
+| Sub-pages | `/add-eucharist`, `/edit-eucharist`, `/eucharist-certificate`, `/import-eucharist`, `/sacrament-request` |
+| API | `Eucharist/*` (same action set as Baptism), `EucharistImport/*` |
+| Legacy | `eucharist`, `add-eucharist`, `edit-eucharist/:eucharistId`, `import-eucharist`; MAPPING 5.4 to 5.6 Tested |
+| Notes | Page title "Holy Eucharist Details". A member needs a baptism (P31). |
+
+#### 11. Administration > Sacramental Register > Confirmation
+| Item | Detail |
+|---|---|
+| Route | `/confirmation` |
+| Status | Developed |
+| Page type | Register list + Add/Edit form + certificate + import |
+| Main columns | Confirmation Id, Family Name, Member, Date Of Confirmation, Confirmation Name, Sponsor, Minister |
+| Search and filters | "Search by last name, first name or id"; Date Of Confirmation range |
+| Actions | Toolbar: Import, Add Confirmation. Row: Edit / View, View Certificate, Delete or Request |
+| Form (main fields) | Person: Member, Confirmation Id, First Name, Middle Name, Last Name, Father Name, Mother Name. Confirmation: Confirmation Name, Date Of Confirmation, Place Of Confirmation, Minister, Sponsor Name. Register: Book Number, Page Number, Entry Number, Notations, Remarks |
+| Sub-pages | `/add-confirmation`, `/edit-confirmation`, `/confirmation-certificate`, `/import-confirmation`, `/sacrament-request` |
+| API | `Confirmation/*`, `ConfirmationImport/*` |
+| Legacy | `confirmation`, `add-confirmation-details`, `edit-confirmation-details/:confirmationId`, `import-confirmation`; MAPPING 5.7 to 5.9 Tested |
+| Notes | Page title "Confirmation Details". The certificate prints the member's baptism data. |
+
+#### 12. Administration > Sacramental Register > Matrimony
+| Item | Detail |
+|---|---|
+| Route | `/matrimony` |
+| Status | Developed |
+| Page type | Register list + Add/Edit form + certificate + import |
+| Main columns | Matrimony Id, Bridegroom, Bride, Date Of Marriage, Minister, Witness 1, Witness 2 |
+| Search and filters | "Search by groom or bride name, or id"; Date Of Marriage range |
+| Actions | Toolbar: Import, Add Matrimony. Row: Edit / View, View Certificate, Delete or Request |
+| Form (main fields) | Groom and Bride blocks (`SpouseFields`: Member select, First Name, Middle Name, Last Name, Date Of Birth, Father Name, Mother Name). Marriage: Matrimony Id, Date Of Marriage, Witness 1, Witness 2, Place Of Marriage, Minister. Register: Book Number, Page Number, Entry Number, Notations, Remarks |
+| Sub-pages | `/add-matrimony`, `/edit-matrimony`, `/matrimony-certificate`, `/import-matrimony`, `/sacrament-request` |
+| API | `Matrimony/*`, `MatrimonyImport/*` |
+| Legacy | `matrimony`, `add-matrimony[/:matrimonyid]`, `import-matrimony`; MAPPING 5.11 to 5.13 Tested |
+| Notes | Page title "Matrimony Details". Two persons per entry, each with a baptism rule. |
+
+#### 14. Administration > Sacramental Register > Anointing Of The Sick
+| Item | Detail |
+|---|---|
+| Route | `/anointing-sick` |
+| Status | Developed |
+| Page type | Register list + Add/Edit form (no certificate, no import) |
+| Main columns | Anointing Id, Family Name, Member, Date Of Anointing, Parish Or Hospital, Place, Minister, Mass Conducted On |
+| Search and filters | "Search by last name, first name or id"; Date Of Anointing range |
+| Actions | Toolbar: Add Anointing Of The Sick. Row: Edit / View, Delete (no Request, no certificate) |
+| Form (main fields) | Person: Member, Anointing Id, First Name, Middle Name, Last Name. Anointing Of The Sick: Date Of Anointing, Parish Or Hospital, Name Of The Place, Minister, Mass Conducted On. Register: Book Number, Page Number, Entry Number, Notations, Remarks |
+| Sub-pages | `/add-anointing`, `/edit-anointing` |
+| API | `Anointing/*` |
+| Legacy | `anointing-sick`, `add-anointing-sick`, `edit-anointing-sick/:AnnointingSickId`; MAPPING 5.14 Tested |
+| Notes | Route/name mismatch: menu route `/anointing-sick` but sub-pages `/add-anointing`, `/edit-anointing`. Page title "Anointing Of The Sick Details". |
+
+#### 15. Administration > Sacramental Register > Bereavement And Funerals
+| Item | Detail |
+|---|---|
+| Route | `/funerals` |
+| Status | Developed |
+| Page type | Register list + Add/Edit form + certificate (no import) |
+| Main columns | Funeral Id, Family Name, Name, Date Of Death, Place Of Death, Date Of Burial, Minister |
+| Search and filters | "Search by last name, first name or id"; Date Of Death range |
+| Actions | Toolbar: Add Funeral. Row: Edit / View, View Certificate, Delete or Request |
+| Form (main fields) | Deceased: Member, Funeral Id, First Name, Middle Name, Last Name, Spouse Name. Death And Burial: Date Of Death, Place Of Death, Cause Of Death, Place Of Funeral, Date Of Burial, Burial Place, Minister. Register: Book Number, Page Number, Entry Number, Notations, Remarks |
+| Sub-pages | `/add-funeral`, `/edit-funeral`, `/funeral-certificate`, `/sacrament-request` |
+| API | `Funeral/*` |
+| Legacy | `bereavement-funerals`, `add-bereavement-funerals`, `edit-bereavement-funerals/:funeralId`; MAPPING 5.15 Tested |
+| Notes | Page title "Bereavement And Funerals Details". Saving marks the member and sign-in inactive (restored on delete). |
+
+#### 16. Administration > User Rights
+| Item | Detail |
+|---|---|
+| Route | `/user-rights` |
+| Status | Developed |
+| Page type | Single form (rights matrix, client-mode grid) |
+| Main columns | Category, Main Menu, Sub-Menu, Source, Access |
+| Search and filters | Role select |
+| Actions | Cancel, Save |
+| Form (main fields) | Role; per menu row Access (Read/Write, Read Only, Deny), group-to-children cascade, locked rows |
+| Sub-pages | none |
+| API | `UserRight/GetRightRoles`, `GetRights`, `SaveRights` |
+| Legacy | `user-rights`; MAPPING 1.1 Tested |
+| Notes | Offers every global role and the parish's own roles (legacy hid the Pastor role). Source shows Default or Parish. |
+
+#### 18. Administration > Communication > Connect Cards
+| Item | Detail |
+|---|---|
+| Route | `/connect-cards` |
+| Status | Developed |
+| Page type | List + Add/Edit form + view page |
+| Main columns | Card Name, Card Type, Show To, Date From, Date To |
+| Search and filters | "Search by card name"; Card Type select |
+| Actions | Toolbar: Add Connect Card. Row: View, Edit, Delete (Edit/Delete for the author or the Pastor) |
+| Form (main fields) | Card: Card Type (fixed once saved: Page, Link, Quote, Gallery), Card Name, Show To, Date From, Date To, Link, Content, Footer, Background Image (Remove Background Image); Gallery images card for a saved Gallery card |
+| Sub-pages | `/add-connect-card`, `/edit-connect-card`, `/connect-card` (view: Back, Open Link, Gallery) |
+| API | `ConnectCard/*` (GetConnectCards, GetConnectCard, GetConnectCardOptions, SaveConnectCard, UpdateConnectCard, DeleteConnectCard, GetConnectCardBackground, GetConnectCardImage, SaveConnectCardImage, DeleteConnectCardImage) |
+| Legacy | `connect-cards`, `add-connect-card[/:connectCardId]`, `view-connect-card/:connectCardId`; MAPPING 9.10 Tested |
+| Notes | P58: audience and dates applied on the server. Also a Dashboard widget. |
+
+#### 19. Administration > Communication > Alerts
+| Item | Detail |
+|---|---|
+| Route | `/alerts` |
+| Status | Coming Soon (placeholder) |
+| Page type | (legacy) About page + alert list + Add/Edit form + status, settings and preferences pages |
+| Main columns | (legacy) Alert ID, Sent Status, Alert Name, Alert Type, Launch Date, Email, Voice, Text; status page: Name, Target, Status, Date and Time Sent |
+| Search and filters | (legacy) none on the list (unpaged); Show filter on the target pick list |
+| Actions | (legacy) Edit, Delete; form: Save, Schedule to Send Alert, Send Now, Cancel; channel cells open the status page |
+| Form (main fields) | (legacy) Basic Information: Alert Name, Status (In Queue / On Hold), Launch Date, Launch Time, Message Types (Email / Voice / Text), Alert Type (Regular / Priority). Email Details: Subject, Reply To Email, Messages, Attachments. Voice Details: Phone To Call, Voice Recording ID. Text Details: Text Message. Target Details: Show, BCC, Targets. Settings page: Reply-To Email, Phone Caller ID, Phone To Call For Recording, Timezone, Failed Alerts Notified To, Alert Name |
+| Sub-pages | (planned, MAPPING) `/add-alert`, `/edit-alert`, `/alert-status`, `/alert-settings`, `/alert-preferences` |
+| API | none (legacy `AlertMessage/*`; planned hosted background service in the Parish API) |
+| Legacy | `alerts` (About), `alert-list`, `add-alert`, `edit-alert/:Id`, `alert-status`, `settings`, `alert-preference`; MAPPING 9.1 to 9.6 Blocked; Inventory E section 1 |
+| Notes | Pending reason: P55, the third-party e-mail/SMS/voice provider decision (README open question 8, Inventory E Q1; the legacy had the license hard-coded). Placeholder in `modules/placeholder/routes.tsx` (`PENDING_PATHS`). |
+
+#### 20. Administration > Communication > Newsletters
+| Item | Detail |
+|---|---|
+| Route | `/newsletters` |
+| Status | Developed |
+| Page type | List + Add/Edit dialog |
+| Main columns | Newsletter Name, Date From, Date To, File |
+| Search and filters | "Search by newsletter name"; Date Range |
+| Actions | Toolbar: Add Newsletter. Row: Download, Edit, Delete |
+| Form (main fields) | Dialog: Newsletter Name, Date From, Date To, Upload File (PDF, JPEG or PNG, max 5 MB; required on add) |
+| Sub-pages | none (`NewsletterDialog`) |
+| API | `Newsletter/GetNewsletters`, `SaveNewsletter`, `UpdateNewsletter`, `DeleteNewsletter`, `GetNewsletterFile` |
+| Legacy | `newsletter` (list, add modal, viewer); MAPPING 9.9 Tested |
+| Notes | P57: edit added; a deleted newsletter keeps its file. |
+
+#### 21. Administration > Communication > Announcements
+| Item | Detail |
+|---|---|
+| Route | `/announcements` |
+| Status | Developed |
+| Page type | List + Add/Edit form + view dialog |
+| Main columns | Post To, Announcement Title, Date From, Date To |
+| Search and filters | "Search by announcement title"; Previous Announcements check box; Date Range |
+| Actions | Toolbar: Add Announcement. Row: View, Edit, Delete (Edit/Delete for the author or the Pastor) |
+| Form (main fields) | Announcement: Post To, Announcement Title, Date From, Date To, Announcement (plain text) |
+| Sub-pages | `/add-announcement`, `/edit-announcement`; `AnnouncementViewDialog` |
+| API | `Announcement/GetAnnouncements`, `GetAnnouncement`, `GetAnnouncementOptions`, `SaveAnnouncement`, `UpdateAnnouncement`, `DeleteAnnouncement` |
+| Legacy | `announcement`, `add-announcement`, `edit-announcement/:announcementId`, dashboard `news-view`; MAPPING 9.7 Tested |
+| Notes | P54: one `dbo.Announcement` shared with the Diocese portal; the list shows the parish's and the diocese's announcements. Page title of the form "Announcement Details". |
+
+#### 91. Administration > Communication > Pastor Message
+| Item | Detail |
+|---|---|
+| Route | `/pastor-message` |
+| Status | Developed |
+| Page type | Single form |
+| Main columns | none |
+| Search and filters | none |
+| Actions | Save (Read/Write) |
+| Form (main fields) | Message From The Pastor: Message (plain text, P56); last change shown in the header |
+| Sub-pages | none |
+| API | `PastorMessage/GetPastorMessage`, `SavePastorMessage` |
+| Legacy | `pastor-message`, `pastor-message-view` (no live link); MAPPING 9.8 Tested |
+| Notes | One current message per parish. Not shown on the Dashboard (the legacy view was planned for phase 13 but P76 does not include it). |
+
+#### 109. Administration > Communication > Blogs
+| Item | Detail |
+|---|---|
+| Route | `/blogs` |
+| Status | Developed |
+| Page type | List + Add/Edit form + view page (comments, likes) |
+| Main columns | Title, Date, Category, Posted By, Status, Likes / Dislikes, Comments |
+| Search and filters | "Search by title"; Category and Tag selects (Data Acquisition lists, with post counts) |
+| Actions | Toolbar: Add Blog. Row: View, Edit, Delete. View page: Back, Open Media Link, Like / Dislike, Add Comment, Edit / Delete comment |
+| Form (main fields) | Title, Date, Category, Tags, Media Link, Content, Status (Active / Inactive), Upload Image / Remove Image (blog only, JPEG or PNG max 2 MB) |
+| Sub-pages | `/add-post`, `/edit-post` (`{ kind, id }`), `/post` (comments grid: Comment, Posted By, Posted At) |
+| API | `Blog/*` (GetPosts, GetPost, GetPostOptions, SavePost, UpdatePost, DeletePost), `BlogInteraction/*` |
+| Legacy | `view-blog-details`, `show-blog-details/:blogId`, `add-blog-details[/:blogId]`; MAPPING 9.11 Tested |
+| Notes | P59: one post table with a kind; the `posts` module serves Blogs and Forums. A Read Only user comments and reacts. |
+
+#### 110. Administration > Communication > Forums
+| Item | Detail |
+|---|---|
+| Route | `/forums` |
+| Status | Developed |
+| Page type | List + Add/Edit form + view page |
+| Main columns | Title, Date, Category, Posted By, Status, Likes / Dislikes, Comments |
+| Search and filters | "Search by title"; Category and Tag selects |
+| Actions | Toolbar: Add Forum. Row: View, Edit, Delete |
+| Form (main fields) | same as Blogs without the image |
+| Sub-pages | `/add-post`, `/edit-post`, `/post` (shared with Blogs) |
+| API | `Forum/*`, `ForumInteraction/*` |
+| Legacy | `view-forum-details`, `show-forum-details/:forumId`, `add-forum-details[/:forumId]`; MAPPING 9.11 Tested |
+| Notes | Same pages as Id 109, kind from the path (`POST_KINDS`). |
+
+#### 31. Parish Profile > Diocese
+| Item | Detail |
+|---|---|
+| Route | `/diocese` |
+| Status | Developed |
+| Page type | Read-only profile |
+| Main columns | none. Stat cards: Parishes, Mission Parishes, Vicariates. Diocese Information: Name, Id, Motto, Bishop, Bishop Email, Start Date, Establishment Date. Contact Details: Address, Email, Mobile Number, Phone, Fax, Website. History |
+| Search and filters | none |
+| Actions | none |
+| Form (main fields) | none |
+| Sub-pages | none |
+| API | `ChurchProfile/GetDiocese` |
+| Legacy | `diocese-details`; MAPPING 2.1 Tested |
+| Notes | Read-only view of data maintained in the Diocese portal (`diocese` app). The diocese logo is not served. |
+
+#### 32. Parish Profile > Vicariate
+| Item | Detail |
+|---|---|
+| Route | `/vicariate` |
+| Status | Developed |
+| Page type | Read-only profile |
+| Main columns | none. Stat cards: Parishes, Mission Parishes. Vicariate Information: Name, Id, Diocese, Vicar, Vicar Email, Start Date, Establishment Date. Contact Details: Mobile Number, Phone (Landline), Email. Notes |
+| Search and filters | none |
+| Actions | none |
+| Form (main fields) | none |
+| Sub-pages | none |
+| API | `ChurchProfile/GetVicariate` |
+| Legacy | `vicariate-details`; MAPPING 2.2 Tested |
+| Notes | A parish without a vicariate shows "The Parish Has No Vicariate." as an empty state. Data maintained in the Diocese portal (`vicariates` module). |
+
+#### 33. Parish Profile > Parish
+| Item | Detail |
+|---|---|
+| Route | `/parish` |
+| Status | Developed |
+| Page type | Profile view + Edit form |
+| Main columns | none. Parish Information: Patron, Diocese, Vicariate, Pastor, Start Date, Establishment Date. Contact Details: Address, Landmark, Mobile Number, Phone (Landline), Email, Website. Pastor And Clergy. Mission Parishes. History. Notes |
+| Search and filters | none |
+| Actions | Edit Parish (Read/Write), View Mission Parishes |
+| Form (main fields) | Basic Information: Id and Diocese (read only), Parish Name, Patron, Vicariate, Pastor, Start Date, Establishment Date, Associate Pastors, Assistant Pastors. Parish Logo: Upload Parish Logo. Contact Details: Address, City, Country, State, Zip Code, Landmark, Mobile Number, Phone (Landline), Email, Website. History And Notes: History (rich text), Notes |
+| Sub-pages | `/edit-parish` |
+| API | `ParishProfile/GetParishProfile`, `GetParishOptions`, `GetParishLogo`, `UpdateParishProfile` |
+| Legacy | `parish-details`, `parish-profile`, `edit-parish-profile/:parishId/:dioceseId`; MAPPING 2.3, 2.4 Tested |
+| Notes | Two legacy pages merged into one. Its Pastor And Clergy card overlaps Our Pastors (Id 101); its Mission Parishes card overlaps Id 34. |
+
+#### 34. Parish Profile > Mission Parishes
+| Item | Detail |
+|---|---|
+| Route | `/mission-parishes` |
+| Status | Developed |
+| Page type | List + Add/Edit form |
+| Main columns | Id, Mission Parish, Patron, Establishment Date, City, Mobile Number |
+| Search and filters | "Search by id or name" |
+| Actions | Toolbar: Add Mission Parish. Row: Edit / View, Delete |
+| Form (main fields) | Basic Information: Id (on add only when codes are typed), Mission Parish Name, Patron, Start Date, Establishment Date. Contact Details: Address, City, Country, State, Zip Code, Mobile Number, Phone (Landline), Email, Website. History And Notes: History, Notes |
+| Sub-pages | `/add-mission-parish`, `/edit-mission-parish` |
+| API | `MissionParish/*` (GetMissionParishes, GetMissionParish, GetMissionParishOptions, SaveMissionParish, UpdateMissionParish, DeleteMissionParish) |
+| Legacy | `sub-parish-details`, `view-substation-profile`, `add-substation-profile`, `add-sub-station`, `sub-station/...` (five routes); MAPPING 2.5, 2.6 Tested |
+| Notes | Code counter shared with the Diocese portal (`Diocese.CodeCounter` kind 3). The only editable page of the Parish Profile section besides `/edit-parish`. Also a Dashboard figure. |
+
+#### 101. Parish Profile > Our Pastors
+| Item | Detail |
+|---|---|
+| Route | `/our-pastors` |
+| Status | Developed |
+| Page type | Read-only list (client-mode grid) |
+| Main columns | Name, Role, Email |
+| Search and filters | "Search by name or email" |
+| Actions | none |
+| Form (main fields) | none |
+| Sub-pages | none |
+| API | `ParishProfile/GetPastors` |
+| Legacy | `view-our-pastors`; MAPPING 2.7 Tested (history Deferred) |
+| Notes | Shows only the current pastor and clergy; the legacy listed the pastor history, which waits for the Diocese priest history (no table yet). Overlaps the Pastor And Clergy card of `/parish` and the Diocese portal's "Pastors Details" (`priests` module, `/priests`). |
+
+#### 105. Parish Profile > Seminarian
+| Item | Detail |
+|---|---|
+| Route | `/seminarians` |
+| Status | Developed |
+| Page type | List + Add/Edit form |
+| Main columns | Name, Designation, Parish, Email, Mobile Number, Sign-In |
+| Search and filters | "Search by last name, first name or email" |
+| Actions | Toolbar: Add Seminarian. Row: Edit / View, Delete |
+| Form (main fields) | same as Religious Men (Id 36); no parish or blood group required |
+| Sub-pages | `/add-seminarian`, `/edit-seminarian` |
+| API | `Seminarians/*` (same actions as Id 36) |
+| Legacy | `view-semenarian-details`, `add-semenarian-details`, `edit-semenarian-details/:UserId`; MAPPING 4.7 Tested |
+| Notes | Menu "Seminarian" (singular) vs page "Seminarians". Placed under Parish Profile while its siblings Religious Men/Women (36, 37) are under People although all three are the same module. Column is "Parish" (parish / mission parish) instead of "Mission Parish". Legacy role 35 did not exist (list always empty), fixed. |
+
+#### 38. Parish Profile > Institute
+| Item | Detail |
+|---|---|
+| Route | `/institutes` |
+| Status | Coming Soon (placeholder) |
+| Page type | (legacy) List + Add/Edit form with an Institute Members grid |
+| Main columns | (legacy) Institute Id, Institute Name, Manage By, Start Date, Establishment Date, City, Mobile Number |
+| Search and filters | (legacy) none (optional `ManageBy` filter in the procedure) |
+| Actions | (legacy) Add, Edit, Delete; members grid Edit / Delete |
+| Form (main fields) | (legacy) Basic Information: Institute Name (select of the diocese institute names), Motto, Start Date, Establishment Date, Vision, Mission. Contact Details: Address Line 1, Address Line 2, City, State, Zip Code, Country, Mobile Number, Phone (Landline), Email, Website, Additional Notes. Institute Members: Member Type, Member, Role, Date From, Date To, Status |
+| Sub-pages | (planned) `/add-institute`, `/edit-institute` |
+| API | none (legacy `Institution/GetInstituteAsync`, `SaveInstituteAsync`, `DeleteInstituteAsync`, `SaveCouncilMemberAsync`) |
+| Legacy | `institute`, `add-institute`, `add-institutes/:id`; MAPPING 4.8 Analyzed; Inventory B 1.I.2 |
+| Notes | Pending reason: P23, institutes and their members wait for the diocese institute master (Diocese phase 4). The Diocese app now has an `institutes` module (`/institutes`, "Institute Details"), so the blocker may be lifted: to check. Difference from Id 100: an **institute** is a religious institute / congregation (a name from the diocese master `Diocese.InstituteNames`) present in the parish; an **institution** is a body the parish runs or hosts (school, hospital), which may refer to an institute when it is not managed by the parish. |
+
+#### 100. Parish Profile > Institutions
+| Item | Detail |
+|---|---|
+| Route | `/institutions` |
+| Status | Developed |
+| Page type | List + Add/Edit form with Institution Members card |
+| Main columns | Institution Id, Institution Name, Managed By, Establishment Date, Mobile Number, City, Active Members |
+| Search and filters | "Search by name or id" |
+| Actions | Toolbar: Add Institution. Row: Edit / View, Delete. Members card: Add Member, Edit, Delete |
+| Form (main fields) | Basic Information: Institution Id, Institution Name, Motto, Start Date, Establishment Date, Is Managed By Parish, Vision, Mission. Contact Details: Address, City, Country, State, Zip Code, Mobile Number, Phone (Landline), Email, Website, Additional Notes. Institution Members (edit only, dialog): Member Type, Member (server search), Role, Date From, Date To, Active |
+| Sub-pages | `/add-institution`, `/edit-institution` |
+| API | `Institution/*` (GetInstitutions, GetInstitution, GetInstitutionOptions, SaveInstitution, UpdateInstitution, DeleteInstitution), `InstitutionMember/*` (GetInstitutionMembers, GetInstitutionMember, SearchPeople, SaveInstitutionMember, UpdateInstitutionMember, DeleteInstitutionMember) |
+| Legacy | `institutions`, `add-institutions[/:id]`; MAPPING 4.9, 4.10 Tested |
+| Notes | The legacy Institute Name field / column is not offered yet (the institute link is optional and gets its select when institutes exist, P23). Also a Dashboard figure and list card. |
+
+### Pages outside the menu (part 1 modules)
+- `/register?key=...` (public-registration, no sign-in): parish card, tabs Family Registration and Member Registration, Send Registration; `PublicRegistration/GetRegistrationForm`, `RegisterFamily`, `RegisterMember`; MAPPING 6.4.
+- `/notifications` (notifications, any signed-in user; also the header bell with the five newest unread): columns Title, Message, From, Received At, Status; Unread Only switch, Mark All As Read; row Open, Mark As Read, Delete; `Notification/*`; MAPPING 6.5.
+- `/my-requests` (registrations, "My Requests"): the user's own sacramental requests, columns Register, Entry Id, Name, Request For, Requested At, Status, Decision Note, Entry Corrected; Register and Status filters, "Search by entry id"; View dialog; `MySacramentRequest/GetMySacramentRequests` (P60).
+- `/sacrament-request` (registrations, "Sacramental Request"): opened by the Request row action of Baptism, Eucharist, Confirmation, Matrimony, Funerals for a Read Only role; Request For (Certificate / Correction), Reason, Send Request, Cancel, My Requests; `SacramentRequest/*`.
+- `/profile` (profile, "My Profile", from the Dashboard button): Account Information (Upload Photo, Remove Photo), Contact Details (Edit Contact Details dialog), Change Password card; `Profile/*`, `Authentication/ChangePassword`; MAPPING 1.4.
+- `/auto-login?transferId=...` (auto-login): landing of "sign in as" from the Acutis portal; `Authentication/ConsumeLoginTransfer`; spinner then dashboard.
+- `/login`, `/forgot-password` (authentication): sign-in; forgot password is a placeholder (MAPPING 0.10 Deferred).
+- `/family-history` (families): "Family History", transfers (Family Name, From, To, Pastor Feedback, Transferred At), Back To Families.
+- `/bulk-edit-families` (families): "Bulk Edit Families", selectable grid + Fields To Change (Home Phone, Mission Parish, Status, Copy The Physical Address To The Mailing Address, Mailing City/Country/State/Zip Code), Save, Cancel.
+- `/import-families` (family-import): "Import Families And Members": Download Template, Instructions, Upload File, Pending Upload (Confirm Import, Discard), tabs Families With Errors / Families To Import / Members With Errors / Members To Import; `FamilyImport/*`.
+- `/import-staff` (staff-import): same import page pattern for staff; `StaffImport/*`.
+- `/import-baptism`, `/import-eucharist`, `/import-confirmation`, `/import-matrimony` (sacrament-import, one `SacramentImportPage`): Download Template, Upload, tabs Rows With Errors / Rows To Import, Confirm Import / Discard; `{Baptism,Eucharist,Confirmation,Matrimony}Import/*`.
+- `/baptism-certificate`, `/eucharist-certificate`, `/confirmation-certificate`, `/matrimony-certificate`, `/funeral-certificate`: browser print pages (`PrintableDocument`, parish letterhead and logo).
+- `/connect-card` (connect-cards view), `/post` (posts view): read pages reached from the lists.
+- `/add-*`, `/edit-*` form routes listed in each card (id in `location.state`, rule F-22).
+
+### Simplification observations (Parish part 1)
+- **Six sacramental registers (Ids 9, 10, 11, 12, 14, 15)** are six modules (`baptism`, `eucharist`, `confirmation`, `matrimony`, `anointing`, `funeral`) with the same shape: list with "Search by last name, first name or id" + a date range, Edit / View, View Certificate, Delete or Request, form sections Person / {Sacrament} / Register (Book Number, Page Number, Entry Number, Notations, Remarks). They could be one register page with a register tab/select (as `sacrament-import` and the Sacramental Requests tab already do with a `Register` select), keeping the sacrament-specific block as a per-type partial. Today Anointing has no Import, no Request and no certificate, and Funerals has no Import: the differences are flags, not separate pages.
+- **Religious Men (36), Religious Women (37) and Seminarian (105)** are already one module (`religious-people`, kind from the path) but three menu entries in two different sections (People vs Parish Profile). One "Religious People" page with a Type filter/tab (Men, Women, Seminarians) under People would remove two menu rows and the misplacement of Seminarian.
+- **Archive Users (86)** is a status view of Members (6) and Staff (7): the same data with an "Archived" state and a Restore action. It could be an Archived status filter (or tab) on the Members and Staff lists, removing a menu entry and the "Archive Users" / "Archived Users" / `/archived-members` naming mismatch.
+- **Diocese (31), Vicariate (32), Parish (33)** are read-only or near read-only profile pages and **Our Pastors (101)** repeats the Pastor And Clergy card of `/parish`; Mission Parishes (34) is also a card on `/parish`. One "Parish Profile" page with tabs (Parish, Diocese, Vicariate, Clergy, Mission Parishes) would collapse 5 menu rows into 1 (the Mission Parishes tab keeping its list/add/edit).
+- **Blogs (109) and Forums (110)** share the `posts` module and the same `/add-post`, `/edit-post`, `/post` routes; one "Blogs And Forums" page with a Kind tab would remove a menu row (rights could stay per kind, P59).
+- **Institute (38) vs Institutions (100)**: two menu rows with near-identical legacy pages (same contact block, same member dialog, same `SaveCouncilMemberDetails` procedure). Institute is still a placeholder (P23). Options: build institutes as a "Type" (Institute / Institution) of the existing `institutions` module, or drop menu 38 and expose the institute as the optional "Institute" select of the institution form (from the diocese master now in the Diocese app). At minimum rename one of the two to avoid "Institute" / "Institutions" confusion.
+- **Alerts (19)** is the only Communication child without a page (blocked on the provider, P55); until then the menu row could be hidden (inactive in `Parish.ModuleFeature`) rather than shown as Coming Soon.
+- **New Registrations (3)** holds family, member and sacramental approvals; the Sacramental Requests tab and `/my-requests` could move next to the registers they concern (or the menu title could become "Registrations And Requests", matching the page title "Registrations").
+- **Members form sacrament blocks** (Baptism, Holy Eucharist, Confirmation, Matrimony, Anointing Of The Sick on `/edit-member`) duplicate what the registers hold; showing the register entries read only on the member (with a link) instead of a second editable copy would remove a double source of truth.
+- **Imports**: four import pages (`family-import`, `staff-import`, `sacrament-import` x4) already share the same layout (Download Template, Upload, error/valid tabs, Confirm/Discard) but live in three modules; one shared import page parametrised by register/type would follow the `sacrament-import` model.
+- **Route naming**: `/anointing-sick` vs `/add-anointing`; `/funerals` vs `/add-funeral`; `/seminarians` vs menu "Seminarian"; menu "Institute" vs route `/institutes`. Aligning menu titles and routes (plural list, singular add/edit) would make the menu table consistent.
+
+---
+
+## Appendix C. Parish portal: page details (Ministries, Worship, General, Reports, hidden rows)
+
+Sources: `Source/Frontend/parish/src/modules/*` (routes, pages, partials, services), `Doc/Migration/ParishPortal/MAPPING.md` and `README.md` (decisions), `Inventory/{0_menu,D,E,F}.md`, `Source/Database/2.Script/054_Parish_ModuleFeature.sql` and `096_Parish_DroppedMenuFeatures.sql`. API paths are relative to `/parish/api/v1/{Controller}/{Action}` through the gateway. Every list below is server bound (paged, searched, sorted in SQL) unless noted; "Edit" turns into "View" and Add/Delete disappear for a Read Only right (`useFeatureAccess`). Every MAPPING row cited is in status **Tested** (built, unit-tested, e2e checked; browser click-through still open) unless noted.
+
+### Ministries
+
+#### 40. Ministries > Council
+| Item | Detail |
+|---|---|
+| Route | `/councils` |
+| Status | Developed |
+| Page type | List + Add/Edit form (with Members card) |
+| Main columns | Council Name, Establishment Date, Director, Active Members, Status |
+| Search and filters | Search by name (prefix); sort on name, establishment date, status |
+| Actions | Toolbar: Add Council, CSV export (`councils`). Row: Edit (View), Activities, Meetings, Delete (deletes the members with it) |
+| Form (main fields) | Basic Information: Council Name, Establishment Date, Active, Vision, Mission, Description. Members card (Add Member dialog): Member Type, Member, Role, Date Of Joining, Date Of Exit, Status (Active / Inactive / Exit); grid Member, Member Type, Role, Date Of Joining, Date Of Exit, Status |
+| Sub-pages | `/add-council`, `/edit-council`, `/parent-activities` (activities of this council), `/ministry-meetings` -> `/add-meeting`, `/edit-meeting`, `/print-meeting` |
+| API | `Council/GetMinistries, GetMinistry, GetMinistryOptions, SaveMinistry, UpdateMinistry, DeleteMinistry, GetMinistryMembers, GetMinistryMember, SaveMinistryMember, UpdateMinistryMember, DeleteMinistryMember, SearchMinistryPeople`; `CouncilActivity/*`; `CouncilMeeting/GetMeetings, GetMeeting, GetMeetingOptions, SaveMeeting, UpdateMeeting, DeleteMeeting, SaveMeetingAttachment, GetMeetingAttachment, DeleteMeetingAttachment` |
+| Legacy | `council`, `add-council-members[/:councilid]`; MAPPING 7.1 (meetings 7.10, activities 7.9) |
+| Notes | One shared module `modules/ministries` (`MinistryListPage` / `MinistryFormPage`, kind read from the path via `MINISTRY_KINDS`) serves 40, 42 and 43; own tables per kind since P63 (script 100, `Parish.Council` / `CouncilMember`). Meetings: Meeting Name, Start/End Date And Time, Venue, Attendees, Agenda, Proceedings, Remarks, Action Items (Action Item, Responsible Person, Deadline), Attachments (PDF, max 3 MB, 5 per meeting). Members read only while the council is inactive (P42) |
+
+#### 42. Ministries > Associations
+| Item | Detail |
+|---|---|
+| Route | `/associations` |
+| Status | Developed |
+| Page type | List + Add/Edit form (with Members card) |
+| Main columns | Association Name, Establishment Date, Director, Active Members, Status |
+| Search and filters | Search by name; sort name, establishment date, status |
+| Actions | Add Association, CSV export; row Edit (View), Activities, Meetings, Delete |
+| Form (main fields) | Same as Council (Association Name, Establishment Date, Active, Vision, Mission, Description; Members card) |
+| Sub-pages | `/add-association`, `/edit-association`, `/parent-activities`, `/ministry-meetings` |
+| API | `Association/*` (same actions as Council), `AssociationActivity/*`, `AssociationMeeting/*` |
+| Legacy | `groups-association`, `add-group-association`, `edit-group-association/:groupid` ("Groups And Associations"); MAPPING 7.2 (7.3 association tracking Dropped) |
+| Notes | Same shared module as 40/43; name unique per parish among associations; Allow flags dropped (P41) |
+
+#### 43. Ministries > Communities
+| Item | Detail |
+|---|---|
+| Route | `/communities` |
+| Status | Developed |
+| Page type | List + Add/Edit form (with Members card) |
+| Main columns | Community Name, Establishment Date, Director, Active Members, Status |
+| Search and filters | Search by name; sort name, establishment date, status |
+| Actions | Add Community, CSV export; row Edit (View), Activities, Meetings, Delete |
+| Form (main fields) | Same as Council |
+| Sub-pages | `/add-community`, `/edit-community`, `/parent-activities`, `/ministry-meetings` |
+| API | `Community/*`, `CommunityActivity/*`, `CommunityMeeting/*` |
+| Legacy | `communities`, `add-communities`, `edit-communities/:groupid`; MAPPING 7.4 |
+| Notes | Same shared module as 40/42. Not to be confused with 44 Base Community (different module, families-based) |
+
+#### 102. Ministries > Groups
+| Item | Detail |
+|---|---|
+| Route | `/ministry-groups` |
+| Status | Developed |
+| Page type | Card view (the signed-in user's own ministries) + read-only detail |
+| Main columns | Cards (no grid): name, kind and my roles, Active/Inactive badge, Members, Activities, Meetings counts. Detail tables: Group Members (Member, Role, Date Of Joining, Date Of Exit, Status), Group Activities (Title, Date And Start Time, Headed By, Sponsored By, Expenses, Status), Minutes Of Meeting (Meeting Name, Start Date And Time, End Date And Time, Venue, Attendees) |
+| Search and filters | None on the cards (user from the token); detail tables: Search by title / Search by meeting name |
+| Actions | Card: View, Edit (office bearers with an active ministry, P64). Detail: Back, Edit; meeting row View |
+| Form (main fields) | Edit reuses the ministry form at `/edit-my-ministry` (name, date, active, vision, mission, description, members) |
+| Sub-pages | `/ministry-group` (About: Kind, Date Established, Vision, Mission, Description + 3 tables), `/ministry-group-meeting` (read-only meeting with Attachments download), `/edit-my-ministry` |
+| API | `MyMinistry/GetMyMinistries, GetMyMinistry, GetMyMinistryActivities, GetMyMinistryMeetings, GetMyMinistryMeeting, GetMyMinistryAttachment, GetMyMinistryForEdit, GetMyMinistryOptions, UpdateMyMinistry, GetMyMinistryMembers, GetMyMinistryMember, SaveMyMinistryMember, UpdateMyMinistryMember, DeleteMyMinistryMember, SearchMyMinistryPeople` |
+| Legacy | `minitries-groups`, `View-Ministries-Group-Details/:groupId/:catId`; MAPPING 7.7 |
+| Notes | Menu title "Groups" but it is "My Ministries" (module `my-ministries`): councils, associations and communities where the user is an active member. Office-bearer edit added by P64 (script 101) |
+
+#### 44. Ministries > Base Community
+| Item | Detail |
+|---|---|
+| Route | `/base-communities` |
+| Status | Developed |
+| Page type | List + Add/Edit form (with Families and Members cards) |
+| Main columns | Community Name, Area Covered, President Name, Date Established, Families, Status |
+| Search and filters | Search by name; sort name, area covered, establishment date, status |
+| Actions | Add Base Community, CSV export; row Edit (View), Activities, Delete (refused while families belong to it) |
+| Form (main fields) | Basic Information: Community Name, Area Covered, President Name (head of one of its families), Date Established, Active, Description. Base Community Families (Family Id, Family Name, Head Of Family, Family Members, Status), Base Community Members (Family Name, Member Name, Member Id, Gender, Marital Status), both read only |
+| Sub-pages | `/add-base-community`, `/edit-base-community`, `/parent-activities` |
+| API | `BaseCommunity/GetBaseCommunities, GetBaseCommunity, GetBaseCommunityFamilies, GetBaseCommunityMembers, GetBaseCommunityPresidents, SaveBaseCommunity, UpdateBaseCommunity, DeleteBaseCommunity`; `BaseCommunityActivity/*` |
+| Legacy | `basic-ecclesial-community`, `add-basic-ecclesial-community[/:id]` (BEC); MAPPING 7.6 |
+| Notes | Families are attached from the family form (P20), not here. No meetings (unlike 40/42/43) |
+
+#### 106. Ministries > Programs
+| Item | Detail |
+|---|---|
+| Route | `/programs` |
+| Status | Developed |
+| Page type | List + Add/Edit form |
+| Main columns | Name, Establishment Date, Vision, Mission, Status |
+| Search and filters | Search by name; sort name, establishment date, status |
+| Actions | Add Program, CSV export; row Edit (View), Activities, Delete |
+| Form (main fields) | Basic Information: Name, Establishment Date, Status (Pending / In Progress / Completed), Vision, Mission, Description |
+| Sub-pages | `/add-program`, `/edit-program`, `/parent-activities` |
+| API | `ParishProgram/GetPrograms, GetProgram, SaveProgram, UpdateProgram, DeleteProgram`; `ProgramActivity/*` |
+| Legacy | `view-program-details`, `add-program-details[/:programId]`; MAPPING 7.8 |
+| Notes | `Parish.ParishProgram` is not the Data Acquisition "Program" list (`Parish.Program` = study programs). Same list/form shape as 40/42/43 minus members |
+
+#### 98. Ministries > Activities
+| Item | Detail |
+|---|---|
+| Route | `/activities` |
+| Status | Developed |
+| Page type | Tabs: Calendar (month calendar) + Church Activities (list + Add/Edit form) |
+| Main columns | Church Activities: Title, Date And Start Time, Headed By, Status |
+| Search and filters | Calendar: Category select (All, Church Activities, Associations, Councils, Communities, Base Communities, Programs). List: Search by title |
+| Actions | Add Activity, CSV export; row Edit (View), Delete; calendar event opens `/edit-activity` |
+| Form (main fields) | Title, Date And Start Time, Status (Planned / Pending / Completed / Postponed / Cancelled), Headed By (ministries of the parish, one row each), Sponsored By, Expenses, Participants Men / Women / Children, Scope Or Objective, Results Achieved |
+| Sub-pages | `/add-activity`, `/edit-activity`, `/parent-activities` (the same table for one council/association/community/base community/program) |
+| API | `Activity/GetActivities, GetActivity, GetActivityCalendar, GetActivityOptions, SaveActivity, UpdateActivity, DeleteActivity` (church); the same actions on `CouncilActivity`, `AssociationActivity`, `CommunityActivity`, `BaseCommunityActivity`, `ProgramActivity` |
+| Legacy | `parish-activities` (calendar and grid), `add-parish-activities/:activityType/:ministryId/:activitiesId` and the Activities tab of each ministry form; MAPPING 7.9 |
+| Notes | Right of the parent page (P44): 98 for church activities and calendar, 40/42/43/44/106 for parent activities. P43: no Ministry Type/Ministry selects; commission/institute/institution kinds not offered |
+
+### Worship & Scheduling
+
+#### 57. Worship & Scheduling > Mass Schedule
+| Item | Detail |
+|---|---|
+| Route | `/mass-schedule` |
+| Status | Developed |
+| Page type | Church list -> read-only schedule or management page (schedule grid + Places card) + Add/Edit schedule form |
+| Main columns | Church list: Church, City, Kind, Schedules. Schedule grid: Type, Days Or Date, Description, Time, Place, Language, Note. Places: Place Name, In Use |
+| Search and filters | Search by church (bounded list, read whole); Search the schedule; Search by place name |
+| Actions | Church row: View, Edit. Manage page: Add Schedule, Back; schedule row Edit, Delete; Places: Add Place, Edit, Delete (refused while in use) |
+| Form (main fields) | Type (Daily, Weekly, Monthly, Feast, Special; fixed once saved), Days (checkboxes) or Date, Description; Times card (Add Time dialog): Time, Place, Language, Note |
+| Sub-pages | `/view-mass-schedule`, `/edit-mass-schedule`, `/add-mass-schedule-entry`, `/edit-mass-schedule-entry` |
+| API | `MassSchedule/GetMassChurches, GetMassSchedule, GetMassScheduleEntry, GetMassScheduleOptions, SaveMassSchedule, UpdateMassSchedule, DeleteMassSchedule, GetMassPlaces, SaveMassPlace, DeleteMassPlace` |
+| Legacy | `mass-schedule`, `view-mass-schedule/:parishId`, `add-mass-schedule-details/:parishId`; MAPPING 8.1 |
+| Notes | Churches = the parish and its mission parishes. Legacy controller was anonymous; now authorized |
+
+#### 58. Worship & Scheduling > Liturgy Calendar
+| Item | Detail |
+|---|---|
+| Route | `/liturgy-calendar` |
+| Status | Developed |
+| Page type | Calendar (month, read only) + reading dialog |
+| Main columns | Calendar events (max 2 per day); dialog lines: Day Of Special, First Reading, Psalms, Second Reading, Alleluia, Gospel, Notes |
+| Search and filters | Month navigation only (range at most 62 days) |
+| Actions | Click a reading -> dialog; Cancel/close |
+| Form (main fields) | None (read only) |
+| Sub-pages | None |
+| API | `LiturgyCalendar/GetLiturgyCalendar` (`Parish.usp_LiturgyCalendar_Get`) |
+| Legacy | `liturgy-calender`; MAPPING 8.2 |
+| Notes | Data maintained in the Acutis portal (`parish-acutis` app `/liturgy-calendar`, `ParishAcutis` `LiturgyReading/*`, P46); the Parish page is a read-only view of the same readings. Saints from another database: Deferred |
+
+#### 92. Worship & Scheduling > Planning And Setup > Worship Services
+| Item | Detail |
+|---|---|
+| Route | `/worship-services` |
+| Status | Developed |
+| Page type | List + tabbed form (planner) |
+| Main columns | Service Title, Date Of Service, Time, Place, Template |
+| Search and filters | Search by service title; sort date (latest first), title |
+| Actions | Add Service, CSV export; row Edit (View), Copy, Delete |
+| Form (main fields) | Tabs: Service Details (Service Title, Date Of Service, Service Start Time, Service End Time, Place, Worship Schedule, Use As A Template; Apply Default Times / Apply Special Day Times); Teams And Roles (teams of the service, members: Name, Role, Status); Schedules (Order No, Title, Duration, Team, Songs, Led By, Status; dialog adds Choose Song); Rehearsals (Title, Rehearsal Date, Time, Schedule, Status, Description) |
+| Sub-pages | `/add-worship-service`, `/edit-worship-service`, `/clone-worship-service`, `/add-worship-team`, `/edit-worship-team` (service scope) |
+| API | `WorshipService/GetWorshipServices, GetWorshipService, GetWorshipServiceOptions, SaveWorshipService, UpdateWorshipService, CloneWorshipService, DeleteWorshipService`; `WorshipServiceItem/*`; `Rehearsal/*`; `WorshipServiceTeam/*` |
+| Legacy | `planning-setup`, `add-service[/:serviceId/:templateId]`, `element/:serviceId`, `view-rehersal/:serviceId`; MAPPING 8.3, 8.6, 8.8 |
+| Notes | Legacy 59 and 92 opened the same page; 59 is now a group (script 054). Copy in one transaction (P53); default times from 89 (P48) |
+
+#### 93. Worship & Scheduling > Planning And Setup > Templates
+| Item | Detail |
+|---|---|
+| Route | `/worship-templates` |
+| Status | Developed |
+| Page type | List (filtered view of worship services) |
+| Main columns | Template Name, Date Of Service, Created At |
+| Search and filters | Search by template name; sort templated date, title |
+| Actions | CSV export; row Use For Worship (copy into a new service), Edit (View), Remove (clears the template flag, service kept) |
+| Form (main fields) | None of its own (flag set on the service form "Use As A Template") |
+| Sub-pages | `/clone-worship-service`, `/edit-worship-service` |
+| API | `WorshipTemplate/GetWorshipTemplates, RemoveWorshipTemplate` (+ `WorshipService/CloneWorshipService`) |
+| Legacy | `worship-templates`; MAPPING 8.4 |
+| Notes | Page title "Worship Service Templates". A template is just a flagged service (P50) |
+
+#### 89. Worship & Scheduling > Planning And Setup > Settings
+| Item | Detail |
+|---|---|
+| Route | `/worship-settings` |
+| Status | Developed |
+| Page type | Settings form |
+| Main columns | n/a |
+| Search and filters | n/a |
+| Actions | Save |
+| Form (main fields) | Three groups (Sunday, Week Days, Special Or Festival Days), each: Default Mass Start Time, Default Mass End Time, Default Rehearsal Start Time, Default Rehearsal End Time (12 optional times) |
+| Sub-pages | None |
+| API | `WorshipSetting/GetWorshipSetting, SaveWorshipSetting` |
+| Legacy | `worship-settings`; MAPPING 8.5 |
+| Notes | Page title "Settings And Preferences"; values prefill new services and rehearsals (P48) |
+
+#### 60. Worship & Scheduling > Teams And Roles
+| Item | Detail |
+|---|---|
+| Route | `/teams-roles` |
+| Status | Developed |
+| Page type | Tabs: Teams (list + Add/Edit form) and Roles (inline list + dialog) |
+| Main columns | Teams: Team Name, Active Member Count, Inactive Member Count. Roles: Role, In Use |
+| Search and filters | Search by team name; Search by role |
+| Actions | Add Team, Edit, Delete (refused if a schedule item uses it); Add Role, Edit, Delete (refused while held) |
+| Form (main fields) | Team: Team Name, Description; Team Members (Add Member dialog: User Role filter, Name, Role, Status). Role: Role |
+| Sub-pages | `/add-worship-team`, `/edit-worship-team` |
+| API | `WorshipTeam/GetWorshipTeams, GetWorshipTeam, GetWorshipTeamOptions, GetWorshipTeamUsers, SaveWorshipTeam, UpdateWorshipTeam, DeleteWorshipTeam`; `WorshipRole/GetWorshipRoles, SaveWorshipRole, DeleteWorshipRole` |
+| Legacy | `team-and-roles/:serviceId`, `add-team-and-roles[...]`, `add-team-and-roles-service/...`; MAPPING 8.7 |
+| Notes | Parish-level teams; the same team form also serves the Teams And Roles tab of a service (`WorshipServiceTeam`, feature 92) |
+
+#### 61. Worship & Scheduling > Song Library
+| Item | Detail |
+|---|---|
+| Route | `/song-library` |
+| Status | Developed |
+| Page type | List + Add/Edit form |
+| Main columns | Category, Song Name, Song Link |
+| Search and filters | Search by song name; Category filter (All); sort title, category |
+| Actions | Add Song, CSV export; row Edit (View), Delete (refused once used by the planner) |
+| Form (main fields) | Song Details: Song Name, Category (+ Add Category dialog: Category Name), Song Link, Lyrics |
+| Sub-pages | `/add-song`, `/edit-song` |
+| API | `Song/GetSongs, GetSong, GetSongOptions, SaveSong, SaveSongCategory, UpdateSong, DeleteSong` |
+| Legacy | `song-library`, `add-song-library[/:songId]`; MAPPING 8.9 |
+| Notes | Categories are the Data Acquisition "Song Category" list (66) |
+
+#### 63. Worship & Scheduling > Daily Reading
+| Item | Detail |
+|---|---|
+| Route | `/daily-readings` |
+| Status | Developed |
+| Page type | List + Add/Edit form |
+| Main columns | Reading Title, Reading Date, Book Name, Bible Verse, Reference |
+| Search and filters | Search by title or book; sort reading date, title, book name |
+| Actions | Add Reading, CSV export; row Edit (View), Delete |
+| Form (main fields) | Basic Information: Title, Date Of Reading, Book Name, Bible Verse, Reference, Content (plain text) |
+| Sub-pages | `/add-daily-reading`, `/edit-daily-reading` |
+| API | `DailyReading/GetDailyReadings, GetDailyReading, SaveDailyReading, UpdateDailyReading, DeleteDailyReading` |
+| Legacy | `daily-reading`, `add-daily-reading[/:ReadingId]`; MAPPING 8.11 |
+| Notes | Parish's own readings; overlaps conceptually with 58 Liturgy Calendar (Acutis readings) |
+
+### General
+
+#### 65. General > General Settings
+| Item | Detail |
+|---|---|
+| Route | `/general-settings` |
+| Status | Developed |
+| Page type | Settings form + Banner Images card |
+| Main columns | Banner image thumbnails |
+| Search and filters | n/a |
+| Actions | Save, Cancel; Upload Banner Images, delete a banner |
+| Form (main fields) | Prefix Settings: Id Format (automatic / manual), Family Id Prefix, Member Id Prefix, Staff Id Prefix, Baptism Prefix, Eucharist Prefix, Confirmation Prefix, Matrimony Prefix, Anointing Of The Sick Prefix, Bereavement Prefix. Registration Link: Enable Registration Link |
+| Sub-pages | None |
+| API | `ParishSetting/GetSetting, SaveSetting, GetBanner, SaveBanner, DeleteBanner` |
+| Legacy | `/general-settings`; MAPPING 1.2 |
+| Notes | The registration link switch also appears on Registrations (`/registrations` Registration Link card, MAPPING 6.2) |
+
+#### 66. General > Data Acquisition
+| Item | Detail |
+|---|---|
+| Route | `/data-acquisition` |
+| Status | Developed |
+| Page type | Tabbed lookup-list maintenance (list + modal) |
+| Main columns | {Tab name}, Study Level (Program tab only), System, In Use |
+| Search and filters | Tabs: Song Category, User Role, Study Level, Program, Occupation, Blogs & Forums Category, Blogs & Forums Tag (Song Category and Blogs tabs follow the role's menu); Search by name; Filter By Study Level (Program tab) |
+| Actions | Add {Tab name}; row Edit, Delete (disabled for global/system rows and rows in use) |
+| Form (main fields) | Modal: {Tab name} (name), Study Level (Program only) |
+| Sub-pages | None |
+| API | `SupportData/GetSupportData, GetSupportDataById, GetStudyLevelOptions, SaveSupportData, UpdateSupportData, DeleteSupportData` |
+| Legacy | `/data-acquisition`; MAPPING 1.3 (0.15 duplicate `user-role` page Dropped) |
+| Notes | Seven lookups in one page; Song Category also editable inline from 61 |
+
+#### 87. General > Church Health > Survey
+| Item | Detail |
+|---|---|
+| Route | `/surveys` |
+| Status | Developed |
+| Page type | List + Add/Edit form (Questions card) + Results page (stats, charts) |
+| Main columns | Survey Name, Description, Questions, Responses, Status, Created On |
+| Search and filters | Search by survey name; sort name, status, created |
+| Actions | Add Survey, CSV export; row Edit (View), Results, Delete (deletes its questions) |
+| Form (main fields) | Survey Details: Survey Name, Description, Active. Questions (after first save; dialog): Question, Field Type, Order, Answer Required, Options (Add Option / Remove Option); grid Order, Question, Field Type, Options, Required |
+| Sub-pages | `/add-survey`, `/edit-survey`, `/survey-results` (Questions, Responses, Status cards; bar chart per choice question; text answers: Answer, Answered On) |
+| API | `Survey/GetSurveys, GetSurvey, SaveSurvey, UpdateSurvey, DeleteSurvey, GetSurveyQuestions, GetSurveyQuestion, SaveSurveyQuestion, UpdateSurveyQuestion, DeleteSurveyQuestion, GetSurveyResults, GetSurveyTextAnswers` |
+| Legacy | `view-survey-details`, `survey-Categories`; MAPPING 12.1 (results 12.2) |
+| Notes | Survey (87) = author side; Survey Form (90) = answering side of the same surveys. Results anonymous (P71) |
+
+#### 88. General > Church Health > Audit Report
+| Item | Detail |
+|---|---|
+| Route | `/audit-report` |
+| Status | Developed |
+| Page type | Report (filters + stat cards + bar charts + grid) |
+| Main columns | Year, Families, Baptisms, Confirmations, Matrimonies (per category chosen) |
+| Search and filters | From Year, To Year (max 50 years), Category (All, Families, Baptisms, Confirmations, Matrimonies) |
+| Actions | Show Report; CSV export of the table |
+| Form (main fields) | n/a |
+| Sub-pages | None |
+| API | `AuditReport/GetAuditReport` |
+| Legacy | `audit-report` (Highcharts stacked column); MAPPING 12.3 |
+| Notes | Counted by registration and sacrament dates (P72). A report placed under General > Church Health rather than Reports |
+
+#### 90. General > Church Health > Survey Form
+| Item | Detail |
+|---|---|
+| Route | `/survey-form` |
+| Status | Developed |
+| Page type | List + answer form |
+| Main columns | Survey Name, Description, Questions, Status (Answered {date} / Not Answered) |
+| Search and filters | Search by survey name |
+| Actions | Row Answer, or View (already answered, read only) |
+| Form (main fields) | The survey's questions (choice or text, "Enter your answer"); Send, Cancel, Back |
+| Sub-pages | `/answer-survey` |
+| API | `SurveyResponse/GetOpenSurveys, GetSurveyForm, SaveSurveyResponse` |
+| Legacy | `survey-questions`; MAPPING 12.2 |
+| Notes | One response per user and survey, never changed (P71) |
+
+### Reports
+
+#### 70. Reports > General Reports > Custom Reports
+| Item | Detail |
+|---|---|
+| Route | `/custom-reports` |
+| Status | Developed |
+| Page type | List + report builder + viewer + print page |
+| Main columns | Code, Report Name, Report Type, Report Description, Columns, Created On |
+| Search and filters | Search by report name or code; sort name, code, report type, created |
+| Actions | Create Report (menu: Family / Member / Staff / Religious Men / Religious Women Report); row View, Edit, Delete. Viewer: Print (max 2,000 rows), Export To Excel (max 20,000), Edit, Back |
+| Form (main fields) | Builder: Report Columns (catalogue by category, tick), Columns In Report (Move Up / Move Down / Remove Column), Report Data (Refresh Data preview), Save Report (Report Name, Report Description) |
+| Sub-pages | `/add-custom-report`, `/edit-custom-report`, `/custom-report` (viewer), `/custom-report-print` |
+| API | `CustomReport/GetCustomReports, GetCustomReport, GetCustomReportColumns, PreviewCustomReport, SaveCustomReport, UpdateCustomReport, DeleteCustomReport, RunCustomReport, PrintCustomReport, ExportCustomReport` |
+| Legacy | `Custom-Report-Details`, `Custom-Report[/:ReportId/:TypeId]`, `view-Custom-Re...`; MAPPING 13.14, 13.15 |
+| Notes | Whitelisted dynamic SQL (P73). Do not confuse with group 84 "Custom Report" (two fixed reports, 96/97) |
+
+#### 71. Reports > General Reports > Mailing Labels
+| Item | Detail |
+|---|---|
+| Route | `/mailing-labels` |
+| Status | Developed |
+| Page type | Generator (two selects -> printable label sheet) |
+| Main columns | n/a (Avery 5160 label sheet) |
+| Search and filters | Target (All Families, All Members, All Staff, All Clergy, All Religious Men, All Religious Women); Label Format (To The [Family Name] Family; [First Name] [Last Name]; ... Only (No Address); To The [Family Name] Family (No Address); [Family Name] (No Address); family formats only for families/members) |
+| Actions | Generate Labels (browser print; more than 3,000 refused) |
+| Form (main fields) | n/a |
+| Sub-pages | None |
+| API | `MailingLabel/GetMailingLabels` |
+| Legacy | `mailing-labels` (server PDF into a public folder); MAPPING 13.12 |
+| Notes | P75 |
+
+#### 72. Reports > General Reports > Birthday Reports
+| Item | Detail |
+|---|---|
+| Route | `/birthday-report` |
+| Status | Developed |
+| Page type | Report (range filter + grid + print/export) |
+| Main columns | Id, Member Name, Family Name, Date Of Birth, Mobile Number, Email |
+| Search and filters | Date From, Date To (default this month; may cross the year), Show Report; Search by name, id or family |
+| Actions | Print (`/report-print`), Export To Excel |
+| Form (main fields) | n/a |
+| Sub-pages | `/report-print` |
+| API | `MemberReport/GetBirthdays, PrintBirthdays, ExportBirthdays` |
+| Legacy | `birthday-reports`; MAPPING 13.5 |
+| Notes | Legacy tag 3 ("birthday" in View Tags) folded into this report (P77) |
+
+#### 73. Reports > General Reports > Family Statistics
+| Item | Detail |
+|---|---|
+| Route | `/family-statistics` |
+| Status | Developed |
+| Page type | Report (filters + 2 charts + grid + print/export) |
+| Main columns | Month, New Families, Active Families, Inactive Families, Deleted Families, Transferred Families |
+| Search and filters | Year (default this year), Parish Or Mission Parish (All / parish only / one mission parish) |
+| Actions | Print, Export To Excel |
+| Form (main fields) | n/a |
+| Sub-pages | `/report-print` |
+| API | `ParishReport/GetFamilyStatisticsOptions, GetFamilyStatistics, PrintFamilyStatistics, ExportFamilyStatistics` |
+| Legacy | `family-statistics` (fixed on 2023); MAPPING 13.6 |
+| Notes | Charts "New Families" and "Active Families" |
+
+#### 74. Reports > General Reports > Member Statistics
+| Item | Detail |
+|---|---|
+| Route | `/member-statistics` |
+| Status | Developed |
+| Page type | Report (range filter + grid + print/export) |
+| Main columns | Id, Member Name, Family Name, Email, Mobile Number, Date Of Birth, Registered Date, City, Status |
+| Search and filters | Date From, Date To (default last six months), Show Report; Search by name, id or family |
+| Actions | Print, Export To Excel |
+| Form (main fields) | n/a |
+| Sub-pages | `/report-print` |
+| API | `MemberReport/GetRegisteredMembers, PrintRegisteredMembers, ExportRegisteredMembers` |
+| Legacy | `member-statistic`; MAPPING 13.7 |
+| Notes | Despite the name, a list of members added in the range (no statistics). Overlaps 96 Parish Member Report (same row type `MemberListReportRow`, 96 adds DOB/gender/marital filters) |
+
+#### 76. Reports > General Reports > Member Directories
+| Item | Detail |
+|---|---|
+| Route | `/member-directory` |
+| Status | Developed |
+| Page type | Report (type select + grid + print/export) with family drill-down |
+| Main columns | Members (Active/Inactive): Id, Member Name, Family Name, Gender, Marital Status, Mobile Number, Email, Date Of Birth, Status. Religious Men/Women: Name, Position, Mobile Number, Email, Date Of Birth. Clergy: Name, Position, Mobile Number, Email. Families: Id, Family Name, Head Of Family, Total Members, Home Phone, Registered Date |
+| Search and filters | Directory (Active Members, Inactive Members, Religious Men, Religious Women, Clergy, Families); Search by name / by family name or id |
+| Actions | Print, Export To Excel; family row View Members |
+| Form (main fields) | n/a |
+| Sub-pages | `/directory-family` (Family Details: Family Id, Family Name, Head Of Family, Home Phone, Email, Registered Date, Status; members grid Id, Member Name, Relationship, Date Of Birth, Gender, Mobile Number, Email, Status), `/report-print` |
+| API | `DirectoryReport/GetDirectory, PrintDirectory, ExportDirectory, GetDirectoryFamily` |
+| Legacy | `member-directories` + six grids (`active-members`, `inactive-members`, `religious-brothers-det...` etc.), `familymember/:familyId`; MAPPING 13.10 |
+| Notes | One page instead of seven routes (P77). Duplicates the People lists (`/members`, `/families`, `/religious-men`, `/religious-women`) in read-only report form |
+
+#### 77. Reports > General Reports > Member Notes
+| Item | Detail |
+|---|---|
+| Route | `/member-notes-report` |
+| Status | Developed |
+| Page type | Report (range filter + grid + print/export) |
+| Main columns | Id, Member Name, Mobile Number, Note Date, Title, Notes |
+| Search and filters | Date From, Date To (default last six months), Show Report; Search by name, id, family or title |
+| Actions | Print, Export To Excel (whole note) |
+| Form (main fields) | n/a |
+| Sub-pages | `/report-print` |
+| API | `MemberReport/GetMemberNotes, PrintMemberNotes, ExportMemberNotes` |
+| Legacy | `notes-report`; MAPPING 13.9 |
+| Notes | Reads `Parish.MemberNote` (notes kept on the member form) |
+
+#### 95. Reports > General Reports > Tags
+| Item | Detail |
+|---|---|
+| Route | `/tags` |
+| Status | Developed |
+| Page type | Report (filters + grid + print/export) |
+| Main columns | Ministry Name, Name, Person Type, Role, Date Of Joining, Date Of Exit, Status |
+| Search and filters | Ministry Type (All / Council / Association / Community), Ministry (All or one); Search by name or ministry |
+| Actions | Print, Export To Excel |
+| Form (main fields) | n/a |
+| Sub-pages | `/report-print` |
+| API | `ParishReport/GetMinistryOptions, GetMinistryMembers, PrintMinistryMembers, ExportMinistryMembers` |
+| Legacy | `view-tags`; MAPPING 13.11 |
+| Notes | Menu says "Tags" but the page title is "Ministry Members" (`MinistryMembersReportPage`); legacy tags 2/3 dropped, tag 6 = directory drill-down (P77). Overlaps 97 Parish Ministries (ministries vs their members) |
+
+#### 79-83. Reports > Sacramental Reports > Baptism, Holy Eucharist, Confirmation, Matrimony, Bereavement And Funeral
+| Item | Detail |
+|---|---|
+| Route | `/baptism-report` (79), `/eucharist-report` (80), `/confirmation-report` (81), `/matrimony-report` (82), `/funeral-report` (83) |
+| Status | Developed |
+| Page type | Report (range filter + grid + print/export), five near-identical pages |
+| Main columns | Baptism: Baptism Id, Name, Family Name, Baptism Name, Father Name, Mother Name, Godparents, Date Of Birth, Baptism Date, Place, Minister, Register. Holy Eucharist: Holy Eucharist Id, Name, Family Name, Father Name, Mother Name, Holy Eucharist Date, First Reconciliation Date, Place, Minister, Register. Confirmation: Confirmation Id, Name, Family Name, Confirmation Name, Sponsor Name, Confirmation Date, Place, Minister, Register. Matrimony: Matrimony Id, Bridegroom, Bride, Marriage Date, First Witness, Second Witness, Place, Minister, Register. Funeral: Funeral Id, Name, Family Name, Date Of Death, Place Of Death, Cause Of Death, Burial Date, Burial Place, Minister, Register |
+| Search and filters | Date From, Date To (default last twelve months; funeral on date of death), Show Report; Search by name or {sacrament} id (matrimony: bridegroom, bride or id) |
+| Actions | Print (`/report-print`), Export To Excel (adds parents and register book reference columns) |
+| Form (main fields) | n/a |
+| Sub-pages | `/report-print` |
+| API | `SacramentReport/Get{Baptism,Eucharist,Confirmation,Matrimony,Funeral}Report`, `Print...Report`, `Export...Report` |
+| Legacy | `baptism-report`, `eucharist-report`, `confirmation-report`, `marriage-report`, `burial-report`; MAPPING 13.17 |
+| Notes | Page titles: Baptism Report, Holy Eucharist Report, Confirmation Report, Matrimony Report, Bereavement And Funeral Report. Overlap: the Sacramental Register lists (`/baptism` etc., features 9-15) already have a date-searchable grid with CSV export (`exportFileName="baptisms"`); these reports add range, print letterhead and Excel. No Anointing Of The Sick report (register 14 has none). Diocese portal reads the same tables for its own sacramental reports |
+
+#### 96. Reports > Custom Report > Parish Member
+| Item | Detail |
+|---|---|
+| Route | `/parish-member-report` |
+| Status | Developed |
+| Page type | Report (filters + grid + print/export) |
+| Main columns | Id, Member Name, Family Name, Gender, Marital Status, Mobile Number, Date Of Birth, Registered Date, City, Status |
+| Search and filters | Registered From, Registered To, Date Of Birth From, Date Of Birth To, Gender (All/Male/Female), Marital Status (All/Single/Married), Show Report; Search by name, id or family |
+| Actions | Print, Export To Excel |
+| Form (main fields) | n/a |
+| Sub-pages | `/report-print` |
+| API | `MemberReport/GetParishMembers, PrintParishMembers, ExportParishMembers` |
+| Legacy | `parish-member-custom-report`; MAPPING 13.13 |
+| Notes | A fixed report, not a builder; "All" really means all (legacy sent male) |
+
+#### 97. Reports > Custom Report > Parish Ministries
+| Item | Detail |
+|---|---|
+| Route | `/parish-ministry-report` |
+| Status | Developed |
+| Page type | Report (filter + grid + print/export) |
+| Main columns | Ministry Type, Ministry Name, Ministry Head, Date Established, Status, Active Members |
+| Search and filters | Ministry Type (All / Council / Association / Community); Search by ministry name; sort kind, name, establishment date, status |
+| Actions | Print, Export To Excel |
+| Form (main fields) | n/a |
+| Sub-pages | `/report-print` |
+| API | `ParishReport/GetMinistries, PrintMinistries, ExportMinistries` |
+| Legacy | `parish-ministries-custom-report`; MAPPING 13.13 |
+| Notes | Same data as the three ministry lists (40/42/43) merged across kinds; commissions not migrated (P40) |
+
+### Hidden, deferred and dropped Parish menu rows
+
+Seed state = `IsActive` written by `054_Parish_ModuleFeature.sql` (MERGE) and then by `096_Parish_DroppedMenuFeatures.sql` (sets 0 for 25-29, 62, 75, 108, which 054 seeds as 1). **Drift:** on the dev DB `optionccom_parish` (2026-11-18) only 79 rows exist in `Parish.ModuleFeature` and these 27 rows are physically absent, although re-running 054 + 096 would recreate them as inactive (ids kept reserved). Either a cleanup outside the numbered scripts deleted them, or 054 on the dev DB is not the committed version; no script in `2.Script` deletes them. Rights rows (`Parish.ModuleRight`, FK to the feature) for these ids must also be absent there.
+
+| Id | Menu (> child) | Seed state | Reason (docs) | Belongs to | Legacy main columns/fields (short) |
+|---|---|---|---|---|---|
+| 99 | Communication > E-Forms (`/e-forms`) | 0 (054) | Hand-over, no route `formcard` in legacy (P8, P9); MAPPING 0.13 Deferred | External eForms site (`CHMS.eForms`), integration deferred (D4) | No page; legacy fell to NoAccess |
+| 22 | Community Impact (Giving) (`/giving`) | 0 (054) | EDV hand-over `donation` (P9); MAPPING 0.13 Deferred | Donor service (`Source/Frontend/donor`, Optionccom_ed) | Hand-over only (`EcoSystemAutoLogin`) |
+| 23 | Event (`/events`) | 0 (054) | EDV hand-over `event` (P9); MAPPING 0.13 | Event service | Hand-over only |
+| 24 | Volunteer (`/volunteers`) | 0 (054) | EDV hand-over `volunteer` (P9); MAPPING 0.13 | Legacy EDV Volunteer site (no service in this repo; `Volunteer` schema not migrated) | Hand-over only |
+| 107 | Accounts & Payroll (group) | 0 (054) | Accounting block hidden in legacy; its child 108 is a top item here | Dropped, accounting (P51) | Group only |
+| 108 | Budget (`/budget`) | 1 in 054, 0 by 096 | P51 (owner 2026-11-13), menu removed P65; MAPPING 11.7 | Dropped (P51/P65) | Stub: grid Budget Name, Budget Date, Income Categories, Planned Budget, Amount Received, Amount Pending, Total Annual Budget (empty array, no backend) |
+| 25 | Facility Management (group) | 1 in 054, 0 by 096 | P51, P65; MAPPING section 10 | Dropped (P51/P65) | Group only |
+| 26 | Facility Management > Buildings And Rooms (`/buildings-rooms`) | 0 by 096 | P51/P65; MAPPING 10.1 | Dropped | Building: Name, Description, Location, Available For Booking, Maintenance fields, image. Room: Room ID, Name, Type, Floor, Occupancy, Charges Per Day, ... |
+| 27 | Facility Management > Assets (`/assets`) | 0 by 096 | P51/P65; MAPPING 10.2 | Dropped | Asset ID, Asset Name, Type, Chargeable, Charges Per Day, Location, Asset Manager, Maintenance, Financial Data (all varchar) |
+| 28 | Facility Management > Request Form (`/facility-requests`) | 0 by 096 | P51/P65; MAPPING 10.3, 10.4 | Dropped | Grid: Facility Type, Facility, Date/Time From/To, Amount Payable, Requested On/By, Approved/Rejected On/By, Status |
+| 29 | Facility Management > Maintenance (`/maintenance`) | 0 by 096 | P51/P65; MAPPING 10.5 | Dropped | Grid: Facility Type, Facility, Planned Date, Actual Date, Maintenance Cost, Maintenance Status |
+| 35 | Ordained Priests (`/priests`) | 0 (054) | No legacy route (P8) | Dropped (dead); clergy live in Church Profile / Our Pastors and the Clergy directory | None |
+| 41 | Commissions (`/commissions`) | 0 (054) | Routes commented out, feature deleted (P8, P40); MAPPING 7.5 | Dropped (dead) | Legacy `dbo.Commission` / `Commissioners` (unreachable) |
+| 45 | Accounting (section header) | 0 (054) | Legacy hid it as not developed; P51 | Dropped (P51) | Header only |
+| 46 | Accounting > Accounts (`/accounts`) | 0 (054) | P51; MAPPING 11.1 | Dropped | Account Name, Account Type, Balance, Begining Date, Default Category, Default Fund |
+| 47 | Accounting > Categories (`/categories`) | 0 (054) | P51; MAPPING 11.2 | Dropped | Category Number, Category Name, Transaction Type, Default Fund, Category Status |
+| 48 | Accounting > Funds (`/funds`) | 0 (054) | P51; MAPPING 11.3 | Dropped | Fund Name, Status |
+| 49 | Accounting > Register Transaction (`/transactions`) | 0 (054) | P51; MAPPING 11.4 | Dropped | Account Name, Date, Ref/Num, Transaction Type, Description; splits Category, Fund, Note, Amount |
+| 85 | Accounting > Transaction Summary (`/transaction-summary`) | 0 (054) | P51; MAPPING 11.5 | Dropped | Filters Account/Category/Fund/Date Range; grid Date, Account Name, Category Name, Fund Name, Debit, Credit |
+| 50 | Accounting > Revenue (`/revenue`) | 0 (054) | No legacy route (P8); MAPPING 11.8 | Dropped (dead) | None |
+| 51 | Accounting > Expenses (`/expenses`) | 0 (054) | No legacy route (P8); MAPPING 11.8 | Dropped (dead) | None |
+| 52 | Accounting > Budgets (`/budgets`) | 0 (054) | No legacy route (P8); MAPPING 11.8 | Dropped (dead) | None |
+| 53 | Accounting > Transferring Money (`/money-transfers`) | 0 (054) | No legacy route (P8); MAPPING 11.8 | Dropped (dead) | None |
+| 54 | Accounting > Saved Payees (`/saved-payees`) | 0 (054) | Stub (list showed categories, save did nothing); P51; MAPPING 11.6 | Dropped | Payee Name, Phone, Email, Address, bank details (form only) |
+| 55 | Accounting > Accounting Reports (`/accounting-reports`) | 0 (054) | No legacy route (P8); MAPPING 11.8 | Dropped (dead) | None |
+| 62 | Worship & Scheduling > Mass Requests (`/mass-requests`) | 1 in 054, 0 by 096, deleted by 120, back by 148 | P51 (owner 2026-11-13), P65, reversed for 62 by O7 (2026-11-19); MAPPING 8.10 | Developed (Parish phase 14; `modules/mass-requests`) | Staff grid: User Type, Family Name, Member Name, Dedicated To, Intention, Email, Mobile Number, First/Second Choice Date, Approval Status, Date Of Response |
+| 75 | Reports > General Reports > Mass Requests (`/mass-request-report`) | 1 in 054, 0 by 096, deleted by 120, back by 148 | P51, P65, reversed for 75 by O7 (2026-11-19); MAPPING 13.8 | Developed (Parish phase 14; `modules/reports`, scoped to the parish) | Family Name, Member Name, Dedicated To, Email, Mobile Number, Mass Intention, First/Second Choice Date (legacy ignored ParishId) |
+
+### Simplification observations (Parish part 2)
+
+- **Five ministry menu entries, three modules.** 40 Council, 42 Associations, 43 Communities are already one module (`modules/ministries`, `MINISTRY_KINDS`, identical columns `{Kind} Name / Establishment Date / Director / Active Members / Status`, identical form and Members card); only the backend tables differ (P63). They could be one "Ministries" page with a Council / Association / Community tab or type filter (the Parish Ministries report 97 and the Tags report 95 already use a Ministry Type select across the three). 44 Base Community and 106 Programs use the same list/form shape (name, date, status, Activities row action) without members.
+- **102 "Groups" is mislabelled:** the page is "My Ministries" (cards of the user's own councils/associations/communities, `modules/my-ministries`) and reuses the ministry form at `/edit-my-ministry`. A rename (or a "My Ministries" tab on the Ministries page) would remove confusion with "Groups And Associations" (legacy name of 42).
+- **Activities in two places:** 98 Activities (Calendar + Church Activities tabs) and the Activities row action of 40/42/43/44/106 (`/parent-activities`) share `ActivitiesTable` and `ActivityFormPage`; the calendar already filters by category, so the per-parent pages could become a filter of 98. Meetings (`/ministry-meetings`) are only reachable from row actions of 40/42/43 and Groups.
+- **59 Planning And Setup group:** 92 Worship Services, 93 Templates and 89 Settings are one module (`worship-planner`); Templates is a filter of services flagged `Use As A Template`, Settings is 12 default times. 60 Teams And Roles is also the same module (the service form has its own Teams And Roles tab). Could collapse to one "Worship Planner" entry with tabs Services / Templates / Teams And Roles / Settings.
+- **Three reading sources:** 58 Liturgy Calendar (Acutis readings, read only, also maintained in the `parish-acutis` app) and 63 Daily Reading (parish's own readings) are separate entries with overlapping meaning; one "Readings" page with a calendar and a "Parish Readings" tab would do.
+- **Church Health group (67) mixes three things:** 87 Survey (authoring + results), 90 Survey Form (answering the same surveys) and 88 Audit Report (a statistics report). Survey and Survey Form could be one page with author/respondent views by right; Audit Report belongs under Reports.
+- **General (64) entries:** 66 Data Acquisition is seven lookup lists in tabs (Song Category, User Role, Study Level, Program, Occupation, Blogs & Forums Category, Blogs & Forums Tag); Song Category is also editable inline from 61 and the Blogs lists belong to the Blogs/Forums pages. 65 General Settings registration-link switch is also on `/registrations`.
+- **Three "custom report" entries:** 70 Custom Reports (real builder, `modules/custom-reports`) sits under General Reports, while group 84 "Custom Report" holds two fixed reports (96 Parish Member, 97 Parish Ministries) that are not custom at all. Moving 96/97 into General Reports and dropping group 84 removes the naming clash.
+- **Eight General Reports (69) with overlaps:** 74 Member Statistics and 96 Parish Member Report return the same row type (`MemberListReportRow`) with different filters (one could be a filter preset of the other); 76 Member Directories re-lists the People pages; 95 "Tags" is actually Ministry Members (page title) and overlaps 97; 72 Birthday absorbed legacy tag 3. All 13 list reports share `RangeFilterForm`, `ReportActions` (Print, Export To Excel), `/report-print` and the one `reports` module, so a single "Reports" page with a report picker is feasible.
+- **Sacramental Reports (78, ids 79-83)** are five near-identical pages (range + grid + Print/Excel, `SacramentReport` controller) duplicating the Sacramental Register lists (`/baptism` etc., CSV export already present); they could become a report view/export on each register page, or one page with a Sacrament select. Anointing Of The Sick has no report.
+- **Menu cleanup:** 27 inactive rows (hand-overs 22/23/24/99, dead 35/41/50-53/55, accounting 45-49/54/85/107, P51/P65 drops 25-29/62/75/108) are kept in the seed only for id reservation, yet are already missing on the dev DB; decide whether to delete them in a numbered script (and keep ids reserved by comment) so seed and DB agree.
+
+---
+
+## Appendix D. Acutis portal: page details
+
+App `Source/Frontend/parish-acutis` (port 5181), API `ParishAcutis` (gateway `/parish-acutis/api/v1/`). Menu = `ParishAcutis.ModuleFeature` (seed `Source/Database/2.Script/020_ParishAcutis_ModuleFeature.sql`). "Developed" below means: page built, `npm run check` passes, API checked end to end by the phase e2e script; no page has been clicked through in a browser yet (every phase is in **Testing**, `.claude/phases/ParishAcutis/PHASES.md`). Every list is a server-bound `DataTable` (paging, sort, search on the server) with row actions in the first column; a Read Only role sees no Add / Delete / Save (`useFeatureAccess`).
+
+#### 1. Dashboard
+| Item | Detail |
+|---|---|
+| Route | `/` |
+| Status | Developed (placeholder content) |
+| Page type | Landing page |
+| Main columns (widgets) | Page header "Dashboard"; `WelcomeBanner` ("Here's what's happening across your network."); one `EmptyState` card "No Data Yet" ("The dashboard fills in when the Parish Acutis service has endpoints."). No figures, no charts |
+| Search and filters | none |
+| Actions | `My Profile` (`btnMyProfile`) -> `/profile` |
+| Form (main fields) | none |
+| Sub-pages | `/profile` |
+| API | none |
+| Legacy | `/acutis-main-dashboard` (`pages/dashboard/index.jsx`, only `<h3>Dashboard</h3>`); MAPPING 0.7 (Migrated), decision D-A8 "a simple landing page" |
+| Notes | Nothing to show yet; the My Profile button duplicates the header account menu entry `menuItemProfile`. Candidate for real widgets (counts of dioceses, parishes, users, readings of the week) or for removal from the menu |
+
+#### 3. Administration > Diocese
+| Item | Detail |
+|---|---|
+| Route | `/diocese-details` |
+| Status | Developed (phase 3 Testing; Sign In added in phase 9) |
+| Page type | List + Add/Edit form (separate routes) + read-only users sub-list |
+| Main columns | Id, Diocese Name, Start Date, Establishment Date, Mobile, Address, Email, Status (Open / Closed badge) |
+| Search and filters | search box "Search by code or name..." (prefix, server); sort on Id, Diocese Name, Start Date, Establishment Date. The API also has a closed filter but the page shows no filter control |
+| Actions | Toolbar: `Add Diocese` (`btnAddDiocese`), export (all rows, `exportAll`). Row: Edit (View for Read Only), Users, Sign In (Read/Write, hidden for a closed diocese: opens the Diocese portal in a new tab via a single-use transfer), Delete (disabled when in use; confirm "Delete Diocese") |
+| Form (main fields) | Title "Diocese Details". **Basic Information**: Upload Diocese Logo (+ Remove Logo), Id, Diocese Name, Motto, Start Date, Establishment Date, Temporarily Closed. **Address Details**: Address (2 lines), City, Country, State (only when the country has states), Zip Code. **Contact Details**: Mobile Number, Phone (Landline), Diocese Email, Fax, Website. **User Account** (diocese administrator): First Name, Last Name, Gender, Email, Password / Confirm Password (add) or New Password / Confirm New Password (edit). Buttons Save, Cancel |
+| Sub-pages | `/add-diocese-details`, `/edit-diocese-details`, `/diocese-users` (id in `location.state`) |
+| API | `Diocese/GetDioceses`, `GetDiocese`, `GetDioceseOptions`, `SaveDiocese`, `UpdateDiocese` (multipart), `DeleteDiocese`, `GetLogo`, `GetDioceseUsers`, `CreateLoginTransfer` |
+| Legacy | `/diocese-details`, `/add-diocese-details/:dioceseId`, `/diocese-users/:id`; MAPPING 3.1 to 3.5 (3.6 closed history and 3.7 dead API Dropped) |
+| Notes | Same data (`dbo.Diocese`) is edited by the Diocese portal's own "Diocese Details" page (`diocese/src/modules/diocese/DioceseFormPage`, edit-only for the signed-in diocese): two forms for one record. The administrator account is created inside the diocese form (no separate user screen for it). Open owner decision D-B6 (code settings of a new diocese) |
+
+#### 4. Administration > Parish
+| Item | Detail |
+|---|---|
+| Route | `/parish-details` |
+| Status | Developed (phase 4 Testing; Sign In added in phase 9) |
+| Page type | List with filter + Add/Edit form (separate routes) + read-only users sub-list |
+| Main columns | Id, Parish (the name is a link to `/parish-users`), Diocese, Start Date, Establishment Date, Mobile Number, Address, Email, Mission Parishes |
+| Search and filters | search "Search by code or name..."; filter bar `Diocese` (`filterDiocese`, "All dioceses"); sort on Id, Parish, Diocese, Start Date, Establishment Date |
+| Actions | Toolbar: `Add Parish` (`btnAddParish`), export all. Row: Edit (View for Read Only), Users, Sign In (Read/Write; opens the Parish portal), Delete (disabled when in use; confirm "Delete Parish") |
+| Form (main fields) | Title "Parish Details". **Basic Information**: Id, Parish Name, Patron, Diocese (read-only on edit), Start Date, Establishment Date, Upload Parish Logo. **Contact Details**: Address, City, Country, State (when the country has states), Zip Code, Mobile Number, Phone (Landline), Parish Email, Website. **User Account** (parish administrator): First Name, Last Name, Gender, Email, Password / Confirm Password (New Password on edit). **Settings**: Enable Online Registration Link. **Pastor And Clergy**: on add Pastor, Associate Pastors, Assistant Pastors (lists of the chosen diocese); on edit read-only Pastor, Clergy Members, Mission Parishes ("changed in the Diocese portal"). Save, Cancel |
+| Sub-pages | `/add-parish-details`, `/edit-parish-details`, `/parish-users` |
+| API | `Parish/GetParishes`, `GetParish`, `GetParishOptions`, `SaveParish`, `UpdateParish` (multipart), `DeleteParish`, `GetLogo`, `GetParishUsers`, `CreateLoginTransfer` |
+| Legacy | `/parish-details`, `/add-parish-details`, `/edit-parish-details/:parishId`, `/parish-users/:id`; MAPPING 4.1 to 4.5 (4.6 EDV access modal Deferred) |
+| Notes | The Diocese portal also lists, adds and edits parishes (`diocese/src/modules/parishes`: ParishList, ParishForm, ParishImport, ParishProfile; columns Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, City, Mobile Number) and the Parish portal has Parish Profile / Church Profile: three editors of `dbo.Parish`. Pastor and clergy are set here only on add, then only in the Diocese portal. Owner decisions open: D-B6, parish e-mail |
+
+#### 5. Administration > User Details
+| Item | Detail |
+|---|---|
+| Route | `/user-details` |
+| Status | Developed (phase 1 Testing) |
+| Page type | List + Add/Edit form (separate routes) |
+| Main columns | Name, Email, Phone, Role, Status (Active / Inactive badge) |
+| Search and filters | search "Search by name or email..."; sort on Name, Email, Role, Status. No role or status filter |
+| Actions | Toolbar: `Add User`, export all. Row: Edit, Delete (confirm "Delete User") |
+| Form (main fields) | Title "Add User Details" / "Edit User Details". **Basic Information**: Upload Image (+ Remove Photo), First Name, Middle Name, Last Name, Gender. **Contact Details**: Home Phone, Mobile Number, Work Phone. **Address Details**: Address (2 lines), City, Country, State, Zip Code. **User Account**: Email, User Role, Password / Confirm Password (add only), Status. Save, Cancel |
+| Sub-pages | `/add-user-details`, `/edit-user-details` |
+| API | `User/GetUsers`, `GetUser`, `SaveUser`, `UpdateUser` (multipart), `DeleteUser`, `GetPhoto`, `GetRoles`; `Lookup/GetCountries`, `GetStates` |
+| Legacy | `/user-details`, `/add-user-details[/:userId]`; MAPPING 1.1 to 1.4, 1.6 (1.7 unused Common APIs Dropped) |
+| Notes | Only Acutis staff accounts (`ParishAcutis.UserDetails`, roles from `ParishAcutis.Role`). No password reset from the edit form (only the user's own Change Password / Forgot Password). Acutis roles themselves have no maintenance screen (Data Acquisition holds Diocese Role / Parish Role, not Acutis roles) |
+
+#### 7. Settings > User Rights
+| Item | Detail |
+|---|---|
+| Route | `/user-rights` |
+| Status | Developed (phase 5 Testing; Parish portal added in phase 8) |
+| Page type | Filter bar + rights tree editor (client-mode grid with radio buttons), bulk save |
+| Main columns | Category, Main Menu, Sub-Menu, Access (radios Read/Write, Read Only, Deny; header rows have none; a group row sets all its children) |
+| Search and filters | `Portal` (Acutis / Diocese / Parish, required); `Diocese` (Diocese portal only, searchable, server-bound, 25 per search); `Parish` (Parish portal only, searchable, server-bound); `Role` (required, reloaded by portal and diocese / parish) |
+| Actions | Save (`btnSaveUserRights`, sends only the changed pages), Cancel (drops unsaved choices). Locked rows: own role's User Rights row, Acutis Admin (role 1) on Acutis, Parish Admin (role 1) on the Parish User Rights row |
+| Form (main fields) | none beyond the filter bar and the tree |
+| Sub-pages | none |
+| API | `UserRight/GetRightRoles`, `GetRightDioceses`, `GetRightParishes`, `GetRights`, `SaveRights` |
+| Legacy | `/user-rights` (`UserRights.jsx`; legacy portals Diocese and Parish only, plus an optional Main Menu filter and a Filter button); MAPPING 5.1, 5.2 |
+| Notes | The Diocese portal (`diocese/src/modules/user-rights`) and the Parish portal (`parish/src/modules/user-rights`) each have their own User Rights page over the same `Diocese.ModuleRight` / `Parish.ModuleRight` tables: the Acutis page is a super-set editor of them. The legacy Main Menu filter is not carried over. The own-role menu does not refresh after a save (next sign-in) |
+
+#### 8. Settings > Data Acquisition
+| Item | Detail |
+|---|---|
+| Route | `/data-acquisition` |
+| Status | Developed (phase 2 Testing; regression fixed in phase 8) |
+| Page type | Tabbed lookup editor (one server-bound grid + Add/Edit modal `dlgSupportData`) |
+| Main columns | Per tab: **Diocese Role**: Diocese Role, System, In Use. **Parish Role**: Parish Role, System, In Use. **Country**: Country, System, In Use. **State**: State, Country, System, In Use |
+| Search and filters | search "Search by name"; State tab only: `Filter By Country` (`filterCountry`, "All countries") |
+| Actions | Toolbar: `Add {tab}` (e.g. "Add Diocese Role"). Row: Edit (disabled for System rows), Delete (disabled for System or In Use rows; confirm "Delete {tab}") |
+| Form (main fields) | Modal "Add / Edit {tab}": name (labelled with the tab; 50 for roles, 60 for country / state); State: Country (required) |
+| Sub-pages | none (modal) |
+| API | `SupportData/GetSupportData`, `GetSupportDataById`, `SaveSupportData`, `UpdateSupportData`, `DeleteSupportData`, `GetCountryOptions` |
+| Legacy | `/data-acquisition` (tree + grid + modal); MAPPING 2.1 to 2.3 |
+| Notes | The roles are the **global** `dbo.Role` rows (RoleType 1 diocese, 2 parish, `DioceseId`/`ParishId` NULL, script 069). The Diocese portal's Data Acquisition "User Role" tab shows these global roles read-only next to the diocese's own roles, and the Parish portal adds parish-only roles: three screens over one table. Country / State here are the platform lists used by every form |
+
+#### 9. Settings > Liturgy Calendar
+| Item | Detail |
+|---|---|
+| Route | `/liturgy-calendar` |
+| Status | Developed (phase 6 / 7 Testing) |
+| Page type | Calendar / Grid switch + detail popup + Add/Edit form + 4-step Excel import wizard |
+| Main columns | Grid view: Date, Title, First Reading, Gospel (cut texts). Calendar view: month calendar (`MonthCalendar`, readings per day). Import step 3: rows table Row, Date, Title, Status; errors table Row, Column, Message |
+| Search and filters | `Choose View` radios (Calendar default, Grid); Grid: search "Search by title...", `Filter By Date` range (`dtpReadingRange`), sort Date / Title (newest first) |
+| Actions | Toolbar: `Import Reading`, `Add Reading` (Read/Write). Calendar: click a reading -> popup; click a free day -> Add with that date. Grid row: View, Edit, Delete (confirm "Delete Reading"). Popup "Liturgy Reading Details": Edit, Delete, Close. Import: Download Template, Back, Next, Save, Cancel |
+| Form (main fields) | Title "Add Reading Details" / "Edit Reading Details", section **Reading Details**: Date, Title, First Reading, Psalms, Second Reading, Alleluia, Gospel, Day Of Special, Notes (First Reading, Alleluia, Gospel required; 20,000 chars). Import: Upload Reading Excel File (.xlsx, 2 MB), Total Rows / Valid Rows / Rows With Errors, Rows To Save |
+| Sub-pages | `/add-liturgy-calendar`, `/edit-liturgy-calendar`, `/import-reading` |
+| API | `LiturgyReading/GetCalendar`, `GetReadings`, `GetReading`, `SaveReading`, `UpdateReading`, `DeleteReading`, `GetTemplate`, `ImportValidate`, `ImportCommit` |
+| Legacy | `/liturgy-calendar`, `/add-liturgy-calendar[/:liturgyId]`, `/import-reading` (routed in the legacy but **not** in the legacy Acutis menu; added to the menu as feature 9 by script 020); MAPPING 6.1 to 6.6 |
+| Notes | Content, not a setting: it sits under "Settings" only because it was appended to the menu. The Parish portal shows the same readings read-only (`parish/src/modules/liturgy-calendar`, menu feature 58, `LiturgyCalendar/GetLiturgyCalendar`, "the readings the Acutis portal publishes"), and the Parish portal also has a separate `daily-readings` module. Saint of the day (6.7) Deferred |
+
+### Legacy Acutis menus not in the new portal
+
+All 8 rows of the legacy menu (`acutis.ModuleFeatures`: Dashboard, Administration, Diocese, Parish, User Details, Settings, User Rights, Data Acquisition) are kept; Liturgy Calendar was added. What the legacy app had that is not a new page:
+
+| Legacy menu / page | Legacy route | Status | Reason (from docs) |
+|---|---|---|---|
+| Dashboard (route renamed) | `/acutis-main-dashboard` | Moved to `/` | Empty `<h3>` page; D-A8 simple landing page (MAPPING 0.7) |
+| Profile (header menu) | `/user-profile` | Moved to `/profile` (not a menu item) | MAPPING 1.5 |
+| Forgot / Reset password forms (inside the login page) | `/` and `/?UserID=&Time=` | Moved to `/forgot-password`, `/reset-password` | MAPPING 7.4 (built phase 9; mail leaves only when SMTP values are set) |
+| Saint of the day view | none (`SaintOftheDayView.jsx`, template menu "saint-of-the day") | Deferred | D-C3: data in another database (`optionccom.Content`) edited by another application (MAPPING 6.7) |
+| EDV access modal (parish grid) | none (modal) | Deferred | D-B3 / D4: external integration, cursor and password copy to be redesigned (MAPPING 4.6) |
+| Diocese closed history | inside the diocese form | Dropped | B DEC-9: closed flag only; legacy table had 0 rows (MAPPING 3.6) |
+| Diocese users list API `DioceseInfo/GetDioceseUsersList` | none | Dropped | Never called (MAPPING 3.7) |
+| `Common/GetStateDetails`, `GetParishBydioceseId`, `GetMissionParishByparishId`, `GetCommunitiesById` | none | Dropped | Not called by the Acutis app (MAPPING 1.7) |
+| Excel / PDF export of grids, print page | `/datatable-pdf-print` | Dropped (replaced by the shared CSV export) | Not requested (A 11.14, MAPPING 7.3) |
+| Theme customizer, RTL, skins, semi-dark, monochrome, content width, navbar / footer type, header search / messages / notifications | shell | Dropped | D-C5 / C D-C12 (MAPPING 7.2) |
+| Static template menu `menuItems.js` (Diocese-portal template; shown on mobile / horizontal menu, incl. "liturgy-calender", "saint-of-the day") | shell | Dropped | Defect S-14; the menu now comes only from the API (Inventory A 5.2, C 1) |
+| No-access / 404 pages | `*`, `pages/404.jsx` | Replaced by the shared Not Found | MAPPING 0.8 |
+| User Rights "Main Menu" filter and "Filter" button | `/user-rights` | Dropped (whole tree loads by portal + role) | not found as an explicit decision; Inventory A 3 F-3.5 lists its defects |
+| Sign-In icon on the users pages | `/diocese-users/:id`, `/parish-users/:id` | Moved to the Diocese / Parish list row action "Sign In" | MAPPING 3.5 / 4.5 (phase 9) |
+
+### Pages outside the menu
+
+| Route | Page | Reached from | API |
+|---|---|---|---|
+| `/login` | Sign in (shared) | public | `Authentication/SignIn` |
+| `/forgot-password` | "Forgot Password": Email, Cancel, Send Reset Link (neutral answer) | login page | `Authentication/ForgotPassword` |
+| `/reset-password?token=` | "Reset Password": New Password, Confirm Password, Cancel, Reset Password | link in the mail | `Authentication/ResetPassword` |
+| `/profile` | "Profile": Account Information (photo, name, e-mail, role), read-only Personal Details (First / Middle / Last Name, Gender, Email, Mobile Number, Work Phone, Home Phone, Address Line 1 / 2, City, State, Country, Zip Code), Change Password card (Current Password, New Password, Confirm Password; Cancel, Change Password) | header account menu `menuItemProfile`, Dashboard `My Profile` | `Authentication/GetProfile`, `GetMyPhoto`, `ChangePassword` |
+| `/add-diocese-details`, `/edit-diocese-details` | Diocese form | Diocese list | see card 3 |
+| `/diocese-users` | "Diocese Users": diocese name, read-only list Name, Role, Email, Active, Locked, Administrator; search by name or email; export; `Back To Diocese Details` | Diocese row "Users" | `Diocese/GetDioceseUsers` |
+| `/add-parish-details`, `/edit-parish-details` | Parish form | Parish list | see card 4 |
+| `/parish-users` | "Parish Users": same columns as Diocese Users (Name, Role, Email, Active, Locked, Administrator); `Back To Parish Details`; shows every live account of the parish (D-B7) | Parish row "Users" or the parish name link | `Parish/GetParishUsers` |
+| `/add-user-details`, `/edit-user-details` | User form | User Details list | see card 5 |
+| `/add-liturgy-calendar`, `/edit-liturgy-calendar` | Reading form | Liturgy Calendar (toolbar, free day, popup, grid row) | see card 9 |
+| `/import-reading` | "Import Readings" 4-step wizard | Liturgy Calendar `Import Reading` | see card 9 |
+| `*` | Not Found (shared) | any unknown route | none |
+
+### Simplification observations (Acutis)
+
+- **Diocese and Parish are the same page twice.** Both lists share the shape (Id, Name, Start Date, Establishment Date, Mobile, Address, Email + row Edit / Users / Sign In / Delete) and both forms have the same sections (Basic Information with logo, address, contact, User Account with the administrator's name, gender, e-mail and password). One "Directory" page with Diocese / Parish tabs (or a diocese -> parishes drill-down, using the Parish list's existing Diocese filter) would remove a menu item and a duplicated form layout.
+- **Three user lists with near-identical grids.** `/diocese-users` and `/parish-users` have the identical columns (Name, Role, Email, Active, Locked, Administrator) and are read-only; `/user-details` (Name, Email, Phone, Role, Status) is the editable Acutis staff list. The two read-only pages could be one "Users" tab inside the diocese / parish record (or one users page with a Diocese / Parish scope), and the parish-name link in the Parish list duplicates the "Users" row action.
+- **Administrator account is edited inside the organisation form.** The User Account sections of the Diocese and Parish forms are a second user editor (with its own password rules) next to User Details; the diocese / parish users pages cannot edit anyone. Consider moving the administrator to the users tab (Add / Reset Password there) so there is one way to manage an account.
+- **Overlap with the Diocese portal.** `dbo.Diocese` is also edited by the Diocese portal's "Diocese Details" page, and parishes are listed, created, imported and profiled in the Diocese portal (`diocese/src/modules/parishes`), with pastor and clergy changeable only there (the Acutis edit form shows them read-only). Decide which portal owns each field (e.g. Acutis = create / close / delete / administrator, Diocese portal = profile and clergy) and make the other read-only.
+- **Liturgy Calendar is content filed under Settings.** It was not in the legacy menu and was appended as feature 9 after User Rights and Data Acquisition. Move it to its own "Content" (or "Liturgy") section; the Parish portal already consumes it read-only (`parish/.../liturgy-calendar`, "the readings the Acutis portal publishes") and also has a separate `daily-readings` module, so the platform has two reading displays to reconcile. Saint of the day (deferred) would belong in the same section.
+- **User Rights edits three portals.** The Acutis page manages Acutis, Diocese and Parish rights, while the Diocese and Parish portals each have their own User Rights page over the same tables. Either keep Acutis as the only cross-portal editor (and limit the portal pages to their own diocese / parish) or drop the Diocese / Parish options here; today the same right can be changed from two places.
+- **Data Acquisition roles overlap with the Diocese and Parish portals.** The Diocese Role / Parish Role tabs edit the global `dbo.Role` rows that the Diocese portal's "User Role" tab lists read-only beside its own diocese roles (and the Parish portal adds parish roles). Country and State are platform-wide lists. Acutis roles (`ParishAcutis.Role`, used by User Details and User Rights) have no maintenance tab at all, which is the gap a "Roles" tab here would close.
+- **Dashboard is empty.** Only a welcome banner, a "No Data Yet" card and a `My Profile` button that duplicates the header's Profile entry. Either give it counts (dioceses, parishes, Acutis users, readings this month) or drop it and land on Diocese.
+- **Small inconsistencies to tidy:** the Diocese list's API supports a closed filter that the page does not expose; column wording differs between lists ("Mobile" in Diocese vs "Mobile Number" in Parish, "Diocese Name" vs "Parish"); the Data Acquisition grid is the only list without export.
+- **Two sections with three items each:** "Administration" (Diocese, Parish, User Details) and "Settings" (User Rights, Data Acquisition, Liturgy Calendar). With Diocese + Parish merged and Liturgy moved out, the menu could be Dashboard / Directory / Users / Content (Liturgy) / Settings (User Rights, Data Acquisition).

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { CreditCard, Eye, Trash2 } from 'lucide-react'
+import { CreditCard, Eye, Trash2, WalletCards } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -8,11 +8,12 @@ import { notify } from '@app/components/feedback'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { useSession } from '@app/stores/sessionStore'
 import { formatMoney } from '@app/utilities/money'
-import { usePayWishlist, useRemoveFromWishlist, useWishlist } from '../hooks/useWishlist'
+import { usePayWishlist, useRemoveFromWishlist, useStartAccountSetup, useWishlist } from '../hooks/useWishlist'
 import type { WishlistEntry, WishlistItem, WishlistPaymentOutcome } from '../types/Wishlist.types'
 import {
-  WISHLIST_PATHS, emptyEntry, entriesToPay, entriesTotal, entryAmount, goalRaisedLabel, organizationLabel, payResultFromError, toPageQuery, toPayInput,
+  WISHLIST_PATHS, accountSetupOrganization, emptyEntry, entriesToPay, openPaymentPage, entriesTotal, entryAmount, goalRaisedLabel, organizationLabel, payResultFromError, toPageQuery, toPayInput,
 } from '../utils/wishlistUtils'
 import { WISHLIST_MESSAGES, isPayRowCountValid, wishlistEntryError } from '../validators/Wishlist.validator'
 import { PaymentSummaryModal } from './partials/PaymentSummaryModal'
@@ -26,7 +27,8 @@ const PAGE_TITLE = 'My Wishlist'
  * organisation "Name (Id)", the event, its description with "Goal / Raised", and takes an Amount, Donate As (Individual / Group) and the Group
  * (the donor's joined groups); a row whose organisation cannot take payments is disabled and named in the note above the grid. The amounts are
  * kept by event across the pages; the total of the typed amounts is shown, and Pay (enabled above 0) sends every row with an amount: the server
- * saves and charges each as a one-time donation and the Payment Statement Summary shows the result per row. View opens the event details (without Add
+ * saves and charges each as a one-time donation and the Payment Statement Summary shows the result per row. Set Up Payment Account opens the
+ * MattMoney page (full-page redirect, back on `/payment-return`) where the donor adds or changes the saved account Pay charges. View opens the event details (without Add
  * To Wishlist); Remove asks Yes / No first.
  */
 export default function WishlistPage() {
@@ -35,6 +37,8 @@ export default function WishlistPage() {
   const access = useFeatureAccess(WISHLIST_PATHS.list)
   const remove = useRemoveFromWishlist()
   const pay = usePayWishlist()
+  const setup = useStartAccountSetup()
+  const user = useSession((state) => state.user)
   //#endregion
 
   //#region States
@@ -88,6 +92,19 @@ export default function WishlistPage() {
         setOutcome({ message: errorMessage(e), result: summary })
         setEntries({})
       }
+    }
+  }
+
+  /** Set Up Payment Account: the server answers the MattMoney page, opened in this tab; the stub answers no page (the message only). */
+  const handleAccountSetup = async () => {
+    const organizationId = accountSetupOrganization(data?.items ?? [], user?.organizationId)
+    if (organizationId === undefined) return
+    try {
+      const result = await setup.mutateAsync(organizationId)
+      notify.result(PAGE_TITLE, result)
+      if (result.data.redirectUrl) openPaymentPage(result.data.redirectUrl)
+    } catch (e) {
+      notify.failure(PAGE_TITLE, e)
     }
   }
   //#endregion
@@ -181,6 +198,9 @@ export default function WishlistPage() {
           <Text weight="semibold">Total:</Text>
           <Text id="txtWishlistTotal" weight="semibold">{formatMoney(total)}</Text>
         </Row>
+        <Show when={access.canWrite}>
+          <Button id="btnSetUpPaymentAccount" variant="outline" startIcon={<Icon as={WalletCards} />} loading={setup.isPending} onClick={() => { void handleAccountSetup() }}>Set Up Payment Account</Button>
+        </Show>
         <Show when={access.canWrite}>
           <Button id="btnPayWishlist" variant="primary" startIcon={<Icon as={CreditCard} />} loading={pay.isPending} disabled={total <= 0} onClick={() => { void handlePay() }}>Pay</Button>
         </Show>

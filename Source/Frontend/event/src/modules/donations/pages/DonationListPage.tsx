@@ -13,7 +13,7 @@ import { EventBand } from '@modules/event-context'
 import { DonationLockNotice } from '../components/DonationLockNotice'
 import { useDeleteDonation, useDonationList } from '../hooks/useDonations'
 import type { Donation } from '../types/Donation.types'
-import { amountText, eventIdFromQuery, toDonationQuery } from '../utils/donationUtils'
+import { amountText, eventIdFromQuery, remainingToRaise, toDonationQuery } from '../utils/donationUtils'
 import { DonationEventPicker } from './partials/DonationEventPicker'
 import { DonationModal } from './partials/DonationModal'
 import { PledgesTable } from './partials/PledgesTable'
@@ -124,6 +124,11 @@ export default function DonationListPage() {
           <Show when={data}>
             <Grid cols={4}>
               <StatCard label="Total Donations" value={amountText(data?.totalAmount ?? 0, currency)} />
+              <StatCard label="Cash Sponsorships" value={amountText(data?.sponsorshipAmount ?? 0, currency)} />
+              <StatCard label="Funds Raised" value={amountText(data?.fundsRaised ?? 0, currency)} />
+              <Show when={data?.targetAmount !== null && data?.targetAmount !== undefined}>
+                <StatCard label="Still To Raise" value={amountText(remainingToRaise(data?.targetAmount ?? 0, data?.fundsRaised ?? 0), currency)} />
+              </Show>
             </Grid>
           </Show>
           <DataTable

@@ -28,7 +28,14 @@ export interface DonationHeader {
 
 /** One page of the donations of an event with the header and the total (`Donation/GetDonations`). */
 export interface DonationPage extends PagedResult<Donation>, DonationHeader {
+  /** The donations received. */
   totalAmount: number
+  /** The cash sponsorships of the event (an in-kind sponsor has no amount). */
+  sponsorshipAmount: number
+  /** The funds raised: the donations plus the cash sponsorships (a pledge is a promise and is not part of it). */
+  fundsRaised: number
+  /** The fund raising target of the event; `null` when it is not a fund raising event. */
+  targetAmount: number | null
   totalPages: number
 }
 

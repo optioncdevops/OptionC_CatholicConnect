@@ -26,7 +26,7 @@ export function BadgeEventPicker({ pageTitle, onPick }: BadgeEventPickerProps) {
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useBadgeEventPicks(toBadgeEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toBadgeEventOptions(picks.data))
+  const options = withLastEvent(toBadgeEventOptions(picks.data), search)
   //#endregion
 
   //#region Render
@@ -48,7 +48,7 @@ export function BadgeEventPicker({ pageTitle, onPick }: BadgeEventPickerProps) {
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

@@ -7,13 +7,44 @@ namespace CatholicConnect.Donor.API.Tests.Security
     /// </summary>
     public class SecurityTests
     {
+        /// <summary>The signing key of the tests (at least 32 characters, as AddAuthenticationSetup requires).</summary>
         private const string Key = "unit-test-signing-key-of-at-least-32-characters";
 
-        private static JwtTokenGenerator Generator(string? key = Key)
+        /// <summary>The audience of the Donor tokens (JWTSetting:Audience of the Donor API, phase 8 security review 2026-11-19).</summary>
+        private const string DonorAudience = "CatholicConnect.Donor";
+
+        /// <summary>The audience the other Catholic Connect services issue and accept.</summary>
+        private const string SharedAudience = "CatholicConnect.Clients";
+
+        /// <summary>A token generator with the test key, the shared issuer and the given audience (30-minute tokens).</summary>
+        /// <param name="key">The signing key, or null to test the missing-key refusal.</param>
+        /// <param name="audience">The audience the tokens are issued for (the Donor one by default).</param>
+        /// <returns>The generator.</returns>
+        private static JwtTokenGenerator Generator(string? key = Key, string audience = DonorAudience)
         {
-            return new JwtTokenGenerator(Options.Create(new JWTSetting { SecurityKey = key, Issuer = "CatholicConnect", Audience = "CatholicConnect.Clients", AccessTokenMinutes = 30 }));
+            return new JwtTokenGenerator(Options.Create(new JWTSetting { SecurityKey = key, Issuer = "CatholicConnect", Audience = audience, AccessTokenMinutes = 30 }));
         }
 
+        /// <summary>
+        /// Validates a token with the same key and issuer and the given audience, as AddAuthenticationSetup of a host with that audience does.
+        /// </summary>
+        /// <param name="token">The token to validate.</param>
+        /// <param name="audience">The audience the validating host accepts.</param>
+        /// <returns>The validation result.</returns>
+        private static Task<TokenValidationResult> Validate(string token, string audience)
+        {
+            return new JsonWebTokenHandler().ValidateTokenAsync(token, new TokenValidationParameters
+            {
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(Key)),
+                ValidIssuer = "CatholicConnect",
+                ValidAudience = audience,
+                ClockSkew = TimeSpan.Zero
+            });
+        }
+
+        /// <summary>An action-executing context of a GET request whose endpoint carries the given metadata (the role attributes).</summary>
+        /// <param name="metadata">The endpoint metadata.</param>
+        /// <returns>The context.</returns>
         private static ActionExecutingContext Context(params object[] metadata)
         {
             var http = new DefaultHttpContext();
@@ -22,6 +53,11 @@ namespace CatholicConnect.Donor.API.Tests.Security
             return new ActionExecutingContext(action, [], new Dictionary<string, object?>(), new object());
         }
 
+        /// <summary>Runs the role filter with the real AuthenticationService over a fake access repository.</summary>
+        /// <param name="user">The signed-in user of the request.</param>
+        /// <param name="databaseAllows">What the access check of the database answers.</param>
+        /// <param name="metadata">The endpoint metadata (the role attributes).</param>
+        /// <returns>Whether the action ran, and the refusal when it did not.</returns>
         private static async Task<(bool Ran, ObjectResult? Refusal)> Run(UserContextData user, bool databaseAllows, params object[] metadata)
         {
             var service = new AuthenticationService(new FakeAccessRepository(databaseAllows), new FakeTokenGenerator(), user, NullLogger<AuthenticationService>.Instance);
@@ -37,19 +73,15 @@ namespace CatholicConnect.Donor.API.Tests.Security
             return (ran, context.Result as ObjectResult);
         }
 
+        /// <summary>A Donor token validates with the Donor audience and carries the session claims, the organisation included.</summary>
+        /// <returns>A task that completes when the token was validated.</returns>
         [Fact]
         public async Task CreateToken_Account_ValidatesAndCarriesTheSessionClaims()
         {
             var account = new AccountBaseResult { UserId = 7, OrganizationId = 1047, Email = "user@example.org", FirstName = "First", LastName = "Last", RoleId = 2 };
 
             var token = Generator().CreateToken(account);
-            var validation = await new JsonWebTokenHandler().ValidateTokenAsync(token.Token, new TokenValidationParameters
-            {
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(Key)),
-                ValidIssuer = "CatholicConnect",
-                ValidAudience = "CatholicConnect.Clients",
-                ClockSkew = TimeSpan.Zero
-            });
+            var validation = await Validate(token.Token, DonorAudience);
 
             Assert.True(validation.IsValid);
             var user = UserContextData.FromClaims(new ClaimsPrincipal(validation.ClaimsIdentity));
@@ -61,12 +93,50 @@ namespace CatholicConnect.Donor.API.Tests.Security
             Assert.InRange(token.ExpiresAt, DateTime.UtcNow.AddMinutes(29), DateTime.UtcNow.AddMinutes(31));
         }
 
+        /// <summary>A Donor token is refused by a host that accepts the shared audience of the other services (same key and issuer).</summary>
+        [Fact]
+        public async Task CreateToken_IsRefusedByTheSharedAudienceOfTheOtherServices()
+        {
+            var token = Generator().CreateToken(new AccountBaseResult { UserId = 7, OrganizationId = 1047, Email = "user@example.org", RoleId = 3 });
+
+            var validation = await Validate(token.Token, SharedAudience);
+
+            Assert.False(validation.IsValid);
+        }
+
+        /// <summary>A token another service signed (same key and issuer, the shared audience) is refused by the Donor audience.</summary>
+        [Fact]
+        public async Task AnotherServiceToken_IsRefusedByTheDonorAudience()
+        {
+            var token = Generator(audience: SharedAudience).CreateToken(new AccountBaseResult { UserId = 7, OrganizationId = 1047, Email = "user@example.org", RoleId = 3 });
+
+            var validation = await Validate(token.Token, DonorAudience);
+
+            Assert.False(validation.IsValid);
+        }
+
+        /// <summary>Every environment file of the Donor API sets the Donor audience, never the shared one.</summary>
+        /// <param name="fileName">The settings file copied to the test output.</param>
+        [Theory]
+        [InlineData("appsettings.Development.json")]
+        [InlineData("appsettings.Live.json")]
+        [InlineData("appsettings.Pilot.json")]
+        [InlineData("appsettings.Staging.json")]
+        public void Settings_UseTheDonorAudience(string fileName)
+        {
+            using var settings = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, fileName)));
+
+            Assert.Equal(DonorAudience, settings.RootElement.GetProperty("JWTSetting").GetProperty("Audience").GetString());
+        }
+
+        /// <summary>Without a signing key no token is issued.</summary>
         [Fact]
         public void CreateToken_NoKey_Throws()
         {
             Assert.Throws<InvalidOperationException>(() => Generator(null).CreateToken(new AccountBaseResult()));
         }
 
+        /// <summary>An action without a role attribute runs without a check.</summary>
         [Fact]
         public async Task Filter_ActionWithoutRoles_RunsTheActionWithoutACheck()
         {
@@ -76,6 +146,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
             Assert.Null(refusal);
         }
 
+        /// <summary>A request without a user is refused with 401.</summary>
         [Fact]
         public async Task Filter_Anonymous_IsRefusedWith401()
         {
@@ -85,6 +156,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
             Assert.Equal(StatusCodes.Status401Unauthorized, Assert.IsType<ObjectResult>(refusal).StatusCode);
         }
 
+        /// <summary>A role the action does not allow is refused with 403 and the catalog message, whatever the database answers.</summary>
         [Fact]
         public async Task Filter_WrongRole_IsRefusedWith403EvenWhenTheDatabaseWouldAllow()
         {
@@ -96,6 +168,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
             Assert.Equal(ErrorMessages.Forbidden, Assert.IsType<ResultArgs>(result.Value).StatusMessage);
         }
 
+        /// <summary>An allowed role that the database no longer confirms is refused with 403.</summary>
         [Fact]
         public async Task Filter_AllowedRoleNoLongerConfirmedByTheDatabase_IsRefusedWith403()
         {
@@ -105,6 +178,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
             Assert.Equal(StatusCodes.Status403Forbidden, Assert.IsType<ObjectResult>(refusal).StatusCode);
         }
 
+        /// <summary>An allowed role the database confirms runs the action.</summary>
         [Fact]
         public async Task Filter_AllowedRoleConfirmedByTheDatabase_RunsTheAction()
         {
@@ -114,6 +188,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
             Assert.Null(refusal);
         }
 
+        /// <summary>The roles of the action win over the roles of the controller.</summary>
         [Fact]
         public async Task Filter_ActionLevelRoles_WinOverTheControllerLevel()
         {
@@ -122,6 +197,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
             Assert.True(ran);
         }
 
+        /// <summary>The session actions need a token; the registration actions are anonymous.</summary>
         [Fact]
         public void Controllers_TheSessionActionsNeedAToken()
         {

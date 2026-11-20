@@ -43,7 +43,7 @@ export interface AttendeeAnswer {
   answer: string
 }
 
-/** A registration question of the event: `inputType` 1 Text, 2 Radio Button, 3 Dropdown, 4 Date; `options` comma separated for 2 and 3. */
+/** A registration question of the event: `inputType` 1 Text, 2 Radio Button, 3 Dropdown, 4 Date, 5 Email, 6 Phone, 7 Number; `options` comma separated for 2 and 3. */
 export interface AttendeeQuestion {
   id: number
   label: string

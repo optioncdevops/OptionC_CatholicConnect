@@ -26,8 +26,5 @@ namespace CatholicConnect.Parish.Infrastructure.Constants
 
         /// <summary>The highest gender value (0 male, 1 female; the member gender).</summary>
         public const byte GenderMax = 1;
-
-        /// <summary>The role of a parishioner with sign-in (dbo.Role 10): sees the own family's entries only and may not search the parish members.</summary>
-        public const int MemberRoleId = 10;
     }
 }

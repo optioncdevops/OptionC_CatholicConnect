@@ -125,3 +125,18 @@ export type AssociationProcessFormValues = AssociationProcessInput
 
 /** The values of the member dialog: the member row without its key and the names the grid shows. */
 export type MinistryMemberDialogValues = Omit<MinistryMemberRow, 'key' | 'id' | 'personName' | 'managementRoleName'>
+
+/** One row of the "Ministries" page (`MinistryOverviewResult`): a ministry list row with its kind (1 association, 2 council, 3 commission, 4 community). */
+export interface MinistryOverviewRow extends MinistrySummary {
+  kind: number
+}
+
+/** The query of the "Ministries" page: the page, sort and search, and the kind to show (undefined for every kind). */
+export interface MinistryOverviewQuery {
+  pageNumber: number
+  pageSize: number
+  search?: string
+  sortBy?: string
+  sortDescending?: boolean
+  kind?: number
+}

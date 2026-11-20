@@ -28,6 +28,41 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             return Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(key), Encoding.UTF8.GetBytes(body)));
         }
 
+        /// <summary>The stub charges the saved method when ready, has no account page and registers nothing.</summary>
+        /// <param name="ready">The setting.</param>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task AccountMembers_AnswerWithoutAProvider(bool ready)
+        {
+            var gateway = Gateway(ready);
+
+            var setup = await gateway.StartAccountSetupAsync(new PaymentRequestDTO { OrganizationId = 1040 });
+            var registered = await gateway.RegisterOrganizationAsync(new PaymentRegistrationResult { OrganizationId = 1040 });
+
+            Assert.Equal(ready, gateway.CanChargeStoredMethod(new PaymentSetupResult()));
+            Assert.Equal((int)PaymentStatus.Pending, setup.PaymentStatusId);
+            Assert.Null(setup.RedirectUrl);
+            Assert.False(registered.IsRegistered);
+        }
+
+        /// <summary>A return signed with the callback secret over "{t}.{PaymentId}.{PartnerUserId}.{MMUserId}.{ResultCode}.{RefId}.{TotalAmount}" (contract v2) and fresh is valid; a changed value, an old time or a short secret is not.</summary>
+        [Fact]
+        public void VerifyReturn_SignedAndFresh_IsValid()
+        {
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var input = new PaymentReturnDTO { PaymentId = 501, PartnerUserId = 1396, MMUserId = 9, ResultCode = 0, RefId = "MM-1", TotalAmount = "10.00", T = now };
+            input.Sig = Sign(Secret, string.Create(CultureInfo.InvariantCulture, $"{now}.501.1396.9.0.MM-1.10.00"));
+            var changed = new PaymentReturnDTO { PaymentId = 501, PartnerUserId = 1396, MMUserId = 9, ResultCode = 0, RefId = "MM-1", TotalAmount = "99.00", T = now, Sig = input.Sig };
+            var old = new PaymentReturnDTO { PaymentId = 501, PartnerUserId = 1396, MMUserId = 9, ResultCode = 0, RefId = "MM-1", TotalAmount = "10.00", T = now - PaymentLimits.ReturnMaxAgeSeconds - 5 };
+            old.Sig = Sign(Secret, string.Create(CultureInfo.InvariantCulture, $"{old.T}.501.1396.9.0.MM-1.10.00"));
+
+            Assert.True(Gateway().VerifyReturn(input));
+            Assert.False(Gateway().VerifyReturn(changed));
+            Assert.False(Gateway().VerifyReturn(old));
+            Assert.False(Gateway(secret: "short").VerifyReturn(input));
+        }
+
         /// <summary>The defaults: Stub provider, ready, Funded, no secret.</summary>
         [Fact]
         public void Settings_Defaults()

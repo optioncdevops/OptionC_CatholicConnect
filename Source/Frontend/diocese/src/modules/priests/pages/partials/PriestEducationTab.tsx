@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors, type Resolver } from 'react-hook-f
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FormSelect, FormTextField, FormTextarea } from '@app/components/form'
+import { FormSelect, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
 import { Button, Icon, Modal, SecondaryCard } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'

@@ -269,6 +269,20 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Wishlist
             AssertNothingCreated();
         }
 
+        /// <summary>A donor without a saved account is refused before anything is created: 422 "Set Up Your Payment Account Before Paying.".</summary>
+        [Fact]
+        public async Task PayAsync_NoSavedAccount_ReturnsUnprocessableAndCreatesNothing()
+        {
+            _gateway.HasStoredMethod = false;
+
+            var result = await Service().PayAsync(TwoRows());
+
+            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(DonorMessages.PaymentAccountRequired, result.StatusMessage);
+            Assert.DoesNotContain(nameof(IGivingRepository.CreateAsync), _giving.Calls);
+            Assert.Empty(_gateway.Requests);
+        }
+
         /// <summary>Every row Funded answers 201 "Your Payment Has Been Processed Successfully." with each row's event, amount, donation, status 3, reference and details, and the total.</summary>
         [Fact]
         public async Task PayAsync_AllFunded_ReturnsCreatedWithTheSummary()

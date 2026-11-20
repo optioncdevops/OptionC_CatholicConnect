@@ -26,7 +26,7 @@ export function SpeakerEventPicker({ pageTitle, onPick }: SpeakerEventPickerProp
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useSpeakerEventPicks(toSpeakerEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toSpeakerEventOptions(picks.data))
+  const options = withLastEvent(toSpeakerEventOptions(picks.data), search)
   //#endregion
 
   //#region Render
@@ -48,7 +48,7 @@ export function SpeakerEventPicker({ pageTitle, onPick }: SpeakerEventPickerProp
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

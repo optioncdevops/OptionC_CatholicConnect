@@ -74,3 +74,28 @@ export interface DashboardStatGroup {
   title: string
   stats: DashboardStat[]
 }
+
+/** One step of the setup card: done when the real count of its records is above zero. */
+export interface DashboardSetupStep {
+  key: string
+  label: string
+  action: string
+  to: string
+  done: boolean
+}
+
+/** The school figures of the legacy `Dashboard/GetDetails` answer (PascalCase text; a figure with no school behind it is missing). Its clergy and parish figures are not used: the new portal counts its own (owner decision O2). */
+export interface LegacyDashboardSchools {
+  CatholicSchoolCount?: string
+  CatholicSchoolCustomers?: string
+  CatholicSchoolsSharingWithDiocese?: string
+  CatholicEnrollment?: string
+}
+
+/** The Schools card of the dashboard. */
+export interface DashboardSchools {
+  catholicSchools: number
+  usingOptionC: number
+  sharingData: number
+  students: number
+}

@@ -122,6 +122,7 @@ namespace CatholicConnect.Donor.API.Controllers.SurveyShare
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
         [AllowAnonymous]
+        [EnableRateLimiting(PublicRateLimit.PublicPolicy)]
         [ActionName(ApiActionName.Donor.Resolve)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.SurveyShare.ResolveSummary, Description = DonorSwaggerOperationDocs.SurveyShare.ResolveDescription)]
         public async Task<IActionResult> Resolve([FromBody] ShareTokenDTO input)

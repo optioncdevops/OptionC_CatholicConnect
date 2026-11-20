@@ -79,13 +79,13 @@ export const signUpSchema = (today: string) =>
       lastName: z.string().trim().min(1, ACCOUNT_MESSAGES.lastNameRequired).max(ACCOUNT_FIELD_LIMITS.name, ACCOUNT_MESSAGES.lastNameTooLong).regex(NAME_PATTERN, ACCOUNT_MESSAGES.nameInvalid),
       dateOfBirth: z.string().refine((value) => value === '' || (DATE_PATTERN.test(value) && value < today), ACCOUNT_MESSAGES.dateOfBirthInvalid),
       gender: z.string().refine((value) => value === '' || Object.values(ACCOUNT_GENDERS).some((code) => code === value), ACCOUNT_MESSAGES.genderInvalid),
-      phone: z.string().trim().min(1, ACCOUNT_MESSAGES.phoneRequired).max(ACCOUNT_FIELD_LIMITS.phone, ACCOUNT_MESSAGES.phoneTooLong),
-      addressLine1: z.string().trim().min(1, ACCOUNT_MESSAGES.addressRequired).max(ACCOUNT_FIELD_LIMITS.address, ACCOUNT_MESSAGES.addressTooLong),
+      phone: z.string().trim().max(ACCOUNT_FIELD_LIMITS.phone, ACCOUNT_MESSAGES.phoneTooLong),
+      addressLine1: z.string().trim().max(ACCOUNT_FIELD_LIMITS.address, ACCOUNT_MESSAGES.addressTooLong),
       addressLine2: z.string().trim().max(ACCOUNT_FIELD_LIMITS.address, ACCOUNT_MESSAGES.addressTooLong),
-      city: z.string().trim().min(1, ACCOUNT_MESSAGES.cityRequired).max(ACCOUNT_FIELD_LIMITS.city, ACCOUNT_MESSAGES.cityTooLong),
+      city: z.string().trim().max(ACCOUNT_FIELD_LIMITS.city, ACCOUNT_MESSAGES.cityTooLong),
       countryId: z.string(),
       stateId: z.string(),
-      zipCode: z.string().trim().min(1, ACCOUNT_MESSAGES.zipCodeRequired).max(ACCOUNT_FIELD_LIMITS.zipCode, ACCOUNT_MESSAGES.zipCodeTooLong),
+      zipCode: z.string().trim().max(ACCOUNT_FIELD_LIMITS.zipCode, ACCOUNT_MESSAGES.zipCodeTooLong),
     })
     .refine((v) => v.confirmPassword === v.password, { path: ['confirmPassword'], message: ACCOUNT_MESSAGES.passwordsDoNotMatch })
 

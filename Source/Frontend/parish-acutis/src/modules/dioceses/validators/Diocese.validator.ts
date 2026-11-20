@@ -1,12 +1,13 @@
 import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 import { megabytesToBytes } from '@app/utilities/fileSize'
+import { toPositiveInt } from '@app/utilities/valueConvert'
 
 /*
  * Form rules of the add and edit diocese screens: a preview of the API validators (`DioceseDTOValidator`, with the limits of the
  * dbo.Diocese and dbo.UserDetails columns) that shows the same texts, so a refused form reads the same before and after the call. The
  * server stays authoritative: it also checks that the code, the name and the administrator e-mail are free, the country is active and
- * the state belongs to it, and it checks the logo by its content.
+ * the state belongs to it, that no other diocese is linked to the same legacy school system diocese, and it checks the logo by its content.
  */
 
 /** Column sizes of dbo.Diocese and dbo.UserDetails, the phone and fax rules and the password rules of the API validator. */
@@ -25,6 +26,10 @@ export const DIOCESE_FIELD_LIMITS = Object.freeze({
   adminName: 100,
   passwordMin: 8,
   passwordMax: 40,
+  /** The legacy school system ids are SQL int (dbo.Diocese.LegacyDioceseId, LegacyUserId): 1 to 2147483647, at most 10 digits. */
+  legacyIdMin: 1,
+  legacyIdMax: 2147483647,
+  legacyIdDigits: 10,
 } as const)
 
 /** The logo rules of the API (`DioceseDTOValidator`): PNG or JPEG, at most 1 MB. */
@@ -93,6 +98,9 @@ export const DIOCESE_MESSAGES = Object.freeze({
   logoType: 'Logo Must Be A PNG Or JPEG Image.',
   logoSize: 'Logo Must Be At Most 1 MB.',
   logoCount: 'Only One Logo Can Be Uploaded.',
+  legacyIdsTogether: 'Legacy Diocese Id And Legacy User Id Must Be Given Together.',
+  legacyDioceseIdInvalid: 'Legacy Diocese Id Must Be A Positive Whole Number.',
+  legacyUserIdInvalid: 'Legacy User Id Must Be A Positive Whole Number.',
 } as const)
 
 /** The extension of a file name in lower case, without the dot (`''` when there is none). */
@@ -111,6 +119,12 @@ const isValidPhone = (value: string): boolean => value.length <= DIOCESE_FIELD_L
 
 const requiredText = (required: string, max: number, tooLong: string) => z.string().trim().min(1, required).max(max, tooLong)
 const optionalText = (max: number, tooLong: string) => z.string().trim().max(max, tooLong)
+
+/** A legacy school system id as typed: a whole number from 1 to the int maximum of the column, at most 10 digits (an empty id is checked by the pair rule). */
+const isLegacyId = (value: string): boolean => {
+  const id = value.length <= DIOCESE_FIELD_LIMITS.legacyIdDigits ? toPositiveInt(value) : undefined
+  return id !== undefined && id >= DIOCESE_FIELD_LIMITS.legacyIdMin && id <= DIOCESE_FIELD_LIMITS.legacyIdMax
+}
 
 const isHttpUrl = (value: string): boolean => {
   try {
@@ -146,6 +160,8 @@ export const dioceseSchema = (passwordRequired: boolean, statesRequired: (countr
       fax: z.string().trim().refine((value) => value === '' || (value.length <= DIOCESE_FIELD_LIMITS.fax && FAX_PATTERN.test(value)), DIOCESE_MESSAGES.faxInvalid),
       website: z.string().trim().refine((value) => value === '' || (value.length <= DIOCESE_FIELD_LIMITS.website && isHttpUrl(value)), DIOCESE_MESSAGES.websiteInvalid),
       isClosed: z.boolean(),
+      legacyDioceseId: z.string().trim().refine((value) => value === '' || isLegacyId(value), DIOCESE_MESSAGES.legacyDioceseIdInvalid),
+      legacyUserId: z.string().trim().refine((value) => value === '' || isLegacyId(value), DIOCESE_MESSAGES.legacyUserIdInvalid),
       adminFirstName: requiredText(DIOCESE_MESSAGES.adminFirstNameRequired, DIOCESE_FIELD_LIMITS.adminName, DIOCESE_MESSAGES.adminFirstNameTooLong),
       adminLastName: requiredText(DIOCESE_MESSAGES.adminLastNameRequired, DIOCESE_FIELD_LIMITS.adminName, DIOCESE_MESSAGES.adminLastNameTooLong),
       adminGender: z.string().refine((value) => GENDER_VALUES.includes(value), DIOCESE_MESSAGES.adminGenderRequired),
@@ -161,6 +177,9 @@ export const dioceseSchema = (passwordRequired: boolean, statesRequired: (countr
       else if (v.startedOn !== '' && v.establishedOn !== '' && v.establishedOn < v.startedOn) ctx.addIssue({ code: 'custom', path: ['establishedOn'], message: DIOCESE_MESSAGES.establishedOnBeforeStart })
       if (v.countryId === DIOCESE_UNITED_STATES_ID && v.zipCode.trim() !== '' && !DIOCESE_US_ZIP_PATTERN.test(v.zipCode.trim())) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: DIOCESE_MESSAGES.zipUnitedStates })
       if (v.countryId !== '' && statesRequired(v.countryId) && v.stateId === '') ctx.addIssue({ code: 'custom', path: ['stateId'], message: DIOCESE_MESSAGES.stateRequired })
+      // The school system link (owner decision O15) is both ids or none: the empty one of a half-filled pair carries the message.
+      if (v.legacyDioceseId.trim() === '' && v.legacyUserId.trim() !== '') ctx.addIssue({ code: 'custom', path: ['legacyDioceseId'], message: DIOCESE_MESSAGES.legacyIdsTogether })
+      if (v.legacyUserId.trim() === '' && v.legacyDioceseId.trim() !== '') ctx.addIssue({ code: 'custom', path: ['legacyUserId'], message: DIOCESE_MESSAGES.legacyIdsTogether })
       if (v.logo.length > 1) ctx.addIssue({ code: 'custom', path: ['logo'], message: DIOCESE_MESSAGES.logoCount })
       const logoProblem = v.logo[0] ? validateDioceseLogo(v.logo[0]) : undefined
       if (logoProblem) ctx.addIssue({ code: 'custom', path: ['logo'], message: logoProblem })

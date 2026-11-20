@@ -155,7 +155,7 @@ function SideNav({ place, onNavigate, collapsed = false, onExpand }: { place: st
           if (node.type === 'group') {
             const GroupIcon = navIcon(node.icon)
             return (
-              <Tooltip key={node.key} text={node.label} side="right">
+              <Tooltip key={node.key} content={node.label} side="right">
                 <button id={`btn${place}NavGroup${toPascalCase(node.key)}`} type="button" aria-label={node.label} onClick={onExpand} className="flex size-10 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg">
                   <GroupIcon className="size-5" aria-hidden />
                 </button>
@@ -164,7 +164,7 @@ function SideNav({ place, onNavigate, collapsed = false, onExpand }: { place: st
           }
           const LinkIcon = staticIcons.get(node.to) ?? navIcon(node.icon)
           return (
-            <Tooltip key={node.key} text={node.label} side="right">
+            <Tooltip key={node.key} content={node.label} side="right">
               <Link id={navLinkId(place, node.to)} to={node.to} aria-label={node.label} aria-current={node.to === activePath ? 'page' : undefined} className={cn(linkClass({ isActive: node.to === activePath }), 'size-10 justify-center px-0')}>
                 <LinkIcon className="size-5" aria-hidden />
               </Link>

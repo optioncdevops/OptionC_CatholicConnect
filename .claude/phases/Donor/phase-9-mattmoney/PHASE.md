@@ -1,0 +1,39 @@
+# Phase 9 - MattMoney
+
+State: Testing | Depends on: 3 (payment model, `IPaymentGateway`, `Payment/Callback`), 1 (organisations), 8 | Contract: `CONTRACT.md` (v2, 2026-11-20, after v1 of 2026-11-19; MattMoney side built in parallel in `D:\GitSource\OpionCMattMoney`, branch `feature/partner-checkout`, not deployed) | Legacy pages: Make Donation (hosted page in an iframe), My Wishlist ("Please click here." account set-up), SuperAdmin organisation save (`MMUpdateOrgDetails`), anonymous MVC `api/MattMoneySettings`, `/donation` and `addtowishlist` returns | New objects: 1 table, 2 procedures (1 new, 1 re-created three times: 040, 041, 042), 4 endpoints, 1 hosted service, 1 page
+
+## 1. Scope (items)
+
+| Item | Old page / API / DB | New page | New API | New DB | State |
+|---|---|---|---|---|---|
+| D-A.29 / D-B.34 MattMoney provider (deferred in phase 3, owner: last Donor step) | `save-donation-details` -> `MMAccessToken` + iframe `profile?AccessToken=`; `update-wishlist` -> `MMAutoPayment`; MVC `/donation`, `addtowishlist`; `api/MattMoneySettings`; `dbo.UpdateMMSettings`, `dbo.UpdateMMUserId`, `Donor.UpdatePaymentInfo` | Make Donation, My Wishlist, `/payment-return` | `MattMoneyPaymentGateway` (contract 1, 3, 6), `POST PaymentAccount/StartSetup`, `POST PaymentAccount/Return`, `POST PaymentAccount/RegisterOrganization`, `POST Payment/OrganizationSettings` | `Donor.PaymentOrganization`, `Donor.Donations.AutoChargeOn`, `Donor.usp_PaymentProvider_Manage`, `Donor.usp_Payment_Manage` (040, 041, 042) | Tested |
+| Contract 5 later moves (Funded -> Reversal / Disputed / ACH return / void) and v2 matching (by reference, else by paymentId of partnerUserId) | `dbo.UpdatePaymentStatus` (any status, any direction) | - | `Payment/Callback` (validator accepts 0 to 6; paymentId, partnerUserId not negative) | `usp_Payment_Manage` 040, 042 | Tested |
+| Recurring and scheduled instalments charged by Donor (contract 3) | MattMoney-side `EDVRecurringevents` scheduler, `UpdateEXEPaymentStatus` (not ported) | - | `RecurringChargeJob` + `RecurringChargeService` | `usp_Payment_Manage` ActionId 4 | Tested (unit + selection in SQL; no live run of the job against a provider) |
+
+## 2. Design
+
+- **Gateway choice:** `MattMoney:Enabled=true` registers `MattMoneyPaymentGateway` as a typed `HttpClient` (base `MattMoney:BaseUrl`, timeout `MattMoney:TimeoutSeconds`); the API refuses to start unless `BaseUrl` (https, http only for loopback), `ReturnUrl`, `AppKey`, `PlatformKey`, `OrgKeyEncryptionKey` (32 to 128 characters) and `PaymentGateway:CallbackSecret` (32+) are set. Otherwise `PaymentGateway:Provider=Stub` registers `StubPaymentGateway` (tests, e2e, Development). The recurring job is registered only with MattMoney.
+- **`IPaymentGateway`** keeps `CanPay`, `StartPaymentAsync`, `ChargeStoredMethodAsync`, `VerifyCallback` and adds `CanChargeStoredMethod`, `StartAccountSetupAsync`, `VerifyReturn`, `RegisterOrganizationAsync` (the stub answers them without a provider).
+- **OrgKey:** returned once by `MMUpdateOrgDetails`, stored in `Donor.PaymentOrganization.OrgKeyEncrypted` with `ENCRYPTBYPASSPHRASE` (AES-256, SQL Server, as the passwords of script 001) under `MattMoney:OrgKeyEncryptionKey`, passed as a typed parameter (the key is never in the database or a script); decrypted per call by `usp_PaymentProvider_Manage` ActionId 1, never logged, never in a Result sent to the browser. Deviation from script 001: the passphrase comes from the API settings instead of being compiled into a `WITH ENCRYPTION` function (the `PasswordEncryptionKey` was not available to this step; a database backup alone does not reveal the OrgKeys).
+- **CanPay:** `dbo.MattMoneyDetails.MMOrganizationId > 0` (read by every form and list since phase 3). The signed settings push (`usp_PaymentProvider_Manage` ActionId 4, matched on our organisation **and** MattMoney's id) keeps that row: payable (active, a method, a key) -> MMOrganizationId and IsAchEnable written (row inserted when missing); not payable -> MMOrganizationId 0 (row and legacy columns kept). `CanChargeStoredMethod` also needs the donor's `MM_UserId`.
+- **Flows:** one-time Make Donation -> `MMAccessToken` (PaymentId = donation) -> donation stays Pending (7 -> 7 accepted by ActionId 1) and the answer's `redirectUrl` (ProfileUrl) is opened full page; a schedule of a donor without account also answers the account page; Wishlist Pay -> `MMAutoPayment` (refused first with "Set Up Your Payment Account Before Paying." when the donor has no account); Set Up Payment Account on My Wishlist -> `PaymentAccount/StartSetup` (PaymentId 0, Amount 0, IsRecurring; the caller must be a member of the organisation).
+- **Return (`/payment-return` -> `PaymentAccount/Return`, Donor role):** signature `HMAC(CallbackSecret, "{t}.{PaymentId}.{PartnerUserId}.{MMUserId}.{ResultCode}.{RefId}.{TotalAmount}")` (contract v2) compared in fixed time, `|now - t| <= 300 s`, and `PartnerUserId` must be the signed-in user (a set-up return cannot be replayed onto another account); ActionId 3 stores RefId as the reference of the caller's Pending donation and MMUserId on the caller (041: only when the return is accepted); a decline without RefId marks the Pending donation Rejected "Your Payment Was Not Completed."; the final status only from the callback.
+- **Callback (040 ActionId 2, matching 042):** found by `providerReference`, else (contract v2) by `paymentId` when that donation has no reference and, for `partnerUserId` above 0, is that user's; the reference is then stored on it, so a payment is applied even when the donor never returns. Transitions 7 -> 0..3; 0 -> 1..4; 1 -> 2..4; 3 -> 2 (ACH return), 4 (void), 5, 6; idempotent per reference and status (019 log).
+- **Daily job:** `RecurringCharge:Enabled` (false in every committed file), `RunAt` 02:00 server time, `RunOnStart`, `BatchSize` 100, `MaxBatchesPerRun` 20, `PauseMilliseconds` 500, `MaxDaysOverdue` 3 (the 95 legacy Pending automatic rows, 2024-2025, are never charged). ActionId 4 claims with `UPDLOCK, READPAST` and stamps `AutoChargeOn` + `IsAutowithdrawalComplete` (once per day, two instances never claim one row); each instalment is one `MMAutoPayment` (idempotent at MattMoney per PaymentId), the answer applied by ActionId 1; a failed call stays Pending for the next day.
+
+## 3. Optimisations
+
+Legacy: the provider token asked for on every save and "200" answered whatever MattMoney said; ids, amount and return address from the browser; anonymous unsigned returns and settings; the URL with amounts logged; a second copy of the schedule at MattMoney. New: server-side amounts and ids, every inbound call signed, one schedule owner, filtered index `IX_Donations_AutoCharge` for the claim (seek), keys read by primary key.
+
+## 4. Work breakdown
+
+- [x] Database: `040_Donor_MattMoney.sql`, `041_Donor_PaymentReturn.sql`, `042_Donor_PaymentCallbackMatch.sql` (contract v2), each applied twice to `optionccom_ed`
+- [x] Backend: gateway, services, repositories, controllers, validators, job, settings, catalog, DI, appsettings (4 environments)
+- [x] Frontend (`donor`): Make Donation redirect, My Wishlist Set Up Payment Account, `/payment-return` page; `npm run check` exit 0
+- [x] Tests: unit (gateway with a fake handler, services, job, validators, controllers), `e2e-phase9.ps1` with a local fake MattMoney, regressions 0 to 8
+- [x] Notes: `.claude/architecture/Donor/*`, the Donor rows of `Platform/*`, `PHASES.md`, `Doc/Migration/Donor/MAPPING.md` (D-A.29, D-B.34), `Optionccom_ed/README.md` rows for 040 to 042 (2026-11-20)
+- [ ] Live check against the real MattMoney (not deployed)
+
+## 5. Definition of done
+
+Build 0 warnings 0 errors; Donor tests green; scripts applied twice; e2e phase 9 and regressions green; notes updated; owner click-through with MattMoney test credentials once MattMoney is deployed (contract points open: `TEST.md`, Defects found).

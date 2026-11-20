@@ -1,6 +1,7 @@
 import { Eye, Pencil, Trash2 } from 'lucide-react'
 import { Grid, Row, Stack, Text } from '@app/components/layout'
 import { Badge, Icon, IconButton, TertiaryCard } from '@app/components/ui'
+import { useEventCurrency } from '@modules/event-context'
 import { SponsorLogoTile } from '../../components/SponsorLogo'
 import type { Sponsor } from '../../types/Sponsor.types'
 import { donationLabel, donationText, sponsorshipLabel } from '../../utils/sponsorUtils'
@@ -16,6 +17,7 @@ export interface SponsorCardsProps {
 
 /** The sponsors as cards, like the legacy page: the logo large, the name, the type of sponsorship and the donation, then View or Edit and Delete. */
 export function SponsorCards({ eventId, items, canChange, onEdit, onDelete }: SponsorCardsProps) {
+  const currency = useEventCurrency(eventId)
   //#region Render
   return (
     <Grid cols={4}>
@@ -28,7 +30,7 @@ export function SponsorCards({ eventId, items, canChange, onEdit, onDelete }: Sp
               <Text id={`txtSponsor${key}Name`} weight="semibold">{sponsor.name}</Text>
               <Row wrap gap={2}>
                 <Badge tone="primary">{sponsorshipLabel(sponsor)}</Badge>
-                <Text id={`txtSponsor${key}Donation`} size="sm" tone="muted">{`${donationLabel(sponsor)}: ${donationText(sponsor)}`}</Text>
+                <Text id={`txtSponsor${key}Donation`} size="sm" tone="muted">{`${donationLabel(sponsor)}: ${donationText(sponsor, currency)}`}</Text>
               </Row>
               <Row gap={1}>
                 <IconButton id={`ibtnEditSponsor${key}`} label={canChange ? 'Edit' : 'View'} icon={<Icon as={canChange ? Pencil : Eye} />} onClick={() => { onEdit(sponsor) }} />

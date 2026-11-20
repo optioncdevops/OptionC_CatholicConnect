@@ -3,6 +3,7 @@ import { ShoppingCart } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, EmptyState, Icon, PrimaryCard } from '@app/components/ui'
+import { useSession } from '@app/stores/sessionStore'
 import { usePricePreviews } from '../../hooks/usePublicEvents'
 import type { CheckoutLine, PublicTicketPage } from '../../types/PublicEvent.types'
 import { moneyText, previewOf, previewTotal, quantityOf, toCheckoutLines } from '../../utils/publicEventUtils'
@@ -20,6 +21,7 @@ export interface TicketPickerProps {
 
 /** The ticket picker: the tickets with their offers, a quantity per ticket, the server price of every line, the total and the Checkout button. */
 export function TicketPicker({ pageTitle, eventId, page, onCheckout }: TicketPickerProps) {
+  const signedIn = useSession((state) => state.token !== null)
   //#region States
   const [quantities, setQuantities] = useState<Record<number, string>>({})
   //#endregion
@@ -74,7 +76,12 @@ export function TicketPicker({ pageTitle, eventId, page, onCheckout }: TicketPic
               <Text size="xs" tone="muted">Subtotal</Text>
               <Text id="txtOrderTotal" size="lg" weight="bold">{moneyText(previewTotal(previews), page.currencyCode)}</Text>
             </Stack>
-            <Button id="btnCheckout" size="lg" startIcon={<Icon as={ShoppingCart} />} disabled={!page.registrationOpen} onClick={checkout}>Checkout Now</Button>
+            <Stack gap={1}>
+              <Button id="btnCheckout" size="lg" startIcon={<Icon as={ShoppingCart} />} disabled={!page.registrationOpen} onClick={checkout}>Checkout Now</Button>
+              <Show when={!signedIn}>
+                <Text id="txtCheckoutSignInNote" size="xs" tone="muted">Next you sign in, or create a free account with your name, email and a password.</Text>
+              </Show>
+            </Stack>
           </Row>
         </Show>
       </Stack>

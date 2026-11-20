@@ -19,9 +19,10 @@ namespace CatholicConnect.Event.Infrastructure
     public static class QueryText
     {
         /// <summary>
-        /// The money an event has raised, as the legacy budget page showed it ("Fund Raised"): the donations entered for the event plus the amounts of its sponsors that are money (a sponsor of the
-        /// Amount type, DonationType 1; an in-kind sponsor has no amount) and not deleted. One scalar of two seeks on the EventId indexes; run only for an event the parish owns.
+        /// The funds of an event, the one meaning every page uses (Budgets, Donations, the dashboard): the donations received (DonationAmount), the cash sponsorships (SponsorshipAmount: a sponsor of the Amount
+        /// type, DonationType 1, not deleted; an in-kind sponsor has no amount) and the fund raising target of the event (TargetAmount, null when it is not a fund raising event). Funds raised is the first two added;
+        /// a pledge is a promise and is not part of it. Three scalars of seeks on the EventId indexes; run only for an event the parish owns.
         /// </summary>
-        public const string BudgetFundRaised = "SELECT (SELECT ISNULL(SUM(d.Amount), 0) FROM Event.Donation AS d WHERE d.EventId = @EventId) + (SELECT ISNULL(SUM(s.Amount), 0) FROM Event.Sponsor AS s WHERE s.EventId = @EventId AND s.IsDeleted = 0 AND s.DonationType = 1)";
+        public const string EventFunds = "SELECT ISNULL((SELECT SUM(d.Amount) FROM Event.Donation AS d WHERE d.EventId = @EventId), 0) AS DonationAmount, ISNULL((SELECT SUM(s.Amount) FROM Event.Sponsor AS s WHERE s.EventId = @EventId AND s.IsDeleted = 0 AND s.DonationType = 1), 0) AS SponsorshipAmount, e.TargetAmount FROM dbo.Event AS e WHERE e.Id = @EventId";
     }
 }

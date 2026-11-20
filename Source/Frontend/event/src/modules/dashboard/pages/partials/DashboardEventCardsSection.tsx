@@ -27,12 +27,12 @@ export function DashboardEventCardsSection({ id, title, cards, total, viewMoreTo
   return (
     <PrimaryCard id={id} title={title}>
       {cards.length === 0
-        ? <EmptyState icon={<Icon as={CalendarCheck} size="lg" />} title={emptyTitle} description={emptyDescription} />
+        ? <EmptyState compact icon={<Icon as={CalendarCheck} size="lg" />} title={emptyTitle} description={emptyDescription} />
         : (
             <Stack gap={4}>
-              {cards.map((card) => <DashboardEventCard key={card.id} card={card} />)}
+              {cards.slice(0, CARDS_PER_COLUMN).map((card) => <DashboardEventCard key={card.id} card={card} />)}
               <Show when={total > CARDS_PER_COLUMN}>
-                <DashboardLink id={`${id}ViewMore`} feature="/events" to={viewMoreTo}><Text weight="semibold">View More</Text></DashboardLink>
+                <DashboardLink id={`${id}ViewAll`} feature="/events" to={viewMoreTo}><Text weight="semibold">View All</Text></DashboardLink>
               </Show>
             </Stack>
           )}

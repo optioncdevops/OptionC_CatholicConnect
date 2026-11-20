@@ -2,8 +2,12 @@
 
 **Since 2026-11-14 Donor is a separate system** (owner): its own database `optionccom_ed` (legacy `optionccom_catholicsoft`, read only), its own users and organisations, its own events and surveys, Volunteer ignored, no link to Event or the parish system; see `.claude/phases/Donor/PHASES.md`, "Owner decision 2026-11-14". The Donor service comes from the same legacy solution as Event and was first planned together with it, under the same decisions where they still apply. Read `Doc/Migration/Event/README.md` (scope, analysis, decisions EV1 to EV14, owner questions); the Donor phases are 0 to 8 in `.claude/phases/Donor/PHASES.md` (the Event phases, numbered separately from 0, are in `.claude/phases/Event/PHASES.md`).
 
+**Status:** phases 0 to 8 closed (phase 8, Parity Review and Close-out, 2026-11-19: every Donor row of `MAPPING.md` checked against the legacy, the security list D-B.38 done: the Donor API has its own JWT audience and rate-limits its anonymous credential and share-link calls). Phase 9, the MattMoney payment provider (D-A.29, D-B.34), the last Donor step, is built against contract v2 and Tested against the stub and a local fake MattMoney (2026-11-20, `.claude/phases/Donor/phase-9-mattmoney/`); it is not Verified until the deployed MattMoney is checked live. What remains: that live check, the MattMoney go-live settings (`.claude/architecture/Donor/backend.md`, phase 9 decisions), and the deployment notes in `.claude/architecture/Donor/backend.md` section 8 (the `Doc_BasePath` of Live, Pilot and Staging; clients take their Donor token from the Donor API; outside Development the Donor API is reachable only through the gateway, because the rate limit keys on `X-Forwarded-For`).
+
 | File | Content |
 |---|---|
 | `Inventory/A_donor_donations_account.md` | sign-in, roles, donors, groups, import, donations, pledges, online giving, wishlist, subscription, rights (D-A.1 to D-A.48) |
 | `Inventory/B_donor_events_feedback_reports_and_shared.md` | donor-side events, feedback, surveys, 13 reports, trees, shared infrastructure, area verdicts (D-B.1 to D-B.40) |
-| `MAPPING.md` | the 88 Donor items mapped to a phase (or the reason there is none) |
+| `Inventory/C_phase1_directory_recheck.md` to `Inventory/I_phase7_dashboards_recheck.md` | the legacy rechecked at the start of phases 1 to 7, one file per phase |
+| `Inventory/J_phase8_parity_recheck.md` | phase 8 coverage sweep: every legacy Donor route, action and menu entry matched to the new API or app or to a recorded Dropped / Deferred row (277 literals; 8 dead or static pieces dropped or merged) |
+| `MAPPING.md` | the 88 Donor items mapped to a phase (or the reason there is none); after phase 8: 77 Tested, 9 Dropped, 2 Deferred |

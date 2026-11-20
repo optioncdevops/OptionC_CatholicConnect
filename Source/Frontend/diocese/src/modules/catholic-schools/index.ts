@@ -1,0 +1,5 @@
+export { catholicSchoolRoutes } from './routes'
+export * from './types/CatholicSchool.types'
+export * from './services/catholicSchoolService'
+export * from './utils/catholicSchoolUtils'
+export * from './validators/CatholicSchool.validator'

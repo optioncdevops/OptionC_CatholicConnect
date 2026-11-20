@@ -26,7 +26,7 @@ export function PhotoEventPicker({ pageTitle, onPick }: PhotoEventPickerProps) {
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = usePhotoEventPicks(toPhotoEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toPhotoEventOptions(picks.data))
+  const options = withLastEvent(toPhotoEventOptions(picks.data), search)
   //#endregion
 
   //#region Render
@@ -48,7 +48,7 @@ export function PhotoEventPicker({ pageTitle, onPick }: PhotoEventPickerProps) {
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

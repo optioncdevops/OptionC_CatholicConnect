@@ -1,5 +1,5 @@
 ﻿import type { TableState } from '@app/components/dataTable'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import type { NotificationQuery, ParticipantNotification } from '../types/Notification.types'
 import { NOTIFICATION_PAGE_LIMITS } from '../validators/Notification.validator'
 
@@ -12,4 +12,4 @@ export const toNotificationQuery = (state: TableState): NotificationQuery => ({
 })
 
 /** The date of a notification as shown in the list. */
-export const notificationDateText = (row: ParticipantNotification): string => formatDateTime(row.createdAt)
+export const notificationDateText = (row: ParticipantNotification): string => formatUtcDateTime(row.createdAt)

@@ -26,7 +26,7 @@ export function TicketEventPicker({ pageTitle, onPick }: TicketEventPickerProps)
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useTicketEventPicks(toTicketEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toTicketEventOptions(picks.data))
+  const options = withLastEvent(toTicketEventOptions(picks.data), search)
   //#endregion
 
   //#region Render
@@ -48,7 +48,7 @@ export function TicketEventPicker({ pageTitle, onPick }: TicketEventPickerProps)
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

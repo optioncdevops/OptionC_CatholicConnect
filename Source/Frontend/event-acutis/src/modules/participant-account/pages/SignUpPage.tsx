@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -12,9 +12,9 @@ import { useDebounce } from '@app/hooks/useDebounce'
 import { appConfig } from '@app/config/app.config'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { todayIsoDate } from '@app/utilities/dateFormat'
-import { useCountries, useSignUp, useStates } from '../hooks/useAccount'
+import { useCountries, useSignIn, useSignUp, useStates } from '../hooks/useAccount'
 import type { SignUpFormValues } from '../types/Account.types'
-import { emptySignUp, toCountryOptions, toCountryQuery, toGenderOptions, toSignUpInput, toStateOptions, toStateQuery } from '../utils/accountUtils'
+import { emptySignUp, toCountryOptions, toCountryQuery, toGenderOptions, toReturnState, toSignUpInput, toStateOptions, toStateQuery } from '../utils/accountUtils'
 import { ACCOUNT_FIELD_LIMITS, signUpSchema } from '../validators/Account.validator'
 
 const PAGE_TITLE = 'Create Account'
@@ -28,6 +28,7 @@ export default function SignUpPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const signUp = useSignUp()
+  const signIn = useSignIn()
   //#endregion
 
   //#region States
@@ -54,6 +55,8 @@ export default function SignUpPage() {
 
   //#region Effects
   useClearStaleValue(countryId === '' && stateId !== '', stateId !== '', clearState)
+  // A toast of the page the visitor came from (a refused ticket choice) must not follow them here.
+  useEffect(() => { notify.dismissAll() }, [])
   //#endregion
 
   //#region Handlers
@@ -62,7 +65,15 @@ export default function SignUpPage() {
     try {
       const result = await signUp.mutateAsync(toSignUpInput(values))
       notify.result(PAGE_TITLE, result)
-      void navigate('/sign-in', { replace: true, state: location.state })
+      // The answer is the same for a new and a used e-mail (security review M3), so the account is signed in with the typed credentials: for a new account the participant goes straight on to what
+      // they came for; when the e-mail was already registered with another password the sign-in is refused and the participant is sent to Sign In.
+      try {
+        await signIn.mutateAsync({ email: values.email.trim(), password: values.password })
+        const back = toReturnState(location.state)
+        void navigate(back.from ?? '/my-events', { replace: true, state: back.fromState })
+      } catch {
+        void navigate('/sign-in', { replace: true, state: location.state })
+      }
     } catch (e) {
       setFormError(errorMessage(e))
     }
@@ -77,13 +88,13 @@ export default function SignUpPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Text tone="muted">One account books tickets for events of every parish.</Text>
+      <Text tone="muted">Your name, email and a password are enough to book tickets; one account works for events of every parish.</Text>
       <Form id="formSignUp" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtSignUpRequiredNote" />
         <FormSection id="sectionSignUpAccount" title="Account">
           <FormGrid cols={2}>
             <FormTextField control={control} id="txtSignUpEmail" name="email" label="Email" type="email" autoComplete="email" autoFocus required placeholder="Enter email" maxLength={ACCOUNT_FIELD_LIMITS.email} />
-            <FormTextField control={control} id="txtSignUpPhone" name="phone" label="Phone Number" type="tel" autoComplete="tel" required placeholder="Enter phone number" maxLength={ACCOUNT_FIELD_LIMITS.phone} />
+            <FormTextField control={control} id="txtSignUpPhone" name="phone" label="Phone Number" type="tel" autoComplete="tel" placeholder="Enter phone number" maxLength={ACCOUNT_FIELD_LIMITS.phone} />
             <FormTextField control={control} id="txtSignUpPassword" name="password" label="Password" type="password" autoComplete="new-password" required placeholder="Enter password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} hint="8 to 40 characters with an upper-case letter, a lower-case letter, a digit and a special character." />
             <FormTextField control={control} id="txtSignUpConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" autoComplete="new-password" required placeholder="Enter confirm password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
           </FormGrid>
@@ -97,11 +108,11 @@ export default function SignUpPage() {
             <FormNativeSelect control={control} id="ddlSignUpGender" name="gender" label="Gender" placeholder="Select gender" options={toGenderOptions()} />
           </FormGrid>
         </FormSection>
-        <FormSection id="sectionSignUpAddress" title="Address">
+        <FormSection id="sectionSignUpAddress" title="Address" description="Only if you want it kept on your account.">
           <FormGrid>
-            <FormAddressLines control={control} id="txtaSignUpAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={ACCOUNT_FIELD_LIMITS.address} />
-            <FormTextField control={control} id="txtSignUpCity" name="city" label="City" autoComplete="address-level2" required placeholder="Enter city" maxLength={ACCOUNT_FIELD_LIMITS.city} />
-            <FormTextField control={control} id="txtSignUpZipCode" name="zipCode" label="Zip Code" autoComplete="postal-code" required placeholder="Enter zip code" maxLength={ACCOUNT_FIELD_LIMITS.zipCode} />
+            <FormAddressLines control={control} id="txtaSignUpAddress" name1="addressLine1" name2="addressLine2" label="Address" maxLength={ACCOUNT_FIELD_LIMITS.address} />
+            <FormTextField control={control} id="txtSignUpCity" name="city" label="City" autoComplete="address-level2" placeholder="Enter city" maxLength={ACCOUNT_FIELD_LIMITS.city} />
+            <FormTextField control={control} id="txtSignUpZipCode" name="zipCode" label="Zip Code" autoComplete="postal-code" placeholder="Enter zip code" maxLength={ACCOUNT_FIELD_LIMITS.zipCode} />
             <FormSelect control={control} id="ddlSignUpCountry" name="countryId" label="Country" placeholder="Select country" options={toCountryOptions(countries.data)} loading={countries.isFetching} onSearch={setCountrySearch} />
             <FormSelect control={control} id="ddlSignUpState" name="stateId" label="State" placeholder="Select state" options={stateOptions} loading={states.isFetching} onSearch={setStateSearch} disabled={countryId === ''} />
           </FormGrid>

@@ -26,7 +26,7 @@ export function LiveStreamEventPicker({ pageTitle, onPick }: LiveStreamEventPick
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useLiveStreamEventPicks(toLiveStreamEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toLiveStreamEventOptions(picks.data))
+  const options = withLastEvent(toLiveStreamEventOptions(picks.data), search)
   //#endregion
 
   //#region Render
@@ -48,7 +48,7 @@ export function LiveStreamEventPicker({ pageTitle, onPick }: LiveStreamEventPick
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

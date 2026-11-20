@@ -162,6 +162,16 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese
         public bool HasLogo { get; set; }
 
         /// <summary>
+        /// Gets or sets the legacy school system diocese the diocese is linked to (owner decision O15), or null when it is not linked.
+        /// </summary>
+        public int? LegacyDioceseId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the legacy school system user the calls of the diocese are made as, or null when it is not linked.
+        /// </summary>
+        public int? LegacyUserId { get; set; }
+
+        /// <summary>
         /// Gets or sets the e-mail address of the administrator account, or null when the diocese has none.
         /// </summary>
         public string? AdminEmail { get; set; }
@@ -339,6 +349,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese
 
         /// <summary>The diocese has no administrator account and no password was given to create one.</summary>
         AdminPasswordRequired = -8,
+
+        /// <summary>Another live diocese is linked to the same legacy school system diocese (script 152).</summary>
+        LegacyDioceseExists = -9,
 
         /// <summary>The diocese does not exist.</summary>
         NotFound = 0,

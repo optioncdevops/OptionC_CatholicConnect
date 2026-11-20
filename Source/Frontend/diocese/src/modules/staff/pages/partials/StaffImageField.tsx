@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
 import { Avatar, Button, Icon } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -53,7 +53,7 @@ export function StaffImageField({ saved, hasSaved, loading, pending, onPendingCh
         <Avatar name="Staff Photo" src={loading ? undefined : url} size="lg" />
       </Show>
       <Show when={canWrite}>
-        <FileUpload
+        <FileDropzone
           id="fileStaffPhoto"
           label="Upload Photo"
           preview={<Avatar name="Staff Photo" src={loading ? undefined : url} size="lg" />}

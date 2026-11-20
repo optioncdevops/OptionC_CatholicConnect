@@ -66,7 +66,7 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: role missing.</summary>
         public const string RoleRequired = "Role Is Required.";
 
-        /// <summary>Validation: the support data node is not 1 to 8.</summary>
+        /// <summary>Validation: the support data node is not 1 to 9.</summary>
         public const string SupportDataNodeInvalid = "Support Data Type Is Invalid.";
 
         /// <summary>Validation: the identifier of a support data row is missing.</summary>
@@ -155,9 +155,6 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Validation: a fund-raising event has no target above 0.</summary>
         public const string EventTargetAmountRequired = "Target Amount Must Be Greater Than 0 For A Fund Raising Event.";
-
-        /// <summary>Validation: the number of volunteers is out of range.</summary>
-        public const string EventMaxVolunteersInvalid = "Max Volunteers Must Be Between 0 And 999.";
 
         /// <summary>Validation: a greeting is too long.</summary>
         public const string EventGreetingTooLong = "Greeting Must Be At Most 200 Characters.";
@@ -257,6 +254,12 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>The industry is not an active industry.</summary>
         public const string OrganizationIndustryInvalid = "Industry Is Invalid.";
+
+        /// <summary>The currency is not a three-letter code of an active currency (event and organization profile).</summary>
+        public const string CurrencyInvalid = "Currency Is Invalid.";
+
+        /// <summary>The currency of an event with donations, pledges or bookings cannot change.</summary>
+        public const string EventCurrencyLocked = "The Currency Cannot Be Changed After The Event Has Donations, Pledges Or Bookings.";
 
         /// <summary>The business type is not an active business type.</summary>
         public const string OrganizationBusinessTypeInvalid = "Business Type Is Invalid.";
@@ -514,7 +517,10 @@ namespace CatholicConnect.Event.Application.Constants
         public const string QuestionLabelDuplicate = "Each Field Name Can Be Used Only Once In The Form.";
 
         /// <summary>Validation: the input type is not one of the four.</summary>
-        public const string QuestionInputTypeInvalid = "Input Type Must Be Text, Radio Button, Dropdown Or Date.";
+        public const string QuestionInputTypeInvalid = "Input Type Must Be Text, Radio Button, Dropdown, Date, Email, Phone Or Number.";
+
+        /// <summary>A question repeats a field every attendee already fills in.</summary>
+        public const string QuestionLabelBuiltIn = "First Name, Last Name And Email Are Asked Automatically. Add Only Extra Questions.";
 
         /// <summary>Validation: a radio button or dropdown has no input values.</summary>
         public const string QuestionOptionsRequired = "Input Values Are Required For A Radio Button Or Dropdown.";

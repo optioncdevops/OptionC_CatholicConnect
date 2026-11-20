@@ -1,5 +1,5 @@
 import type { Option } from '@app/components/form'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { AnswerSurveyState, MySurvey, MySurveyItem, MySurveysState, SurveyAnswer, SurveyAnswerValues, SurveyAnswersInput, SurveyFormValues, SurveyOption } from '../types/ParticipantSurvey.types'
 import { SURVEY_QUESTION_TYPE } from '../validators/ParticipantSurvey.validator'
@@ -23,7 +23,7 @@ export const toAnswerSurveyState = (state: unknown): AnswerSurveyState | undefin
 export const answeredLabel = (item: Pick<MySurveyItem, 'isAnswered'>): string => (item.isAnswered ? 'Answered' : 'Not Answered')
 
 /** When the participant answered the survey, or `-` while not yet. */
-export const answeredAtText = (item: Pick<MySurveyItem, 'answeredAt'>): string => formatDateTime(item.answeredAt)
+export const answeredAtText = (item: Pick<MySurveyItem, 'answeredAt'>): string => formatUtcDateTime(item.answeredAt)
 
 /** The options of a choice question as the options of a radio or checkbox group (the id as text); all disabled when the form is read only. */
 export const toAnswerOptions = (options: readonly SurveyOption[], disabled: boolean): Option[] => options.map((option) => ({ value: idToText(option.id), label: option.text, disabled }))

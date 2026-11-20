@@ -33,7 +33,7 @@ export function CheckInEventPicker({ pageTitle, onPick }: CheckInEventPickerProp
   const happeningNow = useCheckInEventPicks(toCheckInEventPickQuery('', 1))
   const ongoing = happeningNow.data?.[0]
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const found = withLastEvent(toCheckInEventOptions(picks.data))
+  const found = withLastEvent(toCheckInEventOptions(picks.data), search)
   const options = ongoing && !found.some((option) => option.value === idToText(ongoing.id)) ? [...toCheckInEventOptions([ongoing]), ...found] : found
   const targetId = ongoing?.id ?? lastEvent?.id
   const reason = ongoing ? 'Selected because this event is happening now.' : lastEvent ? 'Selected because it is the event you used last.' : undefined
@@ -60,7 +60,7 @@ export function CheckInEventPicker({ pageTitle, onPick }: CheckInEventPickerProp
         <Text id="txtCheckInEventReason" size="xs" tone="muted">{reason}</Text>
       </Show>
       <Show when={targetId}>
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (targetId) onPick(targetId) }}>{ongoing ? 'Open Event In Progress' : 'Open Last Used Event'}</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (targetId) onPick(targetId) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

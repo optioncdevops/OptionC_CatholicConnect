@@ -359,6 +359,14 @@ namespace CatholicConnect.Parish.Infrastructure
         /// </summary>
         public const string MassScheduleManage = "Parish.usp_MassSchedule_Manage";
 
+        /// <summary>
+        /// The mass requests of the parish selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 list with the count (also report 75), 6 decide,
+        /// 7 options, 8 member lookup); a caller of role 10 acts on the own member's requests only. Parameters: @ActionId, @ParishId, @UserId, @RoleId, @Id,
+        /// @ChurchId, @RequesterKind, @FamilyId, @MemberId, @FirstName, @LastName, @Email, @Mobile, @DedicatedTo, @Intention, @FirstChoiceDate, @SecondChoiceDate,
+        /// @AdditionalInformation, @Status, @PaymentAmount, @DecisionReason, @FromDate, @ToDate, the paging parameters.
+        /// </summary>
+        public const string MassRequestManage = "Parish.usp_MassRequest_Manage";
+
         /// <summary>The table type of the days of a mass schedule (DayId).</summary>
         public const string MassScheduleDayType = "Parish.MassScheduleDayType";
 
@@ -522,6 +530,13 @@ namespace CatholicConnect.Parish.Infrastructure
         /// read it. Parameters: @ParishId, @UserId, @RoleId.
         /// </summary>
         public const string DashboardGet = "Parish.usp_Dashboard_Get";
+
+        /// <summary>
+        /// The Parish 360 View of the parish (owner decision O5): seven result sets (the parish header, the access row, the counts of Parish.fn_ParishCounts, the
+        /// clergy, the mission parishes, the latest entries of each register the role may read (a role 10 caller only those of the own family), the upcoming
+        /// activities), each empty when the parish is gone or the role may not read it. Parameters: @ParishId, @UserId, @RoleId.
+        /// </summary>
+        public const string Parish360Get = "Parish.usp_Parish360_Get";
 
         /// <summary>
         /// The letterhead of a printed or exported report: the parish name and address, the diocese, the pastor, the logo file name and the caller's name

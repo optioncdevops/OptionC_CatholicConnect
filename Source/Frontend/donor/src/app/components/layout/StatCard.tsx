@@ -18,6 +18,14 @@ export interface StatCardProps {
   muted?: boolean
   /** Colour of the icon tile. */
   tone?: 'primary' | 'info' | 'warning' | 'danger'
+  /** More figures of the same card under the main one (`Overall` and its amount), each a label and its value on one line. */
+  facts?: readonly StatFact[]
+}
+
+/** One more figure of a `StatCard`: a label and its formatted value. */
+export interface StatFact {
+  label: string
+  value: string
 }
 
 const TILE = {
@@ -28,7 +36,7 @@ const TILE = {
 } as const
 
 /** One figure of a dashboard: icon tile, label, the figure (24 px, tabular) and an optional trend. With `to` the whole card is a link with a hover, a keyboard ring and a chevron. */
-export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone = 'primary' }: StatCardProps) {
+export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone = 'primary', facts }: StatCardProps) {
   const up = (trend ?? 0) >= 0
   const body = (
     <>
@@ -46,6 +54,16 @@ export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone 
             )}
             {hint && <span className="text-fg-subtle">{hint}</span>}
           </div>
+        )}
+        {facts && facts.length > 0 && (
+          <dl className="mt-1 space-y-0.5 text-xs">
+            {facts.map((fact) => (
+              <div key={fact.label} className="flex gap-1.5">
+                <dt className="text-fg-subtle">{fact.label}</dt>
+                <dd className="font-semibold text-fg tabular-nums">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
         )}
       </div>
       {to && <ChevronRight className="hidden size-4 shrink-0 sm:block self-center text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700 dark:group-hover:text-primary-300" aria-hidden />}

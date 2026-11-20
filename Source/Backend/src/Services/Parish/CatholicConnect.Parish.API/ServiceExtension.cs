@@ -58,6 +58,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IDailyReadingRepository, DailyReadingRepository>();
             services.AddScoped<ISongRepository, SongRepository>();
             services.AddScoped<IMassScheduleRepository, MassScheduleRepository>();
+            services.AddScoped<IMassRequestRepository, MassRequestRepository>();
             services.AddScoped<ILiturgyCalendarRepository, LiturgyCalendarRepository>();
             services.AddScoped<ISacramentMemberRepository, SacramentMemberRepository>();
             services.AddScoped<IWorshipSettingRepository, WorshipSettingRepository>();
@@ -76,6 +77,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ISurveyResponseRepository, SurveyResponseRepository>();
             services.AddScoped<IAuditReportRepository, AuditReportRepository>();
             services.AddScoped<IDashboardRepository, DashboardRepository>();
+            services.AddScoped<IParish360Repository, Parish360Repository>();
             services.AddScoped<IReportRepository, ReportRepository>();
             services.AddScoped<IMemberReportRepository, MemberReportRepository>();
             services.AddScoped<IDirectoryReportRepository, DirectoryReportRepository>();
@@ -124,6 +126,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IDailyReadingService, DailyReadingService>();
             services.AddScoped<ISongService, SongService>();
             services.AddScoped<IMassScheduleService, MassScheduleService>();
+            services.AddScoped<IMassRequestService, MassRequestService>();
             services.AddScoped<ILiturgyCalendarService, LiturgyCalendarService>();
             services.AddScoped<ISacramentMemberService, SacramentMemberService>();
             services.AddScoped<IWorshipSettingService, WorshipSettingService>();
@@ -143,6 +146,7 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<ISurveyResponseService, SurveyResponseService>();
             services.AddScoped<IAuditReportService, AuditReportService>();
             services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IParish360Service, Parish360Service>();
             services.AddScoped<IMemberReportService, MemberReportService>();
             services.AddScoped<IDirectoryReportService, DirectoryReportService>();
             services.AddScoped<IParishReportService, ParishReportService>();

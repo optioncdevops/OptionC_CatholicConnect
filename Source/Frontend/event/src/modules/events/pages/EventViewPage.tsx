@@ -91,23 +91,24 @@ export default function EventViewPage() {
           <Fact id="txtViewCategory" label="Category" value={event.categoryName} />
           <Fact id="txtViewEventType" label="Event Type" value={event.eventTypeName} />
           <Fact id="txtViewCoordinator" label="Coordinator" value={event.coordinatorName} />
-          <Fact id="txtViewStatus" label="Status" value={event.statusName} />
+          <Fact id="txtViewStatus" label="Planning Status" value={event.statusName} />
           <Fact id="txtViewPhase" label="Timing" value={event.phase} />
         </Grid>
       </PrimaryCard>
-      <PrimaryCard title="Fund Raising, Volunteers And Sharing">
+      <PrimaryCard title="Fund Raising And Sharing">
         <Grid cols={3}>
+          <Fact id="txtViewCurrency" label="Currency" value={event.currencyCode ?? ''} />
           <Fact id="txtViewFundRaising" label="Is A Fund Raising Event?" value={toYesNo(event.isFundRaising)} />
-          <Fact id="txtViewTargetAmount" label="Target Amount" value={targetAmountText(event)} />
-          <Fact id="txtViewVolunteersRequired" label="Are Volunteers Required?" value={toYesNo(event.isVolunteerRequired)} />
-          <Fact id="txtViewMaxVolunteers" label="Max Volunteers" value={event.isVolunteerRequired ? String(event.maxVolunteers) : ''} />
+          <Show when={event.isFundRaising}>
+            <Fact id="txtViewTargetAmount" label="Target Amount" value={targetAmountText(event)} />
+          </Show>
           <Fact id="txtViewGlobalShare" label="Shared Globally" value={toYesNo(event.isGlobalShare)} />
         </Grid>
       </PrimaryCard>
       <PrimaryCard title="Greetings">
         <Grid cols={2}>
-          <Fact id="txtViewGreeting1" label="Greeting 1" value={event.greeting1} multiline />
-          <Fact id="txtViewGreeting2" label="Greeting 2" value={event.greeting2} multiline />
+          <Fact id="txtViewGreeting1" label="Welcome Headline" value={event.greeting1} multiline />
+          <Fact id="txtViewGreeting2" label="Welcome Message" value={event.greeting2} multiline />
         </Grid>
       </PrimaryCard>
       <PrimaryCard title="Cover Images">
@@ -154,13 +155,13 @@ export default function EventViewPage() {
               <Button id="btnEventDiscounts" variant="outline" startIcon={<Icon as={Percent} />} onClick={() => { void navigate(`/discounts?eventId=${String(event.id)}`) }}>Discounts</Button>
             </Show>
             <Show when={access.canRead}>
-              <Button id="btnEventMarketing" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { void navigate(`/marketing?eventId=${String(event.id)}`) }}>Marketing</Button>
+              <Button id="btnEventMarketing" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { void navigate(`/marketing?eventId=${String(event.id)}`) }}>Promotion Links</Button>
               <Button id="btnEventSendInvitations" variant="outline" startIcon={<Icon as={Mail} />} onClick={() => { void navigate(`/send-invitations?eventId=${String(event.id)}`) }}>Send Invitations</Button>
             </Show>
           </Row>
         </PrimaryCard>
       </Show>
-      {access.canWrite && options.data && <EventStatusCard eventId={event.id} currentStatusId={event.statusId} statuses={options.data.statuses} pageTitle={PAGE_TITLE} />}
+      {access.canWrite && options.data && <EventStatusCard eventId={event.id} currentStatusId={event.statusId} currentStatusName={event.statusName ?? ''} statuses={options.data.statuses} pageTitle={PAGE_TITLE} />}
     </Stack>
   )
   //#endregion

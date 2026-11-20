@@ -1,0 +1,5 @@
+export { schoolGroupRoutes } from './routes'
+export * from './types/SchoolGroup.types'
+export * from './services/schoolGroupService'
+export * from './utils/schoolGroupUtils'
+export * from './validators/SchoolGroup.validator'

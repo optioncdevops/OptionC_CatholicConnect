@@ -55,6 +55,7 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<IDonationReportRepository, DonationReportRepository>();
             services.AddScoped<IFailedDonationReportRepository, FailedDonationReportRepository>();
             services.AddScoped<IGroupReportRepository, GroupReportRepository>();
+            services.AddScoped<IDashboardRepository, DashboardRepository>();
 
             // Application
             services.AddScoped<IDonorService, DonorService>();
@@ -91,23 +92,58 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<IDonationReportService, DonationReportService>();
             services.AddScoped<IFailedDonationReportService, FailedDonationReportService>();
             services.AddScoped<IGroupReportService, GroupReportService>();
+            services.AddScoped<IDashboardService, DashboardService>();
 
             // Security: the Donor service issues the donor app's tokens (JWTSetting) and checks the role on the server before every guarded action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
             services.AddScoped<DonorRoleAccessFilter>();
             services.Configure<MvcOptions>(options => options.Filters.AddService<DonorRoleAccessFilter>());
 
-            // Payment gateway (PaymentGateway): Provider picks the implementation at start-up (only Stub exists until the MattMoney step); the
-            // callback secret comes from the user-secrets (Development) or the environment, never a committed file; the signature of the
-            // provider's callbacks is checked before their body is bound
+            // Payment gateway: MattMoney:Enabled picks MattMoneyPaymentGateway (a typed HttpClient on MattMoney:BaseUrl with MattMoney:TimeoutSeconds;
+            // every MattMoney setting and the callback secret are checked here, so a half-configured API does not start), else PaymentGateway:Provider
+            // must be Stub (StubPaymentGateway: tests, e2e, Development). Secrets (callback secret, AppKey, PlatformKey, OrgKeyEncryptionKey) come from
+            // the user-secrets (Development) or the environment, never a committed file; the signature of the provider's callbacks is checked
+            // before their body is bound
             services.Configure<PaymentGatewaySetting>(configuration.GetSection(PaymentGatewaySetting.SectionName));
+            services.Configure<MattMoneySetting>(configuration.GetSection(MattMoneySetting.SectionName));
+            services.Configure<RecurringChargeSetting>(configuration.GetSection(RecurringChargeSetting.SectionName));
+            services.AddSingleton(TimeProvider.System);
             var gateway = configuration.GetSection(PaymentGatewaySetting.SectionName).Get<PaymentGatewaySetting>() ?? new PaymentGatewaySetting();
-            if (!string.Equals(gateway.Provider, PaymentGatewaySetting.StubProvider, StringComparison.OrdinalIgnoreCase))
+            var mattMoney = configuration.GetSection(MattMoneySetting.SectionName).Get<MattMoneySetting>() ?? new MattMoneySetting();
+            if (mattMoney.Enabled)
+            {
+                bool baseValid = Uri.TryCreate(mattMoney.BaseUrl, UriKind.Absolute, out var baseUri) && (baseUri.Scheme == Uri.UriSchemeHttps || (baseUri.Scheme == Uri.UriSchemeHttp && baseUri.IsLoopback));
+                bool returnValid = Uri.TryCreate(mattMoney.ReturnUrl, UriKind.Absolute, out var returnUri) && (returnUri.Scheme == Uri.UriSchemeHttps || (returnUri.Scheme == Uri.UriSchemeHttp && returnUri.IsLoopback));
+                if (!baseValid || !returnValid || string.IsNullOrWhiteSpace(mattMoney.AppKey) || string.IsNullOrWhiteSpace(mattMoney.PlatformKey) || mattMoney.OrgKeyEncryptionKey.Length < MattMoneySetting.EncryptionKeyMinLength || mattMoney.OrgKeyEncryptionKey.Length > PaymentLimits.EncryptionKeyMaxLength || gateway.CallbackSecret.Length < PaymentGatewaySetting.CallbackSecretMinLength || mattMoney.TimeoutSeconds <= 0)
+                {
+                    throw new InvalidOperationException(DonorMessages.MattMoneySettingsInvalid);
+                }
+
+                string root = mattMoney.BaseUrl.EndsWith('/') ? mattMoney.BaseUrl : mattMoney.BaseUrl + "/";
+                services.AddHttpClient<IPaymentGateway, MattMoneyPaymentGateway>(client =>
+                {
+                    client.BaseAddress = new Uri(root, UriKind.Absolute);
+                    client.Timeout = TimeSpan.FromSeconds(mattMoney.TimeoutSeconds);
+                });
+            }
+            else if (string.Equals(gateway.Provider, PaymentGatewaySetting.StubProvider, StringComparison.OrdinalIgnoreCase))
+            {
+                services.AddScoped<IPaymentGateway, StubPaymentGateway>();
+            }
+            else
             {
                 throw new InvalidOperationException(DonorMessages.PaymentProviderNotSupported);
             }
 
-            services.AddScoped<IPaymentGateway, StubPaymentGateway>();
+            services.AddScoped<IPaymentProviderRepository, PaymentProviderRepository>();
+            services.AddScoped<IPaymentAccountService, PaymentAccountService>();
+            services.AddScoped<IRecurringChargeService, RecurringChargeService>();
+            if (mattMoney.Enabled)
+            {
+                // The daily job of the automatic instalments (RecurringCharge) charges through MattMoney only: with the stub it is never registered
+                services.AddHostedService<RecurringChargeJob>();
+            }
+
             services.AddScoped<PaymentSignatureFilter>();
             services.Configure<MvcOptions>(options => options.Filters.AddService<PaymentSignatureFilter>());
 

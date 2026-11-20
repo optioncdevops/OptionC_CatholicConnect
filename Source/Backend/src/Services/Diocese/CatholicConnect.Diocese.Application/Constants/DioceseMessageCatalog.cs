@@ -2,10 +2,12 @@ namespace CatholicConnect.Diocese.Application.Constants
 {
     /// <summary>
     /// Diocese-specific status codes returned in ResultArgs.StatusCode, in addition to the shared ErrorCodes.
-    /// None yet: every outcome of the Diocese service maps to a shared code (409 for a duplicate, 422 for a rule, 403 for a right).
+    /// Most outcomes map to a shared code (409 for a duplicate, 422 for a rule, 403 for a right); the codes below are the exceptions.
     /// </summary>
     public static class DioceseErrorCodes
     {
+        /// <summary>The legacy OptionC Diocese API did not answer (connection refused, timeout): HTTP 503 Service Unavailable.</summary>
+        public const int LegacyApiUnavailable = 503;
     }
 
     /// <summary>
@@ -1200,6 +1202,63 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Bishop's message: the text is longer than the limit.</summary>
         public const string BishopMessageTooLong = "Message Is Too Long.";
+
+        /// <summary>Ministries page: the kind filter is not one of the four kinds.</summary>
+        public const string MinistryKindInvalid = "Kind Must Be Association, Council, Commission Or Community.";
+
+        /// <summary>Legacy school system: the endpoint is not one the portal may call, or not with this HTTP method.</summary>
+        public const string LegacyEndpointNotAvailable = "This School System Function Is Not Available.";
+
+        /// <summary>Legacy school system: the legacy controller name of a forwarded call is missing.</summary>
+        public const string LegacyControllerRequired = "Legacy Controller Is Required.";
+
+        /// <summary>Legacy school system: the legacy action name of a forwarded call is missing.</summary>
+        public const string LegacyActionRequired = "Legacy Action Is Required.";
+
+        /// <summary>Legacy school system: the signed-in user's diocese has no entry in LegacyDioceseApi:Dioceses.</summary>
+        public const string LegacyDioceseNotLinked = "This Diocese Is Not Linked To The School System.";
+
+        /// <summary>Legacy school system: the legacy API did not answer.</summary>
+        public const string LegacyApiUnavailable = "The School System Is Not Available. Please Try Again Later.";
+
+        /// <summary>Parish notifications: the vicariate is not a live vicariate of the signed-in user's diocese.</summary>
+        public const string ParishNotificationVicariateInvalid = "The Vicariate Is Not One Of The Diocese's.";
+
+        /// <summary>Parish notifications: a chosen parish is not a live parish of the signed-in user's diocese.</summary>
+        public const string ParishNotificationParishInvalid = "A Parish Is Not One Of The Diocese's.";
+
+        /// <summary>Parish notifications: no active parish user with Parish-portal access holds a role of the chosen recipients; nothing was sent.</summary>
+        public const string ParishNotificationNoRecipient = "No Parish User Matches These Recipients.";
+
+        /// <summary>Parish notifications: the notification was cancelled before.</summary>
+        public const string ParishNotificationAlreadyCancelled = "This Notification Is Already Cancelled.";
+
+        /// <summary>Parish notifications: the title is missing.</summary>
+        public const string ParishNotificationTitleRequired = "Title Is Required.";
+
+        /// <summary>Parish notifications: the title is longer than the column.</summary>
+        public const string ParishNotificationTitleTooLong = "Title Cannot Exceed 100 Characters.";
+
+        /// <summary>Parish notifications: the text is missing.</summary>
+        public const string ParishNotificationContentRequired = "Content Is Required.";
+
+        /// <summary>Parish notifications: the text is longer than the column.</summary>
+        public const string ParishNotificationContentTooLong = "Content Cannot Exceed 2000 Characters.";
+
+        /// <summary>Parish notifications: neither the administrators nor the staff were chosen.</summary>
+        public const string ParishNotificationRecipientsRequired = "Choose Parish Administrators, Staff Or Both.";
+
+        /// <summary>Parish notifications: the scope is not every parish, one vicariate or chosen parishes.</summary>
+        public const string ParishNotificationScopeInvalid = "Send To Is Not Valid.";
+
+        /// <summary>Parish notifications: a notification to chosen parishes names no parish.</summary>
+        public const string ParishNotificationParishesRequired = "At Least One Parish Is Required.";
+
+        /// <summary>Parish notifications: more chosen parishes than the limit.</summary>
+        public const string ParishNotificationParishesTooMany = "Parishes Cannot Exceed 500.";
+
+        /// <summary>Parish notifications: the identifier of the notification to cancel is missing.</summary>
+        public const string ParishNotificationIdRequired = "Notification Is Required.";
     }
 
     /// <summary>
@@ -1437,6 +1496,9 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Loading the list of a ministry kind failed with an exception.</summary>
         public const string GetMinistryListFailed = "Error while loading the {Kind} list of diocese {DioceseId}";
+
+        /// <summary>Loading the "Ministries" page (every kind) failed with an exception.</summary>
+        public const string GetAllMinistryListFailed = "Error while loading the ministries of diocese {DioceseId}";
 
         /// <summary>Loading one ministry body failed with an exception.</summary>
         public const string GetMinistryFailed = "Error while loading {Kind} {Id}";
@@ -1680,5 +1742,41 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Saving the Bishop's message failed with an exception.</summary>
         public const string SaveBishopMessageFailed = "Error while saving the Bishop's message of diocese {DioceseId}";
+
+        /// <summary>A forwarded legacy call was refused because the endpoint is not in LegacyDioceseEndpoints or the method differs.</summary>
+        public const string LegacyEndpointRefused = "User {UserId} asked for the legacy endpoint {Endpoint} with method {Method}, which is not allowed";
+
+        /// <summary>The LegacyDioceseApi section has no BaseUrl or no SigningKey.</summary>
+        public const string LegacyApiNotConfigured = "LegacyDioceseApi:BaseUrl or LegacyDioceseApi:SigningKey is empty; the legacy endpoint {Endpoint} cannot be called";
+
+        /// <summary>Checking a forwarded legacy call failed with an exception.</summary>
+        public const string LegacyForwardCheckFailed = "Error while checking the legacy call {Endpoint} of user {UserId}";
+
+        /// <summary>Exception text: a legacy token was asked for while LegacyDioceseApi:SigningKey is empty.</summary>
+        public const string LegacySigningKeyMissing = "LegacyDioceseApi:SigningKey is empty; no legacy token can be signed";
+
+        /// <summary>The legacy API answered 401, 403 or 5xx; the caller got the catalog 503 instead of the legacy body.</summary>
+        public const string LegacyAnswerReplaced = "The legacy call {Endpoint} of diocese {DioceseId} answered {LegacyStatus}; the caller got 503";
+
+        /// <summary>An allowed legacy call that changes data (identifiers only, no query or body), so a legacy change can be traced to a portal user.</summary>
+        public const string LegacyChangeForwarded = "User {UserId} of diocese {DioceseId} sent {Method} {Endpoint} to the legacy API";
+
+        /// <summary>The forwarder could not reach the legacy API or lost the answer.</summary>
+        public const string LegacyForwardFailed = "The legacy call {Endpoint} of diocese {DioceseId} failed with forwarder error {ForwarderError}";
+
+        /// <summary>Loading the parish notification list failed with an exception.</summary>
+        public const string GetParishNotificationsFailed = "Error while loading the parish notifications of diocese {DioceseId}";
+
+        /// <summary>Loading one parish notification failed with an exception.</summary>
+        public const string GetParishNotificationFailed = "Error while loading parish notification {NotificationId}";
+
+        /// <summary>Loading the lists of the parish notification form failed with an exception.</summary>
+        public const string GetParishNotificationOptionsFailed = "Error while loading the parish notification options of diocese {DioceseId}";
+
+        /// <summary>Sending a parish notification failed with an exception.</summary>
+        public const string SaveParishNotificationFailed = "Error while sending a parish notification of diocese {DioceseId}";
+
+        /// <summary>Cancelling a parish notification failed with an exception.</summary>
+        public const string CancelParishNotificationFailed = "Error while cancelling parish notification {NotificationId}";
     }
 }

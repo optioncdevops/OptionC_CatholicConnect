@@ -1,0 +1,15 @@
+namespace CatholicConnect.Diocese.Infrastructure.Models.Output.LegacyDiocese
+{
+    /// <summary>
+    /// The outcome of an allowed legacy call: where on the legacy API the call goes and as which legacy diocese and user. It stays on the
+    /// server: LegacyDioceseForwarder uses it and never sends it to the browser.
+    /// </summary>
+    public class LegacyForwardResult
+    {
+        /// <summary>Gets or sets the legacy route the call is sent to, "/api/v1/{Controller}/{Action}".</summary>
+        public string LegacyPath { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the legacy identity of the signed-in user's diocese (dbo.Diocese.LegacyDioceseId and LegacyUserId, owner decision O15).</summary>
+        public LegacyDioceseLinkResult Link { get; set; } = new();
+    }
+}

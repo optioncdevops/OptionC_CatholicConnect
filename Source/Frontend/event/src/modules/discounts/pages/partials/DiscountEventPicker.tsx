@@ -26,7 +26,7 @@ export function DiscountEventPicker({ pageTitle, onPick }: DiscountEventPickerPr
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useDiscountEventPicks(toDiscountEventPickQuery(search))
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toDiscountEventOptions(picks.data))
+  const options = withLastEvent(toDiscountEventOptions(picks.data), search)
   //#endregion
 
   //#region Render
@@ -48,7 +48,7 @@ export function DiscountEventPicker({ pageTitle, onPick }: DiscountEventPickerPr
       />
       <Show when={lastEvent}>
         <LastEventNote />
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Open Last Used Event</Button>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

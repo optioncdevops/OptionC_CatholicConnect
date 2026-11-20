@@ -44,8 +44,8 @@ namespace CatholicConnect.Event.API.Validators.Event
             RuleFor(input => input.CategoryId).GreaterThan(0).WithMessage(EventMessages.EventCategoryRequired);
             RuleFor(input => input.EventTypeId).GreaterThan(0).WithMessage(EventMessages.EventTypeInvalid).When(input => input.EventTypeId is not null);
             RuleFor(input => input.CoordinatorUserId).GreaterThan(0).WithMessage(EventMessages.EventCoordinatorRequired);
+            RuleFor(input => input.CurrencyCode).Matches("^[A-Za-z]{3}$").WithMessage(EventMessages.CurrencyInvalid).When(input => !string.IsNullOrWhiteSpace(input.CurrencyCode));
             RuleFor(input => input.TargetAmount).NotNull().WithMessage(EventMessages.EventTargetAmountRequired).GreaterThan(0).WithMessage(EventMessages.EventTargetAmountRequired).When(input => input.IsFundRaising);
-            RuleFor(input => input.MaxVolunteers).InclusiveBetween(0, EventLimits.VolunteersMax).WithMessage(EventMessages.EventMaxVolunteersInvalid);
         }
     }
 
