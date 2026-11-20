@@ -222,7 +222,9 @@ namespace CatholicConnect.Donor.Application.Services.Giving
         /// outcome NotFound (a group the caller has not joined) -> NotFound; InvalidReference (a category that is not the organisation's or the
         /// global one, an organisation donation that is not one-time, no instalment) -> UnprocessableEntity "The Donation Details Are Not Valid.";
         /// any other code -> InternalServerError "Failed To Save Record.". (3) A schedule (frequencies 2 to 5) answers Created "Saved
-        /// Successfully." (the legacy toast) with its instalments Pending. (4) A one-time donation is charged and the gateway's answer applied:
+        /// Successfully." (the legacy toast) with its instalments Pending; when the donor's saved account cannot be charged yet
+        /// (IPaymentGateway.CanChargeStoredMethod false: no MattMoney account) the account set-up page is opened too and its address is the
+        /// RedirectUrl of the answer (a failure to open it is logged and the schedule stays saved). (4) A one-time donation is charged and the gateway's answer applied:
         /// Funded -> Created "Your Payment Has Been Processed Successfully."; Rejected -> UnprocessableEntity "Your Payment Was Rejected." (the
         /// donation keeps status 2 with FailedReason and FailedOn); New, Processing or Pending -> Created "Your Payment Is Being Processed.". A
         /// result the procedure refuses is logged and answered InternalServerError. An exception is InternalServerError (logged): a one-time
@@ -277,13 +279,28 @@ namespace CatholicConnect.Donor.Application.Services.Giving
 
                 if (input.DonationFrequency != GivingLimits.FrequencyOneTime)
                 {
+                    if (!gateway.CanChargeStoredMethod(form.Setup))
+                    {
+                        try
+                        {
+                            var holder = userContext.UserDetails.FirstOrDefault() ?? new UserDetails();
+                            var setup = await gateway.StartAccountSetupAsync(new PaymentRequestDTO { OrganizationId = saved.OrganizationId, ProviderOrganizationId = form.Setup.ProviderOrganizationId, PartnerUserId = userContext.UserId, Email = holder.Email, FirstName = holder.FirstName, LastName = holder.LastName, IsRecurring = true, IsChangeAccount = true });
+                            saved.RedirectUrl = setup.RedirectUrl;
+                        }
+                        catch (Exception ex)
+                        {
+                            AppLogger.LogError(logger, ex, DonorLogMessages.StartAccountSetupFailed, userContext.UserId);
+                        }
+                    }
+
                     result.ResultData = saved;
                     result.StatusCode = ErrorCodes.Created;
                     result.StatusMessage = ErrorMessages.SavedSuccessfully;
                     return result;
                 }
 
-                var payment = await gateway.StartPaymentAsync(new PaymentRequestDTO { DonationId = saved.DonationId, Amount = input.Amount, OrganizationId = saved.OrganizationId, ProviderOrganizationId = form.Setup.ProviderOrganizationId, ProviderUserId = form.Setup.ProviderUserId });
+                var payer = userContext.UserDetails.FirstOrDefault() ?? new UserDetails();
+                var payment = await gateway.StartPaymentAsync(new PaymentRequestDTO { DonationId = saved.DonationId, Amount = input.Amount, OrganizationId = saved.OrganizationId, ProviderOrganizationId = form.Setup.ProviderOrganizationId, ProviderUserId = form.Setup.ProviderUserId, PartnerUserId = userContext.UserId, Email = payer.Email, FirstName = payer.FirstName, LastName = payer.LastName });
                 var applied = await payments.ApplyResultAsync(new PaymentApplyDTO { DonationId = saved.DonationId, PaymentStatusId = payment.PaymentStatusId, ProviderReference = payment.ProviderReference, FailedReason = payment.FailedReason });
                 if (applied.Outcome != (int)GivingOutcome.Done)
                 {
@@ -406,7 +423,8 @@ namespace CatholicConnect.Donor.Application.Services.Giving
                     return result;
                 }
 
-                var payment = await gateway.StartPaymentAsync(new PaymentRequestDTO { DonationId = saved.DonationId, Amount = input.Amount, OrganizationId = saved.OrganizationId, ProviderOrganizationId = form.Setup.ProviderOrganizationId, ProviderUserId = form.Setup.ProviderUserId });
+                var payer = userContext.UserDetails.FirstOrDefault() ?? new UserDetails();
+                var payment = await gateway.StartPaymentAsync(new PaymentRequestDTO { DonationId = saved.DonationId, Amount = input.Amount, OrganizationId = saved.OrganizationId, ProviderOrganizationId = form.Setup.ProviderOrganizationId, ProviderUserId = form.Setup.ProviderUserId, PartnerUserId = userContext.UserId, Email = payer.Email, FirstName = payer.FirstName, LastName = payer.LastName });
                 var applied = await payments.ApplyResultAsync(new PaymentApplyDTO { DonationId = saved.DonationId, PaymentStatusId = payment.PaymentStatusId, ProviderReference = payment.ProviderReference, FailedReason = payment.FailedReason });
                 if (applied.Outcome != (int)GivingOutcome.Done)
                 {

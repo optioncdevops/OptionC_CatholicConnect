@@ -183,6 +183,7 @@ namespace CatholicConnect.Donor.API.Controllers.EventShare
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
         [AllowAnonymous]
+        [EnableRateLimiting(PublicRateLimit.PublicPolicy)]
         [ActionName(ApiActionName.Donor.Resolve)]
         [SwaggerOperation(Summary = DonorSwaggerOperationDocs.EventShare.ResolveSummary, Description = DonorSwaggerOperationDocs.EventShare.ResolveDescription)]
         public async Task<IActionResult> Resolve([FromBody] ShareTokenDTO input)

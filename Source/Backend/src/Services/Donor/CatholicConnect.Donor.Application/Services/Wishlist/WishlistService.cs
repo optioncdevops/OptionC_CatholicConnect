@@ -152,7 +152,9 @@ namespace CatholicConnect.Donor.Application.Services.Wishlist
         /// decimals, Donate As 1 / 2 with its group).
         /// Business Logic: (1) Every row is checked before anything is charged: an event that is not a fund-raising, not-deleted event of the
         /// caller's organisations, or a group the caller has not joined -> NotFound "No Record Found."; an organisation that cannot take the
-        /// payment (IPaymentGateway.CanPay false) -> UnprocessableEntity "Online Payment Is Not Available For This Organization.". (2) Each row in
+        /// payment (IPaymentGateway.CanPay false) -> UnprocessableEntity "Online Payment Is Not Available For This Organization."; a donor whose
+        /// saved account cannot be charged (IPaymentGateway.CanChargeStoredMethod false: no MattMoney account) -> UnprocessableEntity "Set Up Your
+        /// Payment Account Before Paying.". (2) Each row in
         /// turn is saved as a one-time donation (Pending) and charged with the stored method; the answer is applied to that donation. A row whose
         /// save or apply is refused keeps status Pending and the details "Failed To Save Record." (logged). (3) The answer: every row Funded ->
         /// Created "Your Payment Has Been Processed Successfully."; every row Rejected -> UnprocessableEntity "Your Payment Was Rejected." (with
@@ -182,10 +184,11 @@ namespace CatholicConnect.Donor.Application.Services.Wishlist
                         return result;
                     }
 
-                    if (!gateway.CanPay(form.Setup))
+                    bool canPay = gateway.CanPay(form.Setup);
+                    if (!canPay || !gateway.CanChargeStoredMethod(form.Setup))
                     {
                         result.StatusCode = ErrorCodes.UnprocessableEntity;
-                        result.StatusMessage = DonorMessages.PaymentNotAvailable;
+                        result.StatusMessage = canPay ? DonorMessages.PaymentAccountRequired : DonorMessages.PaymentNotAvailable;
                         return result;
                     }
 

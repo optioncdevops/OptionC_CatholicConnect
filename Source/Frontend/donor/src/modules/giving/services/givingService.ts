@@ -2,13 +2,14 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } fr
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type {
-  DonationEventImages, DonationForm, DonationSurvey, DonationSurveyInput, DonationInput, DonationSaved, DonationTarget, DonationValuesInput, FailedDonation, FailedDonationQuery, GivingPage, RecurringGiving,
+  DonationEventImages, DonationForm, PaymentReturnInput, PaymentReturnResult, DonationSurvey, DonationSurveyInput, DonationInput, DonationSaved, DonationTarget, DonationValuesInput, FailedDonation, FailedDonationQuery, GivingPage, RecurringGiving,
   RecurringGivingQuery, ScheduleForm, ScheduleKey, ScheduleStopInput, SingleGiving, SingleGivingQuery,
 } from '../types/Giving.types'
 
 const route = (action: string) => apiPath('donor', 'Giving', action)
 const eventRoute = (action: string) => apiPath('donor', 'EventDonor', action)
 const surveyRoute = (action: string) => apiPath('donor', 'SurveyAnswer', action)
+const accountRoute = (action: string) => apiPath('donor', 'PaymentAccount', action)
 
 /**
  * Make Donation, My Giving and Failed Donations of the signed-in donor (Donor API, `GivingController`, Donor only; the donor is always the
@@ -63,4 +64,8 @@ export const givingService = {
   /** Saves the answered questions of the post-donation survey ("Saved Successfully."). */
   saveDonationSurvey: async (input: DonationSurveyInput): Promise<ApiResult<unknown>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<unknown>>(surveyRoute('Save'), input)),
+
+  /** Records the signed return of the MattMoney page (`PaymentAccount/Return`); the final status comes later from MattMoney's signed callback. */
+  paymentReturn: async (input: PaymentReturnInput): Promise<ApiResult<PaymentReturnResult>> =>
+    unwrapEnvelope(await httpClient.post<ApiResponse<PaymentReturnResult>>(accountRoute('Return'), input)),
 }

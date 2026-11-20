@@ -344,3 +344,28 @@ export interface DonationSurveyFormValues {
 }
 
 //#endregion
+
+//#region Payment page return
+
+/** The query MattMoney returns the browser with (`/payment-return`), posted unchanged to `PaymentAccount/Return` (the server checks the signature). */
+export interface PaymentReturnInput {
+  paymentId: number
+  partnerUserId: number
+  mmUserId: number
+  resultCode: number
+  refId: string
+  totalAmount: string
+  accountType: number | null
+  paymentStatus: number | null
+  t: number
+  sig: string
+}
+
+/** The answer of `PaymentAccount/Return`: the donation (0 for an account set-up), its status after the return, and whether the account is stored. */
+export interface PaymentReturnResult {
+  donationId: number
+  paymentStatusId: number
+  hasPaymentAccount: boolean
+}
+
+//#endregion

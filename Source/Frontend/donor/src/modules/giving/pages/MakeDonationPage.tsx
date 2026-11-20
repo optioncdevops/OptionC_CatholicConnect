@@ -18,7 +18,7 @@ import { useDonationEventImages, useDonationForm, useFetchDonationSurvey, useSav
 import type { AmountChoice, DonationFormValues, DonationSaved, DonationSurvey, PaymentOutcome } from '../types/Giving.types'
 import {
   AMOUNT_OPTIONS, DAY_OF_MONTH_OPTIONS, FREQUENCY_OPTIONS, GIVING_PATHS, WEEKDAY_OPTIONS, categoryOptions, chosenAmount, editFrequencyOptions, emptyDonationForm,
-  groupOptions, liveSurveyQuestions, payAsOptions, savedFromError, scheduleKeyFromState, targetFromState, toDonationInput, toDonationValues, toScheduleFormValues,
+  groupOptions, liveSurveyQuestions, openPaymentPage, payAsOptions, savedFromError, scheduleKeyFromState, targetFromState, toDonationInput, toDonationValues, toScheduleFormValues,
 } from '../utils/givingUtils'
 import { FREQUENCY_IDS, GIVING_FIELD_LIMITS, GIVING_MESSAGES, PAY_AS_IDS, donationSchema, isRecurringFrequency } from '../validators/Giving.validator'
 import { DonationEventImageTile } from './partials/DonationEventImageTile'
@@ -95,12 +95,14 @@ export default function MakeDonationPage() {
       if (scheduleKey) {
         const result = await update.mutateAsync({ key: scheduleKey, input: toDonationValues(values) })
         notify.result(PAGE_TITLE, result)
-        if (paysNow) showPayment(result.statusMessage, result.data, amount)
+        if (result.data.redirectUrl) openPaymentPage(result.data.redirectUrl)
+        else if (paysNow) showPayment(result.statusMessage, result.data, amount)
         else void navigate(-1)
       } else if (target) {
         const result = await save.mutateAsync(toDonationInput(target, values))
         notify.result(PAGE_TITLE, result)
-        showPayment(result.statusMessage, result.data, amount)
+        if (result.data.redirectUrl) openPaymentPage(result.data.redirectUrl)
+        else showPayment(result.statusMessage, result.data, amount)
       }
     } catch (e) {
       const saved = savedFromError(e)

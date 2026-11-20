@@ -149,6 +149,12 @@ namespace CatholicConnect.Diocese.Infrastructure
         public const string MinistryManage = "Diocese.usp_Ministry_Manage";
 
         /// <summary>
+        /// One page of every ministry body of the diocese, all kinds or one (the "Ministries" page, feature 50). Read only. Parameters: @DioceseId, @Kind (NULL = every kind) and the
+        /// paging parameters. Result 1: the page with the kind; result 2: TotalCount.
+        /// </summary>
+        public const string MinistryListAll = "Diocese.usp_Ministry_ListAll";
+
+        /// <summary>
         /// Association process operations selected by @ActionId: 1 insert, 2 update, 3 delete, 4 list, 5 activate, 6 deactivate. Parameters: @ActionId, @DioceseId, @MinistryId, @Id,
         /// @Title, @Description, @CreatedBy, @UpdatedBy.
         /// </summary>
@@ -216,5 +222,18 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// Runs a custom report (script 103): the cells of one page of the people of the type and the total count. Parameters: @DioceseId, @TypeId, @Columns (JSON array) and the paging parameters.
         /// </summary>
         public const string CustomReportRun = "Diocese.usp_CustomReport_Run";
+
+        /// <summary>
+        /// Parish notification operations selected by @ActionId (script 146): 1 insert and deliver (the header, the target parishes and one Parish.Notification per recipient, in one
+        /// transaction), 2 cancel (the bell rows soft-deleted), 3 get list (page + total count), 4 get by id (row, then target parishes), 5 options (vicariates, then parishes).
+        /// Parameters: @ActionId, @DioceseId, @Id, @Title, @Content, @ToAdministrators, @ToStaff, @Scope, @VicariateId, @ParishIds (JSON array), @CreatedBy, @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string ParishNotificationManage = "Diocese.usp_ParishNotification_Manage";
+
+        /// <summary>
+        /// The legacy school system link of a diocese (script 152, owner decision O15): LegacyDioceseId and LegacyUserId of a live, not closed diocese with both set, or no row.
+        /// Parameters: @DioceseId (always UserContextData.DioceseId).
+        /// </summary>
+        public const string LegacyLinkGet = "Diocese.usp_LegacyLink_Get";
     }
 }

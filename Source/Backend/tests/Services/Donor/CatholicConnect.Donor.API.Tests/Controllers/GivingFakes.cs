@@ -93,5 +93,43 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
         {
             return Record(nameof(RecordCallbackAsync), input);
         }
+
+        /// <summary>Records ApplyOrganizationSettingsAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ApplyOrganizationSettingsAsync(PaymentOrganizationSettingsDTO input)
+        {
+            return Record(nameof(ApplyOrganizationSettingsAsync), input);
+        }
+    }
+
+    /// <summary>
+    /// Records the calls of PaymentAccountController and answers the configured ResultArgs.
+    /// </summary>
+    public sealed class FakePaymentAccountService: RecordingFake, IPaymentAccountService
+    {
+        /// <summary>Records StartSetupAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> StartSetupAsync(PaymentAccountSetupDTO input)
+        {
+            return Record(nameof(StartSetupAsync), input);
+        }
+
+        /// <summary>Records ReturnAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> ReturnAsync(PaymentReturnDTO input)
+        {
+            return Record(nameof(ReturnAsync), input);
+        }
+
+        /// <summary>Records RegisterOrganizationAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> RegisterOrganizationAsync(PaymentOrganizationRegisterDTO input)
+        {
+            return Record(nameof(RegisterOrganizationAsync), input);
+        }
     }
 }

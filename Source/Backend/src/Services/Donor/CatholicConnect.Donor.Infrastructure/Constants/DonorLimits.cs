@@ -568,8 +568,32 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The status every new donation and instalment starts with (Pending, Donor.PaymentStatus 7).</summary>
         public const int StatusPending = 7;
 
-        /// <summary>The statuses a provider may send: New 0, Processing 1, Rejected 2, Funded 3, Reversal 5, Disputed 6 (never Cancelled 4 or Pending 7).</summary>
-        public static readonly IReadOnlyList<int> CallbackStatuses = [0, 1, 2, 3, 5, 6];
+        /// <summary>The statuses a provider may send (contract 5): New 0, Processing 1, Rejected 2, Funded 3, Cancelled 4 (a card void), Reversal 5, Disputed 6 (never Pending 7).</summary>
+        public static readonly IReadOnlyList<int> CallbackStatuses = [0, 1, 2, 3, 4, 5, 6];
+
+        /// <summary>The largest age, in seconds, of a signed hosted-page return (contract 2: |now - t| at most 300 s).</summary>
+        public const int ReturnMaxAgeSeconds = 300;
+
+        /// <summary>The longest OrgKey MattMoney issues (Donor.usp_PaymentProvider_Manage @OrgKey nvarchar(200)).</summary>
+        public const int OrgKeyMaxLength = 200;
+
+        /// <summary>The longest OrgKey encryption passphrase (@EncryptionKey nvarchar(128)).</summary>
+        public const int EncryptionKeyMaxLength = 128;
+
+        /// <summary>The longest TotalAmount text of a hosted-page return.</summary>
+        public const int ReturnAmountMaxLength = 20;
+
+        /// <summary>The largest result code MattMoney answers (0 success, 1 declined or refused, 2 error).</summary>
+        public const int ResultCodeMax = 2;
+
+        /// <summary>The result code of a declined or refused MattMoney call.</summary>
+        public const int ResultCodeDeclined = 1;
+
+        /// <summary>The registration lookup code of an organisation that can be registered (Donor.usp_PaymentProvider_Manage ActionId 2, Found 1).</summary>
+        public const int RegistrationFound = 1;
+
+        /// <summary>The registration lookup code of an OptionC school, which never takes payments (Found 2).</summary>
+        public const int RegistrationOptionCSchool = 2;
     }
 
     /// <summary>

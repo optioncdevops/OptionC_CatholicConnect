@@ -1,10 +1,11 @@
 import type { RouteObject } from 'react-router-dom'
 import { ACTIVITY_PATHS } from '../utils/activityUtils'
 import { MEETING_PATHS } from '../utils/meetingUtils'
-import { MINISTRY_KINDS } from '../utils/ministryUtils'
+import { MINISTRY_KINDS, MINISTRY_OVERVIEW_PATH } from '../utils/ministryUtils'
 import { PROGRAM_PATHS } from '../utils/programUtils'
 
 const list = async () => ({ Component: (await import('../pages/MinistryListPage')).default })
+const overview = async () => ({ Component: (await import('../pages/MinistryOverviewPage')).default })
 const form = async () => ({ Component: (await import('../pages/MinistryFormPage')).default })
 const programList = async () => ({ Component: (await import('../pages/ProgramListPage')).default })
 const programForm = async () => ({ Component: (await import('../pages/ProgramFormPage')).default })
@@ -26,6 +27,7 @@ export const ministryRoutes: RouteObject[] = [
     { path: kind.paths.add.slice(1), lazy: form },
     { path: kind.paths.edit.slice(1), lazy: form },
   ]),
+  { path: MINISTRY_OVERVIEW_PATH.slice(1), lazy: overview },
   { path: PROGRAM_PATHS.list.slice(1), lazy: programList },
   { path: PROGRAM_PATHS.add.slice(1), lazy: programForm },
   { path: PROGRAM_PATHS.edit.slice(1), lazy: programForm },

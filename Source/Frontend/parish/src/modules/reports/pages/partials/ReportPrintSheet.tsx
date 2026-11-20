@@ -9,6 +9,7 @@ import {
   EUCHARIST_PRINT_COLUMNS,
   FAMILY_STATISTICS_PRINT_COLUMNS,
   FUNERAL_PRINT_COLUMNS,
+  MASS_REQUEST_PRINT_COLUMNS,
   MATRIMONY_PRINT_COLUMNS,
   MEMBER_NOTE_PRINT_COLUMNS,
   MINISTRY_MEMBER_PRINT_COLUMNS,
@@ -67,6 +68,8 @@ export function ReportPrintSheet({ data, actions }: ReportPrintSheetProps) {
       return <PrintableTable {...common} columns={MATRIMONY_PRINT_COLUMNS} rows={data.print.rows} getRowKey={(row) => String(row.id)} />
     case 'funerals':
       return <PrintableTable {...common} columns={FUNERAL_PRINT_COLUMNS} rows={data.print.rows} getRowKey={(row) => String(row.id)} />
+    case 'massRequests':
+      return <PrintableTable {...common} columns={MASS_REQUEST_PRINT_COLUMNS} rows={data.print.rows} getRowKey={(row) => String(row.id)} />
   }
   //#endregion
 }

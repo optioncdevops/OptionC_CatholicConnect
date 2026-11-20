@@ -59,7 +59,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// <summary>
         /// Diocese administration selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 form options, 7 users of a diocese, 8 logo file name).
         /// Parameters: @ActionId, @Id, @Code, @Name, @Motto, @StartedOn, @EstablishedOn, @AddressLine1, @AddressLine2, @City, @StateId, @ZipCode, @CountryId, @Email,
-        /// @Mobile, @Phone, @Fax, @Website, @IsClosed, @LogoFileName, @RemoveLogo, @AdminEmail, @AdminFirstName, @AdminLastName, @AdminGender, @Password, @CreatedBy,
+        /// @Mobile, @Phone, @Fax, @Website, @IsClosed, @LogoFileName, @RemoveLogo, @AdminEmail, @AdminFirstName, @AdminLastName, @AdminGender, @Password,
+        /// @LegacyDioceseId, @LegacyUserId (the legacy school system link, script 152; result -9 when another diocese has the legacy diocese), @CreatedBy,
         /// @UpdatedBy and the paging parameters.
         /// </summary>
         public const string DioceseManage = "ParishAcutis.usp_Diocese_Manage";

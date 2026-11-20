@@ -5,7 +5,7 @@ import { PageSpinner } from '@app/components/ui'
 import { categoryRoutes } from '@modules/categories'
 import { commitmentRoutes } from '@modules/commitments'
 import { donationRoutes } from '@modules/donations'
-import { dashboardRoutes } from '@modules/dashboard/routes'
+import { NotificationBell, dashboardRoutes } from '@modules/dashboard'
 import { donorRoutes } from '@modules/donors'
 import { eventRoutes } from '@modules/events'
 import { feedbackRoutes } from '@modules/feedback'
@@ -29,7 +29,7 @@ import { wishlistRoutes } from '@modules/wishlist'
  * The router only assembles: each module owns its routes and lazy-loads its pages. The Donor app signs in with its own module (`sign-in`, with the
  * organisation chooser) instead of the shared `authentication` pages; the share link landing (`/share/{token}`) and the survey link landing (`/survey/{token}`) are public like the sign-in. Inside the layout, `placeholderRoutes` is the catch-all: "Coming Soon" for a
  * menu path not built yet, "Not Found" for any other. `/failed-donation` renders by role: the `reports` route (the Admin report) holds the `giving`
- * module's donor page as its index child.
+ * module's donor page as its index child. The layout's header slot holds the donor's notification bell (it draws nothing for another role).
  */
 export const router = createBrowserRouter([
   ...signInRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
@@ -43,7 +43,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/',
-        element: <AppLayout />,
+        element: <AppLayout headerActions={<NotificationBell />} />,
         children: [...dashboardRoutes, ...passwordRoutes, ...organizationRoutes, ...donorRoutes, ...groupRoutes, ...membershipRoutes, ...subscriptionRoutes, ...eventRoutes, ...categoryRoutes, ...donationRoutes, ...pledgeRoutes, ...commitmentRoutes, ...givingRoutes, ...wishlistRoutes, ...treeRoutes, ...feedbackRoutes, ...surveyRoutes, ...reportRoutes, { ...failedDonationByRoleRoute, children: failedDonationRoutes }, ...placeholderRoutes],
       },
     ],

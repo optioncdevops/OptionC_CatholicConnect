@@ -698,6 +698,36 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string DeletePerson = nameof(DeletePerson);
+
+            /// <summary>Returns one page of every ministry body of the diocese, all kinds or one (MinistryOverviewController).</summary>
+            public const string GetMinistryOverview = nameof(GetMinistryOverview);
+
+            /// <summary>Forwards a GET call to the legacy OptionC Diocese API (LegacyDioceseController).</summary>
+            public const string ForwardLegacyGet = nameof(ForwardLegacyGet);
+
+            /// <summary>Forwards a POST call to the legacy OptionC Diocese API (LegacyDioceseController).</summary>
+            public const string ForwardLegacyPost = nameof(ForwardLegacyPost);
+
+            /// <summary>Forwards a PUT call to the legacy OptionC Diocese API (LegacyDioceseController).</summary>
+            public const string ForwardLegacyPut = nameof(ForwardLegacyPut);
+
+            /// <summary>Forwards a DELETE call to the legacy OptionC Diocese API (LegacyDioceseController).</summary>
+            public const string ForwardLegacyDelete = nameof(ForwardLegacyDelete);
+
+            /// <summary>Returns one page of the notifications the diocese sent to parishes (ParishNotificationController).</summary>
+            public const string GetParishNotifications = nameof(GetParishNotifications);
+
+            /// <summary>Returns one notification sent to parishes, with its text and its parishes (ParishNotificationController).</summary>
+            public const string GetParishNotification = nameof(GetParishNotification);
+
+            /// <summary>Returns the vicariates and the parishes of the notification form (ParishNotificationController).</summary>
+            public const string GetParishNotificationOptions = nameof(GetParishNotificationOptions);
+
+            /// <summary>Sends a notification to parishes (ParishNotificationController).</summary>
+            public const string SaveParishNotification = nameof(SaveParishNotification);
+
+            /// <summary>Cancels a notification sent to parishes (ParishNotificationController).</summary>
+            public const string CancelParishNotification = nameof(CancelParishNotification);
         }
 
         /// <summary>
@@ -1551,6 +1581,42 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a place of the mass schedule.</summary>
             public const string DeleteMassPlace = nameof(DeleteMassPlace);
 
+            /// <summary>Lists one page of the mass requests (a parishioner of role 10: the own requests only).</summary>
+            public const string GetMassRequests = nameof(GetMassRequests);
+
+            /// <summary>Reads one mass request.</summary>
+            public const string GetMassRequest = nameof(GetMassRequest);
+
+            /// <summary>Reads the lists of the mass request form (the churches, and the own member of a parishioner).</summary>
+            public const string GetMassRequestOptions = nameof(GetMassRequestOptions);
+
+            /// <summary>Searches the members a mass request can be made for (staff only).</summary>
+            public const string SearchMassRequestMembers = nameof(SearchMassRequestMembers);
+
+            /// <summary>Adds a mass request.</summary>
+            public const string SaveMassRequest = nameof(SaveMassRequest);
+
+            /// <summary>Updates a mass request while it is Requested.</summary>
+            public const string UpdateMassRequest = nameof(UpdateMassRequest);
+
+            /// <summary>Deletes a mass request while it is Requested.</summary>
+            public const string DeleteMassRequest = nameof(DeleteMassRequest);
+
+            /// <summary>Approves a mass request with the amount (staff only).</summary>
+            public const string ApproveMassRequest = nameof(ApproveMassRequest);
+
+            /// <summary>Rejects a mass request with the reason (staff only).</summary>
+            public const string RejectMassRequest = nameof(RejectMassRequest);
+
+            /// <summary>Lists one page of the mass request report (feature 75).</summary>
+            public const string GetMassRequestReport = nameof(GetMassRequestReport);
+
+            /// <summary>Reads every row of the mass request report for printing.</summary>
+            public const string PrintMassRequestReport = nameof(PrintMassRequestReport);
+
+            /// <summary>Exports the mass request report to Excel.</summary>
+            public const string ExportMassRequestReport = nameof(ExportMassRequestReport);
+
             /// <summary>Lists the liturgy readings of a date range.</summary>
             public const string GetLiturgyCalendar = nameof(GetLiturgyCalendar);
 
@@ -1814,6 +1880,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns one banner image of the parish for the dashboard.</summary>
             public const string GetDashboardBanner = nameof(GetDashboardBanner);
+
+            /// <summary>Returns the Parish 360 View of the parish.</summary>
+            public const string GetParish360 = nameof(GetParish360);
 
             /// <summary>Returns one page of the birthday report.</summary>
             public const string GetBirthdays = nameof(GetBirthdays);
@@ -2797,6 +2866,18 @@ namespace CatholicConnect.Unified
             /// <summary>Records and applies a signed callback of the payment provider (PaymentController); anonymous, signature required.</summary>
             public const string Callback = nameof(Callback);
 
+            /// <summary>Applies a signed MattMoney settings push of an organisation (PaymentController); anonymous, signature required.</summary>
+            public const string OrganizationSettings = nameof(OrganizationSettings);
+
+            /// <summary>Opens the MattMoney page to add or change the caller's saved account (PaymentAccountController).</summary>
+            public const string StartSetup = nameof(StartSetup);
+
+            /// <summary>Records a signed MattMoney hosted-page return of the caller (PaymentAccountController).</summary>
+            public const string Return = nameof(Return);
+
+            /// <summary>Registers an organisation with MattMoney (PaymentAccountController, SuperAdmin).</summary>
+            public const string RegisterOrganization = nameof(RegisterOrganization);
+
             /// <summary>Adds an event to the caller's wishlist (WishlistController).</summary>
             public const string Add = nameof(Add);
 
@@ -2943,6 +3024,18 @@ namespace CatholicConnect.Unified
 
             /// <summary>Sends an organisation and its users to CFR (CfrSyncController).</summary>
             public const string RunCfrSync = nameof(RunCfrSync);
+
+            /// <summary>Returns the Donor dashboard of the signed-in donor (DashboardController).</summary>
+            public const string GetDonorDashboard = nameof(GetDonorDashboard);
+
+            /// <summary>Returns the Admin dashboard of the token's organisation (DashboardController).</summary>
+            public const string GetAdminDashboard = nameof(GetAdminDashboard);
+
+            /// <summary>Returns the Super Admin organisation counters (DashboardController).</summary>
+            public const string GetSuperAdminDashboard = nameof(GetSuperAdminDashboard);
+
+            /// <summary>Returns the signed-in donor's unread group invitations of the notification bell (DashboardController).</summary>
+            public const string GetNotifications = nameof(GetNotifications);
         }
     }
 }
