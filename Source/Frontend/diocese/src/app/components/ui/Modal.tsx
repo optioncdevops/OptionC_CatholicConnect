@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
 import { cn } from '@app/utilities/cn'
+import { inActionOrder } from './actionOrder'
 import { IconButton } from './IconButton'
 
 export interface ModalProps {
@@ -77,7 +78,7 @@ export function Modal({ id, open, onClose, title, description, size = 'md', foot
           <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} />
         </header>
         <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-        {footer && <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-line px-5 py-3">{footer}</footer>}
+        {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}
       </div>
     </div>,
     document.body,

@@ -15,7 +15,7 @@ import {
   type VisibilityState,
 } from '@tanstack/react-table'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Download, Eye, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Eye, FileSpreadsheet, FileText, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -27,7 +27,8 @@ import { IconButton } from '@app/components/ui/IconButton'
 import { EmptyState } from '@app/components/ui/EmptyState'
 import { Skeleton } from '@app/components/ui/Skeleton'
 import { DataTablePagination } from './DataTablePagination'
-import { columnTitle, downloadCsv, toCsv, toCsvFromItems } from './exportCsv'
+import { columnTitle } from './exportCsv'
+import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
 import type { ExportAllConfig, ServerSideConfig } from './types'
 
 export interface DataTableProps<T> {
@@ -192,11 +193,13 @@ export function DataTable<T>({
     return () => { window.removeEventListener('keydown', onKey) }
   }, [fullscreen])
 
-  const exportCsv = async () => {
+  /** Writes the table to a file: the whole filtered list in server mode when the page gave `exportAll`, else the rows on screen. */
+  const exportAs = async (write: (exported: ExportTable, fileName: string) => void) => {
+    const fileName = exportFileName ?? 'export'
     if (server && exportAll) {
       setExporting(true)
       try {
-        downloadCsv(toCsvFromItems(table.getVisibleLeafColumns(), await exportAll.load()), exportFileName ?? 'export')
+        write(toExportTableFromItems(table.getVisibleLeafColumns(), await exportAll.load()), fileName)
       } catch (error) {
         exportAll.onError(error)
       } finally {
@@ -205,7 +208,7 @@ export function DataTable<T>({
       return
     }
     const exportRows = server ? table.getRowModel().rows : table.getSortedRowModel().rows
-    downloadCsv(toCsv(table.getVisibleLeafColumns(), exportRows), exportFileName ?? 'export')
+    write(toExportTable(table.getVisibleLeafColumns(), exportRows), fileName)
   }
 
   return (
@@ -218,9 +221,11 @@ export function DataTable<T>({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2.5 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
             {exportFileName && (
-              <div className="flex items-center gap-1">
-                <Button id={id ? `${id}Export` : undefined} variant="outline" size="sm" startIcon={exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportCsv() }}>Export</Button>
-                {!hidePrint && <Button id={id ? `${id}Print` : undefined} variant="outline" size="sm" startIcon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }}>Print</Button>}
+              <div className="flex items-center gap-1" role="group" aria-label="Export">
+                <span className="mr-1 text-xs font-medium text-fg-muted">Export :</span>
+                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-[18px]" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
+                <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="success" icon={exporting ? <Loader2 className="size-[18px] animate-spin" /> : <FileSpreadsheet className="size-[18px]" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
+                <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="info" icon={<FileText className="size-[18px]" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
               </div>
             )}
             {selectedRows.length > 0 && bulkActions?.(selectedRows)}
@@ -338,7 +343,7 @@ function ColumnMenu<T>({ id, columns }: { id?: string; columns: Column<T, unknow
         <div className="absolute right-0 z-30 mt-2 flex max-h-96 w-60 animate-pop-in flex-col rounded-lg border border-line bg-surface-raised py-2 shadow-pop">
           <div className="flex items-center justify-between px-3 pb-2">
             <span className="text-sm font-semibold text-fg">Columns</span>
-            <button id={id ? `${id}ColumnsShowAll` : undefined} type="button" disabled={hiddenCount === 0} onClick={() => { columns.forEach((column) => { column.toggleVisibility(true) }) }} className="inline-flex items-center gap-1.5 rounded-md text-xs text-primary-600 hover:underline disabled:pointer-events-none disabled:opacity-50 dark:text-primary-300">
+            <button id={id ? `${id}ColumnsShowAll` : undefined} type="button" disabled={hiddenCount === 0} onClick={() => { columns.forEach((column) => { column.toggleVisibility(true) }) }} className="inline-flex items-center gap-1.5 rounded-md text-xs text-primary-600 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-primary-300">
               <Eye className="size-3.5" aria-hidden />
               Show All
             </button>

@@ -21,7 +21,7 @@ export function WelcomeBanner({ description, children }: { description: string; 
   const now = new Date()
   const season = liturgicalSeasonOf(now)
   return (
-    <section aria-label="Welcome" className="animate-rise relative overflow-hidden rounded-2xl border border-gold-400/30 bg-gradient-to-br from-gold-400/15 via-surface to-primary-100 px-6 py-6 text-fg shadow-card sm:px-8 sm:py-7 print:hidden">
+    <section aria-label="Welcome" className="animate-rise relative overflow-hidden rounded-2xl border border-gold-400/30 bg-gradient-to-br from-gold-400/15 via-surface to-primary-100 px-5 py-4 text-fg shadow-card sm:px-6 sm:py-4 print:hidden">
       <svg className="pointer-events-none absolute -right-10 -top-10 hidden size-72 text-gold-600 opacity-[0.16] md:block" viewBox="0 0 200 200" aria-hidden>
         <g fill="none" stroke="currentColor" strokeWidth="1.2">
           <circle cx="100" cy="100" r="92" />
@@ -36,9 +36,9 @@ export function WelcomeBanner({ description, children }: { description: string; 
       <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           {user?.dioceseName && <p className="text-xs font-semibold tracking-[0.18em] text-gold-600 uppercase">{user.dioceseName}</p>}
-          <h2 className="mt-1.5 font-heading text-2xl leading-9 font-semibold tracking-tight sm:text-3xl">{greeting(now.getHours())}{firstName ? <>, <em className="text-gold-600 italic">{firstName}</em></> : null}</h2>
-          <p className="mt-1 max-w-xl text-sm text-fg-muted sm:text-base">{description}</p>
-          {children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>}
+          <h2 className="mt-1 font-heading text-xl leading-8 font-semibold tracking-tight sm:text-2xl">{greeting(now.getHours())}{firstName ? <>, <em className="text-gold-600 italic">{firstName}</em></> : null}</h2>
+          <p className="max-w-xl text-sm text-fg-muted">{description}</p>
+          {children && <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div>}
         </div>
         <p className="flex flex-wrap items-center gap-2.5 text-sm text-fg-muted lg:justify-end">
           <span>{formatLongDate(now)}</span>

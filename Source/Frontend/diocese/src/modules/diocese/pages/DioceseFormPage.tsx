@@ -17,7 +17,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
 import { useDioceseOptions, useDioceseProfile, useUpdateDiocese } from '../hooks/useDiocese'
 import type { DioceseFormValues } from '../types/Diocese.types'
-import { DIOCESE_PATHS, toDioceseFacts, toFormValues, toInput, toSelectOptions } from '../utils/dioceseUtils'
+import { DIOCESE_PATHS, toDioceseFacts, toFormValues, toInput, toSectionProgress, toSelectOptions } from '../utils/dioceseUtils'
 import { DIOCESE_FIELD_LIMITS, dioceseSchema } from '../validators/Diocese.validator'
 
 const PAGE_TITLE = 'Diocese Details'
@@ -54,6 +54,7 @@ export default function DioceseFormPage() {
 
   //#region Functions
   const today = todayIsoDate()
+  const sectionProgress = toSectionProgress(allValues)
   const allStates = options.data?.states
   const countryStates = useMemo(() => (allStates ?? []).filter((state) => idToText(state.countryId) === countryId), [allStates, countryId])
   const shownStateName = allStates?.find((state) => idToText(state.id) === stateId)?.name
@@ -98,7 +99,7 @@ export default function DioceseFormPage() {
         <IdentityCard id="cardDioceseIdentity" icon={<Icon as={Church} size="lg" />} title={shownName || 'Diocese'} subtitle={shownMotto} facts={toDioceseFacts(shownBishopName, shownEstablishedOn, shownCity, shownStateName)} aside={<ProfileCompleteness values={allValues} />} />
       <Form id="formDiocese" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionBasicInformation" title="Basic Information" description="Name, motto and leadership of the diocese." icon={<Icon as={Landmark} />}>
+        <FormSection id="sectionBasicInformation" title="Basic Information" description="Name, motto and leadership of the diocese." icon={<Icon as={Landmark} />} progress={sectionProgress.basic}>
           <FormGrid>
             <FormTextField id="txtCode" control={control} name="code" label="Id" placeholder="Assigned By The System" disabled />
             <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required autoFocus placeholder="Enter diocese name" maxLength={DIOCESE_FIELD_LIMITS.name} />
@@ -112,7 +113,7 @@ export default function DioceseFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionAddressDetails" title="Address Details" description="Where the chancery is and how to reach it." icon={<Icon as={MapPin} />}>
+        <FormSection id="sectionAddressDetails" title="Address Details" description="Where the chancery is and how to reach it." icon={<Icon as={MapPin} />} progress={sectionProgress.address}>
           <FormGrid cols={4}>
             <FormSpan><FormAddressLines control={control} id="txtaAddress" name1="addressLine1" name2="addressLine2" label="Address" required maxLength={DIOCESE_FIELD_LIMITS.address} /></FormSpan>
             <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={DIOCESE_FIELD_LIMITS.city} />

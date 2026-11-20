@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { Award, Cake, Megaphone } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Award, Cake, Megaphone, Plus } from 'lucide-react'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, EmptyState, Icon, PrimaryCard, TabPanel, Tabs } from '@app/components/ui'
+import { Badge, Button, EmptyState, Icon, PrimaryCard, TabPanel, Tabs } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { ANNOUNCEMENT_PATHS } from '@modules/announcements/utils/announcementUtils'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { DashboardAnnouncement, DashboardBirthday, DashboardJubilee } from '../../types/Dashboard.types'
 import { announcementPeriod, birthdayDetail, jubileeBadge, jubileeDetail } from '../../utils/dashboardUtils'
@@ -22,6 +25,11 @@ export function DashboardUpcomingCard({ birthdays, jubilees, announcements, canS
   const [tab, setTab] = useState<UpcomingTab>('announcements')
   //#endregion
 
+  //#region Hooks
+  const navigate = useNavigate()
+  const announcementAccess = useFeatureAccess(ANNOUNCEMENT_PATHS.list)
+  //#endregion
+
   //#region Render
   const countBadge = (count: number, tone: 'primary' | 'gold') => (count > 0 ? <Badge tone={tone}>{count}</Badge> : undefined)
   const items = [
@@ -38,7 +46,7 @@ export function DashboardUpcomingCard({ birthdays, jubilees, announcements, canS
         <Show when={tab === 'announcements'}>
           <TabPanel tabsId="tabsUpcoming" tabKey="announcements" tabId="tabUpcomingAnnouncements">
             {announcements.length === 0 ? (
-              <EmptyState compact icon={<Icon as={Megaphone} size="lg" />} title="No Announcements" description="There is no announcement for you right now." />
+              <EmptyState compact icon={<Icon as={Megaphone} size="lg" />} title="No Announcements" description="There is no announcement for you right now." action={announcementAccess.canWrite ? <Button id="btnCreateAnnouncement" size="sm" variant="outline" startIcon={<Icon as={Plus} size="xs" />} onClick={() => { void navigate(ANNOUNCEMENT_PATHS.add) }}>Create Announcement</Button> : undefined} />
             ) : (
               <Stack gap={5}>
                 {announcements.map((announcement) => (
