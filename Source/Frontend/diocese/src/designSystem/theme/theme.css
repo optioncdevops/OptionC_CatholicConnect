@@ -6,32 +6,32 @@
 
 :root {
   --surface: #ffffff;
-  --surface-muted: #f3f5f7;
+  --surface-muted: #f3f4fa;
   --surface-raised: #ffffff;
-  --page: #faf8f4;
-  --fg: #263238;
-  --fg-muted: #52606a;
+  --page: #f8f9fd;
+  --fg: #20243a;
+  --fg-muted: #5b6579;
   --fg-subtle: #626e76;
-  --line: #e4e7eb;
+  --line: #e8eaf2;
   --line-strong: #cbd2d9;
-  --ring: #315b83;
+  --ring: #7041c6;
   --field: #ffffff;
   /* Border of a form control and the off state of a switch: 3.34:1 on white, 3.12:1 on the page (WCAG 1.4.11 asks 3:1). */
   --field-border: #858d9d;
   --grid: #ece9e2;
   --shadow-color: 24 36 48;
   /* Status colour for TEXT on a surface: the 600/700 shade in light, the 400 shade in dark. */
-  --primary-text: #243b53;
+  --primary-text: #5a33a3;
   --success-text: #047857;
   --warning-text: #b45309;
   --danger-text: #b91c1c;
   --info-text: #1d4ed8;
   --gold-text: #6b502a;
   /* Chart series: every one is >= 3:1 on the card surface in its own theme. */
-  --chart-1: #3f6178;
-  --chart-2: #806132;
-  --chart-3: #2563eb;
-  --chart-4: #059669;
+  --chart-1: #7041c6;
+  --chart-2: #2674d9;
+  --chart-3: #d9622b;
+  --chart-4: #15966a;
   --chart-5: #dc2626;
   --chart-6: #7e97a8;
   --chart-active: #182c3b;
@@ -55,18 +55,18 @@
   --fg-subtle: #adb4cd;
   --line: #363d5a;
   --line-strong: #646d94;
-  --ring: #a3b4c0;
+  --ring: #c4b0f2;
   --field: #121a2b;
   /* 4.71:1 on field, 4.20:1 on surface, 3.56:1 on surface-muted. */
   --field-border: #7a84a8;
   --grid: #4b5478;
-  --primary-text: #a3b4c0;
+  --primary-text: #c9b6f5;
   --success-text: #34d399;
   --warning-text: #fbbf24;
   --danger-text: #f87171;
   --info-text: #60a5fa;
   --gold-text: #d6b574;
-  --chart-1: #8fb0c6;
+  --chart-1: #b79bec;
   --chart-2: #d6b574;
   --chart-3: #60a5fa;
   --chart-4: #34d399;
@@ -109,17 +109,17 @@
   --color-gold-text: var(--gold-text);
   --color-ring: var(--ring);
 
-  --color-primary-50: #f0f4f8;
-  --color-primary-100: #d9e2ec;
-  --color-primary-200: #bcccdc;
-  --color-primary-300: #9fb3c8;
-  --color-primary-400: #6f8faf;
-  --color-primary-500: #4a77a0;
-  --color-primary-600: #315b83;
-  --color-primary-700: #243b53;
-  --color-primary-800: #1b2d41;
-  --color-primary-900: #12202f;
-  --color-primary-950: #0b141e;
+  --color-primary-50: #f2ecff;
+  --color-primary-100: #e6dafb;
+  --color-primary-200: #d3c0f6;
+  --color-primary-300: #b79bec;
+  --color-primary-400: #9570db;
+  --color-primary-500: #8256d0;
+  --color-primary-600: #7041c6;
+  --color-primary-700: #5a33a3;
+  --color-primary-800: #46287f;
+  --color-primary-900: #321c5b;
+  --color-primary-950: #1f1138;
 
   --color-navy-900: #18243b;
   --color-ivory: #faf8f4;

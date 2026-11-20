@@ -1,4 +1,4 @@
-import { CircleCheck, Eye, PencilLine } from 'lucide-react'
+import { CircleCheck, Eye, PencilLine } from '@app/components/icons/fontAwesome'
 import { Row } from '@app/components/layout'
 import { Badge, Icon } from '@app/components/ui'
 

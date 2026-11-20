@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Trash2, UploadCloud } from 'lucide-react'
+import { Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
 import { Grid, Show, Stack, Text } from '@app/components/layout'

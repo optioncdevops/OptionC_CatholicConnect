@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -7,7 +7,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormSection, FormSelect, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormGrid, FormSection, FormSelect, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -135,7 +135,7 @@ export default function BulkEditFamiliesPage() {
               <FormSelect control={control} id="ddlBulkMissionParish" name="missionParishId" label="Mission Parish" placeholder="Select mission parish" options={options.data.missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
               <FormSelect control={control} id="ddlBulkStatus" name="isActive" label="Status" placeholder="Select status" options={STATUS_OPTIONS} />
             </FormGrid>
-            <FormCheckbox control={control} id="chkCopyPhysicalToMailing" name="copyPhysicalToMailing" label="Copy The Physical Address To The Mailing Address" description="The mailing fields below are then ignored." />
+            <FormCheckbox control={control} id="chkCopyPhysicalToMailing" name="copyPhysicalToMailing" label="Copy The Physical Address To The Mailing Address" hint="The mailing fields below are then ignored." />
             <Show when={!copyPhysicalToMailing}>
               <FormGrid>
                 <FormTextField control={control} id="txtBulkMailingCity" name="mailingCity" label="Mailing City" placeholder="Enter mailing city" maxLength={FAMILY_FIELD_LIMITS.city} />

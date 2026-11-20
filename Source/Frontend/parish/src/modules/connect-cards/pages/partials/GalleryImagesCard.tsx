@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Trash2, UploadCloud } from 'lucide-react'
+import { Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Grid, Show, Stack, Text } from '@app/components/layout'
 import { Button, PrimaryCard, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { useAddConnectCardImage, useRemoveConnectCardImage } from '../../hooks/useConnectCards'
@@ -73,7 +73,7 @@ export function GalleryImagesCard({ cardId, images, canWrite, pageTitle }: Galle
           </Grid>
         </Show>
         <Show when={canWrite && room > 0}>
-          <FileUpload
+          <FileDropzone
             id="fileGalleryImages"
             label="Add Gallery Images"
             multiple

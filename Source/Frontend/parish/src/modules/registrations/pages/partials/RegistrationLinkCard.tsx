@@ -1,5 +1,5 @@
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { TextField } from '@app/components/form'
+import { InputField } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
 import { Alert, Badge, PrimaryCard, Skeleton } from '@app/components/ui'
 import { useRegistrationLink } from '../../hooks/useRegistrations'
@@ -25,7 +25,7 @@ export function RegistrationLinkCard({ pageTitle }: RegistrationLinkCardProps) {
           <Alert tone="danger" title={pageTitle}>{errorMessage(link.error)}</Alert>
         </Show>
         <Show when={link.data}>
-          <TextField id="txtRegistrationLink" label="Registration Link" value={link.data ? registrationLinkUrl(window.location.origin, link.data.registrationKey) : ''} readOnly onChange={() => undefined} hint="Select the address and copy it. Registration is accepted only while the registration switch of General Settings is on." />
+          <InputField id="txtRegistrationLink" label="Registration Link" value={link.data ? registrationLinkUrl(window.location.origin, link.data.registrationKey) : ''} readOnly onChange={() => undefined} helperText="Select the address and copy it. Registration is accepted only while the registration switch of General Settings is on." />
         </Show>
       </Stack>
     </PrimaryCard>

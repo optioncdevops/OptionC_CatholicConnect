@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { ListChecks, Send, X } from 'lucide-react'
+import { ListChecks, Send, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRadioGroup, FormRequiredNote, FormSection, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormRadioGroup, FormRequiredNote, FormSection, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Stack, Text } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -73,7 +73,7 @@ export default function SacramentRequestFormPage() {
         </FormSection>
         <FormSection id="sectionRequest" title="Request">
           <FormRadioGroup control={control} id="rdoRequestFor" name="requestFor" legend="Request For" required inline options={REQUEST_FOR_OPTIONS} />
-          <FormTextarea control={control} id="txtaRequestReason" name="reason" label="Reason" required autoFocus placeholder="Enter reason" rows={4} maxLength={SACRAMENT_REQUEST_FIELD_LIMITS.reason} />
+          <FormTextarea control={control} id="txtaRequestReason" name="reason" label="Reason" required placeholder="Enter reason" rows={4} maxLength={SACRAMENT_REQUEST_FIELD_LIMITS.reason} />
         </FormSection>
         <FormActions>
           <Button startIcon={<Icon as={Send} />} id="btnSendSacramentRequest" type="submit" variant="primary" loading={isSubmitting}>Send Request</Button>

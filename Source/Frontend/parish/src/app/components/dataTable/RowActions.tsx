@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import { MoreHorizontal } from 'lucide-react'
+import { MoreHorizontal } from '@app/components/icons/fontAwesome'
 import { IconButton, type IconButtonProps } from '@app/components/ui/IconButton'
 import { MenuDropdown, type MenuItemDef } from '@app/components/ui/MenuDropdown'
 import { Tooltip } from '@app/components/ui/Tooltip'
@@ -47,7 +47,7 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: 
             const reason = item.disabled ? item.disabledReason : undefined
             const name = [who ? `${item.label} ${who}` : item.label, reason].filter(Boolean).join(', ')
             const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={toneOf(item)} size="sm" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
-            return reason ? <Tooltip key={item.key} text={reason}>{button}</Tooltip> : button
+            return reason ? <Tooltip key={item.key} content={reason}>{button}</Tooltip> : button
           })}
           {overflow.length > 0 && (
             <MenuDropdown

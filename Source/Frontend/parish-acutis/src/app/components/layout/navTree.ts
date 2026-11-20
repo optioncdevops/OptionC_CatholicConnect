@@ -1,6 +1,6 @@
 import type { MenuEntry } from '@app/types/session'
 
-/** A link of the sidebar. `icon` is a lucide icon name (top level only). */
+/** A link of the sidebar. `icon` is an icon name (top level only). */
 export interface NavLinkNode {
   type: 'link'
   key: string

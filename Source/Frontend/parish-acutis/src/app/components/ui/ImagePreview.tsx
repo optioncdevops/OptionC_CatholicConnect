@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ImageOff } from 'lucide-react'
+import { ImageOff } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 import { Spinner } from './Spinner'
 

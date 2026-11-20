@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSelect, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSelect, FormTextField } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -86,8 +86,8 @@ export function FamilyMemberDialog({ open, initial, codeRequired, headTaken, use
           <FormSelect control={control} id="ddlBloodGroup" name="bloodGroupId" label="Blood Group" required clearable={false} placeholder="Select blood group" options={options.bloodGroups.map((item) => ({ value: idToText(item.id), label: item.code }))} />
           <FormSelect control={control} id="ddlMaritalStatus" name="maritalStatus" label="Marital Status" placeholder="Select marital status" options={MARITAL_OPTIONS} />
         </FormGrid>
-        <FormCheckbox control={control} id="chkIsHead" name="isHead" label="Head Of The Family" description="At most one member is the head; the first member becomes the head when none is chosen." />
-        <FormCheckbox control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" description="A sign-in account is created with the email and password below." />
+        <FormCheckbox control={control} id="chkIsHead" name="isHead" label="Head Of The Family" hint="At most one member is the head; the first member becomes the head when none is chosen." />
+        <FormCheckbox control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created with the email and password below." />
         <Show when={hasPortalAccess}>
           <FormGrid cols={2}>
             <FormTextField control={control} id="txtLoginEmail" name="loginEmail" label="Sign-In Email" type="email" required placeholder="Enter sign-in email" maxLength={FAMILY_MEMBER_FIELD_LIMITS.email} autoComplete="off" />

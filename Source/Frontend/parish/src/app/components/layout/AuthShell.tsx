@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Building2, Network, UsersRound } from 'lucide-react'
+import { Building2, Network, UsersRound } from '@app/components/icons/fontAwesome'
 import { usePageTitle } from '@app/hooks/usePageTitle'
 import { AppFooter } from './AppFooter'
 import { BrandLogo } from './BrandLogo'

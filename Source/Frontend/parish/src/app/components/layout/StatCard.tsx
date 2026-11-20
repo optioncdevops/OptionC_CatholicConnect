@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react'
+import { ChevronRight, TrendingDown, TrendingUp } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export interface StatCardProps {

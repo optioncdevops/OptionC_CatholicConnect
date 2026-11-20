@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save } from 'lucide-react'
+import { Save } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'

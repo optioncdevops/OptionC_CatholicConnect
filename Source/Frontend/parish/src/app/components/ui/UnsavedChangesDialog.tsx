@@ -1,4 +1,4 @@
-import { Undo2 } from 'lucide-react'
+import { Undo2 } from '@app/components/icons/fontAwesome'
 import { ConfirmDialog } from './ConfirmDialog'
 
 export interface UnsavedChangesDialogProps {

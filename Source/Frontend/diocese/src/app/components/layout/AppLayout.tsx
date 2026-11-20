@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
-import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from 'lucide-react'
+import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
@@ -76,7 +76,7 @@ function SideGroup({ place, node, activePath, onNavigate }: { place: string; nod
 }
 
 /** The menu the API sent with the session (grouped, with section headers); the app's static menu when it sent none. */
-function useNavNodes() {
+export function useNavNodes() {
   const menu = useSession((state) => state.menu)
   const nodes = useMemo<NavNode[]>(
     () => (menu.length > 0
@@ -94,7 +94,7 @@ function useNavNodes() {
 const linkPaths = (nodes: NavNode[]) => nodes.flatMap((node) => (node.type === 'link' ? [node.to] : node.type === 'group' ? node.children.map((child) => child.to) : []))
 
 /** The one menu link that is highlighted for the current page (its own page, a registered `NAV_ACTIVE_FOR` page or an add / edit page of the same feature). */
-function useActivePath(nodes: NavNode[]) {
+export function useActivePath(nodes: NavNode[]) {
   const { pathname } = useLocation()
   return useMemo(() => findActiveNavPath(pathname, linkPaths(nodes), NAV_ACTIVE_FOR), [pathname, nodes])
 }

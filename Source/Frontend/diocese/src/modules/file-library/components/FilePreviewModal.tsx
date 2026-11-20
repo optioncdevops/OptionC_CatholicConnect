@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react'
+import { Download } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, ImagePreview, Modal, PageSpinner } from '@app/components/ui'
