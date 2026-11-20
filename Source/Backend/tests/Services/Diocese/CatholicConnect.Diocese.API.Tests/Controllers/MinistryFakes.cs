@@ -41,6 +41,16 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(GetMinistryListAsync), kind, query);
         }
 
+        /// <summary>Records the "Ministries" page call (no kind: the call is for every kind).</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The preset answer.</returns>
+        public Task<ResultArgs> GetAllMinistryListAsync(MinistryOverviewQueryDTO query)
+        {
+            Calls.Add(nameof(GetAllMinistryListAsync));
+            LastArgument = query;
+            return Task.FromResult(Answer);
+        }
+
         /// <summary>Records the get call.</summary>
         /// <param name="kind">The kind of body.</param>
         /// <param name="id">The identifier.</param>

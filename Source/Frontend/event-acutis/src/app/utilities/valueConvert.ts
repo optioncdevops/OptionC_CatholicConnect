@@ -40,6 +40,18 @@ export const toPascalCase = (text: string | null | undefined): string =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join('')
 
+/** A value that may be one item, a list or nothing, as a list: `null` and `undefined` give `[]`, one item gives `[item]`, a list stays itself (a legacy XML answer sends a one-item list as the item). */
+export function toArray<T>(value: T | T[] | null | undefined): T[] {
+  if (value === null || value === undefined) return []
+  return Array.isArray(value) ? value : [value]
+}
+
+/** A flag sent as text as a boolean: `'1'` and `'true'` (any case, spaces ignored) give `true`; anything else (`'0'`, `'false'`, blank, `null`, `undefined`) gives `false`. */
+export const flagToBoolean = (text: string | null | undefined): boolean => {
+  const flag = text?.trim().toLowerCase() ?? ''
+  return flag === '1' || flag === 'true'
+}
+
 /** The text trimmed and cut to at most `maxLength` characters (no marker added), for a value that must fit a column; `''` for `null`, `undefined` or blank text. */
 export const limitText = (text: string | null | undefined, maxLength: number): string => (text ?? '').trim().slice(0, maxLength)
 

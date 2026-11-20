@@ -45,7 +45,7 @@ export const dioceseAddress = (diocese: DioceseSummary): string => [diocese.addr
 /** A new form: the country chosen by the page (the legacy default was the United States) and nothing else; the diocese is open. */
 export const emptyDiocese = (countryId = ''): DioceseFormValues => ({
   code: '', name: '', motto: '', startedOn: '', establishedOn: '', addressLine1: '', addressLine2: '', city: '', countryId, stateId: '', zipCode: '',
-  email: '', mobile: '', phone: '', fax: '', website: '', isClosed: false, adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '',
+  email: '', mobile: '', phone: '', fax: '', website: '', isClosed: false, legacyDioceseId: '', legacyUserId: '', adminFirstName: '', adminLastName: '', adminGender: '', adminEmail: '',
   password: '', confirmPassword: '', logo: [], removeLogo: false,
 })
 
@@ -68,6 +68,8 @@ export const toFormValues = (diocese: Diocese): DioceseFormValues => ({
   fax: diocese.fax ?? '',
   website: diocese.website ?? '',
   isClosed: diocese.isClosed,
+  legacyDioceseId: idToText(diocese.legacyDioceseId),
+  legacyUserId: idToText(diocese.legacyUserId),
   adminFirstName: diocese.adminFirstName ?? '',
   adminLastName: diocese.adminLastName ?? '',
   adminGender: diocese.adminGender === null ? '' : String(diocese.adminGender),
@@ -100,6 +102,8 @@ const toDioceseInput = (v: DioceseFormValues): DioceseInput => ({
   fax: emptyToUndefined(v.fax) ?? null,
   website: emptyToUndefined(v.website) ?? null,
   isClosed: v.isClosed,
+  legacyDioceseId: toPositiveInt(v.legacyDioceseId) ?? null,
+  legacyUserId: toPositiveInt(v.legacyUserId) ?? null,
   adminFirstName: v.adminFirstName.trim(),
   adminLastName: v.adminLastName.trim(),
   adminGender: toGender(v.adminGender),

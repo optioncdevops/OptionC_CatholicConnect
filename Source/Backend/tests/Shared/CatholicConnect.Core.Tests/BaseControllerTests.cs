@@ -26,6 +26,7 @@ namespace CatholicConnect.Core.Tests
             { ErrorCodes.UnsupportedMediaType, StatusCodes.Status415UnsupportedMediaType },
             { ErrorCodes.UnprocessableEntity, StatusCodes.Status422UnprocessableEntity },
             { ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError },
+            { StatusCodes.Status503ServiceUnavailable, StatusCodes.Status503ServiceUnavailable },
             { ErrorCodes.Deleted, StatusCodes.Status200OK },
             { ErrorCodes.Exist, StatusCodes.Status409Conflict },
             { ErrorCodes.AlreadyExist, StatusCodes.Status409Conflict },
@@ -125,6 +126,7 @@ namespace CatholicConnect.Core.Tests
         [InlineData(ErrorCodes.PreconditionFailed, StatusCodes.Status412PreconditionFailed)]
         [InlineData(ErrorCodes.UnsupportedMediaType, StatusCodes.Status415UnsupportedMediaType)]
         [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        [InlineData(StatusCodes.Status503ServiceUnavailable, StatusCodes.Status503ServiceUnavailable)]
         public void ApiResultArgs_StatusWithItsOwnHttpCode_ReturnsThatStatusWithTheEnvelopeAsBody(int statusCode, int expectedHttpStatus)
         {
             var controller = new TestController();

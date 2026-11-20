@@ -8,6 +8,7 @@ export const REPORT_MESSAGES = Object.freeze({
   birthToBeforeFrom: 'Date Of Birth To Cannot Be Before Date Of Birth From.',
   genderInvalid: 'The Selected Gender Is Not Valid.',
   maritalStatusInvalid: 'The Selected Marital Status Is Not Valid.',
+  statusInvalid: 'The Selected Status Is Not Valid.',
 } as const)
 
 /** The display limits of the report grids: the characters of a note shown in the Member Notes grid (the print and the export hold the whole note). */
@@ -21,6 +22,17 @@ export const reportRangeSchema = z
   .object({
     fromDate: z.string().min(1, REPORT_MESSAGES.fromDateRequired),
     toDate: z.string().min(1, REPORT_MESSAGES.toDateRequired),
+  })
+  .superRefine((v, ctx) => {
+    if (v.fromDate !== '' && v.toDate !== '' && v.toDate < v.fromDate) ctx.addIssue({ code: 'custom', path: ['toDate'], message: REPORT_MESSAGES.toBeforeFrom })
+  })
+
+/** The schema of the Mass Request Report: both request days required and in order (as the range reports), the status empty (all) or 1 to 3. */
+export const massRequestReportSchema = z
+  .object({
+    fromDate: z.string().min(1, REPORT_MESSAGES.fromDateRequired),
+    toDate: z.string().min(1, REPORT_MESSAGES.toDateRequired),
+    status: z.string().refine((value) => value === '' || value === '1' || value === '2' || value === '3', REPORT_MESSAGES.statusInvalid),
   })
   .superRefine((v, ctx) => {
     if (v.fromDate !== '' && v.toDate !== '' && v.toDate < v.fromDate) ctx.addIssue({ code: 'custom', path: ['toDate'], message: REPORT_MESSAGES.toBeforeFrom })

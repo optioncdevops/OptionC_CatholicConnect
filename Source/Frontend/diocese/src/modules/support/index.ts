@@ -1,0 +1,5 @@
+export { supportRoutes } from './routes'
+export * from './types/Support.types'
+export * from './services/supportService'
+export * from './utils/supportUtils'
+export * from './validators/Support.validator'

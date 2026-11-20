@@ -329,6 +329,39 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The value of a filter that is not applied.</summary>
         public const string AllValue = "All";
 
+        /// <summary>Title of the mass request report (feature 75).</summary>
+        public const string MassRequestReportTitle = "Mass Request Report";
+
+        /// <summary>Header: whom a mass is dedicated to.</summary>
+        public const string DedicatedToHeader = "Dedicated To";
+
+        /// <summary>Header: the mass intention.</summary>
+        public const string MassIntentionHeader = "Mass Intention";
+
+        /// <summary>Header: the first choice date of a mass request.</summary>
+        public const string FirstChoiceDateHeader = "First Choice Date";
+
+        /// <summary>Header: the second choice date of a mass request.</summary>
+        public const string SecondChoiceDateHeader = "Second Choice Date";
+
+        /// <summary>Header and filter label: the day a mass request was made.</summary>
+        public const string RequestDateHeader = "Request Date";
+
+        /// <summary>Header: the church of a mass request.</summary>
+        public const string ChurchHeader = "Parish";
+
+        /// <summary>Header: the amount recorded with an approved mass request.</summary>
+        public const string AmountHeader = "Amount";
+
+        /// <summary>The word of a Requested mass request.</summary>
+        public const string RequestedText = "Requested";
+
+        /// <summary>The word of an Approved mass request.</summary>
+        public const string ApprovedText = "Approved";
+
+        /// <summary>The word of a Rejected mass request.</summary>
+        public const string RejectedText = "Rejected";
+
         /// <summary>
         /// The filter line of a date range ("Date From 01/11/2026 To 30/11/2026", "Date From 01/11/2026", "Date To 30/11/2026"), or null when neither day is given.
         /// </summary>
@@ -442,6 +475,22 @@ namespace CatholicConnect.Parish.Application.Constants
         public static string ChoiceLine(string label, string? value)
         {
             return $"{label}: {value ?? AllValue}";
+        }
+
+        /// <summary>
+        /// The word of a mass request status (1 Requested, 2 Approved, 3 Rejected).
+        /// </summary>
+        /// <param name="status">The status, or null.</param>
+        /// <returns>The word, or null for no or an unknown value.</returns>
+        public static string? MassRequestStatusText(int? status)
+        {
+            return status switch
+            {
+                (int)MassRequestStatus.Requested => RequestedText,
+                (int)MassRequestStatus.Approved => ApprovedText,
+                (int)MassRequestStatus.Rejected => RejectedText,
+                _ => null
+            };
         }
 
         /// <summary>

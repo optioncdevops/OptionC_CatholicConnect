@@ -103,6 +103,18 @@ namespace CatholicConnect.Parish.Application.Tests.Services.InstitutionMember
         }
 
         [Fact]
+        public async Task SearchPeopleAsync_Parishioner_ReturnsForbiddenWithoutSearching()
+        {
+            var parishioner = new UserContextData { UserId = 9, DioceseId = 1, ParishId = 12, RoleId = ParishRoleIds.Member };
+
+            var result = await Service(parishioner).SearchPeopleAsync(new PersonSearchQueryDTO());
+
+            Assert.Equal(ErrorCodes.Forbidden, result.StatusCode);
+            Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
         public async Task SearchPeopleAsync_NoUser_ReturnsUnAuthorized()
         {
             var result = await Service(TestUsers.Anonymous()).SearchPeopleAsync(new PersonSearchQueryDTO());

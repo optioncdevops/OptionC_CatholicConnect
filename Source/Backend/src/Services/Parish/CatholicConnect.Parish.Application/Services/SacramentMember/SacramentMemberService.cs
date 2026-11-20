@@ -34,7 +34,7 @@ namespace CatholicConnect.Parish.Application.Services.SacramentMember
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
-                else if (userContext.RoleId == SacramentLimits.MemberRoleId)
+                else if (userContext.RoleId == ParishRoleIds.Member)
                 {
                     result.StatusCode = ErrorCodes.Forbidden;
                     result.StatusMessage = ErrorMessages.Forbidden;
@@ -79,7 +79,7 @@ namespace CatholicConnect.Parish.Application.Services.SacramentMember
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
-                else if (userContext.RoleId == SacramentLimits.MemberRoleId)
+                else if (userContext.RoleId == ParishRoleIds.Member)
                 {
                     result.StatusCode = ErrorCodes.Forbidden;
                     result.StatusMessage = ErrorMessages.Forbidden;

@@ -83,3 +83,19 @@ export interface DashboardSetupStep {
   to: string
   done: boolean
 }
+
+/** The school figures of the legacy `Dashboard/GetDetails` answer (PascalCase text; a figure with no school behind it is missing). Its clergy and parish figures are not used: the new portal counts its own (owner decision O2). */
+export interface LegacyDashboardSchools {
+  CatholicSchoolCount?: string
+  CatholicSchoolCustomers?: string
+  CatholicSchoolsSharingWithDiocese?: string
+  CatholicEnrollment?: string
+}
+
+/** The Schools card of the dashboard. */
+export interface DashboardSchools {
+  catholicSchools: number
+  usingOptionC: number
+  sharingData: number
+  students: number
+}

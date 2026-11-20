@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { Dashboard } from '../types/Dashboard.types'
+import type { Dashboard, LegacyDashboardSchools } from '../types/Dashboard.types'
 
 const route = (action: string) => apiPath('diocese', 'Dashboard', action)
 
@@ -13,4 +13,8 @@ export const dashboardService = {
   /** The counts, the upcoming birthdays, the jubilees of the year, the Bishop's Message and the latest announcements the user may see. */
   get: async (): Promise<ApiResult<Dashboard>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<Dashboard>>(route('GetDashboard'))),
+
+  /** The school figures of the legacy school system (legacy `Dashboard/GetDetails` through the forwarder; the diocese and the login come from the token). */
+  schools: async (): Promise<ApiResult<LegacyDashboardSchools | null>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<LegacyDashboardSchools | null>>(apiPath('diocese', 'Legacy/Dashboard', 'GetDetails'))),
 }
