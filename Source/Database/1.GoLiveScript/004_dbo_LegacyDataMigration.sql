@@ -5,7 +5,8 @@
 -- 122 make the e-mail columns optional); only a parish code gets a placeholder (MIG-{id}) when it is empty or already used in the diocese, as
 -- the column is required; only Diocese.Clergy become parish-portal users; every diocese user gets the Staff role; every migrated
 -- user gets the default password typed in the SETTINGS block below; Parish.PastorId is filled where the legacy pastor belongs to the
--- parish's diocese.
+-- parish's diocese. Every migrated diocese and parish also gets a default administrator account (owner decision 2026-11-19, section 6),
+-- so the Acutis portal's "Sign In As" works for it: the only generated e-mails, {account id}@{diocese or parish name}.com.
 --
 -- Source: the legacy database optionccom (read only: nothing is changed or deleted there). Target: optionccom_parish. Same server.
 --
@@ -22,7 +23,7 @@
 -- Mapping rules (the column-level table is in the document above):
 --   dbo.Diocese     <- dbo.Diocese (all rows). A diocese with the same name already in the target is reused (Outcome 'Matched'), never changed.
 --                      Each inserted diocese also gets what the Acutis "add diocese" screen creates: a Diocese.DioceseSetting row and the
---                      default rights of ParishAcutis.DioceseDefaultRight in Diocese.ModuleRight (no administrator account: none in the legacy data).
+--                      default rights of ParishAcutis.DioceseDefaultRight in Diocese.ModuleRight (its administrator: see the administrators below).
 --   dbo.Vicariate   <- Diocese.Vicariates (code VIC-{id}) and Diocese.Deaneries (code DEA-{id}); Parish.VicariateId comes from the deanery.
 --                      Email is left empty (the legacy tables have none; script 121 makes the column optional).
 --   dbo.Parish      <- Diocese.ParishList where IsDeleted = 0. Code = legacy ParishID and Email = legacy ParishEMail, as they are (trimmed).
@@ -42,6 +43,12 @@
 --   dbo.ParishClergy <- every Assistant Pastor account and its parish (the place the parish screens show the assistant pastors).
 --   Parish.PastorId <- Parish.PastorClergyID when the clergy is not deleted and belongs to the parish's diocese; others are logged 'Unresolved'.
 --   Diocese.BishopId <- the one active Bishop-type clergy of a newly inserted diocese, when there is exactly one.
+--   Administrators  -> one new dbo.UserDetails account per inserted live diocese ("Diocese Administrator": role 1 Admin, active, Diocese portal
+--                      access, Diocese.AdminUserId) and per migrated main parish ("Parish Administrator": role 1 Admin, active, its ParishId,
+--                      Parish.AdminUserId), exactly the account the Acutis "add diocese" / "add parish" screens create, with the default
+--                      password. E-mail = the account's own Id + '@' + the diocese / parish name in lower case, letters and digits only, accents
+--                      removed (at most 60 characters; 'diocese' / 'parish' when nothing is left) + '.com', for example
+--                      20684@dioceseoflascruces.com and 20873@stpetercatholicchurch.com. The Id makes every e-mail unique.
 -- Not migrated (documented): deleted parishes, files and photos, the person-profile tables (Diocese.Person, Diocese.Staff,
 --   dbo.ReligiousPerson), clergy addresses and phone numbers, legacy password hashes (one-way, cannot be converted).
 
@@ -101,7 +108,8 @@ GO
 DECLARE @DefaultPassword nvarchar(80) = CAST(SESSION_CONTEXT(N'Migration.DefaultPassword') AS nvarchar(80));
 DECLARE @DryRun bit = CAST(SESSION_CONTEXT(N'Migration.DryRun') AS bit);
 DECLARE @RunId uniqueidentifier = NEWID();
-DECLARE @StaffRoleId int = 7, @PastorRoleId int = 6, @AssistantPastorRoleId int = 12, @ReligiousMenRoleId int = 8, @SeminarianRoleId int = 35, @BishopRoleId int = 4;
+DECLARE @StaffRoleId int = 7, @PastorRoleId int = 6, @AssistantPastorRoleId int = 12, @ReligiousMenRoleId int = 8, @SeminarianRoleId int = 35, @BishopRoleId int = 4,
+        @AdminRoleId int = 1;
 
 IF DB_ID(N'optionccom') IS NULL THROW 50900, 'The legacy database optionccom does not exist on this server.', 1;
 IF DB_NAME() <> N'optionccom_parish' THROW 50901, 'This script only runs in optionccom_parish.', 1;
@@ -118,8 +126,8 @@ IF ISNULL(LEN(@DefaultPassword), 0) = 0 THROW 50906, 'Type the default password 
 BEGIN TRY
     BEGIN TRANSACTION;
 
-    IF (SELECT COUNT(*) FROM dbo.Role WHERE IsDeleted = 0 AND Id IN (@StaffRoleId, @PastorRoleId, @AssistantPastorRoleId, @ReligiousMenRoleId, @SeminarianRoleId, @BishopRoleId)) <> 6
-        THROW 50902, 'One of the roles 4, 6, 7, 8, 12, 35 is missing in dbo.Role.', 1;
+    IF (SELECT COUNT(*) FROM dbo.Role WHERE IsDeleted = 0 AND Id IN (@StaffRoleId, @PastorRoleId, @AssistantPastorRoleId, @ReligiousMenRoleId, @SeminarianRoleId, @BishopRoleId, @AdminRoleId)) <> 7
+        THROW 50902, 'One of the roles 1, 4, 6, 7, 8, 12, 35 is missing in dbo.Role.', 1;
     IF NOT EXISTS (SELECT 1 FROM ParishAcutis.DioceseDefaultRight)
         THROW 50904, 'ParishAcutis.DioceseDefaultRight has no rows: the migrated dioceses would have no rights.', 1;
 
@@ -412,7 +420,54 @@ BEGIN TRY
           GROUP BY x.DioceseId HAVING COUNT(*) = 1) AS b ON b.DioceseId = d.Id
     WHERE d.BishopId IS NULL;
 
-    ------------------------------------------------------------------ 6. Validation against the source and summary
+    ------------------------------------------------------------------ 6. Default administrators (one per diocese, one per parish)
+    -- the account the Acutis add screens create (ParishAcutis.usp_Diocese_Manage / usp_Parish_Manage: role Admin, active, no UserRole row),
+    -- for every inserted live diocese and every migrated main parish that has no administrator yet ("Sign In As" needs one)
+    CREATE TABLE #Adm (Kind char(1) NOT NULL, TargetId int NOT NULL, DioceseId int NOT NULL, ParishId int NULL, Name nvarchar(250) NOT NULL,
+                       Domain varchar(60) NULL, UserId int NULL, PRIMARY KEY (Kind, TargetId));
+    INSERT INTO #Adm (Kind, TargetId, DioceseId, ParishId, Name)
+    SELECT 'D', d.Id, d.Id, NULL, d.Name
+    FROM dbo.Diocese AS d JOIN Migration.DioceseMap AS dm ON dm.NewId = d.Id AND dm.Outcome = 'Inserted'
+    WHERE d.IsDeleted = 0 AND d.AdminUserId IS NULL;
+    INSERT INTO #Adm (Kind, TargetId, DioceseId, ParishId, Name)
+    SELECT 'P', p.Id, p.DioceseId, p.Id, p.Name
+    FROM dbo.Parish AS p JOIN Migration.ParishMap AS pm ON pm.NewId = p.Id
+    WHERE p.IsDeleted = 0 AND p.MainParishId IS NULL AND p.AdminUserId IS NULL;
+
+    -- the e-mail domain: the name in lower case, accents removed (the Greek code page maps é -> e, ñ -> n), letters and digits only
+    CREATE TABLE #Num (n int NOT NULL PRIMARY KEY);
+    INSERT INTO #Num (n) SELECT TOP (250) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) FROM sys.all_columns;
+    UPDATE a SET Domain = LEFT(ISNULL(NULLIF(s.Slug, ''), IIF(a.Kind = 'D', 'diocese', 'parish')), 60)
+    FROM #Adm AS a
+    CROSS APPLY (SELECT LOWER(CAST(a.Name COLLATE SQL_Latin1_General_CP1253_CI_AI AS varchar(250))) AS Folded) AS f
+    CROSS APPLY (SELECT STRING_AGG(c.ch, '') WITHIN GROUP (ORDER BY x.n) AS Slug
+                 FROM #Num AS x CROSS APPLY (SELECT SUBSTRING(f.Folded, x.n, 1) AS ch) AS c
+                 WHERE x.n <= LEN(f.Folded) AND c.ch COLLATE Latin1_General_BIN LIKE '[a-z0-9]') AS s;
+
+    -- the account first (the e-mail needs its Id), then the e-mail {Id}@{domain}.com, then the link on the diocese / parish
+    CREATE TABLE #AdmOut (Kind char(1) NOT NULL, TargetId int NOT NULL, UserId int NOT NULL, PRIMARY KEY (Kind, TargetId));
+    MERGE dbo.UserDetails AS t
+    USING (SELECT Kind, TargetId, DioceseId FROM #Adm WHERE Kind = 'D') AS s      -- the dioceses first: their accounts get the lower ids
+    ON 1 = 0
+    WHEN NOT MATCHED THEN
+        INSERT (DioceseId, ParishId, Email, PasswordEncrypted, FirstName, LastName, PrimaryRoleId, IsActive, HasDiocesePortalAccess)
+        VALUES (s.DioceseId, NULL, NULL, @Pwd, N'Diocese', N'Administrator', @AdminRoleId, 1, 1)
+    OUTPUT s.Kind, s.TargetId, inserted.Id INTO #AdmOut (Kind, TargetId, UserId);
+    MERGE dbo.UserDetails AS t
+    USING (SELECT Kind, TargetId, DioceseId, ParishId FROM #Adm WHERE Kind = 'P') AS s
+    ON 1 = 0
+    WHEN NOT MATCHED THEN
+        INSERT (DioceseId, ParishId, Email, PasswordEncrypted, FirstName, LastName, PrimaryRoleId, IsActive, HasDiocesePortalAccess)
+        VALUES (s.DioceseId, s.ParishId, NULL, @Pwd, N'Parish', N'Administrator', @AdminRoleId, 1, 0)
+    OUTPUT s.Kind, s.TargetId, inserted.Id INTO #AdmOut (Kind, TargetId, UserId);
+    UPDATE a SET UserId = o.UserId FROM #Adm AS a JOIN #AdmOut AS o ON o.Kind = a.Kind AND o.TargetId = a.TargetId;
+
+    UPDATE u SET Email = CONCAT(u.Id, N'@', a.Domain, N'.com')
+    FROM dbo.UserDetails AS u JOIN #Adm AS a ON a.UserId = u.Id;
+    UPDATE d SET AdminUserId = a.UserId FROM dbo.Diocese AS d JOIN #Adm AS a ON a.Kind = 'D' AND a.TargetId = d.Id;
+    UPDATE p SET AdminUserId = a.UserId FROM dbo.Parish AS p JOIN #Adm AS a ON a.Kind = 'P' AND a.TargetId = p.Id;
+
+    ------------------------------------------------------------------ 7. Validation against the source and summary
     DECLARE @Report TABLE (Item nvarchar(60), Legacy int, Migrated int, Note nvarchar(120));
     INSERT INTO @Report VALUES
         (N'Dioceses', (SELECT COUNT(*) FROM [optionccom].dbo.Diocese), (SELECT COUNT(*) FROM Migration.DioceseMap), N'Migrated includes the reused ones (Matched)'),
@@ -443,10 +498,19 @@ BEGIN TRY
             (SELECT COUNT(*) FROM dbo.Parish AS p JOIN Migration.ParishMap AS pm ON pm.NewId = p.Id WHERE p.PastorId IS NOT NULL), N'Difference = pastor deleted or of another diocese (logged Unresolved)'),
         (N'Assistant pastors on a parish', (SELECT COUNT(*) FROM dbo.UserDetails AS x JOIN Migration.UserMap AS um ON um.Kind = 'C' AND um.NewId = x.Id
                                             WHERE x.PrimaryRoleId = @AssistantPastorRoleId AND x.ParishId IS NOT NULL AND x.IsDeleted = 0),
-            (SELECT COUNT(*) FROM dbo.ParishClergy AS pc JOIN Migration.UserMap AS um ON um.Kind = 'C' AND um.NewId = pc.UserId), N'');
+            (SELECT COUNT(*) FROM dbo.ParishClergy AS pc JOIN Migration.UserMap AS um ON um.Kind = 'C' AND um.NewId = pc.UserId), N''),
+        (N'Diocese administrators', (SELECT COUNT(*) FROM Migration.DioceseMap AS dm JOIN dbo.Diocese AS d ON d.Id = dm.NewId WHERE dm.Outcome = 'Inserted' AND d.IsDeleted = 0),
+            (SELECT COUNT(*) FROM Migration.DioceseMap AS dm JOIN dbo.Diocese AS d ON d.Id = dm.NewId JOIN dbo.UserDetails AS u ON u.Id = d.AdminUserId
+             WHERE dm.Outcome = 'Inserted' AND d.IsDeleted = 0 AND u.IsDeleted = 0 AND u.IsActive = 1 AND u.HasDiocesePortalAccess = 1 AND u.PrimaryRoleId = @AdminRoleId),
+            N'Legacy = live dioceses; e-mail {Id}@{diocese name}.com'),
+        (N'Parish administrators', (SELECT COUNT(*) FROM Migration.ParishMap AS pm JOIN dbo.Parish AS p ON p.Id = pm.NewId WHERE p.MainParishId IS NULL),
+            (SELECT COUNT(*) FROM Migration.ParishMap AS pm JOIN dbo.Parish AS p ON p.Id = pm.NewId JOIN dbo.UserDetails AS u ON u.Id = p.AdminUserId
+             WHERE p.MainParishId IS NULL AND u.IsDeleted = 0 AND u.IsActive = 1 AND u.ParishId = p.Id AND u.PrimaryRoleId = @AdminRoleId),
+            N'Legacy = migrated parishes; e-mail {Id}@{parish name}.com');
     SELECT Item, Legacy, Migrated, Note FROM @Report;
 
-    IF EXISTS (SELECT 1 FROM @Report WHERE Item IN (N'Dioceses', N'Dioceses with settings and rights', N'Vicariates', N'Deaneries', N'Parishes (not deleted)', N'Clergy', N'Assistant pastors on a parish') AND Legacy <> Migrated)
+    IF EXISTS (SELECT 1 FROM @Report WHERE Item IN (N'Dioceses', N'Dioceses with settings and rights', N'Vicariates', N'Deaneries', N'Parishes (not deleted)', N'Clergy',
+                                                     N'Assistant pastors on a parish', N'Diocese administrators', N'Parish administrators') AND Legacy <> Migrated)
         THROW 50910, 'A legacy count differs from the migrated count: nothing was committed. See the report above.', 1;
     IF EXISTS (SELECT 1 FROM dbo.Parish AS p JOIN Migration.ParishMap AS pm ON pm.NewId = p.Id JOIN [optionccom].Diocese.ParishList AS l ON l.ID = pm.OldId
                WHERE (p.Email IS NOT NULL AND p.Email <> LTRIM(RTRIM(l.ParishEMail)) COLLATE Latin1_General_CS_AS)
@@ -467,6 +531,11 @@ BEGIN TRY
         THROW 50911, 'A parish has a pastor of another diocese: nothing was committed.', 1;
     IF EXISTS (SELECT 1 FROM dbo.UserDetails AS u JOIN Migration.UserMap AS um ON um.NewId = u.Id JOIN dbo.Parish AS p ON p.Id = u.ParishId WHERE p.DioceseId <> u.DioceseId)
         THROW 50912, 'A migrated user belongs to a parish of another diocese: nothing was committed.', 1;
+    IF EXISTS (SELECT 1 FROM #Adm AS a JOIN dbo.UserDetails AS u ON u.Id = a.UserId
+               WHERE a.UserId IS NULL OR u.DioceseId <> a.DioceseId OR ISNULL(u.ParishId, 0) <> ISNULL(a.ParishId, 0)
+                  OR u.Email IS NULL OR u.Email <> CONCAT(u.Id, N'@', a.Domain, N'.com') OR u.Email NOT LIKE N'%_@_%._%')
+       OR EXISTS (SELECT 1 FROM #Adm WHERE UserId IS NULL)
+        THROW 50916, 'A default administrator was not created or linked as expected: nothing was committed.', 1;
 
     -- one line per reason (the legacy e-mail of each duplicate stays in Migration.Log, not on the screen)
     SELECT l.Entity, l.Outcome, r.Reason, COUNT(*) AS Rows

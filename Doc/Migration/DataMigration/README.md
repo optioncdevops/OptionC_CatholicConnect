@@ -37,6 +37,7 @@ A failed check ends in an error message and rolls everything back. Running the m
 | 6 | 2026-11-18 | Clergy are matched to parishes; `Parish.PastorId` is filled where a pastor can be identified |
 | 7 | 2026-11-18 | Source `optionccom`, target `optionccom_parish`; `optionccom_chms` is not used |
 | 8 | 2026-11-19 | The church data of `optionccom_parish` is cleared before the load |
+| 10 | 2026-11-19 | Every migrated diocese and parish gets a default administrator ("Diocese Administrator" / "Parish Administrator", default password), so "Sign In As" works. Its e-mail is `{account Id}@{diocese or parish name}.com`, the only generated e-mail (an exception to decision 9 asked for by the owner) |
 
 ## What the clear-down removes
 
@@ -66,6 +67,7 @@ The foreign keys of the cleared tables are switched off for the delete and switc
 | `dbo.ParishClergy` | Assistant Pastor accounts | Each assistant pastor on its parish (the parish screens read the assistant pastors from here) |
 | `Parish.PastorId` | `ParishList.PastorClergyID` | Set when the clergy is not deleted and belongs to the parish's diocese |
 | `Diocese.BishopId` | Bishop-type clergy | Set when a new diocese has exactly one active bishop |
+| `dbo.UserDetails` + `Diocese.AdminUserId` / `Parish.AdminUserId` | (none: generated, decision 10) | One administrator per live diocese and per main parish, the account the Acutis add screens create: role Admin, active, default password, no `UserRole` row. Diocese: "Diocese Administrator", Diocese portal access. Parish: "Parish Administrator", its `ParishId`. E-mail = the account Id + `@` + the name in lower case with accents removed, letters and digits only (at most 60) + `.com`, for example `20691@dioceseoflascruces.com`, `20748@stpetercatholicchurch.com`. The dioceses' accounts are inserted first |
 
 **Clergy roles:**
 
@@ -123,7 +125,7 @@ Checks:
 1. **Clergy without a parish.** 638 clergy have no parish in their own diocese, so they were migrated without portal access.
 2. **Parishes without a pastor.** 492 parishes have none: the legacy pastor belongs to another diocese (490) or is deleted (2).
 3. **Combined parishes.** 25 parishes have a combined parish. `CombinedParishID` is **not** mapped to `MainParishId`, because that would hide the parish from the parish list; the value is in Notes.
-4. **No administrator accounts.** The migrated dioceses and parishes have no administrator account (`AdminUserId` empty), because the legacy data has none, so "Sign In As" from the Acutis portal refuses them until one is set. Create one per diocese or parish with `1.GoLiveScript/005_dbo_CreateAdministrator.sql` (see below). Diocese users sign in with the Staff role.
+4. **Administrator accounts (settled, decision 10).** `004` now creates the administrator of every live diocese (188) and parish (18,375), so "Sign In As" works for all of them; test run of 2026-11-19 passed (check 50916 and the two report rows). `005` stays for replacing one administrator later. Diocese users sign in with the Staff role.
 5. **Shared default password.** Every account has the same default password. Change it before any real use.
 6. **Empty e-mails.**
    - 14,497 accounts: 13,939 had no e-mail in the legacy data, and 558 were duplicates left empty.
@@ -143,7 +145,7 @@ Checks:
 
 ## Administrators for "Sign In As" (2026-11-19)
 
-The Acutis portal's "Sign In As" signs in with the administrator of the diocese or parish (`Diocese.AdminUserId`, `Parish.AdminUserId`); the migrated ones have none. `Source/Database/1.GoLiveScript/005_dbo_CreateAdministrator.sql` creates one administrator per run, as the Acutis add screens do.
+The Acutis portal's "Sign In As" signs in with the administrator of the diocese or parish (`Diocese.AdminUserId`, `Parish.AdminUserId`). Since decision 10, `004` creates them for every migrated diocese and parish (see "Column mapping"). `Source/Database/1.GoLiveScript/005_dbo_CreateAdministrator.sql` creates one administrator per run, as the Acutis add screens do: use it to replace one with a real person's account.
 
 - **Diocese administrator:** `@ParishId` left NULL. Role Admin, Diocese portal access, linked as `Diocese.AdminUserId`. The diocese's settings row and default rights are added if they are missing.
 - **Parish administrator:** a main parish's id in `@ParishId`. Role Admin, linked as `Parish.AdminUserId`.
