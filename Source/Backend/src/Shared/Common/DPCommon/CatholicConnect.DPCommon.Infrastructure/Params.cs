@@ -55,6 +55,60 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The signed-in user who changes the record.</summary>
             public const string UpdatedBy = "@UpdatedBy";
+
+            /// <summary>The notes, or NULL (religious person, congregation request).</summary>
+            public const string Notes = "@Notes";
+
+            /// <summary>The type of a congregation menu: 1 Men, 2 Women (congregation presence and congregation request).</summary>
+            public const string CongregationType = "@CongregationType";
+
+            /// <summary>The status of the record, or NULL for no filter on a list (congregation presence, congregation request).</summary>
+            public const string Status = "@Status";
+
+            /// <summary>The e-mail address (religious person, congregation house).</summary>
+            public const string Email = "@Email";
+
+            /// <summary>The address line 1 (religious person, congregation house).</summary>
+            public const string AddressLine1 = "@AddressLine1";
+
+            /// <summary>The address line 2, or NULL (religious person, congregation house).</summary>
+            public const string AddressLine2 = "@AddressLine2";
+
+            /// <summary>The city (religious person, congregation house).</summary>
+            public const string City = "@City";
+
+            /// <summary>The state, or NULL (religious person, congregation house).</summary>
+            public const string StateId = "@StateId";
+
+            /// <summary>The zip code (religious person, congregation house).</summary>
+            public const string ZipCode = "@ZipCode";
+
+            /// <summary>The country (religious person, congregation house).</summary>
+            public const string CountryId = "@CountryId";
+
+            /// <summary>The name of the record (congregation request, congregation house).</summary>
+            public const string Name = "@Name";
+
+            /// <summary>The presence of a congregation in the diocese (congregation house, parish link, document, member).</summary>
+            public const string PresenceId = "@PresenceId";
+
+            /// <summary>The last day of an agreement, or NULL (congregation presence, parish link).</summary>
+            public const string AgreementValidTo = "@AgreementValidTo";
+
+            /// <summary>A contact e-mail address, or NULL (congregation presence, absence).</summary>
+            public const string ContactEmail = "@ContactEmail";
+
+            /// <summary>A contact phone number, or NULL (congregation presence, absence).</summary>
+            public const string ContactPhone = "@ContactPhone";
+
+            /// <summary>A house of the presence, or NULL (document, assignment target of kind 1, the House filter of the member list).</summary>
+            public const string HouseId = "@HouseId";
+
+            /// <summary>A member of a congregation (dbo.CongregationMember.Id): the member of an assignment or an absence, or the member filter of their lists.</summary>
+            public const string MemberId = "@MemberId";
+
+            /// <summary>The start date (assignment, absence).</summary>
+            public const string StartDate = "@StartDate";
         }
 
         /// <summary>
@@ -98,27 +152,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The mobile number.</summary>
             public const string Mobile = "@Mobile";
 
-            /// <summary>The contact e-mail address.</summary>
-            public const string Email = "@Email";
-
-            /// <summary>The physical address line 1.</summary>
-            public const string AddressLine1 = "@AddressLine1";
-
-            /// <summary>The physical address line 2, or NULL.</summary>
-            public const string AddressLine2 = "@AddressLine2";
-
-            /// <summary>The physical city.</summary>
-            public const string City = "@City";
-
-            /// <summary>The physical state, or NULL.</summary>
-            public const string StateId = "@StateId";
-
-            /// <summary>The physical zip code.</summary>
-            public const string ZipCode = "@ZipCode";
-
-            /// <summary>The physical country.</summary>
-            public const string CountryId = "@CountryId";
-
             /// <summary>The physical fax number, or NULL.</summary>
             public const string Fax = "@Fax";
 
@@ -145,9 +178,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The mailing fax number.</summary>
             public const string MailingFax = "@MailingFax";
-
-            /// <summary>The notes, or NULL.</summary>
-            public const string Notes = "@Notes";
 
             /// <summary>1 when the person may sign in.</summary>
             public const string HasPortalAccess = "@HasPortalAccess";
@@ -253,6 +283,211 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The sacrament column BurialRites, or NULL.</summary>
             public const string BurialRites = "@BurialRites";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationPresence_Manage (the congregations present in a diocese, Religious Men and Women Congregations menus).
+        /// </summary>
+        public static class CongregationPresence
+        {
+            /// <summary>The congregation of the master.</summary>
+            public const string CongregationId = "@CongregationId";
+
+            /// <summary>The province of the congregation, or NULL.</summary>
+            public const string ProvinceId = "@ProvinceId";
+
+            /// <summary>The arrival date in the diocese, or NULL.</summary>
+            public const string ArrivedOn = "@ArrivedOn";
+
+            /// <summary>The withdrawal date, or NULL.</summary>
+            public const string WithdrawnOn = "@WithdrawnOn";
+
+            /// <summary>The date the agreement was signed, or NULL.</summary>
+            public const string AgreementSignedOn = "@AgreementSignedOn";
+
+            /// <summary>The diocese's contact for the congregation, or NULL.</summary>
+            public const string ContactName = "@ContactName";
+
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationRequest_Manage taken by the diocese actions (insert, withdraw, list).
+        /// </summary>
+        public static class CongregationRequest
+        {
+            /// <summary>The abbreviation, or NULL.</summary>
+            public const string Abbreviation = "@Abbreviation";
+
+            /// <summary>The province name, or NULL.</summary>
+            public const string ProvinceName = "@ProvinceName";
+
+            /// <summary>The website, or NULL.</summary>
+            public const string Website = "@Website";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationHouse_Manage (the houses of a congregation present in a diocese).
+        /// </summary>
+        public static class CongregationHouse
+        {
+            /// <summary>The house type.</summary>
+            public const string HouseTypeId = "@HouseTypeId";
+
+            /// <summary>The date of the bishop's consent, or NULL.</summary>
+            public const string BishopConsentOn = "@BishopConsentOn";
+
+            /// <summary>The establishment date, or NULL.</summary>
+            public const string EstablishedOn = "@EstablishedOn";
+
+            /// <summary>The closing date, or NULL.</summary>
+            public const string ClosedOn = "@ClosedOn";
+
+            /// <summary>The phone number, or NULL.</summary>
+            public const string Phone = "@Phone";
+
+            /// <summary>The active flag, or NULL for no filter on the list.</summary>
+            public const string IsActive = "@IsActive";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationParish_Manage (the links of a congregation present in a diocese to its parishes, decision RC13).
+        /// </summary>
+        public static class CongregationParish
+        {
+            /// <summary>The link kind: 1 Serves In, 2 Entrusted (NULL for no filter on the list).</summary>
+            public const string LinkKind = "@LinkKind";
+
+            /// <summary>The start date.</summary>
+            public const string StartedOn = "@StartedOn";
+
+            /// <summary>The end date.</summary>
+            public const string EndedOn = "@EndedOn";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationDocument_Manage (the documents of a congregation present in a diocese).
+        /// </summary>
+        public static class CongregationDocument
+        {
+            /// <summary>The document type (NULL for no filter on the list).</summary>
+            public const string DocumentTypeId = "@DocumentTypeId";
+
+            /// <summary>The title.</summary>
+            public const string Title = "@Title";
+
+            /// <summary>The date of the document, or NULL.</summary>
+            public const string DocumentDate = "@DocumentDate";
+
+            /// <summary>The last valid day, or NULL.</summary>
+            public const string ValidTo = "@ValidTo";
+
+            /// <summary>The server-chosen stored file name.</summary>
+            public const string FileName = "@FileName";
+
+            /// <summary>The client's file name.</summary>
+            public const string OriginalFileName = "@OriginalFileName";
+
+            /// <summary>The checked content type.</summary>
+            public const string ContentType = "@ContentType";
+
+            /// <summary>The size in bytes.</summary>
+            public const string SizeBytes = "@SizeBytes";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationMember_Manage (the members of a congregation present in a diocese).
+        /// </summary>
+        public static class CongregationMember
+        {
+            /// <summary>The religious person who is the member (dbo.ReligiousPerson.Id), or NULL for a pastor.</summary>
+            public const string ReligiousPersonId = "@ReligiousPersonId";
+
+            /// <summary>The pastor who is the member (dbo.UserDetails.Id), or NULL for a religious person.</summary>
+            public const string UserId = "@UserId";
+
+            /// <summary>The entry date, or NULL.</summary>
+            public const string EntryDate = "@EntryDate";
+
+            /// <summary>The first profession date, or NULL.</summary>
+            public const string FirstProfessionDate = "@FirstProfessionDate";
+
+            /// <summary>The perpetual profession date, or NULL.</summary>
+            public const string PerpetualProfessionDate = "@PerpetualProfessionDate";
+
+            /// <summary>The member status 1 to 7 (NULL for no filter on the list).</summary>
+            public const string MemberStatus = "@MemberStatus";
+
+            /// <summary>The date of the status, or NULL.</summary>
+            public const string StatusDate = "@StatusDate";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationFormation_Manage (the formation of the members of a congregation present in a diocese).
+        /// </summary>
+        public static class CongregationFormation
+        {
+            /// <summary>The current-stage filter of the formation list (dbo.FormationStage.Id), or NULL for every stage.</summary>
+            public const string FormationStageId = "@FormationStageId";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationAssignment_Manage (the assignments of the members of a congregation present in a diocese, RC7).
+        /// </summary>
+        public static class CongregationAssignment
+        {
+            /// <summary>The assignment kind 1 to 6 (NULL for no filter on the list).</summary>
+            public const string AssignmentKind = "@AssignmentKind";
+
+            /// <summary>The congregation work of a kind 2 assignment (refused until phase RC5).</summary>
+            public const string WorkId = "@WorkId";
+
+            /// <summary>The parish institution (Parish.Institution.Id) of a kind 3 assignment.</summary>
+            public const string ParishInstitutionId = "@ParishInstitutionId";
+
+            /// <summary>The place name of a kind 5 or 6 assignment.</summary>
+            public const string PlaceName = "@PlaceName";
+
+            /// <summary>The city of a kind 5 or 6 assignment, or NULL.</summary>
+            public const string PlaceCity = "@PlaceCity";
+
+            /// <summary>The country of a kind 6 assignment, or NULL.</summary>
+            public const string PlaceCountryId = "@PlaceCountryId";
+
+            /// <summary>The role (dbo.CongregationRole.Id).</summary>
+            public const string RoleId = "@RoleId";
+
+            /// <summary>The note of the role (required for the role Other), or NULL.</summary>
+            public const string RoleNote = "@RoleNote";
+
+            /// <summary>1 for a temporary assignment.</summary>
+            public const string IsTemporary = "@IsTemporary";
+
+            /// <summary>The expected end of a temporary assignment, or NULL.</summary>
+            public const string ExpectedEndDate = "@ExpectedEndDate";
+
+            /// <summary>The end date of the End Assignment action.</summary>
+            public const string EndDate = "@EndDate";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationAbsence_Manage (the absences of the members of a congregation present in a diocese, RC8).
+        /// </summary>
+        public static class CongregationAbsence
+        {
+            /// <summary>The purpose (dbo.AbsencePurpose.Id).</summary>
+            public const string AbsencePurposeId = "@AbsencePurposeId";
+
+            /// <summary>The host institution, or NULL.</summary>
+            public const string HostInstitution = "@HostInstitution";
+
+            /// <summary>The address while away, or NULL.</summary>
+            public const string AddressAbroad = "@AddressAbroad";
+
+            /// <summary>The expected return date, or NULL.</summary>
+            public const string ExpectedReturnDate = "@ExpectedReturnDate";
+
+            /// <summary>The return date, or NULL.</summary>
+            public const string ReturnDate = "@ReturnDate";
         }
     }
 }

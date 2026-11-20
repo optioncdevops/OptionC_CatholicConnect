@@ -198,6 +198,327 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>The person identifier is missing.</summary>
         public const string PersonInvalid = "The Selected Person Is Not Valid.";
+
+        /// <summary>Congregations: the congregation of the Add Congregation dialog is missing.</summary>
+        public const string CongregationRequired = "Congregation Is Required.";
+
+        /// <summary>Congregations: the arrival date is in the future.</summary>
+        public const string ArrivedOnInFuture = "Arrived On Cannot Be In The Future.";
+
+        /// <summary>Congregations and requests: a status filter outside the known values.</summary>
+        public const string CongregationStatusInvalid = "Enter A Valid Status.";
+
+        /// <summary>Congregations: the congregation is already present in the diocese (presence -99, request -98).</summary>
+        public const string CongregationAlreadyAdded = "Congregation Already Added To The Diocese.";
+
+        /// <summary>Congregations: the master is not live, not active or of the other type (presence -5).</summary>
+        public const string CongregationNotAvailable = "The Selected Congregation Is Not Available.";
+
+        /// <summary>Congregations: the province is not a live province of the congregation (presence -6).</summary>
+        public const string CongregationProvinceInvalid = "The Selected Province Does Not Belong To The Congregation.";
+
+        /// <summary>Requests: the congregation name is missing.</summary>
+        public const string CongregationNameRequired = "Congregation Name Is Required.";
+
+        /// <summary>Requests: the congregation name is longer than the column.</summary>
+        public const string CongregationNameTooLong = "Congregation Name Must Be 250 Characters Or Fewer.";
+
+        /// <summary>Requests: the abbreviation is longer than the column.</summary>
+        public const string AbbreviationTooLong = "Abbreviation Must Be 20 Characters Or Fewer.";
+
+        /// <summary>Requests: the province name is longer than the column.</summary>
+        public const string ProvinceNameTooLong = "Province Name Must Be 150 Characters Or Fewer.";
+
+        /// <summary>Requests: the website is too long or not an http or https address.</summary>
+        public const string WebsiteInvalid = "Enter A Valid Website Address Starting With Http Or Https.";
+
+        /// <summary>Requests: the notes are longer than the column.</summary>
+        public const string RequestNotesTooLong = "Notes Must Be 1000 Characters Or Fewer.";
+
+        /// <summary>Requests: the request identifier is missing.</summary>
+        public const string RequestIdRequired = "Request Id Is Required.";
+
+        /// <summary>Requests: the request was stored.</summary>
+        public const string RequestSent = "Request Sent Successfully.";
+
+        /// <summary>Requests: the request was withdrawn.</summary>
+        public const string RequestWithdrawn = "Request Withdrawn Successfully.";
+
+        /// <summary>Requests: a pending request of the diocese, type and name exists (-99).</summary>
+        public const string RequestAlreadyPending = "A Request For This Congregation Is Already Pending.";
+
+        /// <summary>Requests: the request is no longer pending (-97).</summary>
+        public const string RequestNotPending = "This Request Is No Longer Pending.";
+
+        /// <summary>Congregations: the presence still has houses, members, parish links or documents (presence -4, scripts 151 and 155).</summary>
+        public const string CongregationInUse = "This Congregation Has Houses, Members, Parishes Or Documents And Cannot Be Deleted.";
+
+        /// <summary>Congregations: a withdrawn presence without its date (validator, presence -7).</summary>
+        public const string WithdrawnOnRequired = "Withdrawn On Is Required When The Status Is Withdrawn.";
+
+        /// <summary>Congregations: the withdrawal date is in the future.</summary>
+        public const string WithdrawnOnInFuture = "Withdrawn On Cannot Be In The Future.";
+
+        /// <summary>Congregations: the agreement ends before it was signed.</summary>
+        public const string AgreementDatesInvalid = "Agreement Valid To Cannot Be Before Agreement Signed On.";
+
+        /// <summary>Congregations: the contact name is longer than the column.</summary>
+        public const string ContactNameTooLong = "Contact Name Must Be 150 Characters Or Fewer.";
+
+        /// <summary>Congregations and houses: a phone number longer than the column.</summary>
+        public const string PhoneTooLong = "Phone Must Be 20 Characters Or Fewer.";
+
+        /// <summary>Houses: the house name is missing.</summary>
+        public const string HouseNameRequired = "House Name Is Required.";
+
+        /// <summary>Houses: the house name is longer than the column.</summary>
+        public const string HouseNameTooLong = "House Name Must Be 200 Characters Or Fewer.";
+
+        /// <summary>Houses: the house type is missing.</summary>
+        public const string HouseTypeRequired = "House Type Is Required.";
+
+        /// <summary>Houses: the house type is not an active type (house -6).</summary>
+        public const string HouseTypeInvalid = "The Selected House Type Is Not Valid.";
+
+        /// <summary>Houses: a live house of the congregation has the name (house -99).</summary>
+        public const string HouseNameExists = "A House With This Name Already Exists In This Congregation.";
+
+        /// <summary>Houses and parish links: the parish is not a live parish of the diocese (-5).</summary>
+        public const string ParishNotInDiocese = "The Selected Parish Is Not In The Diocese.";
+
+        /// <summary>Houses: the closing date is before the establishment date (house -7).</summary>
+        public const string HouseClosedBeforeEstablished = "Closed On Cannot Be Before Established On.";
+
+        /// <summary>Houses: the establishment date is in the future.</summary>
+        public const string EstablishedOnInFuture = "Established On Cannot Be In The Future.";
+
+        /// <summary>Houses: the date of the bishop's consent is in the future.</summary>
+        public const string BishopConsentOnInFuture = "Bishop Consent On Cannot Be In The Future.";
+
+        /// <summary>Houses: the zip code is longer than the column.</summary>
+        public const string HouseZipTooLong = "Zip Code Must Be 10 Characters Or Fewer.";
+
+        /// <summary>Parish links: the parish is missing.</summary>
+        public const string ParishRequired = "Parish Is Required.";
+
+        /// <summary>Parish links: the link kind is not Serves In or Entrusted.</summary>
+        public const string LinkKindInvalid = "Select A Valid Link.";
+
+        /// <summary>Parish links: the start date is missing.</summary>
+        public const string StartedOnRequired = "Started On Is Required.";
+
+        /// <summary>Parish links: the agreement ends before the link started.</summary>
+        public const string AgreementBeforeStart = "Agreement Valid To Cannot Be Before Started On.";
+
+        /// <summary>Parish links: an agreement date on a Serves In link.</summary>
+        public const string AgreementOnlyEntrusted = "Agreement Valid To Applies Only To An Entrusted Parish.";
+
+        /// <summary>Parish links: Entrusted on a women's congregation (parish -8).</summary>
+        public const string EntrustedMenOnly = "Only A Men's Congregation Can Be Entrusted With A Parish.";
+
+        /// <summary>Parish links: the presence already has an open link to the parish (parish -99).</summary>
+        public const string ParishAlreadyLinked = "This Congregation Is Already Linked To The Parish.";
+
+        /// <summary>Parish links: the parish is already entrusted to a congregation (parish -98).</summary>
+        public const string ParishAlreadyEntrusted = "This Parish Is Already Entrusted To A Congregation.";
+
+        /// <summary>Parish links: the link has already ended (parish -97).</summary>
+        public const string ParishLinkAlreadyEnded = "This Parish Link Has Already Ended.";
+
+        /// <summary>Parish links: the dates of an insert or update are not in order (parish -7).</summary>
+        public const string ParishLinkDatesInvalid = "The Dates Of The Parish Link Are Not In Order.";
+
+        /// <summary>Parish links: the end date is missing.</summary>
+        public const string EndedOnRequired = "Ended On Is Required.";
+
+        /// <summary>Parish links: the end date is before the start date (end -7).</summary>
+        public const string EndedOnBeforeStart = "Ended On Cannot Be Before Started On.";
+
+        /// <summary>Parish links: the link was ended.</summary>
+        public const string ParishLinkEnded = "Parish Link Ended Successfully.";
+
+        /// <summary>Documents: the document type is missing.</summary>
+        public const string DocumentTypeRequired = "Document Type Is Required.";
+
+        /// <summary>Documents: the document type is not an active type (document -6).</summary>
+        public const string DocumentTypeInvalid = "The Selected Document Type Is Not Valid.";
+
+        /// <summary>Documents: the title is missing.</summary>
+        public const string DocumentTitleRequired = "Title Is Required.";
+
+        /// <summary>Documents: the title is longer than the column.</summary>
+        public const string DocumentTitleTooLong = "Title Must Be 200 Characters Or Fewer.";
+
+        /// <summary>Documents: the valid-to date is before the document date (validator, document -7).</summary>
+        public const string DocumentValidToBeforeDate = "Valid To Cannot Be Before The Document Date.";
+
+        /// <summary>Documents: the house is not a live house of the congregation (document -5).</summary>
+        public const string DocumentHouseInvalid = "The Selected House Does Not Belong To The Congregation.";
+
+        /// <summary>Documents: no file was sent.</summary>
+        public const string DocumentFileRequired = "Choose A File To Upload.";
+
+        /// <summary>Documents: the file is larger than 5 MB.</summary>
+        public const string DocumentFileTooLarge = "The File Must Be 5 MB Or Smaller.";
+
+        /// <summary>Documents: the file is not a PDF, JPEG or PNG by its extension and its first bytes.</summary>
+        public const string DocumentFileInvalidType = "The File Must Be A PDF, JPEG Or PNG.";
+
+        /// <summary>Documents: the client file name is longer than the column.</summary>
+        public const string DocumentFileNameTooLong = "File Name Must Be 255 Characters Or Fewer.";
+
+        /// <summary>Members: neither or both of a religious person and a pastor were sent.</summary>
+        public const string MemberPersonRequired = "Person Is Required.";
+
+        /// <summary>Members: the person is not a live person or pastor of the diocese (member -5).</summary>
+        public const string MemberPersonInvalid = "The Selected Person Is Not In The Diocese.";
+
+        /// <summary>Members: the person is not of the menu's type, or a pastor on a women's congregation (member -6).</summary>
+        public const string MemberPersonTypeInvalid = "The Selected Person Cannot Be A Member Of This Congregation.";
+
+        /// <summary>Members: the person is already a member of a congregation (member -99).</summary>
+        public const string MemberAlreadyExists = "This Person Is Already A Member Of A Congregation.";
+
+        /// <summary>Members: the entry and profession dates are not in order (member -7).</summary>
+        public const string MemberDatesInvalid = "The Entry And Profession Dates Are Not In Order.";
+
+        /// <summary>Members: the first profession is before the entry.</summary>
+        public const string FirstProfessionBeforeEntry = "First Profession Date Cannot Be Before Entry Date.";
+
+        /// <summary>Members: the perpetual profession is before the first profession.</summary>
+        public const string PerpetualProfessionBeforeFirst = "Perpetual Profession Date Cannot Be Before First Profession Date.";
+
+        /// <summary>Members: the perpetual profession is before the entry.</summary>
+        public const string PerpetualProfessionBeforeEntry = "Perpetual Profession Date Cannot Be Before Entry Date.";
+
+        /// <summary>Members: the entry date is in the future.</summary>
+        public const string EntryDateInFuture = "Entry Date Cannot Be In The Future.";
+
+        /// <summary>Members: the first profession date is in the future.</summary>
+        public const string FirstProfessionInFuture = "First Profession Date Cannot Be In The Future.";
+
+        /// <summary>Members: the perpetual profession date is in the future.</summary>
+        public const string PerpetualProfessionInFuture = "Perpetual Profession Date Cannot Be In The Future.";
+
+        /// <summary>Members: the status date is in the future.</summary>
+        public const string StatusDateInFuture = "Status Date Cannot Be In The Future.";
+
+        /// <summary>Members: the status is not 1 to 7.</summary>
+        public const string MemberStatusInvalid = "Select A Valid Status.";
+
+        /// <summary>Members: the notes are longer than the column.</summary>
+        public const string MemberNotesTooLong = "Notes Must Be 2000 Characters Or Fewer.";
+
+        /// <summary>Houses: the house has current residents (house -4, script 304).</summary>
+        public const string HouseHasResidents = "This House Has Current Residents And Cannot Be Deleted.";
+
+        /// <summary>Assignments and absences: the member is missing.</summary>
+        public const string MemberRequired = "Member Is Required.";
+
+        /// <summary>Assignments: the kind is not 1 to 6.</summary>
+        public const string AssignmentKindInvalid = "Select A Valid Assignment Kind.";
+
+        /// <summary>Assignments: the target of the kind is missing (house, parish institution, parish or place name).</summary>
+        public const string AssignmentPlaceRequired = "Place Is Required.";
+
+        /// <summary>Assignments: a target column of another kind was sent.</summary>
+        public const string AssignmentPlaceMismatch = "Only The Place Of The Selected Kind Can Be Given.";
+
+        /// <summary>Assignments: the target is not valid for the kind or not in the diocese (assignment -5).</summary>
+        public const string AssignmentPlaceInvalid = "The Selected Place Is Not Valid For This Congregation.";
+
+        /// <summary>Assignments: the place name is longer than the column.</summary>
+        public const string PlaceNameTooLong = "Place Name Must Be 200 Characters Or Fewer.";
+
+        /// <summary>Assignments: kind 2 before phase RC5 (assignment -9).</summary>
+        public const string CongregationWorkNotAvailable = "Congregation Work Assignments Are Not Available Yet.";
+
+        /// <summary>Assignments: the role is missing.</summary>
+        public const string RoleRequired = "Role Is Required.";
+
+        /// <summary>Assignments: the role does not fit the kind, or Other has no note (assignment -6).</summary>
+        public const string AssignmentRoleInvalid = "The Selected Role Is Not Valid For This Assignment.";
+
+        /// <summary>Assignments: the role Other without a note.</summary>
+        public const string RoleNoteRequired = "Role Note Is Required For The Role Other.";
+
+        /// <summary>Assignments: the role note is longer than the column.</summary>
+        public const string RoleNoteTooLong = "Role Note Must Be 100 Characters Or Fewer.";
+
+        /// <summary>Assignments and absences: the start date is missing.</summary>
+        public const string StartDateRequired = "Start Date Is Required.";
+
+        /// <summary>Assignments: a temporary assignment without its expected end.</summary>
+        public const string ExpectedEndDateRequired = "Expected End Date Is Required For A Temporary Assignment.";
+
+        /// <summary>Assignments: an expected end on an assignment that is not temporary.</summary>
+        public const string ExpectedEndDateOnlyTemporary = "Expected End Date Applies Only To A Temporary Assignment.";
+
+        /// <summary>Assignments: the expected end is before the start.</summary>
+        public const string ExpectedEndDateBeforeStart = "Expected End Date Cannot Be Before Start Date.";
+
+        /// <summary>Assignments: the dates are not in order (assignment -7).</summary>
+        public const string AssignmentDatesInvalid = "The Dates Of The Assignment Are Not In Order.";
+
+        /// <summary>Assignments: the member already has a current residence (assignment -98).</summary>
+        public const string ResidenceExists = "This Member Already Has A Current Residence.";
+
+        /// <summary>Assignments: the assignment has already ended (assignment -97).</summary>
+        public const string AssignmentAlreadyEnded = "This Assignment Has Already Ended.";
+
+        /// <summary>Assignments: the end date is missing.</summary>
+        public const string EndDateRequired = "End Date Is Required.";
+
+        /// <summary>Assignments: the end date is in the future.</summary>
+        public const string EndDateInFuture = "End Date Cannot Be In The Future.";
+
+        /// <summary>Assignments: the end date is before the start (end -7).</summary>
+        public const string EndDateBeforeStart = "End Date Cannot Be Before Start Date.";
+
+        /// <summary>Assignments: the assignment was ended.</summary>
+        public const string AssignmentEnded = "Assignment Ended Successfully.";
+
+        /// <summary>Assignments and absences: a status filter outside the known values.</summary>
+        public const string StatusFilterInvalid = "Select A Valid Status.";
+
+        /// <summary>Assignment and absence lists: neither or both of a congregation and a member were given.</summary>
+        public const string PresenceOrMemberRequired = "Congregation Or Member Is Required.";
+
+        /// <summary>Absences: the purpose is missing.</summary>
+        public const string PurposeRequired = "Purpose Is Required.";
+
+        /// <summary>Absences: the purpose is not an active purpose (absence -6).</summary>
+        public const string PurposeInvalid = "The Selected Purpose Is Not Valid.";
+
+        /// <summary>Absences: the host institution is longer than the column.</summary>
+        public const string HostInstitutionTooLong = "Host Institution Must Be 200 Characters Or Fewer.";
+
+        /// <summary>Absences: the address is longer than the column.</summary>
+        public const string AddressAbroadTooLong = "Address Must Be 255 Characters Or Fewer.";
+
+        /// <summary>Absences: the contact e-mail is longer than the column.</summary>
+        public const string ContactEmailTooLong = "Contact Email Must Be 255 Characters Or Fewer.";
+
+        /// <summary>Absences: the expected return is before the start.</summary>
+        public const string ExpectedReturnBeforeStart = "Expected Return Date Cannot Be Before Start Date.";
+
+        /// <summary>Absences: the return is before the start (absence -7, return -7).</summary>
+        public const string ReturnBeforeStart = "Return Date Cannot Be Before Start Date.";
+
+        /// <summary>Absences: the return date is missing.</summary>
+        public const string ReturnDateRequired = "Return Date Is Required.";
+
+        /// <summary>Absences: the return date is in the future.</summary>
+        public const string ReturnDateInFuture = "Return Date Cannot Be In The Future.";
+
+        /// <summary>Absences: the absence overlaps another absence of the member (absence -98).</summary>
+        public const string AbsenceOverlaps = "This Absence Overlaps Another Absence Of The Member.";
+
+        /// <summary>Absences: the return has already been recorded (return -97).</summary>
+        public const string AbsenceAlreadyReturned = "The Return Has Already Been Recorded.";
+
+        /// <summary>Absences: the return was recorded.</summary>
+        public const string ReturnRecorded = "Return Recorded Successfully.";
     }
 
     /// <summary>
@@ -237,6 +558,165 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Log text: a stale photo file could not be removed.</summary>
         public const string ReligiousPhotoCleanupFailed = "The religious person photo file {FileName} could not be removed";
+
+        /// <summary>Log text: the congregations of a diocese could not be read.</summary>
+        public const string GetCongregationsFailed = "Error while reading the congregations of type {CongregationType} of diocese {DioceseId}";
+
+        /// <summary>Log text: the master search could not be read.</summary>
+        public const string GetCongregationMasterOptionsFailed = "Error while reading the congregation master options of type {CongregationType} for diocese {DioceseId}";
+
+        /// <summary>Log text: the provinces of a congregation could not be read.</summary>
+        public const string GetCongregationProvinceOptionsFailed = "Error while reading the provinces of congregation {CongregationId} of type {CongregationType}";
+
+        /// <summary>Log text: a congregation could not be added to a diocese.</summary>
+        public const string SaveCongregationPresenceFailed = "Error while adding congregation {CongregationId} of type {CongregationType} to diocese {DioceseId} by user {UserId}";
+
+        /// <summary>Log text: a congregation could not be removed from a diocese.</summary>
+        public const string DeleteCongregationPresenceFailed = "Error while deleting congregation presence {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: the requests of a diocese could not be read.</summary>
+        public const string GetCongregationRequestsFailed = "Error while reading the congregation requests of type {CongregationType} of diocese {DioceseId}";
+
+        /// <summary>Log text: a request could not be sent.</summary>
+        public const string SaveCongregationRequestFailed = "Error while sending a congregation request of type {CongregationType} from diocese {DioceseId} by user {UserId}";
+
+        /// <summary>Log text: a request could not be withdrawn.</summary>
+        public const string WithdrawCongregationRequestFailed = "Error while withdrawing congregation request {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: one congregation of a diocese could not be read.</summary>
+        public const string GetCongregationPresenceFailed = "Error while reading congregation presence {Id} of type {CongregationType} of diocese {DioceseId}";
+
+        /// <summary>Log text: the congregation options of a diocese could not be read.</summary>
+        public const string GetCongregationOptionsFailed = "Error while reading the congregation options of type {CongregationType} of diocese {DioceseId}";
+
+        /// <summary>Log text: a congregation of a diocese could not be updated.</summary>
+        public const string UpdateCongregationPresenceFailed = "Error while updating congregation presence {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: the houses of a presence could not be read.</summary>
+        public const string GetCongregationHousesFailed = "Error while reading the houses of congregation presence {PresenceId} of type {CongregationType}";
+
+        /// <summary>Log text: a house could not be read.</summary>
+        public const string GetCongregationHouseFailed = "Error while reading congregation house {Id} of type {CongregationType}";
+
+        /// <summary>Log text: the house options could not be read.</summary>
+        public const string GetCongregationHouseOptionsFailed = "Error while reading the house options of congregation presence {PresenceId} of type {CongregationType}";
+
+        /// <summary>Log text: a house could not be saved.</summary>
+        public const string SaveCongregationHouseFailed = "Error while saving a house of congregation presence {PresenceId} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: a house could not be updated.</summary>
+        public const string UpdateCongregationHouseFailed = "Error while updating congregation house {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: a house could not be deleted.</summary>
+        public const string DeleteCongregationHouseFailed = "Error while deleting congregation house {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: the parish links of a presence could not be read.</summary>
+        public const string GetCongregationParishesFailed = "Error while reading the parish links of congregation presence {PresenceId} of type {CongregationType}";
+
+        /// <summary>Log text: the parish options could not be read.</summary>
+        public const string GetCongregationParishOptionsFailed = "Error while reading the parish options of type {CongregationType} for diocese {DioceseId}";
+
+        /// <summary>Log text: a parish link could not be saved.</summary>
+        public const string SaveCongregationParishFailed = "Error while linking congregation presence {PresenceId} of type {CongregationType} to parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a parish link could not be updated.</summary>
+        public const string UpdateCongregationParishFailed = "Error while updating congregation parish link {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: a parish link could not be ended.</summary>
+        public const string EndCongregationParishFailed = "Error while ending congregation parish link {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: a parish link could not be deleted.</summary>
+        public const string DeleteCongregationParishFailed = "Error while deleting congregation parish link {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: the documents of a presence could not be read.</summary>
+        public const string GetCongregationDocumentsFailed = "Error while reading the documents of congregation presence {PresenceId} of type {CongregationType}";
+
+        /// <summary>Log text: the document types could not be read.</summary>
+        public const string GetCongregationDocumentTypesFailed = "Error while reading the congregation document types for type {CongregationType}";
+
+        /// <summary>Log text: a document file could not be read.</summary>
+        public const string GetCongregationDocumentFileFailed = "Error while reading the file of congregation document {Id} of type {CongregationType}";
+
+        /// <summary>Log text: a stored document file is missing from the folder.</summary>
+        public const string CongregationDocumentFileMissing = "The stored file {FileName} of congregation document {Id} is missing";
+
+        /// <summary>Log text: a document could not be saved.</summary>
+        public const string SaveCongregationDocumentFailed = "Error while saving a document of congregation presence {PresenceId} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: a document could not be deleted.</summary>
+        public const string DeleteCongregationDocumentFailed = "Error while deleting congregation document {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: the members of a presence could not be read.</summary>
+        public const string GetCongregationMembersFailed = "Error while reading the members of congregation presence {PresenceId} of type {CongregationType}";
+
+        /// <summary>Log text: a member could not be read.</summary>
+        public const string GetCongregationMemberFailed = "Error while reading congregation member {Id} of type {CongregationType}";
+
+        /// <summary>Log text: the person options of the Add Member dialog could not be read.</summary>
+        public const string GetCongregationMemberPersonOptionsFailed = "Error while reading the member person options of type {CongregationType} for diocese {DioceseId}";
+
+        /// <summary>Log text: a member could not be saved.</summary>
+        public const string SaveCongregationMemberFailed = "Error while adding a member to congregation presence {PresenceId} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: a member could not be updated.</summary>
+        public const string UpdateCongregationMemberFailed = "Error while updating congregation member {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: a member could not be deleted.</summary>
+        public const string DeleteCongregationMemberFailed = "Error while deleting congregation member {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: the formation list of a presence could not be read.</summary>
+        public const string GetCongregationFormationFailed = "Error while reading the formation list of congregation presence {PresenceId} of type {CongregationType}";
+
+        /// <summary>Log text: the formation history of a member could not be read.</summary>
+        public const string GetCongregationMemberFormationFailed = "Error while reading the formation history of congregation member {Id} of type {CongregationType}";
+
+        /// <summary>Log text: the formation stage options could not be read.</summary>
+        public const string GetCongregationFormationStageOptionsFailed = "Error while reading the formation stage options of type {CongregationType}";
+
+        /// <summary>Log text: a document file that no row points at could not be removed.</summary>
+        public const string CongregationDocumentCleanupFailed = "The congregation document file {FileName} could not be removed";
+
+        /// <summary>Log text: the assignments of a presence or a member could not be read.</summary>
+        public const string GetCongregationAssignmentsFailed = "Error while reading the assignments of congregation presence {PresenceId} or member {MemberId} of type {CongregationType}";
+
+        /// <summary>Log text: one assignment could not be read.</summary>
+        public const string GetCongregationAssignmentFailed = "Error while reading congregation assignment {Id} of type {CongregationType}";
+
+        /// <summary>Log text: the target options of the assignment dialog could not be read.</summary>
+        public const string GetCongregationAssignmentTargetsFailed = "Error while reading the assignment targets of kind {AssignmentKind} of congregation presence {PresenceId} of type {CongregationType}";
+
+        /// <summary>Log text: an assignment could not be added.</summary>
+        public const string SaveCongregationAssignmentFailed = "Error while adding an assignment of congregation member {MemberId} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: an assignment could not be updated.</summary>
+        public const string UpdateCongregationAssignmentFailed = "Error while updating congregation assignment {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: an assignment could not be ended.</summary>
+        public const string EndCongregationAssignmentFailed = "Error while ending congregation assignment {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: an assignment could not be deleted.</summary>
+        public const string DeleteCongregationAssignmentFailed = "Error while deleting congregation assignment {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: the absences of a presence or a member could not be read.</summary>
+        public const string GetCongregationAbsencesFailed = "Error while reading the absences of congregation presence {PresenceId} or member {MemberId} of type {CongregationType}";
+
+        /// <summary>Log text: one absence could not be read.</summary>
+        public const string GetCongregationAbsenceFailed = "Error while reading congregation absence {Id} of type {CongregationType}";
+
+        /// <summary>Log text: the options of the absence dialog could not be read.</summary>
+        public const string GetCongregationAbsenceOptionsFailed = "Error while reading the absence options of type {CongregationType} for diocese {DioceseId}";
+
+        /// <summary>Log text: an absence could not be added.</summary>
+        public const string SaveCongregationAbsenceFailed = "Error while adding an absence of congregation member {MemberId} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: an absence could not be updated.</summary>
+        public const string UpdateCongregationAbsenceFailed = "Error while updating congregation absence {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: the return of an absence could not be recorded.</summary>
+        public const string RecordCongregationReturnFailed = "Error while recording the return of congregation absence {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: an absence could not be deleted.</summary>
+        public const string DeleteCongregationAbsenceFailed = "Error while deleting congregation absence {Id} of type {CongregationType} by user {UserId}";
     }
 
     /// <summary>
@@ -247,6 +727,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
     {
         /// <summary>The photos of the religious people (server-chosen file names).</summary>
         public const string PeoplePhotoFolder = "People/Photos";
+
+        /// <summary>The documents of the congregations present in a diocese (server-chosen file names; README 5.3).</summary>
+        public const string CongregationDocumentFolder = "Congregations/Documents";
 
         /// <summary>The content type of a PNG image.</summary>
         public const string PngContentType = "image/png";

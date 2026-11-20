@@ -18,9 +18,27 @@ namespace CatholicConnect.DPCommon.Application
 
             // Infrastructure
             services.AddScoped<IReligiousPersonRepository, ReligiousPersonRepository>();
+            services.AddScoped<ICongregationPresenceRepository, CongregationPresenceRepository>();
+            services.AddScoped<ICongregationRequestRepository, CongregationRequestRepository>();
+            services.AddScoped<ICongregationHouseRepository, CongregationHouseRepository>();
+            services.AddScoped<ICongregationParishRepository, CongregationParishRepository>();
+            services.AddScoped<ICongregationDocumentRepository, CongregationDocumentRepository>();
+            services.AddScoped<ICongregationMemberRepository, CongregationMemberRepository>();
+            services.AddScoped<ICongregationFormationRepository, CongregationFormationRepository>();
+            services.AddScoped<ICongregationAssignmentRepository, CongregationAssignmentRepository>();
+            services.AddScoped<ICongregationAbsenceRepository, CongregationAbsenceRepository>();
 
             // Application
             services.AddScoped<IReligiousPersonService, ReligiousPersonService>();
+            services.AddScoped<ICongregationPresenceService, CongregationPresenceService>();
+            services.AddScoped<ICongregationRequestService, CongregationRequestService>();
+            services.AddScoped<ICongregationHouseService, CongregationHouseService>();
+            services.AddScoped<ICongregationParishService, CongregationParishService>();
+            services.AddScoped<ICongregationDocumentService, CongregationDocumentService>();
+            services.AddScoped<ICongregationMemberService, CongregationMemberService>();
+            services.AddScoped<ICongregationFormationService, CongregationFormationService>();
+            services.AddScoped<ICongregationAssignmentService, CongregationAssignmentService>();
+            services.AddScoped<ICongregationAbsenceService, CongregationAbsenceService>();
             services.AddValidatorsFromAssembly(typeof(DPCommonExtension).Assembly);
 
             return services;

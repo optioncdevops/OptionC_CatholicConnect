@@ -23,7 +23,13 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         DataAcquisition = 8,
 
         /// <summary>The liturgy calendar screens (menu "Liturgy Calendar").</summary>
-        LiturgyCalendar = 9
+        LiturgyCalendar = 9,
+
+        /// <summary>The congregation master screens (menu "Congregations", script 145).</summary>
+        Congregations = 10,
+
+        /// <summary>The review of the dioceses' congregation requests (menu "Congregation Requests", script 145).</summary>
+        CongregationRequests = 11
     }
 
     /// <summary>

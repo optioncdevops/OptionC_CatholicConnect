@@ -30,6 +30,74 @@ namespace CatholicConnect.DPCommon.Application.Tests
         }
 
         [Fact]
+        public void AddDPCommonSetup_Services_RegistersTheCongregationRepositoriesServicesAndValidators()
+        {
+            var services = new ServiceCollection();
+
+            services.AddDPCommonSetup();
+
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationPresenceRepository) && descriptor.ImplementationType == typeof(CongregationPresenceRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationRequestRepository) && descriptor.ImplementationType == typeof(CongregationRequestRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationPresenceService) && descriptor.ImplementationType == typeof(CongregationPresenceService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationRequestService) && descriptor.ImplementationType == typeof(CongregationRequestService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationPresenceDTO>) && descriptor.ImplementationType == typeof(CongregationPresenceDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationRequestDTO>) && descriptor.ImplementationType == typeof(CongregationRequestDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationRequestIdDTO>) && descriptor.ImplementationType == typeof(CongregationRequestIdDTOValidator));
+        }
+
+        [Fact]
+        public void AddDPCommonSetup_Services_RegistersTheRC1CongregationRepositoriesServicesAndValidators()
+        {
+            var services = new ServiceCollection();
+
+            services.AddDPCommonSetup();
+
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationHouseRepository) && descriptor.ImplementationType == typeof(CongregationHouseRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationParishRepository) && descriptor.ImplementationType == typeof(CongregationParishRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationDocumentRepository) && descriptor.ImplementationType == typeof(CongregationDocumentRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationHouseService) && descriptor.ImplementationType == typeof(CongregationHouseService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationParishService) && descriptor.ImplementationType == typeof(CongregationParishService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationDocumentService) && descriptor.ImplementationType == typeof(CongregationDocumentService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationPresenceUpdateDTO>) && descriptor.ImplementationType == typeof(CongregationPresenceUpdateDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationHouseDTO>) && descriptor.ImplementationType == typeof(CongregationHouseDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationHouseUpdateDTO>) && descriptor.ImplementationType == typeof(CongregationHouseUpdateDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationParishDTO>) && descriptor.ImplementationType == typeof(CongregationParishDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationParishUpdateDTO>) && descriptor.ImplementationType == typeof(CongregationParishUpdateDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationParishEndDTO>) && descriptor.ImplementationType == typeof(CongregationParishEndDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationDocumentDTO>) && descriptor.ImplementationType == typeof(CongregationDocumentDTOValidator));
+        }
+
+        [Fact]
+        public void AddDPCommonSetup_Services_RegistersTheRC3FormationRepositoryAndService()
+        {
+            var services = new ServiceCollection();
+
+            services.AddDPCommonSetup();
+
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationFormationRepository) && descriptor.ImplementationType == typeof(CongregationFormationRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationFormationService) && descriptor.ImplementationType == typeof(CongregationFormationService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+        }
+
+        [Fact]
+        public void AddDPCommonSetup_Services_RegistersTheRC4AssignmentAndAbsenceRepositoriesServicesAndValidators()
+        {
+            var services = new ServiceCollection();
+
+            services.AddDPCommonSetup();
+
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationAssignmentRepository) && descriptor.ImplementationType == typeof(CongregationAssignmentRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationAbsenceRepository) && descriptor.ImplementationType == typeof(CongregationAbsenceRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationAssignmentService) && descriptor.ImplementationType == typeof(CongregationAssignmentService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationAbsenceService) && descriptor.ImplementationType == typeof(CongregationAbsenceService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationAssignmentDTO>) && descriptor.ImplementationType == typeof(CongregationAssignmentDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationAssignmentUpdateDTO>) && descriptor.ImplementationType == typeof(CongregationAssignmentUpdateDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationAssignmentEndDTO>) && descriptor.ImplementationType == typeof(CongregationAssignmentEndDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationAbsenceDTO>) && descriptor.ImplementationType == typeof(CongregationAbsenceDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationAbsenceUpdateDTO>) && descriptor.ImplementationType == typeof(CongregationAbsenceUpdateDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationAbsenceReturnDTO>) && descriptor.ImplementationType == typeof(CongregationAbsenceReturnDTOValidator));
+        }
+
+        [Fact]
         public void AddDPCommonSetup_NullServices_ThrowsArgumentNullException()
         {
             Assert.Throws<ArgumentNullException>(() => DPCommonExtension.AddDPCommonSetup(null!));

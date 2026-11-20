@@ -1,0 +1,44 @@
+import { UserRound } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { Grid, PageHeader, Show, Stack, StatCard, WelcomeBanner } from '@app/components/layout'
+import { Alert, Button, Icon, Skeleton } from '@app/components/ui'
+import { useSession } from '@app/stores/sessionStore'
+import { intToText } from '@app/utilities/valueConvert'
+import { useDashboard } from '../hooks/useDashboard'
+import { DASHBOARD_TILES } from '../utils/dashboardUtils'
+
+const PAGE_TITLE = 'Dashboard'
+
+/**
+ * The dashboard of the Congregation portal: one count card per figure of `PortalDashboard/GetDashboard` (dioceses, houses, members, in formation, away now,
+ * overdue returns, pending approvals), scoped by the API to the signed-in user's congregation, province or house.
+ */
+export default function DashboardPage() {
+  //#region Hooks
+  const navigate = useNavigate()
+  const congregationName = useSession((state) => state.user?.congregationName)
+  const dashboard = useDashboard()
+  //#endregion
+
+  //#region Render
+  return (
+    <Stack gap={6}>
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={<Button id="btnMyProfile" variant="outline" startIcon={<Icon as={UserRound} />} onClick={() => { void navigate('/profile') }}>My Profile</Button>}
+      />
+      <WelcomeBanner description={congregationName ? `Here's what's happening across ${congregationName}.` : "Here's what's happening across your congregation."} />
+      <Show when={dashboard.error}>
+        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(dashboard.error)}</Alert>
+      </Show>
+      <Grid cols={4}>
+        {DASHBOARD_TILES.map((tile) => (dashboard.isLoading
+          ? <Skeleton key={tile.key} height="lg" />
+          : <StatCard key={tile.key} label={tile.label} value={intToText(dashboard.data?.[tile.key] ?? 0)} tone={tile.tone} icon={<Icon as={tile.icon} />} />))}
+      </Grid>
+    </Stack>
+  )
+  //#endregion
+}

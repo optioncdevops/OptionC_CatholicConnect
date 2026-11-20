@@ -1,0 +1,5 @@
+export { authenticationRoutes } from './routes'
+export * from './types/Authentication.types'
+export * from './services/authenticationService'
+export * from './utils/authenticationUtils'
+export * from './validators/Authentication.validator'

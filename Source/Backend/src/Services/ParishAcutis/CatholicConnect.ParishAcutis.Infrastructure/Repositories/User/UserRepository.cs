@@ -147,7 +147,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.User
             parameters.Add(Params.Common.CountryId, input.CountryId, DbType.Int32);
             parameters.Add(Params.Common.ZipCode, input.ZipCode, DbType.String, size: UserLimits.ZipMaxLength);
             parameters.Add(Params.Common.RoleId, input.RoleId, DbType.Int32);
-            parameters.Add(Params.User.IsActive, input.IsActive, DbType.Boolean);
+            parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
             parameters.Add(Params.User.PhotoFileName, photoFileName, DbType.String, size: UserLimits.PhotoFileNameMaxLength);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<UserSaveResult>(StoredProcedure.UserManage, parameters, CommandType.StoredProcedure);
@@ -193,7 +193,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.User
             parameters.Add(Params.Common.CountryId, input.CountryId, DbType.Int32);
             parameters.Add(Params.Common.ZipCode, input.ZipCode, DbType.String, size: UserLimits.ZipMaxLength);
             parameters.Add(Params.Common.RoleId, input.RoleId, DbType.Int32);
-            parameters.Add(Params.User.IsActive, input.IsActive, DbType.Boolean);
+            parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
             parameters.Add(Params.User.PhotoFileName, photoFileName, DbType.String, size: UserLimits.PhotoFileNameMaxLength);
             parameters.Add(Params.User.RemovePhoto, input.RemovePhoto, DbType.Boolean);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);

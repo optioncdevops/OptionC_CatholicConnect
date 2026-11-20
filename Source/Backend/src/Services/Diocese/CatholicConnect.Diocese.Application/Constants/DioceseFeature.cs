@@ -86,7 +86,16 @@ namespace CatholicConnect.Diocese.Application.Constants
         GeneralSettings = 35,
 
         /// <summary>The Data Acquisition page (menu "Settings" > "Data Acquisition").</summary>
-        DataAcquisition = 36
+        DataAcquisition = 36,
+
+        /// <summary>The Religious Congregations menu group (Church Profile section, beside Institutes); it has no page of its own (script 146).</summary>
+        ReligiousCongregations = 70,
+
+        /// <summary>The Religious Men Congregations page (menu "Religious Congregations" > "Religious Men Congregations", script 146).</summary>
+        ReligiousMenCongregations = 71,
+
+        /// <summary>The Religious Women Congregations page (menu "Religious Congregations" > "Religious Women Congregations", script 146).</summary>
+        ReligiousWomenCongregations = 72
     }
 
     /// <summary>

@@ -1371,5 +1371,422 @@ namespace CatholicConnect.Diocese.API.Constants
             /// <summary>Description of DeletePerson.</summary>
             public const string DeletePersonDescription = "Deletes (soft delete) a person of the controller's type in the signed-in user's diocese with the sign-in account and the photo.";
         }
+
+        /// <summary>
+        /// Swagger text of MenCongregationController and WomenCongregationController (the congregations present in the diocese, shared DPCommon service).
+        /// </summary>
+        public static class Congregation
+        {
+            /// <summary>Text shown under the MenCongregation controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationControllerDescription = "The congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): list, details, options, master search, provinces, add, edit and remove.";
+
+            /// <summary>Text shown under the WomenCongregation controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationControllerDescription = "The congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): list, details, options, master search, provinces, add, edit and remove.";
+
+            /// <summary>Summary of GetCongregations.</summary>
+            public const string GetCongregationsSummary = "Get the congregations";
+
+            /// <summary>Description of GetCongregations.</summary>
+            public const string GetCongregationsDescription = "Returns one page of the congregations of the controller's type present in the signed-in user's diocese (server-side paging, search by the prefix of the name or abbreviation, sort by name, abbreviation, province, arrivedOn or status, optional status filter).";
+
+            /// <summary>Summary of GetMasterOptions.</summary>
+            public const string GetMasterOptionsSummary = "Search the congregation master";
+
+            /// <summary>Description of GetMasterOptions.</summary>
+            public const string GetMasterOptionsDescription = "Returns at most 20 active congregations of the controller's type that are not yet present in the diocese and whose name or abbreviation starts with the search text.";
+
+            /// <summary>Summary of GetProvinceOptions.</summary>
+            public const string GetProvinceOptionsSummary = "Get the provinces of a congregation";
+
+            /// <summary>Description of GetProvinceOptions.</summary>
+            public const string GetProvinceOptionsDescription = "Returns the active provinces of a congregation of the controller's type; a congregation of the other type gives none.";
+
+            /// <summary>Summary of SaveCongregation.</summary>
+            public const string SaveCongregationSummary = "Add a congregation to the diocese";
+
+            /// <summary>Description of SaveCongregation.</summary>
+            public const string SaveCongregationDescription = "Adds an active congregation of the master of the controller's type to the signed-in user's diocese with its province and arrival date; a congregation already present or a province of another congregation is refused.";
+
+            /// <summary>Summary of DeleteCongregation.</summary>
+            public const string DeleteCongregationSummary = "Remove a congregation from the diocese";
+
+            /// <summary>Description of DeleteCongregation.</summary>
+            public const string DeleteCongregationDescription = "Removes (soft delete) a congregation of the controller's type from the signed-in user's diocese; one of another diocese or type is not found, one with houses, parish links or documents is refused (409).";
+
+            /// <summary>Summary of GetCongregation.</summary>
+            public const string GetCongregationSummary = "Get a congregation of the diocese";
+
+            /// <summary>Description of GetCongregation.</summary>
+            public const string GetCongregationDescription = "Returns one congregation of the controller's type present in the signed-in user's diocese: the presence, the read-only card of the master and the counts of houses, current parish links and documents; one of another diocese or type is not found.";
+
+            /// <summary>Summary of GetCongregationOptions.</summary>
+            public const string GetCongregationOptionsSummary = "Get the congregations of the diocese for a select";
+
+            /// <summary>Description of GetCongregationOptions.</summary>
+            public const string GetCongregationOptionsDescription = "Returns the active congregations of the controller's type present in the signed-in user's diocese (presence id, name, abbreviation).";
+
+            /// <summary>Summary of UpdateCongregation.</summary>
+            public const string UpdateCongregationSummary = "Update a congregation of the diocese";
+
+            /// <summary>Description of UpdateCongregation.</summary>
+            public const string UpdateCongregationDescription = "Updates the province, dates, status, agreement, contact and notes of a congregation of the controller's type present in the signed-in user's diocese; the congregation itself never changes, a province of another congregation is refused.";
+        }
+
+        /// <summary>
+        /// Swagger text of MenCongregationRequestController and WomenCongregationRequestController (the diocese's requests for a new congregation, shared DPCommon service).
+        /// </summary>
+        public static class CongregationRequest
+        {
+            /// <summary>Text shown under the MenCongregationRequest controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationRequestControllerDescription = "The signed-in user's diocese asks Acutis to add a congregation of men to the master (menu Religious Men Congregations, feature 71): list, send and withdraw.";
+
+            /// <summary>Text shown under the WomenCongregationRequest controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationRequestControllerDescription = "The signed-in user's diocese asks Acutis to add a congregation of women to the master (menu Religious Women Congregations, feature 72): list, send and withdraw.";
+
+            /// <summary>Summary of GetRequests.</summary>
+            public const string GetRequestsSummary = "Get the requests";
+
+            /// <summary>Description of GetRequests.</summary>
+            public const string GetRequestsDescription = "Returns one page of the signed-in user's diocese's requests of the controller's type (pending first then newest by default; search by name prefix; sort by requestedAt, name or status; optional status filter).";
+
+            /// <summary>Summary of SaveRequest.</summary>
+            public const string SaveRequestSummary = "Send a request";
+
+            /// <summary>Description of SaveRequest.</summary>
+            public const string SaveRequestDescription = "Sends a request for a new congregation of the controller's type; a pending request of the same name, or a congregation of that name already present in the diocese, is refused.";
+
+            /// <summary>Summary of WithdrawRequest.</summary>
+            public const string WithdrawRequestSummary = "Withdraw a request";
+
+            /// <summary>Description of WithdrawRequest.</summary>
+            public const string WithdrawRequestDescription = "Withdraws a pending request of the signed-in user's diocese and the controller's type; a request that is no longer pending is refused.";
+        }
+
+        /// <summary>
+        /// Swagger text of MenCongregationHouseController and WomenCongregationHouseController (the houses of a congregation present in the diocese, shared DPCommon service).
+        /// </summary>
+        public static class CongregationHouse
+        {
+            /// <summary>Text shown under the MenCongregationHouse controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationHouseControllerDescription = "The houses of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): list, details, options, add, edit and delete.";
+
+            /// <summary>Text shown under the WomenCongregationHouse controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationHouseControllerDescription = "The houses of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): list, details, options, add, edit and delete.";
+
+            /// <summary>Summary of GetHouses.</summary>
+            public const string GetHousesSummary = "Get the houses of a congregation";
+
+            /// <summary>Description of GetHouses.</summary>
+            public const string GetHousesDescription = "Returns one page of the houses of a congregation of the controller's type in the signed-in user's diocese (server-side paging, search by name prefix, sort by name, type, parish, city, establishedOn or active, optional active filter).";
+
+            /// <summary>Summary of GetHouse.</summary>
+            public const string GetHouseSummary = "Get a house";
+
+            /// <summary>Description of GetHouse.</summary>
+            public const string GetHouseDescription = "Returns one house with every field of the edit dialog; a house of another diocese or type is not found.";
+
+            /// <summary>Summary of GetHouseOptions.</summary>
+            public const string GetHouseOptionsSummary = "Get the house types and houses";
+
+            /// <summary>Description of GetHouseOptions.</summary>
+            public const string GetHouseOptionsDescription = "Returns the active house types and the active houses of a congregation of the controller's type in the signed-in user's diocese.";
+
+            /// <summary>Summary of SaveHouse.</summary>
+            public const string SaveHouseSummary = "Add a house";
+
+            /// <summary>Description of SaveHouse.</summary>
+            public const string SaveHouseDescription = "Adds a house to a congregation of the controller's type in the signed-in user's diocese; a name already used, a parish of another diocese or an inactive house type is refused.";
+
+            /// <summary>Summary of UpdateHouse.</summary>
+            public const string UpdateHouseSummary = "Update a house";
+
+            /// <summary>Description of UpdateHouse.</summary>
+            public const string UpdateHouseDescription = "Updates a house of a congregation of the controller's type in the signed-in user's diocese with the same rules as the add.";
+
+            /// <summary>Summary of DeleteHouse.</summary>
+            public const string DeleteHouseSummary = "Delete a house";
+
+            /// <summary>Description of DeleteHouse.</summary>
+            public const string DeleteHouseDescription = "Deletes (soft delete) a house of a congregation of the controller's type in the signed-in user's diocese; one of another diocese or type is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of MenCongregationParishController and WomenCongregationParishController (the parish links of a congregation present in the diocese, RC13, shared
+        /// DPCommon service).
+        /// </summary>
+        public static class CongregationParish
+        {
+            /// <summary>Text shown under the MenCongregationParish controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationParishControllerDescription = "The parishes the congregations of men serve in or are entrusted with in the signed-in user's diocese (menu Religious Men Congregations, feature 71): list, parish search, link, edit, end and delete.";
+
+            /// <summary>Text shown under the WomenCongregationParish controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationParishControllerDescription = "The parishes the congregations of women serve in in the signed-in user's diocese (menu Religious Women Congregations, feature 72; Entrusted is refused): list, parish search, link, edit, end and delete.";
+
+            /// <summary>Summary of GetParishes.</summary>
+            public const string GetParishesSummary = "Get the parish links of a congregation";
+
+            /// <summary>Description of GetParishes.</summary>
+            public const string GetParishesDescription = "Returns one page of the parish links of a congregation of the controller's type in the signed-in user's diocese (search by parish name prefix, sort by parish, linkKind, startedOn, agreementValidTo or endedOn, optional kind and current / ended filters).";
+
+            /// <summary>Summary of GetParishOptions.</summary>
+            public const string GetParishOptionsSummary = "Search the parishes of the diocese";
+
+            /// <summary>Description of GetParishOptions.</summary>
+            public const string GetParishOptionsDescription = "Returns at most 20 parishes of the signed-in user's diocese whose name starts with the search text; with a congregation, the parishes it already links with an open link are left out.";
+
+            /// <summary>Summary of SaveParish.</summary>
+            public const string SaveParishSummary = "Link a congregation to a parish";
+
+            /// <summary>Description of SaveParish.</summary>
+            public const string SaveParishDescription = "Links a congregation of the controller's type to a parish of the signed-in user's diocese as Serves In or (men only) Entrusted; a second open link to the parish, a parish already entrusted or a parish of another diocese is refused.";
+
+            /// <summary>Summary of UpdateParish.</summary>
+            public const string UpdateParishSummary = "Update a parish link";
+
+            /// <summary>Description of UpdateParish.</summary>
+            public const string UpdateParishDescription = "Updates the kind, start date, agreement end and notes of a parish link; the congregation and the parish never change.";
+
+            /// <summary>Summary of EndParish.</summary>
+            public const string EndParishSummary = "End a parish link";
+
+            /// <summary>Description of EndParish.</summary>
+            public const string EndParishDescription = "Records the end date of a current parish link; an end before the start or a link already ended is refused.";
+
+            /// <summary>Summary of DeleteParish.</summary>
+            public const string DeleteParishSummary = "Delete a parish link";
+
+            /// <summary>Description of DeleteParish.</summary>
+            public const string DeleteParishDescription = "Deletes (soft delete) a parish link entered by mistake; one of another diocese or type is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of MenCongregationDocumentController and WomenCongregationDocumentController (the documents of a congregation present in the diocese, shared DPCommon
+        /// service).
+        /// </summary>
+        public static class CongregationDocument
+        {
+            /// <summary>Text shown under the MenCongregationDocument controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationDocumentControllerDescription = "The documents of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): list, types, download, upload and delete.";
+
+            /// <summary>Text shown under the WomenCongregationDocument controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationDocumentControllerDescription = "The documents of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): list, types, download, upload and delete.";
+
+            /// <summary>Summary of GetDocuments.</summary>
+            public const string GetDocumentsSummary = "Get the documents of a congregation";
+
+            /// <summary>Description of GetDocuments.</summary>
+            public const string GetDocumentsDescription = "Returns one page of the documents of a congregation of the controller's type in the signed-in user's diocese (search by title prefix, sort by title, type, documentDate or validTo, optional type filter).";
+
+            /// <summary>Summary of GetDocumentTypeOptions.</summary>
+            public const string GetDocumentTypeOptionsSummary = "Get the document types";
+
+            /// <summary>Description of GetDocumentTypeOptions.</summary>
+            public const string GetDocumentTypeOptionsDescription = "Returns the active congregation document types (Agreement With The Diocese, Bishop's Consent For A House, Decree, Constitutions, Other).";
+
+            /// <summary>Summary of GetDocumentFile.</summary>
+            public const string GetDocumentFileSummary = "Download a document";
+
+            /// <summary>Description of GetDocumentFile.</summary>
+            public const string GetDocumentFileDescription = "Returns the file of a document of a congregation of the controller's type in the signed-in user's diocese with its stored content type and its original file name; one of another diocese or type is not found.";
+
+            /// <summary>Summary of SaveDocument.</summary>
+            public const string SaveDocumentSummary = "Upload a document";
+
+            /// <summary>Description of SaveDocument.</summary>
+            public const string SaveDocumentDescription = "Uploads one PDF, JPEG or PNG file of at most 5 MB (checked by extension and first bytes, stored under a server-chosen name) with its type, title, dates and optional house.";
+
+            /// <summary>Summary of DeleteDocument.</summary>
+            public const string DeleteDocumentSummary = "Delete a document";
+
+            /// <summary>Description of DeleteDocument.</summary>
+            public const string DeleteDocumentDescription = "Deletes (soft delete) a document and removes its file; one of another diocese or type is not found.";
+        }
+
+        /// <summary>
+        /// Swagger texts of the congregation formation controllers (phase RC3).
+        /// </summary>
+        public static class CongregationFormation
+        {
+            /// <summary>Text shown under the MenCongregationFormation controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationFormationControllerDescription = "The formation of the members of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): the members in formation with their current stage, the formation history of a member and the men's stages; read only.";
+
+            /// <summary>Text shown under the WomenCongregationFormation controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationFormationControllerDescription = "The formation of the members of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): the members in formation with their current stage, the formation history of a member and the women's stages; read only.";
+
+            /// <summary>Summary of GetFormation.</summary>
+            public const string GetFormationSummary = "Get the members in formation of a congregation";
+
+            /// <summary>Description of GetFormation.</summary>
+            public const string GetFormationDescription = "Returns one page of the members of a congregation of the controller's type in the signed-in user's diocese who are in formation (status In Formation, or Active and neither perpetually professed nor ordained; pastors are not listed), with the current stage (the latest formation row of the person), since, entry and profession dates (server-side paging, search by first or last name prefix, sort by name, kind, stage, since, entryDate, firstProfessionDate or perpetualProfessionDate, optional current-stage filter).";
+
+            /// <summary>Summary of GetMemberFormation.</summary>
+            public const string GetMemberFormationSummary = "Get the formation history of a member";
+
+            /// <summary>Description of GetMemberFormation.</summary>
+            public const string GetMemberFormationDescription = "Returns the member (religious person or pastor, and the kind) and every formation row of the person in date order; a member of another diocese or type is not found. The rows are changed on the person form.";
+
+            /// <summary>Summary of GetFormationStageOptions.</summary>
+            public const string GetFormationStageOptionsSummary = "Get the formation stages of the type";
+
+            /// <summary>Description of GetFormationStageOptions.</summary>
+            public const string GetFormationStageOptionsDescription = "Returns the active formation stages of the controller's type: the men's stages (including Temporary Professed, Perpetually Professed and Diaconate) on the Men controller, the women's stages on the Women controller.";
+        }
+
+        /// <summary>
+        /// Swagger texts of the MenCongregationMember and WomenCongregationMember controllers (the members of a congregation present in the diocese, decision RC5).
+        /// </summary>
+        public static class CongregationMember
+        {
+            /// <summary>Text shown under the MenCongregationMember controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationMemberControllerDescription = "The members of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): religious men, seminarians and pastors; list, details, person search, add, edit and unlink.";
+
+            /// <summary>Text shown under the WomenCongregationMember controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationMemberControllerDescription = "The members of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): religious women; list, details, person search, add, edit and unlink.";
+
+            /// <summary>Summary of GetMembers.</summary>
+            public const string GetMembersSummary = "Get the members of a congregation";
+
+            /// <summary>Description of GetMembers.</summary>
+            public const string GetMembersDescription = "Returns one page of the members of a congregation of the controller's type in the signed-in user's diocese (server-side paging, search by first or last name prefix, sort by name, kind, status, entryDate, firstProfessionDate or perpetualProfessionDate, optional status filter).";
+
+            /// <summary>Summary of GetMember.</summary>
+            public const string GetMemberSummary = "Get a member";
+
+            /// <summary>Description of GetMember.</summary>
+            public const string GetMemberDescription = "Returns one member with the person summary and the congregation; a member of another diocese or type is not found.";
+
+            /// <summary>Summary of GetPersonOptions.</summary>
+            public const string GetPersonOptionsSummary = "Search the persons who can become members";
+
+            /// <summary>Description of GetPersonOptions.</summary>
+            public const string GetPersonOptionsDescription = "Returns at most 20 persons of the signed-in user's diocese who are not yet members of a congregation and whose first or last name starts with the search text: religious men, seminarians and pastors on the Men controller, religious women on the Women controller.";
+
+            /// <summary>Summary of SaveMember.</summary>
+            public const string SaveMemberSummary = "Add a member";
+
+            /// <summary>Description of SaveMember.</summary>
+            public const string SaveMemberDescription = "Adds an existing person (a religious person or, on the Men controller, a pastor) to a congregation of the controller's type in the signed-in user's diocese; a person of another diocese or type, a person already a member and dates out of order are refused.";
+
+            /// <summary>Summary of UpdateMember.</summary>
+            public const string UpdateMemberSummary = "Update a member";
+
+            /// <summary>Description of UpdateMember.</summary>
+            public const string UpdateMemberDescription = "Updates the entry and profession dates, the status and the notes of a member; the congregation and the person never change.";
+
+            /// <summary>Summary of DeleteMember.</summary>
+            public const string DeleteMemberSummary = "Unlink a member";
+
+            /// <summary>Description of DeleteMember.</summary>
+            public const string DeleteMemberDescription = "Unlinks (soft delete) a member from the congregation; the person stays and may join another congregation. One of another diocese or type is not found.";
+        }
+        /// <summary>
+        /// Swagger texts of the MenCongregationAssignment and WomenCongregationAssignment controllers (the assignments of the members of a congregation present in the
+        /// diocese, decision RC7, phase RC4).
+        /// </summary>
+        public static class CongregationAssignment
+        {
+            /// <summary>Text shown under the MenCongregationAssignment controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationAssignmentControllerDescription = "The assignments of the members of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): where a member lives and works; list, details, target options, add, edit, end and delete.";
+
+            /// <summary>Text shown under the WomenCongregationAssignment controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationAssignmentControllerDescription = "The assignments of the members of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): where a member lives and works; list, details, target options, add, edit, end and delete.";
+
+            /// <summary>Summary of GetAssignments.</summary>
+            public const string GetAssignmentsSummary = "Get the assignments of a congregation or a member";
+
+            /// <summary>Description of GetAssignments.</summary>
+            public const string GetAssignmentsDescription = "Returns one page of the assignments of every member of a congregation (presenceId) or of one member (memberId) of the controller's type in the signed-in user's diocese, with the place, role, dates and the status derived on the server date (1 Current, 2 Ending Soon, 3 Overdue, 4 Ended); search by member name or place prefix, sort by member, kind, place, role, startDate, expectedEndDate, endDate or status, optional kind and status filters (1 Current, 2 Ending In 30 Days, 3 Overdue, 4 Ended).";
+
+            /// <summary>Summary of GetAssignment.</summary>
+            public const string GetAssignmentSummary = "Get an assignment";
+
+            /// <summary>Description of GetAssignment.</summary>
+            public const string GetAssignmentDescription = "Returns one assignment with every field of the edit dialog; one of another diocese or type is not found.";
+
+            /// <summary>Summary of GetTargetOptions.</summary>
+            public const string GetTargetOptionsSummary = "Get the places and roles of an assignment kind";
+
+            /// <summary>Description of GetTargetOptions.</summary>
+            public const string GetTargetOptionsDescription = "Returns, for one kind, the places (kind 1 the active houses of the congregation, kind 3 the parish institutions and kind 4 the parishes of the diocese searched by name prefix, at most 20), the roles of the kind (House roles for a residence, Ministry roles otherwise) and, for kind 6, the countries.";
+
+            /// <summary>Summary of SaveAssignment.</summary>
+            public const string SaveAssignmentSummary = "Add an assignment";
+
+            /// <summary>Description of SaveAssignment.</summary>
+            public const string SaveAssignmentDescription = "Adds an assignment to a member: the kind and its place (a house of the member's congregation, a parish institution or parish of the diocese, or a place name), the role, temporary with an expected end, the start date. A member has at most one current residence; Congregation Work (kind 2) is refused until the Works tab exists.";
+
+            /// <summary>Summary of UpdateAssignment.</summary>
+            public const string UpdateAssignmentSummary = "Update an assignment";
+
+            /// <summary>Description of UpdateAssignment.</summary>
+            public const string UpdateAssignmentDescription = "Updates an assignment (the member never changes; an ended assignment keeps its end date); the rules of the add apply.";
+
+            /// <summary>Summary of EndAssignment.</summary>
+            public const string EndAssignmentSummary = "End an assignment";
+
+            /// <summary>Description of EndAssignment.</summary>
+            public const string EndAssignmentDescription = "Sets the end date of a current assignment (not in the future, not before the start); an assignment already ended is refused.";
+
+            /// <summary>Summary of DeleteAssignment.</summary>
+            public const string DeleteAssignmentSummary = "Delete an assignment";
+
+            /// <summary>Description of DeleteAssignment.</summary>
+            public const string DeleteAssignmentDescription = "Deletes (soft delete) an assignment entered by mistake; one of another diocese or type is not found.";
+        }
+
+        /// <summary>
+        /// Swagger texts of the MenCongregationAbsence and WomenCongregationAbsence controllers (the absences of the members of a congregation present in the diocese,
+        /// decision RC8, phase RC4).
+        /// </summary>
+        public static class CongregationAbsence
+        {
+            /// <summary>Text shown under the MenCongregationAbsence controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationAbsenceControllerDescription = "The absences of the members of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): who is away, where and why; list, details, options, add, edit, record return and delete.";
+
+            /// <summary>Text shown under the WomenCongregationAbsence controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationAbsenceControllerDescription = "The absences of the members of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): who is away, where and why; list, details, options, add, edit, record return and delete.";
+
+            /// <summary>Summary of GetAbsences.</summary>
+            public const string GetAbsencesSummary = "Get the absences of a congregation or a member";
+
+            /// <summary>Description of GetAbsences.</summary>
+            public const string GetAbsencesDescription = "Returns one page of the absences of every member of a congregation (presenceId) or of one member (memberId) of the controller's type in the signed-in user's diocese, with the status derived on the server date (1 Planned, 2 Away, 3 Overdue, 4 Returned) and whether the country differs from the diocese's; search by member name, city or host institution prefix, sort by member, purpose, country, city, startDate, expectedReturnDate, returnDate or status, optional status filter (1 Planned, 2 Away Now, 3 Overdue, 4 Returned).";
+
+            /// <summary>Summary of GetAbsence.</summary>
+            public const string GetAbsenceSummary = "Get an absence";
+
+            /// <summary>Description of GetAbsence.</summary>
+            public const string GetAbsenceDescription = "Returns one absence with every field of the edit dialog; one of another diocese or type is not found.";
+
+            /// <summary>Summary of GetAbsenceOptions.</summary>
+            public const string GetAbsenceOptionsSummary = "Get the purposes and countries of an absence";
+
+            /// <summary>Description of GetAbsenceOptions.</summary>
+            public const string GetAbsenceOptionsDescription = "Returns the active absence purposes, the active countries and the country of the signed-in user's diocese (the default).";
+
+            /// <summary>Summary of SaveAbsence.</summary>
+            public const string SaveAbsenceSummary = "Add an absence";
+
+            /// <summary>Description of SaveAbsence.</summary>
+            public const string SaveAbsenceDescription = "Records an absence of a member (purpose, country, city, host institution, address, contact, start, expected return and, for a past absence, the return); absences of one member cannot overlap.";
+
+            /// <summary>Summary of UpdateAbsence.</summary>
+            public const string UpdateAbsenceSummary = "Update an absence";
+
+            /// <summary>Description of UpdateAbsence.</summary>
+            public const string UpdateAbsenceDescription = "Updates an absence (the member never changes); the rules of the add apply.";
+
+            /// <summary>Summary of RecordReturn.</summary>
+            public const string RecordReturnSummary = "Record the return of an absence";
+
+            /// <summary>Description of RecordReturn.</summary>
+            public const string RecordReturnDescription = "Sets the return date of an absence (not in the future, not before the start); a return already recorded, or one that makes the absence overlap a later one, is refused.";
+
+            /// <summary>Summary of DeleteAbsence.</summary>
+            public const string DeleteAbsenceSummary = "Delete an absence";
+
+            /// <summary>Description of DeleteAbsence.</summary>
+            public const string DeleteAbsenceDescription = "Deletes (soft delete) an absence entered by mistake; one of another diocese or type is not found.";
+        }
     }
 }

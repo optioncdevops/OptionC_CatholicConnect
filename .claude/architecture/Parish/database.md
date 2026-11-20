@@ -53,6 +53,8 @@ Created by the logger at startup when `AuditLogDB` is reachable (not yet verifie
 - Phase 5 step B: plan check on 100,000 rolled-back entries in each register recorded in the header of script 077 (eucharist page 1 3 + 373 reads, prefix search 918 + 918, page 2,500 by name 1,889 + 373, a one-year range 3 + 47; confirmation page 1 3 + 373, search 918 + 918, page 2,500 by confirmation name 2,134 + 373, get by id 9 reads).
 - Phase 5 step A: plan check on 100,000 rolled-back baptisms of one parish recorded in the header of script 076 (page 1 by date 3 reads + 373 for the count, 40 ms; prefix search 1,714 + 919 reads, 300 ms; page 2,500 by name 2,789 reads, 216 ms; a one-year range 3 + 34 reads; a role 10 caller 98 ms).
 - The tables of the registers, ministries and the other areas come with their phases (`Doc/Migration/ParishPortal/README.md` section 4); the sacramental register tables of phase 5 also serve the Diocese portal's reports.
+- Religious Congregations RC3 (2026-11-19): script 300 added the men's formation stages 15 Temporary Professed, 16 Perpetually Professed, 17 Diaconate to `dbo.FormationStage`; the Religious Men and Seminarians forms of this portal offer and accept them through `dbo.usp_ReligiousPerson_Manage` (no code change in this service).
+- Religious Congregations RC4 (2026-11-20): scripts 302 to 307 add `dbo.CongregationRole`, `dbo.AbsencePurpose`, `dbo.CongregationAssignment` (kind 3 references `Parish.Institution`, kind 4 `dbo.Parish`) and `dbo.CongregationAbsence` with their procedures; this portal reads none of them yet (the Parish read view is RC5).
 
 ## 6. Keep this note current
 

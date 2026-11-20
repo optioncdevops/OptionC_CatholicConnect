@@ -429,6 +429,20 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.ReligiousPerson
             Assert.Equal([DPCommonMessages.SelectionInvalid], Messages(input));
         }
 
+        [Theory]
+        [InlineData(15)]
+        [InlineData(16)]
+        [InlineData(17)]
+        public void Formation_TheNewMensStages_Pass(int stage)
+        {
+            var input = Person();
+            var row = Formation();
+            row.FormationStageId = stage;
+            input.Formations = [row];
+
+            Assert.Empty(Messages(input));
+        }
+
         [Fact]
         public void Formation_EmptyRow_FailsWithEachMessage()
         {

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { CalendarDays, Church, Database, Landmark, LayoutDashboard, ShieldCheck, Users } from 'lucide-react'
+import { Building, CalendarDays, Church, ClipboardCheck, Database, Landmark, LayoutDashboard, ShieldCheck, Users } from 'lucide-react'
 
 export interface NavItem {
   label: string
@@ -17,6 +17,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard, section: 'Overview' },
   { label: 'Diocese', to: '/diocese-details', icon: Landmark, section: 'Organization' },
   { label: 'Parish', to: '/parish-details', icon: Church },
+  { label: 'Congregations', to: '/congregations', icon: Building },
+  { label: 'Congregation Requests', to: '/congregation-requests', icon: ClipboardCheck },
   { label: 'User Details', to: '/user-details', icon: Users, section: 'People' },
   { label: 'User Rights', to: '/user-rights', icon: ShieldCheck },
   { label: 'Data Acquisition', to: '/data-acquisition', icon: Database, section: 'Administration' },

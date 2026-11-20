@@ -17,7 +17,8 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// the Parish portal, selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id with the sacraments and the two grids, 5 get list, 6 options,
         /// 7 photo file name, 8 set photo, 9 remove photo). Parameters: @ActionId, @DioceseId, @ParishId, @PersonType, @Id, @TargetParishId, @MissionParishId,
         /// the profile, contact and address columns, @Notes, @HasPortalAccess, @LoginEmail, @Password, @IsActive, @IsLocked, @PhotoFileName, the sacrament columns,
-        /// @Educations (<see cref="ReligiousEducationType"/>), @Formations (<see cref="ReligiousFormationType"/>), @CreatedBy, @UpdatedBy, the paging parameters.
+        /// @Educations (<see cref="ReligiousEducationType"/>), @Formations (<see cref="ReligiousFormationType"/>), @CreatedBy, @UpdatedBy, the paging parameters (scripts 072, 157:
+        /// the list rows also carry the congregation of the person's membership).
         /// </summary>
         public const string ReligiousPersonManage = "dbo.usp_ReligiousPerson_Manage";
 
@@ -26,5 +27,71 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
         /// <summary>The table type of the formation grid of a save (RowNo, FormationStageId, Institution, HeadOfInstitution, DateFrom, DateTo, Place).</summary>
         public const string ReligiousFormationType = "dbo.ReligiousFormationType";
+
+        /// <summary>
+        /// The congregations present in the signed-in user's diocese for one type (Religious Men / Women Congregations), selected by @ActionId (1 insert, 2 update,
+        /// 3 delete, 4 get by id, 5 get list, 6 options, 7 master options, 8 province options). Parameters: @ActionId, @DioceseId, @CongregationType, @Id,
+        /// @CongregationId, @ProvinceId, @ArrivedOn, @Status, the agreement and contact columns, @Notes, @CreatedBy, @UpdatedBy, the paging parameters (scripts 144, 151, 155).
+        /// </summary>
+        public const string CongregationPresenceManage = "dbo.usp_CongregationPresence_Manage";
+
+        /// <summary>
+        /// The requests for a new congregation, selected by @ActionId; the diocese uses 1 insert, 2 withdraw and 5 get list with its own @DioceseId and
+        /// @CongregationType (3 approve and 4 reject belong to the Acutis review, 6 get by id). Parameters: @ActionId, @Id, @DioceseId, @CongregationType, @Name,
+        /// @Abbreviation, @ProvinceName, @Website, @Notes, @Status, @CongregationId, @ReviewNote, @CreatedBy, @UpdatedBy, the paging parameters (scripts 144, 147).
+        /// </summary>
+        public const string CongregationRequestManage = "dbo.usp_CongregationRequest_Manage";
+
+        /// <summary>
+        /// The houses of a congregation present in the signed-in user's diocese, selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 options:
+        /// the house types and the active houses). Parameters: @ActionId, @DioceseId, @CongregationType, @Id, @PresenceId, the house columns, @IsActive, @CreatedBy,
+        /// @UpdatedBy, the paging parameters (script 150).
+        /// </summary>
+        public const string CongregationHouseManage = "dbo.usp_CongregationHouse_Manage";
+
+        /// <summary>
+        /// The parish links of a congregation present in the signed-in user's diocese (RC13), selected by @ActionId (1 insert, 2 update, 3 end, 4 delete, 5 get list,
+        /// 6 parish options). Parameters: @ActionId, @DioceseId, @CongregationType, @Id, @PresenceId, @ParishId, @LinkKind, @StartedOn, @AgreementValidTo, @EndedOn, @Notes,
+        /// @Status, @CreatedBy, @UpdatedBy, the paging parameters (script 150).
+        /// </summary>
+        public const string CongregationParishManage = "dbo.usp_CongregationParish_Manage";
+
+        /// <summary>
+        /// The documents of a congregation present in the signed-in user's diocese, selected by @ActionId (1 insert, 2 delete, 3 get by id, 4 get list, 5 type options).
+        /// Parameters: @ActionId, @DioceseId, @CongregationType, @Id, @PresenceId, @HouseId, @DocumentTypeId, @Title, @DocumentDate, @ValidTo, @FileName,
+        /// @OriginalFileName, @ContentType, @SizeBytes, @CreatedBy, @UpdatedBy, the paging parameters (script 150).
+        /// </summary>
+        public const string CongregationDocumentManage = "dbo.usp_CongregationDocument_Manage";
+
+        /// <summary>
+        /// The members of a congregation present in the signed-in user's diocese, selected by @ActionId (1 insert, 2 update, 3 delete (unlink), 4 get by id, 5 get list,
+        /// 6 person options: the persons of the diocese and type who are not yet members). Parameters: @ActionId, @DioceseId, @CongregationType, @Id, @PresenceId,
+        /// @ReligiousPersonId, @UserId, @EntryDate, @FirstProfessionDate, @PerpetualProfessionDate, @MemberStatus, @StatusDate, @Notes, @CreatedBy, @UpdatedBy, the paging
+        /// parameters (scripts 154, 159, 160).
+        /// </summary>
+        public const string CongregationMemberManage = "dbo.usp_CongregationMember_Manage";
+
+        /// <summary>
+        /// The formation of the members of a congregation present in the signed-in user's diocese, read only, selected by @ActionId (1 formation list of a presence, 2 member
+        /// history, 3 stage options of the type). Parameters: @ActionId, @DioceseId, @CongregationType, @Id, @PresenceId, @FormationStageId, the paging parameters
+        /// (script 301).
+        /// </summary>
+        public const string CongregationFormationManage = "dbo.usp_CongregationFormation_Manage";
+
+        /// <summary>
+        /// The assignments of the members of a congregation present in the signed-in user's diocese (RC7), selected by @ActionId (1 insert, 2 update, 3 end, 4 delete,
+        /// 5 get by id, 6 get list of a presence or a member, 7 target options of a kind with the roles and, for kind 6, the countries). Parameters: @ActionId, @DioceseId,
+        /// @CongregationType, @Id, @PresenceId, @MemberId, @AssignmentKind, @HouseId, @WorkId, @ParishInstitutionId, @ParishId, @PlaceName, @PlaceCity, @PlaceCountryId,
+        /// @RoleId, @RoleNote, @IsTemporary, @ExpectedEndDate, @StartDate, @EndDate, @Notes, @Status, @CreatedBy, @UpdatedBy, the paging parameters (scripts 303, 307).
+        /// </summary>
+        public const string CongregationAssignmentManage = "dbo.usp_CongregationAssignment_Manage";
+
+        /// <summary>
+        /// The absences of the members of a congregation present in the signed-in user's diocese (RC8), selected by @ActionId (1 insert, 2 update, 3 record return,
+        /// 4 delete, 5 get by id, 6 get list of a presence or a member, 7 options: purposes, countries, the diocese's country). Parameters: @ActionId, @DioceseId,
+        /// @CongregationType, @Id, @PresenceId, @MemberId, @AbsencePurposeId, @CountryId, @City, @HostInstitution, @AddressAbroad, @ContactPhone, @ContactEmail, @StartDate,
+        /// @ExpectedReturnDate, @ReturnDate, @Notes, @Status, @CreatedBy, @UpdatedBy, the paging parameters (script 303).
+        /// </summary>
+        public const string CongregationAbsenceManage = "dbo.usp_CongregationAbsence_Manage";
     }
 }
