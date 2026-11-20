@@ -1,0 +1,5 @@
+export { trainingRoutes } from './routes'
+export * from './types/Training.types'
+export * from './services/trainingService'
+export * from './utils/trainingUtils'
+export * from './validators/Training.validator'

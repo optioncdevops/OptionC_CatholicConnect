@@ -1383,6 +1383,78 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>A live schedule uses the place.</summary>
         public const string MassPlaceInUse = "This Place Is Used By A Mass Schedule And Cannot Be Deleted.";
 
+        /// <summary>The requester kind is not Family, Visitor or Member.</summary>
+        public const string MassRequestKindInvalid = "Request By Is Not Valid.";
+
+        /// <summary>A family or member request without a member.</summary>
+        public const string MassRequestMemberRequired = "Requested By Is Required.";
+
+        /// <summary>The selected parish or mission parish is not valid.</summary>
+        public const string MassRequestChurchInvalid = "The Selected Parish Or Mission Parish Is Not Valid.";
+
+        /// <summary>The first name of a visitor is too long.</summary>
+        public const string MassRequestFirstNameTooLong = "First Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The last name of a visitor is too long.</summary>
+        public const string MassRequestLastNameTooLong = "Last Name Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The dedicated to text is too long.</summary>
+        public const string MassRequestDedicatedToTooLong = "Dedicated To Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The intention is missing.</summary>
+        public const string MassRequestIntentionRequired = "Intention Is Required.";
+
+        /// <summary>The intention is too long.</summary>
+        public const string MassRequestIntentionTooLong = "Intention Must Be 100 Characters Or Fewer.";
+
+        /// <summary>The first choice date is missing.</summary>
+        public const string MassRequestFirstChoiceDateRequired = "First Choice Date Is Required.";
+
+        /// <summary>The second choice date is not after the first (the legacy form rule).</summary>
+        public const string MassRequestSecondChoiceDateInvalid = "Second Choice Date Must Be After The First Choice Date.";
+
+        /// <summary>The additional information is too long.</summary>
+        public const string MassRequestAdditionalInformationTooLong = "Additional Information Must Be 255 Characters Or Fewer.";
+
+        /// <summary>The status filter is not Requested, Approved or Rejected.</summary>
+        public const string MassRequestStatusInvalid = "The Selected Status Is Not Valid.";
+
+        /// <summary>The selected mass request is not valid.</summary>
+        public const string MassRequestInvalid = "The Selected Mass Request Is Not Valid.";
+
+        /// <summary>The amount of an approval is missing.</summary>
+        public const string MassRequestAmountRequired = "Amount Is Required.";
+
+        /// <summary>The amount of an approval is negative or has more than two decimals.</summary>
+        public const string MassRequestAmountInvalid = "Enter A Valid Amount Of Zero Or More With At Most Two Decimals.";
+
+        /// <summary>The reason of a rejection is missing.</summary>
+        public const string MassRequestReasonRequired = "Reason For Rejection Is Required.";
+
+        /// <summary>The reason of a rejection is too long.</summary>
+        public const string MassRequestReasonTooLong = "Reason For Rejection Must Be 500 Characters Or Fewer.";
+
+        /// <summary>The member already has a live request for the same first choice date (the legacy -99, "Member name already exists").</summary>
+        public const string MassRequestDuplicate = "A Mass Request For This Member On The First Choice Date Already Exists.";
+
+        /// <summary>The request is approved or rejected and can no longer be changed, deleted or decided.</summary>
+        public const string MassRequestAlreadyDecided = "This Mass Request Was Already Approved Or Rejected.";
+
+        /// <summary>A visitor without both names, or a family request whose member is not of the family.</summary>
+        public const string MassRequestRequesterInvalid = "The Requester Does Not Match The Request By Choice.";
+
+        /// <summary>No e-mail or mobile: none typed and none on the member.</summary>
+        public const string MassRequestContactRequired = "Email And Mobile Number Are Required.";
+
+        /// <summary>A parishioner of role 10 whose account is not linked to a member of the parish.</summary>
+        public const string MassRequestNotAMember = "Your Account Is Not Linked To A Member Of The Parish.";
+
+        /// <summary>A mass request was approved.</summary>
+        public const string MassRequestApproved = "Mass Request Approved Successfully.";
+
+        /// <summary>A mass request was rejected.</summary>
+        public const string MassRequestRejected = "Mass Request Rejected Successfully.";
+
         /// <summary>The liturgy calendar range is missing, reversed or too long.</summary>
         public const string LiturgyCalendarRangeInvalid = "Choose A Date Range Of At Most 62 Days.";
 
@@ -2523,6 +2595,24 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Log text: a mass schedule or a place could not be deleted.</summary>
         public const string DeleteMassScheduleFailed = "Error while deleting mass schedule item {Id} by user {UserId}";
 
+        /// <summary>Log text: the mass requests, one request, the options or the member lookup could not be read.</summary>
+        public const string GetMassRequestsFailed = "Error while reading the mass requests of parish {ParishId} for user {UserId}";
+
+        /// <summary>Log text: a mass request could not be saved.</summary>
+        public const string SaveMassRequestFailed = "Error while saving mass request {Id} of parish {ParishId} by user {UserId}";
+
+        /// <summary>Log text: a mass request could not be deleted.</summary>
+        public const string DeleteMassRequestFailed = "Error while deleting mass request {Id} by user {UserId}";
+
+        /// <summary>Log text: a mass request could not be approved or rejected.</summary>
+        public const string DecideMassRequestFailed = "Error while deciding mass request {Id} by user {UserId}";
+
+        /// <summary>Log text: the decision mail of a mass request was not sent (no address or body is logged, legacy defect MR-4).</summary>
+        public const string MassRequestMailNotSent = "The decision mail of mass request {Id} was not sent";
+
+        /// <summary>Log text: the mass request report could not be read, printed or exported.</summary>
+        public const string MassRequestReportFailed = "Error while reading the mass request report of parish {ParishId}";
+
         /// <summary>Log text: the liturgy calendar could not be read.</summary>
         public const string GetLiturgyCalendarFailed = "Error while reading the liturgy calendar for parish {ParishId}";
 
@@ -2658,6 +2748,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Log text: a banner of the dashboard could not be read.</summary>
         public const string GetDashboardBannerFailed = "Error while reading banner {BannerId} of parish {ParishId} for the dashboard";
 
+        /// <summary>Log text: the Parish 360 View could not be read.</summary>
+        public const string GetParish360Failed = "Error while reading the Parish 360 View of parish {ParishId}";
+
         /// <summary>Log text: a member report could not be read, printed or exported.</summary>
         public const string MemberReportFailed = "Error while reading the {Report} member report of parish {ParishId}";
 
@@ -2684,5 +2777,26 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: a custom report could not be read, saved, run, printed or exported (report 0 for the list, a new report or a preview).</summary>
         public const string CustomReportFailed = "Error while working on custom report {ReportId} of parish {ParishId}";
+    }
+
+    /// <summary>
+    /// Mail content of the Parish service (not a message catalog entry: the HTML of a mail is content). The service fills the placeholders with string.Format and
+    /// HTML-encodes every value typed by a user.
+    /// </summary>
+    public static class ParishMailContents
+    {
+        /// <summary>The subject of the mail of an approved mass request: {0} the encoded church name.</summary>
+        public static readonly System.Text.CompositeFormat MassRequestApprovedSubject = System.Text.CompositeFormat.Parse("Your Mass Request At {0} Is Approved");
+
+        /// <summary>The subject of the mail of a rejected mass request: {0} the encoded church name.</summary>
+        public static readonly System.Text.CompositeFormat MassRequestRejectedSubject = System.Text.CompositeFormat.Parse("Your Mass Request At {0} Is Rejected");
+
+        /// <summary>The body of the mail of an approved mass request: {0} the encoded name, {1} the encoded intention, {2} the first choice date, {3} the encoded
+        /// church name, {4} the amount.</summary>
+        public static readonly System.Text.CompositeFormat MassRequestApprovedBody = System.Text.CompositeFormat.Parse("<p>Dear {0},</p><p>Your mass request for the intention \"{1}\" on {2} at {3} is approved. Amount: {4}.</p>");
+
+        /// <summary>The body of the mail of a rejected mass request: {0} the encoded name, {1} the encoded intention, {2} the first choice date, {3} the encoded
+        /// church name, {4} the encoded reason.</summary>
+        public static readonly System.Text.CompositeFormat MassRequestRejectedBody = System.Text.CompositeFormat.Parse("<p>Dear {0},</p><p>Your mass request for the intention \"{1}\" on {2} at {3} is rejected. Reason: {4}</p>");
     }
 }

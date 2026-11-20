@@ -8,7 +8,8 @@ const route = (action: string) => apiPath('parishAcutis', 'Diocese', action)
 
 /**
  * The multipart fields of a save: the diocese, its administrator and the optional logo. Never a creator, an account id, a role, a flag
- * or a hash (the API ignores them). The password pair is left out when it is empty (an update then keeps the current password).
+ * or a hash (the API ignores them). The password pair is left out when it is empty (an update then keeps the current password). The legacy school
+ * system link is left out when it is empty, which the API stores as not linked (an update then removes the link).
  */
 const dioceseFields = (input: DioceseInput): Record<string, FormValue> => ({
   code: input.code,
@@ -28,6 +29,8 @@ const dioceseFields = (input: DioceseInput): Record<string, FormValue> => ({
   fax: input.fax,
   website: input.website,
   isClosed: input.isClosed,
+  legacyDioceseId: input.legacyDioceseId,
+  legacyUserId: input.legacyUserId,
   adminFirstName: input.adminFirstName,
   adminLastName: input.adminLastName,
   adminGender: input.adminGender,

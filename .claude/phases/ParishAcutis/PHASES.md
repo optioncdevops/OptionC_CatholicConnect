@@ -47,7 +47,7 @@ Order rationale: phase 0 gives every later controller its token and its right ch
 ## Rules in force
 
 - One phase at a time; a later phase does not start while an earlier phase has a failing gate unless the owner says so and the log records it.
-- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **094**), applied twice and checked with `sqlcmd -C -I -b`.
+- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **153** on 2026-11-19, after Diocese script 152, which re-created `ParishAcutis.usp_Diocese_Manage`; `Source/Database/2.Script/README.md` keeps the current value), applied twice and checked with `sqlcmd -C -I -b`.
 - No secret in any file (the connection string is in the API user-secrets); no legacy data is copied (D3).
 - Backend: `dotnet build CatholicConnect.slnx --no-incremental` 0 errors / 0 warnings, `dotnet test` all pass. Frontend: `npm run check` in `parish-acutis`; shared files untouched (they are byte-identical in the six apps, rule F-15).
 - Architecture notes in both places and `Doc/` in the same change (CLAUDE.md "Working agreements").

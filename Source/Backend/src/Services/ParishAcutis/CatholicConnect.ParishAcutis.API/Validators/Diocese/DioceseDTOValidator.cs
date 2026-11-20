@@ -5,7 +5,8 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Diocese
     /// dates (not in the future, the establishment date not before the start date), address, country, zip, diocese e-mail and mobile number, optional
     /// motto, landline, fax (digits only) and website, the administrator's name, gender and e-mail, and the logo (PNG or JPEG by its signature and
     /// extension, at most 1 MB). Lengths equal the dbo.Diocese and dbo.UserDetails columns. Whether the code, name and e-mail are free and the state fits
-    /// the country are business rules of the procedure. The password is checked by the add and update validators.
+    /// the country are business rules of the procedure. The password is checked by the add and update validators. The legacy school system link (owner
+    /// decision O15) is both ids or none, each a positive whole number; whether another diocese already uses the legacy diocese is a rule of the procedure.
     /// </summary>
     public class DioceseBaseDTOValidator: AbstractValidator<DioceseBaseDTO>
     {
@@ -33,6 +34,10 @@ namespace CatholicConnect.ParishAcutis.API.Validators.Diocese
             RuleFor(input => input.Phone).MaximumLength(DioceseLimits.PhoneMaxLength).WithMessage(ParishAcutisMessages.PhoneInvalid).Matches(UserLimits.PhonePattern).WithMessage(ParishAcutisMessages.PhoneInvalid).Must(phone => phone is not null && phone.Count(char.IsDigit) >= UserLimits.PhoneMinDigits).WithMessage(ParishAcutisMessages.PhoneInvalid).When(input => !string.IsNullOrWhiteSpace(input.Phone));
             RuleFor(input => input.Fax).MaximumLength(DioceseLimits.FaxMaxLength).WithMessage(ParishAcutisMessages.FaxInvalid).Matches(DioceseLimits.FaxPattern).WithMessage(ParishAcutisMessages.FaxInvalid).When(input => !string.IsNullOrEmpty(input.Fax));
             RuleFor(input => input.Website).MaximumLength(DioceseLimits.WebsiteMaxLength).WithMessage(ParishAcutisMessages.WebsiteInvalid).Must(website => Uri.TryCreate(website, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)).WithMessage(ParishAcutisMessages.WebsiteInvalid).When(input => !string.IsNullOrEmpty(input.Website));
+            RuleFor(input => input.LegacyDioceseId).NotNull().WithMessage(ParishAcutisMessages.LegacyIdsTogether).When(input => input.LegacyUserId is not null);
+            RuleFor(input => input.LegacyUserId).NotNull().WithMessage(ParishAcutisMessages.LegacyIdsTogether).When(input => input.LegacyDioceseId is not null);
+            RuleFor(input => input.LegacyDioceseId).InclusiveBetween(DioceseLimits.LegacyIdMinValue, DioceseLimits.LegacyIdMaxValue).WithMessage(ParishAcutisMessages.LegacyDioceseIdInvalid).When(input => input.LegacyDioceseId is not null);
+            RuleFor(input => input.LegacyUserId).InclusiveBetween(DioceseLimits.LegacyIdMinValue, DioceseLimits.LegacyIdMaxValue).WithMessage(ParishAcutisMessages.LegacyUserIdInvalid).When(input => input.LegacyUserId is not null);
             RuleFor(input => input.AdminFirstName).NotEmpty().WithMessage(ParishAcutisMessages.FirstNameRequired).MaximumLength(DioceseLimits.AdminNameMaxLength).WithMessage(ParishAcutisMessages.FirstNameTooLong);
             RuleFor(input => input.AdminLastName).NotEmpty().WithMessage(ParishAcutisMessages.LastNameRequired).MaximumLength(DioceseLimits.AdminNameMaxLength).WithMessage(ParishAcutisMessages.LastNameTooLong);
             RuleFor(input => input.AdminGender).NotNull().WithMessage(ParishAcutisMessages.GenderRequired).Must(gender => gender is UserLimits.GenderMale or UserLimits.GenderFemale).WithMessage(ParishAcutisMessages.GenderRequired);

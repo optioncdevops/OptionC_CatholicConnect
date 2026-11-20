@@ -1,3 +1,5 @@
+import { toNumberOrUndefined } from '@app/utilities/valueConvert'
+import type { DashboardSchools, LegacyDashboardSchools } from '../types/Dashboard.types'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { DashboardAnnouncement, DashboardBirthday, DashboardCounts, DashboardJubilee, DashboardStat } from '../types/Dashboard.types'
 
@@ -40,3 +42,11 @@ export const jubileeBadge = (jubilee: DashboardJubilee): string => `${jubilee.ju
 /** The period line of an announcement: from its start date to its end date, or "No End" when it has none. */
 export const announcementPeriod = (announcement: DashboardAnnouncement): string =>
   `${formatDate(announcement.dateFrom)} To ${announcement.dateTo === null ? 'No End' : formatDate(announcement.dateTo)}`
+
+/** The Schools card from the legacy answer: a missing figure is 0 (the legacy procedure leaves out a sum with no school behind it). */
+export const toDashboardSchools = (data: LegacyDashboardSchools | null | undefined): DashboardSchools => ({
+  catholicSchools: toNumberOrUndefined(data?.CatholicSchoolCount) ?? 0,
+  usingOptionC: toNumberOrUndefined(data?.CatholicSchoolCustomers) ?? 0,
+  sharingData: toNumberOrUndefined(data?.CatholicSchoolsSharingWithDiocese) ?? 0,
+  students: toNumberOrUndefined(data?.CatholicEnrollment) ?? 0,
+})

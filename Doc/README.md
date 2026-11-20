@@ -6,7 +6,7 @@ All documents of the frontend and the backend are kept in this folder. Claude Co
 |---|---|
 | `Frontend/README.md` | The frontend apps (one per API): folders, ports, commands |
 | `Frontend/ARCHITECTURE.md` | Where the frontend architecture is documented and which gateway URL the apps call |
-| `Frontend/MENUS.md` | The menus of the Diocese, Parish and Acutis portals (2026-11-18): every menu and submenu with its route, its state (developed, Coming Soon, hidden) and the main columns of its page, page-by-page details, and a proposal to simplify the menus |
+| `Frontend/MENUS.md` | The menus of the Diocese, Parish and Acutis portals (2026-11-18): every menu and submenu with its route, its state (developed, Coming Soon, hidden) and the main columns of its page, page-by-page details, and a proposal to simplify the menus (its Diocese and Parish target menus are superseded by the owner's menus of 2026-11-19, `Migration/OptionCDioceseApi/03-implementation-plan.md`; the current Parish tree, script 148, is in its section 4) |
 | `Backend/README.md` | Layout, ports, build and run, settings, shared helpers, mail and files, database access, logging, tests |
 | `Decisions/README.md` | Where the owner decisions are recorded (ADR template; the folder holds no decision yet) |
 | `Operations/README.md` | Runbooks: deployment, rollback, backup and restore (none written yet) |
@@ -16,7 +16,7 @@ All documents of the frontend and the backend are kept in this folder. Claude Co
 | `Migration/DiocesePortal/README.md` | The migration of the legacy Diocese Portal: sources, decisions, legacy facts, process, phases, risks |
 | `Migration/DiocesePortal/MAPPING.md` | The migration checklist: every old page, API and database object mapped to the new page, API and object, with status |
 | `Migration/DiocesePortal/Inventory/` | The legacy analysis page by page (fields, rules, procedures, permissions, defects) |
-| `Migration/OptionCDioceseApi/README.md` | The second Diocese source: the legacy OptionC Diocese API (endpoints, features, HTTP sync); `Migration/DiocesePortalSIS/` is its superseded first analysis |
+| `Migration/OptionCDioceseApi/README.md` | The second Diocese source: the legacy OptionC Diocese API (endpoints, features, the plan and owner decisions, the page inventories; reached through the Diocese API's guarded forwarder); `Migration/DiocesePortalSIS/` is its superseded first analysis |
 | `Migration/ParishAcutis/README.md` | The migration of the legacy Acutis Portal into the ParishAcutis service and the `parish-acutis` app: sources, decisions, legacy facts, phases, environment, risks (the phase plan, logs, summaries and tests are in `.claude/phases/ParishAcutis/`) |
 | `Migration/ParishAcutis/MAPPING.md` | The Acutis migration checklist: every old page, API and database object mapped to the new ones, with phase and status |
 | `Migration/Event/README.md` | The migration of the legacy EcoSystem Event (EMS) and Donor (DMS) areas into the Event and Donor services: scope (Volunteer excluded), decisions EV1 to EV14, owner questions (the phase plan is in `.claude/phases/Event/PHASES.md`) |

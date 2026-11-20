@@ -46,6 +46,39 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Ministry
         }
 
         /// <summary>
+        /// Returns one page of every ministry body of the diocese, all kinds or one, with the total count.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the "Ministries" page.
+        /// Request Flow: IMinistryService.GetAllMinistryListAsync() -> MinistryRepository.GetAllMinistryListAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: The diocese comes from UserContextData; the kind is optional (NULL lists every kind).
+        /// Repository Interaction: Runs StoredProcedure.MinistryListAll through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of MinistryOverviewResult.
+        /// </remarks>
+        /// <param name="query">The kind, paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        public async Task<PagedResult<MinistryOverviewResult>> GetAllMinistryListAsync(MinistryOverviewQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.Ministry.Kind, query.Kind, DbType.Byte);
+            parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
+            parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
+            parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
+            parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
+            parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            return await dapperHandler.QueryMultipleAsync(StoredProcedure.MinistryListAll, parameters, async grid => new PagedResult<MinistryOverviewResult>
+            {
+                Items = [.. await grid.ReadAsync<MinistryOverviewResult>()],
+                TotalCount = await grid.ReadSingleAsync<int>(),
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize
+            }, CommandType.StoredProcedure);
+        }
+
+        /// <summary>
         /// Reads one body of a kind with its members.
         /// </summary>
         /// <remarks>

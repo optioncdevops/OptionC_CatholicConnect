@@ -5,6 +5,10 @@
 > **Sources:** the live menu tables of the development database `optionccom_parish` (`Diocese.ModuleFeature`, `Parish.ModuleFeature`, `ParishAcutis.ModuleFeature` and their `ModuleRight` tables, read on 2026-11-18), the seed scripts `Source/Database/2.Script/008`, `020`, `054` and `096`, the routes and pages of the apps `Source/Frontend/{diocese,parish,parish-acutis}`, and the migration checklists `Doc/Migration/{DiocesePortal,ParishPortal,ParishAcutis}/MAPPING.md` with their `Inventory/` files (for the pages not built yet). Column headers, buttons and form labels are copied from the code.
 >
 > **Scope:** the Event, Donor and EventAcutis portals are not covered. When this document and the code disagree, the code wins.
+>
+> **Superseded for the Diocese portal (2026-11-19).** The owner gave a new Diocese menu on 2026-11-19 (`Doc/Migration/OptionCDioceseApi/03-implementation-plan.md` section 4.1), built by script `Source/Database/2.Script/142_Diocese_ModuleFeature_SchoolMenu.sql`: sections Diocese, Communication, Administration and Reports, 14 new rows 45 to 58 for the legacy school system pages and an all-ministries page (`Diocese.ModuleFeature` 57 rows on the development database). Of the 13 new routes, 12 are developed (Diocese phase 11, 2026-11-19; `.claude/architecture/Diocese/pages.md`): Ministries (`/ministries`, the Diocese API), and, from the legacy school system through the Diocese API, Diocese Directory (`/diocese-directory`), Catholic Schools (`/catholic-schools`, with `/catholic-school-details`), Catholic School Directory (`/catholic-school-directory`), Student Search (`/student-search`), School Group List (`/school-groups`), Notification (`/notifications`, Schools and Parishes tabs; the parish notifications are the Diocese API's), Data Request (`/data-requests`), File Library (`/file-library`), Training (`/training`), Support (`/support`) and School Reports (`/school-reports`). Scholarships (`/scholarships`) is left out by the owner (decision O11): its row 56 is hidden by script 144 and the route shows "Coming Soon". It replaces the Diocese target menu of section 8.3 and, for the Diocese portal, decision 5: **User Rights stays in the Diocese and Parish menus**. The Diocese tables of sections 1, 3 and 6 and Appendix A still show the menu of 2026-11-18. The Parish menu change of that plan (section 4.2) is not built yet, so the Parish sections here are unchanged.
+>
+> **Superseded for the Parish portal (2026-11-19).** The owner gave a new Parish menu on 2026-11-19 (`Doc/Migration/OptionCDioceseApi/03-implementation-plan.md` section 4.2), built by script `Source/Database/2.Script/148_Parish_ModuleFeature_OwnerMenu.sql` (Parish phase 14): sections Parish, Worship & Scheduling, Administration and Reports, 83 rows (81 active: 4 section headers, 8 groups, 69 links of which 67 are developed and 2 Coming Soon, Alerts and Institute), the new rows 111 Parish 360 View and 112 Notifications, and 62 Mass Requests and 75 Mass Requests (General Reports) brought back (owner decision O7); role 10 Member gets default rights (plan section 4.3). Section 4 shows the new tree; the tables of sections 1, 4, 6 and 8 otherwise describe the menu of 2026-11-18.
 
 ## Contents
 
@@ -31,7 +35,7 @@
 | **Total** | | | **131 shown** | **13** | **12** | **106** | **97** | **9** | **27** |
 
 - **Developed** = the route opens a real page (list, form, report or calendar) backed by the API. Most of these are "Tested" in the migration checklists (built, unit-tested, checked end to end); the owner's browser click-through is still open for nearly all of them.
-- **Coming Soon** = the menu row is shown, but the route opens the shared "Coming Soon" placeholder (`modules/placeholder/routes.tsx`, list `PENDING_PATHS`). Diocese: Diocese Calendar and the six Sacramental Reports. Parish: Alerts and Institute.
+- **Coming Soon** = the menu row is shown, but the route opens the shared "Coming Soon" placeholder (`modules/placeholder/routes.tsx`, list `PENDING_PATHS`). Diocese: Diocese Calendar and the six Sacramental Reports (and `/scholarships`, whose menu row is hidden since 2026-11-19). Parish: Alerts and Institute.
 - **Hidden in the seed** = Parish rows the seed script keeps with `IsActive = 0` so the legacy ids stay reserved (hand-overs to other systems, accounting, facility, mass requests, dead legacy entries). They are not shown and cannot be granted. See section 6.3.
 - The menus are long: the Parish portal shows 65 links in 6 sections and 8 groups. About a third of them are the same screen opened with a different type (four or five ministry kinds, three religious kinds, six sacramental registers, five sacramental reports). Section 8 proposes how to reduce the Diocese menu from 34 links to 16, the Parish menu from 65 to 28, and to regroup the Acutis menu (7 links stay 7), without losing any access right. The owner approved this proposal on 2026-11-18 (decisions in section 8.5).
 
@@ -77,6 +81,8 @@ The shared function `buildNav` (`src/app/components/layout/navTree.ts`, identica
 ## 3. Diocese portal menu
 
 App `Source/Frontend/diocese`, API `/diocese`, table `Diocese.ModuleFeature`. Each page is described in detail in Appendix A.
+
+**2026-11-19:** the table below is the menu of 2026-11-18; the current Diocese menu is the owner's menu of 2026-11-19 (script 142, see the note at the top).
 
 **Tree (as shown in the sidebar):**
 
@@ -141,6 +147,39 @@ SETTINGS
 ## 4. Parish portal menu
 
 App `Source/Frontend/parish`, API `/parish`, table `Parish.ModuleFeature`. Each page is described in detail in Appendices B and C.
+
+**Current menu (2026-11-19, script 148, owner decisions O3, O5, O6, O7).** Group and header rows have no right; 59 Planning And Setup and 64 General are hidden (`IsActive = 0`). Role 10 Member sees, by default, Dashboard, Parish 360 View, Diocese, Vicariate, Parish, Cluster, Our Pastors, Institutions, Groups, Activities, Mass Schedule, Liturgy Calendar, Daily Reading, Song Library, Mass Requests (Read/Write: only the own requests), Survey Form (Read/Write) and Notifications; every right stays editable on User Rights.
+
+```
+Dashboard
+New Registrations
+Parish 360 View                     (111, new, /parish-360)
+PARISH                              (30, header, was Parish Profile)
+  Diocese, Vicariate, Parish, Cluster (34, was Mission Parishes), Our Pastors, Seminarian,
+  Institute [Coming Soon], Institutions
+  People > Families, Members, Religious Men, Religious Women, Staff, Archive Users
+  Sacramental Register > Baptism, Holy Eucharist, Confirmation, Matrimony,
+                         Anointing Of The Sick, Bereavement And Funerals
+  Ministries (39, now a group) > Council, Associations, Communities, Groups, Base Community,
+                                 Programs, Activities
+WORSHIP & SCHEDULING
+  Mass Schedule, Liturgy Calendar, Worship Services, Song Library,
+  Mass Requests (62, back, /mass-requests), Daily Reading, Templates, Teams And Roles,
+  Worship Settings (89, was Settings)
+ADMINISTRATION
+  User Rights, Data Acquisition, General Settings
+  Communication > Connect Cards, Alerts [Coming Soon], Newsletters, Announcements,
+                  Pastor Message, Blogs, Forums, Notifications (112, new, /notifications)
+  Church Health > Survey, Audit Report, Survey Form
+REPORTS
+  General Reports > Custom Reports, Mailing Labels, Birthday Reports, Family Statistics,
+                    Member Statistics, Mass Requests (75, back, /mass-request-report),
+                    Member Directories, Member Notes, Tags
+  Sacramental Reports > Baptism, Holy Eucharist, Confirmation, Matrimony, Bereavement And Funeral
+  Custom Report > Parish Member, Parish Ministries
+```
+
+The tree and the table below are the menu of 2026-11-18, before script 148.
 
 **Tree (as shown in the sidebar):**
 
@@ -295,7 +334,7 @@ The legacy sacramental report columns are from `Doc/Migration/DiocesePortal/Inve
 |---|---|
 | All three | `/login`, `/forgot-password`, `/reset-password` (Parish: forgot password is still Deferred, MAPPING 0.10), `/profile` (My Profile, from the header account menu or the Dashboard) |
 | Diocese | `/parish-profile` (read-only parish view from the Parish list), `/auto-login` (sign-in handed over from the Acutis portal), the `/add-*`, `/edit-*`, `/import-*` and `/view-*` forms |
-| Parish | `/register` (public family and member registration, opened by the parish's link), `/notifications` (also the header bell), `/my-requests` and `/sacrament-request` (a read-only user's request for a certificate or a correction), `/family-history`, `/bulk-edit-families`, the imports (`/import-families`, `/import-staff`, `/import-baptism`, `/import-eucharist`, `/import-confirmation`, `/import-matrimony`), the five certificate print pages, `/report-print`, `/auto-login` |
+| Parish | `/register` (public family and member registration, opened by the parish's link), `/notifications` (also the header bell; a menu entry, 112 Notifications, since script 148 of 2026-11-19), `/my-requests` and `/sacrament-request` (a read-only user's request for a certificate or a correction), `/family-history`, `/bulk-edit-families`, the imports (`/import-families`, `/import-staff`, `/import-baptism`, `/import-eucharist`, `/import-confirmation`, `/import-matrimony`), the five certificate print pages, `/report-print`, `/auto-login` |
 | Acutis | `/diocese-users`, `/parish-users` (read-only account lists of a diocese or a parish), `/import-reading` (readings import wizard), the add and edit forms |
 
 ### 6.3 Parish rows hidden in the seed (27; not shown, not grantable)
@@ -306,7 +345,7 @@ The legacy sacramental report columns are from `Doc/Migration/DiocesePortal/Inve
 | Accounting | 45 Accounting (header), 46 Accounts, 47 Categories, 48 Funds, 49 Register Transaction, 85 Transaction Summary, 54 Saved Payees, 107 Accounts & Payroll | Dropped by the owner (P51, 2026-11-13); the legacy app itself hid the block as not developed | Dropped |
 | Accounting, no legacy page | 50 Revenue, 51 Expenses, 52 Budgets, 53 Transferring Money, 55 Accounting Reports | No legacy route (P8) | Dropped (dead) |
 | Facility | 25 Facility Management, 26 Buildings And Rooms, 27 Assets, 28 Request Form, 29 Maintenance | Dropped (P51), removed from the menu (P65, 2026-11-14) by script 096 | Dropped |
-| Mass requests and budget | 62 Mass Requests, 75 Mass Requests report, 108 Budget | Dropped (P51, P65) by script 096 | Dropped |
+| Mass requests and budget | 62 Mass Requests, 75 Mass Requests report, 108 Budget | Dropped (P51, P65) by script 096. **62 and 75 are back since 2026-11-19** (owner decision O7, script 148, Parish phase 14: `/mass-requests`, `/mass-request-report`); 108 stays dropped | 62, 75: Parish (built); 108: Dropped |
 | Dead legacy entries | 35 Ordained Priests, 41 Commissions | No legacy route (35); routes commented out and the feature deleted in the legacy app (41; P40) | Dropped. Clergy are in Our Pastors and Church Profile; Commissions exist only in the Diocese portal |
 
 The legacy columns of each of these rows are listed in Appendix C ("Hidden, deferred and dropped Parish menu rows").
@@ -379,6 +418,8 @@ The three portals show the same kinds of data, under different names and routes.
 ### 8.3 Proposed menus
 
 Approved by the owner on 2026-11-18, with User Rights removed from the Diocese and Parish menus (decision 5: rights are edited only in Acutis).
+
+**2026-11-19:** for the Diocese portal, the target menu below and decision 5 are superseded by the owner's menu of 2026-11-19 (`Doc/Migration/OptionCDioceseApi/03-implementation-plan.md` section 4.1, script 142); User Rights stays in the Diocese and Parish menus. The Parish target menu below is superseded too: section 4.2 of that plan was built on 2026-11-19 by script 148 (Parish phase 14; the current tree is in section 4).
 
 #### Diocese portal: 34 links in 5 sections and 4 groups -> 16 links in 5 sections, no group
 
@@ -1094,7 +1135,7 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Form (main fields) | none (dialogs only) |
 | Sub-pages | none from the menu page; related: `/register` (public), `/sacrament-request`, `/my-requests` |
 | API | `Registration/GetRegistrations`, `GetRegistration`, `GetRegistrationLink`, `ApproveRegistration`, `RejectRegistration`, `SearchRegistrationFamilies`; `SacramentRequest/GetSacramentRequests`, `ApproveSacramentRequest`, `RejectSacramentRequest` |
-| Legacy | `registers` (Family Request, Member Request tabs + Sacramental requests tab); MAPPING 6.1, 6.2 Tested; 6.3 (Mass Request, Facility Request tabs) Dropped |
+| Legacy | `registers` (Family Request, Member Request tabs + Sacramental requests tab); MAPPING 6.1, 6.2 Tested; 6.3: the Facility Request tab Dropped, the Mass Request approval Tested on the Mass Requests list instead of a tab here (Parish phase 14, 2026-11-19) |
 | Notes | Menu title "New Registrations", page title "Registrations". No mail and no sign-in account on approval (P35). The registration switch lives in General Settings. |
 
 #### 5. Administration > People > Families
@@ -2057,8 +2098,8 @@ Seed state = `IsActive` written by `054_Parish_ModuleFeature.sql` (MERGE) and th
 | 53 | Accounting > Transferring Money (`/money-transfers`) | 0 (054) | No legacy route (P8); MAPPING 11.8 | Dropped (dead) | None |
 | 54 | Accounting > Saved Payees (`/saved-payees`) | 0 (054) | Stub (list showed categories, save did nothing); P51; MAPPING 11.6 | Dropped | Payee Name, Phone, Email, Address, bank details (form only) |
 | 55 | Accounting > Accounting Reports (`/accounting-reports`) | 0 (054) | No legacy route (P8); MAPPING 11.8 | Dropped (dead) | None |
-| 62 | Worship & Scheduling > Mass Requests (`/mass-requests`) | 1 in 054, 0 by 096 | P51 (owner 2026-11-13), P65; MAPPING 8.10 | Dropped (P51/P65) | Staff grid: User Type, Family Name, Member Name, Dedicated To, Intention, Email, Mobile Number, First/Second Choice Date, Approval Status, Date Of Response |
-| 75 | Reports > General Reports > Mass Requests (`/mass-request-report`) | 1 in 054, 0 by 096 | P51, P65; MAPPING 13.8 | Dropped (P51/P65) | Family Name, Member Name, Dedicated To, Email, Mobile Number, Mass Intention, First/Second Choice Date (legacy ignored ParishId) |
+| 62 | Worship & Scheduling > Mass Requests (`/mass-requests`) | 1 in 054, 0 by 096, deleted by 120, back by 148 | P51 (owner 2026-11-13), P65, reversed for 62 by O7 (2026-11-19); MAPPING 8.10 | Developed (Parish phase 14; `modules/mass-requests`) | Staff grid: User Type, Family Name, Member Name, Dedicated To, Intention, Email, Mobile Number, First/Second Choice Date, Approval Status, Date Of Response |
+| 75 | Reports > General Reports > Mass Requests (`/mass-request-report`) | 1 in 054, 0 by 096, deleted by 120, back by 148 | P51, P65, reversed for 75 by O7 (2026-11-19); MAPPING 13.8 | Developed (Parish phase 14; `modules/reports`, scoped to the parish) | Family Name, Member Name, Dedicated To, Email, Mobile Number, Mass Intention, First/Second Choice Date (legacy ignored ParishId) |
 
 ### Simplification observations (Parish part 2)
 

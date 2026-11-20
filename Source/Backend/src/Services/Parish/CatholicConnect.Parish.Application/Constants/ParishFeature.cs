@@ -202,7 +202,23 @@ namespace CatholicConnect.Parish.Application.Constants
         Blogs = 109,
 
         /// <summary>The forums (menu "Forums").</summary>
-        Forums = 110
+        Forums = 110,
+
+        /// <summary>The mass requests (menu "Mass Requests" under Worship &amp; Scheduling; legacy id, brought back by owner decision O7, script 148).</summary>
+        MassRequests = 62,
+
+        /// <summary>The mass requests report (menu "Mass Requests" under General Reports; legacy id, brought back by owner decision O7, script 148).</summary>
+        MassRequestReport = 75,
+
+        /// <summary>The read-only summary of the signed-in parish (menu "Parish 360 View", owner decision O5, script 148).</summary>
+        Parish360View = 111,
+
+        /// <summary>
+        /// The parish's notifications, among them the diocese's (menu "Notifications" under Communication, script 148). The right on this feature controls only
+        /// the menu entry (and so the /notifications page in the menu): NotificationController deliberately carries no FeatureAccess, because the bell of the
+        /// header must work for every role, and its data is per user (each caller reads and marks only the notifications addressed to them).
+        /// </summary>
+        Notifications = 112
     }
 
     /// <summary>
