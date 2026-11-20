@@ -12,7 +12,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationAssig
         /// <summary>Gets or sets the house of the member's presence (kind 1), or null.</summary>
         public int? HouseId { get; set; }
 
-        /// <summary>Gets or sets the congregation work (kind 2, refused until phase RC5), or null.</summary>
+        /// <summary>Gets or sets the congregation work (kind 2, dbo.CongregationWork.Id of any congregation in the diocese), or null.</summary>
         public int? WorkId { get; set; }
 
         /// <summary>Gets or sets the parish institution (kind 3, Parish.Institution.Id), or null.</summary>
@@ -112,7 +112,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationAssig
         /// <summary>Gets or sets the kind whose targets and roles are offered (1 to 6).</summary>
         public byte AssignmentKind { get; set; }
 
-        /// <summary>Gets or sets the prefix of the parish institution or parish name (kinds 3 and 4), or null for the first rows by name.</summary>
+        /// <summary>Gets or sets the prefix of the work, parish institution or parish name (kinds 2, 3 and 4), or null for the first rows by name.</summary>
         public string? Search { get; set; }
     }
 }

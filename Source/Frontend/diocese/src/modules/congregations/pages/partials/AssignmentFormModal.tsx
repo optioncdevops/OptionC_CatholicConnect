@@ -15,7 +15,7 @@ import { useCongregationAssignmentOptions, useCongregationMembers, useSaveCongre
 import type { CongregationAssignment, CongregationAssignmentFormValues } from '../../types/Congregation.types'
 import {
   ASSIGNMENT_KIND_EXTERNAL,
-  ASSIGNMENT_KIND_FORM_OPTIONS,
+  ASSIGNMENT_KIND_OPTIONS,
   ASSIGNMENT_KIND_RESIDENCE,
   EMPTY_ASSIGNMENT,
   ROLE_OTHER_VALUE,
@@ -43,9 +43,10 @@ export interface AssignmentFormModalProps {
 }
 
 /**
- * The Add Assignment and Edit Assignment dialog (decision RC7): the member (on Congregation Details), the kind, the place of the kind (a house of the congregation, a parish
- * institution or a parish of the diocese searched on the server, or a typed place with city and, for Other / External, the country), the role of the kind (with a note for
- * Other), Temporary with the Expected End Date, the Start Date and notes. Congregation Work is not offered until the Works tab exists (RC5). It closes after a successful save.
+ * The Add Assignment and Edit Assignment dialog (decision RC7): the member (on Congregation Details), the kind, the place of the kind (a house of the congregation, a work, a
+ * parish institution or a parish of the diocese searched on the server, or a typed place with city and, for Other / External, the country), the role of the kind (with a note for
+ * Other), Temporary with the Expected End Date, the Start Date and notes. Congregation Work (RC5) offers the works of every congregation of the diocese, searched on the server.
+ * It closes after a successful save.
  */
 export function AssignmentFormModal({ kind, presenceId, member, assignment, onClose }: AssignmentFormModalProps) {
   //#region States
@@ -75,7 +76,7 @@ export function AssignmentFormModal({ kind, presenceId, member, assignment, onCl
   //#region Functions
   const targetOptions = toTargetOptions(options.data?.targets ?? [])
   if (assignment && assignment.targetName && isListKind(String(assignment.assignmentKind)) && String(assignment.assignmentKind) === assignmentKind) {
-    const current = String(assignment.houseId ?? assignment.parishInstitutionId ?? assignment.parishId ?? '')
+    const current = String(assignment.houseId ?? assignment.workId ?? assignment.parishInstitutionId ?? assignment.parishId ?? '')
     if (current && !targetOptions.some((option) => option.value === current)) targetOptions.unshift({ value: current, label: assignment.targetName })
   }
   //#endregion
@@ -123,7 +124,7 @@ export function AssignmentFormModal({ kind, presenceId, member, assignment, onCl
         ) : (
           <TextField id="txtAssignmentMember" label="Member" value={memberName(member ?? assignment ?? { firstName: '', lastName: '' })} readOnly disabled />
         )}
-        <Select id="ddlAssignmentKind" label="Kind" required placeholder="Select kind" searchable={false} options={[...ASSIGNMENT_KIND_FORM_OPTIONS]} value={assignmentKind} onChange={handleKindChange} />
+        <Select id="ddlAssignmentKind" label="Kind" required placeholder="Select kind" searchable={false} options={[...ASSIGNMENT_KIND_OPTIONS]} value={assignmentKind} onChange={handleKindChange} />
         <Show when={isListKind(assignmentKind)}>
           <FormSelect
             id="ddlAssignmentPlace"

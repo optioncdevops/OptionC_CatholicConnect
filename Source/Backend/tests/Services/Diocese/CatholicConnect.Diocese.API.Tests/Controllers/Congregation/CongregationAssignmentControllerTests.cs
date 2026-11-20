@@ -127,11 +127,11 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.Congregation
         }
 
         [Fact]
-        public async Task SaveAssignment_WorkNotAvailable_Returns422()
+        public async Task SaveAssignment_WorkOfAnotherDiocese_Returns422()
         {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = DPCommonMessages.CongregationWorkNotAvailable };
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.UnprocessableEntity, StatusMessage = DPCommonMessages.AssignmentPlaceInvalid };
 
-            var result = await Controller(nameof(WomenCongregationAssignmentController)).SaveAssignment(new CongregationAssignmentDTO { AssignmentKind = 2 });
+            var result = await Controller(nameof(WomenCongregationAssignmentController)).SaveAssignment(new CongregationAssignmentDTO { AssignmentKind = 2, WorkId = 3 });
 
             Assert.Equal(StatusCodes.Status422UnprocessableEntity, ActionResults.StatusOf(result));
         }

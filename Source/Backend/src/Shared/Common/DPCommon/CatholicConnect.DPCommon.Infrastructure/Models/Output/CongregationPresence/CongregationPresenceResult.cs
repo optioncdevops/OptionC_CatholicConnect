@@ -157,6 +157,9 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationPres
 
         /// <summary>Gets or sets the number of live members away now (version 4 of the procedure, script 306).</summary>
         public int AwayNowCount { get; set; }
+
+        /// <summary>Gets or sets the number of live works of the presence (version 5 of the procedure, script 332).</summary>
+        public int WorkCount { get; set; }
     }
 
     /// <summary>

@@ -14,7 +14,7 @@ Created 2026-11-19. Status words of the skill (section 3.1).
 | RC2 | Members | `CongregationMember`; Members tab, Member Details; pastors as members; Congregation column on the person lists | **Closed** | 2026-11-19 | 2026-11-19 | [phase-2-members](phase-2-members) |
 | RC3 | Formation | new formation stages; profession dates; Formation tab; religious seminarians | **Closed** | 2026-11-19 | 2026-11-19 | [phase-3-formation](phase-3-formation) |
 | RC4 | Assignments and away / abroad | `CongregationAssignment`, `CongregationAbsence`; their tabs on the congregation and the member | **Closed** | 2026-11-20 | 2026-11-20 | [phase-4-assignments-and-absences](phase-4-assignments-and-absences) |
-| RC5 | Works, Parish view | `CongregationWork`; Works tab; the Parish read page | Not Started | - | - | - |
+| RC5 | Works, Parish view | `CongregationWork`; Works tab; the Parish read page | **Closed** | 2026-11-20 | 2026-11-20 | [phase-5-works-and-parish-view](phase-5-works-and-parish-view) |
 | RC6 | Congregation portal: foundation (option C, owner 2026-11-20) | `CongregationUser`, Provincial / Local Superior roles, `Congregation` JWT scheme in the Diocese service, Acutis onboarding, new app `congregation` (shell, sign-in, users) | Not Started | - | - | - |
 | RC7 | Congregation portal: managing members | portal screens for houses, members, formation, assignments, away / abroad, works across dioceses; Transfer between dioceses | Not Started | - | - | - |
 | RC8 | Diocese approvals and read-only switch | approval status on diocesan-post assignments and parish links; Approvals inbox; diocese read-only once a congregation has a portal user | Not Started | - | - | - |

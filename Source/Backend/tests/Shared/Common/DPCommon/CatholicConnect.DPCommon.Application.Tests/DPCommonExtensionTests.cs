@@ -98,6 +98,21 @@ namespace CatholicConnect.DPCommon.Application.Tests
         }
 
         [Fact]
+        public void AddDPCommonSetup_Services_RegistersTheRC5WorkAndParishViewRepositoriesServicesAndValidators()
+        {
+            var services = new ServiceCollection();
+
+            services.AddDPCommonSetup();
+
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationWorkRepository) && descriptor.ImplementationType == typeof(CongregationWorkRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationParishViewRepository) && descriptor.ImplementationType == typeof(CongregationParishViewRepository) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationWorkService) && descriptor.ImplementationType == typeof(CongregationWorkService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICongregationParishViewService) && descriptor.ImplementationType == typeof(CongregationParishViewService) && descriptor.Lifetime == ServiceLifetime.Scoped);
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationWorkDTO>) && descriptor.ImplementationType == typeof(CongregationWorkDTOValidator));
+            Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IValidator<CongregationWorkUpdateDTO>) && descriptor.ImplementationType == typeof(CongregationWorkUpdateDTOValidator));
+        }
+
+        [Fact]
         public void AddDPCommonSetup_NullServices_ThrowsArgumentNullException()
         {
             Assert.Throws<ArgumentNullException>(() => DPCommonExtension.AddDPCommonSetup(null!));

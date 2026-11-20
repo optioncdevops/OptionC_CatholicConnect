@@ -126,8 +126,8 @@ try {
     $aId = [int]$a1.Json.resultData
     $a1b = Call 'POST' 'MenCongregationAssignment/SaveAssignment' @{ memberId = $mBrother; assignmentKind = 1; houseId = $h2; roleId = 7; startDate = $start; isTemporary = $false } $tokenA
     Check 'T2b' 'A second current residence answers 409 "This Member Already Has A Current Residence."' ($a1b.Status -eq 409 -and $a1b.Json.statusMessage -eq 'This Member Already Has A Current Residence.') "status=$($a1b.Status)"
-    $a2 = Call 'POST' 'MenCongregationAssignment/SaveAssignment' @{ memberId = $mBrother; assignmentKind = 2; workId = 1; roleId = 11; startDate = $start; isTemporary = $false } $tokenA
-    Check 'T2c' 'Kind 2 Congregation Work answers 422 "Congregation Work Assignments Are Not Available Yet." (until RC5)' ($a2.Status -eq 422 -and $a2.Json.statusMessage -eq 'Congregation Work Assignments Are Not Available Yet.') "status=$($a2.Status)"
+    $a2 = Call 'POST' 'MenCongregationAssignment/SaveAssignment' @{ memberId = $mBrother; assignmentKind = 2; workId = 2147483000; roleId = 11; startDate = $start; isTemporary = $false } $tokenA
+    Check 'T2c' 'Kind 2 to a work that is not a work of the diocese answers 422 "The Selected Place Is Not Valid For This Congregation." (RC5: kind 2 accepted, script 333)' ($a2.Status -eq 422 -and $a2.Json.statusMessage -eq 'The Selected Place Is Not Valid For This Congregation.') "status=$($a2.Status)"
     $aOther = Call 'POST' 'MenCongregationAssignment/SaveAssignment' @{ memberId = $mBrother; assignmentKind = 4; parishId = $otherParish; roleId = 8; startDate = $start; isTemporary = $false } $tokenA
     $aWrongRole = Call 'POST' 'MenCongregationAssignment/SaveAssignment' @{ memberId = $mBrother; assignmentKind = 4; parishId = $parish; roleId = 1; startDate = $start; isTemporary = $false } $tokenA
     $aNoPlace = Call 'POST' 'MenCongregationAssignment/SaveAssignment' @{ memberId = $mBrother; assignmentKind = 4; roleId = 8; startDate = $start; isTemporary = $false } $tokenA

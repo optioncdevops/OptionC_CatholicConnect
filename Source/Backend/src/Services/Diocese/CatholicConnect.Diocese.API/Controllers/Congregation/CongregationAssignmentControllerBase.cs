@@ -109,7 +109,7 @@ namespace CatholicConnect.Diocese.API.Controllers.Congregation
         /// <response code="403">No right to change the menu entry.</response>
         /// <response code="404">No such member of the type in the diocese.</response>
         /// <response code="409">The member already has a current residence.</response>
-        /// <response code="422">The place or the role is not valid, or Congregation Work before phase RC5.</response>
+        /// <response code="422">The place or the role is not valid.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
         [ActionName(ApiActionName.Diocese.SaveAssignment)]
@@ -141,7 +141,7 @@ namespace CatholicConnect.Diocese.API.Controllers.Congregation
         /// <response code="403">No right to change the menu entry.</response>
         /// <response code="404">No such assignment of the type in the diocese.</response>
         /// <response code="409">The member already has a current residence.</response>
-        /// <response code="422">The place or the role is not valid, or Congregation Work before phase RC5.</response>
+        /// <response code="422">The place or the role is not valid.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
         [ActionName(ApiActionName.Diocese.UpdateAssignment)]

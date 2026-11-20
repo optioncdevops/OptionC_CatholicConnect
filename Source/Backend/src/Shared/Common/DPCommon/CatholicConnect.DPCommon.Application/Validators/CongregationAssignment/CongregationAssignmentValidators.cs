@@ -4,7 +4,7 @@ namespace CatholicConnect.DPCommon.Application.Validators.CongregationAssignment
     /// FluentValidation rules of the assignment fields shared by the add and the edit validator (decision RC7): the kind is 1 to 6, the target of the kind is given and no
     /// column of another kind, the texts fit their columns, a role is given (with a note for the role Other), the start date is given and a temporary assignment has an
     /// expected end not before the start (an assignment that is not temporary has none). Whether the target is in the diocese, the role fits the kind and the member has a
-    /// current residence are rules of the procedure (-5, -6, -98); kind 2 is refused by the service until phase RC5.
+    /// current residence are rules of the procedure (-5, -6, -98); a kind 2 work must be a live work of the diocese (procedure v3, -5).
     /// </summary>
     public class CongregationAssignmentFieldsDTOValidator: AbstractValidator<CongregationAssignmentFieldsDTO>
     {

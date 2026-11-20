@@ -1707,13 +1707,13 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string GetTargetOptionsSummary = "Get the places and roles of an assignment kind";
 
             /// <summary>Description of GetTargetOptions.</summary>
-            public const string GetTargetOptionsDescription = "Returns, for one kind, the places (kind 1 the active houses of the congregation, kind 3 the parish institutions and kind 4 the parishes of the diocese searched by name prefix, at most 20), the roles of the kind (House roles for a residence, Ministry roles otherwise) and, for kind 6, the countries.";
+            public const string GetTargetOptionsDescription = "Returns, for one kind, the places (kind 1 the active houses of the congregation, kind 2 the active works of every congregation of the diocese, kind 3 the parish institutions and kind 4 the parishes of the diocese searched by name prefix, at most 20), the roles of the kind (House roles for a residence, Ministry roles otherwise) and, for kind 6, the countries.";
 
             /// <summary>Summary of SaveAssignment.</summary>
             public const string SaveAssignmentSummary = "Add an assignment";
 
             /// <summary>Description of SaveAssignment.</summary>
-            public const string SaveAssignmentDescription = "Adds an assignment to a member: the kind and its place (a house of the member's congregation, a parish institution or parish of the diocese, or a place name), the role, temporary with an expected end, the start date. A member has at most one current residence; Congregation Work (kind 2) is refused until the Works tab exists.";
+            public const string SaveAssignmentDescription = "Adds an assignment to a member: the kind and its place (a house of the member's congregation, a work of any congregation of the diocese, a parish institution or parish of the diocese, or a place name), the role, temporary with an expected end, the start date. A member has at most one current residence.";
 
             /// <summary>Summary of UpdateAssignment.</summary>
             public const string UpdateAssignmentSummary = "Update an assignment";
@@ -1787,6 +1787,55 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of DeleteAbsence.</summary>
             public const string DeleteAbsenceDescription = "Deletes (soft delete) an absence entered by mistake; one of another diocese or type is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of MenCongregationWorkController and WomenCongregationWorkController (the works of a congregation present in the diocese, phase RC5, shared DPCommon
+        /// service).
+        /// </summary>
+        public static class CongregationWork
+        {
+            /// <summary>Text shown under the MenCongregationWork controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationWorkControllerDescription = "The works (schools, hospitals, retreat houses, ...) of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): list, details, options, add, edit and delete.";
+
+            /// <summary>Text shown under the WomenCongregationWork controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationWorkControllerDescription = "The works (schools, hospitals, retreat houses, ...) of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): list, details, options, add, edit and delete.";
+
+            /// <summary>Summary of GetWorks.</summary>
+            public const string GetWorksSummary = "Get the works of a congregation";
+
+            /// <summary>Description of GetWorks.</summary>
+            public const string GetWorksDescription = "Returns one page of the works of a congregation of the controller's type in the signed-in user's diocese (server-side paging, search by name prefix, sort by name, type, parish, city, startedOn or active, optional active and work type filters), each with its head.";
+
+            /// <summary>Summary of GetWork.</summary>
+            public const string GetWorkSummary = "Get a work";
+
+            /// <summary>Description of GetWork.</summary>
+            public const string GetWorkDescription = "Returns one work with every field of the edit dialog; a work of another diocese or type is not found.";
+
+            /// <summary>Summary of GetWorkOptions.</summary>
+            public const string GetWorkOptionsSummary = "Get the work types and the works of the diocese";
+
+            /// <summary>Description of GetWorkOptions.</summary>
+            public const string GetWorkOptionsDescription = "Returns the active work types and at most 20 active works of every congregation in the signed-in user's diocese (both types) whose name starts with the search.";
+
+            /// <summary>Summary of SaveWork.</summary>
+            public const string SaveWorkSummary = "Add a work";
+
+            /// <summary>Description of SaveWork.</summary>
+            public const string SaveWorkDescription = "Adds a work to a congregation of the controller's type in the signed-in user's diocese; a name already used, a parish or parish institution of another diocese or an inactive work type is refused.";
+
+            /// <summary>Summary of UpdateWork.</summary>
+            public const string UpdateWorkSummary = "Update a work";
+
+            /// <summary>Description of UpdateWork.</summary>
+            public const string UpdateWorkDescription = "Updates a work of a congregation of the controller's type in the signed-in user's diocese with the same rules as the add.";
+
+            /// <summary>Summary of DeleteWork.</summary>
+            public const string DeleteWorkSummary = "Delete a work";
+
+            /// <summary>Description of DeleteWork.</summary>
+            public const string DeleteWorkDescription = "Deletes (soft delete) a work of a congregation of the controller's type in the signed-in user's diocese; refused while current assignments point at it; one of another diocese or type is not found.";
         }
     }
 }

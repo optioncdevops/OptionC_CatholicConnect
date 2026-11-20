@@ -11,6 +11,8 @@ global using CatholicConnect.DPCommon.Application.Contracts.CongregationAssignme
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationAbsence;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationHouse;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationMember;
+global using CatholicConnect.DPCommon.Application.Contracts.CongregationParishView;
+global using CatholicConnect.DPCommon.Application.Contracts.CongregationWork;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationParish;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationPresence;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationRequest;
@@ -21,6 +23,8 @@ global using CatholicConnect.DPCommon.Application.Services.CongregationAssignmen
 global using CatholicConnect.DPCommon.Application.Services.CongregationAbsence;
 global using CatholicConnect.DPCommon.Application.Services.CongregationHouse;
 global using CatholicConnect.DPCommon.Application.Services.CongregationMember;
+global using CatholicConnect.DPCommon.Application.Services.CongregationParishView;
+global using CatholicConnect.DPCommon.Application.Services.CongregationWork;
 global using CatholicConnect.DPCommon.Application.Services.CongregationParish;
 global using CatholicConnect.DPCommon.Application.Services.CongregationPresence;
 global using CatholicConnect.DPCommon.Application.Services.CongregationRequest;
@@ -32,6 +36,8 @@ global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationAssi
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationAbsence;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationHouse;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationMember;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationParishView;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationWork;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationParish;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationRequest;
@@ -42,6 +48,8 @@ global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationAs
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationAbsence;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationHouse;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationMember;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationParishView;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationWork;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationParish;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationRequest;
@@ -53,6 +61,8 @@ global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationAs
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationAbsence;
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationHouse;
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationMember;
+global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationParishView;
+global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationWork;
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationParish;
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationRequest;

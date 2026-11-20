@@ -49,7 +49,7 @@ Facts that surprise newcomers:
 
 | Library | Shared by | Registered by | Tests |
 |---|---|---|---|
-| `DPCommon` | Diocese, Parish | `services.AddDPCommonSetup()` in each host's `ServiceExtension` | `tests/Shared/Common/DPCommon/CatholicConnect.DPCommon.Application.Tests` (423 tests after RC4, 345 after RC3, 332 after RC2, 294 after RC1, 171 after RC0: the religious person and congregation services, the form validators, the registrations) |
+| `DPCommon` | Diocese, Parish | `services.AddDPCommonSetup()` in each host's `ServiceExtension` | `tests/Shared/Common/DPCommon/CatholicConnect.DPCommon.Application.Tests` (466 tests after RC5, 423 after RC4, 345 after RC3, 332 after RC2, 294 after RC1, 171 after RC0: the religious person and congregation services, the form validators, the registrations) |
 | `EDCommon` | Event, Donor | `services.AddEDCommonSetup()` in each host's `ServiceExtension` | `tests/Shared/Common/EDCommon/CatholicConnect.EDCommon.Application.Tests` (2 tests) |
 
 The `Application` project of each member service references the library's `Application` project (see 1.6). Put code in a library only when it is identical for both services; a change to it changes both services. How to add one: `microservice-scaffold` skill, section 2.

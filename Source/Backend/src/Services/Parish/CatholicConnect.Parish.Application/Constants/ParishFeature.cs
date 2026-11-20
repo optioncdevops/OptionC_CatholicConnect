@@ -222,7 +222,10 @@ namespace CatholicConnect.Parish.Application.Constants
         Blogs = 109,
 
         /// <summary>The forums (menu "Forums").</summary>
-        Forums = 110
+        Forums = 110,
+
+        /// <summary>The read-only view of the religious congregations related to the parish (menu "Religious Congregations", decision RC12, script 335).</summary>
+        ReligiousCongregations = 113
     }
 
     /// <summary>

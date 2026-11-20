@@ -82,7 +82,7 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// The assignments of the members of a congregation present in the signed-in user's diocese (RC7), selected by @ActionId (1 insert, 2 update, 3 end, 4 delete,
         /// 5 get by id, 6 get list of a presence or a member, 7 target options of a kind with the roles and, for kind 6, the countries). Parameters: @ActionId, @DioceseId,
         /// @CongregationType, @Id, @PresenceId, @MemberId, @AssignmentKind, @HouseId, @WorkId, @ParishInstitutionId, @ParishId, @PlaceName, @PlaceCity, @PlaceCountryId,
-        /// @RoleId, @RoleNote, @IsTemporary, @ExpectedEndDate, @StartDate, @EndDate, @Notes, @Status, @CreatedBy, @UpdatedBy, the paging parameters (scripts 303, 307).
+        /// @RoleId, @RoleNote, @IsTemporary, @ExpectedEndDate, @StartDate, @EndDate, @Notes, @Status, @CreatedBy, @UpdatedBy, the paging parameters (scripts 303, 307, 333).
         /// </summary>
         public const string CongregationAssignmentManage = "dbo.usp_CongregationAssignment_Manage";
 
@@ -93,5 +93,20 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// @ExpectedReturnDate, @ReturnDate, @Notes, @Status, @CreatedBy, @UpdatedBy, the paging parameters (script 303).
         /// </summary>
         public const string CongregationAbsenceManage = "dbo.usp_CongregationAbsence_Manage";
+
+        /// <summary>
+        /// The works of a congregation present in the signed-in user's diocese (phase RC5), selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list,
+        /// 6 options: the work types and the active works of every congregation in the diocese). Parameters: @ActionId, @DioceseId, @CongregationType, @Id, @PresenceId,
+        /// @Name, @WorkTypeId, @ParishId, @ParishInstitutionId, @StartedOn, @EndedOn, the address and contact columns, @Website, @Notes, @IsActive, @CreatedBy, @UpdatedBy,
+        /// the paging parameters (script 331).
+        /// </summary>
+        public const string CongregationWorkManage = "dbo.usp_CongregationWork_Manage";
+
+        /// <summary>
+        /// The read-only congregation view of the Parish portal (decision RC12), selected by @ActionId (1 congregations related to the parish, 2 religious serving in the
+        /// parish, 3 one congregation with its houses and works in the parish). Parameters: @ActionId, @DioceseId, @ParishId, @Id, @CongregationType, the paging
+        /// parameters (scripts 334, 336).
+        /// </summary>
+        public const string CongregationParishViewGet = "dbo.usp_CongregationParishView_Get";
     }
 }

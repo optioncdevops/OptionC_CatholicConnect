@@ -88,6 +88,12 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>The role Other (dbo.CongregationRole.Id 19): an assignment with it needs a RoleNote.</summary>
         public const int RoleOtherId = 19;
 
+        /// <summary>The longest work name (dbo.CongregationWork.Name nvarchar(200)).</summary>
+        public const int WorkNameMaxLength = 200;
+
+        /// <summary>The most works one search of the work options returns (the TOP of ActionId 6 of dbo.usp_CongregationWork_Manage).</summary>
+        public const int WorkOptionsMaxRows = 20;
+
         /// <summary>The longest host institution of an absence (dbo.CongregationAbsence.HostInstitution nvarchar(200)).</summary>
         public const int HostInstitutionMaxLength = 200;
 
@@ -206,7 +212,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>The province is not a live province of the congregation (-6).</summary>
         ProvinceInvalid = -6,
 
-        /// <summary>The presence has live houses, members, parish links or documents and cannot be deleted (-4, versions 2 and 3 of the procedure, scripts 151 and 155).</summary>
+        /// <summary>The presence has live houses, members, parish links, documents or works and cannot be deleted (-4, versions 2, 3 and 5 of the procedure, scripts 151, 155, 332).</summary>
         InUse = -4,
 
         /// <summary>The master is not live, not active or of the other type (-5).</summary>
@@ -413,6 +419,33 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
     }
 
     /// <summary>
+    /// The outcomes of the writes of dbo.usp_CongregationWork_Manage (the Result column of ActionIds 1 to 3; a positive insert result is the new identifier).
+    /// </summary>
+    public enum CongregationWorkOutcome
+    {
+        /// <summary>A live work of the presence has the name (-99).</summary>
+        NameExists = -99,
+
+        /// <summary>EndedOn is before StartedOn (-7).</summary>
+        DatesInvalid = -7,
+
+        /// <summary>The work type is not an active type (-6).</summary>
+        WorkTypeInvalid = -6,
+
+        /// <summary>The parish or the parish institution is not a live one of the diocese, or the institution is not of the given parish (-5).</summary>
+        ParishInvalid = -5,
+
+        /// <summary>The work has current assignments and cannot be deleted (-4).</summary>
+        InUse = -4,
+
+        /// <summary>No work or presence of the diocese and type has the identifier (0).</summary>
+        NotFound = 0,
+
+        /// <summary>The update or delete was done (1).</summary>
+        Done = 1
+    }
+
+    /// <summary>
     /// The kinds of an assignment (dbo.CongregationAssignment.AssignmentKind, decision RC7).
     /// </summary>
     public enum CongregationAssignmentKind
@@ -420,7 +453,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>A house of the member's own presence (HouseId); House roles.</summary>
         Residence = 1,
 
-        /// <summary>A work of any congregation in the diocese (WorkId); refused until phase RC5 creates dbo.CongregationWork.</summary>
+        /// <summary>A work of any congregation in the diocese (WorkId, dbo.CongregationWork); Ministry roles.</summary>
         CongregationWork = 2,
 
         /// <summary>An institution of a parish of the diocese (ParishInstitutionId).</summary>
@@ -464,9 +497,6 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
 
         /// <summary>The assignment has already ended (-97).</summary>
         AlreadyEnded = -97,
-
-        /// <summary>Kind 2 Congregation Work is refused until phase RC5 (-9).</summary>
-        WorkNotAvailable = -9,
 
         /// <summary>The dates are not in order (-7).</summary>
         DatesInvalid = -7,

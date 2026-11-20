@@ -154,7 +154,7 @@ try {
     $pdetail = Call 'GET' "MenCongregation/GetCongregation?id=$pm" $null $tokenA
     Check 'T4a' 'The congregations list and the details carry the Members count (3)' ($plist.Json.resultData.items[0].memberCount -eq 3 -and $pdetail.Json.resultData.memberCount -eq 3) "list=$($plist.Json.resultData.items[0].memberCount) detail=$($pdetail.Json.resultData.memberCount)"
     $pdel = Call 'DELETE' "MenCongregation/DeleteCongregation?id=$pm" $null $tokenA
-    Check 'T4b' 'Deleting a presence with members answers 409 with the members text' ($pdel.Status -eq 409 -and $pdel.Json.statusMessage -eq 'This Congregation Has Houses, Members, Parishes Or Documents And Cannot Be Deleted.') "status=$($pdel.Status)"
+    Check 'T4b' 'Deleting a presence with members answers 409 with the members text' ($pdel.Status -eq 409 -and $pdel.Json.statusMessage -eq 'This Congregation Has Houses, Members, Parishes, Documents Or Works And Cannot Be Deleted.') "status=$($pdel.Status)"
 
     # --- T5 Congregation column on the person lists ---
     $rm = Call 'GET' 'ReligiousMen/GetPeople?search=Zzrc2e&pageSize=50' $null $tokenA

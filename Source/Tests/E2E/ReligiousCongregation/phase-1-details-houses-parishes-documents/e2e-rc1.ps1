@@ -178,7 +178,7 @@ try {
     $plist = Call 'GET' "MenCongregation/GetCongregations?search=ZM1" $null $tokenA
     Check 'T4a' 'The Congregations list shows Houses = 1' ($plist.Json.resultData.items[0].houseCount -eq 1) "houses=$($plist.Json.resultData.items[0].houseCount)"
     $pdel = Call 'DELETE' "MenCongregation/DeleteCongregation?id=$m1" $null $tokenA
-    Check 'T4b' 'Deleting a presence with a house answers 409 "In Use"' ($pdel.Status -eq 409 -and $pdel.Json.statusMessage -eq 'This Congregation Has Houses, Members, Parishes Or Documents And Cannot Be Deleted.') "status=$($pdel.Status)"
+    Check 'T4b' 'Deleting a presence with a house answers 409 "In Use"' ($pdel.Status -eq 409 -and $pdel.Json.statusMessage -eq 'This Congregation Has Houses, Members, Parishes, Documents Or Works And Cannot Be Deleted.') "status=$($pdel.Status)"
 
     # --- T5 parish links (RC13) ---
     $popts = Call 'GET' "MenCongregationParish/GetParishOptions?presenceId=$m1&search=$([uri]::EscapeDataString($tag))" $null $tokenA

@@ -147,7 +147,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationParis
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scope(DefaultNumber.Three, type);
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
-            parameters.Add(Params.CongregationParish.EndedOn, input.EndedOn, DbType.Date);
+            parameters.Add(Params.Common.EndedOn, input.EndedOn, DbType.Date);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             return await dapperHandler.QuerySingleAsync<int>(StoredProcedure.CongregationParishManage, parameters, CommandType.StoredProcedure);
         }
@@ -209,7 +209,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationParis
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scope(action, type);
             parameters.Add(Params.CongregationParish.LinkKind, input.LinkKind, DbType.Byte);
-            parameters.Add(Params.CongregationParish.StartedOn, input.StartedOn, DbType.Date);
+            parameters.Add(Params.Common.StartedOn, input.StartedOn, DbType.Date);
             parameters.Add(Params.Common.AgreementValidTo, input.AgreementValidTo, DbType.Date);
             parameters.Add(Params.Common.Notes, input.Notes, DbType.String, size: CongregationLimits.NotesMaxLength);
             return parameters;

@@ -329,7 +329,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationPresence
         /// Purpose: The Delete action of the Congregations tab.
         /// Request Flow: {Men|Women}CongregationController.DeleteCongregation() -> CongregationPresenceService.DeleteAsync() -> ICongregationPresenceRepository.DeleteAsync().
         /// Validation Details: The request must carry a user of a diocese.
-        /// Business Logic: A presence of another diocese or type answers NotFound (RC3); one with live houses, parish links or documents answers Conflict (-4, script 151).
+        /// Business Logic: A presence of another diocese or type answers NotFound (RC3); one with live houses, members, parish links, documents or works answers Conflict (-4, scripts 151, 155, 332).
         /// Repository Interaction: Calls ICongregationPresenceRepository.DeleteAsync().
         /// Response Details: Success with "Deleted Successfully."; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>

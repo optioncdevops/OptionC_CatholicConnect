@@ -76,8 +76,8 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationAssig
         /// Purpose: The kind-driven Place, Role and Country selects of the assignment dialog (never every parish in the browser).
         /// Request Flow: ICongregationAssignmentService.GetTargetOptionsAsync() -> ICongregationAssignmentRepository.GetTargetOptionsAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Kind 1 the active houses of the presence, kinds 3 and 4 at most CongregationLimits.TargetOptionsMaxRows institutions or parishes of the diocese by
-        /// prefix, no target for kinds 2, 5 and 6; a presence of another diocese or type gives no target.
+        /// Business Logic: Kind 1 the active houses of the presence, kinds 2, 3 and 4 at most CongregationLimits.TargetOptionsMaxRows works (of any congregation),
+        /// institutions or parishes of the diocese by prefix, no target for kinds 5 and 6; a presence of another diocese or type gives no target.
         /// Repository Interaction: Runs StoredProcedure.CongregationAssignmentManage with ActionId DefaultNumber.Seven (target options) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The targets, roles and countries.
         /// </remarks>
@@ -113,7 +113,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationAssig
         /// Request Flow: ICongregationAssignmentService.AddAsync() -> ICongregationAssignmentRepository.AddAsync() -> SQL Server.
         /// Validation Details: None; the form was validated before the action ran.
         /// Business Logic: The procedure refuses a member of another diocese or type (0), a target not valid for the kind or the diocese (-5), a role of another kind or Other
-        /// without a note (-6), dates out of order (-7), kind 2 until RC5 (-9) and a second current residence (-98); the creator is the signed-in user.
+        /// without a note (-6), dates out of order (-7) and a second current residence (-98); the creator is the signed-in user.
         /// Repository Interaction: Runs StoredProcedure.CongregationAssignmentManage with ActionId DefaultNumber.One (insert) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The new identifier, or the refusal code.
         /// </remarks>
@@ -239,7 +239,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationAssig
             parameters.Add(Params.CongregationAssignment.AssignmentKind, input.AssignmentKind, DbType.Byte);
             parameters.Add(Params.Common.HouseId, input.HouseId, DbType.Int32);
             parameters.Add(Params.CongregationAssignment.WorkId, input.WorkId, DbType.Int32);
-            parameters.Add(Params.CongregationAssignment.ParishInstitutionId, input.ParishInstitutionId, DbType.Int32);
+            parameters.Add(Params.Common.ParishInstitutionId, input.ParishInstitutionId, DbType.Int32);
             parameters.Add(Params.Common.ParishId, input.ParishId, DbType.Int32);
             parameters.Add(Params.CongregationAssignment.PlaceName, input.PlaceName, DbType.String, size: CongregationLimits.PlaceNameMaxLength);
             parameters.Add(Params.CongregationAssignment.PlaceCity, input.PlaceCity, DbType.String, size: CongregationLimits.CityMaxLength);

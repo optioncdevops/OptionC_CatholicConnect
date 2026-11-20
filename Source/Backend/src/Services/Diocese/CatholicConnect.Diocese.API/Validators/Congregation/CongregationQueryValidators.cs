@@ -218,4 +218,35 @@ namespace CatholicConnect.Diocese.API.Validators.Congregation
             RuleFor(input => input.Status).Must(status => status is >= (byte)CongregationAbsenceStatus.Planned and <= (byte)CongregationAbsenceStatus.Returned).WithMessage(DPCommonMessages.StatusFilterInvalid).When(input => input.Status.HasValue);
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for CongregationWorkQueryDTO (the Works tab): a presence is given, the shared paging, search and sort rules, and a valid work type filter.
+    /// </summary>
+    public class CongregationWorkQueryDTOValidator: AbstractValidator<CongregationWorkQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the list query.
+        /// </summary>
+        public CongregationWorkQueryDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.PresenceId).GreaterThan(0).WithMessage(DPCommonMessages.CongregationRequired);
+            Include(new PagedQueryDTOValidator());
+            RuleFor(input => input.WorkTypeId).GreaterThan(0).WithMessage(DPCommonMessages.SelectionInvalid).When(input => input.WorkTypeId.HasValue);
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for CongregationWorkOptionsQueryDTO (the work options): the search text fits the procedure parameter.
+    /// </summary>
+    public class CongregationWorkOptionsQueryDTOValidator: AbstractValidator<CongregationWorkOptionsQueryDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the work search.
+        /// </summary>
+        public CongregationWorkOptionsQueryDTOValidator()
+        {
+            RuleFor(input => input.Search).MaximumLength(Constant.Paging.MaxSearchLength).WithMessage(ValidationMessages.SearchTooLong);
+        }
+    }
 }

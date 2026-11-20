@@ -3,8 +3,8 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
     /// <summary>
     /// Business-logic implementation of ICongregationAssignmentService for the DPCommon library (the assignments of the members of a congregation present in a diocese, RC7).
     /// Service Responsibility:
-    /// - Owns the ResultArgs answers of the Assignments tabs of both menus, refuses kind 2 Congregation Work before the database until phase RC5, maps the typed procedure
-    ///   outcomes to catalog messages and explicit status codes, and logs failures; the diocese and the user come from the token, the type from the calling controller.
+    /// - Owns the ResultArgs answers of the Assignments tabs of both menus, maps the typed procedure outcomes to catalog messages and explicit status codes, and logs
+    ///   failures; the diocese and the user come from the token, the type from the calling controller. Kind 2 Congregation Work is accepted since phase RC5 (procedure v3).
     /// </summary>
     public class CongregationAssignmentService(ICongregationAssignmentRepository repository, UserContextData userContext, ILogger<CongregationAssignmentService> logger): ICongregationAssignmentService
     {
@@ -147,7 +147,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
         /// Purpose: The Save button of the Add Assignment dialog.
         /// Request Flow: {Men|Women}CongregationAssignmentController.SaveAssignment() -> CongregationAssignmentService.AddAsync() -> ICongregationAssignmentRepository.AddAsync().
         /// Validation Details: CongregationAssignmentDTOValidator ran before the action; the request must carry a user of a diocese.
-        /// Business Logic: Kind 2 Congregation Work is refused here without a database call until phase RC5 (the procedure refuses it again, -9); a new identifier is
+        /// Business Logic: Every kind is passed to the procedure (kind 2 Congregation Work since phase RC5, a work of any congregation in the diocese); a new identifier is
         /// Created; a refusal is mapped by MapRefusal.
         /// Repository Interaction: Calls ICongregationAssignmentRepository.AddAsync().
         /// Response Details: Created with "Saved Successfully." and the new identifier; UnAuthorized; BadRequest; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
@@ -165,10 +165,6 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
-                }
-                else if (IsWorkNotAvailable(input.AssignmentKind))
-                {
-                    (result.StatusCode, result.StatusMessage) = MapRefusal(CongregationAssignmentOutcome.WorkNotAvailable);
                 }
                 else
                 {
@@ -206,7 +202,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
         /// Purpose: The Save button of the Edit Assignment dialog.
         /// Request Flow: {Men|Women}CongregationAssignmentController.UpdateAssignment() -> CongregationAssignmentService.UpdateAsync() -> ICongregationAssignmentRepository.UpdateAsync().
         /// Validation Details: CongregationAssignmentUpdateDTOValidator ran before the action; the request must carry a user of a diocese.
-        /// Business Logic: Kind 2 is refused without a database call until RC5; 1 is Updated; a refusal is mapped by MapRefusal.
+        /// Business Logic: 1 is Updated; a refusal is mapped by MapRefusal.
         /// Repository Interaction: Calls ICongregationAssignmentRepository.UpdateAsync().
         /// Response Details: Success with "Updated Successfully."; UnAuthorized; BadRequest; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -223,10 +219,6 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
-                }
-                else if (IsWorkNotAvailable(input.AssignmentKind))
-                {
-                    (result.StatusCode, result.StatusMessage) = MapRefusal(CongregationAssignmentOutcome.WorkNotAvailable);
                 }
                 else
                 {
@@ -278,7 +270,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
                         CongregationAssignmentOutcome.Done => (ErrorCodes.Success, DPCommonMessages.AssignmentEnded),
                         CongregationAssignmentOutcome.DatesInvalid => (ErrorCodes.BadRequest, DPCommonMessages.EndDateBeforeStart),
                         CongregationAssignmentOutcome.NotFound or CongregationAssignmentOutcome.AlreadyEnded or CongregationAssignmentOutcome.ResidenceExists
-                            or CongregationAssignmentOutcome.WorkNotAvailable or CongregationAssignmentOutcome.RoleInvalid or CongregationAssignmentOutcome.TargetInvalid => MapRefusal(outcome),
+                            or CongregationAssignmentOutcome.RoleInvalid or CongregationAssignmentOutcome.TargetInvalid => MapRefusal(outcome),
                         _ => MapRefusal(outcome)
                     };
                 }
@@ -342,16 +334,6 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
         #region Helpers
 
         /// <summary>
-        /// Tells whether the kind is 2 Congregation Work, which is refused until phase RC5 creates dbo.CongregationWork.
-        /// </summary>
-        /// <param name="assignmentKind">The kind of the form.</param>
-        /// <returns>True when the assignment must be refused.</returns>
-        public static bool IsWorkNotAvailable(byte assignmentKind)
-        {
-            return assignmentKind == (byte)CongregationAssignmentKind.CongregationWork;
-        }
-
-        /// <summary>
         /// Maps a refused outcome of the assignment procedure to its status code and catalog message.
         /// </summary>
         /// <param name="outcome">The procedure outcome.</param>
@@ -364,7 +346,6 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
                 CongregationAssignmentOutcome.TargetInvalid => (ErrorCodes.UnprocessableEntity, DPCommonMessages.AssignmentPlaceInvalid),
                 CongregationAssignmentOutcome.RoleInvalid => (ErrorCodes.UnprocessableEntity, DPCommonMessages.AssignmentRoleInvalid),
                 CongregationAssignmentOutcome.DatesInvalid => (ErrorCodes.BadRequest, DPCommonMessages.AssignmentDatesInvalid),
-                CongregationAssignmentOutcome.WorkNotAvailable => (ErrorCodes.UnprocessableEntity, DPCommonMessages.CongregationWorkNotAvailable),
                 CongregationAssignmentOutcome.AlreadyEnded => (ErrorCodes.Conflict, DPCommonMessages.AssignmentAlreadyEnded),
                 CongregationAssignmentOutcome.ResidenceExists => (ErrorCodes.Conflict, DPCommonMessages.ResidenceExists),
                 CongregationAssignmentOutcome.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),

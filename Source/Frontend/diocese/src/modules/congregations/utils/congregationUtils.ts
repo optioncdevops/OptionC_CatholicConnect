@@ -41,6 +41,10 @@ import type {
   CongregationAssignmentFormValues,
   CongregationAssignmentQuery,
   CongregationAssignmentTarget,
+  CongregationWorkDetail,
+  CongregationWorkFields,
+  CongregationWorkFormValues,
+  CongregationWorkQuery,
 } from '../types/Congregation.types'
 
 /** The two menus of the module: one data model, the type decides which rows the API answers (decision RC3). */
@@ -67,6 +71,8 @@ export interface CongregationKindConfig {
   assignmentController: string
   /** The Diocese API controller of the absences (`MenCongregationAbsence`, `WomenCongregationAbsence`). */
   absenceController: string
+  /** The Diocese API controller of the works (`MenCongregationWork`, `WomenCongregationWork`, RC5). */
+  workController: string
   /** The Member Details route (the member id in `location.state`). */
   memberPath: string
   /** The person pages where a new person is added before he or she can become a member (the hint of the Add Member dialog). */
@@ -99,6 +105,7 @@ export const CONGREGATION_KINDS: readonly CongregationKindConfig[] = Object.free
     formationController: 'MenCongregationFormation',
     assignmentController: 'MenCongregationAssignment',
     absenceController: 'MenCongregationAbsence',
+    workController: 'MenCongregationWork',
     memberPath: '/religious-men-congregation-member',
     personPages: [{ label: 'Religious Men', path: '/religious-men' }, { label: 'Seminarians', path: '/seminarians' }],
     path: '/religious-men-congregations',
@@ -120,6 +127,7 @@ export const CONGREGATION_KINDS: readonly CongregationKindConfig[] = Object.free
     formationController: 'WomenCongregationFormation',
     assignmentController: 'WomenCongregationAssignment',
     absenceController: 'WomenCongregationAbsence',
+    workController: 'WomenCongregationWork',
     memberPath: '/religious-women-congregation-member',
     personPages: [{ label: 'Religious Women', path: '/religious-women' }],
     path: '/religious-women-congregations',
@@ -212,8 +220,8 @@ export const toRequestInput = (values: CongregationRequestFormValues): Congregat
   notes: emptyToUndefined(values.notes) ?? null,
 })
 
-/** The tabs of the Congregation Details page. RC4 added Assignments and Away & Abroad; RC5 appends Works to this union and to the tab list of the page. */
-export type CongregationDetailTabKey = 'profile' | 'houses' | 'members' | 'formation' | 'assignments' | 'absences' | 'parishes' | 'documents'
+/** The tabs of the Congregation Details page. RC4 added Assignments and Away & Abroad, RC5 Works. */
+export type CongregationDetailTabKey = 'profile' | 'houses' | 'members' | 'formation' | 'assignments' | 'absences' | 'works' | 'parishes' | 'documents'
 
 /** The tabs of the Member Details page (RC4 added Assignments and Away & Abroad). */
 export type CongregationMemberTabKey = 'details' | 'formation' | 'assignments' | 'absences'
@@ -526,11 +534,9 @@ export const ASSIGNMENT_KIND_OPTIONS = Object.freeze([
   { value: '6', label: 'Other / External' },
 ] as const)
 
-/** The kinds the dialog offers: Congregation Work (2) comes with the Works tab (RC5) and is refused by the API until then. */
-export const ASSIGNMENT_KIND_FORM_OPTIONS = ASSIGNMENT_KIND_OPTIONS.filter((option) => option.value !== '2')
-
-/** The kinds whose place is chosen from a list (house, parish institution, parish). */
+/** The kinds whose place is chosen from a list (house, congregation work, parish institution, parish). */
 export const ASSIGNMENT_KIND_RESIDENCE = '1'
+export const ASSIGNMENT_KIND_WORK = '2'
 export const ASSIGNMENT_KIND_INSTITUTION = '3'
 export const ASSIGNMENT_KIND_PARISH = '4'
 
@@ -539,7 +545,7 @@ export const ASSIGNMENT_KIND_OFFICE = '5'
 export const ASSIGNMENT_KIND_EXTERNAL = '6'
 
 /** True when the place of the kind is chosen from the target list. */
-export const isListKind = (kind: string): boolean => kind === ASSIGNMENT_KIND_RESIDENCE || kind === ASSIGNMENT_KIND_INSTITUTION || kind === ASSIGNMENT_KIND_PARISH
+export const isListKind = (kind: string): boolean => kind === ASSIGNMENT_KIND_RESIDENCE || kind === ASSIGNMENT_KIND_WORK || kind === ASSIGNMENT_KIND_INSTITUTION || kind === ASSIGNMENT_KIND_PARISH
 
 /** True when the place of the kind is a typed name. */
 export const isPlaceKind = (kind: string): boolean => kind === ASSIGNMENT_KIND_OFFICE || kind === ASSIGNMENT_KIND_EXTERNAL
@@ -617,7 +623,8 @@ export const EMPTY_ASSIGNMENT: CongregationAssignmentFormValues = Object.freeze(
 })
 
 /** The target id of a row for the dialog's place select. */
-const targetIdOf = (row: CongregationAssignment): number | null => (row.assignmentKind === 1 ? row.houseId : row.assignmentKind === 3 ? row.parishInstitutionId : row.assignmentKind === 4 ? row.parishId : null)
+const targetIdOf = (row: CongregationAssignment): number | null =>
+  (row.assignmentKind === 1 ? row.houseId : row.assignmentKind === 2 ? row.workId : row.assignmentKind === 3 ? row.parishInstitutionId : row.assignmentKind === 4 ? row.parishId : null)
 
 /** The assignment dialog from the list row. */
 export const toAssignmentFormValues = (row: CongregationAssignment): CongregationAssignmentFormValues => ({
@@ -642,7 +649,7 @@ export const toAssignmentFields = (values: CongregationAssignmentFormValues): Co
   return {
     assignmentKind: toPositiveInt(kind) ?? 1,
     houseId: kind === ASSIGNMENT_KIND_RESIDENCE ? target : null,
-    workId: null,
+    workId: kind === ASSIGNMENT_KIND_WORK ? target : null,
     parishInstitutionId: kind === ASSIGNMENT_KIND_INSTITUTION ? target : null,
     parishId: kind === ASSIGNMENT_KIND_PARISH ? target : null,
     placeName: isPlaceKind(kind) ? emptyToUndefined(values.placeName) ?? null : null,
@@ -708,3 +715,65 @@ export const toAbsenceFields = (values: CongregationAbsenceFormValues): Congrega
 /** Members as select options ("Last, First") for the dialogs opened from Congregation Details. */
 export const toMemberOptions = (members: readonly { id: number; firstName: string; lastName: string }[]) =>
   members.map((member) => ({ value: String(member.id), label: joinFilled([member.lastName, member.firstName]) }))
+
+/*
+ * RC5: the works of a presence. The API decides whether the parish and the parish institution are of the diocese (it sets the parish of a work given only its institution).
+ */
+
+/** The empty work dialog. */
+export const EMPTY_WORK: CongregationWorkFormValues = Object.freeze({
+  name: '', workTypeId: '', parishId: '', parishInstitutionId: '', startedOn: '', endedOn: '', addressLine1: '', addressLine2: '', city: '', zipCode: '', phone: '', email: '', website: '', notes: '',
+  isActive: true,
+})
+
+/** The work dialog from the API row. */
+export const toWorkFormValues = (work: CongregationWorkDetail): CongregationWorkFormValues => ({
+  name: work.name,
+  workTypeId: idToText(work.workTypeId),
+  parishId: idToText(work.parishId),
+  parishInstitutionId: idToText(work.parishInstitutionId),
+  startedOn: toInputDate(work.startedOn),
+  endedOn: toInputDate(work.endedOn),
+  addressLine1: work.addressLine1 ?? '',
+  addressLine2: work.addressLine2 ?? '',
+  city: work.city ?? '',
+  zipCode: work.zipCode ?? '',
+  phone: work.phone ?? '',
+  email: work.email ?? '',
+  website: work.website ?? '',
+  notes: work.notes ?? '',
+  isActive: work.isActive,
+})
+
+/** The fields of a work save; the country and state of an edited work are kept as they were read (the dialog does not edit them). */
+export const toWorkFields = (values: CongregationWorkFormValues, existing?: CongregationWorkDetail): CongregationWorkFields => ({
+  name: values.name.trim(),
+  workTypeId: toPositiveInt(values.workTypeId) ?? 0,
+  parishId: toPositiveInt(values.parishId) ?? null,
+  parishInstitutionId: toPositiveInt(values.parishInstitutionId) ?? null,
+  startedOn: emptyToUndefined(values.startedOn) ?? null,
+  endedOn: emptyToUndefined(values.endedOn) ?? null,
+  addressLine1: emptyToUndefined(values.addressLine1) ?? null,
+  addressLine2: emptyToUndefined(values.addressLine2) ?? null,
+  city: emptyToUndefined(values.city) ?? null,
+  stateId: existing?.stateId ?? null,
+  zipCode: emptyToUndefined(values.zipCode) ?? null,
+  countryId: existing?.countryId ?? null,
+  phone: emptyToUndefined(values.phone) ?? null,
+  email: emptyToUndefined(values.email) ?? null,
+  website: emptyToUndefined(values.website) ?? null,
+  notes: emptyToUndefined(values.notes) ?? null,
+  isActive: values.isActive,
+})
+
+/** The query of the Works tab. */
+export const toWorkQuery = (presenceId: number, state: TableState, active: string | null, workTypeId: string | null): CongregationWorkQuery => ({
+  presenceId,
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
+  isActive: active === null ? undefined : active === 'true',
+  workTypeId: toPositiveInt(workTypeId),
+})

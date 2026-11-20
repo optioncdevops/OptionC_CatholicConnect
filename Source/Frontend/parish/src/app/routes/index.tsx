@@ -43,6 +43,7 @@ import { profileRoutes } from '@modules/profile'
 import { programRoutes } from '@modules/programs'
 import { publicRegistrationRoute } from '@modules/public-registration'
 import { registrationRoutes } from '@modules/registrations'
+import { religiousCongregationRoutes } from '@modules/religious-congregations'
 import { religiousPeopleRoutes } from '@modules/religious-people'
 import { reportRoutes } from '@modules/reports'
 import { customReportRoutes } from '@modules/custom-reports'
@@ -85,6 +86,7 @@ export const router = createBrowserRouter([
           ...familyImportRoutes,
           ...religiousPeopleRoutes,
           ...institutionRoutes,
+          ...religiousCongregationRoutes,
           ...ministryRoutes,
           ...baseCommunityRoutes,
           ...programRoutes,

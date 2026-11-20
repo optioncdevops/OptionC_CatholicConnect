@@ -250,8 +250,8 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Requests: the request is no longer pending (-97).</summary>
         public const string RequestNotPending = "This Request Is No Longer Pending.";
 
-        /// <summary>Congregations: the presence still has houses, members, parish links or documents (presence -4, scripts 151 and 155).</summary>
-        public const string CongregationInUse = "This Congregation Has Houses, Members, Parishes Or Documents And Cannot Be Deleted.";
+        /// <summary>Congregations: the presence still has houses, members, parish links, documents or works (presence -4, scripts 151, 155 and 332).</summary>
+        public const string CongregationInUse = "This Congregation Has Houses, Members, Parishes, Documents Or Works And Cannot Be Deleted.";
 
         /// <summary>Congregations: a withdrawn presence without its date (validator, presence -7).</summary>
         public const string WithdrawnOnRequired = "Withdrawn On Is Required When The Status Is Withdrawn.";
@@ -430,9 +430,6 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Assignments: the place name is longer than the column.</summary>
         public const string PlaceNameTooLong = "Place Name Must Be 200 Characters Or Fewer.";
 
-        /// <summary>Assignments: kind 2 before phase RC5 (assignment -9).</summary>
-        public const string CongregationWorkNotAvailable = "Congregation Work Assignments Are Not Available Yet.";
-
         /// <summary>Assignments: the role is missing.</summary>
         public const string RoleRequired = "Role Is Required.";
 
@@ -519,6 +516,36 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Absences: the return was recorded.</summary>
         public const string ReturnRecorded = "Return Recorded Successfully.";
+
+        /// <summary>Works: the name is missing.</summary>
+        public const string WorkNameRequired = "Work Name Is Required.";
+
+        /// <summary>Works: the name is longer than the column.</summary>
+        public const string WorkNameTooLong = "Work Name Must Be 200 Characters Or Fewer.";
+
+        /// <summary>Works: the work type is missing.</summary>
+        public const string WorkTypeRequired = "Work Type Is Required.";
+
+        /// <summary>Works: the work type is not an active type (work -6).</summary>
+        public const string WorkTypeInvalid = "The Selected Work Type Is Not Valid.";
+
+        /// <summary>Works: the start date is in the future.</summary>
+        public const string WorkStartedOnInFuture = "Started On Cannot Be In The Future.";
+
+        /// <summary>Works: the end date is before the start date (validator, work -7).</summary>
+        public const string WorkEndedBeforeStarted = "Ended On Cannot Be Before Started On.";
+
+        /// <summary>Works: the parish or the parish institution is not of the diocese, or the institution is not of the chosen parish (work -5).</summary>
+        public const string WorkParishInvalid = "The Selected Parish Or Parish Institution Is Not Valid For This Diocese.";
+
+        /// <summary>Works: a live work of the presence has the name (work -99).</summary>
+        public const string WorkNameExists = "A Work With This Name Already Exists In This Congregation.";
+
+        /// <summary>Works: the work has current assignments (work -4).</summary>
+        public const string WorkHasAssignments = "This Work Has Current Assignments And Cannot Be Deleted.";
+
+        /// <summary>Parish view: the congregation type filter is not 1 Men or 2 Women.</summary>
+        public const string CongregationTypeInvalid = "The Selected Congregation Type Is Not Valid.";
     }
 
     /// <summary>
@@ -717,6 +744,33 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Log text: an absence could not be deleted.</summary>
         public const string DeleteCongregationAbsenceFailed = "Error while deleting congregation absence {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: the works of a presence could not be read.</summary>
+        public const string GetCongregationWorksFailed = "Error while reading the works of congregation presence {PresenceId} of type {CongregationType}";
+
+        /// <summary>Log text: a work could not be read.</summary>
+        public const string GetCongregationWorkFailed = "Error while reading congregation work {Id} of type {CongregationType}";
+
+        /// <summary>Log text: the work options could not be read.</summary>
+        public const string GetCongregationWorkOptionsFailed = "Error while reading the congregation work options of type {CongregationType}";
+
+        /// <summary>Log text: a work could not be saved.</summary>
+        public const string SaveCongregationWorkFailed = "Error while saving a work of congregation presence {PresenceId} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: a work could not be updated.</summary>
+        public const string UpdateCongregationWorkFailed = "Error while updating congregation work {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: a work could not be deleted.</summary>
+        public const string DeleteCongregationWorkFailed = "Error while deleting congregation work {Id} of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: the congregations of the Parish view could not be read.</summary>
+        public const string GetParishCongregationsFailed = "Error while reading the congregations of parish {ParishId}";
+
+        /// <summary>Log text: the religious serving in a parish could not be read.</summary>
+        public const string GetParishReligiousServingFailed = "Error while reading the religious serving in parish {ParishId}";
+
+        /// <summary>Log text: a congregation of the Parish view could not be read.</summary>
+        public const string GetParishCongregationFailed = "Error while reading congregation presence {Id} for parish {ParishId}";
     }
 
     /// <summary>

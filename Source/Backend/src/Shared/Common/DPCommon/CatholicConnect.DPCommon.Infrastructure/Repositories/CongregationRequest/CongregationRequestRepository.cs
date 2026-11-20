@@ -70,7 +70,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationReque
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: CongregationLimits.NameMaxLength);
             parameters.Add(Params.CongregationRequest.Abbreviation, input.Abbreviation, DbType.String, size: CongregationLimits.AbbreviationMaxLength);
             parameters.Add(Params.CongregationRequest.ProvinceName, input.ProvinceName, DbType.String, size: CongregationLimits.ProvinceNameMaxLength);
-            parameters.Add(Params.CongregationRequest.Website, input.Website, DbType.String, size: CongregationLimits.WebsiteMaxLength);
+            parameters.Add(Params.Common.Website, input.Website, DbType.String, size: CongregationLimits.WebsiteMaxLength);
             parameters.Add(Params.Common.Notes, input.Notes, DbType.String, size: CongregationLimits.RequestNotesMaxLength);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             return await dapperHandler.QuerySingleAsync<int>(StoredProcedure.CongregationRequestManage, parameters, CommandType.StoredProcedure);

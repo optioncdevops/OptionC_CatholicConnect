@@ -109,6 +109,24 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The start date (assignment, absence).</summary>
             public const string StartDate = "@StartDate";
+
+            /// <summary>A phone number, or NULL (congregation house, congregation work).</summary>
+            public const string Phone = "@Phone";
+
+            /// <summary>The active flag, or NULL for no filter on a list (congregation house, congregation work).</summary>
+            public const string IsActive = "@IsActive";
+
+            /// <summary>A website, or NULL (congregation request, congregation work).</summary>
+            public const string Website = "@Website";
+
+            /// <summary>A parish institution (Parish.Institution.Id), or NULL (assignment target of kind 3, congregation work).</summary>
+            public const string ParishInstitutionId = "@ParishInstitutionId";
+
+            /// <summary>A start date, or NULL (parish link, congregation work).</summary>
+            public const string StartedOn = "@StartedOn";
+
+            /// <summary>An end date, or NULL (parish link, congregation work).</summary>
+            public const string EndedOn = "@EndedOn";
         }
 
         /// <summary>
@@ -320,9 +338,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The province name, or NULL.</summary>
             public const string ProvinceName = "@ProvinceName";
-
-            /// <summary>The website, or NULL.</summary>
-            public const string Website = "@Website";
         }
 
         /// <summary>
@@ -341,12 +356,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The closing date, or NULL.</summary>
             public const string ClosedOn = "@ClosedOn";
-
-            /// <summary>The phone number, or NULL.</summary>
-            public const string Phone = "@Phone";
-
-            /// <summary>The active flag, or NULL for no filter on the list.</summary>
-            public const string IsActive = "@IsActive";
         }
 
         /// <summary>
@@ -356,12 +365,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
         {
             /// <summary>The link kind: 1 Serves In, 2 Entrusted (NULL for no filter on the list).</summary>
             public const string LinkKind = "@LinkKind";
-
-            /// <summary>The start date.</summary>
-            public const string StartedOn = "@StartedOn";
-
-            /// <summary>The end date.</summary>
-            public const string EndedOn = "@EndedOn";
         }
 
         /// <summary>
@@ -438,11 +441,8 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The assignment kind 1 to 6 (NULL for no filter on the list).</summary>
             public const string AssignmentKind = "@AssignmentKind";
 
-            /// <summary>The congregation work of a kind 2 assignment (refused until phase RC5).</summary>
+            /// <summary>The congregation work (dbo.CongregationWork.Id) of a kind 2 assignment.</summary>
             public const string WorkId = "@WorkId";
-
-            /// <summary>The parish institution (Parish.Institution.Id) of a kind 3 assignment.</summary>
-            public const string ParishInstitutionId = "@ParishInstitutionId";
 
             /// <summary>The place name of a kind 5 or 6 assignment.</summary>
             public const string PlaceName = "@PlaceName";
@@ -488,6 +488,15 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The return date, or NULL.</summary>
             public const string ReturnDate = "@ReturnDate";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationWork_Manage (the works of a congregation present in a diocese, phase RC5).
+        /// </summary>
+        public static class CongregationWork
+        {
+            /// <summary>The work type (dbo.CongregationWorkType.Id); NULL for no filter on the list.</summary>
+            public const string WorkTypeId = "@WorkTypeId";
         }
     }
 }

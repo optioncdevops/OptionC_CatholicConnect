@@ -29,7 +29,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationHouse
             ArgumentNullException.ThrowIfNull(query);
             var parameters = Scope(DefaultNumber.Five, type);
             parameters.Add(Params.Common.PresenceId, query.PresenceId, DbType.Int32);
-            parameters.Add(Params.CongregationHouse.IsActive, query.IsActive, DbType.Boolean);
+            parameters.Add(Params.Common.IsActive, query.IsActive, DbType.Boolean);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
@@ -215,10 +215,10 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationHouse
             parameters.Add(Params.Common.StateId, input.StateId, DbType.Int32);
             parameters.Add(Params.Common.ZipCode, input.ZipCode, DbType.String, size: CongregationLimits.ZipMaxLength);
             parameters.Add(Params.Common.CountryId, input.CountryId, DbType.Int32);
-            parameters.Add(Params.CongregationHouse.Phone, input.Phone, DbType.String, size: CongregationLimits.PhoneMaxLength);
+            parameters.Add(Params.Common.Phone, input.Phone, DbType.String, size: CongregationLimits.PhoneMaxLength);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: CongregationLimits.EmailMaxLength);
             parameters.Add(Params.Common.Notes, input.Notes, DbType.String, size: CongregationLimits.NotesMaxLength);
-            parameters.Add(Params.CongregationHouse.IsActive, input.IsActive, DbType.Boolean);
+            parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
             return parameters;
         }
 

@@ -16,12 +16,12 @@ import { CongregationHousesTab } from './partials/CongregationHousesTab'
 import { CongregationMembersTab } from './partials/CongregationMembersTab'
 import { CongregationParishesTab } from './partials/CongregationParishesTab'
 import { CongregationProfileTab } from './partials/CongregationProfileTab'
+import { CongregationWorksTab } from './partials/CongregationWorksTab'
 
 const PAGE_TITLE = 'Congregation Details'
 
 /**
- * The tabs of the page, in order. RC2 added Members, RC3 Formation, RC4 Assignments and Away & Abroad; RC5 appends Works here (and its key to `CongregationDetailTabKey`); the page
- * itself does not change.
+ * The tabs of the page, in order (README 7.1). RC2 added Members, RC3 Formation, RC4 Assignments and Away & Abroad, RC5 Works (before Parishes, the design's order).
  */
 const DETAIL_TABS: readonly CongregationDetailTab[] = [
   { key: 'profile', label: 'Profile', render: (props) => <CongregationProfileTab presence={props.presence} /> },
@@ -30,11 +30,12 @@ const DETAIL_TABS: readonly CongregationDetailTab[] = [
   { key: 'formation', label: 'Formation', render: (props) => <CongregationFormationTab {...props} /> },
   { key: 'assignments', label: 'Assignments', render: (props) => <CongregationAssignmentsTab {...props} /> },
   { key: 'absences', label: 'Away & Abroad', render: (props) => <CongregationAbsencesTab {...props} /> },
+  { key: 'works', label: 'Works', render: (props) => <CongregationWorksTab {...props} /> },
   { key: 'parishes', label: 'Parishes', render: (props) => <CongregationParishesTab {...props} /> },
   { key: 'documents', label: 'Documents', render: (props) => <CongregationDocumentsTab {...props} /> },
 ]
 
-/** Congregation Details: the congregation's profile (the master card, read only, and the presence) and its houses, members, parish links and documents in the diocese. */
+/** Congregation Details: the congregation's profile (the master card, read only, and the presence) and its houses, members, works, parish links and documents in the diocese. */
 function CongregationDetail({ kind, id }: { kind: CongregationKindConfig; id: number }) {
   //#region Hooks
   const navigate = useNavigate()

@@ -27,6 +27,8 @@ namespace CatholicConnect.DPCommon.Application
             services.AddScoped<ICongregationFormationRepository, CongregationFormationRepository>();
             services.AddScoped<ICongregationAssignmentRepository, CongregationAssignmentRepository>();
             services.AddScoped<ICongregationAbsenceRepository, CongregationAbsenceRepository>();
+            services.AddScoped<ICongregationWorkRepository, CongregationWorkRepository>();
+            services.AddScoped<ICongregationParishViewRepository, CongregationParishViewRepository>();
 
             // Application
             services.AddScoped<IReligiousPersonService, ReligiousPersonService>();
@@ -39,6 +41,8 @@ namespace CatholicConnect.DPCommon.Application
             services.AddScoped<ICongregationFormationService, CongregationFormationService>();
             services.AddScoped<ICongregationAssignmentService, CongregationAssignmentService>();
             services.AddScoped<ICongregationAbsenceService, CongregationAbsenceService>();
+            services.AddScoped<ICongregationWorkService, CongregationWorkService>();
+            services.AddScoped<ICongregationParishViewService, CongregationParishViewService>();
             services.AddValidatorsFromAssembly(typeof(DPCommonExtension).Assembly);
 
             return services;

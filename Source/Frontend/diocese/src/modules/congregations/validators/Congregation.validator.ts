@@ -282,7 +282,7 @@ export const CONGREGATION_ASSIGNMENT_MESSAGES = Object.freeze({
   returnDateInFuture: 'Return Date Cannot Be In The Future.',
 } as const)
 
-const LIST_KINDS = ['1', '3', '4']
+const LIST_KINDS = ['1', '2', '3', '4']
 const PLACE_KINDS = ['5', '6']
 
 /** The assignment dialog; `needsMember` when it is opened from Congregation Details (the member is chosen there). */
@@ -349,3 +349,42 @@ export const congregationAbsenceReturnSchema = (startDate: string) =>
       .refine((value) => !isFutureIsoDate(value), CONGREGATION_ASSIGNMENT_MESSAGES.returnDateInFuture)
       .refine((value) => inOrder(startDate, value), CONGREGATION_ASSIGNMENT_MESSAGES.returnBeforeStart),
   })
+
+/*
+ * RC5: the work dialog of the Works tab. A preview of the DPCommon work validators (authoritative); whether the parish and the parish institution are of the diocese, the work type
+ * active and the name free in the presence is decided by the server.
+ */
+
+/** Column sizes of dbo.CongregationWork (script 330). */
+export const CONGREGATION_WORK_LIMITS = Object.freeze({ name: 200, address: 255, city: 100, zip: 10, phone: 20, email: 255, website: 255, notes: 1000 } as const)
+
+/** The texts of the work rules, the same as the server's. */
+export const CONGREGATION_WORK_MESSAGES = Object.freeze({
+  nameRequired: 'Work Name Is Required.',
+  nameTooLong: 'Work Name Must Be 200 Characters Or Fewer.',
+  workTypeRequired: 'Work Type Is Required.',
+  startedOnInFuture: 'Started On Cannot Be In The Future.',
+  endedOnBeforeStart: 'Ended On Cannot Be Before Started On.',
+  websiteInvalid: 'Enter A Valid Website Address Starting With Http Or Https.',
+} as const)
+
+/** The work dialog. */
+export const congregationWorkSchema = z
+  .object({
+    name: z.string().trim().min(1, CONGREGATION_WORK_MESSAGES.nameRequired).max(CONGREGATION_WORK_LIMITS.name, CONGREGATION_WORK_MESSAGES.nameTooLong),
+    workTypeId: z.string().min(1, CONGREGATION_WORK_MESSAGES.workTypeRequired),
+    parishId: z.string(),
+    parishInstitutionId: z.string(),
+    startedOn: notFuture(CONGREGATION_WORK_MESSAGES.startedOnInFuture),
+    endedOn: z.string(),
+    addressLine1: z.string().trim().max(CONGREGATION_WORK_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong),
+    addressLine2: z.string().trim().max(CONGREGATION_WORK_LIMITS.address, CONGREGATION_DETAIL_MESSAGES.addressTooLong),
+    city: z.string().trim().max(CONGREGATION_WORK_LIMITS.city, CONGREGATION_DETAIL_MESSAGES.cityTooLong),
+    zipCode: z.string().trim().max(CONGREGATION_WORK_LIMITS.zip, CONGREGATION_DETAIL_MESSAGES.zipTooLong),
+    phone: z.string().trim().max(CONGREGATION_WORK_LIMITS.phone, CONGREGATION_DETAIL_MESSAGES.phoneTooLong),
+    email: optionalEmail,
+    website: z.string().trim().max(CONGREGATION_WORK_LIMITS.website, CONGREGATION_WORK_MESSAGES.websiteInvalid).refine((value) => value === '' || WEBSITE_PATTERN.test(value), CONGREGATION_WORK_MESSAGES.websiteInvalid),
+    notes: z.string().trim().max(CONGREGATION_WORK_LIMITS.notes, CONGREGATION_DETAIL_MESSAGES.notesTooLong),
+    isActive: z.boolean(),
+  })
+  .refine((values) => inOrder(values.startedOn, values.endedOn), { path: ['endedOn'], message: CONGREGATION_WORK_MESSAGES.endedOnBeforeStart })

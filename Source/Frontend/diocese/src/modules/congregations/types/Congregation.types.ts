@@ -115,6 +115,8 @@ export interface CongregationPresenceDetail extends Omit<CongregationPresenceSum
   houseCount: number
   parishCount: number
   documentCount: number
+  /** The live works of the presence (RC5). */
+  workCount: number
 }
 
 /** What the edit form sends (`CongregationPresenceUpdateDTO`); dates are `yyyy-MM-dd`, an empty optional field is `null`. */
@@ -502,9 +504,9 @@ export interface CongregationAssignment {
   placeCity: string | null
   placeCountryId: number | null
   placeCountryName: string | null
-  /** The house, institution, parish or place name. */
+  /** The house, work, institution, parish or place name. */
   targetName: string | null
-  /** The city, or the parish of an institution. */
+  /** The city, the parish of an institution, or the congregation of a work. */
   targetDetail: string | null
   roleId: number
   roleName: string
@@ -525,7 +527,7 @@ export interface CongregationAssignmentQuery extends PageQuery {
   status?: number
 }
 
-/** One place of the assignment dialog (a house, a parish institution or a parish) with its detail. */
+/** One place of the assignment dialog (a house, a work, a parish institution or a parish) with its detail. */
 export interface CongregationAssignmentTarget {
   id: number
   name: string
@@ -653,4 +655,90 @@ export interface CongregationAbsenceFormValues {
 /** The Record Return dialog. */
 export interface CongregationAbsenceReturnFormValues {
   returnDate: string
+}
+
+/** A work of the presence as the Works tab lists it (`CongregationWorkListResult`, RC5); the head is the current Principal or Administrator assigned to it. */
+export interface CongregationWorkSummary {
+  id: number
+  presenceId: number
+  name: string
+  workTypeId: number
+  workTypeName: string
+  parishId: number | null
+  parishName: string | null
+  parishInstitutionId: number | null
+  parishInstitutionName: string | null
+  city: string | null
+  startedOn: string | null
+  endedOn: string | null
+  isActive: boolean
+  headName: string | null
+}
+
+/** One work with every field of the edit dialog (`CongregationWorkDetailResult`, `GetWork`). */
+export interface CongregationWorkDetail extends CongregationWorkSummary {
+  addressLine1: string | null
+  addressLine2: string | null
+  stateId: number | null
+  stateName: string | null
+  zipCode: string | null
+  countryId: number | null
+  countryName: string | null
+  phone: string | null
+  email: string | null
+  website: string | null
+  notes: string | null
+}
+
+/** The selects of the work dialog (`GetWorkOptions`): the active work types, and the active works of every congregation of the diocese. */
+export interface CongregationWorkOptions {
+  workTypes: CongregationLookupOption[]
+  works: CongregationAssignmentTarget[]
+}
+
+/** The fields a work save sends (`CongregationWorkFieldsDTO`); the add carries `presenceId`, the edit `id`. Country and state are not edited here (they are kept as read). */
+export interface CongregationWorkFields {
+  name: string
+  workTypeId: number
+  parishId: number | null
+  parishInstitutionId: number | null
+  startedOn: string | null
+  endedOn: string | null
+  addressLine1: string | null
+  addressLine2: string | null
+  city: string | null
+  stateId: number | null
+  zipCode: string | null
+  countryId: number | null
+  phone: string | null
+  email: string | null
+  website: string | null
+  notes: string | null
+  isActive: boolean
+}
+
+/** The values of the work dialog. */
+export interface CongregationWorkFormValues {
+  name: string
+  workTypeId: string
+  parishId: string
+  parishInstitutionId: string
+  startedOn: string
+  endedOn: string
+  addressLine1: string
+  addressLine2: string
+  city: string
+  zipCode: string
+  phone: string
+  email: string
+  website: string
+  notes: string
+  isActive: boolean
+}
+
+/** The query of the Works tab (Active and Type filters). */
+export interface CongregationWorkQuery extends PageQuery {
+  presenceId: number
+  isActive?: boolean
+  workTypeId?: number
 }

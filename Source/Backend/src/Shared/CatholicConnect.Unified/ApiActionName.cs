@@ -870,6 +870,24 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
             public const string DeleteAbsence = nameof(DeleteAbsence);
+
+            /// <summary>Returns one page of the works of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWorks = nameof(GetWorks);
+
+            /// <summary>Returns one work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWork = nameof(GetWork);
+
+            /// <summary>Returns the work types and the works of every congregation in the diocese (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWorkOptions = nameof(GetWorkOptions);
+
+            /// <summary>Adds a work to a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string SaveWork = nameof(SaveWork);
+
+            /// <summary>Updates a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string UpdateWork = nameof(UpdateWork);
+
+            /// <summary>Deletes a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string DeleteWork = nameof(DeleteWork);
         }
 
         /// <summary>
@@ -2134,6 +2152,15 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a custom report (CustomReportController).</summary>
             public const string DeleteCustomReport = nameof(DeleteCustomReport);
+
+            /// <summary>Returns one page of the congregations related to the parish (ParishCongregationController).</summary>
+            public const string GetCongregations = nameof(GetCongregations);
+
+            /// <summary>Returns one page of the religious serving in the parish (ParishCongregationController).</summary>
+            public const string GetReligiousServing = nameof(GetReligiousServing);
+
+            /// <summary>Returns one congregation related to the parish with its houses and works there (ParishCongregationController).</summary>
+            public const string GetCongregation = nameof(GetCongregation);
         }
 
         /// <summary>

@@ -2,8 +2,8 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
 {
     /// <summary>
     /// Tests for <see cref="CongregationAssignmentService"/>: every outcome of the list, the get, the target options, the add, the update, the end and the delete with its
-    /// exact status code and message, the refusal of kind 2 Congregation Work without a database call (until RC5), the refusal of a request without a user or a diocese, and
-    /// the exception path.
+    /// exact status code and message, kind 2 Congregation Work passed to the procedure (since RC5), the refusal of a request without a user or a diocese, and the exception
+    /// path.
     /// </summary>
     public class CongregationAssignmentServiceTests
     {
@@ -132,23 +132,27 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
         }
 
         [Fact]
-        public async Task AddAsync_CongregationWork_IsRefusedWithoutADatabaseCall()
+        public async Task AddAsync_CongregationWork_IsPassedToTheProcedure()
         {
-            var result = await Service().AddAsync(CongregationType.Men, NewAssignment(CongregationAssignmentKind.CongregationWork));
+            _repository.Outcome = 72;
+            var input = NewAssignment(CongregationAssignmentKind.CongregationWork);
 
-            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
-            Assert.Equal(DPCommonMessages.CongregationWorkNotAvailable, result.StatusMessage);
-            Assert.Equal(0, _repository.Calls);
+            var result = await Service().AddAsync(CongregationType.Men, input);
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(72, result.ResultData);
+            Assert.Equal(1, _repository.Calls);
+            Assert.Same(input, _repository.ReceivedArgument);
         }
 
         [Fact]
-        public async Task UpdateAsync_CongregationWork_IsRefusedWithoutADatabaseCall()
+        public async Task UpdateAsync_CongregationWork_IsPassedToTheProcedure()
         {
-            var result = await Service().UpdateAsync(CongregationType.Women, new CongregationAssignmentUpdateDTO { Id = 5, AssignmentKind = (byte)CongregationAssignmentKind.CongregationWork });
+            var result = await Service().UpdateAsync(CongregationType.Women, new CongregationAssignmentUpdateDTO { Id = 5, AssignmentKind = (byte)CongregationAssignmentKind.CongregationWork, WorkId = 3 });
 
-            Assert.Equal(ErrorCodes.UnprocessableEntity, result.StatusCode);
-            Assert.Equal(DPCommonMessages.CongregationWorkNotAvailable, result.StatusMessage);
-            Assert.Equal(0, _repository.Calls);
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Equal(1, _repository.Calls);
         }
 
         [Theory]
@@ -156,7 +160,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
         [InlineData(-5, ErrorCodes.UnprocessableEntity, DPCommonMessages.AssignmentPlaceInvalid)]
         [InlineData(-6, ErrorCodes.UnprocessableEntity, DPCommonMessages.AssignmentRoleInvalid)]
         [InlineData(-7, ErrorCodes.BadRequest, DPCommonMessages.AssignmentDatesInvalid)]
-        [InlineData(-9, ErrorCodes.UnprocessableEntity, DPCommonMessages.CongregationWorkNotAvailable)]
+        [InlineData(-9, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         [InlineData(-98, ErrorCodes.Conflict, DPCommonMessages.ResidenceExists)]
         [InlineData(-50, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task AddAsync_Refusal_MapsToItsCodeAndMessage(int outcome, int code, string message)
@@ -216,14 +220,6 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
             Assert.Equal(code, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
             Assert.Equal(5, _repository.ReceivedArgument);
-        }
-
-        [Fact]
-        public void IsWorkNotAvailable_OnlyForKindTwo()
-        {
-            Assert.True(CongregationAssignmentService.IsWorkNotAvailable((byte)CongregationAssignmentKind.CongregationWork));
-            Assert.False(CongregationAssignmentService.IsWorkNotAvailable((byte)CongregationAssignmentKind.Residence));
-            Assert.False(CongregationAssignmentService.IsWorkNotAvailable((byte)CongregationAssignmentKind.OtherExternal));
         }
 
         [Fact]
