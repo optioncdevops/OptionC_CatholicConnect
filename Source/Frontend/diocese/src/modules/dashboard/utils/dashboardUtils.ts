@@ -1,6 +1,5 @@
 import { formatDate } from '@app/utilities/dateFormat'
-import type { Datum } from '@app/components/charts'
-import type { DashboardAnnouncement, DashboardBirthday, DashboardCounts, DashboardJubilee, DashboardSetupStep, DashboardStat, DashboardStatGroup } from '../types/Dashboard.types'
+import type { DashboardAnnouncement, DashboardBreakdown, DashboardBirthday, DashboardCounts, DashboardJubilee, DashboardSetupStep, DashboardStat } from '../types/Dashboard.types'
 
 /** The page title of the dashboard (and the title of its failed-load alert). */
 export const DASHBOARD_TITLE = 'Dashboard'
@@ -34,11 +33,11 @@ const STAT_ROUTES: Partial<Record<keyof DashboardCounts, string>> = {
   pastors: '/priests',
 }
 
-/** The counts of the structure of the diocese, then those of its people (the two groups of the grid). */
-const STAT_GROUPS: readonly { title: string; keys: readonly (keyof DashboardCounts)[] }[] = [
-  { title: 'Clergy And Religious', keys: ['religiousMen', 'religiousWomen', 'seminarians'] },
-  { title: 'Community And Operations', keys: ['staff', 'members', 'families', 'ministryBodies', 'programs'] },
-]
+/** The counts of the clergy and religious life. */
+const CLERGY_KEYS: readonly (keyof DashboardCounts)[] = ['pastors', 'religiousMen', 'religiousWomen', 'seminarians']
+
+/** The counts of the community and its operations. */
+const COMMUNITY_KEYS: readonly (keyof DashboardCounts)[] = ['staff', 'members', 'families', 'ministryBodies', 'programs']
 
 /** The count cards of the dashboard: every count as text, '-' for a count the API could not give (`null`). */
 export const toDashboardStats = (counts: DashboardCounts): DashboardStat[] =>
@@ -51,19 +50,29 @@ const HEADLINE_KEYS: readonly (keyof DashboardCounts)[] = ['parishes', 'pastors'
 export const toHeadlineStats = (counts: DashboardCounts): DashboardStat[] =>
   toDashboardStats(counts).filter((stat) => HEADLINE_KEYS.includes(stat.key)).sort((a, b) => HEADLINE_KEYS.indexOf(a.key) - HEADLINE_KEYS.indexOf(b.key))
 
-/** The remaining count cards in their groups. */
-export const toDashboardStatGroups = (counts: DashboardCounts): DashboardStatGroup[] => {
+/** The community and operations counts, in display order (the people counts are in the clergy breakdown). */
+export const toCommunityStats = (counts: DashboardCounts): DashboardStat[] => {
   const stats = toDashboardStats(counts)
-  return STAT_GROUPS.map(({ title, keys }) => ({ title, stats: keys.flatMap((key) => stats.filter((stat) => stat.key === key)) }))
+  return COMMUNITY_KEYS.flatMap((key) => stats.filter((stat) => stat.key === key))
 }
 
-/** The people of the diocese's clergy and religious life, as the bars of the distribution chart (real counts only). */
-export const toClergyDistribution = (counts: DashboardCounts): Datum[] => [
-  { name: 'Pastors', value: counts.pastors },
-  { name: 'Religious Men', value: counts.religiousMen },
-  { name: 'Religious Women', value: counts.religiousWomen },
-  { name: 'Seminarians', value: counts.seminarians },
-]
+/** The clergy and religious counts, in display order (the four tiles of the Clergy And Religious row). */
+export const toClergyStats = (counts: DashboardCounts): DashboardStat[] => {
+  const stats = toDashboardStats(counts)
+  return CLERGY_KEYS.flatMap((key) => stats.filter((stat) => stat.key === key))
+}
+
+/** The clergy and religious counts with their share of the total, for the distribution bars (real counts only; whole percents of the total, all zero when there is nobody). */
+export const toClergyBreakdown = (counts: DashboardCounts): DashboardBreakdown => {
+  const rows = [
+    { name: 'Pastors', value: counts.pastors },
+    { name: 'Religious Men', value: counts.religiousMen },
+    { name: 'Religious Women', value: counts.religiousWomen },
+    { name: 'Seminarians', value: counts.seminarians },
+  ]
+  const total = rows.reduce((sum, row) => sum + row.value, 0)
+  return { total, items: rows.map((row) => ({ ...row, percent: total > 0 ? Math.round((row.value / total) * 100) : 0 })) }
+}
 
 /** The second line of a birthday row: the role and the age reached on the day. */
 export const birthdayDetail = (birthday: DashboardBirthday): string => `${birthday.roleName}, Turning ${String(birthday.turningAge)}`

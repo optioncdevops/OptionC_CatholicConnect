@@ -1,6 +1,5 @@
-import type { IdentityFact } from '@app/components/layout'
-import { formatDate, isoDatePart } from '@app/utilities/dateFormat'
-import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
+import { isoDatePart } from '@app/utilities/dateFormat'
+import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { DioceseFormValues, DioceseInput, DioceseProfile, LookupOption } from '../types/Diocese.types'
 
 /** The routes of the diocese screen (rule F-22): one page, the diocese is the signed-in user's own. */
@@ -68,10 +67,3 @@ export const toInput = (v: DioceseFormValues): DioceseInput => ({
   history: emptyToUndefined(v.history) ?? null,
   notes: emptyToUndefined(v.notes) ?? null,
 })
-
-/** The facts of the identity card at the top of the page: the bishop, the year the diocese was established and where it is, from what the form holds now. */
-export const toDioceseFacts = (bishop: string | undefined, establishedOn: string | undefined, city: string | undefined, stateName: string | undefined): IdentityFact[] => [
-  { label: 'Bishop', value: bishop },
-  { label: 'Established', value: establishedOn ? formatDate(establishedOn) : undefined },
-  { label: 'Location', value: joinFilled([city, stateName]) },
-]

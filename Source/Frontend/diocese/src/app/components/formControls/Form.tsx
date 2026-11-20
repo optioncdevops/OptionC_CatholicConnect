@@ -156,15 +156,15 @@ export function FormSpan({ children }: { children: ReactNode }) {
 }
 
 /**
- * Cancel / Save buttons. `bar` (the default, for a form page) is the Unified Directory action bar: centred, running to the edges of the page's
+ * Cancel / Save buttons. `bar` (the default, for a form page) is the Unified Directory action bar: the buttons centred (the status stays at the left edge, above the buttons on a phone), running to the edges of the page's
  * main card (it undoes the card's padding, so use it only as the last child of a form on a page), and sticky to the bottom of the window while the fields scroll. `inline` is the plain centred row for a dialog, a sign-in style page or a card inside a page.
  */
 export function FormActions({ children, status, variant = 'bar' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. */ status?: ReactNode; variant?: 'bar' | 'inline' }) {
   if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
   return (
-    <div className={cn('sticky bottom-0 z-20 -mx-4 -mb-6 flex flex-wrap items-center gap-2 border-t border-line bg-surface/95 px-4 py-3 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-6 lg:-mx-8 dark:bg-surface-raised/95', status ? 'justify-between' : 'justify-end')}>
-      {status && <div className="min-w-0">{status}</div>}
-      <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
+    <div className="sticky bottom-0 z-20 -mx-4 -mb-6 flex flex-col items-center gap-2 border-t border-line bg-surface/95 px-4 py-3 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-6 sm:flex-row sm:justify-center lg:-mx-8 dark:bg-surface-raised/95">
+      {status && <div className="min-w-0 sm:absolute sm:top-1/2 sm:left-6 sm:-translate-y-1/2 lg:left-8">{status}</div>}
+      <div className="flex flex-wrap items-center justify-center gap-2">{inActionOrder(children)}</div>
     </div>
   )
 }

@@ -69,12 +69,6 @@ export interface DashboardStat {
   to?: string
 }
 
-/** The two groups of the count grid. */
-export interface DashboardStatGroup {
-  title: string
-  stats: DashboardStat[]
-}
-
 /** One step of the setup card: done when the real count of its records is above zero. */
 export interface DashboardSetupStep {
   key: string
@@ -82,4 +76,17 @@ export interface DashboardSetupStep {
   action: string
   to: string
   done: boolean
+}
+
+/** One row of the Clergy And Religious bars: the real count and its share of the total in whole percent. */
+export interface DashboardBreakdownItem {
+  name: string
+  value: number
+  percent: number
+}
+
+/** The clergy and religious figures with their total. */
+export interface DashboardBreakdown {
+  total: number
+  items: DashboardBreakdownItem[]
 }
