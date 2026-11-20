@@ -250,7 +250,7 @@ export function DataTable<T>({
       {/* The box scrolls in both directions up to 70% of the screen, so the sticky header row stays in view while a long page scrolls inside it. */}
       <div className={cn('max-h-[70dvh] overflow-auto print:max-h-none print:overflow-visible', fullscreen && 'max-h-none min-h-0 flex-1')}>
         <table id={id} className="w-full border-collapse text-sm">
-          <thead className="sticky top-0 z-[1] bg-surface-muted text-sm text-fg-muted">
+          <thead className="sticky top-0 z-[1] bg-primary-50 text-[13px] text-primary-700 dark:bg-primary-900 dark:text-primary-100">
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
                 {group.headers.map((header) => {
@@ -258,11 +258,11 @@ export function DataTable<T>({
                   const canSort = header.column.getCanSort()
                   const align = header.column.columnDef.meta?.align ?? 'left'
                   return (
-                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('border-b border-line px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
+                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('group/th border-b-2 border-primary-200 px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
                       {header.isPlaceholder ? null : canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          {sorted === 'asc' ? <ArrowUp className="size-3.5" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUpDown className="size-3.5 opacity-40" aria-hidden />}
+                          {sorted === 'asc' ? <ArrowUp className="size-3.5" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUpDown className="size-3.5 opacity-0 transition-opacity group-hover/th:opacity-50 group-focus-within/th:opacity-50" aria-hidden />}
                         </button>
                       ) : flexRender(header.column.columnDef.header, header.getContext())}
                     </th>
@@ -290,10 +290,10 @@ export function DataTable<T>({
                       event.preventDefault()
                       onRowClick(row.original)
                     } : undefined}
-                    className={cn('bg-surface transition-colors hover:bg-primary-50/60 data-selected:bg-primary-50 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
+                    className={cn('bg-surface transition-colors even:bg-surface-muted/70 hover:bg-primary-50 even:hover:bg-primary-50 data-selected:bg-primary-100/70 dark:even:bg-white/5 dark:hover:bg-primary-400/10 dark:even:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('min-w-24 border-b border-line px-3 py-2.5 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border-b border-line px-3 py-2 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                     ))}
                   </tr>
                 ))}

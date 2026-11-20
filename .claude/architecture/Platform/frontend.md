@@ -220,3 +220,4 @@ Shared: `FormSection` (optional `icon`; split title/fields layout from xl), `For
 - `Form` scrolls its top error alert into view when a refused save sets it. `FilterAction` is lifted by the 26 px every field reserves for its message so it lines up with the input boxes. `Text` has a `breakWords` prop. `RadioGroup` inputs carry `aria-label`. `OptionPicker` refocuses its trigger with `preventScroll`.
 
 - `event` app (2026-11-19): dashboard review fixes (period filter in the page header and the address, one Finance card, compact event cards); module-only change, no shared code touched. Details in `Event/frontend.md`.
+- 2026-11-19: Diocese uses `@app/components/formControls` instead of `form` (see `Diocese/frontend.md`); the other apps are unchanged.

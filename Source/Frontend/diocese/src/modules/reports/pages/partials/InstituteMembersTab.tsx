@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, Stack } from '@app/components/layout'
 import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useInstituteMemberReport, useInstituteOptions } from '../../hooks/useReports'
