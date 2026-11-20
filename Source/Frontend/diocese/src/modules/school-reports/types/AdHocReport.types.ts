@@ -1,4 +1,4 @@
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import type { LegacySelectList, OneOrMany, ReportColumn, ReportRow } from './SchoolReport.types'
 
 /**

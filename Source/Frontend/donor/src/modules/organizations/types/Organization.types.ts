@@ -3,6 +3,7 @@ export interface OrganizationSummary {
   organizationId: number
   organizationName: string
   isDmsAccess: boolean
+  isEventAccess: boolean
   dmsStartDate: string | null
   dmsEndDate: string | null
   city: string | null
@@ -32,6 +33,7 @@ export interface OrganizationInput {
   phoneNumber: string
   fax: string
   isDmsAccess: boolean
+  isEventAccess: boolean
   dmsStartDate: string
   dmsEndDate: string
 }
@@ -58,14 +60,20 @@ export interface OrganizationAccessRight {
   organizationId: number
   organizationName: string
   isDmsAccess: boolean
+  isEventAccess: boolean
   dmsStartDate: string | null
   dmsEndDate: string | null
 }
 
-/** One changed row of the access rights page. */
-export interface OrganizationAccessItem {
-  organizationId: number
+/** The two switches of an access rights row: Donor (DMS) and Event (EMS) access. */
+export interface OrganizationAccessSwitches {
   isDmsAccess: boolean
+  isEventAccess: boolean
+}
+
+/** One changed row of the access rights page (both switches travel, the procedure stores both). */
+export interface OrganizationAccessItem extends OrganizationAccessSwitches {
+  organizationId: number
 }
 
 /** The body of `Organization/SaveAccessRights`. */
@@ -97,6 +105,7 @@ export interface OrganizationFormValues {
   fax: string
   email: string
   isDmsAccess: boolean
+  isEventAccess: boolean
   dmsStartDate: string
   dmsEndDate: string
   adminPassword: string

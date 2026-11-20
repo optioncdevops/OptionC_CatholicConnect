@@ -4,10 +4,11 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect, Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, Button, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { formatLongDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { usePastorTransferList, useTransferParishes, useTransferPastors } from '../hooks/usePastorTransfer'
 import type { TransferPastor } from '../types/PastorTransfer.types'
 import {
@@ -19,11 +20,13 @@ import {
   toParishOptions,
   toPastorTransferQuery,
   toTransferMoves,
+  toTransferReviewRows,
   withTransferRole,
   withTransferTarget,
   type TransferSelection,
 } from '../utils/pastorTransferUtils'
 import { validatePastorTransfer } from '../validators/PastorTransfer.validator'
+import { PastorTransferReviewModal } from './partials/PastorTransferReviewModal'
 
 const PAGE_TITLE = 'Pastor Transfer'
 
@@ -43,6 +46,7 @@ export default function PastorTransferPage() {
   const [parishFilter, setParishFilter] = useState('')
   const [selection, setSelection] = useState<TransferSelection>(new Map())
   const [confirming, setConfirming] = useState(false)
+  const [effectiveDate, setEffectiveDate] = useState('')
   //#endregion
 
   //#region Functions
@@ -50,6 +54,7 @@ export default function PastorTransferPage() {
   const { data: parishes, error: parishError } = useTransferParishes()
   const parishOptions = useMemo(() => toParishOptions(parishes ?? []), [parishes])
   const moves = toTransferMoves(selection)
+  const reviewRows = useMemo(() => toTransferReviewRows(selection, parishOptions), [selection, parishOptions])
   //#endregion
 
   //#region Handlers
@@ -61,7 +66,10 @@ export default function PastorTransferPage() {
   const handleTransferClick = () => {
     const problem = validatePastorTransfer(moves)
     if (problem) notify.error(PAGE_TITLE, problem)
-    else setConfirming(true)
+    else {
+      setEffectiveDate(formatLongDate(todayIsoDate()))
+      setConfirming(true)
+    }
   }
 
   const handleConfirmTransfer = () => {
@@ -87,12 +95,15 @@ export default function PastorTransferPage() {
             enableSorting: false,
             meta: { system: true },
             cell: ({ row }) => (
-              <NativeSelect
+              <Select
                 id={`ddlTransferTo${String(row.original.id)}`}
-                aria-label={`Transfer ${personName(row.original)} To`}
+                label={`Transfer ${personName(row.original)} To`}
+                hideLabel
+                clearable={false}
+                searchable={false}
                 options={[{ value: '', label: SAME_PARISH_LABEL }, ...parishOptions]}
                 value={selection.get(row.original.id)?.parishId ?? ''}
-                onChange={(event) => { setSelection((current) => withTransferTarget(current, row.original, event.target.value)) }}
+                onChange={(next) => { setSelection((current) => withTransferTarget(current, row.original, next ?? '')) }}
               />
             ),
           } satisfies ColumnDef<TransferPastor>,
@@ -102,13 +113,16 @@ export default function PastorTransferPage() {
             enableSorting: false,
             meta: { system: true },
             cell: ({ row }) => (
-              <NativeSelect
+              <Select
                 id={`ddlTransferRole${String(row.original.id)}`}
-                aria-label={`Role Of ${personName(row.original)}`}
+                label={`Role Of ${personName(row.original)}`}
+                hideLabel
+                clearable={false}
+                searchable={false}
                 options={PASTOR_TRANSFER_ROLE_OPTIONS}
                 value={selection.get(row.original.id)?.roleId ?? String(row.original.roleId)}
                 disabled={!selection.has(row.original.id)}
-                onChange={(event) => { setSelection((current) => withTransferRole(current, row.original, event.target.value)) }}
+                onChange={(next) => { setSelection((current) => withTransferRole(current, row.original, next ?? '')) }}
               />
             ),
           } satisfies ColumnDef<TransferPastor>,
@@ -150,12 +164,10 @@ export default function PastorTransferPage() {
         emptyDescription="Try a different search or parish."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
-      <ConfirmDialog
-        id="dlgTransferPastors"
+      <PastorTransferReviewModal
         open={confirming}
-        title="Transfer Pastors"
-        message={`Transfer ${String(moves.length)} ${moves.length === 1 ? 'Person' : 'People'} To The Chosen Parishes?`}
-        confirmLabel="Transfer"
+        rows={reviewRows}
+        effectiveDate={effectiveDate}
         loading={transfer.isPending}
         onConfirm={handleConfirmTransfer}
         onCancel={() => { setConfirming(false) }}

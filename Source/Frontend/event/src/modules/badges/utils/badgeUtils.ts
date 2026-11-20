@@ -3,6 +3,7 @@ import type { Option } from '@app/components/form'
 import { emptyToUndefined, idToText, toPascalCase, toPositiveInt } from '@app/utilities/valueConvert'
 import type { BadgeChoice, BadgeEventPick, BadgeEventPickQuery, BadgeFormState, BadgePeopleQuery, BadgePerson, BadgeRoleFilter, BadgeTemplate, BadgeTemplateFormValues, BadgeTemplateInput } from '../types/Badge.types'
 import { BADGE_ALIGNMENT, BADGE_DEFAULT_COLOR, BADGE_DEFAULT_FONT_SIZE, BADGE_FIELD_LIMITS } from '../validators/Badge.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const BADGE_PICK_PAGE_SIZE = 25
@@ -65,7 +66,7 @@ export const toBadgeEventPickQuery = (search: string): BadgeEventPickQuery => ({
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toBadgeEventOptions = (items: readonly BadgeEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toBadgeEventOptions = (items: readonly BadgeEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The templates as the options of the template select (the id as text); a system template says so. */
 export const toBadgeTemplateOptions = (items: readonly BadgeTemplate[] | undefined): Option[] =>

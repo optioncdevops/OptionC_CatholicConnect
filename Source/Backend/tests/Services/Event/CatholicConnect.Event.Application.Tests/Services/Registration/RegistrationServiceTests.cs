@@ -116,6 +116,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Registration
         [InlineData(-2, ErrorCodes.UnprocessableEntity, EventMessages.QuestionNotOfEvent)]
         [InlineData(-6, ErrorCodes.Conflict, EventMessages.EventCompleted)]
         [InlineData(-9, ErrorCodes.Conflict, EventMessages.RegistrationFormDisabled)]
+        [InlineData(-15, ErrorCodes.Conflict, EventMessages.RegistrationQuestionsLocked)]
         [InlineData(-5, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task SaveRegistrationFormAsync_MapsTheOutcome(int code, int status, string message)
         {
@@ -145,6 +146,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Registration
         [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(-6, ErrorCodes.Conflict, EventMessages.EventCompleted)]
         [InlineData(-9, ErrorCodes.Conflict, EventMessages.RegistrationFormDisabled)]
+        [InlineData(-15, ErrorCodes.Conflict, EventMessages.RegistrationQuestionsLocked)]
         [InlineData(-2, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
         public async Task DeleteRegistrationQuestionAsync_MapsTheOutcome(int code, int status, string message)
         {

@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckboxGroup, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormCheckboxGroup, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -95,7 +95,7 @@ export function ParishNotificationForm({ canWrite }: ParishNotificationFormProps
       <FormSection id="sectionParishNotificationRecipients" title="Send To">
         <FormGrid cols={2}>
           <FormRadioGroup id="rdoParishNotificationScope" control={control} name="scope" legend="Send To" required inline options={[...PARISH_NOTIFICATION_SCOPE_OPTIONS]} />
-          <FormCheckboxGroup id="chkParishNotificationUsers" control={control} name="audienceIds" legend="Parish Users" required inline options={[...PARISH_NOTIFICATION_USER_GROUPS]} />
+          <FormCheckboxGroup id="chkParishNotificationUsers" control={control} name="audienceIds" legend="Parish Users" inline options={[...PARISH_NOTIFICATION_USER_GROUPS]} />
           <Show when={isParishNotificationScope(scope, PARISH_NOTIFICATION_SCOPES.vicariate)}>
             <FormSelect id="ddlParishNotificationVicariate" control={control} name="vicariateId" label="Vicariate" required placeholder="Select vicariate" options={vicariateOptions} />
           </Show>

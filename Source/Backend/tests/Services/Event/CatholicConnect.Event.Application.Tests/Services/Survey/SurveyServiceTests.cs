@@ -564,6 +564,77 @@ namespace CatholicConnect.Event.Application.Tests.Services.Survey
         }
 
         [Fact]
+        public async Task GetSurveyPendingAsync_SignedIn_ReturnsThePageAndPassesTheQuery()
+        {
+            var query = new SurveyPendingQueryDTO { Id = 4, EventId = 3 };
+            _eventRepository.PendingPage = new PagedResult<SurveyPendingResult> { Items = [new SurveyPendingResult { AttendeeId = 9, Name = "Maria Santos" }], TotalCount = 1 };
+
+            var result = await Service().GetSurveyPendingAsync(query);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_eventRepository.PendingPage, result.ResultData);
+            Assert.Same(query, _eventRepository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task GetSurveyPendingAsync_NoUser_ReturnsUnAuthorizedAndReadsNothing()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetSurveyPendingAsync(new SurveyPendingQueryDTO());
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Empty(_eventRepository.CallNames);
+        }
+
+        [Fact]
+        public async Task GetSurveyPendingAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _eventRepository.Throws = true;
+
+            var result = await Service().GetSurveyPendingAsync(new SurveyPendingQueryDTO());
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Theory]
+        [InlineData(1, ErrorCodes.Success, ErrorMessages.DeleteSuccess)]
+        [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(-28, ErrorCodes.Conflict, EventMessages.SurveyLocked)]
+        [InlineData(-2, ErrorCodes.UnprocessableEntity, EventMessages.SurveyQuestionLast)]
+        [InlineData(-30, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
+        public async Task DeleteSurveyQuestionAsync_Outcome_ReturnsTheMappedAnswer(int outcome, long statusCode, string message)
+        {
+            _eventRepository.Outcome = new SurveySaveResult { Result = outcome };
+
+            var result = await Service().DeleteSurveyQuestionAsync(4, 11);
+
+            Assert.Equal(statusCode, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Equal((4, 11), (_eventRepository.ReceivedId, _eventRepository.ReceivedSecondId));
+        }
+
+        [Fact]
+        public async Task DeleteSurveyQuestionAsync_NoUser_ReturnsUnAuthorizedAndDeletesNothing()
+        {
+            var result = await Service(TestUsers.Anonymous()).DeleteSurveyQuestionAsync(4, 11);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Empty(_eventRepository.CallNames);
+        }
+
+        [Fact]
+        public async Task DeleteSurveyQuestionAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _eventRepository.Throws = true;
+
+            var result = await Service().DeleteSurveyQuestionAsync(4, 11);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
         public async Task DeleteSurveyAsync_NoUser_ReturnsUnAuthorized()
         {
             var result = await Service(TestUsers.Anonymous()).DeleteSurveyAsync(4);

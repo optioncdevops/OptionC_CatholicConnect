@@ -59,6 +59,7 @@ namespace CatholicConnect.Event.API.Controllers.Authentication
         /// <response code="403">The account is disabled or locked.</response>
         /// <response code="500">Internal server error occurred.</response>
         [AllowAnonymous]
+        [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
         [HttpPost]
         [ActionName(ApiActionName.Event.SignIn)]
         [SwaggerOperation(Summary = EventSwaggerOperationDocs.Authentication.SignInSummary, Description = EventSwaggerOperationDocs.Authentication.SignInDescription)]

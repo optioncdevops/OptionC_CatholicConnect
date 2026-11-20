@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, Eye, FileUp, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -6,14 +6,16 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
-import { FilterBar, Heading, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon, type MenuItemDef } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand, EventMoreMenu, answerColumns } from '@modules/event-context'
 import { AttendeeLockNotice } from '../components/AttendeeLockNotice'
-import { useAttendeeDetail, useAttendeeList, useDeleteAttendee } from '../hooks/useAttendees'
+import { useAttendeeDetail, useAttendeeExport, useAttendeeList, useDeleteAttendee } from '../hooks/useAttendees'
 import type { AttendeeFormState, AttendeeRow } from '../types/Attendee.types'
 import {
   ATTENDEE_PAID_OPTIONS,
+  attendeeListName,
   attendeeName,
   canDeleteAttendee,
   checkedInText,
@@ -40,6 +42,9 @@ export default function AttendeeListPage() {
   const [params, setParams] = useSearchParams()
   const access = useFeatureAccess('/attendees')
   const remove = useDeleteAttendee()
+  const loadAllAttendees = useAttendeeExport()
+  /** The answers of every page, filled by the CSV export of the whole list and read by the answer columns. */
+  const exportAnswers = useRef(new Map<string, string>())
   //#endregion
 
   //#region States
@@ -54,6 +59,10 @@ export default function AttendeeListPage() {
 
   //#region Functions
   const canChange = access.canWrite && data !== undefined && !data.isCompleted
+  const moreItems: MenuItemDef[] = [
+    { key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } },
+    ...(canChange ? [{ key: 'import', id: 'menuItemImportAttendees', label: 'Import Attendees', icon: <Icon as={FileUp} />, onSelect: () => { importAttendees() } }] : []),
+  ]
   //#endregion
 
   //#region Handlers
@@ -100,13 +109,14 @@ export default function AttendeeListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<AttendeeRow>[]>(() => [
-    { id: 'name', header: 'Name', accessorFn: (row) => attendeeName(row) },
+    { id: 'name', header: 'Name', accessorFn: (row) => attendeeListName(row) },
     { id: 'email', header: 'Email', accessorFn: (row) => row.email ?? '-' },
     { id: 'ticket', header: 'Ticket', accessorKey: 'ticketName' },
     { id: 'pricing', header: 'Free Or Paid', accessorFn: (row) => pricingText(row), enableSorting: false },
     { id: 'attendeeCode', header: 'Attendee Code', accessorKey: 'attendeeCode', enableSorting: false },
     { id: 'source', header: 'Added By', accessorFn: (row) => sourceText(row), enableSorting: false },
     { id: 'checkedInAt', header: 'Checked In', accessorFn: (row) => checkedInText(row) },
+    ...answerColumns<AttendeeRow>(data?.questions ?? [], data?.answers ?? [], exportAnswers.current),
     actionsColumn<AttendeeRow>((row) => {
       const formState: AttendeeFormState = { eventId: eventId ?? 0, id: row.id }
       if (!canChange) return [{ key: 'view', id: 'menuItemViewAttendee', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/edit-attendee', { state: formState }) } }]
@@ -115,7 +125,7 @@ export default function AttendeeListPage() {
         ? [...items, { key: 'delete', id: 'menuItemDeleteAttendee', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }]
         : items
     }),
-  ], [eventId, canChange, navigate])
+  ], [eventId, canChange, navigate, data?.questions, data?.answers])
   //#endregion
 
   //#region Render
@@ -126,9 +136,8 @@ export default function AttendeeListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuAttendeeMore" items={moreItems} />
             <Show when={canChange}>
-              <Button id="btnImportAttendees" variant="outline" startIcon={<Icon as={FileUp} />} onClick={importAttendees}>Import Attendees</Button>
               <Button id="btnAddAttendee" startIcon={<Icon as={Plus} />} onClick={addAttendee}>Add Attendee</Button>
             </Show>
           </Show>
@@ -142,8 +151,8 @@ export default function AttendeeListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtAttendeeEventName" level={3}>{data?.eventName}</Heading>
-          <AttendeeLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} />
+          <EventBand id="txtAttendeeEventName" eventId={eventId} name={data?.eventName} />
+          <AttendeeLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isReadOnly={!access.canWrite} />
         </Show>
         <Show when={tickets.error}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(tickets.error)}</Alert>
@@ -175,6 +184,7 @@ export default function AttendeeListPage() {
           loading={isLoading || isFetching}
           searchPlaceholder="Search By Name, Email Or Code"
           exportFileName="attendees"
+          exportAll={{ load: () => loadAllAttendees(toAttendeeQuery(eventId, state, ticketFilter, paidFilter), exportAnswers.current), onError: (e) => { notify.failure(PAGE_TITLE, e) } }}
           emptyTitle="No Attendees Found"
           emptyDescription={canChange ? 'Try a different search or filter, or add the first attendee.' : 'Try a different search or filter.'}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

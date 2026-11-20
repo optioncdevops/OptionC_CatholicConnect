@@ -193,7 +193,7 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
         /// Validation Details: None.
         /// Business Logic: The folder is the one of the kind (EventFilePaths: images, logos, speakers, sponsors, gallery) under ApplicationFilePath:Doc_BasePath;
         /// an unknown kind, a row that is not of a public event, or a file missing from the folder (logged as a warning) answers NotFound; the content type follows
-        /// the extension (PNG or JPEG).
+        /// the extension (PNG, JPEG or GIF).
         /// Repository Interaction: Calls IPublicEventRepository.GetFileNameAsync().
         /// Response Details: Success with a FileDownloadResult; NotFound; InternalServerError (logged).
         /// </remarks>
@@ -234,7 +234,7 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
                     result.ResultData = new FileDownloadResult
                     {
                         Content = content,
-                        ContentType = string.Equals(Path.GetExtension(fileName), EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.PngContentType : EventFilePaths.JpegContentType
+                        ContentType = string.Equals(Path.GetExtension(fileName), EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.PngContentType : string.Equals(Path.GetExtension(fileName), EventLimits.GifExtension, StringComparison.OrdinalIgnoreCase) ? EventFilePaths.GifContentType : EventFilePaths.JpegContentType
                     };
                 }
             }
@@ -315,5 +315,55 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
         }
 
         #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Records a pledge a visitor made on the public event page (Donate Now).
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Donate Now page of the portal; nothing is charged, the organiser sees the pledge in the Pledges tab of the Donations page.
+        /// Request Flow: PublicEventController.Donate() -> PublicEventService.DonateAsync() -> IPublicEventRepository.AddPledgeAsync().
+        /// Validation Details: PledgeDTOValidator ran before the action.
+        /// Business Logic: Maps the procedure outcome (DonationSaveStatus) to a status code and a catalog message; the event, its public state, its Completed state, the Donation switch and the fund-raising flag are read by the procedure, never trusted from the request.
+        /// Repository Interaction: Calls IPublicEventRepository.AddPledgeAsync().
+        /// Response Details: Created with "Thank You. Your Pledge Has Been Recorded." and the new id; NotFound; Conflict (Completed, module off, not fund-raising, a repeat or a full hour); InternalServerError (logged without the name, e-mail address or message).
+        /// </remarks>
+        /// <param name="input">The pledge.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> DonateAsync(PledgeDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                var saved = await repository.AddPledgeAsync(input);
+                (result.StatusCode, result.StatusMessage) = saved.Result switch
+                {
+                    > 0 => (ErrorCodes.Created, EventMessages.PledgeRecorded),
+                    (int)PledgeSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                    (int)PledgeSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
+                    (int)PledgeSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.DonationsDisabled),
+                    (int)PledgeSaveStatus.NotFundRaising => (ErrorCodes.Conflict, EventMessages.PledgeNotFundRaising),
+                    (int)PledgeSaveStatus.TooSoon => (ErrorCodes.Conflict, EventMessages.PledgeTooSoon),
+                    (int)PledgeSaveStatus.TooMany => (ErrorCodes.Conflict, EventMessages.PledgeTooMany),
+                    _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                };
+                if (saved.Result > 0)
+                {
+                    result.ResultData = saved.Result;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.PledgeFailed, input.EventId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        #endregion POST Methods
     }
 }

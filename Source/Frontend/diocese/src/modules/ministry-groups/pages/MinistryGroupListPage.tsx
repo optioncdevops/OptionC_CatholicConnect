@@ -22,7 +22,7 @@ export default function MinistryGroupListPage() {
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = useMinistryGroupList(toGroupQuery(state))
+  const { data, isLoading, isFetching, error, refetch } = useMinistryGroupList(toGroupQuery(state))
   const openGroup = useCallback((group: MinistryGroupSummary) => { void navigate(MINISTRY_GROUP_PATHS.view, { state: { id: group.id } }) }, [navigate])
   //#endregion
 
@@ -46,7 +46,7 @@ export default function MinistryGroupListPage() {
         { key: 'view', id: 'menuItemViewGroup', label: 'View Details', icon: <Icon as={Eye} />, onSelect: () => { openGroup(group) } },
         ...(group.canEdit && editPath ? [{ key: 'edit', id: 'menuItemEditGroup', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(editPath, { state: { id: group.id } }) } }] : []),
       ]
-    }),
+    }, (group) => group.name),
   ], [navigate, openGroup])
   //#endregion
 
@@ -63,6 +63,8 @@ export default function MinistryGroupListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         searchPlaceholder="Search by name..."
         exportFileName="ministry-groups"
         onRowClick={openGroup}

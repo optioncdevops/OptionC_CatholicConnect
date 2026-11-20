@@ -68,6 +68,9 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Ticketing
         /// <summary>The quantity of the price preview is outside the tickets per order of the ticket.</summary>
         QuantityOutsideOrder = -14,
 
+        /// <summary>The questions of the registration form cannot be changed or deleted any more: the event has attendees.</summary>
+        QuestionsLocked = -15,
+
         /// <summary>The event, or the row, does not exist in the parish.</summary>
         NotFound = 0,
 

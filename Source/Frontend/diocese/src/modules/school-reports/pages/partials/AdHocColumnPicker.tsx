@@ -1,4 +1,4 @@
-import { CheckboxGroup } from '@app/components/form'
+import { CheckboxGroup, toDropdownOptions } from '@app/components/formControls'
 import { Show, Stack, Text } from '@app/components/layout'
 import { EmptyState } from '@app/components/ui'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -27,12 +27,12 @@ export function AdHocColumnPicker({ groups, selected, onChange, error }: AdHocCo
         return (
           <CheckboxGroup
             key={group.category}
-            id={`chkColumns${toPascalCase(group.category)}`}
-            legend={group.category}
-            inline
-            options={group.columns}
+            name={`chkColumns${toPascalCase(group.category)}`}
+            label={group.category}
+            direction="horizontal"
+            options={toDropdownOptions(group.columns)}
             value={selected.filter((name) => names.includes(name))}
-            onChange={(next) => { onChange(applyCategorySelection(selected, names, next)) }}
+            onValueChange={(next) => { onChange(applyCategorySelection(selected, names, next)) }}
           />
         )
       })}

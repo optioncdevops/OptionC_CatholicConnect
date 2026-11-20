@@ -1,9 +1,9 @@
 namespace CatholicConnect.Event.Application.Contracts.Payment
 {
     /// <summary>
-    /// The payment provider of the bookings (decision EV6: the provider, MattMoney in the legacy, is deferred until the owner supplies it and its signed callback
-    /// contract). BookingService asks it for the address of the payment page of a booking that waits for payment; the provider's confirmation will come as a
-    /// server-side, signed callback, never from the browser (legacy defects C1 and C2).
+    /// The payment provider of the bookings: MattMoney, as in the legacy portal. BookingService asks it for the address of the provider's payment page of a payment it
+    /// has just started; the provider's result comes back through the participant's browser to the portal's return page, which hands it to the server, and the
+    /// server decides (never the browser: legacy defects C1 and C2).
     /// </summary>
     public interface IPaymentGateway
     {
@@ -13,18 +13,18 @@ namespace CatholicConnect.Event.Application.Contracts.Payment
         bool IsConfigured { get; }
 
         /// <summary>
-        /// Starts the payment of a booking at the provider.
+        /// Opens the payment of a started payment at the provider.
         /// </summary>
         /// <remarks>
         /// Purpose: Pay Now of the booking confirmation.
         /// Request Flow: BookingService.StartPaymentAsync() -> IPaymentGateway.CreatePaymentUrlAsync() -> the provider.
-        /// Validation Details: None; the service checked that the booking is the participant's and waits for payment.
-        /// Business Logic: The amount is the booking's stored total (never a value of the request).
+        /// Validation Details: None; the service checked that the booking is the participant's and waits for payment and the procedure started the payment.
+        /// Business Logic: The amount is the stored total of the booking (never a value of the request); the provider gets the payment identifier back as its Id.
         /// Repository Interaction: None.
-        /// Response Details: The address of the provider's payment page, or null when no provider is set up.
+        /// Response Details: The address of the provider's payment page, or null when the provider gave none.
         /// </remarks>
-        /// <param name="booking">The booking to pay.</param>
+        /// <param name="start">The started payment: its identifier, the amount and the organisation.</param>
         /// <returns>The payment page address, or null.</returns>
-        Task<string?> CreatePaymentUrlAsync(BookingDetailResult booking);
+        Task<string?> CreatePaymentUrlAsync(PaymentStartResult start);
     }
 }

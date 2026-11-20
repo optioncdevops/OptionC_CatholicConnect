@@ -5,7 +5,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -42,7 +42,7 @@ function ActivityForm({ target }: { target: ActivityLocationState }) {
   const people = useActivityOptions(owner, ownerId, debouncedSearch)
   const establishedOn = isoDatePart(existing.data?.ownerEstablishedOn ?? people.data?.owner?.establishedOn)
   const schema = useMemo(() => activitySchema(establishedOn), [establishedOn])
-  const { control, handleSubmit } = useForm<ActivityFormValues>({
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<ActivityFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyActivity(),
     values: existing.data ? toActivityFormValues(existing.data) : undefined,
@@ -79,7 +79,7 @@ function ActivityForm({ target }: { target: ActivityLocationState }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={ACTIVITY_TITLE} />
-      <Form id="formActivity" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={ACTIVITY_TITLE}>
+      <Form id="formActivity" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={ACTIVITY_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionActivityInformation" title="Basic Information">
           <FormGrid cols={4}>

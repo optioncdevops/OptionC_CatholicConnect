@@ -65,6 +65,23 @@ export interface DashboardStat {
   key: keyof DashboardCounts
   label: string
   value: string
+  /** Route of the module behind the figure, when the app has one. */
+  to?: string
+}
+
+/** The two groups of the count grid. */
+export interface DashboardStatGroup {
+  title: string
+  stats: DashboardStat[]
+}
+
+/** One step of the setup card: done when the real count of its records is above zero. */
+export interface DashboardSetupStep {
+  key: string
+  label: string
+  action: string
+  to: string
+  done: boolean
 }
 
 /** The school figures of the legacy `Dashboard/GetDetails` answer (PascalCase text; a figure with no school behind it is missing). Its clergy and parish figures are not used: the new portal counts its own (owner decision O2). */

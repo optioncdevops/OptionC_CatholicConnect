@@ -34,7 +34,7 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
 
   //#region Form
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<SupportDataFormValues>({
-    resolver: zodResolver(supportDataSchema),
+    resolver: zodResolver(supportDataSchema(node.label)),
     defaultValues: row ? toFormValues(row) : emptySupportData(),
   })
   //#endregion

@@ -210,13 +210,14 @@ namespace CatholicConnect.Event.Application.Tests.Services.Booking
         }
 
         [Fact]
-        public async Task StartPaymentAsync_NoProvider_ReturnsConflictPaymentNotAvailable()
+        public async Task StartPaymentAsync_NoProvider_ReturnsConflictAndWritesNothing()
         {
             var result = await Service().StartPaymentAsync(11);
 
             Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
             Assert.Equal(EventMessages.PaymentNotAvailable, result.StatusMessage);
             Assert.Null(_gateway.Asked);
+            Assert.Empty(_repository.CallNames);
         }
 
         [Fact]
@@ -229,7 +230,8 @@ namespace CatholicConnect.Event.Application.Tests.Services.Booking
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             Assert.Equal("https://pay.example.org/p/11", result.ResultData);
-            Assert.Same(_repository.Booking, _gateway.Asked);
+            Assert.Same(_repository.PaymentStart, _gateway.Asked);
+            Assert.Equal(11, _repository.ReceivedId);
         }
 
         [Fact]
@@ -244,30 +246,77 @@ namespace CatholicConnect.Event.Application.Tests.Services.Booking
             Assert.Equal(EventMessages.PaymentNotAvailable, result.StatusMessage);
         }
 
-        [Fact]
-        public async Task StartPaymentAsync_NotPending_ReturnsConflictNeedsNoPayment()
+        [Theory]
+        [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(-6, ErrorCodes.Conflict, EventMessages.EventCompleted)]
+        [InlineData(-21, ErrorCodes.Conflict, EventMessages.BookingNeedsNoPayment)]
+        [InlineData(-99, ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)]
+        public async Task StartPaymentAsync_ProcedureRefuses_MapsTheCodeAndAsksNoProvider(int code, int status, string message)
         {
             _gateway.IsConfigured = true;
-            _repository.Booking!.Status = (int)BookingStatus.Confirmed;
+            _repository.PaymentStart = new PaymentStartResult { Result = code };
 
             var result = await Service().StartPaymentAsync(11);
 
-            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
-            Assert.Equal(EventMessages.BookingNeedsNoPayment, result.StatusMessage);
+            Assert.Equal(status, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
             Assert.Null(_gateway.Asked);
         }
 
         [Fact]
-        public async Task StartPaymentAsync_NotOwnNoParticipantOrException_AnswersNotFoundUnAuthorizedOrInternalServerError()
+        public async Task StartPaymentAsync_NoParticipantOrException_AnswersUnAuthorizedOrInternalServerError()
         {
+            _gateway.IsConfigured = true;
             var anonymous = await Service(TestUsers.Anonymous()).StartPaymentAsync(11);
-            _repository.Booking = null;
-            var missing = await Service().StartPaymentAsync(11);
+            Assert.Empty(_repository.CallNames);
             _repository.Throws = true;
             var failed = await Service().StartPaymentAsync(11);
 
             Assert.Equal(ErrorCodes.UnAuthorized, anonymous.StatusCode);
-            Assert.Equal((ErrorCodes.NotFound, ErrorMessages.NoRecordFound), (missing.StatusCode, missing.StatusMessage));
+            Assert.Equal(ErrorCodes.InternalServerError, failed.StatusCode);
+        }
+
+        [Theory]
+        [InlineData(1, ErrorCodes.Success, EventMessages.PaymentConfirmed)]
+        [InlineData(2, ErrorCodes.Success, EventMessages.PaymentConfirmed)]
+        [InlineData(-22, ErrorCodes.Conflict, EventMessages.PaymentFailed)]
+        [InlineData(-23, ErrorCodes.Conflict, EventMessages.PaymentClosed)]
+        [InlineData(-24, ErrorCodes.Conflict, EventMessages.PaymentAmountMismatch)]
+        [InlineData(-25, ErrorCodes.Conflict, EventMessages.PaymentBookingClosed)]
+        [InlineData(-99, ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)]
+        public async Task CompletePaymentAsync_ProcedureOutcome_MapsTheCodeAndAnswersTheBooking(int code, int status, string message)
+        {
+            _repository.PaymentComplete = new PaymentCompleteResult { Result = code, BookingId = 11 };
+            var input = new PaymentReturnDTO { PaymentId = 5, ResultCode = 0 };
+
+            var result = await Service().CompletePaymentAsync(input);
+
+            Assert.Equal(status, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Equal(11, result.ResultData);
+            Assert.Same(input, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task CompletePaymentAsync_NotTheParticipantsPayment_AnswersNotFoundWithoutABooking()
+        {
+            _repository.PaymentComplete = new PaymentCompleteResult { Result = 0, BookingId = 0 };
+
+            var result = await Service().CompletePaymentAsync(new PaymentReturnDTO { PaymentId = 5 });
+
+            Assert.Equal((ErrorCodes.NotFound, ErrorMessages.NoRecordFound), (result.StatusCode, result.StatusMessage));
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task CompletePaymentAsync_NoParticipantOrException_AnswersUnAuthorizedOrInternalServerError()
+        {
+            var anonymous = await Service(TestUsers.Anonymous()).CompletePaymentAsync(new PaymentReturnDTO { PaymentId = 5 });
+            Assert.Empty(_repository.CallNames);
+            _repository.Throws = true;
+            var failed = await Service().CompletePaymentAsync(new PaymentReturnDTO { PaymentId = 5 });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, anonymous.StatusCode);
             Assert.Equal(ErrorCodes.InternalServerError, failed.StatusCode);
         }
 

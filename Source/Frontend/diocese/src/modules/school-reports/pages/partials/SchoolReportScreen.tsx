@@ -126,7 +126,6 @@ export function SchoolReportScreen({ definition, preset }: SchoolReportScreenPro
         lists={lists}
         loadingOptions={options.isLoading}
         loadingSchoolOptions={schoolFilters.isLoading}
-        loadingStaff={staff.isLoading}
         onChange={handleChange}
         onSchoolChange={handleSchoolChange}
         actions={(

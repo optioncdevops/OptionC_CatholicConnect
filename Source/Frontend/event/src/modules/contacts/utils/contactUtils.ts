@@ -12,7 +12,7 @@ export const toContactFormState = (state: unknown): ContactFormState => {
   return { id: toPositiveInt(idToText(value?.id)) }
 }
 
-/** The query of a list (contacts or parish users) from the table state (the API sorts favourites first, then by the sort key). */
+/** The query of the contact list from the table state (the API sorts favourites first, then by the sort key). */
 export const toContactQuery = (state: TableState): ContactQuery => ({
   pageNumber: state.pageIndex + 1,
   pageSize: state.pageSize,

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { MultiSelect, Select, TextField } from '@app/components/form'
+import { DatePicker, InputField, MultiSelect, Select, toDropdownOptions } from '@app/components/formControls'
 import { FilterAction, FilterBar } from '@app/components/layout'
 import type { EffectiveReportFilters, ReportFilterErrors, ReportFilterKind, ReportFilterValues, ReportOptionLists } from '../../types/SchoolReport.types'
 import { DISABLED_TYPE_OPTIONS, MEAL_TYPE_OPTIONS, PROFILE_TYPE_OPTIONS, REPORT_FILTER_LIMITS, STUDENT_TYPE_OPTIONS, TRANSPORTATION_TYPE_OPTIONS } from '../../validators/SchoolReport.validator'
@@ -10,10 +10,9 @@ export interface ReportFilterBarProps {
   values: EffectiveReportFilters
   errors: ReportFilterErrors
   lists: ReportOptionLists
-  /** The shared lists, the school's terms and grades, and the school's staff are loading. */
+  /** The shared lists and the school's terms and grades are loading. */
   loadingOptions: boolean
   loadingSchoolOptions: boolean
-  loadingStaff: boolean
   onChange: (patch: Partial<ReportFilterValues>) => void
   onSchoolChange: (schoolId: string) => void
   /** The Run and Download buttons. */
@@ -21,7 +20,7 @@ export interface ReportFilterBarProps {
 }
 
 /** The filter row of a report screen (no card around it, diocese app rule F-28): the controls of the report's filters, then its buttons. */
-export function ReportFilterBar({ filters, values, errors, lists, loadingOptions, loadingSchoolOptions, loadingStaff, onChange, onSchoolChange, actions }: ReportFilterBarProps) {
+export function ReportFilterBar({ filters, values, errors, lists, loadingOptions, loadingSchoolOptions, onChange, onSchoolChange, actions }: ReportFilterBarProps) {
   //#region Functions
   const has = (kind: ReportFilterKind) => filters.includes(kind)
   //#endregion
@@ -39,31 +38,31 @@ export function ReportFilterBar({ filters, values, errors, lists, loadingOptions
         <Select id="ddlSchoolOrGroup" label="School Or School Group" placeholder="Select school or school group" required clearable={false} options={lists.schoolsAndGroups} value={values.orgOrGroupId} onChange={(value) => { onChange({ orgOrGroupId: value ?? '' }) }} loading={loadingOptions} error={errors.orgOrGroupId} />
       ) : null}
       {has('reportDate') ? (
-        <TextField id="dtpReportDate" type="date" label="Report Date" placeholder="Select report date" required value={values.reportDate} onChange={(event) => { onChange({ reportDate: event.target.value }) }} error={errors.reportDate} />
+        <DatePicker name="dtpReportDate" label="Report Date" placeholder="Select report date" required format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" value={values.reportDate} onChange={(value) => { onChange({ reportDate: value }) }} error={errors.reportDate} />
       ) : null}
       {has('dateRange') ? (
         <>
-          <TextField id="dtpStartDate" type="date" label="Start Date" placeholder="Select start date" required value={values.startDate} onChange={(event) => { onChange({ startDate: event.target.value }) }} error={errors.startDate} />
-          <TextField id="dtpEndDate" type="date" label="End Date" placeholder="Select end date" required value={values.endDate} onChange={(event) => { onChange({ endDate: event.target.value }) }} error={errors.endDate} />
+          <DatePicker name="dtpStartDate" label="Start Date" placeholder="Select start date" required format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" value={values.startDate} onChange={(value) => { onChange({ startDate: value }) }} error={errors.startDate} />
+          <DatePicker name="dtpEndDate" label="End Date" placeholder="Select end date" required format="MM/dd/yyyy" outputFormat="yyyy-MM-dd" value={values.endDate} onChange={(value) => { onChange({ endDate: value }) }} error={errors.endDate} />
         </>
       ) : null}
       {has('year') ? (
         <Select id="ddlYear" label="Year" placeholder="Select year" required clearable={false} options={lists.years} value={values.year} onChange={(value) => { onChange({ year: value ?? '' }) }} loading={loadingOptions} error={errors.year} />
       ) : null}
       {has('gradeLevels') ? (
-        <MultiSelect id="ddlGradeLevels" label="Grade Levels" placeholder="Select grade levels" required options={lists.gradeLevels} value={values.gradeLevels} onChange={(value) => { onChange({ gradeLevels: value }) }} loading={loadingOptions} error={errors.gradeLevels} />
+        <MultiSelect name="ddlGradeLevels" label="Grade Levels" placeholder="Select grade levels" required options={toDropdownOptions(lists.gradeLevels)} value={values.gradeLevels} onValueChange={(value) => { onChange({ gradeLevels: value }) }} error={errors.gradeLevels} />
       ) : null}
       {has('gradeRange') ? (
         <>
-          <TextField id="txtMinGrade" label="Min Grade" placeholder="Enter min grade" required inputMode="decimal" maxLength={REPORT_FILTER_LIMITS.gradeTextLength} value={values.minGrade} onChange={(event) => { onChange({ minGrade: event.target.value }) }} error={errors.minGrade} />
-          <TextField id="txtMaxGrade" label="Max Grade" placeholder="Enter max grade" required inputMode="decimal" maxLength={REPORT_FILTER_LIMITS.gradeTextLength} value={values.maxGrade} onChange={(event) => { onChange({ maxGrade: event.target.value }) }} error={errors.maxGrade} />
+          <InputField id="txtMinGrade" label="Min Grade" placeholder="Enter min grade" required inputMode="decimal" maxLength={REPORT_FILTER_LIMITS.gradeTextLength} value={values.minGrade} onChange={(event) => { onChange({ minGrade: event.target.value }) }} error={errors.minGrade} />
+          <InputField id="txtMaxGrade" label="Max Grade" placeholder="Enter max grade" required inputMode="decimal" maxLength={REPORT_FILTER_LIMITS.gradeTextLength} value={values.maxGrade} onChange={(event) => { onChange({ maxGrade: event.target.value }) }} error={errors.maxGrade} />
         </>
       ) : null}
       {has('term') ? (
         <Select id="ddlTerm" label="Term" placeholder="Select term" required clearable={false} options={lists.terms} value={values.termId} onChange={(value) => { onChange({ termId: value ?? '' }) }} loading={loadingSchoolOptions} disabled={values.schoolId === ''} error={errors.termId} />
       ) : null}
       {has('schoolGradeLevels') ? (
-        <MultiSelect id="ddlSchoolGradeLevels" label="Grade Levels" placeholder="Select grade levels" required options={lists.schoolGradeLevels} value={values.schoolGradeLevels} onChange={(value) => { onChange({ schoolGradeLevels: value }) }} loading={loadingSchoolOptions} disabled={values.schoolId === ''} error={errors.schoolGradeLevels} />
+        <MultiSelect name="ddlSchoolGradeLevels" label="Grade Levels" placeholder="Select grade levels" required options={toDropdownOptions(lists.schoolGradeLevels)} value={values.schoolGradeLevels} onValueChange={(value) => { onChange({ schoolGradeLevels: value }) }} disabled={values.schoolId === ''} error={errors.schoolGradeLevels} />
       ) : null}
       {has('transportationType') ? (
         <Select id="ddlTransportationType" label="Transportation Type" placeholder="Select transportation type" required clearable={false} options={[...TRANSPORTATION_TYPE_OPTIONS]} value={values.transportationType} onChange={(value) => { onChange({ transportationType: value ?? '' }) }} error={errors.transportationType} />
@@ -72,7 +71,7 @@ export function ReportFilterBar({ filters, values, errors, lists, loadingOptions
         <Select id="ddlMealType" label="Meal Type" placeholder="Select meal type" required clearable={false} options={[...MEAL_TYPE_OPTIONS]} value={values.mealType} onChange={(value) => { onChange({ mealType: value ?? '' }) }} error={errors.mealType} />
       ) : null}
       {has('monthCount') ? (
-        <TextField id="txtMonthsBack" label="Months Back" placeholder="Enter months back" required inputFormat="digits" maxLength={REPORT_FILTER_LIMITS.monthCountTextLength} value={values.monthCount} onChange={(event) => { onChange({ monthCount: event.target.value }) }} error={errors.monthCount} />
+        <InputField id="txtMonthsBack" label="Months Back" placeholder="Enter months back" required validationRule="digitsOnly" inputMode="numeric" maxLength={REPORT_FILTER_LIMITS.monthCountTextLength} value={values.monthCount} onChange={(event) => { onChange({ monthCount: event.target.value }) }} error={errors.monthCount} />
       ) : null}
       {has('profile') ? (
         <>
@@ -82,7 +81,7 @@ export function ReportFilterBar({ filters, values, errors, lists, loadingOptions
         </>
       ) : null}
       {has('staff') ? (
-        <MultiSelect id="ddlStaffMembers" label="Staff Members" placeholder="Select staff members" required options={lists.staff} value={values.staffIds} onChange={(value) => { onChange({ staffIds: value }) }} loading={loadingStaff} disabled={values.schoolId === ''} error={errors.staffIds} />
+        <MultiSelect name="ddlStaffMembers" label="Staff Members" placeholder="Select staff members" required options={toDropdownOptions(lists.staff)} value={values.staffIds} onValueChange={(value) => { onChange({ staffIds: value }) }} disabled={values.schoolId === ''} error={errors.staffIds} />
       ) : null}
       <FilterAction>{actions}</FilterAction>
     </FilterBar>

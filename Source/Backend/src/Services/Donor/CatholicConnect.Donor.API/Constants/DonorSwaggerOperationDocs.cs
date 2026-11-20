@@ -120,7 +120,7 @@ namespace CatholicConnect.Donor.API.Constants
         public static class Organization
         {
             /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
-            public const string ControllerDescription = "Organisations of the platform for the SuperAdmin: list, add with the first Admin, edit, logo and the Donor licence access rights.";
+            public const string ControllerDescription = "Organisations of the platform for the SuperAdmin: list, add with the first Admin, edit, logo and the Donor and Event access rights.";
 
             /// <summary>Summary of GetList.</summary>
             public const string GetListSummary = "Get organizations";
@@ -144,7 +144,7 @@ namespace CatholicConnect.Donor.API.Constants
             public const string UpdateSummary = "Update organization";
 
             /// <summary>Description of Update.</summary>
-            public const string UpdateDescription = "Changes the fields and the licence of an organisation; the e-mail is not editable.";
+            public const string UpdateDescription = "Changes the fields, the licence and the Event access of an organisation; the e-mail is not editable.";
 
             /// <summary>Summary of UploadLogo.</summary>
             public const string UploadLogoSummary = "Upload logo";
@@ -162,13 +162,13 @@ namespace CatholicConnect.Donor.API.Constants
             public const string GetAccessRightsSummary = "Get access rights";
 
             /// <summary>Description of GetAccessRights.</summary>
-            public const string GetAccessRightsDescription = "Returns one page of the organisations whose licence has not ended, with the Donor access switch.";
+            public const string GetAccessRightsDescription = "Returns one page of the organisations whose licence has not ended, with the Donor and Event access switches.";
 
             /// <summary>Summary of SaveAccessRights.</summary>
             public const string SaveAccessRightsSummary = "Save access rights";
 
             /// <summary>Description of SaveAccessRights.</summary>
-            public const string SaveAccessRightsDescription = "Switches the Donor access of the organisations of one page on or off.";
+            public const string SaveAccessRightsDescription = "Switches the Donor and Event access of the organisations of one page on or off.";
         }
 
         /// <summary>
@@ -823,6 +823,579 @@ namespace CatholicConnect.Donor.API.Constants
 
             /// <summary>Description of Callback.</summary>
             public const string CallbackDescription = "Records a signed payment status of a donation and applies it once per reference and status, forward transitions only.";
+        }
+
+        /// <summary>
+        /// Swagger text of WishlistController (My Wishlist of the signed-in donor).
+        /// </summary>
+        public static class Wishlist
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "My Wishlist of the signed-in donor: add and remove events, the list with Goal and Raised, the count, and the payment of chosen rows, each as a one-time donation charged through the payment gateway.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get wishlist";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the signed-in donor's wishlist (event, organisation, description, Goal, Raised, whether it can be paid) with his joined groups.";
+
+            /// <summary>Summary of GetCount.</summary>
+            public const string GetCountSummary = "Get wishlist count";
+
+            /// <summary>Description of GetCount.</summary>
+            public const string GetCountDescription = "Returns the number of events on the signed-in donor's wishlist.";
+
+            /// <summary>Summary of Add.</summary>
+            public const string AddSummary = "Add to wishlist";
+
+            /// <summary>Description of Add.</summary>
+            public const string AddDescription = "Adds a fund-raising event of the signed-in donor's organisations to his wishlist, restoring a removed row; an event already listed answers Already Added To Wishlist.";
+
+            /// <summary>Summary of Remove.</summary>
+            public const string RemoveSummary = "Remove from wishlist";
+
+            /// <summary>Description of Remove.</summary>
+            public const string RemoveDescription = "Removes a row of the signed-in donor's wishlist.";
+
+            /// <summary>Summary of Pay.</summary>
+            public const string PaySummary = "Pay wishlist";
+
+            /// <summary>Description of Pay.</summary>
+            public const string PayDescription = "Checks every row (event, group, payment set-up), then saves each row as a one-time donation, charges it with the stored method and returns the result per row.";
+        }
+
+        /// <summary>
+        /// Swagger texts of EventDonorController (the donor-side events).
+        /// </summary>
+        public static class EventDonor
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The events a donor may see: the event cards of his organisations with Goal and Raised, the event details with the images, and the image files.";
+
+            /// <summary>Summary of GetEvents.</summary>
+            public const string GetEventsSummary = "Get event cards";
+
+            /// <summary>Description of GetEvents.</summary>
+            public const string GetEventsDescription = "Returns one page of the fund-raising events of the signed-in donor's organisations (Planning and Active by default, or one shown status), with Goal, Raised when shown, the share switch and whether Donate is offered.";
+
+            /// <summary>Summary of GetEventDetails.</summary>
+            public const string GetEventDetailsSummary = "Get event details";
+
+            /// <summary>Description of GetEventDetails.</summary>
+            public const string GetEventDetailsDescription = "Returns the details of an event the caller may see (a donor: of his organisations; an Admin: of his organisation, read only) with No of Donors Donated, the invitation and the images.";
+
+            /// <summary>Summary of GetImage.</summary>
+            public const string GetImageSummary = "Get event image";
+
+            /// <summary>Description of GetImage.</summary>
+            public const string GetImageDescription = "Returns an image file of an event the caller may see.";
+        }
+
+        /// <summary>
+        /// Swagger texts of EventSettingController (Upcoming Events and Event Settings of the Admin).
+        /// </summary>
+        public static class EventSetting
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Upcoming Events and Event Settings of the Admin's organisation: the fund-raising events that start after today, and the Show Raised Amount and Event Survey switches of each event.";
+
+            /// <summary>Summary of GetUpcoming.</summary>
+            public const string GetUpcomingSummary = "Get upcoming events";
+
+            /// <summary>Description of GetUpcoming.</summary>
+            public const string GetUpcomingDescription = "Returns one page of the fund-raising, Planning or Active events of the organisation that start after today, with Goal and Raised.";
+
+            /// <summary>Summary of GetSettings.</summary>
+            public const string GetSettingsSummary = "Get event settings";
+
+            /// <summary>Description of GetSettings.</summary>
+            public const string GetSettingsDescription = "Returns one page of the fund-raising events of the organisation with their Show Raised Amount and Event Survey switches.";
+
+            /// <summary>Summary of SaveSettings.</summary>
+            public const string SaveSettingsSummary = "Save event settings";
+
+            /// <summary>Description of SaveSettings.</summary>
+            public const string SaveSettingsDescription = "Saves the two switches of events of the organisation, all or nothing.";
+        }
+
+        /// <summary>
+        /// Swagger texts of EventShareController (event sharing).
+        /// </summary>
+        public static class EventShare
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Event sharing: share links for Facebook and Twitter, e-mail shares and Invite Donors (mail is off), group shares and the Shared Events of the donor's groups, and the share link landing (resolve before sign-in, accept after).";
+
+            /// <summary>Summary of GetGroups.</summary>
+            public const string GetGroupsSummary = "Get groups to share in";
+
+            /// <summary>Description of GetGroups.</summary>
+            public const string GetGroupsDescription = "Returns the signed-in donor's joined groups of the event's organisation where the event is not shared yet.";
+
+            /// <summary>Summary of GetGroupSharedEvents.</summary>
+            public const string GetGroupSharedEventsSummary = "Get shared events";
+
+            /// <summary>Description of GetGroupSharedEvents.</summary>
+            public const string GetGroupSharedEventsDescription = "Returns one page of the events shared in the signed-in donor's joined, subscribed groups (optionally one group).";
+
+            /// <summary>Summary of CreateLink.</summary>
+            public const string CreateLinkSummary = "Create share link";
+
+            /// <summary>Description of CreateLink.</summary>
+            public const string CreateLinkDescription = "Creates a share link (/share/{token}) of an event for Facebook or Twitter; the server keeps only the hash of the token.";
+
+            /// <summary>Summary of ShareByEmail.</summary>
+            public const string ShareByEmailSummary = "Share by e-mail";
+
+            /// <summary>Description of ShareByEmail.</summary>
+            public const string ShareByEmailDescription = "Creates one share link per address (1 to 10) for a donor's share or the Admin's Invite Donors; mail is off, so nothing is sent yet.";
+
+            /// <summary>Summary of ShareToGroups.</summary>
+            public const string ShareToGroupsSummary = "Share to groups";
+
+            /// <summary>Description of ShareToGroups.</summary>
+            public const string ShareToGroupsDescription = "Shares an event in joined groups of the signed-in donor (one share per event and group) and answers per group whether it was shared now.";
+
+            /// <summary>Summary of Resolve.</summary>
+            public const string ResolveSummary = "Resolve share link";
+
+            /// <summary>Description of Resolve.</summary>
+            public const string ResolveDescription = "Anonymous: returns only the event name and the organisation name of a valid share link; any other link gets one generic answer.";
+
+            /// <summary>Summary of Accept.</summary>
+            public const string AcceptSummary = "Accept share link";
+
+            /// <summary>Description of Accept.</summary>
+            public const string AcceptDescription = "Records the referral of the signed-in donor and makes him an accepted, subscribed member of the event's organisation; returns the event to open.";
+        }
+
+        /// <summary>
+        /// Swagger texts of EventTreeController (Invited Tree and Giving Tree).
+        /// </summary>
+        public static class EventTree
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The referral trees of an event: the Invited Tree of the signed-in donor and the Giving Tree of the Admin's organisation, at most five levels, with each person's donated amount.";
+
+            /// <summary>Summary of GetInvitedEvents.</summary>
+            public const string GetInvitedEventsSummary = "Get Invited Tree events";
+
+            /// <summary>Description of GetInvitedEvents.</summary>
+            public const string GetInvitedEventsDescription = "Returns the fund-raising events of the signed-in donor's organisations for the Invited Tree picker.";
+
+            /// <summary>Summary of GetInvitedTree.</summary>
+            public const string GetInvitedTreeSummary = "Get Invited Tree";
+
+            /// <summary>Description of GetInvitedTree.</summary>
+            public const string GetInvitedTreeDescription = "Returns the signed-in donor and the people he referred to the event, down to five levels, with each one's donated amount and the event total.";
+
+            /// <summary>Summary of GetGivingTreeEvents.</summary>
+            public const string GetGivingTreeEventsSummary = "Get Giving Tree events";
+
+            /// <summary>Description of GetGivingTreeEvents.</summary>
+            public const string GetGivingTreeEventsDescription = "Returns the fund-raising events of the organisation for the Giving Tree picker.";
+
+            /// <summary>Summary of GetGivingTree.</summary>
+            public const string GetGivingTreeSummary = "Get Giving Tree";
+
+            /// <summary>Description of GetGivingTree.</summary>
+            public const string GetGivingTreeDescription = "Returns the referral forest of an event of the organisation, keeping the branches where someone gave, with each donor's amount and the event total.";
+        }
+
+        /// <summary>
+        /// Swagger texts of FeedbackController (Add Feedback of a donor, the Admin's Feedback replies).
+        /// </summary>
+        public static class Feedback
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Donor feedback to an organisation (Appreciation, Improvement, Positive Notes) and the organisation Admin's one reply per feedback, with the donor's and the Admin's lists.";
+
+            /// <summary>Summary of GetMyOrganizations.</summary>
+            public const string GetMyOrganizationsSummary = "Get my feedback organisations";
+
+            /// <summary>Description of GetMyOrganizations.</summary>
+            public const string GetMyOrganizationsDescription = "Returns the signed-in donor's organisations with the total and replied counts of his feedback.";
+
+            /// <summary>Summary of GetEvents.</summary>
+            public const string GetEventsSummary = "Get feedback events";
+
+            /// <summary>Description of GetEvents.</summary>
+            public const string GetEventsDescription = "Returns the fund-raising events of one of the donor's organisations, or of the Admin's organisation.";
+
+            /// <summary>Summary of GetMine.</summary>
+            public const string GetMineSummary = "Get my feedback";
+
+            /// <summary>Description of GetMine.</summary>
+            public const string GetMineDescription = "Returns one page of the signed-in donor's feedback with the replies, newest first.";
+
+            /// <summary>Summary of GetDonorSummary.</summary>
+            public const string GetDonorSummarySummary = "Get feedback donors";
+
+            /// <summary>Description of GetDonorSummary.</summary>
+            public const string GetDonorSummaryDescription = "Returns one page of the donors with feedback to the Admin's organisation in the filter, with their total and replied counts.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get feedback list";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the feedback to the Admin's organisation in the filter, newest first.";
+
+            /// <summary>Summary of GetDonors.</summary>
+            public const string GetDonorsSummary = "Get feedback donor picker";
+
+            /// <summary>Description of GetDonors.</summary>
+            public const string GetDonorsDescription = "Returns the donors who posted feedback to the Admin's organisation.";
+
+            /// <summary>Summary of Save.</summary>
+            public const string SaveSummary = "Save feedback";
+
+            /// <summary>Description of Save.</summary>
+            public const string SaveDescription = "Saves a feedback of the signed-in donor to one of his organisations, optionally about one of its events.";
+
+            /// <summary>Summary of Reply.</summary>
+            public const string ReplySummary = "Reply to feedback";
+
+            /// <summary>Description of Reply.</summary>
+            public const string ReplyDescription = "Saves the Admin's reply to a feedback of his organisation; a feedback is replied once.";
+        }
+
+        /// <summary>
+        /// Swagger texts of SurveyController (Survey Details, Create / Edit Survey, the Default Survey, the survey image).
+        /// </summary>
+        public static class Survey
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The survey builder: an organisation's event surveys (Admin) and the one default survey (SuperAdmin), with their questions, options and image.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get event surveys";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the Admin organisation's live event surveys with their question and respondent counts.";
+
+            /// <summary>Summary of GetEventPicker.</summary>
+            public const string GetEventPickerSummary = "Get survey events";
+
+            /// <summary>Description of GetEventPicker.</summary>
+            public const string GetEventPickerDescription = "Returns the Admin organisation's fund-raising Active or Completed events that have no live survey.";
+
+            /// <summary>Summary of GetDefaultSurveyEvents.</summary>
+            public const string GetDefaultSurveyEventsSummary = "Get default survey events";
+
+            /// <summary>Description of GetDefaultSurveyEvents.</summary>
+            public const string GetDefaultSurveyEventsDescription = "Returns one page of the Admin organisation's events with answers to the default survey.";
+
+            /// <summary>Summary of GetDefault.</summary>
+            public const string GetDefaultSummary = "Get default survey id";
+
+            /// <summary>Description of GetDefault.</summary>
+            public const string GetDefaultDescription = "Returns the id of the default survey, or 0 when none exists yet.";
+
+            /// <summary>Summary of GetById.</summary>
+            public const string GetByIdSummary = "Get survey";
+
+            /// <summary>Description of GetById.</summary>
+            public const string GetByIdDescription = "Returns a survey of the caller with its live questions and options for the editor.";
+
+            /// <summary>Summary of GetImage.</summary>
+            public const string GetImageSummary = "Get survey image";
+
+            /// <summary>Description of GetImage.</summary>
+            public const string GetImageDescription = "Returns the image of a survey the caller may see as a file; the browser never receives a path.";
+
+            /// <summary>Summary of Create.</summary>
+            public const string CreateSummary = "Create survey";
+
+            /// <summary>Description of Create.</summary>
+            public const string CreateDescription = "Creates an Admin's survey for one of his events, or the SuperAdmin's default survey, with 1 to 50 questions.";
+
+            /// <summary>Summary of UploadImage.</summary>
+            public const string UploadImageSummary = "Upload survey image";
+
+            /// <summary>Description of UploadImage.</summary>
+            public const string UploadImageDescription = "Stores a PNG, JPG or GIF image (at most 1 MB) of a survey under a server-generated name.";
+
+            /// <summary>Summary of Update.</summary>
+            public const string UpdateSummary = "Update survey";
+
+            /// <summary>Description of Update.</summary>
+            public const string UpdateDescription = "Updates the title and the questions of a survey; a changed answered question becomes a new question.";
+
+            /// <summary>Summary of Delete.</summary>
+            public const string DeleteSummary = "Delete survey";
+
+            /// <summary>Description of Delete.</summary>
+            public const string DeleteDescription = "Deletes a survey of the Admin's organisation that has no answer.";
+        }
+
+        /// <summary>
+        /// Swagger texts of SurveySettingController (Survey Settings).
+        /// </summary>
+        public static class SurveySetting
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The organisation's survey switches: whether the default survey or the event surveys are offered after a donation.";
+
+            /// <summary>Summary of Get.</summary>
+            public const string GetSummary = "Get survey settings";
+
+            /// <summary>Description of Get.</summary>
+            public const string GetDescription = "Returns the Admin organisation's survey settings; without a saved row both kinds are enabled.";
+
+            /// <summary>Summary of Save.</summary>
+            public const string SaveSummary = "Save survey settings";
+
+            /// <summary>Description of Save.</summary>
+            public const string SaveDescription = "Saves the Admin organisation's survey settings; exactly one kind is enabled.";
+        }
+
+        /// <summary>
+        /// Swagger texts of SurveyAnswerController (the post-donation survey, the donor's Survey page).
+        /// </summary>
+        public static class SurveyAnswer
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "A donor's survey answers: the survey offered after a donation to an event, the save, and the surveys he answered.";
+
+            /// <summary>Summary of GetForEvent.</summary>
+            public const string GetForEventSummary = "Get survey of an event";
+
+            /// <summary>Description of GetForEvent.</summary>
+            public const string GetForEventDescription = "Returns the survey offered to the signed-in donor for an event he can see, or null when nothing is offered.";
+
+            /// <summary>Summary of GetMine.</summary>
+            public const string GetMineSummary = "Get my answered surveys";
+
+            /// <summary>Description of GetMine.</summary>
+            public const string GetMineDescription = "Returns one page of the surveys the signed-in donor answered, one row per survey and event.";
+
+            /// <summary>Summary of GetMyAnswers.</summary>
+            public const string GetMyAnswersSummary = "Get my answers";
+
+            /// <summary>Description of GetMyAnswers.</summary>
+            public const string GetMyAnswersDescription = "Returns the signed-in donor's answers of one survey and event, read only.";
+
+            /// <summary>Summary of Save.</summary>
+            public const string SaveSummary = "Save answers";
+
+            /// <summary>Description of Save.</summary>
+            public const string SaveDescription = "Saves the signed-in donor's answers of a survey for an event, once per survey and event.";
+        }
+
+        /// <summary>
+        /// Swagger texts of SurveyReportController (Survey Answered Details, Survey Report, Default Survey Report).
+        /// </summary>
+        public static class SurveyReport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The answers of a survey: per question the answered count and per option its count and percentage, the respondents with their answers, and the Excel export.";
+
+            /// <summary>Summary of GetSurveys.</summary>
+            public const string GetSurveysSummary = "Get report surveys";
+
+            /// <summary>Description of GetSurveys.</summary>
+            public const string GetSurveysDescription = "Returns the surveys the caller may report on: the Admin's event surveys and the default survey for his events, or the SuperAdmin's default survey.";
+
+            /// <summary>Summary of GetSummary.</summary>
+            public const string GetSummarySummary = "Get survey summary";
+
+            /// <summary>Description of GetSummary.</summary>
+            public const string GetSummaryDescription = "Returns the questions of a survey with the answered count and each option's count and percentage, optionally for one event or question.";
+
+            /// <summary>Summary of GetRespondents.</summary>
+            public const string GetRespondentsSummary = "Get survey respondents";
+
+            /// <summary>Description of GetRespondents.</summary>
+            public const string GetRespondentsDescription = "Returns one page of the respondents of a survey with their answers, optionally those who chose one option of a question.";
+
+            /// <summary>Summary of Export.</summary>
+            public const string ExportSummary = "Export survey report";
+
+            /// <summary>Description of Export.</summary>
+            public const string ExportDescription = "Returns the report of a survey as an Excel workbook with a summary sheet and an answers sheet.";
+        }
+
+        /// <summary>
+        /// Swagger texts of SurveyShareController (Send Survey and the survey link).
+        /// </summary>
+        public static class SurveyShare
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Sending an event survey to donors and groups of the organisation with one private link each, and the survey link landing before and after sign-in.";
+
+            /// <summary>Summary of GetDonors.</summary>
+            public const string GetDonorsSummary = "Get survey share donors";
+
+            /// <summary>Description of GetDonors.</summary>
+            public const string GetDonorsDescription = "Returns one page of the organisation's donors the survey has not been sent to yet.";
+
+            /// <summary>Summary of GetGroups.</summary>
+            public const string GetGroupsSummary = "Get survey share groups";
+
+            /// <summary>Description of GetGroups.</summary>
+            public const string GetGroupsDescription = "Returns one page of the organisation's groups the survey has not been sent to yet.";
+
+            /// <summary>Summary of Share.</summary>
+            public const string ShareSummary = "Send survey";
+
+            /// <summary>Description of Share.</summary>
+            public const string ShareDescription = "Sends a survey to donors and to the members of groups, one private link per new recipient; mail is off, so nothing is mailed.";
+
+            /// <summary>Summary of Resolve.</summary>
+            public const string ResolveSummary = "Resolve survey link";
+
+            /// <summary>Description of Resolve.</summary>
+            public const string ResolveDescription = "Returns the survey title and the organisation name of a survey link; no sign-in is needed.";
+
+            /// <summary>Summary of Open.</summary>
+            public const string OpenSummary = "Open survey link";
+
+            /// <summary>Description of Open.</summary>
+            public const string OpenDescription = "Returns the survey and event of a survey link for its signed-in recipient.";
+        }
+
+        /// <summary>
+        /// Swagger texts of DonorReportController (Donor List and Top Donor List).
+        /// </summary>
+        public static class DonorReport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Donor List report of the organisation's donors with their groups, donated events, years of association and funds, and the Top Donor List, each with an Excel export.";
+
+            /// <summary>Summary of GetFilters.</summary>
+            public const string GetFiltersSummary = "Get donor list filters";
+
+            /// <summary>Description of GetFilters.</summary>
+            public const string GetFiltersDescription = "Returns the bounds of the Donor List range filters: the organisation's event count, the largest member funds total and the longest membership in years.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get donor list";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the Donor List with the filters, search and sort applied and the total of Funds Donated.";
+
+            /// <summary>Summary of Export.</summary>
+            public const string ExportSummary = "Export donor list";
+
+            /// <summary>Description of Export.</summary>
+            public const string ExportDescription = "Returns the filtered Donor List as an Excel workbook (at most 10,000 rows).";
+
+            /// <summary>Summary of GetTopDonors.</summary>
+            public const string GetTopDonorsSummary = "Get top donors";
+
+            /// <summary>Description of GetTopDonors.</summary>
+            public const string GetTopDonorsDescription = "Returns one page of the donors who gave to the organisation with their funds raised and estimated gift value, and both totals.";
+
+            /// <summary>Summary of ExportTopDonors.</summary>
+            public const string ExportTopDonorsSummary = "Export top donors";
+
+            /// <summary>Description of ExportTopDonors.</summary>
+            public const string ExportTopDonorsDescription = "Returns the Top Donor List as an Excel workbook (at most 10,000 rows).";
+        }
+
+        /// <summary>
+        /// Swagger texts of DonationReportController (the donation reports).
+        /// </summary>
+        public static class DonationReport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The donation reports of the organisation by event, by organisation category, by family group and by donor, for cash and online transfers or for gifts, each with an Excel export.";
+
+            /// <summary>Summary of GetEventBased.</summary>
+            public const string GetEventBasedSummary = "Get event based donations";
+
+            /// <summary>Description of GetEventBased.</summary>
+            public const string GetEventBasedDescription = "Returns one page of the donations to the organisation's events, grouped by event (and group), with the event, group and grand totals.";
+
+            /// <summary>Summary of ExportEventBased.</summary>
+            public const string ExportEventBasedSummary = "Export event based donations";
+
+            /// <summary>Description of ExportEventBased.</summary>
+            public const string ExportEventBasedDescription = "Returns the Event Based Donation report as an Excel workbook (at most 10,000 rows).";
+
+            /// <summary>Summary of GetOrganizationBased.</summary>
+            public const string GetOrganizationBasedSummary = "Get organization based donations";
+
+            /// <summary>Description of GetOrganizationBased.</summary>
+            public const string GetOrganizationBasedDescription = "Returns one page of the donations to the organisation itself, grouped by category (and group), with the category, group and grand totals.";
+
+            /// <summary>Summary of ExportOrganizationBased.</summary>
+            public const string ExportOrganizationBasedSummary = "Export organization based donations";
+
+            /// <summary>Description of ExportOrganizationBased.</summary>
+            public const string ExportOrganizationBasedDescription = "Returns the Organization Based Donation report as an Excel workbook (at most 10,000 rows).";
+
+            /// <summary>Summary of GetFamily.</summary>
+            public const string GetFamilySummary = "Get family donations";
+
+            /// <summary>Description of GetFamily.</summary>
+            public const string GetFamilyDescription = "Returns one page of the donations made as one family group of the organisation, with each member's relation and the grand total.";
+
+            /// <summary>Summary of ExportFamily.</summary>
+            public const string ExportFamilySummary = "Export family donations";
+
+            /// <summary>Description of ExportFamily.</summary>
+            public const string ExportFamilyDescription = "Returns Donation By Family as an Excel workbook (at most 10,000 rows).";
+
+            /// <summary>Summary of GetIndividual.</summary>
+            public const string GetIndividualSummary = "Get individual donations";
+
+            /// <summary>Description of GetIndividual.</summary>
+            public const string GetIndividualDescription = "Returns one page of one member's donations to the organisation, individual or as a group, with the grand total.";
+
+            /// <summary>Summary of ExportIndividual.</summary>
+            public const string ExportIndividualSummary = "Export individual donations";
+
+            /// <summary>Description of ExportIndividual.</summary>
+            public const string ExportIndividualDescription = "Returns Donation By Individuals as an Excel workbook (at most 10,000 rows).";
+        }
+
+        /// <summary>
+        /// Swagger texts of FailedDonationReportController (the Admin Failed Donations report).
+        /// </summary>
+        public static class FailedDonationReport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The organisation's online donations that completed without being funded and its rejected checks, with the grand total and an Excel export.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get failed donations";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the failed online donations (completed, neither Funded nor Pending) or of the rejected checks, with the grand total.";
+
+            /// <summary>Summary of Export.</summary>
+            public const string ExportSummary = "Export failed donations";
+
+            /// <summary>Description of Export.</summary>
+            public const string ExportDescription = "Returns one tab of the Failed Donations report as an Excel workbook (at most 10,000 rows).";
+        }
+
+        /// <summary>
+        /// Swagger texts of GroupReportController (the Donor Groups report).
+        /// </summary>
+        public static class GroupReport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The organisation's family and friends groups with their active and inactive members, and an Excel export.";
+
+            /// <summary>Summary of GetGroups.</summary>
+            public const string GetGroupsSummary = "Get report groups";
+
+            /// <summary>Description of GetGroups.</summary>
+            public const string GetGroupsDescription = "Returns the organisation's groups for the Group filter, with whether each is a family group.";
+
+            /// <summary>Summary of GetList.</summary>
+            public const string GetListSummary = "Get donor groups";
+
+            /// <summary>Description of GetList.</summary>
+            public const string GetListDescription = "Returns one page of the organisation's groups, family groups first, with their active and inactive member counts.";
+
+            /// <summary>Summary of Export.</summary>
+            public const string ExportSummary = "Export donor groups";
+
+            /// <summary>Description of Export.</summary>
+            public const string ExportDescription = "Returns the Donor Groups report as an Excel workbook (at most 10,000 rows).";
         }
     }
 }

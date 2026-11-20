@@ -28,7 +28,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
             ArgumentNullException.ThrowIfNull(query);
             var parameters = Scoped(DefaultNumber.Five);
             OrganizationRepository.AddPaging(parameters, query);
-            parameters.Add(Params.Event.StatusId, query.StatusId, DbType.Byte);
+            parameters.Add(Params.Common.StatusId, query.StatusId, DbType.Byte);
             parameters.Add(Params.Common.DateFrom, query.DateFrom, DbType.Date);
             parameters.Add(Params.Common.DateTo, query.DateTo, DbType.Date);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.EventManage, parameters, async grid => new PagedResult<EventListResult> { Items = [.. await grid.ReadAsync<EventListResult>()], TotalCount = await grid.ReadSingleAsync<int>(), PageNumber = query.PageNumber, PageSize = query.PageSize }, CommandType.StoredProcedure);
@@ -86,7 +86,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
         {
             var parameters = Scoped(DefaultNumber.Eight);
             parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
-            parameters.Add(Params.Event.EventImageId, imageId, DbType.Int32);
+            parameters.Add(Params.Common.EventImageId, imageId, DbType.Int32);
             var row = await dapperHandler.QueryFirstOrDefaultAsync<StoredFileResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return row;
         }
@@ -231,7 +231,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
         {
             var parameters = Scoped(DefaultNumber.Seven);
             parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
-            parameters.Add(Params.Event.EventImageId, imageId, DbType.Int32);
+            parameters.Add(Params.Common.EventImageId, imageId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<EventImageDeleteResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -271,7 +271,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
             parameters.Add(Params.Event.Location, input.Location.Trim(), DbType.String, size: EventLimits.LocationMaxLength);
             parameters.Add(Params.Event.IsFundRaising, input.IsFundRaising, DbType.Boolean);
             parameters.Add(Params.Event.TargetAmount, input.TargetAmount, DbType.Decimal, precision: 18, scale: EventLimits.MoneyDecimals);
-            parameters.Add(Params.Event.StatusId, input.StatusId, DbType.Byte);
+            parameters.Add(Params.Common.StatusId, input.StatusId, DbType.Byte);
             parameters.Add(Params.Event.IsGlobalShare, input.IsGlobalShare, DbType.Boolean);
 
             var rows = new DataTable();

@@ -165,6 +165,53 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Survey
         }
 
         [Fact]
+        public async Task GetSurveyPending_ServiceSucceeds_ReturnsOkAndPassesTheQuery()
+        {
+            var query = new SurveyPendingQueryDTO { Id = 4 };
+
+            var result = await Controller().GetSurveyPending(query);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ISurveyService.GetSurveyPendingAsync)], _service.Calls);
+            Assert.Same(query, _service.LastArgument);
+        }
+
+        [Fact]
+        public void GetSurveyPending_IsAGetAction()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpGetAttribute>(typeof(SurveyController), nameof(SurveyController.GetSurveyPending)));
+        }
+
+        [Fact]
+        public void DeleteSurveyQuestion_IsADeleteAction()
+        {
+            Assert.Single(ActionResults.AttributesOf<HttpDeleteAttribute>(typeof(SurveyController), nameof(SurveyController.DeleteSurveyQuestion)));
+        }
+
+        [Fact]
+        public async Task DeleteSurveyQuestion_ServiceSucceeds_ReturnsOkAndPassesBothIds()
+        {
+            var result = await Controller().DeleteSurveyQuestion(4, 11);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(ISurveyService.DeleteSurveyQuestionAsync)], _service.Calls);
+            Assert.Equal((4, 11), (_service.LastId, _service.LastEventId));
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.Conflict, StatusCodes.Status409Conflict)]
+        [InlineData(ErrorCodes.UnprocessableEntity, StatusCodes.Status422UnprocessableEntity)]
+        public async Task DeleteSurveyQuestion_ServiceRefuses_ReturnsTheMatchingStatus(long code, int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = ErrorMessages.DeleteFailed };
+
+            var result = await Controller().DeleteSurveyQuestion(4, 11);
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
         public async Task SaveSurvey_ServiceCreates_Returns201AndPassesTheBody()
         {
             _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Created, StatusMessage = ErrorMessages.SavedSuccessfully, ResultData = 9 };

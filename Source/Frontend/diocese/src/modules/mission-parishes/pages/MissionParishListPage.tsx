@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -35,7 +35,7 @@ export default function MissionParishListPage() {
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = useMissionParishList(toMissionParishQuery(state, mainParishId))
+  const { data, isLoading, isFetching, error, refetch } = useMissionParishList(toMissionParishQuery(state, mainParishId))
   //#endregion
 
   //#region Handlers
@@ -61,12 +61,14 @@ export default function MissionParishListPage() {
     { id: 'patron', header: 'Patron', accessorKey: 'patron' },
     { id: 'establishedOn', header: 'Establishment Date', accessorFn: (mission) => formatDate(mission.establishedOn) },
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
-    ...(access.canWrite
-      ? [actionsColumn<MissionParishSummary>((mission) => [
+    actionsColumn<MissionParishSummary>((mission) => access.canWrite
+      ? [
           { key: 'edit', id: 'menuItemEditMissionParish', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(MISSION_PARISH_PATHS.edit, { state: { id: mission.id } }) } },
           { key: 'delete', id: 'menuItemDeleteMissionParish', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(mission) } },
-        ])]
-      : []),
+        ]
+      : [
+          { key: 'view', id: 'menuItemViewMissionParish', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(MISSION_PARISH_PATHS.edit, { state: { id: mission.id } }) } },
+        ], (mission) => mission.name),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -92,7 +94,9 @@ export default function MissionParishListPage() {
         loading={isLoading || isFetching}
         searchPlaceholder="Search by name or id..."
         exportFileName="mission-parish-details"
-        onRowClick={access.canWrite ? (row) => { void navigate(MISSION_PARISH_PATHS.edit, { state: { id: row.id } }) } : undefined}
+        onRowClick={(row) => { void navigate(MISSION_PARISH_PATHS.edit, { state: { id: row.id } }) }}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         emptyTitle="No Mission Parishes Found"
         emptyDescription={access.canWrite ? 'Try a different search or parish, or add the first mission parish.' : 'Try a different search or parish.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

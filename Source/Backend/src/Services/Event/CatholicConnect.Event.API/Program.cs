@@ -9,13 +9,15 @@ builder.Services.AddDIServicesSetup(builder.Configuration);
 builder.Services.AddSwaggerGenSetup(SwaggerModuleDoc.Event, typeof(Program).Assembly);
 builder.Services.AddAuthenticationSetup(builder.Configuration);
 builder.Services.AddParticipantAuthentication(builder.Configuration);
-builder.Services.AddCorsSetup(builder.Configuration);
+builder.Services.AddCorsSetup(builder.Configuration, builder.Environment);
+builder.Services.AddPublicRateLimit(builder.Configuration);
 
 var app = builder.Build();
 
 var swaggerGenOptions = app.Services.GetRequiredService<IOptions<SwaggerGenOptions>>().Value;
 app.UseCustomMiddlewareSetup();
 app.UseCommonAppSetup(SwaggerModuleDoc.Event, swaggerGenOptions);
+app.UseRateLimiter();
 app.MapControllers();
 app.MapApiHomeSetup(SwaggerModuleDoc.Event, swaggerGenOptions);
 

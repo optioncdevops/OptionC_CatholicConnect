@@ -68,6 +68,20 @@ namespace CatholicConnect.Event.Application.Tests.Services.Attendee
             Assert.Same(_repository.Detail, result.ResultData);
         }
 
+        [Theory]
+        [InlineData(0, 41)]
+        [InlineData(-1, 41)]
+        [InlineData(5, -1)]
+        public async Task GetAttendeeByIdAsync_IdBelowTheLimit_AnswersBadRequest(int eventId, int id)
+        {
+            _repository.Detail = new AttendeeDetailResult { EventName = "Feast" };
+
+            var result = await Service().GetAttendeeByIdAsync(eventId, id);
+
+            Assert.Equal((ErrorCodes.BadRequest, ErrorMessages.BadRequest), (result.StatusCode, result.StatusMessage));
+            Assert.Null(result.ResultData);
+        }
+
         [Fact]
         public async Task GetAttendeeByIdAsync_AttendeeNotOfTheEventOrNoEvent_AnswersNotFound()
         {

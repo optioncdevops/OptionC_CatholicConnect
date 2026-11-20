@@ -3,9 +3,10 @@ import { Filter, Printer, RotateCcw } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { DateRangeField, Select } from '@app/components/form'
+import { DateRangeField, Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, PageHeader, Stack } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
+import type { ReportPrinter } from '../hooks/usePrintRows'
 import { formatDate } from '@app/utilities/dateFormat'
 import { ReportTable } from '../components/ReportTable'
 import { usePastorTransferReport, useReportParishOptions } from '../hooks/useReports'
@@ -19,16 +20,18 @@ import {
   toPastorTransferReportQuery,
   toReportParishOptions,
   toTransferRange,
+  transferPrintLines,
 } from '../utils/reportUtils'
 import { validateReportRange } from '../validators/Report.validator'
 
 /**
  * The Pastor Transfer report (legacy "Pastor Transfer" PDF report): the postings of the diocese's pastors whose period overlaps the chosen date range, newest first, paged and sorted
  * on the server. The filter on top is the parish and the date range (the last 12 months by default; both dates are needed) and applies when Filter is pressed. A posting still in
- * force shows "Present" as its end. Export CSV writes the whole filtered list and Print opens the browser's print view.
+ * force shows "Present" as its end. Export CSV writes the whole filtered list and Print reads every posting that matches the APPLIED parish and date range and prints them as a report sheet.
  */
 export default function PastorTransferReportPage() {
   //#region States
+  const [printer, setPrinter] = useState<ReportPrinter | undefined>(undefined)
   const [state, setState] = useState<TableState>(INITIAL_TRANSFER_STATE)
   const [filter, setFilter] = useState<PastorTransferReportFilter>(defaultTransferFilter)
   const [draft, setDraft] = useState<PastorTransferReportFilter>(filter)
@@ -76,7 +79,7 @@ export default function PastorTransferReportPage() {
       <PageHeader
         id="txtPageTitle"
         title={REPORT_TITLES.pastorTransfer}
-        actions={<Button id="btnPrintPastorTransferReport" variant="outline" startIcon={<Icon as={Printer} />} onClick={() => { window.print() }}>Print</Button>}
+        actions={<Button id="btnPrintPastorTransferReport" variant="outline" startIcon={<Icon as={Printer} />} loading={printer?.printing} disabled={printer === undefined} onClick={() => { void printer?.print() }}>Print</Button>}
       />
       <FilterBar>
         <Select
@@ -107,6 +110,8 @@ export default function PastorTransferReportPage() {
         exportFileName="pastor-transfer-report"
         getRowId={(row) => String(row.id)}
         searchable={false}
+        printSubtitle={transferPrintLines(filter, parishOptions)}
+        onPrintChange={setPrinter}
         emptyTitle="No Postings Found"
         emptyDescription="Try a different parish or date range."
       />

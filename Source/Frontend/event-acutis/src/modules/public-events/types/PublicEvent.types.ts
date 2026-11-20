@@ -60,6 +60,10 @@ export interface PublicEventDetail extends PublicEventBase {
   greeting2: string | null
   currencyCode: string
   hasOrganizerLogo: boolean
+  /** True when the event raises funds: Donate Now shows only then. */
+  isFundRaising: boolean
+  /** True when the Donation module of the event is on. */
+  donationEnabled: boolean
   isCompleted: boolean
   registrationOpen: boolean
   registrationStartDate: string | null
@@ -153,4 +157,23 @@ export interface LinePreview {
   data: PricePreview | undefined
   error: unknown
   isFetching: boolean
+}
+
+/** The values of the Donate Now form (a pledge): every field as text, the amount as typed. */
+export interface PledgeFormValues {
+  firstName: string
+  lastName: string
+  email: string
+  amount: string
+  message: string
+}
+
+/** The body of `PublicEvent/Donate`: the event and the pledge; nothing is charged. */
+export interface PledgeInput {
+  eventId: number
+  firstName: string
+  lastName: string
+  email: string
+  amount: number
+  message: string | null
 }

@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { NativeSelect, Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
@@ -79,9 +79,9 @@ export function CertificationPeriodsTab({ pageTitle, canWrite }: CertificationPe
         const editable = canWrite && row.original.periodId > 0
         return (
           <Row gap={2} wrap>
-            <NativeSelect id={`ddlStartYear${row.original.key}`} aria-label="Start Year" disabled={!editable} options={row.original.startYearOptions} value={range.startYear} onChange={(e) => { handleRangeChange(row.original, { startYear: e.target.value }) }} />
+            <Select id={`ddlStartYear${row.original.key}`} label="Start Year" hideLabel clearable={false} searchable={false} disabled={!editable} options={row.original.startYearOptions} value={range.startYear} onChange={(value) => { if (value) handleRangeChange(row.original, { startYear: value }) }} />
             <Text as="span" tone="muted">To</Text>
-            <NativeSelect id={`ddlEndYear${row.original.key}`} aria-label="End Year" disabled={!editable} options={endYearOptions ?? []} value={range.endYear} onChange={(e) => { handleRangeChange(row.original, { endYear: e.target.value }) }} />
+            <Select id={`ddlEndYear${row.original.key}`} label="End Year" hideLabel clearable={false} searchable={false} disabled={!editable} options={endYearOptions ?? []} value={range.endYear} onChange={(value) => { if (value) handleRangeChange(row.original, { endYear: value }) }} />
           </Row>
         )
       },

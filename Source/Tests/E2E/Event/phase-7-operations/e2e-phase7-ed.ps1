@@ -1,10 +1,10 @@
-# End-to-end checks of Event phase 7 (Operations: budgets with expenses and attachments, checklist, contact directory, live streaming link-only, and
+﻿# End-to-end checks of Event phase 7 (Operations: budgets with expenses and attachments, checklist, contact directory, live streaming link-only, and
 # ParticipantBooking/GetMyLiveStreams; 35 endpoints) against the Event API running on the legacy database optionccom_ed (script 113_Event_Operations_LegacyED.sql over
 # 104 to 112). There is no scratch-database e2e script for phase 7: the cases are written from PHASE.md (P7-1 to P7-13), API-CONTRACT.md, the header and procedures of
 # script 113, the controllers, services and validators of the Event API.
 # Usage (the Event API must be running; direct: https://localhost:5085, through the gateway: http://localhost:5080/event):
 #   powershell -File e2e-phase7-ed.ps1 [-BaseUrl https://localhost:5085] [-ShowActual]   (-ShowActual prints the actual value of passing cases too)
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password travels only in the SQLCMDPASSWORD environment
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password travels only in the SQLCMDPASSWORD environment
 # variable of this process. Nothing secret is printed or written (no connection string, password, JWT key or token). DDL is never run: only SELECT, INSERT, DELETE of
 # fixture rows and one UPDATE (the licence end date DMSEndDate of the script's own fixture organisation A; dbo.Organizations has no trigger). dbo.UserDetails is only
 # INSERTed into and DELETEd from (its SSO triggers never fire on that). The module switches and the Completed status go through the Event API (EventSetting, Event).
@@ -21,10 +21,11 @@ $ErrorActionPreference = 'Stop'
 $runStart = Get-Date
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 $DocBasePath = $settings.ApplicationFilePath.Doc_BasePath
 $ExpenseDir = Join-Path $DocBasePath 'Events\Expenses'
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 function Invoke-Sql([string]$query)
@@ -537,6 +538,11 @@ INSERT INTO Event.Booking (EventId, ParticipantId, BookingCode, Status, TicketAm
         $dl2 = Download $ev.A $x1Id $adminToken
         Add-Case 'Replace by a PDF: 200; the previous file is removed from the folder and the new one exists (still exactly one file for this expense); download returns application/pdf with the name invoice.pdf and the same bytes' '200; old gone; new exists; pdf' "$(S $u2); old exists=$(Test-Path (Join-Path $ExpenseDir $file1)); new exists=$(Test-Path (Join-Path $ExpenseDir $file2)); files +$((Expense-Files) - $fb); dl $($dl2.Status) $($dl2.ContentType) $($dl2.Disposition.Trim())" ($u2.Status -eq 200 -and $att2 -match '^[0-9a-f]{32}\.pdf\|invoice\.pdf$' -and -not (Test-Path (Join-Path $ExpenseDir $file1)) -and (Test-Path (Join-Path $ExpenseDir $file2)) -and ((Expense-Files) - $fb) -eq 1 -and $dl2.Status -eq 200 -and $dl2.ContentType -like 'application/pdf*' -and $dl2.Disposition -match 'invoice\.pdf' -and [Convert]::ToBase64String($dl2.Bytes) -eq [Convert]::ToBase64String($pdf))
 
+        # An attachment needs a Paid expense (the legacy rule): a Pending one (x2) is refused 409 with nothing saved; x2 is then marked Paid like x1 and x3.
+        $fbp = Expense-Files
+        $uPend = Upload-Bytes $ev.A $x2Id $jpg 'pending.jpg' 'image/jpeg' $adminToken
+        Add-Case 'Upload to a Pending expense is 409 An Attachment Can Only Be Added To A Paid Expense.; nothing is saved: no new file in the folder and no attachment on the row' '409; no file; no attachment' "$(S $uPend); files $fbp->$(Expense-Files); attachment=[$(Get-Scalar "SELECT ISNULL(AttachmentFile,'') FROM Event.Expense WHERE Id = $x2Id")]" ((E $uPend 409 'An Attachment Can Only Be Added To A Paid Expense.') -and (Expense-Files) -eq $fbp -and (Get-Scalar "SELECT ISNULL(AttachmentFile,'') FROM Event.Expense WHERE Id = $x2Id") -eq '')
+        $null = Api 'PUT' 'Budget/UpdateExpense' "eventId=$($ev.A)&id=$x2Id" (ExpenseJson 'Balance Due' '2000.50' 2 $d0) $adminToken
         $u3 = Upload-Bytes $ev.A $x2Id $jpg 'photo.jpg' 'image/jpeg' $adminToken
         $u4 = Upload-Bytes $ev.A $x3Id $jpg 'photo.jpeg' 'image/jpeg' $adminToken
         $u5 = Upload-Bytes $ev.A $x3Id $png 'UPPER.PNG' 'image/png' $adminToken
@@ -663,8 +669,8 @@ SELECT $($ev.H), N'Bulk ' + RIGHT('000' + CAST(n AS varchar(3)), 3), $catA, 10, 
 
         # delete with expenses and attachments: the budget, its expenses and their files go
         $bk1 = Api 'POST' 'Budget/SaveBudget' "eventId=$($ev.A)" (BudgetJson 'WithFiles' $catA '100' '100') $adminToken; $bk1Id = [int]$bk1.Data
-        $ek1 = [int](Api 'POST' 'Budget/SaveExpense' "eventId=$($ev.A)&budgetId=$bk1Id" (ExpenseJson 'File one' '10' 1) $adminToken).Data
-        $ek2 = [int](Api 'POST' 'Budget/SaveExpense' "eventId=$($ev.A)&budgetId=$bk1Id" (ExpenseJson 'File two' '10' 1) $adminToken).Data
+        $ek1 = [int](Api 'POST' 'Budget/SaveExpense' "eventId=$($ev.A)&budgetId=$bk1Id" (ExpenseJson 'File one' '10' 2 $d0) $adminToken).Data
+        $ek2 = [int](Api 'POST' 'Budget/SaveExpense' "eventId=$($ev.A)&budgetId=$bk1Id" (ExpenseJson 'File two' '10' 2 $d0) $adminToken).Data
         $null = Upload-Bytes $ev.A $ek1 $png 'one.png' 'image/png' $adminToken; $null = Upload-Bytes $ev.A $ek2 $pdf 'two.pdf' 'application/pdf' $adminToken
         $names = @((Rows "SELECT AttachmentFile FROM Event.Expense WHERE BudgetId = $bk1Id AND AttachmentFile IS NOT NULL"))
         $dbk = Api 'DELETE' 'Budget/DeleteBudgets' "eventId=$($ev.A)" @{ ids = @($bk1Id) } $adminToken
@@ -925,9 +931,9 @@ SELECT $($ev.H), N'Bulk ' + RIGHT('000' + CAST(n AS varchar(3)), 3), $catA, 10, 
 
         # users tab
         $ut = Api 'GET' 'Contact/GetParishUsers' 'pageSize=100' $null $adminToken
-        $sqlUsers = @((Rows "SELECT CAST(u.UserId AS varchar(12)) + '|' + LTRIM(RTRIM(ISNULL(u.FirstName,'') + ' ' + ISNULL(u.LastName,''))) + '|' + ISNULL(u.Email,'') + '|' + ISNULL(r.RoleName,'') FROM dbo.UserDetails u LEFT JOIN dbo.Roles r ON r.RoleId = u.EMSRoleId WHERE u.OrgId = $orgA AND (u.IsDeleted = 0 OR u.IsDeleted IS NULL) ORDER BY u.UserId"))
+        $sqlUsers = @((Rows "SELECT CAST(u.UserId AS varchar(12)) + '|' + LTRIM(RTRIM(ISNULL(u.FirstName,'') + ' ' + ISNULL(u.LastName,''))) + '|' + ISNULL(u.Email,'') + '|' + CASE WHEN u.EMSRoleId = 2 THEN 'Event Manager' ELSE ISNULL(r.RoleName,'') END FROM dbo.UserDetails u LEFT JOIN dbo.Roles r ON r.RoleId = u.EMSRoleId WHERE u.OrgId = $orgA AND (u.IsDeleted = 0 OR u.IsDeleted IS NULL) ORDER BY u.UserId"))
         $apiUsers = @($ut.Data.items | Sort-Object userId | ForEach-Object { "$($_.userId)|$($_.name)|$($_.email)|$($_.roleName)" })
-        Add-Case 'GetParishUsers (users tab): the active (non-deleted) accounts of THIS organisation only with name, e-mail and the role NAME of dbo.Roles by EMSRoleId (organiser, the EMSRoleId 3 and EMSRoleId 1 accounts); not the deleted account and not organisation B; the list equals the table' 'rows = SQL; roles' "total=$($ut.Data.totalCount); roles: $roleName2 / $roleName3 / $roleName1; api=$($apiUsers -join ' ; ')" ($ut.Status -eq 200 -and ($apiUsers -join '#') -eq ($sqlUsers -join '#') -and $ut.Data.totalCount -eq $sqlUsers.Count -and @($ut.Data.items | Where-Object { $_.userId -in @($uid.deleted, $uid.userB, $uid.adminB) }).Count -eq 0 -and ((@($ut.Data.items | Where-Object { $_.userId -eq $uid.admin })[0].roleName) -ceq $roleName2))
+        Add-Case 'GetParishUsers (users tab): the active (non-deleted) accounts of THIS organisation only with name, e-mail and the role NAME (EMSRoleId 2 is shown as Event Manager, the one role of the portal, as the header; any other role is its dbo.Roles name) by EMSRoleId (organiser, the EMSRoleId 3 and EMSRoleId 1 accounts); not the deleted account and not organisation B; the list equals the table' 'rows = SQL; roles' "total=$($ut.Data.totalCount); roles: $roleName2 / $roleName3 / $roleName1; api=$($apiUsers -join ' ; ')" ($ut.Status -eq 200 -and ($apiUsers -join '#') -eq ($sqlUsers -join '#') -and $ut.Data.totalCount -eq $sqlUsers.Count -and @($ut.Data.items | Where-Object { $_.userId -in @($uid.deleted, $uid.userB, $uid.adminB) }).Count -eq 0 -and ((@($ut.Data.items | Where-Object { $_.userId -eq $uid.admin })[0].roleName) -ceq 'Event Manager'))
         $uf1 = Api 'PUT' 'Contact/SetUserFavourite' "userId=$($uid.admin2)&isFavourite=true" $null $adminToken
         $uf1b = Api 'PUT' 'Contact/SetUserFavourite' "userId=$($uid.admin2)&isFavourite=true" $null $adminToken
         $ut2 = Api 'GET' 'Contact/GetParishUsers' 'pageSize=100' $null $adminToken
@@ -1085,7 +1091,7 @@ SELECT $($ev.H), N'Bulk ' + RIGHT('000' + CAST(n AS varchar(3)), 3), $catA, 10, 
     try
     {
         $eb1 = [int](Api 'POST' 'Budget/SaveBudget' "eventId=$($ev.E)" (BudgetJson 'Switch budget' $catA '100' '100') $adminToken).Data
-        $ee1 = [int](Api 'POST' 'Budget/SaveExpense' "eventId=$($ev.E)&budgetId=$eb1" (ExpenseJson 'Switch expense' '10' 1) $adminToken).Data
+        $ee1 = [int](Api 'POST' 'Budget/SaveExpense' "eventId=$($ev.E)&budgetId=$eb1" (ExpenseJson 'Switch expense' '10' 2 $d0) $adminToken).Data
         $et1 = [int](Api 'POST' 'Checklist/SaveTask' "eventId=$($ev.E)" (TaskBody 'Switch task') $adminToken).Data
         $sw1 = Api 'PUT' 'EventSetting/UpdateEventSetting' "eventId=$($ev.E)" (Settings-Body $true $false) $adminToken
         $fE = Expense-Files; $snap0 = Snap
@@ -1152,7 +1158,7 @@ SELECT $($ev.H), N'Bulk ' + RIGHT('000' + CAST(n AS varchar(3)), 3), $catA, 10, 
     try
     {
         $cB = [int](Api 'POST' 'Budget/SaveBudget' "eventId=$($ev.C)" (BudgetJson 'Locked budget' $catA '100' '100') $adminToken).Data
-        $cX = [int](Api 'POST' 'Budget/SaveExpense' "eventId=$($ev.C)&budgetId=$cB" (ExpenseJson 'Locked expense' '10' 1) $adminToken).Data
+        $cX = [int](Api 'POST' 'Budget/SaveExpense' "eventId=$($ev.C)&budgetId=$cB" (ExpenseJson 'Locked expense' '10' 2 $d0) $adminToken).Data
         $null = Upload-Bytes $ev.C $cX $png 'locked.png' 'image/png' $adminToken
         $cT = [int](Api 'POST' 'Checklist/SaveTask' "eventId=$($ev.C)" (TaskBody 'Locked task') $adminToken).Data
         $cT2 = [int](Api 'POST' 'Checklist/SaveTask' "eventId=$($ev.C)" (TaskBody 'Locked task two') $adminToken).Data

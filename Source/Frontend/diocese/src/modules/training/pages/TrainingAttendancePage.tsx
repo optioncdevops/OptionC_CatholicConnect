@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Checkbox } from '@app/components/form'
+import { CommonCheckbox } from '@app/components/formControls'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -56,12 +56,12 @@ export default function TrainingAttendancePage() {
       header: 'Attended',
       accessorFn: (row) => (row.attended ? 'Yes' : 'No'),
       cell: ({ row }) => (
-        <Checkbox
-          id={`chkAttended${String(row.original.userId)}`}
+        <CommonCheckbox
+          name={`chkAttended${String(row.original.userId)}`}
           label="Attended"
           checked={row.original.attended}
           disabled={!canWrite}
-          onChange={(e) => { handleChange(row.original.userId, e.target.checked) }}
+          onCheckedChange={(checked) => { handleChange(row.original.userId, checked) }}
         />
       ),
     },

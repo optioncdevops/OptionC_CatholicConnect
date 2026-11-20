@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
@@ -6,6 +6,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSurveyEdit } from '../hooks/useSurveys'
 import { toSurveyFormState } from '../utils/surveyUtils'
 import { SurveyForm } from './partials/SurveyForm'
+import { useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Survey Details'
 
@@ -15,9 +16,8 @@ const PAGE_TITLE = 'Survey Details'
  */
 export default function SurveyFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/surveys')
-  const formState = toSurveyFormState(location.state)
+  const formState = toSurveyFormState(useRouteIdentity())
   const edit = useSurveyEdit(formState.id ?? 0)
   //#endregion
 

@@ -3,7 +3,7 @@ import { Search } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
-import { TextField } from '@app/components/form'
+import { InputField } from '@app/components/formControls'
 import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -69,10 +69,11 @@ export default function StudentSearchPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(search.error)}</Alert>
       </Show>
       <FilterBar>
-        <TextField
+        <InputField
           id="txtSearchStudents"
           label="Search"
           type="search"
+          startIcon={<Icon as={Search} />}
           placeholder="Enter last name or last, first (ex: Doe, John)"
           value={text}
           maxLength={STUDENT_SEARCH_LIMITS.maxLength}

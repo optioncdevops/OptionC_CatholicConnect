@@ -5,7 +5,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -39,7 +39,7 @@ export default function ProgramFormPage() {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit } = useForm<ProgramFormValues>({
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<ProgramFormValues>({
     resolver: zodResolver(programSchema),
     defaultValues: emptyProgram(),
     values: existing.data ? toProgramFormValues(existing.data) : undefined,
@@ -72,7 +72,7 @@ export default function ProgramFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PROGRAM_TITLE} />
-      <Form id="formProgram" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PROGRAM_TITLE}>
+      <Form id="formProgram" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PROGRAM_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionProgramInformation" title="Basic Information">
           <FormGrid>

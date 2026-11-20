@@ -91,6 +91,7 @@ export const organizationSchema = (isNew: boolean, today: string) =>
       fax: z.string().min(1, ORGANIZATION_MESSAGES.faxRequired).regex(TEN_DIGITS, ORGANIZATION_MESSAGES.faxInvalid),
       email: z.string(),
       isDmsAccess: z.boolean(),
+      isEventAccess: z.boolean(),
       dmsStartDate: z.string().min(1, ORGANIZATION_MESSAGES.startDateRequired),
       dmsEndDate: z.string().min(1, ORGANIZATION_MESSAGES.endDateRequired),
       adminPassword: z.string(),

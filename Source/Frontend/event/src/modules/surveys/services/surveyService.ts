@@ -11,6 +11,7 @@ import type {
   SurveyInput,
   SurveyQuery,
   SurveyReport,
+  SurveyPending,
   SurveyRespondent,
   SurveyRow,
   SurveyScopeQuery,
@@ -47,6 +48,10 @@ export const surveyService = {
   respondents: async (query: SurveyScopeQuery): Promise<ApiResult<PagedResult<SurveyRespondent>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<SurveyRespondent>>>(route('GetSurveyRespondents'), { params: query })),
 
+  /** One page of the attendees who were sent a survey and have not answered it. */
+  pending: async (query: SurveyScopeQuery): Promise<ApiResult<PagedResult<SurveyPending>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<SurveyPending>>>(route('GetSurveyPending'), { params: query })),
+
   /** Adds a survey (201); the answer's data is the new survey id. */
   create: async (input: SurveyInput): Promise<ApiResult<number>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<number>>(route('SaveSurvey'), input)),
@@ -60,6 +65,10 @@ export const surveyService = {
 
   remove: async (id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteSurvey'), { params: { id } })),
+
+  /** Deletes one question of a saved survey that has no answers (the API renumbers the others). */
+  removeQuestion: async (id: number, questionId: number): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteSurveyQuestion'), { params: { id, questionId } })),
 
   /** Uploads the cover image of a survey (PNG or JPEG, at most 1 MB; it replaces the stored one), the part name is `file`. */
   uploadImage: async (id: number, file: File): Promise<ApiResult<null>> =>

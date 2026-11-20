@@ -3,7 +3,7 @@ import { Download, Trash2 } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
 import { ConfirmDialog, Icon } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
@@ -82,7 +82,7 @@ export function MeetingAttachmentsCard({ owner, meetingId, attachments, pageTitl
     <Stack gap={3}>
       <DataTable level="secondary" id="tblMeetingAttachments" columns={columns} data={[...attachments]} getRowId={(attachment) => String(attachment.id)} loading={upload.isPending || remove.isPending || isDownloading} searchable={false} columnMenu={false} emptyTitle="No Attachments Added" />
       <Show when={canWrite && attachments.length < MEETING_FILE_LIMITS.maxFiles}>
-        <FileUpload id="fileMeetingAttachment" label="Attach PDF" value={[]} onChange={handleFiles} extensions={MEETING_FILE_LIMITS.extensions} maxSizeMb={MEETING_FILE_LIMITS.maxSizeMb} onReject={(message) => { notify.error(pageTitle, message) }} />
+        <FileDropzone id="fileMeetingAttachment" label="Attach PDF" value={[]} onChange={handleFiles} extensions={MEETING_FILE_LIMITS.extensions} maxSizeMb={MEETING_FILE_LIMITS.maxSizeMb} onReject={(message) => { notify.error(pageTitle, message) }} />
       </Show>
       <ConfirmDialog
         id="dlgDeleteAttachment"

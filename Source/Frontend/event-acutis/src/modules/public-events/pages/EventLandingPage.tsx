@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import { ApiError } from '@app/config/httpClient'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Skeleton } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
@@ -7,8 +8,8 @@ import { usePublicEvent, usePublicTickets } from '../hooks/usePublicEvents'
 import type { CheckoutLine } from '../types/PublicEvent.types'
 import { eventIdFromQuery, toCheckoutSignInState, toCheckoutState } from '../utils/publicEventUtils'
 import { EventDetailsCard } from './partials/EventDetailsCard'
-import { EventPeopleCards } from './partials/EventPeopleCards'
-import { EventPhotoGallery } from './partials/EventPhotoGallery'
+import { EventHeroBand } from './partials/EventHeroBand'
+import { EventSectionTabs } from './partials/EventSectionTabs'
 import { TicketPicker } from './partials/TicketPicker'
 
 const PAGE_TITLE = 'Event Registration'
@@ -29,6 +30,8 @@ export default function EventLandingPage() {
   const eventId = eventIdFromQuery(params.get('eventId'))
   const event = usePublicEvent(eventId)
   const tickets = usePublicTickets(eventId)
+  /** The API answers 404 for an event that does not exist and for one that is not open for registration: one message, not one error per call. */
+  const notOpen = event.error instanceof ApiError && event.error.status === 404
   //#endregion
 
   //#region Handlers
@@ -47,7 +50,10 @@ export default function EventLandingPage() {
       <Show when={eventId === undefined}>
         <EmptyState title="Event Not Found" description="Open an event from Find Events." action={<Button id="btnBackToFindEvents" onClick={() => { void navigate('/') }}>Find Events</Button>} />
       </Show>
-      <Show when={event.error}>
+      <Show when={notOpen}>
+        <EmptyState title="Event Not Open For Registration" description="This event is not open for registration, or the link is not correct. Open an event from Find Events." action={<Button id="btnNotOpenFindEvents" onClick={() => { void navigate('/') }}>Find Events</Button>} />
+      </Show>
+      <Show when={event.error && !notOpen}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(event.error)}</Alert>
       </Show>
       <Show when={event.isLoading}>
@@ -56,15 +62,15 @@ export default function EventLandingPage() {
       </Show>
       {event.data ? (
         <>
+          <EventHeroBand event={event.data} />
           <EventDetailsCard event={event.data} />
-          <EventPeopleCards event={event.data} />
-          <EventPhotoGallery event={event.data} />
+          <EventSectionTabs event={event.data} />
         </>
       ) : null}
-      <Show when={tickets.error}>
+      <Show when={tickets.error && !notOpen}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(tickets.error)}</Alert>
       </Show>
-      <Show when={tickets.isLoading}>
+      <Show when={tickets.isLoading && !notOpen}>
         <Skeleton height="lg" />
       </Show>
       {tickets.data && eventId !== undefined ? <TicketPicker pageTitle={PAGE_TITLE} eventId={eventId} page={tickets.data} onCheckout={checkout} /> : null}

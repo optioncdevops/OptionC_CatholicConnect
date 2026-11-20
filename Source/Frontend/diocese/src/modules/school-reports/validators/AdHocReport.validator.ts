@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import type { AdHocFormValues, AdHocType } from '../types/AdHocReport.types'
 
 /**

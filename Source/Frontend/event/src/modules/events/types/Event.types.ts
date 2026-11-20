@@ -1,4 +1,5 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
+import type { CurrencyRow } from '@modules/event-context'
 
 /** The tabs of the event list as the API sends them (`tab`): 0 All, 1 Ongoing, 2 Upcoming, 3 Past. The API derives them from the dates and its own clock. */
 export type EventTabValue = 0 | 1 | 2 | 3
@@ -35,6 +36,17 @@ export interface EventListRow extends EventSchedule {
   phase: string
 }
 
+/** One row of the event list (`Event/GetEvents`): the list columns plus the summary the legacy event cards showed. */
+export interface EventListSummaryRow extends EventListRow {
+  /** The id of the cover image (the first image; the file is read through `EventFile/GetEventImage`), or null when the event has no image. */
+  coverImageId: number | null
+  /** The checklist tasks of the event and how many are completed. */
+  checklistTotal: number
+  checklistDone: number
+  /** The attendees of the bookings that are not cancelled. */
+  participantCount: number
+}
+
 /** A stored cover image of an event (the file itself is read through `EventFile/GetEventImage`). */
 export interface EventImage {
   id: number
@@ -52,8 +64,6 @@ export interface EventDetail extends EventListRow {
   isFundRaising: boolean
   targetAmount: number | null
   currencyCode: string | null
-  isVolunteerRequired: boolean
-  maxVolunteers: number
   isGlobalShare: boolean
   locationId: number
   categoryId: number
@@ -68,25 +78,6 @@ export interface EventDetail extends EventListRow {
   images: EventImage[]
 }
 
-/** The nine module switches of one event, as on Event Settings (`EventSetting/GetEventSetting`; the API sends more). */
-export interface EventModuleSwitches {
-  checklistEnabled: boolean
-  budgetEnabled: boolean
-  donationEnabled: boolean
-  inKindGiftsEnabled: boolean
-  registrationFormEnabled: boolean
-  discountsEnabled: boolean
-  sponsorsEnabled: boolean
-  speakersEnabled: boolean
-  photoGalleryEnabled: boolean
-}
-
-/** One page of the edit page's tabs: its menu path and when the event shows it. */
-export interface EventModuleRule {
-  path: string
-  shown: (event: EventDetail, switches: EventModuleSwitches) => boolean
-}
-
 /** The query of the event list: the tab and the server paging (`sortBy`: `name`, `startsAt`, `endsAt`, `location`, `status`). */
 export interface EventQuery extends PageQuery {
   tab: EventTabValue
@@ -99,10 +90,10 @@ export interface EventInput extends EventSchedule {
   modeOfEvent: number
   numberOfParticipants: number
   tags: string | null
+  /** The currency of the event (ISO 4217); the API keeps the current one when it is empty. */
+  currencyCode: string
   isFundRaising: boolean
   targetAmount: number | null
-  isVolunteerRequired: boolean
-  maxVolunteers: number
   isGlobalShare: boolean
   locationId: number
   categoryId: number
@@ -128,13 +119,23 @@ export interface EventLookup {
   name: string
 }
 
+/** A status of the parish (`Event/GetEventOptions`): `systemKey` is 1 Completed, 2 Planned, 3 Ongoing, 4 Cancelled, `null` for a status the parish added. Planned and Ongoing follow the dates of the event. */
+export interface EventStatusOption extends EventLookup {
+  isCompleted: boolean
+  systemKey: number | null
+}
+
 /** The lists of the form (`Event/GetEventOptions`): the lookups of the parish (at most 500 each) and the time zone names. */
 export interface EventOptions {
   locations: EventLookup[]
   categories: EventLookup[]
   eventTypes: EventLookup[]
-  statuses: EventLookup[]
+  statuses: EventStatusOption[]
   timeZones: string[]
+  /** The active currencies an event can use. */
+  currencies: CurrencyRow[]
+  /** The currency a new event of the organization starts with. */
+  defaultCurrencyCode: string
 }
 
 /** A user of the parish who may coordinate an event (`Event/GetCoordinators`). */
@@ -147,28 +148,27 @@ export interface Coordinator {
 /** The query of the coordinator search: the server paging and the typed text. */
 export type CoordinatorQuery = PageQuery
 
+/** The two greeting texts of the event form (saved by their own endpoint together with the event). */
+export interface EventGreetingsFormValues {
+  greeting1: string
+  greeting2: string
+}
+
 /** The values of the event form. Selects hold the id as text; the numbers are `undefined` while the field is empty. */
-export interface EventFormValues extends EventSchedule {
+export interface EventFormValues extends EventSchedule, EventGreetingsFormValues {
   name: string
   description: string
   /** `'0'` Offline or `'1'` Online. */
   modeOfEvent: string
   numberOfParticipants?: number | undefined
   tags: string
+  currencyCode: string
   isFundRaising: boolean
   targetAmount?: number | undefined
-  isVolunteerRequired: boolean
-  maxVolunteers?: number | undefined
   isGlobalShare: boolean
   locationId: string
   categoryId: string
   eventTypeId: string | null
   statusId: string
   coordinatorUserId: string
-}
-
-/** The values of the greetings card. */
-export interface EventGreetingsFormValues {
-  greeting1: string
-  greeting2: string
 }

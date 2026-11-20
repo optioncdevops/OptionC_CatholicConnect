@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { RadioGroup } from '@app/components/form'
+import { RadioGroup, toDropdownOptions } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -53,7 +53,7 @@ export default function AdHocReportFormPage() {
       <PageHeader id="txtPageTitle" title={pageTitle} actions={back} />
       <Show when={!isEdit}>
         <FilterBar>
-          <RadioGroup id="rdoReportType" name="reportType" legend="Report Type" inline options={AD_HOC_TYPE_OPTIONS} value={type} onChange={handleTypeChange} />
+          <RadioGroup name="rdoReportType" label="Report Type" direction="horizontal" options={toDropdownOptions(AD_HOC_TYPE_OPTIONS)} value={type} onValueChange={handleTypeChange} />
         </FilterBar>
       </Show>
       <Show when={definition.error}>

@@ -56,6 +56,16 @@ namespace CatholicConnect.Event.API.Tests.Validators.Badge
         }
 
         [Fact]
+        public void Template_MissingTitleAndText_FailsWithTheirMessages()
+        {
+            var missing = Template();
+            missing.Title = null;
+            missing.BodyText = null;
+
+            Assert.Equal([EventMessages.BadgeTitleRequired, EventMessages.BadgeBodyRequired], TemplateMessages(missing));
+        }
+
+        [Fact]
         public void Template_BlankOrLongTitleAndText_FailsWithTheirMessages()
         {
             var blank = Template();

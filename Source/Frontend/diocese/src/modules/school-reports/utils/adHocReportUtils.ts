@@ -1,4 +1,4 @@
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { formatDate, isIsoDateTime } from '@app/utilities/dateFormat'
 import { escapeXml, flagToBoolean, splitList, toArray, toPositiveInt, valueToText } from '@app/utilities/valueConvert'
 import type {

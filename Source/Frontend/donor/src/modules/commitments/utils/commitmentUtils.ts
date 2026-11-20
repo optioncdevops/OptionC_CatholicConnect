@@ -8,10 +8,14 @@ import type {
 } from '../types/Commitment.types'
 import { DONOR_TYPE_IDS, isPledgedLine } from '../validators/Commitment.validator'
 
-/** The paths of the commitment screens: My Commitments (menu 312) and the pledge page (the event id in `location.state` when editing). */
+/**
+ * The paths of the commitment screens: My Commitments (menu 312), the pledge page (the event id in `location.state` when editing) and Make
+ * Donation, where a money pledge is edited (`{ donationId }` in `location.state`).
+ */
 export const COMMITMENT_PATHS = Object.freeze({
   list: '/my-commitments',
   pledge: '/my-commitments/pledge',
+  donation: '/donation',
 } as const)
 
 /** The kinds of a pledge row: an item pledge and a money pledge. */

@@ -56,3 +56,89 @@ npm run check    # tsc -b + eslint + vite build, zero warnings (the frontend has
 ## 6. Keep this note current
 
 Update it in the same change as the frontend code of this app: a new module, route, service, hook, type or a settled or new open item. **Also update the Platform note**: `../Platform/frontend.md` section "API usage per service" (the row of this app) and, for a change to the shared code, the same change in every other app and its note.
+
+- **Shared fixes of 2026-11-18 (Event review, rule F-15, details in `../Platform/frontend.md`):** profile menu stacking and width, client-side validation shown inline only (a refused submit scrolls to and focuses the first invalid field, no toast), one reserved message line under every field, wider table search box, `TextField` `startSymbol` / `endSymbol`, dark-mode logo chip, one highlighted menu entry with `NAV_ACTIVE_FOR` in `nav.ts`, Title Case 404 and empty title, `useUnsavedChangesGuard` / `UnsavedChangesDialog`.
+- **Choice group (2026-11-19, shared, details in `../Platform/frontend.md`):** the `CheckboxGroup` / `RadioGroup` legend is 15px with a larger bottom margin and an inline option row is 36px high and centred.
+
+- **Merge of `dev` into `dev_event` (2026-11-19):** in the seven shared files both branches had changed (`AppLayout`, `BrandLogo`, `NotFoundPage`, `PageHeader`, `MenuDropdown`, `Tabs`, `DataTable`), the `dev` theme version was kept in all five apps and our changes were re-applied: `Tabs` `wrap`, the `PageHeader` Preview button, the `MenuDropdown` width limit, the one-highlighted-entry logic of `AppLayout` (`Link` + `findActiveNavPath` + `NAV_ACTIVE_FOR`; the collapsed sidebar and group opening use it too), the Title Case 404 heading and the `DataTable` empty title. The dark-mode logo chip was dropped (the new logo is transparent). `donor` keeps its two `organizationName` lines in `AppLayout`.
+
+## Theme and shell redesign (2026-11-18, Diocese app only)
+
+Catholic palette tokens in `designSystem/theme/theme.css` (ecclesiastical purple scale, liturgical gold, ivory page, navy text); collapsible sidebar with tooltips (state kept in localStorage `cc.sidebarCollapsed`), gold active indicator, role badge in the top bar; `WelcomeBanner` shows the long date and the liturgical season (`app/utilities/liturgicalCalendar.ts`); dashboard count cards are grouped and link to their module, plus a clergy and religious distribution chart from the real counts. These shared files were rolled out to `parish`, `parish-acutis`, `event` and `donor` with Phase 1 (below), so they are identical again; `event-acutis` (its own copy) was not synced.
+
+## Phase 1 UI/UX (2026-11-18)
+
+Details in `Doc/Frontend/UIUX/` (audit, plan, design system, validation report, changelog). Done in this app and copied byte-identical to the other four apps:
+- **Unsaved changes and read-only:** `Form` takes `dirty`, `submitting`, `readOnly` (guard: `app/hooks/useUnsavedChangesGuard.tsx`; read-only context: `form/FormReadOnly.ts`). Every full-page form passes them; every list opens its record for every user (row click and a `View` action), `Edit` and `Delete` stay writer-only; the Bishop's Message page is a reading view for non-writers; User Rights is guarded and confirms a role switch with unsaved changes.
+- **Pastor Transfer:** `pages/partials/PastorTransferReviewModal.tsx` lists each move (name, from parish and role, to parish and role) with the number of people and the effective date before Confirm Transfer. The API takes no date (the procedure stamps the confirmation time, UTC), so the date shown is the day of confirmation; a chosen date needs a backend field.
+- **Reports:** one Print button per report fetches every page of the current query and prints a letterhead sheet (`reports/components/ReportPrintSheet.tsx`, `reports/hooks/usePrintRows.ts`); meeting minutes print as a `PrintableDocument`.
+- **Dates:** `formatDate` is `MM/dd/yyyy`, `formatDateTime` `MM/dd/yyyy h:mm a` (ISO stays on the wire).
+- Not validated at runtime (no backend); see the validation report.
+
+## Dashboard and Diocese Details refinement (2026-11-18)
+
+Dashboard: title band first, compact greeting strip, three KPI groups (4, 4 and 5 cards, five link to their module), clergy chart with an empty state, compact empty cards, Bishop's Message with a link to `/bishop-message`. Diocese Details: the State field is no longer cleared on load (the form has no default values, so `useWatch` is undefined on the first render; the stale check now waits for the values), which also keeps the unsaved-changes guard quiet on an untouched form; History and Notes are tab panels; "Select administrator" placeholder. Verified in the browser with stubbed answers only (no backend).
+
+## Light theme pilot (2026-11-18)
+
+Dashboard and Diocese Details are the pilot pages of the light theme (see the Platform note). Diocese Details has a one-line description under its title. Screenshots: `Doc/Frontend/UIUX/screenshots/`.
+
+## Pilot polish (2026-11-18)
+
+Diocese Details has an `IdentityCard` (name, motto, bishop, established, location, read from the form with `useWatch`; `toDioceseFacts` in `dioceseUtils.ts`) and icons on its three sections. The Dashboard shows Birthdays, Jubilees and Latest Announcements in one row.
+
+## Diocese-only refinement (2026-11-19)
+
+Diocese app modules only, no shared file changed (F-15 untouched). Diocese Details: breadcrumb (Organization, Diocese Details), a one-line description and an `EditStatus` badge (`pages/partials/EditStatus.tsx`: View Only, No Changes Yet, Unsaved Changes, All Changes Saved; `role="status"`). Dashboard: the 13 count cards are regrouped 3, 4 and 6 (Diocesan Structure; Clergy And Religious; Community And Operations) so no row leaves a hole; the grids use `cards-3` for a multiple of three and `kpi` otherwise. Verified in the browser with stubbed answers only; the save-then-saved badge needs the real API (the refetch after save resets the form).
+
+Dashboard setup card (2026-11-19): `DashboardSetupCard` (Set Up Your Diocese) shows four steps (vicariate, parish, pastor, institute) from the real counts with a progress bar and a link to each add page; it disappears when all four exist. Diocese app only.
+
+Hero and motion (2026-11-19): `WelcomeBanner` is now a violet hero (diocese name in gold small caps, large greeting, date and season, quick actions Add Parish and Add Pastor passed as children by the dashboard); `StatCard` lifts on hover; `StatCard`, `IdentityCard` and the hero rise once (`animate-rise` in `base.css`, reduced motion honoured by the global rule); `IdentityCard` has a gold top rule. **F-15 deviation:** these shared files (WelcomeBanner, StatCard, IdentityCard, base.css) changed in `diocese` only and now differ from `parish` and the other apps until rolled out.
+
+Wow pass (2026-11-19): deep violet navigation panel (`.sidebar-violet` in `base.css` re-points the semantic tokens inside the panel; gold active marker; logo on a white tile) and four headline figures inside the hero (`WelcomeBanner` `highlights`, from the real counts via `toHeroHighlights`). Diocese only; same F-15 deviation as above (AppLayout, WelcomeBanner, base.css).
+
+Client-brand alignment (2026-11-19, supersedes the dark navigation panel and violet hero of the earlier wow pass, which are removed): the portal follows catholicfamilyrecord.com, a light site with no dark colours. Tokens in `theme.css`: ivory page #FBFAF8, ink navy text #182C3B, muted #52606A, hairline #E0DDD5, `primary` scale is now ink navy/slate (600 #273E4D buttons, 700 #182C3B), `gold` scale is bronze (600 #806132). Fonts: Source Serif 4 (headings, weight 500) and Source Sans 3 (interface), `html` at 106.25% (17 px); Inter, Public Sans and Merriweather packages removed (both new packages OFL-1.1). The hero is an ivory card with an italic bronze name, bronze eyebrow and four serif figures. Diocese only (F-15 deviation: theme.css, base.css, BrandLogo, WelcomeBanner, AppLayout, main.tsx, package.json differ from the other apps). Not checked: dark mode (primary scale changed), widths other than 1024, contrast ratios of the new tokens.
+
+Dashboard layout rework (2026-11-19): the 13 equal count cards and the three empty cards are gone. `StatPanel` (shared component, diocese only) shows all counts on one surface in three hairline-divided groups (side by side from 1280 px, stacked below); the dashboard is two columns (`Grid 2-1`): glance panel and distribution chart on the left, Set Up Your Diocese, Bishop's Message and a tabbed `DashboardUpcomingCard` (Announcements, Birthdays, Jubilees, with counts) in a right rail. Hero highlights removed. At 1440 the whole dashboard fits one screen. Files removed: DashboardStatGrid, DashboardBirthdaysCard, DashboardJubileesCard, DashboardAnnouncementsCard. Same F-15 deviation.
+
+Charts and season pass (2026-11-19): the distribution is a donut (`DonutChartCard`, now with the empty state) with the people total in the centre; Set Up Your Diocese uses a new `ProgressRing` (ui) instead of a bar; the hero hairline takes the liturgical colour of the season (violet, gold, green; `SEASON_COLOR` in `WelcomeBanner`); `StatPanel` icons show from 1536 px and labels wrap instead of truncating; the Announcements tab of Coming Up is labelled Notices. Same F-15 deviation.
+
+- 2026-11-19: Diocese Details gets `ProfileCompleteness` (ring plus "Fill In" jump buttons for missing key details, computed from the live form values) beside the identity card; the dashboard gets a headline KPI row (`DashboardHeadlineRow`) and a gradient hero. Diocese-only, outside the F-15 set.
+
+- 2026-11-19: Type scale moved to the US norm: root 16 px (was 17 px), field labels 14 px, inputs 16 px and 40 px high, primary card titles 18 px. `FormSection` (shared, diocese only, F-15 deviation): 15 rem heading column that stays in view while the fields scroll, bronze icon tile, wider field gaps. `FieldShell`, `Card` and `base.css` changed likewise.
+
+- 2026-11-19: `FormSection` primary level is now a full-width header band (icon tile, sans title, description) over the fields; the left heading column is gone.
+
+- 2026-11-19: `FormSection` primary header shows the description as an info icon with a tooltip (hover, focus, Escape) beside the title.
+
+- 2026-11-19: `FieldShell` shows a field hint (for example "Format: MM/DD/YYYY") as an info icon with a tooltip beside the label when the label is visible; the text stays in the page (sr-only) for `aria-describedby`. A field with a hidden or no label keeps the line under the control.
+
+- 2026-11-19: Diocese only: `src/app/components/form` is gone; every form control is imported from `@app/components/formControls` (a deviation from F-15, the other five apps keep `form`). The folder holds the control library (`InputField`, `Dropdown`, `MultiSelect`, `TextareaField`, `DatePicker`, `TimePicker`, `RichTextEditor`, `CheckboxGroup`, `RadioGroup`, `CommonCheckbox`, `CommonSwitch`, `FileUpload`), the layout (`Form`, `FormSection`, `FormGrid`, `FormActions`), the react-hook-form bindings the pages use (`bound.tsx`: `FormTextField`, `FormSelect`, ... and the value-based `Select`) and the app-only controls (`FileDropzone`, `TagInput`, `AddressLinesField`, `DateRangeField`). Its dependencies are the app tokens in `designSystem/theme/styles/componentStyle.ts`, `app/components/icons`, `tooltips`, `buttons`, `utilities/inputValidation` and `sanitizeHtml`, `hooks/useLatest`. `Dropdown` and `MultiSelect` take `onSearchChange` (server-side search); dates show MM/DD/YYYY and the form keeps `yyyy-MM-dd`. Not ported (kept in `Source/Frontend/diocese/.unported-formControls`, outside the build): AI completion, vehicle number, OTP, Excel upload, profile and multi-image upload, and the docx, xlsx and pdf preview panels (a PDF opens in the browser viewer). The control ids are the page ids (F-20); the options of a radio group get `{id}-{value}` ids.
+
+- 2026-11-19: Palette moved to navy #243B53 / royal blue #315B83 / ivory #FAF8F4 / gold #B69A64 / charcoal #263238 / border #E4E7EB (light theme; dark unchanged); controls 44 px high; form section header neutral grey with a blue icon tile; `FormActions` takes a `status` (left) and Diocese Details shows its save status there and disables Save until the form is dirty.
+
+- 2026-11-19: `DataTable` (shared, Diocese only): one-line rows (cells truncate at 20 rem; print wraps), tighter cell padding, translucent sticky header, sort arrows only on hover or focus (always on the sorted column), pagination reads "Showing 1–10 Of 171 · Page 1 Of 18".
+
+- 2026-11-19: `DataTable` header is a solid light blue band (dark blue in dark mode) and every second row is shaded; hover and selected rows keep their own colour.
+
+- 2026-11-19: Preloader. `index.html` paints a first-frame splash inside `#root` before any script (brand mark, name, slim indeterminate bar; dark mode and reduced motion respected) that React replaces on render. `PageSpinner` (route and card waits, rule F-13) is a short brand bar with a "Loading…" label that fades in after 250 ms so a quick load shows nothing (`.loader-delay` in `base.css`).
+
+- 2026-11-19: One tooltip (`ui/Tooltip`, prop `content`, `side` with flip, `delay` 300 ms, arrow, `role=tooltip`, Escape, hover-persistent); `tooltips/Tooltip` re-exports it for the form controls; the rich-text toolbar uses it instead of native `title`. Button order (USA convention): `FormActions` and the `Modal` footer put the secondary action (Cancel, Close) first and the primary last, right-aligned, in DOM order too (`ui/actionOrder.tsx`; a page still writes primary first). Disabled buttons show `cursor-not-allowed` (no `pointer-events-none`).
+
+- 2026-11-19: `DataTable` export is "Export :" with three icon buttons: Print (`{id}Print`), Excel (`{id}ExportExcel`, a real `.xlsx` with a bold shaded header, frozen header row and column widths) and Word (`{id}ExportWord`, a real `.docx`, landscape, title and bordered table). Both are written by `dataTable/exportOffice.ts` (stored zip of OOXML parts, no library); the CSV button and `{id}Export` id are gone, `exportCsv.ts` keeps `columnTitle`. In server mode with `exportAll` the whole filtered list is exported.
+
+- 2026-11-19: Long forms get an "On This Page" bar: new shared `SectionNav` (`layout/SectionNav.tsx`, sticky under the top bar, pills that follow the scroll and jump to a section, `aria-current`, reduced motion respected), used on Diocese Details; `FormSection` panels are plain white with a hairline under the header and a `scroll-mt` so the sticky bars never cover a title.
+
+- 2026-11-19: The sticky "On This Page" bar (`SectionNav`) was removed (it took space). Page-level `FormSection` panels now fold: the header (icon tile, title, info, chevron) is the control (`aria-expanded`); fields stay mounted while folded and every folded panel reopens on submit so an error is never hidden (`FoldingSection` in `formControls/Form.tsx`).
+
+- 2026-11-19: Dashboard review fixes: the welcome banner is about a third shorter; a headline tile with a zero says "None yet. Add the first one."; the open setup steps are buttons (the next one primary, the rest outline); an empty Notices tab offers "Create Announcement" to a role that may write announcements. No trend arrows on the KPI tiles: the dashboard API sends no history, and the app shows no invented figures.
+
+- 2026-11-19: Form controls are 40 px high (back from 44 px): text inputs, dropdowns, date and time pickers; the multi-select grows with its chips (min 40 px); the sign-in `size="lg"` field stays 48 px.
+
+- 2026-11-19: Tighter panels: a text area is at least 64 px high (was 96 px; the two address lines now 66 px) and the gap between the panels of a form is 20 px (was 24 px).
+
+- 2026-11-19: Section panel header is the theme light blue (`primary-50`, a darker wash in dark mode) with a white icon tile and a light-blue divider.
+
+- 2026-11-19: `FormSection` takes `progress` ({ done, total } of the required fields): a chip at the end of the header reads "2 Of 3 Required" and turns into a green "Complete" tick once all are filled (a status region, announced politely). Diocese Details counts the required fields of Basic Information and Address Details (`toSectionProgress` in `dioceseUtils.ts`, the fields the validator requires).
+
+- 2026-11-19: Section header redesign: a soft blue-to-white gradient, a 4 px colour edge at the left (blue while required fields are open, green when all are filled), a hairline under the header that fills with the required-field progress, and an icon tile that turns into a green tick when the section is complete; the chip at the end reads "2 Of 3 Required" or "Complete".

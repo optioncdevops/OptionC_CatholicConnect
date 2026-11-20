@@ -2,7 +2,7 @@ namespace CatholicConnect.Event.API.Validators.PhotoGallery
 {
     /// <summary>
     /// FluentValidation validator for EventPhotosDTO (the photo gallery upload): one to ten files, each at most 5 MB and 9 MB together (the gateway accepts at most
-    /// 10 MB per request), a declared name of at most 100 characters, and a PNG or JPEG image by both its extension and its first bytes (the content type the client
+    /// 10 MB per request), a declared name of at most 100 characters, and a PNG, JPEG or GIF image by both its extension and its first bytes (the content type the client
     /// sends is never trusted).
     /// </summary>
     public class EventPhotosDTOValidator: AbstractValidator<EventPhotosDTO>
@@ -22,7 +22,8 @@ namespace CatholicConnect.Event.API.Validators.PhotoGallery
                 ReadOnlySpan<byte> bytes = header[..read];
                 bool isPng = bytes.StartsWith(EventLimits.PngSignature) && string.Equals(extension, EventLimits.PngExtension, StringComparison.OrdinalIgnoreCase);
                 bool isJpeg = bytes.StartsWith(EventLimits.JpegSignature) && (string.Equals(extension, EventLimits.JpgExtension, StringComparison.OrdinalIgnoreCase) || string.Equals(extension, EventLimits.JpegExtension, StringComparison.OrdinalIgnoreCase));
-                return isPng || isJpeg;
+                bool isGif = (bytes.StartsWith(EventLimits.Gif87aSignature) || bytes.StartsWith(EventLimits.Gif89aSignature)) && string.Equals(extension, EventLimits.GifExtension, StringComparison.OrdinalIgnoreCase);
+                return isPng || isJpeg || isGif;
             })).WithMessage(EventMessages.EventImageInvalidType);
         }
     }

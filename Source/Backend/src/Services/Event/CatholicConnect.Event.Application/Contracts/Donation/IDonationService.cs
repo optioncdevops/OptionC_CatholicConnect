@@ -26,6 +26,21 @@ namespace CatholicConnect.Event.Application.Contracts.Donation
         Task<ResultArgs> GetDonationListAsync(EventContentQueryDTO query);
 
         /// <summary>
+        /// Returns one page of the pledges visitors made to an event with the header and the pledged total.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Pledges tab of the Donations page.
+        /// Request Flow: DonationController.GetPledges() -> IDonationService.GetPledgeListAsync() -> IDonationRepository.GetPledgeListAsync().
+        /// Validation Details: EventContentQueryDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: An event of another parish answers NotFound.
+        /// Repository Interaction: Calls IDonationRepository.GetPledgeListAsync().
+        /// Response Details: Success with the page; UnAuthorized; NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="query">The event, paging, search and sort values.</param>
+        /// <returns>ResultArgs containing the page.</returns>
+        Task<ResultArgs> GetPledgeListAsync(EventContentQueryDTO query);
+
+        /// <summary>
         /// Returns one donation with the form options, or the blank form for id 0.
         /// </summary>
         /// <remarks>
@@ -101,6 +116,22 @@ namespace CatholicConnect.Event.Application.Contracts.Donation
         /// <param name="id">The donation identifier.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> DeleteDonationAsync(int eventId, int id);
+
+        /// <summary>
+        /// Deletes a pledge a visitor made.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The delete button of the Pledges tab.
+        /// Request Flow: DonationController.DeletePledge() -> IDonationService.DeletePledgeAsync() -> IDonationRepository.DeletePledgeAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: Maps the procedure outcome to a status code and catalog message.
+        /// Repository Interaction: Calls IDonationRepository.DeletePledgeAsync().
+        /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The pledge identifier.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> DeletePledgeAsync(int eventId, int id);
 
         #endregion DELETE Methods
     }

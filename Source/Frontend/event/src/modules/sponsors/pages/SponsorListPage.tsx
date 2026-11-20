@@ -1,21 +1,29 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeftRight, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { DataTable, DataTablePagination, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { SegmentedControl, TextField } from '@app/components/form'
+import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { useDebounce } from '@app/hooks/useDebounce'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { appConfig } from '@app/config/app.config'
+import { EventBand, useEventCurrency } from '@modules/event-context'
 import { SponsorAvatar } from '../components/SponsorLogo'
 import { SponsorLockNotice } from '../components/SponsorLockNotice'
 import { useDeleteSponsor, useSponsorList } from '../hooks/useSponsors'
 import type { Sponsor, SponsorFormState } from '../types/Sponsor.types'
 import { donationLabel, donationText, eventIdFromQuery, sponsorshipLabel, toSponsorQuery } from '../utils/sponsorUtils'
+import { SponsorCards } from './partials/SponsorCards'
 import { SponsorEventPicker } from './partials/SponsorEventPicker'
 
 const PAGE_TITLE = 'Sponsors'
+
+/** The two ways to see the list: the cards of the legacy page (the default) or the table. */
+const LIST_VIEWS = [{ value: 'cards', label: 'Cards' }, { value: 'table', label: 'Table' }] as const
 
 /**
  * Sponsors: the sponsors of one event of the signed-in user's parish. The event comes from the address (`/sponsors?eventId=12`); without it the
@@ -34,12 +42,22 @@ export default function SponsorListPage() {
   //#region States
   const eventId = eventIdFromQuery(params.get('eventId'))
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [view, setView] = useState<string>(LIST_VIEWS[0].value)
+  const [searchText, setSearchText] = useState('')
+  const debouncedSearch = useDebounce(searchText, appConfig.searchDebounceMs)
   const [toDelete, setToDelete] = useState<Sponsor | null>(null)
   const { data, isLoading, isFetching, error } = useSponsorList(toSponsorQuery(eventId, state))
+  const currency = useEventCurrency(eventId)
   //#endregion
 
   //#region Functions
   const canChange = access.canWrite && data !== undefined && !data.isCompleted && data.isModuleEnabled
+  //#endregion
+
+  //#region Effects
+  useEffect(() => {
+    if (view === LIST_VIEWS[0].value) setState((current) => (current.search === debouncedSearch ? current : { ...current, search: debouncedSearch, pageIndex: 0 }))
+  }, [debouncedSearch, view])
   //#endregion
 
   //#region Handlers
@@ -73,7 +91,7 @@ export default function SponsorListPage() {
     { id: 'name', header: 'Sponsor Name', accessorKey: 'name' },
     { id: 'sponsorshipType', header: 'Type Of Sponsorship', accessorFn: (row) => sponsorshipLabel(row), cell: ({ row }) => <Badge tone="primary">{sponsorshipLabel(row.original)}</Badge> },
     { id: 'donationType', header: 'Type Of Donation', accessorFn: (row) => donationLabel(row), enableSorting: false },
-    { id: 'donation', header: 'Donation', accessorFn: (row) => donationText(row), enableSorting: false },
+    { id: 'donation', header: 'Donation', accessorFn: (row) => donationText(row, currency), enableSorting: false },
     actionsColumn<Sponsor>((row) => {
       const formState: SponsorFormState = { eventId: eventId ?? 0, id: row.id }
       return canChange
@@ -83,7 +101,7 @@ export default function SponsorListPage() {
           ]
         : [{ key: 'view', id: 'menuItemViewSponsor', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/edit-sponsor', { state: formState }) } }]
     }),
-  ], [eventId, canChange, navigate])
+  ], [eventId, canChange, currency, navigate])
   //#endregion
 
   //#region Render
@@ -109,21 +127,32 @@ export default function SponsorListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtSponsorEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtSponsorEventName" eventId={eventId} name={data?.eventName} />
           <SponsorLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
         </Show>
-        <DataTable
-          id="tblSponsors"
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={isLoading || isFetching}
-          searchPlaceholder="Search By Sponsor Name"
-          exportFileName="sponsors"
-          emptyTitle="No Sponsors Found"
-          emptyDescription={canChange ? 'Try a different search, or add the first sponsor.' : 'Try a different search.'}
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        />
+        <SegmentedControl id="rdoSponsorView" label="View" options={[...LIST_VIEWS]} value={view} onChange={setView} />
+        {view === LIST_VIEWS[0].value ? (
+          <Stack gap={4}>
+            <Row justify="between" wrap>
+              <TextField id="txtSearchSponsors" label="Search" value={searchText} onChange={(e) => { setSearchText(e.target.value) }} placeholder="Search By Sponsor Name" />
+            </Row>
+            <SponsorCards eventId={eventId ?? 0} items={data?.items ?? []} canChange={canChange} onEdit={(row) => { void navigate('/edit-sponsor', { state: { eventId: eventId ?? 0, id: row.id } }) }} onDelete={setToDelete} />
+            <DataTablePagination id="sponsorsCards" pageIndex={state.pageIndex} pageSize={state.pageSize} total={data?.totalCount ?? 0} onPageChange={(pageIndex) => { setState((current) => ({ ...current, pageIndex })) }} onPageSizeChange={(pageSize) => { setState((current) => ({ ...current, pageSize, pageIndex: 0 })) }} />
+          </Stack>
+        ) : (
+          <DataTable
+            id="tblSponsors"
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            loading={isLoading || isFetching}
+            searchPlaceholder="Search By Sponsor Name"
+            exportFileName="sponsors"
+            emptyTitle="No Sponsors Found"
+            emptyDescription={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first sponsor to get started.' : 'No sponsors have been added to this event.')}
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+          />
+        )}
       </Show>
       <ConfirmDialog
         id="dlgDeleteSponsor"

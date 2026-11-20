@@ -80,7 +80,8 @@ namespace CatholicConnect.Donor.API.Validators.Organization
     }
 
     /// <summary>
-    /// FluentValidation validator for OrganizationAccessDTO: 1 to 100 rows, each with an organisation id greater than zero, no organisation twice.
+    /// FluentValidation validator for OrganizationAccessDTO: 1 to 100 rows, each with an organisation id greater than zero and its
+    /// Donor and Event access switches (booleans, false when left out), no organisation twice.
     /// </summary>
     public class OrganizationAccessDTOValidator: AbstractValidator<OrganizationAccessDTO>
     {

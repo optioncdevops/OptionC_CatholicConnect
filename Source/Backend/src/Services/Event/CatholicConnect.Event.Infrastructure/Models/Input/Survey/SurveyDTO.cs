@@ -226,6 +226,13 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Survey
     }
 
     /// <summary>
+    /// The query of the paged list of the attendees who were sent a survey and have not answered it: the survey, the optional event and the paging.
+    /// </summary>
+    public class SurveyPendingQueryDTO: SurveyScopeQueryDTO
+    {
+    }
+
+    /// <summary>
     /// The query of the paged event list of the evaluations: the shared paging, search and sort values.
     /// </summary>
     public class EvaluationQueryDTO: PagedQueryDTO

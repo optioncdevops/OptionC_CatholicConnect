@@ -1,4 +1,4 @@
-import type { DateRange } from '@app/components/form'
+import type { DateRange } from '@app/components/formControls'
 
 /*
  * Rules of the general report screens (Directory, Institute Report, Pastor Transfer report): a preview of the API validators (`ReportController`, authoritative). Only the Pastor

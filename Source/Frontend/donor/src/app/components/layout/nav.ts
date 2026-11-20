@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import type { NavActiveFor } from './navActive'
 import { LayoutDashboard } from 'lucide-react'
 
 export interface NavItem {
@@ -16,3 +17,10 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard, section: 'Overview' },
 ]
+
+/**
+ * Pages that keep a menu link highlighted although they have no entry of their own (an add / edit page, a detail page reached from a tab): the key is
+ * the route of the menu link, the value the routes of those pages (a page under a listed route counts too). Add / edit pages named after their
+ * feature (`/edit-speaker` for `/speakers`) are found by name and need no entry here.
+ */
+export const NAV_ACTIVE_FOR: NavActiveFor = {}

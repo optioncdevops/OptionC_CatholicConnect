@@ -147,6 +147,16 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             return Record(nameof(GetEventFileAsync), eventId, id);
         }
 
+        /// <summary>Records DonateAsync.</summary>
+        /// <param name="input">The pledge.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DonateAsync(PledgeDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            LastArgument = input;
+            return Record(nameof(DonateAsync), input.EventId, 0);
+        }
+
         /// <summary>Records GetCountryListAsync.</summary>
         /// <param name="query">The paging and the search.</param>
         /// <returns>The configured answer.</returns>

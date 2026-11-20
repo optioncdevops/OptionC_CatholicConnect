@@ -1,7 +1,9 @@
-import type { FormEventHandler, ReactNode } from 'react'
+import { useEffect, useId, useRef, type FormEventHandler, type ReactNode } from 'react'
 import { Alert } from '@app/components/ui/Alert'
 import { CARD_SPACING, CARD_SURFACE, type CardLevel } from '@app/components/ui/Card'
+import { useUnsavedChangesGuard } from '@app/hooks/useUnsavedChangesGuard'
 import { cn } from '@app/utilities/cn'
+import { FormReadOnlyContext } from './FormReadOnly'
 
 export interface FormProps {
   /** Id of the form (`formUser`). */
@@ -11,37 +13,71 @@ export interface FormProps {
   error?: string
   /** The title of that alert: the page title, as in a toast (rule F-11). */
   errorTitle?: string
+  /** The form holds unsaved changes (react-hook-form `formState.isDirty`): leaving the page asks first. */
+  dirty?: boolean
+  /** The form is being saved (`formState.isSubmitting`): navigation after a successful save is not blocked. */
+  submitting?: boolean
+  /** View-only: every bound control is disabled and a note says so. The page hides its Save button. */
+  readOnly?: boolean
   children: ReactNode
 }
 
-/** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way) and a top error slot. */
-export function Form({ id, onSubmit, error, errorTitle, children }: FormProps) {
+/** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
+export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, children }: FormProps) {
+  const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
+  const errorRef = useRef<HTMLDivElement>(null)
+
+  // The Save bar is at the bottom of a long form: when a refused save puts its message at the top, bring the message into view.
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [error])
+
   return (
-    <form id={id} onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
-      {error && <Alert tone="danger" title={errorTitle}>{error}</Alert>}
-      {children}
-    </form>
+    <FormReadOnlyContext.Provider value={readOnly ?? false}>
+      <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-6">
+        {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
+        {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
+        {children}
+      </form>
+      {guard}
+    </FormReadOnlyContext.Provider>
   )
 }
 
 /**
- * A titled group of fields inside a form, drawn as a card of its own level (`primary` on the page, `secondary` inside a primary card, `tertiary` inside
+ * A titled group of fields inside a form, drawn as a card of its own level: on a wide screen (xl) a primary section puts its title, icon and description in a column at the left and the fields at the right; otherwise the heading sits above the fields with a rule under it (`primary` on the page, `secondary` inside a primary card, `tertiary` inside
  * a secondary one). `id` is the section id (`sectionAddress`).
  */
-export function FormSection({ id, title, description, level = 'primary', children }: { id?: string; title: string; description?: string; level?: CardLevel; children: ReactNode }) {
+export function FormSection({ id, title, description, icon, level = 'primary', children }: { id?: string; title: string; description?: string; icon?: ReactNode; level?: CardLevel; children: ReactNode }) {
+  const headingId = useId()
+  const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
+  const split = level === 'primary'
   return (
-    <fieldset id={id} className={cn('flex min-w-0 flex-col gap-4', CARD_SURFACE[level], CARD_SPACING[level].body)}>
-      <legend className="px-1 text-sm font-semibold text-fg">{title}</legend>
-      {description && <p className="-mt-2 text-sm text-fg-muted">{description}</p>}
-      {children}
-    </fieldset>
+    <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', CARD_SURFACE[level], CARD_SPACING[level].body)}>
+      <div className={cn('grid gap-x-6 gap-y-4', split && 'xl:grid-cols-[12rem_minmax(0,1fr)]')}>
+        <header className={cn('flex flex-col gap-1', split ? 'border-b border-line pb-3 xl:border-b-0 xl:pb-0' : 'border-b border-line pb-3')}>
+          <div className="flex items-center gap-2.5">
+            {icon && <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300" aria-hidden>{icon}</span>}
+            <Heading id={headingId} className={CARD_SPACING[level].title}>{title}</Heading>
+          </div>
+          {description && <p className="text-sm text-fg-muted">{description}</p>}
+        </header>
+        <div className="flex min-w-0 flex-col gap-4">{children}</div>
+      </div>
+    </section>
   )
 }
 
 /** Fields laid out in columns that collapse on a phone: three to a row on a large screen by default, four (`cols={4}`) for a group of four or eight short fields, two for a dialog. */
 export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; children: ReactNode }) {
-  const map = { 1: 'grid-cols-1', 2: 'grid-cols-1 md:grid-cols-2', 3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3', 4: 'grid-cols-1 md:grid-cols-2 xl:grid-cols-4' }
-  return <div className={`grid gap-4 ${map[cols]}`}>{children}</div>
+  // The columns follow the width of the grid's own box (a container query), so the same grid is right in a full-width form, beside a section title and in a dialog.
+  const map = {
+    1: 'grid-cols-1',
+    2: 'grid-cols-1 @md:grid-cols-2',
+    3: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3',
+    4: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4',
+  }
+  return <div className="@container"><div className={`grid gap-x-4 gap-y-3.5 ${map[cols]}`}>{children}</div></div>
 }
 
 /** A field that spans the full width of a `FormGrid`. */
@@ -55,5 +91,5 @@ export function FormSpan({ children }: { children: ReactNode }) {
  */
 export function FormActions({ children, variant = 'bar' }: { children: ReactNode; variant?: 'bar' | 'inline' }) {
   if (variant === 'inline') return <div className="flex flex-wrap items-center justify-center gap-2">{children}</div>
-  return <div className="sticky bottom-0 z-20 -mx-4 -mb-4 flex flex-wrap items-center justify-center gap-2 rounded-b-2xl border-t border-line bg-surface/95 px-4 py-3 shadow-[0_-8px_20px_rgb(var(--shadow-color)/0.08)] backdrop-blur-md sm:-mx-5 sm:-mb-5 dark:bg-surface-raised/95">{children}</div>
+  return <div className="sticky bottom-0 z-20 -mx-4 -mb-6 flex flex-wrap items-center justify-center gap-2 border-t border-line bg-surface/95 px-4 py-3 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-6 lg:-mx-8 dark:bg-surface-raised/95">{children}</div>
 }

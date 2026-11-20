@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { SegmentedControl } from '@app/components/form'
+import { RadioGroup, toDropdownOptions } from '@app/components/formControls'
 import { Fact, FilterBar, Grid, PageHeader, Row, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -13,7 +13,7 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { useCompleteDataRequest, useDownloadSubmissionFile, useSaveDisposition, useSubmissions } from '../hooks/useDataRequests'
 import type { DispositionTarget, SubmissionFilter, SubmissionRow } from '../types/DataRequest.types'
-import { DATA_REQUEST_PATHS, DATA_REQUEST_TITLE, SUBMISSION_STATUS_TONE, acceptedText, filterSubmissions, requestIdFromState, toDispositionInput } from '../utils/dataRequestUtils'
+import { DATA_REQUEST_PATHS, DATA_REQUEST_TITLE, SUBMISSION_STATUS_TONE, acceptedText, filterSubmissions, requestIdFromState, toDispositionInput, toSubmissionFilter } from '../utils/dataRequestUtils'
 import { DISPOSITION_TYPES, SUBMISSION_FILTERS } from '../validators/DataRequest.validator'
 import { DispositionModal } from './partials/DispositionModal'
 
@@ -149,7 +149,7 @@ export default function DataRequestSubmissionsPage() {
         <StatCard label="Schools With An Accepted Submission" value={acceptedText({ accepted: data.acceptedSchools, total: data.totalSchools })} icon={<Icon as={Check} size="lg" />} />
       </Grid>
       <FilterBar>
-        <SegmentedControl id="filterSubmissionStatus" label="Submission Status" options={[...SUBMISSION_FILTERS]} value={filter} onChange={setFilter} />
+        <RadioGroup name="filterSubmissionStatus" label="Submission Status" hideLabel direction="horizontal" options={toDropdownOptions(SUBMISSION_FILTERS)} value={filter} onValueChange={(value) => { setFilter(toSubmissionFilter(value)) }} />
       </FilterBar>
       <DataTable
         id="tblSubmissions"

@@ -1,14 +1,16 @@
 import { ArrowLeft, ClipboardList, Images, Mail, Megaphone, Mic, Pencil, Percent, Share2, ShoppingCart, Ticket } from 'lucide-react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
+import { useLastEvent } from '@modules/event-context'
 import { EventImageTile, OrganizerLogoTile } from '../components/EventImageTile'
 import { EventStatusCard } from '../components/EventStatusCard'
 import { useEvent, useEventOptions } from '../hooks/useEvents'
-import { eventIdFromParam, modeLabelOf, targetAmountText, toLocalDateTime, toYesNo } from '../utils/eventUtils'
+import { eventIdFromParam, modeLabelOf, targetAmountText, toEventOrigin, toLocalDateTime, toYesNo } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Event Details'
 
@@ -20,6 +22,7 @@ const PAGE_TITLE = 'Event Details'
 export default function EventViewPage() {
   //#region Hooks
   const params = useParams()
+  const location = useLocation()
   const navigate = useNavigate()
   const access = useFeatureAccess('/events')
   const id = eventIdFromParam(params.id)
@@ -31,6 +34,18 @@ export default function EventViewPage() {
   const registration = useFeatureAccess('/registration-form')
   const tickets = useFeatureAccess('/tickets')
   const discounts = useFeatureAccess('/discounts')
+  const { rememberEvent } = useLastEvent()
+  //#endregion
+
+  //#region Functions
+  const origin = toEventOrigin(location.state)
+  const eventName = existing.data?.name
+  //#endregion
+
+  //#region Effects
+  useEffect(() => {
+    if (id !== undefined && eventName !== undefined) rememberEvent(id, eventName)
+  }, [id, eventName, rememberEvent])
   //#endregion
 
   //#region Render
@@ -47,7 +62,7 @@ export default function EventViewPage() {
         title={PAGE_TITLE}
         actions={
           <>
-            <Button id="btnBackToEvents" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/events') }}>Back To Events</Button>
+            <Button id="btnBackToEvents" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(origin.path) }}>{origin.label}</Button>
             <Show when={access.canWrite && !event.isCompleted}>
               <Button id="btnEditEvent" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(`/events/${String(event.id)}/edit`) }}>Edit Event</Button>
             </Show>
@@ -76,23 +91,24 @@ export default function EventViewPage() {
           <Fact id="txtViewCategory" label="Category" value={event.categoryName} />
           <Fact id="txtViewEventType" label="Event Type" value={event.eventTypeName} />
           <Fact id="txtViewCoordinator" label="Coordinator" value={event.coordinatorName} />
-          <Fact id="txtViewStatus" label="Status" value={event.statusName} />
+          <Fact id="txtViewStatus" label="Planning Status" value={event.statusName} />
           <Fact id="txtViewPhase" label="Timing" value={event.phase} />
         </Grid>
       </PrimaryCard>
-      <PrimaryCard title="Fund Raising, Volunteers And Sharing">
+      <PrimaryCard title="Fund Raising And Sharing">
         <Grid cols={3}>
+          <Fact id="txtViewCurrency" label="Currency" value={event.currencyCode ?? ''} />
           <Fact id="txtViewFundRaising" label="Is A Fund Raising Event?" value={toYesNo(event.isFundRaising)} />
-          <Fact id="txtViewTargetAmount" label="Target Amount" value={targetAmountText(event)} />
-          <Fact id="txtViewVolunteersRequired" label="Are Volunteers Required?" value={toYesNo(event.isVolunteerRequired)} />
-          <Fact id="txtViewMaxVolunteers" label="Max Volunteers" value={event.isVolunteerRequired ? String(event.maxVolunteers) : ''} />
+          <Show when={event.isFundRaising}>
+            <Fact id="txtViewTargetAmount" label="Target Amount" value={targetAmountText(event)} />
+          </Show>
           <Fact id="txtViewGlobalShare" label="Shared Globally" value={toYesNo(event.isGlobalShare)} />
         </Grid>
       </PrimaryCard>
       <PrimaryCard title="Greetings">
         <Grid cols={2}>
-          <Fact id="txtViewGreeting1" label="Greeting 1" value={event.greeting1} multiline />
-          <Fact id="txtViewGreeting2" label="Greeting 2" value={event.greeting2} multiline />
+          <Fact id="txtViewGreeting1" label="Welcome Headline" value={event.greeting1} multiline />
+          <Fact id="txtViewGreeting2" label="Welcome Message" value={event.greeting2} multiline />
         </Grid>
       </PrimaryCard>
       <PrimaryCard title="Cover Images">
@@ -139,13 +155,13 @@ export default function EventViewPage() {
               <Button id="btnEventDiscounts" variant="outline" startIcon={<Icon as={Percent} />} onClick={() => { void navigate(`/discounts?eventId=${String(event.id)}`) }}>Discounts</Button>
             </Show>
             <Show when={access.canRead}>
-              <Button id="btnEventMarketing" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { void navigate(`/marketing?eventId=${String(event.id)}`) }}>Marketing</Button>
+              <Button id="btnEventMarketing" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { void navigate(`/marketing?eventId=${String(event.id)}`) }}>Promotion Links</Button>
               <Button id="btnEventSendInvitations" variant="outline" startIcon={<Icon as={Mail} />} onClick={() => { void navigate(`/send-invitations?eventId=${String(event.id)}`) }}>Send Invitations</Button>
             </Show>
           </Row>
         </PrimaryCard>
       </Show>
-      {access.canWrite && options.data && <EventStatusCard eventId={event.id} currentStatusId={event.statusId} statuses={options.data.statuses} pageTitle={PAGE_TITLE} />}
+      {access.canWrite && options.data && <EventStatusCard eventId={event.id} currentStatusId={event.statusId} currentStatusName={event.statusName ?? ''} statuses={options.data.statuses} pageTitle={PAGE_TITLE} />}
     </Stack>
   )
   //#endregion

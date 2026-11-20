@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormFileUpload, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Fact, PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -88,7 +88,7 @@ export default function FileLibraryFormPage() {
                   <Button id="btnPreviewFile" variant="outline" size="sm" startIcon={<Icon as={Eye} />} onClick={() => { setPreviewOpen(true) }}>Preview</Button>
                 </Row>
               ) : (
-                <FormFileUpload
+                <FormFileDropzone
                   id="fileLibraryFile"
                   control={control}
                   name="files"

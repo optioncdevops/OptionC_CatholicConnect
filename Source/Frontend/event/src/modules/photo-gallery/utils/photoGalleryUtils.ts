@@ -1,6 +1,7 @@
 import type { Option } from '@app/components/form'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { EventPhotoQuery, PhotoEventPick, PhotoEventPickQuery, PhotoGalleryState, PhotoOrder } from '../types/PhotoGallery.types'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const PHOTO_PICK_PAGE_SIZE = 25
@@ -40,4 +41,4 @@ export const toPhotoEventPickQuery = (search: string): PhotoEventPickQuery => ({
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toPhotoEventOptions = (items: readonly PhotoEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toPhotoEventOptions = (items: readonly PhotoEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))

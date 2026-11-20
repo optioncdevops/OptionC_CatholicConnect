@@ -5,7 +5,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -74,8 +74,8 @@ export default function SchoolGroupFormPage() {
         <FormSection id="sectionGeneralInformation" title="General Information">
           <FormGrid cols={1}>
             <FormTextField id="txtSchoolGroupName" control={control} name="name" label="Name" required autoFocus placeholder="Enter name" maxLength={SCHOOL_GROUP_FIELD_LIMITS.name} />
-            <FormMultiSelect id="ddlSchools" control={control} name="schools" label="Schools" required searchable placeholder="Select schools" options={details.data?.schoolOptions ?? []} />
-            <FormMultiSelect id="ddlGroupMembers" control={control} name="members" label="Group Members" searchable placeholder="Select group members" options={details.data?.memberOptions ?? []} />
+            <FormMultiSelect id="ddlSchools" control={control} name="schools" label="Schools" required placeholder="Select schools" options={details.data?.schoolOptions ?? []} />
+            <FormMultiSelect id="ddlGroupMembers" control={control} name="members" label="Group Members" placeholder="Select group members" options={details.data?.memberOptions ?? []} />
           </FormGrid>
         </FormSection>
 

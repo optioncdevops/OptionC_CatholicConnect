@@ -4,7 +4,7 @@ import { Check, X } from 'lucide-react'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormTextarea } from '@app/components/formControls'
 import { Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -53,7 +53,7 @@ function DispositionForm({ target, onClose }: DispositionFormProps) {
   return (
     <Form id="formDisposition" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={DATA_REQUEST_TITLE}>
       <Text id="txtDispositionSchool" weight="medium">{target.schoolName}</Text>
-      <FormTextarea id="txtaDispositionComment" control={control} name="comment" label="Comment" placeholder="Enter comment" rows={3} autoFocus maxLength={DATA_REQUEST_FIELD_LIMITS.dispositionComment} showCount />
+      <FormTextarea id="txtaDispositionComment" control={control} name="comment" label="Comment" placeholder="Enter comment" rows={3} maxLength={DATA_REQUEST_FIELD_LIMITS.dispositionComment} showCount />
       <FormActions variant="inline">
         <Button startIcon={<Icon as={isAccept ? Check : X} />} id="btnSaveDisposition" type="submit" variant={isAccept ? 'success' : 'danger'} loading={isSubmitting}>{isAccept ? 'Accept' : 'Reject'}</Button>
         <Button startIcon={<Icon as={X} />} id="btnCancelDisposition" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>

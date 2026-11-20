@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { isoDatePart } from '@app/utilities/dateFormat'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import type { EffectiveReportFilters, ReportFilterErrors, ReportFilterKind } from '../types/SchoolReport.types'

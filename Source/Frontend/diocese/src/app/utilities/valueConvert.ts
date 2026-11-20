@@ -81,3 +81,9 @@ export const valueToText = (value: unknown): string => {
 /** A text escaped for an XML element or attribute (`&`, `<`, `>`, `"` and `'`); `null` and `undefined` give `''`. */
 export const escapeXml = (text: string | null | undefined): string =>
   (text ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;')
+
+/** The text without the slashes at its end (`'https://host/'` becomes `'https://host'`); `''` for `null`, `undefined` or blank text. */
+export const withoutTrailingSlash = (text: string | null | undefined): string => (text ?? '').trim().replace(/\/+$/, '')
+
+/** The value of one name of a query string (`'?eventId=5'` and `'eventId'` give `'5'`); `null` when the name is not there. */
+export const queryParam = (search: string, name: string): string | null => new URLSearchParams(search).get(name)

@@ -17,7 +17,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Budget
         /// Request Flow: IBudgetService.GetBudgetListAsync() -> BudgetRepository.GetBudgetListAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
         /// Business Logic: Passes the paging, search and sort as given; the header, the page and the count are read in one round trip; no header row answers null.
-        /// Repository Interaction: Runs StoredProcedure.BudgetManage with ActionId DefaultNumber.Five (list) through IDapperHandler.QueryMultipleAsync.
+        /// Repository Interaction: Runs StoredProcedure.BudgetManage with ActionId DefaultNumber.Five (list) through IDapperHandler.QueryMultipleAsync, then QueryText.BudgetFundRaised for the Fund Raised total.
         /// Response Details: A BudgetPage, or null.
         /// </remarks>
         /// <param name="query">The event, paging, search and sort values.</param>
@@ -45,6 +45,9 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Budget
                 header?.PageSize = query.PageSize;
                 return header;
             }, CommandType.StoredProcedure);
+            var funds = page is null ? null : await dapperHandler.QueryFirstOrDefaultAsync<EventFundsResult>(QueryText.EventFunds, new { query.EventId }, CommandType.Text);
+            page?.FundRaised = (funds?.DonationAmount ?? 0) + (funds?.SponsorshipAmount ?? 0);
+            page?.TargetAmount = funds?.TargetAmount;
             return page;
         }
 

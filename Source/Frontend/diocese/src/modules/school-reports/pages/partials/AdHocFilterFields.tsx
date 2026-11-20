@@ -1,5 +1,5 @@
 import type { Control } from 'react-hook-form'
-import { FormCheckboxGroup, FormGrid, FormMultiSelect, FormRadioGroup, FormSelect } from '@app/components/form'
+import { FormCheckboxGroup, FormGrid, FormMultiSelect, FormRadioGroup, FormSelect } from '@app/components/formControls'
 import type { AdHocDefinition, AdHocFormValues, AdHocType } from '../../types/AdHocReport.types'
 import {
   ACTIVE_OPTIONS,
@@ -31,7 +31,7 @@ export function AdHocFilterFields({ control, type, definition }: AdHocFilterFiel
       ) : null}
       {type === 'student' ? (
         <>
-          <FormCheckboxGroup id="chkStudentTypes" control={control} name="studentTypes" legend="Student Type" required inline options={[...STUDENT_TYPE_FILTER_OPTIONS]} />
+          <FormCheckboxGroup id="chkStudentTypes" control={control} name="studentTypes" legend="Student Type" inline options={[...STUDENT_TYPE_FILTER_OPTIONS]} />
           <FormMultiSelect id="ddlAdHocGroups" control={control} name="groups" label="Grade Levels And Groups" placeholder="Select grade levels and groups" options={definition.groupOptions} />
           <FormMultiSelect id="ddlAdHocReligions" control={control} name="religions" label="Religion" placeholder="Select religion" options={definition.religionOptions} />
           <FormRadioGroup id="rdoGender" control={control} name="gender" legend="Gender" inline options={[...GENDER_OPTIONS]} />

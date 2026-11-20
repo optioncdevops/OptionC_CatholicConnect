@@ -5,9 +5,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand, useEventCurrency } from '@modules/event-context'
 import { TicketLockNotice } from '../components/TicketLockNotice'
 import { useDeleteTicket, useTicketList } from '../hooks/useTickets'
 import type { Ticket, TicketFormState } from '../types/Ticket.types'
@@ -35,6 +36,7 @@ export default function TicketListPage() {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [toDelete, setToDelete] = useState<Ticket | null>(null)
   const { data, isLoading, isFetching, error } = useTicketList(toTicketQuery(eventId, state))
+  const currency = useEventCurrency(eventId)
   //#endregion
 
   //#region Functions
@@ -70,7 +72,8 @@ export default function TicketListPage() {
   const columns = useMemo<ColumnDef<Ticket>[]>(() => [
     { id: 'name', header: 'Ticket Type', accessorKey: 'name' },
     { id: 'quantity', header: 'Quantity', accessorFn: (row) => quantityText(row), enableSorting: false },
-    { id: 'price', header: 'Price', accessorFn: (row) => priceText(row) },
+    { id: 'sold', header: 'Tickets Sold', accessorFn: (row) => row.soldCount, enableSorting: false, meta: { align: 'right' } },
+    { id: 'price', header: 'Price', accessorFn: (row) => priceText(row, currency) },
     { id: 'salesStart', header: 'Sales Period', accessorFn: (row) => salesPeriodText(row) },
     { id: 'perOrder', header: 'Per Order', accessorFn: (row) => perOrderText(row), enableSorting: false },
     { id: 'barcode', header: 'Ticket Code', accessorKey: 'barcode', enableSorting: false },
@@ -83,7 +86,7 @@ export default function TicketListPage() {
           ]
         : [{ key: 'view', id: 'menuItemViewTicket', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate('/edit-ticket', { state: formState }) } }]
     }),
-  ], [eventId, canChange, navigate])
+  ], [eventId, canChange, currency, navigate])
   //#endregion
 
   //#region Render
@@ -109,7 +112,7 @@ export default function TicketListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtTicketEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtTicketEventName" eventId={eventId} name={data?.eventName} />
           <TicketLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
         </Show>
         <DataTable

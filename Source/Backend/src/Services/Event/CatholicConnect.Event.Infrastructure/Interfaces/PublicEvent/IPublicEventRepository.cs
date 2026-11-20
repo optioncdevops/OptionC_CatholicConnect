@@ -102,5 +102,24 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.PublicEvent
         Task<string?> GetFileNameAsync(int eventId, PublicFileKind kind, int id);
 
         #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Records a pledge a visitor made on the public event page.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Donate Now on the landing page (nothing is charged).
+        /// Request Flow: IPublicEventService.DonateAsync() -> IPublicEventRepository.AddPledgeAsync() -> SQL Server.
+        /// Validation Details: None; PledgeDTOValidator ran before the action.
+        /// Business Logic: The procedure checks that the event is public, not Completed, fund-raising and takes donations, and refuses a repeat from the same e-mail address and an hour that is full.
+        /// Repository Interaction: Runs StoredProcedure.DonationPledgeManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: the new id, or a DonationSaveStatus.
+        /// </remarks>
+        /// <param name="input">The pledge.</param>
+        /// <returns>The outcome row.</returns>
+        Task<ContentSaveResult> AddPledgeAsync(PledgeDTO input);
+
+        #endregion POST Methods
     }
 }

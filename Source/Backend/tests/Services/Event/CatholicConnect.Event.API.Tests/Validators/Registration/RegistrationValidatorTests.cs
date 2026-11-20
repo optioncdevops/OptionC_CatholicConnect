@@ -88,15 +88,32 @@ namespace CatholicConnect.Event.API.Tests.Validators.Registration
         [Theory]
         [InlineData(-1, "Q", 1, null, EventMessages.QuestionIdInvalid)]
         [InlineData(0, "", 1, null, EventMessages.QuestionLabelRequired)]
-        [InlineData(0, "Q", 5, null, EventMessages.QuestionInputTypeInvalid)]
+        [InlineData(0, "Q", 8, null, EventMessages.QuestionInputTypeInvalid)]
+        [InlineData(0, "Q", 0, null, EventMessages.QuestionInputTypeInvalid)]
+        [InlineData(0, "First Name", 1, null, EventMessages.QuestionLabelBuiltIn)]
+        [InlineData(0, " email ", 5, null, EventMessages.QuestionLabelBuiltIn)]
+        [InlineData(0, "LAST NAME", 1, null, EventMessages.QuestionLabelBuiltIn)]
         [InlineData(0, "Q", 2, null, EventMessages.QuestionOptionsRequired)]
         [InlineData(0, "Q", 2, "Only", EventMessages.QuestionOptionsInvalid)]
         [InlineData(0, "Q", 3, "A,,B", EventMessages.QuestionOptionsInvalid)]
+        [InlineData(0, "Q", 2, "Veg, veg", EventMessages.QuestionOptionsDuplicate)]
+        [InlineData(0, "Q", 3, "A,B,a", EventMessages.QuestionOptionsDuplicate)]
         public void Question_Invalid_FailsWithItsMessage(int id, string label, int inputType, string? options, string message)
         {
             var input = new RegistrationFormDTO { Questions = [new RegistrationQuestionDTO { Id = id, Label = label, InputType = inputType, Options = options }] };
 
             Assert.Equal([message], FormMessages(input));
+        }
+
+        [Theory]
+        [InlineData(5)]
+        [InlineData(6)]
+        [InlineData(7)]
+        public void Question_EmailPhoneOrNumber_IsValidWithoutValues(int inputType)
+        {
+            var input = new RegistrationFormDTO { Questions = [new RegistrationQuestionDTO { Label = "Contact", InputType = inputType }] };
+
+            Assert.Empty(FormMessages(input));
         }
 
         [Fact]

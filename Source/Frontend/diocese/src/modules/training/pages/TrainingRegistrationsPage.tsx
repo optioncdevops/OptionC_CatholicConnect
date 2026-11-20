@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { MultiSelect, Select } from '@app/components/form'
+import { MultiSelect, Select, toDropdownOptions } from '@app/components/formControls'
 import { Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -149,7 +149,7 @@ export default function TrainingRegistrationsPage() {
           <PrimaryCard id="sectionAddStaff" title="Add Staff Members">
             <Stack gap={3}>
               <Text tone="muted">Add individual staff members from any school of the diocese; more than one can be added at a time.</Text>
-              <MultiSelect id="ddlStaffMembers" label="Staff Members" placeholder="Select staff members" options={staff.data ?? []} value={selectedStaff} onChange={setSelectedStaff} loading={staff.isLoading} />
+              <MultiSelect name="ddlStaffMembers" label="Staff Members" placeholder="Select staff members" options={toDropdownOptions(staff.data ?? [])} value={selectedStaff} onValueChange={setSelectedStaff} />
               <Row justify="end">
                 <Button id="btnAddSelectedStaff" startIcon={<Icon as={UserPlus} />} loading={registerUsers.isPending} onClick={handleAddStaff}>Add Selected Staff Members</Button>
               </Row>

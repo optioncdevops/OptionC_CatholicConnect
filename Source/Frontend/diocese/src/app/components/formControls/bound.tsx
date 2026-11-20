@@ -1,0 +1,337 @@
+import type { ReactNode } from 'react'
+import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
+import { CalendarDays, Clock, Hash, Link as LinkIcon, Mail, Phone, Search } from 'lucide-react'
+import { toNumberOrUndefined } from '@app/utilities/valueConvert'
+import { AddressLinesField, type AddressLinesFieldProps } from './AddressLinesField'
+import { CheckboxGroup } from './CheckboxGroup'
+import { CommonCheckbox } from './CommonCheckbox'
+import { CommonSwitch } from './CommonSwitch'
+import { DateRangeField, type DateRange, type DateRangeFieldProps } from './DateRangeField'
+import { Dropdown } from './Dropdown'
+import { useFormReadOnly } from './FormReadOnly'
+import { InputField, type InputFieldProps } from './InputField'
+import { MultiSelect } from './MultiSelect'
+import { DatePicker } from './pickers/DatePicker'
+import { TimePicker } from './pickers/TimePicker'
+import { RadioGroup } from './RadioGroup'
+import { RichTextEditor } from './RichTextEditor'
+import { TagInput, type TagInputProps } from './TagInput'
+import { TextareaField } from './TextareaField'
+import { FileDropzone, type FileDropzoneProps } from './FileDropzone'
+import type { InputFormat } from '@app/utilities/inputFormat'
+import type { InputValidationRule } from '@app/utilities/inputValidation'
+
+/**
+ * react-hook-form bindings over the form controls. Each one takes `control` and `name` and wires value, change, blur, the error message and the view-only mode of the
+ * surrounding `Form`, so a page lists its fields without glue. `id` is the stable id of the control (rule F-20); `hint` is the text of the info icon beside the label.
+ */
+interface Bind<T extends FieldValues> {
+  control: Control<T>
+  name: FieldPath<T>
+}
+
+/** An option as a page writes it (`value` is what the form keeps, `label` what the person reads). */
+export interface FieldOption {
+  value: string
+  label: string
+  disabled?: boolean
+  description?: string
+}
+
+/** An option as the helpers of the pages write it. `id` is the id of its own control in a group; without it the group id plus the value is used. */
+export interface Option<V extends string = string> extends FieldOption {
+  value: V
+  id?: string
+}
+
+/** The option as the form controls take it: `id` is what the form keeps, `value` what the person reads. */
+export const toDropdownOptions = (options: readonly FieldOption[]) => options.map((option) => ({ id: option.value, value: option.label, disabled: option.disabled, description: option.description }))
+
+/** The controls without a `disabled` prop of their own are locked by a disabled `fieldset` that adds no box of its own. */
+function Lockable({ locked, children }: { locked: boolean; children: ReactNode }) {
+  return locked ? <fieldset disabled className="contents">{children}</fieldset> : <>{children}</>
+}
+
+const INPUT_RULES: Record<InputFormat, InputValidationRule> = { phone: 'phone', zip: 'zip', digits: 'digitsOnly' }
+
+/** The icon a field type shows at its start when the page gives none. */
+const TYPE_ICON: Partial<Record<string, ReactNode>> = {
+  email: <Mail className="size-4" />,
+  tel: <Phone className="size-4" />,
+  url: <LinkIcon className="size-4" />,
+  search: <Search className="size-4" />,
+  number: <Hash className="size-4" />,
+  time: <Clock className="size-4" />,
+  date: <CalendarDays className="size-4" />,
+}
+
+//#region Text
+export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFieldProps, 'control' | 'name' | 'value' | 'onChange' | 'onBlur' | 'error' | 'label' | 'helperText' | 'size'> & {
+  label: string
+  /** The text of the info icon beside the label. */
+  hint?: string
+  /** `lg` is the taller field of a sign-in page. */
+  size?: 'md' | 'lg'
+  /** Restricts and shapes what is typed or pasted: `phone` is `(999) 999-9999`, `zip` is `12345` or `12345-6789`, `digits` keeps digits only. */
+  inputFormat?: InputFormat
+  /** A control at the end of the label line (a "Forgot Password?" link). */
+  action?: ReactNode
+  /** A short text at the start of the field instead of the icon: a currency symbol. */
+  startSymbol?: string
+  /** A short text at the end of the field: a unit or a percent sign. */
+  endSymbol?: string
+  min?: string | number
+  max?: string | number
+}
+
+/**
+ * A text field. `type="date"` is the calendar picker (US order, the form keeps `yyyy-MM-dd`), `type="time"` the time picker (`HH:mm`), `type="number"` stores a number
+ * (or `undefined` when empty); every other type is the single-line input with the type's icon.
+ */
+export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, ...rest }: FormTextFieldProps<T>) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => {
+      const fieldId = id ?? field.name
+      const error = fieldState.error?.message
+      const disabled = Boolean(rest.disabled) || readOnly
+      if (type === 'date') {
+        return (
+          <DatePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} format="MM/dd/yyyy" outputFormat="yyyy-MM-dd"
+            minDate={typeof min === 'string' ? min : undefined} maxDate={typeof max === 'string' ? max : undefined} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value) }} error={error} />
+        )
+      }
+      if (type === 'time') {
+        return (
+          <TimePicker name={fieldId} label={label} required={rest.required} placeholder={rest.placeholder} infoTooltip={hint} disabled={disabled} value={(field.value as string | undefined) ?? ''} onChange={(value) => { field.onChange(value) }} error={error} />
+        )
+      }
+      return (
+        <InputField
+          {...rest}
+          name={fieldId}
+          id={fieldId}
+          type={type}
+          label={label}
+          infoTooltip={hint}
+          labelAction={action}
+          disabled={disabled}
+          startIcon={startSymbol ? <span className="text-[15px] font-semibold">{startSymbol}</span> : startIcon === undefined ? TYPE_ICON[type] : startIcon}
+          endIcon={endSymbol ? <span className="text-sm font-semibold">{endSymbol}</span> : endIcon}
+          validationRule={inputFormat ? INPUT_RULES[inputFormat] : rest.validationRule}
+          inputMode={inputFormat ? 'numeric' : rest.inputMode}
+          maxLength={inputFormat === 'phone' || inputFormat === 'zip' ? undefined : rest.maxLength}
+          min={min}
+          max={max}
+          className={size === 'lg' ? `h-12 ${className ?? ''}` : className}
+          value={(field.value as string | number | undefined) ?? ''}
+          onChange={(e) => { field.onChange(type === 'number' ? toNumberOrUndefined(e.target.value) : e.target.value) }}
+          onBlur={field.onBlur}
+          error={error}
+        />
+      )
+    }} />
+  )
+}
+
+export function FormTextarea<T extends FieldValues>({ control, name, id, label, hint, rows = 4, maxLength, placeholder, required, disabled, showCount = false }: Bind<T> & {
+  id?: string
+  label: string
+  hint?: string
+  rows?: number
+  maxLength?: number
+  placeholder?: string
+  required?: boolean
+  disabled?: boolean
+  /** Show `n / maxLength` under the box (needs `maxLength`). */
+  showCount?: boolean
+}) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <TextareaField name={id ?? field.name} label={label} infoTooltip={hint} rows={rows} maxLength={maxLength} placeholder={placeholder} required={required} disabled={disabled || readOnly}
+        showCharCount={showCount} value={(field.value as string | undefined) ?? ''} onChange={(e) => { field.onChange(e.target.value) }} onBlur={field.onBlur} error={fieldState.error?.message} />
+    )} />
+  )
+}
+
+/** The rich-text field: the form keeps the HTML ('' when the editor holds no text). */
+export function FormRichTextEditor<T extends FieldValues>({ control, name, id, label, hint, placeholder, minHeight, required, disabled }: Bind<T> & {
+  id?: string
+  label: string
+  hint?: string
+  placeholder?: string
+  minHeight?: number | string
+  required?: boolean
+  disabled?: boolean
+  /** Accepted for the pages that ask for it; the editor takes focus when the person clicks into it. */
+  autoFocus?: boolean
+}) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <RichTextEditor id={id ?? field.name} label={label} infoTooltip={hint} placeholder={placeholder} minHeight={minHeight} required={required} disabled={disabled || readOnly}
+        value={(field.value as string | undefined) ?? ''} onChange={field.onChange} error={fieldState.error?.message} />
+    )} />
+  )
+}
+
+/** Two address fields (`name1`, `name2`) as two text areas side by side on one row, each with its own error. */
+export function FormAddressLines<T extends FieldValues>({ control, name1, name2, ...rest }: { control: Control<T>; name1: FieldPath<T>; name2: FieldPath<T> } & Omit<AddressLinesFieldProps, 'value' | 'onChange' | 'onBlur' | 'errors'>) {
+  const first = useController({ control, name: name1 })
+  const second = useController({ control, name: name2 })
+  const readOnly = useFormReadOnly()
+  return (
+    <AddressLinesField
+      {...rest}
+      disabled={rest.disabled || readOnly}
+      value={{ line1: (first.field.value as string | undefined) ?? '', line2: (second.field.value as string | undefined) ?? '' }}
+      onChange={(lines) => { first.field.onChange(lines.line1); second.field.onChange(lines.line2) }}
+      onBlur={() => { first.field.onBlur(); second.field.onBlur() }}
+      errors={{ line1: first.fieldState.error?.message, line2: second.fieldState.error?.message }}
+    />
+  )
+}
+//#endregion
+
+//#region Choices
+export function FormSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch, searchable = true, clearable = true }: Bind<T> & {
+  id?: string
+  label: string
+  hint?: string
+  options: readonly FieldOption[]
+  placeholder?: string
+  required?: boolean
+  disabled?: boolean
+  /** The search text changed: the options are the page's answer to it (a server-side list) and are not filtered here. */
+  onSearch?: (text: string) => void
+  /** The options are being fetched. */
+  loading?: boolean
+  searchable?: boolean
+  clearable?: boolean
+}) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <Dropdown name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} searchable={searchable} clearable={clearable}
+        onSearchChange={onSearch} autoSelectSingleOption={false} value={(field.value as string | null | undefined) ?? ''} onValueChange={(value) => { field.onChange(value ?? '') }} error={fieldState.error?.message} />
+    )} />
+  )
+}
+
+export function FormMultiSelect<T extends FieldValues>({ control, name, id, label, hint, options, placeholder, required, disabled, onSearch }: Bind<T> & {
+  id?: string
+  label: string
+  hint?: string
+  options: readonly FieldOption[]
+  placeholder?: string
+  required?: boolean
+  disabled?: boolean
+  /** The options are being fetched. */
+  loading?: boolean
+  /** The search text changed: the options are the page's answer to it (a server-side list) and are not filtered here. */
+  onSearch?: (text: string) => void
+}) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <MultiSelect name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} onSearchChange={onSearch}
+        value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
+    )} />
+  )
+}
+
+export function FormCheckbox<T extends FieldValues>({ control, name, id, label, hint, disabled, required }: Bind<T> & { id?: string; label: string; hint?: string; disabled?: boolean; required?: boolean }) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <CommonCheckbox name={id ?? field.name} label={label} helperText={hint} required={required} disabled={disabled || readOnly} checked={Boolean(field.value)} onCheckedChange={(checked) => { field.onChange(checked) }} error={fieldState.error?.message} />
+    )} />
+  )
+}
+
+export function FormSwitch<T extends FieldValues>({ control, name, id, label, description, disabled }: Bind<T> & { id?: string; label: string; description?: string; disabled?: boolean }) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field }) => (
+      <CommonSwitch name={id ?? field.name} label={label} helperText={description} disabled={disabled || readOnly} checked={Boolean(field.value)} onCheckedChange={(checked) => { field.onChange(checked) }} />
+    )} />
+  )
+}
+
+export function FormCheckboxGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean }) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <CheckboxGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
+    )} />
+  )
+}
+
+export function FormRadioGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline, required }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean; required?: boolean }) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <RadioGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} required={required} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string | undefined) ?? ''} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
+    )} />
+  )
+}
+//#endregion
+
+//#region Value-based
+/** A single select outside a form (a filter bar, a toolbar): the same dropdown with a plain `value` and `onChange`; `null` is reported when it is cleared. */
+export function Select({ id, label, hint, options, value, onChange, placeholder, required, disabled, clearable = true, searchable = true, error, hideLabel, onSearch }: {
+  id?: string
+  label: string
+  hint?: string
+  options: readonly FieldOption[]
+  value: string | null | undefined
+  onChange: (value: string | null) => void
+  placeholder?: string
+  required?: boolean
+  disabled?: boolean
+  clearable?: boolean
+  searchable?: boolean
+  error?: string
+  /** Visually hide the label (it stays for a screen reader), for a select inside a table cell. */
+  hideLabel?: boolean
+  /** The options are being fetched. */
+  loading?: boolean
+  onSearch?: (text: string) => void
+}) {
+  return (
+    <Dropdown name={id} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled} clearable={clearable} searchable={searchable} onSearchChange={onSearch}
+      hideLabel={hideLabel} error={error} autoSelectSingleOption={false} value={value ?? ''} onValueChange={(next) => { onChange(next ? next : null) }} />
+  )
+}
+
+//#endregion
+
+//#region Composites
+export function FormTagInput<T extends FieldValues>({ control, name, disabled, ...rest }: Bind<T> & Omit<TagInputProps, 'value' | 'onChange' | 'error'> & { disabled?: boolean }) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <Lockable locked={Boolean(disabled) || readOnly}><TagInput {...rest} value={(field.value as string[] | undefined) ?? []} onChange={field.onChange} error={fieldState.error?.message} /></Lockable>
+    )} />
+  )
+}
+
+export function FormFileDropzone<T extends FieldValues>({ control, name, disabled, ...rest }: Bind<T> & Omit<FileDropzoneProps, 'value' | 'onChange' | 'error'> & { disabled?: boolean }) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <Lockable locked={Boolean(disabled) || readOnly}><FileDropzone {...rest} value={(field.value as File[] | undefined) ?? []} onChange={field.onChange} error={fieldState.error?.message} /></Lockable>
+    )} />
+  )
+}
+
+export function FormDateRange<T extends FieldValues>({ control, name, disabled, ...rest }: Bind<T> & Omit<DateRangeFieldProps, 'value' | 'onChange' | 'error'> & { disabled?: boolean }) {
+  const readOnly = useFormReadOnly()
+  return (
+    <Controller control={control} name={name} render={({ field, fieldState }) => (
+      <Lockable locked={Boolean(disabled) || readOnly}><DateRangeField {...rest} value={(field.value as DateRange | undefined) ?? { from: '', to: '' }} onChange={field.onChange} error={fieldState.error?.message} /></Lockable>
+    )} />
+  )
+}
+//#endregion

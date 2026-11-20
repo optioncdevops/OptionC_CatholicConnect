@@ -46,4 +46,18 @@ export interface TransferChoice {
   roleId: string
   currentParishId: string
   currentRoleId: string
+  /** The person's name and where he serves now, kept with the choice so the review can name him after the list has moved to another page. */
+  name: string
+  currentParishName: string
+  currentRoleName: string
+}
+
+/** One line of the review before a transfer is sent: who moves, from which parish and role, to which parish and role. */
+export interface TransferReviewRow {
+  userId: number
+  name: string
+  fromParish: string
+  fromRole: string
+  toParish: string
+  toRole: string
 }

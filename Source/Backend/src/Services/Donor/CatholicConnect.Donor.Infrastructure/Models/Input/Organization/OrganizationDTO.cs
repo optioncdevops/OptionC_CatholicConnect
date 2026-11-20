@@ -52,6 +52,11 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Organization
         public bool IsDmsAccess { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the Event (EMS) access is switched on (dbo.Organizations.IsEMSAccess).
+        /// </summary>
+        public bool IsEventAccess { get; set; }
+
+        /// <summary>
         /// Gets or sets the first day of the licence (required).
         /// </summary>
         public DateTime? DmsStartDate { get; set; }
@@ -111,6 +116,11 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Input.Organization
         /// Gets or sets a value indicating whether the Donor (DMS) licence is switched on.
         /// </summary>
         public bool IsDmsAccess { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the Event (EMS) access is switched on (dbo.Organizations.IsEMSAccess).
+        /// </summary>
+        public bool IsEventAccess { get; set; }
     }
 
     /// <summary>

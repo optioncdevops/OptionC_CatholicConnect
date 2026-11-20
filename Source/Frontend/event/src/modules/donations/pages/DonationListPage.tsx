@@ -5,18 +5,28 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Heading, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
+import { EventBand } from '@modules/event-context'
 import { DonationLockNotice } from '../components/DonationLockNotice'
 import { useDeleteDonation, useDonationList } from '../hooks/useDonations'
 import type { Donation } from '../types/Donation.types'
-import { amountText, eventIdFromQuery, toDonationQuery } from '../utils/donationUtils'
+import { amountText, eventIdFromQuery, remainingToRaise, toDonationQuery } from '../utils/donationUtils'
 import { DonationEventPicker } from './partials/DonationEventPicker'
 import { DonationModal } from './partials/DonationModal'
+import { PledgesTable } from './partials/PledgesTable'
 
 const PAGE_TITLE = 'Donations'
+
+/** The tabs of the page: the donations received and the pledges visitors made on the public event page. */
+type DonationTab = 'donations' | 'pledges'
+
+const TABS: { key: DonationTab; id: string; label: string }[] = [
+  { key: 'donations', id: 'tabDonationsReceived', label: 'Donations' },
+  { key: 'pledges', id: 'tabDonationPledges', label: 'Pledges' },
+]
 
 /** What the donation dialog shows: nothing, a new donation, or the donation of a row. */
 type Editing = { kind: 'none' } | { kind: 'add' } | { kind: 'row'; donation: Donation }
@@ -39,6 +49,7 @@ export default function DonationListPage() {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [editing, setEditing] = useState<Editing>({ kind: 'none' })
   const [toDelete, setToDelete] = useState<Donation | null>(null)
+  const [tab, setTab] = useState<DonationTab>('donations')
   const { data, isLoading, isFetching, error } = useDonationList(toDonationQuery(eventId, state))
   //#endregion
 
@@ -105,24 +116,37 @@ export default function DonationListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtDonationEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtDonationEventName" eventId={eventId} name={data?.eventName} />
           <DonationLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
-          <Grid cols={4}>
-            <StatCard label="Total Donations" value={amountText(data?.totalAmount ?? 0, currency)} />
-          </Grid>
         </Show>
-        <DataTable
-          id="tblDonations"
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={isLoading || isFetching}
-          searchPlaceholder="Search By Donor Name"
-          exportFileName="donations"
-          emptyTitle="No Donations Found"
-          emptyDescription={canChange ? 'Try a different search, or add the first donation.' : 'Try a different search.'}
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        />
+        <Tabs id="tabsDonations" items={TABS} value={tab} onChange={setTab} />
+        <Show when={tab === 'donations'}>
+          <Show when={data}>
+            <Grid cols={4}>
+              <StatCard label="Total Donations" value={amountText(data?.totalAmount ?? 0, currency)} />
+              <StatCard label="Cash Sponsorships" value={amountText(data?.sponsorshipAmount ?? 0, currency)} />
+              <StatCard label="Funds Raised" value={amountText(data?.fundsRaised ?? 0, currency)} />
+              <Show when={data?.targetAmount !== null && data?.targetAmount !== undefined}>
+                <StatCard label="Still To Raise" value={amountText(remainingToRaise(data?.targetAmount ?? 0, data?.fundsRaised ?? 0), currency)} />
+              </Show>
+            </Grid>
+          </Show>
+          <DataTable
+            id="tblDonations"
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            loading={isLoading || isFetching}
+            searchPlaceholder="Search By Donor Name"
+            exportFileName="donations"
+            emptyTitle="No Donations Found"
+            emptyDescription={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first donation to get started.' : 'No donations have been recorded for this event.')}
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+          />
+        </Show>
+        <Show when={tab === 'pledges' && eventId !== undefined}>
+          <PledgesTable key={eventId ?? 0} eventId={eventId ?? 0} pageTitle={PAGE_TITLE} canWrite={access.canWrite} />
+        </Show>
       </Show>
       <Show when={editing.kind !== 'none' && eventId !== undefined}>
         <DonationModal

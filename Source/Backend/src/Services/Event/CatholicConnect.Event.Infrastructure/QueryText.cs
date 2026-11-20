@@ -18,5 +18,11 @@ namespace CatholicConnect.Event.Infrastructure
     /// </example>
     public static class QueryText
     {
+        /// <summary>
+        /// The funds of an event, the one meaning every page uses (Budgets, Donations, the dashboard): the donations received (DonationAmount), the cash sponsorships (SponsorshipAmount: a sponsor of the Amount
+        /// type, DonationType 1, not deleted; an in-kind sponsor has no amount) and the fund raising target of the event (TargetAmount, null when it is not a fund raising event). Funds raised is the first two added;
+        /// a pledge is a promise and is not part of it. Three scalars of seeks on the EventId indexes; run only for an event the parish owns.
+        /// </summary>
+        public const string EventFunds = "SELECT ISNULL((SELECT SUM(d.Amount) FROM Event.Donation AS d WHERE d.EventId = @EventId), 0) AS DonationAmount, ISNULL((SELECT SUM(s.Amount) FROM Event.Sponsor AS s WHERE s.EventId = @EventId AND s.IsDeleted = 0 AND s.DonationType = 1), 0) AS SponsorshipAmount, e.TargetAmount FROM dbo.Event AS e WHERE e.Id = @EventId";
     }
 }

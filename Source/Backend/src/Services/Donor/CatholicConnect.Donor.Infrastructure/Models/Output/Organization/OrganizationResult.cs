@@ -2,7 +2,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Organization
 {
     /// <summary>
     /// One row of the organisation access rights (Donor.usp_Organization_Manage ActionId 6) and the base of the other organisation outputs:
-    /// the organisation and its Donor (DMS) licence. (The id and name pair of AccountBaseResult's base is not reused, so the organisation
+    /// the organisation, its Donor (DMS) licence and its Event (EMS) access. (The id and name pair of AccountBaseResult's base is not reused, so the organisation
     /// outputs stay within three levels.)
     /// </summary>
     public class OrganizationBaseResult
@@ -21,6 +21,11 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Organization
         /// Gets or sets a value indicating whether the Donor (DMS) licence is switched on.
         /// </summary>
         public bool IsDmsAccess { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the Event (EMS) access is switched on (dbo.Organizations.IsEMSAccess).
+        /// </summary>
+        public bool IsEventAccess { get; set; }
 
         /// <summary>
         /// Gets or sets the first day of the licence, or null when none is stored.

@@ -62,22 +62,25 @@ namespace CatholicConnect.Core
             ArgumentNullException.ThrowIfNull(app);
             ArgumentNullException.ThrowIfNull(swaggerGenOptions);
 
-            app.UseSwaggerDocList(swaggerGenOptions);
-            app.UseSwagger();
-            app.UseSwaggerUI(options =>
+            if (SwaggerExposure.IsEnabled(app.ApplicationServices.GetRequiredService<IHostEnvironment>()))
             {
-                foreach (string documentName in swaggerGenOptions.SwaggerGeneratorOptions.SwaggerDocs.Keys)
+                app.UseSwaggerDocList(swaggerGenOptions);
+                app.UseSwagger();
+                app.UseSwaggerUI(options =>
                 {
-                    options.SwaggerEndpoint($"/swagger/{documentName}/swagger.json", documentName);
-                }
+                    foreach (string documentName in swaggerGenOptions.SwaggerGeneratorOptions.SwaggerDocs.Keys)
+                    {
+                        options.SwaggerEndpoint($"/swagger/{documentName}/swagger.json", documentName);
+                    }
 
-                options.DocumentTitle = swaggerTitle;
-                options.DocExpansion(DocExpansion.List);
-                options.DefaultModelExpandDepth(-1);
-                options.DisplayRequestDuration();
-                options.RoutePrefix = "swagger";
-                options.EnableDeepLinking();
-            });
+                    options.DocumentTitle = swaggerTitle;
+                    options.DocExpansion(DocExpansion.List);
+                    options.DefaultModelExpandDepth(-1);
+                    options.DisplayRequestDuration();
+                    options.RoutePrefix = "swagger";
+                    options.EnableDeepLinking();
+                });
+            }
 
             app.UseCors(CorsPolicy.AllowSpecificOrigins);
             app.UseAuthentication();
@@ -89,7 +92,8 @@ namespace CatholicConnect.Core
 
         /// <summary>
         /// Maps the start page of a service at "/" (a choice between the Swagger UI and Scalar) and the
-        /// Scalar API reference at "/scalar", one Scalar document per registered Swagger document.
+        /// Scalar API reference at "/scalar", one Scalar document per registered Swagger document. Outside Development and Staging nothing is mapped
+        /// (<see cref="SwaggerExposure"/>, security review L4).
         /// </summary>
         /// <remarks>
         /// The host's launch profiles carry <c>launchUrl</c> with an empty value (the key must be present), so starting a service from Visual Studio or <c>dotnet run</c>
@@ -104,8 +108,14 @@ namespace CatholicConnect.Core
             ArgumentNullException.ThrowIfNull(endpoints);
             ArgumentNullException.ThrowIfNull(swaggerGenOptions);
 
+            var environment = endpoints.ServiceProvider.GetRequiredService<IHostEnvironment>();
+            if (!SwaggerExposure.IsEnabled(environment))
+            {
+                return endpoints;
+            }
+
             string[] documentNames = [.. swaggerGenOptions.SwaggerGeneratorOptions.SwaggerDocs.Keys];
-            string environmentName = endpoints.ServiceProvider.GetRequiredService<IHostEnvironment>().EnvironmentName;
+            string environmentName = environment.EnvironmentName;
             string html = ApiStartPage.Html(new ApiStartPageModel(
                 $"{title} service",
                 "Pick how you want to explore this service's API.",

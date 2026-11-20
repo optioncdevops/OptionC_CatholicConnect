@@ -5,6 +5,7 @@ All documents of the frontend and the backend are kept in this folder. Claude Co
 | Document | What it covers |
 |---|---|
 | `Frontend/README.md` | The frontend apps (one per API): folders, ports, commands |
+| `Frontend/UIUX/` | UI/UX audit and improvement work on the Diocese app (2026-11-18): audit report, improvement plan, design system, page validation report, implementation changelog |
 | `Frontend/ARCHITECTURE.md` | Where the frontend architecture is documented and which gateway URL the apps call |
 | `Frontend/MENUS.md` | The menus of the Diocese, Parish and Acutis portals (2026-11-18): every menu and submenu with its route, its state (developed, Coming Soon, hidden) and the main columns of its page, page-by-page details, and a proposal to simplify the menus (its Diocese and Parish target menus are superseded by the owner's menus of 2026-11-19, `Migration/OptionCDioceseApi/03-implementation-plan.md`; the current Parish tree, script 148, is in its section 4) |
 | `Backend/README.md` | Layout, ports, build and run, settings, shared helpers, mail and files, database access, logging, tests |

@@ -55,6 +55,7 @@ Started on 2026-11-14 by the owner's instruction ("just start next phase impleme
 | P6-10 | Badge people: participants = the attendees of the event (name, e-mail, role "Participant"); speakers = the event's speakers (phase 3; name, role "Speaker", no e-mail); the key of a person is `A{id}` or `S{id}`; the list is paged and searched on the server (name prefix), filtered by role 0 / 1 / 2 | legacy `get-event-badges-details` |
 | P6-11 | Static prototype pages `badge-one/two/three` and the "Export Orders" placeholder are Dropped (non-functional, EV14); "Export Attendees" (an anchor without behaviour) is the DataTable CSV export of the list the shared table already offers | inventory 2.11, 2.15 |
 | P6-12 | A custom template belongs to one event and its parish; it may be deleted by a ReadWrite role while no print is running (nothing references it: the template is chosen at print time); system templates cannot be deleted | |
+| P6-14 | An attendee of a **Cancelled booking** (`Event.Booking.Status = 3`) is treated as not found by `usp_Attendee_Manage` ActionIds 2 (by id), 4 (update), 7 (check in) and 8 (undo) and is left out of the print data of `usp_Badge_Manage` ActionId 6 (the lists already excluded it); delete (ActionId 5) is unchanged. Scripts 121 (`optionccom_parish`, not applied) and 122 (`optionccom_ed`, applied 2026-11-17). P6-13 was never used | e2e E6-46, E6-84 |
 
 ### 2.2 Database (schema `Event`, rule 0.25; scripts from 096)
 

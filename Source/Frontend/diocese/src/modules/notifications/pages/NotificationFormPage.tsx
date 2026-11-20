@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckboxGroup, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSpan, FormTextField, RadioGroup } from '@app/components/form'
+import { Form, FormActions, FormCheckboxGroup, FormGrid, FormMultiSelect, FormRequiredNote, FormRichTextEditor, FormSection, FormSpan, FormTextField, RadioGroup, toDropdownOptions } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -107,7 +107,7 @@ export default function NotificationFormPage() {
       <PageHeader id="txtPageTitle" title={NOTIFICATION_TITLE} />
       <Show when={!isEdit}>
         <FormSection id="sectionRecipientType" title="Recipient Type">
-          <RadioGroup id="rdoRecipientType" name="recipientType" inline options={kindOptions} value={recipientKind} onChange={handleRecipientKind} />
+          <RadioGroup name="rdoRecipientType" label="Recipient Type" hideLabel direction="horizontal" options={toDropdownOptions(kindOptions)} value={recipientKind} onValueChange={handleRecipientKind} />
         </FormSection>
       </Show>
 
@@ -153,7 +153,6 @@ export default function NotificationFormPage() {
                 control={control}
                 name="audienceIds"
                 legend="School Users"
-                required
                 inline
                 options={formData.data?.options.schoolUserGroups ?? [...NOTIFICATION_SCHOOL_USER_GROUPS]}
               />

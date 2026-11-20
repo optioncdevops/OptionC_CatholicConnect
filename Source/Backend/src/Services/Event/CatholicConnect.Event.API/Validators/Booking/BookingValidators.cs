@@ -45,6 +45,8 @@ namespace CatholicConnect.Event.API.Validators.Booking
         {
             RuleFor(input => input.FirstName).Must(name => name.Trim().Length is > 0 and <= BookingLimits.NameMaxLength).WithMessage(EventMessages.AttendeeFirstNameInvalid);
             RuleFor(input => input.LastName).Must(name => name.Trim().Length is > 0 and <= BookingLimits.NameMaxLength).WithMessage(EventMessages.AttendeeLastNameInvalid);
+            RuleFor(input => input.FirstName).Matches(BookingLimits.NamePattern).WithMessage(EventMessages.AttendeeNameInvalid).When(input => !string.IsNullOrWhiteSpace(input.FirstName));
+            RuleFor(input => input.LastName).Matches(BookingLimits.NamePattern).WithMessage(EventMessages.AttendeeNameInvalid).When(input => !string.IsNullOrWhiteSpace(input.LastName));
             RuleFor(input => input.Email).Must(email => email is not null && email.Trim().Length <= BookingLimits.EmailMaxLength).WithMessage(EventMessages.AttendeeEmailInvalid).Matches(InvitationLimits.EmailPattern).WithMessage(EventMessages.AttendeeEmailInvalid).When(input => !string.IsNullOrWhiteSpace(input.Email));
             RuleFor(input => input.Answers).Must(answers => answers.Count <= BookingLimits.AnswersMax && answers.All(answer => answer.QuestionId > 0) && answers.Select(answer => answer.QuestionId).Distinct().Count() == answers.Count).WithMessage(EventMessages.AttendeeAnswersInvalid);
             RuleForEach(input => input.Answers).Must(answer => answer.Answer.Length <= BookingLimits.AnswerMaxLength).WithMessage(EventMessages.AttendeeAnswerTooLong);
@@ -107,6 +109,24 @@ namespace CatholicConnect.Event.API.Validators.Booking
         public ParticipantPageQueryDTOValidator()
         {
             Include(new PagedQueryDTOValidator());
+        }
+    }
+
+    /// <summary>
+    /// FluentValidation validator for PaymentReturnDTO: the payment, the provider's reference and text within their column sizes, and an amount that is not negative. Whether the
+    /// payment is the participant's and still started, and whether the amount is the stored one, are the procedure's rules.
+    /// </summary>
+    public class PaymentReturnDTOValidator: AbstractValidator<PaymentReturnDTO>
+    {
+        /// <summary>
+        /// Builds the rules of a payment return.
+        /// </summary>
+        public PaymentReturnDTOValidator()
+        {
+            RuleFor(input => input.PaymentId).GreaterThan(0).WithMessage(EventMessages.PaymentIdInvalid);
+            RuleFor(input => input.ProviderReference).MaximumLength(PaymentLimits.ReferenceMaxLength).WithMessage(EventMessages.PaymentReferenceTooLong);
+            RuleFor(input => input.ResultDetails).MaximumLength(PaymentLimits.DetailsMaxLength).WithMessage(EventMessages.PaymentDetailsTooLong);
+            RuleFor(input => input.Amount).GreaterThanOrEqualTo(0).WithMessage(EventMessages.PaymentAmountInvalid).When(input => input.Amount.HasValue);
         }
     }
 }

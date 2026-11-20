@@ -28,7 +28,7 @@ import type {
   SubmissionStatus,
   SubmissionsPage,
 } from '../types/DataRequest.types'
-import { CATHOLIC_SCHOOLS_TYPE, DISPOSITION_TYPES, isDataRequestTab } from '../validators/DataRequest.validator'
+import { CATHOLIC_SCHOOLS_TYPE, DISPOSITION_TYPES, SUBMISSION_FILTERS, isDataRequestTab } from '../validators/DataRequest.validator'
 
 /** The page title and toast title of the Data Request pages. */
 export const DATA_REQUEST_TITLE = 'Data Requests'
@@ -208,6 +208,9 @@ export const toSubmissionsPage = (data: LegacySubmissionsPage | null | undefined
     }),
   }
 }
+
+/** The submissions filter the radio group picked; anything else is "All Schools". */
+export const toSubmissionFilter = (value: string): SubmissionFilter => SUBMISSION_FILTERS.find((option) => option.value === value)?.value ?? 'all'
 
 /** The rows the submissions filter keeps. */
 export const filterSubmissions = (rows: readonly SubmissionRow[], filter: SubmissionFilter): SubmissionRow[] => (filter === 'all' ? [...rows] : rows.filter((row) => row.status === filter))

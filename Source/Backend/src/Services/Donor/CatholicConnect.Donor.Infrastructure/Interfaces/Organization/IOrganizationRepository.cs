@@ -130,7 +130,7 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Organization
         /// Purpose: The Save button of the organisation access rights.
         /// Request Flow: OrganizationService.SaveAccessRightsAsync() -> IOrganizationRepository.SaveAccessRightsAsync() -> SQL Server.
         /// Validation Details: None; the DTO was validated before the action ran.
-        /// Business Logic: The rows travel as the table type Donor.OrganizationAccessList.
+        /// Business Logic: The rows (Donor and Event access) travel as the table type Donor.OrganizationAccessRightList.
         /// Repository Interaction: Donor.usp_Organization_Manage ActionId DefaultNumber.Seven.
         /// Response Details: The outcome and the rows changed.
         /// </remarks>

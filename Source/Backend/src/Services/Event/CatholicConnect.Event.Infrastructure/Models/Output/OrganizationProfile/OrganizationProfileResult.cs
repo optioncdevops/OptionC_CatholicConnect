@@ -66,6 +66,21 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.OrganizationProfile
         public string? Facebook { get; set; }
 
         /// <summary>
+        /// Gets or sets the industry identifier, or null when none is chosen.
+        /// </summary>
+        public int? IndustryId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the business type identifier, or null when none is chosen.
+        /// </summary>
+        public int? BusinessTypeId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the default currency of the organization: the saved choice, else the currency of its country, else USD.
+        /// </summary>
+        public string CurrencyCode { get; set; } = string.Empty;
+
+        /// <summary>
         /// Gets or sets a value indicating whether the row was pre-filled from the parish because no profile is saved yet.
         /// </summary>
         public bool IsPrefilled { get; set; }
@@ -122,6 +137,37 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.OrganizationProfile
         /// Gets or sets the states of the selected country.
         /// </summary>
         public List<OrganizationStateResult> States { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the active industries.
+        /// </summary>
+        public List<OrganizationLookupResult> Industries { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the active business types.
+        /// </summary>
+        public List<OrganizationLookupResult> BusinessTypes { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the active currencies.
+        /// </summary>
+        public List<CurrencyOptionResult> Currencies { get; set; } = [];
+    }
+
+    /// <summary>
+    /// One industry or business type of the profile form (Event.usp_OrganizationProfile_Manage ActionId 3).
+    /// </summary>
+    public class OrganizationLookupResult
+    {
+        /// <summary>
+        /// Gets or sets the identifier.
+        /// </summary>
+        public int Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name.
+        /// </summary>
+        public string Name { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -148,6 +194,15 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.OrganizationProfile
 
         /// <summary>The country is not a valid active country.</summary>
         CountryInvalid = -4,
+
+        /// <summary>The industry is not an active industry.</summary>
+        IndustryInvalid = -5,
+
+        /// <summary>The business type is not an active business type.</summary>
+        BusinessTypeInvalid = -6,
+
+        /// <summary>The currency is not an active currency.</summary>
+        CurrencyInvalid = -7,
 
         /// <summary>The profile was saved.</summary>
         Done = 1

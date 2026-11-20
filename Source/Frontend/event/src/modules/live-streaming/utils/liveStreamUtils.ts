@@ -10,6 +10,7 @@ import type {
   LiveStreamInput,
   LiveStreamList,
 } from '../types/LiveStream.types'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const LIVE_STREAM_PICK_PAGE_SIZE = 25
@@ -42,7 +43,7 @@ export const toLiveStreamEventPickQuery = (search: string): LiveStreamEventPickQ
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toLiveStreamEventOptions = (items: readonly LiveStreamEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toLiveStreamEventOptions = (items: readonly LiveStreamEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The `HH:mm` part of a local date-time of the API, taken from the text (never shifted by a time zone); `''` when there is none. */
 export const isoTimePart = (value: string | null | undefined): string => TIME_PART.exec(value ?? '')?.[1] ?? ''

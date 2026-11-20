@@ -100,7 +100,7 @@ namespace CatholicConnect.Event.API.Controllers.Speaker
         /// Validation Details: FeatureAccessFilter checks the right on the Speakers feature.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls ISpeakerService.GetSpeakerLogoAsync().
-        /// Response Details: The image file (image/png or image/jpeg), or the ResultArgs of 401, 403, 404, 500.
+        /// Response Details: The image file (image/png, image/jpeg or image/gif), or the ResultArgs of 401, 403, 404, 500.
         /// </remarks>
         /// <param name="eventId">The event identifier.</param>
         /// <param name="id">The speaker identifier.</param>
@@ -166,7 +166,7 @@ namespace CatholicConnect.Event.API.Controllers.Speaker
         /// <param name="input">The file.</param>
         /// <returns>The outcome.</returns>
         /// <response code="200">Saved.</response>
-        /// <response code="400">The file is missing, too large or not a PNG or JPEG image.</response>
+        /// <response code="400">The file is missing, too large or not a PNG, JPEG or GIF image.</response>
         /// <response code="403">No Read/Write right on the Speakers feature.</response>
         /// <response code="404">No such speaker of the event in the parish.</response>
         /// <response code="409">The event is Completed or the Speakers module is off.</response>
