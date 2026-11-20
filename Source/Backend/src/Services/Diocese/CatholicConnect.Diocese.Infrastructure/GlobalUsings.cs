@@ -6,6 +6,7 @@ global using Microsoft.AspNetCore.Http;
 
 global using CatholicConnect.Diocese.Infrastructure.Constants;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.Authentication;
+global using CatholicConnect.Diocese.Infrastructure.Interfaces.CongregationPortal;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.AssociationProcess;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.Institute;
@@ -21,6 +22,7 @@ global using CatholicConnect.Diocese.Infrastructure.Interfaces.VicariateImport;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.ParishImport;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.StaffImport;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.Authentication;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.CongregationPortal;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.AssociationProcess;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.Institute;
@@ -36,6 +38,7 @@ global using CatholicConnect.Diocese.Infrastructure.Models.Input.VicariateImport
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.ParishImport;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.StaffImport;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.Authentication;
+global using CatholicConnect.Diocese.Infrastructure.Models.Output.CongregationPortal;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.AssociationProcess;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.Institute;

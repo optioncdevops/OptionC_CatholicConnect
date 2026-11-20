@@ -17,12 +17,13 @@ import type { CongregationFormValues } from '../types/Congregation.types'
 import { CONGREGATION_CLERICAL_OPTIONS, CONGREGATION_FORM_OPTIONS, CONGREGATION_PATHS, CONGREGATION_RIGHT_OPTIONS, CONGREGATION_TYPE_OPTIONS, congregationIdFromState, congregationTabFromState, emptyCongregation, toCongregationFormValues, toCongregationInput, type CongregationTab } from '../utils/congregationUtils'
 import { CONGREGATION_DIOCESAN, CONGREGATION_FIELD_LIMITS, CONGREGATION_FILE_LIMITS, CONGREGATION_MEN, congregationSchema } from '../validators/Congregation.validator'
 import CongregationProvincesTab from './partials/CongregationProvincesTab'
+import CongregationUsersTab from './partials/CongregationUsersTab'
 
 const PAGE_TITLE = 'Congregation Details'
 
 /**
  * Add (`/add-congregation`) and edit (`/edit-congregation`, the id in `location.state`) a congregation of the master, with its logo. The
- * Provinces tab lists the provinces of a saved congregation (a new one gets its provinces after the first save).
+ * Provinces tab lists the provinces of a saved congregation (a new one gets its provinces after the first save); the Users tab its Congregation portal accounts (RC6).
  */
 export default function CongregationFormPage() {
   //#region Hooks
@@ -110,10 +111,14 @@ export default function CongregationFormPage() {
         items={[
           { key: 'details', id: 'tabDetails', label: 'Details' },
           { key: 'provinces', id: 'tabProvinces', label: 'Provinces', disabled: id === undefined, badge: existing.data ? String(existing.data.provinceCount) : undefined },
+          { key: 'users', id: 'tabUsers', label: 'Users', disabled: id === undefined },
         ]}
       />
       <Show when={tab === 'provinces' && id !== undefined}>
         <CongregationProvincesTab congregationId={id ?? 0} canWrite={access.canWrite} />
+      </Show>
+      <Show when={tab === 'users' && id !== undefined}>
+        <CongregationUsersTab congregationId={id ?? 0} canWrite={access.canWrite} />
       </Show>
       <Show when={tab === 'details'}>
         <Form id="formCongregation" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>

@@ -6,7 +6,9 @@ global using Microsoft.Extensions.Options;
 
 global using CatholicConnect.Diocese.Application.Constants;
 global using CatholicConnect.Diocese.Application.Contracts.Authentication;
+global using CatholicConnect.Diocese.Application.Contracts.CongregationPortal;
 global using CatholicConnect.Diocese.Application.Services.Authentication;
+global using CatholicConnect.Diocese.Application.Services.CongregationPortal;
 global using CatholicConnect.Diocese.Application.Services.Diocese;
 global using CatholicConnect.Diocese.Application.Services.Institute;
 global using CatholicConnect.Diocese.Application.Services.DioceseSetting;
@@ -22,6 +24,7 @@ global using CatholicConnect.Diocese.Application.Services.AssociationProcess;
 global using CatholicConnect.Diocese.Application.Services.Ministry;
 global using CatholicConnect.Diocese.Application.Services.PastorTransfer;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.Authentication;
+global using CatholicConnect.Diocese.Infrastructure.Interfaces.CongregationPortal;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.Institute;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.DioceseSetting;
@@ -37,6 +40,7 @@ global using CatholicConnect.Diocese.Infrastructure.Interfaces.AssociationProces
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.Ministry;
 global using CatholicConnect.Diocese.Infrastructure.Interfaces.PastorTransfer;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.Authentication;
+global using CatholicConnect.Diocese.Infrastructure.Models.Input.CongregationPortal;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.Institute;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.DioceseSetting;
@@ -53,6 +57,7 @@ global using CatholicConnect.Diocese.Infrastructure.Models.Input.AssociationProc
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.Ministry;
 global using CatholicConnect.Diocese.Infrastructure.Models.Input.PastorTransfer;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.Authentication;
+global using CatholicConnect.Diocese.Infrastructure.Models.Output.CongregationPortal;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.Diocese;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.Institute;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.DioceseSetting;

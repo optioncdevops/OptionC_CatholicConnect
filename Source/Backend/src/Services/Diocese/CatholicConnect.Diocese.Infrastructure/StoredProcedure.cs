@@ -27,6 +27,30 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// <summary>Replaces the password when the current one is right (encrypted in SQL). Parameters: @UserId, @CurrentPassword, @NewPassword, @UpdatedBy. Returns RowsAffected.</summary>
         public const string AuthenticationChangePassword = "Diocese.usp_Authentication_ChangePassword";
 
+        /// <summary>
+        /// The accounts of the Congregation portal (dbo, Religious Congregations RC6, script 352) selected by @ActionId: 1 get the account (by @UserId or @Email, with PasswordMatches for
+        /// @Password), 2 record a sign-in, 3 change password (@CurrentPassword, @NewPassword; returns RowsAffected).
+        /// </summary>
+        public const string CongregationAuthenticationManage = "dbo.usp_CongregationAuthentication_Manage";
+
+        /// <summary>
+        /// Forgot / reset password of the Congregation portal (dbo, scripts 352 and 355) selected by @ActionId: 1 create a token for an e-mail (@Email, @TokenHash, @ExpiryMinutes,
+        /// @MaxRequests, @WindowMinutes; the account or no row), 2 reset the password (@TokenHash, @NewPassword; RowsAffected).
+        /// </summary>
+        public const string CongregationPasswordResetManage = "dbo.usp_CongregationPasswordReset_Manage";
+
+        /// <summary>
+        /// The accounts of a congregation (dbo, script 353) selected by @ActionId: 1 insert, 2 update, 3 deactivate, 4 get by id, 5 get list (page + total count), 6 reset password.
+        /// Scope parameters from the server: @CongregationId, @ScopeProvinceId, @ManagedRole. The ParishAcutis service calls the same procedure for the onboarding.
+        /// </summary>
+        public const string CongregationUserManage = "dbo.usp_CongregationUser_Manage";
+
+        /// <summary>
+        /// The read-only screens of the Congregation portal (dbo, script 354) selected by @ActionId: 1 dashboard, 2 presence list (page + total count), 3 presence get, 4 house
+        /// options (house types, houses, parishes). Scope from the token: @CongregationId, @ProvinceId, @HouseId.
+        /// </summary>
+        public const string CongregationPortalManage = "dbo.usp_CongregationPortal_Manage";
+
         /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @DioceseId, @UserId, @RoleId, @FeatureId.</summary>
         public const string ModuleRightGetAccess = "Diocese.usp_ModuleRight_GetAccess";
 

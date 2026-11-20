@@ -141,6 +141,15 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The congregation (dbo.Congregation.Id): the congregation of a province, or the congregation a request is linked to on approval.</summary>
             public const string CongregationId = "@CongregationId";
+
+            /// <summary>The first name (Acutis users, the portal accounts of a congregation).</summary>
+            public const string FirstName = "@FirstName";
+
+            /// <summary>The last name (Acutis users, the portal accounts of a congregation).</summary>
+            public const string LastName = "@LastName";
+
+            /// <summary>The new password of a password change, a reset or a portal account reset, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
+            public const string NewPassword = "@NewPassword";
         }
 
         /// <summary>
@@ -157,9 +166,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The current password of a password change, checked by the procedure.</summary>
             public const string CurrentPassword = "@CurrentPassword";
 
-            /// <summary>The new password of a password change, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
-            public const string NewPassword = "@NewPassword";
-
             /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset token; the token itself is never sent to the database.</summary>
             public const string TokenHash = "@TokenHash";
 
@@ -175,14 +181,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// </summary>
         public static class User
         {
-            /// <summary>The first name.</summary>
-            public const string FirstName = "@FirstName";
-
             /// <summary>The middle name.</summary>
             public const string MiddleName = "@MiddleName";
-
-            /// <summary>The last name.</summary>
-            public const string LastName = "@LastName";
 
             /// <summary>The gender: 0 male, 1 female.</summary>
             public const string Gender = "@Gender";
@@ -392,6 +392,22 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The reason of a rejection (nvarchar(500)).</summary>
             public const string ReviewNote = "@ReviewNote";
+        }
+
+        /// <summary>
+        /// Parameters of the CongregationUserController procedure (dbo.usp_CongregationUser_Manage, script 353) that no other controller uses. The congregation, names, e-mail,
+        /// password, status and audit parameters are in <see cref="Common"/>; the portal scope parameters (@ScopeProvinceId, @ManagedRole) are left out: Acutis manages every account.
+        /// </summary>
+        public static class CongregationUser
+        {
+            /// <summary>The province of a Provincial (required when the congregation has active provinces).</summary>
+            public const string ProvinceId = "@ProvinceId";
+
+            /// <summary>The role of a new account (1 Provincial for the Acutis onboarding).</summary>
+            public const string PortalRole = "@PortalRole";
+
+            /// <summary>The role filter of the list (1 Provincial, 2 Local Superior), or NULL.</summary>
+            public const string Role = "@Role";
         }
 
         /// <summary>

@@ -1,0 +1,139 @@
+namespace CatholicConnect.Diocese.Application.Constants
+{
+    /// <summary>
+    /// The user-facing messages of the Congregation portal (Religious Congregations RC6): the texts the API answers in StatusMessage and the validator messages. Title Case, ending
+    /// with a period (backend-api-standards 0.27).
+    /// </summary>
+    public static class CongregationPortalMessages
+    {
+        /// <summary>A Local Superior asks for an action of a Provincial.</summary>
+        public const string ProvincialOnly = "Only A Provincial May Perform This Action.";
+
+        /// <summary>The account in the token no longer matches the database (role, congregation, province or house changed): sign in again.</summary>
+        public const string SessionOutdated = "Your Access Has Changed. Please Sign In Again.";
+
+        /// <summary>A new reset link was created for a Local Superior.</summary>
+        public const string ResetLinkSent = "A Password Reset Link Has Been Sent To The User.";
+
+        /// <summary>A Local Superior was deactivated.</summary>
+        public const string UserDeactivated = "User Deactivated Successfully.";
+
+        /// <summary>Another account uses the e-mail.</summary>
+        public const string EmailExists = "An Account With This Email Already Exists.";
+
+        /// <summary>The house is not a house of the congregation within the Provincial's province.</summary>
+        public const string HouseInvalid = "The House Is Not A House Of Your Congregation In Your Province.";
+
+        /// <summary>The house of a Local Superior is missing.</summary>
+        public const string HouseRequired = "House Is Required.";
+
+        /// <summary>The first name is missing.</summary>
+        public const string FirstNameRequired = "First Name Is Required.";
+
+        /// <summary>The first name is too long.</summary>
+        public const string FirstNameTooLong = "First Name Must Be At Most 100 Characters.";
+
+        /// <summary>The last name is missing.</summary>
+        public const string LastNameRequired = "Last Name Is Required.";
+
+        /// <summary>The last name is too long.</summary>
+        public const string LastNameTooLong = "Last Name Must Be At Most 100 Characters.";
+
+        /// <summary>The account identifier is missing.</summary>
+        public const string UserIdRequired = "User Is Required.";
+
+        /// <summary>The role filter is not 1 or 2.</summary>
+        public const string RoleInvalid = "Role Must Be Provincial Or Local Superior.";
+
+        /// <summary>The presence status filter is not 1 or 2.</summary>
+        public const string PresenceStatusInvalid = "Status Must Be Present Or Withdrawn.";
+
+        /// <summary>The presence of the house options is not a positive id.</summary>
+        public const string PresenceInvalid = "The Diocese Is Not Valid.";
+
+        /// <summary>The text of the start-up failure when JWTSetting:Audience is empty (the Congregation scheme needs its own audience).</summary>
+        public const string JwtAudienceMissing = "The JWTSetting:Audience Setting Is Required By The Congregation Portal Of The Diocese API.";
+    }
+
+    /// <summary>
+    /// The log templates of the Congregation portal (named placeholders; AppLogger).
+    /// </summary>
+    public static class CongregationPortalLogMessages
+    {
+        /// <summary>A sign-in failed with an exception.</summary>
+        public const string SignInFailed = "Error while signing in to the Congregation portal";
+
+        /// <summary>The profile could not be read.</summary>
+        public const string GetProfileFailed = "Error while reading the Congregation portal profile of user {UserId}";
+
+        /// <summary>The password change failed with an exception.</summary>
+        public const string ChangePasswordFailed = "Error while changing the Congregation portal password of user {UserId}";
+
+        /// <summary>The forgot-password request failed with an exception.</summary>
+        public const string ForgotPasswordFailed = "Error while creating a Congregation portal reset token";
+
+        /// <summary>The reset failed with an exception.</summary>
+        public const string ResetPasswordFailed = "Error while resetting a Congregation portal password with a token";
+
+        /// <summary>A reset token was refused (logged without the token).</summary>
+        public const string ResetTokenRefused = "A Congregation portal reset token was refused (unknown, used or expired)";
+
+        /// <summary>The reset page address is not configured, so no link can be mailed.</summary>
+        public const string ResetUrlMissing = "CongregationPasswordReset:ResetUrl is empty; the Congregation portal link was not mailed";
+
+        /// <summary>The mail with a link was not sent (mail switched off or the send failed).</summary>
+        public const string LinkMailNotSent = "The Congregation portal link mail to user {UserId} was not sent";
+
+        /// <summary>The mail with a link threw.</summary>
+        public const string LinkMailFailed = "Error while mailing the Congregation portal link to user {UserId}";
+
+        /// <summary>The access check of a portal action failed with an exception.</summary>
+        public const string AccessCheckFailed = "Error while checking the Congregation portal access of user {UserId}";
+
+        /// <summary>A portal action was refused by the access check.</summary>
+        public const string AccessDenied = "Congregation portal access refused for user {UserId} (portal role {PortalRole}, required {RequiredRole})";
+
+        /// <summary>The token no longer matches the account.</summary>
+        public const string SessionOutdated = "The Congregation portal token of user {UserId} no longer matches the account";
+
+        /// <summary>The dashboard could not be read.</summary>
+        public const string GetDashboardFailed = "Error while reading the Congregation portal dashboard of user {UserId}";
+
+        /// <summary>The presence list could not be read.</summary>
+        public const string GetPresencesFailed = "Error while reading the Congregation portal presences of user {UserId}";
+
+        /// <summary>A presence could not be read.</summary>
+        public const string GetPresenceFailed = "Error while reading the Congregation portal presence {Id} for user {UserId}";
+
+        /// <summary>The house options could not be read.</summary>
+        public const string GetHouseOptionsFailed = "Error while reading the Congregation portal house options of user {UserId}";
+
+        /// <summary>The user list could not be read.</summary>
+        public const string GetUsersFailed = "Error while reading the Congregation portal users of user {UserId}";
+
+        /// <summary>A user could not be read.</summary>
+        public const string GetUserFailed = "Error while reading the Congregation portal user {Id} for user {UserId}";
+
+        /// <summary>The invite failed with an exception.</summary>
+        public const string SaveUserFailed = "Error while inviting a Local Superior by user {UserId}";
+
+        /// <summary>The update failed with an exception.</summary>
+        public const string UpdateUserFailed = "Error while updating the Congregation portal user {Id} by user {UserId}";
+
+        /// <summary>The deactivation failed with an exception.</summary>
+        public const string DeactivateUserFailed = "Error while deactivating the Congregation portal user {Id} by user {UserId}";
+
+        /// <summary>The reset link failed with an exception.</summary>
+        public const string ResetUserPasswordFailed = "Error while resetting the password of the Congregation portal user {Id} by user {UserId}";
+    }
+
+    /// <summary>
+    /// The configuration of the Congregation portal's password links: the name of the PasswordResetSetting options instance and of its section
+    /// (CongregationPasswordReset:ResetUrl, the reset page of the congregation app). Bound by ServiceExtension; read through IOptionsMonitor&lt;PasswordResetSetting&gt;.Get(Name).
+    /// </summary>
+    public static class CongregationPasswordResetSetting
+    {
+        /// <summary>The named options instance and configuration section.</summary>
+        public const string Name = "CongregationPasswordReset";
+    }
+}

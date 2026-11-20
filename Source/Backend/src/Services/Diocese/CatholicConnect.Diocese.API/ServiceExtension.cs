@@ -48,6 +48,9 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IDashboardRepository, DashboardRepository>();
             services.AddScoped<IReportRepository, ReportRepository>();
             services.AddScoped<ICustomReportRepository, CustomReportRepository>();
+            services.AddScoped<ICongregationAuthenticationRepository, CongregationAuthenticationRepository>();
+            services.AddScoped<ICongregationPortalRepository, CongregationPortalRepository>();
+            services.AddScoped<IPortalUserRepository, PortalUserRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -78,12 +81,22 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IReportService, ReportService>();
             services.AddScoped<ICustomReportService, CustomReportService>();
+            services.AddScoped<ICongregationAuthenticationService, CongregationAuthenticationService>();
+            services.AddScoped<IPortalDashboardService, PortalDashboardService>();
+            services.AddScoped<IPortalPresenceService, PortalPresenceService>();
+            services.AddScoped<IPortalHouseService, PortalHouseService>();
+            services.AddScoped<IPortalUserService, PortalUserService>();
 
             // Security: the Diocese service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
             services.AddScoped<FeatureAccessFilter>();
             services.AddExcelWorkbookSetup();
             services.Configure<MvcOptions>(options => options.Filters.AddService<FeatureAccessFilter>());
+
+            // Congregation portal (Religious Congregations RC6): the Congregation tokens and the fresh account check before every portal action (CongregationAccessAttribute)
+            services.AddScoped<ICongregationTokenGenerator, CongregationTokenGenerator>();
+            services.AddScoped<CongregationAccessFilter>();
+            services.Configure<MvcOptions>(options => options.Filters.AddService<CongregationAccessFilter>(CongregationAccessFilter.FilterOrder));
 
             // Shared library of the Diocese and Parish services (CatholicConnect.DPCommon): its repositories and services
             services.AddDPCommonSetup();
@@ -96,6 +109,9 @@ namespace CatholicConnect.Diocese.API
 
             // Forgot / reset password: the address of the reset page (PasswordReset:ResetUrl)
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
+
+            // Congregation portal links (forgot password, invite, reset by a Provincial): the reset page of the congregation app (CongregationPasswordReset:ResetUrl), a named instance
+            services.Configure<PasswordResetSetting>(CongregationPasswordResetSetting.Name, configuration.GetSection(CongregationPasswordResetSetting.Name));
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);

@@ -1788,5 +1788,140 @@ namespace CatholicConnect.Diocese.API.Constants
             /// <summary>Description of DeleteAbsence.</summary>
             public const string DeleteAbsenceDescription = "Deletes (soft delete) an absence entered by mistake; one of another diocese or type is not found.";
         }
+
+        /// <summary>
+        /// Operation summaries and descriptions of the CongregationAuthenticationController (Congregation portal, scheme "Congregation").
+        /// </summary>
+        public static class CongregationAuthentication
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "Sign-in of the Congregation portal (Provincials and Local Superiors): the Congregation access token, the profile, the password change and the forgot / reset password flow.";
+
+            /// <summary>Summary of SignIn.</summary>
+            public const string SignInSummary = "Sign in to the Congregation portal";
+
+            /// <summary>Description of SignIn.</summary>
+            public const string SignInDescription = "Checks the e-mail and password of a congregation account and answers the Congregation token (its own audience: no staff endpoint accepts it) with the account: role, congregation, province and house.";
+
+            /// <summary>Summary of ForgotPassword.</summary>
+            public const string ForgotPasswordSummary = "Request a password reset link";
+
+            /// <summary>Description of ForgotPassword.</summary>
+            public const string ForgotPasswordDescription = "Mails a one-time reset link to a congregation account; the answer is the same neutral message whether or not the e-mail belongs to an account.";
+
+            /// <summary>Summary of ResetPassword.</summary>
+            public const string ResetPasswordSummary = "Reset the password";
+
+            /// <summary>Description of ResetPassword.</summary>
+            public const string ResetPasswordDescription = "Sets a new password with the token of a reset or invite link; the token works once.";
+
+            /// <summary>Summary of GetProfile.</summary>
+            public const string GetProfileSummary = "Get the signed-in account";
+
+            /// <summary>Description of GetProfile.</summary>
+            public const string GetProfileDescription = "Returns the signed-in congregation account, read fresh: the same object as the user of the sign-in answer.";
+
+            /// <summary>Summary of ChangePassword.</summary>
+            public const string ChangePasswordSummary = "Change the password";
+
+            /// <summary>Description of ChangePassword.</summary>
+            public const string ChangePasswordDescription = "Changes the password of the signed-in congregation account when the current password is right.";
+        }
+
+        /// <summary>
+        /// Operation summaries and descriptions of the PortalDashboardController (Congregation portal).
+        /// </summary>
+        public static class PortalDashboard
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The dashboard of the Congregation portal: counts of the dioceses, houses and members in the scope of the signed-in account.";
+
+            /// <summary>Summary of GetDashboard.</summary>
+            public const string GetDashboardSummary = "Get the portal dashboard";
+
+            /// <summary>Description of GetDashboard.</summary>
+            public const string GetDashboardDescription = "Returns the dioceses, houses, members, members in formation, away now and overdue, and the pending approvals (0 until approvals exist) of the congregation, the province or the house of a Local Superior.";
+        }
+
+        /// <summary>
+        /// Operation summaries and descriptions of the PortalPresenceController (Congregation portal).
+        /// </summary>
+        public static class PortalPresence
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The dioceses where the congregation is present, read only in the Congregation portal (the diocese owns the presence and its agreement).";
+
+            /// <summary>Summary of GetPresences.</summary>
+            public const string GetPresencesSummary = "List the dioceses of the congregation";
+
+            /// <summary>Description of GetPresences.</summary>
+            public const string GetPresencesDescription = "Returns one page of the presences in the scope of the signed-in account (the congregation, the province, or the presence of the house of a Local Superior) with houses, members and away counts; search by diocese name prefix, sort by diocese, province, arrivedOn, status or agreementValidTo, optional status filter (1 Present, 2 Withdrawn).";
+
+            /// <summary>Summary of GetPresence.</summary>
+            public const string GetPresenceSummary = "Get one diocese of the congregation";
+
+            /// <summary>Description of GetPresence.</summary>
+            public const string GetPresenceDescription = "Returns one presence in scope with the agreement, the contact, the notes and the open parish links; one outside the scope is not found.";
+        }
+
+        /// <summary>
+        /// Operation summaries and descriptions of the PortalHouseController (Congregation portal; the house picker in RC6, the house pages in RC7).
+        /// </summary>
+        public static class PortalHouse
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The houses of the congregation in the Congregation portal.";
+
+            /// <summary>Summary of GetHouseOptions.</summary>
+            public const string GetHouseOptionsSummary = "Get the house types, houses and parishes for a select";
+
+            /// <summary>Description of GetHouseOptions.</summary>
+            public const string GetHouseOptionsDescription = "Returns the house types, the active houses in scope (of presenceId when given) and, with presenceId, at most 20 parishes of the diocese of the presence whose name starts with search.";
+        }
+
+        /// <summary>
+        /// Operation summaries and descriptions of the PortalUserController (Congregation portal, Provincial only).
+        /// </summary>
+        public static class PortalUser
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The accounts a Provincial manages in the Congregation portal: invite, edit, deactivate and send a new password link to the Local Superiors of the houses in scope.";
+
+            /// <summary>Summary of GetUsers.</summary>
+            public const string GetUsersSummary = "List the portal accounts";
+
+            /// <summary>Description of GetUsers.</summary>
+            public const string GetUsersDescription = "Returns one page of the accounts of the congregation within the province of the Provincial; search by first name, last name or e-mail prefix, sort by name, email, role, province, house, diocese, status or lastSignInAt, optional role and isActive filters.";
+
+            /// <summary>Summary of GetUser.</summary>
+            public const string GetUserSummary = "Get a portal account";
+
+            /// <summary>Description of GetUser.</summary>
+            public const string GetUserDescription = "Returns one account in the scope of the Provincial; one of another congregation or province is not found.";
+
+            /// <summary>Summary of SaveUser.</summary>
+            public const string SaveUserSummary = "Invite a Local Superior";
+
+            /// <summary>Description of SaveUser.</summary>
+            public const string SaveUserDescription = "Creates the account of the Local Superior of a house in scope and mails an invite link (valid 7 days) that sets the password; the e-mail must not be used by another account.";
+
+            /// <summary>Summary of UpdateUser.</summary>
+            public const string UpdateUserSummary = "Update a Local Superior";
+
+            /// <summary>Description of UpdateUser.</summary>
+            public const string UpdateUserDescription = "Updates the names, e-mail and house of a Local Superior in scope (Provincials are managed by Acutis).";
+
+            /// <summary>Summary of DeactivateUser.</summary>
+            public const string DeactivateUserSummary = "Deactivate a Local Superior";
+
+            /// <summary>Description of DeactivateUser.</summary>
+            public const string DeactivateUserDescription = "Deactivates a Local Superior in scope: the account can no longer sign in and its open session is refused on the next request.";
+
+            /// <summary>Summary of ResetUserPassword.</summary>
+            public const string ResetUserPasswordSummary = "Send a new password link";
+
+            /// <summary>Description of ResetUserPassword.</summary>
+            public const string ResetUserPasswordDescription = "Mails a new one-time password link (valid 7 days) to a Local Superior in scope; earlier links stop working.";
+        }
     }
 }

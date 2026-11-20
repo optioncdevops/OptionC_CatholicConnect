@@ -24,7 +24,7 @@ export const CONGREGATION_FORM_OPTIONS = Object.freeze([{ value: '1', label: 'Re
 export const CONGREGATION_CLERICAL_OPTIONS = Object.freeze([{ value: 'true', label: 'Clerical' }, { value: 'false', label: 'Lay' }] as const)
 
 /** The tabs of the congregation form page. */
-export type CongregationTab = 'details' | 'provinces'
+export type CongregationTab = 'details' | 'provinces' | 'users'
 
 /** The label of an option value, or `''` when the value is unknown. */
 const labelOf = (options: readonly { value: string; label: string }[], value: number | null | undefined): string => options.find((option) => option.value === intToText(value))?.label ?? ''
@@ -44,7 +44,7 @@ export const congregationIdFromState = (state: unknown): number | undefined => {
 
 /** The tab a congregation form page should open (the Provinces tab after a province was saved), from `location.state`. */
 export const congregationTabFromState = (state: unknown): CongregationTab =>
-  typeof state === 'object' && state !== null && 'tab' in state && state.tab === 'provinces' ? 'provinces' : 'details'
+  typeof state === 'object' && state !== null && 'tab' in state && (state.tab === 'provinces' || state.tab === 'users') ? state.tab : 'details'
 
 /** The congregation and province a province form page received in `location.state`, or `undefined` when the congregation is missing. */
 export const provinceStateFrom = (state: unknown): ProvinceRouteState | undefined => {
