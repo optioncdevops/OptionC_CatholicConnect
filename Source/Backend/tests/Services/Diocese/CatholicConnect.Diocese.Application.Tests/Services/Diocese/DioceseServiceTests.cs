@@ -6,10 +6,11 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Diocese
     public class DioceseServiceTests
     {
         private readonly FakeDioceseRepository _repository = new();
+        private readonly FakeLegacySyncQueueService _sync = new();
 
         private DioceseService Service(UserContextData? user = null)
         {
-            return new DioceseService(_repository, user ?? TestUsers.SignedIn(), NullLogger<DioceseService>.Instance);
+            return new DioceseService(_repository, user ?? TestUsers.SignedIn(), _sync, NullLogger<DioceseService>.Instance);
         }
 
         [Fact]
@@ -130,6 +131,42 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Diocese
             var result = await Service().UpdateDioceseAsync(new DioceseDTO());
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Empty(_sync.Calls);
+        }
+
+        [Fact]
+        public async Task UpdateDioceseAsync_Updated_UpdatesTheLegacyDioceseOfTheSignedInDiocese()
+        {
+            _repository.UpdateStatus = DioceseUpdateStatus.Updated;
+
+            var result = await Service().UpdateDioceseAsync(new DioceseDTO());
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal("EnqueueAsync:Diocese:1", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task UpdateDioceseAsync_LegacyUpdateFails_KeepsTheSuccessAnswer()
+        {
+            _repository.UpdateStatus = DioceseUpdateStatus.Updated;
+            _sync.Result = false;
+
+            var result = await Service().UpdateDioceseAsync(new DioceseDTO());
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+        }
+
+        [Theory]
+        [InlineData(DioceseUpdateStatus.NotFound)]
+        [InlineData(DioceseUpdateStatus.NameExists)]
+        public async Task UpdateDioceseAsync_NotUpdated_DoesNotCallTheLegacySync(DioceseUpdateStatus status)
+        {
+            _repository.UpdateStatus = status;
+
+            _ = await Service().UpdateDioceseAsync(new DioceseDTO());
+
+            Assert.Empty(_sync.Calls);
         }
     }
 }

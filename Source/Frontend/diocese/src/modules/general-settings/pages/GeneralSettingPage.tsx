@@ -98,7 +98,7 @@ export default function GeneralSettingPage() {
           </FormGrid>
         </FormSection>
         <Show when={access.canWrite}>
-          <FormActions variant="inline">
+          <FormActions>
             <Button startIcon={<Icon as={Save} />} id="btnSaveSetting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
             <Button startIcon={<Icon as={X} />} id="btnCancelSetting" variant="outline" onClick={handleCancel} disabled={isSubmitting}>Cancel</Button>
           </FormActions>

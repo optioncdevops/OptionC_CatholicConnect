@@ -231,6 +231,8 @@ global using CatholicConnect.Parish.Infrastructure.Repositories.WorshipPlanner;
 global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Excel;
+global using CatholicConnect.Unified.LegacyDioceseApi;
+global using CatholicConnect.DPCommon.Application.Contracts.LegacySync;
 global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.Services;

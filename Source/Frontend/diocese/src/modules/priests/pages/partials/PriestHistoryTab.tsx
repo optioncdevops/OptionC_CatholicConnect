@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable } from '@app/components/dataTable'
+import { FormSection } from '@app/components/formControls'
 import { formatDate } from '@app/utilities/dateFormat'
 import type { PriestHistory } from '../../types/Priest.types'
 
@@ -21,6 +22,10 @@ export function PriestHistoryTab({ rows }: PriestHistoryTabProps) {
   //#endregion
 
   //#region Render
-  return <DataTable level="secondary" id="tblPriestHistory" columns={columns} data={[...rows]} getRowId={(posting) => String(posting.id)} searchable={false} columnMenu={false} emptyTitle="No History Found" />
+  return (
+    <FormSection level="secondary" id="sectionHistoryRows" title="History">
+      <DataTable level="tertiary" id="tblPriestHistory" columns={columns} data={[...rows]} getRowId={(posting) => String(posting.id)} searchable={false} columnMenu={false} emptyTitle="No History Found" />
+    </FormSection>
+  )
   //#endregion
 }

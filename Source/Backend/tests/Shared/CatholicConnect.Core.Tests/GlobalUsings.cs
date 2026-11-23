@@ -29,9 +29,11 @@ global using Microsoft.IdentityModel.Tokens;
 global using Microsoft.OpenApi;
 
 global using CatholicConnect.Core.Extension;
+global using CatholicConnect.Core.LegacyDioceseApi;
 global using CatholicConnect.Core.Middlewares;
 global using CatholicConnect.Core.Tests.Support;
 global using CatholicConnect.Unified;
+global using CatholicConnect.Unified.LegacyDioceseApi;
 global using CatholicConnect.Unified.Models;
 
 global using Serilog;

@@ -89,6 +89,12 @@ namespace CatholicConnect.Diocese.API
             services.AddScoped<ILegacyDioceseTokenGenerator, LegacyDioceseTokenGenerator>();
             services.AddScoped<ILegacyDioceseForwarder, LegacyDioceseForwarder>();
 
+            // Legacy sync (owner decisions O16 to O18): the shared sync client (sync-only key LegacyDioceseApi:SyncSigningKey), the DPCommon sync operations and
+            // queue processor, and the background worker that copies the queued saves of every portal to the legacy system and sweeps removed accounts' logins
+            services.AddLegacyDioceseSyncSetup(configuration);
+            services.AddDPCommonLegacySyncSetup();
+            services.AddHostedService<LegacySyncWorker>();
+
             // Security: the Diocese service issues the portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
             services.AddScoped<FeatureAccessFilter>();

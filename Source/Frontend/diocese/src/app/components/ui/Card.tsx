@@ -16,9 +16,9 @@ export const CARD_SURFACE: Record<CardLevel, string> = {
 
 /** Inner spacing of each level: the padding of the body, the padding of the header and the title style. */
 export const CARD_SPACING: Record<CardLevel, { body: string; header: string; title: string }> = {
-  primary: { body: 'px-5 py-4', header: 'px-5 py-3.5', title: 'text-lg font-semibold text-fg' },
-  secondary: { body: 'p-4', header: 'px-4 py-3', title: 'text-sm font-semibold text-fg' },
-  tertiary: { body: 'p-3', header: 'px-3 py-2', title: 'text-sm font-medium text-fg' },
+  primary: { body: 'px-5 py-4', header: 'px-5 py-3.5', title: 'font-sans text-lg font-bold text-fg' },
+  secondary: { body: 'p-4', header: 'px-4 py-3', title: 'font-sans text-base font-bold text-fg' },
+  tertiary: { body: 'p-3', header: 'px-3 py-2', title: 'font-sans text-sm font-semibold text-fg' },
 }
 
 export interface CardProps {

@@ -47,7 +47,7 @@ export default function TrainingEventFormPage() {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, setValue, formState: { isSubmitting, errors } } = useForm<TrainingEventFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, errors, isDirty } } = useForm<TrainingEventFormValues>({
     resolver: async (values, context, options) => zodResolver(trainingEventSchema(!isEdit, todayIsoDate(), hasSubCategories.current))(values, context, options),
     defaultValues: emptyTrainingEvent(),
     values: details.data ? details.data.values : undefined,
@@ -110,7 +110,7 @@ export default function TrainingEventFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={TRAINING_TITLE} actions={toolbar} />
-      <Form id="formTrainingEvent" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={TRAINING_TITLE}>
+      <Form id="formTrainingEvent" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={TRAINING_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">
           <FormGrid cols={3}>

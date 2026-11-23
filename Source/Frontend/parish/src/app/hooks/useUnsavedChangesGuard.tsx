@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { useBlocker } from 'react-router-dom'
+import { LogOut } from '@app/components/icons/fontAwesome'
 import { ConfirmDialog } from '@app/components/ui/ConfirmDialog'
 
 export interface UnsavedChangesGuardOptions {
@@ -34,6 +35,8 @@ export function useUnsavedChangesGuard({ dirty, submitting = false }: UnsavedCha
       open
       title="Leave Without Saving?"
       message="You have changes that are not saved. If you leave now, they will be lost."
+      tone="warning"
+      confirmIcon={<LogOut className="size-4" />}
       confirmLabel="Leave"
       cancelLabel="Stay On Page"
       onConfirm={() => { blocker.proceed() }}
