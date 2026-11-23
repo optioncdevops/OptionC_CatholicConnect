@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { DiscountLockNotice } from '../components/DiscountLockNotice'
 import { useDeleteDiscount, useDiscountList, useDiscountTickets } from '../hooks/useDiscounts'
 import type { Discount, DiscountFormState } from '../types/Discount.types'
@@ -100,7 +100,7 @@ export default function DiscountListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuDiscountMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
               <Button id="btnAddDiscount" startIcon={<Icon as={Plus} />} disabled={noPaidTicket} onClick={addDiscount}>Add Discount</Button>
             </Show>
@@ -123,6 +123,7 @@ export default function DiscountListPage() {
         </Show>
         <DataTable
           id="tblDiscounts"
+          actionsPlacement="end"
           columns={columns}
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}

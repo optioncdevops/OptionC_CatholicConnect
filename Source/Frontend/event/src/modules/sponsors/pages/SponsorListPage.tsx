@@ -7,11 +7,11 @@ import { DataTable, DataTablePagination, INITIAL_TABLE_STATE, actionsColumn, typ
 import { notify } from '@app/components/feedback'
 import { SegmentedControl, TextField } from '@app/components/form'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, EmptyState, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { appConfig } from '@app/config/app.config'
-import { EventBand, useEventCurrency } from '@modules/event-context'
+import { EventBand, useEventCurrency, EventMoreMenu } from '@modules/event-context'
 import { SponsorAvatar } from '../components/SponsorLogo'
 import { SponsorLockNotice } from '../components/SponsorLockNotice'
 import { useDeleteSponsor, useSponsorList } from '../hooks/useSponsors'
@@ -112,7 +112,7 @@ export default function SponsorListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuSponsorMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
               <Button id="btnAddSponsor" startIcon={<Icon as={Plus} />} onClick={addSponsor}>Add Sponsor</Button>
             </Show>
@@ -137,11 +137,15 @@ export default function SponsorListPage() {
               <TextField id="txtSearchSponsors" label="Search" value={searchText} onChange={(e) => { setSearchText(e.target.value) }} placeholder="Search By Sponsor Name" />
             </Row>
             <SponsorCards eventId={eventId ?? 0} items={data?.items ?? []} canChange={canChange} onEdit={(row) => { void navigate('/edit-sponsor', { state: { eventId: eventId ?? 0, id: row.id } }) }} onDelete={setToDelete} />
+            <Show when={data !== undefined && data.items.length === 0 && !isFetching}>
+              <EmptyState title="No Sponsors Found" description={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first sponsor to get started.' : 'No sponsors have been added to this event.')} />
+            </Show>
             <DataTablePagination id="sponsorsCards" pageIndex={state.pageIndex} pageSize={state.pageSize} total={data?.totalCount ?? 0} onPageChange={(pageIndex) => { setState((current) => ({ ...current, pageIndex })) }} onPageSizeChange={(pageSize) => { setState((current) => ({ ...current, pageSize, pageIndex: 0 })) }} />
           </Stack>
         ) : (
           <DataTable
             id="tblSponsors"
+            actionsPlacement="end"
             columns={columns}
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}

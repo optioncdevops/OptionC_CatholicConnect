@@ -131,5 +131,5 @@ export interface AttendeeEventPick {
 
 /** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */
 export interface AttendeeEventPickQuery extends PageQuery {
-  tab: 0
+  tab: 0 | 1
 }

@@ -89,6 +89,7 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
       </Show>
       <DataTable
         id="tblPledges"
+        actionsPlacement="end"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

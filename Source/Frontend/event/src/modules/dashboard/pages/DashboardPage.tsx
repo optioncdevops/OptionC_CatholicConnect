@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
-import { Grid, PageHeader, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { FilterBar, Grid, PageHeader, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, EmptyState, Icon, PageSpinner, PrimaryCard, SecondaryCard } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -20,8 +20,8 @@ const PAGE_TITLE = 'Dashboard'
 
 /**
  * The dashboard of the Event app (legacy `event-dashboard`): the events by phase, the attendees and bookings, the checklist tasks, the finance of the events per currency and the next
- * events of the signed-in user's parish. Every figure comes from one API call (`Dashboard/GetDashboard`); a parish without events shows zeros. The period filter sits in the page
- * header and lives in the address (`?period=&year=&month=`), so a refresh or a shared link keeps the same view.
+ * events of the signed-in user's parish. Every figure comes from one API call (`Dashboard/GetDashboard`); a parish without events shows zeros. The period filter sits in a
+ * `FilterBar` under the page header and lives in the address (`?period=&year=&month=`), so a refresh or a shared link keeps the same view.
  */
 export default function DashboardPage() {
   //#region Hooks
@@ -75,17 +75,15 @@ export default function DashboardPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        description={dashboardHeaderLine(user?.name)}
-        actions={(
-          <Row gap={3} align="end" wrap>
-            <Select id="ddlDashboardPeriod" label="Period" placeholder="Select period" options={PERIOD_OPTIONS} value={period.period} onChange={(value) => { changePeriod({ period: value ?? PERIOD.allTime }) }} />
-            <Show when={period.period === PERIOD.custom}>
-              <Select id="ddlDashboardMonth" label="Month" placeholder="Select month" options={MONTH_OPTIONS} value={period.month} onChange={(value) => { changePeriod({ month: value ?? '' }) }} hint={filterHint} />
-              <Select id="ddlDashboardYear" label="Year" placeholder="Select year" options={yearOptions()} value={period.year} onChange={(value) => { changePeriod({ year: value ?? '' }) }} hint={filterHint} />
-            </Show>
-          </Row>
-        )}
+        actions={<Text id="txtDashboardWelcome" tone="muted">{dashboardHeaderLine(user?.name)}</Text>}
       />
+      <FilterBar>
+        <Select id="ddlDashboardPeriod" label="Period" placeholder="Select period" options={PERIOD_OPTIONS} value={period.period} onChange={(value) => { changePeriod({ period: value ?? PERIOD.allTime }) }} />
+        <Show when={period.period === PERIOD.custom}>
+          <Select id="ddlDashboardMonth" label="Month" placeholder="Select month" options={MONTH_OPTIONS} value={period.month} onChange={(value) => { changePeriod({ month: value ?? '' }) }} hint={filterHint} />
+          <Select id="ddlDashboardYear" label="Year" placeholder="Select year" options={yearOptions()} value={period.year} onChange={(value) => { changePeriod({ year: value ?? '' }) }} hint={filterHint} />
+        </Show>
+      </FilterBar>
       <Show when={isFiltered}>
         <Row gap={2} align="center" wrap>
           <Text tone="muted" size="sm">Showing Events Starting In</Text>

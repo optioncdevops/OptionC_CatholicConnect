@@ -178,6 +178,7 @@ export default function AttendeeListPage() {
         </FilterBar>
         <DataTable
           id="tblAttendees"
+          actionsPlacement="end"
           columns={columns}
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}

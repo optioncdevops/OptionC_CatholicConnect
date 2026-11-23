@@ -7,11 +7,11 @@ import { DataTable, DataTablePagination, INITIAL_TABLE_STATE, actionsColumn, typ
 import { notify } from '@app/components/feedback'
 import { SegmentedControl, TextField } from '@app/components/form'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, EmptyState, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { appConfig } from '@app/config/app.config'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { SpeakerAvatar } from '../components/SpeakerLogo'
 import { SpeakerLockNotice } from '../components/SpeakerLockNotice'
 import { useDeleteSpeaker, useSpeakerList } from '../hooks/useSpeakers'
@@ -111,7 +111,7 @@ export default function SpeakerListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuSpeakerMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
               <Button id="btnAddSpeaker" startIcon={<Icon as={Plus} />} onClick={addSpeaker}>Add Speaker</Button>
             </Show>
@@ -136,11 +136,15 @@ export default function SpeakerListPage() {
               <TextField id="txtSearchSpeakers" label="Search" value={searchText} onChange={(e) => { setSearchText(e.target.value) }} placeholder="Search By Speaker Name" />
             </Row>
             <SpeakerCards eventId={eventId ?? 0} items={data?.items ?? []} canChange={canChange} onEdit={(row) => { void navigate('/edit-speaker', { state: { eventId: eventId ?? 0, id: row.id } }) }} onDelete={setToDelete} />
+            <Show when={data !== undefined && data.items.length === 0 && !isFetching}>
+              <EmptyState title="No Speakers Found" description={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first speaker to get started.' : 'No speakers have been added to this event.')} />
+            </Show>
             <DataTablePagination id="speakersCards" pageIndex={state.pageIndex} pageSize={state.pageSize} total={data?.totalCount ?? 0} onPageChange={(pageIndex) => { setState((current) => ({ ...current, pageIndex })) }} onPageSizeChange={(pageSize) => { setState((current) => ({ ...current, pageSize, pageIndex: 0 })) }} />
           </Stack>
         ) : (
           <DataTable
             id="tblSpeakers"
+            actionsPlacement="end"
             columns={columns}
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}

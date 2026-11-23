@@ -6,7 +6,7 @@ import { notify } from '@app/components/feedback'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, Alert, Button, ConfirmDialog, Icon, PageSpinner, Tabs, type TabItem } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { useChecklist, useDeleteTask, useSaveTaskOrder, useSetTaskCompleted, useSetTaskImportant } from '../hooks/useChecklist'
 import type { ChecklistTask } from '../types/Checklist.types'
 import { applyOrder, completedTasks, eventIdFromQuery, moveId, pendingTasks, toTaskIds } from '../utils/checklistUtils'
@@ -111,7 +111,7 @@ export default function ChecklistListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}); setOrder(null) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuChecklistMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}); setOrder(null) } }]} />
             <Show when={canChange}>
               <Button id="btnAddTask" startIcon={<Icon as={Plus} />} onClick={() => { setEditing({ kind: 'add' }) }}>Add Task</Button>
             </Show>

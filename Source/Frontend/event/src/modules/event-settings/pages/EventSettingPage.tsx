@@ -2,12 +2,13 @@ import { ArrowLeftRight } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PageSpinner, Icon } from '@app/components/ui'
+import { Alert, PageSpinner, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useEventSetting } from '../hooks/useEventSettings'
 import { eventIdFromQuery } from '../utils/eventSettingUtils'
 import { EventPicker } from './partials/EventPicker'
 import { EventSettingForm } from './partials/EventSettingForm'
+import { EventMoreMenu } from '@modules/event-context'
 
 const PAGE_TITLE = 'Event Settings'
 
@@ -31,7 +32,7 @@ export default function EventSettingPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuEventSettingMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
           </Show>
         }
       />

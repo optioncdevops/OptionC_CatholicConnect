@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand, useEventCurrency } from '@modules/event-context'
+import { EventBand, useEventCurrency, EventMoreMenu } from '@modules/event-context'
 import { TicketLockNotice } from '../components/TicketLockNotice'
 import { useDeleteTicket, useTicketList } from '../hooks/useTickets'
 import type { Ticket, TicketFormState } from '../types/Ticket.types'
@@ -97,7 +97,7 @@ export default function TicketListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuTicketMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
               <Button id="btnAddTicket" startIcon={<Icon as={Plus} />} onClick={addTicket}>Add Ticket</Button>
             </Show>
@@ -117,6 +117,7 @@ export default function TicketListPage() {
         </Show>
         <DataTable
           id="tblTickets"
+          actionsPlacement="end"
           columns={columns}
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}

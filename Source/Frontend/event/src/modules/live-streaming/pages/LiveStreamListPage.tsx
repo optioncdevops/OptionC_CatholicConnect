@@ -10,7 +10,7 @@ import { Alert, Button, ConfirmDialog, Icon, PageSpinner, type MenuItemDef } fro
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { openInNewTab } from '@app/utilities/openInNewTab'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { LiveStreamLockNotice } from '../components/LiveStreamLockNotice'
 import { useDeleteLiveStream, useLiveStreamList } from '../hooks/useLiveStreams'
 import type { LiveStream, LiveStreamFormState } from '../types/LiveStream.types'
@@ -98,7 +98,7 @@ export default function LiveStreamListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuLiveStreamMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
               <Button id="btnAddLiveStream" startIcon={<Icon as={Plus} />} onClick={addLiveStream}>Add Live Stream</Button>
             </Show>
@@ -121,6 +121,7 @@ export default function LiveStreamListPage() {
           <LiveStreamLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isOnline={data?.isOnline ?? true} />
           <DataTable
             id="tblLiveStreams"
+            actionsPlacement="end"
             columns={columns}
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}
