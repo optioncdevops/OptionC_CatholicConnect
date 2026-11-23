@@ -1,6 +1,5 @@
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { roleName } from '@app/components/layout/nav'
 import { Alert, Avatar, PrimaryCard, Skeleton } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { useProfileDetails } from '../hooks/useProfile'
@@ -23,7 +22,7 @@ export default function ProfilePage() {
   const profile = details.data
   const name = profile ? profileFullName(profile) : (stored?.name ?? '')
   const email = profile?.email ?? stored?.email ?? ''
-  const role = profile ? roleName(profile.role) : (stored?.role ?? '')
+  const role = stored?.role ?? ''
   //#endregion
 
   //#region Render

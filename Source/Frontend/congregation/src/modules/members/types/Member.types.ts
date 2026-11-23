@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
 /*
- * The member screens of the Congregation portal (README 10.2: `PortalMember`, `PortalFormation`, `PortalAssignment`, `PortalAbsence`). Where the contract is silent
+ * The member screens of the Congregation portal (README 10.2: `Member`, `Formation`, `Assignment`, `Absence`). Where the contract is silent
  * the shapes are the Diocese results (`CongregationMemberListResult`, `CongregationFormationListResult`, `CongregationAssignmentListResult`, `CongregationAbsenceListResult`)
  * plus the diocese of the presence, because a portal list spans every diocese of the scope.
  */
@@ -13,19 +13,19 @@ export interface LookupOption {
   name: string
 }
 
-/** A diocese where the congregation is present (a row of `PortalPresence/GetPresences`, only the fields the selects need). */
+/** A diocese where the congregation is present (a row of `Presence/GetPresences`, only the fields the selects need). */
 export interface PresenceOption {
   id: number
   dioceseName: string
 }
 
-/** The houses of the House filter and of the member dialogs (`PortalHouse/GetHouseOptions`, only the `houses` list). */
+/** The houses of the House filter and of the member dialogs (`House/GetHouseOptions`, only the `houses` list). */
 export interface MemberHouseOptions {
   houses: LookupOption[]
 }
 
 /**
- * A member as `PortalMember/GetMembers` lists it: `memberKind` 1 Priest, 2 Brother, 3 Seminarian, 4 Sister; `memberStatus` 1 to 7; the house and House Role of the
+ * A member as `Member/GetMembers` lists it: `memberKind` 1 Priest, 2 Brother, 3 Seminarian, 4 Sister; `memberStatus` 1 to 7; the house and House Role of the
  * current residence; `isAway` an absence started and not returned.
  */
 export interface MemberSummary {
@@ -47,7 +47,7 @@ export interface MemberSummary {
   isAway: boolean
 }
 
-/** One member with the religious person the portal owns (RC18) (`PortalMember/GetMember`). */
+/** One member with the religious person the portal owns (RC18) (`Member/GetMember`). */
 export interface MemberDetail extends MemberSummary {
   dateOfBirth: string | null
   email: string | null
@@ -111,7 +111,7 @@ export interface MemberQuery extends PageQuery {
   memberStatus?: number
 }
 
-/** The body of `PortalMember/TransferMember` (RC18): the member, the congregation's presence in the other diocese, the date and a note. */
+/** The body of `Member/TransferMember` (RC18): the member, the congregation's presence in the other diocese, the date and a note. */
 export interface MemberTransferInput {
   id: number
   presenceId: number
@@ -126,7 +126,7 @@ export interface MemberTransferFormValues {
   notes: string
 }
 
-/** One move of a member between dioceses (`PortalMember/GetTransferHistory`). */
+/** One move of a member between dioceses (`Member/GetTransferHistory`). */
 export interface MemberTransfer {
   id: number
   memberId: number
@@ -139,7 +139,7 @@ export interface MemberTransfer {
   transferredByName: string | null
 }
 
-/** A member in formation as `PortalFormation/GetFormation` lists it, with the current stage (the latest formation row; `null` when none). */
+/** A member in formation as `Formation/GetFormation` lists it, with the current stage (the latest formation row; `null` when none). */
 export interface FormationSummary {
   id: number
   presenceId: number
@@ -175,7 +175,7 @@ export interface FormationStage {
   place: string | null
 }
 
-/** The formation of a member (`PortalFormation/GetMemberFormation`, the shape of `CongregationMemberFormationResult`). */
+/** The formation of a member (`Formation/GetMemberFormation`, the shape of `CongregationMemberFormationResult`). */
 export interface MemberFormation {
   id: number
   religiousPersonId: number | null
@@ -183,7 +183,7 @@ export interface MemberFormation {
   stages: FormationStage[]
 }
 
-/** The body of `PortalFormation/SaveMemberFormation`: a new row (`id` null) or a changed one of the member. */
+/** The body of `Formation/SaveMemberFormation`: a new row (`id` null) or a changed one of the member. */
 export interface FormationStageInput {
   memberId: number
   id: number | null
@@ -206,7 +206,7 @@ export interface FormationStageFormValues {
 }
 
 /**
- * An assignment as `PortalAssignment/GetAssignments` lists it: `assignmentKind` 1 Residence, 2 Congregation Work, 3 Parish Institution, 4 Parish Ministry,
+ * An assignment as `Assignment/GetAssignments` lists it: `assignmentKind` 1 Residence, 2 Congregation Work, 3 Parish Institution, 4 Parish Ministry,
  * 5 Diocesan Institution Or Office, 6 Other / External; `assignmentStatus` 1 Current, 2 Ending Soon, 3 Overdue, 4 Ended; `approvalStatus` 1 Pending, 2 Approved,
  * 3 Declined for kinds 3 to 5 proposed from the portal (RC19), `null` for the kinds that need no approval.
  */
@@ -257,7 +257,7 @@ export interface AssignmentTarget {
   detail: string | null
 }
 
-/** The options of the assignment dialog for one kind (`PortalAssignment/GetTargetOptions`). */
+/** The options of the assignment dialog for one kind (`Assignment/GetTargetOptions`). */
 export interface AssignmentOptions {
   targets: AssignmentTarget[]
   roles: LookupOption[]
@@ -303,7 +303,7 @@ export interface AssignmentEndFormValues {
   endDate: string
 }
 
-/** An absence as `PortalAbsence/GetAbsences` lists it: `absenceStatus` 1 Planned, 2 Away, 3 Overdue, 4 Returned; `isAbroad` when the country differs from the diocese's. */
+/** An absence as `Absence/GetAbsences` lists it: `absenceStatus` 1 Planned, 2 Away, 3 Overdue, 4 Returned; `isAbroad` when the country differs from the diocese's. */
 export interface Absence {
   id: number
   memberId: number
@@ -335,7 +335,7 @@ export interface AbsenceQuery extends PageQuery {
   status?: number
 }
 
-/** The options of the absence dialog (`PortalAbsence/GetAbsenceOptions`). */
+/** The options of the absence dialog (`Absence/GetAbsenceOptions`). */
 export interface AbsenceOptions {
   purposes: LookupOption[]
   countries: LookupOption[]

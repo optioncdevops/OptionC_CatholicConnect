@@ -1,11 +1,11 @@
 /**
- * Gateway route prefix of the backend service this app talks to (`Source/Backend`, YARP). The Congregation portal is a second app over the
- * Diocese API (decision RC16 of Doc/Migration/ReligiousCongregation/README.md): its controllers are the portal controllers of section 10.2
- * (`CongregationAuthentication`, `Portal*`), signed with the `Congregation` JWT scheme. `apiPath('diocese', '{Controller}', '{Action}')` gives
- * `/diocese/api/v1/{Controller}/{Action}`. Services never write a URL inline.
+ * Gateway route prefix of the backend service this app talks to (`Source/Backend`, YARP). This app is the frontend of the
+ * Congregation API only (the Congregation portal, its own service since RC10; it replaced the portal controllers on the Diocese API of RC16),
+ * so it knows no other service. `apiPath('congregation', '{Controller}', '{Action}')` gives `/congregation/api/v1/{Controller}/{Action}`.
+ * Services never write a URL inline.
  */
 export const API_PREFIX = {
-  diocese: 'diocese',
+  congregation: 'congregation',
 } as const
 
 export type ApiService = keyof typeof API_PREFIX

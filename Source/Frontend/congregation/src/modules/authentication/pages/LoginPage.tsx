@@ -17,8 +17,8 @@ import { AUTHENTICATION_FIELD_LIMITS, signInSchema } from '../validators/Authent
 const PAGE_TITLE = 'Welcome Back'
 
 /**
- * Sign In of the Congregation portal: a Provincial or a Local Superior signs in with e-mail and password (Diocese API, `CongregationAuthentication/SignIn`, the
- * `Congregation` JWT scheme). The token and the user are kept by the shared session store; the menu is the static menu of the role.
+ * Sign In of the Congregation portal: a Provincial or a Local Superior signs in with e-mail and password (Congregation API, `Authentication/SignIn`, the
+ * `Congregation` JWT scheme). The token, the user, the role and the menu the API sent (`Congregation.ModuleFeature`) are kept by the shared session store.
  */
 export default function LoginPage() {
   //#region Hooks

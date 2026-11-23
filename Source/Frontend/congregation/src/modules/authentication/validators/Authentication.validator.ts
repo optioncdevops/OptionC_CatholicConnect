@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /**
- * The limits of the portal sign-in and password reset (the API validators of `CongregationAuthentication` are authoritative): the e-mail column size and the
+ * The limits of the portal sign-in and password reset (the API validators of `Authentication` are authoritative): the e-mail column size and the
  * password rules of Source/Database/README.md rules 9 to 11 (8 to 40 characters with an upper-case letter, a lower-case letter, a digit and a special character).
  */
 export const AUTHENTICATION_FIELD_LIMITS = Object.freeze({ email: 255, passwordMin: 8, passwordMax: 40 } as const)

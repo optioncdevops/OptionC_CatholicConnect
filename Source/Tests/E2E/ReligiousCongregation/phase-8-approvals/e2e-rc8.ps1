@@ -11,15 +11,40 @@
 #   $env:SQLCMDSERVER, $env:SQLCMDDBNAME, and for a SQL login $env:SQLCMDUSER, $env:SQLCMDPASSWORD
 # Optional: $env:DIOCESE_API_BASE (default http://localhost:5083/api/v1)
 # Result: one line per case (PASS / FAIL) and a count; the exit code is the number of failures.
+# RC10 (2026-11-23): the portal calls go to the Congregation API (its own service, http://localhost:5087, gateway /congregation; controllers renamed: CongregationAuthentication ->
+# Authentication, Portal{X} -> {X}); the staff calls stay on the Diocese API. Optional: $env:CONGREGATION_API_BASE (default http://localhost:5087/api/v1).
 
 $ErrorActionPreference = 'Stop'
 $base = if ($env:DIOCESE_API_BASE) { $env:DIOCESE_API_BASE } else { 'http://localhost:5083/api/v1' }
+$congregation = if ($env:CONGREGATION_API_BASE) { $env:CONGREGATION_API_BASE } else { 'http://localhost:5087/api/v1' }
 $results = New-Object System.Collections.Generic.List[object]
 
 function Call([string]$Method, [string]$Path, $Body = $null, [string]$Token = $null) {
     $headers = @{}
     if ($Token) { $headers['Authorization'] = "Bearer $Token" }
     $args2 = @{ Uri = "$base/$Path"; Method = $Method; Headers = $headers; UseBasicParsing = $true; ContentType = 'application/json' }
+    if ($null -ne $Body) { $args2['Body'] = ($Body | ConvertTo-Json -Compress) }
+    try {
+        $r = Invoke-WebRequest @args2
+        $json = $null
+        try { $json = $r.Content | ConvertFrom-Json } catch { }
+        return @{ Status = [int]$r.StatusCode; Raw = $r.Content; Json = $json }
+    }
+    catch {
+        $resp = $_.Exception.Response
+        if ($null -eq $resp) { throw }
+        $reader = New-Object System.IO.StreamReader($resp.GetResponseStream())
+        $raw = $reader.ReadToEnd()
+        $json = $null
+        try { $json = $raw | ConvertFrom-Json } catch { }
+        return @{ Status = [int]$resp.StatusCode; Raw = $raw; Json = $json }
+    }
+}
+
+function P([string]$Method, [string]$Path, $Body = $null, [string]$Token = $null) {
+    $headers = @{}
+    if ($Token) { $headers['Authorization'] = "Bearer $Token" }
+    $args2 = @{ Uri = "$congregation/$Path"; Method = $Method; Headers = $headers; UseBasicParsing = $true; ContentType = 'application/json' }
     if ($null -ne $Body) { $args2['Body'] = ($Body | ConvertTo-Json -Compress) }
     try {
         $r = Invoke-WebRequest @args2

@@ -18,7 +18,7 @@ import { ProposeParishModal } from './partials/ProposeParishModal'
 const PAGE_TITLE = 'Parishes'
 
 /**
- * Parishes: the parishes the congregation serves in or is entrusted with, in every diocese of the scope (`PortalParish/GetParishes`): Parish, Diocese, Link,
+ * Parishes: the parishes the congregation serves in or is entrusted with, in every diocese of the scope (`Parish/GetParishes`): Parish, Diocese, Link,
  * Started On, Agreement Valid To, Ended On and the approval chip of a portal proposal, paged, sorted and searched on the server, with the Diocese, Link, Status
  * and Approval filters. The diocese owns the links (RC14); the portal only proposes one (Propose Parish, Pending until the diocese approves, RC19).
  */

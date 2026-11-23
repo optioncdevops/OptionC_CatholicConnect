@@ -17,7 +17,7 @@ import { AUTHENTICATION_FIELD_LIMITS, AUTHENTICATION_PASSWORD_HINT, resetPasswor
 const PAGE_TITLE = 'Reset Password'
 
 /**
- * Reset Password (the link of the mail, `/reset-password?token=...`, `CongregationAuthentication/ResetPassword`): the user chooses a new password. The one-time
+ * Reset Password (the link of the mail, `/reset-password?token=...`, `Authentication/ResetPassword`): the user chooses a new password. The one-time
  * token is read once from the address, kept in memory only and removed from the address bar (replace navigation); it is never logged or stored.
  */
 export default function ResetPasswordPage() {

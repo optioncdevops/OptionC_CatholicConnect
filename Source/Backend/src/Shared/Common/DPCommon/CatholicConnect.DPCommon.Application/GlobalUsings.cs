@@ -72,6 +72,8 @@ global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationPa
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationRequest;
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.ReligiousPerson;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationReport;
+global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationReport;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.Services;

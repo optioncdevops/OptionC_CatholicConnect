@@ -73,29 +73,5 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.CongregationReport
             Assert.False(new CongregationPlaceQueryDTOValidator().Validate(new CongregationPlaceQueryDTO { SortBy = "name; DROP TABLE x" }).IsValid);
             Assert.False(new CongregationAssignmentEndingQueryDTOValidator().Validate(new CongregationAssignmentEndingQueryDTO { Search = new string('a', Constant.Paging.MaxSearchLength + 1) }).IsValid);
         }
-
-        [Fact]
-        public void PortalQueries_Defaults_AreAccepted()
-        {
-            Assert.True(new PortalSummaryQueryDTOValidator().Validate(new PortalSummaryQueryDTO()).IsValid);
-            Assert.True(new PortalAwayQueryDTOValidator().Validate(new PortalAwayQueryDTO { Status = 2, IsAbroad = true, PresenceId = 5 }).IsValid);
-            Assert.True(new PortalAssignmentEndingQueryDTOValidator().Validate(new PortalAssignmentEndingQueryDTO { Days = 90 }).IsValid);
-        }
-
-        [Fact]
-        public void PortalQueries_ACongregationType_IsRefused()
-        {
-            Assert.Equal([DioceseMessages.ReportFilterInvalid], new PortalSummaryQueryDTOValidator().Validate(new PortalSummaryQueryDTO { CongregationType = 1 }).Errors.Select(error => error.ErrorMessage));
-            Assert.False(new PortalAwayQueryDTOValidator().Validate(new PortalAwayQueryDTO { CongregationType = 2 }).IsValid);
-            Assert.False(new PortalAssignmentEndingQueryDTOValidator().Validate(new PortalAssignmentEndingQueryDTO { CongregationType = 1 }).IsValid);
-        }
-
-        [Fact]
-        public void PortalQueries_IncludeTheDioceseRules()
-        {
-            Assert.False(new PortalAssignmentEndingQueryDTOValidator().Validate(new PortalAssignmentEndingQueryDTO { Days = 0 }).IsValid);
-            Assert.False(new PortalAwayQueryDTOValidator().Validate(new PortalAwayQueryDTO { Status = 3 }).IsValid);
-            Assert.False(new PortalSummaryQueryDTOValidator().Validate(new PortalSummaryQueryDTO { PresenceId = 0 }).IsValid);
-        }
     }
 }

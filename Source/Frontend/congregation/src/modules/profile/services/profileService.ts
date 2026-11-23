@@ -3,10 +3,10 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import type { ChangePasswordInput, ProfileDetails } from '../types/Profile.types'
 
-const route = (action: string) => apiPath('diocese', 'CongregationAuthentication', action)
+const route = (action: string) => apiPath('congregation', 'Authentication', action)
 
 /**
- * The signed-in congregation user's own profile (Diocese API, `CongregationAuthentication`, README 10.2): the details (read only) and the password change. A wrong
+ * The signed-in congregation user's own profile (Congregation API, `Authentication`, README 10.2): the details (read only) and the password change. A wrong
  * current password is refused with the text of the API; `skipAuthRedirect` is not set because the 401 of an ended session must still sign the user out.
  */
 export const profileService = {

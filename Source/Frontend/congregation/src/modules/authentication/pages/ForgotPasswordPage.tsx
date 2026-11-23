@@ -17,7 +17,7 @@ import { AUTHENTICATION_FIELD_LIMITS, forgotPasswordSchema } from '../validators
 const PAGE_TITLE = 'Forgot Password'
 
 /**
- * Forgot Password: the user types the e-mail of the account and the API mails a one-time reset link (`CongregationAuthentication/ForgotPassword`). The answer is
+ * Forgot Password: the user types the e-mail of the account and the API mails a one-time reset link (`Authentication/ForgotPassword`). The answer is
  * the same neutral message whether or not the account exists.
  */
 export default function ForgotPasswordPage() {

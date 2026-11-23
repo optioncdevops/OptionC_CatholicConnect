@@ -29,7 +29,7 @@ Source/Backend/tests/Services/Parish/
   CatholicConnect.Parish.Application.Tests/    namespace CatholicConnect.Parish.Application.Tests
 ```
 
-References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`; Application -> `CatholicConnect.DPCommon.Application` (the group library shared with Diocese, `src/Shared/Common/DPCommon/`, no API of its own). Never a reference to another service's project.
+References: API -> Application, `CatholicConnect.Core`; Application -> Infrastructure, `CatholicConnect.Unified`; Infrastructure -> `CatholicConnect.Persistence`; Application -> `CatholicConnect.DPCommon.Application` (the group library shared with Diocese and, since RC10, Congregation, `src/Shared/Common/DPCommon/`, no API of its own). Never a reference to another service's project.
 
 ## 3. What exists
 

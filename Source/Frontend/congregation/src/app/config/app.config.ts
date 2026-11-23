@@ -2,11 +2,8 @@ import type { NavLayout } from '@app/components/layout/navTree'
 import type { AccountPhotoSource } from '@app/hooks/useAccountPhoto'
 import type { ApiService } from './apiRoutes'
 
-/** The API that issues the sign-in token of this app: the Diocese API (`CongregationAuthentication/SignIn`, decision RC16). */
-const authApi: ApiService | null = 'diocese'
-
-/** The controller of the portal sign-in, profile and password actions (README 10.2). */
-const authController = 'CongregationAuthentication'
+/** The API that issues the sign-in token of this app: the Congregation API (`Authentication/SignIn`, RC10). */
+const authApi: ApiService | null = 'congregation'
 
 /** The route of the signed-in user's own profile page (the account menu's Profile entry). */
 const profilePath: string | null = '/profile'
@@ -20,7 +17,7 @@ const navLayout: NavLayout = 'side'
 /** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */
 export const appConfig = {
   appName: 'Catholic Manager',
-  /** The page title of the one module of this app (the Congregation portal). */
+  /** The page title of the one module of this app (the Congregation API). */
   moduleTitle: 'Congregation',
   pageSizes: [10, 25, 50, 100],
   defaultPageSize: 10,
@@ -30,7 +27,6 @@ export const appConfig = {
   /** Footer links of the sign-in page (Privacy, Terms, Accessibility, Help). Fill in for production; the footer shows only when there are links. */
   supportLinks: [] as readonly { label: string; href: string }[],
   authApi,
-  authController,
   profilePath,
   accountPhoto,
   navLayout,

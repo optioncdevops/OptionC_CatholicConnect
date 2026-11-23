@@ -95,5 +95,7 @@ global using CatholicConnect.DPCommon.Infrastructure.Repositories.ReligiousPerso
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.Services;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationReport;
+global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationReport;
 
 global using Xunit;

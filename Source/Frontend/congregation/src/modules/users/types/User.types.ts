@@ -1,18 +1,18 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
-/** A house of the scope offered by the House select (`PortalHouse/GetHouseOptions`, its `houses` list). */
+/** A house of the scope offered by the House select (`House/GetHouseOptions`, its `houses` list). */
 export interface UserHouseOption {
   id: number
   name: string
 }
 
-/** The house select answer (only the `houses` list of `PortalHouse/GetHouseOptions` is read here). */
+/** The house select answer (only the `houses` list of `House/GetHouseOptions` is read here). */
 export interface UserHouseOptions {
   houses: UserHouseOption[]
 }
 
 /**
- * A portal user of the congregation as `PortalUser/GetUsers` lists it: `role` 1 Provincial (created by Acutis), 2 Local Superior (invited by the Provincial, one
+ * A portal user of the congregation as `User/GetUsers` lists it: `role` 1 Provincial (created by Acutis), 2 Local Superior (invited by the Provincial, one
  * house). `lastSignInAt` is a UTC ISO date-time or `null` before the first sign-in.
  */
 export interface PortalUser {

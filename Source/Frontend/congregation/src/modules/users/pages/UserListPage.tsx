@@ -24,7 +24,7 @@ type UserDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; id: num
 type UserConfirm = { mode: 'none' } | { mode: 'deactivate'; user: PortalUser } | { mode: 'reset'; user: PortalUser }
 
 /**
- * Users (Provincial only): the portal users of the congregation (`PortalUser/GetUsers`): Name, Email, Role, House, Diocese, Status, Last Sign In, paged, sorted
+ * Users (Provincial only): the portal users of the congregation (`User/GetUsers`): Name, Email, Role, House, Diocese, Status, Last Sign In, paged, sorted
  * and searched on the server, with the Role and Status filters. Invite Local Superior (one house; the API mails the sign-in link), Edit, Reset Password and
  * Deactivate, on Local Superiors only: Acutis manages the Provincials (RC15).
  */

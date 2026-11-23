@@ -10,15 +10,40 @@
 #   $env:SQLCMDSERVER, $env:SQLCMDDBNAME, and for a SQL login $env:SQLCMDUSER, $env:SQLCMDPASSWORD
 # Optional: $env:DIOCESE_API_BASE (default http://localhost:5083/api/v1)
 # Result: one line per case (PASS / FAIL) and a count; the exit code is the number of failures.
+# RC10 (2026-11-23): the portal calls go to the Congregation API (its own service, http://localhost:5087, gateway /congregation; controllers renamed: CongregationAuthentication ->
+# Authentication, Portal{X} -> {X}); the staff calls stay on the Diocese API. Optional: $env:CONGREGATION_API_BASE (default http://localhost:5087/api/v1).
 
 $ErrorActionPreference = 'Stop'
 $diocese = if ($env:DIOCESE_API_BASE) { $env:DIOCESE_API_BASE } else { 'http://localhost:5083/api/v1' }
+$congregation = if ($env:CONGREGATION_API_BASE) { $env:CONGREGATION_API_BASE } else { 'http://localhost:5087/api/v1' }
 $results = New-Object System.Collections.Generic.List[object]
 
 function D([string]$Method, [string]$Path, $Body = $null, [string]$Token = $null) {
     $headers = @{}
     if ($Token) { $headers['Authorization'] = "Bearer $Token" }
     $args2 = @{ Uri = "$diocese/$Path"; Method = $Method; Headers = $headers; UseBasicParsing = $true; ContentType = 'application/json' }
+    if ($null -ne $Body) { $args2['Body'] = ($Body | ConvertTo-Json -Compress) }
+    try {
+        $r = Invoke-WebRequest @args2
+        $json = $null
+        try { $json = $r.Content | ConvertFrom-Json } catch { }
+        return @{ Status = [int]$r.StatusCode; Raw = $r.Content; Json = $json }
+    }
+    catch {
+        $resp = $_.Exception.Response
+        if ($null -eq $resp) { throw }
+        $raw = ''
+        try { $reader = New-Object System.IO.StreamReader($resp.GetResponseStream()); $raw = $reader.ReadToEnd() } catch { }
+        $json = $null
+        try { $json = $raw | ConvertFrom-Json } catch { }
+        return @{ Status = [int]$resp.StatusCode; Raw = $raw; Json = $json }
+    }
+}
+
+function P([string]$Method, [string]$Path, $Body = $null, [string]$Token = $null) {
+    $headers = @{}
+    if ($Token) { $headers['Authorization'] = "Bearer $Token" }
+    $args2 = @{ Uri = "$congregation/$Path"; Method = $Method; Headers = $headers; UseBasicParsing = $true; ContentType = 'application/json' }
     if ($null -ne $Body) { $args2['Body'] = ($Body | ConvertTo-Json -Compress) }
     try {
         $r = Invoke-WebRequest @args2
@@ -109,9 +134,9 @@ try {
     $staffSignIn = D 'POST' 'Authentication/SignIn' @{ email = "staff$suffix"; password = $password }
     $staff = $staffSignIn.Json.resultData.token
     $noRight = (D 'POST' 'Authentication/SignIn' @{ email = "noright$suffix"; password = $password }).Json.resultData.token
-    $provincial = (D 'POST' 'CongregationAuthentication/SignIn' @{ email = "provincial$suffix"; password = $password }).Json.resultData.token
-    $westToken = (D 'POST' 'CongregationAuthentication/SignIn' @{ email = "west$suffix"; password = $password }).Json.resultData.token
-    $local = (D 'POST' 'CongregationAuthentication/SignIn' @{ email = "local$suffix"; password = $password }).Json.resultData.token
+    $provincial = (P 'POST' 'Authentication/SignIn' @{ email = "provincial$suffix"; password = $password }).Json.resultData.token
+    $westToken = (P 'POST' 'Authentication/SignIn' @{ email = "west$suffix"; password = $password }).Json.resultData.token
+    $local = (P 'POST' 'Authentication/SignIn' @{ email = "local$suffix"; password = $password }).Json.resultData.token
     Check 'T0' 'Setup: staff, no-right staff, two Provincials and a Local Superior signed in' ([bool]$staff -and [bool]$noRight -and [bool]$provincial -and [bool]$westToken -and [bool]$local) "staff sign-in $($staffSignIn.Status) $($staffSignIn.Json.statusMessage)"
 
     # ----- Diocese Congregation Report (feature 37)
@@ -149,24 +174,24 @@ try {
     Check 'T15' 'Menu 37 is the Congregation Report at /reports/congregations' ("$menu".Trim() -eq 'Congregation Report|/reports/congregations') "$menu"
 
     # ----- Portal reports (Congregation scheme, token scope)
-    $r = D 'GET' 'PortalReport/GetSummary' $null $provincial
+    $r = P 'GET' 'Report/GetSummary' $null $provincial
     Check 'P1' 'Portal GetSummary, Provincial of East: diocese A only' ($r.Status -eq 200 -and (Total $r) -eq 1 -and $r.Json.resultData.items[0].dioceseName -eq "$tag A") "total $(Total $r)"
-    $r = D 'GET' 'PortalReport/GetAwayMembers' $null $provincial
+    $r = P 'GET' 'Report/GetAwayMembers' $null $provincial
     Check 'P2' 'Portal GetAwayMembers, Provincial of East: one and two (not the women)' ((Total $r) -eq 2) "total $(Total $r)"
-    $r = D 'GET' 'PortalReport/GetAssignmentsEnding' $null $westToken
+    $r = P 'GET' 'Report/GetAssignmentsEnding' $null $westToken
     Check 'P3' 'Portal GetAssignmentsEnding, Provincial of West: the overdue one of diocese B' ((Total $r) -eq 1 -and $r.Json.resultData.items[0].assignmentStatus -eq 3) "total $(Total $r)"
-    $r = D 'GET' 'PortalReport/GetAwayMembers' $null $westToken
+    $r = P 'GET' 'Report/GetAwayMembers' $null $westToken
     Check 'P4' 'Portal GetAwayMembers, Provincial of West: none' ((Total $r) -eq 0) "total $(Total $r)"
-    $r = D 'GET' 'PortalReport/GetAwayMembers' $null $local
-    $r2 = D 'GET' 'PortalReport/GetSummary' $null $local
+    $r = P 'GET' 'Report/GetAwayMembers' $null $local
+    $r2 = P 'GET' 'Report/GetSummary' $null $local
     Check 'P5' 'Portal, Local Superior of House East: one away, one house, one resident' ((Total $r) -eq 1 -and $r2.Json.resultData.items[0].houseCount -eq 1 -and $r2.Json.resultData.items[0].memberCount -eq 1) "away $(Total $r)"
-    $r = D 'GET' 'PortalReport/GetSummary?congregationType=1' $null $provincial
+    $r = P 'GET' 'Report/GetSummary?congregationType=1' $null $provincial
     Check 'P6' 'Portal refuses a congregation type (400)' ($r.Status -eq 400) "status $($r.Status)"
-    $r = D 'GET' 'PortalReport/GetSummary' $null $staff
-    $r2 = D 'GET' 'PortalReport/GetSummary'
+    $r = P 'GET' 'Report/GetSummary' $null $staff
+    $r2 = P 'GET' 'Report/GetSummary'
     Check 'P7' 'A staff token and no token are refused on the portal report (401)' ($r.Status -eq 401 -and $r2.Status -eq 401) "$($r.Status) / $($r2.Status)"
     Sql "UPDATE cu SET IsActive = 0 FROM dbo.CongregationUser cu INNER JOIN dbo.UserDetails u ON u.Id = cu.UserId WHERE u.Email = N'provincial$suffix';" | Out-Null
-    $r = D 'GET' 'PortalReport/GetSummary' $null $provincial
+    $r = P 'GET' 'Report/GetSummary' $null $provincial
     Check 'P8' 'A deactivated account is refused at once (401, fresh account check)' ($r.Status -eq 401) "status $($r.Status)"
 }
 finally {

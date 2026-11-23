@@ -1,5 +1,24 @@
 # Congregation portal: request and response shapes the `congregation` app expects
 
+> **RC10 (2026-11-23): the portal API is its own Congregation service.** The gateway prefix is `/congregation` (was `/diocese`) and the controllers are renamed; the actions, verbs and bodies below are unchanged unless stated here. Current routes: `.claude/architecture/Congregation/endpoints.md`.
+>
+> | Item below | Controller since RC10 |
+> |---|---|
+> | `CongregationAuthentication` | `Authentication` |
+> | `PortalDashboard` | `Dashboard` |
+> | `PortalPresence` | `Presence` |
+> | `PortalHouse` | `House` |
+> | `PortalMember` | `Member` |
+> | `PortalFormation` | `Formation` |
+> | `PortalAssignment` | `Assignment` |
+> | `PortalAbsence` | `Absence` |
+> | `PortalWork` | `Work` |
+> | `PortalParish` | `Parish` |
+> | `PortalUser` | `User` |
+> | `PortalReport` (RC9) | `Report` |
+>
+> Changed shapes: the `SignIn` answer is `{ token, expiresAt, user: { userId, email, firstName, lastName, roleId, roleName, congregationId, congregationName, congregationType, provinceId, provinceName, houseId, houseName }, roles: [{ roleId, roleName }], menu: [{ featureId, parentId, title, kind, routePath, icon, sortOrder, accessRight }] }` (`user.role` became `roleId` (1 Provincial, 2 Local Superior) and `roleName`); the new `Authentication/GetSession` (GET, signed in) answers `{ user, roles, menu }`; `GetProfile` is unchanged (with `role`). The menu comes from the server (`Congregation.ModuleFeature` / `ModuleRight`), so the static role menu of "App facts" below is gone; the app reads the role from the stored `user.roleId` and the congregation and house from `GetSession` (`usePortalRole`).
+
 Written 2026-11-20 from the report of the agent that built `Source/Frontend/congregation` against `README.md` section 10.2. The backend phases (RC6 portal foundation, RC7 portal screens, RC8 approvals) build these shapes, or change the app where a shape cannot be kept; any difference is recorded here.
 
 **Common:** every list takes `PageQuery` and answers `PagedResult`; every portal list row also carries `dioceseName`; a filter id left out means "everything in the token's scope"; save = POST with the body, update and actions (end, transfer, reset, deactivate) = PUT, delete = DELETE with `?id`.
@@ -16,6 +35,6 @@ Written 2026-11-20 from the report of the agent that built `Source/Frontend/cong
 10. **`PortalParish`**: `GetParishes` (optional `presenceId`, `linkKind`, `status` 1 current / 2 ended, `approvalStatus`) rows = Diocese `CongregationParishListResult` + `dioceseName`, `approvalStatus` (null when the diocese entered the link), `approvalNote`. `ProposeParish` POST `{ presenceId, parishId, linkKind, startedOn, notes }` (Entrusted only when `congregationType` is 1).
 11. **`PortalUser`**: `GetUsers` (optional `role`, `isActive`) rows `{ id, firstName, lastName, email, role, houseId, houseName, dioceseName, isActive, lastSignInAt }`; `GetUser` the same. `SaveUser` `{ firstName, lastName, email, houseId }` (the API sends the invite; mail is off in Development); `UpdateUser` same + `id`; `DeactivateUser`, `ResetUserPassword` PUT `{ id }`. Row actions only on Local Superior rows (Provincials are managed by Acutis).
 
-App facts: port 5187, session key `cc-session`, static role menu (Local Superior: Dashboard, Houses, Members, Formation, Away & Abroad, My Profile, Assignments read only; Provincial adds Dioceses, Works, Parishes, Users), Formation / Assignments / Away & Abroad pages live inside the `members` module (rule F-1).
+App facts (until RC10): port 5187, session key `cc-session`, static role menu (Local Superior: Dashboard, Houses, Members, Formation, Away & Abroad, My Profile, Assignments read only; Provincial adds Dioceses, Works, Parishes, Users), Formation / Assignments / Away & Abroad pages live inside the `members` module (rule F-1).
 
 **Built in RC7 (2026-11-20).** The app is joined to the RC7 API; the shapes above hold except: `SignIn` also answers `expiresAt` (`SignInAnswer.expiresAt`); `GetHouse` (item 4) and `GetWork` (item 9) return the Diocese detail without `dioceseName`; `SaveMember` / `UpdateMember` (item 5) require `email` as well (unique among religious persons, 409 otherwise), and a new member gets the lowest active designation for religious (open item); `PortalUser` rows (item 11) also carry `provinceId`, `provinceName`, `presenceId`; `pendingApprovalCount` (item 2) stays 0 and the presence `parishCount` (item 3) still counts Pending links until RC8. Detail: `README.md` 10.2 "Built in RC7".

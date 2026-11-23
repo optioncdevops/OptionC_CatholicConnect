@@ -62,15 +62,12 @@ namespace CatholicConnect.Diocese.API.Tests.Security
         }
 
         [Fact]
-        public void Validators_APortalQueryGetsThePortalValidatorAndADioceseQueryTheDioceseOne()
+        public void Validators_EachDioceseReportQueryGetsItsValidator()
         {
             var services = new ServiceCollection();
             FluentValidation.ServiceCollectionExtensions.AddValidatorsFromAssembly(services, typeof(CongregationReportController).Assembly);
             var provider = services.BuildServiceProvider();
 
-            Assert.IsType<PortalSummaryQueryDTOValidator>(provider.GetService(typeof(FluentValidation.IValidator<PortalSummaryQueryDTO>)));
-            Assert.IsType<PortalAwayQueryDTOValidator>(provider.GetService(typeof(FluentValidation.IValidator<PortalAwayQueryDTO>)));
-            Assert.IsType<PortalAssignmentEndingQueryDTOValidator>(provider.GetService(typeof(FluentValidation.IValidator<PortalAssignmentEndingQueryDTO>)));
             Assert.IsType<CongregationSummaryQueryDTOValidator>(provider.GetService(typeof(FluentValidation.IValidator<CongregationSummaryQueryDTO>)));
             Assert.IsType<CongregationAwayQueryDTOValidator>(provider.GetService(typeof(FluentValidation.IValidator<CongregationAwayQueryDTO>)));
             Assert.IsType<CongregationAssignmentEndingQueryDTOValidator>(provider.GetService(typeof(FluentValidation.IValidator<CongregationAssignmentEndingQueryDTO>)));

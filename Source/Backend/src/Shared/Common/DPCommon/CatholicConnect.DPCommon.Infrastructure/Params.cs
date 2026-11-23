@@ -127,6 +127,25 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>An end date, or NULL (parish link, congregation work).</summary>
             public const string EndedOn = "@EndedOn";
+
+            /// <summary>The congregation of the master (congregation presence; the scope of a Congregation portal token in the congregation report).</summary>
+            public const string CongregationId = "@CongregationId";
+
+            /// <summary>The province of the congregation, or NULL (congregation presence; the scope of a Congregation portal token in the congregation report).</summary>
+            public const string ProvinceId = "@ProvinceId";
+        }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationReport_Get (the congregation reports of the Diocese CongregationReport and the Congregation Report controllers, RC9; in
+        /// DPCommon since RC10 because two services call it) that no other feature uses.
+        /// </summary>
+        public static class CongregationReport
+        {
+            /// <summary>The abroad filter of the away members report (1 abroad, 0 in the diocese's country, NULL both).</summary>
+            public const string IsAbroad = "@IsAbroad";
+
+            /// <summary>The window of the assignments ending report, in days from today.</summary>
+            public const string Days = "@Days";
         }
 
         /// <summary>
@@ -308,12 +327,6 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// </summary>
         public static class CongregationPresence
         {
-            /// <summary>The congregation of the master.</summary>
-            public const string CongregationId = "@CongregationId";
-
-            /// <summary>The province of the congregation, or NULL.</summary>
-            public const string ProvinceId = "@ProvinceId";
-
             /// <summary>The arrival date in the diocese, or NULL.</summary>
             public const string ArrivedOn = "@ArrivedOn";
 

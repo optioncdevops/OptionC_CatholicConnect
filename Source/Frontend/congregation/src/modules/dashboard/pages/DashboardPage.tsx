@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Grid, PageHeader, Show, Stack, StatCard, WelcomeBanner } from '@app/components/layout'
 import { Alert, Button, Icon, Skeleton } from '@app/components/ui'
-import { useSession } from '@app/stores/sessionStore'
+import { usePortalRole } from '@app/hooks/usePortalRole'
 import { intToText } from '@app/utilities/valueConvert'
 import { useDashboard } from '../hooks/useDashboard'
 import { DASHBOARD_TILES } from '../utils/dashboardUtils'
@@ -11,13 +11,13 @@ import { DASHBOARD_TILES } from '../utils/dashboardUtils'
 const PAGE_TITLE = 'Dashboard'
 
 /**
- * The dashboard of the Congregation portal: one count card per figure of `PortalDashboard/GetDashboard` (dioceses, houses, members, in formation, away now,
+ * The dashboard of the Congregation portal: one count card per figure of `Dashboard/GetDashboard` (dioceses, houses, members, in formation, away now,
  * overdue returns, pending approvals), scoped by the API to the signed-in user's congregation, province or house.
  */
 export default function DashboardPage() {
   //#region Hooks
   const navigate = useNavigate()
-  const congregationName = useSession((state) => state.user?.congregationName)
+  const { congregationName } = usePortalRole()
   const dashboard = useDashboard()
   //#endregion
 

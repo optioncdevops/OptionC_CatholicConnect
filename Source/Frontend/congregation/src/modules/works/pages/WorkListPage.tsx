@@ -21,7 +21,7 @@ const PAGE_TITLE = 'Works'
 type WorkDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; id: number }
 
 /**
- * Works: the works of the congregation in every diocese of the scope (`PortalWork/GetWorks`, Provincial only): Name, Type, Diocese, Parish, Head, Started On,
+ * Works: the works of the congregation in every diocese of the scope (`Work/GetWorks`, Provincial only): Name, Type, Diocese, Parish, Head, Started On,
  * Active, paged, sorted and searched on the server, with the Diocese, Type and Active filters, Add Work, Edit and Delete.
  */
 export default function WorkListPage() {

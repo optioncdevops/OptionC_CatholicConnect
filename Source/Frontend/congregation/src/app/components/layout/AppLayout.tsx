@@ -1,14 +1,16 @@
 import { Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
-import { Church, ChevronDown, LogOut, Menu, Moon, Sun, UserRound, X } from 'lucide-react'
+import { Church, ChevronDown, LogOut, Menu, Moon, Repeat, Sun, UserRound, X } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDisclosure } from '@app/hooks/useDisclosure'
+import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
 import { useTheme } from '@app/stores/themeStore'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { Avatar, IconButton, MenuDropdown, PageSpinner, type MenuItemDef } from '@app/components/ui'
+import { notify } from '@app/components/feedback'
 import { AppFooter } from './AppFooter'
 import { BrandLogo } from './BrandLogo'
 import { NAV_ITEMS } from './nav'
@@ -153,16 +155,31 @@ export interface AppLayoutProps {
   headerActions?: ReactNode
 }
 
-/** App shell with configurable navigation, app-specific header controls, theme and user menu (the Congregation portal has no role switch). */
+/** App shell with configurable navigation, app-specific header controls, theme, role switch and user menu. */
 export function AppLayout({ headerActions }: AppLayoutProps) {
   const topNav = isTopNav(appConfig.navLayout)
   const mobile = useDisclosure()
   const navigate = useNavigate()
   const navigation = useNavigation()
-  const { user, logout } = useSession()
+  const { user, roles, logout, login } = useSession()
   const { mode, toggle } = useTheme()
   const photo = useAccountPhoto()
   const profilePath = appConfig.profilePath
+
+  const switchRole = async (roleId: number) => {
+    try {
+      const result = await authService.switchRole(roleId)
+      login(result.data.token, result.data.user, result.data.roles, result.data.menu)
+      notify.result('Switch Role', result)
+      void navigate('/')
+    } catch (error) {
+      notify.failure('Switch Role', error)
+    }
+  }
+
+  const roleItems: MenuItemDef[] = roles
+    .filter((role) => role.roleId !== user?.roleId)
+    .map((role) => ({ key: `role-${String(role.roleId)}`, id: `menuItemSwitchRole${String(role.roleId)}`, label: `Switch To ${role.roleName}`, icon: <Repeat className="size-4" />, onSelect: () => { void switchRole(role.roleId) } }))
 
   const profileItems: MenuItemDef[] = profilePath
     ? [{ key: 'profile', id: 'menuItemProfile', label: 'Profile', icon: <UserRound className="size-4" />, onSelect: () => { void navigate(profilePath) } }]
@@ -198,7 +215,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
             <Church className="size-5 shrink-0 text-primary-600 dark:text-primary-300" aria-hidden />
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="text-xs font-medium text-fg-muted">Organization</span>
-              <span className="truncate">{user?.houseName ?? user?.provinceName ?? user?.congregationName ?? appConfig.moduleTitle}</span>
+              <span className="truncate">{user?.parishName ?? user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>
             </span>
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -212,12 +229,11 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
                   <p className="text-xs text-fg-muted">{user.email}</p>
                   <dl className="mt-2 space-y-0.5 text-xs">
                     <div className="flex gap-1.5"><dt className="text-fg-muted">Role</dt><dd className="font-medium text-fg">{user.role}</dd></div>
-                    {user.congregationName && <div className="flex gap-1.5"><dt className="text-fg-muted">Congregation</dt><dd className="font-medium text-fg">{user.congregationName}</dd></div>}
-                    {user.houseName && <div className="flex gap-1.5"><dt className="text-fg-muted">House</dt><dd className="font-medium text-fg">{user.houseName}</dd></div>}
+                    {(user.parishName ?? user.dioceseName) && <div className="flex gap-1.5"><dt className="text-fg-muted">Organization</dt><dd className="font-medium text-fg">{user.parishName ?? user.dioceseName}</dd></div>}
                   </dl>
                 </>
               )}
-              items={[...profileItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
+              items={[...profileItems, ...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
               render={(props) => (
                 <button id="btnAccountMenu" type="button" aria-label="Account Menu" className="flex items-center gap-2 rounded-full" {...props}>
                   <span className="hidden text-right leading-tight md:block">

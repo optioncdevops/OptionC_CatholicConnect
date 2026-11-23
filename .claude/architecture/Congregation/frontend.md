@@ -1,0 +1,49 @@
+# Congregation Service - Frontend
+
+> **Scope:** The Congregation frontend app (Source/Frontend/congregation, dev port 5187) - its own copy of the Catholic Connect React app, wired to the Congregation API (gateway prefix /congregation): what it contains, how it is run and what is still open. Read it before building a page, hook or service for the Congregation portal; update it in the same change.
+
+The notes of **this one app**. How the shared app code is built (stack, layout, data layer, components, rules F-1 to F-28) is `.claude/architecture/Platform/frontend.md` and `.claude/skills/frontend-standards/SKILL.md`; the API it calls is `backend.md` and `endpoints.md` next to this file.
+
+## 1. Identity
+
+| Item | Value |
+|---|---|
+| App folder | `Source/Frontend/congregation` (one of the API apps: the shared app code plus this API's own modules) |
+| Package | `catholic-connect-congregation-web` |
+| Dev server | `http://localhost:5187` (`npm run dev`, strict port) |
+| API | `Congregation` through the gateway: `API_PREFIX.congregation = 'congregation'` in `src/app/config/apiRoutes.ts` (the only key this app has), `apiPath('congregation', '{Controller}', '{Action}')` -> `/congregation/api/v1/{Controller}/{Action}` |
+| Sign-in | `app.config.ts` `authApi: 'congregation'` (the shared `authService` calls `Authentication/SignIn`; the RC6 `authController` setting was removed), `profilePath: '/profile'`, `accountPhoto: null` (initials), `navLayout: 'side'`, `moduleTitle: 'Congregation'` |
+| Backend | `Source/Backend/src/Services/Congregation`, port 5087 |
+| History | built in RC6 / RC7 (2026-11-20) against the Diocese portal controllers (`/diocese`, `Congregation` scheme, a static menu per role, its own copy of the shared code outside rule F-15); moved to the Congregation API and brought into rule F-15 in RC10 (2026-11-23) |
+
+## 2. What the app contains
+
+**In `pages.md` next to this file: the modules, pages, routes and the API calls of each. Open it when you add or change a page, a route or a service call; a change of that kind is made there.**
+
+## 3. Rules this app follows
+
+- **Rule F-15 since RC10:** the shared code (`src/app`, `src/designSystem`, tooling) is byte-identical with the reference app `parish`, except the per-app files `index.html`, `package.json` / `package-lock.json` (name), `vite.config.ts` (port 5187), `src/app/config/{apiRoutes,app.config}.ts`, `src/app/components/layout/nav.ts` (per-app, now only `NAV_ITEMS` and `PORTAL_PATHS`), `src/app/routes/index.tsx`, plus one extra per-app hook `src/app/hooks/usePortalRole.ts`. A shared change is made in every API app in the same change.
+- **The menu comes from the server**, like `parish`: the sign-in and `Authentication/GetSession` answers carry `menu` (`Congregation.ModuleFeature` with the role's right in `Congregation.ModuleRight`), grouped by the shared `buildNav`; `NAV_ITEMS` (Dashboard only) is the fallback when no session menu is stored. The static `menuForRole` of RC6 / RC7 is gone.
+- A page shows controls by the right of the role (`useFeatureAccess(PORTAL_PATHS.x)`) and by `usePortalRole()` (`isProvincial` / `isLocalSuperior` from the stored `user.roleId`, 1 Provincial, 2 Local Superior; `congregationName`, `congregationType`, `houseId` from `Authentication/GetSession`, read once per user, `staleTime: Infinity`); the API checks every right and the Provincial rule again. A toast is titled with the page title and shows the API's message unchanged (F-11).
+- Routes and field names follow the real controllers (`endpoints.md`); ids travel in the query string to the API and, between screens, in `location.state` (F-22). Lists are bound on the server (`PageQuery` / `PagedResult<T>`, F-14).
+- `.env.*` are identical to `parish` (`.env.pilot` added in RC10 with the `dev:pilot` / `build:pilot` scripts); the only variable is `VITE_API_BASE_URL`.
+
+## 4. Run
+
+```powershell
+cd Source/Frontend/congregation
+npm install
+npm run dev         # http://localhost:5187 (run the Congregation API :5087 and the gateway :5080)
+npm run dev:pilot   # the pilot environment (`.env.pilot`); `npm run build:pilot` builds it
+npm run check       # tsc -b + eslint + vite build, zero warnings (the frontend has no tests); passes after RC10
+```
+
+## 5. Open items
+
+- **Header shows "All Congregation" (RC10, 2026-11-23):** the shared `AppLayout` header shows `parishName ?? dioceseName ?? "All {moduleTitle}"`; a congregation session has neither, so a congregation user sees "All Congregation" instead of the house or congregation name. A fix is a shared change for all apps (F-15); not made in RC10 (`../Platform/frontend.md` Open items).
+- No Reports page yet: `Report/*` exists in the API, the menu feature 14 is inactive (`IsActive` 0) until the page is built.
+- Not clicked through in a browser by the owner after RC10 (`npm run check` and the API e2e only).
+
+## 6. Keep this note current
+
+Update it in the same change as the frontend code of this app: a new module, route, service, hook, type or a settled or new open item. **Also update the Platform note**: `../Platform/api-usage.md` (the row of this app), `../Platform/frontend.md` (the app row) and, for a change to the shared code, the same change in every other app and its note.

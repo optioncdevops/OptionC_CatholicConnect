@@ -16,7 +16,7 @@ import { PresenceDetailModal } from './partials/PresenceDetailModal'
 const PAGE_TITLE = 'Dioceses'
 
 /**
- * Dioceses: the dioceses where the congregation is present within the province (`PortalPresence/GetPresences`), with Province, Arrived On, Agreement Valid To,
+ * Dioceses: the dioceses where the congregation is present within the province (`Presence/GetPresences`), with Province, Arrived On, Agreement Valid To,
  * Houses, Members, Away Now and Status, paged, sorted and searched on the server, and View (the agreement and the diocese's contact). Read only: the diocese
  * owns the presence (RC14).
  */

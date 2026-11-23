@@ -13,14 +13,14 @@ export interface HouseParishOption {
   city: string | null
 }
 
-/** A diocese where the congregation is present (a row of `PortalPresence/GetPresences`, only the fields the selects need). */
+/** A diocese where the congregation is present (a row of `Presence/GetPresences`, only the fields the selects need). */
 export interface HousePresenceOption {
   id: number
   dioceseName: string
 }
 
 /**
- * A house as `PortalHouse/GetHouses` lists it (the shape of the Diocese `CongregationHouseListResult` plus the diocese of the presence): the Local Superior is
+ * A house as `House/GetHouses` lists it (the shape of the Diocese `CongregationHouseListResult` plus the diocese of the presence): the Local Superior is
  * the member of the current residence with that role.
  */
 export interface HouseSummary {
@@ -40,7 +40,7 @@ export interface HouseSummary {
   residentCount?: number
 }
 
-/** One house with every field of the dialog (`PortalHouse/GetHouse`, the shape of `CongregationHouseDetailResult`). */
+/** One house with every field of the dialog (`House/GetHouse`, the shape of `CongregationHouseDetailResult`). */
 export interface HouseDetail extends Omit<HouseSummary, 'dioceseName'> {
   bishopConsentOn: string | null
   addressLine1: string | null
@@ -55,7 +55,7 @@ export interface HouseDetail extends Omit<HouseSummary, 'dioceseName'> {
   notes: string | null
 }
 
-/** The selects of the house dialog (`PortalHouse/GetHouseOptions`): the house types, the houses of the presence and at most 20 parishes of its diocese by name prefix. */
+/** The selects of the house dialog (`House/GetHouseOptions`): the house types, the houses of the presence and at most 20 parishes of its diocese by name prefix. */
 export interface HouseOptions {
   houseTypes: HouseLookupOption[]
   houses: HouseLookupOption[]

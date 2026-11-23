@@ -26,7 +26,6 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers.CongregationReport
             Assert.NotNull(authorize);
             Assert.Null(authorize.AuthenticationSchemes);
             Assert.Null(typeof(CongregationReportController).GetCustomAttribute<FeatureAccessAttribute>());
-            Assert.Null(typeof(CongregationReportController).GetCustomAttribute<CongregationAccessAttribute>());
             Assert.Equal(37, (int)DioceseFeature.CongregationReport);
         }
 

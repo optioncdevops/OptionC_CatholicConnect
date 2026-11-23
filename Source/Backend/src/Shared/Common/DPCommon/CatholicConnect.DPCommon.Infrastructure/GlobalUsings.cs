@@ -44,6 +44,9 @@ global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationP
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationRequest;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.ReligiousPerson;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationReport;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationReport;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationReport;
 global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.Enums;

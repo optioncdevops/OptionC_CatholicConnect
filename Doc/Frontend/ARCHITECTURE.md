@@ -1,6 +1,6 @@
 # Frontend architecture
 
-The architecture of the frontend (six apps, one per API; `event-acutis` is the participant portal of the Event API) is recorded in `.claude/architecture/Platform/frontend.md` (how it is built, which app has what) and `.claude/skills/frontend-standards/SKILL.md` (how code must be written). Every app calls the real backend through the gateway: set `VITE_API_BASE_URL` (the only environment variable, in the app's `.env.*` files) to the gateway origin (`http://localhost:5080` in development, then `/{prefix}/api/v1/...`); there is no mock data source.
+The architecture of the frontend (one app per API: seven app folders since RC10, 2026-11-23; all but `event-acutis`, the participant portal of the Event API, are in the byte-identical set of rule F-15) is recorded in `.claude/architecture/Platform/frontend.md` (how it is built, which app has what) and `.claude/skills/frontend-standards/SKILL.md` (how code must be written). Every app calls the real backend through the gateway: set `VITE_API_BASE_URL` (the only environment variable, in the app's `.env.*` files) to the gateway origin (`http://localhost:5080` in development, then `/{prefix}/api/v1/...`); there is no mock data source.
 
 ## Page width and cards
 

@@ -23,7 +23,7 @@ const PAGE_TITLE = 'Houses'
 type HouseDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; id: number }
 
 /**
- * Houses: the houses of the congregation in every diocese of the scope (`PortalHouse/GetHouses`): Name, Diocese, Type, Parish, Local Superior, Residents,
+ * Houses: the houses of the congregation in every diocese of the scope (`House/GetHouses`): Name, Diocese, Type, Parish, Local Superior, Residents,
  * Established On, Active, paged, sorted and searched on the server, with the Diocese and Active filters. A Provincial adds, edits and deletes; a Local Superior
  * sees the own house and may only edit it (a preview: the API decides).
  */

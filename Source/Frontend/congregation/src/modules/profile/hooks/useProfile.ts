@@ -8,7 +8,7 @@ export const profileKeys = {
   details: ['profile', 'details'] as const,
 }
 
-/** The signed-in user's own details (`CongregationAuthentication/GetProfile`). */
+/** The signed-in user's own details (`Authentication/GetProfile`). */
 export const useProfileDetails = () =>
   useQuery({ queryKey: profileKeys.details, queryFn: () => profileService.details(), select: (result) => result.data })
 

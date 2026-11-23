@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 
 /**
- * The counts of `PortalDashboard/GetDashboard` (README 10.2) within the token's scope (the congregation, its province, and for a Local Superior the own house):
+ * The counts of `Dashboard/GetDashboard` (README 10.2) within the token's scope (the congregation, its province, and for a Local Superior the own house):
  * the dioceses where the congregation is present, the live houses and members, the members in formation, away now and overdue, and the portal proposals still
  * pending with the diocese.
  */

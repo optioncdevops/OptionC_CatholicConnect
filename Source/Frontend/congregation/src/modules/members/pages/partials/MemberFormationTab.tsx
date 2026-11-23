@@ -18,7 +18,7 @@ type StageDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; row: F
 
 /**
  * The Formation tab of Member Details: every formation row of the member in date order, edited here (the portal owns the person, RC18): Add Stage, Edit and
- * Delete through `PortalFormation`.
+ * Delete through `Formation`.
  */
 export function MemberFormationTab({ member, canWrite }: MemberTabProps) {
   //#region Hooks

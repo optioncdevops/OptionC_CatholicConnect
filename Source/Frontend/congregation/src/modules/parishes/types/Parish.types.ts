@@ -1,25 +1,25 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
-/** A diocese where the congregation is present (a row of `PortalPresence/GetPresences`, only the fields the selects need). */
+/** A diocese where the congregation is present (a row of `Presence/GetPresences`, only the fields the selects need). */
 export interface ParishPresenceOption {
   id: number
   dioceseName: string
 }
 
-/** A parish of the presence's diocese offered by the parish search (`PortalHouse/GetHouseOptions`, its `parishes` list). */
+/** A parish of the presence's diocese offered by the parish search (`House/GetHouseOptions`, its `parishes` list). */
 export interface ParishOption {
   id: number
   name: string
   city: string | null
 }
 
-/** The parish search answer (only the `parishes` list of `PortalHouse/GetHouseOptions` is read here). */
+/** The parish search answer (only the `parishes` list of `House/GetHouseOptions` is read here). */
 export interface ParishOptions {
   parishes: ParishOption[]
 }
 
 /**
- * A parish link of the congregation as `PortalParish/GetParishes` lists it (the shape of the Diocese `CongregationParishListResult` plus the diocese):
+ * A parish link of the congregation as `Parish/GetParishes` lists it (the shape of the Diocese `CongregationParishListResult` plus the diocese):
  * `linkKind` 1 Serves In, 2 Entrusted; `approvalStatus` 1 Pending, 2 Approved, 3 Declined for a link proposed from the portal (RC19), `null` for one the diocese
  * entered itself.
  */
@@ -47,7 +47,7 @@ export interface ParishQuery extends PageQuery {
   approvalStatus?: number
 }
 
-/** The body of `PortalParish/ProposeParish`: Pending until the diocese approves (RC19). */
+/** The body of `Parish/ProposeParish`: Pending until the diocese approves (RC19). */
 export interface ParishProposalInput {
   presenceId: number
   parishId: number

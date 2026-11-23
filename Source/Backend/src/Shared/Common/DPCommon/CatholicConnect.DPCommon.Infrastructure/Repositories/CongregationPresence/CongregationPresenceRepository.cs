@@ -124,7 +124,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationPrese
         public async Task<IReadOnlyList<CongregationProvinceOptionResult>> GetProvinceOptionsAsync(CongregationType type, int congregationId)
         {
             var parameters = Scope(DefaultNumber.Eight, type);
-            parameters.Add(Params.CongregationPresence.CongregationId, congregationId, DbType.Int32);
+            parameters.Add(Params.Common.CongregationId, congregationId, DbType.Int32);
             return [.. await dapperHandler.QueryAsync<CongregationProvinceOptionResult>(StoredProcedure.CongregationPresenceManage, parameters, CommandType.StoredProcedure)];
         }
 
@@ -151,8 +151,8 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationPrese
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scope(DefaultNumber.One, type);
-            parameters.Add(Params.CongregationPresence.CongregationId, input.CongregationId, DbType.Int32);
-            parameters.Add(Params.CongregationPresence.ProvinceId, input.ProvinceId, DbType.Int32);
+            parameters.Add(Params.Common.CongregationId, input.CongregationId, DbType.Int32);
+            parameters.Add(Params.Common.ProvinceId, input.ProvinceId, DbType.Int32);
             parameters.Add(Params.CongregationPresence.ArrivedOn, input.ArrivedOn, DbType.Date);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             return await dapperHandler.QuerySingleAsync<int>(StoredProcedure.CongregationPresenceManage, parameters, CommandType.StoredProcedure);
@@ -182,7 +182,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationPrese
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scope(DefaultNumber.Two, type);
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
-            parameters.Add(Params.CongregationPresence.ProvinceId, input.ProvinceId, DbType.Int32);
+            parameters.Add(Params.Common.ProvinceId, input.ProvinceId, DbType.Int32);
             parameters.Add(Params.CongregationPresence.ArrivedOn, input.ArrivedOn, DbType.Date);
             parameters.Add(Params.Common.Status, input.Status, DbType.Byte);
             parameters.Add(Params.CongregationPresence.WithdrawnOn, input.WithdrawnOn, DbType.Date);

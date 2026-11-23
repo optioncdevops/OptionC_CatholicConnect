@@ -9,15 +9,40 @@
 #   $env:SQLCMDSERVER, $env:SQLCMDDBNAME, and for a SQL login $env:SQLCMDUSER, $env:SQLCMDPASSWORD
 # Optional: $env:DIOCESE_API_BASE (default http://localhost:5093/api/v1)
 # Result: one line per case (PASS / FAIL) and a count; the exit code is the number of failures.
+# RC10 (2026-11-23): the portal calls go to the Congregation API (its own service, http://localhost:5087, gateway /congregation; controllers renamed: CongregationAuthentication ->
+# Authentication, Portal{X} -> {X}); the staff calls stay on the Diocese API. Optional: $env:CONGREGATION_API_BASE (default http://localhost:5087/api/v1).
 
 $ErrorActionPreference = 'Stop'
 $diocese = if ($env:DIOCESE_API_BASE) { $env:DIOCESE_API_BASE } else { 'http://localhost:5093/api/v1' }
+$congregation = if ($env:CONGREGATION_API_BASE) { $env:CONGREGATION_API_BASE } else { 'http://localhost:5087/api/v1' }
 $results = New-Object System.Collections.Generic.List[object]
 
 function D([string]$Method, [string]$Path, $Body = $null, [string]$Token = $null) {
     $headers = @{}
     if ($Token) { $headers['Authorization'] = "Bearer $Token" }
     $args2 = @{ Uri = "$diocese/$Path"; Method = $Method; Headers = $headers; UseBasicParsing = $true; ContentType = 'application/json' }
+    if ($null -ne $Body) { $args2['Body'] = ($Body | ConvertTo-Json -Compress -Depth 5) }
+    try {
+        $r = Invoke-WebRequest @args2
+        $json = $null
+        try { $json = $r.Content | ConvertFrom-Json } catch { }
+        return @{ Status = [int]$r.StatusCode; Raw = $r.Content; Json = $json }
+    }
+    catch {
+        $resp = $_.Exception.Response
+        if ($null -eq $resp) { throw }
+        $raw = ''
+        try { $reader = New-Object System.IO.StreamReader($resp.GetResponseStream()); $raw = $reader.ReadToEnd() } catch { }
+        $json = $null
+        try { $json = $raw | ConvertFrom-Json } catch { }
+        return @{ Status = [int]$resp.StatusCode; Raw = $raw; Json = $json }
+    }
+}
+
+function P([string]$Method, [string]$Path, $Body = $null, [string]$Token = $null) {
+    $headers = @{}
+    if ($Token) { $headers['Authorization'] = "Bearer $Token" }
+    $args2 = @{ Uri = "$congregation/$Path"; Method = $Method; Headers = $headers; UseBasicParsing = $true; ContentType = 'application/json' }
     if ($null -ne $Body) { $args2['Body'] = ($Body | ConvertTo-Json -Compress -Depth 5) }
     try {
         $r = Invoke-WebRequest @args2
@@ -115,128 +140,128 @@ try {
     $presenceA, $presenceB, $presenceX, $houseEast, $brother, $sister, $parish, $institution, $dioceseB = ("$ids".Trim() -split '\|') | ForEach-Object { [int]$_ }
 
     $staffToken = (D 'POST' 'Authentication/SignIn' @{ email = "staff$suffix"; password = $staffPassword }).Json.resultData.token
-    $pt = (D 'POST' 'CongregationAuthentication/SignIn' @{ email = "provincial$suffix"; password = $provincialPassword }).Json.resultData.token
-    $lt = (D 'POST' 'CongregationAuthentication/SignIn' @{ email = "local$suffix"; password = $localPassword }).Json.resultData.token
+    $pt = (P 'POST' 'Authentication/SignIn' @{ email = "provincial$suffix"; password = $provincialPassword }).Json.resultData.token
+    $lt = (P 'POST' 'Authentication/SignIn' @{ email = "local$suffix"; password = $localPassword }).Json.resultData.token
     Check 'T0' 'Setup: staff, Provincial and Local Superior tokens issued' ([bool]$staffToken -and [bool]$pt -and [bool]$lt)
 
     # ----- security
-    $r = D 'GET' 'PortalMember/GetMembers?pageNumber=1&pageSize=10' $null $staffToken
+    $r = P 'GET' 'Member/GetMembers?pageNumber=1&pageSize=10' $null $staffToken
     Check 'S1' 'A staff token is refused by PortalMember (401)' ($r.Status -eq 401) "status=$($r.Status)"
-    $r = D 'GET' 'PortalAssignment/GetAssignments?pageNumber=1&pageSize=10'
+    $r = P 'GET' 'Assignment/GetAssignments?pageNumber=1&pageSize=10'
     Check 'S2' 'Anonymous is refused by PortalAssignment (401)' ($r.Status -eq 401) "status=$($r.Status)"
-    $r = D 'GET' "PortalMember/GetMember?id=$sister" $null $pt
+    $r = P 'GET' "Member/GetMember?id=$sister" $null $pt
     Check 'S3' 'A member of another congregation is not found (404)' ($r.Status -eq 404) "status=$($r.Status)"
-    $r = D 'GET' "PortalHouse/GetHouse?id=$(Sql "SELECT Id FROM dbo.CongregationHouse WHERE Name = N'Zz House Women' AND PresenceId = $presenceX;" | Select-Object -First 1)" $null $pt
+    $r = P 'GET' "House/GetHouse?id=$(Sql "SELECT Id FROM dbo.CongregationHouse WHERE Name = N'Zz House Women' AND PresenceId = $presenceX;" | Select-Object -First 1)" $null $pt
     Check 'S4' 'A house of another congregation is not found (404)' ($r.Status -eq 404) "status=$($r.Status)"
 
     # ----- Provincial: houses
-    $r = D 'GET' 'PortalHouse/GetHouses?pageNumber=1&pageSize=10&sortBy=diocese' $null $pt
+    $r = P 'GET' 'House/GetHouses?pageNumber=1&pageSize=10&sortBy=diocese' $null $pt
     Check 'P1' 'Provincial: GetHouses lists House East with its diocese and resident count' ($r.Status -eq 200 -and $r.Json.resultData.totalCount -eq 1 -and $r.Json.resultData.items[0].dioceseName -eq "$tag A" -and $r.Json.resultData.items[0].residentCount -eq 1) "total=$($r.Json.resultData.totalCount)"
-    $h = D 'POST' 'PortalHouse/SaveHouse' @{ presenceId = $presenceB; name = 'Zz House New'; houseTypeId = 2; city = 'New Town'; isActive = $true } $pt
+    $h = P 'POST' 'House/SaveHouse' @{ presenceId = $presenceB; name = 'Zz House New'; houseTypeId = 2; city = 'New Town'; isActive = $true } $pt
     $newHouse = [int]$h.Json.resultData
     Check 'P2' 'Provincial: SaveHouse in diocese B answers 201 "Saved Successfully."' ($h.Status -eq 201 -and $h.Json.statusMessage -eq 'Saved Successfully.' -and $newHouse -gt 0) "status=$($h.Status)"
-    $r = D 'PUT' 'PortalHouse/UpdateHouse' @{ id = $newHouse; name = 'Zz House New B'; houseTypeId = 2; city = 'New Town'; isActive = $true } $pt
-    $g = D 'GET' "PortalHouse/GetHouse?id=$newHouse" $null $pt
+    $r = P 'PUT' 'House/UpdateHouse' @{ id = $newHouse; name = 'Zz House New B'; houseTypeId = 2; city = 'New Town'; isActive = $true } $pt
+    $g = P 'GET' "House/GetHouse?id=$newHouse" $null $pt
     Check 'P3' 'Provincial: UpdateHouse 200, GetHouse shows the new name' ($r.Status -eq 200 -and $g.Status -eq 200 -and $g.Json.resultData.name -eq 'Zz House New B') "update=$($r.Status) get=$($g.Status)"
 
     # ----- Provincial: members
-    $m = D 'POST' 'PortalMember/SaveMember' @{ presenceId = $presenceA; memberKind = 2; firstName = 'Zznew'; lastName = 'Zzrc7e New'; dateOfBirth = '1990-05-05'; email = "new$suffix"; mobile = '5550001111'; city = 'Member Town'; entryDate = '2010-01-01'; memberStatus = 1 } $pt
+    $m = P 'POST' 'Member/SaveMember' @{ presenceId = $presenceA; memberKind = 2; firstName = 'Zznew'; lastName = 'Zzrc7e New'; dateOfBirth = '1990-05-05'; email = "new$suffix"; mobile = '5550001111'; city = 'Member Town'; entryDate = '2010-01-01'; memberStatus = 1 } $pt
     $newMember = [int]$m.Json.resultData
     Check 'P4' 'Provincial: SaveMember creates the person and the membership (201)' ($m.Status -eq 201 -and $newMember -gt 0) "status=$($m.Status) $($m.Json.statusMessage)"
     $row = Sql "SELECT CONCAT(rp.RoleId, '|', d.Name) FROM dbo.CongregationMember m INNER JOIN dbo.ReligiousPerson rp ON rp.Id = m.ReligiousPersonId INNER JOIN dbo.Diocese d ON d.Id = rp.DioceseId WHERE m.Id = $newMember;" | Select-Object -First 1
     Check 'P4b' 'The new person is a religious man (role 8) of diocese A' ("$row".Trim() -eq "8|$tag A") "row=$row"
-    $dup = D 'POST' 'PortalMember/SaveMember' @{ presenceId = $presenceA; memberKind = 2; firstName = 'Zzdup'; lastName = 'Zzrc7e Dup'; dateOfBirth = '1990-05-05'; email = "new$suffix"; memberStatus = 1 } $pt
+    $dup = P 'POST' 'Member/SaveMember' @{ presenceId = $presenceA; memberKind = 2; firstName = 'Zzdup'; lastName = 'Zzrc7e Dup'; dateOfBirth = '1990-05-05'; email = "new$suffix"; memberStatus = 1 } $pt
     Check 'P5' 'Provincial: an e-mail of another religious person answers 409' ($dup.Status -eq 409 -and $dup.Json.statusMessage -eq 'This Email Is Already Used By Another Religious Person.') "status=$($dup.Status)"
-    $kind = D 'POST' 'PortalMember/SaveMember' @{ presenceId = $presenceA; memberKind = 4; firstName = 'Zzk'; lastName = 'Zzrc7e Kind'; dateOfBirth = '1990-05-05'; email = "kind$suffix"; memberStatus = 1 } $pt
+    $kind = P 'POST' 'Member/SaveMember' @{ presenceId = $presenceA; memberKind = 4; firstName = 'Zzk'; lastName = 'Zzrc7e Kind'; dateOfBirth = '1990-05-05'; email = "kind$suffix"; memberStatus = 1 } $pt
     Check 'P5b' 'Provincial: a Sister on a men''s congregation answers 422' ($kind.Status -eq 422) "status=$($kind.Status)"
-    $g = D 'GET' "PortalMember/GetMember?id=$newMember" $null $pt
+    $g = P 'GET' "Member/GetMember?id=$newMember" $null $pt
     Check 'P6' 'Provincial: GetMember answers the person fields, diocese A, kind Brother' ($g.Status -eq 200 -and $g.Json.resultData.email -eq "new$suffix" -and $g.Json.resultData.city -eq 'Member Town' -and $g.Json.resultData.dioceseName -eq "$tag A" -and $g.Json.resultData.memberKind -eq 2 -and $g.Json.resultData.congregationName -eq "$tag Men") "status=$($g.Status)"
-    $l = D 'GET' "PortalMember/GetMembers?pageNumber=1&pageSize=10&presenceId=$presenceA" $null $pt
+    $l = P 'GET' "Member/GetMembers?pageNumber=1&pageSize=10&presenceId=$presenceA" $null $pt
     Check 'P7' 'Provincial: GetMembers of diocese A lists two members' ($l.Status -eq 200 -and $l.Json.resultData.totalCount -eq 2) "total=$($l.Json.resultData.totalCount)"
-    $u = D 'PUT' 'PortalMember/UpdateMember' @{ id = $newMember; memberKind = 3; firstName = 'Zznew'; lastName = 'Zzrc7e New'; dateOfBirth = '1990-05-05'; email = "new$suffix"; city = 'Seminary Town'; memberStatus = 2 } $pt
-    $g = D 'GET' "PortalMember/GetMember?id=$newMember" $null $pt
+    $u = P 'PUT' 'Member/UpdateMember' @{ id = $newMember; memberKind = 3; firstName = 'Zznew'; lastName = 'Zzrc7e New'; dateOfBirth = '1990-05-05'; email = "new$suffix"; city = 'Seminary Town'; memberStatus = 2 } $pt
+    $g = P 'GET' "Member/GetMember?id=$newMember" $null $pt
     Check 'P8' 'Provincial: UpdateMember to Seminarian, In Formation (200)' ($u.Status -eq 200 -and $g.Json.resultData.memberKind -eq 3 -and $g.Json.resultData.memberStatus -eq 2 -and $g.Json.resultData.city -eq 'Seminary Town') "status=$($u.Status)"
 
     # ----- formation
-    $stages = D 'GET' 'PortalFormation/GetFormationStageOptions' $null $pt
+    $stages = P 'GET' 'Formation/GetFormationStageOptions' $null $pt
     $stage = [int]$stages.Json.resultData[0].id
-    $f = D 'POST' 'PortalFormation/SaveMemberFormation' @{ memberId = $newMember; id = $null; formationStageId = $stage; institution = 'Zz Seminary'; headOfInstitution = 'Rector'; dateFrom = '2010-01-01'; dateTo = '2011-01-01' } $pt
+    $f = P 'POST' 'Formation/SaveMemberFormation' @{ memberId = $newMember; id = $null; formationStageId = $stage; institution = 'Zz Seminary'; headOfInstitution = 'Rector'; dateFrom = '2010-01-01'; dateTo = '2011-01-01' } $pt
     $row = [int]$f.Json.resultData
-    $h2 = D 'GET' "PortalFormation/GetMemberFormation?id=$newMember" $null $pt
+    $h2 = P 'GET' "Formation/GetMemberFormation?id=$newMember" $null $pt
     Check 'P9' 'Provincial: SaveMemberFormation 201; GetMemberFormation shows the row' ($f.Status -eq 201 -and @($h2.Json.resultData.stages).Count -eq 1 -and $h2.Json.resultData.stages[0].institution -eq 'Zz Seminary') "save=$($f.Status)"
-    $fl = D 'GET' 'PortalFormation/GetFormation?pageNumber=1&pageSize=10' $null $pt
+    $fl = P 'GET' 'Formation/GetFormation?pageNumber=1&pageSize=10' $null $pt
     Check 'P10' 'Provincial: GetFormation lists the member in formation with the diocese' ($fl.Status -eq 200 -and @($fl.Json.resultData.items | Where-Object { $_.id -eq $newMember -and $_.dioceseName -eq "$tag A" }).Count -eq 1) "total=$($fl.Json.resultData.totalCount)"
-    $fd = D 'DELETE' "PortalFormation/DeleteMemberFormation?id=$row" $null $pt
+    $fd = P 'DELETE' "Formation/DeleteMemberFormation?id=$row" $null $pt
     Check 'P11' 'Provincial: DeleteMemberFormation 200' ($fd.Status -eq 200) "status=$($fd.Status)"
 
     # ----- assignments and approval (RC19)
-    $o = D 'GET' "PortalAssignment/GetTargetOptions?presenceId=$presenceA&assignmentKind=3&search=Zzrc7e" $null $pt
+    $o = P 'GET' "Assignment/GetTargetOptions?presenceId=$presenceA&assignmentKind=3&search=Zzrc7e" $null $pt
     Check 'P12' 'Provincial: GetTargetOptions kind 3 offers the parish institution of diocese A' ($o.Status -eq 200 -and @($o.Json.resultData.targets | Where-Object { $_.id -eq $institution }).Count -eq 1) "status=$($o.Status)"
     $roleId = [int]$o.Json.resultData.roles[0].id
-    $a3 = D 'POST' 'PortalAssignment/SaveAssignment' @{ memberId = $newMember; assignmentKind = 3; parishInstitutionId = $institution; roleId = $roleId; isTemporary = $false; startDate = '2021-09-01' } $pt
+    $a3 = P 'POST' 'Assignment/SaveAssignment' @{ memberId = $newMember; assignmentKind = 3; parishInstitutionId = $institution; roleId = $roleId; isTemporary = $false; startDate = '2021-09-01' } $pt
     Check 'P13' 'Provincial: an assignment to a parish institution answers 201 "Saved Successfully. The Diocese Will Review It."' ($a3.Status -eq 201 -and $a3.Json.statusMessage -eq 'Saved Successfully. The Diocese Will Review It.') "status=$($a3.Status) $($a3.Json.statusMessage)"
-    $pending = D 'GET' 'PortalAssignment/GetAssignments?pageNumber=1&pageSize=10&approvalStatus=1' $null $pt
+    $pending = P 'GET' 'Assignment/GetAssignments?pageNumber=1&pageSize=10&approvalStatus=1' $null $pt
     Check 'P14' 'Provincial: GetAssignments approvalStatus=1 lists it as Pending' ($pending.Status -eq 200 -and $pending.Json.resultData.totalCount -eq 1 -and $pending.Json.resultData.items[0].approvalStatus -eq 1 -and $pending.Json.resultData.items[0].dioceseName -eq "$tag A") "total=$($pending.Json.resultData.totalCount)"
     $col = Sql "SELECT ApprovalStatus FROM dbo.CongregationAssignment WHERE MemberId = $newMember AND AssignmentKind = 3;" | Select-Object -First 1
     Check 'P14b' 'The row carries ApprovalStatus 1 in dbo.CongregationAssignment' ("$col".Trim() -eq '1') "col=$col"
-    $a1 = D 'POST' 'PortalAssignment/SaveAssignment' @{ memberId = $newMember; assignmentKind = 1; houseId = $houseEast; roleId = 7; isTemporary = $false; startDate = '2021-09-01' } $pt
+    $a1 = P 'POST' 'Assignment/SaveAssignment' @{ memberId = $newMember; assignmentKind = 1; houseId = $houseEast; roleId = 7; isTemporary = $false; startDate = '2021-09-01' } $pt
     Check 'P15' 'Provincial: a residence answers 201 "Saved Successfully." (no approval)' ($a1.Status -eq 201 -and $a1.Json.statusMessage -eq 'Saved Successfully.') "status=$($a1.Status) $($a1.Json.statusMessage)"
 
     # ----- parish proposal (RC19)
-    $pp = D 'POST' 'PortalParish/ProposeParish' @{ presenceId = $presenceA; parishId = $parish; linkKind = 1; startedOn = '2022-01-01'; notes = 'Zz proposal' } $pt
-    $pl = D 'GET' 'PortalParish/GetParishes?pageNumber=1&pageSize=10' $null $pt
+    $pp = P 'POST' 'Parish/ProposeParish' @{ presenceId = $presenceA; parishId = $parish; linkKind = 1; startedOn = '2022-01-01'; notes = 'Zz proposal' } $pt
+    $pl = P 'GET' 'Parish/GetParishes?pageNumber=1&pageSize=10' $null $pt
     Check 'P16' 'Provincial: ProposeParish 201 "Proposed Successfully. ..." and GetParishes shows it Pending' ($pp.Status -eq 201 -and $pp.Json.statusMessage -eq 'Proposed Successfully. The Diocese Will Review It.' -and $pl.Json.resultData.items[0].approvalStatus -eq 1) "status=$($pp.Status)"
-    $pp2 = D 'POST' 'PortalParish/ProposeParish' @{ presenceId = $presenceA; parishId = $parish; linkKind = 1; startedOn = '2022-01-01' } $pt
+    $pp2 = P 'POST' 'Parish/ProposeParish' @{ presenceId = $presenceA; parishId = $parish; linkKind = 1; startedOn = '2022-01-01' } $pt
     Check 'P17' 'Provincial: the same parish again answers 409' ($pp2.Status -eq 409) "status=$($pp2.Status)"
 
     # ----- absences and works
-    $ab = D 'POST' 'PortalAbsence/SaveAbsence' @{ memberId = $newMember; absencePurposeId = 1; countryId = (Sql "SELECT TOP (1) Id FROM dbo.Country WHERE IsActive = 1 ORDER BY Id;" | Select-Object -First 1).Trim(); city = 'Rome'; startDate = '2022-02-01'; expectedReturnDate = '2022-03-01' } $pt
-    $rr = D 'PUT' 'PortalAbsence/RecordReturn' @{ id = [int]$ab.Json.resultData; returnDate = '2022-02-20' } $pt
+    $ab = P 'POST' 'Absence/SaveAbsence' @{ memberId = $newMember; absencePurposeId = 1; countryId = (Sql "SELECT TOP (1) Id FROM dbo.Country WHERE IsActive = 1 ORDER BY Id;" | Select-Object -First 1).Trim(); city = 'Rome'; startDate = '2022-02-01'; expectedReturnDate = '2022-03-01' } $pt
+    $rr = P 'PUT' 'Absence/RecordReturn' @{ id = [int]$ab.Json.resultData; returnDate = '2022-02-20' } $pt
     Check 'P18' 'Provincial: SaveAbsence 201, RecordReturn 200 "Return Recorded Successfully."' ($ab.Status -eq 201 -and $rr.Status -eq 200 -and $rr.Json.statusMessage -eq 'Return Recorded Successfully.') "save=$($ab.Status) return=$($rr.Status)"
-    $w = D 'POST' 'PortalWork/SaveWork' @{ presenceId = $presenceA; name = 'Zz School Work'; workTypeId = 1; isActive = $true } $pt
-    $wl = D 'GET' 'PortalWork/GetWorks?pageNumber=1&pageSize=10' $null $pt
-    $wd = D 'DELETE' "PortalWork/DeleteWork?id=$([int]$w.Json.resultData)" $null $pt
+    $w = P 'POST' 'Work/SaveWork' @{ presenceId = $presenceA; name = 'Zz School Work'; workTypeId = 1; isActive = $true } $pt
+    $wl = P 'GET' 'Work/GetWorks?pageNumber=1&pageSize=10' $null $pt
+    $wd = P 'DELETE' "Work/DeleteWork?id=$([int]$w.Json.resultData)" $null $pt
     Check 'P19' 'Provincial: SaveWork 201, GetWorks lists it with the diocese, DeleteWork 200' ($w.Status -eq 201 -and $wl.Json.resultData.items[0].dioceseName -eq "$tag A" -and $wd.Status -eq 200) "save=$($w.Status) delete=$($wd.Status)"
 
     # ----- transfer (RC18)
-    $tx = D 'PUT' 'PortalMember/TransferMember' @{ id = $newMember; presenceId = $presenceX; transferDate = $today } $pt
+    $tx = P 'PUT' 'Member/TransferMember' @{ id = $newMember; presenceId = $presenceX; transferDate = $today } $pt
     Check 'P20' 'Provincial: a transfer to another congregation''s presence answers 422' ($tx.Status -eq 422) "status=$($tx.Status)"
-    $t = D 'PUT' 'PortalMember/TransferMember' @{ id = $newMember; presenceId = $presenceB; transferDate = $today; notes = 'Zz move' } $pt
+    $t = P 'PUT' 'Member/TransferMember' @{ id = $newMember; presenceId = $presenceB; transferDate = $today; notes = 'Zz move' } $pt
     Check 'P21' 'Provincial: TransferMember to diocese B answers 200 "Transferred Successfully."' ($t.Status -eq 200 -and $t.Json.statusMessage -eq 'Transferred Successfully.') "status=$($t.Status) $($t.Json.statusMessage)"
     $state = Sql "SELECT CONCAT(m.PresenceId, '|', rp.DioceseId, '|', (SELECT COUNT(1) FROM dbo.CongregationAssignment a WHERE a.MemberId = m.Id AND a.EndDate IS NULL AND a.IsDeleted = 0)) FROM dbo.CongregationMember m INNER JOIN dbo.ReligiousPerson rp ON rp.Id = m.ReligiousPersonId WHERE m.Id = $newMember;" | Select-Object -First 1
     Check 'P22' 'Same person row in diocese B, membership in presence B, no open assignment left' ("$state".Trim() -eq "$presenceB|$dioceseB|0") "state=$state"
-    $th = D 'GET' "PortalMember/GetTransferHistory?memberId=$newMember" $null $pt
+    $th = P 'GET' "Member/GetTransferHistory?memberId=$newMember" $null $pt
     Check 'P23' 'Provincial: GetTransferHistory lists A to B with the Provincial''s name' ($th.Status -eq 200 -and @($th.Json.resultData).Count -eq 1 -and $th.Json.resultData[0].fromDioceseName -eq "$tag A" -and $th.Json.resultData[0].toDioceseName -eq "$tag B" -and $th.Json.resultData[0].transferredByName -eq 'Zzprov Rc7') "count=$(@($th.Json.resultData).Count)"
 
     # ----- Local Superior: the own house
-    $r = D 'GET' 'PortalHouse/GetHouses?pageNumber=1&pageSize=10' $null $lt
+    $r = P 'GET' 'House/GetHouses?pageNumber=1&pageSize=10' $null $lt
     Check 'L1' 'Local Superior: GetHouses lists the own house only' ($r.Status -eq 200 -and $r.Json.resultData.totalCount -eq 1 -and $r.Json.resultData.items[0].id -eq $houseEast) "total=$($r.Json.resultData.totalCount)"
-    $r = D 'POST' 'PortalHouse/SaveHouse' @{ presenceId = $presenceA; name = 'Zz House Local'; houseTypeId = 2; isActive = $true } $lt
+    $r = P 'POST' 'House/SaveHouse' @{ presenceId = $presenceA; name = 'Zz House Local'; houseTypeId = 2; isActive = $true } $lt
     Check 'L2' 'Local Superior: SaveHouse answers 403 "Only A Provincial May Perform This Action."' ($r.Status -eq 403 -and $r.Json.statusMessage -eq 'Only A Provincial May Perform This Action.') "status=$($r.Status)"
-    $r = D 'PUT' 'PortalHouse/UpdateHouse' @{ id = $houseEast; name = 'Zz House East'; houseTypeId = 2; city = 'East Town Two'; isActive = $true } $lt
-    $r2 = D 'PUT' 'PortalHouse/UpdateHouse' @{ id = $newHouse; name = 'Zz Steal'; houseTypeId = 2; isActive = $true } $lt
+    $r = P 'PUT' 'House/UpdateHouse' @{ id = $houseEast; name = 'Zz House East'; houseTypeId = 2; city = 'East Town Two'; isActive = $true } $lt
+    $r2 = P 'PUT' 'House/UpdateHouse' @{ id = $newHouse; name = 'Zz Steal'; houseTypeId = 2; isActive = $true } $lt
     Check 'L3' 'Local Superior: updates the own house (200), another house is not found (404)' ($r.Status -eq 200 -and $r2.Status -eq 404) "own=$($r.Status) other=$($r2.Status)"
-    $r = D 'GET' 'PortalMember/GetMembers?pageNumber=1&pageSize=10' $null $lt
+    $r = P 'GET' 'Member/GetMembers?pageNumber=1&pageSize=10' $null $lt
     Check 'L4' 'Local Superior: GetMembers lists the current resident only' ($r.Status -eq 200 -and $r.Json.resultData.totalCount -eq 1 -and $r.Json.resultData.items[0].id -eq $brother) "total=$($r.Json.resultData.totalCount)"
-    $r = D 'GET' "PortalMember/GetMember?id=$newMember" $null $lt
+    $r = P 'GET' "Member/GetMember?id=$newMember" $null $lt
     Check 'L5' 'Local Superior: a member who is not a resident is not found (404)' ($r.Status -eq 404) "status=$($r.Status)"
     $codes = @(
-        (D 'POST' 'PortalMember/SaveMember' @{ presenceId = $presenceA; memberKind = 2; firstName = 'Zzl'; lastName = 'Zzrc7e L'; dateOfBirth = '1990-01-01'; email = "l$suffix"; memberStatus = 1 } $lt).Status,
-        (D 'PUT' 'PortalMember/TransferMember' @{ id = $brother; presenceId = $presenceB; transferDate = $today } $lt).Status,
-        (D 'DELETE' "PortalMember/DeleteMember?id=$brother" $null $lt).Status,
-        (D 'POST' 'PortalAssignment/SaveAssignment' @{ memberId = $brother; assignmentKind = 6; placeName = 'Zz'; roleId = $roleId; isTemporary = $false; startDate = '2021-01-01' } $lt).Status,
-        (D 'GET' 'PortalWork/GetWorks?pageNumber=1&pageSize=10' $null $lt).Status,
-        (D 'GET' 'PortalParish/GetParishes?pageNumber=1&pageSize=10' $null $lt).Status)
+        (P 'POST' 'Member/SaveMember' @{ presenceId = $presenceA; memberKind = 2; firstName = 'Zzl'; lastName = 'Zzrc7e L'; dateOfBirth = '1990-01-01'; email = "l$suffix"; memberStatus = 1 } $lt).Status,
+        (P 'PUT' 'Member/TransferMember' @{ id = $brother; presenceId = $presenceB; transferDate = $today } $lt).Status,
+        (P 'DELETE' "Member/DeleteMember?id=$brother" $null $lt).Status,
+        (P 'POST' 'Assignment/SaveAssignment' @{ memberId = $brother; assignmentKind = 6; placeName = 'Zz'; roleId = $roleId; isTemporary = $false; startDate = '2021-01-01' } $lt).Status,
+        (P 'GET' 'Work/GetWorks?pageNumber=1&pageSize=10' $null $lt).Status,
+        (P 'GET' 'Parish/GetParishes?pageNumber=1&pageSize=10' $null $lt).Status)
     Check 'L6' 'Local Superior: add / transfer / delete member, add assignment, works, parishes answer 403' (@($codes | Where-Object { $_ -ne 403 }).Count -eq 0) ("codes=" + ($codes -join ','))
-    $r = D 'GET' "PortalAssignment/GetAssignments?pageNumber=1&pageSize=10&memberId=$brother" $null $lt
+    $r = P 'GET' "Assignment/GetAssignments?pageNumber=1&pageSize=10&memberId=$brother" $null $lt
     Check 'L7' 'Local Superior: reads the resident''s assignments (200)' ($r.Status -eq 200 -and $r.Json.resultData.totalCount -eq 1) "total=$($r.Json.resultData.totalCount)"
-    $r = D 'POST' 'PortalAbsence/SaveAbsence' @{ memberId = $brother; absencePurposeId = 1; countryId = (Sql "SELECT TOP (1) Id FROM dbo.Country WHERE IsActive = 1 ORDER BY Id;" | Select-Object -First 1).Trim(); city = 'Lourdes'; startDate = '2023-05-01'; expectedReturnDate = '2023-05-10' } $lt
+    $r = P 'POST' 'Absence/SaveAbsence' @{ memberId = $brother; absencePurposeId = 1; countryId = (Sql "SELECT TOP (1) Id FROM dbo.Country WHERE IsActive = 1 ORDER BY Id;" | Select-Object -First 1).Trim(); city = 'Lourdes'; startDate = '2023-05-01'; expectedReturnDate = '2023-05-10' } $lt
     Check 'L8' 'Local Superior: records an absence of a resident (201)' ($r.Status -eq 201) "status=$($r.Status)"
-    $r = D 'POST' 'PortalFormation/SaveMemberFormation' @{ memberId = $newMember; formationStageId = $stage; institution = 'Zz'; headOfInstitution = 'Zz'; dateFrom = '2010-01-01'; dateTo = '2011-01-01' } $lt
+    $r = P 'POST' 'Formation/SaveMemberFormation' @{ memberId = $newMember; formationStageId = $stage; institution = 'Zz'; headOfInstitution = 'Zz'; dateFrom = '2010-01-01'; dateTo = '2011-01-01' } $lt
     Check 'L9' 'Local Superior: a formation row of a non-resident is not found (404)' ($r.Status -eq 404) "status=$($r.Status)"
 
     # ----- the Provincial deletes the transferred member
-    $d = D 'DELETE' "PortalMember/DeleteMember?id=$newMember" $null $pt
+    $d = P 'DELETE' "Member/DeleteMember?id=$newMember" $null $pt
     Check 'P24' 'Provincial: DeleteMember 200 (unlink; the person row stays)' ($d.Status -eq 200 -and ("$(Sql "SELECT COUNT(1) FROM dbo.ReligiousPerson WHERE Email = N'new$suffix' AND IsDeleted = 0;" | Select-Object -First 1)".Trim() -eq '1')) "status=$($d.Status)"
 }
 finally {

@@ -13,14 +13,14 @@ export interface WorkParishOption {
   city: string | null
 }
 
-/** A diocese where the congregation is present (a row of `PortalPresence/GetPresences`, only the fields the selects need). */
+/** A diocese where the congregation is present (a row of `Presence/GetPresences`, only the fields the selects need). */
 export interface WorkPresenceOption {
   id: number
   dioceseName: string
 }
 
 /**
- * A work of the congregation (school, hospital, retreat house ...) as `PortalWork/GetWorks` lists it (`dbo.CongregationWork`, README 5.3): the head is the member
+ * A work of the congregation (school, hospital, retreat house ...) as `Work/GetWorks` lists it (`dbo.CongregationWork`, README 5.3): the head is the member
  * with a current ministry assignment such as Principal or Administrator.
  */
 export interface WorkSummary {
@@ -38,7 +38,7 @@ export interface WorkSummary {
   isActive: boolean
 }
 
-/** One work with every field of the dialog (`PortalWork/GetWork`). */
+/** One work with every field of the dialog (`Work/GetWork`). */
 export interface WorkDetail extends Omit<WorkSummary, 'dioceseName'> {
   addressLine1: string | null
   addressLine2: string | null
@@ -52,7 +52,7 @@ export interface WorkDetail extends Omit<WorkSummary, 'dioceseName'> {
   notes: string | null
 }
 
-/** The selects of the work dialog (`PortalWork/GetWorkOptions`): the work types and at most 20 parishes of the presence's diocese by name prefix. */
+/** The selects of the work dialog (`Work/GetWorkOptions`): the work types and at most 20 parishes of the presence's diocese by name prefix. */
 export interface WorkOptions {
   workTypes: WorkLookupOption[]
   parishes: WorkParishOption[]

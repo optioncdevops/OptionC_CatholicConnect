@@ -135,6 +135,7 @@ export default function MemberFormPage() {
   const existing = useMember(isEdit ? id : undefined)
   if (isEdit && id === undefined) return <Navigate to={MEMBER_PATHS.list} replace />
   if (!isEdit && !role.isProvincial) return <Navigate to={MEMBER_PATHS.list} replace />
+  if (role.isLoading) return <PageSpinner />
   if (!isEdit) return <MemberForm />
   if (existing.isLoading) return <PageSpinner />
   if (existing.error || !existing.data) return <Alert tone="danger" title="Edit Member">{errorMessage(existing.error)}</Alert>

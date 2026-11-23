@@ -1,4 +1,4 @@
-/** The body of `CongregationAuthentication/ChangePassword`. */
+/** The body of `Authentication/ChangePassword`. */
 export interface ChangePasswordInput {
   currentPassword: string
   newPassword: string
@@ -9,7 +9,7 @@ export interface ChangePasswordInput {
 export type ChangePasswordFormValues = ChangePasswordInput
 
 /**
- * The signed-in user's own details (`CongregationAuthentication/GetProfile`, assumed to answer the `user` object of the sign-in): `role` 1 Provincial, 2 Local
+ * The signed-in user's own details (`Authentication/GetProfile`, assumed to answer the `user` object of the sign-in): `role` 1 Provincial, 2 Local
  * Superior; the province is `null` for a congregation without provinces, the house is set for a Local Superior only.
  */
 export interface ProfileDetails {

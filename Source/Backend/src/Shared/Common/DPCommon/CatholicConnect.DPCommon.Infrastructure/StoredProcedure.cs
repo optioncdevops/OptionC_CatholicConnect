@@ -122,5 +122,11 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// assignment, absence or work of the signed-in user's diocese and one type. Parameters: @DioceseId, @CongregationType, @ItemKind, @Id (script 371).
         /// </summary>
         public const string CongregationPresencePortalManaged = "dbo.usp_CongregationPresence_PortalManaged";
+
+        /// <summary>
+        /// The congregation reports (dbo, Religious Congregations RC9, scripts 420 and 423) selected by @ActionId: 1 summary, 2 away members, 3 assignments ending, 4 houses, 5 works
+        /// (each a page, then the total count). Scope from the token: @DioceseId (the Diocese CongregationReportController) or @CongregationId, @ProvinceId, @HouseId (the Congregation ReportController).
+        /// </summary>
+        public const string CongregationReportGet = "dbo.usp_CongregationReport_Get";
     }
 }

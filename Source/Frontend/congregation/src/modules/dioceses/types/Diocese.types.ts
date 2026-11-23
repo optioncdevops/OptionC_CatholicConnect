@@ -1,7 +1,7 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
 /**
- * A diocese where the congregation is present, as `PortalPresence/GetPresences` lists it (the shape of the Diocese `CongregationPresenceListResult` with the diocese
+ * A diocese where the congregation is present, as `Presence/GetPresences` lists it (the shape of the Diocese `CongregationPresenceListResult` with the diocese
  * instead of the congregation): `status` 1 Active, 2 Withdrawn; the counts are of live rows.
  */
 export interface PresenceSummary {
@@ -18,7 +18,7 @@ export interface PresenceSummary {
   awayNowCount: number
 }
 
-/** One presence with the agreement and the diocese's contact (`PortalPresence/GetPresence`, the shape of `CongregationPresenceDetailResult`, read only). */
+/** One presence with the agreement and the diocese's contact (`Presence/GetPresence`, the shape of `CongregationPresenceDetailResult`, read only). */
 export interface PresenceDetail extends PresenceSummary {
   withdrawnOn: string | null
   agreementSignedOn: string | null

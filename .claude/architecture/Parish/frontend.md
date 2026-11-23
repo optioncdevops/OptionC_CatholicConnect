@@ -8,7 +8,7 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 
 | Item | Value |
 |---|---|
-| App folder | `Source/Frontend/parish` (one of the six API apps: the shared app code plus this API's own modules; **the reference app for the shared code**, F-15) |
+| App folder | `Source/Frontend/parish` (one of the API apps of rule F-15 (`congregation` joined the set in RC10, 2026-11-23): the shared app code plus this API's own modules; **the reference app for the shared code**, F-15) |
 | Package | `catholic-connect-parish-web` |
 | Dev server | `http://localhost:5184` (`npm run dev`, strict port) |
 | API | `Parish` through the gateway: `API_PREFIX.parish = 'parish'` in `src/app/config/apiRoutes.ts` (the only key this app has); the env files set only `VITE_API_BASE_URL`: `.env.development` `http://localhost:5080` (the gateway, `--launch-profile http`), `.env.staging` and `.env.live` with the placeholders `https://staging.example.org` / `https://api.example.org` (to be replaced before a deployment), `.env.pilot` `https://chms-api.newoptionc.com` (`npm run dev:pilot`, `npm run build:pilot`), `.env.example`, and a git-ignored `.env.local` for one machine |
