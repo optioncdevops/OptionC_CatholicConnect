@@ -250,8 +250,29 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>The house of a Local Superior (from the token for the scope, or the house of an invited Local Superior).</summary>
             public const string HouseId = "@HouseId";
 
-            /// <summary>A congregation presence: the presence whose houses and parishes are wanted (PortalHouse), or the presence filter of a report (CongregationReport, PortalReport).</summary>
+            /// <summary>A presence of a congregation in a diocese (dbo.CongregationPresence.Id): the Congregation portal filters, pickers and targets.</summary>
             public const string PresenceId = "@PresenceId";
+
+            /// <summary>The landline number (a diocese, a congregation house or work).</summary>
+            public const string Phone = "@Phone";
+
+            /// <summary>The first day of a period (an announcement, a formation row).</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day of a period, or NULL for no end (an announcement, a formation row).</summary>
+            public const string DateTo = "@DateTo";
+
+            /// <summary>A member of a congregation (dbo.CongregationMember.Id): formation rows, assignments and absences of the Congregation portal.</summary>
+            public const string MemberId = "@MemberId";
+
+            /// <summary>An institution of a parish (Parish.Institution.Id): a kind 3 assignment, or where a work is located.</summary>
+            public const string ParishInstitutionId = "@ParishInstitutionId";
+
+            /// <summary>The first day of an assignment or an absence.</summary>
+            public const string StartDate = "@StartDate";
+
+            /// <summary>The approval status (1 Pending, 2 Approved, 3 Declined; RC19): the list filter of the portal assignments and parish links.</summary>
+            public const string ApprovalStatus = "@ApprovalStatus";
 
             /// <summary>The abroad filter of the away members report (1 abroad, 0 in the diocese's country, NULL both).</summary>
             public const string IsAbroad = "@IsAbroad";
@@ -283,6 +304,154 @@ namespace CatholicConnect.Diocese.Infrastructure
         {
             /// <summary>The congregation type filter (1 Men, 2 Women), or NULL for both.</summary>
             public const string CongregationType = "@CongregationType";
+        }
+
+        /// <summary>
+        /// Parameters of the PortalHouseController procedure (dbo.usp_CongregationPortalHouse_Manage, script 393) that no other controller uses. The scope, presence, name, address,
+        /// audit and paging parameters are in <see cref="Common"/>.
+        /// </summary>
+        public static class PortalHouse
+        {
+            /// <summary>The type of the house (dbo.CongregationHouseType.Id).</summary>
+            public const string HouseTypeId = "@HouseTypeId";
+
+            /// <summary>The day the bishop consented to the house.</summary>
+            public const string BishopConsentOn = "@BishopConsentOn";
+
+            /// <summary>The day the house closed, or NULL.</summary>
+            public const string ClosedOn = "@ClosedOn";
+        }
+
+        /// <summary>
+        /// Parameters of the PortalMemberController procedure (dbo.usp_CongregationPortalMember_Manage, scripts 394 and 402) that no other controller uses.
+        /// </summary>
+        public static class PortalMember
+        {
+            /// <summary>The kind of the member: 1 Priest, 2 Brother, 3 Seminarian, 4 Sister (it sets the person's role).</summary>
+            public const string MemberKind = "@MemberKind";
+
+            /// <summary>The person's date of birth.</summary>
+            public const string DateOfBirth = "@DateOfBirth";
+
+            /// <summary>The day the member entered the congregation.</summary>
+            public const string EntryDate = "@EntryDate";
+
+            /// <summary>The day of the first profession.</summary>
+            public const string FirstProfessionDate = "@FirstProfessionDate";
+
+            /// <summary>The day of the perpetual profession.</summary>
+            public const string PerpetualProfessionDate = "@PerpetualProfessionDate";
+
+            /// <summary>The status of the membership (1 Active to 7), also the list filter.</summary>
+            public const string MemberStatus = "@MemberStatus";
+
+            /// <summary>The day the status was set.</summary>
+            public const string StatusDate = "@StatusDate";
+
+            /// <summary>The House filter of the list (the current residence); the token's house is the scope parameter HouseId.</summary>
+            public const string FilterHouseId = "@FilterHouseId";
+
+            /// <summary>The day of a transfer between presences (RC18).</summary>
+            public const string TransferDate = "@TransferDate";
+        }
+
+        /// <summary>
+        /// Parameters of the PortalFormationController procedure (dbo.usp_CongregationPortalFormation_Manage, script 395) that no other controller uses.
+        /// </summary>
+        public static class PortalFormation
+        {
+            /// <summary>The formation stage (dbo.FormationStage.Id): the list filter and the stage of a row.</summary>
+            public const string FormationStageId = "@FormationStageId";
+
+            /// <summary>The institution of a formation row.</summary>
+            public const string Institution = "@Institution";
+
+            /// <summary>The head of the institution of a formation row.</summary>
+            public const string HeadOfInstitution = "@HeadOfInstitution";
+
+            /// <summary>The place of a formation row.</summary>
+            public const string Place = "@Place";
+        }
+
+        /// <summary>
+        /// Parameters of the PortalAssignmentController procedure (dbo.usp_CongregationPortalAssignment_Manage, script 396) that no other controller uses.
+        /// </summary>
+        public static class PortalAssignment
+        {
+            /// <summary>The kind of the assignment, 1 to 6 (also the list filter and the kind of the target options).</summary>
+            public const string AssignmentKind = "@AssignmentKind";
+
+            /// <summary>The house of a Residence assignment (kind 1); named so it is not taken for the token's house.</summary>
+            public const string TargetHouseId = "@TargetHouseId";
+
+            /// <summary>The work of a kind 2 assignment.</summary>
+            public const string WorkId = "@WorkId";
+
+            /// <summary>The place name of a kind 5 or 6 assignment.</summary>
+            public const string PlaceName = "@PlaceName";
+
+            /// <summary>The city of a kind 5 or 6 assignment.</summary>
+            public const string PlaceCity = "@PlaceCity";
+
+            /// <summary>The country of a kind 6 assignment.</summary>
+            public const string PlaceCountryId = "@PlaceCountryId";
+
+            /// <summary>The note of the role Other.</summary>
+            public const string RoleNote = "@RoleNote";
+
+            /// <summary>1 when the assignment is temporary (it then needs an expected end).</summary>
+            public const string IsTemporary = "@IsTemporary";
+
+            /// <summary>The expected end of a temporary assignment.</summary>
+            public const string ExpectedEndDate = "@ExpectedEndDate";
+
+            /// <summary>The end of an assignment (EndAssignment).</summary>
+            public const string EndDate = "@EndDate";
+        }
+
+        /// <summary>
+        /// Parameters of the PortalAbsenceController procedure (dbo.usp_CongregationPortalAbsence_Manage, script 397) that no other controller uses.
+        /// </summary>
+        public static class PortalAbsence
+        {
+            /// <summary>The purpose of the absence (dbo.AbsencePurpose.Id).</summary>
+            public const string AbsencePurposeId = "@AbsencePurposeId";
+
+            /// <summary>The host institution abroad.</summary>
+            public const string HostInstitution = "@HostInstitution";
+
+            /// <summary>The address abroad.</summary>
+            public const string AddressAbroad = "@AddressAbroad";
+
+            /// <summary>The phone number during the absence.</summary>
+            public const string ContactPhone = "@ContactPhone";
+
+            /// <summary>The expected return.</summary>
+            public const string ExpectedReturnDate = "@ExpectedReturnDate";
+
+            /// <summary>The return.</summary>
+            public const string ReturnDate = "@ReturnDate";
+        }
+
+        /// <summary>
+        /// Parameters of the PortalWorkController procedure (dbo.usp_CongregationPortalWork_Manage, script 398) that no other controller uses.
+        /// </summary>
+        public static class PortalWork
+        {
+            /// <summary>The type of the work (dbo.CongregationWorkType.Id), also the list filter.</summary>
+            public const string WorkTypeId = "@WorkTypeId";
+
+            /// <summary>The day the work ended, or NULL.</summary>
+            public const string EndedOn = "@EndedOn";
+        }
+
+        /// <summary>
+        /// Parameters of the PortalParishController procedure (dbo.usp_CongregationPortalParish_Manage, script 399) that no other controller uses.
+        /// </summary>
+        public static class PortalParish
+        {
+            /// <summary>The kind of the parish link: 1 Serves In, 2 Entrusted (also the list filter).</summary>
+            public const string LinkKind = "@LinkKind";
         }
 
         /// <summary>
@@ -330,12 +499,6 @@ namespace CatholicConnect.Diocese.Infrastructure
         {
             /// <summary>The announcement text (plain text).</summary>
             public const string Content = "@Content";
-
-            /// <summary>The first day the announcement is shown.</summary>
-            public const string DateFrom = "@DateFrom";
-
-            /// <summary>The last day the announcement is shown, or NULL for no end.</summary>
-            public const string DateTo = "@DateTo";
 
             /// <summary>Who the announcement is posted to, as a JSON array of audience codes.</summary>
             public const string Audiences = "@Audiences";
@@ -401,9 +564,6 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The administrator (dbo.UserDetails.Id).</summary>
             public const string AdministratorId = "@AdministratorId";
-
-            /// <summary>The landline number.</summary>
-            public const string Phone = "@Phone";
 
             /// <summary>The fax number.</summary>
             public const string Fax = "@Fax";

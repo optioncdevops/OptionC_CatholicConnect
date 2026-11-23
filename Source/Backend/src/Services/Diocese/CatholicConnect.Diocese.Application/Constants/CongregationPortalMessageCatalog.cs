@@ -53,6 +53,81 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>The text of the start-up failure when JWTSetting:Audience is empty (the Congregation scheme needs its own audience).</summary>
         public const string JwtAudienceMissing = "The JWTSetting:Audience Setting Is Required By The Congregation Portal Of The Diocese API.";
+
+        /// <summary>The member kind is not 1 to 4, or does not match the congregation's type (-6; RC7).</summary>
+        public const string MemberKindInvalid = "Select A Member Kind Of Your Congregation: Priest, Brother Or Seminarian For Men, Sister For Women.";
+
+        /// <summary>The e-mail of the person is missing or used by another live religious person (-9; RC7).</summary>
+        public const string MemberEmailUsed = "This Email Is Already Used By Another Religious Person.";
+
+        /// <summary>The diocese of the presence has no country, or no designation for religious exists (-8; RC7).</summary>
+        public const string DioceseIncomplete = "The Diocese Profile Is Incomplete. Please Ask The Diocese To Set Its Country.";
+
+        /// <summary>The mobile number is longer than the column (RC7).</summary>
+        public const string MobileTooLong = "Mobile Number Must Be 20 Characters Or Fewer.";
+
+        /// <summary>The target of a transfer is missing.</summary>
+        public const string TransferDioceseRequired = "Diocese Is Required.";
+
+        /// <summary>The target of a transfer is not a present diocese of the congregation in the scope (-5).</summary>
+        public const string TransferDioceseInvalid = "The Diocese Is Not A Present Diocese Of Your Congregation In Your Province.";
+
+        /// <summary>A pastor (a diocesan clergy account) cannot be moved by the congregation (-6).</summary>
+        public const string TransferPastorNotMovable = "A Diocesan Pastor Cannot Be Transferred By The Congregation.";
+
+        /// <summary>The transfer date is missing (-7, and the validator).</summary>
+        public const string TransferDateRequired = "Transfer Date Is Required.";
+
+        /// <summary>The transfer date lies in the future.</summary>
+        public const string TransferDateInFuture = "Transfer Date Cannot Be In The Future.";
+
+        /// <summary>The member is already in the target diocese (-8).</summary>
+        public const string TransferSamePresence = "The Member Is Already In This Diocese.";
+
+        /// <summary>The note of a transfer is too long.</summary>
+        public const string TransferNotesTooLong = "Notes Must Be 1000 Characters Or Fewer.";
+
+        /// <summary>The answer of a transfer.</summary>
+        public const string TransferredSuccessfully = "Transferred Successfully.";
+
+        /// <summary>A pastor's formation is kept by the diocese (-5).</summary>
+        public const string FormationPastorReadOnly = "The Formation Of A Diocesan Pastor Is Kept By The Diocese.";
+
+        /// <summary>The stage is not an active stage of the congregation's type (-6).</summary>
+        public const string FormationStageInvalid = "The Formation Stage Is Not Valid For Your Congregation.";
+
+        /// <summary>The institution of a formation row is missing.</summary>
+        public const string InstitutionRequired = "Institution Is Required.";
+
+        /// <summary>The institution of a formation row is too long.</summary>
+        public const string InstitutionTooLong = "Institution Must Be 200 Characters Or Fewer.";
+
+        /// <summary>The head of institution of a formation row is missing.</summary>
+        public const string HeadOfInstitutionRequired = "Head Of Institution Is Required.";
+
+        /// <summary>The head of institution of a formation row is too long.</summary>
+        public const string HeadOfInstitutionTooLong = "Head Of Institution Must Be 50 Characters Or Fewer.";
+
+        /// <summary>The place of a formation row is too long.</summary>
+        public const string PlaceTooLong = "Place Must Be 150 Characters Or Fewer.";
+
+        /// <summary>The answer of a saved assignment that waits for the diocese (kinds 3 to 5, RC19).</summary>
+        public const string SavedPendingApproval = "Saved Successfully. The Diocese Will Review It.";
+
+        /// <summary>The answer of a parish proposal (RC19).</summary>
+        public const string ProposedSuccessfully = "Proposed Successfully. The Diocese Will Review It.";
+
+        /// <summary>The approval filter is not 1 to 3.</summary>
+        public const string ApprovalStatusInvalid = "Approval Must Be Pending, Approved Or Declined.";
+
+        /// <summary>The link kind of a proposal is not 1 or 2.</summary>
+        public const string LinkKindInvalid = "Select A Valid Link.";
+
+        /// <summary>The parish of a proposal is missing.</summary>
+        public const string ParishRequired = "Parish Is Required.";
+
+        /// <summary>The start of a proposal is missing.</summary>
+        public const string StartedOnRequired = "Started On Is Required.";
     }
 
     /// <summary>
@@ -134,6 +209,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>The assignments ending report could not be read.</summary>
         public const string GetReportAssignmentsEndingFailed = "Error while reading the Congregation portal assignments ending report of user {UserId}";
+
+        /// <summary>A portal list (houses, members, formation, assignments, absences, works, parishes) failed with an exception.</summary>
+        public const string GetPortalListFailed = "Error while reading the Congregation portal list {Feature} of user {UserId}";
+
+        /// <summary>A portal get (one house, member, formation, assignment, absence, work, transfer history, options) failed with an exception.</summary>
+        public const string GetPortalItemFailed = "Error while reading the Congregation portal {Feature} {Id} for user {UserId}";
+
+        /// <summary>A portal write (save, update, end, return, transfer, propose, delete) failed with an exception.</summary>
+        public const string SavePortalItemFailed = "Error while writing the Congregation portal {Feature} {Id} by user {UserId}";
     }
 
     /// <summary>

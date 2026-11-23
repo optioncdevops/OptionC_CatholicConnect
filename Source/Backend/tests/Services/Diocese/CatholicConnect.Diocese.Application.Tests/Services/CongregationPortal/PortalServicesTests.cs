@@ -52,7 +52,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.CongregationPortal
             var dashboard = await new PortalDashboardService(_portal, Staff(), NullLogger<PortalDashboardService>.Instance).GetDashboardAsync();
             var presences = await new PortalPresenceService(_portal, Staff(), NullLogger<PortalPresenceService>.Instance).GetPresenceListAsync(new PortalPresenceQueryDTO());
             var presence = await new PortalPresenceService(_portal, Staff(), NullLogger<PortalPresenceService>.Instance).GetPresenceByIdAsync(1);
-            var houses = await new PortalHouseService(_portal, new UserContextData(), NullLogger<PortalHouseService>.Instance).GetHouseOptionsAsync(new PortalHouseOptionQueryDTO());
+            var houses = await new PortalHouseService(_portal, new FakePortalScreenRepository(), new UserContextData(), NullLogger<PortalHouseService>.Instance).GetHouseOptionsAsync(new PortalHouseOptionQueryDTO());
 
             Assert.All([dashboard, presences, presence, houses], result => Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode));
             Assert.Equal(0, _portal.Calls);
@@ -66,7 +66,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.CongregationPortal
             var dashboard = await new PortalDashboardService(_portal, Provincial(), NullLogger<PortalDashboardService>.Instance).GetDashboardAsync();
             var presences = await new PortalPresenceService(_portal, Provincial(), NullLogger<PortalPresenceService>.Instance).GetPresenceListAsync(new PortalPresenceQueryDTO());
             var presence = await new PortalPresenceService(_portal, Provincial(), NullLogger<PortalPresenceService>.Instance).GetPresenceByIdAsync(1);
-            var houses = await new PortalHouseService(_portal, Provincial(), NullLogger<PortalHouseService>.Instance).GetHouseOptionsAsync(new PortalHouseOptionQueryDTO());
+            var houses = await new PortalHouseService(_portal, new FakePortalScreenRepository(), Provincial(), NullLogger<PortalHouseService>.Instance).GetHouseOptionsAsync(new PortalHouseOptionQueryDTO());
 
             Assert.All([dashboard, presences, presence, houses], result => Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode));
         }
@@ -95,7 +95,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.CongregationPortal
         public async Task PresenceListAndHouseOptions_Provincial_AnswerData()
         {
             var list = await new PortalPresenceService(_portal, Provincial(), NullLogger<PortalPresenceService>.Instance).GetPresenceListAsync(new PortalPresenceQueryDTO { PageSize = 100 });
-            var houses = await new PortalHouseService(_portal, Provincial(), NullLogger<PortalHouseService>.Instance).GetHouseOptionsAsync(new PortalHouseOptionQueryDTO());
+            var houses = await new PortalHouseService(_portal, new FakePortalScreenRepository(), Provincial(), NullLogger<PortalHouseService>.Instance).GetHouseOptionsAsync(new PortalHouseOptionQueryDTO());
 
             Assert.Equal(ErrorCodes.Success, list.StatusCode);
             Assert.IsType<PagedResult<PortalPresenceListResult>>(list.ResultData);

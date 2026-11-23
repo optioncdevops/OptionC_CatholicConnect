@@ -89,7 +89,7 @@ function MemberForm({ existing }: MemberFormProps) {
 
         <FormSection id="sectionContactDetails" title="Contact Details">
           <FormGrid cols={3}>
-            <FormTextField id="txtMemberEmail" control={control} name="email" label="Email" type="email" placeholder="Enter email" maxLength={MEMBER_FIELD_LIMITS.email} />
+            <FormTextField id="txtMemberEmail" control={control} name="email" label="Email" required type="email" placeholder="Enter email" maxLength={MEMBER_FIELD_LIMITS.email} />
             <FormTextField id="txtMemberMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" placeholder="Enter mobile number" maxLength={MEMBER_FIELD_LIMITS.phone} />
           </FormGrid>
           <FormGrid>

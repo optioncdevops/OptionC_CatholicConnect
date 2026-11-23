@@ -94,6 +94,46 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
         {
             return Record(nameof(GetHouseOptionsAsync), query);
         }
+
+        /// <summary>Records a call of GetHouseListAsync.</summary>
+        /// <param name="query">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetHouseListAsync(PortalHouseQueryDTO query)
+        {
+            return Record(nameof(GetHouseListAsync), query);
+        }
+
+        /// <summary>Records a call of GetHouseByIdAsync.</summary>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetHouseByIdAsync(int id)
+        {
+            return Record(nameof(GetHouseByIdAsync), id);
+        }
+
+        /// <summary>Records a call of AddHouseAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddHouseAsync(CongregationHouseDTO input)
+        {
+            return Record(nameof(AddHouseAsync), input);
+        }
+
+        /// <summary>Records a call of UpdateHouseAsync.</summary>
+        /// <param name="input">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateHouseAsync(CongregationHouseUpdateDTO input)
+        {
+            return Record(nameof(UpdateHouseAsync), input);
+        }
+
+        /// <summary>Records a call of DeleteHouseAsync.</summary>
+        /// <param name="id">The argument.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeleteHouseAsync(int id)
+        {
+            return Record(nameof(DeleteHouseAsync), id);
+        }
     }
 
     /// <summary>

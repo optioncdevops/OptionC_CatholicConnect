@@ -10,6 +10,7 @@ The frontend is one web app per backend API in `Source/Frontend/`. Each is React
 | `parish` | Parish (reference app) | `/parish` | 5184 |
 | `event` | Event | `/event` | 5185 |
 | `donor` | Donor | `/donor` | 5186 |
+| `congregation` | Diocese (the Congregation portal for Provincials and Local Superiors: houses, members, formation, assignments, away and abroad, works, parishes, users; own copy of the shared code, outside rule F-15 like `event-acutis`) | `/diocese` | 5187 |
 
 Commands (from an app folder): `npm install`, `npm run dev` (the app's `.env.development`), `npm run check` (`tsc -b`, ESLint with zero warnings, `vite build`; must be clean). No app has tests, mocks or a demo page (owner instruction 2026-11-17) and there is no `npm run test`; the apps always call the gateway. The only environment variable is `VITE_API_BASE_URL`, set in `.env.example`, `.env.development`, `.env.staging`, `.env.pilot` and `.env.live` (one layout in every app: a comment and the one variable; `.env.pilot` exists only in `diocese`, `parish` and `parish-acutis`); development is `http://localhost:5080` (the gateway run with `--launch-profile http`), and `.env.staging` and `.env.live` still hold the placeholders `https://staging.example.org` and `https://api.example.org`, to be replaced by the real gateway URLs before a deployment. `.env.local` (git-ignored) overrides a value on one machine. Environments (Vite modes): development, staging, pilot (`diocese`, `parish` and `parish-acutis`: `npm run dev:pilot`, `npm run build:pilot`) and live.
 

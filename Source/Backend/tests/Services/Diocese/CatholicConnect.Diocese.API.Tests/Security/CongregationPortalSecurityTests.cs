@@ -138,7 +138,7 @@ namespace CatholicConnect.Diocese.API.Tests.Security
         [Fact]
         public void Controllers_OnlyThePortalControllersNameTheCongregationScheme()
         {
-            Type[] portal = [typeof(CongregationAuthenticationController), typeof(PortalDashboardController), typeof(PortalPresenceController), typeof(PortalHouseController), typeof(PortalUserController), typeof(PortalReportController)];
+            Type[] portal = [typeof(CongregationAuthenticationController), typeof(PortalDashboardController), typeof(PortalPresenceController), typeof(PortalHouseController), typeof(PortalUserController), typeof(PortalMemberController), typeof(PortalFormationController), typeof(PortalAssignmentController), typeof(PortalAbsenceController), typeof(PortalWorkController), typeof(PortalParishController), typeof(PortalReportController)];
             var controllers = typeof(CongregationAuthenticationController).Assembly.GetTypes().Where(type => type.IsClass && !type.IsAbstract && typeof(ControllerBase).IsAssignableFrom(type)).ToList();
 
             Assert.True(controllers.Count > portal.Length);
