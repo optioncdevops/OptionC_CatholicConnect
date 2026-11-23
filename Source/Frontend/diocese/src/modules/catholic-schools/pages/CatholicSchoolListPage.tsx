@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Building2, GraduationCap, Share2, Users } from 'lucide-react'
+import { Building2, GraduationCap, Share2, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'

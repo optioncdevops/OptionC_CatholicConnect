@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from 'lucide-react'
+import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormFileUpload, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -166,7 +166,7 @@ export default function MemberFormPage() {
 
         <FormSection id="sectionPhoto" title="Photo">
           <Stack gap={2}>
-            <FormFileUpload control={control} id="filePhoto" name="photo" label="Upload Photo" extensions={MEMBER_FILE_LIMITS.extensions} maxSizeMb={MEMBER_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim() || 'Member'} src={shownPhotoUrl} size="lg" />} />
+            <FormFileDropzone control={control} id="filePhoto" name="photo" label="Upload Photo" extensions={MEMBER_FILE_LIMITS.extensions} maxSizeMb={MEMBER_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim() || 'Member'} src={shownPhotoUrl} size="lg" />} />
             <Show when={hasSavedPhoto && photo.length === 0}>
               <Button startIcon={<Icon as={removePhoto ? Undo2 : Trash2} />} id="btnRemovePhoto" variant="outline" onClick={() => { setValue('removePhoto', !removePhoto, { shouldDirty: true }) }}>{removePhoto ? 'Keep Photo' : 'Remove Photo'}</Button>
             </Show>
@@ -175,7 +175,7 @@ export default function MemberFormPage() {
 
         <FormSection id="sectionPortalAccess" title="Portal Access">
           <Stack gap={4}>
-            <FormCheckbox control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" description="A sign-in account is created or kept with the email and password below." />
+            <FormCheckbox control={control} id="chkHasPortalAccess" name="hasPortalAccess" label="Portal Sign-In Access" hint="A sign-in account is created or kept with the email and password below." />
             <Show when={hasPortalAccess}>
               <FormGrid>
                 <FormTextField control={control} id="txtLoginEmail" name="loginEmail" label="Sign-In Email" type="email" required placeholder="Enter sign-in email" maxLength={MEMBER_FIELD_LIMITS.email} autoComplete="off" />

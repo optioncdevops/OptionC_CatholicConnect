@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
-import { FileText, Trash2, UploadCloud } from 'lucide-react'
+import { FileText, Trash2, UploadCloud } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { cn } from '@app/utilities/cn'
 import { formatFileSize, megabytesToBytes } from '@app/utilities/fileSize'

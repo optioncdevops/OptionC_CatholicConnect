@@ -1,5 +1,5 @@
 @layer base {
-  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  html { color-scheme: light; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
   html.dark { color-scheme: dark; }
   body { @apply bg-page font-sans text-fg antialiased; margin: 0; min-height: 100dvh; }
   h1, h2, h3, h4, h5, h6 { @apply font-heading; }
@@ -75,3 +75,10 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -0.01em; }
 @keyframes loader-slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 .loader-slide { animation: loader-slide 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .loader-delay { animation: none; opacity: 1; } .loader-slide { animation: none; } }
+
+/* The common loader: a thin arc that turns (and fades along its tail) in the current text colour. Reduced motion shows it still. */
+@keyframes loader-spin { to { transform: rotate(360deg); } }
+.loader-ring { border-radius: 9999px; background: conic-gradient(from 0deg, transparent 0 30%, currentColor 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); animation: loader-spin 0.9s linear infinite; }
+@keyframes loader-pulse { 50% { opacity: 0.6; transform: scale(0.94); } }
+.loader-pulse { animation: loader-pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .loader-ring, .loader-pulse { animation: none; } }

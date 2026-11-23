@@ -13,7 +13,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
 
         private static async Task<(bool Ran, ObjectResult? Refusal)> Run(Type controller, UserContextData user)
         {
-            var service = new AuthenticationService(new FakeAccessRepository(true), new FakeTokenGenerator(), user, NullLogger<AuthenticationService>.Instance);
+            var service = new AuthenticationService(new FakeAccessRepository(true), new FakeTokenGenerator(), new FakeCfrLaunchClient(), new FakeCfrLaunchRouter(), user, NullLogger<AuthenticationService>.Instance);
             var http = new DefaultHttpContext();
             var action = new ActionContext(http, new RouteData(), new ActionDescriptor { EndpointMetadata = [controller.GetCustomAttribute<DonorRoleAccessAttribute>()!] });
             var context = new ActionExecutingContext(action, [], new Dictionary<string, object?>(), new object());

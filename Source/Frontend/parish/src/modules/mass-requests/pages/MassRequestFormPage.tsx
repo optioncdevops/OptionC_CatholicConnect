@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -146,7 +146,7 @@ export default function MassRequestFormPage() {
 
         <FormSection id="sectionMass" title="Mass Details">
           <FormGrid>
-            <FormNativeSelect control={control} id="ddlChurch" name="churchId" label="Parish Or Mission Parish" autoFocus={isMemberView} required placeholder="Select parish or mission parish" options={churchOptions} />
+            <FormSelect control={control} id="ddlChurch" name="churchId" label="Parish Or Mission Parish" required placeholder="Select parish or mission parish" options={churchOptions} />
             <FormTextField control={control} id="txtDedicatedTo" name="dedicatedTo" label="Dedicated To" placeholder="Enter dedicated to" maxLength={MASS_REQUEST_FIELD_LIMITS.dedicatedTo} />
             <FormTextField control={control} id="txtIntention" name="intention" label="Intention" required placeholder="Enter intention" maxLength={MASS_REQUEST_FIELD_LIMITS.intention} />
             <FormTextField control={control} id="dtpFirstChoiceDate" name="firstChoiceDate" label="First Choice Date" type="date" required placeholder="Select first choice date" />

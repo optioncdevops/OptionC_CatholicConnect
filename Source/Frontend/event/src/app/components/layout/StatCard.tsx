@@ -35,7 +35,7 @@ export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone 
       {icon && <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', TILE[tone])}>{icon}</span>}
       <div className="min-w-0 flex-1">
         <p className="text-sm leading-5 font-medium text-fg-muted">{label}</p>
-        <p className={cn('font-heading text-3xl leading-8 font-semibold tracking-tight tabular-nums', muted ? 'text-fg-subtle' : 'text-fg')}>{value}</p>
+        <p className={cn('font-heading text-3xl leading-8 font-semibold tracking-tight whitespace-nowrap tabular-nums', muted ? 'text-fg-subtle' : 'text-fg')}>{value}</p>
         {(trend !== undefined || hint) && (
           <div className="mt-0.5 flex items-center gap-2 text-xs">
             {trend !== undefined && (

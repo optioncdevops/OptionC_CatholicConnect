@@ -23,6 +23,12 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of SignIn.</summary>
             public const string SignInDescription = "Checks the e-mail and password and returns the access token, the user, the roles and the menu, or the organisations an Admin must choose from.";
 
+            /// <summary>Summary of AuthenticateLaunch.</summary>
+            public const string AuthenticateLaunchSummary = "Sign in from CFR";
+
+            /// <summary>Description of AuthenticateLaunch.</summary>
+            public const string AuthenticateLaunchDescription = "Exchanges the one-time code of a CFR app hub launch for the person's e-mail and signs in the matching donor-app user.";
+
             /// <summary>Summary of SelectOrganization.</summary>
             public const string SelectOrganizationSummary = "Select organization";
 
@@ -822,7 +828,40 @@ namespace CatholicConnect.Donor.API.Constants
             public const string CallbackSummary = "Payment callback";
 
             /// <summary>Description of Callback.</summary>
-            public const string CallbackDescription = "Records a signed payment status of a donation and applies it once per reference and status, forward transitions only.";
+            public const string CallbackDescription = "Records a signed payment status of a donation and applies it once per reference and status, forward transitions and the provider's later moves only.";
+
+            /// <summary>Summary of OrganizationSettings.</summary>
+            public const string OrganizationSettingsSummary = "Organisation payment settings";
+
+            /// <summary>Description of OrganizationSettings.</summary>
+            public const string OrganizationSettingsDescription = "Applies MattMoney's signed settings of a registered organisation: active, card and bank enabled; the organisation takes online payments only when active with a method.";
+        }
+
+        /// <summary>
+        /// Swagger text of PaymentAccountController.
+        /// </summary>
+        public static class PaymentAccount
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "MattMoney accounts: the donor's saved-account page and the return from the MattMoney page, and the SuperAdmin registration of an organisation.";
+
+            /// <summary>Summary of StartSetup.</summary>
+            public const string StartSetupSummary = "Open the account page";
+
+            /// <summary>Description of StartSetup.</summary>
+            public const string StartSetupDescription = "Answers the MattMoney page where the signed-in donor adds or changes the saved account used for automatic charges.";
+
+            /// <summary>Summary of Return.</summary>
+            public const string ReturnSummary = "Record the page return";
+
+            /// <summary>Description of Return.</summary>
+            public const string ReturnDescription = "Records a signed return from the MattMoney page: the donor's MattMoney account and the payment's reference; the final status comes only from the signed callback.";
+
+            /// <summary>Summary of RegisterOrganization.</summary>
+            public const string RegisterOrganizationSummary = "Register an organisation";
+
+            /// <summary>Description of RegisterOrganization.</summary>
+            public const string RegisterOrganizationDescription = "Registers an organisation with MattMoney and keeps its key encrypted on the server; it takes payments after MattMoney activates it.";
         }
 
         /// <summary>
@@ -1396,6 +1435,72 @@ namespace CatholicConnect.Donor.API.Constants
 
             /// <summary>Description of Export.</summary>
             public const string ExportDescription = "Returns the Donor Groups report as an Excel workbook (at most 10,000 rows).";
+        }
+
+        /// <summary>
+        /// Swagger text of CfrSyncController.
+        /// </summary>
+        public static class CfrSync
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The CFR sync of an organisation, for the SuperAdmin: the Enable CFR switch, the push of the organisation and its users to CFR, who is already migrated, and the status of each push.";
+
+            /// <summary>Summary of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusSummary = "Get the CFR sync status";
+
+            /// <summary>Description of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusDescription = "Returns whether CFR is enabled for the organisation, whether it was synced, the primary administrator, the counts of synced, failed and not yet synced rows and the latest result of each push.";
+
+            /// <summary>Summary of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListSummary = "List the CFR sync rows";
+
+            /// <summary>Description of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListDescription = "Returns one page of the organisation and its eligible users with the CFR status of each (Success, Failed or Yet To Sync), searched by name or e-mail and sorted on the server.";
+
+            /// <summary>Summary of UpdateCfrEnabled.</summary>
+            public const string UpdateCfrEnabledSummary = "Enable or disable CFR";
+
+            /// <summary>Description of UpdateCfrEnabled.</summary>
+            public const string UpdateCfrEnabledDescription = "Turns CFR on or off for the organisation; turning it on needs an Admin account and pushes the organisation and the Admin account to CFR.";
+
+            /// <summary>Summary of RunCfrSync.</summary>
+            public const string RunCfrSyncSummary = "Sync users with CFR";
+
+            /// <summary>Description of RunCfrSync.</summary>
+            public const string RunCfrSyncDescription = "Sends the organisation, when it is not synced, and then the chosen users, or the next batch of users that are not synced yet, to CFR; users that already succeeded are skipped.";
+        }
+
+        /// <summary>
+        /// Swagger texts of DashboardController (the Donor, Admin and Super Admin dashboards and the donor's notification bell).
+        /// </summary>
+        public static class Dashboard
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The home dashboards of the donor app: the donor's giving totals and recent activity, the Admin's funds, donors, events and chart, the Super Admin's organisation counters, and the donor's notification bell.";
+
+            /// <summary>Summary of GetDonorDashboard.</summary>
+            public const string GetDonorDashboardSummary = "Get donor dashboard";
+
+            /// <summary>Description of GetDonorDashboard.</summary>
+            public const string GetDonorDashboardDescription = "Returns the signed-in donor's totals, the 10 newest donations and commitments, and the 5 newest events shared with the donor's groups.";
+
+            /// <summary>Summary of GetAdminDashboard.</summary>
+            public const string GetAdminDashboardSummary = "Get admin dashboard";
+
+            /// <summary>Description of GetAdminDashboard.</summary>
+            public const string GetAdminDashboardDescription = "Returns the organisation's funds, donor, retention and event counts, licence days left, next and upcoming events, top donors, target-exceeded events and the funds chart of this year.";
+
+            /// <summary>Summary of GetSuperAdminDashboard.</summary>
+            public const string GetSuperAdminDashboardSummary = "Get super admin dashboard";
+
+            /// <summary>Description of GetSuperAdminDashboard.</summary>
+            public const string GetSuperAdminDashboardDescription = "Returns the number of organisations overall and of those created this calendar year.";
+
+            /// <summary>Summary of GetNotifications.</summary>
+            public const string GetNotificationsSummary = "Get notifications";
+
+            /// <summary>Description of GetNotifications.</summary>
+            public const string GetNotificationsDescription = "Returns the signed-in donor's 20 newest unread group invitations and their total count.";
         }
     }
 }

@@ -75,5 +75,36 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Authentication
             Assert.Equal(StatusCodes.Status422UnprocessableEntity, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IAuthenticationService.ChangePasswordAsync)], _service.Calls);
         }
+
+        [Fact]
+        public void AuthenticateLaunch_IsAnonymous()
+        {
+            Assert.Single(ActionResults.AttributesOf<AllowAnonymousAttribute>(typeof(AuthenticationController), nameof(AuthenticationController.AuthenticateLaunch)));
+        }
+
+        [Fact]
+        public async Task AuthenticateLaunch_ServiceSucceeds_ReturnsOkAndPassesTheBody()
+        {
+            var input = new CfrLaunchDTO { Code = "code" };
+
+            var result = await new AuthenticationController(_service).AuthenticateLaunch(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IAuthenticationService.AuthenticateLaunchAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.UnAuthorized, StatusCodes.Status401Unauthorized)]
+        [InlineData(ErrorCodes.Forbidden, StatusCodes.Status403Forbidden)]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        public async Task AuthenticateLaunch_ServiceRefuses_ReturnsTheMatchingStatus(int serviceCode, int httpStatus)
+        {
+            _service.Answer = new ResultArgs { StatusCode = serviceCode, StatusMessage = EventMessages.LaunchFailed };
+
+            var result = await new AuthenticationController(_service).AuthenticateLaunch(new CfrLaunchDTO { Code = "code" });
+
+            Assert.Equal(httpStatus, ActionResults.StatusOf(result));
+        }
     }
 }

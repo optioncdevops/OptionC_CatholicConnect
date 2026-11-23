@@ -9,10 +9,11 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Donor
     {
         private readonly FakeDonorRepository _repository = new();
         private readonly FakeFileHandler _files = new();
+        private readonly FakeCfrSyncService _cfr = new();
 
         private DonorService Service()
         {
-            return new DonorService(_repository, _files, new UserContextData { UserId = 10, OrganizationId = 1104, RoleId = (int)DonorRole.Admin }, NullLogger<DonorService>.Instance);
+            return new DonorService(_repository, _files, _cfr, new UserContextData { UserId = 10, OrganizationId = 1104, RoleId = (int)DonorRole.Admin }, NullLogger<DonorService>.Instance);
         }
 
         private static DonorCreateDTO Form()
@@ -239,6 +240,30 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Donor
 
             Assert.Equal(status, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task ChangeRoleAsync_PromotedToAdmin_SendsTheUserToCfr()
+        {
+            _repository.Outcome = (int)DirectoryOutcome.Done;
+
+            var result = await Service().ChangeRoleAsync(new DonorRoleDTO { DonorId = 5, RoleId = (int)DonorRole.Admin });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal([(1104, 5)], _cfr.SavedUsers);
+        }
+
+        [Theory]
+        [InlineData(DirectoryOutcome.Done, DonorRole.Donor)]
+        [InlineData(DirectoryOutcome.NotFound, DonorRole.Admin)]
+        [InlineData(DirectoryOutcome.NotPromotable, DonorRole.Admin)]
+        public async Task ChangeRoleAsync_DemotedOrRefused_SendsNothingToCfr(DirectoryOutcome outcome, DonorRole role)
+        {
+            _repository.Outcome = (int)outcome;
+
+            await Service().ChangeRoleAsync(new DonorRoleDTO { DonorId = 5, RoleId = (int)role });
+
+            Assert.Empty(_cfr.SavedUsers);
         }
 
         [Fact]

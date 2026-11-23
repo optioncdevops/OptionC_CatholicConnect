@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'

@@ -8,7 +8,7 @@ import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { PromotionEventPicker } from '../components/PromotionEventPicker'
 import { useInvitationList } from '../hooks/usePromotions'
 import type { Invitation } from '../types/Promotion.types'
@@ -64,7 +64,7 @@ export default function SendInvitationsPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuSendInvitationsMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Button id="btnGoToMarketing" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { void navigate(promotionPath('marketing', eventId ?? 0)) }}>Marketing</Button>
           </Show>
         }

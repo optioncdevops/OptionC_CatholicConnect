@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { ArrowLeft, CheckCheck, XCircle } from 'lucide-react'
+import { ArrowLeft, CheckCheck, XCircle } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'

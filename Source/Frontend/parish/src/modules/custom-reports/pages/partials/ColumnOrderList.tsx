@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, X } from '@app/components/icons/fontAwesome'
 import { Row, Stack, Text } from '@app/components/layout'
 import { Icon, IconButton } from '@app/components/ui'
 import { intToText } from '@app/utilities/valueConvert'

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Trash2, Upload } from 'lucide-react'
+import { Trash2, Upload } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Row, Show, Stack } from '@app/components/layout'
 import { Avatar, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -62,7 +62,7 @@ export function PhotoCard({ kind, id, name, hasPhoto: hadPhoto, canWrite, pageTi
     <Stack gap={4}>
       <Avatar name={name || pageTitle} src={hasPhoto ? savedUrl : undefined} size="lg" />
       <Show when={canWrite}>
-        <FileUpload id="filePhoto" label="Upload Photo" value={files} onChange={setFiles} extensions={RELIGIOUS_FILE_LIMITS.extensions} maxSizeMb={RELIGIOUS_FILE_LIMITS.maxSizeMb} onReject={(message) => { notify.error(pageTitle, message) }} />
+        <FileDropzone id="filePhoto" label="Upload Photo" value={files} onChange={setFiles} extensions={RELIGIOUS_FILE_LIMITS.extensions} maxSizeMb={RELIGIOUS_FILE_LIMITS.maxSizeMb} onReject={(message) => { notify.error(pageTitle, message) }} />
         <Row gap={2}>
           <Button id="btnUploadPhoto" startIcon={<Icon as={Upload} />} disabled={files.length === 0} loading={upload.isPending} onClick={send}>Upload Photo</Button>
           <Show when={hasPhoto}>

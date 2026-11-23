@@ -131,6 +131,9 @@ export const isoTimePart = (value: string | null | undefined): string => ISO_TIM
 /** A date (`yyyy-MM-dd`) and a time (`HH:mm`) of two native inputs as the API date-time `yyyy-MM-ddTHH:mm:00`; `''` when either is empty or not in that form. */
 export const joinDateTime = (date: string, time: string): string => (isoDatePart(date) !== '' && INPUT_TIME.test(time) ? `${date}T${time}:00` : '')
 
+/** The calendar year of a date in the local time zone (`2026`), today's by default; `0` for an invalid date. */
+export const currentYear = (now: Date = new Date()): number => (isValid(now) ? now.getFullYear() : 0)
+
 /** Matches a US `MM/dd/yyyy` date, the form a legacy API sends (SQL Server `CONVERT(..., 101)`). */
 const US_DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/
 

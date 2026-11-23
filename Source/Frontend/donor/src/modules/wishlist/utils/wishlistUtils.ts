@@ -73,3 +73,10 @@ export const payResultFromError = (error: unknown): WishlistPayResult | undefine
   const data = error.body.resultData
   return typeof data === 'object' && data !== null && 'rows' in data && Array.isArray(data.rows) ? (data as WishlistPayResult) : undefined
 }
+
+/** Opens the MattMoney page in this tab (a full-page redirect, contract 2: the page returns to `/payment-return`). */
+export const openPaymentPage = (url: string): void => { window.location.assign(url) }
+
+/** The organisation the account set-up opens with: the first row that can take payments, else the signed-in organisation. */
+export const accountSetupOrganization = (items: readonly WishlistItem[], sessionOrganizationId: number | undefined): number | undefined =>
+  items.find((item) => item.canPay)?.organizationId ?? sessionOrganizationId

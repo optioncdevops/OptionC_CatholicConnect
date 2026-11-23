@@ -2041,6 +2041,9 @@ namespace CatholicConnect.Unified
             /// <summary>Signs an Event portal user in and issues the access token (AuthenticationController).</summary>
             public const string SignIn = nameof(SignIn);
 
+            /// <summary>Signs an Event portal user in from the CFR app hub with a one-time launch code; anonymous (AuthenticationController).</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
+
             /// <summary>Issues a new token for another role the signed-in user holds (AuthenticationController).</summary>
             public const string SwitchRole = nameof(SwitchRole);
 
@@ -2623,6 +2626,9 @@ namespace CatholicConnect.Unified
             /// <summary>Signs a donor-app user in and issues the access token, or a token limited to choosing an organisation (AuthenticationController); anonymous.</summary>
             public const string SignIn = nameof(SignIn);
 
+            /// <summary>Signs a donor-app user in from the CFR app hub with a one-time launch code; anonymous (AuthenticationController).</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
+
             /// <summary>Issues a new token for the organisation an Admin chooses (AuthenticationController).</summary>
             public const string SelectOrganization = nameof(SelectOrganization);
 
@@ -2860,6 +2866,18 @@ namespace CatholicConnect.Unified
             /// <summary>Records and applies a signed callback of the payment provider (PaymentController); anonymous, signature required.</summary>
             public const string Callback = nameof(Callback);
 
+            /// <summary>Applies a signed MattMoney settings push of an organisation (PaymentController); anonymous, signature required.</summary>
+            public const string OrganizationSettings = nameof(OrganizationSettings);
+
+            /// <summary>Opens the MattMoney page to add or change the caller's saved account (PaymentAccountController).</summary>
+            public const string StartSetup = nameof(StartSetup);
+
+            /// <summary>Records a signed MattMoney hosted-page return of the caller (PaymentAccountController).</summary>
+            public const string Return = nameof(Return);
+
+            /// <summary>Registers an organisation with MattMoney (PaymentAccountController, SuperAdmin).</summary>
+            public const string RegisterOrganization = nameof(RegisterOrganization);
+
             /// <summary>Adds an event to the caller's wishlist (WishlistController).</summary>
             public const string Add = nameof(Add);
 
@@ -2994,6 +3012,30 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns Donation By Individuals as an Excel workbook (DonationReportController).</summary>
             public const string ExportIndividual = nameof(ExportIndividual);
+
+            /// <summary>Returns the CFR sync status of an organisation (CfrSyncController).</summary>
+            public const string GetCfrSyncStatus = nameof(GetCfrSyncStatus);
+
+            /// <summary>Returns one page of the organisation and its users with their CFR status (CfrSyncController).</summary>
+            public const string GetCfrSyncList = nameof(GetCfrSyncList);
+
+            /// <summary>Turns Enable CFR on or off for an organisation (CfrSyncController).</summary>
+            public const string UpdateCfrEnabled = nameof(UpdateCfrEnabled);
+
+            /// <summary>Sends an organisation and its users to CFR (CfrSyncController).</summary>
+            public const string RunCfrSync = nameof(RunCfrSync);
+
+            /// <summary>Returns the Donor dashboard of the signed-in donor (DashboardController).</summary>
+            public const string GetDonorDashboard = nameof(GetDonorDashboard);
+
+            /// <summary>Returns the Admin dashboard of the token's organisation (DashboardController).</summary>
+            public const string GetAdminDashboard = nameof(GetAdminDashboard);
+
+            /// <summary>Returns the Super Admin organisation counters (DashboardController).</summary>
+            public const string GetSuperAdminDashboard = nameof(GetSuperAdminDashboard);
+
+            /// <summary>Returns the signed-in donor's unread group invitations of the notification bell (DashboardController).</summary>
+            public const string GetNotifications = nameof(GetNotifications);
         }
     }
 }

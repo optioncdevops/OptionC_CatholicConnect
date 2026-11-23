@@ -18,6 +18,9 @@ import { ShareSurveyModal } from './partials/ShareSurveyModal'
 
 const PAGE_TITLE = 'Surveys'
 
+/** A published survey has five row actions (Edit, Results, Close, Share, Delete); all of them show as icons. */
+const SURVEY_MAX_ROW_ACTIONS = 5
+
 /**
  * Surveys: the surveys of the signed-in user's parish in one row of four tabs (Event Participants, Event Staff, Default Participants, Default Staff: who the
  * survey is for, then who answers it; the line under the title says which one is shown), filtered by event on the two event tabs. The list is paged, searched (start of the title) and sorted on the server (the
@@ -106,7 +109,7 @@ export default function SurveyListPage() {
       const shareItem = { key: 'share', id: 'menuItemShareSurvey', label: 'Share', icon: <Icon as={Share2} />, onSelect: () => { setToShare(row) } }
       const deleteItem = { key: 'delete', id: 'menuItemDeleteSurvey', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } }
       return published ? [...items, statusItem, shareItem, deleteItem] : [...items, statusItem, deleteItem]
-    }),
+    }, undefined, SURVEY_MAX_ROW_ACTIONS),
   ], [access.canWrite, navigate, changeStatus])
   //#endregion
 

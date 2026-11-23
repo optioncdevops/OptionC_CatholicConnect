@@ -1,12 +1,12 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import { MoreHorizontal } from 'lucide-react'
+import { MoreHorizontal } from '@app/components/icons/fontAwesome'
 import { IconButton, type IconButtonProps } from '@app/components/ui/IconButton'
 import { MenuDropdown, type MenuItemDef } from '@app/components/ui/MenuDropdown'
 import { Tooltip } from '@app/components/ui/Tooltip'
 import { toPascalCase } from '@app/utilities/valueConvert'
 
 /** Row actions shown as icon buttons; a longer list keeps this many and moves the rest into the "More" menu (Unified Directory rule). */
-const MAX_DIRECT_ACTIONS = 4
+const DEFAULT_MAX_DIRECT_ACTIONS = 4
 
 /** An action of a row: a menu item that may also say why it is disabled (shown as a tooltip and read as part of the button name). */
 export interface RowActionItem extends MenuItemDef {
@@ -25,8 +25,9 @@ const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (ite
  *
  * `rowLabel` names the row for a screen reader: the button label becomes "Edit Fr. John Smith" instead of "Edit" (the tooltip shows the same text).
  * A disabled item with a `disabledReason` adds the reason to its name and shows it in a tooltip.
+ * `maxDirect` raises the number of icon buttons shown before the "..." menu (default 4) for a page whose rows must show every action.
  */
-export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: (row: T) => string): ColumnDef<T> {
+export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: (row: T) => string, maxDirect: number = DEFAULT_MAX_DIRECT_ACTIONS): ColumnDef<T> {
   return {
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
@@ -39,7 +40,7 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: 
       const who = rowLabel?.(row.original).trim() ?? ''
       const all = items(row.original)
       const withIcon = all.filter((item) => item.icon !== undefined)
-      const direct = withIcon.length === all.length && all.length <= MAX_DIRECT_ACTIONS ? all : withIcon.slice(0, MAX_DIRECT_ACTIONS - 1)
+      const direct = withIcon.length === all.length && all.length <= maxDirect ? all : withIcon.slice(0, maxDirect - 1)
       const overflow = all.filter((item) => !direct.includes(item)).map((item): MenuItemDef => ({ key: item.key, id: item.id ? `${item.id}${suffix}` : undefined, label: item.label, icon: item.icon, tone: item.tone, disabled: item.disabled, onSelect: item.onSelect }))
       return (
         <div className="flex flex-nowrap items-center justify-start gap-0.5">

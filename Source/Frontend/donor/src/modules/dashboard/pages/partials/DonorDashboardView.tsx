@@ -1,0 +1,230 @@
+import { useMemo, useState } from 'react'
+import { CalendarDays, ClipboardList, DollarSign, Gift, Pencil, Trash2 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import type { ColumnDef } from '@tanstack/react-table'
+import { errorMessage } from '@app/api/unwrapEnvelope'
+import { DonutChartCard } from '@app/components/charts'
+import { DataTable } from '@app/components/dataTable'
+import { notify } from '@app/components/feedback'
+import { Grid, Row, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, LinkButton, PrimaryCard, Skeleton } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { formatDate } from '@app/utilities/dateFormat'
+import { formatCount } from '@app/utilities/format'
+import { formatMoney } from '@app/utilities/money'
+import { useDeleteDashboardCommitment, useDonorDashboard } from '../../hooks/useDashboard'
+import type { DashboardCommitment, DashboardDonation, DashboardEventInvitation } from '../../types/Dashboard.types'
+import {
+  DASHBOARD_MESSAGES, DASHBOARD_PATHS, commitmentRowKey, donationRowKey, donationTarget, isItemPledge, orDash, toDeleteTarget, toDonationSlices,
+} from '../../utils/dashboardUtils'
+import { DonorSessionDialogs } from './DonorSessionDialogs'
+
+interface DonorDashboardViewProps {
+  pageTitle: string
+}
+
+/**
+ * The Donor dashboard (role 3; legacy `donor-dashboard`): the cards Amount Donated, Gifts Donated, Active Events and Commitments; the donut and
+ * the table of the 10 recent donations (an organisation donation marked); the events shared in the donor's groups; the 10 recent commitments
+ * with Edit and Delete as on My Commitments; and, once per sign-in session, the failed donations and wishlist dialogs.
+ */
+export function DonorDashboardView({ pageTitle }: DonorDashboardViewProps) {
+  //#region Hooks
+  const navigate = useNavigate()
+  const access = useFeatureAccess(DASHBOARD_PATHS.myCommitments)
+  const remove = useDeleteDashboardCommitment()
+  const { data, isLoading, isFetching, error } = useDonorDashboard()
+  //#endregion
+
+  //#region States
+  const [toDelete, setToDelete] = useState<DashboardCommitment | null>(null)
+  const donations = useMemo(() => data?.recentDonations ?? [], [data])
+  const slices = useMemo(() => toDonationSlices(donations), [donations])
+  const hasOrgDonation = donations.some((row) => row.isOrgDonation)
+  const totals = data?.totals
+  //#endregion
+
+  //#region Handlers
+  const confirmDelete = () => {
+    if (!toDelete) return
+    remove.mutate(toDeleteTarget(toDelete), {
+      onSuccess: (result) => { notify.result(pageTitle, result); setToDelete(null) },
+      onError: (e) => { notify.failure(pageTitle, e); setToDelete(null) },
+    })
+  }
+  //#endregion
+
+  //#region Columns
+  const donationColumns = useMemo<ColumnDef<DashboardDonation>[]>(() => [
+    {
+      id: 'event',
+      header: 'Event Name',
+      accessorFn: (row) => donationTarget(row),
+      cell: ({ row }) => (
+        <Row gap={2} wrap>
+          <Text as="span">{donationTarget(row.original)}</Text>
+          <Show when={row.original.isOrgDonation}>
+            <Badge tone="warning">Organization</Badge>
+          </Show>
+        </Row>
+      ),
+    },
+    { id: 'groupName', header: 'Group Name', accessorFn: (row) => orDash(row.groupName) },
+    { id: 'donationType', header: 'Donation Type', accessorFn: (row) => orDash(row.paymentMethod) },
+    { id: 'date', header: 'Donation Date', accessorFn: (row) => formatDate(row.donatedOn) },
+    { id: 'amount', header: 'Amount', accessorFn: (row) => formatMoney(row.amount), meta: { align: 'right' } },
+  ], [])
+
+  const invitationColumns = useMemo<ColumnDef<DashboardEventInvitation>[]>(() => [
+    {
+      id: 'event',
+      header: 'Event Name',
+      accessorKey: 'eventName',
+      cell: ({ row }) => (
+        <LinkButton id={`lnkInvitationEvent${row.id}`} onClick={() => { void navigate(DASHBOARD_PATHS.eventDetails, { state: { eventId: row.original.eventId } }) }}>
+          {row.original.eventName}
+        </LinkButton>
+      ),
+    },
+    { id: 'invitedBy', header: 'Invited By', accessorFn: (row) => orDash(row.invitedBy) },
+    { id: 'groupName', header: 'Group Name', accessorFn: (row) => orDash(row.groupName) },
+  ], [navigate])
+
+  const commitmentColumns = useMemo<ColumnDef<DashboardCommitment>[]>(() => {
+    const action: ColumnDef<DashboardCommitment> = {
+      id: 'action',
+      header: 'Action',
+      enableSorting: false,
+      meta: { system: true },
+      cell: ({ row }) => (
+        <Row gap={2}>
+          <Button
+            id={`btnEditCommitment${row.id}`}
+            size="sm"
+            variant="outline"
+            startIcon={<Icon as={Pencil} />}
+            onClick={() => {
+              if (isItemPledge(row.original)) void navigate(DASHBOARD_PATHS.pledge, { state: { eventId: row.original.eventId } })
+              else void navigate(DASHBOARD_PATHS.donation, { state: { donationId: row.original.donationId } })
+            }}
+          >
+            Edit
+          </Button>
+          <Button id={`btnDeleteCommitment${row.id}`} size="sm" variant="danger" startIcon={<Icon as={Trash2} />} onClick={() => { setToDelete(row.original) }}>Delete</Button>
+        </Row>
+      ),
+    }
+    return [
+      ...(access.canWrite ? [action] : []),
+      { id: 'event', header: 'Event Name', accessorFn: (row) => orDash(row.eventName) },
+      { id: 'groupName', header: 'Group Name', accessorFn: (row) => orDash(row.groupName) },
+      { id: 'giftName', header: 'Gift Name', accessorFn: (row) => orDash(row.giftName) },
+      { id: 'date', header: 'Committed Date', accessorFn: (row) => formatDate(row.committedOn) },
+      { id: 'committedQuantity', header: 'Committed Quantity', accessorFn: (row) => orDash(row.committedQuantity), meta: { align: 'right' } },
+      { id: 'amount', header: 'Committed Amount', accessorFn: (row) => formatMoney(row.amount), meta: { align: 'right' } },
+    ]
+  }, [access.canWrite, navigate])
+  //#endregion
+
+  //#region Render
+  return (
+    <Stack gap={6}>
+      <Show when={error}>
+        <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
+      </Show>
+      <Grid cols="kpi">
+        <Show when={totals} fallback={<><Skeleton height="lg" /><Skeleton height="lg" /><Skeleton height="lg" /><Skeleton height="lg" /></>}>
+          <StatCard
+            id="cardAmountDonated"
+            label="Amount Donated"
+            value={formatMoney(totals?.yearToDateAmount)}
+            hint="Year To Date"
+            facts={[{ label: 'Overall', value: formatMoney(totals?.overallAmount) }]}
+            icon={<Icon as={DollarSign} />}
+          />
+          <StatCard
+            id="cardGiftsDonated"
+            label="Gifts Donated"
+            value={formatCount(totals?.giftQuantity)}
+            hint="Gifts Count"
+            facts={[{ label: 'Estimated Amount', value: formatMoney(totals?.giftAmount) }]}
+            icon={<Icon as={Gift} />}
+            tone="info"
+          />
+          <StatCard id="lnkActiveEvents" label="Active Events" value={formatCount(totals?.activeEventCount)} hint="Overall" to={DASHBOARD_PATHS.events} icon={<Icon as={CalendarDays} />} tone="warning" />
+          <StatCard id="lnkCommitments" label="Commitments" value={formatCount(totals?.commitmentCount)} hint="Overall" to={DASHBOARD_PATHS.myCommitments} icon={<Icon as={ClipboardList} />} tone="danger" />
+        </Show>
+      </Grid>
+      <Grid cols="2-1">
+        <PrimaryCard
+          id="cardRecentDonations"
+          title="Recent 10 Donations"
+          actions={donations.length > 0 ? <Button id="btnViewMoreDonations" size="sm" variant="outline" onClick={() => { void navigate(DASHBOARD_PATHS.myGiving) }}>View More</Button> : undefined}
+        >
+          <Stack gap={3}>
+            <DataTable
+              id="tblRecentDonations"
+              level="secondary"
+              columns={donationColumns}
+              data={donations}
+              getRowId={donationRowKey}
+              loading={isLoading || isFetching}
+              searchable={false}
+              columnMenu={false}
+              emptyTitle="No Donations Yet"
+            />
+            <Show when={hasOrgDonation}>
+              <Text tone="muted">{DASHBOARD_MESSAGES.organizationNote}</Text>
+            </Show>
+          </Stack>
+        </PrimaryCard>
+        <Show when={!isLoading} fallback={<Skeleton height="lg" />}>
+          <DonutChartCard title="Recent 10 Donations" data={slices} totalLabel="Total" formatValue={formatMoney} emptyTitle="No Donations Yet" />
+        </Show>
+      </Grid>
+      <PrimaryCard id="cardEventInvitations" title="Invitation For Events">
+        <DataTable
+          id="tblEventInvitations"
+          level="secondary"
+          columns={invitationColumns}
+          data={data?.eventInvitations ?? []}
+          getRowId={(row) => String(row.sharedId)}
+          loading={isLoading || isFetching}
+          searchable={false}
+          columnMenu={false}
+          emptyTitle="No Event Invitations"
+        />
+      </PrimaryCard>
+      <PrimaryCard
+        id="cardRecentCommitments"
+        title="Recent 10 Commitments"
+        actions={(totals?.commitmentCount ?? 0) > 0 ? <Button id="btnViewMoreCommitments" size="sm" variant="outline" onClick={() => { void navigate(DASHBOARD_PATHS.myCommitments) }}>View More</Button> : undefined}
+      >
+        <DataTable
+          id="tblRecentCommitments"
+          level="secondary"
+          columns={commitmentColumns}
+          data={data?.recentCommitments ?? []}
+          getRowId={commitmentRowKey}
+          loading={isLoading || isFetching}
+          searchable={false}
+          columnMenu={false}
+          emptyTitle="No Commitments Found"
+        />
+      </PrimaryCard>
+      <ConfirmDialog
+        id="dlgDeleteCommitment"
+        open={toDelete !== null}
+        title="Delete Commitment"
+        message={DASHBOARD_MESSAGES.deleteCommitmentQuestion}
+        confirmLabel="Delete"
+        tone="danger"
+        loading={remove.isPending}
+        onConfirm={confirmDelete}
+        onCancel={() => { setToDelete(null) }}
+      />
+      <DonorSessionDialogs pageTitle={pageTitle} />
+    </Stack>
+  )
+  //#endregion
+}

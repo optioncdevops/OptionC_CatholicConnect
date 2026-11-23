@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Check, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Check, Pencil, Plus, Trash2, X } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { DateRangeField, NativeSelect, type DateRange } from '@app/components/form'
+import { DateRangeField, Select, type DateRange } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -145,9 +145,9 @@ export default function MassRequestListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
       </Show>
       <FilterBar>
-        <NativeSelect id="filterStatus" label="Approval Status" value={status} placeholder="All" options={[...MASS_REQUEST_STATUS_OPTIONS]} onChange={(e) => { changeStatus(e.target.value) }} />
+        <Select id="filterStatus" label="Approval Status" value={status} placeholder="All" options={[...MASS_REQUEST_STATUS_OPTIONS]} searchable={false} onChange={(value) => { changeStatus((value ?? '')) }} />
         <Show when={!isMemberView && churchOptions.length > 1}>
-          <NativeSelect id="filterChurch" label="Parish Or Mission Parish" value={churchId} placeholder="All" options={churchOptions} onChange={(e) => { changeChurch(e.target.value) }} />
+          <Select id="filterChurch" label="Parish Or Mission Parish" value={churchId} placeholder="All" options={churchOptions} searchable={false} onChange={(value) => { changeChurch((value ?? '')) }} />
         </Show>
         <DateRangeField id="filterRequestDate" label="Request Date" value={range} onChange={changeRange} />
       </FilterBar>

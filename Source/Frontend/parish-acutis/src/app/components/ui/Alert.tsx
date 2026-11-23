@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger'

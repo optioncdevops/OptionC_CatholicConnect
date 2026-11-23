@@ -7,6 +7,7 @@ namespace CatholicConnect.Donor.API.Controllers.Registration
     /// - IRegistrationService lists the organisations open for sign-up, checks an e-mail and signs up, and returns ResultArgs.
     /// </summary>
     [AllowAnonymous]
+    [EnableRateLimiting(PublicRateLimit.CredentialsPolicy)]
     [ApiExplorerSettings(GroupName = SwaggerModuleDoc.Donor)]
     [SwaggerTag(DonorSwaggerOperationDocs.Registration.ControllerDescription)]
     public class RegistrationController(IRegistrationService service): BaseController

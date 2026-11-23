@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { MenuEntry, SessionRole, SessionUser } from '@app/types/session'
+import { clearCfrSession } from '@app/utilities/cfrSession'
 
 export type { SessionUser } from '@app/types/session'
 
@@ -27,7 +28,7 @@ export const useSession = create<SessionState>()(
       roles: [],
       menu: [],
       login: (token, user, roles = [], menu = []) => { set({ token, user, roles, menu }) },
-      logout: () => { set({ token: null, user: null, roles: [], menu: [] }) },
+      logout: () => { clearCfrSession(); set({ token: null, user: null, roles: [], menu: [] }) },
     }),
     { name: 'cc-session' },
   ),

@@ -139,6 +139,32 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Giving
             Assert.Null(_payments.LastApply);
         }
 
+        /// <summary>A schedule of a donor without a saved account is saved and answers the account page as RedirectUrl; a failure to open it keeps the save.</summary>
+        /// <param name="fails">Whether the page cannot be opened.</param>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task SaveDonationAsync_ScheduleWithoutAccount_OpensTheAccountPage(bool fails)
+        {
+            _gateway.HasStoredMethod = false;
+            _gateway.SetupAnswer = new PaymentGatewayResult { PaymentStatusId = (int)PaymentStatus.Pending, RedirectUrl = "https://mm.example/profile#t" };
+            _gateway.Throws = fails;
+            var input = OneTime();
+            input.DonationFrequency = 4;
+
+            var result = await Service().SaveDonationAsync(input);
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+            var saved = Assert.IsType<GivingSaveResult>(result.ResultData);
+            Assert.Equal(fails ? null : "https://mm.example/profile#t", saved.RedirectUrl);
+            Assert.Equal([nameof(IPaymentGateway.StartAccountSetupAsync)], _gateway.Methods);
+            var request = Assert.Single(_gateway.Requests);
+            Assert.True(request.IsRecurring);
+            Assert.Equal((1396, 0), (request.PartnerUserId, request.DonationId));
+            Assert.Null(_payments.LastApply);
+        }
+
         /// <summary>A funded one-time donation answers 201 with the provider's reference; the charge carries the donation, the amount and the set-up ids.</summary>
         [Fact]
         public async Task SaveDonationAsync_OneTimeFunded_ReturnsCreatedWithTheReference()

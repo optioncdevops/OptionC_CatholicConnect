@@ -48,6 +48,14 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
             return Record(nameof(SignInAsync), input);
         }
 
+        /// <summary>Records AuthenticateLaunchAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AuthenticateLaunchAsync(CfrLaunchDTO input)
+        {
+            return Record(nameof(AuthenticateLaunchAsync), input);
+        }
+
         /// <summary>Records SelectOrganizationAsync.</summary>
         /// <param name="input">The body.</param>
         /// <returns>The configured answer.</returns>

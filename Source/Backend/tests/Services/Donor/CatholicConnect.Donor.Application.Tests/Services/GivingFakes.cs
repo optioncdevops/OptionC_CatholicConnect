@@ -180,6 +180,113 @@ namespace CatholicConnect.Donor.Application.Tests.Services
 
             return Task.FromResult(new PaymentApplyResult { Outcome = Outcome, DonationId = 501, PaymentStatusId = input.PaymentStatusId, ProviderReference = input.ProviderReference });
         }
+
+        /// <summary>Gets the inputs of every return, in order.</summary>
+        public List<PaymentReturnApplyDTO> Returns { get; } = [];
+
+        /// <summary>Gets or sets the status answered for a return.</summary>
+        public int ReturnStatus { get; set; } = (int)PaymentStatus.Pending;
+
+        /// <summary>Gets the batches the next claims answer, in order; when empty a claim answers no row.</summary>
+        public Queue<List<DueInstalmentResult>> DueBatches { get; } = new();
+
+        /// <summary>Gets the claim queries, in order.</summary>
+        public List<RecurringChargeQueryDTO> Claims { get; } = [];
+
+        /// <summary>Records the return and answers the configured outcome and status.</summary>
+        /// <param name="input">The return.</param>
+        /// <returns>The outcome.</returns>
+        public Task<PaymentApplyResult> RecordReturnAsync(PaymentReturnApplyDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            Returns.Add(input);
+            if (Throws)
+            {
+                throw new InvalidOperationException(nameof(RecordReturnAsync));
+            }
+
+            return Task.FromResult(new PaymentApplyResult { Outcome = Outcome, DonationId = input.DonationId, PaymentStatusId = ReturnStatus, ProviderReference = input.ProviderReference });
+        }
+
+        /// <summary>Records the claim and answers the next queued batch, else no row; throws when Throws.</summary>
+        /// <param name="query">The claim.</param>
+        /// <returns>The batch.</returns>
+        public Task<List<DueInstalmentResult>> ClaimDueInstalmentsAsync(RecurringChargeQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            Claims.Add(query);
+            if (Throws)
+            {
+                throw new InvalidOperationException(nameof(ClaimDueInstalmentsAsync));
+            }
+
+            return Task.FromResult(DueBatches.Count > 0 ? DueBatches.Dequeue() : []);
+        }
+    }
+
+    /// <summary>
+    /// In-memory IPaymentProviderRepository: answers the configured key, lookup and outcomes, records the inputs and can throw.
+    /// </summary>
+    public sealed class FakePaymentProviderRepository: IPaymentProviderRepository
+    {
+        /// <summary>Gets or sets the key answered, or null.</summary>
+        public PaymentOrganizationKeyResult? Key { get; set; } = new() { OrganizationId = 1040, ProviderOrganizationId = 900, OrgKey = "ORG-KEY", IsActive = true, IsCardEnabled = true };
+
+        /// <summary>Gets or sets the registration lookup answered.</summary>
+        public PaymentRegistrationLookupResult Lookup { get; set; } = new() { Found = 1, Organization = new PaymentRegistrationResult { OrganizationId = 1040, OrganizationName = "Org" } };
+
+        /// <summary>Gets or sets the outcome of a save or a settings push.</summary>
+        public int Outcome { get; set; } = (int)GivingOutcome.Done;
+
+        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Gets the key queries, in order.</summary>
+        public List<PaymentOrganizationKeyQueryDTO> KeyQueries { get; } = [];
+
+        /// <summary>Gets the saved registrations, in order.</summary>
+        public List<PaymentRegistrationSaveDTO> Saves { get; } = [];
+
+        /// <summary>Gets the settings pushes, in order.</summary>
+        public List<PaymentOrganizationSettingsDTO> Settings { get; } = [];
+
+        /// <summary>Records the query and answers Key.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The key.</returns>
+        public Task<PaymentOrganizationKeyResult?> GetOrganizationKeyAsync(PaymentOrganizationKeyQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            KeyQueries.Add(query);
+            return Throws ? throw new InvalidOperationException(nameof(GetOrganizationKeyAsync)) : Task.FromResult(Key);
+        }
+
+        /// <summary>Answers Lookup.</summary>
+        /// <param name="organizationId">The organisation.</param>
+        /// <returns>The lookup.</returns>
+        public Task<PaymentRegistrationLookupResult> GetRegistrationAsync(int organizationId)
+        {
+            return Throws ? throw new InvalidOperationException(nameof(GetRegistrationAsync)) : Task.FromResult(Lookup);
+        }
+
+        /// <summary>Records the save and answers Outcome.</summary>
+        /// <param name="input">The registration.</param>
+        /// <returns>The outcome.</returns>
+        public Task<PaymentOrganizationSettingsResult> SaveRegistrationAsync(PaymentRegistrationSaveDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            Saves.Add(input);
+            return Throws ? throw new InvalidOperationException(nameof(SaveRegistrationAsync)) : Task.FromResult(new PaymentOrganizationSettingsResult { Outcome = Outcome, OrganizationId = input.OrganizationId });
+        }
+
+        /// <summary>Records the push and answers Outcome with CanPay equal to IsActive.</summary>
+        /// <param name="input">The settings.</param>
+        /// <returns>The outcome.</returns>
+        public Task<PaymentOrganizationSettingsResult> ApplyOrganizationSettingsAsync(PaymentOrganizationSettingsDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            Settings.Add(input);
+            return Throws ? throw new InvalidOperationException(nameof(ApplyOrganizationSettingsAsync)) : Task.FromResult(new PaymentOrganizationSettingsResult { Outcome = Outcome, OrganizationId = input.PartnerOrganizationId, CanPay = input.IsActive });
+        }
     }
 
     /// <summary>
@@ -250,6 +357,62 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         public bool VerifyCallback(string? signature, string body)
         {
             return false;
+        }
+
+        /// <summary>Gets or sets a value indicating whether the donor has a saved account (CanChargeStoredMethod also needs CanPay).</summary>
+        public bool HasStoredMethod { get; set; } = true;
+
+        /// <summary>Gets or sets the answer of StartAccountSetupAsync.</summary>
+        public PaymentGatewayResult SetupAnswer { get; set; } = new() { PaymentStatusId = (int)PaymentStatus.Pending };
+
+        /// <summary>Gets or sets the answer of VerifyReturn.</summary>
+        public bool ReturnValid { get; set; } = true;
+
+        /// <summary>Gets or sets the answer of RegisterOrganizationAsync.</summary>
+        public PaymentRegistrationGatewayResult Registration { get; set; } = new() { IsRegistered = true, ProviderOrganizationId = 900, OrgKey = "ORG-KEY" };
+
+        /// <summary>Gets the organisations sent to RegisterOrganizationAsync.</summary>
+        public List<PaymentRegistrationResult> Registered { get; } = [];
+
+        /// <summary>Answers CanPay and HasStoredMethod.</summary>
+        /// <param name="setup">The set-up.</param>
+        /// <returns>Whether the saved method can be charged.</returns>
+        public bool CanChargeStoredMethod(PaymentSetupResult setup)
+        {
+            ArgumentNullException.ThrowIfNull(setup);
+            return Ready && !UnreadyOrganizations.Contains(setup.OrganizationId) && HasStoredMethod;
+        }
+
+        /// <summary>Records the request and answers SetupAnswer, or throws.</summary>
+        /// <param name="request">The request.</param>
+        /// <param name="cancellationToken">Ignored.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<PaymentGatewayResult> StartAccountSetupAsync(PaymentRequestDTO request, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            Methods.Add(nameof(StartAccountSetupAsync));
+            Requests.Add(request);
+            return Throws ? throw new HttpRequestException(nameof(StartAccountSetupAsync)) : Task.FromResult(SetupAnswer);
+        }
+
+        /// <summary>Answers ReturnValid.</summary>
+        /// <param name="input">The return.</param>
+        /// <returns>The configured answer.</returns>
+        public bool VerifyReturn(PaymentReturnDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            return ReturnValid;
+        }
+
+        /// <summary>Records the organisation and answers Registration, or throws.</summary>
+        /// <param name="organization">The organisation.</param>
+        /// <param name="cancellationToken">Ignored.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<PaymentRegistrationGatewayResult> RegisterOrganizationAsync(PaymentRegistrationResult organization, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(organization);
+            Registered.Add(organization);
+            return Throws ? throw new HttpRequestException(nameof(RegisterOrganizationAsync)) : Task.FromResult(Registration);
         }
 
         /// <summary>Records a payment call and its request, then throws or answers the next queued result, else the configured one.</summary>

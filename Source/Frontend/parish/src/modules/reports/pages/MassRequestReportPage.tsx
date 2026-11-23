@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { ChartColumn } from 'lucide-react'
+import { ChartColumn } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormNativeSelect, FormRequiredNote, FormTextField } from '@app/components/form'
+import { Form, FormSelect, FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -69,7 +69,7 @@ export default function MassRequestReportPage() {
         <FilterBar>
           <FormTextField control={control} id="dtpFromDate" name="fromDate" label="Date From" type="date" required autoFocus placeholder="Select date from" />
           <FormTextField control={control} id="dtpToDate" name="toDate" label="Date To" type="date" required placeholder="Select date to" />
-          <FormNativeSelect control={control} id="ddlStatus" name="status" label="Status" placeholder="All" options={[...MASS_REQUEST_STATUS_FILTER_OPTIONS]} />
+          <FormSelect control={control} id="ddlStatus" name="status" label="Status" placeholder="All" options={[...MASS_REQUEST_STATUS_FILTER_OPTIONS]} />
           <FilterAction>
             <Button startIcon={<Icon as={ChartColumn} />} id="btnShowReport" type="submit" variant="primary" loading={isFetching}>Show Report</Button>
           </FilterAction>

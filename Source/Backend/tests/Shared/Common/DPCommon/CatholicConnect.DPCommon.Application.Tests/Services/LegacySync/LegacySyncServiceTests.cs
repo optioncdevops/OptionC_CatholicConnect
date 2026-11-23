@@ -281,9 +281,13 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.LegacySync
             var unlinked = User(22);
             unlinked.LegacyDioceseId = null;
             _repository.Users[22] = unlinked;
+            var noEmail = User(23);
+            noEmail.Email = null;
+            _repository.Users[23] = noEmail;
 
             Assert.Equal(0, await Service().SyncUserAsync(21));
             Assert.Equal(0, await Service().SyncUserAsync(22));
+            Assert.Equal(0, await Service().SyncUserAsync(23));
             Assert.Equal(0, await Service().SyncUserAsync(404));
             Assert.Empty(_client.UserRequests);
         }

@@ -1,5 +1,6 @@
 export * from './AppFooter'
 export * from './AppLayout'
+export * from './AppSwitcherSlot'
 export * from './AuthShell'
 export * from './BrandLogo'
 export * from './ErrorBoundary'

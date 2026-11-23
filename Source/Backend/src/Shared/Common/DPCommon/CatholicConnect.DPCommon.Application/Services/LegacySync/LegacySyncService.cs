@@ -208,8 +208,8 @@ namespace CatholicConnect.DPCommon.Application.Services.LegacySync
         /// Purpose: Owner decision O17: every diocese account acts as its own legacy login. Run by the Diocese API's forwarder before a school page call when the
         /// account has no login in use for its diocese's legacy diocese or was changed after the last sync (inline: the call needs the answer).
         /// Request Flow: LegacyDioceseService.GetForwardAccessAsync() -> LegacySyncService.SyncUserAsync() -> ILegacySyncRepository and ILegacyDioceseSyncClient.
-        /// Business Logic: An unknown or unusable account (deleted, inactive, locked, without Diocese portal access) or one whose diocese is not linked gets no
-        /// login (0). SyncUser gets the legacy diocese, the account's current login when it belongs to that legacy diocese (else 0), the e-mail, the names and
+        /// Business Logic: An unknown or unusable account (deleted, inactive, locked, without Diocese portal access), one without an e-mail (allowed since script
+        /// 121; the e-mail is the legacy user name) or one whose diocese is not linked gets no login (0). SyncUser gets the legacy diocese, the account's current login when it belongs to that legacy diocese (else 0), the e-mail, the names and
         /// ReEnable = true only when Catholic Connect disabled that login itself; the legacy API updates that login or creates one with a random password and
         /// refuses when the e-mail belongs to another legacy user or the legacy side disabled the login (security review 2026-11-23). A refusal, or a login
         /// another account holds, is 0 (logged); the answer is stored (dbo.LegacyUserXref). When the legacy API is not configured or not reachable the answer
@@ -229,7 +229,7 @@ namespace CatholicConnect.DPCommon.Application.Services.LegacySync
                 }
 
                 var user = await repository.GetUserAsync(userId);
-                if (user is null || !user.IsUsable || user.LegacyDioceseId is null)
+                if (user is null || !user.IsUsable || user.LegacyDioceseId is null || string.IsNullOrWhiteSpace(user.Email))
                 {
                     return (int)DefaultNumber.Zero;
                 }

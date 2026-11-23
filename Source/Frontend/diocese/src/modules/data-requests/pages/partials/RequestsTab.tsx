@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Archive, Ban, ListChecks, Pencil } from 'lucide-react'
+import { Archive, Ban, ListChecks, Pencil } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'

@@ -5,10 +5,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Icon } from '@app/components/ui'
+import { Alert, Badge, Icon } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { formatAmount } from '@app/utilities/format'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { useOrderList } from '../hooks/useOrders'
 import type { Order } from '../types/Order.types'
 import { eventIdFromQuery, statusLabel, statusTone, toOrderQuery } from '../utils/orderUtils'
@@ -67,7 +67,7 @@ export default function OrderListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuOrderMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
           </Show>
         }
       />

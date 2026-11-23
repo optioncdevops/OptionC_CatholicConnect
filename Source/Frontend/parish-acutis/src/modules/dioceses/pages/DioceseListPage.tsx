@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { LogIn, Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { LogIn, Pencil, Plus, Trash2, Users } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'

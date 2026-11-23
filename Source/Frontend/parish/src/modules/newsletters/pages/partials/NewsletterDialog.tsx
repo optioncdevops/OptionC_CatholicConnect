@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import { Check, X } from 'lucide-react'
+import { Check, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormRequiredNote, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormFileDropzone, FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSaveNewsletter } from '../../hooks/useNewsletters'
@@ -51,7 +51,7 @@ export function NewsletterDialog({ row, pageTitle, onClose }: NewsletterDialogPr
         <FormTextField control={control} id="txtNewsletterName" name="name" label="Newsletter Name" required autoFocus placeholder="Enter newsletter name" maxLength={NEWSLETTER_FIELD_LIMITS.name} />
         <FormTextField control={control} id="dtpNewsletterDateFrom" name="dateFrom" label="Date From" type="date" required placeholder="Select date from" />
         <FormTextField control={control} id="dtpNewsletterDateTo" name="dateTo" label="Date To" type="date" placeholder="Select date to" />
-        <FormFileUpload
+        <FormFileDropzone
           control={control}
           id="fileNewsletter"
           name="file"

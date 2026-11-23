@@ -97,8 +97,8 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.LegacySync
         /// <summary>Gets or sets the account's diocese, or null.</summary>
         public int? DioceseId { get; set; }
 
-        /// <summary>Gets or sets the e-mail (the legacy user name).</summary>
-        public string Email { get; set; } = string.Empty;
+        /// <summary>Gets or sets the e-mail (the legacy user name), or null: an account may have none since script 121 (it then gets no legacy login).</summary>
+        public string? Email { get; set; }
 
         /// <summary>Gets or sets the first name.</summary>
         public string FirstName { get; set; } = string.Empty;

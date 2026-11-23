@@ -32,15 +32,11 @@ if (!app.Environment.IsDevelopment())
 app.UseCors(CorsPolicy.AllowSpecificOrigins);
 
 // Service documents are discovered from each service at runtime (GET /swagger/docs.json), not configured here.
-bool docsEnabled = SwaggerExposure.IsEnabled(app.Environment);
-if (docsEnabled)
-{
-    app.UseGatewaySwaggerUi();
-    app.MapScalarApiReference("/scalar", GatewayScalarUi.ConfigureAsync);
-}
+app.UseGatewaySwaggerUi();
+app.MapScalarApiReference("/scalar", GatewayScalarUi.ConfigureAsync);
 
 app.MapReverseProxy();
 
-app.MapGet("/", () => Results.Content(GatewayStartPage.Html(app.Configuration, docsEnabled), "text/html")).ExcludeFromDescription();
+app.MapGet("/", () => Results.Content(GatewayStartPage.Html(app.Configuration), "text/html")).ExcludeFromDescription();
 
 app.Run();

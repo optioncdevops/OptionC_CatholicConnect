@@ -26,6 +26,12 @@ namespace CatholicConnect.Event.API.Constants
             /// <summary>Description of SignIn.</summary>
             public const string SignInDescription = "Checks the e-mail and password of an Event portal user and returns the access token, the user, the roles and the menu.";
 
+            /// <summary>Summary of AuthenticateLaunch.</summary>
+            public const string AuthenticateLaunchSummary = "Sign in from CFR";
+
+            /// <summary>Description of AuthenticateLaunch.</summary>
+            public const string AuthenticateLaunchDescription = "Exchanges the one-time code of a CFR app hub launch for the person's e-mail and signs in the matching Event portal user.";
+
             /// <summary>Summary of SwitchRole.</summary>
             public const string SwitchRoleSummary = "Switch role";
 

@@ -298,10 +298,10 @@ SELECT CONCAT(@A, '|', @B, '|', @Donor, '|', @GA, '|', @GB, '|', (SELECT TOP (1)
     $b = Invoke-Callback $back (Get-Signature $back)
     $unknown = "{`"providerReference`":`"STUB-UNKNOWN-$tag`",`"paymentStatusId`":3}"
     $u = Invoke-Callback $unknown (Get-Signature $unknown)
-    $invalid = "{`"providerReference`":`"$orgRef`",`"paymentStatusId`":4}"
+    $invalid = "{`"providerReference`":`"$orgRef`",`"paymentStatusId`":7}"
     $i = Invoke-Callback $invalid (Get-Signature $invalid)
     $state = Get-SqlValue "SELECT CONCAT(PaymentStatusId, '') FROM Donor.Donations WHERE DonationId = $orgDonationId"
-    Add-Case 'G3-16' 'Signed callbacks refused: Funded back to New (backward); an unknown reference; Cancelled (a status a provider cannot send); the donation stays Funded' '422 The Payment Status Cannot Change From Its Current State.; 404; 400; 3' "$($b.Status) $($b.Message); $($u.Status); $($i.Status); $state" ($b.Status -eq 422 -and $b.Message -eq 'The Payment Status Cannot Change From Its Current State.' -and $u.Status -eq 404 -and $i.Status -eq 400 -and $state -eq '3')
+    Add-Case 'G3-16' 'Signed callbacks refused: Funded back to New (backward); an unknown reference; Pending (a status a provider cannot send; Cancelled 4 is a card void since phase 9, contract 5); the donation stays Funded' '422 The Payment Status Cannot Change From Its Current State.; 404; 400; 3' "$($b.Status) $($b.Message); $($u.Status); $($i.Status); $state" ($b.Status -eq 422 -and $b.Message -eq 'The Payment Status Cannot Change From Its Current State.' -and $u.Status -eq 404 -and $i.Status -eq 400 -and $state -eq '3')
     #endregion
 
     #region Slice B: schedule edit and stop, My Giving, Failed Donations, money-pledge edit, Subscription Paid

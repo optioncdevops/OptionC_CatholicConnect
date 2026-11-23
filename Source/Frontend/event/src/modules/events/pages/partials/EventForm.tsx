@@ -15,7 +15,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toCurrencyOptions, useUnsavedChangesGuard } from '@modules/event-context'
 import { useCoordinators, useCreateEvent, useUpdateEvent, useUpdateGreetings } from '../../hooks/useEvents'
 import type { EventDetail, EventFormValues, EventOptions } from '../../types/Event.types'
-import { EVENT_MODES, defaultTimeZone, emptyEvent, toCoordinatorOptions, toCoordinatorQuery, toFormValues, toGreetingsInput, toInput, toLookupOptions, toTimeZoneOptions } from '../../utils/eventUtils'
+import { EVENT_MODES, defaultTimeZone, emptyEvent, plannedStatusId, toCoordinatorOptions, toCoordinatorQuery, toFormValues, toGreetingsInput, toInput, toLookupOptions, toTimeZoneOptions } from '../../utils/eventUtils'
 import { EVENT_FIELD_LIMITS, eventSchema } from '../../validators/Event.validator'
 
 export interface EventFormProps {
@@ -58,7 +58,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
   //#region Form
   const { control, handleSubmit, trigger, setValue, formState: { isSubmitting, isDirty } } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
-    defaultValues: event ? toFormValues(event) : emptyEvent(defaultTimeZone(options.timeZones), options.defaultCurrencyCode),
+    defaultValues: event ? toFormValues(event) : emptyEvent(defaultTimeZone(options.timeZones), options.defaultCurrencyCode, plannedStatusId(options.statuses)),
   })
   const [isFundRaising, startDate, startTime, endDate, endTime, currencyCode] = useWatch({ control, name: ['isFundRaising', 'startDate', 'startTime', 'endDate', 'endTime', 'currencyCode'] })
   //#endregion
@@ -98,9 +98,10 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
         goToList()
       } else {
         const result = await create.mutateAsync(toInput(values))
+        await updateGreetings.mutateAsync({ id: result.data, input: toGreetingsInput(values) })
         notify.result(pageTitle, result)
-        // As in the legacy, a new event goes on to its Event Settings (the modules it uses); the images are added on its edit page.
-        void navigate(`/event-settings?eventId=${String(result.data)}`, { replace: true })
+        // A new event opens its Event Basic Info (the edit page), where the cover images and the organizer logo are added.
+        void navigate(`/events/${String(result.data)}/edit`, { replace: true })
       }
     } catch (e) {
       setFormError(errorMessage(e))
@@ -157,10 +158,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
             loading={coordinators.isFetching}
             disabled={locked}
           />
-          <FormTextField control={control} id="txtNumberOfParticipants" name="numberOfParticipants" label="Number Of Participants" type="number" required placeholder="Enter number" min={EVENT_FIELD_LIMITS.participantsMin} max={EVENT_FIELD_LIMITS.participantsMax} disabled={locked} />
-          <Show when={!event}>
-            <FormSelect control={control} id="ddlEventStatus" name="statusId" label="Status" required clearable={false} placeholder="Select status" options={toLookupOptions(options.statuses)} />
-          </Show>
+          <FormTextField control={control} id="txtNumberOfParticipants" name="numberOfParticipants" label="Capacity" type="number" required placeholder="Enter capacity" min={EVENT_FIELD_LIMITS.participantsMin} max={EVENT_FIELD_LIMITS.participantsMax} disabled={locked} />
         </FormGrid>
       </FormSection>
 
@@ -168,6 +166,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
         <FormGrid cols={2}>
           <FormSelect control={control} id="ddlEventCurrency" name="currencyCode" label="Currency" required clearable={false} placeholder="Select currency" options={toCurrencyOptions(options.currencies)} disabled={locked} hint="It cannot change once the event has donations, pledges or bookings." />
           <FormCheckbox control={control} id="chkIsFundRaising" name="isFundRaising" label="Is A Fund Raising Event?" disabled={locked} />
+          <FormCheckbox control={control} id="chkIsGlobalShare" name="isGlobalShare" label="Share Globally" disabled={locked} />
         </FormGrid>
         <Show when={isFundRaising}>
           <FormGrid>
@@ -176,14 +175,12 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
         </Show>
       </FormSection>
 
-      <Show when={event}>
-        <FormSection id="sectionEventGreetings" title="Greetings" description="Shown on the public event page: the headline in large text, the message below it.">
-          <FormGrid cols={1}>
-            <FormTextField control={control} id="txtGreeting1" name="greeting1" label="Welcome Headline" placeholder="Enter welcome headline" maxLength={EVENT_FIELD_LIMITS.greeting} disabled={locked} autoComplete="off" />
-            <FormTextarea control={control} id="txtaGreeting2" name="greeting2" label="Welcome Message" placeholder="Enter welcome message" rows={2} maxLength={EVENT_FIELD_LIMITS.greeting} showCount disabled={locked} />
-          </FormGrid>
-        </FormSection>
-      </Show>
+      <FormSection id="sectionEventGreetings" title="Greetings" description="Shown on the public event page: the headline in large text, the message below it.">
+        <FormGrid cols={1}>
+          <FormTextField control={control} id="txtGreeting1" name="greeting1" label="Welcome Headline" placeholder="Enter welcome headline" maxLength={EVENT_FIELD_LIMITS.greeting} disabled={locked} autoComplete="off" />
+          <FormTextarea control={control} id="txtaGreeting2" name="greeting2" label="Welcome Message" placeholder="Enter welcome message" rows={2} maxLength={EVENT_FIELD_LIMITS.greeting} showCount disabled={locked} />
+        </FormGrid>
+      </FormSection>
 
       {children}
 

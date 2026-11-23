@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
-import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from 'lucide-react'
+import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
@@ -9,11 +9,13 @@ import { useDisclosure } from '@app/hooks/useDisclosure'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
 import { useTheme } from '@app/stores/themeStore'
+import { getCfrSignOutTarget } from '@app/utilities/cfrSession'
 import { cn } from '@app/utilities/cn'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import { Avatar, IconButton, MenuDropdown, PageSpinner, Tooltip, type MenuItemDef } from '@app/components/ui'
 import { notify } from '@app/components/feedback'
 import { AppFooter } from './AppFooter'
+import { AppSwitcherSlot } from './AppSwitcherSlot'
 import { BrandLogo } from './BrandLogo'
 import { NAV_ACTIVE_FOR, NAV_ITEMS } from './nav'
 import { findActiveNavPath } from './navActive'
@@ -76,7 +78,7 @@ function SideGroup({ place, node, activePath, onNavigate }: { place: string; nod
 }
 
 /** The menu the API sent with the session (grouped, with section headers); the app's static menu when it sent none. */
-function useNavNodes() {
+export function useNavNodes() {
   const menu = useSession((state) => state.menu)
   const nodes = useMemo<NavNode[]>(
     () => (menu.length > 0
@@ -94,7 +96,7 @@ function useNavNodes() {
 const linkPaths = (nodes: NavNode[]) => nodes.flatMap((node) => (node.type === 'link' ? [node.to] : node.type === 'group' ? node.children.map((child) => child.to) : []))
 
 /** The one menu link that is highlighted for the current page (its own page, a registered `NAV_ACTIVE_FOR` page or an add / edit page of the same feature). */
-function useActivePath(nodes: NavNode[]) {
+export function useActivePath(nodes: NavNode[]) {
   const { pathname } = useLocation()
   return useMemo(() => findActiveNavPath(pathname, linkPaths(nodes), NAV_ACTIVE_FOR), [pathname, nodes])
 }
@@ -155,7 +157,7 @@ function SideNav({ place, onNavigate, collapsed = false, onExpand }: { place: st
           if (node.type === 'group') {
             const GroupIcon = navIcon(node.icon)
             return (
-              <Tooltip key={node.key} text={node.label} side="right">
+              <Tooltip key={node.key} content={node.label} side="right">
                 <button id={`btn${place}NavGroup${toPascalCase(node.key)}`} type="button" aria-label={node.label} onClick={onExpand} className="flex size-10 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg">
                   <GroupIcon className="size-5" aria-hidden />
                 </button>
@@ -164,7 +166,7 @@ function SideNav({ place, onNavigate, collapsed = false, onExpand }: { place: st
           }
           const LinkIcon = staticIcons.get(node.to) ?? navIcon(node.icon)
           return (
-            <Tooltip key={node.key} text={node.label} side="right">
+            <Tooltip key={node.key} content={node.label} side="right">
               <Link id={navLinkId(place, node.to)} to={node.to} aria-label={node.label} aria-current={node.to === activePath ? 'page' : undefined} className={cn(linkClass({ isActive: node.to === activePath }), 'size-10 justify-center px-0')}>
                 <LinkIcon className="size-5" aria-hidden />
               </Link>
@@ -320,7 +322,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
                   </dl>
                 </>
               )}
-              items={[...profileItems, ...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { logout(); void navigate('/login') } }]}
+              items={[...profileItems, ...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { const cfrLoginUrl = getCfrSignOutTarget(); logout(); if (cfrLoginUrl) globalThis.location.replace(cfrLoginUrl); else void navigate('/login') } }]}
               render={(props) => (
                 <button id="btnAccountMenu" type="button" aria-label="Account Menu" className="flex items-center gap-2 rounded-full" {...props}>
                   <span className="hidden text-right leading-tight md:block">
@@ -331,6 +333,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
                 </button>
               )}
             />
+            <AppSwitcherSlot />
           </div>
         </header>
         {topNav && <TopNav />}

@@ -94,7 +94,7 @@ export default function EventsCalendarPage() {
           <Fact id="txtPreviewStarts" label="Starts" value={formatDateTime(preview?.startsAt)} />
           <Fact id="txtPreviewEnds" label="Ends" value={formatDateTime(preview?.endsAt)} />
           <Fact id="txtPreviewLocation" label="Location" value={preview?.locationName} />
-          <Fact id="txtPreviewStatus" label="Planning Status" value={preview?.statusName} />
+          <Fact id="txtPreviewStatus" label="Status" value={preview?.statusName} />
           <Fact id="txtPreviewCategory" label="Category" value={preview?.categoryName} />
           <Fact id="txtPreviewType" label="Event Type" value={preview?.eventTypeName} />
         </Grid>

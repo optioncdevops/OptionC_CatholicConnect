@@ -1,6 +1,7 @@
 import axios, { AxiosError, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 import { env } from '@app/config/env'
 import { readJsonBlob } from '@app/utilities/fileDownload'
+import { getCfrSignOutTarget } from '@app/utilities/cfrSession'
 import { setSessionNotice } from '@app/utilities/sessionNotice'
 import { useSession } from '@app/stores/sessionStore'
 
@@ -93,7 +94,9 @@ instance.interceptors.response.use(undefined, async (error: unknown) => {
   const apiError = await toApiError(error)
   if (apiError.status === 401 && !config?.skipAuthRedirect) {
     setSessionNotice(apiError.message)
+    const cfrLoginUrl = getCfrSignOutTarget()
     useSession.getState().logout()
+    if (cfrLoginUrl) globalThis.location.replace(cfrLoginUrl)
   }
   return Promise.reject(apiError)
 })

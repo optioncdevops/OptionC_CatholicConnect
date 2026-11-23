@@ -73,7 +73,7 @@ export default function EventViewPage() {
         <Grid cols={3}>
           <Fact id="txtViewEventName" label="Event Name" value={event.name} />
           <Fact id="txtViewMode" label="Mode Of Event" value={modeLabelOf(event.modeOfEvent)} />
-          <Fact id="txtViewParticipants" label="Number Of Participants" value={String(event.numberOfParticipants)} />
+          <Fact id="txtViewParticipants" label="Capacity" value={String(event.numberOfParticipants)} />
           <Fact id="txtViewDescription" label="Description" value={event.description} multiline />
           <Fact id="txtViewTags" label="Tags" value={event.tags} />
         </Grid>
@@ -91,8 +91,7 @@ export default function EventViewPage() {
           <Fact id="txtViewCategory" label="Category" value={event.categoryName} />
           <Fact id="txtViewEventType" label="Event Type" value={event.eventTypeName} />
           <Fact id="txtViewCoordinator" label="Coordinator" value={event.coordinatorName} />
-          <Fact id="txtViewStatus" label="Planning Status" value={event.statusName} />
-          <Fact id="txtViewPhase" label="Timing" value={event.phase} />
+          <Fact id="txtViewStatus" label="Status" value={event.statusName} />
         </Grid>
       </PrimaryCard>
       <PrimaryCard title="Fund Raising And Sharing">
@@ -102,7 +101,7 @@ export default function EventViewPage() {
           <Show when={event.isFundRaising}>
             <Fact id="txtViewTargetAmount" label="Target Amount" value={targetAmountText(event)} />
           </Show>
-          <Fact id="txtViewGlobalShare" label="Shared Globally" value={toYesNo(event.isGlobalShare)} />
+          <Fact id="txtViewGlobalShare" label="Share Globally" value={toYesNo(event.isGlobalShare)} />
         </Grid>
       </PrimaryCard>
       <PrimaryCard title="Greetings">
