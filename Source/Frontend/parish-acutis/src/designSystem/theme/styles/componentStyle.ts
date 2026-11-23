@@ -23,7 +23,7 @@ export const themeFormControlTextClass = 'text-base text-fg'
 //#endregion
 
 //#region Label and feedback
-export const themeLabelClass = 'text-sm font-medium text-fg'
+export const themeLabelClass = 'text-sm font-semibold text-fg'
 export const themeOptionalLabelSuffixClass = 'font-normal text-fg-subtle'
 export const themeHelperClass = 'text-sm text-fg-muted'
 export const themeFieldFeedbackSlotClass = 'min-w-0'

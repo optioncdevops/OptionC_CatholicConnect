@@ -179,25 +179,26 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
           </Stack>
         </FormSection>
 
-        <FormActions variant="inline">
+        <Show when={isEdit && existing.data}>
+          <FormSection id="sectionPhoto" title="Photo">
+            <PhotoCard
+              kind={kind}
+              id={id ?? 0}
+              name={joinFilled([firstName, lastName], ' ')}
+              hasPhoto={existing.data?.person.hasPhoto === true}
+              canWrite={access.canWrite}
+              pageTitle={config.formTitle}
+            />
+          </FormSection>
+        </Show>
+
+        <FormActions>
           <Show when={access.canWrite}>
             <Button startIcon={<Icon as={Save} />} id="btnSavePerson" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
           </Show>
           <Button startIcon={<Icon as={X} />} id="btnCancelPerson" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
         </FormActions>
       </Form>
-      <Show when={isEdit && existing.data}>
-        <FormSection id="sectionPhoto" title="Photo">
-          <PhotoCard
-            kind={kind}
-            id={id ?? 0}
-            name={joinFilled([firstName, lastName], ' ')}
-            hasPhoto={existing.data?.person.hasPhoto === true}
-            canWrite={access.canWrite}
-            pageTitle={config.formTitle}
-          />
-        </FormSection>
-      </Show>
     </Stack>
   )
   //#endregion

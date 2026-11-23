@@ -28,7 +28,10 @@ export interface TableState {
   search: string
 }
 
-export const INITIAL_TABLE_STATE: TableState = { pageIndex: 0, pageSize: 10, sorting: [], search: '' }
+/** The page size that means "All": one page holding every row of a list the table holds in full (client mode; a server-bound list is capped at 100 by the API). */
+export const ALL_ROWS_PAGE_SIZE = 100000
+
+export const INITIAL_TABLE_STATE: TableState = { pageIndex: 0, pageSize: 25, sorting: [], search: '' }
 
 /** Server-side mode: the rows are one page, `total` is the whole count, and every change goes back through `onStateChange`. */
 export interface ServerSideConfig {

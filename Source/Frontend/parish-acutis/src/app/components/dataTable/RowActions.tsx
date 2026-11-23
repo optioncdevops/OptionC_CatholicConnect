@@ -29,7 +29,7 @@ const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (ite
 export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: (row: T) => string): ColumnDef<T> {
   return {
     id: 'actions',
-    header: () => <span className="sr-only">Actions</span>,
+    header: () => 'Actions',
     enableSorting: false,
     enableHiding: false,
     meta: { align: 'left', system: true },

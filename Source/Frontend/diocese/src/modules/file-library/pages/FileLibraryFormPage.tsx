@@ -41,7 +41,7 @@ export default function FileLibraryFormPage() {
   //#region Form
   const today = todayIsoDate()
   const schema = useMemo(() => fileLibrarySchema(!isEdit, today), [isEdit, today])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<FileLibraryFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<FileLibraryFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyFileLibraryForm(),
     values: details.data ? details.data.values : undefined,
@@ -77,7 +77,7 @@ export default function FileLibraryFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={FILE_LIBRARY_TITLE} />
-      <Form id="formLibraryFile" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={FILE_LIBRARY_TITLE}>
+      <Form id="formLibraryFile" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={FILE_LIBRARY_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">
           <FormGrid cols={2}>

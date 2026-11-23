@@ -73,8 +73,7 @@ export function PageHeader({ id, title, breadcrumbs, actions }: PageHeaderProps)
     </nav>
   ) : null
   const band = (
-    <div className={slot ? 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-gradient-to-r from-primary-50/90 via-surface to-surface px-5 py-3 sm:px-6 dark:bg-surface-raised dark:bg-none print:p-0' : 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 overflow-hidden rounded-2xl border border-line/70 bg-gradient-to-r from-primary-50/90 via-surface to-surface px-4 py-2.5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_16px_32px_-20px_rgb(16_24_40/0.14)] dark:bg-surface-raised dark:bg-none print:border-0 print:p-0 print:shadow-none'}>
-      <div className="pointer-events-none absolute -top-16 -right-10 size-48 rounded-full bg-primary-500 opacity-[0.06] blur-3xl print:hidden dark:opacity-10" aria-hidden />
+    <div className={slot ? 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-line-strong/30 px-5 py-3 sm:px-6 dark:bg-surface-raised dark:bg-none print:p-0' : 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 overflow-hidden rounded-2xl border border-line/70 bg-line-strong/30 px-4 py-2.5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_16px_32px_-20px_rgb(16_24_40/0.14)] dark:bg-surface-raised dark:bg-none print:border-0 print:p-0 print:shadow-none'}>
       <div className="relative flex min-w-0 items-center gap-3">
         {PageIcon ? (
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-sm print:hidden" aria-hidden><PageIcon className="size-[18px]" /></span>

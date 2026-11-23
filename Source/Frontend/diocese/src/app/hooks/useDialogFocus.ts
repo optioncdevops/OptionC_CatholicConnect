@@ -37,7 +37,7 @@ function releasePage() {
 
 export interface DialogFocusOptions {
   /** Area searched for the first control to focus (the body of a modal); the whole panel when omitted. */
-  initialRef?: RefObject<HTMLElement | null>
+  initialRef?: RefObject<HTMLElement | null> | readonly RefObject<HTMLElement | null>[]
   /** Called on Escape when this dialog is the top-most one. */
   onEscape?: () => void
   /** Keep the page behind from scrolling while open. Default true. */
@@ -63,7 +63,8 @@ export function useDialogFocus(active: boolean, panelRef: RefObject<HTMLElement 
 
     const panel = panelRef.current
     if (panel) {
-      const target = (initialRef?.current ? focusables(initialRef.current)[0] : undefined) ?? focusables(panel)[0] ?? panel
+      const areas = initialRef === undefined ? [] : Array.isArray(initialRef) ? initialRef : [initialRef]
+      const target = areas.map((area) => (area.current ? focusables(area.current)[0] : undefined)).find((el) => el !== undefined) ?? focusables(panel)[0] ?? panel
       target.focus()
     }
 

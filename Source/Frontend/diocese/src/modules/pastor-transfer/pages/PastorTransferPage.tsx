@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { ArrowRightLeft } from '@app/components/icons/fontAwesome'
+import { ArrowRightLeft, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterAction, FilterBar, PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon } from '@app/components/ui'
+import { PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, Icon, Tooltip } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatLongDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { usePastorTransferList, useTransferParishes, useTransferPastors } from '../hooks/usePastorTransfer'
@@ -15,6 +15,7 @@ import {
   ALL_PARISHES_LABEL,
   PASTOR_TRANSFER_PATHS,
   PASTOR_TRANSFER_ROLE_OPTIONS,
+  NEW_PARISH_PLACEHOLDER,
   SAME_PARISH_LABEL,
   personName,
   toParishOptions,
@@ -99,8 +100,10 @@ export default function PastorTransferPage() {
                 id={`ddlTransferTo${String(row.original.id)}`}
                 label={`Transfer ${personName(row.original)} To`}
                 hideLabel
+                compact
                 clearable={false}
                 searchable={false}
+                placeholder={NEW_PARISH_PLACEHOLDER}
                 options={[{ value: '', label: SAME_PARISH_LABEL }, ...parishOptions]}
                 value={selection.get(row.original.id)?.parishId ?? ''}
                 onChange={(next) => { setSelection((current) => withTransferTarget(current, row.original, next ?? '')) }}
@@ -112,16 +115,16 @@ export default function PastorTransferPage() {
             header: 'Role',
             enableSorting: false,
             meta: { system: true },
-            cell: ({ row }) => (
+            cell: ({ row }) => !selection.has(row.original.id) ? <Text tone="subtle">-</Text> : (
               <Select
                 id={`ddlTransferRole${String(row.original.id)}`}
                 label={`Role Of ${personName(row.original)}`}
                 hideLabel
+                compact
                 clearable={false}
                 searchable={false}
                 options={PASTOR_TRANSFER_ROLE_OPTIONS}
                 value={selection.get(row.original.id)?.roleId ?? String(row.original.roleId)}
-                disabled={!selection.has(row.original.id)}
                 onChange={(next) => { setSelection((current) => withTransferRole(current, row.original, next ?? '')) }}
               />
             ),
@@ -138,22 +141,22 @@ export default function PastorTransferPage() {
         id="txtPageTitle"
         title={PAGE_TITLE}
         actions={access.canWrite ? (
-          <Button id="btnTransferPastors" startIcon={<Icon as={ArrowRightLeft} />} disabled={moves.length === 0} loading={transfer.isPending} onClick={handleTransferClick}>Transfer</Button>
+          <>
+            <Show when={moves.length > 0}>
+              <Button id="btnClearTransfers" variant="outline" startIcon={<Icon as={X} />} disabled={transfer.isPending} onClick={() => { setSelection(new Map()) }}>Clear Selection</Button>
+            </Show>
+            <Tooltip content={moves.length === 0 ? 'Choose a new parish in a pastor row first' : `Review and send ${String(moves.length)} ${moves.length === 1 ? 'move' : 'moves'}`}>
+            <Button id="btnTransferPastors" startIcon={<Icon as={ArrowRightLeft} />} disabled={moves.length === 0} loading={transfer.isPending} onClick={handleTransferClick}>{moves.length > 0 ? `Transfer (${String(moves.length)})` : 'Transfer'}</Button>
+            </Tooltip>
+          </>
         ) : undefined}
       />
       <Show when={error ?? parishError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? parishError)}</Alert>
       </Show>
-      <FilterBar>
-        <Select id="ddlFilterParish" label="Parish" placeholder={ALL_PARISHES_LABEL} options={parishOptions} value={parishFilter} onChange={handleFilterChange} />
-        <Show when={access.canWrite}>
-          <FilterAction>
-            <Text id="txtTransferSelected" tone="muted">{`${String(moves.length)} Selected`}</Text>
-          </FilterAction>
-        </Show>
-      </FilterBar>
       <DataTable
         id="tblPastorTransfer"
+        filters={<Select id="ddlFilterParish" label="Parish" placeholder={ALL_PARISHES_LABEL} options={parishOptions} value={parishFilter} onChange={handleFilterChange} />}
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
