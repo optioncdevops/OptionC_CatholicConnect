@@ -72,5 +72,29 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
         {
             return Record(nameof(SaveMessageAsync), input);
         }
+
+        /// <summary>Records GetMessageHistoryAsync.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMessageHistoryAsync(BishopMessageHistoryQueryDTO query)
+        {
+            return Record(nameof(GetMessageHistoryAsync), query);
+        }
+
+        /// <summary>Records GetMessageVersionAsync.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetMessageVersionAsync(BishopMessageVersionQueryDTO query)
+        {
+            return Record(nameof(GetMessageVersionAsync), query);
+        }
+
+        /// <summary>Records RestoreMessageVersionAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> RestoreMessageVersionAsync(BishopMessageRestoreDTO input)
+        {
+            return Record(nameof(RestoreMessageVersionAsync), input);
+        }
     }
 }

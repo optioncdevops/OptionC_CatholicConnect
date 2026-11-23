@@ -162,6 +162,24 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the message received by the last SaveMessageAsync.</summary>
         public string? ReceivedMessage { get; private set; }
 
+        /// <summary>Gets the change summary received by the last SaveMessageAsync.</summary>
+        public string? ReceivedSummary { get; private set; }
+
+        /// <summary>Gets or sets the value answered by RestoreMessageVersionAsync.</summary>
+        public int RestoreResult { get; set; } = 1;
+
+        /// <summary>Gets the restore body received by the last RestoreMessageVersionAsync.</summary>
+        public BishopMessageRestoreDTO? ReceivedRestore { get; private set; }
+
+        /// <summary>Gets the summary received by the last RestoreMessageVersionAsync.</summary>
+        public string? ReceivedRestoreSummary { get; private set; }
+
+        /// <summary>Gets or sets the page answered by GetMessageHistoryAsync.</summary>
+        public PagedResult<BishopMessageVersionRowResult> History { get; set; } = new();
+
+        /// <summary>Gets or sets the version answered by GetMessageVersionAsync, or null for none.</summary>
+        public BishopMessageVersionResult? Version { get; set; }
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
@@ -178,13 +196,45 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
 
         /// <summary>Returns the configured save result.</summary>
         /// <param name="input">The input; its text is recorded.</param>
+        /// <param name="changeSummary">The summary; it is recorded.</param>
         /// <returns>The configured save result.</returns>
-        public Task<int> SaveMessageAsync(BishopMessageDTO input)
+        public Task<int> SaveMessageAsync(BishopMessageDTO input, string? changeSummary)
         {
             ArgumentNullException.ThrowIfNull(input);
             ReceivedMessage = input.Message;
+            ReceivedSummary = changeSummary;
             Calls++;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(SaveResult);
+        }
+
+        /// <summary>Returns the configured page.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured page.</returns>
+        public Task<PagedResult<BishopMessageVersionRowResult>> GetMessageHistoryAsync(BishopMessageHistoryQueryDTO query)
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(History);
+        }
+
+        /// <summary>Returns the configured version.</summary>
+        /// <param name="versionNo">The version number.</param>
+        /// <returns>The configured version.</returns>
+        public Task<BishopMessageVersionResult?> GetMessageVersionAsync(int versionNo)
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Version);
+        }
+
+        /// <summary>Returns the configured restore result.</summary>
+        /// <param name="input">The body; it is recorded.</param>
+        /// <param name="changeSummary">The summary; it is recorded.</param>
+        /// <returns>The configured restore result.</returns>
+        public Task<int> RestoreMessageVersionAsync(BishopMessageRestoreDTO input, string? changeSummary)
+        {
+            ReceivedRestore = input;
+            ReceivedRestoreSummary = changeSummary;
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(RestoreResult);
         }
     }
 }

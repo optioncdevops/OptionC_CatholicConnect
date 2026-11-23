@@ -1,0 +1,32 @@
+-- Check of 158_Diocese_BishopMessage_Version.sql: every ActionId of Diocese.usp_BishopMessage_Manage (save, unchanged, conflict, restore, already current, not found, list, get version, get current)
+-- inside one transaction that is rolled back, so the database is left as it was. Run with sqlcmd -C -I -b -i against optionccom_parish. Expected results are in the PRINT lines.
+SET NOCOUNT ON;
+SELECT 'versions' AS What, COUNT(*) AS N FROM Diocese.BishopMessageVersion;
+SELECT 'messages' AS What, COUNT(*) AS N FROM Diocese.BishopMessage;
+DECLARE @d int = (SELECT TOP 1 Id FROM dbo.Diocese ORDER BY Id);
+DECLARE @u int = (SELECT TOP 1 Id FROM dbo.UserDetails WHERE DioceseId = @d AND IsDeleted = 0 ORDER BY Id);
+BEGIN TRANSACTION;
+PRINT 'save1 (first or edit)';
+EXEC Diocese.usp_BishopMessage_Manage @ActionId = 2, @DioceseId = @d, @Message = N'<p>Peace be with you.</p>', @CreatedBy = @u, @UpdatedBy = @u, @ChangeSummary = N'test one';
+PRINT 'save same text (expect 2)';
+EXEC Diocese.usp_BishopMessage_Manage @ActionId = 2, @DioceseId = @d, @Message = N'<p>Peace be with you.</p>', @CreatedBy = @u, @UpdatedBy = @u, @ChangeSummary = N'dup';
+PRINT 'save changed';
+EXEC Diocese.usp_BishopMessage_Manage @ActionId = 2, @DioceseId = @d, @Message = N'<p>Peace be with you all.</p>', @CreatedBy = @u, @UpdatedBy = @u, @ChangeSummary = N'test two';
+DECLARE @max int = (SELECT MAX(VersionNo) FROM Diocese.BishopMessageVersion WHERE DioceseId = @d);
+PRINT 'save with stale expected version (expect 3)';
+EXEC Diocese.usp_BishopMessage_Manage @ActionId = 2, @DioceseId = @d, @Message = N'<p>Stale.</p>', @UpdatedBy = @u, @ExpectedVersionNo = 0;
+PRINT 'restore version of text one';
+DECLARE @one int = (SELECT TOP 1 VersionNo FROM Diocese.BishopMessageVersion WHERE DioceseId = @d AND Message = N'<p>Peace be with you.</p>' ORDER BY VersionNo);
+EXEC Diocese.usp_BishopMessage_Manage @ActionId = 5, @DioceseId = @d, @UpdatedBy = @u, @VersionNo = @one, @ExpectedVersionNo = @max, @ChangeSummary = N'restored';
+PRINT 'restore again (expect 4 already current)';
+EXEC Diocese.usp_BishopMessage_Manage @ActionId = 5, @DioceseId = @d, @UpdatedBy = @u, @VersionNo = @one;
+PRINT 'restore missing (expect 2)';
+EXEC Diocese.usp_BishopMessage_Manage @ActionId = 5, @DioceseId = @d, @UpdatedBy = @u, @VersionNo = 99999;
+PRINT 'list';
+EXEC Diocese.usp_BishopMessage_Manage @ActionId = 3, @DioceseId = @d, @PageNumber = 1, @PageSize = 3;
+PRINT 'get version';
+EXEC Diocese.usp_BishopMessage_Manage @ActionId = 4, @DioceseId = @d, @VersionNo = @one;
+PRINT 'get current';
+EXEC Diocese.usp_BishopMessage_Manage @ActionId = 1, @DioceseId = @d;
+ROLLBACK TRANSACTION;
+SELECT 'versions after rollback' AS What, COUNT(*) AS N FROM Diocese.BishopMessageVersion;

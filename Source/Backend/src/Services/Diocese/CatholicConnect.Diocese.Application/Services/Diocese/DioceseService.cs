@@ -122,6 +122,7 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
                 else
                 {
                     input.History = ConversionHelper.ToSafeRichText(input.History);
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     var status = await repository.UpdateDioceseAsync(input);
                     (result.StatusCode, result.StatusMessage) = status switch
                     {

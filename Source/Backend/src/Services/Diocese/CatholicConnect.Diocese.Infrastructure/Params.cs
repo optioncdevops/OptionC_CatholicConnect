@@ -336,6 +336,24 @@ namespace CatholicConnect.Diocese.Infrastructure
         {
             /// <summary>The Bishop's message (plain text).</summary>
             public const string Message = "@Message";
+
+            /// <summary>The change summary written to the version row.</summary>
+            public const string ChangeSummary = "@ChangeSummary";
+
+            /// <summary>The version a get or a restore addresses.</summary>
+            public const string VersionNo = "@VersionNo";
+
+            /// <summary>The version the administrator saw; a newer one is a conflict.</summary>
+            public const string ExpectedVersionNo = "@ExpectedVersionNo";
+
+            /// <summary>First calendar day of the history filter.</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>Last calendar day of the history filter.</summary>
+            public const string DateTo = "@DateTo";
+
+            /// <summary>The name of the person who saved, as the history filter.</summary>
+            public const string UpdatedByName = "@UpdatedByName";
         }
 
         /// <summary>

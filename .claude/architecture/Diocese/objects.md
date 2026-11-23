@@ -83,3 +83,4 @@ Decision D2 of `Doc/Migration/DiocesePortal/README.md`: master data every servic
 | Go-live | `1.GoLiveScript/001_dbo_FirstDioceseAdministrator.sql` | | creates the first diocese and its administrator (sqlcmd variables; the password from the environment variable `AdminPassword`, encrypted by `dbo.usp_Password_Encrypt`) with Read/Write on every feature |
 
 Development data (not in any script): diocese 1 "Development Diocese", the administrator `admin@dev.catholicconnect.local` (created with the go-live script) and the pastor account `pastor@dev.catholicconnect.local` (no password) used to test vicariates.
+| Table, procedure | `Diocese.BishopMessageVersion`, `Diocese.usp_BishopMessage_Manage` (ActionIds 1 to 5) | `158_Diocese_BishopMessage_Version.sql` | the immutable version history of the Bishop's message and the procedure that reads, saves, lists, gets and restores versions; the current message stays in `Diocese.BishopMessage` |

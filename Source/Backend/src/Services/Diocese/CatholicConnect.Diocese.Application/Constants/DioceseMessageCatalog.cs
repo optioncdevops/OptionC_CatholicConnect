@@ -1203,6 +1203,39 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Bishop's message: the text is longer than the limit.</summary>
         public const string BishopMessageTooLong = "Message Is Too Long.";
 
+        /// <summary>Bishop's message history: the version number is missing or not positive.</summary>
+        public const string BishopMessageVersionRequired = "Version Is Required.";
+
+        /// <summary>Bishop's message history: the expected version is negative.</summary>
+        public const string BishopMessageExpectedVersionInvalid = "Expected Version Is Invalid.";
+
+        /// <summary>Bishop's message history: the date range ends before it starts.</summary>
+        public const string BishopMessageHistoryDateRange = "From Date Cannot Be After To Date.";
+
+        /// <summary>Bishop's message history: the name filter is too long.</summary>
+        public const string BishopMessageHistoryNameTooLong = "Updated By Is Too Long.";
+
+        /// <summary>Bishop's message: another administrator saved a newer version.</summary>
+        public const string BishopMessageConflict = "The Message Was Changed By Another Administrator. Reload The Page And Try Again.";
+
+        /// <summary>Bishop's message restore: the chosen version is already the current message.</summary>
+        public const string BishopMessageAlreadyCurrent = "This Version Is Already The Current Message.";
+
+        /// <summary>Bishop's message restore: the version was restored.</summary>
+        public const string BishopMessageRestored = "Restored Successfully.";
+
+        /// <summary>Change summary of the first saved message.</summary>
+        public const string BishopMessageCreatedSummary = "Initial Bishop's Message Created";
+
+        /// <summary>Change summary of an edit: words added and words removed.</summary>
+        public static readonly System.Text.CompositeFormat BishopMessageChangedSummary = System.Text.CompositeFormat.Parse("{0} Words Added, {1} Words Removed");
+
+        /// <summary>Change summary of an edit that only changed formatting.</summary>
+        public const string BishopMessageFormattingSummary = "Formatting Updated";
+
+        /// <summary>Change summary of a restore: the version the text came from.</summary>
+        public static readonly System.Text.CompositeFormat BishopMessageRestoredSummary = System.Text.CompositeFormat.Parse("Restored From Version {0}");
+
         /// <summary>Ministries page: the kind filter is not one of the four kinds.</summary>
         public const string MinistryKindInvalid = "Kind Must Be Association, Council, Commission Or Community.";
 
@@ -1745,6 +1778,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Saving the Bishop's message failed with an exception.</summary>
         public const string SaveBishopMessageFailed = "Error while saving the Bishop's message of diocese {DioceseId}";
+
+        /// <summary>Loading the history of the Bishop's message failed with an exception.</summary>
+        public const string GetBishopMessageHistoryFailed = "Error while loading the Bishop's message history of diocese {DioceseId}";
+
+        /// <summary>Loading one version of the Bishop's message failed with an exception.</summary>
+        public const string GetBishopMessageVersionFailed = "Error while loading version {VersionNo} of the Bishop's message of diocese {DioceseId}";
+
+        /// <summary>Restoring a version of the Bishop's message failed with an exception.</summary>
+        public const string RestoreBishopMessageFailed = "Error while restoring version {VersionNo} of the Bishop's message of diocese {DioceseId}";
 
         /// <summary>A forwarded legacy call was refused because the endpoint is not in LegacyDioceseEndpoints or the method differs.</summary>
         public const string LegacyEndpointRefused = "User {UserId} asked for the legacy endpoint {Endpoint} with method {Method}, which is not allowed";

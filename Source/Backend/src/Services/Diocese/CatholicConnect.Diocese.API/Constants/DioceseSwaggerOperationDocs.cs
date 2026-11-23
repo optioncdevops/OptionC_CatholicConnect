@@ -1171,7 +1171,25 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string SaveMessageSummary = "Save the Bishop's message";
 
             /// <summary>Description of SaveMessage.</summary>
-            public const string SaveMessageDescription = "Saves the diocese's Bishop's message, replacing the current one.";
+            public const string SaveMessageDescription = "Saves the diocese's Bishop's message, replacing the current one, and records a new version when the text changed.";
+
+            /// <summary>Summary of GetMessageHistory.</summary>
+            public const string GetMessageHistorySummary = "Get the Bishop's message history";
+
+            /// <summary>Description of GetMessageHistory.</summary>
+            public const string GetMessageHistoryDescription = "Returns a page of the saved versions of the Bishop's message, newest first, filtered by text, dates and the person who saved.";
+
+            /// <summary>Summary of GetMessageVersion.</summary>
+            public const string GetMessageVersionSummary = "Get one version of the Bishop's message";
+
+            /// <summary>Description of GetMessageVersion.</summary>
+            public const string GetMessageVersionDescription = "Returns one saved version of the Bishop's message with its text, for viewing and comparing.";
+
+            /// <summary>Summary of RestoreMessageVersion.</summary>
+            public const string RestoreMessageVersionSummary = "Restore a version of the Bishop's message";
+
+            /// <summary>Description of RestoreMessageVersion.</summary>
+            public const string RestoreMessageVersionDescription = "Makes a saved version the current message as a new version; the history is kept and a newer save by another administrator is a conflict.";
         }
 
         /// <summary>

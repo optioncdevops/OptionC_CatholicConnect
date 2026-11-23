@@ -631,6 +631,15 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the Bishop's message (BishopMessageController).</summary>
             public const string SaveMessage = nameof(SaveMessage);
 
+            /// <summary>Returns a page of the version history of the Bishop's message (BishopMessageController).</summary>
+            public const string GetMessageHistory = nameof(GetMessageHistory);
+
+            /// <summary>Returns one saved version of the Bishop's message (BishopMessageController).</summary>
+            public const string GetMessageVersion = nameof(GetMessageVersion);
+
+            /// <summary>Restores a saved version of the Bishop's message as a new version (BishopMessageController).</summary>
+            public const string RestoreMessageVersion = nameof(RestoreMessageVersion);
+
             /// <summary>Returns the dashboard of the signed-in user's diocese (DashboardController).</summary>
             public const string GetDashboard = nameof(GetDashboard);
 
