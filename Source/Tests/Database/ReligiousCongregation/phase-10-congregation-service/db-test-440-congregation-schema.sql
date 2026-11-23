@@ -24,9 +24,12 @@ INSERT INTO @log (CaseName, Actual, Expected)
 SELECT N'shared dbo procedures kept (CongregationUser, CongregationReport)', COUNT(*), 2 FROM sys.objects
 WHERE schema_id = SCHEMA_ID(N'dbo') AND name IN (N'usp_CongregationUser_Manage', N'usp_CongregationReport_Get');
 INSERT INTO @log (CaseName, Actual, Expected)
-SELECT N'no object references a dropped dbo name', COUNT(*), 0 FROM sys.sql_modules
-WHERE definition LIKE N'%dbo.usp[_]CongregationPortal%' OR definition LIKE N'%dbo.fn[_]CongregationPortalScope%'
-   OR definition LIKE N'%dbo.usp[_]CongregationAuthentication[_]Manage%' OR definition LIKE N'%dbo.usp[_]CongregationPasswordReset[_]Manage%';
+-- Real references only (sys.sql_expression_dependencies ignores comments and still lists a reference to a dropped object): the moved procedures
+-- name their dbo origin in their header comments, which a text search on sys.sql_modules would count.
+SELECT N'no object references a dropped dbo name', COUNT(*), 0 FROM sys.sql_expression_dependencies AS d
+WHERE d.referenced_schema_name = N'dbo'
+  AND (d.referenced_entity_name LIKE N'usp[_]CongregationPortal%'
+       OR d.referenced_entity_name IN (N'fn_CongregationPortalScope', N'usp_CongregationAuthentication_Manage', N'usp_CongregationPasswordReset_Manage'));
 
 -- ===== seed =====
 INSERT INTO @log (CaseName, Actual, Expected) SELECT N'14 menu features', COUNT(*), 14 FROM Congregation.ModuleFeature;
