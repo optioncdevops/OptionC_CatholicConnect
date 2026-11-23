@@ -6,9 +6,9 @@ import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { SegmentedControl } from '@app/components/form'
 import { Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PrimaryCard, ConfirmDialog, EmptyState, Icon, PageSpinner, Spinner } from '@app/components/ui'
+import { Alert, PrimaryCard, ConfirmDialog, EmptyState, Icon, PageSpinner, Spinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { useDeletePhoto, usePhotoList } from '../hooks/usePhotoGallery'
 import type { EventPhoto, PhotoGalleryState, PhotoOrder } from '../types/PhotoGallery.types'
 import { INITIAL_GALLERY_STATE, PHOTO_ORDERS, eventIdFromQuery, toPhotoQuery } from '../utils/photoGalleryUtils'
@@ -75,7 +75,7 @@ export default function PhotoGalleryPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuPhotoGalleryMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
           </Show>
         }
       />

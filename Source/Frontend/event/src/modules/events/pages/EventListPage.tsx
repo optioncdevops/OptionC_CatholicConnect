@@ -64,7 +64,7 @@ export default function EventListPage() {
     { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTimeMedium(toLocalDateTime(row.endDate, row.endTime)) },
     { id: 'location', header: 'Location', accessorKey: 'locationName' },
     { id: 'category', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
-    { id: 'participants', header: 'Participants', accessorFn: (row) => row.participantCount, enableSorting: false, meta: { align: 'right' } },
+    { id: 'participants', header: 'Registered', accessorFn: (row) => row.participantCount, enableSorting: false, meta: { align: 'right' } },
     { id: 'checklist', header: 'Checklist', accessorFn: (row) => checklistText(row), enableSorting: false, meta: { align: 'right' } },
     { id: 'status', header: 'Status', accessorKey: 'statusName', cell: ({ row }) => <Badge tone={row.original.isCompleted ? 'success' : 'primary'}>{row.original.statusName}</Badge> },
     actionsColumn<EventListSummaryRow>((row) => {
@@ -100,13 +100,14 @@ export default function EventListPage() {
       </Show>
       <DataTable
         id="tblEvents"
+        actionsPlacement="end"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
         searchPlaceholder="Search By Event Name"
         exportFileName="events"
-        initiallyHidden={['endsAt', 'category']}
+        initiallyHidden={['endsAt', 'category', 'checklist']}
         emptyTitle="No Events Found"
         emptyDescription={access.canWrite ? 'Try a different tab or search, or add the first event.' : 'Try a different tab or search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

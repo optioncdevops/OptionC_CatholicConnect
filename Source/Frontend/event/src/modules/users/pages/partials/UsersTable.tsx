@@ -89,6 +89,7 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
       </Show>
       <DataTable
         id="tblUsers"
+        actionsPlacement="end"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.userId)}

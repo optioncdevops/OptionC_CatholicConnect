@@ -14,6 +14,7 @@ import type {
   EventListSummaryRow,
   EventLookup,
   EventQuery,
+  EventStatusOption,
   EventTab,
   EventTabKey,
   EventTabValue,
@@ -23,8 +24,8 @@ import type {
 export const EVENT_TABS: readonly EventTab[] = [
   { key: 'all', label: 'All', value: 0 },
   { key: 'ongoing', label: 'Ongoing', value: 1 },
-  { key: 'upcoming', label: 'Upcoming', value: 2 },
-  { key: 'past', label: 'Past', value: 3 },
+  { key: 'upcoming', label: 'Planned', value: 2 },
+  { key: 'past', label: 'Completed', value: 3 },
 ]
 
 /** The tab the list opens on (the legacy list opened on the ongoing events). */
@@ -115,8 +116,14 @@ export const defaultTimeZone = (names: readonly string[] | undefined): string =>
   return list.includes(UTC_TIME_ZONE) ? UTC_TIME_ZONE : ''
 }
 
+/** The id (as text) of the system status Planned, the status of every new event; empty when the parish has none. */
+export const plannedStatusId = (statuses: readonly EventStatusOption[]): string => {
+  const planned = statuses.find((status) => status.systemKey === EVENT_STATUS_KEYS.planned)
+  return planned === undefined ? '' : idToText(planned.id)
+}
+
 /** A new form: nothing typed, offline, no fund raising. */
-export const emptyEvent = (timeZoneId = '', currencyCode = ''): EventFormValues => ({
+export const emptyEvent = (timeZoneId = '', currencyCode = '', statusId = ''): EventFormValues => ({
   name: '',
   description: '',
   modeOfEvent: EVENT_MODES.offline,
@@ -132,7 +139,7 @@ export const emptyEvent = (timeZoneId = '', currencyCode = ''): EventFormValues 
   locationId: '',
   categoryId: '',
   eventTypeId: null,
-  statusId: '',
+  statusId,
   coordinatorUserId: '',
   greeting1: '',
   greeting2: '',

@@ -23,7 +23,7 @@ export function PageSpinner() {
 export function BlockingLoader({ label = 'Please Wait' }: { label?: string }) {
   return (
     <div role="status" aria-live="polite" className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-black/40 backdrop-blur-[2px] print:hidden">
-      <Loader2 className="size-10 animate-spin text-white" aria-hidden />
+      <span className="loader-ring size-10 text-white" aria-hidden />
       <span className="text-sm font-medium text-white">{label}</span>
     </div>
   )

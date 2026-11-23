@@ -56,8 +56,8 @@ export const toBadgePeopleQuery = (eventId: number | undefined, filter: BadgeRol
 })
 
 /** The query of the event picker: every event, searched by the start of the typed name, the first page, by name. */
-export const toBadgeEventPickQuery = (search: string): BadgeEventPickQuery => ({
-  tab: 0,
+export const toBadgeEventPickQuery = (search: string, tab: 0 | 1 = 0): BadgeEventPickQuery => ({
+  tab,
   pageNumber: 1,
   pageSize: BADGE_PICK_PAGE_SIZE,
   search: emptyToUndefined(search),

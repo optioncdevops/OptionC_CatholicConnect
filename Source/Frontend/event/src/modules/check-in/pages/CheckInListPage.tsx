@@ -9,7 +9,7 @@ import { NativeSelect } from '@app/components/form'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand, answerColumns } from '@modules/event-context'
+import { EventBand, answerColumns, EventMoreMenu } from '@modules/event-context'
 import { useCheckInAttendee, useCheckInExport, useCheckInList, useUndoCheckIn } from '../hooks/useCheckIn'
 import type { CheckInAttendee } from '../types/CheckIn.types'
 import { CHECK_IN_STATUS_OPTIONS, attendeeNameText, checkedInAtText, eventIdFromQuery, toCheckInQuery } from '../utils/checkInUtils'
@@ -130,7 +130,7 @@ export default function CheckInListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuCheckInMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange && attendeeAccess.canWrite}>
               <Button id="btnAddAttendee" startIcon={<Icon as={Plus} />} onClick={addAttendee}>Add Attendee</Button>
             </Show>
@@ -162,6 +162,7 @@ export default function CheckInListPage() {
         </FilterBar>
         <DataTable
           id="tblCheckIns"
+          actionsPlacement="end"
           columns={columns}
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}

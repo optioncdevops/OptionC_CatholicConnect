@@ -8,7 +8,7 @@ import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { openInNewTab } from '@app/utilities/openInNewTab'
-import { EventBand, useEventBand } from '@modules/event-context'
+import { EventBand, useEventBand, EventMoreMenu } from '@modules/event-context'
 import { PromotionEventPicker } from '../components/PromotionEventPicker'
 import { useShareLinks } from '../hooks/usePromotions'
 import { COPIED_RESET_MS, copyText, eventIdFromQuery, promotionPath } from '../utils/promotionUtils'
@@ -65,7 +65,7 @@ export default function MarketingPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuMarketingMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={access.canWrite}>
               <Button id="btnGoToSendInvitations" startIcon={<Icon as={Mail} />} onClick={() => { void navigate(promotionPath('send-invitations', eventId ?? 0)) }}>Send Invitations</Button>
             </Show>
@@ -116,7 +116,7 @@ export default function MarketingPage() {
           <PrimaryCard title="Share" description="Opens the share page of the network in a new tab with the registration link.">
             <Row wrap>
               <Button id="btnShareFacebook" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { openInNewTab(links.data?.facebookUrl ?? '') }}>Share On Facebook</Button>
-              <Button id="btnShareTwitter" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { openInNewTab(links.data?.twitterUrl ?? '') }}>Share On Twitter</Button>
+              <Button id="btnShareTwitter" variant="outline" startIcon={<Icon as={Share2} />} onClick={() => { openInNewTab(links.data?.twitterUrl ?? '') }}>Share On X</Button>
             </Row>
           </PrimaryCard>
         </Stack>

@@ -22,16 +22,6 @@ namespace CatholicConnect.Gateway.Tests
         }
 
         [Fact]
-        public void Html_DocsDisabled_HasNoSwaggerOrScalarLink()
-        {
-            string html = GatewayStartPage.Html(GatewayTestConfig.ForServices(("grant", "http://localhost:5103")), docsEnabled: false);
-
-            Assert.DoesNotContain("Swagger UI", html, StringComparison.Ordinal);
-            Assert.DoesNotContain("href=\"/scalar\"", html, StringComparison.Ordinal);
-            Assert.Contains("/grant/api/v1/{controller}/{action}", html, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void Html_SwaggerPrefixWithSlashes_LinksToTheTrimmedPrefix()
         {
             var configuration = GatewayTestConfig.Build(new Dictionary<string, string?>

@@ -95,6 +95,7 @@ export function TaskTable({ id, tasks, isPendingList, canChange, loading, onOpen
   return (
     <DataTable
       id={id}
+      actionsPlacement="end"
       columns={columns}
       data={tasks}
       getRowId={(row) => String(row.id)}

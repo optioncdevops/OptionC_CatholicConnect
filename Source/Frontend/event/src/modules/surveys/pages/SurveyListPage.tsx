@@ -142,6 +142,7 @@ export default function SurveyListPage() {
       </Show>
       <DataTable
         id="tblSurveys"
+        actionsPlacement="end"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
