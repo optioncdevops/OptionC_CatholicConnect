@@ -15,12 +15,14 @@ global using Microsoft.AspNetCore.Mvc.ModelBinding;
 global using Microsoft.AspNetCore.Mvc.Routing;
 global using Microsoft.AspNetCore.Routing;
 global using Microsoft.Extensions.Logging.Abstractions;
+global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Options;
 global using Microsoft.IdentityModel.JsonWebTokens;
 global using Microsoft.IdentityModel.Tokens;
 
 global using CatholicConnect.Core;
 global using CatholicConnect.DPCommon.Application.Constants;
+global using CatholicConnect.DPCommon.Application.Contracts.LegacySync;
 global using CatholicConnect.DPCommon.Application.Contracts.ReligiousPerson;
 global using CatholicConnect.DPCommon.Infrastructure.Constants;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.ReligiousPerson;

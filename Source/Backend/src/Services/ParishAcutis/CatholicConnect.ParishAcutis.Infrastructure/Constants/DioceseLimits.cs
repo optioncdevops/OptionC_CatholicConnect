@@ -50,12 +50,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Constants
         /// <summary>The longest stored logo file name (dbo.Diocese.LogoFileName nvarchar(255)).</summary>
         public const int LogoFileNameMaxLength = 255;
 
-        /// <summary>The smallest legacy diocese id or legacy user id (CK_Diocese_LegacyLink of script 152: both above zero).</summary>
-        public const int LegacyIdMinValue = 1;
-
-        /// <summary>The largest legacy diocese id or legacy user id (dbo.Diocese.LegacyDioceseId and LegacyUserId are int).</summary>
-        public const int LegacyIdMaxValue = int.MaxValue;
-
         /// <summary>
         /// How many hours a time zone can be ahead of UTC: a date typed as "today" is accepted while it is not later than the server's UTC clock
         /// plus this offset, so no user is told that today is in the future.
