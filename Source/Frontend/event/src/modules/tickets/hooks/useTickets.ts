@@ -10,6 +10,7 @@ export const ticketKeys = {
   details: ['tickets', 'detail'] as const,
   detail: (eventId: number, id: number) => ['tickets', 'detail', eventId, id] as const,
   types: ['tickets', 'types'] as const,
+  registration: (eventId: number) => ['tickets', 'registration', eventId] as const,
   events: (query: TicketEventPickQuery) => ['tickets', 'events', query] as const,
 }
 
@@ -69,3 +70,13 @@ export function useDeleteTicket() {
     },
   })
 }
+
+/** True/false when the registration of the event is on/off; undefined while it loads or when the call fails (the page then shows no warning). */
+export const useRegistrationOpen = (eventId: number | undefined) =>
+  useQuery({
+    queryKey: ticketKeys.registration(eventId ?? 0),
+    queryFn: () => ticketService.registrationOpen(eventId ?? 0),
+    select: (result) => result.data.isRegistrationEnabled,
+    enabled: eventId !== undefined,
+    retry: false,
+  })

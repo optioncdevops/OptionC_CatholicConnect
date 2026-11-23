@@ -1898,7 +1898,7 @@ namespace CatholicConnect.Event.Application.Constants
         public static readonly System.Text.CompositeFormat FacebookShareUrl = System.Text.CompositeFormat.Parse("https://www.facebook.com/sharer/sharer.php?u={0}");
 
         /// <summary>The Twitter share link: {0} the escaped registration address, {1} the escaped event name.</summary>
-        public static readonly System.Text.CompositeFormat TwitterShareUrl = System.Text.CompositeFormat.Parse("https://twitter.com/intent/tweet?url={0}&text={1}");
+        public static readonly System.Text.CompositeFormat TwitterShareUrl = System.Text.CompositeFormat.Parse("https://x.com/intent/post?url={0}&text={1}");
 
         /// <summary>The subject of the e-mail verification mail.</summary>
         public const string VerificationSubject = "Your Verification Code";

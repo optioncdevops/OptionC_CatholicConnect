@@ -105,7 +105,7 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
           </Show>
         </FormGrid>
       </FormSection>
-      <FormActions>
+      <FormActions variant="inline">
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveRegistrationSettings" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>

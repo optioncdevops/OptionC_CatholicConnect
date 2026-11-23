@@ -145,7 +145,6 @@ export default function SponsorListPage() {
         ) : (
           <DataTable
             id="tblSponsors"
-            actionsPlacement="end"
             columns={columns}
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}

@@ -100,7 +100,6 @@ export default function EventListPage() {
       </Show>
       <DataTable
         id="tblEvents"
-        actionsPlacement="end"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

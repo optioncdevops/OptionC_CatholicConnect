@@ -144,7 +144,6 @@ export default function SpeakerListPage() {
         ) : (
           <DataTable
             id="tblSpeakers"
-            actionsPlacement="end"
             columns={columns}
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}
