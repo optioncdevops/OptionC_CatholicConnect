@@ -918,6 +918,21 @@ namespace CatholicConnect.Unified
 
             /// <summary>Mails a new password reset link to a Local Superior (PortalUserController, Congregation portal).</summary>
             public const string ResetUserPassword = nameof(ResetUserPassword);
+
+            /// <summary>Moves a member to the congregation's presence in another diocese (PortalMemberController, Congregation portal, RC18).</summary>
+            public const string TransferMember = nameof(TransferMember);
+
+            /// <summary>Returns the moves of a member between dioceses (PortalMemberController, Congregation portal).</summary>
+            public const string GetTransferHistory = nameof(GetTransferHistory);
+
+            /// <summary>Adds or changes a formation row of a member (PortalFormationController, Congregation portal).</summary>
+            public const string SaveMemberFormation = nameof(SaveMemberFormation);
+
+            /// <summary>Deletes a formation row of a member (PortalFormationController, Congregation portal).</summary>
+            public const string DeleteMemberFormation = nameof(DeleteMemberFormation);
+
+            /// <summary>Proposes a parish link, Pending until the diocese approves it (PortalParishController, Congregation portal, RC19).</summary>
+            public const string ProposeParish = nameof(ProposeParish);
         }
 
         /// <summary>

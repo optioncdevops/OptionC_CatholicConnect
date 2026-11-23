@@ -51,6 +51,48 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public const string CongregationPortalManage = "dbo.usp_CongregationPortal_Manage";
 
+        /// <summary>
+        /// The houses of the Congregation portal (dbo, script 393) selected by @ActionId: 1 insert, 2 update, 3 delete, 4 get (through dbo.usp_CongregationHouse_Manage with the
+        /// presence's diocese and type), 5 list (page + total count). Scope from the token: @CongregationId, @ProvinceId, @HouseId.
+        /// </summary>
+        public const string CongregationPortalHouseManage = "dbo.usp_CongregationPortalHouse_Manage";
+
+        /// <summary>
+        /// The members of the Congregation portal (dbo, scripts 394 and 402) selected by @ActionId: 1 insert (person and membership), 2 update, 3 delete (unlink), 4 get, 5 list,
+        /// 6 transfer to another presence (RC18), 7 transfer history. Scope from the token: @CongregationId, @ProvinceId, @HouseId.
+        /// </summary>
+        public const string CongregationPortalMemberManage = "dbo.usp_CongregationPortalMember_Manage";
+
+        /// <summary>
+        /// The formation of the Congregation portal (dbo, script 395) selected by @ActionId: 1 list, 2 member history (two result sets), 3 stage options, 4 save a formation row,
+        /// 5 delete a formation row. Scope from the token: @CongregationId, @ProvinceId, @HouseId.
+        /// </summary>
+        public const string CongregationPortalFormationManage = "dbo.usp_CongregationPortalFormation_Manage";
+
+        /// <summary>
+        /// The assignments of the Congregation portal (dbo, script 396) selected by @ActionId: 1 insert (kinds 3 to 5 Pending), 2 update, 3 end, 4 delete, 5 get, 6 list, 7 target
+        /// options (three result sets). Scope from the token: @CongregationId, @ProvinceId, @HouseId.
+        /// </summary>
+        public const string CongregationPortalAssignmentManage = "dbo.usp_CongregationPortalAssignment_Manage";
+
+        /// <summary>
+        /// The away and abroad records of the Congregation portal (dbo, script 397) selected by @ActionId: 1 insert, 2 update, 3 record return, 4 delete, 5 get, 6 list, 7 options
+        /// (three result sets). Scope from the token: @CongregationId, @ProvinceId, @HouseId.
+        /// </summary>
+        public const string CongregationPortalAbsenceManage = "dbo.usp_CongregationPortalAbsence_Manage";
+
+        /// <summary>
+        /// The works of the Congregation portal (dbo, script 398) selected by @ActionId: 1 insert, 2 update, 3 delete, 4 get, 5 list, 6 options (two result sets). Scope from
+        /// the token: @CongregationId, @ProvinceId (a Local Superior reaches nothing).
+        /// </summary>
+        public const string CongregationPortalWorkManage = "dbo.usp_CongregationPortalWork_Manage";
+
+        /// <summary>
+        /// The parish links of the Congregation portal (dbo, script 399) selected by @ActionId: 1 list, 2 propose (Pending, RC19). Scope from the token: @CongregationId,
+        /// @ProvinceId (a Local Superior reaches nothing).
+        /// </summary>
+        public const string CongregationPortalParishManage = "dbo.usp_CongregationPortalParish_Manage";
+
         /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @DioceseId, @UserId, @RoleId, @FeatureId.</summary>
         public const string ModuleRightGetAccess = "Diocese.usp_ModuleRight_GetAccess";
 

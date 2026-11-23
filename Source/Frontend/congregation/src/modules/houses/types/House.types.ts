@@ -41,7 +41,7 @@ export interface HouseSummary {
 }
 
 /** One house with every field of the dialog (`PortalHouse/GetHouse`, the shape of `CongregationHouseDetailResult`). */
-export interface HouseDetail extends HouseSummary {
+export interface HouseDetail extends Omit<HouseSummary, 'dioceseName'> {
   bishopConsentOn: string | null
   addressLine1: string | null
   addressLine2: string | null

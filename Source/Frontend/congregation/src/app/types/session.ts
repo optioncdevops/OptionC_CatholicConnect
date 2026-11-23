@@ -48,6 +48,8 @@ export const PORTAL_ROLE = Object.freeze({ provincial: 1, localSuperior: 2 } as 
 /** The answer of `CongregationAuthentication/SignIn` (README 10.2). */
 export interface SignInAnswer {
   token: string
+  /** When the token expires (UTC, ISO 8601; RC6 adds it to the 10.2 shape). The app signs out on the first 401 instead of reading it. */
+  expiresAt: string
   user: {
     userId: number
     firstName: string

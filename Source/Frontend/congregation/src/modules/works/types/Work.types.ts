@@ -39,7 +39,7 @@ export interface WorkSummary {
 }
 
 /** One work with every field of the dialog (`PortalWork/GetWork`). */
-export interface WorkDetail extends WorkSummary {
+export interface WorkDetail extends Omit<WorkSummary, 'dioceseName'> {
   addressLine1: string | null
   addressLine2: string | null
   city: string | null

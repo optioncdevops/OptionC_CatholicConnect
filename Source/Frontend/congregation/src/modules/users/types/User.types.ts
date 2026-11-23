@@ -21,8 +21,11 @@ export interface PortalUser {
   lastName: string
   email: string
   role: number
+  provinceId: number | null
+  provinceName: string | null
   houseId: number | null
   houseName: string | null
+  presenceId: number | null
   dioceseName: string | null
   isActive: boolean
   lastSignInAt: string | null

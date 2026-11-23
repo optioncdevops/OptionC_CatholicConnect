@@ -515,6 +515,23 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
     }
 
     /// <summary>
+    /// The approval of a diocesan post (an assignment of kind 3, 4 or 5) or a parish link proposed from the Congregation portal (decision RC19, script 390: the ApprovalStatus column
+    /// of dbo.CongregationAssignment and dbo.CongregationParish). NULL in the column means no approval is needed (every row the diocese enters). The values are stored; never
+    /// renumber them. RC7 writes Pending; the Diocese Approvals inbox (RC8) writes Approved and Declined.
+    /// </summary>
+    public enum CongregationApprovalStatus
+    {
+        /// <summary>Proposed from the portal, waiting for the diocese: not current for the Parish view and the counts.</summary>
+        Pending = 1,
+
+        /// <summary>Approved by the diocese.</summary>
+        Approved = 2,
+
+        /// <summary>Declined by the diocese: not current.</summary>
+        Declined = 3
+    }
+
+    /// <summary>
     /// The status of an absence, derived on read against the server date (AbsenceStatus of the list), and the status filter of the Away And Abroad tab (2 Away Now
     /// matches Away and Overdue).
     /// </summary>
