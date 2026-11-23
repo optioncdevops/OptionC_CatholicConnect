@@ -11,7 +11,7 @@
 --                                 dbo.CongregationWork. Added WITH CHECK (no assignment of kind 2 could exist before: the procedure refused it, -9).
 -- Common columns: IsDeleted, CreatedBy, CreatedAt (UTC default), UpdatedBy, UpdatedAt. Indexes: every foreign key, every list filter and sort column, the unique business key
 -- (filtered on IsDeleted = 0); IX_CongregationWork_ParishId also serves the Parish read view (RC12, script 334).
--- Depends on: 002_dbo_Reference.sql (dbo.Country, dbo.State), 013_dbo_Parish.sql, the Parish.Institution script (074), 142_dbo_Congregation.sql, 302_dbo_CongregationAssignment.sql.
+-- Depends on: 002_dbo_Reference.sql (dbo.Country, dbo.State), 013_dbo_Parish.sql, the Parish.Institution script (074), 460_dbo_Congregation.sql, 302_dbo_CongregationAssignment.sql.
 -- Safe to run more than once. Run with sqlcmd -C -I -b.
 
 IF OBJECT_ID(N'dbo.CongregationWorkType', N'U') IS NULL

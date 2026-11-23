@@ -15,8 +15,8 @@
 -- and dbo.CongregationMember exists (phase RC2: the approval action 3 of usp_CongregationRequest_Manage moves them in by LegacyInstituteId). Diocese.Person.InstituteId and
 -- Diocese.Institute are dropped only after that migration (a later phase).
 -- Development database on 2026-11-19: 0 live institutes, so step 1 inserts nothing there; the conversion is proven inside a rolled-back test
--- (Source/Tests/Database/ReligiousCongregation/phase-1-details-houses-parishes-documents/db-test-152-institute-retire.sql).
--- Depends on: 008_Diocese_ModuleFeature.sql, 080_Diocese_Institute.sql, 142_dbo_Congregation.sql. Run with sqlcmd -C -I -b.
+-- (Source/Tests/Database/ReligiousCongregation/phase-1-details-houses-parishes-documents/db-test-470-institute-retire.sql).
+-- Depends on: 008_Diocese_ModuleFeature.sql, 080_Diocese_Institute.sql, 460_dbo_Congregation.sql. Run with sqlcmd -C -I -b.
 
 SET NOCOUNT ON;
 SET XACT_ABORT ON;

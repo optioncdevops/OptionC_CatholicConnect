@@ -1,5 +1,5 @@
 -- Religious Congregations, phase RC9 (Doc/Migration/ReligiousCongregation/README.md section 8, RC9 "Institute report replaced"): the Reports menu item 37 "Institute Report"
--- (/reports/institutes) read the retired Diocese.Institute (RC10, script 152). It becomes the Congregation Report: same feature id, so every Diocese.ModuleRight row of feature 37
+-- (/reports/institutes) read the retired Diocese.Institute (RC10, script 470). It becomes the Congregation Report: same feature id, so every Diocese.ModuleRight row of feature 37
 -- is kept and the roles that had the Institute Report now have the Congregation Report. The `diocese` app serves /reports/congregations (tabs Summary, Away & Overdue,
 -- Assignments Ending, Houses, Works); the Institute Report endpoints of ReportController stay (feature 37) but no menu item links them.
 -- Only Title and RoutePath change; the row keeps its parent (31 Reports), kind, sort order and IsActive. No row is inserted or deleted.

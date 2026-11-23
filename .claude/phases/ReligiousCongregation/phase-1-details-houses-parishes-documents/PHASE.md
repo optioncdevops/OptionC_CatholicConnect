@@ -8,12 +8,12 @@ Design reference: `Doc/Migration/ReligiousCongregation/README.md` decisions RC10
 
 | Id | New page | New API | New DB | State |
 |---|---|---|---|---|
-| RC1.1 | `/edit-religious-{men|women}-congregation` (edit form), `/religious-{men|women}-congregation` (Congregation Details: Profile tab) | `{Men|Women}Congregation/GetCongregation`, `UpdateCongregation`, `GetCongregationOptions` (presence actions 4, 2, 6) | `dbo.usp_CongregationPresence_Manage` version 2 (script 151): master card and counts in action 4, `HouseCount` in action 5, delete refused (-4) with houses, parish links or documents | Built |
+| RC1.1 | `/edit-religious-{men|women}-congregation` (edit form), `/religious-{men|women}-congregation` (Congregation Details: Profile tab) | `{Men|Women}Congregation/GetCongregation`, `UpdateCongregation`, `GetCongregationOptions` (presence actions 4, 2, 6) | `dbo.usp_CongregationPresence_Manage` version 2 (script 469): master card and counts in action 4, `HouseCount` in action 5, delete refused (-4) with houses, parish links or documents | Built |
 | RC1.2 | Houses tab (list, Add / Edit House modal, Delete) | `{Men|Women}CongregationHouse/*` (6) | `dbo.CongregationHouseType` (lookup), `dbo.CongregationHouse`, `dbo.usp_CongregationHouse_Manage` (1 to 6) | Built |
 | RC1.3 | Parishes tab (list, Add / Edit Parish modal, End Link, Delete) | `{Men|Women}CongregationParish/*` (6) | `dbo.CongregationParish` (RC13), `dbo.usp_CongregationParish_Manage` (1 to 6) | Built |
 | RC1.4 | Documents tab (list, Upload Document modal, Download, Delete) | `{Men|Women}CongregationDocument/*` (5) | `dbo.CongregationDocumentType` (lookup), `dbo.CongregationDocument`, `dbo.usp_CongregationDocument_Manage` (1 to 5) | Built |
-| RC1.5 | Congregations tab: Houses column | (list of RC1.1) | (script 151) | Built |
-| RC1.6 | Institutes menu (12) hidden | Institutes API unchanged | `152_Diocese_Institute_Retire.sql` (RC10: live institutes to pending requests with `LegacyInstituteId`; `Diocese.ModuleFeature` 12 `IsActive = 0`) | Built |
+| RC1.5 | Congregations tab: Houses column | (list of RC1.1) | (script 469) | Built |
+| RC1.6 | Institutes menu (12) hidden | Institutes API unchanged | `470_Diocese_Institute_Retire.sql` (RC10: live institutes to pending requests with `LegacyInstituteId`; `Diocese.ModuleFeature` 12 `IsActive = 0`) | Built |
 
 ## 2. Design
 
@@ -21,10 +21,10 @@ Design reference: `Doc/Migration/ReligiousCongregation/README.md` decisions RC10
 
 | Script | Content |
 |---|---|
-| `149_dbo_CongregationHouse.sql` | lookups `dbo.CongregationHouseType` (9 rows), `dbo.CongregationDocumentType` (5 rows) by `MERGE`; tables `dbo.CongregationHouse`, `dbo.CongregationParish`, `dbo.CongregationDocument` with keys, checks and indexes |
-| `150_dbo_CongregationHouse_Manage.sql` | `dbo.usp_CongregationHouse_Manage`, `dbo.usp_CongregationParish_Manage`, `dbo.usp_CongregationDocument_Manage` |
-| `151_dbo_CongregationPresence_Manage_V2.sql` | `dbo.usp_CongregationPresence_Manage` version 2 (144 is applied and was not edited) |
-| `152_Diocese_Institute_Retire.sql` | RC10 one-time, re-runnable conversion and the Institutes menu hidden |
+| `467_dbo_CongregationHouse.sql` | lookups `dbo.CongregationHouseType` (9 rows), `dbo.CongregationDocumentType` (5 rows) by `MERGE`; tables `dbo.CongregationHouse`, `dbo.CongregationParish`, `dbo.CongregationDocument` with keys, checks and indexes |
+| `468_dbo_CongregationHouse_Manage.sql` | `dbo.usp_CongregationHouse_Manage`, `dbo.usp_CongregationParish_Manage`, `dbo.usp_CongregationDocument_Manage` |
+| `469_dbo_CongregationPresence_Manage_V2.sql` | `dbo.usp_CongregationPresence_Manage` version 2 (462 is applied and was not edited) |
+| `470_Diocese_Institute_Retire.sql` | RC10 one-time, re-runnable conversion and the Institutes menu hidden |
 
 ### 2.2 Procedures (ActionIds in order, no gap)
 
@@ -58,8 +58,8 @@ Code: services, repositories, DTOs, results, form validators and constants in DP
 
 ## 4. Work breakdown
 
-1. [x] Scripts 149 to 152, applied twice to `optionccom_parish`
-2. [x] `db-test-149-house-parish-document.sql` (99 / 99), `db-test-152-institute-retire.sql` (11 / 11), `db-plan-149-house-parish-document.sql` (100,000 rows)
+1. [x] Scripts 467 to 470, applied twice to `optionccom_parish`
+2. [x] `db-test-467-house-parish-document.sql` (99 / 99), `db-test-470-institute-retire.sql` (11 / 11), `db-plan-467-house-parish-document.sql` (100,000 rows)
 3. [x] DPCommon: three services, repositories, DTOs, results, form validators, limits, enums, messages; presence service additions
 4. [x] Diocese API: three base controllers and six derived controllers, presence actions, query validators, Swagger docs, action names
 5. [x] Unit tests (DPCommon services and validators, Diocese API controllers, query validators, access tests with MVC discovery and the real filter); `dotnet build --no-incremental` 0 warnings; `dotnet test` all pass

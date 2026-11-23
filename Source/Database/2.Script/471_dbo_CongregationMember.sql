@@ -1,6 +1,6 @@
 -- Religious Congregations, phase RC2 (Doc/Migration/ReligiousCongregation/README.md section 5.3, decisions RC4, RC5, RC9): the members of a congregation present in a diocese.
--- Every object is in dbo (RC4); the rows are written by the Diocese portal through DPCommon (dbo.usp_CongregationMember_Manage, script 154) and by the approval of a request that
--- carries a LegacyInstituteId (dbo.usp_CongregationRequest_Manage version 3, script 156, RC10).
+-- Every object is in dbo (RC4); the rows are written by the Diocese portal through DPCommon (dbo.usp_CongregationMember_Manage, script 472) and by the approval of a request that
+-- carries a LegacyInstituteId (dbo.usp_CongregationRequest_Manage version 3, script 474, RC10).
 --   dbo.CongregationMember   a member is an existing person (RC5): one dbo.ReligiousPerson (Men: RoleId 8 religious man or 35 seminarian, Women: RoleId 9 religious woman) or
 --                            one pastor (dbo.UserDetails.Id with PrimaryRoleId 4, 6, 11 or 12, Men only). Exactly one of ReligiousPersonId and UserId is set (CHECK); the type
 --                            and the diocese of the person are checked by the procedure. PersonKey (computed, persisted) is ReligiousPersonId, or -UserId for a pastor, so one
@@ -9,8 +9,8 @@
 --                            6 Left The Congregation, 7 Deceased (CHECK), with the date of the status. Notes are plain text. Soft delete (an unlink) frees the person.
 -- Common columns: IsDeleted, CreatedBy, CreatedAt (UTC default), UpdatedBy, UpdatedAt.
 -- Indexes: UX_CongregationMember_PersonKey (one live congregation per person), IX_CongregationMember_List (PresenceId, MemberStatus) for the Members tab, the counts and the
--- presence delete guard, IX_CongregationMember_ReligiousPersonId and IX_CongregationMember_UserId for the Congregation column of the person lists (scripts 157, 158).
--- Depends on: 005_dbo_UserDetails.sql, 072_dbo_ReligiousPerson.sql, 142_dbo_Congregation.sql. Safe to run more than once. Run with sqlcmd -C -I -b (QUOTED_IDENTIFIER ON is needed
+-- presence delete guard, IX_CongregationMember_ReligiousPersonId and IX_CongregationMember_UserId for the Congregation column of the person lists (scripts 475, 476).
+-- Depends on: 005_dbo_UserDetails.sql, 072_dbo_ReligiousPerson.sql, 460_dbo_Congregation.sql. Safe to run more than once. Run with sqlcmd -C -I -b (QUOTED_IDENTIFIER ON is needed
 -- by the index on the computed column).
 
 IF OBJECT_ID(N'dbo.CongregationMember', N'U') IS NULL

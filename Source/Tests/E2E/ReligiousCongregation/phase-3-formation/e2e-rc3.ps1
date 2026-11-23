@@ -1,8 +1,8 @@
 # End-to-end checks of phase RC3 (Religious Men / Women Congregations: the formation stages 15 to 17, the Formation tab of Congregation Details and of Member Details)
 # against a RUNNING Diocese API and the development database. Read .claude/phases/ReligiousCongregation/phase-3-formation/TEST.md for the case list.
 #
-# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http); scripts 142 to
-# 160, 300 and 301 are applied. No account or password of the system is needed: the script creates two fictional dioceses, one temporary diocese administrator (role 1) in
+# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http); scripts 460 to
+# 478, 300 and 301 are applied. No account or password of the system is needed: the script creates two fictional dioceses, one temporary diocese administrator (role 1) in
 # each (a random password made in the script, stored through dbo.usp_Password_Encrypt), their rights (diocese A: Read/Write on 71, 72, 15 Religious Men, 16 Religious Women,
 # 43 Seminarians; diocese B: Read Only on 71, none on 72), fictional religious persons in A (a brother in temporary vows, a seminarian, an ordained priest, a perpetually
 # professed brother, a sister) with formation rows, a fictional pastor with formation rows, a master of each type, their presences in A and the memberships, and removes

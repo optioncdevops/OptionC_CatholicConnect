@@ -16,7 +16,7 @@
 --                                     may point at a work of any congregation in the diocese, RC7): Id, Name, Detail (the congregation's abbreviation, else its name), filtered by
 --                                     @Search (prefix of the work name), at most @PageSize rows.
 -- Unknown ActionId: THROW 50001.
--- Depends on: 330_dbo_CongregationWork.sql, 302_dbo_CongregationAssignment.sql, 153_dbo_CongregationMember.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 330_dbo_CongregationWork.sql, 302_dbo_CongregationAssignment.sql, 471_dbo_CongregationMember.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes relied on: UX_CongregationWork_PresenceId_Name (list, uniqueness, options per presence), IX_CongregationPresence_List (options: the presences of the diocese),
 -- IX_CongregationAssignment_WorkId (the delete refusal, the head), PK seeks for the names.
 

@@ -19,7 +19,7 @@
 --                                     its agreement end), or no row when the presence is not related to the parish. Result 2: its live houses in the parish. Result 3: its live
 --                                     works in the parish.
 -- Unknown ActionId: THROW 50001.
--- Depends on: 149_dbo_CongregationHouse.sql (houses, parish links), 302_dbo_CongregationAssignment.sql, 330_dbo_CongregationWork.sql, the Parish.Institution script (074).
+-- Depends on: 467_dbo_CongregationHouse.sql (houses, parish links), 302_dbo_CongregationAssignment.sql, 330_dbo_CongregationWork.sql, the Parish.Institution script (074).
 -- Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes relied on: IX_CongregationParish_ParishId, IX_CongregationHouse_ParishId, IX_CongregationWork_ParishId (the related presences), IX_CongregationAssignment_ParishId,
 -- IX_CongregationAssignment_ParishInstitutionId, IX_CongregationAssignment_WorkId, IX_Institution_List (the serving rows), PK seeks for the names.

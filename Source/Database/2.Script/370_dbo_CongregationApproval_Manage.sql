@@ -2,7 +2,7 @@
 -- kinds 3 Parish Institution, 4 Parish Ministry, 5 Diocesan Institution Or Office) and the parish links (Serves In / Entrusted) proposed from the Congregation portal.
 -- Depends on: 390_dbo_CongregationApproval.sql and 403_dbo_CongregationApproval_V2.sql (phase RC7, branch rc7-portal-members, applied to the development database before this script;
 -- they add ApprovalStatus (1 Pending, 2 Approved, 3 Declined, NULL = no approval needed), ApprovalNote, ApprovedBy, ApprovedAt to dbo.CongregationAssignment and dbo.CongregationParish),
--- 302_dbo_CongregationAssignment.sql, 149_dbo_CongregationHouse.sql, 153_dbo_CongregationMember.sql. Merge order: RC7 before RC8. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- 302_dbo_CongregationAssignment.sql, 467_dbo_CongregationHouse.sql, 471_dbo_CongregationMember.sql. Merge order: RC7 before RC8. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes (new, filtered on the rows that carry an approval status, so the RC0 to RC5 rows cost nothing):
 --   IX_CongregationAssignment_Approval (MemberId) INCLUDE (ApprovalStatus, AssignmentKind, CreatedAt) WHERE ApprovalStatus IS NOT NULL AND IsDeleted = 0
 --   IX_CongregationParish_Approval     (PresenceId) INCLUDE (ApprovalStatus, ParishId, CreatedAt) WHERE ApprovalStatus IS NOT NULL AND IsDeleted = 0

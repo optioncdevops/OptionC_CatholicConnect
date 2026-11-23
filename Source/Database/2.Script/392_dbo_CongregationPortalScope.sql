@@ -6,7 +6,7 @@
 -- takes), PresenceStatus (1 Present, 2 Withdrawn). Live presences only.
 -- A Local Superior's members are further limited by each procedure to the current residents of @HouseId (an open Residence assignment, kind 1).
 -- Indexes relied on: IX_CongregationPresence_CongregationId, PK_Congregation, PK_Diocese, PK_CongregationHouse.
--- Depends on: 142_dbo_Congregation.sql, 149_dbo_CongregationHouse.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 460_dbo_Congregation.sql, 467_dbo_CongregationHouse.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 CREATE OR ALTER FUNCTION dbo.fn_CongregationPortalScope (@CongregationId int, @ProvinceId int, @HouseId int)
 RETURNS TABLE

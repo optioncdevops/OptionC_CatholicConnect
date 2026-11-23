@@ -1,6 +1,6 @@
 # Phase RC2 - Members
 
-State: **Closed** 2026-11-19 (the owner click-through T19 is the owner's review) | Depends on: RC0 (presence, requests, RC11 controllers), RC1 (details page with `DETAIL_TABS`, RC10 script 152 with `LegacyInstituteId`) | Legacy pages: none (new module); RC10 moves the pastors' `Diocese.Person.InstituteId` into memberships | New objects: 1 table, 1 procedure (3 versions), new versions of 4 applied procedures, 12 Diocese routes (6 actions x 2 menus), 1 tab and 1 page in `diocese`, a Congregation column on 4 lists in 2 apps
+State: **Closed** 2026-11-19 (the owner click-through T19 is the owner's review) | Depends on: RC0 (presence, requests, RC11 controllers), RC1 (details page with `DETAIL_TABS`, RC10 script 470 with `LegacyInstituteId`) | Legacy pages: none (new module); RC10 moves the pastors' `Diocese.Person.InstituteId` into memberships | New objects: 1 table, 1 procedure (3 versions), new versions of 4 applied procedures, 12 Diocese routes (6 actions x 2 menus), 1 tab and 1 page in `diocese`, a Congregation column on 4 lists in 2 apps
 
 Design reference: `Doc/Migration/ReligiousCongregation/README.md` decisions RC5, RC9, RC10; sections 5.3 (`CongregationMember`), 5.4, 6.2, 7.1.
 
@@ -8,11 +8,11 @@ Design reference: `Doc/Migration/ReligiousCongregation/README.md` decisions RC5,
 
 | Id | New page | New API | New DB | State |
 |---|---|---|---|---|
-| RC2.1 | Members tab of Congregation Details (list, Status filter, Add Member, Delete) | `{Men|Women}CongregationMember/GetMembers`, `GetPersonOptions`, `SaveMember`, `DeleteMember` | `dbo.CongregationMember` (153), `dbo.usp_CongregationMember_Manage` (154, versions 159 and 160) | Built |
-| RC2.2 | `/religious-{men|women}-congregation-member` Member Details (id in `location.state`), tab Details (person summary read only, member fields edit); tab list extendable for RC3 / RC4 | `GetMember`, `UpdateMember` | (154) | Built |
-| RC2.3 | Congregations list: Members column; presence delete refused with members | (presence list) | `dbo.usp_CongregationPresence_Manage` version 3 (155) | Built |
-| RC2.4 | (RC10) Approval of a request with `LegacyInstituteId` moves the institute's pastors in as members | ParishAcutis `ApproveRequest` unchanged (contract unchanged) | `dbo.usp_CongregationRequest_Manage` version 3 (156) | Built |
-| RC2.5 | Congregation column on Religious Men, Religious Women, Seminarians (Diocese and Parish apps) and Pastors (Diocese) | the existing list actions (one more column each) | `dbo.usp_ReligiousPerson_Manage` version 2 (157), `Diocese.usp_Person_Manage` version 2 (158) | Built |
+| RC2.1 | Members tab of Congregation Details (list, Status filter, Add Member, Delete) | `{Men|Women}CongregationMember/GetMembers`, `GetPersonOptions`, `SaveMember`, `DeleteMember` | `dbo.CongregationMember` (471), `dbo.usp_CongregationMember_Manage` (472, versions 477 and 478) | Built |
+| RC2.2 | `/religious-{men|women}-congregation-member` Member Details (id in `location.state`), tab Details (person summary read only, member fields edit); tab list extendable for RC3 / RC4 | `GetMember`, `UpdateMember` | (472) | Built |
+| RC2.3 | Congregations list: Members column; presence delete refused with members | (presence list) | `dbo.usp_CongregationPresence_Manage` version 3 (473) | Built |
+| RC2.4 | (RC10) Approval of a request with `LegacyInstituteId` moves the institute's pastors in as members | ParishAcutis `ApproveRequest` unchanged (contract unchanged) | `dbo.usp_CongregationRequest_Manage` version 3 (474) | Built |
+| RC2.5 | Congregation column on Religious Men, Religious Women, Seminarians (Diocese and Parish apps) and Pastors (Diocese) | the existing list actions (one more column each) | `dbo.usp_ReligiousPerson_Manage` version 2 (475), `Diocese.usp_Person_Manage` version 2 (476) | Built |
 
 ## 2. Design
 
@@ -20,13 +20,13 @@ Design reference: `Doc/Migration/ReligiousCongregation/README.md` decisions RC5,
 
 | Script | Content |
 |---|---|
-| `153_dbo_CongregationMember.sql` | `dbo.CongregationMember`: `ReligiousPersonId` or `UserId` (CHECK exactly one), computed persisted `PersonKey` = `ISNULL(ReligiousPersonId, -UserId)`, dates in order (CHECK), `MemberStatus` 1 to 7 (CHECK), `StatusDate`, `Notes` nvarchar(2000), soft delete, audit; `UX_CongregationMember_PersonKey` (one live congregation per person), `IX_CongregationMember_List (PresenceId, MemberStatus)`, indexes on `ReligiousPersonId` and `UserId` |
-| `154_dbo_CongregationMember_Manage.sql` | the procedure (actions below) |
-| `155_dbo_CongregationPresence_Manage_V3.sql` | presence v3: `MemberCount` in actions 4 and 5; delete -4 also with live members |
-| `156_dbo_CongregationRequest_Manage_V3.sql` | request v3: approve also inserts the pastors of the legacy institute (same diocese, roles 4 / 6 / 11 / 12, men only, already-members skipped) in the same transaction; result row and every other action unchanged |
-| `157_dbo_ReligiousPerson_Manage_Congregation.sql` | `dbo.usp_ReligiousPerson_Manage` v2: action 5 rows also carry `CongregationName`, `CongregationAbbreviation` |
-| `158_Diocese_Person_Manage_Congregation.sql` | `Diocese.usp_Person_Manage` v2: action 5 rows also carry `CongregationName`, `CongregationAbbreviation` |
-| `159_dbo_CongregationMember_Manage_V2.sql`, `160_dbo_CongregationMember_Manage_V3.sql` | found by the plan check: action 6 chooses the candidates on the diocese indexes first (v1 and v2 scanned `dbo.ReligiousPerson`) |
+| `471_dbo_CongregationMember.sql` | `dbo.CongregationMember`: `ReligiousPersonId` or `UserId` (CHECK exactly one), computed persisted `PersonKey` = `ISNULL(ReligiousPersonId, -UserId)`, dates in order (CHECK), `MemberStatus` 1 to 7 (CHECK), `StatusDate`, `Notes` nvarchar(2000), soft delete, audit; `UX_CongregationMember_PersonKey` (one live congregation per person), `IX_CongregationMember_List (PresenceId, MemberStatus)`, indexes on `ReligiousPersonId` and `UserId` |
+| `472_dbo_CongregationMember_Manage.sql` | the procedure (actions below) |
+| `473_dbo_CongregationPresence_Manage_V3.sql` | presence v3: `MemberCount` in actions 4 and 5; delete -4 also with live members |
+| `474_dbo_CongregationRequest_Manage_V3.sql` | request v3: approve also inserts the pastors of the legacy institute (same diocese, roles 4 / 6 / 11 / 12, men only, already-members skipped) in the same transaction; result row and every other action unchanged |
+| `475_dbo_ReligiousPerson_Manage_Congregation.sql` | `dbo.usp_ReligiousPerson_Manage` v2: action 5 rows also carry `CongregationName`, `CongregationAbbreviation` |
+| `476_Diocese_Person_Manage_Congregation.sql` | `Diocese.usp_Person_Manage` v2: action 5 rows also carry `CongregationName`, `CongregationAbbreviation` |
+| `477_dbo_CongregationMember_Manage_V2.sql`, `478_dbo_CongregationMember_Manage_V3.sql` | found by the plan check: action 6 chooses the candidates on the diocese indexes first (v1 and v2 scanned `dbo.ReligiousPerson`) |
 
 ### 2.2 Procedure `dbo.usp_CongregationMember_Manage` (ActionIds in order, no gap)
 
@@ -49,12 +49,12 @@ Codes: 0 not found (presence or member of another diocese or type), -5 person no
 
 - One unique filtered index on the computed `PersonKey` keeps a religious person and a pastor in one congregation without two indexes or a trigger.
 - The kind is derived (pastor, role, ordination date), never stored, so it cannot go stale when the person form changes.
-- The person search chooses its 20 candidates on the diocese indexes first (scripts 159, 160).
+- The person search chooses its 20 candidates on the diocese indexes first (scripts 477, 478).
 
 ## 4. Work breakdown
 
-1. [x] Scripts 153 to 160, applied twice to `optionccom_parish`
-2. [x] `db-test-153-member.sql`, `db-plan-153-member.sql` (100,000 people and members)
+1. [x] Scripts 471 to 478, applied twice to `optionccom_parish`
+2. [x] `db-test-471-member.sql`, `db-plan-471-member.sql` (100,000 people and members)
 3. [x] DPCommon: service, repository, DTOs, results, validators, limits, enums, messages; presence `MemberCount`; `ReligiousPersonBaseResult` Congregation columns
 4. [x] Diocese API: base and derived controllers, query validators, Swagger docs, action names; `PriestSummaryResult` Congregation columns
 5. [x] Unit tests; `dotnet build --no-incremental` 0 warnings; `dotnet test` all pass

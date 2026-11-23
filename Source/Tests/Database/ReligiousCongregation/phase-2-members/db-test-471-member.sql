@@ -1,10 +1,10 @@
--- Database cases of scripts 153 to 160 (phase RC2): every ActionId of dbo.usp_CongregationMember_Manage (version 3; 1 to 6: success, not found, other diocese, other type, type mismatch,
+-- Database cases of scripts 471 to 478 (phase RC2): every ActionId of dbo.usp_CongregationMember_Manage (version 3; 1 to 6: success, not found, other diocese, other type, type mismatch,
 -- dates, duplicate person), the constraints of dbo.CongregationMember, the changed actions 3, 4, 5 of dbo.usp_CongregationPresence_Manage version 3 (members guard, MemberCount),
 -- the RC10 step of the approval of dbo.usp_CongregationRequest_Manage version 3 (pastors of the legacy institute become members; already a member skipped; other diocese and
 -- women skipped; the result row unchanged), and the new Congregation columns of dbo.usp_ReligiousPerson_Manage (action 5) and Diocese.usp_Person_Manage (action 5).
 -- Everything runs inside ONE transaction on fictional dioceses, masters, presences, persons and pastors and is rolled back at the end; no row stays. Single-result actions are
 -- asserted (a Pass / FAIL line per case and a summary); the lists are read into table variables and asserted on their rows. The unknown-ActionId case runs after the rollback.
--- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-test-153-member.sql   (the password only through SQLCMDPASSWORD, never in a file)
+-- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-test-471-member.sql   (the password only through SQLCMDPASSWORD, never in a file)
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;

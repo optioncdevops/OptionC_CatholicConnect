@@ -2,7 +2,7 @@
 # .claude/phases/ReligiousCongregation/phase-8-approvals/TEST.md for the case list.
 #
 # Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http, or with
-# ASPNETCORE_URLS); scripts 142 to 160, 300 to 307, 330 to 336, 350 to 355, the RC7 scripts 390 and 403 (approval columns) and 370 to 374 are applied. No account or
+# ASPNETCORE_URLS); scripts 460 to 478, 300 to 307, 330 to 336, 350 to 355, the RC7 scripts 390 and 403 (approval columns) and 370 to 374 are applied. No account or
 # password of the system is needed: the script creates two fictional dioceses, one temporary diocese administrator (role 1) in each (diocese A: Read/Write on 71 and 72;
 # diocese B: Read Only on 71), two parishes in A, fictional religious persons, a men's and a women's master with their presences in A, a portal account (a fictional
 # dbo.UserDetails row and its dbo.CongregationUser), and seeds directly in SQL a Pending assignment (kind 4) and a Pending parish link (what the portal of RC7 writes);

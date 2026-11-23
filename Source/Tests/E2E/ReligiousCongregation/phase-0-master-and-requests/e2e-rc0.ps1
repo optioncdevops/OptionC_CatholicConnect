@@ -3,8 +3,8 @@
 # (T2 to T7, T10 to T12, T16). The Diocese side (T8, T9, T13 to T15) is part B and has its own script.
 #
 # Prerequisites: the API is running (dotnet run --project Source/Backend/src/Services/ParishAcutis/CatholicConnect.ParishAcutis.API --launch-profile http),
-# scripts 142 to 148 are applied. No account or password of the system is needed: the script creates its own temporary fictional Acutis accounts (role 1
-# Acutis Admin with the rights of script 145, role 2 without them; a random password made in the script, stored through dbo.usp_Password_Encrypt), a
+# scripts 460 to 466 are applied. No account or password of the system is needed: the script creates its own temporary fictional Acutis accounts (role 1
+# Acutis Admin with the rights of script 463, role 2 without them; a random password made in the script, stored through dbo.usp_Password_Encrypt), a
 # fictional diocese and its requests, and removes every row it made at the end, whatever the result.
 # Secrets are never written in this file: the database comes from the environment of the shell that runs it.
 #   $env:SQLCMDSERVER, $env:SQLCMDDBNAME, and for a SQL login $env:SQLCMDUSER, $env:SQLCMDPASSWORD

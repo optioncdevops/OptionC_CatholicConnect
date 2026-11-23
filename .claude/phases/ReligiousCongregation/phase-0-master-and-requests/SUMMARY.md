@@ -8,12 +8,12 @@
 
 | Area | Count |
 |---|---|
-| Scripts (applied twice to `optionccom_parish`) | 7: 142 to 148 (4 tables, 4 procedures, 2 procedure versions, Acutis menus 10 / 11, Diocese menus 70 / 71 / 72 with Read/Write for role 1 in every live diocese) |
+| Scripts (applied twice to `optionccom_parish`) | 7: 460 to 466 (4 tables, 4 procedures, 2 procedure versions, Acutis menus 10 / 11, Diocese menus 70 / 71 / 72 with Read/Write for role 1 in every live diocese) |
 | ParishAcutis endpoints | 18: `Congregation` 9, `CongregationProvince` 5, `CongregationRequest` 4 |
 | Diocese endpoints | 16 routes: `MenCongregation` / `WomenCongregation` 5 each (`GetCongregations`, `GetMasterOptions`, `GetProvinceOptions`, `SaveCongregation`, `DeleteCongregation`), `MenCongregationRequest` / `WomenCongregationRequest` 3 each (`GetRequests`, `SaveRequest`, `WithdrawRequest`), over two abstract base controllers (RC11) |
 | DPCommon | 2 services, 2 repositories, 3 form validators, DTOs, results, `CongregationLimits` and enums |
 | Pages | `parish-acutis`: modules `congregations`, `congregation-requests` (5 pages); `diocese`: module `congregations` (2 routes, one page with two tabs and two modals) |
-| Tests | 15,450 before RC0, 15,696 after part A, 15,881 after part B (all pass); `db-test-142-congregation.sql` 73 / 73; `e2e-rc0.ps1` 31 / 31; `e2e-rc0-diocese.ps1` 30 / 30 |
+| Tests | 15,450 before RC0, 15,696 after part A, 15,881 after part B (all pass); `db-test-460-congregation.sql` 73 / 73; `e2e-rc0.ps1` 31 / 31; `e2e-rc0-diocese.ps1` 30 / 30 |
 
 ## Commands and results
 
@@ -24,7 +24,7 @@
 
 ## Differences from the plan
 
-- Scripts 147 and 148 were added while building (approval transaction, dioceses sort); 143 and 144 were not edited.
+- Scripts 465 and 466 were added while building (approval transaction, dioceses sort); 461 and 462 were not edited.
 - `GetCongregation` and `UpdateCongregation` of README 6.2 are not exposed on the Diocese side yet: they come with the RC1 edit form (PHASE.md 2.2); the procedure actions are database-tested.
 - The Congregations list shows Congregation, Abbreviation, Province, Arrived On, Status; Houses, Members and Away Now join it in RC1, RC2 and RC4.
 - `WithdrawRequest` is a PUT with `{ id }` (like the Acutis approve and reject), not a DELETE: the row stays, its status changes.

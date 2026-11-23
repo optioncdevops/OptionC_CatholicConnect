@@ -12,7 +12,7 @@
 -- Indexes: UX_CongregationUser_UserId (sign-in join, one row per account), IX_CongregationUser_CongregationId (CongregationId, ProvinceId) for the user lists and the scope checks,
 -- IX_CongregationUser_HouseId, IX_CongregationUser_ProvinceId (foreign keys), UX_CongregationPasswordReset_TokenHash (one seek), IX_CongregationPasswordReset_UserId_CreatedAt (rate limit
 -- and invalidation of earlier tokens).
--- Depends on: 142_dbo_Congregation.sql, 149_dbo_CongregationHouse.sql, 350_dbo_UserDetails_CongregationPortalAccess.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 460_dbo_Congregation.sql, 467_dbo_CongregationHouse.sql, 350_dbo_UserDetails_CongregationPortalAccess.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 IF OBJECT_ID(N'dbo.CongregationUser', N'U') IS NULL
 BEGIN

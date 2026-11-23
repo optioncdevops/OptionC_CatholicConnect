@@ -1,8 +1,8 @@
--- Plan check of the list and option actions of scripts 143, 144 and 147 at volume (backend-api-standards 0.28): 100,000 masters (50,000 men, 50,000 women), 100,000 presences
+-- Plan check of the list and option actions of scripts 461, 462 and 465 at volume (backend-api-standards 0.28): 100,000 masters (50,000 men, 50,000 women), 100,000 presences
 -- (25,000 in each of four fictional dioceses), 100,000 requests and 20,000 provinces, all inside ONE transaction that is rolled back.
 -- Each call runs with SET STATISTICS PROFILE / IO / TIME ON; read the PhysicalOp column for Table Scan, Clustered Index Scan or Key Lookup on the dbo.Congregation* tables and the
 -- logical reads and elapsed time per call. The expected plan of each call is in its PRINT line; the measured result is recorded in TEST.md (T17).
--- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-plan-142-congregation.sql   (the password only through SQLCMDPASSWORD, never in a file)
+-- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-plan-460-congregation.sql   (the password only through SQLCMDPASSWORD, never in a file)
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;

@@ -1,9 +1,9 @@
--- Database cases of script 152 (phase RC1, decision RC10): the retirement of Diocese.Institute. The development database has no live institute, so the conversion is proven
+-- Database cases of script 470 (phase RC1, decision RC10): the retirement of Diocese.Institute. The development database has no live institute, so the conversion is proven
 -- here on fictional rows inside ONE transaction that is rolled back at the end; no row stays.
 -- The script itself is run twice through sqlcmd :r (its own BEGIN / COMMIT TRANSACTION only lowers @@TRANCOUNT inside the outer transaction, so the final ROLLBACK undoes
 -- it). Its GO ends the batch, so the ids and the assertion log live in # tables. Feature 12 is set back to active first, so the test also proves the menu step.
 -- Run FROM THE REPOSITORY ROOT (the :r path is relative to the working directory):
---   sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i Source\Tests\Database\ReligiousCongregation\phase-1-details-houses-parishes-documents\db-test-152-institute-retire.sql
+--   sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i Source\Tests\Database\ReligiousCongregation\phase-1-details-houses-parishes-documents\db-test-470-institute-retire.sql
 --   (the password only through SQLCMDPASSWORD, never in a file)
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
@@ -35,7 +35,7 @@ INSERT INTO #ids VALUES (N'Rights12', (SELECT COUNT(1) FROM Diocese.ModuleRight 
 INSERT INTO #ids VALUES (N'RequestsBefore', (SELECT COUNT(1) FROM dbo.CongregationRequest));
 GO
 
-:r Source\Database\2.Script\152_Diocese_Institute_Retire.sql
+:r Source\Database\2.Script\470_Diocese_Institute_Retire.sql
 
 DECLARE @d int = (SELECT Id FROM #ids WHERE Name = N'Diocese');
 INSERT INTO #ids VALUES (N'RequestsAfterRun1', (SELECT COUNT(1) FROM dbo.CongregationRequest));
@@ -70,7 +70,7 @@ INSERT INTO @actual EXEC Diocese.usp_ModuleRight_GetAccess @DioceseId = @ud, @Us
 INSERT INTO #log (CaseName, Actual, Expected) VALUES (N'I10 the access check still answers the right on feature 12 (the Institutes API keeps working)', (SELECT AccessRight FROM @actual), @expected);
 GO
 
-:r Source\Database\2.Script\152_Diocese_Institute_Retire.sql
+:r Source\Database\2.Script\470_Diocese_Institute_Retire.sql
 
 INSERT INTO #log (CaseName, Actual, Expected) VALUES (N'I11 a second run inserts nothing',
     (SELECT COUNT(1) FROM dbo.CongregationRequest), (SELECT Id FROM #ids WHERE Name = N'RequestsAfterRun1'));
@@ -82,7 +82,7 @@ SELECT COUNT(1) AS Cases, SUM(CASE WHEN Actual = Expected THEN 1 ELSE 0 END) AS 
 ROLLBACK TRANSACTION;
 GO
 
--- after the rollback: feature 12 keeps its committed state (hidden by script 152 on the development database) and no test row is left
+-- after the rollback: feature 12 keeps its committed state (hidden by script 470 on the development database) and no test row is left
 SELECT (SELECT CAST(IsActive AS int) FROM Diocese.ModuleFeature WHERE Id = 12) AS Feature12IsActive,
        (SELECT COUNT(1) FROM Diocese.Institute WHERE Name LIKE N'ZZ RC1%') AS LeftoverInstitutes,
        (SELECT COUNT(1) FROM dbo.CongregationRequest WHERE Name LIKE N'ZZ RC1%') AS LeftoverRequests,

@@ -1,7 +1,7 @@
 -- Religious Congregations, phase RC7 (README section 10.2 PortalParish, decisions RC14, RC19; PORTAL-FRONTEND-SHAPES.md item 10): dbo.usp_CongregationPortalParish_Manage, the parish
 -- links of the Congregation portal, a Provincial's only (every action answers "not found" for a Local Superior; the API answers 403 before). The diocese owns the links (RC14): the
 -- portal lists them and proposes a new one, which starts Pending (ApprovalStatus 1, script 390) until the diocese approves it (RC8). Scope from the token (RC17): @CongregationId,
--- @ProvinceId (dbo.fn_CongregationPortalScope). The proposal runs dbo.usp_CongregationParish_Manage action 1 (script 150) with the presence's diocese and the congregation's type, so
+-- @ProvinceId (dbo.fn_CongregationPortalScope). The proposal runs dbo.usp_CongregationParish_Manage action 1 (script 468) with the presence's diocese and the congregation's type, so
 -- its rules and answer codes apply unchanged (an open link or proposal to the same parish -99; the parish already entrusted, or an Entrusted proposal pending, -98; Entrusted on a
 -- women's congregation -8).
 -- @ActionId, in order with no gap (DefaultNumber in C#):
@@ -13,7 +13,7 @@
 --                         code of the Diocese action 1 (-5, -7, -8, -98, -99). No agreement date is proposed (the diocese records it).
 --   Unknown ActionId: THROW 50001.
 -- Indexes relied on: those of dbo.fn_CongregationPortalScope, IX_CongregationParish_PresenceId, UX_CongregationParish_Open, UX_CongregationParish_Entrusted.
--- Depends on: 390_dbo_CongregationApproval.sql, 392_dbo_CongregationPortalScope.sql, 150_dbo_CongregationHouse_Manage.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 390_dbo_CongregationApproval.sql, 392_dbo_CongregationPortalScope.sql, 468_dbo_CongregationHouse_Manage.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 CREATE OR ALTER PROCEDURE dbo.usp_CongregationPortalParish_Manage
     @ActionId       int,

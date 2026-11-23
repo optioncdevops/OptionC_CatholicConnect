@@ -2,8 +2,8 @@
 # count, the unlink that ends open assignments) against a RUNNING Diocese API and the development database. Read
 # .claude/phases/ReligiousCongregation/phase-4-assignments-and-absences/TEST.md for the case list.
 #
-# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http); scripts 142 to
-# 160 and 300 to 307 are applied. No account or password of the system is needed: the script creates two fictional dioceses, one temporary diocese administrator (role 1) in
+# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http); scripts 460 to
+# 478 and 300 to 307 are applied. No account or password of the system is needed: the script creates two fictional dioceses, one temporary diocese administrator (role 1) in
 # each (a random password made in the script, stored through dbo.usp_Password_Encrypt), their rights (diocese A: Read/Write on 71 and 72; diocese B: Read Only on 71, none on
 # 72), fictional religious persons, a men's and a women's master with their presences in A, two houses, a parish with an institution and the memberships, and removes every
 # row it made at the end, whatever the result.

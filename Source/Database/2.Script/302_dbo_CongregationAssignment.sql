@@ -20,7 +20,7 @@
 --                                 Absences of one member do not overlap (procedure). The status (Planned, Away, Overdue, Returned) and "abroad" (the country differs from the
 --                                 diocese's dbo.Diocese.CountryId) are computed on read against the server date, never stored. The member keeps the residence while away.
 -- Common columns: IsDeleted, CreatedBy, CreatedAt (UTC default), UpdatedBy, UpdatedAt. Indexes: every foreign key (and WorkId, ready for RC5), every list filter and sort column.
--- Depends on: 002_dbo_Reference.sql (dbo.Country), 013_dbo_Parish.sql, the Parish.Institution script, 149_dbo_CongregationHouse.sql, 153_dbo_CongregationMember.sql.
+-- Depends on: 002_dbo_Reference.sql (dbo.Country), 013_dbo_Parish.sql, the Parish.Institution script, 467_dbo_CongregationHouse.sql, 471_dbo_CongregationMember.sql.
 -- Safe to run more than once. Run with sqlcmd -C -I -b.
 
 IF OBJECT_ID(N'dbo.CongregationRole', N'U') IS NULL

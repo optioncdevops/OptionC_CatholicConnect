@@ -3,7 +3,7 @@
 # .claude/phases/ReligiousCongregation/phase-0-master-and-requests/TEST.md for the case list (T8, T9, T13, T14, T15, T16 Diocese part).
 #
 # Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http), for
-# T16d also the ParishAcutis API; scripts 142 to 148 are applied. No account or password of the system is needed: the script creates two fictional dioceses, one
+# T16d also the ParishAcutis API; scripts 460 to 466 are applied. No account or password of the system is needed: the script creates two fictional dioceses, one
 # temporary diocese administrator (role 1) in each (a random password made in the script, stored through dbo.usp_Password_Encrypt), their rights on features 71
 # and 72 (diocese A: Read/Write on both; diocese B: Read Only on 71, none on 72), two fictional masters of each type with provinces, and removes every row it
 # made at the end, whatever the result.

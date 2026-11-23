@@ -1,10 +1,10 @@
 # End-to-end checks of phase RC2 (Religious Men / Women Congregations: members, Member Details, the Members count and delete guard of the presence, the Congregation column
 # of the Religious Men / Women / Seminarians and Pastors lists) against a RUNNING Diocese API and the development database. Read
 # .claude/phases/ReligiousCongregation/phase-2-members/TEST.md for the case list. The RC10 step of the request approval (pastors of a legacy institute become members) is a
-# ParishAcutis action and is covered by Source/Tests/Database/ReligiousCongregation/phase-2-members/db-test-153-member.sql.
+# ParishAcutis action and is covered by Source/Tests/Database/ReligiousCongregation/phase-2-members/db-test-471-member.sql.
 #
-# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http); scripts 142 to
-# 160 are applied. No account or password of the system is needed: the script creates two fictional dioceses, one temporary diocese administrator (role 1) in each (a
+# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http); scripts 460 to
+# 478 are applied. No account or password of the system is needed: the script creates two fictional dioceses, one temporary diocese administrator (role 1) in each (a
 # random password made in the script, stored through dbo.usp_Password_Encrypt), their rights (diocese A: Read/Write on 71, 72, 14 Pastors, 15 Religious Men, 16 Religious
 # Women, 43 Seminarians; diocese B: Read Only on 71, none on 72), fictional religious persons (an ordained religious man, a brother, a seminarian, a sister in A; a man in
 # B), a fictional pastor in A, a fictional master of each type and their presences in A, and removes every row it made at the end, whatever the result.

@@ -1,9 +1,9 @@
 -- Religious Congregations, phase RC2 (README section 7.1, decisions RC5, RC10): Diocese.usp_Person_Manage version 2 (version 1 is 083_Diocese_Person_Manage.sql, applied, not
 -- edited; it describes every action, parameter and result code, which are unchanged). Only the page of action 5 (get list, the Pastors list) changes: each row also carries
--- CongregationName and CongregationAbbreviation, the men's congregation of the pastor's live membership (dbo.CongregationMember.UserId, script 153) unless its status is 6 Left
+-- CongregationName and CongregationAbbreviation, the men's congregation of the pastor's live membership (dbo.CongregationMember.UserId, script 471) unless its status is 6 Left
 -- The Congregation; both are NULL for a diocesan priest (the list shows "Diocesan"). The filter, search, sorts, paging, the count and every other action are the text of
 -- version 1.
--- Depends on: 083_Diocese_Person_Manage.sql, 153_dbo_CongregationMember.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 083_Diocese_Person_Manage.sql, 471_dbo_CongregationMember.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes relied on: those of version 1, plus IX_CongregationMember_UserId (one seek per page row).
 
 CREATE OR ALTER PROCEDURE Diocese.usp_Person_Manage

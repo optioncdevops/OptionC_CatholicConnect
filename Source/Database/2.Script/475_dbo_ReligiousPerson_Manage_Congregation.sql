@@ -1,9 +1,9 @@
 -- Religious Congregations, phase RC2 (README section 7.1, decision RC9): dbo.usp_ReligiousPerson_Manage version 2 (version 1 is in 072_dbo_ReligiousPerson.sql, applied, not
 -- edited; it describes every action, parameter and result code, which are unchanged). Only the page of action 5 (get list) changes: each row also carries CongregationName and
--- CongregationAbbreviation, the congregation of the person's live membership (dbo.CongregationMember, script 153) unless its status is 6 Left The Congregation; both are NULL
+-- CongregationAbbreviation, the congregation of the person's live membership (dbo.CongregationMember, script 471) unless its status is 6 Left The Congregation; both are NULL
 -- for a person who is not a member (the Religious Men, Religious Women and Seminarians lists show "Diocesan"). The filter, search, sorts, paging, the count and every other
 -- action are the text of version 1. Callers: the Diocese and Parish services through DPCommon.
--- Depends on: 072_dbo_ReligiousPerson.sql, 153_dbo_CongregationMember.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 072_dbo_ReligiousPerson.sql, 471_dbo_CongregationMember.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes relied on: those of version 1, plus IX_CongregationMember_ReligiousPersonId (one seek per page row).
 
 CREATE OR ALTER PROCEDURE dbo.usp_ReligiousPerson_Manage

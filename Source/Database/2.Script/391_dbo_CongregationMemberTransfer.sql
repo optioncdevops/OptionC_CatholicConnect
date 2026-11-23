@@ -3,7 +3,7 @@
 -- Columns: MemberId (the membership, which keeps its id), ReligiousPersonId (the person row that moved), FromPresenceId / ToPresenceId, FromDioceseId / ToDioceseId (kept even if a
 -- presence is deleted later), TransferDate (the day the old diocese's open assignments end), Notes, CreatedBy (the portal account that moved the member), CreatedAt (UTC).
 -- Index: IX_CongregationMemberTransfer_MemberId (MemberId, TransferDate) for the history of one member.
--- Depends on: 153_dbo_CongregationMember.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 471_dbo_CongregationMember.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 IF OBJECT_ID('dbo.CongregationMemberTransfer', 'U') IS NULL
 BEGIN

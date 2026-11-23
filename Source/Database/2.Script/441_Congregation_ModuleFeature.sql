@@ -12,7 +12,7 @@
 -- Default rights (CongregationId NULL): the RC6 / RC7 role menu. Provincial: Read/Write everywhere except 2 Dioceses and 14 Reports (Read Only). Local Superior: Read/Write on
 --   1, 3, 4, 5, 7, 11 and the headers 12 and 13; Read Only on 6 Assignments and 14 Reports; nothing on 2, 8, 9, 10. A default that already exists is left as it is.
 -- Indexes: UX_CongregationModuleRight (look-ups of Congregation.usp_ModuleRight_Manage), IX_CongregationModuleRight_FeatureId (foreign key).
--- Depends on: 440_Congregation_Schema.sql, 142_dbo_Congregation.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 440_Congregation_Schema.sql, 460_dbo_Congregation.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 IF OBJECT_ID(N'Congregation.ModuleFeature', N'U') IS NULL
 BEGIN

@@ -3,7 +3,7 @@
 # the development database. Read .claude/phases/ReligiousCongregation/phase-6-portal-foundation/TEST.md for the case list.
 #
 # Prerequisites: both APIs are running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http, and the same for
-# ParishAcutis); scripts 142 to 160, 300 to 307 and 350 to 355 are applied. No account or password of the system is needed: the script creates two fictional dioceses, a
+# ParishAcutis); scripts 460 to 478, 300 to 307 and 350 to 355 are applied. No account or password of the system is needed: the script creates two fictional dioceses, a
 # temporary diocese administrator (staff token for the wrong-scheme checks), a temporary Acutis administrator, two fictional congregations (one with two provinces), their
 # presences, houses, a parish and a member, and removes every row and account it made at the end, whatever the result. Passwords are random values made in the script.
 # Mail is off in Development: the invite link of a Local Superior is replaced by a token the script stores itself (only its SHA-256 hash, as the API does).

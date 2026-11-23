@@ -9,7 +9,7 @@
 -- "Current" rule (RC7): a row whose ApprovalStatus is 1 Pending or 3 Declined is not current for the Parish view (script 400) and the presence parish count (script 401);
 -- ISNULL(ApprovalStatus, 2) = 2 is the "approved or no approval needed" test.
 -- Indexes: IX_CongregationAssignment_Pending and IX_CongregationParish_Pending (filtered on ApprovalStatus = 1 AND IsDeleted = 0) for the RC8 inbox and the dashboard count.
--- Depends on: 302_dbo_CongregationAssignment.sql, 149_dbo_CongregationHouse.sql (dbo.CongregationParish). Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 302_dbo_CongregationAssignment.sql, 467_dbo_CongregationHouse.sql (dbo.CongregationParish). Safe to run more than once. Run with sqlcmd -C -I -b.
 
 IF COL_LENGTH('dbo.CongregationAssignment', 'ApprovalStatus') IS NULL
     ALTER TABLE dbo.CongregationAssignment ADD ApprovalStatus tinyint NULL, ApprovalNote nvarchar(1000) NULL, ApprovedBy int NULL, ApprovedAt datetime2 NULL;

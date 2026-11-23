@@ -10,8 +10,8 @@ Database `optionccom_parish` (development), the Diocese API (localhost:5083, its
 |---|---|---|---|
 | `dotnet build CatholicConnect.slnx --no-incremental` | 0 warnings, 0 errors | 0 warnings, 0 errors | Pass |
 | `dotnet test CatholicConnect.slnx` | 16,303 passed | 16,439 passed, 0 failed (Diocese API 2,156 -> 2,253, Diocese Application 1,091 -> 1,092, DPCommon 294 -> 332; others unchanged) | Pass |
-| `db-test-153-member.sql` | - | 55 / 55 assertions, the unknown-ActionId case, 11 printed lists as expected; run twice (after 158 and again after 160); 0 rows left | Pass |
-| `db-plan-153-member.sql` (100,000 people and members) | - | see T16 | Pass |
+| `db-test-471-member.sql` | - | 55 / 55 assertions, the unknown-ActionId case, 11 printed lists as expected; run twice (after 476 and again after 478); 0 rows left | Pass |
+| `db-plan-471-member.sql` (100,000 people and members) | - | see T16 | Pass |
 | `e2e-rc2.ps1` | - | 26 / 26, 0 rows left | Pass |
 | `e2e-rc1.ps1` (regression) | 44 / 44 | 44 / 44 (T4b expected text updated to the new in-use message) | Pass |
 | `npm run check` in `diocese` and `parish` | - | tsc, ESLint 0 warnings, build (Vite chunk-size notice only) | Pass |
@@ -20,7 +20,7 @@ Database `optionccom_parish` (development), the Diocese API (localhost:5083, its
 
 | Id | Required | Area | Case | Expected | Actual | Status | Evidence |
 |---|---|---|---|---|---|---|---|
-| T1 | Yes | DB | Scripts 153 to 160 applied twice | no error, no duplicate | exit 0 on every run | Pass | LOG |
+| T1 | Yes | DB | Scripts 471 to 478 applied twice | no error, no duplicate | exit 0 on every run | Pass | LOG |
 | T2 | Yes | DB | Table rules: exactly one person, status 1 to 7, dates in order, one live congregation per person | 547, 547, 547, 2601 | as expected | Pass | db C1 to C4 |
 | T3 | Yes | Members | Add a religious man, a seminarian, a pastor (Men), a sister (Women) | 201 "Saved Successfully." | as expected | Pass | e2e T2a, T2b; db M1 to M4, M19 |
 | T4 | Yes | Members | Type match (RC5): sister on Men, man or pastor on Women; person of another diocese, deleted, not a pastor; both / neither | 422 type; 422 not in diocese; 400 / -5 | as expected; the Women pastor refused by the service before the database | Pass | e2e T2d, T2e, T2f; db M7 to M14; service tests |
@@ -40,15 +40,15 @@ Database `optionccom_parish` (development), the Diocese API (localhost:5083, its
 | T18 | Yes | Regression | ParishAcutis approve contract unchanged; RC1 e2e | no code change; 44 / 44 | as expected | Pass | `CongregationRequestApproveResult` unchanged; e2e-rc1 |
 | T19 | No | Browser | Owner click-through: Members tab, Add Member, Member Details, Congregation column on the four lists, both menus | as designed | - | Not Run | owner |
 
-### T16 plan check (`db-plan-153-member.sql`: 10 dioceses x 10,000 religious men, 100 presences per diocese, 100 members per presence; 100,000 people and 100,000 members)
+### T16 plan check (`db-plan-471-member.sql`: 10 dioceses x 10,000 religious men, 100 presences per diocese, 100 members per presence; 100,000 people and 100,000 members)
 
 | Call | Logical reads | Plan |
 |---|---|---|
 | Member list, default sort (100 members) | Member 30 + 300, ReligiousPerson 315 (PK) | seek on `IX_CongregationMember_List`, PK seeks per member |
 | Member list, status filter, sort entryDate desc | Member 60, ReligiousPerson 68 | seek on `(PresenceId, MemberStatus)` |
 | Member list, name search | Member 30, ReligiousPerson 315 | seek on the presence, filter of 100 rows |
-| Person search (action 6), version 1 / 2 | ReligiousPerson 3,348 | clustered scan (fixed by 159 / 160) |
-| Person search, version 3 (script 160) | ReligiousPerson 89, Member 225, UserDetails 16 | seek on `IX_ReligiousPerson_Diocese`; the anti-join reads the member key index (225 pages at 100,000 members) |
+| Person search (action 6), version 1 / 2 | ReligiousPerson 3,348 | clustered scan (fixed by 477 / 478) |
+| Person search, version 3 (script 478) | ReligiousPerson 89, Member 225, UserDetails 16 | seek on `IX_ReligiousPerson_Diocese`; the anti-join reads the member key index (225 pages at 100,000 members) |
 | Religious Men list with Congregation | Member 30 (10 seeks), Presence 30, Congregation 30 | version 1 plan plus one seek per page row |
 | Presence list with MemberCount (100 presences) | Member 24 | one seek per page row |
 | Presence delete refused | Member 2 | seek |
@@ -58,11 +58,11 @@ Elapsed times on the shared server varied between runs (the same call took 0.3 s
 
 ## Coverage check
 
-Every endpoint of PHASE.md 2.3 has e2e cases and controller tests for both types (T3 to T10, T14); every procedure action has database cases (db-test-153); the presence v3 (T11), request v3 (T12) and person list v2 changes (T13) have database and e2e cases.
+Every endpoint of PHASE.md 2.3 has e2e cases and controller tests for both types (T3 to T10, T14); every procedure action has database cases (db-test-471); the presence v3 (T11), request v3 (T12) and person list v2 changes (T13) have database and e2e cases.
 
 Self-review (`legacy-migration/references/gates.md` section 11):
 1. Endpoints: 12 Diocese routes = PHASE.md 2.3 (6 actions x 2 menus); RC11 held (MVC discovery proves feature and route of the derived controllers).
-2. Procedures: member 1 to 6 (versions 154, 159, 160), presence v3, request v3, religious person v2, pastor v2; ActionIds in order, `DefaultNumber` in C#, unknown ActionId throws; applied procedures never edited (each change a new script; the live text of the four changed procedures was compared with their scripts first).
+2. Procedures: member 1 to 6 (versions 472, 477, 478), presence v3, request v3, religious person v2, pastor v2; ActionIds in order, `DefaultNumber` in C#, unknown ActionId throws; applied procedures never edited (each change a new script; the live text of the four changed procedures was compared with their scripts first).
 3. Pages and routes: Members tab in `DETAIL_TABS`; `/religious-{men|women}-congregation-member` with `MEMBER_TABS` (Details; RC3 / RC4 append).
 4. Fields and validations: FluentValidation (authoritative) and the zod schemas use the same texts and limits (notes 2000, status 1 to 7, the three date orders, dates not in the future).
 5. Grids: Members (name, kind, status, entryDate, firstProfessionDate, perpetualProfessionDate; status filter) paged, sorted and searched in SQL; person search on the server, max 20.
@@ -74,7 +74,7 @@ Self-review (`legacy-migration/references/gates.md` section 11):
 
 ## Defects found
 
-- The person search of procedure version 1 scanned `dbo.ReligiousPerson` (plan check); fixed by scripts 159 and 160 (logged).
+- The person search of procedure version 1 scanned `dbo.ReligiousPerson` (plan check); fixed by scripts 477 and 478 (logged).
 - Test-data mistakes in the first db-test runs (role 2, INSERT ... EXEC of two result sets, XACT_ABORT around constraint cases, C1 hitting the unique index); fixed in the test.
 
 ## Result

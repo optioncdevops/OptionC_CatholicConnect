@@ -2,8 +2,8 @@
 # against a RUNNING Diocese API and the development database. Read .claude/phases/ReligiousCongregation/phase-1-details-houses-parishes-documents/TEST.md for the
 # case list.
 #
-# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http); scripts 142 to
-# 152 are applied. No account or password of the system is needed: the script creates two fictional dioceses, one temporary diocese administrator (role 1) in each (a
+# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http); scripts 460 to
+# 470 are applied. No account or password of the system is needed: the script creates two fictional dioceses, one temporary diocese administrator (role 1) in each (a
 # random password made in the script, stored through dbo.usp_Password_Encrypt), their rights on features 71 and 72 (diocese A: Read/Write on both; diocese B: Read Only
 # on 71, none on 72), three fictional parishes (two in A, one in B), fictional masters of each type and their presences in diocese A, and removes every row it made at the
 # end, whatever the result. A document file left by a failed run is named in the last output line.

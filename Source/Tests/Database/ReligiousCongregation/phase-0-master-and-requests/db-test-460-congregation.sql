@@ -1,8 +1,8 @@
--- Database cases of scripts 142 to 146 (phase RC0): every ActionId of dbo.usp_Congregation_Manage, dbo.usp_CongregationProvince_Manage, dbo.usp_CongregationRequest_Manage and
+-- Database cases of scripts 460 to 464 (phase RC0): every ActionId of dbo.usp_Congregation_Manage, dbo.usp_CongregationProvince_Manage, dbo.usp_CongregationRequest_Manage and
 -- dbo.usp_CongregationPresence_Manage (success, not found, duplicate, invalid, other diocese, other type), the approval transaction and the constraints.
 -- Everything runs inside ONE transaction on fictional dioceses and is rolled back at the end; no row stays. Single-result actions are asserted (a Pass / FAIL line per case and a
 -- summary); the multi-result reads (lists, options, get with similar names) are printed with the expected rows in the PRINT line. The unknown-ActionId cases run after the rollback.
--- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-test-142-congregation.sql   (the password only through SQLCMDPASSWORD, never in a file)
+-- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-test-460-congregation.sql   (the password only through SQLCMDPASSWORD, never in a file)
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;

@@ -1,11 +1,9 @@
--- Religious Congregations, phase RC2: dbo.usp_CongregationRequest_Manage version 3 (version 1 is script 144, which describes every action, its parameters and its result codes;
--- version 2 is script 147; both applied, not edited). Only action 3 (approve) changes, and only by one step inside its transaction (decision RC10, completed in RC2): when the
--- request carries a LegacyInstituteId (a Diocese.Institute row turned into a request by script 152) and is of type Men, the pastors of the requesting diocese (dbo.UserDetails
--- PrimaryRoleId 4, 6, 11 or 12, live) whose Diocese.Person.InstituteId is that institute become members (dbo.CongregationMember, script 153; MemberStatus 1 Active) of the
--- presence the approval created or found. A pastor who is already a live member of any congregation is skipped. The result row (Result, CongregationId, PresenceId), the
--- refusals and every other action are the text of version 2; the ParishAcutis caller is unchanged.
--- Depends on: 147_dbo_CongregationRequest_Manage_V2.sql, 153_dbo_CongregationMember.sql, 082_Diocese_Person.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
--- Indexes relied on: those of version 2, plus IX_Person_InstituteId (the pastors of the institute) and UX_CongregationMember_PersonKey (already a member).
+-- Religious Congregations, phase RC0: dbo.usp_CongregationRequest_Manage version 2 (version 1 is script 462, which describes every action, its parameters and its result codes;
+-- they are unchanged). Only action 3 (approve) changes: the refusals (0 not found, -97 not pending, -96 other type, -95 linked master missing or inactive, -99 master name
+-- exists) are decided before the transaction, and the transaction is begun only when the caller has none (else a savepoint), so no path rolls back a caller's transaction
+-- (version 1 issued ROLLBACK inside the procedure, which undoes an outer transaction and is refused inside INSERT ... EXEC). A parallel review is caught by claiming the request
+-- (UPDATE ... WHERE Status = 1): if another review won, the answer is -97 and nothing is written.
+-- Depends on: 460_dbo_Congregation.sql, 462_dbo_CongregationRequest_Manage.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 CREATE OR ALTER PROCEDURE dbo.usp_CongregationRequest_Manage
     @ActionId         int,
@@ -88,13 +86,12 @@ BEGIN
     END
     ELSE IF @ActionId = 3   -- approve (Acutis): master (when new), province, presence and request in one transaction
     BEGIN
-        DECLARE @ReqDioceseId int, @ReqType tinyint, @ReqName nvarchar(250), @ReqAbbreviation nvarchar(20), @ReqProvince nvarchar(150), @ReqWebsite nvarchar(255), @ReqStatus tinyint,
-                @ReqLegacyInstituteId int;
+        DECLARE @ReqDioceseId int, @ReqType tinyint, @ReqName nvarchar(250), @ReqAbbreviation nvarchar(20), @ReqProvince nvarchar(150), @ReqWebsite nvarchar(255), @ReqStatus tinyint;
         DECLARE @PresenceId int, @ProvinceId int, @OuterTran int = @@TRANCOUNT;
 
         -- The refusals are decided before the transaction, so no refusal path issues a ROLLBACK (which would also undo a caller's transaction).
         SELECT @ReqDioceseId = DioceseId, @ReqType = CongregationType, @ReqName = Name, @ReqAbbreviation = Abbreviation, @ReqProvince = ProvinceName, @ReqWebsite = Website,
-               @ReqStatus = Status, @ReqLegacyInstituteId = LegacyInstituteId
+               @ReqStatus = Status
         FROM dbo.CongregationRequest
         WHERE Id = @Id AND IsDeleted = 0;
 
@@ -154,19 +151,6 @@ BEGIN
             BEGIN
                 INSERT INTO dbo.CongregationPresence (DioceseId, CongregationId, ProvinceId, Status, CreatedBy) VALUES (@ReqDioceseId, @CongregationId, @ProvinceId, 1, @UpdatedBy);
                 SET @PresenceId = CAST(SCOPE_IDENTITY() AS int);
-            END
-
-            -- RC10 (version 3): the pastors of the requesting diocese whose legacy institute is the request's become members of the presence (men only; a pastor already a
-            -- live member of a congregation is skipped). Diocese.Person.InstituteId is kept as it was (it is no longer read).
-            IF @ReqLegacyInstituteId IS NOT NULL AND @ReqType = 1
-            BEGIN
-                INSERT INTO dbo.CongregationMember (PresenceId, UserId, MemberStatus, CreatedBy)
-                SELECT @PresenceId, u.Id, 1, @UpdatedBy
-                FROM Diocese.Person AS pe
-                INNER JOIN dbo.UserDetails AS u ON u.Id = pe.UserId
-                WHERE pe.InstituteId = @ReqLegacyInstituteId AND pe.DioceseId = @ReqDioceseId AND pe.IsDeleted = 0
-                  AND u.DioceseId = @ReqDioceseId AND u.IsDeleted = 0 AND u.PrimaryRoleId IN (4, 6, 11, 12)
-                  AND NOT EXISTS (SELECT 1 FROM dbo.CongregationMember AS m WITH (UPDLOCK, HOLDLOCK) WHERE m.PersonKey = -u.Id AND m.IsDeleted = 0);
             END
 
             IF @OuterTran = 0

@@ -1,12 +1,15 @@
--- Religious Congregations, phase RC2: dbo.usp_CongregationPresence_Manage version 3 (version 1 is in 144_dbo_CongregationRequest_Manage.sql, version 2 is script 151; both
--- applied, not edited). Changes from version 2 (actions, parameters, sorts and the other codes unchanged):
---   3 = delete (Three)                Result: 1 deleted (soft delete), 0 not found, -4 the presence has live houses, members (script 153), parish links (current or ended) or
---                                     documents. The refusal for works comes with dbo.CongregationWork (phase RC5).
---   4 = get by id (Four)              the row of version 2 plus MemberCount (the live members of the presence).
---   5 = get list (Five)               each row also carries MemberCount (the live members, counted for the page rows only).
--- The other actions (1 insert, 2 update, 6 options, 7 master options, 8 province options) are the text of version 2.
--- Depends on: 151_dbo_CongregationPresence_Manage_V2.sql, 153_dbo_CongregationMember.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
--- Indexes relied on: those of version 2, plus IX_CongregationMember_List (the delete refusal and the counts).
+-- Religious Congregations, phase RC1: dbo.usp_CongregationPresence_Manage version 2 (version 1 is in 462_dbo_CongregationRequest_Manage.sql, applied, not edited).
+-- Changes from version 1 (actions, parameters and the other codes unchanged):
+--   3 = delete (Three)                Result: 1 deleted (soft delete), 0 not found, -4 the presence has live houses, parish links (current or ended) or documents (script 467).
+--                                     The refusal for members comes with dbo.CongregationMember (phase RC2), for works with dbo.CongregationWork (phase RC5).
+--   4 = get by id (Four)              the presence row of version 1 plus the read-only master card: CanonicalRight, InstituteForm, IsClerical, HomeDioceseName, Founder,
+--                                     FoundedPlace, FoundedYear, Charism, FeastDay, GeneralateAddress, GeneralateCity, GeneralateCountryName, Website (of the master), and the
+--                                     live house, parish link and document counts of the presence.
+--   5 = get list (Five)               each row also carries HouseCount (the live houses of the presence, counted for the page rows only); the sorts are unchanged.
+-- The other actions (1 insert, 2 update, 6 options, 7 master options, 8 province options) are the text of version 1.
+-- Depends on: 462_dbo_CongregationRequest_Manage.sql, 467_dbo_CongregationHouse.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Indexes relied on: those of version 1, plus UX_CongregationHouse_PresenceId_Name, IX_CongregationParish_PresenceId, IX_CongregationDocument_PresenceId (the delete refusal and
+-- the counts).
 
 CREATE OR ALTER PROCEDURE dbo.usp_CongregationPresence_Manage
     @ActionId          int,
@@ -107,10 +110,9 @@ BEGIN
 
         SELECT @@ROWCOUNT AS Result;
     END
-    ELSE IF @ActionId = 3   -- delete: refused while the presence has live houses, members, parish links or documents
+    ELSE IF @ActionId = 3   -- delete: refused while the presence has live houses, parish links or documents
     BEGIN
         IF EXISTS (SELECT 1 FROM dbo.CongregationHouse WHERE PresenceId = @Id AND IsDeleted = 0)
-           OR EXISTS (SELECT 1 FROM dbo.CongregationMember WHERE PresenceId = @Id AND IsDeleted = 0)
            OR EXISTS (SELECT 1 FROM dbo.CongregationParish WHERE PresenceId = @Id AND IsDeleted = 0)
            OR EXISTS (SELECT 1 FROM dbo.CongregationDocument WHERE PresenceId = @Id AND IsDeleted = 0)
         BEGIN
@@ -139,8 +141,7 @@ BEGIN
                c.GeneralateAddress, c.GeneralateCity, gc.Name AS GeneralateCountryName, c.Website,
                (SELECT COUNT(1) FROM dbo.CongregationHouse AS h WHERE h.PresenceId = p.Id AND h.IsDeleted = 0) AS HouseCount,
                (SELECT COUNT(1) FROM dbo.CongregationParish AS l WHERE l.PresenceId = p.Id AND l.IsDeleted = 0 AND l.EndedOn IS NULL) AS ParishCount,
-               (SELECT COUNT(1) FROM dbo.CongregationDocument AS d WHERE d.PresenceId = p.Id AND d.IsDeleted = 0) AS DocumentCount,
-               (SELECT COUNT(1) FROM dbo.CongregationMember AS m WHERE m.PresenceId = p.Id AND m.IsDeleted = 0) AS MemberCount
+               (SELECT COUNT(1) FROM dbo.CongregationDocument AS d WHERE d.PresenceId = p.Id AND d.IsDeleted = 0) AS DocumentCount
         FROM dbo.CongregationPresence AS p
         INNER JOIN dbo.Congregation AS c ON c.Id = p.CongregationId
         LEFT JOIN dbo.CongregationProvince AS v ON v.Id = p.ProvinceId
@@ -174,8 +175,7 @@ BEGIN
         OPTION (RECOMPILE);
 
         SELECT p.Id, p.CongregationId, c.Name AS CongregationName, c.Abbreviation, p.ProvinceId, v.Name AS ProvinceName, p.ArrivedOn, p.Status,
-               (SELECT COUNT(1) FROM dbo.CongregationHouse AS h WHERE h.PresenceId = p.Id AND h.IsDeleted = 0) AS HouseCount,
-               (SELECT COUNT(1) FROM dbo.CongregationMember AS m WHERE m.PresenceId = p.Id AND m.IsDeleted = 0) AS MemberCount
+               (SELECT COUNT(1) FROM dbo.CongregationHouse AS h WHERE h.PresenceId = p.Id AND h.IsDeleted = 0) AS HouseCount
         FROM @Page AS pg
         INNER JOIN dbo.CongregationPresence AS p ON p.Id = pg.Id
         INNER JOIN dbo.Congregation AS c ON c.Id = p.CongregationId

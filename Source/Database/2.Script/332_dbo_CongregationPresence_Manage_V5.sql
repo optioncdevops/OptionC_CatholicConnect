@@ -1,5 +1,5 @@
--- Religious Congregations, phase RC5: dbo.usp_CongregationPresence_Manage version 5 (version 1 is in 144_dbo_CongregationRequest_Manage.sql, versions 2 to 4 are scripts 151,
--- 155 and 306; all applied, not edited). Built from the live definition of version 4 (read with OBJECT_DEFINITION, identical to script 306). Changes from version 4 (actions,
+-- Religious Congregations, phase RC5: dbo.usp_CongregationPresence_Manage version 5 (version 1 is in 462_dbo_CongregationRequest_Manage.sql, versions 2 to 4 are scripts 469,
+-- 473 and 306; all applied, not edited). Built from the live definition of version 4 (read with OBJECT_DEFINITION, identical to script 306). Changes from version 4 (actions,
 -- parameters, sorts and the other codes unchanged):
 --   3 = delete (Three)                also refused (-4) while the presence has live works (dbo.CongregationWork, script 330; README 5.4: "members and works when those tables
 --                                     come").

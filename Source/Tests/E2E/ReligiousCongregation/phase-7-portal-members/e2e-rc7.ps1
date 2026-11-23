@@ -2,7 +2,7 @@
 # .claude/phases/ReligiousCongregation/phase-7-portal-members/TEST.md for the case list.
 #
 # Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API, here on http://localhost:5093 through
-# ASPNETCORE_URLS); scripts 142 to 160, 300 to 307, 330 to 336, 350 to 355 and 390 to 403 are applied. No account or password of the system is needed: the script creates two
+# ASPNETCORE_URLS); scripts 460 to 478, 300 to 307, 330 to 336, 350 to 355 and 390 to 403 are applied. No account or password of the system is needed: the script creates two
 # fictional dioceses, a temporary diocese staff account (for the wrong-scheme check), two fictional congregations, their presences, houses, a parish with an institution, a member,
 # a Provincial and a Local Superior (through dbo.usp_CongregationUser_Manage, random passwords made here), and removes every row and account it made at the end, whatever the
 # result. Secrets are never written in this file: the database comes from the environment of the shell that runs it.

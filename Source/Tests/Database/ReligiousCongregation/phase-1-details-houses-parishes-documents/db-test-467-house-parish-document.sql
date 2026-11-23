@@ -1,10 +1,10 @@
--- Database cases of scripts 149 to 151 (phase RC1): every ActionId of dbo.usp_CongregationHouse_Manage (1 to 6), dbo.usp_CongregationParish_Manage (1 to 6),
+-- Database cases of scripts 467 to 469 (phase RC1): every ActionId of dbo.usp_CongregationHouse_Manage (1 to 6), dbo.usp_CongregationParish_Manage (1 to 6),
 -- dbo.usp_CongregationDocument_Manage (1 to 5) and the changed actions 3, 4, 5 of dbo.usp_CongregationPresence_Manage version 2 (success, not found, other diocese, other type,
 -- duplicate and every refusal code of the script headers), and the constraints of the new tables.
 -- Everything runs inside ONE transaction on fictional dioceses, masters, presences and parishes and is rolled back at the end; no row stays. Single-result actions are asserted
 -- (a Pass / FAIL line per case and a summary); the paged lists (two result sets) are printed with the expected rows in the PRINT line. The unknown-ActionId cases run after the
 -- rollback.
--- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-test-149-house-parish-document.sql   (the password only through SQLCMDPASSWORD, never in a file)
+-- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-test-467-house-parish-document.sql   (the password only through SQLCMDPASSWORD, never in a file)
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;

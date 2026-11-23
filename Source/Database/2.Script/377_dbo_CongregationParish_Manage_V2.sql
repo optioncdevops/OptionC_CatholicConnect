@@ -1,9 +1,9 @@
--- Religious Congregations, phase RC8: dbo.usp_CongregationParish_Manage version 2 (version 1 is in 150_dbo_CongregationHouse_Manage.sql, applied, not edited; its header
+-- Religious Congregations, phase RC8: dbo.usp_CongregationParish_Manage version 2 (version 1 is in 468_dbo_CongregationHouse_Manage.sql, applied, not edited; its header
 -- describes every action, parameter and result code). Built from the live definition of version 1 (read with OBJECT_DEFINITION 2026-11-23; RC7 did not version it).
 -- Agreed with RC7 (approval-column contract item 4): the rows of 5 = get list also carry ApprovalStatus (NULL no approval needed, 1 Pending, 2 Approved, 3 Declined; RC7
 -- script 390) and ApprovalNote, so the Diocese Parishes tab shows a portal proposal's state. Diocese writes still never touch the approval columns.
 -- Every other action, parameter, column and code is the text of version 1.
--- Depends on: 150_dbo_CongregationHouse_Manage.sql, 390_dbo_CongregationApproval.sql (RC7). Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 468_dbo_CongregationHouse_Manage.sql, 390_dbo_CongregationApproval.sql (RC7). Safe to run more than once. Run with sqlcmd -C -I -b.
 
 CREATE OR ALTER PROCEDURE dbo.usp_CongregationParish_Manage
     @ActionId         int,

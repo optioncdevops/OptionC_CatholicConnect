@@ -17,7 +17,7 @@ Owner instruction 2026-11-19: build the whole module, phases RC0 to RC7, one by 
 | Acutis menu ids | 10 Congregations `/congregations`, 11 Congregation Requests `/congregation-requests` (look at how script 020 places items and whether they need a section header); `ParishAcutisFeature` gets them |
 | Congregation type | 1 Men, 2 Women (same as `Diocese.Institute.ManageBy`) |
 | Schema | every new table and procedure in `dbo` (RC4) |
-| Script numbers | **from RC3 on: start at 300** and take the next free number at or above 300 (`ls Source/Database/2.Script`). Reason (2026-11-19): this branch's applied scripts 142 to 160 clash by number with `origin/dev` (142 to 146, Event) and `origin/dev_event` (up to 153); a renumbering of 142 to 160 is an owner decision at the merge (PHASES.md open item 9). Check `git fetch` + `git ls-tree` on the remote branches before each new script |
+| Script numbers | **from RC3 on: start at 300** and take the next free number at or above 300 (`ls Source/Database/2.Script`). Reason (2026-11-19): this branch's applied scripts 142 to 160 clash by number with `origin/dev` (142 to 146, Event) and `origin/dev_event` (up to 153); a renumbering of 142 to 160 is an owner decision at the merge (PHASES.md open item 9). **Settled 2026-11-23:** at the merge of `origin/dev` the owner approved renaming them to **460 to 478** (same order, rest of each name kept); the module's scripts run in the order of `Source/Database/ReligiousCongregation-RunScripts.ps1`, not in number order Check `git fetch` + `git ls-tree` on the remote branches before each new script |
 | Database | `optionccom_parish` on the development server; applying the new scripts there is **approved by the owner** |
 | Code location | Acutis master and review: ParishAcutis service. Diocese and Parish side: services, repositories, DTOs, results, form validators and constants in **DPCommon** (`src/Shared/Common/DPCommon`), controllers and query validators in the Diocese / Parish API (as `ReligiousPerson` does) |
 | Men / Women controllers (RC11) | one abstract base controller per sub-feature in the Diocese API holding the actions (XML comments, one return line each), and two sealed derived controllers `Men...` / `Women...` carrying `[FeatureAccess(DioceseFeature.ReligiousMenCongregations)]` / `(...Women...)` and the type. If `FeatureAccessFilter` or Swagger cannot read the attribute or the routes from a derived class, fall back to two full thin controllers per sub-feature calling the same service, and log why |
@@ -36,7 +36,7 @@ Credentials come from the Diocese API's `appsettings.Development.json` at run ti
 
 ```powershell
 $j = Get-Content "Source\Backend\src\Services\Diocese\CatholicConnect.Diocese.API\appsettings.Development.json" -Raw | ConvertFrom-Json; $b = New-Object System.Data.Common.DbConnectionStringBuilder; $b.set_ConnectionString($j.ConnectionStrings.ConnString); $env:SQLCMDPASSWORD = $b['Password']
-sqlcmd -S $b['Server'] -U $b['User Id'] -d optionccom_parish -C -I -b -i "Source\Database\2.Script\142_dbo_Congregation.sql"
+sqlcmd -S $b['Server'] -U $b['User Id'] -d optionccom_parish -C -I -b -i "Source\Database\2.Script\460_dbo_Congregation.sql"
 ```
 
 - Each script is re-runnable and applied **twice**. Never edit a script after it was applied: a fix is a new, higher-numbered script.

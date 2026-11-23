@@ -28,6 +28,8 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 - Routes and field names follow the real controllers (`endpoints.md`); ids travel in the query string to the API and, between screens, in `location.state` (F-22). Lists are bound on the server (`PageQuery` / `PagedResult<T>`, F-14).
 - `.env.*` are identical to `parish` (`.env.pilot` added in RC10 with the `dev:pilot` / `build:pilot` scripts); the only variable is `VITE_API_BASE_URL`.
 
+**Re-sync with `parish` at the merge of `dev` (2026-11-23).** Dev changed about 140 shared files in `parish` (Font Awesome icons instead of `lucide-react`, the `formControls` library replacing `components/form`, `buttons`, `tooltips`, table borders, export controls, `package.json`). Every shared file of this app was copied from `parish` again (136 files changed, the old `components/form` folder removed) and is byte-identical to it; the per-app files kept their own content with dev's changes merged in (`index.html` light colour scheme, `vite.config.ts` code-splitting groups on port 5187, `app.config.ts` `pagePreview: null`, `package.json` / `package-lock.json` = parish's with the app name, `nav.ts` Font Awesome icons and `NAV_ACTIVE_FOR`). The modules moved to the new APIs (`InputField`, `FileDropzone`, `FormFileDropzone`; `CalendarX` -> `CalendarCheck`, `UserX` -> `UserMinus`). `npm ci` and `npm run check` pass.
+
 ## 4. Run
 
 ```powershell

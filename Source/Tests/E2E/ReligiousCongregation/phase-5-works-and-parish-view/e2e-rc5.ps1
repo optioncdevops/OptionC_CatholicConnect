@@ -3,7 +3,7 @@
 # .claude/phases/ReligiousCongregation/phase-5-works-and-parish-view/TEST.md for the case list.
 #
 # Prerequisites: both APIs are running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http, and the same for
-# Source/Backend/src/Services/Parish/CatholicConnect.Parish.API); scripts 142 to 160, 300 to 307 and 330 to 336 are applied. No account or password of the system is needed:
+# Source/Backend/src/Services/Parish/CatholicConnect.Parish.API); scripts 460 to 478, 300 to 307 and 330 to 336 are applied. No account or password of the system is needed:
 # the script creates two fictional dioceses, one temporary diocese administrator (role 1) in each (diocese A: Read/Write on 71 and 72; diocese B: Read Only on 71, none on
 # 72), two parishes in A (an institution in the first) and one in B, three parish users of parish One (the Admin role 1 with its default right on 113, a role with Read
 # Only on 113, a role without it) and the Admin of parish Two (random passwords made in the script, stored through dbo.usp_Password_Encrypt), fictional religious persons,

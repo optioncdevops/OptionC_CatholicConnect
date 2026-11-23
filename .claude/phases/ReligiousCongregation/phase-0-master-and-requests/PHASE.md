@@ -19,13 +19,13 @@ Design reference: `Doc/Migration/ReligiousCongregation/README.md` sections 4 (RC
 
 | Script | Content |
 |---|---|
-| `142_dbo_Congregation.sql` | `dbo.Congregation`, `dbo.CongregationProvince`, `dbo.CongregationRequest`, `dbo.CongregationPresence` with keys, checks and indexes (README 5.2 and 5.3) |
-| `143_dbo_Congregation_Manage.sql` | `dbo.usp_Congregation_Manage`, `dbo.usp_CongregationProvince_Manage` |
-| `144_dbo_CongregationRequest_Manage.sql` | `dbo.usp_CongregationRequest_Manage`, `dbo.usp_CongregationPresence_Manage` |
-| `145_ParishAcutis_ModuleFeature_Congregation.sql` | Acutis features 10 Congregations (`/congregations`), 11 Congregation Requests (`/congregation-requests`); Read/Write for role 1 Acutis Admin |
-| `147_dbo_CongregationRequest_Manage_V2.sql` | (added while building) `dbo.usp_CongregationRequest_Manage` version 2: the approval decides its refusals before the transaction and uses a savepoint inside a caller's transaction; actions, parameters and codes unchanged |
-| `148_dbo_Congregation_Manage_V2.sql` | (added while building) `dbo.usp_Congregation_Manage` version 2: the dioceses sort counts the presences once (plan check P4) |
-| `146_Diocese_ModuleFeature_Congregation.sql` | Diocese feature 70 Religious Congregations (group, Church Profile section, beside Institutes), 71 Religious Men Congregations (`/religious-men-congregations`), 72 Religious Women Congregations (`/religious-women-congregations`); default rights the way the existing Diocese features were seeded (open item 1 of PHASES.md) |
+| `460_dbo_Congregation.sql` | `dbo.Congregation`, `dbo.CongregationProvince`, `dbo.CongregationRequest`, `dbo.CongregationPresence` with keys, checks and indexes (README 5.2 and 5.3) |
+| `461_dbo_Congregation_Manage.sql` | `dbo.usp_Congregation_Manage`, `dbo.usp_CongregationProvince_Manage` |
+| `462_dbo_CongregationRequest_Manage.sql` | `dbo.usp_CongregationRequest_Manage`, `dbo.usp_CongregationPresence_Manage` |
+| `463_ParishAcutis_ModuleFeature_Congregation.sql` | Acutis features 10 Congregations (`/congregations`), 11 Congregation Requests (`/congregation-requests`); Read/Write for role 1 Acutis Admin |
+| `465_dbo_CongregationRequest_Manage_V2.sql` | (added while building) `dbo.usp_CongregationRequest_Manage` version 2: the approval decides its refusals before the transaction and uses a savepoint inside a caller's transaction; actions, parameters and codes unchanged |
+| `466_dbo_Congregation_Manage_V2.sql` | (added while building) `dbo.usp_Congregation_Manage` version 2: the dioceses sort counts the presences once (plan check P4) |
+| `464_Diocese_ModuleFeature_Congregation.sql` | Diocese feature 70 Religious Congregations (group, Church Profile section, beside Institutes), 71 Religious Men Congregations (`/religious-men-congregations`), 72 Religious Women Congregations (`/religious-women-congregations`); default rights the way the existing Diocese features were seeded (open item 1 of PHASES.md) |
 
 ### 2.2 Procedures (ActionIds in order, no gap)
 
@@ -66,9 +66,9 @@ Messages: Acutis texts in `ParishAcutisMessageCatalog`, Diocese texts in `DPComm
 
 ## 4. Work breakdown
 
-1. [x] Script 142 (tables), applied twice
-2. [x] Script 143 and 144 (and the fixes 147, 148) (procedures), applied twice; `db-test-142-congregation.sql` (every ActionId: success, not found, duplicate, invalid, other diocese, other type) and `db-plan-142-congregation.sql` (100,000 master rows, rolled back)
-3. [x] Scripts 145 and 146 (menus, rights), applied twice
+1. [x] Script 460 (tables), applied twice
+2. [x] Script 461 and 462 (and the fixes 465, 466) (procedures), applied twice; `db-test-460-congregation.sql` (every ActionId: success, not found, duplicate, invalid, other diocese, other type) and `db-plan-460-congregation.sql` (100,000 master rows, rolled back)
+3. [x] Scripts 463 and 464 (menus, rights), applied twice
 4. [x] ParishAcutis backend: constants, DTOs / Results, repository, service, validators, three controllers, DI, Swagger docs
 5. [x] DPCommon backend: presence and request service, repository, DTOs, form validators; Diocese API: base controllers and the four derived controllers, query validators
 6. [x] Unit tests (ParishAcutis API 988, Application 523; Diocese API 1,857, DPCommon 171; 15,881 in all) (API and Application test projects of ParishAcutis, Diocese, DPCommon); `dotnet build --no-incremental` 0 warnings, `dotnet test` all pass

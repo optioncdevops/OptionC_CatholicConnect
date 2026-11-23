@@ -26,7 +26,7 @@
 --   6 = options (Six)                 the active presences of the diocese and type (Id, CongregationName, Abbreviation), bounded per diocese
 --   7 = master options (Seven)        the active masters of the type not yet present in the diocese, prefix @Search of name or abbreviation, at most @PageSize rows
 --   8 = province options (Eight)      the active provinces of @CongregationId when that master is of @CongregationType (Id, Name)
--- Depends on: 142_dbo_Congregation.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 460_dbo_Congregation.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes relied on: UX_CongregationRequest_Pending (duplicate pending check), IX_CongregationRequest_Status_RequestedAt (Acutis list), IX_CongregationRequest_DioceseId_Status
 -- (diocese list), UX_Congregation_CongregationType_Name (present-by-name check, similar names, master options), UX_CongregationPresence_DioceseId_CongregationId (duplicate and
 -- not-yet-present checks), IX_CongregationPresence_List (presence list), UX_CongregationProvince_CongregationId_Name (province by name on approval, province options).

@@ -1,10 +1,10 @@
--- Religious Congregations, phase RC2: dbo.usp_CongregationMember_Manage version 2 (version 1 is script 154, applied, not edited; its header describes every action, parameter and
--- result code, which are unchanged). Found by the plan check of RC2 (db-plan-153-member.sql, 100,000 people): action 6 (person options) of version 1 computed the member kind
--- (an EXISTS on dbo.ReligiousPersonSacrament) in the same step that chose the candidates, and the optimizer then scanned the whole of dbo.ReligiousPerson (3,348 reads) instead of
--- seeking IX_ReligiousPerson_Diocese (89 reads). Version 2 chooses the at most @PageSize candidates first and computes the kind for those rows only. Same columns, same rows,
--- same order; every other action is the text of version 1.
--- Depends on: 154_dbo_CongregationMember_Manage.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
--- Indexes relied on: those of version 1, plus IX_ReligiousPerson_Diocese (the candidates of action 6).
+-- Religious Congregations, phase RC2: dbo.usp_CongregationMember_Manage version 3 (version 1 is script 472, version 2 script 477; both applied, not edited; the header of 472
+-- describes every action, parameter and result code, which are unchanged). Found by the plan check of RC2 (db-plan-471-member.sql, 100,000 people): action 6 (person options)
+-- still scanned dbo.ReligiousPerson in version 2 (3,348 reads); probes showed that the union with the pastors and the e-mail column in the candidate step each lose the seek on
+-- IX_ReligiousPerson_Diocese (89 reads). Version 3 chooses the candidates of each source on its own with key columns only, then reads the kind and the e-mail of the at most
+-- @PageSize chosen rows. Same columns, same rows, same order; every other action is the text of versions 1 and 2.
+-- Depends on: 477_dbo_CongregationMember_Manage_V2.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Indexes relied on: those of version 1, plus IX_ReligiousPerson_Diocese and IX_UserDetails_DioceseId_PrimaryRoleId (the candidates of action 6).
 
 CREATE OR ALTER PROCEDURE dbo.usp_CongregationMember_Manage
     @ActionId                int,
@@ -218,36 +218,39 @@ BEGIN
     END
     ELSE IF @ActionId = 6   -- person options: persons of the diocese and type who are not live members of any congregation
     BEGIN
-        -- Version 2: the candidates are chosen first on IX_ReligiousPerson_Diocese and PK_UserDetails (no correlated sub-query in that step, which made the optimizer scan
-        -- dbo.ReligiousPerson), then the kind is computed for the chosen rows only.
-        DECLARE @Candidates TABLE (RowNo int IDENTITY (1, 1) PRIMARY KEY, ReligiousPersonId int NULL, UserId int NULL, FirstName nvarchar(100) NOT NULL, LastName nvarchar(100) NOT NULL,
-                                   RoleId int NOT NULL, Email nvarchar(255) NULL);
+        -- Version 3: each source chooses its at most @PageSize candidates on its own index with key columns only (IX_ReligiousPerson_Diocese, IX_UserDetails_DioceseId_PrimaryRoleId):
+        -- neither a correlated sub-query (version 1) nor a union with the pastors or the e-mail column (version 2) in that step, each of which made the optimizer scan
+        -- dbo.ReligiousPerson. The kind and the e-mail are read for the chosen rows only.
+        DECLARE @Candidates TABLE (ReligiousPersonId int NULL, UserId int NULL, FirstName nvarchar(100) NOT NULL, LastName nvarchar(100) NOT NULL, RoleId int NOT NULL);
 
-        INSERT INTO @Candidates (ReligiousPersonId, UserId, FirstName, LastName, RoleId, Email)
-        SELECT TOP (@PageSize) o.ReligiousPersonId, o.UserId, o.FirstName, o.LastName, o.RoleId, o.Email
-        FROM (
-            SELECT rp.Id AS ReligiousPersonId, CAST(NULL AS int) AS UserId, rp.FirstName, ISNULL(rp.LastName, N'') AS LastName, rp.RoleId, rp.Email
-            FROM dbo.ReligiousPerson AS rp
-            WHERE rp.DioceseId = @DioceseId AND rp.IsDeleted = 0
-              AND ((@CongregationType = 1 AND rp.RoleId IN (8, 35)) OR (@CongregationType = 2 AND rp.RoleId = 9))
-              AND (@Search IS NULL OR rp.FirstName LIKE @Search + N'%' OR rp.LastName LIKE @Search + N'%')
-              AND NOT EXISTS (SELECT 1 FROM dbo.CongregationMember AS m WHERE m.PersonKey = rp.Id AND m.IsDeleted = 0)
-            UNION ALL
-            SELECT CAST(NULL AS int), u.Id, u.FirstName, ISNULL(u.LastName, N''), u.PrimaryRoleId, u.Email
-            FROM dbo.UserDetails AS u
-            WHERE @CongregationType = 1 AND u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.PrimaryRoleId IN (4, 6, 11, 12)
-              AND (@Search IS NULL OR u.FirstName LIKE @Search + N'%' OR u.LastName LIKE @Search + N'%')
-              AND NOT EXISTS (SELECT 1 FROM dbo.CongregationMember AS m WHERE m.PersonKey = -u.Id AND m.IsDeleted = 0)
-        ) AS o
-        ORDER BY o.LastName, o.FirstName, o.ReligiousPersonId, o.UserId
+        INSERT INTO @Candidates (ReligiousPersonId, UserId, FirstName, LastName, RoleId)
+        SELECT TOP (@PageSize) rp.Id, NULL, rp.FirstName, ISNULL(rp.LastName, N''), rp.RoleId
+        FROM dbo.ReligiousPerson AS rp
+        WHERE rp.DioceseId = @DioceseId AND rp.IsDeleted = 0
+          AND ((@CongregationType = 1 AND rp.RoleId IN (8, 35)) OR (@CongregationType = 2 AND rp.RoleId = 9))
+          AND (@Search IS NULL OR rp.FirstName LIKE @Search + N'%' OR rp.LastName LIKE @Search + N'%')
+          AND NOT EXISTS (SELECT 1 FROM dbo.CongregationMember AS m WHERE m.PersonKey = rp.Id AND m.IsDeleted = 0)
+        ORDER BY rp.LastName, rp.FirstName, rp.Id
         OPTION (RECOMPILE);
 
-        SELECT c.ReligiousPersonId, c.UserId, c.FirstName, c.LastName,
+        IF @CongregationType = 1
+            INSERT INTO @Candidates (ReligiousPersonId, UserId, FirstName, LastName, RoleId)
+            SELECT TOP (@PageSize) NULL, u.Id, u.FirstName, ISNULL(u.LastName, N''), u.PrimaryRoleId
+            FROM dbo.UserDetails AS u
+            WHERE u.DioceseId = @DioceseId AND u.IsDeleted = 0 AND u.PrimaryRoleId IN (4, 6, 11, 12)
+              AND (@Search IS NULL OR u.FirstName LIKE @Search + N'%' OR u.LastName LIKE @Search + N'%')
+              AND NOT EXISTS (SELECT 1 FROM dbo.CongregationMember AS m WHERE m.PersonKey = -u.Id AND m.IsDeleted = 0)
+            ORDER BY u.LastName, u.FirstName, u.Id
+            OPTION (RECOMPILE);
+
+        SELECT TOP (@PageSize) c.ReligiousPersonId, c.UserId, c.FirstName, c.LastName,
                CAST(CASE WHEN c.UserId IS NOT NULL THEN 1 WHEN c.RoleId = 35 THEN 3 WHEN c.RoleId = 9 THEN 4
                          WHEN EXISTS (SELECT 1 FROM dbo.ReligiousPersonSacrament AS s WHERE s.PersonId = c.ReligiousPersonId AND s.OrdinationDate IS NOT NULL) THEN 1 ELSE 2 END AS tinyint) AS MemberKind,
-               c.Email
+               COALESCE(rp.Email, u.Email) AS Email
         FROM @Candidates AS c
-        ORDER BY c.RowNo;
+        LEFT JOIN dbo.ReligiousPerson AS rp ON rp.Id = c.ReligiousPersonId
+        LEFT JOIN dbo.UserDetails AS u ON u.Id = c.UserId
+        ORDER BY c.LastName, c.FirstName, c.ReligiousPersonId, c.UserId;
     END
 END
 GO

@@ -10,9 +10,9 @@ Database `optionccom_parish` (development), the Diocese API (localhost:5083, its
 |---|---|---|---|
 | `dotnet build CatholicConnect.slnx --no-incremental` | 0 warnings, 0 errors | 0 warnings, 0 errors | Pass |
 | `dotnet test CatholicConnect.slnx` | 15,881 passed (Diocese API 1,857, DPCommon 171) | 16,303 passed, 0 failed (Diocese API 2,156, DPCommon 294; others unchanged) | Pass |
-| `db-test-149-house-parish-document.sql` | - | 99 / 99 assertions, 3 / 3 unknown-ActionId cases, 9 printed lists as expected; run twice; 0 rows left | Pass |
-| `db-test-152-institute-retire.sql` | - | 11 / 11; run twice; 0 rows left, feature 12 still hidden after the rollback | Pass |
-| `db-plan-149-house-parish-document.sql` (100,000 rows) | - | see T18 | Pass |
+| `db-test-467-house-parish-document.sql` | - | 99 / 99 assertions, 3 / 3 unknown-ActionId cases, 9 printed lists as expected; run twice; 0 rows left | Pass |
+| `db-test-470-institute-retire.sql` | - | 11 / 11; run twice; 0 rows left, feature 12 still hidden after the rollback | Pass |
+| `db-plan-467-house-parish-document.sql` (100,000 rows) | - | see T18 | Pass |
 | `e2e-rc1.ps1` | - | 44 / 44, 0 rows left | Pass |
 | `npm run check` in `diocese` | - | tsc, ESLint 0 warnings, build | Pass |
 
@@ -20,7 +20,7 @@ Database `optionccom_parish` (development), the Diocese API (localhost:5083, its
 
 | Id | Required | Area | Case | Expected | Actual | Status | Evidence |
 |---|---|---|---|---|---|---|---|
-| T1 | Yes | DB | Scripts 149 to 152 applied twice | no error, no duplicate row | exit 0 both runs; second run of 149 merged 0 rows, 152 "menu hidden now 0" | Pass | LOG |
+| T1 | Yes | DB | Scripts 467 to 470 applied twice | no error, no duplicate row | exit 0 both runs; second run of 467 merged 0 rows, 470 "menu hidden now 0" | Pass | LOG |
 | T2 | Yes | Diocese | GetCongregation: master card, counts; other type / diocese | 200; 404 | 200 with canonical right, clerical, founder, counts 0; Women menu 404, diocese B 404 | Pass | e2e T1a, T1b; db |
 | T3 | Yes | Diocese | UpdateCongregation; withdrawn without date; agreement order; province of another congregation; Read Only; other type | 200 "Updated Successfully."; 400; 400; 422; 403; 404 | as expected, row stored | Pass | e2e T2a to T2d; validator and service tests |
 | T4 | Yes | Diocese | GetCongregationOptions | the active presences of the diocese and type | the two men presences | Pass | e2e T1c |
@@ -34,14 +34,14 @@ Database `optionccom_parish` (development), the Diocese API (localhost:5083, its
 | T12 | Yes | Documents | List; download (same bytes, type, original name, nosniff); other menu / diocese | list; 200; 404 | as expected | Pass | e2e T6f to T6h; controller test |
 | T13 | Yes | Documents | Delete removes the file; refused or failed upload leaves no file | 200 then 404; no file | as expected | Pass | e2e T8a; service tests |
 | T14 | Yes | Security | Anonymous; no right on 72; Read Only write; diocese B on A's rows | 401; 403; 403; 404 / empty | as expected; unit level: MVC discovery of the ten derived controllers (route, verb, feature 71 / 72), the real `FeatureAccessFilter` and `AuthenticationService` over every action (Deny 403, Read Only 403 on writes, no user 401) | Pass | e2e T7a, T7b, T1b, T3h, T5m, T6h; `CongregationAccessTests` |
-| T15 | Yes | RC10 | Live institutes become pending requests (type, name, code as abbreviation, LegacyInstituteId, no requester); deleted, duplicate pending and already present skipped; second run inserts nothing | as designed | 4 inserted, 3 skipped, rerun 0 | Pass | db-test-152 |
-| T16 | Yes | RC10 | Institutes menu hidden, rights and API kept | feature 12 IsActive 0; ModuleRight untouched; access check still answers the right | 1,890 rights rows untouched; access check 1 | Pass | db-test-152; LOG |
+| T15 | Yes | RC10 | Live institutes become pending requests (type, name, code as abbreviation, LegacyInstituteId, no requester); deleted, duplicate pending and already present skipped; second run inserts nothing | as designed | 4 inserted, 3 skipped, rerun 0 | Pass | db-test-470 |
+| T16 | Yes | RC10 | Institutes menu hidden, rights and API kept | feature 12 IsActive 0; ModuleRight untouched; access check still answers the right | 1,890 rights rows untouched; access check 1 | Pass | db-test-470; LOG |
 | T17 | Yes | Frontend | `npm run check` in `diocese` | pass | pass | Pass | command |
 | T18 | Yes | Performance | List plans at 100,000 houses, links, documents | seeks, no large scan | see the table below | Pass | db-plan |
 | T19 | Yes | Unit | Every new service outcome, validator rule, controller action | covered | DPCommon +123, Diocese API +299 | Pass | test projects |
 | T20 | No | Browser | Owner click-through of the edit page and the four tabs on both menus | as designed | - | Not Run | owner |
 
-### T18 plan check (`db-plan-149-house-parish-document.sql`: 20 dioceses x 100 parishes x 500 presences; 100,000 houses, links and documents; the measured presence has 10 of each)
+### T18 plan check (`db-plan-467-house-parish-document.sql`: 20 dioceses x 100 parishes x 500 presences; 100,000 houses, links and documents; the measured presence has 10 of each)
 
 | Call | Logical reads | Elapsed | Plan |
 |---|---|---|---|
@@ -58,7 +58,7 @@ Database `optionccom_parish` (development), the Diocese API (localhost:5083, its
 
 ## Coverage check
 
-Every endpoint of PHASE.md 2.3 has at least one e2e case and controller tests for both types: presence additions (T2 to T4, T7), house (T5, T6), parish (T8 to T10), document (T11 to T13), security (T14); every procedure action has database cases (db-test-149); RC10 has T15, T16.
+Every endpoint of PHASE.md 2.3 has at least one e2e case and controller tests for both types: presence additions (T2 to T4, T7), house (T5, T6), parish (T8 to T10), document (T11 to T13), security (T14); every procedure action has database cases (db-test-467); RC10 has T15, T16.
 
 Self-review (`legacy-migration/references/gates.md` section 11):
 1. Endpoints: 40 Diocese routes built = PHASE.md 2.3 (20 actions x 2 menus); `GetDocumentTypeOptions` added to the design (logged).

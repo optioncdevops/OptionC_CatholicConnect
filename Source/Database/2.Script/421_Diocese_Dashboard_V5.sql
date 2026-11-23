@@ -3,7 +3,7 @@
 --   Congregations     the presences of the diocese with status 1 Present (dbo.CongregationPresence, both types; IX_CongregationPresence_List);
 --   ReligiousAwayNow  the live members of the diocese's presences (any member status, as the Away Now column of the congregation list) with an absence started on or before today and
 --                     not returned (IX_CongregationAbsence_Open). "Today" of this count is the database server's date (RC4 open item 16), or @Today when the caller gives one.
--- Nothing else changes. Depends on 106, 142, 153, 302. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Nothing else changes. Depends on 106, 460, 471, 302. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Plan check: Source/Tests/Database/ReligiousCongregation/phase-9-reports-and-dashboard/db-plan-420-congregation-report.sql (RC9 TEST.md).
 
 CREATE OR ALTER PROCEDURE Diocese.usp_Dashboard_Get

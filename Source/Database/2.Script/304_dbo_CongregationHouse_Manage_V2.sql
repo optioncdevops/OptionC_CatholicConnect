@@ -1,10 +1,10 @@
--- Religious Congregations, phase RC4: dbo.usp_CongregationHouse_Manage version 2 (version 1 is in 150_dbo_CongregationHouse_Manage.sql, applied, not edited; its header
+-- Religious Congregations, phase RC4: dbo.usp_CongregationHouse_Manage version 2 (version 1 is in 468_dbo_CongregationHouse_Manage.sql, applied, not edited; its header
 -- describes every action, parameter and result code). Changes from version 1 (parameters, the other actions, sorts and codes unchanged):
 --   3 = delete (Three)                Result: 1 deleted (soft delete), 0 not found, -4 the house has current residents (a live member with an open Residence assignment, kind 1,
 --                                     to the house; README 5.4). Ended residences (history) do not block the delete; their rows keep the HouseId.
 --   5 = get list (Five)               each row also carries LocalSuperiorName (the member of the latest open Residence assignment with role 1 Local Superior, or null) and
 --                                     ResidentCount (the open Residence assignments of live members), computed for the page rows only.
--- Depends on: 150_dbo_CongregationHouse_Manage.sql, 302_dbo_CongregationAssignment.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 468_dbo_CongregationHouse_Manage.sql, 302_dbo_CongregationAssignment.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes relied on: those of version 1, plus IX_CongregationAssignment_HouseId (the refusal, the resident count, the local superior).
 
 CREATE OR ALTER PROCEDURE dbo.usp_CongregationHouse_Manage

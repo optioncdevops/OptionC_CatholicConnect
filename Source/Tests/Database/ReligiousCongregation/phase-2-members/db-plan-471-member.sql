@@ -1,9 +1,9 @@
--- Plan check of the list and option actions of scripts 154 to 158 at volume (backend-api-standards 0.28): 10 fictional dioceses, each with 10,000 religious men (100,000 people),
+-- Plan check of the list and option actions of scripts 472 to 476 at volume (backend-api-standards 0.28): 10 fictional dioceses, each with 10,000 religious men (100,000 people),
 -- 100 presences of men's congregations and 100 members per presence (100,000 dbo.CongregationMember rows). The measured presence has 100 members; its diocese has 10,000 people,
 -- 10,000 members and 100 presences. Everything is inside ONE transaction that is rolled back.
 -- Each call runs with SET STATISTICS PROFILE / IO / TIME ON; read the PhysicalOp column for Table Scan, Clustered Index Scan or Key Lookup on dbo.CongregationMember and
 -- dbo.ReligiousPerson and the logical reads and elapsed time per call. The expected plan of each call is in its PRINT line; the measured result is recorded in TEST.md.
--- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-plan-153-member.sql   (the password only through SQLCMDPASSWORD, never in a file)
+-- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-plan-471-member.sql   (the password only through SQLCMDPASSWORD, never in a file)
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;

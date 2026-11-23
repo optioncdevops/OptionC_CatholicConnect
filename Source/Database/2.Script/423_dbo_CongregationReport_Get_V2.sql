@@ -43,7 +43,7 @@
 -- IX_CongregationAbsence_Open (filtered: open absences), IX_CongregationAssignment_TemporaryOpen (filtered: open temporary, by ExpectedEndDate), UX_CongregationAssignment_CurrentResidence,
 -- UX_CongregationHouse_PresenceId_Name, UX_CongregationWork_PresenceId_Name, IX_CongregationAssignment_HouseId / _WorkId, IX_CongregationParish_PresenceId.
 -- Plan check at 100,000 members: Source/Tests/Database/ReligiousCongregation/phase-9-reports-and-dashboard/db-plan-420-congregation-report.sql (RC9 TEST.md).
--- Depends on: 142, 149, 153, 300, 302, 330, 420. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 460, 467, 471, 300, 302, 330, 420. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 CREATE OR ALTER PROCEDURE dbo.usp_CongregationReport_Get
     @ActionId         int,

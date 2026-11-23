@@ -30,7 +30,7 @@
 --   3 = get by id (Three)             @Id: one row with the stored file name, the client's file name and the content type, or none
 --   4 = get list (Four)               @PresenceId, optional @DocumentTypeId; search: prefix of the title; sort: title (default), type, documentDate, validTo. One page, then the count
 --   5 = type options (Five)           the active document types (Id, Name). (Added while building RC1: the design lists actions 1 to 4; the upload dialog needs the types.)
--- Depends on: 149_dbo_CongregationHouse.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 467_dbo_CongregationHouse.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes relied on: UX_CongregationPresence_DioceseId_CongregationId / PK (scope), UX_CongregationHouse_PresenceId_Name (duplicate name, list, options),
 -- UX_CongregationParish_Open, UX_CongregationParish_Entrusted (refusals), IX_CongregationParish_PresenceId (list), UX_Parish_DioceseId_Code (parish of the diocese, options),
 -- IX_CongregationDocument_PresenceId (list).

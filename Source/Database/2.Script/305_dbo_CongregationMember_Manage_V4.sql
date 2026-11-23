@@ -1,4 +1,4 @@
--- Religious Congregations, phase RC4: dbo.usp_CongregationMember_Manage version 4 (versions 1 to 3 are scripts 154, 159 and 160, applied, not edited; the header of 154
+-- Religious Congregations, phase RC4: dbo.usp_CongregationMember_Manage version 4 (versions 1 to 3 are scripts 472, 477 and 478, applied, not edited; the header of 472
 -- describes every action, parameter and result code). Changes from version 3 (the other actions, codes and the person options unchanged):
 --   new parameter @HouseId            (int, default NULL) the House filter of action 5.
 --   3 = delete (Three)                the unlink also ends the member's open assignments on the server date (on the StartDate when it lies ahead), in the same transaction;
@@ -6,7 +6,7 @@
 --   5 = get list (Five)               each row also carries HouseId, HouseName and HouseRoleName (the member's current Residence assignment: kind 1, not ended) and IsAway (an
 --                                     absence started on or before the server date and not returned); optional @HouseId filter (members whose current residence is the house); new
 --                                     sort key house.
--- Depends on: 160_dbo_CongregationMember_Manage_V3.sql, 302_dbo_CongregationAssignment.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 478_dbo_CongregationMember_Manage_V3.sql, 302_dbo_CongregationAssignment.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes relied on: those of version 3, plus UX_CongregationAssignment_CurrentResidence (the house columns and filter), IX_CongregationAbsence_Open (Away),
 -- IX_CongregationAssignment_MemberId (the open assignments ended by the unlink).
 

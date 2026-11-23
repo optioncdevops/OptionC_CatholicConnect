@@ -1,4 +1,4 @@
--- Religious Congregations, phase RC7: dbo.usp_CongregationPresence_Manage version 6 (version 1 is in 144_dbo_CongregationRequest_Manage.sql, versions 2 to 5 are scripts 151, 155,
+-- Religious Congregations, phase RC7: dbo.usp_CongregationPresence_Manage version 6 (version 1 is in 462_dbo_CongregationRequest_Manage.sql, versions 2 to 5 are scripts 469, 473,
 -- 306 and 332; all applied, not edited). Built from the live definition of version 5 (read with OBJECT_DEFINITION, identical to script 332). Only the ParishCount of action 4
 -- (get by id, the Profile tab) changes: it counts the open links that are approved or need no approval (ISNULL(ApprovalStatus, 2) = 2, decision RC19, script 390); a link proposed
 -- from the Congregation portal and still Pending, or Declined, is not counted. Every link the diocese enters has NULL, so its counts are unchanged. Every other statement, action,

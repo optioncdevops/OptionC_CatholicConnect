@@ -1,9 +1,9 @@
--- Plan check of the list, option and refusal actions of scripts 150 and 151 at volume (backend-api-standards 0.28): 20 fictional dioceses of 100 parishes and 500 presences
+-- Plan check of the list, option and refusal actions of scripts 468 and 469 at volume (backend-api-standards 0.28): 20 fictional dioceses of 100 parishes and 500 presences
 -- each (10,000 presences over 500 masters), 10 houses, 10 parish links and 10 documents per presence: 100,000 houses, 100,000 parish links, 100,000 documents. The measured
 -- presence has a realistic 10 of each; its diocese has 500 presences, 5,000 houses, 5,000 links and 5,000 documents. Everything is inside ONE transaction that is rolled back.
 -- Each call runs with SET STATISTICS PROFILE / IO / TIME ON; read the PhysicalOp column for Table Scan, Clustered Index Scan or Key Lookup on the dbo.Congregation* tables and the
 -- logical reads and elapsed time per call. The expected plan of each call is in its PRINT line; the measured result is recorded in TEST.md.
--- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-plan-149-house-parish-document.sql   (the password only through SQLCMDPASSWORD, never in a file)
+-- Run: sqlcmd -C -I -b -S <server> -U <user> -d optionccom_parish -i db-plan-467-house-parish-document.sql   (the password only through SQLCMDPASSWORD, never in a file)
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;

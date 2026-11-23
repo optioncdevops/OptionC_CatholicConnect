@@ -2,8 +2,8 @@
 # Institute Report endpoints that stay, and the reports of the Congregation portal) against a RUNNING Diocese API and the development database. Read
 # .claude/phases/ReligiousCongregation/phase-9-reports-and-dashboard/TEST.md for the case list.
 #
-# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http, port 5083); scripts 142 to
-# 160, 300 to 307, 330 to 336, 350 to 355 and 420 to 423 are applied. No account or password of the system is needed: the script creates two fictional dioceses, two staff accounts
+# Prerequisites: the Diocese API is running (dotnet run --project Source/Backend/src/Services/Diocese/CatholicConnect.Diocese.API --launch-profile http, port 5083); scripts 460 to
+# 478, 300 to 307, 330 to 336, 350 to 355 and 420 to 423 are applied. No account or password of the system is needed: the script creates two fictional dioceses, two staff accounts
 # (one with Read Only on feature 37, one without), two fictional congregations (men with two provinces, women), their presences, houses, members, absences, assignments and a work,
 # a Provincial and a Local Superior of the portal, and removes every row and account it made at the end, whatever the result. Passwords are random values made in the script.
 # Secrets are never written in this file: the database comes from the environment of the shell that runs it.

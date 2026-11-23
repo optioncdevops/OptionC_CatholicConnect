@@ -13,7 +13,7 @@
 --                                 name under Doc_BasePath/Congregations/Documents; OriginalFileName is only shown; ContentType is set by the server from the checked file type.
 -- Common columns: IsDeleted, CreatedBy, CreatedAt (UTC default), UpdatedBy, UpdatedAt. Indexes: every foreign key, every list filter and sort column, every unique business key
 -- (filtered on IsDeleted = 0).
--- Depends on: 002_dbo_Reference.sql (dbo.Country, dbo.State), 013_dbo_Parish.sql, 142_dbo_Congregation.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 002_dbo_Reference.sql (dbo.Country, dbo.State), 013_dbo_Parish.sql, 460_dbo_Congregation.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 IF OBJECT_ID(N'dbo.CongregationHouseType', N'U') IS NULL
 BEGIN

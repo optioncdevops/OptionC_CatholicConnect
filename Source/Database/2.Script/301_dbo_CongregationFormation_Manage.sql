@@ -23,7 +23,7 @@
 -- Unknown ActionId: THROW 50001.
 -- Indexes relied on: IX_CongregationMember_List (PresenceId, MemberStatus), PK_CongregationMember, IX_ReligiousPersonFormation_PersonId, IX_PersonFormation_UserId,
 -- the PKs of dbo.ReligiousPerson, dbo.ReligiousPersonSacrament (PersonId), dbo.FormationStage. Plan check at 100,000 members: db-plan-301-formation.sql (phase RC3 TEST.md).
--- Depends on: 153_dbo_CongregationMember.sql, 300_dbo_FormationStage_Men.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 471_dbo_CongregationMember.sql, 300_dbo_FormationStage_Men.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 CREATE OR ALTER PROCEDURE dbo.usp_CongregationFormation_Manage
     @ActionId         int,

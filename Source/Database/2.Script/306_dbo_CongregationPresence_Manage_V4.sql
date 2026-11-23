@@ -1,10 +1,10 @@
--- Religious Congregations, phase RC4: dbo.usp_CongregationPresence_Manage version 4 (version 1 is in 144_dbo_CongregationRequest_Manage.sql, versions 2 and 3 are scripts 151 and
--- 155; all applied, not edited). Changes from version 3 (actions, parameters, sorts and codes unchanged):
+-- Religious Congregations, phase RC4: dbo.usp_CongregationPresence_Manage version 4 (version 1 is in 462_dbo_CongregationRequest_Manage.sql, versions 2 and 3 are scripts 469 and
+-- 473; all applied, not edited). Changes from version 3 (actions, parameters, sorts and codes unchanged):
 --   4 = get by id (Four)              the row of version 3 plus AwayNowCount.
 --   5 = get list (Five)               each row also carries AwayNowCount (the Away Now column, README 7.1): the live members with an absence started on or before the server date
 --                                     and not returned (Away or Overdue), counted for the page rows only.
 -- The delete (3) is unchanged: a presence with live members is already refused (-4), and assignments and absences belong to members.
--- Depends on: 155_dbo_CongregationPresence_Manage_V3.sql, 302_dbo_CongregationAssignment.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 473_dbo_CongregationPresence_Manage_V3.sql, 302_dbo_CongregationAssignment.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 -- Indexes relied on: those of version 3, plus IX_CongregationAbsence_Open (the away count).
 
 CREATE OR ALTER PROCEDURE dbo.usp_CongregationPresence_Manage
