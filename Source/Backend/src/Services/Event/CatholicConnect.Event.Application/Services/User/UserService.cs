@@ -6,7 +6,7 @@ namespace CatholicConnect.Event.Application.Services.User
     /// - Owns the ResultArgs responses of the Users page, maps the typed procedure outcomes (UserSaveStatus) to catalog messages and explicit status codes and logs failures;
     ///   the organisation and the caller are the signed-in user's (in the repository), never a value of the request; a password is never logged or returned.
     /// </summary>
-    public class UserService(IUserRepository repository, UserContextData userContext, ILogger<UserService> logger): IUserService
+    public class UserService(IUserRepository repository, ICfrSyncService cfrSyncService, UserContextData userContext, ILogger<UserService> logger): IUserService
     {
         #region GET Methods
 
@@ -139,6 +139,11 @@ namespace CatholicConnect.Event.Application.Services.User
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
+                    if (saved.Result > 0)
+                    {
+                        // The new staff user goes to CFR when the organisation is already migrated (never changes this result).
+                        await cfrSyncService.SyncSavedUserAsync(userContext.ParishId, saved.Result);
+                    }
                 }
             }
             catch (Exception ex)
@@ -198,6 +203,11 @@ namespace CatholicConnect.Event.Application.Services.User
                         UserSaveStatus.EmailExists or UserSaveStatus.EmailRemoved or UserSaveStatus.CannotDeleteSelf or UserSaveStatus.LastManager => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
+                    if ((UserSaveStatus)saved.Result == UserSaveStatus.Done)
+                    {
+                        // The edited staff user is updated in CFR when the organisation is already migrated (never changes this result).
+                        await cfrSyncService.SyncSavedUserAsync(userContext.ParishId, id);
+                    }
                 }
             }
             catch (Exception ex)

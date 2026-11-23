@@ -62,5 +62,53 @@ namespace CatholicConnect.Event.API.Tests.Validators.Authentication
             Assert.Single(result.Errors);
             Assert.Equal(message, result.Errors[0].ErrorMessage);
         }
+
+        [Fact]
+        public void CfrLaunch_ValidCode_IsValid()
+        {
+            Assert.True(new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Code = "one-time-code" }).IsValid);
+        }
+
+        [Fact]
+        public void CfrLaunch_EmptyCode_FailsWithCodeRequired()
+        {
+            var result = new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Code = string.Empty });
+
+            Assert.Single(result.Errors);
+            Assert.Equal(EventMessages.LaunchCodeRequired, result.Errors[0].ErrorMessage);
+        }
+
+        [Fact]
+        public void CfrLaunch_CodeLongerThanTheLimit_FailsWithCodeTooLong()
+        {
+            var result = new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Code = new string('x', AuthenticationLimits.LaunchCodeMaxLength + 1) });
+
+            Assert.Single(result.Errors);
+            Assert.Equal(EventMessages.LaunchCodeTooLong, result.Errors[0].ErrorMessage);
+        }
+
+        [Fact]
+        public void CfrLaunch_ValidTransfer_IsValid()
+        {
+            Assert.True(new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Transfer = "hand-over-token" }).IsValid);
+        }
+
+        [Fact]
+        public void CfrLaunch_CodeAndTransferTogether_Fails()
+        {
+            var result = new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Code = "code", Transfer = "hand-over" });
+
+            Assert.Single(result.Errors);
+            Assert.Equal(EventMessages.LaunchCodeRequired, result.Errors[0].ErrorMessage);
+        }
+
+        [Fact]
+        public void CfrLaunch_TransferLongerThanTheLimit_FailsWithCodeTooLong()
+        {
+            var result = new CfrLaunchDTOValidator().Validate(new CfrLaunchDTO { Transfer = new string('x', AuthenticationLimits.LaunchCodeMaxLength + 1) });
+
+            Assert.Single(result.Errors);
+            Assert.Equal(EventMessages.LaunchCodeTooLong, result.Errors[0].ErrorMessage);
+        }
     }
 }

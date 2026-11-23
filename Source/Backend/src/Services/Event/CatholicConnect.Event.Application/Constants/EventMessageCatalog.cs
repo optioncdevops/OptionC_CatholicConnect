@@ -18,6 +18,18 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Sign-in succeeded.</summary>
         public const string SignedInSuccessfully = "Signed In Successfully.";
 
+        /// <summary>The CFR launch code was refused or is missing.</summary>
+        public const string LaunchFailed = "Sign In From CFR Failed. Open The App From CFR Again.";
+
+        /// <summary>No Event account has the e-mail address CFR proved.</summary>
+        public const string LaunchAccountNotFound = "No Event Account Matches Your CFR Email. Contact Your Administrator.";
+
+        /// <summary>The launch code is empty.</summary>
+        public const string LaunchCodeRequired = "Launch Code Is Required.";
+
+        /// <summary>The launch code is longer than the limit.</summary>
+        public const string LaunchCodeTooLong = "Launch Code Is Too Long.";
+
         /// <summary>The account is locked.</summary>
         public const string AccountLocked = "Your Account Is Locked. Contact Your Administrator.";
 
@@ -1298,6 +1310,9 @@ namespace CatholicConnect.Event.Application.Constants
     {
         /// <summary>Sign-in failed with an exception.</summary>
         public const string SignInFailed = "Error while signing in";
+
+        /// <summary>A sign-in from the CFR app hub failed with an exception.</summary>
+        public const string LaunchSignInFailed = "Error while signing in from a CFR launch";
 
         /// <summary>A role switch failed with an exception.</summary>
         public const string SwitchRoleFailed = "Error while switching the role of user {UserId}";

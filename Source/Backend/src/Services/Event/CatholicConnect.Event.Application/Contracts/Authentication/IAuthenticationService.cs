@@ -59,6 +59,21 @@ namespace CatholicConnect.Event.Application.Contracts.Authentication
         Task<ResultArgs> SignInAsync(SignInDTO input);
 
         /// <summary>
+        /// Signs an Event portal user in from the CFR app hub.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The CFR launch page of the app.
+        /// Request Flow: AuthenticationController.AuthenticateLaunch() -> IAuthenticationService.AuthenticateLaunchAsync() -> ICfrLaunchClient and IAuthenticationRepository.
+        /// Validation Details: CfrLaunchDTOValidator ran before the action.
+        /// Business Logic: The e-mail comes only from the CFR exchange, never from the client; the matching account must be active and unlocked.
+        /// Repository Interaction: Calls IAuthenticationRepository.GetAccountByEmailAsync() without a password.
+        /// Response Details: ResultArgs with a LaunchSignInResult, UnAuthorized, Forbidden, NotFound or InternalServerError.
+        /// </remarks>
+        /// <param name="input">The one-time launch code.</param>
+        /// <returns>ResultArgs containing the session, the token and the CFR App Switcher values.</returns>
+        Task<ResultArgs> AuthenticateLaunchAsync(CfrLaunchDTO input);
+
+        /// <summary>
         /// Switches the signed-in user to another role the user holds and issues a token for it.
         /// </summary>
         /// <remarks>

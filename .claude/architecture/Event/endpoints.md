@@ -4,11 +4,12 @@
 
 ## 4. Endpoints
 
-Authentication (`AuthenticationController`, `[Authorize]` except `SignIn`; every other controller of the service carries `[FeatureAccess(EventFeature.X)]`, checked by `FeatureAccessFilter` against `Event.usp_ModuleRight_GetAccess`). Add a row per action when it is built (controller, action constant, route, verb, request DTO, result, stored procedure, `ActionId`, validator, tests):
+Authentication (`AuthenticationController`, `[Authorize]` except `SignIn` and `AuthenticateLaunch`; every other controller of the service carries `[FeatureAccess(EventFeature.X)]`, checked by `FeatureAccessFilter` against `Event.usp_ModuleRight_GetAccess`). Add a row per action when it is built (controller, action constant, route, verb, request DTO, result, stored procedure, `ActionId`, validator, tests):
 
 | Controller | Action | Route | Verb | Request | Response | Procedure / ActionId | Tests |
 |---|---|---|---|---|---|---|---|
 | Authentication | SignIn | `api/v1/Authentication/SignIn` | POST (anonymous) | `SignInDTO` (email, password) | `SignInResult` (token, user, roles, menu) | `Event.usp_Authentication_GetUser` | `SignInDTOValidator`, controller, service tests |
+| Authentication | AuthenticateLaunch | `api/v1/Authentication/AuthenticateLaunch` | POST (anonymous, `PublicRateLimit.CredentialsPolicy`) | `CfrLaunchDTO` (code, required, max 200 = `AuthenticationLimits.LaunchCodeMaxLength`) | 200 `LaunchSignInResult` (a `SignInResult` plus CfrUserId, CfrEmail, CfrLaunchToken, CfrProductId); 400; 401 CFR refused the code (`LaunchFailed`); 403 disabled or locked; 404 no account for the CFR e-mail (`LaunchAccountNotFound`); 500 (also CfrSync not configured). The e-mail comes only from CFR (`ICfrLaunchClient.ExchangeCodeAsync`), never from the client; no password check | `Event.usp_Authentication_GetUser` through `GetAccountByEmailAsync(email, string.Empty)` (PasswordMatches ignored; no new script) | `CfrLaunchDTOValidator`, controller, service tests (`CfrLaunchClientTests` in EDCommon) |
 | Authentication | SwitchRole | `api/v1/Authentication/SwitchRole` | POST | `SwitchRoleDTO` (roleId) | `SignInResult` (new token, menu of the role) | `Event.usp_Authentication_GetUser` | `SwitchRoleDTOValidator`, controller, service tests |
 | Authentication | GetSession | `api/v1/Authentication/GetSession` | GET | - | `SessionResult` (user, roles, menu, read fresh) | `Event.usp_Authentication_GetUser` | controller, service tests |
 | Authentication | ChangePassword | `api/v1/Authentication/ChangePassword` | POST | `ChangePasswordDTO` | `ResultArgs` | `Event.usp_Authentication_ChangePassword` | `ChangePasswordDTOValidator`, controller, service tests |

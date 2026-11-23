@@ -11,6 +11,9 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The longest e-mail address (dbo.UserDetails.Email varchar(50)).</summary>
         public const int EmailMaxLength = 50;
 
+        /// <summary>The longest one-time code CFR puts in the launch URL.</summary>
+        public const int LaunchCodeMaxLength = 200;
+
         /// <summary>The shortest new password.</summary>
         public const int PasswordMinLength = 8;
 

@@ -150,6 +150,9 @@ namespace CatholicConnect.Donor.API
             // Shared library of the Event and Donor services (CatholicConnect.EDCommon): its repositories and services
             services.AddEDCommonSetup();
 
+            // CFR sync shared with the Event service (CfrSync:BaseUrl, ClientId, ClientSecret; the secret comes from user secrets or the environment, never a committed file)
+            services.AddCfrSyncSetup(configuration);
+
             // FluentValidation - validators run before controller actions
             services.AddValidatorsFromAssembly(typeof(ServiceExtension).Assembly);
 

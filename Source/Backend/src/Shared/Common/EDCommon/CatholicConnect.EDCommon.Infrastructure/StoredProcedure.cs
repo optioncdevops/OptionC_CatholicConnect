@@ -13,5 +13,23 @@ namespace CatholicConnect.EDCommon.Infrastructure
     /// </summary>
     public static class StoredProcedure
     {
+        /// <summary>
+        /// CFR sync operations selected by @ActionId: 1 status, 2 set enabled, 3 source data of a push, 4 write an audit row, 5 list the organisation and its users with their status
+        /// (script Optionccom_ed/040, in dbo because both ED services use the one store). Parameters: @ActionId, @OrganizationId, @UserId, @TargetUserId, @PrimaryOnly, @BatchSize, @IsEnabled,
+        /// @RunId, @EntityType, @Identifier, @DisplayName, @Success, @Outcome, @ErrorMessage, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.
+        /// </summary>
+        public const string CfrSyncManage = "dbo.usp_CfrSync_Manage";
+
+        /// <summary>
+        /// Which of the two ED apps a person signed in to last, selected by @ActionId: 1 last app, 2 record a sign-in (script Optionccom_ed/043, in dbo because both ED services use the one account).
+        /// Parameters: @ActionId, @UserId, @AppId.
+        /// </summary>
+        public const string UserLastAppManage = "dbo.usp_UserLastApp_Manage";
+
+        /// <summary>
+        /// The hand-over of a person from one ED app to the other after a CFR launch, selected by @ActionId: 1 create, 2 redeem (script Optionccom_ed/044, in dbo).
+        /// Parameters: @ActionId, @Email, @CfrUserId, @CfrLaunchToken, @CfrProductId, @TransferToken.
+        /// </summary>
+        public const string CfrLaunchTransferManage = "dbo.usp_CfrLaunchTransfer_Manage";
     }
 }
