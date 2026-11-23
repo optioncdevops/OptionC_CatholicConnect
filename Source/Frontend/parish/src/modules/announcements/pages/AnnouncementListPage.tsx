@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { DateRangeField, Switch, type DateRange } from '@app/components/form'
+import { DateRangeField, CommonSwitch, type DateRange } from '@app/components/formControls'
 import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -97,7 +97,7 @@ export default function AnnouncementListPage() {
       </Show>
       <FilterBar>
         <FilterAction>
-          <Switch id="chkPreviousAnnouncements" label="Previous Announcements" checked={previous} onChange={changePrevious} />
+          <CommonSwitch name="chkPreviousAnnouncements" label="Previous Announcements" checked={previous} onCheckedChange={changePrevious} />
         </FilterAction>
         <Show when={previous}>
           <DateRangeField id="dtpAnnouncementRange" label="Date Range" value={range} onChange={changeRange} />

@@ -1,4 +1,4 @@
-import { Eye, Pencil } from 'lucide-react'
+import { Eye, Pencil } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { Fact, Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, Button, PrimaryCard, Icon } from '@app/components/ui'

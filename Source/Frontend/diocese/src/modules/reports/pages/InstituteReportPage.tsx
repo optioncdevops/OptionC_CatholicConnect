@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Printer } from 'lucide-react'
+import { Printer } from '@app/components/icons/fontAwesome'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Button, Icon, Tabs } from '@app/components/ui'
 import type { ReportPrinter } from '../hooks/usePrintRows'

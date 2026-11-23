@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '@app/components/icons/fontAwesome'
 import { Fact, Grid, Stack } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
 import type { DataRequestCategory } from '../../types/DataRequest.types'

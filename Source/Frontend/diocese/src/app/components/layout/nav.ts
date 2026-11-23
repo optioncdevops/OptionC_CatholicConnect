@@ -1,11 +1,11 @@
-import type { LucideIcon } from 'lucide-react'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { NavActiveFor } from './navActive'
-import { Church, House, Landmark, LayoutDashboard, Map } from 'lucide-react'
+import { Church, House, Landmark, LayoutDashboard, Map } from '@app/components/icons/fontAwesome'
 
 export interface NavItem {
   label: string
   to: string
-  icon: LucideIcon
+  icon: AppIconComponent
   /** Section title shown above the first item of the section in the sidebar. */
   section?: string
 }

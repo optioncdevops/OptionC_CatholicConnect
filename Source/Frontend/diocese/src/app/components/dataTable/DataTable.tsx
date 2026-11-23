@@ -15,7 +15,7 @@ import {
   type VisibilityState,
 } from '@tanstack/react-table'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Eye, FileSpreadsheet, FileText, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Eye, FileSpreadsheet, FileWord, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from '@app/components/icons/fontAwesome'
 import { appConfig } from '@app/config/app.config'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -30,6 +30,7 @@ import { DataTablePagination } from './DataTablePagination'
 import { columnTitle } from './exportCsv'
 import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
 import type { ExportAllConfig, ServerSideConfig } from './types'
+import { claimTitleSlot } from '../layout/pageHeaderSlot'
 
 export interface DataTableProps<T> {
   /**
@@ -217,15 +218,17 @@ export function DataTable<T>({
     {fullscreen && <div className="fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-[1px] print:hidden" onClick={() => { setFullscreen(false) }} aria-hidden />}
     <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
       {loading && <div className="absolute inset-x-0 top-0 z-10 h-1 animate-pulse bg-primary-600" role="progressbar" aria-label="Loading" />}
+      {!fullscreen && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line empty:hidden" />}
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2.5 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
             {exportFileName && (
-              <div className="flex items-center gap-1" role="group" aria-label="Export">
-                <span className="mr-1 text-xs font-medium text-fg-muted">Export :</span>
-                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-[18px]" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
-                <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="success" icon={exporting ? <Loader2 className="size-[18px] animate-spin" /> : <FileSpreadsheet className="size-[18px]" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
-                <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="info" icon={<FileText className="size-[18px]" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
+              <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-line bg-surface pr-0.5 pl-3" role="group" aria-label="Export">
+                <span className="mr-1 text-sm font-medium text-fg-muted">Export</span>
+                <span className="mr-0.5 h-4 w-px bg-line" aria-hidden />
+                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
+                <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
+                <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="primary" icon={<FileWord className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
               </div>
             )}
             {selectedRows.length > 0 && bulkActions?.(selectedRows)}
@@ -263,7 +266,7 @@ export function DataTable<T>({
                   const canSort = header.column.getCanSort()
                   const align = header.column.columnDef.meta?.align ?? 'left'
                   return (
-                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('group/th border-b-2 border-primary-200 px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
+                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('group/th border-b-2 border-r border-primary-200 last:border-r-0 px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
                       {header.isPlaceholder ? null : canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
@@ -279,7 +282,7 @@ export function DataTable<T>({
           <tbody className="[&>tr:last-child>td]:border-b-0">
             {failed ? null : loading
               ? Array.from({ length: Math.min(effPagination.pageSize, 6) }, (_, i) => (
-                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border-b border-line px-3 py-3"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
+                  <tr key={i}>{Array.from({ length: visibleColumnCount }, (_, c) => <td key={c} className="border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-3"><Skeleton className="h-4 w-full max-w-40" /></td>)}</tr>
                 ))
               : rows.map((row) => (
                   <tr
@@ -298,7 +301,7 @@ export function DataTable<T>({
                     className={cn('bg-surface transition-colors even:bg-surface-muted/70 hover:bg-primary-50 even:hover:bg-primary-50 data-selected:bg-primary-100/70 dark:even:bg-white/5 dark:hover:bg-primary-400/10 dark:even:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border-b border-line px-3 py-2 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                      <td key={cell.id} className={cn('min-w-20 max-w-xs truncate border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2 align-middle text-fg print:max-w-none print:whitespace-normal', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                     ))}
                   </tr>
                 ))}

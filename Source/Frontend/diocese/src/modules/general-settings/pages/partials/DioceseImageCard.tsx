@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { UploadCloud } from 'lucide-react'
+import { UploadCloud } from '@app/components/icons/fontAwesome'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'

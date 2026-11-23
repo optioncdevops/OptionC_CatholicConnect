@@ -1,4 +1,4 @@
-import { LayoutDashboard, UserRound } from 'lucide-react'
+import { LayoutDashboard, UserRound } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { PageHeader, Stack, WelcomeBanner } from '@app/components/layout'
 import { Button, PrimaryCard, EmptyState, Icon } from '@app/components/ui'

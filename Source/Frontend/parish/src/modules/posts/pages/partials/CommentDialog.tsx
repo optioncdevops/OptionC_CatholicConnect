@@ -1,8 +1,8 @@
-import { Check, X } from 'lucide-react'
+import { Check, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, FormTextarea } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSaveComment } from '../../hooks/usePosts'
@@ -47,7 +47,7 @@ export function CommentDialog({ kind, postId, comment, pageTitle, onClose }: Com
   return (
     <Modal id="dlgComment" open onClose={onClose} title={comment ? 'Edit Comment' : 'Add Comment'}>
       <Form id="formComment" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }}>
-        <FormTextarea control={control} id="txtaComment" name="comment" label="Comment" required autoFocus placeholder="Enter comment" rows={5} maxLength={POST_FIELD_LIMITS.comment} />
+        <FormTextarea control={control} id="txtaComment" name="comment" label="Comment" required placeholder="Enter comment" rows={5} maxLength={POST_FIELD_LIMITS.comment} />
         <FormRequiredNote id="txtCommentRequiredNote" placement="inline" />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={Check} />} id="btnSaveComment" type="submit" variant="primary" loading={isSubmitting}>Save</Button>

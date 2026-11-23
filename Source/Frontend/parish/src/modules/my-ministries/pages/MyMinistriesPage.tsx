@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react'
+import { Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, EmptyState, Icon, PageSpinner } from '@app/components/ui'

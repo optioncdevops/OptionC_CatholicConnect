@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from 'lucide-react'
+import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormFileDropzone, FormGrid, FormMultiSelect, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -150,7 +150,7 @@ export default function StaffFormPage() {
 
         <FormSection id="sectionPhoto" title="Photo">
           <Stack gap={2}>
-            <FormFileUpload control={control} id="filePhoto" name="photo" label="Upload Photo" extensions={STAFF_FILE_LIMITS.extensions} maxSizeMb={STAFF_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim() || 'Staff'} src={shownPhotoUrl} size="lg" />} />
+            <FormFileDropzone control={control} id="filePhoto" name="photo" label="Upload Photo" extensions={STAFF_FILE_LIMITS.extensions} maxSizeMb={STAFF_FILE_LIMITS.maxSizeMb} preview={<Avatar name={`${firstName} ${lastName}`.trim() || 'Staff'} src={shownPhotoUrl} size="lg" />} />
             <Show when={hasSavedPhoto && photo.length === 0}>
               <Button startIcon={<Icon as={removePhoto ? Undo2 : Trash2} />} id="btnRemovePhoto" variant="outline" onClick={() => { setValue('removePhoto', !removePhoto, { shouldDirty: true }) }}>{removePhoto ? 'Keep Photo' : 'Remove Photo'}</Button>
             </Show>

@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Modal, PageSpinner } from '@app/components/ui'

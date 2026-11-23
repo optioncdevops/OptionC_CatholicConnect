@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CircleAlert, Info } from 'lucide-react'
+import { CircleAlert, Info } from '@app/components/icons/fontAwesome'
 import { Tooltip } from '@app/components/ui/Tooltip'
 import { cn } from '@app/utilities/cn'
 

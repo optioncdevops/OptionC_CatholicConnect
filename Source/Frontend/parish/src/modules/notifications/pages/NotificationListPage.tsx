@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { CheckCheck, ExternalLink, MailCheck, Trash2 } from 'lucide-react'
+import { CheckCheck, ExternalLink, MailCheck, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Switch } from '@app/components/form'
+import { CommonSwitch } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDateTime } from '@app/utilities/dateFormat'
@@ -99,7 +99,7 @@ export default function NotificationListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <FilterBar>
-        <Switch id="chkUnreadOnly" label="Unread Only" checked={unreadOnly} onChange={changeUnreadOnly} />
+        <CommonSwitch name="chkUnreadOnly" label="Unread Only" checked={unreadOnly} onCheckedChange={changeUnreadOnly} />
       </FilterBar>
       <DataTable
         id="tblNotifications"

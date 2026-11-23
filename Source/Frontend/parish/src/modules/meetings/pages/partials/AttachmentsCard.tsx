@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react'
-import { FileDown, Trash2 } from 'lucide-react'
+import { FileDown, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
 import { ConfirmDialog, Icon } from '@app/components/ui'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -86,7 +86,7 @@ export function AttachmentsCard({ kind, meetingId, attachments, files, onFilesCh
         <DataTable level="secondary" id="tblAttachments" columns={columns} data={attachments} getRowId={(row) => String(row.id)} searchable={false} columnMenu={false} emptyTitle="No Attachments" />
       </Show>
       <Show when={canWrite && room > 0}>
-        <FileUpload
+        <FileDropzone
           id="fileAttachments"
           label="Attach PDF Files"
           multiple

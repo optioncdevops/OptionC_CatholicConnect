@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Download, Save, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Download, Save, X } from '@app/components/icons/fontAwesome'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Fact, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, Skeleton, Stepper } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -128,7 +128,7 @@ export default function LiturgyReadingImportPage() {
             </Row>
           </Show>
           <Show when={step === STEP_UPLOAD}>
-            <FileUpload
+            <FileDropzone
               id="fileReadingImport"
               label="Upload Reading Excel File"
               required
