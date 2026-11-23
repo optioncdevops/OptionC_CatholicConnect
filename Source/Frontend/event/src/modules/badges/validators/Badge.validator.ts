@@ -29,6 +29,9 @@ export const BADGE_ALIGNMENT = Object.freeze({ left: '1', center: '2', right: '3
 /** The placeholders the API replaces when it prints (every occurrence). */
 export const BADGE_PLACEHOLDERS: readonly string[] = ['[NAME]', '[EVENTNAME]', '[LOCATION]', '[USERROLE]']
 
+/** The warning of a badge text without a placeholder (the form still saves it: a fixed text can be wanted). */
+export const BADGE_NO_PLACEHOLDER_WARNING = 'This text has no placeholder, so every badge prints exactly this text and not the name of the person. Add [NAME] to print the name of each person.'
+
 /** The default text colour of a new template (black). */
 export const BADGE_DEFAULT_COLOR = '#000000'
 

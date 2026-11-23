@@ -7,9 +7,11 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Show } from '@app/components/layout'
 import { Alert, Badge, ConfirmDialog, Icon, type MenuItemDef } from '@app/components/ui'
+import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useContactList, useDeleteContact, useSetContactFavourite } from '../../hooks/useContacts'
 import type { Contact, ContactFormState } from '../../types/Contact.types'
 import { contactName, toContactQuery } from '../../utils/contactUtils'
+import { ContactEventSelect } from './ContactEventSelect'
 
 export interface ContactsTableProps {
   /** False for a Read Only role: the rows only open as View and there is no favourite toggle or Delete. */
@@ -32,7 +34,8 @@ export function ContactsTable({ canChange, pageTitle }: ContactsTableProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [toDelete, setToDelete] = useState<Contact | null>(null)
-  const { data, isLoading, isFetching, error } = useContactList(toContactQuery(state))
+  const [eventFilter, setEventFilter] = useState('')
+  const { data, isLoading, isFetching, error } = useContactList(toContactQuery(state, toPositiveInt(eventFilter)))
   //#endregion
 
   //#region Handlers
@@ -50,6 +53,11 @@ export function ContactsTable({ canChange, pageTitle }: ContactsTableProps) {
   }
   //#endregion
 
+  const chooseEvent = (value: string) => {
+    setEventFilter(value)
+    setState((current) => ({ ...current, pageIndex: 0 }))
+  }
+
   //#region Columns
   const columns = useMemo<ColumnDef<Contact>[]>(() => [
     { id: 'name', header: 'Name', accessorFn: (row) => contactName(row) },
@@ -60,6 +68,7 @@ export function ContactsTable({ canChange, pageTitle }: ContactsTableProps) {
       enableSorting: false,
       cell: ({ row }) => (row.original.isFavourite ? <Badge tone="gold" dot>Favourite</Badge> : null),
     },
+    { id: 'eventName', header: 'Event', accessorFn: (row) => row.eventName || '-', enableSorting: false },
     { id: 'categoryName', header: 'Category', accessorKey: 'categoryName', enableSorting: false },
     { id: 'company', header: 'Company', accessorKey: 'company' },
     { id: 'jobTitle', header: 'Job Title', accessorKey: 'jobTitle', enableSorting: false },
@@ -92,6 +101,7 @@ export function ContactsTable({ canChange, pageTitle }: ContactsTableProps) {
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
+      <ContactEventSelect value={eventFilter} onChange={chooseEvent} />
       <DataTable
         id="tblContacts"
         columns={columns}

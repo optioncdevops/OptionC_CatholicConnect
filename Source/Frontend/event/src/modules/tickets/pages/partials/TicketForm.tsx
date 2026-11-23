@@ -20,6 +20,8 @@ export interface TicketFormProps {
   eventId: number
   /** The event header of the list answer: the end of the event bounds the sales dates, the time zone is named in the hint. */
   event: TicketPage
+  /** The places of the event the other tickets leave for this ticket: the participants minus the other limited quantities, never below 0. */
+  placesLeft: number
   /** The ticket to edit; undefined for an add. */
   ticket?: Ticket
   /** The ticket types of the parish. */
@@ -35,7 +37,7 @@ export interface TicketFormProps {
  * description, the sales period in the time zone of the event and the tickets per order. A saved ticket returns to the list. The API checks every
  * rule again (one ticket per type, the sales end in the future and not after the end of the event, the quantities against the participants).
  */
-export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle }: TicketFormProps) {
+export function TicketForm({ eventId, event, placesLeft, ticket, types, canChange, pageTitle }: TicketFormProps) {
   //#region Hooks
   const navigate = useNavigate()
   const create = useCreateTicket()
@@ -60,7 +62,7 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
   const currency = useEventCurrency(eventId)
   const goToList = () => { void navigate(ticketListPath(eventId)) }
   const guard = useUnsavedChangesGuard(isDirty, goToList)
-  const warnings = ticketWarnings({ quantity, salesEndDate, salesEndTime }, event)
+  const warnings = ticketWarnings({ quantity, salesEndDate, salesEndTime }, event, placesLeft)
   //#endregion
 
   //#region Handlers
@@ -89,6 +91,7 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
           <Fact id="txtTicketEventEnds" label="Event Ends" value={formatDateTime(`${event.eventEndDate}T${event.eventEndTime}`)} />
           <Fact id="txtTicketEventTimeZone" label="Time Zone" value={event.timeZoneId} />
           <Fact id="txtTicketEventParticipants" label="Number Of Participants" value={String(event.numberOfParticipants)} />
+          <Fact id="txtTicketPlacesLeft" label="Places Left For This Ticket" value={String(placesLeft)} />
         </FormGrid>
       </FormSection>
       <FormSection id="sectionTicket" title="Ticket">
@@ -119,7 +122,7 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
             type="number"
             required
             placeholder="Enter available quantity"
-            hint={`Zero is unlimited. The event has ${String(event.numberOfParticipants)} participants.`}
+            hint={`Zero is unlimited. The event has ${String(event.numberOfParticipants)} participants, ${String(placesLeft)} left for this ticket.`}
             min={TICKET_FIELD_LIMITS.quantityMin}
             max={TICKET_FIELD_LIMITS.quantityMax}
             step={TICKET_FIELD_LIMITS.quantityStep}
@@ -131,7 +134,7 @@ export function TicketForm({ eventId, event, ticket, types, canChange, pageTitle
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionTicketSales" title="Sales Period" description={`Dates and times are in the time zone of the event (${event.timeZoneId}). Sales end no later than the end of the event.`}>
+      <FormSection id="sectionTicketSales" title="Sales Period">
         <FormGrid cols={4}>
           <FormTextField control={control} id="dtpTicketSalesStartDate" name="salesStartDate" label="Sales Start Date" type="date" required placeholder="Select sales start date" min={ticket ? undefined : todayIsoDate()} max={event.eventEndDate} disabled={!canChange} />
           <FormTextField control={control} id="dtpTicketSalesStartTime" name="salesStartTime" label="Sales Start Time" type="time" required placeholder="Select sales start time" disabled={!canChange} />

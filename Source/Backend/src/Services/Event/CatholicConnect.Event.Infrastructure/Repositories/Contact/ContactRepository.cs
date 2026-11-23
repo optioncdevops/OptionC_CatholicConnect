@@ -16,7 +16,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Contact
         /// Purpose: The Contacts tab of the Contact Directory.
         /// Request Flow: IContactService.GetContactListAsync() -> ContactRepository.GetContactListAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Passes the paging, search and sort as given; the page and the count are read in one round trip.
+        /// Business Logic: Passes the paging, search, sort and the optional event filter as given; the page and the count are read in one round trip.
         /// Repository Interaction: Runs StoredProcedure.ContactManage with ActionId DefaultNumber.Five (contacts) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of ContactResult.
         /// </remarks>
@@ -33,6 +33,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Contact
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
             parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
             parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
+            parameters.Add(Params.Common.EventId, query.EventId, DbType.Int32);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.ContactManage, parameters, async grid => new PagedResult<ContactResult>
             {
                 Items = [.. await grid.ReadAsync<ContactResult>()],
@@ -115,7 +116,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Contact
         /// Purpose: Save the add form.
         /// Request Flow: IContactService.AddContactAsync() -> ContactRepository.AddContactAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: The procedure checks the category (node 2 of the parish) and the e-mail (unique in the parish in any letter case); the creator is the
+        /// Business Logic: The procedure checks the event (an event of the parish), the category (node 2 of the parish) and the e-mail (unique in the parish and event in any letter case); the creator is the
         /// signed-in user.
         /// Repository Interaction: Runs StoredProcedure.ContactManage with ActionId DefaultNumber.One (insert) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: the new id, or an OperationsSaveStatus.
@@ -132,6 +133,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Contact
             parameters.Add(Params.Common.FirstName, input.FirstName, DbType.String, size: ContactLimits.NameMaxLength);
             parameters.Add(Params.Common.LastName, input.LastName, DbType.String, size: ContactLimits.NameMaxLength);
             parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, input.EventId, DbType.Int32);
             parameters.Add(Params.Contact.Company, input.Company, DbType.String, size: ContactLimits.CompanyMaxLength);
             parameters.Add(Params.Common.JobTitle, input.JobTitle, DbType.String, size: ContactLimits.JobTitleMaxLength);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: ContactLimits.EmailMaxLength);
@@ -170,6 +172,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Contact
             parameters.Add(Params.Common.FirstName, input.FirstName, DbType.String, size: ContactLimits.NameMaxLength);
             parameters.Add(Params.Common.LastName, input.LastName, DbType.String, size: ContactLimits.NameMaxLength);
             parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, input.EventId, DbType.Int32);
             parameters.Add(Params.Contact.Company, input.Company, DbType.String, size: ContactLimits.CompanyMaxLength);
             parameters.Add(Params.Common.JobTitle, input.JobTitle, DbType.String, size: ContactLimits.JobTitleMaxLength);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: ContactLimits.EmailMaxLength);

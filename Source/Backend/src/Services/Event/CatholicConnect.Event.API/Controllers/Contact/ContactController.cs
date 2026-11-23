@@ -110,7 +110,7 @@ namespace CatholicConnect.Event.API.Controllers.Contact
         /// <response code="400">The form values are invalid.</response>
         /// <response code="403">No Read/Write right on the Contact Directory feature.</response>
         /// <response code="409">A contact of the parish has this e-mail.</response>
-        /// <response code="422">The category is not of the parish.</response>
+        /// <response code="422">The category or the event is not of the parish.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
         [ActionName(ApiActionName.Event.SaveContact)]
@@ -143,7 +143,7 @@ namespace CatholicConnect.Event.API.Controllers.Contact
         /// <response code="403">No Read/Write right on the Contact Directory feature.</response>
         /// <response code="404">No such contact in the parish.</response>
         /// <response code="409">Another contact of the parish has this e-mail.</response>
-        /// <response code="422">The category is not of the parish.</response>
+        /// <response code="422">The category or the event is not of the parish.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
         [ActionName(ApiActionName.Event.UpdateContact)]

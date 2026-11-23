@@ -23,6 +23,9 @@ namespace CatholicConnect.Event.Application.Tests.Services
         /// <summary>Gets or sets the file name answered by GetFileNameAsync (null: no such public image).</summary>
         public string? FileName { get; set; } = "a.png";
 
+        /// <summary>Gets or sets the contacts answered by GetEventContactsAsync (null: not public).</summary>
+        public List<PublicContactResult>? EventContacts { get; set; } = [new() { FirstName = "Ann", JobTitle = "Chef", Company = "Acme", Email = "ann@example.com", Phone = "9876543210" }];
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
@@ -34,6 +37,16 @@ namespace CatholicConnect.Event.Application.Tests.Services
 
         /// <summary>Gets the kind passed to the last GetFileNameAsync call.</summary>
         public PublicFileKind? ReceivedKind { get; private set; }
+
+        /// <summary>Records the call and returns the configured contacts.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The configured contacts.</returns>
+        public Task<List<PublicContactResult>?> GetEventContactsAsync(int eventId)
+        {
+            CallNames.Add(nameof(GetEventContactsAsync));
+            ReceivedArgument = eventId;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(EventContacts);
+        }
 
         /// <summary>Records the query and returns the configured page.</summary>
         /// <param name="query">The query.</param>

@@ -1014,6 +1014,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Another contact of the parish has this e-mail (-1).</summary>
         public const string ContactEmailExists = "A Contact With This Email Already Exists.";
 
+        /// <summary>The event picked for a contact is not an event of the organisation (-3).</summary>
+        public const string ContactEventInvalid = "The Selected Event Is Not Valid.";
+
         /// <summary>Validation: the phone number does not have 10 to 15 digits, holds another character or is too long.</summary>
         public const string ContactPhoneInvalid = "Phone Number Must Have 10 To 15 Digits.";
 

@@ -60,7 +60,6 @@ export interface EventDetail extends EventListRow {
   /** 0 Offline, 1 Online. */
   modeOfEvent: number
   numberOfParticipants: number
-  tags: string | null
   isFundRaising: boolean
   targetAmount: number | null
   currencyCode: string | null
@@ -89,7 +88,6 @@ export interface EventInput extends EventSchedule {
   description: string
   modeOfEvent: number
   numberOfParticipants: number
-  tags: string | null
   /** The currency of the event (ISO 4217); the API keeps the current one when it is empty. */
   currencyCode: string
   isFundRaising: boolean
@@ -161,7 +159,6 @@ export interface EventFormValues extends EventSchedule, EventGreetingsFormValues
   /** `'0'` Offline or `'1'` Online. */
   modeOfEvent: string
   numberOfParticipants?: number | undefined
-  tags: string
   currencyCode: string
   isFundRaising: boolean
   targetAmount?: number | undefined

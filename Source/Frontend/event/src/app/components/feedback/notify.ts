@@ -58,6 +58,8 @@ export const notify = {
   warning: (title: string, message: Messages) => { show('warning', title, message) },
   /** A successful call: the API's `statusMessage`, typed by its `statusCode`. */
   result: (title: string, result: Pick<ApiResult<unknown>, 'statusCode' | 'statusMessage'>) => { show(toastTypeOf(result.statusCode), title, result.statusMessage) },
+  /** Closes every toast on screen (a toast of the page the visitor just left, such as a refused ticket choice, must not follow them to the next one). */
+  dismissAll: () => { toast.dismiss() },
   /** A failed call: the API's message (or the transport error text), typed by the HTTP status. */
   failure: (title: string, error: unknown) => { show(error instanceof ApiError ? toastTypeOf(error.status) : 'error', title, errorMessage(error)) },
 }

@@ -3,7 +3,6 @@ import type { AccountPhotoSource } from '@app/hooks/useAccountPhoto'
 import type { PagePreviewResolver } from '@app/components/layout/PageHeader'
 import { idToText, queryParam, toPositiveInt } from '@app/utilities/valueConvert'
 import type { ApiService } from './apiRoutes'
-import { env } from './env'
 
 /** The API that issues the sign-in token of this app: the Event API (Authentication/SignIn, decision EV2 of Doc/Migration/Event/README.md). */
 const authApi: ApiService | null = 'event'
@@ -31,15 +30,13 @@ const eventIdOfPage: (location: { pathname: string; search: string; state: unkno
 }
 
 /**
- * The Preview button on every page of an event: the landing page the participants see (`/registration?eventId=` of the participant portal,
- * `event-acutis`), opened in a new tab. It shows only when the portal address is configured (`VITE_PUBLIC_PORTAL_URL`) and the page has an event.
+ * The Preview button on every page of an event: the public landing page the participants see (`/registration?eventId=` of this app, the
+ * `public-events` module), opened in a new tab. It shows only when the page has an event.
  */
-const pagePreview: PagePreviewResolver | null = env.publicPortalUrl === ''
-  ? null
-  : (location) => {
-      const eventId = eventIdOfPage(location)
-      return eventId === undefined ? null : { label: 'Preview', href: `${env.publicPortalUrl}/registration?eventId=${idToText(eventId)}` }
-    }
+const pagePreview: PagePreviewResolver = (location) => {
+  const eventId = eventIdOfPage(location)
+  return eventId === undefined ? null : { label: 'Preview', href: `/registration?eventId=${idToText(eventId)}` }
+}
 
 /** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */
 export const appConfig = {
