@@ -15,7 +15,7 @@ export function BrandLogo({ size = 'md', tagline = false, className, iconOnly = 
       <img src={logoIcon} alt="" className={cn('w-auto shrink-0', SIZE[size].icon)} />
       {!iconOnly && <span className="flex flex-col leading-none whitespace-nowrap">
         <span className={cn('font-heading font-bold tracking-tight text-fg', SIZE[size].name)}>
-          {first} <span className="text-gold-600 dark:text-gold-400">{rest.join(' ')}</span>
+          {first} <span className="text-primary-700 dark:text-primary-300">{rest.join(' ')}</span>
         </span>
         {tagline && <span className="mt-2 text-xs font-semibold tracking-[0.3em] text-fg-muted uppercase">Diocese <span className="text-gold-500">&bull;</span> Parish <span className="text-gold-500">&bull;</span> People</span>}
       </span>}

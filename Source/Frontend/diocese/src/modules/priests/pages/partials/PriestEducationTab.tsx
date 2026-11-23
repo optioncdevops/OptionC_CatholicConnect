@@ -5,9 +5,9 @@ import { useForm, useWatch, type FieldErrors, type Resolver } from 'react-hook-f
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FormSelect, FormTextField, FormTextarea } from '@app/components/formControls'
+import { FormSection, FormSelect, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
-import { Button, Icon, Modal, SecondaryCard } from '@app/components/ui'
+import { Button, Icon, Modal } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -133,9 +133,9 @@ export function PriestEducationTab({ rows, onChange, levels, programs, pageTitle
   //#region Render
   return (
     <Stack gap={3}>
-      <SecondaryCard title="Education" actions={canWrite ? <Button size="sm" id="btnAddEducation" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Education</Button> : undefined}>
+      <FormSection level="secondary" id="sectionEducationRows" title="Education" actions={canWrite ? <Button size="sm" id="btnAddEducation" startIcon={<Icon as={Plus} />} onClick={() => { setEditing('new') }}>Add Education</Button> : undefined}>
         <DataTable level="tertiary" id="tblPriestEducation" columns={columns} data={[...rows]} getRowId={(education) => education.key} searchable={false} columnMenu={false} emptyTitle="No Education Added" />
-      </SecondaryCard>
+      </FormSection>
       <Show when={editing !== null}>
         <EducationDialog row={editing === 'new' ? undefined : rows.find((candidate) => candidate.key === editing)} levels={levels} programs={programs} pageTitle={pageTitle} onSave={handleSave} onClose={() => { setEditing(null) }} />
       </Show>

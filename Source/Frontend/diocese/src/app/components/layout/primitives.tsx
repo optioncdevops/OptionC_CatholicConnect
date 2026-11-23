@@ -1,5 +1,7 @@
-import type { ElementType, HTMLAttributes, ReactNode } from 'react'
+import { useSyncExternalStore, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { cn } from '@app/utilities/cn'
+import { pageFilterSlot } from './pageHeaderSlot'
 
 /**
  * Layout and typography primitives. Pages in `src/modules` use these instead of raw HTML elements, so spacing and type scale
@@ -95,11 +97,14 @@ export function Show({ when, fallback = null, children }: { when: unknown; fallb
 }
 
 /**
- * The filter row above a list or a form (Unified Directory look): the controls side by side, three to a row on a large screen (two on a
+ * The filter row of a list or a form (Unified Directory look; on a page with a table panel it is drawn inside the panel under the page title): the controls side by side, three to a row on a large screen (two on a
  * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
  */
 export function FilterBar({ children }: { children?: ReactNode }) {
-  return <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+  const slot = useSyncExternalStore(pageFilterSlot.subscribe, pageFilterSlot.get)
+  const bar = <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+  // On a page with a table panel the bar is drawn inside the panel, under the title, so the filters belong to the table; otherwise it stays where it is written.
+  return slot ? createPortal(bar, slot) : bar
 }
 
 /** A button or a short note in a `FilterBar` cell, as high as a field (36 px) and lifted by the line every field reserves for its message (26 px), so it lines up with the input boxes beside it. */

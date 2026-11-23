@@ -1,5 +1,5 @@
 import { useFormReadOnly } from './FormReadOnly'
-import { TextareaField } from './TextareaField'
+import { InputField } from './InputField'
 
 /** The two address lines a form keeps in separate fields. */
 export interface AddressLines {
@@ -25,11 +25,8 @@ export interface AddressLinesFieldProps {
   errors?: Partial<AddressLines>
 }
 
-/** A line is one line of text: a pasted or typed new row becomes a space. */
-const oneLine = (text: string): string => text.replace(/\s*[\r\n]+\s*/g, ' ')
-
 /**
- * Address Line 1 and Address Line 2 as two small text areas side by side on one row (one under the other on a phone). The form keeps two separate values, so the
+ * Address Line 1 and Address Line 2 as two single-line text boxes side by side on one row (one under the other on a phone). The form keeps two separate values, so the
  * API and its validators see line 1 and line 2 exactly as before. In a `FormGrid` the pair takes the full width.
  */
 export function AddressLinesField({ id, label, required, disabled, autoFocus, maxLength, value, onChange, onBlur, errors }: AddressLinesFieldProps) {
@@ -37,32 +34,30 @@ export function AddressLinesField({ id, label, required, disabled, autoFocus, ma
   const locked = disabled || readOnly
   return (
     <div className="col-span-full grid grid-cols-1 gap-4 md:grid-cols-2">
-      <TextareaField
-        name={id ? `${id}Line1` : undefined}
+      <InputField
+        id={id ? `${id}Line1` : undefined}
+        name={id ? `${id}Line1` : 'addressLine1'}
         label={`${label} Line 1`}
         required={required}
         disabled={locked}
         autoFocus={autoFocus}
         placeholder="Enter address line 1"
-        rows={2}
-        showCharCount={false}
         maxLength={maxLength}
         value={value.line1}
         error={errors?.line1}
-        onChange={(e) => { onChange({ ...value, line1: oneLine(e.target.value) }) }}
+        onChange={(e) => { onChange({ ...value, line1: e.target.value }) }}
         onBlur={onBlur}
       />
-      <TextareaField
-        name={id ? `${id}Line2` : undefined}
+      <InputField
+        id={id ? `${id}Line2` : undefined}
+        name={id ? `${id}Line2` : 'addressLine2'}
         label={`${label} Line 2`}
         disabled={locked}
         placeholder="Enter address line 2"
-        rows={2}
-        showCharCount={false}
         maxLength={maxLength}
         value={value.line2}
         error={errors?.line2}
-        onChange={(e) => { onChange({ ...value, line2: oneLine(e.target.value) }) }}
+        onChange={(e) => { onChange({ ...value, line2: e.target.value }) }}
         onBlur={onBlur}
       />
     </div>

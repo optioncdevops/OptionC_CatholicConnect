@@ -24,7 +24,7 @@ export function DashboardClergy({ stats, breakdown }: DashboardClergyProps) {
   //#region Render
   const to = (name: string) => stats.find((stat) => stat.label === name)
   return (
-    <Panel id="pnlDashboardClergy" centered title="Clergy And Religious" icon={<Icon as={Users} size="md" />} actions={<Text tone="muted">{`${String(breakdown.total)} In Total`}</Text>}>
+    <Panel id="pnlDashboardClergy" title="Clergy And Religious" icon={<Icon as={Users} size="md" />} actions={<Text tone="muted">{`${String(breakdown.total)} In Total`}</Text>}>
       <CompositionBar
         id="barDashboardClergy"
         label="Clergy And Religious Composition"

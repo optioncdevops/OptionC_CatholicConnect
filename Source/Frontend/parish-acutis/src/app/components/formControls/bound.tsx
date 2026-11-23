@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { RequiredReporter } from './FormProgress'
 import { Controller, useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form'
 import { CalendarDays, Clock, Hash, Link as LinkIcon, Mail, Phone, Search } from '@app/components/icons/fontAwesome'
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
@@ -91,6 +92,8 @@ export type FormTextFieldProps<T extends FieldValues> = Bind<T> & Omit<InputFiel
 export function FormTextField<T extends FieldValues>({ control, name, id, label, hint, size = 'md', inputFormat, type = 'text', min, max, action, startSymbol, endSymbol, startIcon, endIcon, className, ...rest }: FormTextFieldProps<T>) {
   const readOnly = useFormReadOnly()
   return (
+    <>
+      <RequiredReporter control={control} name={name} required={rest.required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => {
       const fieldId = id ?? field.name
       const error = fieldState.error?.message
@@ -131,6 +134,7 @@ export function FormTextField<T extends FieldValues>({ control, name, id, label,
         />
       )
     }} />
+    </>
   )
 }
 
@@ -148,10 +152,13 @@ export function FormTextarea<T extends FieldValues>({ control, name, id, label, 
 }) {
   const readOnly = useFormReadOnly()
   return (
+    <>
+      <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <TextareaField name={id ?? field.name} label={label} infoTooltip={hint} rows={rows} maxLength={maxLength} placeholder={placeholder} required={required} disabled={disabled || readOnly}
         showCharCount={showCount} value={(field.value as string | undefined) ?? ''} onChange={(e) => { field.onChange(e.target.value) }} onBlur={field.onBlur} error={fieldState.error?.message} />
     )} />
+    </>
   )
 }
 
@@ -169,10 +176,13 @@ export function FormRichTextEditor<T extends FieldValues>({ control, name, id, l
 }) {
   const readOnly = useFormReadOnly()
   return (
+    <>
+      <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <RichTextEditor id={id ?? field.name} label={label} infoTooltip={hint} placeholder={placeholder} minHeight={minHeight} required={required} disabled={disabled || readOnly}
         value={(field.value as string | undefined) ?? ''} onChange={field.onChange} error={fieldState.error?.message} />
     )} />
+    </>
   )
 }
 
@@ -182,6 +192,8 @@ export function FormAddressLines<T extends FieldValues>({ control, name1, name2,
   const second = useController({ control, name: name2 })
   const readOnly = useFormReadOnly()
   return (
+    <>
+    <RequiredReporter control={control} name={name1} required={rest.required} />
     <AddressLinesField
       {...rest}
       disabled={rest.disabled || readOnly}
@@ -190,6 +202,7 @@ export function FormAddressLines<T extends FieldValues>({ control, name1, name2,
       onBlur={() => { first.field.onBlur(); second.field.onBlur() }}
       errors={{ line1: first.fieldState.error?.message, line2: second.fieldState.error?.message }}
     />
+    </>
   )
 }
 //#endregion
@@ -212,10 +225,13 @@ export function FormSelect<T extends FieldValues>({ control, name, id, label, hi
 }) {
   const readOnly = useFormReadOnly()
   return (
+    <>
+      <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <Dropdown name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} searchable={searchable} clearable={clearable}
         onSearchChange={onSearch} autoSelectSingleOption={false} value={(field.value as string | null | undefined) ?? ''} onValueChange={(value) => { field.onChange(value ?? '') }} error={fieldState.error?.message} />
     )} />
+    </>
   )
 }
 
@@ -234,19 +250,25 @@ export function FormMultiSelect<T extends FieldValues>({ control, name, id, labe
 }) {
   const readOnly = useFormReadOnly()
   return (
+    <>
+      <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <MultiSelect name={id ?? field.name} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled || readOnly} onSearchChange={onSearch}
         value={(field.value as string[] | undefined) ?? []} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
     )} />
+    </>
   )
 }
 
 export function FormCheckbox<T extends FieldValues>({ control, name, id, label, hint, disabled, required }: Bind<T> & { id?: string; label: string; hint?: string; disabled?: boolean; required?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
+    <>
+      <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <CommonCheckbox name={id ?? field.name} label={label} helperText={hint} required={required} disabled={disabled || readOnly} checked={Boolean(field.value)} onCheckedChange={(checked) => { field.onChange(checked) }} error={fieldState.error?.message} />
     )} />
+    </>
   )
 }
 
@@ -271,19 +293,24 @@ export function FormCheckboxGroup<T extends FieldValues>({ control, name, id, le
 export function FormRadioGroup<T extends FieldValues>({ control, name, id, legend, options, disabled, inline, required }: Bind<T> & { id?: string; legend: string; options: readonly FieldOption[]; disabled?: boolean; /** The options sit in one row. */ inline?: boolean; required?: boolean }) {
   const readOnly = useFormReadOnly()
   return (
+    <>
+      <RequiredReporter control={control} name={name} required={required} />
     <Controller control={control} name={name} render={({ field, fieldState }) => (
       <RadioGroup name={id ?? field.name} label={legend} options={toDropdownOptions(options)} required={required} disabled={disabled || readOnly} direction={inline ? 'horizontal' : 'vertical'} value={(field.value as string | undefined) ?? ''} onValueChange={(value) => { field.onChange(value) }} error={fieldState.error?.message} />
     )} />
+    </>
   )
 }
 //#endregion
 
 //#region Value-based
 /** A single select outside a form (a filter bar, a toolbar): the same dropdown with a plain `value` and `onChange`; `null` is reported when it is cleared. */
-export function Select({ id, label, hint, options, value, onChange, placeholder, required, disabled, clearable = true, searchable = true, error, hideLabel, onSearch }: {
+export function Select({ id, label, hint, options, value, onChange, placeholder, required, disabled, clearable = true, searchable = true, error, hideLabel, onSearch, compact }: {
   id?: string
   label: string
   hint?: string
+  /** A 32 px select for a table row. */
+  compact?: boolean
   options: readonly FieldOption[]
   value: string | null | undefined
   onChange: (value: string | null) => void
@@ -301,7 +328,7 @@ export function Select({ id, label, hint, options, value, onChange, placeholder,
 }) {
   return (
     <Dropdown name={id} label={label} infoTooltip={hint} options={toDropdownOptions(options)} placeholder={placeholder} required={required} disabled={disabled} clearable={clearable} searchable={searchable} onSearchChange={onSearch}
-      hideLabel={hideLabel} error={error} autoSelectSingleOption={false} value={value ?? ''} onValueChange={(next) => { onChange(next ? next : null) }} />
+      hideLabel={hideLabel} compact={compact} error={error} autoSelectSingleOption={false} value={value ?? ''} onValueChange={(next) => { onChange(next ? next : null) }} />
   )
 }
 

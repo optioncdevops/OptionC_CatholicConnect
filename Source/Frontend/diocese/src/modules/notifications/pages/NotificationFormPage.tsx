@@ -50,7 +50,7 @@ export default function NotificationFormPage() {
   const showParishes = !isEdit && recipientKind === 'parishes'
   const formData = useNotificationForm(id, !showParishes)
   const existing = formData.data?.notification
-  const { control, handleSubmit } = useForm<NotificationFormValues>({
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<NotificationFormValues>({
     resolver: zodResolver(notificationSchema),
     defaultValues: emptyNotification(),
     values: existing ? toNotificationFormValues(existing) : undefined,
@@ -124,7 +124,7 @@ export default function NotificationFormPage() {
       </Show>
 
       <Show when={!showParishes && !formData.isLoading && !formData.error}>
-        <Form id="formNotification" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={NOTIFICATION_TITLE}>
+        <Form id="formNotification" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={NOTIFICATION_TITLE} dirty={isDirty} submitting={isSubmitting}>
           <FormRequiredNote id="txtRequiredNote" />
           <FormSection id="sectionNotificationDetails" title="Notification Details">
             <FormGrid cols={3}>
