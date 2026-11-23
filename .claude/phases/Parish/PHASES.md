@@ -72,7 +72,7 @@ The alerts stay deferred (P55, "will do it later").
 ## Rules in force
 
 - One phase at a time; a later phase does not start while an earlier phase has a failing gate unless the owner says so and the log records it.
-- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **154** (checked 2026-11-19 after Diocese script 152; the one flat sequence is shared with every service; `Source/Database/2.Script/README.md` keeps the current value)), applied twice and checked with `sqlcmd -C -I -b`.
+- Every new object goes into `optionccom_parish` through a numbered script in `Source/Database/2.Script` (next free number: **158** (checked 2026-11-23 after script 157 of O18: the Church Profile save only queues its legacy copy, the Parish API holds no legacy key; **157** after script 156 of O17; **156** after script 155 of O16; 155 after script 154; the one flat sequence is shared with every service; `Source/Database/2.Script/README.md` keeps the current value)), applied twice and checked with `sqlcmd -C -I -b`.
 - No secret in any file (the connection string is in the Parish API user-secrets, `ConnectionStrings:ConnString`); no legacy data is copied (D3).
 - Backend: `dotnet build CatholicConnect.slnx --no-incremental` 0 errors / 0 warnings, `dotnet test` all pass. Frontend: `npm run check` in `parish`; a shared file changes in all six apps and stays byte-identical (rule F-15).
 - Architecture notes in both places and `Doc/` in the same change (CLAUDE.md "Working agreements").

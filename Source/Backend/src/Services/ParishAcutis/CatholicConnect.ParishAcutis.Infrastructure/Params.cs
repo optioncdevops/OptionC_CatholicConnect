@@ -229,12 +229,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The closed flag of a save, or the closed filter of the list (NULL for all).</summary>
             public const string IsClosed = "@IsClosed";
-
-            /// <summary>The legacy school system diocese of the link (NULL = not linked, script 152).</summary>
-            public const string LegacyDioceseId = "@LegacyDioceseId";
-
-            /// <summary>The legacy school system user of the link (NULL = not linked, script 152).</summary>
-            public const string LegacyUserId = "@LegacyUserId";
         }
 
         /// <summary>
@@ -326,6 +320,28 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         {
             /// <summary>The rows of the import file (a ParishAcutis.LiturgyReadingImportType table-valued parameter).</summary>
             public const string Rows = "@Rows";
+        }
+
+        /// <summary>
+        /// Parameters of the legacy sync procedures (dbo.usp_LegacySync_* of script 156 and dbo.usp_LegacySyncQueue_* of script 157, owner decisions O16 to O18) that no controller of this service uses; the diocese
+        /// is Common.DioceseId.
+        /// </summary>
+        public static class LegacySync
+        {
+            /// <summary>The legacy diocese id (optionccom dbo.Diocese.DioceseID).</summary>
+            public const string LegacyDioceseId = "@LegacyDioceseId";
+
+            /// <summary>The legacy login (optionccom Access.SiteLogins.SiteLoginID) of the diocese administrator.</summary>
+            public const string LegacySiteLoginId = "@LegacySiteLoginId";
+
+            /// <summary>The legacy user row (optionccom Diocese.Users.ID) of that login; 0 when not known.</summary>
+            public const string LegacyUserId = "@LegacyUserId";
+
+            /// <summary>What a queue row asks for (LegacySyncKind, tinyint; script 157, owner decision O18).</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The diocese or parish a queue row is about.</summary>
+            public const string EntityId = "@EntityId";
         }
 
         /// <summary>

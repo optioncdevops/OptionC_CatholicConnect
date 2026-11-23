@@ -96,7 +96,7 @@ namespace CatholicConnect.Diocese.API.Legacy
                         }
 
                         json[DioceseIdParameter] = link.LegacyDioceseId;
-                        json[SiteLoginIdParameter] = link.LegacyUserId;
+                        json[SiteLoginIdParameter] = link.LegacySiteLoginId.GetValueOrDefault();
                         body = Encoding.UTF8.GetBytes(json.ToJsonString());
                     }
                 }
@@ -108,7 +108,7 @@ namespace CatholicConnect.Diocese.API.Legacy
             await base.TransformRequestAsync(httpContext, proxyRequest, destinationPrefix, cancellationToken);
 
             string dioceseId = ConversionHelper.ToText(link.LegacyDioceseId);
-            string siteLoginId = ConversionHelper.ToText(link.LegacyUserId);
+            string siteLoginId = ConversionHelper.ToText(link.LegacySiteLoginId.GetValueOrDefault());
             var query = httpContext.Request.Query
                 .Where(pair => !string.Equals(pair.Key, DioceseIdParameter, StringComparison.OrdinalIgnoreCase) && !string.Equals(pair.Key, SiteLoginIdParameter, StringComparison.OrdinalIgnoreCase))
                 .SelectMany(pair => pair.Value.Select(value => new KeyValuePair<string, string?>(pair.Key, value)))

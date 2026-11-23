@@ -1215,11 +1215,14 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Legacy school system: the legacy action name of a forwarded call is missing.</summary>
         public const string LegacyActionRequired = "Legacy Action Is Required.";
 
-        /// <summary>Legacy school system: the signed-in user's diocese has no entry in LegacyDioceseApi:Dioceses.</summary>
+        /// <summary>Legacy school system: the signed-in user's diocese has no row in dbo.LegacyDioceseXref (or is closed).</summary>
         public const string LegacyDioceseNotLinked = "This Diocese Is Not Linked To The School System.";
 
         /// <summary>Legacy school system: the legacy API did not answer.</summary>
         public const string LegacyApiUnavailable = "The School System Is Not Available. Please Try Again Later.";
+
+        /// <summary>Legacy school system: the signed-in account has no legacy login of its own and none could be created (owner decision O17).</summary>
+        public const string LegacyUserNotLinked = "Your Account Could Not Be Linked To The School System. Please Try Again Later.";
 
         /// <summary>Parish notifications: the vicariate is not a live vicariate of the signed-in user's diocese.</summary>
         public const string ParishNotificationVicariateInvalid = "The Vicariate Is Not One Of The Diocese's.";

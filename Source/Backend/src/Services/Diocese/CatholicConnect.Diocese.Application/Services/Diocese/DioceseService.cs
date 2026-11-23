@@ -5,7 +5,7 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
     /// Service Responsibility:
     /// - Owns the ResultArgs responses of the diocese details screen, the mapping of the procedure results and the logging of failures.
     /// </summary>
-    public class DioceseService(IDioceseRepository repository, UserContextData userContext, ILogger<DioceseService> logger): IDioceseService
+    public class DioceseService(IDioceseRepository repository, UserContextData userContext, ILegacySyncQueueService legacySyncQueue, ILogger<DioceseService> logger): IDioceseService
     {
         #region GET Methods
 
@@ -101,7 +101,9 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
         /// Validation Details: DioceseDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: History (rich text) is sanitised with ConversionHelper.ToSafeRichText before the save (null when no text is left). Updated is "Updated Successfully."; NotFound is "No Record Found."; a name that another diocese already has is Conflict
         /// with "A Diocese With This Name Already Exists."; an invalid person or a state outside the country is UnprocessableEntity with its message.
-        /// Repository Interaction: Calls IDioceseRepository.UpdateDioceseAsync().
+        /// After Updated, the diocese is queued for the background worker, which writes the new name and address over its legacy diocese (owner decisions O17
+        /// and O18); queueing never changes this answer.
+        /// Repository Interaction: Calls IDioceseRepository.UpdateDioceseAsync(); after an update, ILegacySyncQueueService.EnqueueAsync(LegacySyncKind.Diocese).
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The editable columns.</param>
@@ -130,6 +132,10 @@ namespace CatholicConnect.Diocese.Application.Services.Diocese
                         DioceseUpdateStatus.StateNotInCountry => (ErrorCodes.UnprocessableEntity, DioceseMessages.StateNotInCountry),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.InternalServerError)
                     };
+                    if (status == DioceseUpdateStatus.Updated)
+                    {
+                        _ = await legacySyncQueue.EnqueueAsync(LegacySyncKind.Diocese, userContext.DioceseId);
+                    }
                 }
             }
             catch (Exception ex)

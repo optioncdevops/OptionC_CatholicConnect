@@ -9,10 +9,11 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
         private static readonly byte[] _png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
         private readonly FakeDioceseRepository _repository = new();
         private readonly FakeFileHandlerService _files = new();
+        private readonly FakeLegacySyncService _sync = new();
 
         private DioceseService Service(UserContextData? user = null)
         {
-            return new DioceseService(_repository, _files, user ?? TestUsers.SignedIn(), NullLogger<DioceseService>.Instance);
+            return new DioceseService(_repository, _files, user ?? TestUsers.SignedIn(), _sync, NullLogger<DioceseService>.Instance);
         }
 
         private static FormFile Logo(string name = "crest.png")
@@ -268,7 +269,6 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
         [InlineData(DioceseSaveStatus.InvalidCountry, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.CountryInvalid)]
         [InlineData(DioceseSaveStatus.InvalidState, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry)]
         [InlineData(DioceseSaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired)]
-        [InlineData(DioceseSaveStatus.LegacyDioceseExists, ErrorCodes.Conflict, ParishAcutisMessages.DioceseLegacyDioceseExists)]
         public async Task AddDioceseAsync_Refused_ReturnsTheRuleAndRemovesTheStoredLogo(DioceseSaveStatus status, int code, string message)
         {
             _repository.Outcome = new DioceseSaveResult { Result = (int)status };
@@ -378,7 +378,6 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
         [InlineData(DioceseSaveStatus.InvalidState, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateNotInCountry)]
         [InlineData(DioceseSaveStatus.StateRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.StateRequired)]
         [InlineData(DioceseSaveStatus.AdminPasswordRequired, ErrorCodes.UnprocessableEntity, ParishAcutisMessages.DioceseAdminPasswordRequired)]
-        [InlineData(DioceseSaveStatus.LegacyDioceseExists, ErrorCodes.Conflict, ParishAcutisMessages.DioceseLegacyDioceseExists)]
         [InlineData(DioceseSaveStatus.InUse, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateDioceseAsync_Refused_ReturnsTheRuleAndRemovesTheNewLogo(DioceseSaveStatus status, int code, string message)
         {
@@ -443,7 +442,6 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
         [InlineData(DioceseSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(DioceseSaveStatus.InUse, ErrorCodes.Conflict, ParishAcutisMessages.DioceseInUse)]
         [InlineData(DioceseSaveStatus.CodeExists, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
-        [InlineData(DioceseSaveStatus.LegacyDioceseExists, ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)]
         public async Task DeleteDioceseAsync_Refused_ReturnsTheTruthAndRemovesNothing(DioceseSaveStatus status, int code, string message)
         {
             _repository.Outcome = new DioceseSaveResult { Result = (int)status, PreviousLogoFileName = "old.png" };
@@ -484,6 +482,84 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Diocese
             var result = await Service().DeleteDioceseAsync(3);
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task AddDioceseAsync_Saved_LinksTheNewDioceseToTheLegacySystemWithTheTypedPassword()
+        {
+            _repository.Outcome = new DioceseSaveResult { Result = 42 };
+
+            var result = await Service().AddDioceseAsync(new DioceseDTO { Password = "Str0ng!Pass" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal("SyncDioceseAsync:42:Str0ng!Pass", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task AddDioceseAsync_LegacyFailure_StillReturnsCreated()
+        {
+            _repository.Outcome = new DioceseSaveResult { Result = 42 };
+            _sync.Result = false;
+
+            var result = await Service().AddDioceseAsync(new DioceseDTO { Password = "Str0ng!Pass" });
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            Assert.Equal(ErrorMessages.SavedSuccessfully, result.StatusMessage);
+            Assert.Equal(42, result.ResultData);
+        }
+
+        [Fact]
+        public async Task AddDioceseAsync_Refused_DoesNotCallTheLegacySystem()
+        {
+            _repository.Outcome = new DioceseSaveResult { Result = (int)DioceseSaveStatus.NameExists };
+
+            _ = await Service().AddDioceseAsync(new DioceseDTO { Password = "Str0ng!Pass" });
+
+            Assert.Empty(_sync.Calls);
+        }
+
+        [Fact]
+        public async Task UpdateDioceseAsync_Done_RetriesTheLegacyLinkWithTheTypedPasswordOrNone()
+        {
+            _repository.Outcome = new DioceseSaveResult { Result = (int)DioceseSaveStatus.Done };
+
+            var result = await Service().UpdateDioceseAsync(new DioceseUpdateDTO { Id = 5, Password = string.Empty });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal("SyncDioceseAsync:5:", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task UpdateDioceseAsync_NotFound_DoesNotCallTheLegacySystem()
+        {
+            _repository.Outcome = new DioceseSaveResult { Result = (int)DioceseSaveStatus.NotFound };
+
+            _ = await Service().UpdateDioceseAsync(new DioceseUpdateDTO { Id = 5 });
+
+            Assert.Empty(_sync.Calls);
+        }
+
+        [Fact]
+        public async Task DeleteDioceseAsync_Done_DeletesTheLegacyDioceseAndAFailureKeepsTheAnswer()
+        {
+            _repository.Outcome = new DioceseSaveResult { Result = (int)DioceseSaveStatus.Done };
+            _sync.Result = false;
+
+            var result = await Service().DeleteDioceseAsync(5);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DeleteSuccess, result.StatusMessage);
+            Assert.Equal("QueueAsync:DioceseDelete:5", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task DeleteDioceseAsync_InUse_DoesNotCallTheLegacySystem()
+        {
+            _repository.Outcome = new DioceseSaveResult { Result = (int)DioceseSaveStatus.InUse };
+
+            _ = await Service().DeleteDioceseAsync(5);
+
+            Assert.Empty(_sync.Calls);
         }
     }
 }

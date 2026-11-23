@@ -21,7 +21,7 @@ namespace CatholicConnect.Diocese.API.Tests.Legacy
 
         private static ResultArgs Allowed()
         {
-            return new ResultArgs { StatusCode = ErrorCodes.Success, ResultData = new LegacyForwardResult { LegacyPath = "/api/v1/CatholicSchool/GetList", Link = new LegacyDioceseLinkResult { LegacyDioceseId = 6, LegacyUserId = 900 } } };
+            return new ResultArgs { StatusCode = ErrorCodes.Success, ResultData = new LegacyForwardResult { LegacyPath = "/api/v1/CatholicSchool/GetList", Link = new LegacyDioceseLinkResult { LegacyDioceseId = 6, LegacySiteLoginId = 900 } } };
         }
 
         [Theory]
