@@ -141,13 +141,6 @@ export default function DioceseFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionSchoolSystemLink" title="School System Link" description="Links the diocese to the legacy school system. Both ids are needed: without them the school pages of the Diocese portal answer that the diocese is not linked. Every user of the diocese reaches the school pages its menu rights allow.">
-          <FormGrid>
-            <FormTextField id="txtLegacyDioceseId" control={control} name="legacyDioceseId" label="Legacy Diocese Id" inputMode="numeric" placeholder="Enter legacy diocese id" maxLength={DIOCESE_FIELD_LIMITS.legacyIdDigits} autoComplete="off" hint="The diocese id in the legacy school system; no other diocese may use it." />
-            <FormTextField id="txtLegacyUserId" control={control} name="legacyUserId" label="Legacy User Id" inputMode="numeric" placeholder="Enter legacy user id" maxLength={DIOCESE_FIELD_LIMITS.legacyIdDigits} autoComplete="off" hint="The legacy user every call of the diocese is made as. Leave both empty to remove the link." />
-          </FormGrid>
-        </FormSection>
-
         <FormSection id="sectionUserAccount" title="User Account" description="The administrator of the diocese signs in to the Diocese portal with this account.">
           <FormGrid>
             <FormTextField id="txtAdminFirstName" control={control} name="adminFirstName" label="First Name" required placeholder="Enter first name" maxLength={DIOCESE_FIELD_LIMITS.adminName} />

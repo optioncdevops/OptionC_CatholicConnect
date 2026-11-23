@@ -7,7 +7,7 @@ namespace CatholicConnect.Diocese.API.Tests.Legacy
     /// </summary>
     public class LegacyDioceseTransformerTests
     {
-        private static readonly LegacyDioceseLinkResult _link = new() { LegacyDioceseId = 77, LegacyUserId = 900 };
+        private static readonly LegacyDioceseLinkResult _link = new() { LegacyDioceseId = 77, LegacySiteLoginId = 900 };
 
         private static LegacyDioceseTransformer Transformer()
         {

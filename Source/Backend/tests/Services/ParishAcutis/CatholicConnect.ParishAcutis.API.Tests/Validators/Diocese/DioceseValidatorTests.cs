@@ -514,54 +514,6 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.Diocese
             Assert.False(new DioceseQueryDTOValidator().Validate(new DioceseQueryDTO { SortBy = "name; DROP TABLE dbo.Diocese" }).IsValid);
         }
 
-        [Theory]
-        [InlineData(null, null)]
-        [InlineData(77, 900)]
-        [InlineData(1, 1)]
-        [InlineData(int.MaxValue, int.MaxValue)]
-        public void LegacyLink_BothOrNone_IsValid(int? legacyDioceseId, int? legacyUserId)
-        {
-            var input = Valid();
-            input.LegacyDioceseId = legacyDioceseId;
-            input.LegacyUserId = legacyUserId;
-            var update = ValidUpdate();
-            update.LegacyDioceseId = legacyDioceseId;
-            update.LegacyUserId = legacyUserId;
-
-            Assert.Empty(Messages(input));
-            Assert.Empty(UpdateMessages(update));
-        }
-
-        [Theory]
-        [InlineData(77, null)]
-        [InlineData(null, 900)]
-        public void LegacyLink_OnlyOneId_IsRefused(int? legacyDioceseId, int? legacyUserId)
-        {
-            var input = Valid();
-            input.LegacyDioceseId = legacyDioceseId;
-            input.LegacyUserId = legacyUserId;
-            var update = ValidUpdate();
-            update.LegacyDioceseId = legacyDioceseId;
-            update.LegacyUserId = legacyUserId;
-
-            Assert.Equal([ParishAcutisMessages.LegacyIdsTogether], Messages(input));
-            Assert.Equal([ParishAcutisMessages.LegacyIdsTogether], UpdateMessages(update));
-        }
-
-        [Theory]
-        [InlineData(0, 900, ParishAcutisMessages.LegacyDioceseIdInvalid)]
-        [InlineData(-5, 900, ParishAcutisMessages.LegacyDioceseIdInvalid)]
-        [InlineData(77, 0, ParishAcutisMessages.LegacyUserIdInvalid)]
-        [InlineData(77, -1, ParishAcutisMessages.LegacyUserIdInvalid)]
-        public void LegacyLink_IdNotPositive_IsRefused(int legacyDioceseId, int legacyUserId, string message)
-        {
-            var input = Valid();
-            input.LegacyDioceseId = legacyDioceseId;
-            input.LegacyUserId = legacyUserId;
-
-            Assert.Equal([message], Messages(input));
-        }
-
         [Fact]
         public void UserQuery_DioceseGiven_IsValid()
         {

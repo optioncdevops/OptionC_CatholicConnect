@@ -1,3 +1,5 @@
+-- SUPERSEDED (2026-11-20): kept as the record of script 152 (18 / 18 on 2026-11-19). Script 154 removed @LegacyDioceseId / @LegacyUserId from
+-- ParishAcutis.usp_Diocese_Manage (owner correction: the link is set only by SQL), so this file no longer runs; use db-test-154-no-legacy-link.sql.
 -- Database test of script 152 (owner decision O15): the legacy link columns of dbo.Diocese, CK_Diocese_LegacyLink, UX_Diocese_LegacyDioceseId, the link in
 -- ParishAcutis.usp_Diocese_Manage (actions 1, 2, 3, 4 and the result -9) and Diocese.usp_LegacyLink_Get, with fictional dioceses ("ZZ Link ...", accounts @zzl.local) and
 -- fictional legacy ids (900001 ...).

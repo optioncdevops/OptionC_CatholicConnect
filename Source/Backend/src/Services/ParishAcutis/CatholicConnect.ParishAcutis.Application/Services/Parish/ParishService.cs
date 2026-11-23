@@ -6,7 +6,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
     /// - Owns the ResultArgs responses of the Acutis parish screens, hashes the administrator password, stores and removes the logo files under the service
     ///   file root, maps the procedure outcomes to messages and logs failures.
     /// </summary>
-    public class ParishService(IParishRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<ParishService> logger): IParishService
+    public class ParishService(IParishRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILegacySyncService legacySync, ILogger<ParishService> logger): IParishService
     {
         #region GET Methods
 
@@ -247,7 +247,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
         /// Business Logic: Passes the administrator password to the procedure, which encrypts it in SQL Server, stores the logo under a server-chosen name, and maps the
         /// procedure outcome: Created with the new id and "Saved Successfully.", Conflict for a used code, parish e-mail or administrator e-mail,
         /// UnprocessableEntity for a diocese, country, state or clergy that is not valid; the logo of a failed save is removed.
-        /// Repository Interaction: Calls IParishRepository.AddParishAsync().
+        /// Repository Interaction: Calls IParishRepository.AddParishAsync(); after a save, ILegacySyncService.QueueAsync(LegacySyncKind.Parish) (owner decisions O16 and O17: the same diocese or parish is created, updated or deleted in the legacy school system; a legacy failure is logged and never changes this answer).
         /// Response Details: Created; UnAuthorized; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The values of the new parish and its administrator.</param>
@@ -288,6 +288,10 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
                     staleFile = saved.Result > 0 ? null : logoName;
+                    if (saved.Result > 0)
+                    {
+                        _ = await legacySync.QueueAsync(LegacySyncKind.Parish, saved.Result);
+                    }
                 }
             }
             catch (Exception ex)
@@ -328,7 +332,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
         /// server-chosen name and removes the replaced or removed file after the update; maps the outcome: Success with "Updated Successfully.", NotFound,
         /// Conflict for a used code, parish e-mail or administrator e-mail, UnprocessableEntity for an invalid country or state or a missing password for a
         /// parish without an administrator account; the new logo of a failed update is removed.
-        /// Repository Interaction: Calls IParishRepository.UpdateParishAsync().
+        /// Repository Interaction: Calls IParishRepository.UpdateParishAsync(); after an update, ILegacySyncService.QueueAsync(LegacySyncKind.Parish) (the legacy parish is updated, or created for a parish that is not linked yet) (owner decisions O16 and O17: the same diocese or parish is created, updated or deleted in the legacy school system; a legacy failure is logged and never changes this answer).
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The identifier and the new values.</param>
@@ -369,6 +373,10 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     staleFile = (ParishSaveStatus)saved.Result == ParishSaveStatus.Done ? saved.PreviousLogoFileName : logoName;
+                    if ((ParishSaveStatus)saved.Result == ParishSaveStatus.Done)
+                    {
+                        _ = await legacySync.QueueAsync(LegacySyncKind.Parish, input.Id);
+                    }
                 }
             }
             catch (Exception ex)
@@ -407,7 +415,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
         /// Validation Details: The request must carry a user.
         /// Business Logic: Answers the truth: Success with "Deleted Successfully." when deleted (only the parish and its administrator), NotFound when there
         /// is no such parish, Conflict while it still has mission parishes, a pastor or clergy, other users, or families or members; the logo file of a deleted parish is removed.
-        /// Repository Interaction: Calls IParishRepository.DeleteParishAsync().
+        /// Repository Interaction: Calls IParishRepository.DeleteParishAsync(); after a delete, ILegacySyncService.QueueAsync(LegacySyncKind.ParishDelete) (owner decision O16: the same diocese or parish is created or deleted in the legacy school system; a legacy failure is logged and never changes this answer).
         /// Response Details: Success; UnAuthorized; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The parish identifier.</param>
@@ -438,6 +446,10 @@ namespace CatholicConnect.ParishAcutis.Application.Services.Parish
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                     staleFile = (ParishSaveStatus)deleted.Result == ParishSaveStatus.Done ? deleted.PreviousLogoFileName : null;
+                    if ((ParishSaveStatus)deleted.Result == ParishSaveStatus.Done)
+                    {
+                        _ = await legacySync.QueueAsync(LegacySyncKind.ParishDelete, id);
+                    }
                 }
             }
             catch (Exception ex)

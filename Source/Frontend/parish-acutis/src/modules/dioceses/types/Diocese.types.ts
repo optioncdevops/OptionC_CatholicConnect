@@ -47,10 +47,6 @@ export interface Diocese {
   website: string | null
   isClosed: boolean
   hasLogo: boolean
-  /** The legacy school system diocese the diocese is linked to (owner decision O15), or null when it is not linked. */
-  legacyDioceseId: number | null
-  /** The legacy school system user the school pages of the diocese act as, or null when it is not linked. */
-  legacyUserId: number | null
   adminEmail: string | null
   adminFirstName: string | null
   adminLastName: string | null
@@ -115,9 +111,6 @@ export interface DioceseInput {
   fax: string | null
   website: string | null
   isClosed: boolean
-  /** The legacy school system link: both ids, or both null (not linked). */
-  legacyDioceseId: number | null
-  legacyUserId: number | null
   adminFirstName: string
   adminLastName: string
   adminGender: DioceseAdminGender
@@ -158,8 +151,6 @@ export interface DioceseFormValues {
   fax: string
   website: string
   isClosed: boolean
-  legacyDioceseId: string
-  legacyUserId: string
   adminFirstName: string
   adminLastName: string
   adminGender: string

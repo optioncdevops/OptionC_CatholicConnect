@@ -18,11 +18,28 @@ namespace CatholicConnect.DPCommon.Application
 
             // Infrastructure
             services.AddScoped<IReligiousPersonRepository, ReligiousPersonRepository>();
+            services.AddScoped<ILegacySyncRepository, LegacySyncRepository>();
 
             // Application
             services.AddScoped<IReligiousPersonService, ReligiousPersonService>();
+            services.AddScoped<ILegacySyncQueueService, LegacySyncQueueService>();
             services.AddValidatorsFromAssembly(typeof(DPCommonExtension).Assembly);
 
+            return services;
+        }
+
+        /// <summary>
+        /// Registers the legacy sync operations and the background queue processor (owner decision O18) in the one host that runs the worker and calls the
+        /// legacy API (the Diocese API). That host also registers the shared sync client (AddLegacyDioceseSyncSetup) and the LegacyDioceseApi settings; the
+        /// Parish API only queues (AddDPCommonSetup) and holds no legacy key.
+        /// </summary>
+        /// <param name="services">The service collection to register into.</param>
+        /// <returns>The same service collection for chaining.</returns>
+        public static IServiceCollection AddDPCommonLegacySyncSetup(this IServiceCollection services)
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            services.AddScoped<ILegacySyncService, LegacySyncService>();
+            services.AddScoped<ILegacySyncProcessor, LegacySyncProcessor>();
             return services;
         }
     }

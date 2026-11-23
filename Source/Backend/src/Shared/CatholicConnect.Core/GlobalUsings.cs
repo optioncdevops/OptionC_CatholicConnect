@@ -1,8 +1,10 @@
 global using System.Collections.ObjectModel;
 global using System.Data;
 global using System.Net;
+global using System.Net.Mime;
 global using System.Reflection;
 global using System.Text;
+global using System.Text.Json;
 
 global using FluentValidation;
 
@@ -17,6 +19,7 @@ global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Hosting;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Options;
+global using Microsoft.IdentityModel.JsonWebTokens;
 global using Microsoft.IdentityModel.Tokens;
 global using Microsoft.Data.SqlClient;
 global using Microsoft.OpenApi;
@@ -25,6 +28,7 @@ global using Scalar.AspNetCore;
 
 global using CatholicConnect.Core.Middlewares;
 global using CatholicConnect.Unified;
+global using CatholicConnect.Unified.LegacyDioceseApi;
 global using CatholicConnect.Unified.Models;
 
 global using Serilog;
