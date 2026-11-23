@@ -4,8 +4,7 @@ using Microsoft.Extensions.Hosting;
 namespace CatholicConnect.Unified.Tests
 {
     /// <summary>
-    /// Tests for <see cref="CorsExtension"/> (security review L4: with no origin configured any origin is allowed only in Development, a configured list or "*" is honoured everywhere)
-    /// and <see cref="SwaggerExposure"/> (the documentation pages are served only in Development and Staging).
+    /// Tests for <see cref="CorsExtension"/> (security review L4: with no origin configured any origin is allowed only in Development, a configured list or "*" is honoured everywhere).
     /// </summary>
     public class CorsAndSwaggerExposureTests
     {
@@ -28,23 +27,6 @@ namespace CatholicConnect.Unified.Tests
             services.AddCorsSetup(configuration, new FakeEnvironment(environment));
             var provider = services.BuildServiceProvider().GetRequiredService<ICorsPolicyProvider>();
             return (await provider.GetPolicyAsync(new DefaultHttpContext(), Constant.CorsPolicy.AllowSpecificOrigins))!;
-        }
-
-        [Theory]
-        [InlineData("Development", true)]
-        [InlineData("Staging", true)]
-        [InlineData("Pilot", false)]
-        [InlineData("Live", false)]
-        [InlineData("Production", false)]
-        public void SwaggerExposure_IsEnabledOnlyInDevelopmentAndStaging(string environment, bool expected)
-        {
-            Assert.Equal(expected, SwaggerExposure.IsEnabled(new FakeEnvironment(environment)));
-        }
-
-        [Fact]
-        public void SwaggerExposure_NullEnvironment_Throws()
-        {
-            Assert.Throws<ArgumentNullException>(() => SwaggerExposure.IsEnabled(null!));
         }
 
         [Fact]

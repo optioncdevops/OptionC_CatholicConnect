@@ -22,5 +22,36 @@ namespace CatholicConnect.EDCommon.Application
 
             return services;
         }
+
+        /// <summary>
+        /// Registers the CFR sync shared by the Event and Donor hosts: the CfrSync settings (CfrSync:BaseUrl, ClientId, ClientSecret; the secret comes from user secrets or the
+        /// environment, never from a committed file), the token cache, the HttpClient of the CFR.Sync calls, the client (a singleton, so the access token is shared), the repository
+        /// and the two services. Call it from AddDIServicesSetup after IDapperHandler and UserContextData are registered.
+        /// </summary>
+        /// <param name="services">The service collection to register into.</param>
+        /// <param name="configuration">The host configuration that holds the CfrSync section.</param>
+        /// <returns>The same service collection for chaining.</returns>
+        public static IServiceCollection AddCfrSyncSetup(this IServiceCollection services, IConfiguration configuration)
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(configuration);
+
+            // Infrastructure
+            services.AddScoped<ICfrSyncRepository, CfrSyncRepository>();
+            services.AddScoped<ICfrLaunchRepository, CfrLaunchRepository>();
+
+            // Application
+            services.Configure<CfrSyncSetting>(configuration.GetSection(CfrSyncSetting.SectionName));
+            services.Configure<CfrLaunchSetting>(configuration.GetSection(CfrLaunchSetting.SectionName));
+            services.AddHttpBearerTokenCacheSetup();
+            services.AddHttpClient(CfrSyncConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(CfrSyncConstants.TimeoutSeconds));
+            services.AddSingleton<ICfrSyncClient, CfrSyncClient>();
+            services.AddSingleton<ICfrLaunchClient, CfrLaunchClient>();
+            services.AddScoped<ICfrLaunchRouter, CfrLaunchRouter>();
+            services.AddScoped<ICfrPushService, CfrPushService>();
+            services.AddScoped<ICfrSyncService, CfrSyncService>();
+
+            return services;
+        }
     }
 }

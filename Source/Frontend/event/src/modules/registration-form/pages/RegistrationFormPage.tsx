@@ -1,13 +1,13 @@
-import { ArrowLeftRight, Ticket } from 'lucide-react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowLeftRight } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PageSpinner, Tabs, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { useRegistrationForm, useRegistrationSettings } from '../hooks/useRegistration'
 import type { RegistrationTab } from '../types/Registration.types'
-import { REGISTRATION_TABS, eventIdFromQuery, ticketsLink } from '../utils/registrationUtils'
+import { REGISTRATION_TABS, eventIdFromQuery } from '../utils/registrationUtils'
 import { RegistrationEventPicker } from './partials/RegistrationEventPicker'
 import { RegistrationFormEditor } from './partials/RegistrationFormEditor'
 import { RegistrationLockNotice } from './partials/RegistrationLockNotice'
@@ -24,7 +24,6 @@ const PAGE_TITLE = 'Registration Form'
 export default function RegistrationFormPage() {
   //#region Hooks
   const [params, setParams] = useSearchParams()
-  const navigate = useNavigate()
   const access = useFeatureAccess('/registration-form')
   //#endregion
 
@@ -61,8 +60,7 @@ export default function RegistrationFormPage() {
         actions={
           <Show when={eventId !== undefined}>
             <>
-              <Button id="btnOpenEventTickets" variant="outline" startIcon={<Icon as={Ticket} />} onClick={() => { if (eventId !== undefined) void navigate(ticketsLink(eventId)) }}>Tickets</Button>
-              <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+              <EventMoreMenu id="menuRegistrationFormMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             </>
           </Show>
         }
@@ -75,7 +73,7 @@ export default function RegistrationFormPage() {
           <EventBand id="txtRegistrationEventName" eventId={eventId} name={form.data?.eventName ?? settings.data?.eventName} />
         </Show>
         <Tabs id="tabsRegistration" items={[...REGISTRATION_TABS]} value={tab} onChange={changeTab} />
-        <Show when={settings.data?.isRegistrationEnabled === false}>
+        <Show when={settings.data?.isRegistrationEnabled === false && tab !== 'settings'}>
           <Alert tone="warning" title={PAGE_TITLE}>
             <Stack gap={2}>
               <Text>Registration is turned off, so the public event page cannot take bookings yet.</Text>

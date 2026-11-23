@@ -73,8 +73,8 @@ export const toAttendeeQuery = (eventId: number | undefined, state: TableState, 
 })
 
 /** The query of the event picker: every event, searched by the start of the typed name, the first page, by name. */
-export const toAttendeeEventPickQuery = (search: string): AttendeeEventPickQuery => ({
-  tab: 0,
+export const toAttendeeEventPickQuery = (search: string, tab: 0 | 1 = 0): AttendeeEventPickQuery => ({
+  tab,
   pageNumber: 1,
   pageSize: ATTENDEE_PICK_PAGE_SIZE,
   search: emptyToUndefined(search),

@@ -9,7 +9,7 @@ import { Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { DonationLockNotice } from '../components/DonationLockNotice'
 import { useDeleteDonation, useDonationList } from '../hooks/useDonations'
 import type { Donation } from '../types/Donation.types'
@@ -101,7 +101,7 @@ export default function DonationListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuDonationMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
               <Button id="btnAddDonation" startIcon={<Icon as={Plus} />} onClick={() => { setEditing({ kind: 'add' }) }}>Add Donation</Button>
             </Show>

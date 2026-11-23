@@ -98,5 +98,5 @@ export interface BadgeEventPick {
 
 /** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */
 export interface BadgeEventPickQuery extends PageQuery {
-  tab: 0
+  tab: 0 | 1
 }

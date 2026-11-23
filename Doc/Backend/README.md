@@ -18,6 +18,11 @@ Source/Backend/
                           CatholicConnect.Unified (constants, ResultArgs, AppEnvironment, helpers, mail, files)
   src/Shared/Common/      DPCommon (shared by Diocese and Parish) and EDCommon (shared by Event and Donor): each has .Application and .Infrastructure only,
                           no API and no port; the host registers it with AddDPCommonSetup() / AddEDCommonSetup() in ServiceExtension
+                          (EDCommon also holds the CFR sync used by both: AddCfrSyncSetup(configuration) registers it; see .claude/architecture/Donor/backend.md)
+                          (the CFR list takes an optional status tab filter, CfrSyncStatusFilter; script Optionccom_ed/041)
+                          (CFR app-hub launch sign-in: Event and Donor each have an anonymous Authentication/AuthenticateLaunch { code };
+                           ICfrLaunchClient in EDCommon exchanges the code at CFR with the same CfrSync settings; ICfrLaunchRouter sends a launch to the app signed in to last, or to the other app when the person has no access here, through a single-use hand-over,
+                           CfrLaunch settings, scripts Optionccom_ed/043 dbo.usp_UserLastApp_Manage and 044 dbo.usp_CfrLaunchTransfer_Manage)
   tests/                  xUnit projects: one pair (API, Application) per service, tests/Shared (Unified, Core), tests/Shared/Common (DPCommon, EDCommon) and the gateway
 Source/Database/          all SQL: 1.GoLiveScript (one-time) and 2.Script (numbered, re-runnable)
 ```
@@ -46,7 +51,7 @@ dotnet run --project src/Gateway/CatholicConnect.Gateway --launch-profile http
 dotnet test CatholicConnect.slnx
 ```
 
-The gateway and every service open a start page at `/` (every launch profile has `"launchUrl": ""`, present but empty): choose **Swagger UI** (`/swagger`) or **Scalar** (`/scalar`). These pages exist only in Development and Staging (Pilot and Live answer 404); outside Development CORS allows no origin until `Cors:AllowOrigin` is set (on the gateway: the frontend origins). The build must show 0 errors and 0 warnings: warnings are treated as errors and every analyzer rule in `.editorconfig` is an error. `net10.0` needs Visual Studio 2026 or the .NET 10 SDK.
+The gateway and every service open a start page at `/` (every launch profile has `"launchUrl": ""`, present but empty): choose **Swagger UI** (`/swagger`) or **Scalar** (`/scalar`). These pages are served in every environment; outside Development CORS allows no origin until `Cors:AllowOrigin` is set (on the gateway: the frontend origins). The build must show 0 errors and 0 warnings: warnings are treated as errors and every analyzer rule in `.editorconfig` is an error. `net10.0` needs Visual Studio 2026 or the .NET 10 SDK.
 
 ## Settings
 

@@ -7,6 +7,9 @@ global using Microsoft.Extensions.Options;
 
 global using CatholicConnect.Event.Application.Constants;
 global using CatholicConnect.Event.Application.Contracts.Attendee;
+global using CatholicConnect.EDCommon.Application.Contracts.CfrSync;
+global using CatholicConnect.EDCommon.Infrastructure.Models.Input.CfrSync;
+global using CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrSync;
 global using CatholicConnect.Event.Application.Services.Attendee;
 global using CatholicConnect.Event.Application.Services.Badge;
 global using CatholicConnect.Event.Application.Services.CheckIn;
@@ -137,3 +140,5 @@ global using CatholicConnect.Event.Infrastructure.Models.Output.Donation;
 global using CatholicConnect.Event.Infrastructure.Models.Output.InKindItem;
 global using CatholicConnect.Event.Infrastructure.Interfaces.Dashboard;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Dashboard;
+global using CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrLaunch;
+global using CatholicConnect.EDCommon.Application.Constants;

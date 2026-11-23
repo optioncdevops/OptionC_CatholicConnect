@@ -14,7 +14,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
         /// <returns>Whether the action ran and the refusal.</returns>
         private static async Task<(bool Ran, ObjectResult? Refusal)> Run(Type controller, string action, UserContextData user)
         {
-            var service = new AuthenticationService(new FakeAccessRepository(true), new FakeTokenGenerator(), user, NullLogger<AuthenticationService>.Instance);
+            var service = new AuthenticationService(new FakeAccessRepository(true), new FakeTokenGenerator(), new FakeCfrLaunchClient(), new FakeCfrLaunchRouter(), user, NullLogger<AuthenticationService>.Instance);
             List<object> metadata = [.. controller.GetCustomAttributes<DonorRoleAccessAttribute>(), .. CatholicConnect.Donor.API.Tests.Controllers.ActionResults.AttributesOf<DonorRoleAccessAttribute>(controller, action)];
             var context = new ActionExecutingContext(new ActionContext(new DefaultHttpContext(), new RouteData(), new ActionDescriptor { EndpointMetadata = metadata }), [], new Dictionary<string, object?>(), new object());
             bool ran = false;

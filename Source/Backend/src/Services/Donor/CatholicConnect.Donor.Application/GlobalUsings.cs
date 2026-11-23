@@ -127,6 +127,8 @@ global using CatholicConnect.Donor.Infrastructure.Models.Output.Payment;
 global using CatholicConnect.Donor.Infrastructure.Models.Output.Subscription;
 global using CatholicConnect.Donor.Infrastructure.Models.Output.Wishlist;
 global using CatholicConnect.Unified;
+global using CatholicConnect.EDCommon.Application.Constants;
+global using CatholicConnect.EDCommon.Application.Contracts.CfrSync;
 global using CatholicConnect.Unified.Excel;
 global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;

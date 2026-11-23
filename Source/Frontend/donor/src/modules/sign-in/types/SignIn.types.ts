@@ -1,5 +1,6 @@
 import type { LoginResult } from '@app/services/authService'
 import type { SignInAnswer } from '@app/types/session'
+import type { CfrSession } from '@app/utilities/cfrSession'
 
 /** An organisation the signed-in Admin can work in (`Authentication/SignIn` and `SelectOrganization`, `organizations`). */
 export interface DonorOrganization {
@@ -43,3 +44,27 @@ export interface SignInFormValues {
 export interface SelectOrganizationFormValues {
   organizationId: string
 }
+
+/** The answer of `Authentication/AuthenticateLaunch` of the Donor API: a sign-in answer plus the values of the CFR App Switcher widget. */
+export interface DonorLaunchAnswer extends DonorSignInAnswer {
+  cfrUserId: string
+  cfrEmail: string
+  cfrLaunchToken: string
+  cfrProductId: string
+  /** The address of the other app (Event) when the person signed in to that one last; no session is issued then. */
+  redirectUrl: string | null
+}
+
+/** A launch from the CFR app hub as the page uses it: the sign-in outcome (an organisation may still have to be chosen) and the widget values to keep once the session is complete. */
+export interface LaunchOutcome {
+  outcome: SignInOutcome
+  cfr: CfrSession
+  /** Where to go instead of staying in this app, or null to stay. */
+  redirectUrl: string | null
+}
+
+/**
+ * What the launch page sends: the one-time code CFR put in the launch address, or the hand-over token the other app (Event or Donor) sent the person here with
+ * when they signed in to this app last. Exactly one of the two.
+ */
+export type LaunchCredential = { code: string } | { transfer: string }

@@ -4,7 +4,7 @@ const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFra
 export const formatCurrency = (value: number): string => currency.format(value)
 export const formatCompact = (value: number): string => compact.format(value)
 export const initialsOf = (name: string): string =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('')
+  name.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('')
 
 /**
  * An amount of money to two decimals. With a currency code it is written as that currency (`$12.50`; an unknown code falls back to the amount and

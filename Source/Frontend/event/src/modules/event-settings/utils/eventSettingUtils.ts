@@ -23,8 +23,8 @@ export const EVENT_SETTING_SWITCHES: readonly EventSettingSwitch[] = [
 export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
 /** The query of the picker: every event, searched by the start of the typed name, the first page, by name. */
-export const toEventPickQuery = (search: string): EventPickQuery => ({
-  tab: 0,
+export const toEventPickQuery = (search: string, tab: 0 | 1 = 0): EventPickQuery => ({
+  tab,
   pageNumber: 1,
   pageSize: EVENT_PICK_PAGE_SIZE,
   search: emptyToUndefined(search),

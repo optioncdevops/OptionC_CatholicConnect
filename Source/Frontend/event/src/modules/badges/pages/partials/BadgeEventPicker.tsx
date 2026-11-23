@@ -1,13 +1,14 @@
 import { useState } from 'react'
+import { idToText } from '@app/utilities/valueConvert'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Select } from '@app/components/form'
-import { Show } from '@app/components/layout'
+import { Show, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { useBadgeEventPicks } from '../../hooks/useBadges'
 import { toBadgeEventOptions, toBadgeEventPickQuery } from '../../utils/badgeUtils'
-import { LastEventNote, useLastEvent } from '@modules/event-context'
+import { useLastEvent } from '@modules/event-context'
 
 export interface BadgeEventPickerProps {
   /** The title of the page: the title of the error alert (rule F-11). */
@@ -25,8 +26,13 @@ export function BadgeEventPicker({ pageTitle, onPick }: BadgeEventPickerProps) {
   //#region Functions
   const search = useDebounce(text, appConfig.searchDebounceMs)
   const picks = useBadgeEventPicks(toBadgeEventPickQuery(search))
+  const happeningNow = useBadgeEventPicks(toBadgeEventPickQuery('', 1))
+  const ongoing = happeningNow.data?.[0]
   const { lastEvent, selectedValue, withLastEvent, chooseEvent } = useLastEvent()
-  const options = withLastEvent(toBadgeEventOptions(picks.data), search)
+  const found = withLastEvent(toBadgeEventOptions(picks.data), search)
+  const options = ongoing && !found.some((option) => option.value === idToText(ongoing.id)) ? [...toBadgeEventOptions([ongoing]), ...found] : found
+  const targetId = ongoing?.id ?? lastEvent?.id
+  const reason = ongoing ? 'Selected because this event is happening now.' : lastEvent ? 'Selected because it is the event you used last.' : undefined
   //#endregion
 
   //#region Render
@@ -39,16 +45,18 @@ export function BadgeEventPicker({ pageTitle, onPick }: BadgeEventPickerProps) {
         id="ddlBadgeEvent"
         label="Event"
         placeholder="Select event"
-        value={selectedValue}
+        value={ongoing ? idToText(ongoing.id) : selectedValue}
         clearable={false}
         options={options}
         loading={picks.isFetching}
         onSearch={setText}
         onChange={(value) => { chooseEvent(value, options, onPick) }}
       />
-      <Show when={lastEvent}>
-        <LastEventNote />
-        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (lastEvent) onPick(lastEvent.id) }}>Continue</Button>
+      <Show when={reason}>
+        <Text id="txtPickerEventReason" size="xs" tone="muted">{reason}</Text>
+      </Show>
+      <Show when={targetId}>
+        <Button id="btnOpenLastEvent" variant="primary" onClick={() => { if (targetId) onPick(targetId) }}>Continue</Button>
       </Show>
     </PrimaryCard>
   )

@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import { Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { BudgetLockNotice } from '../components/BudgetLockNotice'
 import { useBudgetList, useDeleteBudgets } from '../hooks/useBudgets'
 import type { Budget, BudgetFormState } from '../types/Budget.types'
@@ -106,7 +106,7 @@ export default function BudgetListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuBudgetMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
               <Button id="btnAddBudget" startIcon={<Icon as={Plus} />} onClick={addBudget}>Add Budget</Button>
             </Show>
@@ -123,10 +123,10 @@ export default function BudgetListPage() {
         <Show when={data}>
           <EventBand id="txtBudgetEventName" eventId={eventId} name={data?.eventName} />
           <BudgetLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
-          <Grid cols={4}>
+          <Grid cols={data?.targetAmount === null || data?.targetAmount === undefined ? 4 : 3}>
             <StatCard label="Total Estimated" value={amountText(data?.totalEstimated ?? 0, currency)} />
-            <StatCard label="Fund Raised" value={amountText(data?.fundRaised ?? 0, currency)} />
             <Show when={data?.targetAmount !== null && data?.targetAmount !== undefined}>
+              <StatCard label="Fund Raised" value={amountText(data?.fundRaised ?? 0, currency)} />
               <StatCard label="Fund Raising Target" value={amountText(data?.targetAmount ?? 0, currency)} />
             </Show>
             <StatCard label="Total Allotted" value={amountText(data?.totalAllotted ?? 0, currency)} />

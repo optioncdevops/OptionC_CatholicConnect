@@ -43,7 +43,7 @@ namespace CatholicConnect.Event.API.Tests.Security
                 repository.Rights[right.Key] = right.Value;
             }
 
-            var service = new AuthenticationService(repository, new FakeTokenGenerator(), new UserContextData { UserId = userId, ParishId = 12, RoleId = 7 }, Microsoft.Extensions.Logging.Abstractions.NullLogger<AuthenticationService>.Instance);
+            var service = new AuthenticationService(repository, new FakeTokenGenerator(), new FakeCfrLaunchClient(), new FakeCfrLaunchRouter(), new UserContextData { UserId = userId, ParishId = 12, RoleId = 7 }, Microsoft.Extensions.Logging.Abstractions.NullLogger<AuthenticationService>.Instance);
             bool ran = false;
 
             await new FeatureAccessFilter(service).OnActionExecutionAsync(context, () =>

@@ -8,7 +8,7 @@ import { notify } from '@app/components/feedback'
 import { Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, type MenuItemDef } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { EventBand } from '@modules/event-context'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { InKindLockNotice } from '../components/InKindLockNotice'
 import { useDeleteInKindItem, useInKindItemList, useSetInKindItemActive } from '../hooks/useInKindGifts'
 import type { InKindItem } from '../types/InKindGift.types'
@@ -108,7 +108,7 @@ export default function InKindGiftListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuInKindGiftMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
               <Button id="btnAddInKindItem" startIcon={<Icon as={Plus} />} onClick={() => { setEditing({ kind: 'add' }) }}>Add Item</Button>
             </Show>

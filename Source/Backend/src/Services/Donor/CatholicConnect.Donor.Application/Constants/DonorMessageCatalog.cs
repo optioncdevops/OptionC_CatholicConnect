@@ -18,6 +18,18 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>Sign-in succeeded.</summary>
         public const string SignedInSuccessfully = "Signed In Successfully.";
 
+        /// <summary>The CFR launch code was refused or is missing.</summary>
+        public const string LaunchFailed = "Sign In From CFR Failed. Open The App From CFR Again.";
+
+        /// <summary>No donor-app account has the e-mail address CFR proved.</summary>
+        public const string LaunchAccountNotFound = "No Donor Account Matches Your CFR Email. Contact Your Administrator.";
+
+        /// <summary>The launch code is empty.</summary>
+        public const string LaunchCodeRequired = "Launch Code Is Required.";
+
+        /// <summary>The launch code is longer than the limit.</summary>
+        public const string LaunchCodeTooLong = "Launch Code Is Too Long.";
+
         /// <summary>Sign-in succeeded for an Admin of several organisations, who must choose one first.</summary>
         public const string ChooseOrganization = "Choose The Organization To Work With.";
 
@@ -1082,6 +1094,9 @@ namespace CatholicConnect.Donor.Application.Constants
     {
         /// <summary>The sign-in failed with an exception.</summary>
         public const string SignInFailed = "Donor sign-in failed.";
+
+        /// <summary>A sign-in from the CFR app hub failed with an exception.</summary>
+        public const string LaunchSignInFailed = "Donor sign-in from a CFR launch failed.";
 
         /// <summary>The session could not be read.</summary>
         public const string GetSessionFailed = "Reading the Donor session of user {UserId} failed.";

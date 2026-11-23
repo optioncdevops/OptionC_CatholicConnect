@@ -11,6 +11,9 @@ namespace CatholicConnect.Event.Infrastructure.Constants
         /// <summary>Maximum length of an e-mail address (dbo.UserDetails.Email).</summary>
         public const int EmailMaxLength = 255;
 
+        /// <summary>Maximum length of the one-time code CFR puts in the launch URL.</summary>
+        public const int LaunchCodeMaxLength = 200;
+
         /// <summary>Minimum length of a password.</summary>
         public const int PasswordMinLength = 8;
 

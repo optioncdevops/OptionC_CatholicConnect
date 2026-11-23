@@ -17,7 +17,7 @@ import { BADGE_ROLE_FILTERS, badgeTemplatesPath, eventIdFromQuery, mergeSelectio
 import { BADGE_MESSAGES, BADGE_SELECTION_LIMITS, validateBadgeSelection } from '../validators/Badge.validator'
 import { BadgeEventPicker } from './partials/BadgeEventPicker'
 
-const PAGE_TITLE = 'Print Badges'
+const PAGE_TITLE = 'Badges'
 
 /**
  * Print Badges: the people of one event of the signed-in user's parish who can get a badge, the participants (the attendees) and the speakers. The event

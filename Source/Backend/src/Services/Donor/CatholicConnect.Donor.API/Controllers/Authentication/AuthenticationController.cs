@@ -97,6 +97,34 @@ namespace CatholicConnect.Donor.API.Controllers.Authentication
         }
 
         /// <summary>
+        /// Signs a donor-app user in from the CFR app hub. Anonymous on purpose: it is an action that issues the token.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The CFR launch page (/sso/authorization?code=...).
+        /// Request Flow: Client API POST -> AuthenticationController.AuthenticateLaunch() -> IAuthenticationService.AuthenticateLaunchAsync() -> CFR and Database.
+        /// Validation Details: CfrLaunchDTOValidator runs before the action.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IAuthenticationService.AuthenticateLaunchAsync().
+        /// Response Details: Standard ResultArgs holding a LaunchSignInResult with status 200, or 400, 401, 403, 404, 500.
+        /// </remarks>
+        /// <param name="input">The one-time launch code.</param>
+        /// <returns>The session, the access token and the CFR App Switcher values.</returns>
+        /// <response code="200">Signed in, or an organisation must be chosen.</response>
+        /// <response code="400">The body is invalid.</response>
+        /// <response code="401">CFR refused the launch code.</response>
+        /// <response code="403">The account is deactivated or has no organisation with an active Donor licence.</response>
+        /// <response code="404">No donor-app account has the e-mail address CFR proved.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [AllowAnonymous]
+        [HttpPost]
+        [ActionName(ApiActionName.Donor.AuthenticateLaunch)]
+        [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Authentication.AuthenticateLaunchSummary, Description = DonorSwaggerOperationDocs.Authentication.AuthenticateLaunchDescription)]
+        public async Task<IActionResult> AuthenticateLaunch([FromBody] CfrLaunchDTO input)
+        {
+            return ApiResultArgs(await service.AuthenticateLaunchAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
         /// Switches the signed-in user to another role the user holds.
         /// </summary>
         /// <remarks>
