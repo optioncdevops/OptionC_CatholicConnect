@@ -10,7 +10,7 @@ import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { EventBand, useEventCurrency, EventMoreMenu } from '@modules/event-context'
 import { TicketLockNotice } from '../components/TicketLockNotice'
-import { useDeleteTicket, useTicketList } from '../hooks/useTickets'
+import { useDeleteTicket, useRegistrationOpen, useTicketList } from '../hooks/useTickets'
 import type { Ticket, TicketFormState } from '../types/Ticket.types'
 import { eventIdFromQuery, perOrderText, priceText, quantityText, salesPeriodText, toTicketQuery } from '../utils/ticketUtils'
 import { TicketEventPicker } from './partials/TicketEventPicker'
@@ -37,6 +37,7 @@ export default function TicketListPage() {
   const [toDelete, setToDelete] = useState<Ticket | null>(null)
   const { data, isLoading, isFetching, error } = useTicketList(toTicketQuery(eventId, state))
   const currency = useEventCurrency(eventId)
+  const registrationOpen = useRegistrationOpen(eventId)
   //#endregion
 
   //#region Functions
@@ -113,11 +114,10 @@ export default function TicketListPage() {
         </Show>
         <Show when={data}>
           <EventBand id="txtTicketEventName" eventId={eventId} name={data?.eventName} />
-          <TicketLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
+          <TicketLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} isRegistrationOpen={registrationOpen.data} onOpenRegistration={() => { void navigate(`/registration-form?eventId=${String(eventId)}&section=settings`) }} />
         </Show>
         <DataTable
           id="tblTickets"
-          actionsPlacement="end"
           columns={columns}
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}

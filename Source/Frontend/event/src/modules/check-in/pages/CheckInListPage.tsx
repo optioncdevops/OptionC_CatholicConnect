@@ -162,7 +162,6 @@ export default function CheckInListPage() {
         </FilterBar>
         <DataTable
           id="tblCheckIns"
-          actionsPlacement="end"
           columns={columns}
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}

@@ -131,7 +131,7 @@ The trash icon of a question (confirm first). 200 "Deleted Successfully."; 404; 
 
 ### `GET Invitation/GetShareLinks?eventId=5`
 
-200 `resultData`: `{ "eventName": "...", "isCompleted": false, "registrationUrl": "http://localhost:5185/registration?eventId=5", "invitationUrl": "http://localhost:5185/sharing?eventId=5", "facebookUrl": "https://www.facebook.com/sharer/sharer.php?u=...", "twitterUrl": "https://twitter.com/intent/tweet?url=...&text=..." }`. Show `registrationUrl` read-only with a Copy button; open `facebookUrl` / `twitterUrl` in a new window. The links point to the public pages of phase 5. 404; 500 when the environment's `EventPortal:PublicBaseUrl` is not set. The legacy hid the Promotions pages of a Completed event: show them read-only.
+200 `resultData`: `{ "eventName": "...", "isCompleted": false, "registrationUrl": "http://localhost:5185/registration?eventId=5", "invitationUrl": "http://localhost:5185/sharing?eventId=5", "facebookUrl": "https://www.facebook.com/sharer/sharer.php?u=...", "twitterUrl": "https://x.com/intent/post?url=...&text=..." }`. Show `registrationUrl` read-only with a Copy button; open `facebookUrl` / `twitterUrl` in a new window. The links point to the public pages of phase 5. 404; 500 when the environment's `EventPortal:PublicBaseUrl` is not set. The legacy hid the Promotions pages of a Completed event: show them read-only.
 
 ## Send Invitations (`Invitation`, feature 3)
 

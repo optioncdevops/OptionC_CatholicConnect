@@ -94,7 +94,6 @@ export function ContactsTable({ canChange, pageTitle }: ContactsTableProps) {
       </Show>
       <DataTable
         id="tblContacts"
-        actionsPlacement="end"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

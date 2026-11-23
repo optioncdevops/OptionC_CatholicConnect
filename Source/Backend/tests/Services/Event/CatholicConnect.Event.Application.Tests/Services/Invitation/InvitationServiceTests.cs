@@ -71,7 +71,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Invitation
             Assert.Equal("https://events.example.org/registration?eventId=7", links.RegistrationUrl);
             Assert.Equal("https://events.example.org/sharing?eventId=7", links.InvitationUrl);
             Assert.Equal("https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fevents.example.org%2Fregistration%3FeventId%3D7", links.FacebookUrl);
-            Assert.Equal("https://twitter.com/intent/tweet?url=https%3A%2F%2Fevents.example.org%2Fregistration%3FeventId%3D7&text=Parish%20Feast", links.TwitterUrl);
+            Assert.Equal("https://x.com/intent/post?url=https%3A%2F%2Fevents.example.org%2Fregistration%3FeventId%3D7&text=Parish%20Feast", links.TwitterUrl);
         }
 
         [Fact]

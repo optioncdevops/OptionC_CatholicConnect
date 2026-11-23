@@ -32,6 +32,10 @@ export const ticketService = {
   remove: async (eventId: number, id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteTicket'), { params: { eventId, id } })),
 
+  /** Whether registration is open for the event (`Registration/GetRegistrationSettings`, read only): the page warns when tickets are added while it is off. */
+  registrationOpen: async (eventId: number): Promise<ApiResult<{ isRegistrationEnabled: boolean }>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<{ isRegistrationEnabled: boolean }>>(apiPath('event', 'Registration', 'GetRegistrationSettings'), { params: { eventId } })),
+
   /** One page of the events of the parish for the event picker (`Event/GetEvents`). */
   events: async (query: TicketEventPickQuery): Promise<ApiResult<PagedResult<TicketEventPick>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<TicketEventPick>>>(apiPath('event', 'Event', 'GetEvents'), { params: query })),

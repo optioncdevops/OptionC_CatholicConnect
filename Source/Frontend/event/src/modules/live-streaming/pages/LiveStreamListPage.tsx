@@ -121,7 +121,6 @@ export default function LiveStreamListPage() {
           <LiveStreamLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isOnline={data?.isOnline ?? true} />
           <DataTable
             id="tblLiveStreams"
-            actionsPlacement="end"
             columns={columns}
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}
