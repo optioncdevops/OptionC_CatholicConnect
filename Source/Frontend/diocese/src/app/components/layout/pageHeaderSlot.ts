@@ -30,3 +30,30 @@ export function claimTitleSlot(element: HTMLElement | null): () => void {
   pageTitleSlot.set(element)
   return () => { pageTitleSlot.set(null) }
 }
+
+let filterSlot: HTMLElement | null = null
+const filterListeners = new Set<() => void>()
+
+/** The element under the title of the page's main table panel that takes the page's filter bar (null when the page has no table panel). Read with `useSyncExternalStore`. */
+export const pageFilterSlot = {
+  subscribe(listener: () => void): () => void {
+    filterListeners.add(listener)
+    return () => { filterListeners.delete(listener) }
+  },
+  get(): HTMLElement | null {
+    return filterSlot
+  },
+  set(element: HTMLElement | null): void {
+    if (element === null || filterSlot === null) {
+      if (element !== null && element.closest('[role="dialog"]')) return
+      filterSlot = element
+      filterListeners.forEach((listener) => { listener() })
+    }
+  },
+}
+
+/** Ref callback of the empty slot under the title in the page's main table panel: claims it for the filter bar while mounted. */
+export function claimFilterSlot(element: HTMLElement | null): () => void {
+  pageFilterSlot.set(element)
+  return () => { pageFilterSlot.set(null) }
+}

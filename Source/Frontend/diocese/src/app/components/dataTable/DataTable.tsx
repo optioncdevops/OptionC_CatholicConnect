@@ -30,7 +30,7 @@ import { DataTablePagination } from './DataTablePagination'
 import { columnTitle } from './exportCsv'
 import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
 import type { ExportAllConfig, ServerSideConfig } from './types'
-import { claimTitleSlot } from '../layout/pageHeaderSlot'
+import { claimFilterSlot, claimTitleSlot } from '../layout/pageHeaderSlot'
 
 export interface DataTableProps<T> {
   /**
@@ -221,10 +221,26 @@ export function DataTable<T>({
     <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
       {loading && <div className="absolute inset-x-0 top-0 z-10 h-1 animate-pulse bg-primary-600" role="progressbar" aria-label="Loading" />}
       {!fullscreen && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line empty:hidden" />}
+      {!fullscreen && level === 'primary' && <div ref={claimFilterSlot} className="border-b border-line bg-surface px-5 py-4 sm:px-6 empty:hidden print:hidden" />}
       {filters && <div className="flex flex-wrap items-end gap-4 border-b border-line bg-surface px-5 py-4 sm:px-6 print:hidden [&>*]:w-full sm:[&>*]:w-72">{filters}</div>}
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3 sm:px-6 print:hidden">
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            {exportFileName && (
+              <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-line bg-surface pr-0.5 pl-3" role="group" aria-label="Export">
+                <span className="mr-1 text-sm font-medium text-fg-muted">Export</span>
+                <span className="mr-0.5 h-4 w-px bg-line" aria-hidden />
+                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
+                <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
+                <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="primary" icon={<FileWord className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
+              </div>
+            )}
+            {selectedRows.length > 0 && bulkActions?.(selectedRows)}
+            {toolbarActions}
+          </div>
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+            {columnMenu && <ColumnMenu id={id} columns={table.getAllLeafColumns().filter((c) => c.getCanHide() && !c.columnDef.meta?.system)} />}
+            <IconButton id={id ? `${id}Fullscreen` : undefined} label={fullscreen ? 'Exit Fullscreen' : 'Fullscreen'} size="sm" icon={fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />} onClick={() => { setFullscreen((v) => !v) }} className="border border-line-strong bg-surface" />
             {searchable && (
               <div className="relative w-full sm:w-80">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden />
@@ -239,21 +255,6 @@ export function DataTable<T>({
                 />
               </div>
             )}
-            {selectedRows.length > 0 && bulkActions?.(selectedRows)}
-            {toolbarActions}
-          </div>
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-            {exportFileName && (
-              <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-line bg-surface pr-0.5 pl-3" role="group" aria-label="Export">
-                <span className="mr-1 text-sm font-medium text-fg-muted">Export</span>
-                <span className="mr-0.5 h-4 w-px bg-line" aria-hidden />
-                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
-                <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
-                <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="primary" icon={<FileWord className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
-              </div>
-            )}
-            {columnMenu && <ColumnMenu id={id} columns={table.getAllLeafColumns().filter((c) => c.getCanHide() && !c.columnDef.meta?.system)} />}
-            <IconButton id={id ? `${id}Fullscreen` : undefined} label={fullscreen ? 'Exit Fullscreen' : 'Fullscreen'} size="sm" icon={fullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />} onClick={() => { setFullscreen((v) => !v) }} className="border border-line-strong bg-surface" />
           </div>
         </div>
       )}
