@@ -2,7 +2,7 @@ namespace CatholicConnect.Donor.API.Controllers.Organization
 {
     /// <summary>
     /// API controller for the organisations of the platform, for the SuperAdmin only (legacy DMS_SuperAdminController, which had no role check):
-    /// list, add with the first Admin, edit, logo and the Donor licence access rights. The role is re-checked on the server by DonorRoleAccessFilter.
+    /// list, add with the first Admin, edit, logo and the Donor and Event access rights. The role is re-checked on the server by DonorRoleAccessFilter.
     /// Service Responsibility:
     /// - IOrganizationService runs the organisation procedure, stores and serves the logos, and returns ResultArgs.
     /// </summary>
@@ -220,7 +220,7 @@ namespace CatholicConnect.Donor.API.Controllers.Organization
         /// Service Interaction: Calls IOrganizationService.SaveAccessRightsAsync().
         /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 500.
         /// </remarks>
-        /// <param name="input">{ items: [{ organizationId, isDmsAccess }] }.</param>
+        /// <param name="input">{ items: [{ organizationId, isDmsAccess, isEventAccess }] }.</param>
         /// <returns>The outcome.</returns>
         /// <response code="200">Updated.</response>
         /// <response code="400">The body is invalid.</response>

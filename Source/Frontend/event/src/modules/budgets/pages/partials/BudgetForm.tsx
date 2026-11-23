@@ -7,8 +7,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Fact, Grid, Show } from '@app/components/layout'
-import { Button, Icon } from '@app/components/ui'
+import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateBudget, useUpdateBudget } from '../../hooks/useBudgets'
 import type { BudgetDetail, BudgetFormState, BudgetFormValues, BudgetLookup } from '../../types/Budget.types'
 import { amountText, budgetListPath, budgetStatusLabel, emptyBudget, toCategoryOptions, toFormValues, toInput } from '../../utils/budgetUtils'
@@ -45,7 +46,7 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<BudgetFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<BudgetFormValues>({
     resolver: zodResolver(budgetSchema),
     defaultValues: budget ? toFormValues(budget) : emptyBudget(),
   })
@@ -54,6 +55,7 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
   //#region Functions
   const categoryOptions = useMemo(() => toCategoryOptions(categories), [categories])
   const goToList = () => { void navigate(budgetListPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -86,7 +88,7 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
       <FormSection id="sectionBudget" title="Budget">
         <FormGrid cols={2}>
           <FormTextField control={control} id="txtBudgetName" name="name" label="Budget Name" required autoFocus placeholder="Enter budget name" maxLength={BUDGET_FIELD_LIMITS.name} disabled={!canChange} />
-          <FormNativeSelect control={control} id="ddlBudgetCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} disabled={!canChange} />
+          <FormNativeSelect control={control} id="ddlBudgetCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} hint="The kind of cost, like Venue or Food And Drink. Change the list under Setup, Budget Categories." disabled={!canChange} />
           <FormTextField
             control={control}
             id="txtBudgetEstimated"
@@ -136,8 +138,9 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveBudget" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelBudget" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelBudget" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardBudget" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

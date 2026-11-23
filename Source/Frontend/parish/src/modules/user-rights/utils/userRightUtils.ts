@@ -1,4 +1,4 @@
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import type { RightInput, RightsQuery, RightsTree, SaveRightsInput, UserRightAccess, UserRightFormValues, UserRightRow } from '../types/UserRight.types'
 

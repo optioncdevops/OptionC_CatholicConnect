@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Stack } from '@app/components/layout'
 import { formatDate } from '@app/utilities/dateFormat'
-import { ReportTable } from '../../components/ReportTable'
+import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useCongregationWorkReport } from '../../hooks/useReports'
 import type { CongregationWorkReportRow } from '../../types/CongregationReport.types'
 import { ACTIVE_OPTIONS, EMPTY_REPORT_FILTER, congregationText, toPlaceQuery, type CongregationReportFilter } from '../../utils/congregationReportUtils'
@@ -14,7 +14,7 @@ import { CongregationReportFilterBar } from './CongregationReportFilterBar'
  * The Works tab of the Congregation Report: the works (schools, hospitals, ...) of every congregation present in the diocese with their type, parish, city and head (the current
  * Principal or Administrator), paged, sorted and searched (work or congregation name) on the server.
  */
-export function CongregationWorksTab() {
+export function CongregationWorksTab({ onPrintChange }: ReportTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [filter, setFilter] = useState<CongregationReportFilter>(EMPTY_REPORT_FILTER)
@@ -66,6 +66,8 @@ export function CongregationWorksTab() {
         exportFileName="congregation-works"
         getRowId={(row) => String(row.id)}
         searchPlaceholder="Search by work or congregation..."
+        printSubtitle={['Works']}
+        onPrintChange={onPrintChange}
         emptyTitle="No Works Found"
         emptyDescription="Try a different search or filter."
       />

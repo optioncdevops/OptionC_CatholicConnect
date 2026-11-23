@@ -5,9 +5,10 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { SegmentedControl } from '@app/components/form'
-import { Grid, Heading, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, PrimaryCard, ConfirmDialog, EmptyState, Icon, PageSpinner } from '@app/components/ui'
+import { Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Alert, PrimaryCard, ConfirmDialog, EmptyState, Icon, PageSpinner, Spinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { useDeletePhoto, usePhotoList } from '../hooks/usePhotoGallery'
 import type { EventPhoto, PhotoGalleryState, PhotoOrder } from '../types/PhotoGallery.types'
 import { INITIAL_GALLERY_STATE, PHOTO_ORDERS, eventIdFromQuery, toPhotoQuery } from '../utils/photoGalleryUtils'
@@ -36,7 +37,7 @@ export default function PhotoGalleryPage() {
   const [state, setState] = useState<PhotoGalleryState>(INITIAL_GALLERY_STATE)
   const [toView, setToView] = useState<EventPhoto | null>(null)
   const [toDelete, setToDelete] = useState<EventPhoto | null>(null)
-  const { data, isLoading, error } = usePhotoList(toPhotoQuery(eventId, state))
+  const { data, isLoading, isFetching, error } = usePhotoList(toPhotoQuery(eventId, state))
   //#endregion
 
   //#region Functions
@@ -74,7 +75,7 @@ export default function PhotoGalleryPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuPhotoGalleryMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
           </Show>
         }
       />
@@ -89,14 +90,21 @@ export default function PhotoGalleryPage() {
       </Show>
       {eventId !== undefined && data && (
         <Stack gap={6}>
-          <Heading id="txtPhotoEventName" level={3}>{data.eventName}</Heading>
+          <EventBand id="txtPhotoEventName" eventId={eventId} name={data.eventName} />
           <PhotoLockNotice pageTitle={PAGE_TITLE} isCompleted={data.isCompleted} isModuleEnabled={data.isModuleEnabled} />
           <Show when={canChange}>
             <PhotoUploadCard eventId={eventId} stored={data.totalCount} pageTitle={PAGE_TITLE} onUploaded={() => { setState((current) => ({ ...current, order: 'newest', pageIndex: 0 })) }} />
           </Show>
           <PrimaryCard
             title="Photos"
-            actions={<SegmentedControl id="rdoPhotoOrder" label="Order" options={[...PHOTO_ORDERS]} value={state.order} onChange={changeOrder} />}
+            actions={(
+              <Row gap={3}>
+                <Show when={isFetching}>
+                  <Spinner label="Loading Photos" />
+                </Show>
+                <SegmentedControl id="rdoPhotoOrder" label="Order" options={[...PHOTO_ORDERS]} value={state.order} onChange={changeOrder} />
+              </Row>
+            )}
           >
             <Show when={photos.length === 0}>
               <EmptyState title="No Photos Yet" description={canChange ? 'Upload the first photos of this event.' : 'This event has no photos.'} icon={<Icon as={ImageOff} />} />
@@ -119,14 +127,14 @@ export default function PhotoGalleryPage() {
               </Stack>
             </Show>
           </PrimaryCard>
-          {toView && <PhotoViewerModal eventId={eventId} photo={toView} onClose={() => { setToView(null) }} />}
+          {toView && <PhotoViewerModal eventId={eventId} photo={toView} photos={photos} onChange={setToView} onClose={() => { setToView(null) }} />}
         </Stack>
       )}
       <ConfirmDialog
         id="dlgDeletePhoto"
         open={toDelete !== null}
         title="Delete Photo"
-        message="Are You Sure You Want To Delete This Photo? This Cannot Be Undone."
+        message="This Photo Will Be Removed From The Gallery Of This Event. This Cannot Be Undone."
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

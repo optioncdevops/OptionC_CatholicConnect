@@ -1,4 +1,4 @@
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import type { RightInput, RightsQuery, RightsTree, SaveRightsInput, UserRightAccess, UserRightFormValues, UserRightRow } from '../types/UserRight.types'
 
@@ -105,8 +105,6 @@ export const hasLockedRow = (rows: readonly UserRightRow[]): boolean => rows.som
 /** The id of the radio group of a row (`rdoAccess12`). */
 export const accessGroupId = (row: UserRightRow): string => `rdoAccess${String(row.featureId)}`
 
-/** The name of the radio group of a row: unique on the page, so the radios of two rows never join. */
-export const accessGroupName = (row: UserRightRow): string => `access${String(row.featureId)}`
 
 /** The radios of a row: Read/Write, Read Only and Deny, each with its own id (`rdoAccess12ReadWrite`); disabled for a locked row, or when the user cannot write. */
 export const accessOptions = (row: UserRightRow, canWrite: boolean): Option[] =>

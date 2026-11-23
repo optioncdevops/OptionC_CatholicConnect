@@ -2174,6 +2174,96 @@ namespace CatholicConnect.Parish.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of MassRequestController.
+        /// </summary>
+        public static class MassRequest
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The mass requests of the parish: staff ask for a family, member or visitor and approve or reject; a parishioner (role 10) asks for a mass and sees only the own requests (menu Mass Requests).";
+
+            /// <summary>Summary of GetMassRequests.</summary>
+            public const string GetMassRequestsSummary = "Get the mass requests";
+
+            /// <summary>Description of GetMassRequests.</summary>
+            public const string GetMassRequestsDescription = "Returns one page of the mass requests of the parish (a parishioner of role 10: the own requests), filtered by status, church and request date, searched and sorted on the server.";
+
+            /// <summary>Summary of GetMassRequest.</summary>
+            public const string GetMassRequestSummary = "Get a mass request";
+
+            /// <summary>Description of GetMassRequest.</summary>
+            public const string GetMassRequestDescription = "Returns one mass request of the parish (a parishioner of role 10: an own request only).";
+
+            /// <summary>Summary of GetMassRequestOptions.</summary>
+            public const string GetMassRequestOptionsSummary = "Get the mass request form lists";
+
+            /// <summary>Description of GetMassRequestOptions.</summary>
+            public const string GetMassRequestOptionsDescription = "Returns the parish and its mission parishes, whether the caller has the member view, and the caller's own member for role 10.";
+
+            /// <summary>Summary of SearchMassRequestMembers.</summary>
+            public const string SearchMassRequestMembersSummary = "Search the members for a mass request";
+
+            /// <summary>Description of SearchMassRequestMembers.</summary>
+            public const string SearchMassRequestMembersDescription = "Returns one page of the live members of the parish by a prefix of the last name, member code or family name; refused to role 10.";
+
+            /// <summary>Summary of SaveMassRequest.</summary>
+            public const string SaveMassRequestSummary = "Add a mass request";
+
+            /// <summary>Description of SaveMassRequest.</summary>
+            public const string SaveMassRequestDescription = "Adds a mass request for a family, member or visitor; a parishioner of role 10 always asks for the own member.";
+
+            /// <summary>Summary of UpdateMassRequest.</summary>
+            public const string UpdateMassRequestSummary = "Update a mass request";
+
+            /// <summary>Description of UpdateMassRequest.</summary>
+            public const string UpdateMassRequestDescription = "Updates a mass request while it is Requested (a parishioner of role 10: an own request only).";
+
+            /// <summary>Summary of DeleteMassRequest.</summary>
+            public const string DeleteMassRequestSummary = "Delete a mass request";
+
+            /// <summary>Description of DeleteMassRequest.</summary>
+            public const string DeleteMassRequestDescription = "Deletes (soft delete) a mass request while it is Requested (a parishioner of role 10: an own request only).";
+
+            /// <summary>Summary of ApproveMassRequest.</summary>
+            public const string ApproveMassRequestSummary = "Approve a mass request";
+
+            /// <summary>Description of ApproveMassRequest.</summary>
+            public const string ApproveMassRequestDescription = "Approves a Requested mass request with the amount recorded and sends the decision mail; staff only.";
+
+            /// <summary>Summary of RejectMassRequest.</summary>
+            public const string RejectMassRequestSummary = "Reject a mass request";
+
+            /// <summary>Description of RejectMassRequest.</summary>
+            public const string RejectMassRequestDescription = "Rejects a Requested mass request with the reason and sends the decision mail; staff only.";
+        }
+
+        /// <summary>
+        /// Swagger text of MassRequestReportController.
+        /// </summary>
+        public static class MassRequestReport
+        {
+            /// <summary>Text shown under the controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The mass request report of the parish: list, print and Excel export (menu Mass Requests under the reports).";
+
+            /// <summary>Summary of GetMassRequestReport.</summary>
+            public const string GetMassRequestReportSummary = "Get the mass request report";
+
+            /// <summary>Description of GetMassRequestReport.</summary>
+            public const string GetMassRequestReportDescription = "Returns one page of the mass requests of the parish by request date, status and church.";
+
+            /// <summary>Summary of PrintMassRequestReport.</summary>
+            public const string PrintMassRequestReportSummary = "Print the mass request report";
+
+            /// <summary>Description of PrintMassRequestReport.</summary>
+            public const string PrintMassRequestReportDescription = "Returns every row of the mass request report with the parish letterhead for printing.";
+
+            /// <summary>Summary of ExportMassRequestReport.</summary>
+            public const string ExportMassRequestReportSummary = "Export the mass request report";
+
+            /// <summary>Description of ExportMassRequestReport.</summary>
+            public const string ExportMassRequestReportDescription = "Returns the mass request report as an Excel workbook.";
+        }
+
+        /// <summary>
         /// Swagger text of LiturgyCalendarController.
         /// </summary>
         public static class LiturgyCalendar
@@ -2871,6 +2961,21 @@ namespace CatholicConnect.Parish.API.Constants
 
             /// <summary>Description of GetDashboardBanner.</summary>
             public const string GetDashboardBannerDescription = "Returns one banner image of the parish (image/png or image/jpeg); a banner of another parish answers 404.";
+        }
+
+        /// <summary>
+        /// Swagger texts of Parish360Controller.
+        /// </summary>
+        public static class Parish360
+        {
+            /// <summary>Text shown under Parish360Controller on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Parish 360 View: a read-only summary of the signed-in parish with its profile, clergy, cluster, counts, recent sacraments and upcoming activities (menu Parish 360 View).";
+
+            /// <summary>Summary of GetParish360.</summary>
+            public const string GetParish360Summary = "Get the Parish 360 View";
+
+            /// <summary>Description of GetParish360.</summary>
+            public const string GetParish360Description = "Returns the parish header with its logo, the counts of families, members and ministries, and the clergy, mission parishes, latest register entries and next activities the caller's role may read.";
         }
 
         /// <summary>

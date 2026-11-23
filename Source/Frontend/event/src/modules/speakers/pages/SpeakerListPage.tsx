@@ -1,21 +1,29 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeftRight, Eye, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { DataTable, DataTablePagination, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { SegmentedControl, TextField } from '@app/components/form'
+import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Alert, EmptyState, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { useDebounce } from '@app/hooks/useDebounce'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { appConfig } from '@app/config/app.config'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { SpeakerAvatar } from '../components/SpeakerLogo'
 import { SpeakerLockNotice } from '../components/SpeakerLockNotice'
 import { useDeleteSpeaker, useSpeakerList } from '../hooks/useSpeakers'
 import type { Speaker, SpeakerFormState } from '../types/Speaker.types'
 import { eventIdFromQuery, speakerName, toSpeakerQuery } from '../utils/speakerUtils'
+import { SpeakerCards } from './partials/SpeakerCards'
 import { SpeakerEventPicker } from './partials/SpeakerEventPicker'
 
 const PAGE_TITLE = 'Speakers'
+
+/** The two ways to see the list: the cards of the legacy page (the default) or the table. */
+const LIST_VIEWS = [{ value: 'cards', label: 'Cards' }, { value: 'table', label: 'Table' }] as const
 
 /**
  * Speakers: the speakers of one event of the signed-in user's parish. The event comes from the address (`/speakers?eventId=12`); without it the
@@ -34,12 +42,21 @@ export default function SpeakerListPage() {
   //#region States
   const eventId = eventIdFromQuery(params.get('eventId'))
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
+  const [view, setView] = useState<string>(LIST_VIEWS[0].value)
+  const [searchText, setSearchText] = useState('')
+  const debouncedSearch = useDebounce(searchText, appConfig.searchDebounceMs)
   const [toDelete, setToDelete] = useState<Speaker | null>(null)
   const { data, isLoading, isFetching, error } = useSpeakerList(toSpeakerQuery(eventId, state))
   //#endregion
 
   //#region Functions
   const canChange = access.canWrite && data !== undefined && !data.isCompleted && data.isModuleEnabled
+  //#endregion
+
+  //#region Effects
+  useEffect(() => {
+    if (view === LIST_VIEWS[0].value) setState((current) => (current.search === debouncedSearch ? current : { ...current, search: debouncedSearch, pageIndex: 0 }))
+  }, [debouncedSearch, view])
   //#endregion
 
   //#region Handlers
@@ -69,7 +86,7 @@ export default function SpeakerListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<Speaker>[]>(() => [
-    { id: 'logo', header: 'Logo', enableSorting: false, cell: ({ row }) => <SpeakerAvatar eventId={eventId ?? 0} speaker={row.original} /> },
+    { id: 'logo', header: 'Photo', enableSorting: false, cell: ({ row }) => <SpeakerAvatar eventId={eventId ?? 0} speaker={row.original} /> },
     { id: 'name', header: 'Name', accessorFn: (row) => speakerName(row) },
     { id: 'email', header: 'Email', accessorKey: 'email' },
     { id: 'jobTitle', header: 'Job Title', accessorKey: 'jobTitle', enableSorting: false },
@@ -94,7 +111,7 @@ export default function SpeakerListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuSpeakerMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
               <Button id="btnAddSpeaker" startIcon={<Icon as={Plus} />} onClick={addSpeaker}>Add Speaker</Button>
             </Show>
@@ -109,21 +126,36 @@ export default function SpeakerListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtSpeakerEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtSpeakerEventName" eventId={eventId} name={data?.eventName} />
           <SpeakerLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
         </Show>
-        <DataTable
-          id="tblSpeakers"
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={isLoading || isFetching}
-          searchPlaceholder="Search By First Or Last Name"
-          exportFileName="speakers"
-          emptyTitle="No Speakers Found"
-          emptyDescription={canChange ? 'Try a different search, or add the first speaker.' : 'Try a different search.'}
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-        />
+        <SegmentedControl id="rdoSpeakerView" label="View" options={[...LIST_VIEWS]} value={view} onChange={setView} />
+        {view === LIST_VIEWS[0].value ? (
+          <Stack gap={4}>
+            <Row justify="between" wrap>
+              <TextField id="txtSearchSpeakers" label="Search" value={searchText} onChange={(e) => { setSearchText(e.target.value) }} placeholder="Search By Speaker Name" />
+            </Row>
+            <SpeakerCards eventId={eventId ?? 0} items={data?.items ?? []} canChange={canChange} onEdit={(row) => { void navigate('/edit-speaker', { state: { eventId: eventId ?? 0, id: row.id } }) }} onDelete={setToDelete} />
+            <Show when={data !== undefined && data.items.length === 0 && !isFetching}>
+              <EmptyState title="No Speakers Found" description={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first speaker to get started.' : 'No speakers have been added to this event.')} />
+            </Show>
+            <DataTablePagination id="speakersCards" pageIndex={state.pageIndex} pageSize={state.pageSize} total={data?.totalCount ?? 0} onPageChange={(pageIndex) => { setState((current) => ({ ...current, pageIndex })) }} onPageSizeChange={(pageSize) => { setState((current) => ({ ...current, pageSize, pageIndex: 0 })) }} />
+          </Stack>
+        ) : (
+          <DataTable
+            id="tblSpeakers"
+            actionsPlacement="end"
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            loading={isLoading || isFetching}
+            searchPlaceholder="Search By First Or Last Name"
+            exportFileName="speakers"
+            emptyTitle="No Speakers Found"
+            emptyDescription={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first speaker to get started.' : 'No speakers have been added to this event.')}
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+          />
+        )}
       </Show>
       <ConfirmDialog
         id="dlgDeleteSpeaker"

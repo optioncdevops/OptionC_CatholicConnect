@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
-import { FormSelect, FormTextarea, FormTextField, TextField } from '@app/components/form'
+import { FormSelect, FormTextarea, FormTextField, InputField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -78,7 +78,7 @@ export function ParishLinkModal({ kind, presenceId, link, onClose }: ParishLinkM
     >
       <Stack gap={3}>
         {link ? (
-          <TextField id="txtLinkParish" label="Parish" value={link.parishName} readOnly disabled />
+          <InputField id="txtLinkParish" label="Parish" value={link.parishName} readOnly disabled />
         ) : (
           <FormSelect id="ddlLinkParish" control={control} name="parishId" label="Parish" required placeholder="Select parish" options={parishOptions} onSearch={setSearch} loading={parishes.isFetching} />
         )}

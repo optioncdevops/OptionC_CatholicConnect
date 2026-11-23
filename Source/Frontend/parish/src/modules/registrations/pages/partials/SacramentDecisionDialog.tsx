@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Check, X } from 'lucide-react'
+import { Check, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, FormTextarea } from '@app/components/formControls'
 import { Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -71,7 +71,6 @@ function DecisionForm({ request, decision, pageTitle, onClose }: DecisionFormPro
         name="note"
         label={isReject ? 'Reason' : 'Note'}
         required={isReject}
-        autoFocus
         placeholder={isReject ? 'Enter reason' : 'Enter note'}
         hint="The requester receives it in a notification."
         rows={4}

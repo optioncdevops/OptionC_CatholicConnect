@@ -1,4 +1,4 @@
-import { BookOpen, CalendarClock, ClipboardCheck, Globe, House, Landmark, Users } from 'lucide-react'
+import { BookOpen, CalendarClock, ClipboardCheck, Globe, House, Landmark, Users } from '@app/components/icons/fontAwesome'
 import type { DashboardTile } from '../types/Dashboard.types'
 
 /** The count cards in order; a Local Superior sees the counts of the own house (the API scopes them). */

@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from 'lucide-react'
+import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -125,7 +125,7 @@ export default function CongregationFormPage() {
           <FormRequiredNote id="txtRequiredNote" />
           <FormSection id="sectionBasicInformation" title="Basic Information">
             <Stack gap={2}>
-              <FormFileUpload id="fileCongregationLogo" control={control} name="logo" label="Upload Congregation Logo" extensions={CONGREGATION_FILE_LIMITS.extensions} maxSizeMb={CONGREGATION_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Congregation'} src={shownLogoUrl} size="lg" />} />
+              <FormFileDropzone id="fileCongregationLogo" control={control} name="logo" label="Upload Congregation Logo" extensions={CONGREGATION_FILE_LIMITS.extensions} maxSizeMb={CONGREGATION_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Congregation'} src={shownLogoUrl} size="lg" />} />
               <Show when={isEdit && existing.data?.hasLogo && logo.length === 0}>
                 <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
               </Show>

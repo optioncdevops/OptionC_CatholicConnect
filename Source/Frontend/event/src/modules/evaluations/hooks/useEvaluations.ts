@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { evaluationService } from '../services/evaluationService'
-import type { EvaluationInput, EvaluationQuery } from '../types/Evaluation.types'
+import type { EvaluationEventCounts, EvaluationInput, EvaluationQuery } from '../types/Evaluation.types'
 
 /** Query keys of the evaluations module: one place, so a mutation invalidates exactly what it changed. The list key holds the whole query. */
 export const evaluationKeys = {
@@ -16,6 +16,13 @@ export const evaluationKeys = {
 /** One page of the events with their evaluation counts; the previous rows stay on screen while the next page loads. */
 export const useEvaluationList = (query: EvaluationQuery) =>
   useQuery({ queryKey: evaluationKeys.list(query), queryFn: () => evaluationService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
+
+/** The number of Ongoing and Upcoming events, read only when `enabled` (the list is empty): two one-row calls of the event list. */
+export const useEvaluationEventCounts = (enabled: boolean): EvaluationEventCounts | undefined => {
+  const ongoing = useQuery({ queryKey: ['evaluations', 'eventCount', 1], queryFn: () => evaluationService.eventCount(1), select: (result) => result.data.totalCount, enabled })
+  const upcoming = useQuery({ queryKey: ['evaluations', 'eventCount', 2], queryFn: () => evaluationService.eventCount(2), select: (result) => result.data.totalCount, enabled })
+  return ongoing.data === undefined || upcoming.data === undefined ? undefined : { ongoing: ongoing.data, upcoming: upcoming.data }
+}
 
 /** The results of the evaluation of an event; no event (id 0), no call. A missing form is a 404 the page shows (no retry). */
 export const useEvaluationReport = (eventId: number) =>

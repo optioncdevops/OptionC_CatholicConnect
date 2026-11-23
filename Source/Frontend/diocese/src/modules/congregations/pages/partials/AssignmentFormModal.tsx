@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
-import { FormCheckbox, FormSelect, FormTextarea, FormTextField, Select, TextField } from '@app/components/form'
+import { FormCheckbox, FormSelect, FormTextarea, FormTextField, Select, InputField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -122,7 +122,7 @@ export function AssignmentFormModal({ kind, presenceId, member, assignment, onCl
         {needsMember ? (
           <FormSelect id="ddlAssignmentMember" control={control} name="memberId" label="Member" required placeholder="Select member" options={toMemberOptions(members.data?.items ?? [])} onSearch={setMemberSearch} loading={members.isFetching} />
         ) : (
-          <TextField id="txtAssignmentMember" label="Member" value={memberName(member ?? assignment ?? { firstName: '', lastName: '' })} readOnly disabled />
+          <InputField id="txtAssignmentMember" label="Member" value={memberName(member ?? assignment ?? { firstName: '', lastName: '' })} readOnly disabled />
         )}
         <Select id="ddlAssignmentKind" label="Kind" required placeholder="Select kind" searchable={false} options={[...ASSIGNMENT_KIND_OPTIONS]} value={assignmentKind} onChange={handleKindChange} />
         <Show when={isListKind(assignmentKind)}>

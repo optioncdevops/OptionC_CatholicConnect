@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Send } from 'lucide-react'
+import { Plus, Send } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation } from 'react-router-dom'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Button, Icon, Tabs } from '@app/components/ui'

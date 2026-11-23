@@ -5,11 +5,12 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { DiscountLockNotice } from '../components/DiscountLockNotice'
-import { useDeleteDiscount, useDiscountList } from '../hooks/useDiscounts'
+import { useDeleteDiscount, useDiscountList, useDiscountTickets } from '../hooks/useDiscounts'
 import type { Discount, DiscountFormState } from '../types/Discount.types'
 import { eventIdFromQuery, offerLabel, ticketNumberText, toDiscountQuery, validityText, valueText } from '../utils/discountUtils'
 import { DiscountEventPicker } from './partials/DiscountEventPicker'
@@ -36,10 +37,14 @@ export default function DiscountListPage() {
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [toDelete, setToDelete] = useState<Discount | null>(null)
   const { data, isLoading, isFetching, error } = useDiscountList(toDiscountQuery(eventId, state))
+  const tickets = useDiscountTickets(eventId ?? 0)
   //#endregion
 
   //#region Functions
   const canChange = access.canWrite && data !== undefined && !data.isCompleted && data.isModuleEnabled
+  // A discount belongs to a paid ticket: while the event has none, Add Discount has nothing to offer.
+  const hasPaidTicket = (tickets.data ?? []).some((ticket) => ticket.isPaid)
+  const noPaidTicket = tickets.data !== undefined && !hasPaidTicket
   //#endregion
 
   //#region Handlers
@@ -95,9 +100,9 @@ export default function DiscountListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuDiscountMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
-              <Button id="btnAddDiscount" startIcon={<Icon as={Plus} />} onClick={addDiscount}>Add Discount</Button>
+              <Button id="btnAddDiscount" startIcon={<Icon as={Plus} />} disabled={noPaidTicket} onClick={addDiscount}>Add Discount</Button>
             </Show>
           </Show>
         }
@@ -110,11 +115,15 @@ export default function DiscountListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtDiscountEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtDiscountEventName" eventId={eventId} name={data?.eventName} />
+          <Show when={noPaidTicket}>
+            <Text id="txtDiscountNoPaidTicket" tone="muted" size="sm">Discounts apply to paid tickets only. Add a paid ticket to this event to create a discount.</Text>
+          </Show>
           <DiscountLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
         </Show>
         <DataTable
           id="tblDiscounts"
+          actionsPlacement="end"
           columns={columns}
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}

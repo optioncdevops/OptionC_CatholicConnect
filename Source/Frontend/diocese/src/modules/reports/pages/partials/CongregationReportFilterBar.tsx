@@ -1,5 +1,5 @@
-import type { Option } from '@app/components/form'
-import { Select } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
+import { Select } from '@app/components/formControls'
 import { FilterBar, Show } from '@app/components/layout'
 import { CONGREGATION_TYPE_OPTIONS, type CongregationReportFilter } from '../../utils/congregationReportUtils'
 

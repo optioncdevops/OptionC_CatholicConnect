@@ -1,0 +1,368 @@
+namespace CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrSync
+{
+    /// <summary>
+    /// The CFR sync flags and counts of an organisation (dbo.usp_CfrSync_Manage ActionId 1, first result set).
+    /// </summary>
+    public class CfrSyncStatusResult
+    {
+        /// <summary>
+        /// Gets or sets a value indicating whether Enable CFR is on.
+        /// </summary>
+        public bool IsEnabled { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the organisation was pushed to CFR.Sync successfully at least once.
+        /// </summary>
+        public bool HasBeenMigrated { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the organisation has a primary administrator (an eligible staff account with an e-mail).
+        /// </summary>
+        public bool HasPrimaryAdmin { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the primary administrator, or null.
+        /// </summary>
+        public string? AdminName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the e-mail of the primary administrator, or null.
+        /// </summary>
+        public string? AdminEmail { get; set; }
+
+        /// <summary>
+        /// Gets or sets how many of the organisation row and its eligible users CFR accepted.
+        /// </summary>
+        public int SyncedCount { get; set; }
+
+        /// <summary>
+        /// Gets or sets how many of them CFR refused on the latest push.
+        /// </summary>
+        public int FailedCount { get; set; }
+
+        /// <summary>
+        /// Gets or sets how many of them were never sent.
+        /// </summary>
+        public int YetToSyncCount { get; set; }
+    }
+
+    /// <summary>
+    /// The latest audit row of the organisation or of its primary administrator (dbo.usp_CfrSync_Manage ActionId 1, second result set).
+    /// </summary>
+    public class CfrSyncAuditResult
+    {
+        /// <summary>
+        /// Gets or sets the kind of row: Organization or User.
+        /// </summary>
+        public string EntityType { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the identifier of the pushed row (the organisation id or the user id).
+        /// </summary>
+        public string Identifier { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the name shown for the row, or null.
+        /// </summary>
+        public string? DisplayName { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether CFR.Sync accepted the push.
+        /// </summary>
+        public bool Success { get; set; }
+
+        /// <summary>
+        /// Gets or sets the outcome CFR.Sync reported (Created or Updated), or null.
+        /// </summary>
+        public string? Outcome { get; set; }
+
+        /// <summary>
+        /// Gets or sets the reason of a failed push, or null.
+        /// </summary>
+        public string? ErrorMessage { get; set; }
+
+        /// <summary>
+        /// Gets or sets when the push was recorded (UTC).
+        /// </summary>
+        public DateTime ProcessedDate { get; set; }
+    }
+
+    /// <summary>
+    /// The CFR sync overview of an organisation: the flags and counts, the overall status and the latest audit rows of the organisation and its primary administrator.
+    /// </summary>
+    public class CfrSyncOverviewResult: CfrSyncStatusResult
+    {
+        /// <summary>
+        /// Gets or sets the overall status: Success, Failed or Not Synced (written by the service).
+        /// </summary>
+        public string Status { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the latest audit row of the organisation and of its primary administrator.
+        /// </summary>
+        public List<CfrSyncAuditResult> Audit { get; set; } = [];
+    }
+
+    /// <summary>
+    /// One row of the CFR rows list: the organisation or one eligible user with the status of its latest push (dbo.usp_CfrSync_Manage ActionId 5).
+    /// </summary>
+    public class CfrSyncListRowResult
+    {
+        /// <summary>
+        /// Gets or sets the kind of row: Organization or User.
+        /// </summary>
+        public string EntityType { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the identifier of the row (the organisation id or the user id).
+        /// </summary>
+        public string Identifier { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the name of the organisation or of the user, or null.
+        /// </summary>
+        public string? DisplayName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the e-mail address of the row, or null.
+        /// </summary>
+        public string? Email { get; set; }
+
+        /// <summary>
+        /// Gets or sets the status: Success, Failed or Yet To Sync.
+        /// </summary>
+        public string Status { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the outcome CFR.Sync reported (Created or Updated), or null.
+        /// </summary>
+        public string? Outcome { get; set; }
+
+        /// <summary>
+        /// Gets or sets the reason of a failed push, or null.
+        /// </summary>
+        public string? ErrorMessage { get; set; }
+
+        /// <summary>
+        /// Gets or sets when the latest push was recorded (UTC), or null when the row was never sent.
+        /// </summary>
+        public DateTime? ProcessedDate { get; set; }
+    }
+
+    /// <summary>
+    /// The organisation row that is pushed to CFR.Sync (dbo.usp_CfrSync_Manage ActionId 3, first result set).
+    /// </summary>
+    public class CfrOrganizationSourceResult
+    {
+        /// <summary>
+        /// Gets or sets the organisation (dbo.Organizations.OrganizationId).
+        /// </summary>
+        public int OrganizationId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the organisation name.
+        /// </summary>
+        public string? OrganizationName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the state.
+        /// </summary>
+        public string? OrgState { get; set; }
+
+        /// <summary>
+        /// Gets or sets the country.
+        /// </summary>
+        public string? OrgCountry { get; set; }
+
+        /// <summary>
+        /// Gets or sets the address.
+        /// </summary>
+        public string? OrgAddress { get; set; }
+
+        /// <summary>
+        /// Gets or sets the city.
+        /// </summary>
+        public string? OrgCity { get; set; }
+
+        /// <summary>
+        /// Gets or sets the postal code.
+        /// </summary>
+        public string? OrgPostalCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the main phone.
+        /// </summary>
+        public string? OrgMainPhone { get; set; }
+
+        /// <summary>
+        /// Gets or sets the organisation e-mail.
+        /// </summary>
+        public string? OrganizationEmail { get; set; }
+
+        /// <summary>
+        /// Gets or sets the web address (the legacy table has none, so it is always null).
+        /// </summary>
+        public string? SiteUrl { get; set; }
+    }
+
+    /// <summary>
+    /// One eligible user that is pushed to CFR.Sync (dbo.usp_CfrSync_Manage ActionId 3, second result set). Carries the decrypted sign-in password for the push only: it is never logged, audited or returned by an endpoint.
+    /// </summary>
+    public class CfrUserSourceResult
+    {
+        /// <summary>
+        /// Gets or sets the user (dbo.UserDetails.UserId).
+        /// </summary>
+        public int UserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the organisation of the user.
+        /// </summary>
+        public int OrganizationId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the first name.
+        /// </summary>
+        public string? FirstName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the last name.
+        /// </summary>
+        public string? LastName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the e-mail address the user signs in with.
+        /// </summary>
+        public string LoginEmail { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the user is the primary administrator of the organisation.
+        /// </summary>
+        public bool IsPrimaryAdmin { get; set; }
+
+        /// <summary>
+        /// Gets or sets the user's current sign-in password (decrypted in SQL by dbo.fn_PasswordDecrypt), or null when the account has none. Sent to CFR.Sync only.
+        /// </summary>
+        public string? Password { get; set; }
+    }
+
+    /// <summary>
+    /// What a push needs: the organisation row and the users to send.
+    /// </summary>
+    public class CfrSyncSourceResult
+    {
+        /// <summary>
+        /// Gets or sets the organisation, or null when it does not exist.
+        /// </summary>
+        public CfrOrganizationSourceResult? Organization { get; set; }
+
+        /// <summary>
+        /// Gets or sets the users to send.
+        /// </summary>
+        public List<CfrUserSourceResult> Users { get; set; } = [];
+    }
+
+    /// <summary>
+    /// The outcome row of the set-enabled and audit actions of dbo.usp_CfrSync_Manage.
+    /// </summary>
+    public class CfrSyncSaveResult
+    {
+        /// <summary>
+        /// Gets or sets the result: 1 when done, or a CfrSyncSaveStatus.
+        /// </summary>
+        public int Result { get; set; }
+    }
+
+    /// <summary>
+    /// The answer of CFR.Sync to one request.
+    /// </summary>
+    public class CfrSyncHttpResult
+    {
+        /// <summary>
+        /// Gets or sets a value indicating whether the answer was a 2xx.
+        /// </summary>
+        public bool Success { get; set; }
+
+        /// <summary>
+        /// Gets or sets the HTTP status code.
+        /// </summary>
+        public int StatusCode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the outcome CFR.Sync reported in resultData.outcome, or null.
+        /// </summary>
+        public string? Outcome { get; set; }
+
+        /// <summary>
+        /// Gets or sets the start of the body of a refused request (cut to a fixed length), or null on success.
+        /// </summary>
+        public string? ErrorBody { get; set; }
+    }
+
+    /// <summary>
+    /// One pushed row of a sync run (the organisation or a user).
+    /// </summary>
+    public class CfrSyncRowResult
+    {
+        /// <summary>
+        /// Gets or sets the kind of row: Organization or User.
+        /// </summary>
+        public string EntityType { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the identifier of the row (the organisation id or the user id).
+        /// </summary>
+        public string Identifier { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the name shown for the row, or null.
+        /// </summary>
+        public string? DisplayName { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether CFR.Sync accepted the push.
+        /// </summary>
+        public bool Success { get; set; }
+
+        /// <summary>
+        /// Gets or sets the outcome CFR.Sync reported, or null.
+        /// </summary>
+        public string? Outcome { get; set; }
+
+        /// <summary>
+        /// Gets or sets the reason of a failed push, or null.
+        /// </summary>
+        public string? ErrorMessage { get; set; }
+    }
+
+    /// <summary>
+    /// The result of one sync run: the pushed rows, how many were skipped, how many users are still to sync and the warnings.
+    /// </summary>
+    public class CfrSyncRunResult
+    {
+        /// <summary>
+        /// Gets or sets the identifier shared by the audit rows of the run.
+        /// </summary>
+        public Guid RunId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the rows that were pushed in this run.
+        /// </summary>
+        public List<CfrSyncRowResult> Rows { get; set; } = [];
+
+        /// <summary>
+        /// Gets or sets the number of rows that were skipped because they were already synced.
+        /// </summary>
+        public int SkippedAlreadySynced { get; set; }
+
+        /// <summary>
+        /// Gets or sets the number of eligible users that are still not synced after the run (more than one batch, or a refused row).
+        /// </summary>
+        public int RemainingToSync { get; set; }
+
+        /// <summary>
+        /// Gets or sets the warnings of the run (Title Case sentences).
+        /// </summary>
+        public List<string> Warnings { get; set; } = [];
+    }
+}

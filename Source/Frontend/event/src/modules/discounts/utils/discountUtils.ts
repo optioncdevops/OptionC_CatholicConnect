@@ -1,6 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import { formatDate } from '@app/utilities/dateFormat'
+import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
   Discount,
@@ -15,6 +16,7 @@ import type {
   PricePreviewQuery,
 } from '../types/Discount.types'
 import { DISCOUNT_CODES } from '../validators/Discount.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const DISCOUNT_PICK_PAGE_SIZE = 25
@@ -68,7 +70,7 @@ export const toDiscountEventPickQuery = (search: string): DiscountEventPickQuery
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toDiscountEventOptions = (items: readonly DiscountEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toDiscountEventOptions = (items: readonly DiscountEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The paid tickets of the event as the options of the Ticket select (a free ticket cannot have a discount); the id as text. */
 export const toDiscountTicketOptions = (items: readonly DiscountTicket[] | undefined): Option[] =>
@@ -88,7 +90,7 @@ export const valueText = (discount: Discount): string => {
   const offer = idToText(discount.offerType)
   if (offer === DISCOUNT_CODES.buyGetFree) return `Buy ${String(discount.buyQuantity ?? '')} Get ${String(discount.getQuantity ?? '')} Free`
   if (offer === DISCOUNT_CODES.percentage) return `${String(discount.value ?? '')}%`
-  return String(discount.value ?? '')
+  return discount.value === null ? '' : formatAmount(discount.value)
 }
 
 /** The tickets the offer covers: every number for offer 1 and `All Tickets`, else the numbers or the range. */

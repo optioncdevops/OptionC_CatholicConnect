@@ -152,6 +152,57 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Booking
             return outcome;
         }
 
+        /// <summary>
+        /// Starts the payment of a booking of the participant: writes a Started payment of the stored total.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Pay Now of the booking confirmation.
+        /// Request Flow: IBookingService.StartPaymentAsync() -> BookingRepository.StartPaymentAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The participant is UserContextData.UserId; the amount is read by the procedure from the booking; the booking is not changed.
+        /// Repository Interaction: Runs StoredProcedure.PaymentManage with ActionId DefaultNumber.One (start) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The start row: the new payment identifier or a PaymentStartStatus, the amount, the organisation and the booking code.
+        /// </remarks>
+        /// <param name="bookingId">The booking identifier.</param>
+        /// <returns>The start row.</returns>
+        public async Task<PaymentStartResult> StartPaymentAsync(int bookingId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Common.ParticipantId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.BookingId, bookingId, DbType.Int32);
+            var start = await dapperHandler.QuerySingleAsync<PaymentStartResult>(StoredProcedure.PaymentManage, parameters, CommandType.StoredProcedure);
+            return start;
+        }
+
+        /// <summary>
+        /// Completes a started payment with what the provider sent back and confirms the booking when it was paid.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The payment return page of the portal.
+        /// Request Flow: IBookingService.CompletePaymentAsync() -> BookingRepository.CompletePaymentAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The participant is UserContextData.UserId; the procedure confirms the booking only for the participant's own Started payment with result 0 and the stored amount.
+        /// Repository Interaction: Runs StoredProcedure.PaymentManage with ActionId DefaultNumber.Two (complete) through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: a PaymentCompleteStatus and the booking identifier.
+        /// </remarks>
+        /// <param name="input">What the provider sent back.</param>
+        /// <returns>The outcome row.</returns>
+        public async Task<PaymentCompleteResult> CompletePaymentAsync(PaymentReturnDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
+            parameters.Add(Params.Common.ParticipantId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.ParticipantBooking.PaymentId, input.PaymentId, DbType.Int32);
+            parameters.Add(Params.ParticipantBooking.ProviderReference, input.ProviderReference, DbType.AnsiString, size: PaymentLimits.ReferenceMaxLength);
+            parameters.Add(Params.ParticipantBooking.ResultCode, input.ResultCode, DbType.Int32);
+            parameters.Add(Params.ParticipantBooking.ResultDetails, input.ResultDetails, DbType.String, size: PaymentLimits.DetailsMaxLength);
+            parameters.Add(Params.ParticipantBooking.Amount, input.Amount, DbType.Decimal);
+            var outcome = await dapperHandler.QuerySingleAsync<PaymentCompleteResult>(StoredProcedure.PaymentManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
         #endregion POST Methods
 
         #region PUT Methods

@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
-import { ArrowDown, ArrowUp, Check, Eye, Pencil, RotateCcw, Star, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, Pencil, Star, Trash2 } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
-import { Badge, Icon, type MenuItemDef } from '@app/components/ui'
-import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
+import { Checkbox } from '@app/components/form'
+import { Badge, Icon, IconButton, type MenuItemDef } from '@app/components/ui'
+import { formatDate, formatUtcDateTime } from '@app/utilities/dateFormat'
 import type { ChecklistTask } from '../../types/Checklist.types'
 
 export interface TaskTableProps {
@@ -29,31 +30,55 @@ export interface TaskTableProps {
  */
 export function TaskTable({ id, tasks, isPendingList, canChange, loading, onOpen, onToggleCompleted, onToggleImportant, onMove, onDelete }: TaskTableProps) {
   //#region Columns
+  // The Done checkbox and the Important star are in the row itself, so the row menu does not repeat them.
   const columns = useMemo<ColumnDef<ChecklistTask>[]>(() => {
+    const doneColumn: ColumnDef<ChecklistTask> = {
+      id: 'isCompleted',
+      header: 'Done',
+      accessorFn: (row) => (row.isCompleted ? 'Yes' : 'No'),
+      enableSorting: false,
+      cell: ({ row }) => (
+        <Checkbox
+          id={`chkTaskDone${String(row.original.id)}`}
+          label={null}
+          aria-label={row.original.isCompleted ? 'Mark As Pending' : 'Mark As Completed'}
+          checked={row.original.isCompleted}
+          onChange={() => { onToggleCompleted(row.original) }}
+        />
+      ),
+    }
     const base: ColumnDef<ChecklistTask>[] = [
+      ...(canChange ? [doneColumn] : []),
       { id: 'title', header: 'Task Name', accessorKey: 'title', enableSorting: false },
       {
         id: 'isImportant',
         header: 'Important',
         accessorFn: (row) => (row.isImportant ? 'Important' : ''),
         enableSorting: false,
-        cell: ({ row }) => (row.original.isImportant ? <Badge tone="gold" dot>Important</Badge> : null),
+        cell: ({ row }) => (canChange
+          ? (
+            <IconButton
+              id={`ibtnTaskImportant${String(row.original.id)}`}
+              label={row.original.isImportant ? 'Remove Important' : 'Mark As Important'}
+              icon={<Icon as={Star} />}
+              size="sm"
+              tone={row.original.isImportant ? 'warning' : 'neutral'}
+              onClick={() => { onToggleImportant(row.original) }}
+            />
+          )
+          : (row.original.isImportant ? <Badge tone="gold" dot>Important</Badge> : null)),
       },
       { id: 'categoryName', header: 'Category', accessorFn: (row) => row.categoryName ?? '', enableSorting: false },
       { id: 'assignedUserName', header: 'Assigned To', accessorFn: (row) => row.assignedUserName ?? '', enableSorting: false },
       { id: 'dueDate', header: 'Due Date', accessorFn: (row) => formatDate(row.dueDate), enableSorting: false },
     ]
-    if (!isPendingList) base.push({ id: 'completedAt', header: 'Completed On', accessorFn: (row) => formatDateTime(row.completedAt), enableSorting: false })
+    if (!isPendingList) base.push({ id: 'completedAt', header: 'Completed On', accessorFn: (row) => formatUtcDateTime(row.completedAt), enableSorting: false })
     base.push({ id: 'createdByName', header: 'Created By', accessorFn: (row) => row.createdByName ?? '', enableSorting: false })
     base.push(actionsColumn<ChecklistTask>((row) => {
       if (!canChange) return [{ key: 'view', id: 'menuItemViewTask', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { onOpen(row) } }]
       const index = tasks.findIndex((task) => task.id === row.id)
       const items: MenuItemDef[] = [
         { key: 'edit', id: 'menuItemEditTask', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { onOpen(row) } },
-        row.isCompleted
-          ? { key: 'reopen', id: 'menuItemReopenTask', label: 'Mark As Pending', icon: <Icon as={RotateCcw} />, onSelect: () => { onToggleCompleted(row) } }
-          : { key: 'complete', id: 'menuItemCompleteTask', label: 'Mark As Completed', icon: <Icon as={Check} />, onSelect: () => { onToggleCompleted(row) } },
-        { key: 'important', id: 'menuItemImportantTask', label: row.isImportant ? 'Remove Important' : 'Mark As Important', icon: <Icon as={Star} />, onSelect: () => { onToggleImportant(row) } },
       ]
       if (isPendingList) {
         items.push({ key: 'up', id: 'menuItemMoveTaskUp', label: 'Move Up', icon: <Icon as={ArrowUp} />, disabled: index <= 0, onSelect: () => { onMove(row, -1) } })
@@ -70,6 +95,7 @@ export function TaskTable({ id, tasks, isPendingList, canChange, loading, onOpen
   return (
     <DataTable
       id={id}
+      actionsPlacement="end"
       columns={columns}
       data={tasks}
       getRowId={(row) => String(row.id)}

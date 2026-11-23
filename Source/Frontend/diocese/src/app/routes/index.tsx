@@ -7,15 +7,19 @@ import { loginRoute } from '@modules/authentication/routes'
 import { announcementRoutes } from '@modules/announcements'
 import { autoLoginRoutes } from '@modules/auto-login'
 import { bishopMessageRoutes } from '@modules/bishop-message'
+import { catholicSchoolRoutes } from '@modules/catholic-schools'
 import { congregationRoutes } from '@modules/congregations'
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { dataAcquisitionRoutes } from '@modules/data-acquisition'
+import { dataRequestRoutes } from '@modules/data-requests'
 import { dioceseRoutes } from '@modules/diocese'
+import { fileLibraryRoutes } from '@modules/file-library'
 import { generalSettingRoutes } from '@modules/general-settings'
 import { instituteRoutes } from '@modules/institutes'
 import { ministryRoutes } from '@modules/ministries'
 import { ministryGroupRoutes } from '@modules/ministry-groups'
 import { missionParishRoutes } from '@modules/mission-parishes'
+import { notificationRoutes } from '@modules/notifications'
 import { parishRoutes } from '@modules/parishes'
 import { passwordResetRoutes } from '@modules/password-reset'
 import { pastorTransferRoutes } from '@modules/pastor-transfer'
@@ -24,7 +28,11 @@ import { priestRoutes } from '@modules/priests'
 import { profileRoutes } from '@modules/profile'
 import { religiousPeopleRoutes } from '@modules/religious-people'
 import { reportRoutes } from '@modules/reports'
+import { schoolGroupRoutes } from '@modules/school-groups'
+import { schoolReportRoutes } from '@modules/school-reports'
 import { staffRoutes } from '@modules/staff'
+import { supportRoutes } from '@modules/support'
+import { trainingRoutes } from '@modules/training'
 import { userRightRoutes } from '@modules/user-rights'
 import { vicariateRoutes } from '@modules/vicariates'
 
@@ -40,7 +48,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...congregationRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...bishopMessageRoutes, ...reportRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...congregationRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...bishopMessageRoutes, ...reportRoutes, ...catholicSchoolRoutes, ...schoolGroupRoutes, ...notificationRoutes, ...dataRequestRoutes, ...fileLibraryRoutes, ...trainingRoutes, ...supportRoutes, ...schoolReportRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },

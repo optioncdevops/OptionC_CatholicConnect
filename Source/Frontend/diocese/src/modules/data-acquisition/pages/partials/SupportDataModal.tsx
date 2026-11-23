@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, FormTextField } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
 import { Alert, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -18,11 +18,13 @@ interface SupportDataFormProps {
   /** The row to edit; undefined for an add. */
   row?: SupportDataRow
   pageTitle: string
+  /** View only: the name is disabled and there is no Save. */
+  readOnly?: boolean
   onClose: () => void
 }
 
 /** The field of the dialog: the name labelled with the node. A refused save stays in the form. */
-function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps) {
+function SupportDataForm({ node, row, pageTitle, readOnly = false, onClose }: SupportDataFormProps) {
   //#region Hooks
   const create = useCreateSupportData()
   const update = useUpdateSupportData()
@@ -57,7 +59,7 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
 
   //#region Render
   return (
-    <Form id="formSupportData" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+    <Form id="formSupportData" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle} readOnly={readOnly}>
       <FormTextField
         id="txtSupportDataName"
         control={control}
@@ -69,9 +71,13 @@ function SupportDataForm({ node, row, pageTitle, onClose }: SupportDataFormProps
         autoFocus
         autoComplete="off"
       />
-      <FormRequiredNote id="txtSupportDataRequiredNote" placement="inline" />
+      <Show when={!readOnly}>
+        <FormRequiredNote id="txtSupportDataRequiredNote" placement="inline" />
+      </Show>
       <FormActions variant="inline">
-        <Button startIcon={<Icon as={Save} />} id="btnSaveSupportData" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        <Show when={!readOnly}>
+          <Button startIcon={<Icon as={Save} />} id="btnSaveSupportData" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
+        </Show>
         <Button startIcon={<Icon as={X} />} id="btnCancelSupportData" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
     </Form>
@@ -85,11 +91,13 @@ export interface SupportDataModalProps {
   /** The id of the row to edit; undefined for an add. */
   editId?: number
   pageTitle: string
+  /** View only (a user who cannot write opens a row to read it). */
+  readOnly?: boolean
   onClose: () => void
 }
 
 /** "Add {node}" / "Edit {node}" (legacy dialog). An edit reads the row from the API first, so the form always shows what is stored. */
-export function SupportDataModal({ node, open, editId, pageTitle, onClose }: SupportDataModalProps) {
+export function SupportDataModal({ node, open, editId, pageTitle, readOnly, onClose }: SupportDataModalProps) {
   //#region Hooks
   const existing = useSupportDataRow(node.id, editId)
   const waiting = editId !== undefined && existing.isLoading
@@ -97,7 +105,7 @@ export function SupportDataModal({ node, open, editId, pageTitle, onClose }: Sup
 
   //#region Render
   return (
-    <Modal id="dlgSupportData" open={open} onClose={onClose} title={`${editId === undefined ? 'Add' : 'Edit'} ${node.label}`}>
+    <Modal id="dlgSupportData" open={open} onClose={onClose} title={`${editId === undefined ? 'Add' : readOnly ? 'View' : 'Edit'} ${node.label}`}>
       <Show when={waiting}>
         <PageSpinner />
       </Show>
@@ -105,7 +113,7 @@ export function SupportDataModal({ node, open, editId, pageTitle, onClose }: Sup
         <Alert tone="danger" title={pageTitle}>{errorMessage(existing.error)}</Alert>
       </Show>
       <Show when={!waiting && (editId === undefined || existing.data)}>
-        <SupportDataForm key={`${String(node.id)}-${String(editId ?? 0)}`} node={node} row={existing.data} pageTitle={pageTitle} onClose={onClose} />
+        <SupportDataForm key={`${String(node.id)}-${String(editId ?? 0)}`} node={node} row={existing.data} pageTitle={pageTitle} readOnly={readOnly} onClose={onClose} />
       </Show>
     </Modal>
   )

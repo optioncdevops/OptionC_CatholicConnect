@@ -64,7 +64,7 @@ namespace CatholicConnect.Event.API.Tests.Controllers.EventSetting
         [Fact]
         public async Task UpdateEventSetting_ServiceAnswersConflict_Returns409()
         {
-            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = EventMessages.DiscountsLocked };
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Conflict, StatusMessage = EventMessages.EventSettingsLocked };
 
             var result = await Controller().UpdateEventSetting(4, new EventSettingDTO());
 

@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeft, Check, Link2, X } from 'lucide-react'
+import { ArrowLeft, Check, Link, X } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FormActions, Select } from '@app/components/form'
+import { FormActions, Select } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -131,7 +131,7 @@ export default function CongregationRequestReviewPage() {
       <FormActions>
         <Show when={canReview}>
           <Button startIcon={<Icon as={Check} />} id="btnApproveAsNew" variant="primary" onClick={() => { setConfirm('new') }}>Approve As New</Button>
-          <Button startIcon={<Icon as={Link2} />} id="btnLinkToExisting" variant="primary" disabled={linkId === null} onClick={() => { setConfirm('link') }}>Link To Existing</Button>
+          <Button startIcon={<Icon as={Link} />} id="btnLinkToExisting" variant="primary" disabled={linkId === null} onClick={() => { setConfirm('link') }}>Link To Existing</Button>
           <Button startIcon={<Icon as={X} />} id="btnReject" variant="danger" onClick={() => { setRejectOpen(true) }}>Reject</Button>
         </Show>
         <Button startIcon={<Icon as={ArrowLeft} />} id="btnCancelReview" variant="outline" onClick={back}>Cancel</Button>

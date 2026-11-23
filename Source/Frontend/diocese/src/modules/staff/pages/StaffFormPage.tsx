@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -50,7 +50,7 @@ export default function StaffFormPage() {
   //#region Form
   const isAutoCode = options.data?.codeSetting.isAutoCode ?? false
   const schema = useMemo(() => staffSchema(!isEdit, !isAutoCode), [isEdit, isAutoCode])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<StaffFormValues>({
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<StaffFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyStaff(),
     values: existing.data ? toFormValues(existing.data) : undefined,
@@ -138,7 +138,7 @@ export default function StaffFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formStaff" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formStaff" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

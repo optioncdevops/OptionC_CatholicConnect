@@ -53,6 +53,25 @@ namespace CatholicConnect.Event.API.Tests.Controllers
         {
             return Record(nameof(DeleteDonationAsync), eventId, id);
         }
+
+        /// <summary>Records GetPledgeListAsync.</summary>
+        /// <param name="query">The query.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetPledgeListAsync(EventContentQueryDTO query)
+        {
+            ArgumentNullException.ThrowIfNull(query);
+            LastArgument = query;
+            return Record(nameof(GetPledgeListAsync), query.EventId, 0);
+        }
+
+        /// <summary>Records DeletePledgeAsync.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <param name="id">The pledge identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> DeletePledgeAsync(int eventId, int id)
+        {
+            return Record(nameof(DeletePledgeAsync), eventId, id);
+        }
     }
 
     /// <summary>

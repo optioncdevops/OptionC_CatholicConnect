@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react'
-import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger'
 
 const TONE: Record<AlertTone, { box: string; icon: ReactNode }> = {
-  info: { box: 'border-info-500/40 bg-info-50 text-info-700 dark:bg-info-700/15 dark:text-info-500', icon: <Info className="size-5" aria-hidden /> },
-  success: { box: 'border-success-500/40 bg-success-50 text-success-700 dark:bg-success-700/15 dark:text-success-500', icon: <CheckCircle2 className="size-5" aria-hidden /> },
-  warning: { box: 'border-warning-500/40 bg-warning-50 text-warning-700 dark:bg-warning-700/15 dark:text-warning-500', icon: <AlertTriangle className="size-5" aria-hidden /> },
-  danger: { box: 'border-danger-500/40 bg-danger-50 text-danger-700 dark:bg-danger-700/15 dark:text-danger-500', icon: <AlertCircle className="size-5" aria-hidden /> },
+  info: { box: 'border-info-500/40 bg-info-50 text-info-700 dark:bg-info-700/15 dark:text-info-400', icon: <Info className="size-5" aria-hidden /> },
+  success: { box: 'border-success-500/40 bg-success-50 text-success-700 dark:bg-success-700/15 dark:text-success-400', icon: <CheckCircle2 className="size-5" aria-hidden /> },
+  warning: { box: 'border-warning-500/40 bg-warning-50 text-warning-700 dark:bg-warning-700/15 dark:text-warning-400', icon: <AlertTriangle className="size-5" aria-hidden /> },
+  danger: { box: 'border-danger-500/40 bg-danger-50 text-danger-700 dark:bg-danger-700/15 dark:text-danger-400', icon: <AlertCircle className="size-5" aria-hidden /> },
 }
 
 export interface AlertProps {

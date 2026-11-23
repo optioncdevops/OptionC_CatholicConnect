@@ -164,6 +164,17 @@ namespace CatholicConnect.Event.Application.Tests.Services.PublicEvent
         }
 
         [Fact]
+        public async Task GetEventFileAsync_GifName_AnswersTheGifContentType()
+        {
+            _repository.FileName = "a.gif";
+            _files.Files[$"{EventFilePaths.GalleryFolder}/a.gif"] = [9];
+
+            var result = await Service().GetEventFileAsync(5, PublicFileKind.Photo, 9);
+
+            Assert.Equal(EventFilePaths.GifContentType, Assert.IsType<FileDownloadResult>(result.ResultData).ContentType);
+        }
+
+        [Fact]
         public async Task GetEventFileAsync_JpegName_AnswersTheJpegContentType()
         {
             _repository.FileName = "a.jpg";

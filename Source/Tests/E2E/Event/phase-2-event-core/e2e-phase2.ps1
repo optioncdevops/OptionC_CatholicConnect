@@ -612,7 +612,7 @@ SELECT 'ok';
     $badProfiles = @(
         @('empty name', @{ organizationName = '' }), @('name 251', @{ organizationName = ('n' * 251) }), @('address 101', @{ addressLine1 = ('a' * 101) }), @('city 51', @{ city = ('c' * 51) }),
         @('zip 11', @{ zipCode = '12345678901' }), @('phone letters', @{ phone = '555-CALL-NOW' }), @('phone 16', @{ phone = '1234567890123456' }), @('empty phone', @{ phone = '' }),
-        @('bad e-mail', @{ email = 'not-an-email' }), @('empty e-mail', @{ email = '' }), @('web 256', @{ webAddress = ('w' * 256) }), @('no country', @{ countryId = 0 })
+        @('bad e-mail', @{ email = 'not-an-email' }), @('empty e-mail', @{ email = '' }), @('web 256', @{ webAddress = ('w' * 256) }), @('web not a url', @{ webAddress = 'not a url' }), @('phone 9 digits', @{ phone = '123456789' }), @('no country', @{ countryId = 0 })
     )
     $badStatus = @()
     foreach ($b in $badProfiles)

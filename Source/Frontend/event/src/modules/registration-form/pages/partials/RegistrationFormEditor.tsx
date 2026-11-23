@@ -9,6 +9,7 @@ import { Form, FormActions, FormCheckbox, FormGrid, FormNativeSelect, FormRequir
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon, IconButton, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useDeleteRegistrationQuestion, useSaveRegistrationForm } from '../../hooks/useRegistration'
 import type { RegistrationForm, RegistrationFormValues } from '../../types/Registration.types'
 import { emptyQuestion, toFormInput, toFormValues, toInputTypeOptions } from '../../utils/registrationUtils'
@@ -21,6 +22,8 @@ export interface RegistrationFormEditorProps {
   canChange: boolean
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
   pageTitle: string
+  /** True while this section is on screen: only then does it draw the required-field note (both sections stay mounted, so it would show twice). */
+  active: boolean
 }
 
 /** A saved question waiting for the delete confirmation: its place in the editor and its id. */
@@ -35,11 +38,16 @@ interface PendingDelete {
  * or a dropdown, required), in their order. Save sends the whole form (a question removed here is removed by the save); the trash icon of a saved
  * question deletes it at once after a confirmation, a new row is only taken out. The ids of the question rows are their place in the form (1 to 30).
  */
-export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: RegistrationFormEditorProps) {
+export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active }: RegistrationFormEditorProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveRegistrationForm()
   const removeQuestion = useDeleteRegistrationQuestion()
+  //#endregion
+
+  //#region Functions
+  /** The questions are read only once the event has attendees (the title and the description stay editable). */
+  const canEditQuestions = canChange && !form.hasRegistrations
   //#endregion
 
   //#region States
@@ -48,10 +56,12 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<RegistrationFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<RegistrationFormValues>({
     resolver: zodResolver(registrationFormSchema),
     defaultValues: toFormValues(form),
   })
+  const goToList = () => { void navigate('/events') }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   const { fields, append, remove, move } = useFieldArray({ control, name: 'questions' })
   const questions = useWatch({ control, name: 'questions' })
   //#endregion
@@ -98,7 +108,9 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
   //#region Render
   return (
     <Form id="formRegistration" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtRegistrationRequiredNote" />
+      <Show when={active}>
+        <FormRequiredNote id="txtRegistrationRequiredNote" />
+      </Show>
       <FormSection id="sectionRegistrationForm" title="Form">
         <FormGrid cols={1}>
           <FormTextField control={control} id="txtRegistrationTitle" name="title" label="Form Title" autoFocus placeholder="Enter form title" maxLength={REGISTRATION_FIELD_LIMITS.title} disabled={!canChange} autoComplete="off" />
@@ -108,16 +120,18 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
 
       <FormSection id="sectionRegistrationQuestions" title="Questions" description={`At most ${String(REGISTRATION_FIELD_LIMITS.questions)} questions, shown to the participant in this order.`}>
         <SecondaryCard
-          title="Questions"
           actions={
-            <Show when={canChange}>
+            <Show when={canEditQuestions}>
               <Button id="btnAddQuestion" size="sm" startIcon={<Icon as={Plus} />} disabled={isFull} onClick={() => { append(emptyQuestion()) }}>Add Question</Button>
             </Show>
           }
         >
           <Stack gap={4}>
             <Show when={fields.length === 0}>
-              <Text id="txtRegistrationNoQuestions" tone="muted">No questions yet.</Text>
+              <Text id="txtRegistrationNoQuestions" tone="muted">First Name, Last Name and Email are asked automatically, so add only the extra questions you need.</Text>
+            </Show>
+            <Show when={isFull && canEditQuestions}>
+              <Text id="txtRegistrationQuestionLimit" tone="muted">{`The form has reached the limit of ${String(REGISTRATION_FIELD_LIMITS.questions)} questions. Delete one to add another.`}</Text>
             </Show>
             {fields.map((field, index) => {
               const number = String(index + 1)
@@ -126,7 +140,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
                   key={field.id}
                   title={`Question ${number}`}
                   actions={
-                    <Show when={canChange}>
+                    <Show when={canEditQuestions}>
                       <Row gap={1}>
                         <IconButton id={`ibtnMoveQuestionUp${number}`} label="Move Up" icon={<Icon as={ArrowUp} />} disabled={index === 0} onClick={() => { move(index, index - 1) }} />
                         <IconButton id={`ibtnMoveQuestionDown${number}`} label="Move Down" icon={<Icon as={ArrowDown} />} disabled={index === fields.length - 1} onClick={() => { move(index, index + 1) }} />
@@ -136,8 +150,8 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
                   }
                 >
                   <FormGrid>
-                    <FormTextField control={control} id={`txtQuestionLabel${number}`} name={`questions.${index}.label`} label="Field Name" required placeholder="Enter field name" maxLength={REGISTRATION_FIELD_LIMITS.label} disabled={!canChange} autoComplete="off" />
-                    <FormNativeSelect control={control} id={`ddlQuestionInputType${number}`} name={`questions.${index}.inputType`} label="Input Type" required placeholder="Select input type" options={inputTypeOptions} disabled={!canChange} />
+                    <FormTextField control={control} id={`txtQuestionLabel${number}`} name={`questions.${index}.label`} label="Field Name" required placeholder="Enter field name" maxLength={REGISTRATION_FIELD_LIMITS.label} disabled={!canEditQuestions} autoComplete="off" />
+                    <FormNativeSelect control={control} id={`ddlQuestionInputType${number}`} name={`questions.${index}.inputType`} label="Input Type" required placeholder="Select input type" options={inputTypeOptions} disabled={!canEditQuestions} />
                     <Show when={needsOptions(questions[index]?.inputType ?? '')}>
                       <FormSpan>
                         <FormTextField
@@ -149,11 +163,11 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
                           placeholder="Enter input values separated by commas"
                           hint="2 to 20 values separated by commas, like Small,Medium,Large."
                           maxLength={REGISTRATION_FIELD_LIMITS.options}
-                          disabled={!canChange}
+                          disabled={!canEditQuestions}
                         />
                       </FormSpan>
                     </Show>
-                    <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={!canChange} />
+                    <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={!canEditQuestions} />
                   </FormGrid>
                 </TertiaryCard>
               )
@@ -166,14 +180,16 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle }: 
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveRegistrationForm" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationForm" variant="outline" onClick={() => { void navigate('/events') }} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationForm" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+
+      <ConfirmDialog id="dlgDiscardRegistrationForm" {...guard.dialogProps} />
 
       <ConfirmDialog
         id="dlgDeleteRegistrationQuestion"
         open={toDelete !== null}
         title="Delete Question"
-        message={toDelete ? `The Question ${toDelete.label} Will Be Deleted Now. This Cannot Be Undone.` : ''}
+        message={toDelete ? `The Question "${toDelete.label}" Will Be Deleted Now. This Cannot Be Undone.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={removeQuestion.isPending}

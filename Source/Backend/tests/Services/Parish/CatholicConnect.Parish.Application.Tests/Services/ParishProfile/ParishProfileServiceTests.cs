@@ -38,6 +38,25 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
             Assert.Same(_repository.Profile, result.ResultData);
         }
 
+        /// <summary>A parishioner of role 10 gets the profile without the internal Notes; a staff role gets them.</summary>
+        /// <returns>A task.</returns>
+        [Fact]
+        public async Task GetProfileAsync_Member_BlanksTheNotes()
+        {
+            _repository.Profile = new ParishProfileDetailResult { Parish = new ParishProfileResult { Id = 12, Name = "St. Mary", Notes = "Internal note" } };
+            var staff = Assert.IsType<ParishProfileDetailResult>((await Service().GetProfileAsync()).ResultData);
+            Assert.Equal("Internal note", staff.Parish.Notes);
+
+            var member = new UserContextData { UserId = 8, DioceseId = 1, ParishId = 12, RoleId = ParishRoleIds.Member };
+            var result = await Service(member).GetProfileAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var profile = Assert.IsType<ParishProfileDetailResult>(result.ResultData);
+            Assert.Null(profile.Parish.Notes);
+            Assert.Equal("St. Mary", profile.Parish.Name);
+        }
+
         [Fact]
         public async Task GetProfileAsync_ParishGone_ReturnsNotFound()
         {

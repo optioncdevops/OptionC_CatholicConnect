@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 
 /**
  * The counts of `Dashboard/GetDashboard` (README 10.2) within the token's scope (the congregation, its province, and for a Local Superior the own house):
@@ -19,6 +19,6 @@ export interface PortalDashboard {
 export interface DashboardTile {
   key: keyof PortalDashboard
   label: string
-  icon: LucideIcon
+  icon: AppIconComponent
   tone: 'primary' | 'info' | 'warning' | 'danger'
 }

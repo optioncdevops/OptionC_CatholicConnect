@@ -5,11 +5,12 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Heading, PageHeader, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon, PageSpinner, type MenuItemDef } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { openInNewTab } from '@app/utilities/openInNewTab'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { LiveStreamLockNotice } from '../components/LiveStreamLockNotice'
 import { useDeleteLiveStream, useLiveStreamList } from '../hooks/useLiveStreams'
 import type { LiveStream, LiveStreamFormState } from '../types/LiveStream.types'
@@ -63,12 +64,21 @@ export default function LiveStreamListPage() {
     { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTime(row.startsAt) },
     { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTime(row.endsAt) },
     { id: 'meetingId', header: 'Meeting Id', accessorFn: (row) => row.meetingId ?? '', enableSorting: false },
-    { id: 'joinUrl', header: 'Join Link', accessorKey: 'joinUrl', enableSorting: false },
+    {
+      id: 'joinUrl',
+      header: 'Join Link',
+      accessorKey: 'joinUrl',
+      enableSorting: false,
+      cell: ({ row }) => (row.original.joinUrl === ''
+        ? '-'
+        : <Button id={`btnOpenJoinLink${String(row.original.id)}`} size="sm" variant="ghost" endIcon={<Icon as={ExternalLink} />} onClick={() => { openInNewTab(row.original.joinUrl) }}>Open Link</Button>),
+    },
+    { id: 'createdAt', header: 'Created', accessorFn: (row) => formatDateTime(row.createdAt) },
     actionsColumn<LiveStream>((row) => {
       const formState: LiveStreamFormState = { eventId: eventId ?? 0, id: row.id }
-      const items: MenuItemDef[] = [
-        { key: 'join', id: 'menuItemJoinLiveStream', label: 'Join', icon: <Icon as={ExternalLink} />, onSelect: () => { openInNewTab(row.joinUrl) } },
-      ]
+      const items: MenuItemDef[] = row.joinUrl === ''
+        ? []
+        : [{ key: 'join', id: 'menuItemJoinLiveStream', label: 'Join', icon: <Icon as={ExternalLink} />, onSelect: () => { openInNewTab(row.joinUrl) } }]
       if (canChange) {
         items.push({ key: 'edit', id: 'menuItemEditLiveStream', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate('/edit-live-stream', { state: formState }) } })
         items.push({ key: 'delete', id: 'menuItemDeleteLiveStream', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } })
@@ -88,7 +98,7 @@ export default function LiveStreamListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuLiveStreamMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
               <Button id="btnAddLiveStream" startIcon={<Icon as={Plus} />} onClick={addLiveStream}>Add Live Stream</Button>
             </Show>
@@ -106,11 +116,12 @@ export default function LiveStreamListPage() {
           <PageSpinner />
         </Show>
         <Show when={data}>
-          <Heading id="txtLiveStreamEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtLiveStreamEventName" eventId={eventId} name={data?.eventName} />
           <Text id="txtLiveStreamTimeZone" tone="muted">{`Times are in the time zone of the event: ${data?.timeZoneId ?? ''}.`}</Text>
           <LiveStreamLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isOnline={data?.isOnline ?? true} />
           <DataTable
             id="tblLiveStreams"
+            actionsPlacement="end"
             columns={columns}
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}

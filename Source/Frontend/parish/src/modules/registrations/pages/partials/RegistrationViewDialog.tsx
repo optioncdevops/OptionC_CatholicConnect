@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Check, X } from 'lucide-react'
+import { Check, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormSelect, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, FormSelect, FormTextarea } from '@app/components/formControls'
 import { Fact, Grid, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -87,7 +87,7 @@ function DecisionForm({ detail, reject, pageTitle, onDone, onCancel }: DecisionF
         <Alert tone="info" title="Approve Registration">The family and its members are added to the parish with new ids. No sign-in account is created.</Alert>
       </Show>
       <Show when={reject}>
-        <FormTextarea control={control} id="txtaRejectionReason" name="reason" label="Reason" required autoFocus placeholder="Enter reason" rows={3} maxLength={REGISTRATION_DECISION_LIMITS.reason} />
+        <FormTextarea control={control} id="txtaRejectionReason" name="reason" label="Reason" required placeholder="Enter reason" rows={3} maxLength={REGISTRATION_DECISION_LIMITS.reason} />
       </Show>
       <FormActions variant="inline">
         <Button startIcon={<Icon as={Check} />} id={reject ? 'btnRejectRegistration' : 'btnApproveRegistration'} type="submit" variant={reject ? 'danger' : 'primary'} loading={isSubmitting}>{reject ? 'Reject' : 'Approve'}</Button>

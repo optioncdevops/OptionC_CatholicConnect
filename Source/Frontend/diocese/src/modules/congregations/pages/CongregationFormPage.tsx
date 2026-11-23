@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, TextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, InputField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -83,7 +83,7 @@ function CongregationForm({ kind, presence }: { kind: CongregationKindConfig; pr
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionCongregationPresence" title="Congregation In The Diocese">
           <FormGrid cols={3}>
-            <TextField id="txtCongregation" label="Congregation" value={presence.abbreviation ? `${presence.congregationName} (${presence.abbreviation})` : presence.congregationName} readOnly disabled />
+            <InputField id="txtCongregation" label="Congregation" value={presence.abbreviation ? `${presence.congregationName} (${presence.abbreviation})` : presence.congregationName} readOnly disabled />
             <FormSelect id="ddlProvince" control={control} name="provinceId" label="Province" placeholder="Select province" clearable options={provinceOptions} loading={provinces.isFetching} />
             <FormTextField id="dtpArrivedOn" control={control} name="arrivedOn" label="Arrived On" type="date" placeholder="Select arrived on" max={today} autoFocus />
             <FormSelect id="ddlStatus" control={control} name="status" label="Status" required placeholder="Select status" searchable={false} options={[...PRESENCE_STATUS_OPTIONS]} />

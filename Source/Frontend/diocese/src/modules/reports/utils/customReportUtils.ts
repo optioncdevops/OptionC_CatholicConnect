@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import { formatDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
@@ -122,3 +122,6 @@ export const selectedColumnsText = (count: number): string => `${String(count)} 
 
 /** The file name of the CSV export of a saved report: its code with the slashes replaced (`CR/PR/DIO-1/3` becomes `CR-PR-DIO-1-3`), or `custom-report` while the code is not loaded. */
 export const customReportFileName = (code: string | undefined): string => (code === undefined ? 'custom-report' : code.replaceAll('/', '-'))
+
+/** The lines printed under the name of a custom report: its code and its report type (`Code: CR/PR/DIO-1/3`); a missing code is skipped. */
+export const customReportPrintLines = (code: string | undefined, typeName: string): string[] => [...(code ? [`Code: ${code}`] : []), `Report Type: ${typeName}`]

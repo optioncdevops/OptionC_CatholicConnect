@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormRequiredNote, FormRichTextEditor, FormSection } from '@app/components/form'
+import { Form, FormActions, FormRequiredNote, FormRichTextEditor, FormSection } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, PrimaryCard, RichTextView } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useBishopMessage, useSaveBishopMessage } from '../hooks/useBishopMessage'
@@ -30,7 +30,7 @@ export default function BishopMessagePage() {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, reset } = useForm<BishopMessageFormValues>({
+  const { control, handleSubmit, reset, formState: { isDirty, isSubmitting } } = useForm<BishopMessageFormValues>({
     resolver: zodResolver(bishopMessageSchema),
     defaultValues: { message: '' },
     values: current.data ? toBishopMessageFormValues(current.data) : undefined,
@@ -63,10 +63,21 @@ export default function BishopMessagePage() {
   if (current.isLoading) return <PageSpinner />
   if (current.error) return <Alert tone="danger" title={BISHOP_MESSAGE_TITLE}>{errorMessage(current.error)}</Alert>
 
+  if (!access.canWrite) {
+    return (
+      <Stack gap={6}>
+        <PageHeader id="txtPageTitle" title={BISHOP_MESSAGE_TITLE} />
+        <PrimaryCard title="Message To The Diocese">
+          <RichTextView id="txtBishopMessage" value={current.data?.message} emptyText="No message has been posted yet." />
+        </PrimaryCard>
+      </Stack>
+    )
+  }
+
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={BISHOP_MESSAGE_TITLE} />
-      <Form id="formBishopMessage" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={BISHOP_MESSAGE_TITLE}>
+      <Form id="formBishopMessage" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={BISHOP_MESSAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <Show when={access.canWrite}>
           <FormRequiredNote id="txtRequiredNote" />
         </Show>

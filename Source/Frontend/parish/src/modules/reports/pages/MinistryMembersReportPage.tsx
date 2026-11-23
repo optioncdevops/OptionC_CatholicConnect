@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { NativeSelect } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -62,8 +62,8 @@ export default function MinistryMembersReportPage() {
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <FilterBar>
-        <NativeSelect id="ddlMinistryType" label="Ministry Type" value={intToText(kind)} options={[...MINISTRY_KIND_OPTIONS]} onChange={(e) => { changeKind(e.target.value) }} />
-        <NativeSelect id="ddlMinistry" label="Ministry" value={ministryId} placeholder="All" options={ministryOptions} disabled={ministries.isLoading} onChange={(e) => { changeMinistry(e.target.value) }} />
+        <Select id="ddlMinistryType" label="Ministry Type" value={intToText(kind)} options={[...MINISTRY_KIND_OPTIONS]} searchable={false} clearable={false} onChange={(value) => { changeKind((value ?? '')) }} />
+        <Select id="ddlMinistry" label="Ministry" value={ministryId} placeholder="All" options={ministryOptions} disabled={ministries.isLoading} searchable={false} onChange={(value) => { changeMinistry((value ?? '')) }} />
       </FilterBar>
       <Show when={error ?? ministries.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? ministries.error)}</Alert>

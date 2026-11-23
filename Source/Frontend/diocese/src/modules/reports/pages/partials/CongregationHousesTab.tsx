@@ -3,7 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Stack } from '@app/components/layout'
 import { formatDate } from '@app/utilities/dateFormat'
-import { ReportTable } from '../../components/ReportTable'
+import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useCongregationHouseReport } from '../../hooks/useReports'
 import type { CongregationHouseReportRow } from '../../types/CongregationReport.types'
 import { ACTIVE_OPTIONS, EMPTY_REPORT_FILTER, congregationText, toPlaceQuery, type CongregationReportFilter } from '../../utils/congregationReportUtils'
@@ -14,7 +14,7 @@ import { CongregationReportFilterBar } from './CongregationReportFilterBar'
  * The Houses tab of the Congregation Report: the houses of every congregation present in the diocese with their type, parish, city, Local Superior and current residents, paged,
  * sorted and searched (house or congregation name) on the server.
  */
-export function CongregationHousesTab() {
+export function CongregationHousesTab({ onPrintChange }: ReportTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [filter, setFilter] = useState<CongregationReportFilter>(EMPTY_REPORT_FILTER)
@@ -67,6 +67,8 @@ export function CongregationHousesTab() {
         exportFileName="congregation-houses"
         getRowId={(row) => String(row.id)}
         searchPlaceholder="Search by house or congregation..."
+        printSubtitle={['Houses']}
+        onPrintChange={onPrintChange}
         emptyTitle="No Houses Found"
         emptyDescription="Try a different search or filter."
       />

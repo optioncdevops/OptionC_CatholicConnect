@@ -95,7 +95,46 @@ namespace CatholicConnect.Diocese.Application.Constants
         ReligiousMenCongregations = 71,
 
         /// <summary>The Religious Women Congregations page (menu "Religious Congregations" > "Religious Women Congregations", script 146).</summary>
-        ReligiousWomenCongregations = 72
+        ReligiousWomenCongregations = 72,
+
+        /// <summary>The U.S. Diocese Directory of the legacy school system (menu "Diocese" > "Diocese Directory").</summary>
+        DioceseDirectory = 45,
+
+        /// <summary>The Catholic school list and details of the legacy school system (menu "Catholic Schools" > "Catholic Schools").</summary>
+        CatholicSchools = 47,
+
+        /// <summary>The staff, student, parent and alumni contacts of a Catholic school (menu "Catholic Schools" > "Catholic School Directory").</summary>
+        CatholicSchoolDirectory = 48,
+
+        /// <summary>The student search across the schools that share data (menu "Catholic Schools" > "Student Search").</summary>
+        StudentSearch = 49,
+
+        /// <summary>The list of every ministry body of the diocese, all kinds (menu "Ministries" > "Ministries").</summary>
+        Ministries = 50,
+
+        /// <summary>The notifications sent to schools and parishes (menu "Communication" > "Notification").</summary>
+        Notification = 51,
+
+        /// <summary>The data requests sent to the schools and their submissions (menu "Communication" > "Data Request").</summary>
+        DataRequest = 52,
+
+        /// <summary>The school groups (menu "Administration" > "School Group List").</summary>
+        SchoolGroups = 53,
+
+        /// <summary>The files shared with the schools (menu "Administration" > "File Library").</summary>
+        FileLibrary = 54,
+
+        /// <summary>The training events and the PD certification periods (menu "Administration" > "Training").</summary>
+        Training = 55,
+
+        /// <summary>The scholarship program: students, donors, files and uploads (menu "Administration" > "Scholarships").</summary>
+        Scholarships = 56,
+
+        /// <summary>The message to the school system's support (menu "Administration" > "Support").</summary>
+        Support = 57,
+
+        /// <summary>The school reports, the school days approval and the ad hoc reports (menu "Reports" > "School Reports").</summary>
+        SchoolReports = 58
     }
 
     /// <summary>

@@ -188,5 +188,39 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.PublicEvent
         }
 
         #endregion GET Methods
+
+        #region POST Methods
+
+        /// <summary>
+        /// Records a pledge a visitor made on the public event page.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Donate Now on the landing page (nothing is charged).
+        /// Request Flow: IPublicEventService.DonateAsync() -> PublicEventRepository.AddPledgeAsync() -> SQL Server.
+        /// Validation Details: None; PledgeDTOValidator ran before the action. The text values are sent typed and trimmed to the column sizes.
+        /// Business Logic: The procedure checks that the event is public, not Completed, fund-raising and takes donations, and refuses a repeat from the same e-mail address and an hour that is full.
+        /// Repository Interaction: Runs StoredProcedure.DonationPledgeManage with ActionId DefaultNumber.One through IDapperHandler.QuerySingleAsync.
+        /// Response Details: The outcome row: the new id, or a DonationSaveStatus.
+        /// </remarks>
+        /// <param name="input">The pledge.</param>
+        /// <returns>The outcome row.</returns>
+        public async Task<ContentSaveResult> AddPledgeAsync(PledgeDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Common.EventId, input.EventId, DbType.Int32);
+            parameters.Add(Params.Common.FirstName, input.FirstName, DbType.String, size: PledgeLimits.NameMaxLength);
+            parameters.Add(Params.Common.LastName, input.LastName, DbType.String, size: PledgeLimits.NameMaxLength);
+            parameters.Add(Params.Common.Email, input.Email, DbType.String, size: PledgeLimits.EmailMaxLength);
+            parameters.Add(Params.Common.Amount, input.Amount, DbType.Decimal, precision: 18, scale: PledgeLimits.AmountScale);
+            parameters.Add(Params.Common.Message, input.Message, DbType.String, size: PledgeLimits.MessageMaxLength);
+            parameters.Add(Params.Donation.CooldownMinutes, PledgeLimits.CooldownMinutes, DbType.Int32);
+            parameters.Add(Params.Donation.MaxPerHour, PledgeLimits.MaxPerHour, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.DonationPledgeManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        #endregion POST Methods
     }
 }

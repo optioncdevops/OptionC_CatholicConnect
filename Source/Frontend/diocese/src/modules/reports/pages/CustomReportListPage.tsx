@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -29,7 +29,7 @@ export default function CustomReportListPage() {
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = useCustomReportList(toCustomReportListQuery(state))
+  const { data, isLoading, isFetching, error, refetch } = useCustomReportList(toCustomReportListQuery(state))
   //#endregion
 
   //#region Handlers
@@ -56,7 +56,7 @@ export default function CustomReportListPage() {
             { key: 'delete', id: 'menuItemDeleteCustomReport', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(report) } },
           ]
         : []),
-    ]),
+    ], (report) => report.name),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -79,6 +79,8 @@ export default function CustomReportListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         searchPlaceholder="Search by name or code..."
         exportFileName="custom-reports"
         onRowClick={(row) => { void navigate(CUSTOM_REPORT_PATHS.view, { state: { id: row.id, typeId: row.typeId } }) }}

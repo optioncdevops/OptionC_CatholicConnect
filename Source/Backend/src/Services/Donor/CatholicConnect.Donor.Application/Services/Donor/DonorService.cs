@@ -7,7 +7,7 @@ namespace CatholicConnect.Donor.Application.Services.Donor
     ///   (DirectoryOutcome) to a status and a catalog message, stores and serves photos through IFileHandlerService under
     ///   ApplicationFilePath:Doc_BasePath, and owns every ResultArgs.
     /// </summary>
-    public class DonorService(IDonorRepository repository, IFileHandlerService fileHandler, UserContextData userContext, ILogger<DonorService> logger): IDonorService
+    public class DonorService(IDonorRepository repository, IFileHandlerService fileHandler, ICfrSyncService cfrSyncService, UserContextData userContext, ILogger<DonorService> logger): IDonorService
     {
         #region GET Methods
 
@@ -550,6 +550,12 @@ namespace CatholicConnect.Donor.Application.Services.Donor
                     case DirectoryOutcome.Done:
                         result.StatusCode = ErrorCodes.Success;
                         result.StatusMessage = DonorMessages.PermissionUpdated;
+                        if (input.RoleId == (int)DonorRole.Admin)
+                        {
+                            // A donor promoted to Admin is staff: CFR gets it when the organisation is already migrated (never changes this result).
+                            await cfrSyncService.SyncSavedUserAsync(userContext.OrganizationId, input.DonorId);
+                        }
+
                         break;
                     case DirectoryOutcome.NotFound:
                         result.StatusCode = ErrorCodes.NotFound;

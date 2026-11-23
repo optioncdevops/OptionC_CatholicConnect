@@ -1,8 +1,10 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
+import type { BadgeTone } from '@app/components/ui'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import type { OrderEventPick, OrderEventPickQuery, OrderQuery } from '../types/Order.types'
 import { ORDER_STATUS } from '../validators/Order.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const ORDER_PICK_PAGE_SIZE = 25
@@ -34,7 +36,14 @@ export const toOrderEventPickQuery = (search: string): OrderEventPickQuery => ({
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toOrderEventOptions = (items: readonly OrderEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toOrderEventOptions = (items: readonly OrderEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
+
+/** The badge tone of a booking status: Confirmed green, Cancelled red, anything else neutral. */
+export const statusTone = (status: number): BadgeTone => {
+  if (status === ORDER_STATUS.confirmed) return 'success'
+  if (status === ORDER_STATUS.cancelled) return 'danger'
+  return 'neutral'
+}
 
 /** The name of a booking status as the grid shows it. */
 export const statusLabel = (status: number): string => {

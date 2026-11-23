@@ -1,4 +1,4 @@
-import { Church, House, Map } from 'lucide-react'
+import { Church, House, Map } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, PrimaryCard, Icon, PageSpinner, RichTextView } from '@app/components/ui'

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Stack } from '@app/components/layout'
-import { ReportTable } from '../../components/ReportTable'
+import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useCongregationSummaryReport } from '../../hooks/useReports'
 import type { CongregationSummaryRow } from '../../types/CongregationReport.types'
 import {
@@ -21,7 +21,7 @@ import { CongregationReportFilterBar } from './CongregationReportFilterBar'
  * The Summary tab of the Congregation Report: one row per congregation present in the diocese with its houses, members (status 1 to 5) and the members by status, in formation
  * (the RC3 rule), away now, overdue, works and parishes, paged, sorted (congregation, type, province, status, houses, members, away now) and searched on the server.
  */
-export function CongregationSummaryTab() {
+export function CongregationSummaryTab({ onPrintChange }: ReportTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [filter, setFilter] = useState<CongregationReportFilter>(EMPTY_REPORT_FILTER)
@@ -82,6 +82,8 @@ export function CongregationSummaryTab() {
         exportFileName="congregation-summary"
         getRowId={(row) => String(row.presenceId)}
         searchPlaceholder="Search by congregation, abbreviation or diocese..."
+        printSubtitle={['Summary']}
+        onPrintChange={onPrintChange}
         emptyTitle="No Congregations Found"
         emptyDescription="Try a different search or filter."
       />

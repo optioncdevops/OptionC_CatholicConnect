@@ -21,7 +21,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
         [Fact]
         public async Task GetEventListAsync_Page_ReturnsSuccessWithThePage()
         {
-            _repository.Page = new PagedResult<EventListResult> { Items = [new EventListResult { Id = 3, Name = "Fair" }], TotalCount = 1 };
+            _repository.Page = new PagedResult<EventListSummaryResult> { Items = [new EventListSummaryResult { Id = 3, Name = "Fair" }], TotalCount = 1 };
             var query = new EventQueryDTO { Tab = 2 };
 
             var result = await Service().GetEventListAsync(query);
@@ -30,6 +30,25 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             Assert.Same(_repository.Page, result.ResultData);
             Assert.Same(query, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task GetEventListAsync_PageWithSummary_KeepsCoverImageChecklistAndParticipantCount()
+        {
+            _repository.Page = new PagedResult<EventListSummaryResult>
+            {
+                Items = [new EventListSummaryResult { Id = 3, Name = "Fair", CoverImageId = 12, ChecklistTotal = 8, ChecklistDone = 3, ParticipantCount = 41 }],
+                TotalCount = 1
+            };
+
+            var result = await Service().GetEventListAsync(new EventQueryDTO { Tab = 0 });
+
+            var page = Assert.IsType<PagedResult<EventListSummaryResult>>(result.ResultData);
+            var row = Assert.Single(page.Items);
+            Assert.Equal(12, row.CoverImageId);
+            Assert.Equal(8, row.ChecklistTotal);
+            Assert.Equal(3, row.ChecklistDone);
+            Assert.Equal(41, row.ParticipantCount);
         }
 
         [Fact]
@@ -177,6 +196,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
         [InlineData(EventSaveStatus.CoordinatorInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventCoordinatorInvalid)]
         [InlineData(EventSaveStatus.DateInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventDateInvalid)]
         [InlineData(EventSaveStatus.NotStarted, ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted)]
+        [InlineData(EventSaveStatus.CurrencyInvalid, ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid)]
         [InlineData(EventSaveStatus.NotFound, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task AddEventAsync_RuleFailure_MapsTheStatusAndMessage(EventSaveStatus status, int code, string message)
         {
@@ -230,6 +250,8 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
         [InlineData(EventSaveStatus.CoordinatorInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventCoordinatorInvalid)]
         [InlineData(EventSaveStatus.DateInvalid, ErrorCodes.UnprocessableEntity, EventMessages.EventDateInvalid)]
         [InlineData(EventSaveStatus.NotStarted, ErrorCodes.UnprocessableEntity, EventMessages.EventNotStarted)]
+        [InlineData(EventSaveStatus.CurrencyInvalid, ErrorCodes.UnprocessableEntity, EventMessages.CurrencyInvalid)]
+        [InlineData(EventSaveStatus.CurrencyLocked, ErrorCodes.Conflict, EventMessages.EventCurrencyLocked)]
         [InlineData(EventSaveStatus.ImageLimit, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateEventAsync_Outcome_MapsTheStatusAndMessage(EventSaveStatus status, int code, string message)
         {
@@ -239,6 +261,59 @@ namespace CatholicConnect.Event.Application.Tests.Services.Event
 
             Assert.Equal(code, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
+        }
+
+        [Theory]
+        [InlineData("Ongoing")]
+        [InlineData("Past")]
+        public async Task UpdateEventAsync_EventHasStarted_ReturnsConflictWithoutCallingTheProcedure(string phase)
+        {
+            _repository.Row = new EventDetailResult { Id = 5, Phase = phase };
+
+            var result = await Service().UpdateEventAsync(5, new EventDTO());
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(EventMessages.EventNotUpcoming, result.StatusMessage);
+            Assert.Equal(1, _repository.Calls);
+        }
+
+        /// <summary>A Completed event that has also started answers with the more specific Completed message, from the procedure, not the Upcoming-only message.</summary>
+        [Fact]
+        public async Task UpdateEventAsync_CompletedPastEvent_ReturnsCompletedConflict()
+        {
+            _repository.Row = new EventDetailResult { Id = 5, Phase = "Past", IsCompleted = true };
+            _repository.Outcome = Outcome(EventSaveStatus.Completed);
+
+            var result = await Service().UpdateEventAsync(5, new EventDTO());
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(EventMessages.EventCompleted, result.StatusMessage);
+            Assert.Equal(2, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task UpdateEventAsync_UpcomingEvent_UpdatesIt()
+        {
+            _repository.Row = new EventDetailResult { Id = 5, Phase = EventPhase.Upcoming };
+
+            var result = await Service().UpdateEventAsync(5, new EventDTO { Name = "Fair" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(2, _repository.Calls);
+        }
+
+        [Theory]
+        [InlineData("Ongoing")]
+        [InlineData("Past")]
+        public async Task DeleteEventAsync_EventHasStarted_ReturnsConflictWithoutCallingTheProcedure(string phase)
+        {
+            _repository.Row = new EventDetailResult { Id = 8, Phase = phase };
+
+            var result = await Service().DeleteEventAsync(8);
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(EventMessages.EventNotUpcoming, result.StatusMessage);
+            Assert.Equal(1, _repository.Calls);
         }
 
         [Fact]

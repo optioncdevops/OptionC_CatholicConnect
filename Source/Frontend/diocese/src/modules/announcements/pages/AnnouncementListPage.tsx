@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Eye, Filter, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Filter, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { DateRangeField, Switch } from '@app/components/form'
+import { CommonSwitch, DateRangeField } from '@app/components/formControls'
 import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -37,7 +37,7 @@ export default function AnnouncementListPage() {
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = useAnnouncementList(toAnnouncementQuery(state, appliedRange))
+  const { data, isLoading, isFetching, error, refetch } = useAnnouncementList(toAnnouncementQuery(state, appliedRange))
   //#endregion
 
   //#region Handlers
@@ -82,7 +82,7 @@ export default function AnnouncementListPage() {
             { key: 'delete', id: 'menuItemDeleteAnnouncement', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(announcement) } },
           ]
         : []),
-    ]),
+    ], (announcement) => announcement.title),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -99,7 +99,7 @@ export default function AnnouncementListPage() {
       <Show when={access.canWrite}>
         <FilterBar>
           <FilterAction>
-            <Switch id="chkPreviousAnnouncements" label="Previous Announcements" checked={showPrevious} onChange={handleTogglePrevious} />
+            <CommonSwitch name="chkPreviousAnnouncements" label="Previous Announcements" checked={showPrevious} onCheckedChange={handleTogglePrevious} />
           </FilterAction>
           <Show when={showPrevious}>
             <DateRangeField id="dtpPreviousAnnouncements" value={range} onChange={setRange} />
@@ -121,6 +121,8 @@ export default function AnnouncementListPage() {
         searchPlaceholder="Search by title..."
         exportFileName="announcements"
         onRowClick={(row) => { setViewId(row.id) }}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         emptyTitle="No Announcements Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first announcement.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

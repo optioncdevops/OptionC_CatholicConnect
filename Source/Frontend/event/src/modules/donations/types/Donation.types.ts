@@ -28,7 +28,14 @@ export interface DonationHeader {
 
 /** One page of the donations of an event with the header and the total (`Donation/GetDonations`). */
 export interface DonationPage extends PagedResult<Donation>, DonationHeader {
+  /** The donations received. */
   totalAmount: number
+  /** The cash sponsorships of the event (an in-kind sponsor has no amount). */
+  sponsorshipAmount: number
+  /** The funds raised: the donations plus the cash sponsorships (a pledge is a promise and is not part of it). */
+  fundsRaised: number
+  /** The fund raising target of the event; `null` when it is not a fund raising event. */
+  targetAmount: number | null
   totalPages: number
 }
 
@@ -49,6 +56,27 @@ export interface DonationQuery extends PageQuery {
   eventId: number
 }
 
+/** A pledge a visitor made on the public event page (`Donation/GetPledges`): a promise of money, not money received. */
+export interface Pledge {
+  id: number
+  firstName: string
+  lastName: string
+  email: string
+  amount: number
+  message: string | null
+  createdAt: string
+}
+
+/** One page of the pledges of an event with the header and the pledged total (a promise: it is not part of the donations total). */
+export interface PledgePage extends PagedResult<Pledge> {
+  eventName: string
+  isCompleted: boolean
+  isModuleEnabled: boolean
+  currencyCode: string
+  totalAmount: number
+  totalPages: number
+}
+
 /** The body of `Donation/SaveDonation` and `Donation/UpdateDonation`; the event and the donation id travel in the query string. */
 export interface DonationInput {
   name: string
@@ -65,10 +93,13 @@ export interface DonationFormValues {
   donationDate: string
 }
 
-/** An event of the picker (`Event/GetEvents`, all tabs): only the id and the name are read. */
+/** An event of the picker (`Event/GetEvents`, all tabs): the id, the name, the start date and the phase are read. */
 export interface DonationEventPick {
   id: number
   name: string
+  startDate: string
+  /** Ongoing, Upcoming or Past, computed by the API from the dates. */
+  phase: string
 }
 
 /** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */

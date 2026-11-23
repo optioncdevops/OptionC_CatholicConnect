@@ -9,14 +9,14 @@ export type CardLevel = 'primary' | 'secondary' | 'tertiary'
  * surface, secondary a soft tint without a shadow, tertiary a white tile with a lighter border.
  */
 export const CARD_SURFACE: Record<CardLevel, string> = {
-  primary: 'rounded-2xl border border-line bg-surface shadow-card dark:bg-surface-raised',
-  secondary: 'rounded-xl border border-line bg-surface-muted dark:bg-surface',
+  primary: 'rounded-xl border border-line bg-surface shadow-card dark:bg-surface-raised',
+  secondary: 'rounded-lg border border-line bg-surface-muted/60 dark:bg-surface',
   tertiary: 'rounded-lg border border-line/70 bg-surface dark:bg-surface-raised',
 }
 
 /** Inner spacing of each level: the padding of the body, the padding of the header and the title style. */
 export const CARD_SPACING: Record<CardLevel, { body: string; header: string; title: string }> = {
-  primary: { body: 'px-5 py-4', header: 'px-5 py-3.5', title: 'text-base font-semibold text-fg' },
+  primary: { body: 'px-5 py-4', header: 'px-5 py-3.5', title: 'text-lg font-semibold text-fg' },
   secondary: { body: 'p-4', header: 'px-4 py-3', title: 'text-sm font-semibold text-fg' },
   tertiary: { body: 'p-3', header: 'px-3 py-2', title: 'text-sm font-medium text-fg' },
 }

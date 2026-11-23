@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { UploadCloud } from 'lucide-react'
+import { UploadCloud } from '@app/components/icons/fontAwesome'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { FileUpload } from '@app/components/form'
+import { FileDropzone } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
 import { Button, PrimaryCard, Icon, ImagePreview } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
@@ -56,7 +56,7 @@ export function DioceseImageCard({ title, idStem, image, loading, canWrite, uplo
       <Stack gap={4}>
         <ImagePreview id={`img${idStem}`} src={url} alt={title} loading={loading} aspect="photo" />
         <Show when={canWrite}>
-          <FileUpload
+          <FileDropzone
             id={`file${idStem}`}
             label={`Upload ${title}`}
             value={files}

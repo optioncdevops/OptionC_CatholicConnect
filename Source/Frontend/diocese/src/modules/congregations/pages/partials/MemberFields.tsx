@@ -1,5 +1,5 @@
 import type { Control, FieldPath } from 'react-hook-form'
-import { FormGrid, FormSelect, FormTextarea, FormTextField } from '@app/components/form'
+import { FormGrid, FormSelect, FormTextarea, FormTextField } from '@app/components/formControls'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import type { CongregationMemberFormValues } from '../../types/Congregation.types'
 import { MEMBER_STATUS_OPTIONS } from '../../utils/congregationUtils'

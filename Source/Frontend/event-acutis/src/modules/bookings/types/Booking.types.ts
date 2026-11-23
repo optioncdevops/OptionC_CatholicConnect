@@ -222,3 +222,23 @@ export interface BookingFormValues {
 
 /** The query of My Events: the page only (newest first). */
 export type BookingListQuery = Pick<PageQuery, 'pageNumber' | 'pageSize'>
+
+//#region Payment
+
+/** What the payment provider sent the participant's browser back with (the query string of `/payment-return`), as the API takes it (`PaymentReturnDTO`). */
+export interface PaymentReturnInput {
+  paymentId: number
+  providerReference?: string
+  resultCode: number
+  resultDetails?: string
+  amount?: number
+}
+
+/** The answer of the API to a payment return, as the return page shows it and sends it to the page that holds its frame; the message is the API's, unchanged. */
+export interface PaymentOutcome {
+  bookingId: number | null
+  statusCode: number
+  statusMessage: string
+}
+
+//#endregion

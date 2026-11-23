@@ -337,6 +337,34 @@ export interface MailingLabel {
   countryName?: string | null
 }
 
+/** A row of the Mass Request Report (`MassRequestListResult`, feature 75); the status is 1 Requested, 2 Approved, 3 Rejected. */
+export interface MassRequestReportRow {
+  id: number
+  churchName: string
+  familyName?: string | null
+  requesterName: string
+  email: string
+  mobile: string
+  dedicatedTo?: string | null
+  intention: string
+  firstChoiceDate: string
+  secondChoiceDate?: string | null
+  status: number
+  requestedAt: string
+}
+
+/** The filters of the Mass Request Report: the request date range (both required, like the legacy page) and optionally one status. */
+export interface MassRequestReportFilter extends ReportRangeFilter {
+  status?: number
+}
+
+/** The query of one page of the Mass Request Report. */
+export type MassRequestReportQuery = PageQuery & MassRequestReportFilter
+
+/** The values of the Mass Request Report filter form; the status select holds text (`''` for all). */
+export interface MassRequestReportFormValues extends ReportRangeFormValues {
+  status: string
+}
 /** The report a print or an export is for, with its filters (the paging is not sent: the API reads every row up to its limit). */
 export type ReportRequest =
   | { kind: 'birthdays' | 'registeredMembers' | 'memberNotes'; filter: ReportRangeFilter }
@@ -346,6 +374,7 @@ export type ReportRequest =
   | { kind: 'ministryMembers'; filter: MinistryMemberReportFilter }
   | { kind: 'ministries'; filter: MinistryReportFilter }
   | { kind: SacramentReportKind; filter: ReportRangeFilter }
+  | { kind: 'massRequests'; filter: MassRequestReportFilter }
 
 /** What the print page receives in `location.state`: the report and the page to go back to. */
 export interface ReportPrintState {
@@ -367,3 +396,4 @@ export type ReportPrintData =
   | { kind: 'confirmations'; print: ReportPrint<ConfirmationReportRow> }
   | { kind: 'matrimonies'; print: ReportPrint<MatrimonyReportRow> }
   | { kind: 'funerals'; print: ReportPrint<FuneralReportRow> }
+  | { kind: 'massRequests'; print: ReportPrint<MassRequestReportRow> }

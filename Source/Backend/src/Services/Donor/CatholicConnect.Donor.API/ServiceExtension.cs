@@ -39,7 +39,23 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<ICommitmentRepository, CommitmentRepository>();
             services.AddScoped<IPledgeRepository, PledgeRepository>();
             services.AddScoped<IGivingRepository, GivingRepository>();
+            services.AddScoped<IWishlistRepository, WishlistRepository>();
             services.AddScoped<IPaymentRepository, PaymentRepository>();
+            services.AddScoped<IEventDonorRepository, EventDonorRepository>();
+            services.AddScoped<IEventSettingRepository, EventSettingRepository>();
+            services.AddScoped<IEventShareRepository, EventShareRepository>();
+            services.AddScoped<IEventTreeRepository, EventTreeRepository>();
+            services.AddScoped<IFeedbackRepository, FeedbackRepository>();
+            services.AddScoped<ISurveyRepository, SurveyRepository>();
+            services.AddScoped<ISurveySettingRepository, SurveySettingRepository>();
+            services.AddScoped<ISurveyAnswerRepository, SurveyAnswerRepository>();
+            services.AddScoped<ISurveyReportRepository, SurveyReportRepository>();
+            services.AddScoped<ISurveyShareRepository, SurveyShareRepository>();
+            services.AddScoped<IDonorReportRepository, DonorReportRepository>();
+            services.AddScoped<IDonationReportRepository, DonationReportRepository>();
+            services.AddScoped<IFailedDonationReportRepository, FailedDonationReportRepository>();
+            services.AddScoped<IGroupReportRepository, GroupReportRepository>();
+            services.AddScoped<IDashboardRepository, DashboardRepository>();
 
             // Application
             services.AddScoped<IDonorService, DonorService>();
@@ -60,29 +76,82 @@ namespace CatholicConnect.Donor.API
             services.AddScoped<ICommitmentService, CommitmentService>();
             services.AddScoped<IPledgeService, PledgeService>();
             services.AddScoped<IGivingService, GivingService>();
+            services.AddScoped<IWishlistService, WishlistService>();
             services.AddScoped<IPaymentService, PaymentService>();
+            services.AddScoped<IEventDonorService, EventDonorService>();
+            services.AddScoped<IEventSettingService, EventSettingService>();
+            services.AddScoped<IEventShareService, EventShareService>();
+            services.AddScoped<IEventTreeService, EventTreeService>();
+            services.AddScoped<IFeedbackService, FeedbackService>();
+            services.AddScoped<ISurveyService, SurveyService>();
+            services.AddScoped<ISurveySettingService, SurveySettingService>();
+            services.AddScoped<ISurveyAnswerService, SurveyAnswerService>();
+            services.AddScoped<ISurveyReportService, SurveyReportService>();
+            services.AddScoped<ISurveyShareService, SurveyShareService>();
+            services.AddScoped<IDonorReportService, DonorReportService>();
+            services.AddScoped<IDonationReportService, DonationReportService>();
+            services.AddScoped<IFailedDonationReportService, FailedDonationReportService>();
+            services.AddScoped<IGroupReportService, GroupReportService>();
+            services.AddScoped<IDashboardService, DashboardService>();
 
             // Security: the Donor service issues the donor app's tokens (JWTSetting) and checks the role on the server before every guarded action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
             services.AddScoped<DonorRoleAccessFilter>();
             services.Configure<MvcOptions>(options => options.Filters.AddService<DonorRoleAccessFilter>());
 
-            // Payment gateway (PaymentGateway): Provider picks the implementation at start-up (only Stub exists until the MattMoney step); the
-            // callback secret comes from the user-secrets (Development) or the environment, never a committed file; the signature of the
-            // provider's callbacks is checked before their body is bound
+            // Payment gateway: MattMoney:Enabled picks MattMoneyPaymentGateway (a typed HttpClient on MattMoney:BaseUrl with MattMoney:TimeoutSeconds;
+            // every MattMoney setting and the callback secret are checked here, so a half-configured API does not start), else PaymentGateway:Provider
+            // must be Stub (StubPaymentGateway: tests, e2e, Development). Secrets (callback secret, AppKey, PlatformKey, OrgKeyEncryptionKey) come from
+            // the user-secrets (Development) or the environment, never a committed file; the signature of the provider's callbacks is checked
+            // before their body is bound
             services.Configure<PaymentGatewaySetting>(configuration.GetSection(PaymentGatewaySetting.SectionName));
+            services.Configure<MattMoneySetting>(configuration.GetSection(MattMoneySetting.SectionName));
+            services.Configure<RecurringChargeSetting>(configuration.GetSection(RecurringChargeSetting.SectionName));
+            services.AddSingleton(TimeProvider.System);
             var gateway = configuration.GetSection(PaymentGatewaySetting.SectionName).Get<PaymentGatewaySetting>() ?? new PaymentGatewaySetting();
-            if (!string.Equals(gateway.Provider, PaymentGatewaySetting.StubProvider, StringComparison.OrdinalIgnoreCase))
+            var mattMoney = configuration.GetSection(MattMoneySetting.SectionName).Get<MattMoneySetting>() ?? new MattMoneySetting();
+            if (mattMoney.Enabled)
+            {
+                bool baseValid = Uri.TryCreate(mattMoney.BaseUrl, UriKind.Absolute, out var baseUri) && (baseUri.Scheme == Uri.UriSchemeHttps || (baseUri.Scheme == Uri.UriSchemeHttp && baseUri.IsLoopback));
+                bool returnValid = Uri.TryCreate(mattMoney.ReturnUrl, UriKind.Absolute, out var returnUri) && (returnUri.Scheme == Uri.UriSchemeHttps || (returnUri.Scheme == Uri.UriSchemeHttp && returnUri.IsLoopback));
+                if (!baseValid || !returnValid || string.IsNullOrWhiteSpace(mattMoney.AppKey) || string.IsNullOrWhiteSpace(mattMoney.PlatformKey) || mattMoney.OrgKeyEncryptionKey.Length < MattMoneySetting.EncryptionKeyMinLength || mattMoney.OrgKeyEncryptionKey.Length > PaymentLimits.EncryptionKeyMaxLength || gateway.CallbackSecret.Length < PaymentGatewaySetting.CallbackSecretMinLength || mattMoney.TimeoutSeconds <= 0)
+                {
+                    throw new InvalidOperationException(DonorMessages.MattMoneySettingsInvalid);
+                }
+
+                string root = mattMoney.BaseUrl.EndsWith('/') ? mattMoney.BaseUrl : mattMoney.BaseUrl + "/";
+                services.AddHttpClient<IPaymentGateway, MattMoneyPaymentGateway>(client =>
+                {
+                    client.BaseAddress = new Uri(root, UriKind.Absolute);
+                    client.Timeout = TimeSpan.FromSeconds(mattMoney.TimeoutSeconds);
+                });
+            }
+            else if (string.Equals(gateway.Provider, PaymentGatewaySetting.StubProvider, StringComparison.OrdinalIgnoreCase))
+            {
+                services.AddScoped<IPaymentGateway, StubPaymentGateway>();
+            }
+            else
             {
                 throw new InvalidOperationException(DonorMessages.PaymentProviderNotSupported);
             }
 
-            services.AddScoped<IPaymentGateway, StubPaymentGateway>();
+            services.AddScoped<IPaymentProviderRepository, PaymentProviderRepository>();
+            services.AddScoped<IPaymentAccountService, PaymentAccountService>();
+            services.AddScoped<IRecurringChargeService, RecurringChargeService>();
+            if (mattMoney.Enabled)
+            {
+                // The daily job of the automatic instalments (RecurringCharge) charges through MattMoney only: with the stub it is never registered
+                services.AddHostedService<RecurringChargeJob>();
+            }
+
             services.AddScoped<PaymentSignatureFilter>();
             services.Configure<MvcOptions>(options => options.Filters.AddService<PaymentSignatureFilter>());
 
             // Shared library of the Event and Donor services (CatholicConnect.EDCommon): its repositories and services
             services.AddEDCommonSetup();
+
+            // CFR sync shared with the Event service (CfrSync:BaseUrl, ClientId, ClientSecret; the secret comes from user secrets or the environment, never a committed file)
+            services.AddCfrSyncSetup(configuration);
 
             // FluentValidation - validators run before controller actions
             services.AddValidatorsFromAssembly(typeof(ServiceExtension).Assembly);

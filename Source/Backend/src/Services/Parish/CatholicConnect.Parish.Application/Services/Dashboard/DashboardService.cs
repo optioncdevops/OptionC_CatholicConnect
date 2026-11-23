@@ -18,8 +18,9 @@ namespace CatholicConnect.Parish.Application.Services.Dashboard
         /// Request Flow: DashboardController.GetDashboard() -> DashboardService.GetDashboardAsync() -> IDashboardRepository.GetAsync(), IAnnouncementRepository.GetListAsync().
         /// Validation Details: The request must carry a user.
         /// Business Logic: The procedure sends only the figures and sections the role may read; when the role may read the announcements, the latest
-        /// DashboardLimits.MaxAnnouncements current ones the caller may see are added through the announcement procedure (its audience rule); the parish logo is
-        /// attached (a missing file is logged and the page is shown without it).
+        /// DashboardLimits.MaxAnnouncements current ones the caller may see are added through the announcement procedure (its audience rule); for a parishioner of
+        /// role 10 (ParishRoleIds.Member) the pastor's mobile is blanked (a private number; the pastor's e-mail and the parish's own phone and e-mail, its public
+        /// contact, stay); the parish logo is attached (a missing file is logged and the page is shown without it).
         /// Repository Interaction: Calls IDashboardRepository.GetAsync() and, when allowed, IAnnouncementRepository.GetListAsync().
         /// Response Details: Success with "Data Retrieved Successfully." and a DashboardResult; UnAuthorized; NotFound (the parish is gone); InternalServerError (logged).
         /// </remarks>
@@ -44,6 +45,11 @@ namespace CatholicConnect.Parish.Application.Services.Dashboard
                     }
                     else
                     {
+                        if (userContext.RoleId == ParishRoleIds.Member)
+                        {
+                            dashboard.Parish.PastorMobile = null;
+                        }
+
                         if (dashboard.Access.CanReadAnnouncements)
                         {
                             var page = await announcementRepository.GetListAsync(new AnnouncementQueryDTO { PageNumber = Constant.Paging.DefaultPageNumber, PageSize = DashboardLimits.MaxAnnouncements });

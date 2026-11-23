@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRightLeft, X } from 'lucide-react'
+import { ArrowRightLeft, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import { FormSelect, FormTextarea, FormTextField, TextField } from '@app/components/form'
+import { FormSelect, FormTextarea, FormTextField, InputField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -68,7 +68,7 @@ export function TransferMemberModal({ pageTitle, member, onClose }: TransferMemb
     >
       <Stack gap={3}>
         <Text id="txtTransferMemberName" weight="semibold">{memberName(member)}</Text>
-        <TextField id="txtTransferCurrentDiocese" label="Current Diocese" value={member.dioceseName} readOnly disabled />
+        <InputField id="txtTransferCurrentDiocese" label="Current Diocese" value={member.dioceseName} readOnly disabled />
         <FormSelect id="ddlTransferDiocese" control={control} name="presenceId" label="New Diocese" required placeholder="Select new diocese" options={targets} loading={presences.isFetching} />
         <FormTextField id="dtpTransferDate" control={control} name="transferDate" label="Transfer Date" type="date" required placeholder="Select transfer date" max={todayIsoDate()} />
         <FormTextarea id="txtaTransferNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" maxLength={MEMBER_FIELD_LIMITS.transferNotes} />

@@ -1,5 +1,6 @@
+import { toNumberOrUndefined } from '@app/utilities/valueConvert'
 import { formatDate } from '@app/utilities/dateFormat'
-import type { DashboardAnnouncement, DashboardBirthday, DashboardCounts, DashboardJubilee, DashboardStat } from '../types/Dashboard.types'
+import type { DashboardAnnouncement, DashboardBirthday, DashboardBreakdown, DashboardCounts, DashboardJubilee, DashboardSchools, DashboardSetupStep, DashboardStat, LegacyDashboardSchools } from '../types/Dashboard.types'
 
 /** The page title of the dashboard (and the title of its failed-load alert). */
 export const DASHBOARD_TITLE = 'Dashboard'
@@ -26,9 +27,64 @@ const STAT_LABELS: readonly { key: keyof DashboardCounts; label: string }[] = [
   { key: 'members', label: 'Members' },
 ]
 
-/** The count cards of the dashboard: every count as text, "-" for a count the API could not give (`null`). */
+/** The module a count card opens, for the counts the app has a page for. */
+const STAT_ROUTES: Partial<Record<keyof DashboardCounts, string>> = {
+  parishes: '/parishes',
+  missionParishes: '/mission-parishes',
+  vicariates: '/vicariates',
+  institutes: '/institutes',
+  pastors: '/priests',
+}
+
+/** The counts of the clergy and religious life. */
+const CLERGY_KEYS: readonly (keyof DashboardCounts)[] = ['pastors', 'religiousMen', 'religiousWomen', 'seminarians']
+
+/** The counts of the community and its operations. */
+const COMMUNITY_KEYS: readonly (keyof DashboardCounts)[] = ['staff', 'members', 'families', 'ministryBodies', 'programs']
+
+/** The counts of the religious congregations (RC9). */
+const CONGREGATION_KEYS: readonly (keyof DashboardCounts)[] = ['congregations', 'religiousAwayNow']
+
+/** The count cards of the dashboard: every count as text, '-' for a count the API could not give (`null`). */
 export const toDashboardStats = (counts: DashboardCounts): DashboardStat[] =>
-  STAT_LABELS.map(({ key, label }) => ({ key, label, value: counts[key] === null ? NO_FIGURE : String(counts[key]) }))
+  STAT_LABELS.map(({ key, label }) => ({ key, label, value: counts[key] === null ? NO_FIGURE : String(counts[key]), to: STAT_ROUTES[key] }))
+
+/** The four headline counts shown as large tiles above the rest. */
+const HEADLINE_KEYS: readonly (keyof DashboardCounts)[] = ['parishes', 'pastors', 'vicariates', 'institutes']
+
+/** The headline tiles of the dashboard, in display order. */
+export const toHeadlineStats = (counts: DashboardCounts): DashboardStat[] =>
+  toDashboardStats(counts).filter((stat) => HEADLINE_KEYS.includes(stat.key)).sort((a, b) => HEADLINE_KEYS.indexOf(a.key) - HEADLINE_KEYS.indexOf(b.key))
+
+/** The community and operations counts, in display order (the people counts are in the clergy breakdown). */
+export const toCommunityStats = (counts: DashboardCounts): DashboardStat[] => {
+  const stats = toDashboardStats(counts)
+  return COMMUNITY_KEYS.flatMap((key) => stats.filter((stat) => stat.key === key))
+}
+
+/** The religious congregation counts, in display order (the Religious Congregations strip). */
+export const toCongregationStats = (counts: DashboardCounts): DashboardStat[] => {
+  const stats = toDashboardStats(counts)
+  return CONGREGATION_KEYS.flatMap((key) => stats.filter((stat) => stat.key === key))
+}
+
+/** The clergy and religious counts, in display order (the four tiles of the Clergy And Religious row). */
+export const toClergyStats = (counts: DashboardCounts): DashboardStat[] => {
+  const stats = toDashboardStats(counts)
+  return CLERGY_KEYS.flatMap((key) => stats.filter((stat) => stat.key === key))
+}
+
+/** The clergy and religious counts with their share of the total, for the distribution bars (real counts only; whole percents of the total, all zero when there is nobody). */
+export const toClergyBreakdown = (counts: DashboardCounts): DashboardBreakdown => {
+  const rows = [
+    { name: 'Pastors', value: counts.pastors },
+    { name: 'Religious Men', value: counts.religiousMen },
+    { name: 'Religious Women', value: counts.religiousWomen },
+    { name: 'Seminarians', value: counts.seminarians },
+  ]
+  const total = rows.reduce((sum, row) => sum + row.value, 0)
+  return { total, items: rows.map((row) => ({ ...row, percent: total > 0 ? Math.round((row.value / total) * 100) : 0 })) }
+}
 
 /** The second line of a birthday row: the role and the age reached on the day. */
 export const birthdayDetail = (birthday: DashboardBirthday): string => `${birthday.roleName}, Turning ${String(birthday.turningAge)}`
@@ -36,9 +92,25 @@ export const birthdayDetail = (birthday: DashboardBirthday): string => `${birthd
 /** The second line of a jubilee row: the role and the anniversary date. */
 export const jubileeDetail = (jubilee: DashboardJubilee): string => `${jubilee.roleName}, Anniversary On ${formatDate(jubilee.anniversaryDate)}`
 
-/** The badge of a jubilee: its name and the years ("Silver Jubilee, 25 Years"). */
+/** The badge of a jubilee: its name and the years ('Silver Jubilee, 25 Years'). */
 export const jubileeBadge = (jubilee: DashboardJubilee): string => `${jubilee.jubileeName} Jubilee, ${String(jubilee.years)} Years`
 
-/** The period line of an announcement: from its start date to its end date, or "No End" when it has none. */
+/** The period line of an announcement: from its start date to its end date, or 'No End' when it has none. */
 export const announcementPeriod = (announcement: DashboardAnnouncement): string =>
   `${formatDate(announcement.dateFrom)} To ${announcement.dateTo === null ? 'No End' : formatDate(announcement.dateTo)}`
+
+/** The Schools card from the legacy answer: a missing figure is 0 (the legacy procedure leaves out a sum with no school behind it). */
+export const toDashboardSchools = (data: LegacyDashboardSchools | null | undefined): DashboardSchools => ({
+  catholicSchools: toNumberOrUndefined(data?.CatholicSchoolCount) ?? 0,
+  usingOptionC: toNumberOrUndefined(data?.CatholicSchoolCustomers) ?? 0,
+  sharingData: toNumberOrUndefined(data?.CatholicSchoolsSharingWithDiocese) ?? 0,
+  students: toNumberOrUndefined(data?.CatholicEnrollment) ?? 0,
+})
+
+/** The steps of the setup card, from the real counts: a step is done once its first record exists. */
+export const toSetupSteps = (counts: DashboardCounts): DashboardSetupStep[] => [
+  { key: 'Vicariates', label: 'Create A Vicariate', action: 'Add Vicariate', to: '/add-vicariate', done: counts.vicariates > 0 },
+  { key: 'Parishes', label: 'Register A Parish', action: 'Add Parish', to: '/add-parish', done: counts.parishes > 0 },
+  { key: 'Pastors', label: 'Add A Pastor', action: 'Add Pastor', to: '/add-priest', done: counts.pastors > 0 },
+  { key: 'Institutes', label: 'Add An Institute', action: 'Add Institute', to: '/add-institute', done: counts.institutes > 0 },
+]

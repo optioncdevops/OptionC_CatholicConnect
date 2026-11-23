@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { CalendarX, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarCheck, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -112,7 +112,7 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
       ? [actionsColumn<Assignment>((row) => [
           { key: 'edit', id: 'menuItemEditAssignment', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', row }) } },
           ...(row.assignmentStatus !== ASSIGNMENT_STATUS_ENDED
-            ? [{ key: 'end', id: 'menuItemEndAssignment', label: 'End Assignment', icon: <Icon as={CalendarX} />, onSelect: () => { setDialog({ mode: 'end', row }) } }]
+            ? [{ key: 'end', id: 'menuItemEndAssignment', label: 'End Assignment', icon: <Icon as={CalendarCheck} />, onSelect: () => { setDialog({ mode: 'end', row }) } }]
             : []),
           { key: 'delete', id: 'menuItemDeleteAssignment', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ])]

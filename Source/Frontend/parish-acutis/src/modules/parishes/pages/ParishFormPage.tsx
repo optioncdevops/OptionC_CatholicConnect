@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from 'lucide-react'
+import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormAddressLines } from '@app/components/form'
+import { Form, FormActions, FormFileDropzone, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormAddressLines } from '@app/components/formControls'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -149,7 +149,7 @@ export default function ParishFormPage() {
             <FormTextField control={control} id="dtpEstablishmentDate" name="establishedOn" label="Establishment Date" type="date" required placeholder="Select establishment date" max={today} />
           </FormGrid>
           <Stack gap={2}>
-            <FormFileUpload control={control} id="fileParishLogo" name="logo" label="Upload Parish Logo" extensions={PARISH_FILE_LIMITS.extensions} maxSizeMb={PARISH_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Parish'} src={shownLogoUrl} size="lg" />} />
+            <FormFileDropzone control={control} id="fileParishLogo" name="logo" label="Upload Parish Logo" extensions={PARISH_FILE_LIMITS.extensions} maxSizeMb={PARISH_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Parish'} src={shownLogoUrl} size="lg" />} />
             <Show when={isEdit && parish?.hasLogo && logo.length === 0}>
               <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveParishLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
             </Show>

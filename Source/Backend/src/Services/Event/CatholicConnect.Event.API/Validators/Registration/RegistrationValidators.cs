@@ -21,7 +21,7 @@ namespace CatholicConnect.Event.API.Validators.Registration
 
     /// <summary>
     /// FluentValidation validator for RegistrationQuestionDTO (one question of the form): the identifier is not negative, the field name is 1 to 100 characters,
-    /// the input type is 1 Text, 2 Radio Button, 3 Dropdown or 4 Date, and a radio button or dropdown has 2 to 20 comma separated values of 1 to 50 characters
+    /// the input type is 1 Text, 2 Radio Button, 3 Dropdown, 4 Date, 5 Email, 6 Phone or 7 Number, the field name is not one the attendee already fills in (First Name, Last Name, Email), and a radio button or dropdown has 2 to 20 comma separated values of 1 to 50 characters
     /// (at most 1000 characters in all). The values of the other types are not checked (the procedure stores none).
     /// </summary>
     public class RegistrationQuestionDTOValidator: AbstractValidator<RegistrationQuestionDTO>
@@ -34,8 +34,10 @@ namespace CatholicConnect.Event.API.Validators.Registration
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.Id).GreaterThanOrEqualTo(0).WithMessage(EventMessages.QuestionIdInvalid);
             RuleFor(input => input.Label).NotEmpty().WithMessage(EventMessages.QuestionLabelRequired).Must(label => label.Trim().Length <= RegistrationLimits.LabelMaxLength).WithMessage(EventMessages.QuestionLabelTooLong);
-            RuleFor(input => input.InputType).InclusiveBetween(RegistrationLimits.InputText, RegistrationLimits.InputDate).WithMessage(EventMessages.QuestionInputTypeInvalid);
+            RuleFor(input => input.Label).Must(label => !RegistrationLimits.BuiltInFieldLabels.Contains(label.Trim(), StringComparer.OrdinalIgnoreCase)).WithMessage(EventMessages.QuestionLabelBuiltIn);
+            RuleFor(input => input.InputType).InclusiveBetween(RegistrationLimits.InputText, RegistrationLimits.InputNumber).WithMessage(EventMessages.QuestionInputTypeInvalid);
             RuleFor(input => input.Options).NotEmpty().WithMessage(EventMessages.QuestionOptionsRequired).MaximumLength(RegistrationLimits.OptionsMaxLength).WithMessage(EventMessages.QuestionOptionsInvalid).Must(options => options.Split(RegistrationLimits.OptionSeparator).Length is >= RegistrationLimits.OptionsMin and <= RegistrationLimits.OptionsMax && options.Split(RegistrationLimits.OptionSeparator).All(option => option.Trim().Length is > 0 and <= RegistrationLimits.OptionMaxLength)).WithMessage(EventMessages.QuestionOptionsInvalid).When(input => input.InputType is RegistrationLimits.InputRadio or RegistrationLimits.InputDropdown);
+            RuleFor(input => input.Options).Must(options => options!.Split(RegistrationLimits.OptionSeparator).Select(option => option.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == options.Split(RegistrationLimits.OptionSeparator).Length).WithMessage(EventMessages.QuestionOptionsDuplicate).When(input => input.InputType is RegistrationLimits.InputRadio or RegistrationLimits.InputDropdown && !string.IsNullOrEmpty(input.Options));
         }
     }
 

@@ -28,7 +28,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Five, DbType.Int32);
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.Parish.VicariateId, query.VicariateId, DbType.Int32);
+            parameters.Add(Params.Common.VicariateId, query.VicariateId, DbType.Int32);
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
@@ -135,7 +135,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             parameters.Add(Params.Parish.AssistantPastorIds, CommonMethods.SerializeObject(input.AssistantPastorIds), DbType.String, size: SqlSize.Max);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: ParishLimits.NameMaxLength);
             parameters.Add(Params.Common.Patron, input.Patron, DbType.String, size: ParishLimits.NameMaxLength);
-            parameters.Add(Params.Parish.VicariateId, input.VicariateId, DbType.Int32);
+            parameters.Add(Params.Common.VicariateId, input.VicariateId, DbType.Int32);
             parameters.Add(Params.Common.StartedOn, input.StartedOn, DbType.Date);
             parameters.Add(Params.Common.EstablishedOn, input.EstablishedOn, DbType.Date);
             parameters.Add(Params.Common.AddressLine1, input.AddressLine1, DbType.String, size: ParishLimits.TextMaxLength);
@@ -188,7 +188,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.Parish
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
             parameters.Add(Params.Common.Name, input.Name, DbType.String, size: ParishLimits.NameMaxLength);
             parameters.Add(Params.Common.Patron, input.Patron, DbType.String, size: ParishLimits.NameMaxLength);
-            parameters.Add(Params.Parish.VicariateId, input.VicariateId, DbType.Int32);
+            parameters.Add(Params.Common.VicariateId, input.VicariateId, DbType.Int32);
             parameters.Add(Params.Common.StartedOn, input.StartedOn, DbType.Date);
             parameters.Add(Params.Common.EstablishedOn, input.EstablishedOn, DbType.Date);
             parameters.Add(Params.Common.AddressLine1, input.AddressLine1, DbType.String, size: ParishLimits.TextMaxLength);

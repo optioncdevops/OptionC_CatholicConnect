@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormFileUpload, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormFileDropzone, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormRichTextEditor, FormSection, FormSelect, FormSpan, FormTextField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -99,7 +99,7 @@ function PostForm({ route }: { route: PostRouteState }) {
             <FormRadioGroup control={control} id="rdoPostStatus" name="status" legend="Status" required inline options={[...POST_STATUS_OPTIONS]} />
             <Show when={kind === 'blog' && access.canWrite}>
               <FormSpan>
-                <FormFileUpload
+                <FormFileDropzone
                   control={control}
                   id="filePostImage"
                   name="image"

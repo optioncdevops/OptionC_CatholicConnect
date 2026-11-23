@@ -236,6 +236,38 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.Authentication
     }
 
     /// <summary>
+    /// The answer of a sign-in from the CFR app hub: the session and token of a sign-in plus the values the CFR App Switcher widget reads.
+    /// </summary>
+    public class LaunchSignInResult: SignInResult
+    {
+        /// <summary>
+        /// Gets or sets the identifier of the person in CFR.
+        /// </summary>
+        public Guid CfrUserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the e-mail address CFR proved for the person.
+        /// </summary>
+        public string CfrEmail { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the CFR user token the widget sends to CFR.
+        /// </summary>
+        public string CfrLaunchToken { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the identifier of this product in CFR, so the widget does not offer the current app.
+        /// </summary>
+        public Guid CfrProductId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the address of the other app (opened from CFR) when the person signed in to that one last; null when the person stays here.
+        /// When it is set, no session or token is issued here: the browser goes to this address, and the other app signs the person in.
+        /// </summary>
+        public string? RedirectUrl { get; set; }
+    }
+
+    /// <summary>
     /// The account a reset token belongs to (Donor.usp_PasswordReset_Manage ActionId 1 and 2); used to address the reset mail.
     /// </summary>
     public class PasswordResetUserResult

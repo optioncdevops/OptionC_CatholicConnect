@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { cn } from '@app/utilities/cn'
 
 export interface TabItem<K extends string = string> {
@@ -11,30 +11,63 @@ export interface TabItem<K extends string = string> {
 }
 
 export interface TabsProps<K extends string> {
-  /** Id of the tab strip (`tabsLocation`). */
+  /** Id of the tab strip (`tabsLocation`). It is also the base of the tab and panel ids (see `TabPanel`). */
   id?: string
   items: TabItem<K>[]
   value: K
   onChange: (key: K) => void
+  /** Lets the tabs wrap onto more lines so that all of them show, instead of scrolling sideways. */
+  wrap?: boolean
   className?: string
 }
 
-/** Controlled tab strip with arrow-key navigation. The caller renders the active panel. */
-export function Tabs<K extends string>({ id, items, value, onChange, className }: TabsProps<K>) {
+/** The id the tab of `key` gets when its item has no `id`: `{tabsId}-tab-{key}`. */
+export const tabButtonId = (tabsId: string, key: string) => `${tabsId}-tab-${key}`
+/** The id of the panel of `key`: `{tabsId}-panel-{key}`; the active tab points at it with `aria-controls`. */
+export const tabPanelId = (tabsId: string, key: string) => `${tabsId}-panel-${key}`
+
+export interface TabPanelProps {
+  /** The `id` given to the `Tabs` strip. */
+  tabsId: string
+  /** The key of the tab this panel belongs to. */
+  tabKey: string
+  /** The id of the tab button when its item sets its own `id`. */
+  tabId?: string
+  className?: string
+  children?: ReactNode
+}
+
+/** The panel of the active tab: `role="tabpanel"`, labelled by its tab, with the id the active tab's `aria-controls` points at. */
+export function TabPanel({ tabsId, tabKey, tabId, className, children }: TabPanelProps) {
+  return <div id={tabPanelId(tabsId, tabKey)} role="tabpanel" aria-labelledby={tabId ?? tabButtonId(tabsId, tabKey)} tabIndex={0} className={className}>{children}</div>
+}
+
+/** Controlled tab strip: Left, Right, Home and End select the tab and move the focus to it. The caller renders the active panel (a `TabPanel`). */
+export function Tabs<K extends string>({ id, items, value, onChange, wrap, className }: TabsProps<K>) {
+  const autoId = useId()
+  const baseId = id ?? autoId
+  const buttons = useRef(new Map<string, HTMLButtonElement>())
   const enabled = items.filter((item) => !item.disabled)
+
+  const select = (item: TabItem<K> | undefined) => {
+    if (!item) return
+    onChange(item.key)
+    buttons.current.get(item.key)?.focus()
+  }
   const move = (step: number) => {
     const index = enabled.findIndex((item) => item.key === value)
-    const next = enabled[(index + step + enabled.length) % enabled.length]
-    if (next) onChange(next.key)
+    select(enabled[(index + step + enabled.length) % enabled.length])
   }
   return (
     <div
       id={id}
       role="tablist"
-      className={cn('flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-line)]', className)}
+      className={cn('flex gap-1 shadow-[inset_0_-1px_0_var(--color-line)]', wrap ? 'flex-wrap' : 'overflow-x-auto overflow-y-hidden', className)}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') { e.preventDefault(); move(1) }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1) }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1) }
+        else if (e.key === 'Home') { e.preventDefault(); select(enabled[0]) }
+        else if (e.key === 'End') { e.preventDefault(); select(enabled[enabled.length - 1]) }
       }}
     >
       {items.map((item) => {
@@ -42,10 +75,15 @@ export function Tabs<K extends string>({ id, items, value, onChange, className }
         return (
           <button
             key={item.key}
-            id={item.id}
+            ref={(node) => {
+              if (node) buttons.current.set(item.key, node)
+              else buttons.current.delete(item.key)
+            }}
+            id={item.id ?? tabButtonId(baseId, item.key)}
             type="button"
             role="tab"
             aria-selected={active}
+            aria-controls={active ? tabPanelId(baseId, item.key) : undefined}
             tabIndex={active ? 0 : -1}
             disabled={item.disabled}
             onClick={() => { onChange(item.key) }}

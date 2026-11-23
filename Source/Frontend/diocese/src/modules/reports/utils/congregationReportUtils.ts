@@ -1,4 +1,4 @@
-import type { Option } from '@app/components/form'
+import type { Option } from '@app/components/formControls'
 import type { TableState } from '@app/components/dataTable'
 import type { TabItem } from '@app/components/ui'
 import { joinFilled, toPositiveInt } from '@app/utilities/valueConvert'

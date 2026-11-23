@@ -5,15 +5,17 @@ import { isTitleSponsor, speakerName, speakerRole } from '../../utils/publicEven
 import { PublicEventImage } from './PublicEventImage'
 
 export interface EventPeopleCardsProps {
+  /** Which card to draw: the speakers or the sponsors (the landing page shows one section at a time). */
+  section: 'speakers' | 'sponsors'
   event: PublicEventDetail
 }
 
 /** The Speakers card and the Sponsors card of the landing page; each shows only when the event has any (the API leaves them out when the module is off). */
-export function EventPeopleCards({ event }: EventPeopleCardsProps) {
+export function EventPeopleCards({ event, section }: EventPeopleCardsProps) {
   //#region Render
   return (
     <>
-      <Show when={event.speakers.length > 0}>
+      <Show when={section === 'speakers' && event.speakers.length > 0}>
         <PrimaryCard title="Speakers">
           <Grid cols={3}>
             {event.speakers.map((speaker) => (
@@ -35,7 +37,7 @@ export function EventPeopleCards({ event }: EventPeopleCardsProps) {
           </Grid>
         </PrimaryCard>
       </Show>
-      <Show when={event.sponsors.length > 0}>
+      <Show when={section === 'sponsors' && event.sponsors.length > 0}>
         <PrimaryCard title="Sponsors">
           <Grid cols={4}>
             {event.sponsors.map((sponsor) => (

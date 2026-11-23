@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2, Upload } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2, Upload } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -8,6 +8,7 @@ import { notify } from '@app/components/feedback'
 import { PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { joinFilled } from '@app/utilities/valueConvert'
 import { useDeleteStaff, useStaffList } from '../hooks/useStaff'
 import type { StaffSummary } from '../types/Staff.types'
 import { STAFF_PATHS, toStaffQuery } from '../utils/staffUtils'
@@ -28,7 +29,7 @@ export default function StaffListPage() {
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = useStaffList(toStaffQuery(state))
+  const { data, isLoading, isFetching, error, refetch } = useStaffList(toStaffQuery(state))
   //#endregion
 
   //#region Handlers
@@ -54,12 +55,12 @@ export default function StaffListPage() {
       accessorFn: (staff) => (staff.isActive ? 'Active' : 'Inactive'),
       cell: ({ row }) => <Badge tone={row.original.isActive ? 'success' : 'neutral'} dot>{row.original.isActive ? 'Active' : 'Inactive'}</Badge>,
     },
-    ...(access.canWrite
-      ? [actionsColumn<StaffSummary>((staff) => [
-          { key: 'edit', id: 'menuItemEditStaff', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(STAFF_PATHS.edit, { state: { id: staff.id } }) } },
-          { key: 'delete', id: 'menuItemDeleteStaff', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(staff) } },
-        ])]
-      : []),
+    actionsColumn<StaffSummary>((staff) => [
+          { key: 'edit', id: access.canWrite ? 'menuItemEditStaff' : 'menuItemViewStaff', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={access.canWrite ? Pencil : Eye} />, onSelect: () => { void navigate(STAFF_PATHS.edit, { state: { id: staff.id } }) } },
+          ...(access.canWrite ? [
+            { key: 'delete', id: 'menuItemDeleteStaff', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(staff) } }
+          ] : []),
+        ], (staff) => joinFilled([staff.firstName, staff.lastName], ' ')),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -85,9 +86,11 @@ export default function StaffListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         searchPlaceholder="Search by name, id or email..."
         exportFileName="staff-details"
-        onRowClick={access.canWrite ? (row) => { void navigate(STAFF_PATHS.edit, { state: { id: row.id } }) } : undefined}
+        onRowClick={(row) => { void navigate(STAFF_PATHS.edit, { state: { id: row.id } }) }}
         emptyTitle="No Staff Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first staff member.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

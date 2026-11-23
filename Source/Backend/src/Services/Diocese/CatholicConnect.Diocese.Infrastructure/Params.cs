@@ -220,6 +220,12 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>The start of an activity or a meeting (date and time).</summary>
             public const string StartsAt = "@StartsAt";
 
+            /// <summary>The plain text of an announcement or of a parish notification.</summary>
+            public const string Content = "@Content";
+
+            /// <summary>A vicariate (dbo.Vicariate.Id): the vicariate of a parish, the vicariate the parish list is filtered on, or the vicariate a parish notification is sent to.</summary>
+            public const string VicariateId = "@VicariateId";
+
             /// <summary>The account identifier (sign-in, profile, password change).</summary>
             public const string UserId = "@UserId";
 
@@ -290,9 +296,6 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class Announcement
         {
-            /// <summary>The announcement text (plain text).</summary>
-            public const string Content = "@Content";
-
             /// <summary>Who the announcement is posted to, as a JSON array of audience codes.</summary>
             public const string Audiences = "@Audiences";
         }
@@ -448,9 +451,6 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class Parish
         {
-            /// <summary>The vicariate of the parish, or the vicariate the list is filtered on.</summary>
-            public const string VicariateId = "@VicariateId";
-
             /// <summary>The pastor of a new parish (dbo.UserDetails.Id).</summary>
             public const string PastorId = "@PastorId";
 
@@ -631,6 +631,25 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The signed-in user who transfers (UserContextData.UserId), written on the new posting.</summary>
             public const string TransferredBy = "@TransferredBy";
+        }
+
+        /// <summary>
+        /// Parameters of the ParishNotificationController procedure (Diocese.usp_ParishNotification_Manage) that no other controller uses. The diocese, the id, the title, the content,
+        /// the vicariate, the audit and the paging parameters are in <see cref="Common"/>.
+        /// </summary>
+        public static class ParishNotification
+        {
+            /// <summary>1 when the parish administrators (the Admin and Pastor roles) receive the notification.</summary>
+            public const string ToAdministrators = "@ToAdministrators";
+
+            /// <summary>1 when the parish staff (the Staff role) receive the notification.</summary>
+            public const string ToStaff = "@ToStaff";
+
+            /// <summary>Which parishes receive the notification: 1 every parish, 2 one vicariate, 3 chosen parishes (a ParishNotificationScope value).</summary>
+            public const string Scope = "@Scope";
+
+            /// <summary>The chosen parishes of a scope-3 notification, as a JSON array of ids.</summary>
+            public const string ParishIds = "@ParishIds";
         }
     }
 }

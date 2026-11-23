@@ -4,7 +4,7 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Stack } from '@app/components/layout'
 import { Badge } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
-import { ReportTable } from '../../components/ReportTable'
+import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useCongregationAssignmentsEndingReport } from '../../hooks/useReports'
 import type { CongregationAssignmentEndingRow } from '../../types/CongregationReport.types'
 import {
@@ -28,7 +28,7 @@ import { CongregationReportFilterBar } from './CongregationReportFilterBar'
  * The Assignments Ending tab of the Congregation Report: the temporary assignments that end within the chosen window (30 days by default) or are already past their expected end,
  * soonest first, with the days left (negative when overdue), paged, sorted and searched on the server.
  */
-export function CongregationAssignmentsEndingTab() {
+export function CongregationAssignmentsEndingTab({ onPrintChange }: ReportTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [filter, setFilter] = useState<CongregationReportFilter>({ ...EMPTY_REPORT_FILTER, extra: DEFAULT_ENDING_DAYS })
@@ -87,6 +87,8 @@ export function CongregationAssignmentsEndingTab() {
         exportFileName="congregation-assignments-ending"
         getRowId={(row) => String(row.id)}
         searchPlaceholder="Search by member or place..."
+        printSubtitle={['Assignments Ending']}
+        onPrintChange={onPrintChange}
         emptyTitle="No Assignments Ending"
         emptyDescription="Try a longer window or a different filter."
       />

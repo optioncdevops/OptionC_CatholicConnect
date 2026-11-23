@@ -49,6 +49,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Registration
         public bool IsModuleEnabled { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the event has attendees: the questions are then locked (a change or a delete is refused).
+        /// </summary>
+        public bool HasRegistrations { get; set; }
+
+        /// <summary>
         /// Gets or sets the title of the form, or null.
         /// </summary>
         public string? Title { get; set; }
@@ -80,7 +85,7 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Registration
         public string Label { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the input type: 1 Text, 2 Radio Button, 3 Dropdown, 4 Date.
+        /// Gets or sets the input type: 1 Text, 2 Radio Button, 3 Dropdown, 4 Date, 5 Email, 6 Phone, 7 Number.
         /// </summary>
         public int InputType { get; set; }
 

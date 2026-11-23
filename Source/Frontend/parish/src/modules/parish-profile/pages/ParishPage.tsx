@@ -1,4 +1,4 @@
-import { House, Pencil } from 'lucide-react'
+import { House, Pencil } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'

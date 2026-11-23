@@ -6,14 +6,15 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField, FormAddressLines } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { toPositiveInt } from '@app/utilities/valueConvert'
+import { toCurrencyOptions, useUnsavedChangesGuard } from '@modules/event-context'
 import { useOrganizationProfileOptions, useSaveOrganizationProfile } from '../../hooks/useOrganizationProfile'
 import type { OrganizationProfileDetail, OrganizationProfileFormValues } from '../../types/OrganizationProfile.types'
-import { countryHasStates, toCountryOptions, toFormValues, toInput, toStateOptions } from '../../utils/organizationProfileUtils'
-import { ORGANIZATION_PROFILE_FIELD_LIMITS, organizationProfileSchema } from '../../validators/OrganizationProfile.validator'
+import { countryHasStates, toCountryOptions, toFormValues, toInput, toLookupOptions, toStateOptions } from '../../utils/organizationProfileUtils'
+import { ORGANIZATION_PROFILE_FIELD_LIMITS, SOCIAL_LINK_HINT, organizationProfileSchema } from '../../validators/OrganizationProfile.validator'
 
 export interface OrganizationProfileFormProps {
   profile: OrganizationProfileDetail
@@ -44,10 +45,11 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
   const countries = options.data?.countries
   const hasStates = useCallback((countryId: string) => countryHasStates(countries, countryId), [countries])
   const schema = useMemo(() => organizationProfileSchema(hasStates), [hasStates])
-  const { control, handleSubmit, reset, setValue, formState: { isSubmitting } } = useForm<OrganizationProfileFormValues>({
+  const { control, handleSubmit, reset, setValue, formState: { isSubmitting, isDirty } } = useForm<OrganizationProfileFormValues>({
     resolver: zodResolver(schema),
     defaultValues: stored,
   })
+  const guard = useUnsavedChangesGuard(isDirty, () => { reset(stored) })
   const [countryId, stateId] = useWatch({ control, name: ['countryId', 'stateId'] })
   //#endregion
 
@@ -90,6 +92,11 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
       <FormSection id="sectionOrganization" title="Organization">
         <FormGrid cols={1}>
           <FormTextField control={control} id="txtOrganizationName" name="organizationName" label="Organization Name" required autoFocus placeholder="Enter organization name" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.organizationName} disabled={!canWrite} autoComplete="off" />
+          </FormGrid>
+        <FormGrid cols={2}>
+          <FormSelect control={control} id="ddlIndustry" name="industryId" label="Industry" placeholder="Select industry" options={toLookupOptions(options.data?.industries)} disabled={!canWrite} />
+          <FormSelect control={control} id="ddlBusinessType" name="businessTypeId" label="Business Type" placeholder="Select business type" options={toLookupOptions(options.data?.businessTypes)} disabled={!canWrite} />
+          <FormSelect control={control} id="ddlOrganizationCurrency" name="currencyCode" label="Default Currency" placeholder="Select currency" options={toCurrencyOptions(options.data?.currencies)} disabled={!canWrite} hint="A new event starts with this currency; each event can use another." />
         </FormGrid>
       </FormSection>
 
@@ -109,14 +116,14 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
         <FormGrid>
           <FormTextField control={control} id="txtPhone" name="phone" label="Phone" type="tel" required placeholder="Enter phone" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.phone} disabled={!canWrite} />
           <FormTextField control={control} id="txtOrganizationEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.email} disabled={!canWrite} autoComplete="off" />
-          <FormTextField control={control} id="txtWebAddress" name="webAddress" label="Web Address" type="url" placeholder="Enter web address" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
+          <FormTextField control={control} id="txtWebAddress" name="webAddress" label="Web Address" type="url" placeholder="Enter web address" hint="Starts with http:// or https://." maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
         </FormGrid>
       </FormSection>
 
       <FormSection id="sectionOrganizationSocial" title="Social Media">
         <FormGrid cols={2}>
-          <FormTextField control={control} id="txtTwitter" name="twitter" label="Twitter" placeholder="Enter twitter" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
-          <FormTextField control={control} id="txtFacebook" name="facebook" label="Facebook" placeholder="Enter facebook" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
+          <FormTextField control={control} id="txtTwitter" name="twitter" label="X / Twitter" placeholder="Enter X link or handle" hint={SOCIAL_LINK_HINT} maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
+          <FormTextField control={control} id="txtFacebook" name="facebook" label="Facebook" placeholder="Enter Facebook link or handle" hint={SOCIAL_LINK_HINT} maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
         </FormGrid>
       </FormSection>
 
@@ -124,8 +131,9 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
         <Show when={canWrite}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveOrganizationProfile" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelOrganizationProfile" variant="outline" onClick={() => { reset(stored) }} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelOrganizationProfile" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardOrganizationProfile" {...guard.dialogProps} />
     </Form>
   )
   //#endregion

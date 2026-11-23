@@ -1,13 +1,14 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
-import { Heading, PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Stack } from '@app/components/layout'
 import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SponsorLockNotice } from '../components/SponsorLockNotice'
 import { useSponsor, useSponsorList } from '../hooks/useSponsors'
 import { sponsorListPath, toSponsorFormState, toSponsorQuery } from '../utils/sponsorUtils'
 import { SponsorForm } from './partials/SponsorForm'
+import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Sponsor Details'
 
@@ -21,9 +22,8 @@ const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 1 }
  */
 export default function SponsorFormPage() {
   //#region Hooks
-  const location = useLocation()
   const access = useFeatureAccess('/sponsors')
-  const formState = toSponsorFormState(location.state)
+  const formState = toSponsorFormState(useRouteIdentity())
   const eventId = formState?.eventId ?? 0
   const header = useSponsorList(toSponsorQuery(eventId, HEADER_STATE))
   const existing = useSponsor(eventId, formState?.id)
@@ -42,7 +42,7 @@ export default function SponsorFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Heading id="txtSponsorEventName" level={3}>{event.eventName}</Heading>
+      <EventBand id="txtSponsorEventName" eventId={eventId} name={event.eventName} />
       <SponsorLockNotice pageTitle={PAGE_TITLE} isCompleted={event.isCompleted} isModuleEnabled={event.isModuleEnabled} />
       <SponsorForm key={existing.data?.id ?? 0} eventId={eventId} sponsor={existing.data} canChange={canChange} pageTitle={PAGE_TITLE} />
     </Stack>

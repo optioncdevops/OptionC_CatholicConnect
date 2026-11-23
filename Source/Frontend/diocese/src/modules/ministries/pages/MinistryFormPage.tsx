@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -46,7 +46,7 @@ function MinistryForm({ kind }: { kind: MinistryKindConfig }) {
 
   //#region Form
   const schema = useMemo(() => ministrySchema(kind.label), [kind])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<MinistryFormValues>({
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<MinistryFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyMinistry(),
     values: existing.data ? toFormValues(existing.data) : undefined,
@@ -91,7 +91,7 @@ function MinistryForm({ kind }: { kind: MinistryKindConfig }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={kind.title} />
-      <Form id={`form${kind.label}`} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={kind.title}>
+      <Form id={`form${kind.label}`} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={kind.title} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id={`section${kind.label}Information`} title="Basic Information">
           <FormGrid>

@@ -48,19 +48,20 @@ namespace CatholicConnect.Event.Application.Services.Participant
         #region POST Methods
 
         /// <summary>
-        /// Creates a participant account and signs it in.
+        /// Creates a participant account (security review M3: the answer never tells whether the e-mail address already had one).
         /// </summary>
         /// <remarks>
         /// Purpose: The sign-up form.
-        /// Request Flow: ParticipantAccountController.SignUp() -> ParticipantAccountService.SignUpAsync() -> IParticipantRepository.AddParticipantAsync(), IParticipantTokenGenerator.
+        /// Request Flow: ParticipantAccountController.SignUp() -> ParticipantAccountService.SignUpAsync() -> IParticipantRepository.AddParticipantAsync(), ISmtpMailService.
         /// Validation Details: ParticipantSignUpDTOValidator ran before the action.
-        /// Business Logic: An e-mail already used (-1) answers Conflict with "An Account With This Email Address Already Exists."; a new account (not verified) is
-        /// signed in at once with a participant token.
+        /// Business Logic: A new account (not verified) and an e-mail already used (-1) answer the same Created text with no data and no token; the participant signs in
+        /// next. An address that already has an account gets the "You Already Have An Account" mail (off while SMTPMailConfig:SendMailFlag is 0: logged, nothing about
+        /// the address).
         /// Repository Interaction: Calls IParticipantRepository.AddParticipantAsync().
-        /// Response Details: Created with "Registered Successfully." and a ParticipantSignInResult; Conflict; InternalServerError (logged).
+        /// Response Details: Created with "Registration Received. Please Sign In To Continue." and no data; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The sign-up form.</param>
-        /// <returns>ResultArgs containing the token and the participant.</returns>
+        /// <returns>ResultArgs with the neutral outcome and no data.</returns>
         public async Task<ResultArgs> SignUpAsync(ParticipantSignUpDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);
@@ -68,18 +69,21 @@ namespace CatholicConnect.Event.Application.Services.Participant
             try
             {
                 var saved = await repository.AddParticipantAsync(input);
-                if (saved.Result > 0)
+                bool exists = saved.Result == (int)ParticipantSaveStatus.Exists;
+                if (saved.Result > 0 || exists)
                 {
-                    var participant = new ParticipantAccountResult { Id = saved.Result, Email = input.Email.Trim(), FirstName = input.FirstName.Trim(), LastName = input.LastName.Trim(), IsEmailVerified = false };
-                    var token = tokenGenerator.CreateToken(participant);
+                    if (exists && !await mailService.SendMailAsync(EventMailContents.AccountExistsSubject, EventMailContents.AccountExistsBody, input.Email.Trim()))
+                    {
+                        AppLogger.LogWarning(logger, null, EventLogMessages.AccountExistsMailNotSent);
+                    }
+
                     result.StatusCode = ErrorCodes.Created;
-                    result.StatusMessage = EventMessages.ParticipantSignedUp;
-                    result.ResultData = new ParticipantSignInResult { Token = token.Token, ExpiresAt = token.ExpiresAt, Participant = participant };
+                    result.StatusMessage = EventMessages.ParticipantSignUpReceived;
                 }
                 else
                 {
-                    result.StatusCode = saved.Result == (int)ParticipantSaveStatus.Exists ? ErrorCodes.Conflict : ErrorCodes.InternalServerError;
-                    result.StatusMessage = saved.Result == (int)ParticipantSaveStatus.Exists ? EventMessages.ParticipantEmailExists : ErrorMessages.SaveFailed;
+                    result.StatusCode = ErrorCodes.InternalServerError;
+                    result.StatusMessage = ErrorMessages.SaveFailed;
                 }
             }
             catch (Exception ex)

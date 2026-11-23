@@ -9,7 +9,7 @@ builder.Services.AddDIServicesSetup(builder.Configuration);
 builder.Services.AddSwaggerGenSetup(SwaggerModuleDoc.Congregation, typeof(Program).Assembly);
 builder.Services.AddCongregationAudienceCheck(builder.Configuration);
 builder.Services.AddAuthenticationSetup(builder.Configuration);
-builder.Services.AddCorsSetup(builder.Configuration);
+builder.Services.AddCorsSetup(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 

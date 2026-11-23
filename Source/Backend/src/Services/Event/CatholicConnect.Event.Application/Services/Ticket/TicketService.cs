@@ -177,7 +177,7 @@ namespace CatholicConnect.Event.Application.Services.Ticket
                         TicketingSaveStatus.TicketLimit => (ErrorCodes.UnprocessableEntity, EventMessages.TicketLimit),
                         TicketingSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.RegistrationFormDisabled),
                         TicketingSaveStatus.CapacityExceeded => (ErrorCodes.UnprocessableEntity, EventMessages.TicketCapacityExceeded),
-                        TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder or TicketingSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder or TicketingSaveStatus.Done or TicketingSaveStatus.QuestionsLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -237,7 +237,7 @@ namespace CatholicConnect.Event.Application.Services.Ticket
                         TicketingSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         TicketingSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.RegistrationFormDisabled),
                         TicketingSaveStatus.CapacityExceeded => (ErrorCodes.UnprocessableEntity, EventMessages.TicketCapacityExceeded),
-                        TicketingSaveStatus.TicketLimit or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        TicketingSaveStatus.TicketLimit or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder or TicketingSaveStatus.QuestionsLocked => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -290,7 +290,7 @@ namespace CatholicConnect.Event.Application.Services.Ticket
                         TicketingSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         TicketingSaveStatus.Completed => (ErrorCodes.Conflict, EventMessages.EventCompleted),
                         TicketingSaveStatus.ModuleDisabled => (ErrorCodes.Conflict, EventMessages.RegistrationFormDisabled),
-                        TicketingSaveStatus.Exists or TicketingSaveStatus.LookupInvalid or TicketingSaveStatus.DateInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.CapacityExceeded or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        TicketingSaveStatus.Exists or TicketingSaveStatus.LookupInvalid or TicketingSaveStatus.DateInvalid or TicketingSaveStatus.TicketLimit or TicketingSaveStatus.CapacityExceeded or TicketingSaveStatus.Overlap or TicketingSaveStatus.NotBelowPrice or TicketingSaveStatus.NumbersAboveQuantity or TicketingSaveStatus.QuantityOutsideOrder or TicketingSaveStatus.QuestionsLocked => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                 }

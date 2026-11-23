@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\CatholicConnect.EDCommon.Infrastructure\CatholicConnect.EDCommon.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\CatholicConnect.Unified\CatholicConnect.Unified.csproj" />
   </ItemGroup>

@@ -18,13 +18,16 @@ namespace CatholicConnect.Event.API.Validators.Participant
             RuleFor(input => input.FirstName).NotEmpty().WithMessage(EventMessages.ParticipantFirstNameRequired).Must(name => name.Trim().Length <= ParticipantLimits.NameMaxLength).WithMessage(EventMessages.ParticipantFirstNameTooLong);
             RuleFor(input => input.MiddleName).Must(name => name is null || name.Trim().Length <= ParticipantLimits.NameMaxLength).WithMessage(EventMessages.ParticipantMiddleNameTooLong);
             RuleFor(input => input.LastName).NotEmpty().WithMessage(EventMessages.ParticipantLastNameRequired).Must(name => name.Trim().Length <= ParticipantLimits.NameMaxLength).WithMessage(EventMessages.ParticipantLastNameTooLong);
+            RuleFor(input => input.FirstName).Matches(ParticipantLimits.NamePattern).WithMessage(EventMessages.ParticipantNameInvalid).When(input => !string.IsNullOrWhiteSpace(input.FirstName));
+            RuleFor(input => input.MiddleName).Matches(ParticipantLimits.NamePattern).WithMessage(EventMessages.ParticipantNameInvalid).When(input => !string.IsNullOrWhiteSpace(input.MiddleName));
+            RuleFor(input => input.LastName).Matches(ParticipantLimits.NamePattern).WithMessage(EventMessages.ParticipantNameInvalid).When(input => !string.IsNullOrWhiteSpace(input.LastName));
             RuleFor(input => input.DateOfBirth).Must(date => ConversionHelper.ToDateOnlyNull(date, EventLimits.DateFormat) < DateOnly.FromDateTime(DateTime.UtcNow)).WithMessage(EventMessages.ParticipantDateOfBirthInvalid).When(input => !string.IsNullOrWhiteSpace(input.DateOfBirth));
             RuleFor(input => input.Gender).InclusiveBetween(ParticipantLimits.GenderMin, ParticipantLimits.GenderMax).WithMessage(EventMessages.ParticipantGenderInvalid).When(input => input.Gender is not null);
-            RuleFor(input => input.Phone).NotEmpty().WithMessage(EventMessages.ParticipantPhoneRequired).Must(phone => phone.Trim().Length <= ParticipantLimits.PhoneMaxLength).WithMessage(EventMessages.ParticipantPhoneTooLong);
-            RuleFor(input => input.AddressLine1).NotEmpty().WithMessage(EventMessages.ParticipantAddressRequired).Must(line => line.Trim().Length <= ParticipantLimits.AddressMaxLength).WithMessage(EventMessages.ParticipantAddressTooLong);
+            RuleFor(input => input.Phone).Must(phone => phone!.Trim().Length <= ParticipantLimits.PhoneMaxLength).WithMessage(EventMessages.ParticipantPhoneTooLong).When(input => !string.IsNullOrWhiteSpace(input.Phone));
+            RuleFor(input => input.AddressLine1).Must(line => line!.Trim().Length <= ParticipantLimits.AddressMaxLength).WithMessage(EventMessages.ParticipantAddressTooLong).When(input => !string.IsNullOrWhiteSpace(input.AddressLine1));
             RuleFor(input => input.AddressLine2).Must(line => line is null || line.Trim().Length <= ParticipantLimits.AddressMaxLength).WithMessage(EventMessages.ParticipantAddressTooLong);
-            RuleFor(input => input.City).NotEmpty().WithMessage(EventMessages.ParticipantCityRequired).Must(city => city.Trim().Length <= ParticipantLimits.CityMaxLength).WithMessage(EventMessages.ParticipantCityTooLong);
-            RuleFor(input => input.ZipCode).NotEmpty().WithMessage(EventMessages.ParticipantZipCodeRequired).Must(zip => zip.Trim().Length <= ParticipantLimits.ZipCodeMaxLength).WithMessage(EventMessages.ParticipantZipCodeTooLong);
+            RuleFor(input => input.City).Must(city => city!.Trim().Length <= ParticipantLimits.CityMaxLength).WithMessage(EventMessages.ParticipantCityTooLong).When(input => !string.IsNullOrWhiteSpace(input.City));
+            RuleFor(input => input.ZipCode).Must(zip => zip!.Trim().Length <= ParticipantLimits.ZipCodeMaxLength).WithMessage(EventMessages.ParticipantZipCodeTooLong).When(input => !string.IsNullOrWhiteSpace(input.ZipCode));
             RuleFor(input => input.StateId).GreaterThan(0).WithMessage(EventMessages.ParticipantPlaceInvalid).When(input => input.StateId is not null);
             RuleFor(input => input.CountryId).GreaterThan(0).WithMessage(EventMessages.ParticipantPlaceInvalid).When(input => input.CountryId is not null);
         }

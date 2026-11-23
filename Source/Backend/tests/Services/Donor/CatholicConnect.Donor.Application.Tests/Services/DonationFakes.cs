@@ -220,21 +220,26 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets the last input.</summary>
         public object? LastInput { get; private set; }
 
-        /// <inheritdoc/>
+        /// <summary>Records the input of GetPeopleAsync and answers the configured result, or throws when the fake is set to throw.</summary>
+        /// <returns>The configured result.</returns>
         public Task<(List<InHandPersonResult> Donors, List<InHandGroupResult> Groups)> GetPeopleAsync()
         {
             Check(null);
             return Task.FromResult<(List<InHandPersonResult>, List<InHandGroupResult>)>(([new InHandPersonResult { UserId = 1396, Name = "Boscosoft, QC" }], [new InHandGroupResult { GroupId = 17, GroupName = "Star Group", IsFamilyGroup = true }]));
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records the input of GetGroupMembersAsync and answers the configured result, or throws when the fake is set to throw.</summary>
+        /// <param name="groupId">The input the service passed.</param>
+        /// <returns>The configured result.</returns>
         public Task<List<InHandPersonResult>?> GetGroupMembersAsync(int groupId)
         {
             Check(groupId);
             return Task.FromResult(Members);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records the input of CreateAsync and answers the configured result, or throws when the fake is set to throw.</summary>
+        /// <param name="input">The input the service passed.</param>
+        /// <returns>The configured result.</returns>
         public Task<InHandSaveResult> CreateAsync(InHandCreateDTO input)
         {
             Check(input);
@@ -275,49 +280,63 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets the last input.</summary>
         public object? LastInput { get; private set; }
 
-        /// <inheritdoc/>
+        /// <summary>Records the input of GetOnlineAsync and answers the configured result, or throws when the fake is set to throw.</summary>
+        /// <param name="query">The input the service passed.</param>
+        /// <returns>The configured result.</returns>
         public Task<DonationPagedResult<OnlineDonationResult>> GetOnlineAsync(DonationQueryDTO query)
         {
             Check(query);
             return Task.FromResult(new DonationPagedResult<OnlineDonationResult> { Items = [new OnlineDonationResult { DonorId = 1273, Amount = 8.20m }], TotalCount = 1, TotalAmount = 8.20m, PageNumber = 1, PageSize = 10 });
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records the input of GetOnlineHistoryAsync and answers the configured result, or throws when the fake is set to throw.</summary>
+        /// <param name="query">The input the service passed.</param>
+        /// <returns>The configured result.</returns>
         public Task<List<OnlineHistoryItemResult>> GetOnlineHistoryAsync(DonationHistoryQueryDTO query)
         {
             Check(query);
             return Task.FromResult(History);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records the input of GetInHandAsync and answers the configured result, or throws when the fake is set to throw.</summary>
+        /// <param name="query">The input the service passed.</param>
+        /// <returns>The configured result.</returns>
         public Task<DonationPagedResult<InHandDonationResult>> GetInHandAsync(DonationQueryDTO query)
         {
             Check(query);
             return Task.FromResult(new DonationPagedResult<InHandDonationResult> { Items = [new InHandDonationResult { InHandId = 87, Amount = 50m }], TotalCount = 1, TotalAmount = 50m, PageNumber = 1, PageSize = 10 });
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records the input of GetChequesAsync and answers the configured result, or throws when the fake is set to throw.</summary>
+        /// <param name="query">The input the service passed.</param>
+        /// <returns>The configured result.</returns>
         public Task<DonationPagedResult<ChequeResult>> GetChequesAsync(DonationQueryDTO query)
         {
             Check(query);
             return Task.FromResult(new DonationPagedResult<ChequeResult> { Items = [new ChequeResult { ChequeId = 5, StatusId = 0 }], TotalCount = 1, TotalAmount = 4m, PageNumber = 1, PageSize = 10 });
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records the input of GetDonorDonationsAsync and answers the configured result, or throws when the fake is set to throw.</summary>
+        /// <param name="query">The input the service passed.</param>
+        /// <returns>The configured result.</returns>
         public Task<DonorDonationsResult?> GetDonorDonationsAsync(DonorDonationQueryDTO query)
         {
             Check(query);
             return Task.FromResult(DonorView);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records the input of GetGroupDonationsAsync and answers the configured result, or throws when the fake is set to throw.</summary>
+        /// <param name="query">The input the service passed.</param>
+        /// <returns>The configured result.</returns>
         public Task<DonationPagedResult<DonationRowResult>?> GetGroupDonationsAsync(GroupDonationQueryDTO query)
         {
             Check(query);
             return Task.FromResult(GroupPage);
         }
 
-        /// <inheritdoc/>
+        /// <summary>Records the input of SetChequeStatusAsync and answers the configured result, or throws when the fake is set to throw.</summary>
+        /// <param name="input">The input the service passed.</param>
+        /// <returns>The configured result.</returns>
         public Task<ChequeStatusSaveResult> SetChequeStatusAsync(ChequeStatusDTO input)
         {
             ArgumentNullException.ThrowIfNull(input);

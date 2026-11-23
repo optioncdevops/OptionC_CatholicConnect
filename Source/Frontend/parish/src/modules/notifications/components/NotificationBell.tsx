@@ -1,4 +1,4 @@
-import { Bell, BellRing, ListChecks } from 'lucide-react'
+import { Bell, BellRing, ListChecks } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { notify } from '@app/components/feedback'
 import { Stack, Text } from '@app/components/layout'

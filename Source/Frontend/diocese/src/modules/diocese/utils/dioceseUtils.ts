@@ -6,6 +6,15 @@ import type { DioceseFormValues, DioceseInput, DioceseProfile, LookupOption } fr
 export const DIOCESE_PATHS = Object.freeze({ details: '/diocese', home: '/' } as const)
 
 /** A form list of the API as select options (the id as text). */
+/** The required fields of the two sections that have any, to count how many are filled (the same fields the validator requires). */
+const REQUIRED_BASIC: readonly (keyof DioceseFormValues)[] = ['name', 'startedOn', 'establishedOn']
+const REQUIRED_ADDRESS: readonly (keyof DioceseFormValues)[] = ['addressLine1', 'city', 'countryId', 'stateId', 'zipCode', 'email', 'mobile']
+
+const filled = (values: Partial<DioceseFormValues>, keys: readonly (keyof DioceseFormValues)[]) => ({ done: keys.filter((key) => (values[key] ?? '').toString().trim() !== '').length, total: keys.length })
+
+/** How many required fields each section holds a value for now, for the chips of the section headers. */
+export const toSectionProgress = (values: Partial<DioceseFormValues>) => ({ basic: filled(values, REQUIRED_BASIC), address: filled(values, REQUIRED_ADDRESS) })
+
 export const toSelectOptions = (list: readonly LookupOption[]) => list.map((item) => ({ value: idToText(item.id), label: item.name }))
 
 /** Fills the form from the API record: a missing text is an empty field, the ids become text for the selects, the dates `yyyy-MM-dd`. */

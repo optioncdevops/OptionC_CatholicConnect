@@ -281,6 +281,18 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>The diocese has no administrator account and an update gave no password to create one.</summary>
         public const string DioceseAdminPasswordRequired = "A Password Is Required To Create The Administrator Account Of This Diocese.";
 
+        /// <summary>Another live diocese is already linked to the legacy school system diocese of the save (script 152, result -9).</summary>
+        public const string DioceseLegacyDioceseExists = "Another Diocese Is Already Linked To This Legacy Diocese Id.";
+
+        /// <summary>Validation: only one of the legacy diocese id and the legacy user id was given (owner decision O15: both or none).</summary>
+        public const string LegacyIdsTogether = "Legacy Diocese Id And Legacy User Id Must Be Given Together.";
+
+        /// <summary>Validation: the legacy diocese id is zero or negative.</summary>
+        public const string LegacyDioceseIdInvalid = "Legacy Diocese Id Must Be A Positive Whole Number.";
+
+        /// <summary>Validation: the legacy user id is zero or negative.</summary>
+        public const string LegacyUserIdInvalid = "Legacy User Id Must Be A Positive Whole Number.";
+
         /// <summary>Validation: the parish code is missing.</summary>
         public const string ParishCodeRequired = "Parish Code Is Required.";
 

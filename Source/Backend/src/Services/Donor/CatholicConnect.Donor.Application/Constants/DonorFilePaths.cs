@@ -16,6 +16,9 @@ namespace CatholicConnect.Donor.Application.Constants
         /// <summary>The folder of the event images (Donor.EventImage.FileName), relative to the service file root.</summary>
         public const string EventImageFolder = "EventImage";
 
+        /// <summary>The folder of the survey images (Survey.SurveyDetails.ImageName of the surveys built in Donor), relative to the service file root.</summary>
+        public const string SurveyImageFolder = "SurveyImage";
+
         /// <summary>The media type a PNG image is served with.</summary>
         public const string PngContentType = "image/png";
 

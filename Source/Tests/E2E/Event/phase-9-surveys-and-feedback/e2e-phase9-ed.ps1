@@ -1,11 +1,11 @@
-# End-to-end checks of Event phase 9 (Surveys and Feedback: the survey builder, cover image, results, share with attendees, the staff event evaluation and the participant
+﻿# End-to-end checks of Event phase 9 (Surveys and Feedback: the survey builder, cover image, results, share with attendees, the staff event evaluation and the participant
 # surveys; 21 endpoints of SurveyController, EvaluationController and ParticipantSurveyController) against the Event API running on the legacy database optionccom_ed
 # (scripts 114_dbo_Survey_LegacyED.sql and 115_Event_Survey_LegacyED.sql over 104 to 113). The cases are those of e2e-phase9.ps1 (the scratch-database script, E9-nn ids kept),
 # adapted to the legacy tenant model (dbo.Organizations / dbo.UserDetails, OrgId instead of ParishId, no Event.ModuleRight) plus the checks the ED model adds: the Deny right on
 # every staff endpoint, tokens, the licence of the organisation, a deleted account, and the files the run writes.
 # Usage (the Event API must be running; direct: https://localhost:5085, through the gateway: http://localhost:5080/event):
 #   powershell -File e2e-phase9-ed.ps1 [-BaseUrl https://localhost:5085] [-ShowActual]   (-ShowActual prints the actual value of passing cases too)
-# Database access: ConnectionStrings:ConnString of the Event API's appsettings.Development.json (SQL login); the password travels only in the SQLCMDPASSWORD environment
+# Database access: ConnectionStrings:ConnString from the environment or the Event API user-secrets (SQL login, Get-EventConnectionString.ps1; no longer in appsettings.Development.json); the password travels only in the SQLCMDPASSWORD environment
 # variable of this process. Nothing secret is printed or written (no connection string, password, JWT key or token). DDL is never run: only SELECT, INSERT, DELETE of
 # fixture rows and one UPDATE (the licence end date DMSEndDate of the script's own fixture organisation A; dbo.Organizations has no trigger). dbo.UserDetails is only
 # INSERTed into and DELETEd from (its SSO triggers never fire on that). Mail sending must be off: every shared recipient is expected Not Sent.
@@ -19,10 +19,11 @@ param([string]$BaseUrl = 'https://localhost:5085', [switch]$ShowActual)
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..\..')
 $settings = Get-Content (Join-Path $repo 'Source\Backend\src\Services\Event\CatholicConnect.Event.API\appsettings.Development.json') -Raw | ConvertFrom-Json
+. (Join-Path $PSScriptRoot '..\Get-EventConnectionString.ps1')
 $DocBasePath = $settings.ApplicationFilePath.Doc_BasePath
 $SurveyDir = Join-Path $DocBasePath 'Events\Surveys'
 $parts = @{}
-foreach ($pair in $settings.ConnectionStrings.ConnString.Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
+foreach ($pair in (Get-EventConnectionString $repo).Split(';')) { if ($pair -match '^\s*([^=]+)=(.*)$') { $parts[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
 $Server = $parts['server']; $Database = $parts['database']; $SqlUser = $parts['user id']; $env:SQLCMDPASSWORD = $parts['password']
 
 #region Helpers
@@ -538,7 +539,7 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     #region Event evaluation (the staff survey sEval is Draft until published)
     $r = Invoke-Api 'GET' 'Evaluation' 'GetEvaluationForm' "eventId=$evA" $null $adminToken
     $r2 = Invoke-Api 'GET' 'Evaluation' 'GetEventEvaluation' "eventId=$evA" $null $adminToken
-    Add-Case 'E9-100' 'No Published staff survey: the form and the results are 404' '404 No Evaluation Form Is Published For This Parish.; 404' "$($r.Status) $($r.Message) | $($r2.Status)" ($r.Status -eq 404 -and $r.Message -eq 'No Evaluation Form Is Published For This Parish.' -and $r2.Status -eq 404)
+    Add-Case 'E9-100' 'No Published staff survey: the form and the results are 404' '404 No Evaluation Form Is Published For This Organization.; 404' "$($r.Status) $($r.Message) | $($r2.Status)" ($r.Status -eq 404 -and $r.Message -eq 'No Evaluation Form Is Published For This Organization.' -and $r2.Status -eq 404)
     $null = Invoke-Api 'PUT' 'Survey' 'SetSurveyStatus' "id=$sEval&status=2" $null $adminToken
     $r = Invoke-Api 'GET' 'Evaluation' 'GetEvaluationForm' "eventId=$evA" $null $adminToken
     $r2 = Invoke-Api 'GET' 'Evaluation' 'GetEvaluationForm' "eventId=$evD" $null $adminToken
@@ -559,6 +560,8 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $rows = Get-Scalar "SELECT CAST(COUNT(*) AS varchar(12)) FROM dbo.SurveyResponse WHERE SurveyId = $sEval"
     $mine = @($form.answers | Where-Object { $_.questionId -eq $eqText })[0]
     Add-Case 'E9-104' 'Save again: the same row is updated (not a second response) and the form shows the user''s own answers' '200 Updated Successfully.; 1 response; own text' "$($r.Status) $($r.Message) responses=$rows text=$($mine.answerText) answers=$(@($form.answers).Count)" ($r.Status -eq 200 -and $r.Message -eq 'Updated Successfully.' -and $rows -eq '1' -and $mine.answerText -eq 'Better signage and food.' -and @($form.answers).Count -eq 2)
+    # Only Completed events are listed for evaluation (script 136, the legacy rule): the three fixture events are made Completed for these checks and put back to Planned after them.
+    Invoke-Sql "INSERT INTO Event.SupportData (OrgId, NodeId, Name, CreatedAt, SystemKey) SELECT x.OrgId, 4, N'E2E Completed $tag', SYSUTCDATETIME(), 1 FROM (SELECT DISTINCT OrgId FROM dbo.Event WHERE Name LIKE '$prefix %') AS x; UPDATE e SET StatusId = s.Id FROM dbo.Event AS e INNER JOIN Event.SupportData AS s ON s.OrgId = e.OrgId AND s.SystemKey = 1 AND s.Name = N'E2E Completed $tag' WHERE e.Name LIKE '$prefix %'" | Out-Null
     $r = Invoke-Api 'GET' 'Evaluation' 'GetEvaluations' 'pageNumber=1&pageSize=20' $null $adminToken
     $rowA = @($r.Data.items | Where-Object { $_.eventId -eq $evA })[0]; $rowB = @($r.Data.items | Where-Object { $_.eventId -eq $evB })[0]
     $evIds = @($r.Data.items | ForEach-Object { [int]$_.eventId })
@@ -566,6 +569,7 @@ SELECT CAST(@b1 AS varchar(12)) + '|' + CAST(@b2 AS varchar(12)) + '|' + CAST(@b
     $rs = Invoke-Api 'GET' 'Evaluation' 'GetEvaluations' "pageNumber=1&pageSize=20&search=$prefix%20B" $null $adminToken
     $rn = Invoke-Api 'GET' 'Evaluation' 'GetEvaluations' 'pageNumber=1&pageSize=20&sortBy=name' $null $adminToken
     $bad = Invoke-Api 'GET' 'Evaluation' 'GetEvaluations' 'pageNumber=1&pageSize=101' $null $adminToken
+    Invoke-Sql "UPDATE e SET StatusId = p.Id FROM dbo.Event AS e INNER JOIN Event.SupportData AS p ON p.OrgId = e.OrgId AND p.NodeId = 4 AND p.Name = N'E2E Planned $tag' WHERE e.Name LIKE '$prefix %'; DELETE FROM Event.SupportData WHERE Name = N'E2E Completed $tag'" | Out-Null
     Add-Case 'E9-105' 'The evaluations list: the events of the parish with the count and my last save; search by event name; sort by name; another parish sees its own events; page size 101 is 400' "200; A count 1 mine set; B count 0 mine empty; D not listed; search finds B; 200; parish B lists D only; 400" "$($r.Status) A=$($rowA.evaluationCount)/$($rowA.myEvaluationAt) B=$($rowB.evaluationCount)/$($rowB.myEvaluationAt) ids=$($evIds -join ',') search=$(@($rs.Data.items | ForEach-Object { $_.eventId }) -join ',') sort=$($rn.Status) b=$(@($rb.Data.items | ForEach-Object { $_.eventId }) -join ',') bad=$($bad.Status)" ($r.Status -eq 200 -and $rowA.evaluationCount -eq 1 -and $null -ne $rowA.myEvaluationAt -and $rowB.evaluationCount -eq 0 -and $null -eq $rowB.myEvaluationAt -and $evIds -notcontains $evD -and @($rs.Data.items).Count -eq 1 -and $rs.Data.items[0].eventId -eq $evB -and $rn.Status -eq 200 -and @($rb.Data.items | ForEach-Object { [int]$_.eventId }) -contains $evD -and @($rb.Data.items | Where-Object { $_.eventId -eq $evA }).Count -eq 0 -and $bad.Status -eq 400)
     $r = Invoke-Api 'GET' 'Evaluation' 'GetEventEvaluation' "eventId=$evA" $null $adminToken
     $r2 = Invoke-Api 'GET' 'Evaluation' 'GetEventEvaluation' "eventId=$evA" $null $admin2Token

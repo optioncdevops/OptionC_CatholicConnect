@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { KeyRound, Pencil, UserPlus, UserX } from 'lucide-react'
+import { KeyRound, Pencil, UserPlus, UserMinus } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
@@ -80,7 +80,7 @@ export default function UserListPage() {
               { key: 'edit', id: 'menuItemEditUser', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', id: row.id }) } },
               { key: 'reset', id: 'menuItemResetUserPassword', label: 'Reset Password', icon: <Icon as={KeyRound} />, onSelect: () => { setConfirm({ mode: 'reset', user: row }) } },
               ...(row.isActive
-                ? [{ key: 'deactivate', id: 'menuItemDeactivateUser', label: 'Deactivate', icon: <Icon as={UserX} />, tone: 'danger' as const, onSelect: () => { setConfirm({ mode: 'deactivate', user: row }) } }]
+                ? [{ key: 'deactivate', id: 'menuItemDeactivateUser', label: 'Deactivate', icon: <Icon as={UserMinus} />, tone: 'danger' as const, onSelect: () => { setConfirm({ mode: 'deactivate', user: row }) } }]
                 : []),
             ]
           : []))]

@@ -26,4 +26,4 @@ export async function fetchAllPages<T>(fetchPage: (pageNumber: number, pageSize:
     if (page.items.length === 0 || rows.length >= page.totalCount) return rows
   }
   throw new Error(EXPORT_TOO_MANY_ROWS)
-}
+} 

@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, Trash2, Undo2, X } from 'lucide-react'
+import { Save, Trash2, Undo2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormAddressLines } from '@app/components/form'
+import { Form, FormActions, FormFileDropzone, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormAddressLines } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Avatar, Button, PageSpinner, Icon } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -104,7 +104,7 @@ export default function DioceseFormPage() {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <Stack gap={2}>
-            <FormFileUpload id="fileDioceseLogo" control={control} name="logo" label="Upload Diocese Logo" extensions={DIOCESE_FILE_LIMITS.extensions} maxSizeMb={DIOCESE_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Diocese'} src={shownLogoUrl} size="lg" />} />
+            <FormFileDropzone id="fileDioceseLogo" control={control} name="logo" label="Upload Diocese Logo" extensions={DIOCESE_FILE_LIMITS.extensions} maxSizeMb={DIOCESE_FILE_LIMITS.maxSizeMb} preview={<Avatar name={name.trim() || 'Diocese'} src={shownLogoUrl} size="lg" />} />
             <Show when={isEdit && existing.data?.hasLogo && logo.length === 0}>
               <Button startIcon={<Icon as={removeLogo ? Undo2 : Trash2} />} id="btnRemoveLogo" variant="outline" onClick={() => { setValue('removeLogo', !removeLogo, { shouldDirty: true }) }}>{removeLogo ? 'Keep Logo' : 'Remove Logo'}</Button>
             </Show>
@@ -138,6 +138,13 @@ export default function DioceseFormPage() {
             <FormTextField id="txtDioceseEmail" control={control} name="email" label="Diocese Email" type="email" required placeholder="Enter diocese email" maxLength={DIOCESE_FIELD_LIMITS.email} autoComplete="off" />
             <FormTextField id="txtFax" control={control} name="fax" label="Fax" inputMode="numeric" placeholder="Enter fax" maxLength={DIOCESE_FIELD_LIMITS.fax} />
             <FormSpan><FormTextField id="txtWebsite" control={control} name="website" label="Website" type="url" placeholder="Enter website" maxLength={DIOCESE_FIELD_LIMITS.website} /></FormSpan>
+          </FormGrid>
+        </FormSection>
+
+        <FormSection id="sectionSchoolSystemLink" title="School System Link" description="Links the diocese to the legacy school system. Both ids are needed: without them the school pages of the Diocese portal answer that the diocese is not linked. Every user of the diocese reaches the school pages its menu rights allow.">
+          <FormGrid>
+            <FormTextField id="txtLegacyDioceseId" control={control} name="legacyDioceseId" label="Legacy Diocese Id" inputMode="numeric" placeholder="Enter legacy diocese id" maxLength={DIOCESE_FIELD_LIMITS.legacyIdDigits} autoComplete="off" hint="The diocese id in the legacy school system; no other diocese may use it." />
+            <FormTextField id="txtLegacyUserId" control={control} name="legacyUserId" label="Legacy User Id" inputMode="numeric" placeholder="Enter legacy user id" maxLength={DIOCESE_FIELD_LIMITS.legacyIdDigits} autoComplete="off" hint="The legacy user every call of the diocese is made as. Leave both empty to remove the link." />
           </FormGrid>
         </FormSection>
 

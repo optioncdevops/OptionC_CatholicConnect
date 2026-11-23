@@ -1,9 +1,9 @@
 import { useCallback, useMemo } from 'react'
-import { Check, X } from 'lucide-react'
+import { Check, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormNativeSelect, FormRequiredNote, FormSelect, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormSelect, FormRequiredNote, FormTextField, FormTextarea } from '@app/components/formControls'
 import { Show } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -60,7 +60,7 @@ export function EducationDialog({ open, row, options, pageTitle, onSave, onClose
   return (
     <Modal id="dlgEducation" open={open} onClose={onClose} title={row ? 'Edit Education' : 'Add Education'}>
       <Form id="formEducation" onSubmit={(e) => { e.stopPropagation(); void handleSubmit(onValid, onInvalid)(e) }}>
-        <FormNativeSelect control={control} id="ddlEducationLevel" name="educationLevelId" label="Education Level" required autoFocus placeholder="Select education level" options={options.educationLevels.map((level) => ({ value: idToText(level.id), label: level.name }))} />
+        <FormSelect control={control} id="ddlEducationLevel" name="educationLevelId" label="Education Level" required placeholder="Select education level" options={options.educationLevels.map((level) => ({ value: idToText(level.id), label: level.name }))} />
         <Show when={programShown}>
           <FormSelect control={control} id="ddlEducationProgram" name="educationProgramId" label="Program" required placeholder="Select program" options={programs.map((program) => ({ value: idToText(program.id), label: program.name }))} />
         </Show>

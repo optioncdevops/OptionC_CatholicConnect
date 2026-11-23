@@ -43,3 +43,7 @@ No script expectation had to be changed for the ED model beyond the tenant colum
 ### Not covered
 
 The gateway run, Read Only, the 200-survey limit at volume, sending mail (it is off: every recipient is Not Sent).
+
+## Update 2026-11-17 (after the first run above)
+
+The first run (table above: 73 Pass, 1 Fail, 4 N/A, direct only) is kept as it was. The one failure, E9-122 ("validation runs before the right is checked", section "Defect found"), is **fixed**: the right filter is registered ahead of the validation filter (`FeatureAccessFilter.FilterOrder` = -1000), so a Deny account gets 403 for any body. Re-runs on `optionccom_ed`: through a private gateway 78 cases, 74 Pass, 0 Fail, 4 N/A (`LOG.md`, 2026-11-17 [gateway]); direct on a fresh build after the shared Dapper fix, 74 of 78 with 0 Fail and 4 N/A (`phase-7-operations/LOG.md`, 2026-11-17). The 4 N/A are the Read Only rows (E9-40, E9-41, E9-124, E9-125), by design on `optionccom_ed`. The statements "Not run through the gateway" and "not fixed here" above are superseded.

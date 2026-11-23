@@ -18,3 +18,13 @@ export function PageSpinner() {
     </div>
   )
 }
+
+/** A loader that covers the whole page and blocks clicks while a long call runs (for example sending an organization to CFR); the label is read aloud and shown under the spinner. */
+export function BlockingLoader({ label = 'Please Wait' }: { label?: string }) {
+  return (
+    <div role="status" aria-live="polite" className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-black/40 backdrop-blur-[2px] print:hidden">
+      <span className="loader-ring size-10 text-white" aria-hidden />
+      <span className="text-sm font-medium text-white">{label}</span>
+    </div>
+  )
+}

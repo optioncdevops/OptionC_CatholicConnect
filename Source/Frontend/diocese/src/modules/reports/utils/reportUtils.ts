@@ -1,9 +1,10 @@
 import { subMonths } from 'date-fns'
+import type { ColumnDef } from '@tanstack/react-table'
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import type { DateRange, Option } from '@app/components/form'
-import type { TabItem } from '@app/components/ui'
-import { todayIsoDate } from '@app/utilities/dateFormat'
+import type { DateRange, Option } from '@app/components/formControls'
+import type { PrintableTableColumn, TabItem } from '@app/components/ui'
+import { formatDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, toPositiveInt } from '@app/utilities/valueConvert'
 import type { DirectoryTabKey, PastorTransferReportFilter, PastorTransferReportQuery, ReportParishOption } from '../types/Report.types'
 
@@ -64,3 +65,29 @@ export const activeText = (isActive: boolean): string => (isActive ? 'Active' : 
 
 /** A yes or no answer as the column shows it. */
 export const yesNoText = (value: boolean): string => (value ? 'Yes' : 'No')
+
+/** The text of a column's cell for one row: its accessor's value as text (`-` for none), read the way the on-screen table reads it. */
+const cellValue = <T,>(column: ColumnDef<T>, row: T, index: number): string => {
+  let value: unknown
+  if ('accessorFn' in column) value = column.accessorFn(row, index)
+  else if ('accessorKey' in column && typeof row === 'object' && row !== null) value = (row as Record<string, unknown>)[String(column.accessorKey)]
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? String(value) : ''
+}
+
+/** The columns of an on-screen report table as the columns of its printed sheet: the same headers and cell text, a right-aligned column stays right-aligned. */
+export const toPrintColumns = <T,>(columns: readonly ColumnDef<T>[]): PrintableTableColumn<T>[] =>
+  columns.map((column, position) => ({
+    key: column.id ?? String(position),
+    header: typeof column.header === 'string' ? column.header : '',
+    cell: (row: T) => cellValue(column, row, position),
+    align: column.meta?.align === 'right' ? 'end' : 'start',
+  }))
+
+/** The line that says what the search of a printed report was (`Search: Mary`); `undefined` when there is no search. */
+export const searchLine = (search: string): string | undefined => (emptyToUndefined(search) === undefined ? undefined : `Search: ${search.trim()}`)
+
+/** The filter lines of the printed Pastor Transfer report: the applied parish (every parish when none) and the applied date range. */
+export const transferPrintLines = (filter: PastorTransferReportFilter, parishes: readonly Option[]): string[] => [
+  `Parish: ${parishes.find((option) => option.value === filter.parishId)?.label ?? ALL_REPORT_PARISHES_LABEL}`,
+  `Period: ${formatDate(filter.from)} - ${formatDate(filter.to)}`,
+]

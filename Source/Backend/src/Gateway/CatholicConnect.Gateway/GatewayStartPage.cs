@@ -19,13 +19,12 @@ namespace CatholicConnect.Gateway
                 .Select(service => new ApiStartPageItem(service.Label, $"{service.PathPrefix}/api/v1/{{controller}}/{{action}}"))];
             string swaggerPrefix = (configuration[$"{ConfigSection.Gateway}:SwaggerRoutePrefix"] ?? "swagger").Trim('/');
 
+            List<ApiStartPageLink> links = [new ApiStartPageLink(ApiStartPage.SwaggerName, ApiStartPage.SwaggerDescription, $"/{swaggerPrefix}"), new ApiStartPageLink(ApiStartPage.ScalarName, ApiStartPage.ScalarDescription, "/scalar")];
+
             return ApiStartPage.Html(new ApiStartPageModel(
                 GatewayDocs.Title,
                 "One entry point for every microservice. Pick how you want to explore the API.",
-                [
-                    new ApiStartPageLink(ApiStartPage.SwaggerName, ApiStartPage.SwaggerDescription, $"/{swaggerPrefix}"),
-                    new ApiStartPageLink(ApiStartPage.ScalarName, ApiStartPage.ScalarDescription, "/scalar")
-                ],
+                links,
                 "Service paths",
                 "Every microservice is reached through its gateway prefix. Add a new service under Gateway:Services.",
                 items,

@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -63,7 +63,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
   const schema = useMemo(() => religiousPersonSchema({ kind, choosesParish: RELIGIOUS_CHOOSES_PARISH, passwordRequired: !isEdit, stateRequired }), [kind, isEdit, stateRequired])
   const values = useMemo(() => (existing.data ? toReligiousPersonFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<ReligiousPersonFormValues>({
+  const { control, handleSubmit, setValue, formState: { isDirty, isSubmitting } } = useForm<ReligiousPersonFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyReligiousPerson(),
     values,
@@ -114,7 +114,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={config.formTitle} />
-      <Form id="formReligiousPerson" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={config.formTitle}>
+      <Form id="formReligiousPerson" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={config.formTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

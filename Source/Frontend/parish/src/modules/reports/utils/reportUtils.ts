@@ -17,6 +17,10 @@ import type {
   MailingLabel,
   MailingLabelFormat,
   MailingLabelTarget,
+  MassRequestReportFilter,
+  MassRequestReportFormValues,
+  MassRequestReportQuery,
+  MassRequestReportRow,
   MatrimonyReportRow,
   MemberListReportRow,
   MemberNoteReportRow,
@@ -59,6 +63,7 @@ export const REPORT_PATHS = Object.freeze({
   matrimonies: '/matrimony-report',
   funerals: '/funeral-report',
   mailingLabels: '/mailing-labels',
+  massRequests: '/mass-request-report',
   print: '/report-print',
 } as const)
 
@@ -76,6 +81,7 @@ export const REPORT_TITLES = Object.freeze({
   confirmations: 'Confirmation Report',
   matrimonies: 'Matrimony Report',
   funerals: 'Bereavement And Funeral Report',
+  massRequests: 'Mass Request Report',
 } as const)
 
 /** Who gets a mailing label (`MailingLabelTarget`), in the order of the select. */
@@ -264,9 +270,33 @@ export const reportPrintStateFrom = (state: unknown): ReportPrintState | undefin
   if (typeof state !== 'object' || state === null || !('request' in state) || !('backTo' in state) || typeof state.backTo !== 'string') return undefined
   const { request } = state
   if (typeof request !== 'object' || request === null || !('kind' in request) || !('filter' in request) || typeof request.filter !== 'object' || request.filter === null) return undefined
-  const kinds: readonly unknown[] = ['birthdays', 'registeredMembers', 'memberNotes', 'parishMembers', 'directory', 'familyStatistics', 'ministryMembers', 'ministries', 'baptisms', 'eucharists', 'confirmations', 'matrimonies', 'funerals']
+  const kinds: readonly unknown[] = ['birthdays', 'registeredMembers', 'memberNotes', 'parishMembers', 'directory', 'familyStatistics', 'ministryMembers', 'ministries', 'baptisms', 'eucharists', 'confirmations', 'matrimonies', 'funerals', 'massRequests']
   return kinds.includes(request.kind) ? (state as ReportPrintState) : undefined
 }
+
+/** The statuses of the Mass Request Report filter (`MassRequestStatus`: 1 Requested, 2 Approved, 3 Rejected). */
+export const MASS_REQUEST_STATUS_FILTER_OPTIONS: readonly { value: string; label: string }[] = [
+  { value: '1', label: 'Requested' },
+  { value: '2', label: 'Approved' },
+  { value: '3', label: 'Rejected' },
+]
+
+/** "Requested", "Approved", "Rejected" or `''`. */
+export const massRequestStatusText = (status: number | null | undefined): string => MASS_REQUEST_STATUS_FILTER_OPTIONS.find((option) => option.value === intToText(status))?.label ?? ''
+
+/** The Mass Request Report filters shown first: the last six months (the legacy default), every status. */
+export const defaultMassRequestFilters = (): MassRequestReportFormValues => ({ ...defaultRecentFilters(), status: '' })
+
+/** The filter of a Mass Request Report print or export: the range, the status that is set and the table's search and sort. */
+export const toMassRequestFilter = (values: MassRequestReportFormValues, state: TableState): MassRequestReportFilter => ({
+  fromDate: values.fromDate,
+  toDate: values.toDate,
+  status: toNumberOrUndefined(values.status),
+  ...tableOrder(state),
+})
+
+/** The query of one page of the Mass Request Report. */
+export const toMassRequestQuery = (values: MassRequestReportFormValues, state: TableState): MassRequestReportQuery => ({ ...toMassRequestFilter(values, state), ...tablePage(state) })
 
 /** The family id the drill-down received in `location.state` (`{ id }`), or `undefined`. */
 export const familyIdFromState = (state: unknown): number | undefined => {
@@ -463,4 +493,19 @@ export const FUNERAL_PRINT_COLUMNS: PrintableTableColumn<FuneralReportRow>[] = [
   { key: 'burialPlace', header: 'Burial Place', cell: (row) => row.burialPlace },
   { key: 'ministerName', header: 'Minister', cell: (row) => row.ministerName },
   { key: 'register', header: 'Register', cell: (row) => registerReference(row) },
+]
+
+/** The print columns of the Mass Request Report (the legacy columns, with the church, the status and the request date). */
+export const MASS_REQUEST_PRINT_COLUMNS: PrintableTableColumn<MassRequestReportRow>[] = [
+  { key: 'familyName', header: 'Family Name', cell: (row) => row.familyName },
+  { key: 'requesterName', header: 'Member Name', cell: (row) => row.requesterName },
+  { key: 'dedicatedTo', header: 'Dedicated To', cell: (row) => row.dedicatedTo },
+  { key: 'email', header: 'Email', cell: (row) => row.email },
+  { key: 'mobile', header: 'Mobile Number', cell: (row) => row.mobile },
+  { key: 'intention', header: 'Mass Intention', cell: (row) => row.intention },
+  { key: 'churchName', header: 'Parish', cell: (row) => row.churchName },
+  { key: 'firstChoiceDate', header: 'First Choice Date', cell: (row) => formatDate(row.firstChoiceDate) },
+  { key: 'secondChoiceDate', header: 'Second Choice Date', cell: (row) => formatDate(row.secondChoiceDate) },
+  { key: 'status', header: 'Status', cell: (row) => massRequestStatusText(row.status) },
+  { key: 'requestedAt', header: 'Request Date', cell: (row) => formatDate(row.requestedAt) },
 ]

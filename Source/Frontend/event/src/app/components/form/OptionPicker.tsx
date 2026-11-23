@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Check, ChevronDown, Search, X } from 'lucide-react'
 import { Spinner } from '@app/components/ui/Spinner'
 import { useClickOutside } from '@app/hooks/useClickOutside'
@@ -30,7 +30,7 @@ export interface OptionPickerProps {
   startIcon?: ReactNode
 }
 
-/** Shared engine of `Select` and `MultiSelect`: a button that opens a searchable, keyboard-navigable listbox. */
+/** Shared engine of `Select` and `MultiSelect`: a combobox button that opens a searchable, keyboard-navigable listbox. The clear and chip-remove controls are real buttons beside it. */
 export function OptionPicker({ label, hint, error, required, placeholder = 'Select...', options, selected, multiple, searchable = true, clearable = true, disabled, loading, onSearch, onChange, id, footer, startIcon }: OptionPickerProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
@@ -38,6 +38,8 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
   const [text, setText] = useState('')
   const [active, setActive] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
   useClickOutside(ref, () => { setOpen(false) }, open)
 
   const visible = useMemo(() => {
@@ -47,54 +49,100 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
   }, [options, text, onSearch])
 
   const labelOf = (value: string) => options.find((o) => o.value === value)?.label ?? value
+  const optionId = (value: string) => `${fieldId}Option${toPascalCase(value)}`
+  const activeOption = open ? visible[Math.min(active, visible.length - 1)] : undefined
+  const activeId = activeOption ? optionId(activeOption.value) : undefined
+
+  /** Keep the highlighted option visible in the scrolled list. */
+  useEffect(() => {
+    if (!open) return
+    listRef.current?.querySelectorAll<HTMLElement>('[role="option"]')[active]?.scrollIntoView({ block: 'nearest' })
+  }, [open, active])
+
+  const focusTrigger = () => { triggerRef.current?.focus({ preventScroll: true }) }
 
   const pick = (value: string) => {
     if (multiple) onChange(selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value])
-    else { onChange([value]); setOpen(false) }
+    else { onChange([value]); setOpen(false); focusTrigger() }
   }
 
-  const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive((i) => Math.min(i + 1, visible.length - 1)) }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)) }
+  const onKey = (e: KeyboardEvent) => {
+    const onControl = e.target === triggerRef.current || (e.target instanceof HTMLInputElement && e.target.id === `${fieldId}Search`)
+    if (e.key === 'Escape') { if (open) { setOpen(false); focusTrigger() }; return }
+    if (!onControl) return
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (open) setActive((i) => Math.min(i + 1, visible.length - 1)); else setOpen(true) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (open) setActive((i) => Math.max(i - 1, 0)); else setOpen(true) }
+    else if (e.key === 'Home' && open && e.target === triggerRef.current) { e.preventDefault(); setActive(0) }
+    else if (e.key === 'End' && open && e.target === triggerRef.current) { e.preventDefault(); setActive(Math.max(visible.length - 1, 0)) }
     else if (e.key === 'Enter' && open) { e.preventDefault(); const o = visible[active]; if (o && !o.disabled) pick(o.value) }
-    else if (e.key === 'Escape') setOpen(false)
   }
 
   const hasValue = selected.length > 0
+  const removeClass = 'inline-flex cursor-pointer items-center rounded hover:text-danger-600 focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none disabled:cursor-not-allowed dark:hover:text-danger-400 dark:focus-visible:ring-primary-400'
 
   return (
     <FieldShell id={fieldId} label={label} required={required} hint={hint} error={error}>
       <div ref={ref} className="relative" onKeyDown={onKey}>
-        <button
-          type="button"
-          id={fieldId}
-          disabled={disabled}
-          role="combobox"
-          aria-expanded={open}
-          aria-haspopup="listbox"
-          aria-controls={`${fieldId}-list`}
-          aria-invalid={error ? true : undefined}
-          onClick={() => { setOpen((v) => !v) }}
-          className={cn(fieldBase, fieldBorder(error), cn(fieldMinHeight, 'flex items-center justify-between gap-2 py-1 text-left'))}
+        <div
+          className={cn(
+            fieldBase,
+            fieldBorder(error),
+            fieldMinHeight,
+            'flex items-center gap-2 py-1 focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/35 dark:focus-within:ring-primary-400/50',
+            error && 'focus-within:border-danger-500 focus-within:ring-danger-500/25',
+            disabled && 'cursor-not-allowed bg-surface-muted text-fg-subtle opacity-60 shadow-none in-data-[readonly=true]:cursor-default in-data-[readonly=true]:text-fg in-data-[readonly=true]:opacity-100',
+          )}
         >
           {startIcon && <span className="shrink-0 text-fg-subtle">{startIcon}</span>}
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-            {!hasValue && <span className="text-fg-subtle">{placeholder}</span>}
-            {hasValue && !multiple && <span className="truncate">{labelOf(selected[0] ?? '')}</span>}
             {hasValue && multiple && selected.map((v) => (
               <span key={v} className="inline-flex items-center gap-1 rounded bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-200">
                 {labelOf(v)}
-                <span id={`${fieldId}Remove${toPascalCase(v)}`} role="button" tabIndex={-1} aria-label={`Remove ${labelOf(v)}`} onClick={(e) => { e.stopPropagation(); pick(v) }} className="cursor-pointer hover:text-danger-600"><X className="size-3" /></span>
+                <button
+                  type="button"
+                  id={`${fieldId}Remove${toPascalCase(v)}`}
+                  aria-label={`Remove ${labelOf(v)}`}
+                  disabled={disabled}
+                  onClick={() => { pick(v); focusTrigger() }}
+                  className={removeClass}
+                >
+                  <X className="size-3" aria-hidden />
+                </button>
               </span>
             ))}
+            <button
+              type="button"
+              id={fieldId}
+              ref={triggerRef}
+              disabled={disabled}
+              role="combobox"
+              aria-expanded={open}
+              aria-haspopup="listbox"
+              aria-controls={`${fieldId}-list`}
+              aria-activedescendant={searchable ? undefined : activeId}
+              aria-invalid={error ? true : undefined}
+              onClick={() => { setOpen((v) => !v) }}
+              className="flex min-h-6 min-w-16 flex-1 cursor-[inherit] items-center justify-between gap-2 text-left outline-none"
+            >
+              <span className="min-w-0 flex-1 truncate">
+                {!hasValue && <span className="text-fg-subtle">{placeholder}</span>}
+                {hasValue && !multiple && labelOf(selected[0] ?? '')}
+              </span>
+              <ChevronDown className={cn('size-4 shrink-0 text-fg-subtle transition-transform', open && 'rotate-180')} aria-hidden />
+            </button>
           </span>
-          <span className="flex shrink-0 items-center gap-1 text-fg-subtle">
-            {clearable && hasValue && !disabled && (
-              <span id={`${fieldId}Clear`} role="button" tabIndex={-1} aria-label="Clear Selection" onClick={(e) => { e.stopPropagation(); onChange([]) }} className="cursor-pointer rounded p-0.5 hover:bg-surface-muted hover:text-fg"><X className="size-4" /></span>
-            )}
-            <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
-          </span>
-        </button>
+          {clearable && hasValue && !disabled && (
+            <button
+              type="button"
+              id={`${fieldId}Clear`}
+              aria-label="Clear Selection"
+              onClick={() => { onChange([]); focusTrigger() }}
+              className="shrink-0 cursor-pointer rounded p-0.5 text-fg-subtle hover:bg-surface-muted hover:text-fg focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none dark:focus-visible:ring-primary-400"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          )}
+        </div>
 
         {open && (
           <div className="absolute z-40 mt-1 w-full animate-pop-in rounded-lg border border-line bg-surface-raised shadow-pop">
@@ -104,15 +152,28 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
                 <input
                   id={`${fieldId}Search`}
                   autoFocus
+                  role="combobox"
+                  aria-expanded
+                  aria-controls={`${fieldId}-list`}
+                  aria-autocomplete="list"
+                  aria-activedescendant={activeId}
                   value={text}
                   onChange={(e) => { setText(e.target.value); setActive(0); onSearch?.(e.target.value) }}
                   placeholder="Search..."
                   aria-label="Search Options"
-                  className="h-9 w-full rounded-md bg-surface-muted pr-3 pl-8 text-sm text-fg outline-none placeholder:text-fg-subtle"
+                  className="h-9 w-full rounded-md bg-surface-muted pr-3 pl-8 text-sm text-fg placeholder:text-fg-subtle focus:ring-2 focus:ring-primary-500/50 focus:outline-none dark:focus:ring-primary-400/60"
                 />
               </div>
             )}
-            <ul id={`${fieldId}-list`} role="listbox" aria-multiselectable={multiple} className="max-h-60 overflow-y-auto p-1">
+            <ul
+              ref={listRef}
+              id={`${fieldId}-list`}
+              role="listbox"
+              aria-multiselectable={multiple}
+              aria-label={label ?? 'Options'}
+              onMouseDown={(e) => { e.preventDefault() }}
+              className="max-h-60 overflow-y-auto p-1"
+            >
               {loading && <li className="flex justify-center px-3 py-2"><Spinner /></li>}
               {!loading && visible.length === 0 && <li className="px-3 py-2 text-sm text-fg-muted">No results</li>}
               {visible.map((o, index) => {
@@ -120,7 +181,7 @@ export function OptionPicker({ label, hint, error, required, placeholder = 'Sele
                 return (
                   <li
                     key={o.value}
-                    id={`${fieldId}Option${toPascalCase(o.value)}`}
+                    id={optionId(o.value)}
                     role="option"
                     aria-selected={isSelected}
                     aria-disabled={o.disabled}

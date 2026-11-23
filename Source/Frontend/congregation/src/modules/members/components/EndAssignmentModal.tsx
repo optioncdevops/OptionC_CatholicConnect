@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CalendarX, X } from 'lucide-react'
+import { CalendarCheck, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import { FormTextField } from '@app/components/form'
+import { FormTextField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -54,7 +54,7 @@ export function EndAssignmentModal({ pageTitle, assignment, onClose }: EndAssign
       title="End Assignment"
       footer={(
         <>
-          <Button id="btnConfirmEndAssignment" variant="primary" startIcon={<Icon as={CalendarX} />} loading={end.isPending} onClick={() => { void submit() }}>Save</Button>
+          <Button id="btnConfirmEndAssignment" variant="primary" startIcon={<Icon as={CalendarCheck} />} loading={end.isPending} onClick={() => { void submit() }}>Save</Button>
           <Button id="btnCancelEndAssignment" variant="outline" startIcon={<Icon as={X} />} onClick={onClose}>Cancel</Button>
         </>
       )}

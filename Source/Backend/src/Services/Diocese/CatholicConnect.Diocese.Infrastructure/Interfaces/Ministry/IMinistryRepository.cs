@@ -26,6 +26,21 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Ministry
         Task<PagedResult<MinistrySummaryResult>> GetMinistryListAsync(MinistryKind kind, MinistryQueryDTO query);
 
         /// <summary>
+        /// Returns one page of every ministry body of the diocese, all kinds or one, with the total count.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the "Ministries" page.
+        /// Request Flow: IMinistryService.GetAllMinistryListAsync() -> IMinistryRepository.GetAllMinistryListAsync() -> SQL Server.
+        /// Validation Details: None; the query DTO was validated before the action ran.
+        /// Business Logic: Passes the optional kind, paging, search and sort and reads the page and the total count in one round trip.
+        /// Repository Interaction: Runs StoredProcedure.MinistryListAll through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: A PagedResult of MinistryOverviewResult.
+        /// </remarks>
+        /// <param name="query">The kind, paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        Task<PagedResult<MinistryOverviewResult>> GetAllMinistryListAsync(MinistryOverviewQueryDTO query);
+
+        /// <summary>
         /// Reads one body of a kind with its members.
         /// </summary>
         /// <remarks>

@@ -1,13 +1,14 @@
 import { useCallback, useMemo } from 'react'
-import { ArrowLeft, Download, Printer } from 'lucide-react'
+import { ArrowLeft, Download, Printer } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
-import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
-import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
+import { Alert, Button, PrimaryCard, Icon, PageSpinner, PrintableDocument } from '@app/components/ui'
+import { useSession } from '@app/stores/sessionStore'
+import { formatDate, formatDateTime, formatNowDateTime } from '@app/utilities/dateFormat'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { formatFileSize } from '@app/utilities/fileSize'
 import { useDownloadMeetingAttachment, useMeeting } from '../hooks/useMeetings'
@@ -17,12 +18,13 @@ import { MEETING_TITLE, meetingStateFromLocation } from '../utils/meetingUtils'
 
 /**
  * The read-only details of one meeting (legacy `view-mom-details` and its PDF print): the facts, the action items and the attachments. Q9 of the Diocese phases decided that the
- * print is the browser's print view of this page, so the Print button opens the browser's print dialog and the app's menu and header are left out of the printed page.
+ * print is the browser's print view of this page, so the Print button prints the minutes as a letterhead document (facts, action items, attachments with no Download column) and the app's menu, header and controls are left out.
  */
 function MeetingDetail({ target }: { target: ActivityLocationState }) {
   //#region Hooks
   const { owner, ownerId, id } = target
   const navigate = useNavigate()
+  const user = useSession((state) => state.user)
   const meeting = useMeeting(owner, id)
   const { mutate: downloadFile, isPending: isDownloading } = useDownloadMeetingAttachment(owner, id ?? 0)
   //#endregion
@@ -86,6 +88,27 @@ function MeetingDetail({ target }: { target: ActivityLocationState }) {
       <PrimaryCard title="Action Items">
         <DataTable level="secondary" id="tblMeetingActionItems" columns={itemColumns} data={data.actionItems} getRowId={(row) => String(row.rowNo)} searchable={false} columnMenu={false} emptyTitle="No Action Items Added" />
       </PrimaryCard>
+      <PrintableDocument
+        id="docMeetingMinutes"
+        printOnly
+        title={data.name}
+        letterhead={[user?.parishName ?? user?.dioceseName, MEETING_TITLE]}
+        fields={[
+          { id: 'txtPrintMeetingMinistry', label: 'Body', value: data.ministryName },
+          { id: 'txtPrintMeetingVenue', label: 'Venue', value: data.venue },
+          { id: 'txtPrintMeetingStart', label: 'Start', value: formatDateTime(data.startsAt) },
+          { id: 'txtPrintMeetingEnd', label: 'End', value: formatDateTime(data.endsAt) },
+          { id: 'txtPrintMeetingAttendees', label: 'Attendees', value: String(data.attendees) },
+          { id: 'txtPrintMeetingAgenda', label: 'Agenda', value: data.agenda, wide: true },
+          { id: 'txtPrintMeetingProceedings', label: 'Proceedings', value: data.proceedings, wide: true },
+          { id: 'txtPrintMeetingRemarks', label: 'Remarks', value: data.remarks, wide: true },
+        ]}
+        tables={[
+          { id: 'tblPrintMeetingActionItems', title: 'Action Items', headers: ['Action Item', 'Responsible Person', 'Deadline'], rows: data.actionItems.map((item) => [item.item, item.responsibleName, formatDate(item.deadline)]), emptyText: 'No Action Items Added' },
+          { id: 'tblPrintMeetingAttachments', title: 'Attachments', headers: ['File', 'Size'], rows: data.attachments.map((file) => [file.originalFileName, formatFileSize(file.sizeBytes)]), emptyText: 'No Attachments Added' },
+        ]}
+        issued={`Printed On ${formatNowDateTime()}${user?.name ? ` By ${user.name}` : ''}`}
+      />
       <PrimaryCard title="Attachments">
         <DataTable level="secondary" id="tblMeetingAttachments" columns={fileColumns} data={data.attachments} getRowId={(attachment) => String(attachment.id)} loading={isDownloading} searchable={false} columnMenu={false} emptyTitle="No Attachments Added" />
       </PrimaryCard>

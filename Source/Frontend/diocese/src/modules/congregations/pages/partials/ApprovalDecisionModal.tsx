@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, Ban, X } from 'lucide-react'
+import { Check, Ban, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import { FormTextarea } from '@app/components/form'
+import { FormTextarea } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -62,7 +62,7 @@ export function ApprovalDecisionModal({ kind, item, approve, onClose }: Approval
     >
       <Stack gap={3}>
         <Text id="txtApprovalItem">{approvalItemTitle(item)}</Text>
-        <FormTextarea id="txtApprovalNote" control={control} name="approvalNote" label="Note" required={!approve} autoFocus rows={4} maxLength={CONGREGATION_APPROVAL_LIMITS.approvalNote} showCount placeholder="Enter a note" />
+        <FormTextarea id="txtApprovalNote" control={control} name="approvalNote" label="Note" required={!approve} rows={4} maxLength={CONGREGATION_APPROVAL_LIMITS.approvalNote} showCount placeholder="Enter a note" />
       </Stack>
     </Modal>
   )

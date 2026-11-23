@@ -7,10 +7,12 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Grid, Show } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
+import { Avatar, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
+import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { SpeakerLogoTile } from '../../components/SpeakerLogo'
 import { useCreateSpeaker, useDeleteSpeakerLogo, useExistingUsers, useUpdateSpeaker, useUploadSpeakerLogo } from '../../hooks/useSpeakers'
 import type { Speaker, SpeakerFormState, SpeakerFormValues } from '../../types/Speaker.types'
@@ -49,7 +51,7 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SpeakerFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<SpeakerFormValues>({
     resolver: zodResolver(speakerSchema),
     defaultValues: speaker ? toFormValues(speaker) : emptySpeaker(),
   })
@@ -62,7 +64,9 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
   const users = useExistingUsers(toExistingUserQuery(eventId, userSearch), isExisting && canChange)
   const userOptions = useMemo(() => toExistingUserOptions(users.data, speaker), [users.data, speaker])
   const kindOptions = useMemo(() => SPEAKER_KINDS.map((option) => ({ ...option, disabled: !canChange })), [canChange])
+  const chosenPhotoUrl = useObjectUrl(files[0])
   const goToList = () => { void navigate(speakerListPath(eventId)) }
+  const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
 
   //#region Handlers
@@ -151,22 +155,23 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionSpeakerLogo" title="Logo">
+      <FormSection id="sectionSpeakerLogo" title="Photo">
         {speaker && (
           <Grid cols={3}>
             <SpeakerLogoTile
               eventId={eventId}
               speaker={speaker}
-              actions={canChange && speaker.logoFileName ? <IconButton id="btnRemoveSpeakerLogo" label="Remove Logo" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { setConfirmRemoveLogo(true) }} /> : undefined}
+              actions={canChange && speaker.logoFileName ? <IconButton id="btnRemoveSpeakerLogo" label="Remove Photo" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { setConfirmRemoveLogo(true) }} /> : undefined}
             />
           </Grid>
         )}
         <Show when={canChange}>
           <FileUpload
             id="fileSpeakerLogo"
-            label={speaker?.logoFileName ? 'Replace Logo' : 'Upload Logo'}
+            label={speaker?.logoFileName ? 'Replace Photo' : 'Upload Photo'}
             value={files}
             onChange={setFiles}
+            preview={chosenPhotoUrl ? <Avatar name="Chosen Photo" src={chosenPhotoUrl} size="lg" /> : undefined}
             extensions={SPEAKER_FILE_LIMITS.extensions}
             maxSizeMb={SPEAKER_FILE_LIMITS.logoMaxSizeMb}
             onReject={(message) => { notify.warning(pageTitle, message) }}
@@ -178,13 +183,14 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveSpeaker" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelSpeaker" variant="outline" onClick={goToList} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelSpeaker" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardSpeaker" {...guard.dialogProps} />
       <ConfirmDialog
         id="dlgRemoveSpeakerLogo"
         open={confirmRemoveLogo}
-        title="Remove Logo"
-        message="The Logo Of This Speaker Will Be Removed. This Cannot Be Undone."
+        title="Remove Photo"
+        message="The Photo Of This Speaker Will Be Removed. This Cannot Be Undone."
         confirmLabel="Remove"
         tone="danger"
         loading={removeLogo.isPending}

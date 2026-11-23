@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { ReportTable } from '../../components/ReportTable'
+import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useDirectoryMissionParishes } from '../../hooks/useReports'
 import type { DirectoryMissionParish } from '../../types/Report.types'
 import { REPORT_TITLES, toReportQuery } from '../../utils/reportUtils'
 
 /** The Mission Parishes tab of the Directory: every mission parish with its main parish and city, paged, sorted and searched on the server. */
-export function DirectoryMissionParishesTab() {
+export function DirectoryMissionParishesTab({ onPrintChange }: ReportTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   //#endregion
@@ -41,6 +41,8 @@ export function DirectoryMissionParishesTab() {
       exportFileName="directory-mission-parishes"
       getRowId={(row) => String(row.id)}
       searchPlaceholder="Search by mission parish name..."
+      printSubtitle={['Mission Parishes']}
+      onPrintChange={onPrintChange}
       emptyTitle="No Mission Parishes Found"
       emptyDescription="Try a different search."
     />

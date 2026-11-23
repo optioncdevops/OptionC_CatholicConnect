@@ -18,11 +18,11 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
         /// Validation Details: None; the query DTO was validated before the action ran.
         /// Business Logic: Passes the tab, paging, search and sort as given; the page and the total count are read in one round trip.
         /// Repository Interaction: Runs StoredProcedure.EventManage with ActionId DefaultNumber.Five (list) through IDapperHandler.QueryMultipleAsync.
-        /// Response Details: A PagedResult of EventListResult.
+        /// Response Details: A PagedResult of EventListSummaryResult.
         /// </remarks>
         /// <param name="query">The tab, paging, search and sort values.</param>
         /// <returns>The page and the total count.</returns>
-        public async Task<PagedResult<EventListResult>> GetEventListAsync(EventQueryDTO query)
+        public async Task<PagedResult<EventListSummaryResult>> GetEventListAsync(EventQueryDTO query)
         {
             ArgumentNullException.ThrowIfNull(query);
             var parameters = new DynamicParameters();
@@ -34,9 +34,9 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: Constant.Paging.MaxSearchLength);
             parameters.Add(Params.Common.SortBy, query.SortBy, DbType.String, size: Constant.Paging.MaxSortByLength);
             parameters.Add(Params.Common.SortDescending, query.SortDescending, DbType.Boolean);
-            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.EventManage, parameters, async grid => new PagedResult<EventListResult>
+            var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.EventManage, parameters, async grid => new PagedResult<EventListSummaryResult>
             {
-                Items = [.. await grid.ReadAsync<EventListResult>()],
+                Items = [.. await grid.ReadAsync<EventListSummaryResult>()],
                 TotalCount = await grid.ReadSingleAsync<int>(),
                 PageNumber = query.PageNumber,
                 PageSize = query.PageSize
@@ -129,7 +129,9 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
                 Categories = [.. await grid.ReadAsync<EventLookupResult>()],
                 EventTypes = [.. await grid.ReadAsync<EventLookupResult>()],
                 Statuses = [.. await grid.ReadAsync<EventStatusOptionResult>()],
-                TimeZones = [.. await grid.ReadAsync<string>()]
+                TimeZones = [.. await grid.ReadAsync<string>()],
+                Currencies = [.. await grid.ReadAsync<CurrencyOptionResult>()],
+                DefaultCurrencyCode = await grid.ReadFirstAsync<string>()
             }, CommandType.StoredProcedure);
             return options;
         }
@@ -173,9 +175,8 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Event.Tags, input.Tags, DbType.String, size: EventLimits.TagsMaxLength);
             parameters.Add(Params.Event.IsFundRaising, input.IsFundRaising, DbType.Boolean);
             parameters.Add(Params.Event.TargetAmount, input.TargetAmount, DbType.Decimal);
-            parameters.Add(Params.Event.IsVolunteerRequired, input.IsVolunteerRequired, DbType.Boolean);
-            parameters.Add(Params.Event.MaxVolunteers, input.MaxVolunteers, DbType.Int16);
             parameters.Add(Params.Event.IsGlobalShare, input.IsGlobalShare, DbType.Boolean);
+            parameters.Add(Params.Common.CurrencyCode, input.CurrencyCode, DbType.AnsiStringFixedLength, size: EventLimits.CurrencyCodeLength);
             var outcome = await dapperHandler.QuerySingleAsync<EventSaveResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -221,9 +222,8 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Event
             parameters.Add(Params.Event.Tags, input.Tags, DbType.String, size: EventLimits.TagsMaxLength);
             parameters.Add(Params.Event.IsFundRaising, input.IsFundRaising, DbType.Boolean);
             parameters.Add(Params.Event.TargetAmount, input.TargetAmount, DbType.Decimal);
-            parameters.Add(Params.Event.IsVolunteerRequired, input.IsVolunteerRequired, DbType.Boolean);
-            parameters.Add(Params.Event.MaxVolunteers, input.MaxVolunteers, DbType.Int16);
             parameters.Add(Params.Event.IsGlobalShare, input.IsGlobalShare, DbType.Boolean);
+            parameters.Add(Params.Common.CurrencyCode, input.CurrencyCode, DbType.AnsiStringFixedLength, size: EventLimits.CurrencyCodeLength);
             var outcome = await dapperHandler.QuerySingleAsync<EventSaveResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

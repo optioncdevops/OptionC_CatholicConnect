@@ -15,7 +15,7 @@ namespace CatholicConnect.Event.API.Validators.OrganizationProfile
     }
 
     /// <summary>
-    /// FluentValidation validator for OrganizationProfileDTO: the required fields, the legacy lengths, the phone characters and the e-mail format. Whether the
+    /// FluentValidation validator for OrganizationProfileDTO: the required fields, the legacy lengths, the phone (the rule of the contact directory: 10 to 15 digits, the same characters, at most 20 as typed), the e-mail format and the web address (an http or https address). Whether the
     /// state belongs to the country and is required are business rules of the procedure.
     /// </summary>
     public class OrganizationProfileDTOValidator: AbstractValidator<OrganizationProfileDTO>
@@ -33,11 +33,14 @@ namespace CatholicConnect.Event.API.Validators.OrganizationProfile
             RuleFor(input => input.StateId).GreaterThan(0).WithMessage(EventMessages.OrganizationStateInvalid).When(input => input.StateId is not null);
             RuleFor(input => input.ZipCode).MaximumLength(OrganizationProfileLimits.ZipMaxLength).WithMessage(EventMessages.OrganizationZipTooLong);
             RuleFor(input => input.CountryId).GreaterThan(0).WithMessage(EventMessages.OrganizationCountryRequired);
-            RuleFor(input => input.Phone).NotEmpty().WithMessage(EventMessages.OrganizationPhoneRequired).MaximumLength(OrganizationProfileLimits.PhoneMaxLength).WithMessage(EventMessages.OrganizationPhoneInvalid).Matches(OrganizationProfileLimits.PhonePattern).WithMessage(EventMessages.OrganizationPhoneInvalid);
+            RuleFor(input => input.Phone).NotEmpty().WithMessage(EventMessages.OrganizationPhoneRequired).Must(phone => phone.Trim().Length <= ContactLimits.PhoneMaxLength).WithMessage(EventMessages.OrganizationPhoneInvalid).Matches(ContactLimits.PhonePattern).WithMessage(EventMessages.OrganizationPhoneInvalid).Must(phone => phone.Count(char.IsAsciiDigit) is >= ContactLimits.PhoneDigitsMin and <= ContactLimits.PhoneDigitsMax).WithMessage(EventMessages.OrganizationPhoneInvalid);
             RuleFor(input => input.Email).NotEmpty().WithMessage(EventMessages.EmailRequired).MaximumLength(OrganizationProfileLimits.LinkMaxLength).WithMessage(EventMessages.EmailTooLong).EmailAddress().WithMessage(EventMessages.EmailInvalid);
-            RuleFor(input => input.WebAddress).MaximumLength(OrganizationProfileLimits.LinkMaxLength).WithMessage(EventMessages.OrganizationLinkTooLong);
+            RuleFor(input => input.WebAddress).MaximumLength(OrganizationProfileLimits.LinkMaxLength).WithMessage(EventMessages.OrganizationLinkTooLong).Must(address => Uri.TryCreate(address.Trim(), UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) && !string.IsNullOrEmpty(uri.Host)).WithMessage(EventMessages.OrganizationWebAddressInvalid).When(input => !string.IsNullOrWhiteSpace(input.WebAddress));
             RuleFor(input => input.Twitter).MaximumLength(OrganizationProfileLimits.LinkMaxLength).WithMessage(EventMessages.OrganizationLinkTooLong);
             RuleFor(input => input.Facebook).MaximumLength(OrganizationProfileLimits.LinkMaxLength).WithMessage(EventMessages.OrganizationLinkTooLong);
+            RuleFor(input => input.IndustryId).GreaterThan(0).WithMessage(EventMessages.OrganizationIndustryInvalid).When(input => input.IndustryId is not null);
+            RuleFor(input => input.CurrencyCode).Matches("^[A-Za-z]{3}$").WithMessage(EventMessages.CurrencyInvalid).When(input => !string.IsNullOrWhiteSpace(input.CurrencyCode));
+            RuleFor(input => input.BusinessTypeId).GreaterThan(0).WithMessage(EventMessages.OrganizationBusinessTypeInvalid).When(input => input.BusinessTypeId is not null);
         }
     }
 }

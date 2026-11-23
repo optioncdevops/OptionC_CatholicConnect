@@ -1,7 +1,7 @@
 ﻿import { Bell } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { notify } from '@app/components/feedback'
-import { Badge, IconButton, MenuDropdown, Icon } from '@app/components/ui'
+import { IconButton, MenuDropdown, Icon } from '@app/components/ui'
 import { useMarkNotificationRead, useNotificationSummary } from '../hooks/useNotifications'
 
 const BELL_TITLE = 'Notifications'
@@ -36,10 +36,7 @@ export function NotificationBell() {
       id="menuNotifications"
       items={items}
       render={(props) => (
-        <>
-          <IconButton id="ibtnNotifications" label="Notifications" icon={<Icon as={Bell} />} {...props} />
-          {unread > 0 && <Badge tone="primary">{unread}</Badge>}
-        </>
+        <IconButton id="ibtnNotifications" label="Notifications" icon={<Icon as={Bell} />} badge={unread} {...props} />
       )}
     />
   )

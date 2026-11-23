@@ -6,8 +6,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Alert, Button, Icon, Modal, Spinner } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, Modal, PageSpinner } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateDonation, useDonationForm, useUpdateDonation } from '../../hooks/useDonations'
 import type { DonationForm, DonationFormValues } from '../../types/Donation.types'
 import { emptyDonation, toDonationFormValues, toDonationInput, toPaymentTypeOptions } from '../../utils/donationUtils'
@@ -41,7 +42,7 @@ function DonationFormBody({ eventId, form, canChange, pageTitle, onClose }: Dona
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<DonationFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<DonationFormValues>({
     resolver: zodResolver(donationSchema),
     defaultValues: form.donation ? toDonationFormValues(form.donation) : emptyDonation(),
   })
@@ -49,6 +50,7 @@ function DonationFormBody({ eventId, form, canChange, pageTitle, onClose }: Dona
 
   //#region Functions
   const paymentTypeOptions = useMemo(() => toPaymentTypeOptions(form.paymentTypes), [form.paymentTypes])
+  const guard = useUnsavedChangesGuard(isDirty, onClose)
   //#endregion
 
   //#region Handlers
@@ -90,15 +92,16 @@ function DonationFormBody({ eventId, form, canChange, pageTitle, onClose }: Dona
           step={DONATION_FIELD_LIMITS.amountStep}
           disabled={!canChange}
         />
-        <FormNativeSelect control={control} id="ddlDonationPaymentType" name="paymentTypeId" label="Payment Type" required placeholder="Select payment type" options={paymentTypeOptions} disabled={!canChange} />
+        <FormNativeSelect control={control} id="ddlDonationPaymentType" name="paymentTypeId" label="Payment Type" required placeholder="Select payment type" hint={paymentTypeOptions.length === 0 ? 'Add payment types in Support Data.' : undefined} options={paymentTypeOptions} disabled={!canChange} />
         <FormTextField control={control} id="dtpDonationDate" name="donationDate" label="Donation Date" type="date" required placeholder="Select donation date" max={form.today} disabled={!canChange} />
       </FormGrid>
       <FormActions variant="inline">
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveDonation" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelDonation" variant="outline" onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+        <Button startIcon={<Icon as={X} />} id="btnCancelDonation" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
       </FormActions>
+      <ConfirmDialog id="dlgDiscardDonation" {...guard.dialogProps} />
     </Form>
   )
   //#endregion
@@ -118,7 +121,7 @@ export function DonationModal(props: DonationModalProps) {
   return (
     <Modal id="dlgDonation" open onClose={props.onClose} title={title} size="lg">
       <Show when={form.isLoading}>
-        <Spinner />
+        <PageSpinner />
       </Show>
       <Show when={form.error}>
         <Alert tone="danger" title={props.pageTitle}>{errorMessage(form.error)}</Alert>

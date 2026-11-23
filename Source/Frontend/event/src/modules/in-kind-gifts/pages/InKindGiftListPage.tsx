@@ -5,9 +5,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Grid, Heading, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
+import { Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, type MenuItemDef } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { EventBand, EventMoreMenu } from '@modules/event-context'
 import { InKindLockNotice } from '../components/InKindLockNotice'
 import { useDeleteInKindItem, useInKindItemList, useSetInKindItemActive } from '../hooks/useInKindGifts'
 import type { InKindItem } from '../types/InKindGift.types'
@@ -107,7 +108,7 @@ export default function InKindGiftListPage() {
         title={PAGE_TITLE}
         actions={
           <Show when={eventId !== undefined}>
-            <Button id="btnChooseAnotherEvent" variant="outline" startIcon={<Icon as={ArrowLeftRight} />} onClick={() => { setParams({}) }}>Choose Another Event</Button>
+            <EventMoreMenu id="menuInKindGiftMore" items={[{ key: 'chooseEvent', id: 'menuItemChooseAnotherEvent', label: 'Choose Another Event', icon: <Icon as={ArrowLeftRight} />, onSelect: () => { setParams({}) } }]} />
             <Show when={canChange}>
               <Button id="btnAddInKindItem" startIcon={<Icon as={Plus} />} onClick={() => { setEditing({ kind: 'add' }) }}>Add Item</Button>
             </Show>
@@ -122,7 +123,7 @@ export default function InKindGiftListPage() {
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
         </Show>
         <Show when={data}>
-          <Heading id="txtInKindEventName" level={3}>{data?.eventName}</Heading>
+          <EventBand id="txtInKindEventName" eventId={eventId} name={data?.eventName} />
           <InKindLockNotice pageTitle={PAGE_TITLE} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
           <Grid cols={4}>
             <StatCard label="Items" value={quantityText(data?.itemCount ?? 0)} />
@@ -131,6 +132,7 @@ export default function InKindGiftListPage() {
         </Show>
         <DataTable
           id="tblInKindItems"
+          actionsPlacement="end"
           columns={columns}
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
@@ -138,7 +140,7 @@ export default function InKindGiftListPage() {
           searchPlaceholder="Search By Item"
           exportFileName="in-kind-items"
           emptyTitle="No Items Found"
-          emptyDescription={canChange ? 'Try a different search, or add the first item.' : 'Try a different search.'}
+          emptyDescription={(data?.items.length ?? 0) > 0 ? 'Try a different search.' : (canChange ? 'Add the first item to get started.' : 'No items have been added to this event.')}
         />
       </Show>
       <Show when={editing.kind !== 'none' && eventId !== undefined}>
@@ -169,7 +171,7 @@ export default function InKindGiftListPage() {
         title={toToggle?.isActive ? 'Deactivate Item' : 'Activate Item'}
         message={toToggle ? (toToggle.isActive ? `The Item ${toToggle.name} Will Take No New Gifts.` : `The Item ${toToggle.name} Will Take New Gifts Again.`) : ''}
         confirmLabel={toToggle?.isActive ? 'Deactivate' : 'Activate'}
-        tone="danger"
+        tone={toToggle?.isActive ? 'danger' : 'primary'}
         loading={toggle.isPending}
         onConfirm={confirmToggle}
         onCancel={() => { setToToggle(null) }}
@@ -178,7 +180,7 @@ export default function InKindGiftListPage() {
         id="dlgDeleteInKindItem"
         open={toDelete !== null}
         title="Delete Item"
-        message={toDelete ? `The Item ${toDelete.name} Will Be Deleted. This Cannot Be Undone.` : ''}
+        message={toDelete ? `The Item ${toDelete.name} Will Be Deleted. This Cannot Be Undone. An item that already has gifts cannot be deleted: deactivate it instead.` : ''}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

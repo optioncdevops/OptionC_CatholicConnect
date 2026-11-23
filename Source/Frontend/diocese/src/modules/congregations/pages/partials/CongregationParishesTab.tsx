@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { CalendarX, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarCheck, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Select } from '@app/components/form'
+import { Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -80,7 +80,7 @@ export function CongregationParishesTab({ kind, presence, canWrite }: Congregati
       ? [actionsColumn<CongregationParishLink>((row) => [
           { key: 'edit', id: `menuItemEdit${kind.label}Parish`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', link: row }) } },
           ...(row.endedOn === null
-            ? [{ key: 'end', id: `menuItemEnd${kind.label}Parish`, label: 'End Link', icon: <Icon as={CalendarX} />, onSelect: () => { setDialog({ mode: 'end', link: row }) } }]
+            ? [{ key: 'end', id: `menuItemEnd${kind.label}Parish`, label: 'End Link', icon: <Icon as={CalendarCheck} />, onSelect: () => { setDialog({ mode: 'end', link: row }) } }]
             : []),
           { key: 'delete', id: `menuItemDelete${kind.label}Parish`, label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToDelete(row) } },
         ])]

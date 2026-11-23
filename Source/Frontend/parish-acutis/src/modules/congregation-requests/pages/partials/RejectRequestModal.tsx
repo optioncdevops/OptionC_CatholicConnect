@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormTextarea } from '@app/components/formControls'
 import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useRejectCongregationRequest } from '../../hooks/useCongregationRequests'
@@ -54,7 +54,7 @@ export default function RejectRequestModal({ requestId, open, pageTitle, onClose
   return (
     <Modal id="dlgRejectRequest" open={open} onClose={handleClose} title="Reject Request">
       <Form id="formRejectRequest" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={pageTitle}>
-        <FormTextarea id="txtaReviewNote" control={control} name="reviewNote" label="Note" required autoFocus placeholder="Enter the reason the diocese will read" maxLength={CONGREGATION_REQUEST_FIELD_LIMITS.reviewNote} showCount />
+        <FormTextarea id="txtaReviewNote" control={control} name="reviewNote" label="Note" required placeholder="Enter the reason the diocese will read" maxLength={CONGREGATION_REQUEST_FIELD_LIMITS.reviewNote} showCount />
         <FormActions variant="inline">
           <Button startIcon={<Icon as={X} />} id="btnConfirmReject" type="submit" variant="danger" loading={isSubmitting}>Reject</Button>
           <Button id="btnCancelReject" variant="outline" onClick={handleClose}>Cancel</Button>

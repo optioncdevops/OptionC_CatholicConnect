@@ -235,6 +235,12 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The closed flag of a save, or the closed filter of the list (NULL for all).</summary>
             public const string IsClosed = "@IsClosed";
+
+            /// <summary>The legacy school system diocese of the link (NULL = not linked, script 152).</summary>
+            public const string LegacyDioceseId = "@LegacyDioceseId";
+
+            /// <summary>The legacy school system user of the link (NULL = not linked, script 152).</summary>
+            public const string LegacyUserId = "@LegacyUserId";
         }
 
         /// <summary>

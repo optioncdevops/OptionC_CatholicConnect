@@ -4,7 +4,7 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { Stack } from '@app/components/layout'
 import { Badge } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
-import { ReportTable } from '../../components/ReportTable'
+import { ReportTable, type ReportTabProps } from '../../components/ReportTable'
 import { useCongregationAwayReport } from '../../hooks/useReports'
 import type { CongregationAwayRow } from '../../types/CongregationReport.types'
 import {
@@ -26,7 +26,7 @@ import { CongregationReportFilterBar } from './CongregationReportFilterBar'
  * The Away & Overdue tab of the Congregation Report: the religious of the diocese away now (an absence started on or before today and not returned) or only the overdue ones, with
  * the abroad flag (the country differs from the diocese's), the days overdue and the contact while away, paged, sorted and searched on the server.
  */
-export function CongregationAwayTab() {
+export function CongregationAwayTab({ onPrintChange }: ReportTabProps) {
   //#region States
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
   const [filter, setFilter] = useState<CongregationReportFilter>(EMPTY_REPORT_FILTER)
@@ -88,6 +88,8 @@ export function CongregationAwayTab() {
         exportFileName="congregation-away-overdue"
         getRowId={(row) => String(row.id)}
         searchPlaceholder="Search by member, city or host institution..."
+        printSubtitle={['Away & Overdue']}
+        onPrintChange={onPrintChange}
         emptyTitle="No Religious Away"
         emptyDescription="Try a different search or filter."
       />

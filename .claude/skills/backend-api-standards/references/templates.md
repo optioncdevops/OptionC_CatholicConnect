@@ -598,6 +598,7 @@ result.Errors        = field-level details (validation answers fill this)
 | 422 | `ErrorCodes.UnprocessableEntity` | 422 |
 | 205, 206, -99 | `ErrorCodes.Deleted`, `Exist`, `AlreadyExist` | 200 (Deleted), 409 (Exist, AlreadyExist); prefer `Success` and `Conflict` in new code |
 | 500 | `ErrorCodes.InternalServerError` | 500 (`ErrorMessages.InternalServerError`) |
+| 503 | no shared member; a service code such as `DioceseErrorCodes.LegacyApiUnavailable` | 503 (arm added to `BaseController.GetResponseByStatusCode` on 2026-11-19; before, 400) |
 
 `ErrorCodes.Failed` (203), `NoRowsAffected` (0) and `NotExist` (-1) exist but have no HTTP mapping and still answer **400**; do not rely on them to mean anything else. Note that a 204 answer has no body, so a "nothing found" answer the client must read is a 404 with a message. The controller always passes the `APIHttpType` matching its verb; `ResultArgsHandler.SetResultArgs` uses it only when a result arrives with `StatusCode == 0`.
 

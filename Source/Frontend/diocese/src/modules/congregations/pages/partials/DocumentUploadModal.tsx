@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Upload, X } from 'lucide-react'
+import { Upload, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import { FileUpload, FormSelect, FormTextField } from '@app/components/form'
+import { FileDropzone, FormSelect, FormTextField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { Stack } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -81,7 +81,7 @@ export function DocumentUploadModal({ kind, presenceId, documentTypes, onClose }
         <FormSelect id="ddlDocumentHouse" control={control} name="houseId" label="House" placeholder="Select house" clearable options={toLookupOptions(houses.data?.houses ?? [])} loading={houses.isFetching} />
         <FormTextField id="dtpDocumentDate" control={control} name="documentDate" label="Document Date" type="date" placeholder="Select document date" />
         <FormTextField id="dtpDocumentValidTo" control={control} name="validTo" label="Valid To" type="date" placeholder="Select valid to" />
-        <FileUpload
+        <FileDropzone
           id="fileCongregationDocument"
           label="File"
           required

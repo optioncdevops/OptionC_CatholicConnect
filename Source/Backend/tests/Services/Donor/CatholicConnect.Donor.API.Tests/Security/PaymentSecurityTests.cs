@@ -18,7 +18,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
         /// <returns>Whether the action ran and the refusal.</returns>
         private static async Task<(bool Ran, ObjectResult? Refusal)> RunGiving(UserContextData user)
         {
-            var service = new AuthenticationService(new FakeAccessRepository(true), new FakeTokenGenerator(), user, NullLogger<AuthenticationService>.Instance);
+            var service = new AuthenticationService(new FakeAccessRepository(true), new FakeTokenGenerator(), new FakeCfrLaunchClient(), new FakeCfrLaunchRouter(), user, NullLogger<AuthenticationService>.Instance);
             var action = new ActionContext(new DefaultHttpContext(), new RouteData(), new ActionDescriptor { EndpointMetadata = [typeof(GivingController).GetCustomAttribute<DonorRoleAccessAttribute>()!] });
             var context = new ActionExecutingContext(action, [], new Dictionary<string, object?>(), new object());
             bool ran = false;
@@ -40,7 +40,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
         private static async Task<(bool Ran, ObjectResult? Refusal, HttpRequest Request)> RunCallback(string secret, string? signature, bool signed)
         {
             var gateway = new StubPaymentGateway(Options.Create(new PaymentGatewaySetting { CallbackSecret = secret }));
-            var service = new PaymentService(new UnusedPaymentRepository(), gateway, NullLogger<PaymentService>.Instance);
+            var service = new PaymentService(new UnusedPaymentRepository(), new UnusedPaymentProviderRepository(), gateway, NullLogger<PaymentService>.Instance);
             var http = new DefaultHttpContext();
             byte[] bytes = Encoding.UTF8.GetBytes(Body);
             http.Request.Body = new MemoryStream(bytes);
@@ -184,7 +184,7 @@ namespace CatholicConnect.Donor.API.Tests.Security
             var context = new ResourceExecutingContext(new ActionContext(http, new RouteData(), new ActionDescriptor { EndpointMetadata = [new PaymentSignatureAttribute()] }), [], []);
             bool ran = false;
 
-            await new PaymentSignatureFilter(new PaymentService(new UnusedPaymentRepository(), gateway, NullLogger<PaymentService>.Instance)).OnResourceExecutionAsync(context, () =>
+            await new PaymentSignatureFilter(new PaymentService(new UnusedPaymentRepository(), new UnusedPaymentProviderRepository(), gateway, NullLogger<PaymentService>.Instance)).OnResourceExecutionAsync(context, () =>
             {
                 ran = true;
                 return Task.FromResult<ResourceExecutedContext>(null!);
@@ -214,6 +214,60 @@ namespace CatholicConnect.Donor.API.Tests.Security
         public Task<PaymentApplyResult> RecordCallbackAsync(PaymentCallbackDTO input)
         {
             throw new NotSupportedException(nameof(RecordCallbackAsync));
+        }
+
+        /// <summary>Not used by the signature check.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>Never returns.</returns>
+        public Task<PaymentApplyResult> RecordReturnAsync(PaymentReturnApplyDTO input)
+        {
+            throw new NotSupportedException(nameof(RecordReturnAsync));
+        }
+
+        /// <summary>Not used by the signature check.</summary>
+        /// <param name="query">Ignored.</param>
+        /// <returns>Never returns.</returns>
+        public Task<List<DueInstalmentResult>> ClaimDueInstalmentsAsync(RecurringChargeQueryDTO query)
+        {
+            throw new NotSupportedException(nameof(ClaimDueInstalmentsAsync));
+        }
+    }
+
+    /// <summary>
+    /// IPaymentProviderRepository for the signature tests: the signature check never touches the database, so every call fails the test.
+    /// </summary>
+    public sealed class UnusedPaymentProviderRepository: IPaymentProviderRepository
+    {
+        /// <summary>Not used by the signature check.</summary>
+        /// <param name="query">Ignored.</param>
+        /// <returns>Never returns.</returns>
+        public Task<PaymentOrganizationKeyResult?> GetOrganizationKeyAsync(PaymentOrganizationKeyQueryDTO query)
+        {
+            throw new NotSupportedException(nameof(GetOrganizationKeyAsync));
+        }
+
+        /// <summary>Not used by the signature check.</summary>
+        /// <param name="organizationId">Ignored.</param>
+        /// <returns>Never returns.</returns>
+        public Task<PaymentRegistrationLookupResult> GetRegistrationAsync(int organizationId)
+        {
+            throw new NotSupportedException(nameof(GetRegistrationAsync));
+        }
+
+        /// <summary>Not used by the signature check.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>Never returns.</returns>
+        public Task<PaymentOrganizationSettingsResult> SaveRegistrationAsync(PaymentRegistrationSaveDTO input)
+        {
+            throw new NotSupportedException(nameof(SaveRegistrationAsync));
+        }
+
+        /// <summary>Not used by the signature check.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>Never returns.</returns>
+        public Task<PaymentOrganizationSettingsResult> ApplyOrganizationSettingsAsync(PaymentOrganizationSettingsDTO input)
+        {
+            throw new NotSupportedException(nameof(ApplyOrganizationSettingsAsync));
         }
     }
 }

@@ -7,7 +7,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormTextField } from '@app/components/form'
 import { AuthShell, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, TextLink } from '@app/components/ui'
+import { Alert, Button, Icon, LinkButton, TextLink } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { takeSessionNotice } from '@app/utilities/sessionNotice'
@@ -100,7 +100,7 @@ export default function SignInPage() {
         </Form>
         <Row gap={2} wrap>
           <Text tone="muted" size="sm">New to Catholic Connect?</Text>
-          <TextLink id="lnkSignUp" to={SIGN_IN_PATHS.signUp}>Create An Account</TextLink>
+          <LinkButton id="lnkSignUp" onClick={() => { void navigate(SIGN_IN_PATHS.signUp, { state: location.state }) }}>Create An Account</LinkButton>
         </Row>
       </Stack>
     </AuthShell>

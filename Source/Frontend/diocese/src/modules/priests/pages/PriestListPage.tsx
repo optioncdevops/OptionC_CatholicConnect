@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -8,6 +8,7 @@ import { notify } from '@app/components/feedback'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { joinFilled } from '@app/utilities/valueConvert'
 import { useDeletePriest, usePriestList } from '../hooks/usePriests'
 import type { PriestSummary } from '../types/Priest.types'
 import { PRIEST_PATHS, toPriestQuery } from '../utils/priestUtils'
@@ -28,7 +29,7 @@ export default function PriestListPage() {
   //#endregion
 
   //#region Functions
-  const { data, isLoading, isFetching, error } = usePriestList(toPriestQuery(state))
+  const { data, isLoading, isFetching, error, refetch } = usePriestList(toPriestQuery(state))
   //#endregion
 
   //#region Handlers
@@ -51,12 +52,12 @@ export default function PriestListPage() {
     { id: 'congregation', header: 'Congregation', accessorFn: (priest) => priest.congregationAbbreviation ?? priest.congregationName ?? 'Diocesan', enableSorting: false },
     { id: 'email', header: 'Email', accessorFn: (priest) => priest.contactEmail ?? priest.email },
     { id: 'mobile', header: 'Mobile Number', accessorFn: (priest) => priest.mobile ?? '-' },
-    ...(access.canWrite
-      ? [actionsColumn<PriestSummary>((priest) => [
-          { key: 'edit', id: 'menuItemEditPriest', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(PRIEST_PATHS.edit, { state: { id: priest.id } }) } },
-          { key: 'delete', id: 'menuItemDeletePriest', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', disabled: priest.isReferred, onSelect: () => { setToDelete(priest) } },
-        ])]
-      : []),
+    actionsColumn<PriestSummary>((priest) => [
+          { key: 'edit', id: access.canWrite ? 'menuItemEditPriest' : 'menuItemViewPriest', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={access.canWrite ? Pencil : Eye} />, onSelect: () => { void navigate(PRIEST_PATHS.edit, { state: { id: priest.id } }) } },
+          ...(access.canWrite ? [
+            { key: 'delete', id: 'menuItemDeletePriest', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: priest.isReferred, onSelect: () => { setToDelete(priest) } }
+          ] : []),
+        ], (priest) => joinFilled([priest.firstName, priest.lastName], ' ')),
   ], [navigate, access.canWrite])
   //#endregion
 
@@ -79,9 +80,11 @@ export default function PriestListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
+        error={error ? errorMessage(error) : undefined}
+        onRetry={() => { void refetch() }}
         searchPlaceholder="Search by name or email..."
         exportFileName="pastors-details"
-        onRowClick={access.canWrite ? (row) => { void navigate(PRIEST_PATHS.edit, { state: { id: row.id } }) } : undefined}
+        onRowClick={(row) => { void navigate(PRIEST_PATHS.edit, { state: { id: row.id } }) }}
         emptyTitle="No Pastors Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first pastor.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

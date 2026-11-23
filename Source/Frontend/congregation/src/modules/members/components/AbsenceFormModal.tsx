@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { INITIAL_TABLE_STATE } from '@app/components/dataTable'
-import { FormSelect, FormTextarea, FormTextField, TextField } from '@app/components/form'
+import { FormSelect, FormTextarea, FormTextField, InputField } from '@app/components/formControls'
 import { notify } from '@app/components/feedback'
 import { Stack } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'
@@ -96,7 +96,7 @@ export function AbsenceFormModal({ pageTitle, member, absence, onClose }: Absenc
         {needsMember ? (
           <FormSelect id="ddlAbsenceMember" control={control} name="memberId" label="Member" required placeholder="Select member" options={toMemberOptions(members.data?.items ?? [])} onSearch={setMemberSearch} loading={members.isFetching} />
         ) : (
-          <TextField id="txtAbsenceMember" label="Member" value={memberName(member ?? absence ?? { firstName: '', lastName: '' })} readOnly disabled />
+          <InputField id="txtAbsenceMember" label="Member" value={memberName(member ?? absence ?? { firstName: '', lastName: '' })} readOnly disabled />
         )}
         <FormSelect id="ddlAbsencePurpose" control={control} name="absencePurposeId" label="Purpose" required placeholder="Select purpose" searchable={false} options={toLookupOptions(options.data?.purposes ?? [])} loading={options.isFetching} />
         <FormSelect id="ddlAbsenceCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toLookupOptions(options.data?.countries ?? [])} loading={options.isFetching} />

@@ -77,6 +77,11 @@ namespace CatholicConnect.Event.Application.Services.Attendee
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (eventId < 1 || id < 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
+                }
                 else
                 {
                     var detail = await repository.GetAttendeeByIdAsync(eventId, id);

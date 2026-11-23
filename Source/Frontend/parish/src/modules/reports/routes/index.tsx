@@ -5,7 +5,7 @@ import type { RouteObject } from 'react-router-dom'
  * `/member-notes-report`, Parish Member Report (96) `/parish-member-report`, Member Directories (76) `/member-directory` with the family drill-down
  * `/directory-family`, Family Statistics (73) `/family-statistics`, Ministry Members (95, menu "Tags") `/tags`, Parish Ministries Report (97)
  * `/parish-ministry-report`, the sacramental reports of step D (features 79 to 83) `/baptism-report`, `/eucharist-report`, `/confirmation-report`,
- * `/matrimony-report`, `/funeral-report`, the Mailing Labels of step E (feature 71) `/mailing-labels`, and the print page `/report-print` they open (the paths are the `RoutePath` values of script 054).
+ * `/matrimony-report`, `/funeral-report`, the Mailing Labels of step E (feature 71) `/mailing-labels`, the Mass Request Report of Parish phase 14 (feature 75) `/mass-request-report`, and the print page `/report-print` they open (the paths are the `RoutePath` values of script 054).
  */
 export const reportRoutes: RouteObject[] = [
   { path: 'birthday-report', lazy: async () => ({ Component: (await import('../pages/BirthdayReportPage')).default }) },
@@ -22,6 +22,7 @@ export const reportRoutes: RouteObject[] = [
   { path: 'confirmation-report', lazy: async () => ({ Component: (await import('../pages/ConfirmationReportPage')).default }) },
   { path: 'matrimony-report', lazy: async () => ({ Component: (await import('../pages/MatrimonyReportPage')).default }) },
   { path: 'funeral-report', lazy: async () => ({ Component: (await import('../pages/FuneralReportPage')).default }) },
+  { path: 'mass-request-report', lazy: async () => ({ Component: (await import('../pages/MassRequestReportPage')).default }) },
   { path: 'mailing-labels', lazy: async () => ({ Component: (await import('../pages/MailingLabelsPage')).default }) },
   { path: 'report-print', lazy: async () => ({ Component: (await import('../pages/ReportPrintPage')).default }) },
 ]

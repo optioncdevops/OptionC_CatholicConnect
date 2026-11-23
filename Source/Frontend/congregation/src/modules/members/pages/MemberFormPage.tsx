@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormAddressLines, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, TextField } from '@app/components/form'
+import { Form, FormActions, FormAddressLines, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextarea, FormTextField, InputField } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
@@ -78,7 +78,7 @@ function MemberForm({ existing }: MemberFormProps) {
             {isNew ? (
               <FormSelect id="ddlMemberDiocese" control={control} name="presenceId" label="Diocese" required placeholder="Select diocese" options={toPresenceOptions(presences.data ?? [])} loading={presences.isFetching} />
             ) : (
-              <TextField id="txtMemberDiocese" label="Diocese" value={existing.dioceseName} readOnly disabled />
+              <InputField id="txtMemberDiocese" label="Diocese" value={existing.dioceseName} readOnly disabled />
             )}
             <FormSelect id="ddlMemberKind" control={control} name="memberKind" label="Kind" required placeholder="Select kind" searchable={false} options={kindOptions} disabled={kindOptions.length === 1} />
             <FormTextField id="txtMemberFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={MEMBER_FIELD_LIMITS.name} />

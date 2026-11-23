@@ -1,9 +1,11 @@
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
-import { formatDateTime } from '@app/utilities/dateFormat'
+import { formatDateTime, todayIsoDate } from '@app/utilities/dateFormat'
+import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Ticket, TicketChoice, TicketEventPick, TicketEventPickQuery, TicketFormState, TicketFormValues, TicketInput, TicketQuery, TicketType } from '../types/Ticket.types'
+import type { Ticket, TicketChoice, TicketEventPick, TicketEventPickQuery, TicketFormState, TicketFormValues, TicketInput, TicketPage, TicketQuery, TicketType } from '../types/Ticket.types'
 import { TICKET_FIELD_LIMITS, TICKET_PRICING } from '../validators/Ticket.validator'
+import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
 export const TICKET_PICK_PAGE_SIZE = 25
@@ -49,13 +51,13 @@ export const toTicketEventPickQuery = (search: string): TicketEventPickQuery => 
 })
 
 /** The events of the search as the options of a select (the id as text). */
-export const toTicketEventOptions = (items: readonly TicketEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
+export const toTicketEventOptions = (items: readonly TicketEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The ticket types as the options of a select (the id as text). */
 export const toTicketTypeOptions = (items: readonly TicketType[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))
 
 /** The price of a ticket as the grid shows it: `Free` for a free ticket, else the amount. */
-export const priceText = (ticket: Ticket): string => (ticket.isPaid ? String(ticket.price) : 'Free')
+export const priceText = (ticket: Ticket, currencyCode = ''): string => (ticket.isPaid ? `${formatAmount(ticket.price)} ${currencyCode}`.trim() : 'Free')
 
 /** The available quantity as the grid shows it: `Unlimited` for 0. */
 export const quantityText = (ticket: Ticket): string => (ticket.quantity === 0 ? 'Unlimited' : String(ticket.quantity))
@@ -67,16 +69,22 @@ export const salesPeriodText = (ticket: Ticket): string =>
 /** The tickets per order as the grid shows them (`1 - 10`). */
 export const perOrderText = (ticket: Ticket): string => `${String(ticket.minPerOrder)} - ${String(ticket.maxPerOrder)}`
 
-/** A new form: a free ticket of unlimited quantity, one to ten tickets per order, no type and no dates yet. */
-export const emptyTicket = (): TicketFormValues => ({
+/** The time of day an offered sales period starts at: the start of today. */
+const SALES_DAY_START = '00:00'
+
+/**
+ * A new form: a free ticket, one to ten tickets per order and no type. Given the event it starts from it, so nothing the event already says is typed
+ * again: the quantity is the number of participants, sales run from today until the event ends, and the organiser changes only what differs.
+ */
+export const emptyTicket = (event?: Pick<TicketPage, 'numberOfParticipants' | 'eventEndDate' | 'eventEndTime'>): TicketFormValues => ({
   ticketTypeId: '',
   isPaid: TICKET_PRICING.free,
-  quantity: TICKET_FIELD_LIMITS.quantityMin,
+  quantity: event?.numberOfParticipants ?? TICKET_FIELD_LIMITS.quantityMin,
   description: '',
-  salesStartDate: '',
-  salesStartTime: '',
-  salesEndDate: '',
-  salesEndTime: '',
+  salesStartDate: event ? todayIsoDate() : '',
+  salesStartTime: event ? SALES_DAY_START : '',
+  salesEndDate: event?.eventEndDate ?? '',
+  salesEndTime: event?.eventEndTime ?? '',
   minPerOrder: TICKET_FIELD_LIMITS.perOrderMin,
   maxPerOrder: TICKET_FIELD_LIMITS.perOrderDefaultMax,
 })
