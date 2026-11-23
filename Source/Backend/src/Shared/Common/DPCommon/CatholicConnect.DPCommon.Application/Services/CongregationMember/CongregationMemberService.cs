@@ -6,7 +6,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationMember
     /// - Owns the ResultArgs answers of the Members tab and the Member Details page of both menus, maps the typed procedure outcomes to catalog messages and explicit status
     ///   codes, and logs failures; the diocese and the user come from the token, the type from the calling controller.
     /// </summary>
-    public class CongregationMemberService(ICongregationMemberRepository repository, UserContextData userContext, ILogger<CongregationMemberService> logger): ICongregationMemberService
+    public class CongregationMemberService(ICongregationMemberRepository repository, UserContextData userContext, ILogger<CongregationMemberService> logger, ICongregationPortalGuard portalGuard): ICongregationMemberService
     {
         #region GET Methods
 
@@ -167,6 +167,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationMember
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Presence, input.PresenceId))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
+                }
                 else if (type == CongregationType.Women && input.UserId.HasValue)
                 {
                     (result.StatusCode, result.StatusMessage) = MapRefusal(CongregationMemberOutcome.PersonTypeInvalid);
@@ -225,6 +230,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationMember
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Member, input.Id))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
+                }
                 else
                 {
                     var outcome = (CongregationMemberOutcome)await repository.UpdateAsync(type, input);
@@ -268,6 +278,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationMember
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Member, id))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
                 }
                 else
                 {

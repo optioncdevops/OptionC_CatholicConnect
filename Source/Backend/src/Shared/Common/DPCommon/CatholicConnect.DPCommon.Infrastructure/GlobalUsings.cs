@@ -7,6 +7,7 @@ global using Microsoft.AspNetCore.Http;
 global using CatholicConnect.DPCommon.Infrastructure.Constants;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationDocument;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationFormation;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationApproval;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationAssignment;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationAbsence;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationHouse;
@@ -19,6 +20,7 @@ global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationRequ
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.ReligiousPerson;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationDocument;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationFormation;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationApproval;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationAssignment;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationAbsence;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationHouse;
@@ -31,6 +33,7 @@ global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationRe
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.ReligiousPerson;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationDocument;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationFormation;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationApproval;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationAssignment;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationAbsence;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationHouse;

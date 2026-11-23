@@ -6,7 +6,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
     /// - Owns the ResultArgs answers of the Assignments tabs of both menus, maps the typed procedure outcomes to catalog messages and explicit status codes, and logs
     ///   failures; the diocese and the user come from the token, the type from the calling controller. Kind 2 Congregation Work is accepted since phase RC5 (procedure v3).
     /// </summary>
-    public class CongregationAssignmentService(ICongregationAssignmentRepository repository, UserContextData userContext, ILogger<CongregationAssignmentService> logger): ICongregationAssignmentService
+    public class CongregationAssignmentService(ICongregationAssignmentRepository repository, UserContextData userContext, ILogger<CongregationAssignmentService> logger, ICongregationPortalGuard portalGuard): ICongregationAssignmentService
     {
         #region GET Methods
 
@@ -166,6 +166,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Member, input.MemberId))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
+                }
                 else
                 {
                     int saved = await repository.AddAsync(type, input);
@@ -220,6 +225,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Assignment, input.Id))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
+                }
                 else
                 {
                     var outcome = (CongregationAssignmentOutcome)await repository.UpdateAsync(type, input);
@@ -261,6 +271,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Assignment, input.Id))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
                 }
                 else
                 {
@@ -312,6 +327,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAssignment
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Assignment, id))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
                 }
                 else
                 {

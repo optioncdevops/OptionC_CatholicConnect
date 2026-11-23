@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { ArrowLeft, Pencil } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { usePortalManaged } from '../hooks/useCongregationApprovals'
 import { useCongregationPresence } from '../hooks/useCongregationDetails'
 import type { CongregationDetailTab } from '../types/Congregation.types'
-import { congregationKindFromDetailPath, presenceIdFromState, type CongregationDetailTabKey, type CongregationKindConfig } from '../utils/congregationUtils'
+import { PORTAL_MANAGED_TABS, congregationKindFromDetailPath, presenceIdFromState, type CongregationDetailTabKey, type CongregationKindConfig } from '../utils/congregationUtils'
 import { CongregationAbsencesTab } from './partials/AbsencesTab'
+import { CongregationApprovalsTab } from './partials/CongregationApprovalsTab'
 import { CongregationAssignmentsTab } from './partials/AssignmentsTab'
 import { CongregationDocumentsTab } from './partials/CongregationDocumentsTab'
 import { CongregationFormationTab } from './partials/CongregationFormationTab'
@@ -21,7 +23,7 @@ import { CongregationWorksTab } from './partials/CongregationWorksTab'
 const PAGE_TITLE = 'Congregation Details'
 
 /**
- * The tabs of the page, in order (README 7.1). RC2 added Members, RC3 Formation, RC4 Assignments and Away & Abroad, RC5 Works (before Parishes, the design's order).
+ * The tabs of the page, in order (README 7.1). RC2 added Members, RC3 Formation, RC4 Assignments and Away & Abroad, RC5 Works (before Parishes, the design's order), RC8 Approvals.
  */
 const DETAIL_TABS: readonly CongregationDetailTab[] = [
   { key: 'profile', label: 'Profile', render: (props) => <CongregationProfileTab presence={props.presence} /> },
@@ -33,6 +35,7 @@ const DETAIL_TABS: readonly CongregationDetailTab[] = [
   { key: 'works', label: 'Works', render: (props) => <CongregationWorksTab {...props} /> },
   { key: 'parishes', label: 'Parishes', render: (props) => <CongregationParishesTab {...props} /> },
   { key: 'documents', label: 'Documents', render: (props) => <CongregationDocumentsTab {...props} /> },
+  { key: 'approvals', label: 'Approvals', render: (props) => <CongregationApprovalsTab kind={props.kind} canWrite={props.canWrite} presenceId={props.presence.id} /> },
 ]
 
 /** Congregation Details: the congregation's profile (the master card, read only, and the presence) and its houses, members, works, parish links and documents in the diocese. */
@@ -41,6 +44,7 @@ function CongregationDetail({ kind, id }: { kind: CongregationKindConfig; id: nu
   const navigate = useNavigate()
   const access = useFeatureAccess(kind.path)
   const presence = useCongregationPresence(kind, id)
+  const portalManaged = usePortalManaged(kind, id)
   //#endregion
 
   //#region States
@@ -52,6 +56,8 @@ function CongregationDetail({ kind, id }: { kind: CongregationKindConfig; id: nu
   if (presence.error || !presence.data) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(presence.error)}</Alert>
   const data = presence.data
   const active = DETAIL_TABS.find((item) => item.key === tab) ?? DETAIL_TABS[0]
+  // RC20: once the congregation has an active portal user, its houses, members, formation, assignments, absences and works are read only here (the server refuses the writes, 409).
+  const readOnlyHere = portalManaged.data === true && PORTAL_MANAGED_TABS.includes(tab)
 
   return (
     <Stack gap={6}>
@@ -68,7 +74,10 @@ function CongregationDetail({ kind, id }: { kind: CongregationKindConfig; id: nu
         )}
       />
       <Tabs id={`tabs${kind.label}CongregationDetails`} items={DETAIL_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Congregation${item.label.replace(/\W/g, '')}`, label: item.label }))} value={tab} onChange={setTab} />
-      {active?.render({ kind, presence: data, canWrite: access.canWrite })}
+      <Show when={readOnlyHere}>
+        <Alert tone="info" title="Managed In The Congregation Portal">The congregation keeps these records in its own portal; the diocese reads them here.</Alert>
+      </Show>
+      {active?.render({ kind, presence: data, canWrite: access.canWrite && !readOnlyHere })}
     </Stack>
   )
   //#endregion

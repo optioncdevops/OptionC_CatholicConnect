@@ -108,5 +108,19 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// parameters (scripts 334, 336).
         /// </summary>
         public const string CongregationParishViewGet = "dbo.usp_CongregationParishView_Get";
+
+        /// <summary>
+        /// The Diocese Approvals inbox (phase RC8, decision RC19): the assignments of kinds 3 to 5 and the parish links proposed from the Congregation portal, of the
+        /// signed-in user's diocese and one type, selected by @ActionId (1 list, 2 get, 3 approve, 4 decline, 5 pending counts per presence). Parameters: @ActionId,
+        /// @DioceseId, @CongregationType, @ItemKind, @Id, @PresenceId, @ApprovalStatus, @AssignmentKind, @ApprovalNote, @UpdatedBy, the paging parameters (scripts 370,
+        /// 373, 374).
+        /// </summary>
+        public const string CongregationApprovalManage = "dbo.usp_CongregationApproval_Manage";
+
+        /// <summary>
+        /// The read-only switch (phase RC8, decision RC20): whether an active portal user of the congregation covers the presence of a presence, house, member,
+        /// assignment, absence or work of the signed-in user's diocese and one type. Parameters: @DioceseId, @CongregationType, @ItemKind, @Id (script 371).
+        /// </summary>
+        public const string CongregationPresencePortalManaged = "dbo.usp_CongregationPresence_PortalManaged";
     }
 }

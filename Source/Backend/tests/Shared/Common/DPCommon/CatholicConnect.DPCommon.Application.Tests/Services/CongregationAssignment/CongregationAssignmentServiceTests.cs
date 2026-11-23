@@ -9,9 +9,11 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
     {
         private readonly FakeCongregationAssignmentRepository _repository = new();
 
+        private readonly FakeCongregationPortalGuard _guard = new();
+
         private CongregationAssignmentService Service(UserContextData? user = null)
         {
-            return new CongregationAssignmentService(_repository, user ?? TestUsers.SignedIn(), NullLogger<CongregationAssignmentService>.Instance);
+            return new CongregationAssignmentService(_repository, user ?? TestUsers.SignedIn(), NullLogger<CongregationAssignmentService>.Instance, _guard);
         }
 
         /// <summary>Gets the users the service must refuse: no user, and a user without a diocese.</summary>
@@ -226,6 +228,33 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationAssign
         public void MapRefusal_Done_IsAnUnexpectedOutcome()
         {
             Assert.Equal((ErrorCodes.InternalServerError, ErrorMessages.SaveFailed), CongregationAssignmentService.MapRefusal(CongregationAssignmentOutcome.Done));
+        }
+
+        /// <summary>The read-only switch (RC8, RC20): every write of a presence managed in the portal answers 409 with the catalog message and never reaches the repository.</summary>
+        /// <param name="method">The write method.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData("AddAsync")]
+        [InlineData("UpdateAsync")]
+        [InlineData("EndAsync")]
+        [InlineData("DeleteAsync")]
+        public async Task Write_PortalManaged_ReturnsConflictWithoutRepositoryCall(string method)
+        {
+            _guard.Managed = true;
+            var service = Service();
+            var (result, kind, id) = method switch
+            {
+                "AddAsync" => (await service.AddAsync(CongregationType.Men, new CongregationAssignmentDTO { MemberId = 5 }), CongregationPortalItemKind.Member, 5),
+                "UpdateAsync" => (await service.UpdateAsync(CongregationType.Men, new CongregationAssignmentUpdateDTO { Id = 4 }), CongregationPortalItemKind.Assignment, 4),
+                "EndAsync" => (await service.EndAsync(CongregationType.Men, new CongregationAssignmentEndDTO { Id = 4 }), CongregationPortalItemKind.Assignment, 4),
+                "DeleteAsync" => (await service.DeleteAsync(CongregationType.Men, 4), CongregationPortalItemKind.Assignment, 4),
+                _ => throw new ArgumentOutOfRangeException(nameof(method))
+            };
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(DPCommonMessages.PortalManagesRecords, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+            Assert.Equal(kind, _guard.ReceivedKind);
+            Assert.Equal(id, _guard.ReceivedId);
         }
     }
 }

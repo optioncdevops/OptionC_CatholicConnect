@@ -80,6 +80,12 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationAssi
 
         /// <summary>Gets or sets the derived status (CongregationAssignmentStatus: 1 Current, 2 Ending Soon, 3 Overdue, 4 Ended).</summary>
         public byte AssignmentStatus { get; set; }
+
+        /// <summary>Gets or sets the approval status of a portal proposal (RC7 / RC8: 1 Pending, 2 Approved, 3 Declined), or null when no approval is needed (script 376).</summary>
+        public byte? ApprovalStatus { get; set; }
+
+        /// <summary>Gets or sets the diocese's note of the decision, or null.</summary>
+        public string? ApprovalNote { get; set; }
     }
 
     /// <summary>

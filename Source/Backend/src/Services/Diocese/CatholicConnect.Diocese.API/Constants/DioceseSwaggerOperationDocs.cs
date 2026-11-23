@@ -2038,5 +2038,53 @@ namespace CatholicConnect.Diocese.API.Constants
             /// <summary>Description of ResetUserPassword.</summary>
             public const string ResetUserPasswordDescription = "Mails a new one-time password link (valid 7 days) to a Local Superior in scope; earlier links stop working.";
         }
+
+        /// <summary>
+        /// Swagger text of MenCongregationApprovalController and WomenCongregationApprovalController (the Diocese Approvals inbox and the read-only switch, phase RC8).
+        /// </summary>
+        public static class CongregationApproval
+        {
+            /// <summary>Text shown under the MenCongregationApproval controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationApprovalControllerDescription = "The assignments to diocesan posts and the parish links the congregations of men proposed in their portal (menu Religious Men Congregations, feature 71): list, get, approve, decline, pending counts and the read-only switch.";
+
+            /// <summary>Text shown under the WomenCongregationApproval controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationApprovalControllerDescription = "The assignments to diocesan posts and the parish links the congregations of women proposed in their portal (menu Religious Women Congregations, feature 72): list, get, approve, decline, pending counts and the read-only switch.";
+
+            /// <summary>Summary of GetApprovals.</summary>
+            public const string GetApprovalsSummary = "Get the approvals";
+
+            /// <summary>Description of GetApprovals.</summary>
+            public const string GetApprovalsDescription = "Returns one page of the proposed assignments and parish links of the controller's type in the signed-in user's diocese (optionally of one congregation; filters item kind, status, assignment kind; search by member, congregation or place prefix; sort kind, congregation, member, place, proposedOn, startDate, status; default pending first, newest first).";
+
+            /// <summary>Summary of GetApproval.</summary>
+            public const string GetApprovalSummary = "Get one approval item";
+
+            /// <summary>Description of GetApproval.</summary>
+            public const string GetApprovalDescription = "Returns one proposed assignment (itemKind 1) or parish link (itemKind 2) of the controller's type in the signed-in user's diocese.";
+
+            /// <summary>Summary of GetPendingCounts.</summary>
+            public const string GetPendingCountsSummary = "Get the pending counts";
+
+            /// <summary>Description of GetPendingCounts.</summary>
+            public const string GetPendingCountsDescription = "Returns the number of pending items of every congregation of the controller's type in the signed-in user's diocese that has any.";
+
+            /// <summary>Summary of GetPortalManaged.</summary>
+            public const string GetPortalManagedSummary = "Get the read-only switch";
+
+            /// <summary>Description of GetPortalManaged.</summary>
+            public const string GetPortalManagedDescription = "Tells whether an active portal user of the congregation covers the presence; the diocese then only reads its houses, members, formation, assignments, absences and works.";
+
+            /// <summary>Summary of ApproveItem.</summary>
+            public const string ApproveItemSummary = "Approve an item";
+
+            /// <summary>Description of ApproveItem.</summary>
+            public const string ApproveItemDescription = "Approves a pending assignment or parish link with an optional note; the approver and the time are recorded.";
+
+            /// <summary>Summary of DeclineItem.</summary>
+            public const string DeclineItemSummary = "Decline an item";
+
+            /// <summary>Description of DeclineItem.</summary>
+            public const string DeclineItemDescription = "Declines a pending assignment or parish link with a required note; the row stays and is no longer current.";
+        }
     }
 }

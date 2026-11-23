@@ -3,6 +3,11 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
+  CongregationApprovalDecision,
+  CongregationApprovalItem,
+  CongregationApprovalQuery,
+  CongregationPendingCount,
+  CongregationPortalManaged,
   CongregationDocument,
   CongregationDocumentInput,
   CongregationDocumentQuery,
@@ -244,4 +249,24 @@ export const congregationService = {
 
   removeWork: async (kind: CongregationKindConfig, id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route(kind.workController, 'DeleteWork'), { params: { id } })),
+
+  /** One page of the Approvals inbox (RC8): every congregation of the type, or one with `presenceId`. */
+  approvals: async (kind: CongregationKindConfig, query: CongregationApprovalQuery): Promise<ApiResult<PagedResult<CongregationApprovalItem>>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<CongregationApprovalItem>>>(route(kind.approvalController, 'GetApprovals'), { params: query })),
+
+  /** The pending items per congregation of the type (the Pending column of the list). */
+  pendingCounts: async (kind: CongregationKindConfig): Promise<ApiResult<CongregationPendingCount[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<CongregationPendingCount[]>>(route(kind.approvalController, 'GetPendingCounts'))),
+
+  /** The read-only switch of a congregation (RC20). */
+  portalManaged: async (kind: CongregationKindConfig, presenceId: number): Promise<ApiResult<CongregationPortalManaged>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<CongregationPortalManaged>>(route(kind.approvalController, 'GetPortalManaged'), { params: { presenceId } })),
+
+  /** Approves a pending item with an optional note. */
+  approve: async (kind: CongregationKindConfig, input: CongregationApprovalDecision): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route(kind.approvalController, 'ApproveItem'), input)),
+
+  /** Declines a pending item with a note. */
+  decline: async (kind: CongregationKindConfig, input: CongregationApprovalDecision): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route(kind.approvalController, 'DeclineItem'), input)),
 }

@@ -927,6 +927,24 @@ namespace CatholicConnect.Unified
 
             /// <summary>Mails a new password reset link to a Local Superior (PortalUserController, Congregation portal).</summary>
             public const string ResetUserPassword = nameof(ResetUserPassword);
+
+            /// <summary>Returns one page of the Approvals inbox ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetApprovals = nameof(GetApprovals);
+
+            /// <summary>Returns one item of the Approvals inbox ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetApproval = nameof(GetApproval);
+
+            /// <summary>Returns the pending approval counts per congregation ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetPendingCounts = nameof(GetPendingCounts);
+
+            /// <summary>Returns the read-only switch of a congregation ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetPortalManaged = nameof(GetPortalManaged);
+
+            /// <summary>Approves a pending item ({Men|Women}CongregationApprovalController).</summary>
+            public const string ApproveItem = nameof(ApproveItem);
+
+            /// <summary>Declines a pending item with a note ({Men|Women}CongregationApprovalController).</summary>
+            public const string DeclineItem = nameof(DeclineItem);
         }
 
         /// <summary>

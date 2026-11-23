@@ -2,7 +2,7 @@ namespace CatholicConnect.Diocese.API.Tests.Security
 {
     /// <summary>
     /// Tests of the server-side rights of the Religious Men and Women Congregations controllers (decision RC11: the actions live on an abstract base, each sealed
-    /// derived controller carries its own feature). Three levels: (1) MVC itself discovers the twenty derived controllers (presence, request, house, parish link, document, member, formation, assignment, absence, work), gives every inherited action the route
+    /// derived controller carries its own feature). Three levels: (1) MVC itself discovers the twenty-two derived controllers (presence, request, house, parish link, document, member, formation, assignment, absence, work, approval), gives every inherited action the route
     /// api/v1/{Controller}/{Action} and puts the derived controller's FeatureAccessAttribute (71 or 72) into the endpoint metadata; (2) the real FeatureAccessFilter,
     /// run on that real MVC action descriptor, asks for the feature of the derived controller, read for a GET and write for every other verb; (3) with the real
     /// AuthenticationService, Deny answers 403, Read Only reads but answers 403 on a write, Read/Write runs, and a request without a user answers 401 (RC0 T16 at unit
@@ -31,7 +31,9 @@ namespace CatholicConnect.Diocese.API.Tests.Security
             (typeof(MenCongregationAbsenceController), DioceseFeature.ReligiousMenCongregations),
             (typeof(WomenCongregationAbsenceController), DioceseFeature.ReligiousWomenCongregations),
             (typeof(MenCongregationWorkController), DioceseFeature.ReligiousMenCongregations),
-            (typeof(WomenCongregationWorkController), DioceseFeature.ReligiousWomenCongregations)
+            (typeof(WomenCongregationWorkController), DioceseFeature.ReligiousWomenCongregations),
+            (typeof(MenCongregationApprovalController), DioceseFeature.ReligiousMenCongregations),
+            (typeof(WomenCongregationApprovalController), DioceseFeature.ReligiousWomenCongregations)
         ];
 
         private static readonly (Type Base, string[] Reads, string[] Writes)[] _bases =
@@ -65,12 +67,15 @@ namespace CatholicConnect.Diocese.API.Tests.Security
                 [nameof(CongregationAbsenceControllerBase.SaveAbsence), nameof(CongregationAbsenceControllerBase.UpdateAbsence), nameof(CongregationAbsenceControllerBase.RecordReturn), nameof(CongregationAbsenceControllerBase.DeleteAbsence)]),
             (typeof(CongregationWorkControllerBase),
                 [nameof(CongregationWorkControllerBase.GetWorks), nameof(CongregationWorkControllerBase.GetWork), nameof(CongregationWorkControllerBase.GetWorkOptions)],
-                [nameof(CongregationWorkControllerBase.SaveWork), nameof(CongregationWorkControllerBase.UpdateWork), nameof(CongregationWorkControllerBase.DeleteWork)])
+                [nameof(CongregationWorkControllerBase.SaveWork), nameof(CongregationWorkControllerBase.UpdateWork), nameof(CongregationWorkControllerBase.DeleteWork)]),
+            (typeof(CongregationApprovalControllerBase),
+                [nameof(CongregationApprovalControllerBase.GetApprovals), nameof(CongregationApprovalControllerBase.GetApproval), nameof(CongregationApprovalControllerBase.GetPendingCounts), nameof(CongregationApprovalControllerBase.GetPortalManaged)],
+                [nameof(CongregationApprovalControllerBase.ApproveItem), nameof(CongregationApprovalControllerBase.DeclineItem)])
         ];
 
         private static readonly string[] _deleteActions = [nameof(CongregationControllerBase.DeleteCongregation), nameof(CongregationHouseControllerBase.DeleteHouse), nameof(CongregationParishControllerBase.DeleteParish), nameof(CongregationDocumentControllerBase.DeleteDocument), nameof(CongregationMemberControllerBase.DeleteMember), nameof(CongregationAssignmentControllerBase.DeleteAssignment), nameof(CongregationAbsenceControllerBase.DeleteAbsence), nameof(CongregationWorkControllerBase.DeleteWork)];
 
-        private static readonly string[] _putActions = [nameof(CongregationRequestControllerBase.WithdrawRequest), nameof(CongregationControllerBase.UpdateCongregation), nameof(CongregationHouseControllerBase.UpdateHouse), nameof(CongregationParishControllerBase.UpdateParish), nameof(CongregationParishControllerBase.EndParish), nameof(CongregationMemberControllerBase.UpdateMember), nameof(CongregationAssignmentControllerBase.UpdateAssignment), nameof(CongregationAssignmentControllerBase.EndAssignment), nameof(CongregationAbsenceControllerBase.UpdateAbsence), nameof(CongregationAbsenceControllerBase.RecordReturn), nameof(CongregationWorkControllerBase.UpdateWork)];
+        private static readonly string[] _putActions = [nameof(CongregationRequestControllerBase.WithdrawRequest), nameof(CongregationControllerBase.UpdateCongregation), nameof(CongregationHouseControllerBase.UpdateHouse), nameof(CongregationParishControllerBase.UpdateParish), nameof(CongregationParishControllerBase.EndParish), nameof(CongregationMemberControllerBase.UpdateMember), nameof(CongregationAssignmentControllerBase.UpdateAssignment), nameof(CongregationAssignmentControllerBase.EndAssignment), nameof(CongregationAbsenceControllerBase.UpdateAbsence), nameof(CongregationAbsenceControllerBase.RecordReturn), nameof(CongregationWorkControllerBase.UpdateWork), nameof(CongregationApprovalControllerBase.ApproveItem), nameof(CongregationApprovalControllerBase.DeclineItem)];
 
         private static readonly Lazy<IReadOnlyList<ControllerActionDescriptor>> _descriptors = new(Discover);
 
