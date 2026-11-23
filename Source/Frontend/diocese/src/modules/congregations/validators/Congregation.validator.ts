@@ -388,3 +388,22 @@ export const congregationWorkSchema = z
     isActive: z.boolean(),
   })
   .refine((values) => inOrder(values.startedOn, values.endedOn), { path: ['endedOn'], message: CONGREGATION_WORK_MESSAGES.endedOnBeforeStart })
+
+/** The note of an approval decision (RC8, `CongregationApprovalDecisionDTOValidator` / `CongregationApprovalDeclineDTOValidator`): at most 1000 characters, required to decline. */
+export const CONGREGATION_APPROVAL_LIMITS = Object.freeze({ approvalNote: 1000 })
+
+/** Preview messages of the Approve / Decline dialog (the same texts as the DPCommon catalog). */
+export const CONGREGATION_APPROVAL_MESSAGES = Object.freeze({
+  noteRequired: 'Enter A Note To Decline This Item.',
+  noteTooLong: 'The Note Must Not Exceed 1000 Characters.',
+})
+
+/** The Approve (`required` false) and Decline (`required` true) dialog. */
+export const congregationApprovalSchema = (required: boolean) =>
+  z.object({
+    approvalNote: z
+      .string()
+      .trim()
+      .max(CONGREGATION_APPROVAL_LIMITS.approvalNote, CONGREGATION_APPROVAL_MESSAGES.noteTooLong)
+      .refine((value) => !required || value.length > 0, CONGREGATION_APPROVAL_MESSAGES.noteRequired),
+  })

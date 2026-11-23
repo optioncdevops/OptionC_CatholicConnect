@@ -546,6 +546,33 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Parish view: the congregation type filter is not 1 Men or 2 Women.</summary>
         public const string CongregationTypeInvalid = "The Selected Congregation Type Is Not Valid.";
+
+        /// <summary>Approvals (RC8): an item was approved.</summary>
+        public const string ApprovedSuccessfully = "Approved Successfully.";
+
+        /// <summary>Approvals (RC8): an item was declined.</summary>
+        public const string DeclinedSuccessfully = "Declined Successfully.";
+
+        /// <summary>Approvals (RC8): the item was already approved or declined (approval -1).</summary>
+        public const string ApprovalNotPending = "This Item Is No Longer Pending.";
+
+        /// <summary>Approvals (RC8): a decline without a note (validator, approval -2).</summary>
+        public const string ApprovalNoteRequired = "Enter A Note To Decline This Item.";
+
+        /// <summary>Approvals (RC8): the note is longer than its column.</summary>
+        public const string ApprovalNoteTooLong = "The Note Must Not Exceed 1000 Characters.";
+
+        /// <summary>Approvals (RC8): the item kind is not 1 Assignment or 2 Parish Link.</summary>
+        public const string ApprovalItemKindInvalid = "The Selected Item Kind Is Not Valid.";
+
+        /// <summary>Approvals (RC8): the status filter is not 1 Pending, 2 Approved or 3 Declined.</summary>
+        public const string ApprovalStatusInvalid = "The Selected Approval Status Is Not Valid.";
+
+        /// <summary>Approvals (RC8): the assignment kind filter is not 3, 4 or 5.</summary>
+        public const string ApprovalAssignmentKindInvalid = "The Selected Assignment Kind Does Not Need Approval.";
+
+        /// <summary>Read-only switch (RC20): the congregation has an active portal user covering the presence.</summary>
+        public const string PortalManagesRecords = "This Congregation Manages These Records In Its Portal.";
     }
 
     /// <summary>
@@ -771,6 +798,21 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Log text: a congregation of the Parish view could not be read.</summary>
         public const string GetParishCongregationFailed = "Error while reading congregation presence {Id} for parish {ParishId}";
+
+        /// <summary>Log text: the Approvals inbox could not be read.</summary>
+        public const string GetCongregationApprovalsFailed = "Error while reading the approvals of type {CongregationType} of diocese {DioceseId}";
+
+        /// <summary>Log text: an inbox item could not be read.</summary>
+        public const string GetCongregationApprovalFailed = "Error while reading approval item {ItemKind} {Id} of type {CongregationType}";
+
+        /// <summary>Log text: an approve or decline failed.</summary>
+        public const string DecideCongregationApprovalFailed = "Error while deciding approval item {ItemKind} {Id} (approve {Approve}) of type {CongregationType} by user {UserId}";
+
+        /// <summary>Log text: the pending counts could not be read.</summary>
+        public const string GetCongregationPendingCountsFailed = "Error while reading the pending approval counts of type {CongregationType} of diocese {DioceseId}";
+
+        /// <summary>Log text: the read-only switch could not be read.</summary>
+        public const string GetCongregationPortalManagedFailed = "Error while reading the portal switch of presence {PresenceId} of type {CongregationType}";
     }
 
     /// <summary>

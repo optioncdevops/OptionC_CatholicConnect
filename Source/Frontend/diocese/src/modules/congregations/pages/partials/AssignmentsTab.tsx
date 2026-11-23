@@ -19,6 +19,8 @@ import {
   assignmentPlace,
   assignmentRole,
   assignmentStatusTone,
+  APPROVAL_STATUS_OPTIONS,
+  approvalStatusTone,
   statusText,
   toAssignmentQuery,
   type CongregationKindConfig,
@@ -93,6 +95,12 @@ function AssignmentsList({ kind, presenceId, member, canWrite }: AssignmentsList
     { id: 'expectedEndDate', header: 'Expected End Date', accessorFn: (row) => formatDate(row.expectedEndDate) },
     { id: 'endDate', header: 'End Date', accessorFn: (row) => formatDate(row.endDate) },
     {
+      id: 'approval',
+      header: 'Approval',
+      enableSorting: false,
+      accessorFn: (row) => (row.approvalStatus === null ? '-' : statusText(APPROVAL_STATUS_OPTIONS, row.approvalStatus)),
+      cell: ({ row }) => (row.original.approvalStatus === null ? '-' : <Badge tone={approvalStatusTone(row.original.approvalStatus)}>{statusText(APPROVAL_STATUS_OPTIONS, row.original.approvalStatus)}</Badge>),
+    },    {
       id: 'status',
       header: 'Status',
       accessorFn: (row) => statusText(ASSIGNMENT_STATUS_OPTIONS, row.assignmentStatus),

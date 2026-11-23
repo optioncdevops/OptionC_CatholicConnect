@@ -101,12 +101,6 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.CongregationPorta
     {
         /// <summary>Gets or sets the diocese of the member's presence.</summary>
         public string DioceseName { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the approval: 1 Pending, 2 Approved, 3 Declined, or null when no approval is needed.</summary>
-        public byte? ApprovalStatus { get; set; }
-
-        /// <summary>Gets or sets the diocese's note of the decision.</summary>
-        public string? ApprovalNote { get; set; }
     }
 
     /// <summary>
@@ -146,11 +140,5 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.CongregationPorta
     {
         /// <summary>Gets or sets the diocese of the presence.</summary>
         public string DioceseName { get; set; } = string.Empty;
-
-        /// <summary>Gets or sets the approval: 1 Pending, 2 Approved, 3 Declined, or null when the diocese entered the link.</summary>
-        public byte? ApprovalStatus { get; set; }
-
-        /// <summary>Gets or sets the diocese's note of the decision.</summary>
-        public string? ApprovalNote { get; set; }
     }
 }

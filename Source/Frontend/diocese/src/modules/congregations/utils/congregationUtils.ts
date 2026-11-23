@@ -2,6 +2,8 @@ import type { TableState } from '@app/components/dataTable'
 import { toInputDate } from '@app/utilities/dateFormat'
 import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
+  CongregationApprovalItem,
+  CongregationApprovalQuery,
   CongregationDocumentFormValues,
   CongregationDocumentInput,
   CongregationDocumentQuery,
@@ -73,6 +75,8 @@ export interface CongregationKindConfig {
   absenceController: string
   /** The Diocese API controller of the works (`MenCongregationWork`, `WomenCongregationWork`, RC5). */
   workController: string
+  /** The Diocese API controller of the Approvals inbox and the read-only switch (MenCongregationApproval, WomenCongregationApproval, RC8). */
+  approvalController: string
   /** The Member Details route (the member id in `location.state`). */
   memberPath: string
   /** The person pages where a new person is added before he or she can become a member (the hint of the Add Member dialog). */
@@ -106,6 +110,7 @@ export const CONGREGATION_KINDS: readonly CongregationKindConfig[] = Object.free
     assignmentController: 'MenCongregationAssignment',
     absenceController: 'MenCongregationAbsence',
     workController: 'MenCongregationWork',
+    approvalController: 'MenCongregationApproval',
     memberPath: '/religious-men-congregation-member',
     personPages: [{ label: 'Religious Men', path: '/religious-men' }, { label: 'Seminarians', path: '/seminarians' }],
     path: '/religious-men-congregations',
@@ -128,6 +133,7 @@ export const CONGREGATION_KINDS: readonly CongregationKindConfig[] = Object.free
     assignmentController: 'WomenCongregationAssignment',
     absenceController: 'WomenCongregationAbsence',
     workController: 'WomenCongregationWork',
+    approvalController: 'WomenCongregationApproval',
     memberPath: '/religious-women-congregation-member',
     personPages: [{ label: 'Religious Women', path: '/religious-women' }],
     path: '/religious-women-congregations',
@@ -159,7 +165,7 @@ export const presenceIdFromState = (state: unknown): number | undefined => {
 }
 
 /** The tabs of the page. */
-export type CongregationTabKey = 'congregations' | 'requests'
+export type CongregationTabKey = 'congregations' | 'approvals' | 'requests'
 
 /** The status of a presence (`dbo.CongregationPresence.Status`). */
 export const PRESENCE_STATUS_OPTIONS = Object.freeze([{ value: '1', label: 'Active' }, { value: '2', label: 'Withdrawn' }] as const)
@@ -221,7 +227,7 @@ export const toRequestInput = (values: CongregationRequestFormValues): Congregat
 })
 
 /** The tabs of the Congregation Details page. RC4 added Assignments and Away & Abroad, RC5 Works. */
-export type CongregationDetailTabKey = 'profile' | 'houses' | 'members' | 'formation' | 'assignments' | 'absences' | 'works' | 'parishes' | 'documents'
+export type CongregationDetailTabKey = 'profile' | 'houses' | 'members' | 'formation' | 'assignments' | 'absences' | 'works' | 'parishes' | 'documents' | 'approvals'
 
 /** The tabs of the Member Details page (RC4 added Assignments and Away & Abroad). */
 export type CongregationMemberTabKey = 'details' | 'formation' | 'assignments' | 'absences'
@@ -777,3 +783,38 @@ export const toWorkQuery = (presenceId: number, state: TableState, active: strin
   isActive: active === null ? undefined : active === 'true',
   workTypeId: toPositiveInt(workTypeId),
 })
+
+/** The approval statuses of the Approvals inbox (RC8): 1 Pending, 2 Approved, 3 Declined. */
+export const APPROVAL_STATUS_OPTIONS = Object.freeze([{ value: '1', label: 'Pending' }, { value: '2', label: 'Approved' }, { value: '3', label: 'Declined' }] as const)
+
+/** The item kinds of the Approvals inbox (RC8): 1 Assignment, 2 Parish Link. */
+export const APPROVAL_ITEM_KIND_OPTIONS = Object.freeze([{ value: '1', label: 'Assignment' }, { value: '2', label: 'Parish Link' }] as const)
+
+/** The Pending status (text value of the select): the default filter of the inbox. */
+export const APPROVAL_STATUS_PENDING_VALUE = '1'
+
+/** The tabs whose records the congregation manages in its portal once it has an active portal user (RC20): the diocese only reads them. */
+export const PORTAL_MANAGED_TABS: readonly CongregationDetailTabKey[] = ['houses', 'members', 'formation', 'assignments', 'absences', 'works']
+
+/** Builds the query of the Approvals inbox from the table state and the filters (`presenceId` for the Approvals tab of one congregation). */
+export const toApprovalQuery = (presenceId: number | undefined, state: TableState, itemKind: string | null, approvalStatus: string | null): CongregationApprovalQuery => ({
+  presenceId,
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
+  itemKind: toPositiveInt(itemKind),
+  approvalStatus: toPositiveInt(approvalStatus),
+})
+
+/** What an inbox item proposes, in words: the kind (assignment kind or link kind), the member of an assignment and the place. */
+export const approvalItemKindText = (item: CongregationApprovalItem): string =>
+  item.itemKind === 1 ? statusText(ASSIGNMENT_KIND_OPTIONS, item.assignmentKind ?? 0) : statusText(LINK_KIND_OPTIONS, item.linkKind ?? 0)
+
+/** The one-line title of an inbox item for the decision dialog: "Member - Kind - Place" (the member only on an assignment). */
+export const approvalItemTitle = (item: CongregationApprovalItem): string =>
+  joinFilled([item.itemKind === 1 ? joinFilled([item.firstName, item.lastName], ' ') : item.congregationName, approvalItemKindText(item), item.placeName], ' - ')
+
+/** The badge tone of an approval status: Pending warning, Approved success, Declined danger. */
+export const approvalStatusTone = (status: number): 'warning' | 'success' | 'danger' => (status === 1 ? 'warning' : status === 2 ? 'success' : 'danger')

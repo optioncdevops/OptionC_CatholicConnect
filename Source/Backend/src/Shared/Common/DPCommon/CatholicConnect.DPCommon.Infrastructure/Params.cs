@@ -498,5 +498,21 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The work type (dbo.CongregationWorkType.Id); NULL for no filter on the list.</summary>
             public const string WorkTypeId = "@WorkTypeId";
         }
+
+        /// <summary>
+        /// Parameters of dbo.usp_CongregationApproval_Manage and dbo.usp_CongregationPresence_PortalManaged (the Diocese Approvals inbox and the read-only switch, phase RC8).
+        /// The assignment kind filter is Params.CongregationAssignment.AssignmentKind.
+        /// </summary>
+        public static class CongregationApproval
+        {
+            /// <summary>The item kind: 1 Assignment, 2 Parish Link (inbox); 1 Presence to 6 Work (read-only switch).</summary>
+            public const string ItemKind = "@ItemKind";
+
+            /// <summary>The approval status filter (1 Pending, 2 Approved, 3 Declined), or NULL.</summary>
+            public const string ApprovalStatus = "@ApprovalStatus";
+
+            /// <summary>The note of the decision (optional to approve, required to decline).</summary>
+            public const string ApprovalNote = "@ApprovalNote";
+        }
     }
 }

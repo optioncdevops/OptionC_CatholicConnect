@@ -6,7 +6,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationHouse
     /// - Owns the ResultArgs answers of the Houses tab of both menus, maps the typed procedure outcomes to catalog messages and explicit status codes, and logs failures;
     ///   the diocese and the user come from the token, the type from the calling controller.
     /// </summary>
-    public class CongregationHouseService(ICongregationHouseRepository repository, UserContextData userContext, ILogger<CongregationHouseService> logger): ICongregationHouseService
+    public class CongregationHouseService(ICongregationHouseRepository repository, UserContextData userContext, ILogger<CongregationHouseService> logger, ICongregationPortalGuard portalGuard): ICongregationHouseService
     {
         #region GET Methods
 
@@ -164,6 +164,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationHouse
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Presence, input.PresenceId))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
+                }
                 else
                 {
                     int saved = await repository.AddAsync(type, input);
@@ -218,6 +223,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationHouse
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.House, input.Id))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
+                }
                 else
                 {
                     var outcome = (CongregationHouseOutcome)await repository.UpdateAsync(type, input);
@@ -261,6 +271,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationHouse
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.House, id))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
                 }
                 else
                 {

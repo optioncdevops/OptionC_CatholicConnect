@@ -49,5 +49,11 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationPari
 
         /// <summary>Gets or sets the notes, or null.</summary>
         public string? Notes { get; set; }
+
+        /// <summary>Gets or sets the approval status of a portal proposal (RC7 / RC8: 1 Pending, 2 Approved, 3 Declined), or null when no approval is needed (script 377).</summary>
+        public byte? ApprovalStatus { get; set; }
+
+        /// <summary>Gets or sets the diocese's note of the decision, or null.</summary>
+        public string? ApprovalNote { get; set; }
     }
 }

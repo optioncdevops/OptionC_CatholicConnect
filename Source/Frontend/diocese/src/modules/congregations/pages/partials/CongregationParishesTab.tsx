@@ -10,7 +10,7 @@ import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useCongregationParishes, useDeleteCongregationParish } from '../../hooks/useCongregationDetails'
 import type { CongregationDetailTabProps, CongregationParishLink } from '../../types/Congregation.types'
-import { LINK_KIND_OPTIONS, PARISH_STATUS_OPTIONS, linkKindOptions, statusText, toParishQuery } from '../../utils/congregationUtils'
+import { APPROVAL_STATUS_OPTIONS, LINK_KIND_OPTIONS, PARISH_STATUS_OPTIONS, approvalStatusTone, linkKindOptions, statusText, toParishQuery } from '../../utils/congregationUtils'
 import { EndParishLinkModal } from './EndParishLinkModal'
 import { ParishLinkModal } from './ParishLinkModal'
 
@@ -70,7 +70,13 @@ export function CongregationParishesTab({ kind, presence, canWrite }: Congregati
     { id: 'startedOn', header: 'Started On', accessorFn: (row) => formatDate(row.startedOn) },
     { id: 'agreementValidTo', header: 'Agreement Valid To', accessorFn: (row) => formatDate(row.agreementValidTo) },
     { id: 'endedOn', header: 'Ended On', accessorFn: (row) => formatDate(row.endedOn) },
-    ...(canWrite
+    {
+      id: 'approval',
+      header: 'Approval',
+      enableSorting: false,
+      accessorFn: (row) => (row.approvalStatus === null ? '-' : statusText(APPROVAL_STATUS_OPTIONS, row.approvalStatus)),
+      cell: ({ row }) => (row.original.approvalStatus === null ? '-' : <Badge tone={approvalStatusTone(row.original.approvalStatus)}>{statusText(APPROVAL_STATUS_OPTIONS, row.original.approvalStatus)}</Badge>),
+    },    ...(canWrite
       ? [actionsColumn<CongregationParishLink>((row) => [
           { key: 'edit', id: `menuItemEdit${kind.label}Parish`, label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', link: row }) } },
           ...(row.endedOn === null

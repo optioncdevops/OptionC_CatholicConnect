@@ -7,7 +7,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAbsence
     /// - Owns the ResultArgs answers of the Away And Abroad tabs of both menus, maps the typed procedure outcomes to catalog messages and explicit status codes, and logs
     ///   failures; the diocese and the user come from the token, the type from the calling controller.
     /// </summary>
-    public class CongregationAbsenceService(ICongregationAbsenceRepository repository, UserContextData userContext, ILogger<CongregationAbsenceService> logger): ICongregationAbsenceService
+    public class CongregationAbsenceService(ICongregationAbsenceRepository repository, UserContextData userContext, ILogger<CongregationAbsenceService> logger, ICongregationPortalGuard portalGuard): ICongregationAbsenceService
     {
         #region GET Methods
 
@@ -164,6 +164,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAbsence
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Member, input.MemberId))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
+                }
                 else
                 {
                     int saved = await repository.AddAsync(type, input);
@@ -218,6 +223,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAbsence
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Absence, input.Id))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
+                }
                 else
                 {
                     var outcome = (CongregationAbsenceOutcome)await repository.UpdateAsync(type, input);
@@ -259,6 +269,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAbsence
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Absence, input.Id))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
                 }
                 else
                 {
@@ -303,6 +318,11 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationAbsence
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (await portalGuard.IsPortalManagedAsync(type, CongregationPortalItemKind.Absence, id))
+                {
+                    result.StatusCode = ErrorCodes.Conflict;
+                    result.StatusMessage = DPCommonMessages.PortalManagesRecords;
                 }
                 else
                 {

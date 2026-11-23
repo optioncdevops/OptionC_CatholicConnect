@@ -257,6 +257,10 @@ export interface CongregationParishLink {
   agreementValidTo: string | null
   endedOn: string | null
   notes: string | null
+  /** The approval of a portal proposal (RC8): 1 Pending, 2 Approved, 3 Declined, or 
+ull (a Diocese entry, no approval needed). */
+  approvalStatus: number | null
+  approvalNote: string | null
 }
 
 /** The fields a parish link save sends (`CongregationParishFieldsDTO`); the add also carries `presenceId` and `parishId`, the edit `id`. */
@@ -517,6 +521,10 @@ export interface CongregationAssignment {
   endDate: string | null
   notes: string | null
   assignmentStatus: number
+  /** The approval of a portal proposal (RC8, kinds 3 to 5): 1 Pending, 2 Approved, 3 Declined, or 
+ull (no approval needed). */
+  approvalStatus: number | null
+  approvalNote: string | null
 }
 
 /** The query of an Assignments tab: exactly one of `presenceId` (Congregation Details) and `memberId` (Member Details). */
@@ -741,4 +749,59 @@ export interface CongregationWorkQuery extends PageQuery {
   presenceId: number
   isActive?: boolean
   workTypeId?: number
+}
+
+/** The query of the Approvals inbox (RC8, `CongregationApprovalQueryDTO`): optional congregation, item kind (1 Assignment, 2 Parish Link) and status (1 Pending, 2 Approved, 3 Declined). */
+export interface CongregationApprovalQuery extends PageQuery {
+  presenceId?: number
+  itemKind?: number
+  approvalStatus?: number
+  assignmentKind?: number
+}
+
+/** One item of the Approvals inbox (`CongregationApprovalListResult` / `CongregationApprovalResult`): a proposed assignment (kinds 3 to 5) or parish link and its decision. */
+export interface CongregationApprovalItem {
+  itemKind: number
+  id: number
+  presenceId: number
+  congregationName: string
+  congregationAbbreviation: string | null
+  memberId: number | null
+  firstName: string | null
+  lastName: string | null
+  assignmentKind: number | null
+  linkKind: number | null
+  placeName: string | null
+  placeDetail: string | null
+  roleName: string | null
+  startDate: string | null
+  proposedOn: string
+  approvalStatus: number
+  approvalNote: string | null
+  approvedAt: string | null
+  approvedByName: string | null
+}
+
+/** The body of Approve / Decline (`CongregationApprovalDecisionDTO`): the item and the note (required to decline). */
+export interface CongregationApprovalDecision {
+  itemKind: number
+  id: number
+  approvalNote?: string
+}
+
+/** The values of the Approve / Decline dialog. */
+export interface CongregationApprovalFormValues {
+  approvalNote: string
+}
+
+/** The pending items of one congregation (`CongregationPendingCountResult`): the Pending column of the list. */
+export interface CongregationPendingCount {
+  presenceId: number
+  pendingCount: number
+}
+
+/** The read-only switch of a congregation (RC20, `CongregationPortalManagedResult`). */
+export interface CongregationPortalManaged {
+  presenceId: number | null
+  isPortalManaged: boolean
 }

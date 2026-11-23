@@ -9,9 +9,11 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationMember
     {
         private readonly FakeCongregationMemberRepository _repository = new();
 
+        private readonly FakeCongregationPortalGuard _guard = new();
+
         private CongregationMemberService Service(UserContextData? user = null)
         {
-            return new CongregationMemberService(_repository, user ?? TestUsers.SignedIn(), NullLogger<CongregationMemberService>.Instance);
+            return new CongregationMemberService(_repository, user ?? TestUsers.SignedIn(), NullLogger<CongregationMemberService>.Instance, _guard);
         }
 
         /// <summary>Gets the users the service must refuse: no user, and a user without a diocese.</summary>
@@ -207,6 +209,31 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationMember
         public void MapRefusal_Done_IsAnUnexpectedOutcome()
         {
             Assert.Equal((ErrorCodes.InternalServerError, ErrorMessages.SaveFailed), CongregationMemberService.MapRefusal(CongregationMemberOutcome.Done));
+        }
+
+        /// <summary>The read-only switch (RC8, RC20): every write of a presence managed in the portal answers 409 with the catalog message and never reaches the repository.</summary>
+        /// <param name="method">The write method.</param>
+        /// <returns>A task.</returns>
+        [Theory]
+        [InlineData("AddAsync")]
+        [InlineData("UpdateAsync")]
+        [InlineData("DeleteAsync")]
+        public async Task Write_PortalManaged_ReturnsConflictWithoutRepositoryCall(string method)
+        {
+            _guard.Managed = true;
+            var service = Service();
+            var (result, kind, id) = method switch
+            {
+                "AddAsync" => (await service.AddAsync(CongregationType.Men, new CongregationMemberDTO { PresenceId = 3 }), CongregationPortalItemKind.Presence, 3),
+                "UpdateAsync" => (await service.UpdateAsync(CongregationType.Men, new CongregationMemberUpdateDTO { Id = 4 }), CongregationPortalItemKind.Member, 4),
+                "DeleteAsync" => (await service.DeleteAsync(CongregationType.Men, 4), CongregationPortalItemKind.Member, 4),
+                _ => throw new ArgumentOutOfRangeException(nameof(method))
+            };
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(DPCommonMessages.PortalManagesRecords, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+            Assert.Equal(kind, _guard.ReceivedKind);
+            Assert.Equal(id, _guard.ReceivedId);
         }
     }
 }

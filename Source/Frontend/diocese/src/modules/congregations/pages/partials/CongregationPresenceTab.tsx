@@ -9,6 +9,7 @@ import { Select } from '@app/components/form'
 import { FilterBar, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
+import { usePendingApprovalCounts } from '../../hooks/useCongregationApprovals'
 import { useCongregationList, useDeleteCongregation } from '../../hooks/useCongregations'
 import type { CongregationPresenceSummary } from '../../types/Congregation.types'
 import { PRESENCE_STATUS_OPTIONS, statusText, toCongregationListQuery, type CongregationKindConfig } from '../../utils/congregationUtils'
@@ -18,11 +19,12 @@ export interface CongregationPresenceTabProps {
   canWrite: boolean
 }
 
-/** The Congregations tab: the congregations of the type present in the diocese, paged, sorted and searched on the server, with a Status filter, View (Congregation Details), Edit and Delete. */
+/** The Congregations tab: the congregations of the type present in the diocese, paged, sorted and searched on the server, with a Status filter, View (Congregation Details), Edit and Delete; Pending Approvals (RC8) counts what waits in the Approvals tab. */
 export function CongregationPresenceTab({ kind, canWrite }: CongregationPresenceTabProps) {
   //#region Hooks
   const navigate = useNavigate()
   const remove = useDeleteCongregation(kind)
+  const pending = usePendingApprovalCounts(kind)
   //#endregion
 
   //#region States
@@ -33,6 +35,7 @@ export function CongregationPresenceTab({ kind, canWrite }: CongregationPresence
 
   //#region Functions
   const { data, isLoading, isFetching, error } = useCongregationList(kind, toCongregationListQuery(state, status))
+  const pendingCounts = pending.data
   //#endregion
 
   //#region Handlers
@@ -58,6 +61,17 @@ export function CongregationPresenceTab({ kind, canWrite }: CongregationPresence
     { id: 'houses', header: 'Houses', accessorKey: 'houseCount', enableSorting: false, meta: { align: 'right' } },
     { id: 'members', header: 'Members', accessorKey: 'memberCount', enableSorting: false, meta: { align: 'right' } },
     { id: 'awayNow', header: 'Away Now', accessorKey: 'awayNowCount', enableSorting: false, meta: { align: 'right' } },
+    {
+      id: 'pending',
+      header: 'Pending Approvals',
+      accessorFn: (row) => pendingCounts?.get(row.id) ?? 0,
+      enableSorting: false,
+      meta: { align: 'right' },
+      cell: ({ row }) => {
+        const count = pendingCounts?.get(row.original.id) ?? 0
+        return count > 0 ? <Badge tone="warning">{count}</Badge> : count
+      },
+    },
     { id: 'arrivedOn', header: 'Arrived On', accessorFn: (row) => formatDate(row.arrivedOn) },
     {
       id: 'status',
@@ -74,7 +88,7 @@ export function CongregationPresenceTab({ kind, canWrite }: CongregationPresence
           ]
         : []),
     ]),
-  ], [canWrite, kind, navigate])
+  ], [canWrite, kind, navigate, pendingCounts])
   //#endregion
 
   //#region Render
