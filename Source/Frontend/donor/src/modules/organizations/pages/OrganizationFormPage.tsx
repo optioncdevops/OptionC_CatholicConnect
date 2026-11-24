@@ -131,7 +131,7 @@ export default function OrganizationFormPage() {
             </FormGrid>
           </FormSection>
 
-          <FormSection id="sectionDmsAccess" title="Access" description="The Donor and Event licences use the same start and end dates." icon={<Icon as={ShieldCheck} />}>
+          <FormSection id="sectionDmsAccess" title="Access" icon={<Icon as={ShieldCheck} />}>
             <FormGrid cols={2}>
               <FormSwitch id="chkDmsAccess" control={control} name="isDmsAccess" label="Enable DMS Access" />
               <FormSwitch id="chkEventAccess" control={control} name="isEventAccess" label="Event Access" />
@@ -142,7 +142,7 @@ export default function OrganizationFormPage() {
             </FormGrid>
           </FormSection>
 
-          <FormSection id="sectionAdminAccount" title="Admin Account" description={isEdit ? 'The organization email is the sign-in of its first Admin and cannot be changed.' : 'An Admin account is created with this email to sign in to the Donor portal.'} icon={<Icon as={UserCog} />}>
+          <FormSection id="sectionAdminAccount" title="Admin Account" icon={<Icon as={UserCog} />}>
             <FormGrid>
               <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required={!isEdit} disabled={isEdit} placeholder="Enter email" maxLength={ORGANIZATION_FIELD_LIMITS.email} autoComplete="off" />
               <Show when={!isEdit}>
