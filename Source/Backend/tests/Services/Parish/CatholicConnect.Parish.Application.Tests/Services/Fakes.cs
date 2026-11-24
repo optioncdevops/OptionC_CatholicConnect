@@ -101,6 +101,26 @@ namespace CatholicConnect.Parish.Application.Tests.Services
             ConsumedTransferId = transferId;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(TransferUserId);
         }
+
+        /// <summary>Gets or sets the account id FindLaunchUserIdAsync answers (0 = no account matches).</summary>
+        public int LaunchUserId { get; set; }
+
+        /// <summary>Gets the e-mail of the last FindLaunchUserIdAsync call.</summary>
+        public string? LaunchEmail { get; private set; }
+
+        /// <summary>Gets the entity id of the last FindLaunchUserIdAsync call.</summary>
+        public int? LaunchEntityId { get; private set; }
+
+        /// <summary>Records the look-up of a CFR launch account.</summary>
+        /// <param name="email">The e-mail CFR proved.</param>
+        /// <param name="entityId">The entity id CFR sent.</param>
+        /// <returns>The configured account id.</returns>
+        public Task<int> FindLaunchUserIdAsync(string email, int entityId)
+        {
+            LaunchEmail = email;
+            LaunchEntityId = entityId;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(LaunchUserId);
+        }
     }
 
     /// <summary>

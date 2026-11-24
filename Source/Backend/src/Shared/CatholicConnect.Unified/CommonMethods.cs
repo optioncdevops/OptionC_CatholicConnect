@@ -40,6 +40,32 @@ namespace CatholicConnect.Unified
         }
 
         /// <summary>
+        /// Deserializes JSON text with Newtonsoft.Json without throwing when the text is not JSON of the expected shape.
+        /// </summary>
+        /// <typeparam name="T">Type to create.</typeparam>
+        /// <param name="objectValue">JSON text; null or empty gives false.</param>
+        /// <param name="value">The object when the text was read, otherwise the default value.</param>
+        /// <returns>True when the text was read into an object; false for an empty text, a text that is not JSON (for example an HTML error page) or JSON of another shape.</returns>
+        public static bool TryDeserializeObject<T>(string? objectValue, out T? value)
+        {
+            value = default;
+            if (string.IsNullOrWhiteSpace(objectValue))
+            {
+                return false;
+            }
+
+            try
+            {
+                value = JsonConvert.DeserializeObject<T>(objectValue);
+                return value is not null;
+            }
+            catch (Newtonsoft.Json.JsonException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Reads a whole text file.
         /// </summary>
         /// <param name="filePath">Path of the file.</param>
