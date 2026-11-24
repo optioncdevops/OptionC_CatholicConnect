@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { displayFieldError } from '@app/utilities/formErrors'
 import { TextField } from './TextField'
 
 export interface DateRange {
@@ -27,7 +28,7 @@ export function DateRangeField({ id, label, value, onChange, error }: DateRangeF
         <TextField id={fromId} label="From" type="date" max={value.to || undefined} value={value.from} onChange={(e) => { onChange({ ...value, from: e.target.value }) }} />
         <TextField id={toId} label="To" type="date" min={value.from || undefined} value={value.to} onChange={(e) => { onChange({ ...value, to: e.target.value }) }} />
       </div>
-      {error && <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{error}</p>}
+      {error && <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{displayFieldError(error)}</p>}
     </fieldset>
   )
 }
