@@ -168,7 +168,7 @@ export default function StaffFormPage() {
             <FormTextField id="dtpBirthDate" control={control} name="birthDate" label="Date Of Birth" type="date" placeholder="Select date of birth" max={today} />
             <FormSelect id="ddlBloodGroup" control={control} name="bloodGroupId" label="Blood Group" required placeholder="Select blood group" options={toSelectOptions(o?.bloodGroups ?? [])} />
             <FormSelect id="ddlParish" control={control} name="parishId" label="Parish" placeholder="Select parish" clearable options={toParishOptions(o?.parishes ?? [])} />
-            <FormSelect id="ddlMissionParish" control={control} name="missionParishId" label="Mission Parish" placeholder="Select mission parish" clearable options={toMissionParishOptions(o?.missionParishes ?? [], parishId)} />
+            <FormSelect id="ddlMissionParish" control={control} name="missionParishId" label="Cluster" placeholder="Select cluster" clearable options={toMissionParishOptions(o?.missionParishes ?? [], parishId)} />
             <FormMultiSelect id="ddlRoles" control={control} name="roleIds" label="Roles" required placeholder="Select roles" options={toSelectOptions(o?.roles ?? [])} />
             <FormSelect id="ddlPrimaryRole" control={control} name="primaryRoleId" label="Primary Role" required placeholder="Select primary role" options={toPrimaryRoleOptions(o?.roles ?? [], roleIds)} />
             <FormTextField id="txtMobileNumber" control={control} name="mobile" label="Mobile Number" type="tel" required placeholder="(555) 555-5555" inputFormat="phone" />

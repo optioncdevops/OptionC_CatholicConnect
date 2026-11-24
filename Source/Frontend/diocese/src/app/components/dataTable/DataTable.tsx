@@ -278,7 +278,7 @@ export function DataTable<T>({
                       {header.isPlaceholder ? null : canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          {sorted === 'asc' ? <ArrowUp className="size-3.5" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUpDown className="size-3.5 opacity-0 transition-opacity group-hover/th:opacity-50 group-focus-within/th:opacity-50" aria-hidden />}
+                          {sorted === 'asc' ? <ArrowUp className="size-3.5 text-primary-700 dark:text-primary-300" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5 text-primary-700 dark:text-primary-300" aria-hidden /> : <ArrowUpDown className="size-3.5 text-fg-subtle transition-colors group-hover/th:text-primary-700 group-focus-within/th:text-primary-700 dark:group-hover/th:text-primary-300 dark:group-focus-within/th:text-primary-300" aria-hidden />}
                         </button>
                       ) : flexRender(header.column.columnDef.header, header.getContext())}
                     </th>

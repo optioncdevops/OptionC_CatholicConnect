@@ -57,7 +57,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string ParishColumnName = "Parish";
 
         /// <summary>The name of the mission parish column in an error.</summary>
-        public const string MissionParishColumnName = "Mission Parish";
+        public const string MissionParishColumnName = "Cluster";
 
         /// <summary>The text of the gender column for a man.</summary>
         public const string GenderMale = "Male";
@@ -75,7 +75,7 @@ namespace CatholicConnect.Diocese.Application.Constants
         public const string ParishListHeading = "Parish";
 
         /// <summary>The headings of the list of mission parishes in the template.</summary>
-        public static readonly IReadOnlyList<string> MissionParishListHeadings = ["Parish", "Mission Parish"];
+        public static readonly IReadOnlyList<string> MissionParishListHeadings = ["Parish", "Cluster"];
 
         /// <summary>The heading of the list of countries in the template.</summary>
         public const string CountryListHeading = "Country";
@@ -98,7 +98,7 @@ namespace CatholicConnect.Diocese.Application.Constants
             ["Role: optional. Type a role of the worksheet Role List; when empty the person gets the Staff role."],
             [$"Birth Date: optional, an Excel date or text in the format {StaffImportLimits.DateFormat} (for example 1985-04-23), not in the future. Contact Email: optional, unique in the file and among the people of the diocese."],
             ["Blood Group: optional, as written in the worksheet Blood Group List."],
-            ["Parish and Mission Parish: optional. Copy a line of the worksheet Parish List, for example 7: Holy Cross, or type the exact parish name; a mission parish must belong to the parish (worksheet Mission Parish List)."],
+            ["Parish and Cluster: optional. Copy a line of the worksheet Parish List, for example 7: Holy Cross, or type the exact parish name; a cluster must belong to the parish (worksheet Cluster List)."],
             ["There is no password column. On the last step you choose one default password for all the imported accounts; the people should change it when they first sign in. The file is read in memory and never stored."],
             [$"The file: an Excel workbook (.xlsx) of at most {StaffImportLimits.MaxFileBytes / (1024 * 1024)} MB with at most {StaffImportLimits.MaxDataRows} staff members. Empty rows are skipped."],
             ["First check the file with Validate Data; the staff are saved only when the file has no error, all of them or none."]

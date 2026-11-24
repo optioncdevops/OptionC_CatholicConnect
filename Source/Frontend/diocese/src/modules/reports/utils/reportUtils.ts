@@ -25,7 +25,7 @@ export const REPORT_PATHS = Object.freeze({ directory: '/reports/directory', ins
 /** The Directory tabs in display order: the key, the tab id and the label. */
 export const DIRECTORY_TABS: TabItem<DirectoryTabKey>[] = [
   { key: 'parishes', id: 'tabDirectoryParishes', label: 'Parishes' },
-  { key: 'missionParishes', id: 'tabDirectoryMissionParishes', label: 'Mission Parishes' },
+  { key: 'missionParishes', id: 'tabDirectoryMissionParishes', label: 'Clusters' },
   { key: 'associations', id: 'tabDirectoryAssociations', label: 'Associations' },
   { key: 'communities', id: 'tabDirectoryCommunities', label: 'Communities' },
 ]
