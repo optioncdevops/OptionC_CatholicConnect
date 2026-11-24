@@ -1,27 +1,38 @@
-import { BookOpen, Briefcase, HandHeart, House, Layers, Users, type AppIconComponent } from '@app/components/icons/fontAwesome'
+import { BookOpen, Briefcase, HandHeart, House, Users, type AppIconComponent } from '@app/components/icons/fontAwesome'
 import { Icon } from '@app/components/ui'
-import { Panel, StatBlocks } from '@app/components/workspace'
-import type { DashboardCounts, DashboardStat } from '../../types/Dashboard.types'
+import { Card, CardCell, MetricList, type MetricItem } from '@app/components/workspace'
+import type { DashboardCounts, DashboardMetric } from '../../types/Dashboard.types'
 
-const ICONS: Partial<Record<keyof DashboardCounts, AppIconComponent>> = {
-  staff: Briefcase,
-  members: Users,
-  families: House,
-  ministryBodies: HandHeart,
-  programs: BookOpen,
-}
+const ICONS: Partial<Record<keyof DashboardCounts, AppIconComponent>> = { staff: Briefcase, members: Users, families: House, ministryBodies: HandHeart, programs: BookOpen }
 
 export interface DashboardCommunityProps {
-  stats: DashboardStat[]
+  metrics: DashboardMetric[]
+  /** The Schools card is not shown, so this card takes the whole row. */
+  wide: boolean
 }
 
-/** Community And Operations: staff, members, families, ministry bodies and programs as one strip of count blocks across the panel; a block opens its page when the app has one. */
-export function DashboardCommunity({ stats }: DashboardCommunityProps) {
+/**
+ * Community And Operations: staff, members, families, ministry bodies and programs as one group of metrics. All five are always listed, so an administrator sees what the
+ * system manages even when nothing is recorded: a zero says "None added yet" and a figure the system could not read says "Not available".
+ */
+export function DashboardCommunity({ metrics, wide }: DashboardCommunityProps) {
   //#region Render
+  const allZero = metrics.every((metric) => metric.display !== null && metric.zero)
+  const items: MetricItem[] = metrics.map((metric) => ({
+    key: metric.key,
+    id: metric.to ? `lnkStat${metric.key.charAt(0).toUpperCase()}${metric.key.slice(1)}` : undefined,
+    label: metric.label,
+    icon: ICONS[metric.key] ? <Icon as={ICONS[metric.key] ?? Users} size="sm" /> : undefined,
+    display: metric.display,
+    zero: metric.zero,
+    to: metric.to,
+  }))
   return (
-    <Panel id="pnlDashboardCommunity" title="Community And Operations" icon={<Icon as={Layers} size="md" />}>
-      <StatBlocks columns={5} items={stats.map((stat) => ({ id: `lnkStat${stat.key.charAt(0).toUpperCase()}${stat.key.slice(1)}`, label: stat.label, value: stat.value, to: stat.to, muted: stat.value === '0' || stat.value === '-', icon: <Icon as={ICONS[stat.key] ?? Users} size="sm" /> }))} />
-    </Panel>
+    <CardCell span={wide ? '12' : '7'}>
+      <Card id="crdDashboardCommunity" title="Community and operations">
+        <MetricList id="lstDashboardCommunity" items={items} note={allZero ? 'No community records added yet' : undefined} />
+      </Card>
+    </CardCell>
   )
   //#endregion
 }

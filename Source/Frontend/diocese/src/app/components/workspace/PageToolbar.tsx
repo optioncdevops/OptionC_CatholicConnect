@@ -26,7 +26,7 @@ export function PageToolbar({ id, caption, title, icon, description, actions }: 
         {icon && <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-xl text-white shadow-card ring-4 ring-primary-100/70 dark:ring-primary-900/40" aria-hidden>{icon}</span>}
         <div className="min-w-0">
           {caption && <p className="text-xs font-semibold tracking-wider text-fg-muted uppercase">{caption}</p>}
-          <h1 id={id} className="font-sans text-2xl leading-8 font-bold tracking-tight text-fg [overflow-wrap:anywhere] sm:text-3xl sm:leading-9">{title}</h1>
+          <h1 id={id} className="font-sans text-[1.625rem] leading-8 font-semibold! tracking-tight text-fg [overflow-wrap:anywhere] sm:text-[1.75rem] sm:leading-9">{title}</h1>
           {description && <p className="mt-0.5 text-sm text-fg-muted">{description}</p>}
         </div>
       </div>

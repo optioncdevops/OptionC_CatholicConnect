@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept C - Premium Data-First Dashboard</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Concept C: the data is the interface. A dense one-line ledger of every count, a ranked bar chart, and a dated timeline; almost no containers. */
+  .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .head h1 { margin: 0; font: 600 26px/1.2 var(--sans); letter-spacing: -.01em; }
+  .head .cap { font-size: 15px; color: var(--fg-muted); }
+  .ledger { display: grid; grid-template-columns: 4fr 5fr; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .grp { padding: 12px 20px 14px; } .grp + .grp { border-left: 2px solid var(--line-strong); }
+  .grp h2 { margin: 0 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-subtle); }
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .row a { display: block; padding: 4px 12px 4px 0; border-radius: 6px; }
+  .row a:hover { background: var(--p50); }
+  .row .n { font-size: 32px; line-height: 1.1; display: block; } .row .l { font-size: 14px; color: var(--fg-muted); display: block; }
+  .meta { display: flex; align-items: center; gap: 18px; padding: 12px 2px; font-size: 15px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .meta .steps { display: flex; gap: 4px; } .meta .steps i { width: 26px; height: 6px; border-radius: 3px; background: var(--line-strong); } .meta .steps i.d { background: var(--p600); }
+  .meta .grow { flex: 1; }
+  .msg { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .msg b { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-text); }
+  .msg p { margin: 0; font: 400 18px/1.45 var(--serif); }
+  .msg .acts { display: flex; gap: 16px; font-size: 14px; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 48px; margin-top: 28px; align-items: start; }
+  h2.t { margin: 0 0 4px; font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; } h2.t small { font-weight: 400; font-size: 14px; color: var(--fg-muted); }
+  .total { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 16px; } .total .num { font-size: 48px; line-height: 1; }
+  .chart { position: relative; }
+  .axis { position: absolute; inset: 0 0 0 168px; display: flex; justify-content: space-between; pointer-events: none; }
+  .axis i { width: 1px; background: var(--line); height: 100%; }
+  .bar { position: relative; display: grid; grid-template-columns: 156px 1fr; gap: 12px; align-items: center; padding: 11px 0; }
+  .bar a { font-weight: 600; font-size: 16px; } .bar a:hover { color: var(--p700); text-decoration: underline; }
+  .track { height: 22px; position: relative; } .fill { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; min-width: 0; background: var(--p600); } .lab { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 14px; color: var(--fg-muted); } .lab b { font: 600 20px var(--serif); color: var(--fg); margin-right: 4px; }
+  .bar .v { font: 600 20px var(--serif); text-align: right; } .bar .pc { font-size: 13px; color: var(--fg-muted); grid-column: 2; margin-top: -6px; }
+  .scale { display: grid; grid-template-columns: 168px 1fr; font-size: 12px; color: var(--fg-subtle); } .scale span { display: flex; justify-content: space-between; }
+  .tl { list-style: none; margin: 10px 0 0; padding: 0 0 0 18px; border-left: 2px solid var(--line-strong); }
+  .tl li { position: relative; padding: 0 0 16px 14px; }
+  .tl li::before { content: ""; position: absolute; left: -26px; top: 6px; width: 12px; height: 12px; background: var(--surface); border: 3px solid var(--p600); border-radius: 50%; }
+  .tl li.j::before { border-color: var(--gold); border-radius: 2px; transform: rotate(45deg); }
+  .tl li.a::before { border-color: #5b6579; border-radius: 2px; }
+  .tl time { font-weight: 700; font-size: 14px; color: var(--p700); } .tl li.j time { color: var(--gold-text); } .tl li.a time { color: var(--fg-muted); }
+  .tl b { display: block; font-size: 16px; } .tl span { font-size: 14px; color: var(--fg-muted); }
+  .tl .type { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-subtle); margin-left: 8px; }
+  .sch { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line-strong); display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 28px; align-items: end; } .sch h2 { grid-column: 1 / -1; } .sch .m:last-child { grid-column: 1 / -1; }
+  .sch .m b { font: 600 24px var(--serif); margin-right: 6px; } .sch .m .mini { height: 6px; background: var(--line); border-radius: 3px; margin-top: 6px; } .sch .m .mini i { display: block; height: 100%; background: var(--p600); border-radius: 3px; }
+  .sch h2 { margin: 0; font-size: 18px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; gap: 32px; } .ledger { grid-template-columns: 1fr; } .grp + .grp { border-left: 0; border-top: 2px solid var(--line-strong); } .sch { grid-template-columns: 1fr 1fr; } .msg { grid-template-columns: 1fr; gap: 6px; } }
+  @media (max-width: 640px) { .row { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .bar { grid-template-columns: 110px 1fr; } .axis { inset: 0 0 0 122px; } .scale { grid-template-columns: 122px 1fr; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="Main menu (stand-in)"><div class="brand">Catholic Manager</div><a class="on" href="#">Dashboard</a><a href="#">Parishes</a><a href="#">Pastors</a><a href="#">Vicariates</a><a href="#">Institutes</a><small>Communication</small><a href="#">Announcements</a><a href="#">Bishop's Message</a></aside>
+  <div>
+    <div class="top"><span>Diocese portal</span><span class="proto">Prototype C: sample data, stand-in sidebar and header</span></div>
+    <main class="main">
+      <div class="head"><div><div class="cap">Tuesday, November 24, 2026</div><h1>Diocese of Springfield</h1></div><a class="btn primary" href="#">+ Add new</a></div>
+
+      <div class="ledger" role="group" aria-label="Every count of the diocese">
+        <div class="grp"><h2>Organisation</h2><div class="row">
+          <a href="#"><span class="n num">42</span><span class="l">Parishes</span></a>
+          <a href="#"><span class="n num">38</span><span class="l">Pastors</span></a>
+          <a href="#"><span class="n num">6</span><span class="l">Vicariates</span></a>
+          <a href="#"><span class="n num zero">0</span><span class="l">Institutes</span></a></div></div>
+        <div class="grp"><h2>Community and operations</h2><div class="row">
+          <a href="#"><span class="n num">27</span><span class="l">Staff</span></a>
+          <a href="#"><span class="n num">18,420</span><span class="l">Members</span></a>
+          <a href="#"><span class="n num">6,912</span><span class="l">Families</span></a>
+          <a href="#"><span class="n num">31</span><span class="l">Ministry bodies</span></a>
+          <a href="#"><span class="n num zero">0</span><span class="l">Programs</span></a></div></div>
+      </div>
+
+      <div class="meta" role="group" aria-label="Diocese setup">
+        <strong>Setup</strong><span class="steps" role="img" aria-label="2 of 4 steps done"><i class="d"></i><i class="d"></i><i></i><i></i></span>
+        <span class="grow">2 of 4 done. Next: <a class="link" href="#">Add an institute</a></span><a class="link" href="#">Show steps</a>
+      </div>
+
+      <div class="msg"><b>Bishop's message</b><p>Dear brothers and sisters, as Advent begins let us prepare our hearts with prayer and generosity toward our neighbours.</p>
+        <span class="acts"><span class="muted">Nov 18, 2026</span><a class="link" href="#">Read full message</a><a class="link" href="#">History</a><a class="link" href="#">Edit</a></span></div>
+
+      <div class="grid">
+        <section aria-labelledby="cCl">
+          <h2 class="t" id="cCl">Clergy and religious <small>share of the total</small></h2>
+          <div class="total"><span class="num">218</span><span class="muted">people in total</span></div>
+          <div class="chart" role="img" aria-label="Bar chart on a 0 to 75 percent axis. Religious women 112, 51 percent. Religious men 54, 25 percent. Pastors 38, 17 percent. Seminarians 14, 6 percent. Total 218.">
+            <div class="axis" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="bar"><a href="#">Religious women</a><div class="track"><div class="fill" style="width:68.5%"></div><span class="lab" style="left:calc(68.5% + 10px)"><b>112</b> 51%</span></div></div>
+            <div class="bar"><a href="#">Religious men</a><div class="track"><div class="fill" style="width:33.1%"></div><span class="lab" style="left:calc(33.1% + 10px)"><b>54</b> 25%</span></div></div>
+            <div class="bar"><a href="#">Pastors</a><div class="track"><div class="fill" style="width:23.2%"></div><span class="lab" style="left:calc(23.2% + 10px)"><b>38</b> 17%</span></div></div>
+            <div class="bar"><a href="#">Seminarians</a><div class="track"><div class="fill" style="width:8.5%"></div><span class="lab" style="left:calc(8.5% + 10px)"><b>14</b> 6%</span></div></div>
+          </div>
+          <div class="scale" aria-hidden="true"><span></span><span><i>0%</i><i>25%</i><i>50%</i><i>75%</i></span></div>
+          <section class="sch side-sch" aria-labelledby="cSch">
+        <h2 id="cSch">Catholic schools</h2>
+        <div class="m"><b class="num">24</b><span class="muted">schools</span><div class="mini"><i style="width:100%"></i></div></div>
+        <div class="m"><b class="num">19</b><span class="muted">use OptionC</span><div class="mini"><i style="width:79%"></i></div></div>
+        <div class="m"><b class="num">14</b><span class="muted">share data</span><div class="mini"><i style="width:58%"></i></div></div>
+        <div class="m"><b class="num">9,860</b><span class="muted">students</span></div>
+      </section>
+        </section>
+
+        <section aria-labelledby="cLife">
+          <h2 class="t" id="cLife">Diocese life <small>3 birthdays, 2 jubilees, 2 announcements</small></h2>
+          <ol class="tl">
+            <li class="a"><time>Nov 19</time><span class="type">Announcement</span><b>Clergy retreat</b><span>To pastors, until Dec 01</span></li>
+            <li class="a"><time>Nov 22</time><span class="type">Announcement</span><b>Advent schedule</b><span>To all parishes, until Dec 25</span></li>
+            <li><time>Nov 26</time><span class="type">Birthday</span><b>Fr. Thomas Reilly</b><span>Pastor, turning 61</span></li>
+            <li><time>Dec 02</time><span class="type">Birthday</span><b>Sr. Anne Marie</b><span>Religious woman, turning 74</span></li>
+            <li class="j"><time>Dec 08</time><span class="type">Jubilee</span><b>Fr. James Whelan</b><span>Silver jubilee, 25 years</span></li>
+            <li><time>Dec 11</time><span class="type">Birthday</span><b>Fr. Paul Okafor</b><span>Pastor, turning 48</span></li>
+            <li class="j"><time>Dec 20</time><span class="type">Jubilee</span><b>Msgr. Peter Dunn</b><span>Golden jubilee, 50 years</span></li>
+          </ol>
+          <a class="link" href="#">Create announcement</a>
+        </section>
+      </div>
+
+
+    </main>
+  </div>
+</div>
+</body>
+</html>

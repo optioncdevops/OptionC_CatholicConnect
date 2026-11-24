@@ -106,3 +106,34 @@ export interface DashboardSchools {
   sharingData: number
   students: number
 }
+
+/** One category of the Clergy And Religious donut: the real count and its share, already formatted for display. */
+export interface DashboardClergySegment {
+  key: 'pastors' | 'religiousMen' | 'religiousWomen' | 'seminarians'
+  label: string
+  value: number
+  display: string
+  percentLabel: string
+  /** Route of the page behind the category, when the app has one. */
+  to?: string
+}
+
+/** One metric of Community And Operations: `display` is null when the figure is unavailable (not the same as a zero). */
+export interface DashboardMetric {
+  key: keyof DashboardCounts
+  label: string
+  display: string | null
+  zero: boolean
+  to?: string
+}
+
+/** One row of a dated list (a birthday, a jubilee, an announcement): the tile month and day, a title, a detail line and an optional note. */
+export interface DashboardDateRow {
+  key: string
+  month: string
+  day: string
+  title: string
+  detail: string
+  note?: string
+  id?: string
+}
