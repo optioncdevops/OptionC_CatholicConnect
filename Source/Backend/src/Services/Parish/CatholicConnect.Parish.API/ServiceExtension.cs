@@ -69,7 +69,6 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IWorshipRoleRepository, WorshipRoleRepository>();
             services.AddScoped<IPastorMessageRepository, PastorMessageRepository>();
             services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
-            services.AddScoped<INewsletterRepository, NewsletterRepository>();
             services.AddScoped<IConnectCardRepository, ConnectCardRepository>();
             services.AddScoped<IPostRepository, PostRepository>();
             services.AddScoped<IPostInteractionRepository, PostInteractionRepository>();
@@ -139,7 +138,6 @@ namespace CatholicConnect.Parish.API
             services.AddScoped<IWorshipRoleService, WorshipRoleService>();
             services.AddScoped<IPastorMessageService, PastorMessageService>();
             services.AddScoped<IAnnouncementService, AnnouncementService>();
-            services.AddScoped<INewsletterService, NewsletterService>();
             services.AddScoped<IConnectCardService, ConnectCardService>();
             services.AddScoped<IPostService, PostService>();
             services.AddScoped<IPostInteractionService, PostInteractionService>();

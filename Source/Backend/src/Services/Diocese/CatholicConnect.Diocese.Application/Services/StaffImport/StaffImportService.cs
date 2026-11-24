@@ -161,7 +161,7 @@ namespace CatholicConnect.Diocese.Application.Services.StaffImport
             for (int column = 0; column < StaffImportLimits.ColumnCount; column++)
             {
                 string heading = sheet.Rows.Count > 0 && sheet.Rows[0].Count > column ? sheet.Rows[0][column]?.Trim() ?? string.Empty : string.Empty;
-                if (!string.Equals(heading, StaffImportLimits.Headings[column], StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(heading, StaffImportLimits.Headings[column], StringComparison.OrdinalIgnoreCase) && !(column == StaffImportLimits.ColumnCount - 1 && string.Equals(heading, StaffImportLimits.LegacyMissionParishHeading, StringComparison.OrdinalIgnoreCase)))
                 {
                     analysis.FileStatusCode = ErrorCodes.UnprocessableEntity;
                     analysis.FileStatusMessage = string.Format(CultureInfo.InvariantCulture, DioceseMessages.ImportHeadingWrong, (char)('A' + column), StaffImportLimits.Headings[column]);

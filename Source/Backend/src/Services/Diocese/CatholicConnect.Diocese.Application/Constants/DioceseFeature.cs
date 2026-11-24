@@ -134,7 +134,22 @@ namespace CatholicConnect.Diocese.Application.Constants
         Support = 57,
 
         /// <summary>The school reports, the school days approval and the ad hoc reports (menu "Reports" > "School Reports").</summary>
-        SchoolReports = 58
+        SchoolReports = 58,
+
+        /// <summary>The news of the diocese, targeted to its parishes and roles (menu "Communication" > "News", script 158; shared DPCommon service).</summary>
+        News = 59,
+
+        /// <summary>The Diocese Calendar page (menu "Diocese Calendar", the Month view of the diocese events): a read right on it also reads the event calendar, an event and its files.</summary>
+        DioceseCalendar = 40,
+
+        /// <summary>The events of the diocese, targeted to its parishes and roles (menu "Communication" > "Events", script 161; shared DPCommon service).</summary>
+        Events = 60,
+
+        /// <summary>The newsletters of the diocese, targeted to its parishes and roles (menu "Communication" > "Newsletter", script 163; shared DPCommon service).</summary>
+        Newsletter = 61,
+
+        /// <summary>The circulars of the diocese, targeted to its parishes and roles, with the acknowledgment report (menu "Communication" > "Circulars", script 165; shared DPCommon service).</summary>
+        Circulars = 62
     }
 
     /// <summary>
