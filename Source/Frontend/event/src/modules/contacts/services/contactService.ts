@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { Contact, ContactEventPick, ContactEventPickQuery, ContactForm, ContactInput, ContactQuery } from '../types/Contact.types'
+import type { Contact, ContactForm, ContactInput, ContactQuery } from '../types/Contact.types'
 
 const route = (action: string) => apiPath('event', 'Contact', action)
 
@@ -27,10 +27,6 @@ export const contactService = {
 
   remove: async (id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteContact'), { params: { id } })),
-
-  /** One page of the events of the parish for the event picker (`Event/GetEvents`). */
-  events: async (query: ContactEventPickQuery): Promise<ApiResult<PagedResult<ContactEventPick>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<ContactEventPick>>>(apiPath('event', 'Event', 'GetEvents'), { params: query })),
 
   setContactFavourite: async (id: number, isFavourite: boolean): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SetContactFavourite'), undefined, { params: { id, isFavourite } })),

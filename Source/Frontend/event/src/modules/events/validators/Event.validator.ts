@@ -8,6 +8,7 @@ export const EVENT_FIELD_LIMITS = Object.freeze({
   greeting: 200,
   participantsMin: 1,
   participantsMax: 99999,
+  contactsMax: 50,
 } as const)
 
 /** The image rules of the API (`EventFile`): PNG, JPEG or GIF, a cover image at most 2 MB, a logo at most 1 MB, at most 10 images per event, a declared name at most 100 characters. */
@@ -22,6 +23,7 @@ export const EVENT_FILE_LIMITS = Object.freeze({
 /** The texts of the form rules (the same as the API validators where the API has one). */
 export const EVENT_MESSAGES = Object.freeze({
   nameRequired: 'Event Name Is Required.',
+  contactsTooMany: 'Choose At Most 50 Contacts.',
   nameTooLong: 'Event Name Must Be 50 Characters Or Fewer.',
   nameInvalid: 'Event Name Cannot Contain The Characters < Or >.',
   descriptionRequired: 'Description Is Required.',
@@ -96,6 +98,7 @@ export const eventSchema = z
     eventTypeId: z.string().nullable(),
     statusId: z.string().min(1, EVENT_MESSAGES.statusRequired),
     coordinatorUserId: z.string().min(1, EVENT_MESSAGES.coordinatorRequired),
+    contactIds: z.array(z.string()).max(EVENT_FIELD_LIMITS.contactsMax, EVENT_MESSAGES.contactsTooMany),
     greeting1: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
     greeting2: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
   })

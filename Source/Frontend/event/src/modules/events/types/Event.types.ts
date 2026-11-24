@@ -146,6 +146,26 @@ export interface Coordinator {
 /** The query of the coordinator search: the server paging and the typed text. */
 export type CoordinatorQuery = PageQuery
 
+/** One contact of the Contact Directory (`Contact/GetContacts`) as the picker of "Who To Contact" shows it. */
+export interface ContactPick {
+  id: number
+  firstName: string
+  lastName: string | null
+  jobTitle: string
+  company: string
+  email: string
+  phone: string
+}
+
+/** The query of the contact picker: the server paging and the typed text. */
+export type ContactPickQuery = PageQuery
+
+/** The body of `Contact/SaveEventContacts`: the contacts of the directory the participants can contact about the event (the whole list, it replaces the old one). */
+export interface EventContactsInput {
+  eventId: number
+  contactIds: number[]
+}
+
 /** The two greeting texts of the event form (saved by their own endpoint together with the event). */
 export interface EventGreetingsFormValues {
   greeting1: string
@@ -168,4 +188,6 @@ export interface EventFormValues extends EventSchedule, EventGreetingsFormValues
   eventTypeId: string | null
   statusId: string
   coordinatorUserId: string
+  /** The ids (as text) of the contacts of the directory chosen as the people to contact about the event. */
+  contactIds: string[]
 }

@@ -1178,6 +1178,18 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of SetUserFavourite.</summary>
             public const string SetUserFavouriteDescription = "Marks an active user of the parish favourite or not in the directory.";
+
+            /// <summary>Summary of GetEventContactList.</summary>
+            public const string GetEventContactListSummary = "Get the contacts of an event";
+
+            /// <summary>Description of GetEventContactList.</summary>
+            public const string GetEventContactListDescription = "Returns the contacts of the directory that are picked as the people in charge of an event of the parish.";
+
+            /// <summary>Summary of SaveEventContacts.</summary>
+            public const string SaveEventContactsSummary = "Save the contacts of an event";
+
+            /// <summary>Description of SaveEventContacts.</summary>
+            public const string SaveEventContactsDescription = "Replaces the contacts picked as the people in charge of an event with the given list of directory contacts (at most 50).";
         }
 
         /// <summary>

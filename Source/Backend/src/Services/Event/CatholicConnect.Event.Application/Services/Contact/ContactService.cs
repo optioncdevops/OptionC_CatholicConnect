@@ -134,6 +134,46 @@ namespace CatholicConnect.Event.Application.Services.Contact
             return result;
         }
 
+        /// <summary>
+        /// Returns the contacts picked for an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the people in charge of the event form.
+        /// Request Flow: ContactController.GetEventContactList() -> ContactService.GetEventContactListAsync() -> IContactRepository.GetEventContactListAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: The list is read as given; an event that is not of the parish gives an empty list.
+        /// Repository Interaction: Calls IContactRepository.GetEventContactListAsync().
+        /// Response Details: Success with "Data Retrieved Successfully." and the list; UnAuthorized; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>ResultArgs containing the list.</returns>
+        public async Task<ResultArgs> GetEventContactListAsync(int eventId)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    result.ResultData = await repository.GetEventContactListAsync(eventId);
+                    result.StatusCode = ErrorCodes.Success;
+                    result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.GetEventContactListFailed, eventId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -170,8 +210,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
                     {
                         OperationsSaveStatus.Exists => (ErrorCodes.Conflict, EventMessages.ContactEmailExists),
                         OperationsSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OperationsCategoryInvalid),
-                        OperationsSaveStatus.UserInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.ContactEventInvalid),
-                        OperationsSaveStatus.NotFound or OperationsSaveStatus.DateInvalid or OperationsSaveStatus.Completed or OperationsSaveStatus.Limit or OperationsSaveStatus.ModuleDisabled or OperationsSaveStatus.AllottedBelowExpenses or OperationsSaveStatus.OverBalance or OperationsSaveStatus.NotOnline or OperationsSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        OperationsSaveStatus.NotFound or OperationsSaveStatus.UserInvalid or OperationsSaveStatus.DateInvalid or OperationsSaveStatus.Completed or OperationsSaveStatus.Limit or OperationsSaveStatus.ModuleDisabled or OperationsSaveStatus.AllottedBelowExpenses or OperationsSaveStatus.OverBalance or OperationsSaveStatus.NotOnline or OperationsSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -180,6 +219,53 @@ namespace CatholicConnect.Event.Application.Services.Contact
             catch (Exception ex)
             {
                 AppLogger.LogError(logger, ex, EventLogMessages.SaveContactFailed, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Replaces the contacts picked for an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the people in charge of the event.
+        /// Request Flow: ContactController.SaveEventContacts() -> ContactService.SaveEventContactsAsync() -> IContactRepository.SaveEventContactsAsync().
+        /// Validation Details: EventContactsDTOValidator ran before the action; the request must carry a user.
+        /// Business Logic: Maps the procedure outcome (EventContactSaveStatus) to catalog messages and explicit status codes.
+        /// Repository Interaction: Calls IContactRepository.SaveEventContactsAsync().
+        /// Response Details: Success with "Saved Successfully."; UnAuthorized; NotFound (event); UnprocessableEntity (contact, too many); InternalServerError (logged).
+        /// </remarks>
+        /// <param name="input">The event and the picked contacts.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SaveEventContactsAsync(EventContactsDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var saved = await repository.SaveEventContactsAsync(input);
+                    (result.StatusCode, result.StatusMessage) = (EventContactSaveStatus)saved.Result switch
+                    {
+                        EventContactSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.SavedSuccessfully),
+                        EventContactSaveStatus.EventNotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        EventContactSaveStatus.ContactInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.ContactPickInvalid),
+                        EventContactSaveStatus.TooMany => (ErrorCodes.UnprocessableEntity, EventMessages.ContactPickTooMany),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.SaveEventContactsFailed, input.EventId, userContext.UserId);
                 result.StatusCode = ErrorCodes.InternalServerError;
                 result.StatusMessage = ErrorMessages.InternalServerError;
             }
@@ -226,8 +312,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
                         OperationsSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         OperationsSaveStatus.Exists => (ErrorCodes.Conflict, EventMessages.ContactEmailExists),
                         OperationsSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OperationsCategoryInvalid),
-                        OperationsSaveStatus.UserInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.ContactEventInvalid),
-                        OperationsSaveStatus.DateInvalid or OperationsSaveStatus.Completed or OperationsSaveStatus.Limit or OperationsSaveStatus.ModuleDisabled or OperationsSaveStatus.AllottedBelowExpenses or OperationsSaveStatus.OverBalance or OperationsSaveStatus.NotOnline => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        OperationsSaveStatus.UserInvalid or OperationsSaveStatus.DateInvalid or OperationsSaveStatus.Completed or OperationsSaveStatus.Limit or OperationsSaveStatus.ModuleDisabled or OperationsSaveStatus.AllottedBelowExpenses or OperationsSaveStatus.OverBalance or OperationsSaveStatus.NotOnline => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }

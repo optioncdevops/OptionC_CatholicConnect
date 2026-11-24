@@ -2458,6 +2458,12 @@ namespace CatholicConnect.Unified
             /// <summary>Returns the people in charge of a public event (PublicEventController).</summary>
             public const string GetEventContacts = nameof(GetEventContacts);
 
+            /// <summary>Returns the contacts picked for an event, for the event form (ContactController).</summary>
+            public const string GetEventContactList = nameof(GetEventContactList);
+
+            /// <summary>Replaces the contacts picked for an event (ContactController).</summary>
+            public const string SaveEventContacts = nameof(SaveEventContacts);
+
             /// <summary>Returns one page of the staff users of the organisation (UserController).</summary>
             public const string GetUsers = nameof(GetUsers);
 

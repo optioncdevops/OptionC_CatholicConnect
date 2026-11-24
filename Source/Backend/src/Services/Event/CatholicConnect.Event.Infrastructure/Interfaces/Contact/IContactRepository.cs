@@ -45,6 +45,18 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Contact
         /// <returns>The form.</returns>
         Task<ContactFormResult> GetContactByIdAsync(int id);
 
+        /// <summary>
+        /// Reads the contacts picked for an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The people in charge of the event form. Request Flow: IContactService -> IContactRepository.GetEventContactListAsync() -> SQL Server. Validation Details: None.
+        /// Business Logic: Only for an event of the parish; ordered by first name, last name, id. Repository Interaction: StoredProcedure.ContactManage, ActionId DefaultNumber.Ten.
+        /// Response Details: The contacts (empty for none or for an event of another parish).
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The picked contacts.</returns>
+        Task<List<EventContactResult>> GetEventContactListAsync(int eventId);
+
         #endregion GET Methods
 
         #region POST Methods
@@ -60,6 +72,18 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.Contact
         /// <param name="input">The contact.</param>
         /// <returns>The outcome row.</returns>
         Task<ContentSaveResult> AddContactAsync(ContactDTO input);
+
+        /// <summary>
+        /// Replaces the contacts picked for an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the people in charge of the event. Request Flow: IContactService -> IContactRepository.SaveEventContactsAsync() -> SQL Server. Validation Details: None.
+        /// Business Logic: One transaction in the procedure; the event and the contacts must be of the parish. Repository Interaction: StoredProcedure.ContactManage, ActionId DefaultNumber.Eleven.
+        /// Response Details: The outcome row: 1, or -3, -4, -5 (EventContactSaveStatus).
+        /// </remarks>
+        /// <param name="input">The event and the picked contacts.</param>
+        /// <returns>The outcome row.</returns>
+        Task<ContentSaveResult> SaveEventContactsAsync(EventContactsDTO input);
 
         #endregion POST Methods
 
