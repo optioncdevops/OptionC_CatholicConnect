@@ -66,6 +66,20 @@ namespace CatholicConnect.Diocese.Application.Contracts.DioceseSetting
         /// <returns>ResultArgs containing the file.</returns>
         Task<ResultArgs> GetSignatureAsync();
 
+        /// <summary>
+        /// Returns the time zone of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Time Zone field of General Settings.
+        /// Request Flow: DioceseSettingController.GetTimeZone() -> IDioceseSettingService.GetTimeZoneAsync() -> IDioceseSettingRepository.GetTimeZoneAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: A diocese without a zone answers TimeZoneId null (nothing is assumed).
+        /// Repository Interaction: Calls IDioceseSettingRepository.GetTimeZoneAsync().
+        /// Response Details: ResultArgs with a DioceseTimeZoneResult, UnAuthorized, NotFound or InternalServerError.
+        /// </remarks>
+        /// <returns>ResultArgs containing the zone.</returns>
+        Task<ResultArgs> GetTimeZoneAsync();
+
         #endregion GET Methods
 
         #region POST Methods
@@ -133,6 +147,21 @@ namespace CatholicConnect.Diocese.Application.Contracts.DioceseSetting
         /// <param name="input">The uploaded image.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> SaveSignatureAsync(DioceseSignatureDTO input);
+
+        /// <summary>
+        /// Saves the time zone of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Time Zone field of General Settings.
+        /// Request Flow: DioceseSettingController.SaveTimeZone() -> IDioceseSettingService.SaveTimeZoneAsync() -> IDioceseSettingRepository.SaveTimeZoneAsync().
+        /// Validation Details: The request must carry a user; the validator allows only the seven USA zones.
+        /// Business Logic: Stores the IANA id; existing timestamps are never changed (they stay UTC).
+        /// Repository Interaction: Calls IDioceseSettingRepository.SaveTimeZoneAsync().
+        /// Response Details: ResultArgs with Success, UnAuthorized, NotFound or InternalServerError.
+        /// </remarks>
+        /// <param name="input">The zone.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        Task<ResultArgs> SaveTimeZoneAsync(DioceseTimeZoneDTO input);
 
         #endregion PUT Methods
 

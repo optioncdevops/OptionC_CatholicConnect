@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -161,7 +161,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
         </FormSection>
 
         <FormSection id="sectionNotes" title="Notes">
-          <FormTextarea control={control} id="txtaNotes" name="notes" label="Notes" placeholder="Enter notes" rows={4} maxLength={RELIGIOUS_FIELD_LIMITS.notes} />
+          <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
         </FormSection>
 
         <FormSection id="sectionAccessSecurity" title="Access And Security">

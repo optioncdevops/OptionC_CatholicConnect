@@ -4,10 +4,9 @@ import { ApiError } from '@app/config/httpClient'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, EmptyState, Skeleton } from '@app/components/ui'
 import { useParticipantSession } from '@modules/participant-session'
-import { usePublicEvent, usePublicEventContacts, usePublicTickets } from '../hooks/usePublicEvents'
+import { usePublicEvent, usePublicTickets } from '../hooks/usePublicEvents'
 import type { CheckoutLine } from '../types/PublicEvent.types'
 import { eventIdFromQuery, toCheckoutSignInState, toCheckoutState } from '../utils/publicEventUtils'
-import { EventContactsCard } from './partials/EventContactsCard'
 import { EventDetailsCard } from './partials/EventDetailsCard'
 import { EventHeroBand } from './partials/EventHeroBand'
 import { EventSectionTabs } from './partials/EventSectionTabs'
@@ -31,7 +30,6 @@ export default function EventLandingPage() {
   const eventId = eventIdFromQuery(params.get('eventId'))
   const event = usePublicEvent(eventId)
   const tickets = usePublicTickets(eventId)
-  const contacts = usePublicEventContacts(eventId)
   /** The API answers 404 for an event that does not exist and for one that is not open for registration: one message, not one error per call. */
   const notOpen = event.error instanceof ApiError && event.error.status === 404
   //#endregion
@@ -67,9 +65,6 @@ export default function EventLandingPage() {
           <EventHeroBand event={event.data} />
           <EventDetailsCard event={event.data} />
           <EventSectionTabs event={event.data} />
-          <Show when={contacts.data && contacts.data.length > 0}>
-            <EventContactsCard contacts={contacts.data ?? []} />
-          </Show>
         </>
       ) : null}
       <Show when={tickets.error && !notOpen}>

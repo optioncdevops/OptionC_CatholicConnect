@@ -71,4 +71,4 @@ UI review 2026-11-19: (second pass: Surveys has one row of four tabs, Event Part
 
 Dashboard update 2026-11-19: see "Dashboard review fixes" in `Event/frontend.md` (period select in the header and the address, Needs Attention, View All with 3 cards, one Finance card, six stat tiles; Revenue, Donations And Sponsorships and At A Glance are gone).
 - Participant registration (2026-11-23): `event` modules `participant-account`, `bookings`, `participant-session` and the Checkout Now button of the `public-events` `TicketPicker` (routes and details in `frontend.md`).
-- Event on a contact (2026-11-23): `contacts` `ContactForm` Event select, the Event column and filter of `ContactsTable`, and the **Who To Contact** card of `public-events` (`EventContactsCard`); details in `frontend.md`.
+- Contacts of an event (2026-11-24): the Contact Directory (`contacts`) is a plain address book (no Event field, column or filter); the Add / Edit Event form (`events` `EventForm`) has a **Who To Contact** multi select over the directory; the participant page has no contact card. Details in `frontend.md`.

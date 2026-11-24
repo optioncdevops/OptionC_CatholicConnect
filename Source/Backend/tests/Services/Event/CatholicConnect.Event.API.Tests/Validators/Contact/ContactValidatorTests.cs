@@ -7,7 +7,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.Contact
     {
         private static ContactDTO Valid()
         {
-            return new ContactDTO { FirstName = "Ann-Marie", LastName = "O'Brien Jr.", CategoryId = 5, EventId = 12, Company = "Acme", JobTitle = "Chef", Email = "ann@example.com", Phone = "+91 (98765) 432-10", Notes = "Caterer" };
+            return new ContactDTO { FirstName = "Ann-Marie", LastName = "O'Brien Jr.", CategoryId = 5, Company = "Acme", JobTitle = "Chef", Email = "ann@example.com", Phone = "+91 (98765) 432-10", Notes = "Caterer" };
         }
 
         private static string[] Messages(ContactDTO input)
@@ -117,23 +117,6 @@ namespace CatholicConnect.Event.API.Tests.Validators.Contact
             Assert.Equal([EventMessages.OperationsNotesTooLong], Messages(input));
         }
 
-        [Theory]
-        [InlineData(0)]
-        [InlineData(-1)]
-        public void Contact_EventMissingOrNotPositive_FailsWithEventRequired(int eventId)
-        {
-            var input = Valid();
-            input.EventId = eventId;
-
-            Assert.Equal([EventMessages.EventIdRequired], Messages(input));
-        }
-
-        [Fact]
-        public void Query_WithEventFilter_IsValid()
-        {
-            Assert.True(new ContactQueryDTOValidator().Validate(new ContactQueryDTO { EventId = 12 }).IsValid);
-        }
-
         [Fact]
         public void Query_DefaultPaging_IsValid()
         {
@@ -144,6 +127,49 @@ namespace CatholicConnect.Event.API.Tests.Validators.Contact
         public void Query_PageZero_IsNotValid()
         {
             Assert.False(new ContactQueryDTOValidator().Validate(new ContactQueryDTO { PageNumber = 0 }).IsValid);
+        }
+
+        private static string[] PickMessages(EventContactsDTO input)
+        {
+            return [.. new EventContactsDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+        }
+
+        [Fact]
+        public void Picks_Valid_HasNoError()
+        {
+            Assert.Empty(PickMessages(new EventContactsDTO { EventId = 12, ContactIds = [1, 2, 3] }));
+        }
+
+        [Fact]
+        public void Picks_EmptyList_IsValid()
+        {
+            Assert.Empty(PickMessages(new EventContactsDTO { EventId = 12 }));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void Picks_EventMissingOrNotPositive_FailsWithEventRequired(int eventId)
+        {
+            Assert.Equal([EventMessages.EventIdRequired], PickMessages(new EventContactsDTO { EventId = eventId }));
+        }
+
+        [Fact]
+        public void Picks_ContactIdNotPositive_FailsWithPickInvalid()
+        {
+            Assert.Equal([EventMessages.ContactPickInvalid], PickMessages(new EventContactsDTO { EventId = 12, ContactIds = [1, 0] }));
+        }
+
+        [Fact]
+        public void Picks_FiftyContacts_IsValid()
+        {
+            Assert.Empty(PickMessages(new EventContactsDTO { EventId = 12, ContactIds = [.. Enumerable.Range(1, ContactLimits.EventContactsMax)] }));
+        }
+
+        [Fact]
+        public void Picks_FiftyOneContacts_FailsWithTooMany()
+        {
+            Assert.Equal([EventMessages.ContactPickTooMany], PickMessages(new EventContactsDTO { EventId = 12, ContactIds = [.. Enumerable.Range(1, ContactLimits.EventContactsMax + 1)] }));
         }
     }
 }

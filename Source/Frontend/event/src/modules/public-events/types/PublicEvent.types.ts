@@ -149,12 +149,3 @@ export interface LinePreview {
   isFetching: boolean
 }
 
-/** One person in charge of an event (`PublicEvent/GetEventContacts`): what a participant may use to get in touch; no id, notes or category. */
-export interface PublicEventContact {
-  firstName: string
-  lastName: string | null
-  jobTitle: string
-  company: string
-  email: string
-  phone: string
-}

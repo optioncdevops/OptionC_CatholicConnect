@@ -270,6 +270,12 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the General Settings of the diocese (DioceseSettingController).</summary>
             public const string SaveSetting = nameof(SaveSetting);
 
+            /// <summary>Returns the time zone of the diocese (DioceseSettingController).</summary>
+            public const string GetTimeZone = nameof(GetTimeZone);
+
+            /// <summary>Saves the time zone of the diocese (DioceseSettingController).</summary>
+            public const string SaveTimeZone = nameof(SaveTimeZone);
+
             /// <summary>Returns one banner image of the diocese (DioceseSettingController).</summary>
             public const string GetBanner = nameof(GetBanner);
 
@@ -644,6 +650,15 @@ namespace CatholicConnect.Unified
 
             /// <summary>Saves the Bishop's message (BishopMessageController).</summary>
             public const string SaveMessage = nameof(SaveMessage);
+
+            /// <summary>Returns a page of the version history of the Bishop's message (BishopMessageController).</summary>
+            public const string GetMessageHistory = nameof(GetMessageHistory);
+
+            /// <summary>Returns one saved version of the Bishop's message (BishopMessageController).</summary>
+            public const string GetMessageVersion = nameof(GetMessageVersion);
+
+            /// <summary>Restores a saved version of the Bishop's message as a new version (BishopMessageController).</summary>
+            public const string RestoreMessageVersion = nameof(RestoreMessageVersion);
 
             /// <summary>Returns the dashboard of the signed-in user's diocese (DashboardController).</summary>
             public const string GetDashboard = nameof(GetDashboard);
@@ -2474,6 +2489,12 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the people in charge of a public event (PublicEventController).</summary>
             public const string GetEventContacts = nameof(GetEventContacts);
+
+            /// <summary>Returns the contacts picked for an event, for the event form (ContactController).</summary>
+            public const string GetEventContactList = nameof(GetEventContactList);
+
+            /// <summary>Replaces the contacts picked for an event (ContactController).</summary>
+            public const string SaveEventContacts = nameof(SaveEventContacts);
 
             /// <summary>Returns one page of the staff users of the organisation (UserController).</summary>
             public const string GetUsers = nameof(GetUsers);

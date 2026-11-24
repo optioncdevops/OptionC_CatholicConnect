@@ -6,8 +6,8 @@ namespace CatholicConnect.Diocese.API.Tests.Security
     /// </summary>
     public class BishopMessageAccessTests
     {
-        private static readonly string[] _readActions = [nameof(BishopMessageController.GetMessage)];
-        private static readonly string[] _writeActions = [nameof(BishopMessageController.SaveMessage)];
+        private static readonly string[] _readActions = [nameof(BishopMessageController.GetMessage), nameof(BishopMessageController.GetMessageHistory), nameof(BishopMessageController.GetMessageVersion)];
+        private static readonly string[] _writeActions = [nameof(BishopMessageController.SaveMessage), nameof(BishopMessageController.RestoreMessageVersion)];
 
         private readonly FakeServices _service = new();
 
