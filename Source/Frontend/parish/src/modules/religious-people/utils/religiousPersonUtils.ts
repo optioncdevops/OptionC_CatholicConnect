@@ -27,6 +27,10 @@ export const RELIGIOUS_KINDS: Readonly<Record<ReligiousKind, ReligiousKindConfig
 })
 
 /** The page a route belongs to (every list, add and edit route of the module names exactly one kind). */
+/** The Congregation column of the lists: the abbreviation, else the name, of the person's congregation, or "Diocesan" when he or she has none. */
+export const congregationText = (row: { congregationName: string | null; congregationAbbreviation: string | null }): string =>
+  row.congregationAbbreviation ?? row.congregationName ?? 'Diocesan'
+
 export const religiousKindFromPath = (pathname: string): ReligiousKind => {
   const found = (Object.keys(RELIGIOUS_KINDS) as ReligiousKind[]).find((kind) => {
     const config = RELIGIOUS_KINDS[kind]

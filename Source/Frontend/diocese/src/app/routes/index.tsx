@@ -10,6 +10,7 @@ import { cfrLaunchRoutes } from '@modules/cfr-launch'
 import { bishopMessageRoutes } from '@modules/bishop-message'
 import { catholicSchoolRoutes } from '@modules/catholic-schools'
 import { circularRoutes } from '@modules/circulars'
+import { congregationRoutes } from '@modules/congregations'
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { dataAcquisitionRoutes } from '@modules/data-acquisition'
 import { dataRequestRoutes } from '@modules/data-requests'
@@ -53,7 +54,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...newsRoutes, ...eventRoutes, ...newsletterRoutes, ...circularRoutes, ...bishopMessageRoutes, ...reportRoutes, ...catholicSchoolRoutes, ...schoolGroupRoutes, ...notificationRoutes, ...dataRequestRoutes, ...fileLibraryRoutes, ...trainingRoutes, ...supportRoutes, ...schoolReportRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...congregationRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...newsRoutes, ...eventRoutes, ...newsletterRoutes, ...circularRoutes, ...bishopMessageRoutes, ...reportRoutes, ...catholicSchoolRoutes, ...schoolGroupRoutes, ...notificationRoutes, ...dataRequestRoutes, ...fileLibraryRoutes, ...trainingRoutes, ...supportRoutes, ...schoolReportRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },

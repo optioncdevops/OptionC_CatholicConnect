@@ -11,6 +11,9 @@ export interface PriestSummary {
   mobile: string | null
   /** The person is a parish pastor or clergy member or a vicar: the API refuses a delete. */
   isReferred: boolean
+  /** The men's congregation of the pastor's membership (list only), or `null` for a diocesan priest. */
+  congregationName: string | null
+  congregationAbbreviation: string | null
 }
 
 /** The profile and account of one pastor (`GetPriest`, the `priest` part): the list columns plus every field of the form. The password is never sent. */

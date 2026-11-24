@@ -272,4 +272,96 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services
             return new UserContextData();
         }
     }
+
+    /// <summary>
+    /// Hand-written IDapperHandler that runs nothing: it records the procedure, the parameters and the command type of every call and answers the default
+    /// value, so a test can read the values a repository sends (the diocese and the user of the context, the type of the menu and the form).
+    /// </summary>
+    public sealed class RecordingDapperHandler: IDapperHandler
+    {
+        /// <summary>Gets the calls made, in order: the method, the SQL text or procedure name, the parameters and the command type.</summary>
+        public List<(string Method, string Sql, DynamicParameters Parameters, CommandType CommandType)> Calls { get; } = [];
+
+        /// <summary>Records a call.</summary>
+        /// <param name="method">The method name.</param>
+        /// <param name="sql">The SQL text or procedure name.</param>
+        /// <param name="parameters">The parameters (a DynamicParameters for the DPCommon repositories).</param>
+        /// <param name="commandType">The command type.</param>
+        public void Record(string method, string sql, object? parameters, CommandType commandType)
+        {
+            Calls.Add((method, sql, Assert.IsType<DynamicParameters>(parameters), commandType));
+        }
+
+        /// <summary>Records QueryAsync and answers no row.</summary>
+        /// <typeparam name="T">The row type.</typeparam>
+        /// <param name="sql">The SQL text or procedure name.</param>
+        /// <param name="parameters">The parameters.</param>
+        /// <param name="commandType">The command type.</param>
+        /// <returns>No row.</returns>
+        public Task<IEnumerable<T>> QueryAsync<T>(string sql, object? parameters = null, CommandType commandType = CommandType.Text)
+        {
+            Record(nameof(QueryAsync), sql, parameters, commandType);
+            return Task.FromResult(Enumerable.Empty<T>());
+        }
+
+        /// <summary>Records QueryFirstOrDefaultAsync and answers the default.</summary>
+        /// <typeparam name="T">The row type.</typeparam>
+        /// <param name="sql">The SQL text or procedure name.</param>
+        /// <param name="parameters">The parameters.</param>
+        /// <param name="commandType">The command type.</param>
+        /// <returns>The default.</returns>
+        public Task<T?> QueryFirstOrDefaultAsync<T>(string sql, object? parameters = null, CommandType commandType = CommandType.Text)
+        {
+            Record(nameof(QueryFirstOrDefaultAsync), sql, parameters, commandType);
+            return Task.FromResult(default(T));
+        }
+
+        /// <summary>Records QuerySingleAsync and answers the default.</summary>
+        /// <typeparam name="T">The row type.</typeparam>
+        /// <param name="sql">The SQL text or procedure name.</param>
+        /// <param name="parameters">The parameters.</param>
+        /// <param name="commandType">The command type.</param>
+        /// <returns>The default.</returns>
+        public Task<T> QuerySingleAsync<T>(string sql, object? parameters = null, CommandType commandType = CommandType.Text)
+        {
+            Record(nameof(QuerySingleAsync), sql, parameters, commandType);
+            return Task.FromResult(default(T)!);
+        }
+
+        /// <summary>Records ExecuteScalarAsync and answers the default.</summary>
+        /// <typeparam name="T">The value type.</typeparam>
+        /// <param name="sql">The SQL text or procedure name.</param>
+        /// <param name="parameters">The parameters.</param>
+        /// <param name="commandType">The command type.</param>
+        /// <returns>The default.</returns>
+        public Task<T?> ExecuteScalarAsync<T>(string sql, object? parameters = null, CommandType commandType = CommandType.Text)
+        {
+            Record(nameof(ExecuteScalarAsync), sql, parameters, commandType);
+            return Task.FromResult(default(T));
+        }
+
+        /// <summary>Records ExecuteAsync and answers no row affected.</summary>
+        /// <param name="sql">The SQL text or procedure name.</param>
+        /// <param name="parameters">The parameters.</param>
+        /// <param name="commandType">The command type.</param>
+        /// <returns>0.</returns>
+        public Task<int> ExecuteAsync(string sql, object? parameters = null, CommandType commandType = CommandType.Text)
+        {
+            Record(nameof(ExecuteAsync), sql, parameters, commandType);
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Records QueryMultipleAsync and answers the default without running the reader.</summary>
+        /// <typeparam name="TResult">The result type.</typeparam>
+        /// <param name="sql">The SQL text or procedure name.</param>
+        /// <param name="parameters">The parameters.</param>
+        /// <param name="read">The reader callback (not run).</param>
+        /// <param name="commandType">The command type.</param>
+        /// <returns>The default.</returns>
+        public Task<TResult> QueryMultipleAsync<TResult>(string sql, object? parameters, Func<SqlMapper.GridReader, Task<TResult>> read, CommandType commandType = CommandType.Text)
+        {
+            Record(nameof(QueryMultipleAsync), sql, parameters, commandType);
+            return Task.FromResult(default(TResult)!);
+        }
+    }
 }

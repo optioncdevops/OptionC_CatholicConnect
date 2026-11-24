@@ -1,0 +1,7 @@
+-- Religious Congregations, phase RC0 (README 6.1, PHASE.md RC0.4): the Acutis menu features of the module.
+-- Until 2026-11-24 this script added ParishAcutis.ModuleFeature 10 Congregations (/congregations) and 11 Congregation Requests (/congregation-requests)
+-- with Read/Write for role 1. Ids 10 and 11 now belong to the CFR Sync menus ("CFR Sync - Diocese", "CFR Sync - Parish"), already on the pilot database,
+-- and this script's MERGE would have overwritten them. Owner decision 2026-11-24: the two Congregations menus are added by
+-- 482_ParishAcutis_ModuleFeature_Congregation_V2.sql as ids 12 and 13 (ParishAcutisFeature.Congregations = 12, CongregationRequests = 13).
+-- This script therefore creates nothing any more; it stays so that the numbering, the run order and the history of the folder are kept (the old text is
+-- in the git history). Safe to run more than once.

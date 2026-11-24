@@ -70,8 +70,8 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The Parish Details report, the Directory (menu "Reports" > "Parish Details").</summary>
         DirectoryReport = 32,
 
-        /// <summary>The Institute Report (menu "Reports" > "Institute Report").</summary>
-        InstituteReport = 37,
+        /// <summary>The Congregation Report (menu "Reports" > "Congregation Report", Religious Congregations RC9; until RC9 the Institute Report, whose endpoints keep this feature).</summary>
+        CongregationReport = 37,
 
         /// <summary>The Custom Report pages (menu "Reports" > "Custom Report").</summary>
         CustomReport = 42,
@@ -87,6 +87,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>The Data Acquisition page (menu "Settings" > "Data Acquisition").</summary>
         DataAcquisition = 36,
+
+        /// <summary>The Religious Congregations menu group (Church Profile section, beside Institutes); it has no page of its own (script 146).</summary>
+        ReligiousCongregations = 70,
+
+        /// <summary>The Religious Men Congregations page (menu "Religious Congregations" > "Religious Men Congregations", script 146).</summary>
+        ReligiousMenCongregations = 71,
+
+        /// <summary>The Religious Women Congregations page (menu "Religious Congregations" > "Religious Women Congregations", script 146).</summary>
+        ReligiousWomenCongregations = 72,
 
         /// <summary>The U.S. Diocese Directory of the legacy school system (menu "Diocese" > "Diocese Directory").</summary>
         DioceseDirectory = 45,

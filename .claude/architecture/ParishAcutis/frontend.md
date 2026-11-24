@@ -8,7 +8,7 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 
 | Item | Value |
 |---|---|
-| App folder | `Source/Frontend/parish-acutis` (one of the six API apps: the shared app code plus this API's own modules) |
+| App folder | `Source/Frontend/parish-acutis` (one of the API apps of rule F-15 (`congregation` joined the set in RC10, 2026-11-23): the shared app code plus this API's own modules) |
 | Package | `catholic-connect-parish-acutis-web` |
 | Dev server | `http://localhost:5181` (`npm run dev`, strict port) |
 | API | `Parish Acutis` through the gateway: `API_PREFIX.parishAcutis = 'parish-acutis'` in `src/app/config/apiRoutes.ts` (the only key this app has), `apiPath('parishAcutis', '{Controller}', '{Action}')` -> `/parish-acutis/api/v1/{Controller}/{Action}` |

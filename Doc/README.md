@@ -26,6 +26,7 @@ All documents of the frontend and the backend are kept in this folder. Claude Co
 | `Migration/Event/Inventory/`, `Migration/Donor/Inventory/` | The legacy EcoSystem analysis: Event A and B, Donor A and B |
 | `Migration/Donor/README.md` | Pointer for the Donor side of the same migration |
 | `Migration/ParishPortal/` | The migration of the legacy Parish Portal (README, MAPPING, Inventory 0 to F; the plan is in `.claude/phases/Parish/`) |
+| `Migration/ReligiousCongregation/README.md` | The Religious Men / Women Congregations module (new, not a legacy migration): US context, decisions RC1 to RC20, database, API, pages, phases RC0 to RC10 (RC10, 2026-11-23: the Congregation portal is its own Congregation service, `/congregation`, port 5087), owner decisions Q1 to Q8 (plan in `.claude/phases/ReligiousCongregation/`) |
 | `Migration/ParishAcutis/Inventory/` | The legacy Acutis analysis: A authentication, users, rights; B diocese, parish, data acquisition; C liturgy calendar and shell |
 
 When code and a document disagree, the code wins: fix the document in the same change. A document that explains a part of the system belongs here (in `Frontend/` or `Backend/`), not next to the code; a migration of a legacy application is tracked in `Migration/`.
