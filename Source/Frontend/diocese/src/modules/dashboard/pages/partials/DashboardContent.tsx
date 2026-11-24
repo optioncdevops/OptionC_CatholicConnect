@@ -1,12 +1,18 @@
-import { Grid, Show, Stack } from '@app/components/layout'
+import { Show } from '@app/components/layout'
+import { CardGrid } from '@app/components/workspace'
 import type { Dashboard } from '../../types/Dashboard.types'
 import type { DashboardActions } from '../../hooks/useDashboardActions'
-import { toClergyBreakdown, toClergyStats, toCommunityStats, toSetupSteps } from '../../utils/dashboardUtils'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { useDashboardTimeZone } from '../../hooks/useDashboard'
+import { useDashboardSchoolsCard } from '../../hooks/useDashboardSchoolsCard'
+import { toAnnouncementRows, toBirthdayRows, toClergySegments, toCommunityMetrics, toJubileeRows, toSetupSteps } from '../../utils/dashboardUtils'
+import { DashboardAnnouncements } from './DashboardAnnouncements'
+import { DashboardBirthdays } from './DashboardBirthdays'
 import { DashboardBishopMessageCard } from './DashboardBishopMessageCard'
 import { DashboardClergy } from './DashboardClergy'
 import { DashboardCommunity } from './DashboardCommunity'
-import { DashboardLife } from './DashboardLife'
-import { DashboardQuickActions } from './DashboardQuickActions'
+import { DashboardJubilees } from './DashboardJubilees'
+import { DashboardKpis } from './DashboardKpis'
 import { DashboardSchoolsCard } from './DashboardSchoolsCard'
 import { DashboardSetupStepper } from './DashboardSetupStepper'
 
@@ -16,28 +22,36 @@ export interface DashboardContentProps {
 }
 
 /**
- * The loaded dashboard under the title row and the headline band: the setup tracker (only while a step is open), Clergy And Religious beside the Bishop's Message
- * (equal height, so no gap), the Community And Operations strip, the Schools panel (only for a role that may read the Catholic Schools and a diocese linked to the
- * school system), Diocese Life (Birthdays, Jubilees This Year, Latest Announcements) and the Quick Actions.
+ * The loaded dashboard as a grid of separate cards: the four count cards, the setup card (only while a step is open), Clergy And Religious beside the Bishop's Message,
+ * Community And Operations beside the Schools card (Community takes the row when there is no Schools card) and the three Diocese Life cards side by side. Every card is as
+ * tall as its own content. The create shortcuts are the Add New menu of the heading and the buttons inside the cards.
  */
 export function DashboardContent({ data, actions }: DashboardContentProps) {
+  //#region Hooks
+  const schoolsCard = useDashboardSchoolsCard()
+  const bishopMessageAccess = useFeatureAccess('/bishop-message')
+  const timeZone = useDashboardTimeZone(bishopMessageAccess.canRead)
+  //#endregion
+
   //#region Render
   const steps = toSetupSteps(data.counts)
   const setupOpen = steps.some((step) => !step.done)
   return (
-    <Stack gap={6}>
+    <CardGrid>
+      <DashboardKpis counts={data.counts} actions={actions} />
       <Show when={setupOpen}>
         <DashboardSetupStepper steps={steps} canAdd={actions.canAddVicariate || actions.canAddInstitute || actions.all.length > 0} />
       </Show>
-      <Grid cols="2-1" gap={6}>
-        <DashboardClergy stats={toClergyStats(data.counts)} breakdown={toClergyBreakdown(data.counts)} />
-        <DashboardBishopMessageCard message={data.bishopMessage} canPost={actions.canWriteBishopMessage} />
-      </Grid>
-      <DashboardCommunity stats={toCommunityStats(data.counts)} />
-      <DashboardSchoolsCard />
-      <DashboardLife data={data} canCreateAnnouncement={actions.canWriteAnnouncement} />
-      <DashboardQuickActions actions={actions.all} />
-    </Stack>
+      <DashboardClergy segments={toClergySegments(data.counts)} addPastor={actions.all.find((action) => action.key === 'pastor')} />
+      <DashboardBishopMessageCard message={data.bishopMessage} canPost={actions.canWriteBishopMessage} timeZoneId={timeZone.data} />
+      <DashboardCommunity metrics={toCommunityMetrics(data.counts)} wide={!schoolsCard.visible} />
+      <Show when={schoolsCard.visible}>
+        <DashboardSchoolsCard schools={schoolsCard.schools} />
+      </Show>
+      <DashboardBirthdays rows={toBirthdayRows(data.birthdays)} canSeePeople={data.canSeePeople} />
+      <DashboardJubilees rows={toJubileeRows(data.jubilees)} canSeePeople={data.canSeePeople} />
+      <DashboardAnnouncements rows={toAnnouncementRows(data.announcements)} canCreate={actions.canWriteAnnouncement} />
+    </CardGrid>
   )
   //#endregion
 }

@@ -1,6 +1,11 @@
 import { toNumberOrUndefined } from '@app/utilities/valueConvert'
-import { formatDate } from '@app/utilities/dateFormat'
-import type { DashboardAnnouncement, DashboardBirthday, DashboardBreakdown, DashboardCounts, DashboardJubilee, DashboardSchools, DashboardSetupStep, DashboardStat, LegacyDashboardSchools } from '../types/Dashboard.types'
+import { formatDate, isoDatePart, isoYear, monthName } from '@app/utilities/dateFormat'
+import type { DashboardAnnouncement, DashboardBirthday, DashboardBreakdown, DashboardClergySegment, DashboardCounts, DashboardDateRow, DashboardJubilee, DashboardMetric, DashboardSchools, DashboardSetupStep, DashboardStat, LegacyDashboardSchools } from '../types/Dashboard.types'
+
+const COUNT_FORMAT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+
+/** A count of records as whole-number text with thousands separators (18,420); the shared formatAmount is a two-decimal money format and is not used for counts. */
+export const formatCount = (value: number): string => COUNT_FORMAT.format(value)
 
 /** The page title of the dashboard (and the title of its failed-load alert). */
 export const DASHBOARD_TITLE = 'Dashboard'
@@ -103,3 +108,60 @@ export const toSetupSteps = (counts: DashboardCounts): DashboardSetupStep[] => [
   { key: 'Pastors', label: 'Add A Pastor', action: 'Add Pastor', to: '/add-priest', done: counts.pastors > 0 },
   { key: 'Institutes', label: 'Add An Institute', action: 'Add Institute', to: '/add-institute', done: counts.institutes > 0 },
 ]
+
+/** The four categories of the Clergy And Religious donut, in display order, with their real counts and shares (a category of zero stays in the list). */
+export const toClergySegments = (counts: DashboardCounts): DashboardClergySegment[] => {
+  const keys = ['pastors', 'religiousMen', 'religiousWomen', 'seminarians'] as const
+  return toClergyBreakdown(counts).items.map((item, index) => {
+    const key = keys[index] ?? 'pastors'
+    return { key, label: item.name, value: item.value, display: formatCount(item.value), percentLabel: `${String(item.percent)}%`, to: STAT_ROUTES[key] }
+  })
+}
+
+/** The five metrics of Community And Operations: a figure the API could not give (`null`) is unavailable, a real zero is a zero. */
+export const toCommunityMetrics = (counts: DashboardCounts): DashboardMetric[] => {
+  const rows: { key: keyof DashboardCounts; label: string }[] = [
+    { key: 'staff', label: 'Staff' },
+    { key: 'members', label: 'Members' },
+    { key: 'families', label: 'Families' },
+    { key: 'ministryBodies', label: 'Ministry Bodies' },
+    { key: 'programs', label: 'Programs' },
+  ]
+  return rows.map(({ key, label }) => {
+    const value = counts[key]
+    return { key, label, display: value === null ? null : formatCount(value), zero: value === 0, to: STAT_ROUTES[key] }
+  })
+}
+
+/** The month ("Nov") and day ("26") of an ISO date for a date tile; blanks when there is no real date. */
+const toDateTile = (iso: string): { month: string; day: string } => {
+  const part = isoDatePart(iso)
+  return part === '' ? { month: '', day: '' } : { month: monthName(toNumberOrUndefined(part.slice(5, 7)) ?? 0, 'short'), day: part.slice(8, 10) }
+}
+
+/** The rows of the Birthdays card. */
+export const toBirthdayRows = (items: DashboardBirthday[]): DashboardDateRow[] =>
+  items.map((birthday) => ({ key: `${birthday.name}-${birthday.nextBirthday}`, ...toDateTile(birthday.nextBirthday), title: birthday.name, detail: birthdayDetail(birthday) }))
+
+/** The rows of the Jubilees card. */
+export const toJubileeRows = (items: DashboardJubilee[]): DashboardDateRow[] =>
+  items.map((jubilee) => ({ key: `${jubilee.name}-${jubilee.anniversaryDate}`, ...toDateTile(jubilee.anniversaryDate), title: jubilee.name, detail: `${jubileeBadge(jubilee)}, ${jubilee.roleName}` }))
+
+/** The rows of the Latest Announcements card. */
+export const toAnnouncementRows = (items: DashboardAnnouncement[]): DashboardDateRow[] =>
+  items.map((announcement) => ({
+    key: String(announcement.id),
+    id: `txtDashboardAnnouncementTitle${String(announcement.id)}`,
+    ...toDateTile(announcement.dateFrom),
+    title: announcement.title,
+    detail: `${announcementPeriod(announcement)}, Posted To ${announcement.postTo}`,
+    note: announcement.content,
+  }))
+
+/** A day as "Nov 24, 2026" (month name, day, year) from an ISO date; "-" when there is no real date. */
+export const formatPostedDate = (iso: string): string => {
+  const part = isoDatePart(iso)
+  const year = isoYear(part)
+  const month = monthName(toNumberOrUndefined(part.slice(5, 7)) ?? 0, 'short')
+  return part === '' || year === undefined || month === '' ? '-' : `${month} ${String(toNumberOrUndefined(part.slice(8, 10)) ?? 0)}, ${String(year)}`
+}

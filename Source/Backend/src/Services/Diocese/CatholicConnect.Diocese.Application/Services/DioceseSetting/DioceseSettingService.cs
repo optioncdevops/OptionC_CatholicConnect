@@ -227,6 +227,54 @@ namespace CatholicConnect.Diocese.Application.Services.DioceseSetting
             return result;
         }
 
+        /// <summary>
+        /// Returns the time zone of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Time Zone field of General Settings.
+        /// Request Flow: DioceseSettingController.GetTimeZone() -> DioceseSettingService.GetTimeZoneAsync() -> IDioceseSettingRepository.GetTimeZoneAsync().
+        /// Validation Details: The request must carry a user.
+        /// Business Logic: A diocese without a zone answers TimeZoneId null (nothing is assumed).
+        /// Repository Interaction: Calls IDioceseSettingRepository.GetTimeZoneAsync().
+        /// Response Details: ResultArgs with a DioceseTimeZoneResult, UnAuthorized, NotFound or InternalServerError.
+        /// </remarks>
+        /// <returns>ResultArgs containing the zone.</returns>
+        public async Task<ResultArgs> GetTimeZoneAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var zone = await repository.GetTimeZoneAsync();
+                    if (zone is null)
+                    {
+                        result.StatusCode = ErrorCodes.NotFound;
+                        result.StatusMessage = ErrorMessages.NoRecordFound;
+                    }
+                    else
+                    {
+                        result.ResultData = zone;
+                        result.StatusCode = ErrorCodes.Success;
+                        result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.GetTimeZoneFailed, userContext.DioceseId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -466,6 +514,52 @@ namespace CatholicConnect.Diocese.Application.Services.DioceseSetting
                 {
                     AppLogger.LogWarning(logger, ex, DioceseLogMessages.SettingFileCleanupFailed, staleFile);
                 }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Saves the time zone of the diocese.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Time Zone field of General Settings.
+        /// Request Flow: DioceseSettingController.SaveTimeZone() -> DioceseSettingService.SaveTimeZoneAsync() -> IDioceseSettingRepository.SaveTimeZoneAsync().
+        /// Validation Details: The request must carry a user; the validator allows only the seven USA zones.
+        /// Business Logic: Stores the IANA id; existing timestamps are never changed (they stay UTC).
+        /// Repository Interaction: Calls IDioceseSettingRepository.SaveTimeZoneAsync().
+        /// Response Details: ResultArgs with Success, UnAuthorized, NotFound or InternalServerError.
+        /// </remarks>
+        /// <param name="input">The zone.</param>
+        /// <returns>ResultArgs with the outcome.</returns>
+        public async Task<ResultArgs> SaveTimeZoneAsync(DioceseTimeZoneDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var result = new ResultArgs();
+            try
+            {
+                if (userContext.UserId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.UnAuthorized;
+                    result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else
+                {
+                    var saved = await repository.SaveTimeZoneAsync(input);
+                    (result.StatusCode, result.StatusMessage) = (DioceseSettingSaveStatus)saved.Result switch
+                    {
+                        DioceseSettingSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
+                        DioceseSettingSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
+                        DioceseSettingSaveStatus.TooManyBanners => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DioceseLogMessages.SaveTimeZoneFailed, userContext.DioceseId, userContext.UserId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
             }
 
             return result;

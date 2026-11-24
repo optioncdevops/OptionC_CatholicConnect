@@ -56,11 +56,11 @@ function groupSections(children: ReactNode): ReactNode[] {
     )
     group = []
   }
-  const isSection = (node: ReactNode): node is ReactElement<SectionElementProps> => isValidElement<SectionElementProps>(node) && node.type === FormSection && (node.props.level ?? 'primary') === 'primary'
+  const isSection = (node: ReactNode): node is ReactElement<SectionElementProps> => isValidElement<SectionElementProps>(node) && (node.type === FormSection || (node.type as { displayName?: string }).displayName === 'FormSection') && (node.props.level ?? 'primary') === 'primary'
   const visit = (nodes: ReactNode) => {
     for (const child of Children.toArray(nodes)) {
       if (isSection(child)) group.push(child)
-      else if (isValidElement<{ when?: unknown; children?: ReactNode }>(child) && child.type === Show && Children.toArray(child.props.children).every(isSection)) {
+      else if (isValidElement<{ when?: unknown; children?: ReactNode }>(child) && (child.type === Show || (child.type as { displayName?: string }).displayName === 'Show') && Children.toArray(child.props.children).every(isSection)) {
         if (child.props.when) visit(child.props.children)
       } else if (isValidElement(child) && child.type === FormRequiredNote) out.push(child)
       else {
@@ -135,6 +135,7 @@ export function FormSection({ id, title, description, icon, level = 'primary', p
     </section>
   )
 }
+FormSection.displayName = 'FormSection'
 
 /** Fields laid out in columns that collapse on a phone: three to a row on a large screen by default (four on an extra large one, 1152 px of grid and wider), four (`cols={4}`) for a group of four or eight short fields, two for a dialog. */
 export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; children: ReactNode }) {
@@ -161,11 +162,17 @@ export function FormActions({ children, status, variant = 'bar' }: { children: R
   const { tracked } = useContext(FormStateContext)
   if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
   // The buttons of a page bar are the large size (44 px targets) unless the page chose one.
-  const buttons = inActionOrder(children).map((node) => (isValidElement<{ size?: string }>(node) && node.props.size === undefined ? cloneElement(node, { size: 'lg' }) : node))
+  const large = (node: ReactNode): ReactNode => {
+    if (!isValidElement<{ size?: string; children?: ReactNode }>(node)) return node
+    // A button inside a `Show` (the Save button of a read-only page) gets the size too, so Save and Cancel are always the same height.
+    if (node.type === Show) return cloneElement(node, undefined, Children.map(node.props.children, large))
+    return node.props.size === undefined ? cloneElement(node, { size: 'lg' }) : node
+  }
+  const buttons = inActionOrder(children).map(large)
   const shown = status ?? (tracked ? <FormStatus /> : null)
   return (
-    <div className="sticky bottom-0 z-20 -mx-4 -mb-6 flex flex-col items-center gap-2 border-t border-line bg-surface/95 px-4 py-3 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-6 sm:flex-row sm:justify-center lg:-mx-8 dark:bg-surface-raised/95">
-      {shown && <div className="min-w-0 sm:absolute sm:top-1/2 sm:left-6 sm:-translate-y-1/2 lg:left-8">{shown}</div>}
+    <div className="sticky bottom-0 z-20 -mx-3 -mb-3 flex flex-col items-center gap-2 border-t border-line bg-surface/95 px-3 py-2 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-4 sm:flex-row sm:justify-center lg:-mx-4 dark:bg-surface-raised/95">
+      {shown && <div className="min-w-0 sm:absolute sm:top-1/2 sm:left-4 sm:-translate-y-1/2 lg:left-4">{shown}</div>}
       <div className="flex flex-wrap items-center justify-center gap-2">{buttons}</div>
     </div>
   )
