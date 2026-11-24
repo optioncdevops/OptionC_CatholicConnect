@@ -160,7 +160,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
         [InlineData(PriestSaveStatus.FormationInvalid, ErrorCodes.UnprocessableEntity, "A Formation Row Is Not Valid.")]
         [InlineData(PriestSaveStatus.EducationInvalid, ErrorCodes.UnprocessableEntity, "An Education Row Is Not Valid.")]
         [InlineData(PriestSaveStatus.StateCountryMismatch, ErrorCodes.UnprocessableEntity, "State Does Not Belong To The Selected Country.")]
-        [InlineData(PriestSaveStatus.ParishInvalid, ErrorCodes.UnprocessableEntity, "Parish Or Mission Parish Is Not Valid.")]
+        [InlineData(PriestSaveStatus.ParishInvalid, ErrorCodes.UnprocessableEntity, "Parish Or Cluster Is Not Valid.")]
         [InlineData(PriestSaveStatus.RoleInvalid, ErrorCodes.UnprocessableEntity, "Role Is Not Valid.")]
         public async Task AddPriestAsync_ANegativeCode_IsMappedToItsStatusAndMessage(PriestSaveStatus code, int statusCode, string message)
         {

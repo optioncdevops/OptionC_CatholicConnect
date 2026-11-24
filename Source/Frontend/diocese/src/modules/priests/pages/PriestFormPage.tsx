@@ -174,7 +174,7 @@ export default function PriestFormPage() {
             <FormSelect id="ddlRole" control={control} name="roleId" label="Role" required disabled={isEdit} placeholder="Select role" options={toSelectOptions(o?.roles ?? [])} />
             <Show when={!isBishop}>
               <FormSelect id="ddlParish" control={control} name="parishId" label="Name Of Parish" disabled={isEdit} placeholder="Select parish" clearable options={toParishOptions(o?.parishes ?? [])} hint={isEdit ? 'A pastor is moved to another parish with Pastor Transfer.' : undefined} />
-              <FormSelect id="ddlMissionParish" control={control} name="missionParishId" label="Name Of Mission Parish" placeholder="Select mission parish" clearable options={toMissionParishOptions(o?.missionParishes ?? [], parishId)} />
+              <FormSelect id="ddlMissionParish" control={control} name="missionParishId" label="Name Of Cluster" placeholder="Select cluster" clearable options={toMissionParishOptions(o?.missionParishes ?? [], parishId)} />
             </Show>
             <FormSelect id="ddlDesignation" control={control} name="designationId" label="Designation" required placeholder="Select designation" options={toSelectOptions(o?.designations ?? [])} />
             <FormTextField id="txtConsecrators" control={control} name="consecrators" label="Consecrators" placeholder="Enter consecrators" maxLength={PRIEST_FIELD_LIMITS.consecrators} />

@@ -16,7 +16,7 @@ const NO_FIGURE = '-'
 /** The cards of the count grid in display order: the key of the count and the card label. */
 const STAT_LABELS: readonly { key: keyof DashboardCounts; label: string }[] = [
   { key: 'parishes', label: 'Parishes' },
-  { key: 'missionParishes', label: 'Mission Parishes' },
+  { key: 'missionParishes', label: 'Clusters' },
   { key: 'vicariates', label: 'Vicariates' },
   { key: 'pastors', label: 'Pastors' },
   { key: 'staff', label: 'Staff' },

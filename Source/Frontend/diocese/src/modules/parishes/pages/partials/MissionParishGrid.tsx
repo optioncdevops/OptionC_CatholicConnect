@@ -16,9 +16,9 @@ export function MissionParishGrid({ rows, canOpen }: { rows: MissionParishLink[]
 
   //#region Columns
   const columns = useMemo<ColumnDef<MissionParishLink>[]>(() => [
-    { id: 'name', header: 'Mission Parish Name', accessorKey: 'name' },
-    { id: 'code', header: 'Mission Parish Id', accessorKey: 'code' },
-    { id: 'patron', header: 'Mission Parish Patron', accessorKey: 'patron' },
+    { id: 'name', header: 'Cluster Name', accessorKey: 'name' },
+    { id: 'code', header: 'Cluster Id', accessorKey: 'code' },
+    { id: 'patron', header: 'Cluster Patron', accessorKey: 'patron' },
     { id: 'city', header: 'City', accessorKey: 'city' },
   ], [])
   //#endregion
@@ -32,8 +32,8 @@ export function MissionParishGrid({ rows, canOpen }: { rows: MissionParishLink[]
       getRowId={(row) => String(row.id)}
       searchable={false}
       onRowClick={canOpen ? (row) => { void navigate(PARISH_MISSION_PATHS.edit, { state: { id: row.id } }) } : undefined}
-      emptyTitle="No Mission Parishes"
-      emptyDescription="This parish has no mission parishes yet."
+      emptyTitle="No Clusters"
+      emptyDescription="This parish has no clusters yet."
     />
   )
   //#endregion
