@@ -69,6 +69,16 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Dashboard
         /// Gets or sets the number of active members of the diocese's parishes, or null when the Parish portal tables do not exist.
         /// </summary>
         public int? Members { get; set; }
+
+        /// <summary>
+        /// Gets or sets the number of religious congregations present in the diocese (presences with status Present, both types; Religious Congregations RC9).
+        /// </summary>
+        public int Congregations { get; set; }
+
+        /// <summary>
+        /// Gets or sets the number of congregation members of the diocese away now (an absence started on or before today and not returned; Religious Congregations RC9).
+        /// </summary>
+        public int ReligiousAwayNow { get; set; }
     }
 
     /// <summary>

@@ -49,6 +49,7 @@ export default function PriestListPage() {
     { id: 'parishName', header: 'Current Parish', accessorFn: (priest) => priest.parishName ?? '-' },
     { id: 'roleName', header: 'Role', accessorKey: 'roleName' },
     { id: 'designationName', header: 'Designation', accessorFn: (priest) => priest.designationName ?? '-' },
+    { id: 'congregation', header: 'Congregation', accessorFn: (priest) => priest.congregationAbbreviation ?? priest.congregationName ?? 'Diocesan', enableSorting: false },
     { id: 'email', header: 'Email', accessorFn: (priest) => priest.contactEmail ?? priest.email },
     { id: 'mobile', header: 'Mobile Number', accessorFn: (priest) => priest.mobile ?? '-' },
     actionsColumn<PriestSummary>((priest) => [

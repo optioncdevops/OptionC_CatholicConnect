@@ -12,9 +12,6 @@ export type CfrSyncScope = 'All' | 'One' | 'FailedOnly'
 /** The status filter the list query takes (`CfrSyncStatus` of the API as a query string). */
 export type CfrSyncStatusFilter = 'Synced' | 'Failed' | 'Skipped' | 'NotSynced'
 
-/** A tab of the list: every type, or one. */
-export type CfrSyncTabKey = 'All' | CfrSyncEntityType
-
 /** A choice of the status filter: every status, or one. */
 export type CfrSyncStatusKey = 'All' | CfrSyncStatusFilter
 

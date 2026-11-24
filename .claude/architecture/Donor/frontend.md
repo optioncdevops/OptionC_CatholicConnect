@@ -8,7 +8,7 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 
 | Item | Value |
 |---|---|
-| App folder | `Source/Frontend/donor` (one of the six API apps: the shared app code plus this API's own modules) |
+| App folder | `Source/Frontend/donor` (one of the API apps of rule F-15 (`congregation` joined the set in RC10, 2026-11-23): the shared app code plus this API's own modules) |
 | Package | `catholic-connect-donor-web` |
 | Dev server | `http://localhost:5186` (`npm run dev`, strict port) |
 | API | `Donor` through the gateway: `API_PREFIX.donor = 'donor'` in `src/app/config/apiRoutes.ts` (the only key this app has), `apiPath('donor', '{Controller}', '{Action}')` -> `/donor/api/v1/{Controller}/{Action}` |

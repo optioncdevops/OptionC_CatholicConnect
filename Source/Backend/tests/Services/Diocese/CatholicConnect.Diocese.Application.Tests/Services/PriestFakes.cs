@@ -32,14 +32,17 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the stored name passed to the last photo or signature save.</summary>
         public string? LastStoredName { get; private set; }
 
-        /// <summary>Returns an empty page with the query's paging.</summary>
+        /// <summary>Gets or sets the rows of the page GetPriestListAsync returns (none by default).</summary>
+        public IReadOnlyList<PriestSummaryResult> ListItems { get; set; } = [];
+
+        /// <summary>Returns a page of ListItems with the query's paging.</summary>
         /// <param name="query">The query.</param>
-        /// <returns>An empty page.</returns>
+        /// <returns>The page.</returns>
         public Task<PagedResult<PriestSummaryResult>> GetPriestListAsync(PriestQueryDTO query)
         {
             ArgumentNullException.ThrowIfNull(query);
             Calls++;
-            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<PriestSummaryResult> { PageNumber = query.PageNumber, PageSize = query.PageSize });
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<PriestSummaryResult> { Items = [.. ListItems], PageNumber = query.PageNumber, PageSize = query.PageSize });
         }
 
         /// <summary>Returns the configured detail.</summary>

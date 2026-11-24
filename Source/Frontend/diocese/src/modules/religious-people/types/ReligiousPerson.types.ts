@@ -18,6 +18,9 @@ export interface ReligiousPersonRow {
   parishName: string | null
   missionParishName: string | null
   hasPortalAccess: boolean
+  /** The congregation of the person's membership (Religious Men / Women Congregations), or `null` for a diocesan person. */
+  congregationName: string | null
+  congregationAbbreviation: string | null
 }
 
 /** The person of the edit form (`GetPerson`, first part); never a password or a file path. */

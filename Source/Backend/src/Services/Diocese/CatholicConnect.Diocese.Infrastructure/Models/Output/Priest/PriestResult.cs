@@ -35,6 +35,13 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Priest
 
         /// <summary>Gets or sets a value indicating whether the person is the pastor, a clergy member of a parish or the vicar of a vicariate (a delete is then refused).</summary>
         public bool IsReferred { get; set; }
+
+        /// <summary>Gets or sets the name of the pastor's men's congregation (a live membership not marked Left The Congregation; list only, version 2 of the procedure,
+        /// script 158), or null for a diocesan priest (the list shows "Diocesan"). The detail (ActionId 4) does not read it.</summary>
+        public string? CongregationName { get; set; }
+
+        /// <summary>Gets or sets the abbreviation of the pastor's congregation, or null (list only).</summary>
+        public string? CongregationAbbreviation { get; set; }
     }
 
     /// <summary>

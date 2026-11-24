@@ -10,6 +10,7 @@ One web app per backend API. Every app is the same code base (React 19, TypeScri
 | `parish/` | Parish (the reference app for the shared code) | `/parish` | 5184 |
 | `event/` | Event | `/event` | 5185 |
 | `donor/` | Donor | `/donor` | 5186 |
+| `congregation/` | Congregation (the Congregation portal for Provincials and Local Superiors; in rule F-15 since RC10, 2026-11-23) | `/congregation` | 5187 |
 
 ```powershell
 cd Source/Frontend/{app folder}

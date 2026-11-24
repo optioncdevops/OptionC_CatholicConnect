@@ -10,7 +10,7 @@ Source/
     CatholicConnect.slnx
     src/
       Gateway/CatholicConnect.Gateway           YARP gateway, start page, Swagger UI and Scalar (port 5080)
-      Services/{ParishAcutis,EventAcutis,Diocese,Parish,Event,Donor}/
+      Services/{ParishAcutis,EventAcutis,Diocese,Parish,Event,Donor,Congregation}/
         CatholicConnect.{S}.API            host: controller, validator, appsettings
         CatholicConnect.{S}.Application    business layer: contract, service, message catalog
         CatholicConnect.{S}.Infrastructure data layer: repository, DTO/Result, QueryText.cs, Params.cs, StoredProcedure.cs
@@ -18,7 +18,7 @@ Source/
         CatholicConnect.Core                      controller base, ResultArgs handling, JWT/Swagger/FluentValidation, Serilog (SQL Server sink)
         CatholicConnect.Persistence               Handlers/DapperHandler only (SqlConnection, no Entity Framework)
         CatholicConnect.Unified                   constants, ResultArgs, helpers, mail, file handler
-        Common/DPCommon                           Application + Infrastructure only, shared by Diocese and Parish (no API, injected like their own services)
+        Common/DPCommon                           Application + Infrastructure only, shared by Diocese, Parish and Congregation (no API, injected like their own services)
         Common/EDCommon                           Application + Infrastructure only, shared by Event and Donor (no API, injected like their own services)
     tests/                                      xUnit projects mirroring src/
   Database/{1.GoLiveScript,2.Script}            T-SQL scripts (SQL Server Management Studio)
@@ -37,8 +37,9 @@ CLAUDE.md                                       working agreements and which sta
 | Parish | 5084 | `/parish` |
 | Event | 5085 | `/event` |
 | Donor | 5086 | `/donor` |
+| Congregation | 5087 | `/congregation` |
 
-Next free port: 5087.
+Next free port: 5088.
 
 ## Data access
 
