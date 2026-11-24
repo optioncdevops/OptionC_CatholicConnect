@@ -67,7 +67,6 @@ export function WorshipTeamsTable({ serviceId, canWrite, pageTitle }: WorshipTea
           data={teams.data ?? []}
           getRowId={(row) => String(row.id)}
           loading={teams.isLoading || teams.isFetching}
-          searchPlaceholder="Search by team name"
           exportFileName="teams-and-roles"
           emptyTitle="No Teams Found"
           emptyDescription={canWrite ? 'Add the first team.' : 'No teams are recorded.'}

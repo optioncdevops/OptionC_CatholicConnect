@@ -35,7 +35,7 @@ export default function SacramentRequestFormPage() {
 
   //#region Form
   const schema = useMemo(() => sacramentRequestSchema(), [])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SacramentRequestFormValues>({ resolver: zodResolver(schema), defaultValues: emptySacramentRequest() })
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<SacramentRequestFormValues>({ resolver: zodResolver(schema), defaultValues: emptySacramentRequest() })
   //#endregion
 
   //#region Handlers
@@ -63,7 +63,7 @@ export default function SacramentRequestFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={<Button startIcon={<Icon as={ListChecks} />} id="btnMyRequests" variant="outline" onClick={() => { void navigate('/my-requests') }}>My Requests</Button>} />
-      <Form id="formSacramentRequest" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formSacramentRequest" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionEntry" title={`${registerLabel(target.kind)} Entry`}>
           <Stack gap={1}>

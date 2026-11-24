@@ -85,8 +85,8 @@ export default function WorshipServiceListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-worship-service', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by service title"
         exportFileName="worship-services"
         emptyTitle="No Worship Services Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first service.' : 'Try a different search.'}

@@ -49,7 +49,7 @@ export default function MissionParishFormPage() {
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
   const schema = useMemo(() => missionParishSchema(codeShown, stateRequired), [codeShown, stateRequired])
   const stored = useMemo(() => (isEdit ? (existing.data ? toFormValues(existing.data) : undefined) : (setting ? emptyMissionParish(setting) : undefined)), [isEdit, existing.data, setting])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<MissionParishFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<MissionParishFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyMissionParish(),
     values: stored,
@@ -98,7 +98,7 @@ export default function MissionParishFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formMissionParish" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formMissionParish" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

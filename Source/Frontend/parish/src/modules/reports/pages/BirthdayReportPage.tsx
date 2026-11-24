@@ -57,7 +57,6 @@ export default function BirthdayReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, id or family"
         toolbarActions={<ReportActions request={{ kind: 'birthdays', filter: toRangeFilter(filters, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.birthdays} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Birthdays Found"
         emptyDescription="Try a different range or search."

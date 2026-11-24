@@ -81,7 +81,6 @@ export default function PriestListPage() {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        searchPlaceholder="Search by name or email..."
         exportFileName="pastors-details"
         onRowClick={(row) => { void navigate(PRIEST_PATHS.edit, { state: { id: row.id } }) }}
         emptyTitle="No Pastors Found"

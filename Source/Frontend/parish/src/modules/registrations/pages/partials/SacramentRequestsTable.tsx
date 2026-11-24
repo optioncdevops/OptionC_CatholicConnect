@@ -72,12 +72,12 @@ export function SacramentRequestsTable({ canWrite, pageTitle }: SacramentRequest
         <Select id="filterRequestStatus" label="Status" placeholder="Select status" options={STATUS_OPTIONS} value={status} onChange={changeStatus} />
       </FilterBar>
       <DataTable
+        level="secondary"
         id="tblSacramentRequests"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by entry id or requester"
         exportFileName="sacramental-requests"
         emptyTitle="No Requests Found"
         emptyDescription="Try a different search, register or status."

@@ -87,8 +87,8 @@ export default function BaseCommunityListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-base-community', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name"
         exportFileName="base-communities"
         emptyTitle="No Base Communities Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first base community.' : 'Try a different search.'}

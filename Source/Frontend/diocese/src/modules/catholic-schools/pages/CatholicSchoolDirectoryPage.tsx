@@ -73,7 +73,6 @@ export default function CatholicSchoolDirectoryPage() {
           data={contacts.data ?? []}
           getRowId={(row) => row.key}
           loading={contacts.isLoading || contacts.isFetching}
-          searchPlaceholder="Search by name, phone, email or address..."
           exportFileName={`catholic-school-directory-${kind}`}
           emptyTitle="No Records Found"
           emptyDescription="The school system lists nobody of this kind at this school."

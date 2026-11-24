@@ -55,7 +55,7 @@ function NewsForm({ id }: { id: number | undefined }) {
   //#region Form
   const values = useMemo(() => (existing.data ? toNewsFormValues(existing.data) : undefined), [existing.data])
   // An upload refetches the item (its banner and files change); `keepDirtyValues` keeps what the person has typed and not saved yet.
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<NewsFormValues>({ resolver: zodResolver(newsSchema), defaultValues: emptyNews(), values, resetOptions: { keepDirtyValues: true } })
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<NewsFormValues>({ resolver: zodResolver(newsSchema), defaultValues: emptyNews(), values, resetOptions: { keepDirtyValues: true } })
   const categories = useMemo(() => lookupOptions(options.data?.categories ?? []), [options.data])
   const roles = useMemo(() => lookupOptions(options.data?.roles ?? []), [options.data])
   const canWrite = access.canWrite && (id === undefined || existing.data?.item.isEditable === true)
@@ -100,7 +100,7 @@ function NewsForm({ id }: { id: number | undefined }) {
       <Show when={id !== undefined && !canWrite}>
         <Alert tone="info" title={PAGE_TITLE}>This news item is read only for you.</Alert>
       </Show>
-      <Form id="formNews" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formNews" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionNews" title="News">
           <FormGrid cols={2}>

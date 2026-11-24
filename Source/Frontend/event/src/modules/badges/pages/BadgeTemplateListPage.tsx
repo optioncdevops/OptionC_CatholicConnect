@@ -108,7 +108,6 @@ export default function BadgeTemplateListPage() {
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search Templates"
           emptyTitle="No Badge Templates Found"
           emptyDescription={access.canWrite ? 'Try a different search, or add a badge template.' : 'Try a different search.'}
         />

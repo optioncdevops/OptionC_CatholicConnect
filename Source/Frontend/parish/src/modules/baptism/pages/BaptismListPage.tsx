@@ -102,8 +102,8 @@ export default function BaptismListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-baptism', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by last name, first name or id"
         exportFileName="baptisms"
         emptyTitle="No Baptisms Found"
         emptyDescription={access.canWrite ? 'Try a different search or date range, or add the first baptism.' : 'Try a different search or date range.'}

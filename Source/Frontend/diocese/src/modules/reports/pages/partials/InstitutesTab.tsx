@@ -41,7 +41,6 @@ export function InstitutesTab({ onPrintChange }: ReportTabProps) {
       loadAll={loadAll}
       exportFileName="institutes"
       getRowId={(row) => String(row.id)}
-      searchPlaceholder="Search by name or code..."
       printSubtitle={['Institutes']}
       onPrintChange={onPrintChange}
       emptyTitle="No Institutes Found"

@@ -133,7 +133,6 @@ export function GroupMembersEditor({ group, relationTypes, canManage, pageTitle 
         columns={columns}
         data={members}
         getRowId={(row) => idToText(row.memberId)}
-        searchPlaceholder="Search members..."
         emptyTitle="No Members Found"
         emptyDescription="Invite members by their email address."
       />

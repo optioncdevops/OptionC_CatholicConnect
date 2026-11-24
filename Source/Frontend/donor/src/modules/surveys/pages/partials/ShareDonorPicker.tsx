@@ -56,7 +56,6 @@ export function ShareDonorPicker({ surveyId, pageTitle, selected, onChange }: Sh
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.donorId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by donor name..."
         columnMenu={false}
         emptyTitle="No Donors Found"
         emptyDescription="Every donor of the organization has this survey already."

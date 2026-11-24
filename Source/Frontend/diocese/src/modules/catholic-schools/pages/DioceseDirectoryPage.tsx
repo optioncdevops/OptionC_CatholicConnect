@@ -41,7 +41,6 @@ export default function DioceseDirectoryPage() {
         data={data ?? []}
         getRowId={(row) => row.key}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by diocese name..."
         exportFileName="diocese-directory"
         emptyTitle="No Records Found"
         emptyDescription="The school system lists no diocese."

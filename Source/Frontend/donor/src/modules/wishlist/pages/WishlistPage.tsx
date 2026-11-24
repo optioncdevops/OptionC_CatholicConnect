@@ -188,7 +188,6 @@ export default function WishlistPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.wishlistId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search event or organization"
         emptyTitle="No Events In Your Wishlist"
         emptyDescription="Events you mark as Interested appear here."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

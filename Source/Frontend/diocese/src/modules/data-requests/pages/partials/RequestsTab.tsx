@@ -99,7 +99,6 @@ export function RequestsTab({ canWrite }: RequestsTabProps) {
         data={data ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by request or category..."
         exportFileName="data-requests"
         onRowClick={(row) => { void navigate(DATA_REQUEST_PATHS.submissions, { state: { id: row.id } }) }}
         emptyTitle="No Active Data Requests"

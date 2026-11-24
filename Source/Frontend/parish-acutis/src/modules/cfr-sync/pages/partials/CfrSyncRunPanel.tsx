@@ -81,7 +81,6 @@ export function CfrSyncRunPanel({ progress, isRunning, stopRequested, onStop }: 
             columns={columns}
             data={progress.rows}
             getRowId={(row) => `${row.entityType}-${row.identifier}`}
-            searchPlaceholder="Search the result rows..."
             hidePrint
             emptyTitle="No Result Rows"
           />

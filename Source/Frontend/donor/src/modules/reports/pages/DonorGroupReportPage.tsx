@@ -93,7 +93,6 @@ export default function DonorGroupReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.groupId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search group name"
         emptyTitle="No Groups Found"
         server={{ total: data?.totalCount ?? 0, state: table, onStateChange: setTable }}
       />

@@ -60,7 +60,6 @@ export function FailedDonationsTable({ listKind, pageTitle }: FailedDonationsTab
         data={data?.items ?? []}
         getRowId={(row) => String(row.recordId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search event or organization"
         exportFileName={isOnline ? 'failed-online-donations' : 'failed-in-hand-checks'}
         emptyTitle={isOnline ? 'No Failed Online Donations' : 'No Rejected Checks'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

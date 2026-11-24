@@ -23,11 +23,18 @@ import {
   faBars,
   faBell,
   faBold,
+  faDroplet,
+  faFire,
+  faRing,
+  faWheatAwn,
+  faBookBookmark,
   faBookOpen,
+  faBookOpenReader,
   faBoxArchive,
   faBoxOpen,
   faBriefcase,
   faBuilding,
+  faHospital,
   faBullhorn,
   faCakeCandles,
   faCalendar,
@@ -81,6 +88,7 @@ import {
   faHandHoldingHeart,
   faHandshake,
   faHashtag,
+  faFilePen,
   faHeartPulse,
   faHouse,
   faIdCard,
@@ -104,6 +112,7 @@ import {
   faMessage,
   faMicrophone,
   faMoon,
+  faMusic,
   faNetworkWired,
   faOutdent,
   faPalette,
@@ -207,7 +216,9 @@ export const Ban = make(faBan, 'Ban')
 export const Bell = make(faBell, 'Bell')
 export const BellRing = make(faBell, 'BellRing')
 export const Bold = make(faBold, 'Bold')
+export const BookMarked = make(faBookBookmark, 'BookMarked')
 export const BookOpen = make(faBookOpen, 'BookOpen')
+export const BookOpenText = make(faBookOpenReader, 'BookOpenText')
 export const BookUser = make(faAddressBook, 'BookUser')
 export const Briefcase = make(faBriefcase, 'Briefcase')
 export const Building = make(faBuilding, 'Building')
@@ -277,7 +288,15 @@ export const IndentIncrease = make(faIndent, 'IndentIncrease')
 export const Info = make(faCircleInfo, 'Info')
 export const Italic = make(faItalic, 'Italic')
 export const KeyRound = make(faKey, 'KeyRound')
+export const FilePen = make(faFilePen, 'FilePen')
+export const HeartPulse = make(faHeartPulse, 'HeartPulse')
+export const Droplet = make(faDroplet, 'Droplet')
+export const Flame = make(faFire, 'Flame')
 export const Landmark = make(faLandmark, 'Landmark')
+export const Ring = make(faRing, 'Ring')
+export const Wheat = make(faWheatAwn, 'Wheat')
+export const Music = make(faMusic, 'Music')
+export const University = make(faHospital, 'University')
 export const Layers = make(faLayerGroup, 'Layers')
 export const LayoutDashboard = make(faTableCellsLarge, 'LayoutDashboard')
 export const Link = make(faLink, 'Link')

@@ -78,7 +78,6 @@ export function RevertImportModal({ open, pageTitle, onClose }: RevertImportModa
           data={data?.items ?? []}
           getRowId={(row) => idToText(row.userId)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search by name or email..."
           columnMenu={false}
           emptyTitle="Nothing To Revert"
           emptyDescription="The last import has no donor left to revert."

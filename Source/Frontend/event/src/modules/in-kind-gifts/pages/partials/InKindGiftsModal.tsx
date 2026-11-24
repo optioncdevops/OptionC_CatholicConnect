@@ -103,7 +103,6 @@ export function InKindGiftsModal({ eventId, item, canChange, pageTitle, onClose 
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search By Donor Name"
           exportFileName="in-kind-gifts"
           emptyTitle="No Gifts Found"
           emptyDescription={state.search !== '' ? 'Try a different search.' : (canAdd ? 'Add the first gift to get started.' : 'No gifts have been recorded for this item.')}

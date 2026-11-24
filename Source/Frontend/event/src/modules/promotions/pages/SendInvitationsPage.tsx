@@ -93,7 +93,6 @@ export default function SendInvitationsPage() {
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}
             loading={isLoading || isFetching}
-            searchPlaceholder="Search By Email"
             exportFileName="invitations"
             emptyTitle="No Invitations Found"
             emptyDescription={canSend ? 'Try a different search, or send the first invitation.' : 'Try a different search.'}

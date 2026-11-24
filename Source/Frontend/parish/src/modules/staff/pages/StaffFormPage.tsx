@@ -61,7 +61,7 @@ export default function StaffFormPage() {
     if (isEdit) return existing.data ? toStaffFormValues(existing.data) : undefined
     return roles ? emptyStaff(roles.some((role) => idToText(role.id) === STAFF_ROLE_ID)) : undefined
   }, [isEdit, existing.data, roles])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<StaffFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<StaffFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyStaff(false),
     values,
@@ -103,7 +103,7 @@ export default function StaffFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formStaff" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formStaff" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

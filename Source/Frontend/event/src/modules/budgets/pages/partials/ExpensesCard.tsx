@@ -120,7 +120,6 @@ export function ExpensesCard({ eventId, budgetId, balanceAmount, currencyCode, c
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching || isDownloading}
-        searchPlaceholder="Search By Payment For"
         exportFileName="expenses"
         emptyTitle="No Expenses Found"
         emptyDescription={canChange ? 'Add the first expense of this budget.' : undefined}

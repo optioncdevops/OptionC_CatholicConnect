@@ -82,8 +82,8 @@ export default function DailyReadingListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-daily-reading', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by title or book"
         exportFileName="daily-reading"
         emptyTitle="No Readings Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first reading.' : 'Try a different search.'}

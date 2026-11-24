@@ -174,7 +174,6 @@ export default function TrainingRegistrationsPage() {
         data={data?.registrations ?? []}
         getRowId={(row) => String(row.userId)}
         loading={registrations.isLoading || registrations.isFetching || updateRegistration.isPending}
-        searchPlaceholder="Search by name, school or e-mail..."
         exportFileName="training-registrations"
         emptyTitle="No Registrants"
         emptyDescription="Nobody is registered for this event yet."

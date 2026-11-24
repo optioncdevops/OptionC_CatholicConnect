@@ -76,7 +76,6 @@ export function ServiceItemsCard({ serviceId, canWrite, pageTitle }: ServiceItem
           data={rows}
           getRowId={(row) => String(row.id)}
           loading={items.isLoading || items.isFetching}
-          searchPlaceholder="Search the schedule"
           exportFileName="schedules"
           emptyTitle="No Schedule Items Found"
           emptyDescription={canWrite ? 'Add a team first, then the items of the service.' : 'No items are recorded.'}

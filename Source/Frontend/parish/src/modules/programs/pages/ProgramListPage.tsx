@@ -85,8 +85,8 @@ export default function ProgramListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-program', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name"
         exportFileName="programs"
         emptyTitle="No Programs Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first program.' : 'Try a different search.'}

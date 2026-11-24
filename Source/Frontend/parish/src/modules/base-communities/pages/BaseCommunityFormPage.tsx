@@ -46,7 +46,7 @@ export default function BaseCommunityFormPage() {
 
   //#region Form
   const values = useMemo(() => (existing.data ? toBaseCommunityFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<BaseCommunityFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<BaseCommunityFormValues>({
     resolver: zodResolver(baseCommunitySchema),
     defaultValues: emptyBaseCommunity(),
     values,
@@ -86,7 +86,7 @@ export default function BaseCommunityFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formBaseCommunity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formBaseCommunity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>
