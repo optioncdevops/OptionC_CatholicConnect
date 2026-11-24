@@ -311,6 +311,28 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Congregation
         }
 
         [Fact]
+        public async Task DeleteCongregationAsync_InUse_MessageNamesEveryUseTheProcedureChecks()
+        {
+            _repository.Outcome = new CongregationSaveResult { Result = (int)CongregationSaveStatus.InUse };
+
+            var result = await Service().DeleteCongregationAsync(3);
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal("This Congregation Cannot Be Deleted Because It Still Has Dioceses, Provinces Or Active Portal Users.", result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task UpdateCongregationAsync_TypeLocked_MessageNamesPresencesAndPortalUsers()
+        {
+            _repository.Outcome = new CongregationSaveResult { Result = (int)CongregationSaveStatus.TypeLocked };
+
+            var result = await Service().UpdateCongregationAsync(new CongregationUpdateDTO { Id = 3, CongregationType = 2, Name = "Sisters", CanonicalRight = 1, InstituteForm = 1 });
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal("The Type Cannot Change While The Congregation Is Present In A Diocese Or Has Portal Users.", result.StatusMessage);
+        }
+
+        [Fact]
         public async Task DeleteCongregationAsync_NoUserOrThrows_ReturnsUnAuthorizedOrInternalServerError()
         {
             Assert.Equal(ErrorCodes.UnAuthorized, (await Service(TestUsers.Anonymous()).DeleteCongregationAsync(3)).StatusCode);

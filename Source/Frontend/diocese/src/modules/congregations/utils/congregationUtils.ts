@@ -208,7 +208,7 @@ export const toProvinceOptions = (provinces: readonly CongregationProvinceOption
 export const EMPTY_PRESENCE: CongregationPresenceFormValues = Object.freeze({ congregationId: '', provinceId: '', arrivedOn: '' })
 
 /** The empty Request New Congregation dialog. */
-export const EMPTY_REQUEST: CongregationRequestFormValues = Object.freeze({ name: '', abbreviation: '', provinceName: '', website: '', notes: '' })
+export const EMPTY_REQUEST: CongregationRequestFormValues = Object.freeze({ name: '', abbreviation: '', provinceName: '', website: '', notes: '', canonicalRight: '1', instituteForm: '1', isClerical: '' })
 
 /** The body of an Add Congregation call. */
 export const toPresenceInput = (values: CongregationPresenceFormValues): CongregationPresenceInput => ({
@@ -217,13 +217,16 @@ export const toPresenceInput = (values: CongregationPresenceFormValues): Congreg
   arrivedOn: emptyToUndefined(values.arrivedOn) ?? null,
 })
 
-/** The body of a Request New Congregation call: empty optional fields are `null`. */
-export const toRequestInput = (values: CongregationRequestFormValues): CongregationRequestInput => ({
+/** The body of a Request New Congregation call: empty optional fields are `null`; Clerical Or Lay is sent only from the Men menu (`null` for women). */
+export const toRequestInput = (values: CongregationRequestFormValues, isMen: boolean): CongregationRequestInput => ({
   name: values.name.trim(),
   abbreviation: emptyToUndefined(values.abbreviation) ?? null,
   provinceName: emptyToUndefined(values.provinceName) ?? null,
   website: emptyToUndefined(values.website) ?? null,
   notes: emptyToUndefined(values.notes) ?? null,
+  canonicalRight: toPositiveInt(values.canonicalRight) ?? 0,
+  instituteForm: toPositiveInt(values.instituteForm) ?? 0,
+  isClerical: isMen && values.isClerical !== '' ? values.isClerical === 'true' : null,
 })
 
 /** The tabs of the Congregation Details page. RC4 added Assignments and Away & Abroad, RC5 Works. */
@@ -237,6 +240,12 @@ export const CANONICAL_RIGHT_OPTIONS = Object.freeze([{ value: '1', label: 'Pont
 
 /** The form of a master (`dbo.Congregation.InstituteForm`). */
 export const INSTITUTE_FORM_OPTIONS = Object.freeze([{ value: '1', label: 'Religious Institute' }, { value: '2', label: 'Society Of Apostolic Life' }] as const)
+
+/** Clerical or lay (men only) as radio options (the Request New Congregation dialog). */
+export const CLERICAL_OPTIONS = Object.freeze([{ value: 'true', label: 'Clerical' }, { value: 'false', label: 'Lay' }] as const)
+
+/** The text of a canonical right or form a request stated, or '-' when it did not state it (a request sent before the field existed). */
+export const statedText = (options: readonly { value: string; label: string }[], value: number | null): string => (value === null ? '-' : statusText(options, value))
 
 /** Clerical or lay, for a men's congregation (`dbo.Congregation.IsClerical`); '' when unknown. */
 export const clericalText = (isClerical: boolean | null): string => (isClerical === null ? '' : isClerical ? 'Clerical' : 'Lay')

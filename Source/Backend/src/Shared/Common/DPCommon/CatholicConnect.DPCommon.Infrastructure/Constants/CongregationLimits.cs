@@ -37,6 +37,9 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
         /// <summary>The longest phone number of a presence contact or a house (nvarchar(20)).</summary>
         public const int PhoneMaxLength = 20;
 
+        /// <summary>The characters a phone number of a presence contact, a house, a work or an absence may hold: digits, spaces, +, (, ), - and dots.</summary>
+        public const string PhonePattern = @"^[0-9+()\-.\s]+$";
+
         /// <summary>The longest notes of a presence accepted by the form (the column is nvarchar(max); plain text, capped like the other DPCommon notes).</summary>
         public const int PresenceNotesMaxLength = 4000;
 
@@ -169,6 +172,31 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
     }
 
     /// <summary>
+    /// The canonical right of a congregation (dbo.Congregation.CanonicalRight, dbo.CongregationRequest.CanonicalRight of script 483): stated by the diocese in its
+    /// request and used by Approve As New. The values are stored and never change.
+    /// </summary>
+    public enum CongregationCanonicalRight
+    {
+        /// <summary>Of pontifical right.</summary>
+        Pontifical = 1,
+
+        /// <summary>Of diocesan right: on approval the requesting diocese becomes the home diocese of the master.</summary>
+        Diocesan = 2
+    }
+
+    /// <summary>
+    /// The form of a congregation (dbo.Congregation.InstituteForm, dbo.CongregationRequest.InstituteForm of script 483). The values are stored and never change.
+    /// </summary>
+    public enum CongregationInstituteForm
+    {
+        /// <summary>A religious institute (public vows).</summary>
+        ReligiousInstitute = 1,
+
+        /// <summary>A society of apostolic life (no public vows).</summary>
+        SocietyOfApostolicLife = 2
+    }
+
+    /// <summary>
     /// The state of a congregation in a diocese (dbo.CongregationPresence.Status). The values are stored and never change.
     /// </summary>
     public enum CongregationPresenceStatus
@@ -239,6 +267,9 @@ namespace CatholicConnect.DPCommon.Infrastructure.Constants
 
         /// <summary>The request is no longer pending (-97).</summary>
         NotPending = -97,
+
+        /// <summary>Clerical Or Lay was given for a women's request (-93, version 4 of the procedure, script 484).</summary>
+        ClericalNotForWomen = -93,
 
         /// <summary>No request of the diocese and type has the identifier (0).</summary>
         NotFound = 0,

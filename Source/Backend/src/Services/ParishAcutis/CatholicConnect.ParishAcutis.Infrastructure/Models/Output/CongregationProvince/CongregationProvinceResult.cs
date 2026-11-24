@@ -150,7 +150,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Congregation
         /// <summary>The congregation does not exist.</summary>
         CongregationNotFound = -95,
 
-        /// <summary>A diocese uses the province.</summary>
+        /// <summary>A diocese or an active portal account uses the province (script 481).</summary>
         InUse = -4,
 
         /// <summary>The province does not exist.</summary>

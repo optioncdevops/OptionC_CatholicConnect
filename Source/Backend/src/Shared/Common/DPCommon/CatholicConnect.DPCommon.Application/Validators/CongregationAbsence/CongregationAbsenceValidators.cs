@@ -18,7 +18,7 @@ namespace CatholicConnect.DPCommon.Application.Validators.CongregationAbsence
             RuleFor(input => input.City).NotEmpty().WithMessage(DPCommonMessages.CityRequired).MaximumLength(CongregationLimits.CityMaxLength).WithMessage(DPCommonMessages.CityTooLong);
             RuleFor(input => input.HostInstitution).MaximumLength(CongregationLimits.HostInstitutionMaxLength).WithMessage(DPCommonMessages.HostInstitutionTooLong);
             RuleFor(input => input.AddressAbroad).MaximumLength(CongregationLimits.AddressMaxLength).WithMessage(DPCommonMessages.AddressAbroadTooLong);
-            RuleFor(input => input.ContactPhone).MaximumLength(CongregationLimits.PhoneMaxLength).WithMessage(DPCommonMessages.PhoneTooLong);
+            RuleFor(input => input.ContactPhone).MaximumLength(CongregationLimits.PhoneMaxLength).WithMessage(DPCommonMessages.PhoneTooLong).Matches(CongregationLimits.PhonePattern).WithMessage(DPCommonMessages.PhoneInvalid).When(input => !string.IsNullOrEmpty(input.ContactPhone));
             RuleFor(input => input.ContactEmail).MaximumLength(CongregationLimits.EmailMaxLength).WithMessage(DPCommonMessages.ContactEmailTooLong)
                 .EmailAddress().WithMessage(DPCommonMessages.EmailInvalid).When(input => !string.IsNullOrEmpty(input.ContactEmail));
             RuleFor(input => input.StartDate).NotNull().WithMessage(DPCommonMessages.StartDateRequired);

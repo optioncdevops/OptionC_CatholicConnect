@@ -23,9 +23,17 @@ export const usePendingApprovalCounts = (kind: CongregationKindConfig) =>
     select: (result) => new Map((result.data ?? []).map((row) => [row.presenceId, row.pendingCount])),
   })
 
-/** Whether the congregation manages the records of a presence in its portal (RC20); `false` until the answer arrives (the server refuses the writes anyway). */
+/**
+ * Whether the congregation manages the records of a presence in its portal (RC20); `undefined` until the answer arrives, so a caller offers the writes only on `false` (the
+ * server refuses them anyway). It waits for a presence (`presenceId` 0 while the Member Details page reads the member).
+ */
 export const usePortalManaged = (kind: CongregationKindConfig, presenceId: number) =>
-  useQuery({ queryKey: congregationApprovalKeys.portalManaged(kind, presenceId), queryFn: () => congregationService.portalManaged(kind, presenceId), select: (result) => result.data?.isPortalManaged ?? false })
+  useQuery({
+    queryKey: congregationApprovalKeys.portalManaged(kind, presenceId),
+    queryFn: () => congregationService.portalManaged(kind, presenceId),
+    select: (result) => result.data?.isPortalManaged ?? false,
+    enabled: presenceId > 0,
+  })
 
 /** Approves (`approve` true) or declines a pending item; a decision invalidates the kind's root key (the inbox, the Pending column, the Assignments and Parishes tabs). */
 export function useDecideApproval(kind: CongregationKindConfig, approve: boolean) {

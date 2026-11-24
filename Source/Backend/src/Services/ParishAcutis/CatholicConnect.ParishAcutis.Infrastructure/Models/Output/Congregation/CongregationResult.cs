@@ -230,10 +230,10 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Congregation
         /// <summary>The generalate country does not exist or is not active.</summary>
         InvalidCountry = -97,
 
-        /// <summary>The type cannot change while the congregation is present in a diocese.</summary>
+        /// <summary>The type cannot change while the congregation is present in a diocese or has portal accounts (script 480).</summary>
         TypeLocked = -96,
 
-        /// <summary>A diocese or a province uses the congregation.</summary>
+        /// <summary>A diocese, a province or an active portal account uses the congregation (script 480).</summary>
         InUse = -4,
 
         /// <summary>The congregation does not exist (or has no logo to clear).</summary>

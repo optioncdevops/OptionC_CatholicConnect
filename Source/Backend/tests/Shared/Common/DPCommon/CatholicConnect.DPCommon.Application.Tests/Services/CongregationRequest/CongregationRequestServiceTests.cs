@@ -2,7 +2,8 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationReques
 {
     /// <summary>
     /// Tests for <see cref="CongregationRequestService"/>: every outcome of the list, the send and the withdrawal with its exact status code and message, the type
-    /// passed through, the refusal of a request without a user or without a diocese, and the exception path.
+    /// passed through, the refusal of a request without a user or without a diocese, the Clerical Or Lay check of the type, the exception path, and the parameters
+    /// the repository sends for a request (script 484).
     /// </summary>
     public class CongregationRequestServiceTests
     {
@@ -40,7 +41,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationReques
             ResultArgs[] results =
             [
                 await service.GetListAsync(CongregationType.Men, new CongregationRequestQueryDTO()),
-                await service.AddAsync(CongregationType.Men, new CongregationRequestDTO { Name = "Name" }),
+                await service.AddAsync(CongregationType.Men, new CongregationRequestDTO { Name = "Name", CanonicalRight = 1, InstituteForm = 1, IsClerical = true }),
                 await service.WithdrawAsync(CongregationType.Men, new CongregationRequestIdDTO { Id = 4 })
             ];
 
@@ -58,7 +59,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationReques
             ResultArgs[] results =
             [
                 await service.GetListAsync(CongregationType.Men, new CongregationRequestQueryDTO()),
-                await service.AddAsync(CongregationType.Men, new CongregationRequestDTO { Name = "Name" }),
+                await service.AddAsync(CongregationType.Men, new CongregationRequestDTO { Name = "Name", CanonicalRight = 1, InstituteForm = 1, IsClerical = true }),
                 await service.WithdrawAsync(CongregationType.Men, new CongregationRequestIdDTO { Id = 4 })
             ];
 
@@ -78,7 +79,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationReques
         public async Task AddAsync_NewIdentifier_ReturnsCreatedWithRequestSent()
         {
             _repository.Outcome = 17;
-            var input = new CongregationRequestDTO { Name = "Sisters of Mercy" };
+            var input = new CongregationRequestDTO { Name = "Sisters of Mercy", CanonicalRight = 2, InstituteForm = 1 };
 
             var result = await Service().AddAsync(CongregationType.Women, input);
 
@@ -93,12 +94,13 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationReques
         [Theory]
         [InlineData(-99, ErrorCodes.Conflict, DPCommonMessages.RequestAlreadyPending)]
         [InlineData(-98, ErrorCodes.Conflict, DPCommonMessages.CongregationAlreadyAdded)]
+        [InlineData(-93, ErrorCodes.BadRequest, DPCommonMessages.IsClericalNotForWomen)]
         [InlineData(-50, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task AddAsync_Refusal_MapsToItsCodeAndMessage(int outcome, int code, string message)
         {
             _repository.Outcome = outcome;
 
-            var result = await Service().AddAsync(CongregationType.Men, new CongregationRequestDTO { Name = "Name" });
+            var result = await Service().AddAsync(CongregationType.Men, new CongregationRequestDTO { Name = "Name", CanonicalRight = 1, InstituteForm = 1, IsClerical = true });
 
             Assert.Equal(code, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
@@ -130,6 +132,78 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationReques
 
             Assert.Equal(code, result.StatusCode);
             Assert.Equal(message, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task AddAsync_MenWithoutClericalOrLay_ReturnsBadRequestWithoutCallingTheRepository()
+        {
+            var result = await Service().AddAsync(CongregationType.Men, new CongregationRequestDTO { Name = "Name", CanonicalRight = 1, InstituteForm = 1 });
+
+            Assert.Equal(ErrorCodes.BadRequest, result.StatusCode);
+            Assert.Equal(DPCommonMessages.IsClericalRequired, result.StatusMessage);
+            Assert.Equal("Clerical Or Lay Is Required For A Men's Congregation.", result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task AddAsync_WomenWithClericalOrLay_ReturnsBadRequestWithoutCallingTheRepository(bool isClerical)
+        {
+            var result = await Service().AddAsync(CongregationType.Women, new CongregationRequestDTO { Name = "Name", CanonicalRight = 1, InstituteForm = 1, IsClerical = isClerical });
+
+            Assert.Equal(ErrorCodes.BadRequest, result.StatusCode);
+            Assert.Equal(DPCommonMessages.IsClericalNotForWomen, result.StatusMessage);
+            Assert.Equal("Clerical Or Lay Applies Only To A Men's Congregation.", result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task AddAsync_DiocesanMenRequest_PassesTheStatedValuesToTheRepository()
+        {
+            _repository.Outcome = 21;
+            var input = new CongregationRequestDTO { Name = "Brothers of the Diocese", CanonicalRight = (byte)CongregationCanonicalRight.Diocesan, InstituteForm = (byte)CongregationInstituteForm.SocietyOfApostolicLife, IsClerical = false };
+
+            var result = await Service().AddAsync(CongregationType.Men, input);
+
+            Assert.Equal(ErrorCodes.Created, result.StatusCode);
+            var received = Assert.IsType<CongregationRequestDTO>(_repository.ReceivedArgument);
+            Assert.Equal((byte)CongregationCanonicalRight.Diocesan, received.CanonicalRight);
+            Assert.Equal((byte)CongregationInstituteForm.SocietyOfApostolicLife, received.InstituteForm);
+            Assert.False(received.IsClerical);
+        }
+
+        [Fact]
+        public async Task Repository_Add_SendsTheStatedRightFormAndClericalOrLay()
+        {
+            var handler = new RecordingDapperHandler();
+            var input = new CongregationRequestDTO { Name = "Brothers of the Diocese", CanonicalRight = (byte)CongregationCanonicalRight.Diocesan, InstituteForm = (byte)CongregationInstituteForm.ReligiousInstitute, IsClerical = true };
+
+            await new CongregationRequestRepository(handler, TestUsers.SignedIn()).AddAsync(CongregationType.Men, input);
+
+            var call = Assert.Single(handler.Calls);
+            Assert.Equal(StoredProcedure.CongregationRequestManage, call.Sql);
+            Assert.Equal(CommandType.StoredProcedure, call.CommandType);
+            Assert.Equal((int)DefaultNumber.One, call.Parameters.Get<int>(Params.Common.ActionId));
+            Assert.Equal(1, call.Parameters.Get<int>(Params.Common.DioceseId));
+            Assert.Equal((byte)CongregationType.Men, call.Parameters.Get<byte>(Params.Common.CongregationType));
+            Assert.Equal((byte)CongregationCanonicalRight.Diocesan, call.Parameters.Get<byte>(Params.CongregationRequest.CanonicalRight));
+            Assert.Equal((byte)CongregationInstituteForm.ReligiousInstitute, call.Parameters.Get<byte>(Params.CongregationRequest.InstituteForm));
+            Assert.True(call.Parameters.Get<bool?>(Params.CongregationRequest.IsClerical));
+            Assert.Equal(7, call.Parameters.Get<int>(Params.Common.CreatedBy));
+        }
+
+        [Fact]
+        public async Task Repository_AddWomen_SendsNullClericalOrLay()
+        {
+            var handler = new RecordingDapperHandler();
+            var input = new CongregationRequestDTO { Name = "Sisters of the Diocese", CanonicalRight = (byte)CongregationCanonicalRight.Pontifical, InstituteForm = (byte)CongregationInstituteForm.ReligiousInstitute };
+
+            await new CongregationRequestRepository(handler, TestUsers.SignedIn()).AddAsync(CongregationType.Women, input);
+
+            var call = Assert.Single(handler.Calls);
+            Assert.Equal((byte)CongregationType.Women, call.Parameters.Get<byte>(Params.Common.CongregationType));
+            Assert.Null(call.Parameters.Get<bool?>(Params.CongregationRequest.IsClerical));
         }
 
         [Fact]

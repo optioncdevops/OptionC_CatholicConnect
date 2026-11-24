@@ -21,8 +21,17 @@ export const CONGREGATION_REQUEST_TYPE_OPTIONS = Object.freeze([{ value: '1', la
 /** The canonical rights (the API's values). */
 const RIGHT_OPTIONS = Object.freeze([{ value: '1', label: 'Pontifical' }, { value: '2', label: 'Diocesan' }] as const)
 
+/** The forms of a congregation (the API's values). */
+const FORM_OPTIONS = Object.freeze([{ value: '1', label: 'Religious Institute' }, { value: '2', label: 'Society Of Apostolic Life' }] as const)
+
 /** The badge tone of each status. */
 export const CONGREGATION_REQUEST_STATUS_TONE: Readonly<Record<CongregationRequestStatus, 'warning' | 'success' | 'danger' | 'neutral'>> = Object.freeze({ 1: 'warning', 2: 'success', 3: 'danger', 4: 'neutral' })
+
+/** The type value of a men's request (Clerical Or Lay applies only to it). */
+export const MEN_TYPE = 1
+
+/** The canonical right value of a Diocesan request (the requesting diocese becomes the home diocese on Approve As New). */
+export const DIOCESAN_RIGHT = 2
 
 /** The pending status, the only one a review can act on. */
 export const PENDING_STATUS: CongregationRequestStatus = 1
@@ -37,6 +46,15 @@ export const requestTypeLabel = (value: number): string => labelOf(CONGREGATION_
 
 /** The canonical right of a similar congregation as text. */
 export const rightLabel = (value: number): string => labelOf(RIGHT_OPTIONS, value)
+
+/** The canonical right a request stated as text, or "Not Stated" (Approve As New then creates a Pontifical congregation). */
+export const statedRightLabel = (value: number | null): string => (value === null ? 'Not Stated' : labelOf(RIGHT_OPTIONS, value))
+
+/** The form a request stated as text, or "Not Stated" (Approve As New then creates a Religious Institute). */
+export const statedFormLabel = (value: number | null): string => (value === null ? 'Not Stated' : labelOf(FORM_OPTIONS, value))
+
+/** Clerical or lay of a request as text, or '' (women, or not stated). */
+export const clericalLabel = (value: boolean | null): string => (value === null ? '' : value ? 'Clerical' : 'Lay')
 
 /** The id the review page received in `location.state`, or `undefined` when there is none or it is not a positive whole number. */
 export const requestIdFromState = (state: unknown): number | undefined => {

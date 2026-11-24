@@ -61,6 +61,42 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.CongregationUser
             Assert.Contains(result.Errors, error => error.ErrorMessage == CongregationUserMessages.ProvinceIdInvalid);
         }
 
+        [Theory]
+        [InlineData(" maria@example.org")]
+        [InlineData("maria@example.org ")]
+        public void Add_EmailWithLeadingOrTrailingSpace_FailsSoTheAccountCanSignIn(string email)
+        {
+            var input = ValidAdd();
+            input.Email = email;
+
+            Assert.Contains(new CongregationUserDTOValidator().Validate(input).Errors, error => error.ErrorMessage == ParishAcutisMessages.EmailInvalid);
+        }
+
+        [Theory]
+        [InlineData("   ")]
+        [InlineData("")]
+        public void Add_BlankNamesAndEmail_FailAsRequired(string blank)
+        {
+            var input = ValidAdd();
+            input.FirstName = blank;
+            input.LastName = blank;
+            input.Email = blank;
+
+            var result = new CongregationUserDTOValidator().Validate(input);
+
+            Assert.Contains(result.Errors, error => error.ErrorMessage == ParishAcutisMessages.FirstNameRequired);
+            Assert.Contains(result.Errors, error => error.ErrorMessage == ParishAcutisMessages.LastNameRequired);
+            Assert.Contains(result.Errors, error => error.ErrorMessage == ParishAcutisMessages.EmailRequired);
+        }
+
+        [Fact]
+        public void Update_EmailWithTrailingSpace_Fails()
+        {
+            var result = new CongregationUserUpdateDTOValidator().Validate(new CongregationUserUpdateDTO { Id = 7, CongregationId = 3, FirstName = "Maria", LastName = "Lopez", Email = "maria@example.org " });
+
+            Assert.Contains(result.Errors, error => error.ErrorMessage == ParishAcutisMessages.EmailInvalid);
+        }
+
         [Fact]
         public void Update_WithoutId_Fails()
         {

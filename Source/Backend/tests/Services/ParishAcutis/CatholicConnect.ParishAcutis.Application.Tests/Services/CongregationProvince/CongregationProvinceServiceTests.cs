@@ -135,6 +135,17 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CongregationPr
         }
 
         [Fact]
+        public async Task DeleteProvinceAsync_InUse_MessageNamesDiocesesAndPortalUsers()
+        {
+            _repository.Outcome = (int)CongregationProvinceSaveStatus.InUse;
+
+            var result = await Service().DeleteProvinceAsync(4);
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal("This Province Cannot Be Deleted Because It Still Has Dioceses Or Active Portal Users.", result.StatusMessage);
+        }
+
+        [Fact]
         public async Task DeleteProvinceAsync_NoUserOrThrows_ReturnsUnAuthorizedOrInternalServerError()
         {
             Assert.Equal(ErrorCodes.UnAuthorized, (await Service(TestUsers.Anonymous()).DeleteProvinceAsync(4)).StatusCode);

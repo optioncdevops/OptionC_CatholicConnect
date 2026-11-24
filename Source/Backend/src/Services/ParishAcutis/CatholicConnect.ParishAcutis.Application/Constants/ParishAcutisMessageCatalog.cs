@@ -650,11 +650,11 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>The home diocese does not exist or is deleted.</summary>
         public const string HomeDioceseInvalid = "The Selected Home Diocese Is Not Valid.";
 
-        /// <summary>The type of a congregation present in a diocese cannot change.</summary>
-        public const string CongregationTypeLocked = "The Type Cannot Change While The Congregation Is Present In A Diocese.";
+        /// <summary>The type of a congregation present in a diocese, or with portal users (their role follows the type), cannot change (script 480).</summary>
+        public const string CongregationTypeLocked = "The Type Cannot Change While The Congregation Is Present In A Diocese Or Has Portal Users.";
 
-        /// <summary>A congregation a diocese or a province uses cannot be deleted.</summary>
-        public const string CongregationInUse = "This Congregation Is In Use And Cannot Be Deleted.";
+        /// <summary>A congregation a diocese, a province or an active portal user uses cannot be deleted (script 480).</summary>
+        public const string CongregationInUse = "This Congregation Cannot Be Deleted Because It Still Has Dioceses, Provinces Or Active Portal Users.";
 
         /// <summary>The congregation of a new province does not exist.</summary>
         public const string CongregationNotFound = "The Selected Congregation Does Not Exist.";
@@ -662,8 +662,8 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>A province of the congregation has the same name.</summary>
         public const string ProvinceNameExists = "A Province With This Name Already Exists In This Congregation.";
 
-        /// <summary>A province a diocese uses cannot be deleted.</summary>
-        public const string ProvinceInUse = "This Province Is In Use And Cannot Be Deleted.";
+        /// <summary>A province a diocese or an active portal user uses cannot be deleted (script 481).</summary>
+        public const string ProvinceInUse = "This Province Cannot Be Deleted Because It Still Has Dioceses Or Active Portal Users.";
 
         /// <summary>A request was approved.</summary>
         public const string RequestApproved = "Request Approved Successfully.";

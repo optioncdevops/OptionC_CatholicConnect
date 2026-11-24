@@ -235,6 +235,18 @@ namespace CatholicConnect.DPCommon.Application.Constants
         /// <summary>Requests: the notes are longer than the column.</summary>
         public const string RequestNotesTooLong = "Notes Must Be 1000 Characters Or Fewer.";
 
+        /// <summary>Requests: the canonical right is missing or not 1 Pontifical / 2 Diocesan.</summary>
+        public const string CanonicalRightRequired = "Canonical Right Is Required.";
+
+        /// <summary>Requests: the form is missing or not 1 Religious Institute / 2 Society Of Apostolic Life.</summary>
+        public const string InstituteFormRequired = "Form Is Required.";
+
+        /// <summary>Requests: a men's request without Clerical or Lay (service check, the type comes from the menu).</summary>
+        public const string IsClericalRequired = "Clerical Or Lay Is Required For A Men's Congregation.";
+
+        /// <summary>Requests: Clerical or Lay given for a women's request (service check, procedure -93).</summary>
+        public const string IsClericalNotForWomen = "Clerical Or Lay Applies Only To A Men's Congregation.";
+
         /// <summary>Requests: the request identifier is missing.</summary>
         public const string RequestIdRequired = "Request Id Is Required.";
 
@@ -267,6 +279,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Congregations and houses: a phone number longer than the column.</summary>
         public const string PhoneTooLong = "Phone Must Be 20 Characters Or Fewer.";
+
+        /// <summary>Congregations, houses, works and absences: a phone number with a character other than digits, spaces, +, (, ), - and dots.</summary>
+        public const string PhoneInvalid = "Enter A Valid Phone Number.";
 
         /// <summary>Houses: the house name is missing.</summary>
         public const string HouseNameRequired = "House Name Is Required.";

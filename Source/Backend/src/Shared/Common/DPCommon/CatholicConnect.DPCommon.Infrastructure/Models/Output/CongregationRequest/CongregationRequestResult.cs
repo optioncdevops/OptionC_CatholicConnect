@@ -41,8 +41,14 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationRequ
         /// <summary>Gets or sets the congregation an approval created or linked, or null.</summary>
         public int? CongregationId { get; set; }
 
-        /// <summary>Gets or sets the name of that congregation, or null.</summary>
-        public string? CongregationName { get; set; }
+        /// <summary>Gets or sets the canonical right stated by the diocese (1 Pontifical, 2 Diocesan), or null when not stated (a request older than script 483).</summary>
+        public byte? CanonicalRight { get; set; }
+
+        /// <summary>Gets or sets the form stated by the diocese (1 Religious Institute, 2 Society Of Apostolic Life), or null when not stated.</summary>
+        public byte? InstituteForm { get; set; }
+
+        /// <summary>Gets or sets Clerical (true) or Lay (false) for a men's request, or null (a women's request, or not stated).</summary>
+        public bool? IsClerical { get; set; }
     }
 
     /// <summary>

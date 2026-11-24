@@ -130,7 +130,7 @@ try {
 
     # --- T4 in use ---
     $inUse = Call 'DELETE' "Congregation/DeleteCongregation?id=$cid" $null $token
-    Check 'T4a' 'Delete a congregation with a province answers 409 "In Use"' ($inUse.Status -eq 409 -and $inUse.Json.statusMessage -eq 'This Congregation Is In Use And Cannot Be Deleted.') "status=$($inUse.Status)"
+    Check 'T4a' 'Delete a congregation with a province answers 409 "In Use"' ($inUse.Status -eq 409 -and $inUse.Json.statusMessage -eq 'This Congregation Cannot Be Deleted Because It Still Has Dioceses, Provinces Or Active Portal Users.') "status=$($inUse.Status)"
     $pdel = Call 'DELETE' "CongregationProvince/DeleteProvince?id=$pid2" $null $token
     Check 'T6d' 'Delete the free province answers 200' ($pdel.Status -eq 200 -and $pdel.Json.statusMessage -eq 'Deleted Successfully.') ''
 
@@ -152,15 +152,24 @@ try {
     # --- T10 to T12 requests (sent through the procedure, as the Diocese API will) ---
     Sql "EXEC dbo.usp_CongregationRequest_Manage @ActionId = 1, @DioceseId = $dioceseId, @CongregationType = 1, @Name = N'$tag New Order', @Abbreviation = N'ZNO', @ProvinceName = N'$tag Province', @CreatedBy = 1;
          EXEC dbo.usp_CongregationRequest_Manage @ActionId = 1, @DioceseId = $dioceseId, @CongregationType = 1, @Name = N'$tag Link Me', @CreatedBy = 1;
-         EXEC dbo.usp_CongregationRequest_Manage @ActionId = 1, @DioceseId = $dioceseId, @CongregationType = 1, @Name = N'$tag Reject Me', @CreatedBy = 1;" | Out-Null
+         EXEC dbo.usp_CongregationRequest_Manage @ActionId = 1, @DioceseId = $dioceseId, @CongregationType = 1, @Name = N'$tag Reject Me', @CreatedBy = 1;
+         EXEC dbo.usp_CongregationRequest_Manage @ActionId = 1, @DioceseId = $dioceseId, @CongregationType = 1, @Name = N'$tag Diocesan Order', @CanonicalRight = 2, @InstituteForm = 1, @IsClerical = 1, @CreatedBy = 1;" | Out-Null
     $reqs = Call 'GET' "CongregationRequest/GetRequests?status=1&search=$([uri]::EscapeDataString($tag))&pageSize=20" $null $token
     $ids = @{}; foreach ($r in $reqs.Json.resultData.items) { $ids[$r.name] = $r.id }
-    Check 'T10a' 'The pending requests are listed for the review' ($reqs.Status -eq 200 -and $reqs.Json.resultData.totalCount -eq 3) "total=$($reqs.Json.resultData.totalCount)"
+    Check 'T10a' 'The pending requests are listed for the review' ($reqs.Status -eq 200 -and $reqs.Json.resultData.totalCount -eq 4) "total=$($reqs.Json.resultData.totalCount)"
     $review = Call 'GET' "CongregationRequest/GetRequest?id=$($ids["$tag New Order"])" $null $token
     Check 'T10b' 'The review page lists similar congregations of the same type' ($review.Status -eq 200 -and @($review.Json.resultData.similarCongregations | Where-Object { $_.id -eq $cid }).Count -eq 1) ''
     $appr = Call 'PUT' 'CongregationRequest/ApproveRequest' @{ id = $ids["$tag New Order"] } $token
     $made = Sql "SELECT CONCAT((SELECT COUNT(1) FROM dbo.Congregation WHERE Name = N'$tag New Order'), '|', (SELECT COUNT(1) FROM dbo.CongregationPresence p INNER JOIN dbo.Congregation c ON c.Id = p.CongregationId WHERE c.Name = N'$tag New Order' AND p.DioceseId = $dioceseId AND p.ProvinceId IS NOT NULL), '|', (SELECT Status FROM dbo.CongregationRequest WHERE Name = N'$tag New Order'));" | Select-Object -First 1
     Check 'T10c' 'Approve As New answers 200 and creates the master, the presence with its province and marks the request Approved' ($appr.Status -eq 200 -and $appr.Json.statusMessage -eq 'Request Approved Successfully.' -and "$made" -eq '1|1|2') "made=$made"
+    $plain = Sql "SELECT CONCAT(CanonicalRight, '|', InstituteForm, '|', ISNULL(CAST(HomeDioceseId AS nvarchar(20)), N'-')) FROM dbo.Congregation WHERE Name = N'$tag New Order';" | Select-Object -First 1
+    Check 'T10g' 'A request that states no canonical right or form is approved as Pontifical / Religious Institute without a home diocese (scripts 483, 484)' ("$plain".Trim() -eq '1|1|-') "master=$plain"
+    # Owner decision 2026-11-24: a Diocesan request approved as new creates a Diocesan master whose Home Diocese is the requesting diocese.
+    $reviewD = Call 'GET' "CongregationRequest/GetRequest?id=$($ids["$tag Diocesan Order"])" $null $token
+    Check 'T10h' 'The review page returns the stated canonical right, form and Clerical Or Lay' ($reviewD.Status -eq 200 -and $reviewD.Json.resultData.request.canonicalRight -eq 2 -and $reviewD.Json.resultData.request.instituteForm -eq 1 -and $reviewD.Json.resultData.request.isClerical -eq $true) "status=$($reviewD.Status)"
+    $apprD = Call 'PUT' 'CongregationRequest/ApproveRequest' @{ id = $ids["$tag Diocesan Order"] } $token
+    $madeD = Sql "SELECT CONCAT(CanonicalRight, '|', HomeDioceseId, '|', InstituteForm, '|', CAST(IsClerical AS int)) FROM dbo.Congregation WHERE Name = N'$tag Diocesan Order';" | Select-Object -First 1
+    Check 'T10i' 'Approve As New of a Diocesan request creates a Diocesan master whose Home Diocese is the requesting diocese' ($apprD.Status -eq 200 -and "$madeD".Trim() -eq "2|$dioceseId|1|1") "status=$($apprD.Status) master=$madeD"
     $again = Call 'PUT' 'CongregationRequest/ApproveRequest' @{ id = $ids["$tag New Order"] } $token
     Check 'T10d' 'Approving again answers 409 "No Longer Pending"' ($again.Status -eq 409 -and $again.Json.statusMessage -eq 'This Request Is No Longer Pending.') "status=$($again.Status)"
     $mismatch = Call 'PUT' 'CongregationRequest/ApproveRequest' @{ id = $ids["$tag Link Me"]; congregationId = $wid } $token

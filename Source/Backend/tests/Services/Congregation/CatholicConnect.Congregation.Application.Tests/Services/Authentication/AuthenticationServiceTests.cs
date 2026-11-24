@@ -97,6 +97,7 @@ namespace CatholicConnect.Congregation.Application.Tests.Services.Authentication
             Assert.Equal(5, answer.User.ProvinceId);
             Assert.Equal(17, answer.User.HouseId);
             Assert.Equal("Convent", answer.User.HouseName);
+            Assert.Equal("Sisters", answer.User.DioceseName);
             Assert.IsNotType<AccountCredentialResult>(_tokens.SignedAccount);
             Assert.Equal(answer.User.UserId, _tokens.SignedAccount!.UserId);
             Assert.Equal(answer.User.HouseId, _tokens.SignedAccount.HouseId);
@@ -267,6 +268,7 @@ namespace CatholicConnect.Congregation.Application.Tests.Services.Authentication
             Assert.Equal(1, session.User.RoleId);
             Assert.Equal(CongregationMessages.ProvincialRoleName, session.User.RoleName);
             Assert.Equal("Sisters", session.User.CongregationName);
+            Assert.Equal("Sisters", session.User.DioceseName);
             Assert.Equal([1], session.Roles.Select(role => role.RoleId));
             Assert.Same(_repository.Menu, session.Menu);
         }

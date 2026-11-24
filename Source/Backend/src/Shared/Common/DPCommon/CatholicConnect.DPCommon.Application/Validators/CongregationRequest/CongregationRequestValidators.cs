@@ -2,7 +2,9 @@ namespace CatholicConnect.DPCommon.Application.Validators.CongregationRequest
 {
     /// <summary>
     /// FluentValidation validator for CongregationRequestDTO (the Request New Congregation dialog): the name is required and every text fits its column; a website is
-    /// an absolute http or https address. A duplicate pending request and a congregation already present are business rules of the procedure (-99, -98).
+    /// an absolute http or https address; the canonical right and the form are required (1 or 2, the values of the Acutis CongregationBaseDTOValidator). Clerical Or
+    /// Lay depends on the type, which comes from the menu and not from the body, so CongregationRequestService.AddAsync checks it (required for men, not allowed for
+    /// women). A duplicate pending request and a congregation already present are business rules of the procedure (-99, -98).
     /// </summary>
     public class CongregationRequestDTOValidator: AbstractValidator<CongregationRequestDTO>
     {
@@ -17,6 +19,8 @@ namespace CatholicConnect.DPCommon.Application.Validators.CongregationRequest
             RuleFor(input => input.ProvinceName).MaximumLength(CongregationLimits.ProvinceNameMaxLength).WithMessage(DPCommonMessages.ProvinceNameTooLong);
             RuleFor(input => input.Website).MaximumLength(CongregationLimits.WebsiteMaxLength).WithMessage(DPCommonMessages.WebsiteInvalid).Must(website => Uri.TryCreate(website, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)).WithMessage(DPCommonMessages.WebsiteInvalid).When(input => !string.IsNullOrEmpty(input.Website));
             RuleFor(input => input.Notes).MaximumLength(CongregationLimits.RequestNotesMaxLength).WithMessage(DPCommonMessages.RequestNotesTooLong);
+            RuleFor(input => input.CanonicalRight).Must(right => right is (byte)CongregationCanonicalRight.Pontifical or (byte)CongregationCanonicalRight.Diocesan).WithMessage(DPCommonMessages.CanonicalRightRequired);
+            RuleFor(input => input.InstituteForm).Must(form => form is (byte)CongregationInstituteForm.ReligiousInstitute or (byte)CongregationInstituteForm.SocietyOfApostolicLife).WithMessage(DPCommonMessages.InstituteFormRequired);
         }
     }
 

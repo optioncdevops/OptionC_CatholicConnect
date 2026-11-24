@@ -5,7 +5,9 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show, Stack } from '@app/components/layout'
+import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteFormationStage, useMemberFormation } from '../../hooks/useMembers'
 import type { FormationStage, MemberTabProps } from '../../types/Member.types'
@@ -18,10 +20,11 @@ type StageDialog = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; row: F
 
 /**
  * The Formation tab of Member Details: every formation row of the member in date order, edited here (the portal owns the person, RC18): Add Stage, Edit and
- * Delete through `Formation`.
+ * Delete through `Formation`; the buttons follow the role's right on the Formation feature (the API checks it again).
  */
-export function MemberFormationTab({ member, canWrite }: MemberTabProps) {
+export function MemberFormationTab({ member }: MemberTabProps) {
   //#region Hooks
+  const { canWrite } = useFeatureAccess(PORTAL_PATHS.formation)
   const { data, isLoading, isFetching, error } = useMemberFormation(member.id)
   const remove = useDeleteFormationStage()
   //#endregion

@@ -55,7 +55,7 @@ namespace CatholicConnect.Diocese.API.Controllers.Congregation
         /// <param name="input">The request.</param>
         /// <returns>The new identifier.</returns>
         /// <response code="201">Sent.</response>
-        /// <response code="400">A value is invalid.</response>
+        /// <response code="400">A value is invalid (including Clerical Or Lay missing for men or given for women).</response>
         /// <response code="403">No right to change the menu entry.</response>
         /// <response code="409">A request of the same name is pending, or the congregation is already present.</response>
         /// <response code="500">Internal server error occurred.</response>

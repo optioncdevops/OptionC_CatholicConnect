@@ -108,6 +108,12 @@ namespace CatholicConnect.Congregation.Infrastructure.Models.Output.Authenticati
 
         /// <summary>Gets or sets the house name.</summary>
         public string? HouseName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the organisation name the shared portal header shows: the congregation name. The shared frontend session (rule F-15) reads the organisation of
+        /// every portal from <c>dioceseName</c> (<c>parishName ?? dioceseName</c>), so the congregation name travels under this name.
+        /// </summary>
+        public string DioceseName { get; set; } = string.Empty;
     }
 
     /// <summary>

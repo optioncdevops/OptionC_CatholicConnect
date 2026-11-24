@@ -10,7 +10,7 @@ import { Alert, Badge, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useCongregationRequests, useWithdrawCongregationRequest } from '../../hooks/useCongregations'
 import type { CongregationRequestSummary } from '../../types/Congregation.types'
-import { REQUEST_STATUS_OPTIONS, REQUEST_STATUS_PENDING, requestStatusTone, statusText, toCongregationListQuery, type CongregationKindConfig } from '../../utils/congregationUtils'
+import { CANONICAL_RIGHT_OPTIONS, INSTITUTE_FORM_OPTIONS, REQUEST_STATUS_OPTIONS, REQUEST_STATUS_PENDING, clericalText, requestStatusTone, statedText, statusText, toCongregationListQuery, type CongregationKindConfig } from '../../utils/congregationUtils'
 
 export interface CongregationRequestsTabProps {
   kind: CongregationKindConfig
@@ -53,6 +53,9 @@ export function CongregationRequestsTab({ kind, canWrite }: CongregationRequests
     { id: 'name', header: 'Name', accessorKey: 'name' },
     { id: 'abbreviation', header: 'Abbreviation', accessorFn: (row) => row.abbreviation ?? '-', enableSorting: false },
     { id: 'provinceName', header: 'Province', accessorFn: (row) => row.provinceName ?? '-', enableSorting: false },
+    { id: 'canonicalRight', header: 'Canonical Right', accessorFn: (row) => statedText(CANONICAL_RIGHT_OPTIONS, row.canonicalRight), enableSorting: false },
+    { id: 'instituteForm', header: 'Form', accessorFn: (row) => statedText(INSTITUTE_FORM_OPTIONS, row.instituteForm), enableSorting: false },
+    ...(kind.key === 'men' ? [{ id: 'isClerical', header: 'Clerical Or Lay', accessorFn: (row: CongregationRequestSummary) => clericalText(row.isClerical) || '-', enableSorting: false }] : []),
     {
       id: 'status',
       header: 'Status',

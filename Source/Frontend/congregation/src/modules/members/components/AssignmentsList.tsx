@@ -6,7 +6,10 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, Show, Stack } from '@app/components/layout'
+import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { usePortalRole } from '@app/hooks/usePortalRole'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useAssignments, useDeleteAssignment, useMemberPresences } from '../hooks/useMembers'
 import type { Assignment, MemberRef, MemberTabProps } from '../types/Member.types'
@@ -108,6 +111,7 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
       enableSorting: false,
       cell: ({ row }) => (row.original.approvalStatus === null ? '-' : <Badge tone={approvalStatusTone(row.original.approvalStatus)}>{statusText(APPROVAL_STATUS_OPTIONS, row.original.approvalStatus)}</Badge>),
     },
+    { id: 'approvalNote', header: 'Diocese Note', accessorFn: (row) => row.approvalNote ?? '-', enableSorting: false },
     ...(canManage
       ? [actionsColumn<Assignment>((row) => [
           { key: 'edit', id: 'menuItemEditAssignment', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { setDialog({ mode: 'edit', row }) } },
@@ -172,6 +176,8 @@ export function AssignmentsList({ pageTitle, member, canManage }: AssignmentsLis
 }
 
 /** The Assignments tab of Member Details: the member's assignments (Provincial: add, edit, end, delete). */
-export function MemberAssignmentsTab({ member, canManage }: MemberTabProps) {
-  return <AssignmentsList pageTitle="Member Details" member={toMemberRef(member)} canManage={canManage} />
+export function MemberAssignmentsTab({ member }: MemberTabProps) {
+  const access = useFeatureAccess(PORTAL_PATHS.assignments)
+  const role = usePortalRole()
+  return <AssignmentsList pageTitle="Member Details" member={toMemberRef(member)} canManage={access.canWrite && role.isProvincial} />
 }

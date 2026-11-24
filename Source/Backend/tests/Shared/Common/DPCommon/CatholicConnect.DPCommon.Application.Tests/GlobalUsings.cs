@@ -1,3 +1,7 @@
+global using System.Data;
+
+global using Dapper;
+
 global using FluentValidation;
 
 global using Microsoft.AspNetCore.Http;
@@ -41,6 +45,7 @@ global using CatholicConnect.DPCommon.Application.Validators.CongregationParish;
 global using CatholicConnect.DPCommon.Application.Validators.CongregationPresence;
 global using CatholicConnect.DPCommon.Application.Validators.CongregationRequest;
 global using CatholicConnect.DPCommon.Application.Validators.ReligiousPerson;
+global using CatholicConnect.DPCommon.Infrastructure;
 global using CatholicConnect.DPCommon.Infrastructure.Constants;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationDocument;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationFormation;
@@ -92,7 +97,9 @@ global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationPa
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationRequest;
 global using CatholicConnect.DPCommon.Infrastructure.Repositories.ReligiousPerson;
+global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified;
+global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.Services;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationReport;

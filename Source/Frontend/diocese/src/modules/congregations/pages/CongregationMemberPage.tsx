@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { ArrowLeft } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
+import { usePortalManaged } from '../hooks/useCongregationApprovals'
 import { useCongregationMember } from '../hooks/useCongregationDetails'
 import type { CongregationMemberTab } from '../types/Congregation.types'
 import { congregationKindFromMemberPath, memberName, presenceIdFromState, type CongregationKindConfig, type CongregationMemberTabKey } from '../utils/congregationUtils'
@@ -31,6 +32,7 @@ function CongregationMember({ kind, id }: { kind: CongregationKindConfig; id: nu
   const navigate = useNavigate()
   const access = useFeatureAccess(kind.path)
   const member = useCongregationMember(kind, id)
+  const portalManaged = usePortalManaged(kind, member.data?.presenceId ?? 0)
   //#endregion
 
   //#region States
@@ -54,7 +56,11 @@ function CongregationMember({ kind, id }: { kind: CongregationKindConfig; id: nu
         )}
       />
       <Tabs id={`tabs${kind.label}MemberDetails`} items={MEMBER_TABS.map((item) => ({ key: item.key, id: `tab${kind.label}Member${item.label.replace(/\W/g, '')}`, label: item.label }))} value={tab} onChange={setTab} />
-      {active?.render({ kind, member: data, canWrite: access.canWrite })}
+      <Show when={portalManaged.data === true}>
+        <Alert tone="info" title="Managed In The Congregation Portal">The congregation keeps these records in its own portal; the diocese reads them here.</Alert>
+      </Show>
+      {/* RC20: a member of a congregation with an active portal user is read only here (the server refuses the writes, 409); no write is offered until the answer arrives. */}
+      {active?.render({ kind, member: data, canWrite: access.canWrite && portalManaged.data === false })}
     </Stack>
   )
   //#endregion

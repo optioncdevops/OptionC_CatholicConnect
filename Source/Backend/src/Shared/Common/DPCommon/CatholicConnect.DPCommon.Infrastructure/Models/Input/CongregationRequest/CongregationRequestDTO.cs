@@ -20,6 +20,15 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationReque
 
         /// <summary>Gets or sets the notes for the reviewer, or null.</summary>
         public string? Notes { get; set; }
+
+        /// <summary>Gets or sets the canonical right (required): 1 Pontifical, 2 Diocesan (the requesting diocese becomes the home diocese on approval).</summary>
+        public byte CanonicalRight { get; set; }
+
+        /// <summary>Gets or sets the form (required): 1 Religious Institute, 2 Society Of Apostolic Life.</summary>
+        public byte InstituteForm { get; set; }
+
+        /// <summary>Gets or sets Clerical (true) or Lay (false): required for a men's request, null for a women's request (the type comes from the menu).</summary>
+        public bool? IsClerical { get; set; }
     }
 
     /// <summary>

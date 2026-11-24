@@ -384,9 +384,9 @@ export type MemberTabKey = 'details' | 'formation' | 'assignments' | 'absences'
 /** What a tab of the Member Details page receives: the member and what the signed-in role may do (a preview; the API decides). */
 export interface MemberTabProps {
   member: MemberDetail
-  /** Update the member, its formation and its absences (Provincial and Local Superior). */
+  /** Update the member (the Members right; Provincial and Local Superior). The Formation, Assignments and Away & Abroad tabs read their own feature's right. */
   canWrite: boolean
-  /** Add, transfer and assign (Provincial only). */
+  /** Add and transfer (the Members right, Provincial only). */
   canManage: boolean
 }
 

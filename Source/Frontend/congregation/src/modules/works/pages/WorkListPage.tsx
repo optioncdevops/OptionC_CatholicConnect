@@ -60,7 +60,7 @@ export default function WorkListPage() {
   //#region Columns
   const columns = useMemo<ColumnDef<WorkSummary>[]>(() => [
     { id: 'name', header: 'Name', accessorKey: 'name' },
-    { id: 'workType', header: 'Type', accessorKey: 'workTypeName' },
+    { id: 'type', header: 'Type', accessorKey: 'workTypeName' },
     { id: 'diocese', header: 'Diocese', accessorKey: 'dioceseName' },
     { id: 'parish', header: 'Parish', accessorFn: (row) => row.parishName ?? '-' },
     { id: 'head', header: 'Head', accessorFn: (row) => row.headName ?? '-', enableSorting: false },

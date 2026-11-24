@@ -100,9 +100,9 @@ namespace CatholicConnect.Congregation.Infrastructure.Repositories.User
             parameters.Add(Params.User.ScopeProvinceId, userContext.ProvinceId > 0 ? userContext.ProvinceId : null, DbType.Int32);
             parameters.Add(Params.Common.PortalRole, (byte)CongregationPortalRole.LocalSuperior, DbType.Byte);
             parameters.Add(Params.Common.HouseId, input.HouseId, DbType.Int32);
-            parameters.Add(Params.Common.FirstName, input.FirstName, DbType.String, size: CongregationPortalLimits.NameMaxLength);
-            parameters.Add(Params.Common.LastName, input.LastName, DbType.String, size: CongregationPortalLimits.NameMaxLength);
-            parameters.Add(Params.Common.Email, input.Email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Common.FirstName, input.FirstName.Trim(), DbType.String, size: CongregationPortalLimits.NameMaxLength);
+            parameters.Add(Params.Common.LastName, input.LastName.Trim(), DbType.String, size: CongregationPortalLimits.NameMaxLength);
+            parameters.Add(Params.Common.Email, input.Email.Trim(), DbType.String, size: AuthenticationLimits.EmailMaxLength);
             parameters.Add(Params.Common.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             parameters.Add(Params.Common.TokenHash, tokenHash, DbType.AnsiStringFixedLength, size: PasswordResetLimits.TokenHashLength);
             parameters.Add(Params.Common.ExpiryMinutes, CongregationPortalLimits.InviteExpiryMinutes, DbType.Int32);
@@ -138,9 +138,9 @@ namespace CatholicConnect.Congregation.Infrastructure.Repositories.User
             parameters.Add(Params.User.ManagedRole, (byte)CongregationPortalRole.LocalSuperior, DbType.Byte);
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
             parameters.Add(Params.Common.HouseId, input.HouseId, DbType.Int32);
-            parameters.Add(Params.Common.FirstName, input.FirstName, DbType.String, size: CongregationPortalLimits.NameMaxLength);
-            parameters.Add(Params.Common.LastName, input.LastName, DbType.String, size: CongregationPortalLimits.NameMaxLength);
-            parameters.Add(Params.Common.Email, input.Email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
+            parameters.Add(Params.Common.FirstName, input.FirstName.Trim(), DbType.String, size: CongregationPortalLimits.NameMaxLength);
+            parameters.Add(Params.Common.LastName, input.LastName.Trim(), DbType.String, size: CongregationPortalLimits.NameMaxLength);
+            parameters.Add(Params.Common.Email, input.Email.Trim(), DbType.String, size: AuthenticationLimits.EmailMaxLength);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             int outcome = await dapperHandler.QuerySingleAsync<int>(StoredProcedure.CongregationUserManage, parameters, CommandType.StoredProcedure);
             return outcome;

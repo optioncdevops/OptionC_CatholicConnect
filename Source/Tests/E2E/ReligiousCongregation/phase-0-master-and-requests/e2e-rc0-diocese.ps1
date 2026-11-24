@@ -87,9 +87,9 @@ try {
 
     # --- T16 security (Diocese part) ---
     Check 'T16d1' 'Anonymous call to a congregation endpoint answers 401' ((Call 'GET' 'MenCongregation/GetCongregations').Status -eq 401) ''
-    Check 'T16d2' 'A role without the right (diocese B on Women) answers 403 on read and write' ((Call 'GET' 'WomenCongregation/GetCongregations' $null $tokenB).Status -eq 403 -and (Call 'POST' 'WomenCongregationRequest/SaveRequest' @{ name = "$tag X" } $tokenB).Status -eq 403) ''
+    Check 'T16d2' 'A role without the right (diocese B on Women) answers 403 on read and write' ((Call 'GET' 'WomenCongregation/GetCongregations' $null $tokenB).Status -eq 403 -and (Call 'POST' 'WomenCongregationRequest/SaveRequest' @{ name = "$tag X"; canonicalRight = 1; instituteForm = 1 } $tokenB).Status -eq 403) ''
     $roRead = Call 'GET' 'MenCongregationRequest/GetRequests' $null $tokenB
-    $roWrite = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag Read Only" } $tokenB
+    $roWrite = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag Read Only"; canonicalRight = 1; instituteForm = 1; isClerical = $true } $tokenB
     Check 'T16d3' 'Read Only (diocese B on Men) reads 200 but a write answers 403' ($roRead.Status -eq 200 -and $roWrite.Status -eq 403) "read=$($roRead.Status) write=$($roWrite.Status)"
     try {
         $cross = Call 'GET' 'Congregation/GetCongregations' $null $tokenA $acutis
@@ -98,10 +98,10 @@ try {
     catch { Check 'T16d4' 'A Diocese token on an Acutis endpoint answers 401 or 403' $false "ParishAcutis API not reachable at $acutis" }
 
     # --- T8 send a request ---
-    $req = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag New Order"; abbreviation = 'ZNO'; provinceName = "$tag East"; website = 'https://example.org'; notes = 'E2E' } $tokenA
+    $req = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag New Order"; abbreviation = 'ZNO'; provinceName = "$tag East"; website = 'https://example.org'; notes = 'E2E'; canonicalRight = 1; instituteForm = 1; isClerical = $true } $tokenA
     $rid = [int]$req.Json.resultData
     Check 'T8a' 'Send a request (Men) answers 201 "Request Sent Successfully."' ($req.Status -eq 201 -and $req.Json.statusMessage -eq 'Request Sent Successfully.' -and $rid -gt 0) "status=$($req.Status)"
-    $dupReq = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag New Order" } $tokenA
+    $dupReq = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag New Order"; canonicalRight = 1; instituteForm = 1; isClerical = $true } $tokenA
     Check 'T8b' 'A second pending request of the same name answers 409' ($dupReq.Status -eq 409 -and $dupReq.Json.statusMessage -eq 'A Request For This Congregation Is Already Pending.') "status=$($dupReq.Status)"
     $badReq = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = ''; website = 'ftp://x' } $tokenA
     Check 'T8c' 'A request without a name or with a non-http website answers 400 with the validator messages' ($badReq.Status -eq 400 -and $badReq.Raw -match 'Congregation Name Is Required' -and $badReq.Raw -match 'Valid Website') "status=$($badReq.Status)"
@@ -122,13 +122,27 @@ try {
     Check 'T9a' 'Withdraw a pending request answers 200 "Request Withdrawn Successfully."' ($wd.Status -eq 200 -and $wd.Json.statusMessage -eq 'Request Withdrawn Successfully.') "status=$($wd.Status)"
     $wd2 = Call 'PUT' 'MenCongregationRequest/WithdrawRequest' @{ id = $rid } $tokenA
     Check 'T9b' 'Withdrawing it again answers 409 "No Longer Pending"' ($wd2.Status -eq 409 -and $wd2.Json.statusMessage -eq 'This Request Is No Longer Pending.') "status=$($wd2.Status)"
-    $req2 = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag Approved Order" } $tokenA
+    $req2 = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag Approved Order"; canonicalRight = 1; instituteForm = 1; isClerical = $true } $tokenA
     $rid2 = [int]$req2.Json.resultData
     Sql "EXEC dbo.usp_CongregationRequest_Manage @ActionId = 3, @Id = $rid2, @UpdatedBy = 1;" | Out-Null
     $wd3 = Call 'PUT' 'MenCongregationRequest/WithdrawRequest' @{ id = $rid2 } $tokenA
     Check 'T9c' 'Withdrawing an approved request answers 409' ($wd3.Status -eq 409) "status=$($wd3.Status)"
-    $req3 = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag Approved Order" } $tokenA
+    $req3 = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag Approved Order"; canonicalRight = 1; instituteForm = 1; isClerical = $true } $tokenA
     Check 'T8f' 'A request for a congregation already present (approved) answers 409 "Already Added"' ($req3.Status -eq 409 -and $req3.Json.statusMessage -eq 'Congregation Already Added To The Diocese.') "status=$($req3.Status)"
+    # Owner decision 2026-11-24 (scripts 483, 484): the request states the canonical right, the form and (men) Clerical Or Lay; Approve As New uses them.
+    $noRight = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag No Right"; isClerical = $true } $tokenA
+    Check 'T8g' 'A request without canonical right and form answers 400 with both validator messages' ($noRight.Status -eq 400 -and $noRight.Raw -match 'Canonical Right Is Required' -and $noRight.Raw -match 'Form Is Required') "status=$($noRight.Status)"
+    $menNoClerical = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag No Clerical"; canonicalRight = 1; instituteForm = 1 } $tokenA
+    Check 'T8h' 'A men request without Clerical Or Lay answers 400 "Clerical Or Lay Is Required For A Men''s Congregation."' ($menNoClerical.Status -eq 400 -and $menNoClerical.Json.statusMessage -eq "Clerical Or Lay Is Required For A Men's Congregation.") "status=$($menNoClerical.Status)"
+    $womenClerical = Call 'POST' 'WomenCongregationRequest/SaveRequest' @{ name = "$tag Clerical Sisters"; canonicalRight = 1; instituteForm = 1; isClerical = $false } $tokenA
+    Check 'T8i' 'A women request with Clerical Or Lay answers 400 "Clerical Or Lay Applies Only To A Men''s Congregation."' ($womenClerical.Status -eq 400 -and $womenClerical.Json.statusMessage -eq "Clerical Or Lay Applies Only To A Men's Congregation.") "status=$($womenClerical.Status)"
+    $reqD = Call 'POST' 'MenCongregationRequest/SaveRequest' @{ name = "$tag Diocesan Brothers"; canonicalRight = 2; instituteForm = 2; isClerical = $false } $tokenA
+    $ridD = [int]$reqD.Json.resultData
+    $mineD = Call 'GET' "MenCongregationRequest/GetRequests?search=$([uri]::EscapeDataString("$tag Diocesan"))" $null $tokenA
+    Check 'T8j' 'A Diocesan request is sent (201) and My Requests returns its canonical right, form and Clerical Or Lay' ($reqD.Status -eq 201 -and $ridD -gt 0 -and $mineD.Json.resultData.items[0].canonicalRight -eq 2 -and $mineD.Json.resultData.items[0].instituteForm -eq 2 -and $mineD.Json.resultData.items[0].isClerical -eq $false) "status=$($reqD.Status)"
+    Sql "EXEC dbo.usp_CongregationRequest_Manage @ActionId = 3, @Id = $ridD, @UpdatedBy = 1;" | Out-Null
+    $masterD = Sql "SELECT CONCAT(c.CanonicalRight, '|', c.HomeDioceseId, '|', c.InstituteForm, '|', CAST(c.IsClerical AS int)) FROM dbo.CongregationRequest r INNER JOIN dbo.Congregation c ON c.Id = r.CongregationId WHERE r.Id = $ridD;" | Select-Object -First 1
+    Check 'T8k' 'Approve As New of the Diocesan request creates a Diocesan master whose Home Diocese is the requesting diocese (form 2, Lay)' ("$masterD".Trim() -eq "2|$($ids['d:A'])|2|0") "master=$masterD"
     $wdB = Call 'PUT' 'MenCongregationRequest/WithdrawRequest' @{ id = $rid2 } $tokenB
     Check 'T15b' 'Diocese B cannot withdraw diocese A''s request (403 Read Only before any lookup)' ($wdB.Status -eq 403) "status=$($wdB.Status)"
 

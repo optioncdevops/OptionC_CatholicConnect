@@ -6,7 +6,9 @@ import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
 import { FilterAction, FilterBar, Show, Stack } from '@app/components/layout'
+import { PORTAL_PATHS } from '@app/components/layout/nav'
 import { Alert, Badge, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useAbsences, useDeleteAbsence, useMemberPresences } from '../hooks/useMembers'
 import type { Absence, MemberRef, MemberTabProps } from '../types/Member.types'
@@ -159,6 +161,7 @@ export function AbsencesList({ pageTitle, member, canWrite }: AbsencesListProps)
 }
 
 /** The Away & Abroad tab of Member Details: the member's absences. */
-export function MemberAbsencesTab({ member, canWrite }: MemberTabProps) {
-  return <AbsencesList pageTitle="Member Details" member={toMemberRef(member)} canWrite={canWrite} />
+export function MemberAbsencesTab({ member }: MemberTabProps) {
+  const access = useFeatureAccess(PORTAL_PATHS.absences)
+  return <AbsencesList pageTitle="Member Details" member={toMemberRef(member)} canWrite={access.canWrite} />
 }

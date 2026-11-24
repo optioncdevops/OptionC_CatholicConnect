@@ -19,7 +19,7 @@ const PAGE_TITLE = 'Congregations'
 /**
  * The global congregation master (Religious Congregations RC2): paged, sorted and searched on the server, with the type and right filters.
  * The column ids are the sort keys the API whitelists (`name`, `abbreviation`, `type`, `right`, `dioceses`). A congregation that a diocese
- * or a province uses cannot be deleted.
+ * or a province or an active portal user uses (the API's `inUse`) cannot be deleted.
  */
 export default function CongregationListPage() {
   //#region Hooks

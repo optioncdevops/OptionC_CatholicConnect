@@ -52,7 +52,8 @@ namespace CatholicConnect.ParishAcutis.API.Validators.CongregationUser
 
     /// <summary>
     /// FluentValidation validator for CongregationUserBaseDTO (the shared fields of the add and edit forms): a congregation, first and last name (at most 100 characters), a valid
-    /// e-mail of at most 255 characters, and a positive province when one is given. Whether the province is required and of the congregation is checked by the procedure (422).
+    /// e-mail of at most 255 characters without leading or trailing spaces (the sign-in trims the typed e-mail, so a stored space would lock the account out), and a positive
+    /// province when one is given. Whether the province is required and of the congregation is checked by the procedure (422).
     /// </summary>
     public class CongregationUserBaseDTOValidator: AbstractValidator<CongregationUserBaseDTO>
     {
@@ -65,7 +66,7 @@ namespace CatholicConnect.ParishAcutis.API.Validators.CongregationUser
             RuleFor(input => input.CongregationId).GreaterThan(0).WithMessage(CongregationUserMessages.CongregationRequired);
             RuleFor(input => input.FirstName).NotEmpty().WithMessage(ParishAcutisMessages.FirstNameRequired).MaximumLength(CongregationUserLimits.NameMaxLength).WithMessage(ParishAcutisMessages.FirstNameTooLong);
             RuleFor(input => input.LastName).NotEmpty().WithMessage(ParishAcutisMessages.LastNameRequired).MaximumLength(CongregationUserLimits.NameMaxLength).WithMessage(ParishAcutisMessages.LastNameTooLong);
-            RuleFor(input => input.Email).NotEmpty().WithMessage(ParishAcutisMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(ParishAcutisMessages.EmailTooLong).EmailAddress().WithMessage(ParishAcutisMessages.EmailInvalid);
+            RuleFor(input => input.Email).NotEmpty().WithMessage(ParishAcutisMessages.EmailRequired).MaximumLength(AuthenticationLimits.EmailMaxLength).WithMessage(ParishAcutisMessages.EmailTooLong).EmailAddress().WithMessage(ParishAcutisMessages.EmailInvalid).Must(email => email == email.Trim()).WithMessage(ParishAcutisMessages.EmailInvalid);
             RuleFor(input => input.ProvinceId).GreaterThan(0).WithMessage(CongregationUserMessages.ProvinceIdInvalid).When(input => input.ProvinceId.HasValue);
         }
     }

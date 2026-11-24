@@ -62,11 +62,12 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationRequest
         /// <remarks>
         /// Purpose: The Send button of the Request New Congregation dialog.
         /// Request Flow: {Men|Women}CongregationRequestController.SaveRequest() -> CongregationRequestService.AddAsync() -> ICongregationRequestRepository.AddAsync().
-        /// Validation Details: CongregationRequestDTOValidator ran before the action; the request must carry a user of a diocese.
+        /// Validation Details: CongregationRequestDTOValidator ran before the action (name, texts, canonical right, form); the request must carry a user of a diocese.
+        /// Clerical Or Lay depends on the type of the menu, so it is checked here: required for men, not allowed for women (BadRequest, no data is touched).
         /// Business Logic: Maps the procedure outcome: a new identifier is Created; a pending request of the same name, or a congregation of that name already present
-        /// in the diocese, is Conflict.
+        /// in the diocese, is Conflict; Clerical Or Lay on a women's request (-93) is BadRequest.
         /// Repository Interaction: Calls ICongregationRequestRepository.AddAsync().
-        /// Response Details: Created with "Request Sent Successfully." and the new identifier; UnAuthorized; Conflict; InternalServerError (logged).
+        /// Response Details: Created with "Request Sent Successfully." and the new identifier; UnAuthorized; BadRequest; Conflict; InternalServerError (logged).
         /// </remarks>
         /// <param name="type">The type of the menu.</param>
         /// <param name="input">The request.</param>
@@ -81,6 +82,16 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationRequest
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (type == CongregationType.Men && input.IsClerical is null)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = DPCommonMessages.IsClericalRequired;
+                }
+                else if (type == CongregationType.Women && input.IsClerical is not null)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = DPCommonMessages.IsClericalNotForWomen;
                 }
                 else
                 {
@@ -168,6 +179,7 @@ namespace CatholicConnect.DPCommon.Application.Services.CongregationRequest
                 CongregationRequestOutcome.AlreadyPending => (ErrorCodes.Conflict, DPCommonMessages.RequestAlreadyPending),
                 CongregationRequestOutcome.AlreadyPresent => (ErrorCodes.Conflict, DPCommonMessages.CongregationAlreadyAdded),
                 CongregationRequestOutcome.NotPending => (ErrorCodes.Conflict, DPCommonMessages.RequestNotPending),
+                CongregationRequestOutcome.ClericalNotForWomen => (ErrorCodes.BadRequest, DPCommonMessages.IsClericalNotForWomen),
                 CongregationRequestOutcome.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                 CongregationRequestOutcome.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                 _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)

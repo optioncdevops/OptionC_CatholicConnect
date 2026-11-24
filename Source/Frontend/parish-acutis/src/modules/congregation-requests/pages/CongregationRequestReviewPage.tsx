@@ -15,7 +15,7 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { useApproveCongregationRequest, useCongregationRequest, useLinkCongregationOptions } from '../hooks/useCongregationRequests'
 import type { SimilarCongregation } from '../types/CongregationRequest.types'
-import { CONGREGATION_REQUEST_PATHS, CONGREGATION_REQUEST_STATUS_TONE, PENDING_STATUS, requestIdFromState, requestStatusLabel, requestTypeLabel, rightLabel } from '../utils/congregationRequestUtils'
+import { CONGREGATION_REQUEST_PATHS, CONGREGATION_REQUEST_STATUS_TONE, DIOCESAN_RIGHT, MEN_TYPE, PENDING_STATUS, clericalLabel, requestIdFromState, requestStatusLabel, requestTypeLabel, rightLabel, statedFormLabel, statedRightLabel } from '../utils/congregationRequestUtils'
 import RejectRequestModal from './partials/RejectRequestModal'
 
 const PAGE_TITLE = 'Congregation Request'
@@ -87,6 +87,14 @@ export default function CongregationRequestReviewPage() {
         <Grid cols={3}>
           <Fact id="txtDiocese" label="Diocese" value={request.dioceseName} />
           <Fact id="txtType" label="Type" value={requestTypeLabel(request.congregationType)} />
+          <Fact id="txtCanonicalRight" label="Canonical Right" value={statedRightLabel(request.canonicalRight)} />
+          <Show when={request.canonicalRight === DIOCESAN_RIGHT}>
+            <Fact id="txtHomeDiocese" label="Home Diocese" value={request.dioceseName} />
+          </Show>
+          <Fact id="txtInstituteForm" label="Form" value={statedFormLabel(request.instituteForm)} />
+          <Show when={request.congregationType === MEN_TYPE}>
+            <Fact id="txtClerical" label="Clerical Or Lay" value={clericalLabel(request.isClerical)} />
+          </Show>
           <Fact id="txtAbbreviation" label="Abbreviation" value={request.abbreviation} />
           <Fact id="txtProvinceName" label="Province" value={request.provinceName} />
           <Fact id="txtWebsite" label="Website" value={request.website} />
@@ -141,7 +149,7 @@ export default function CongregationRequestReviewPage() {
         id="dlgApproveRequest"
         open={confirm !== null}
         title={confirm === 'link' ? 'Link To Existing' : 'Approve As New'}
-        message={confirm === 'link' ? 'The Request Will Be Approved And The Selected Congregation Added To The Diocese.' : 'A New Congregation Will Be Created From This Request And Added To The Diocese.'}
+        message={confirm === 'link' ? 'The Request Will Be Approved And The Selected Congregation Added To The Diocese.' : 'A New Congregation Will Be Created From This Request, With Its Canonical Right, Form And Clerical Or Lay, And Added To The Diocese.'}
         confirmLabel="Approve"
         loading={approve.isPending}
         onConfirm={handleApprove}

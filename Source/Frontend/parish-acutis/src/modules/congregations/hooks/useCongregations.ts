@@ -57,11 +57,12 @@ export function useUpdateCongregation(id: number | undefined) {
   })
 }
 
+/** A delete refreshes the list whatever the answer: a 409 (now in use) or 404 (deleted by someone else) means the row on screen was stale. */
 export function useDeleteCongregation() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => congregationService.remove(id),
-    onSuccess: () => client.invalidateQueries({ queryKey: congregationKeys.all }),
+    onSettled: () => client.invalidateQueries({ queryKey: congregationKeys.all }),
   })
 }
 
@@ -92,10 +93,11 @@ export function useSaveProvince(congregationId: number, id: number | undefined) 
   })
 }
 
+/** A delete refreshes the tab whatever the answer: a 409 (now in use) or 404 (deleted by someone else) means the row on screen was stale. */
 export function useDeleteProvince() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => provinceService.remove(id),
-    onSuccess: () => client.invalidateQueries({ queryKey: congregationKeys.all }),
+    onSettled: () => client.invalidateQueries({ queryKey: congregationKeys.all }),
   })
 }

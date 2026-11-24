@@ -32,7 +32,8 @@ namespace CatholicConnect.Congregation.Application.Services.Authentication
                 ProvinceId = account.ProvinceId,
                 ProvinceName = account.ProvinceName,
                 HouseId = account.HouseId,
-                HouseName = account.HouseName
+                HouseName = account.HouseName,
+                DioceseName = account.CongregationName
             };
         }
 

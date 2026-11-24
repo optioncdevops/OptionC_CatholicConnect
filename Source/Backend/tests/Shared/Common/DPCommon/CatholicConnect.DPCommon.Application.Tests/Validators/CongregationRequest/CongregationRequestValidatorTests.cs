@@ -2,7 +2,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.CongregationRequ
 {
     /// <summary>
     /// Tests for <see cref="CongregationRequestDTOValidator"/> and <see cref="CongregationRequestIdDTOValidator"/>: a valid request passes and each failing rule
-    /// gives its catalog message, the lengths at their limits, the website only http or https.
+    /// gives its catalog message, the lengths at their limits, the website only http or https, the canonical right and the form required (1 or 2).
     /// </summary>
     public class CongregationRequestValidatorTests
     {
@@ -10,7 +10,7 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.CongregationRequ
 
         private static CongregationRequestDTO Request()
         {
-            return new CongregationRequestDTO { Name = "Sisters of Mercy", Abbreviation = "RSM", ProvinceName = "Northeast", Website = "https://www.sistersofmercy.org", Notes = "Two sisters arrived in 2024." };
+            return new CongregationRequestDTO { Name = "Sisters of Mercy", Abbreviation = "RSM", ProvinceName = "Northeast", Website = "https://www.sistersofmercy.org", Notes = "Two sisters arrived in 2024.", CanonicalRight = 1, InstituteForm = 1 };
         }
 
         [Fact]
@@ -20,9 +20,9 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.CongregationRequ
         }
 
         [Fact]
-        public void Validate_NameOnly_Passes()
+        public void Validate_RequiredFieldsOnly_Passes()
         {
-            Assert.True(_validator.Validate(new CongregationRequestDTO { Name = "Sisters of Mercy" }).IsValid);
+            Assert.True(_validator.Validate(new CongregationRequestDTO { Name = "Sisters of Mercy", CanonicalRight = 2, InstituteForm = 2 }).IsValid);
         }
 
         [Fact]
@@ -33,7 +33,9 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.CongregationRequ
                 Name = new string('N', CongregationLimits.NameMaxLength),
                 Abbreviation = new string('A', CongregationLimits.AbbreviationMaxLength),
                 ProvinceName = new string('P', CongregationLimits.ProvinceNameMaxLength),
-                Notes = new string('T', CongregationLimits.RequestNotesMaxLength)
+                Notes = new string('T', CongregationLimits.RequestNotesMaxLength),
+                CanonicalRight = 1,
+                InstituteForm = 1
             };
 
             Assert.True(_validator.Validate(input).IsValid);
@@ -56,7 +58,9 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.CongregationRequ
                 Name = new string('N', CongregationLimits.NameMaxLength + 1),
                 Abbreviation = new string('A', CongregationLimits.AbbreviationMaxLength + 1),
                 ProvinceName = new string('P', CongregationLimits.ProvinceNameMaxLength + 1),
-                Notes = new string('T', CongregationLimits.RequestNotesMaxLength + 1)
+                Notes = new string('T', CongregationLimits.RequestNotesMaxLength + 1),
+                CanonicalRight = 1,
+                InstituteForm = 1
             };
 
             string[] messages = [.. _validator.Validate(input).Errors.Select(error => error.ErrorMessage)];
@@ -83,6 +87,44 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.CongregationRequ
             input.Website = "https://example.org/" + new string('a', CongregationLimits.WebsiteMaxLength);
 
             Assert.Equal(DPCommonMessages.WebsiteInvalid, Assert.Single(_validator.Validate(input).Errors).ErrorMessage);
+        }
+
+        [Theory]
+        [InlineData((byte)0)]
+        [InlineData((byte)3)]
+        public void Validate_CanonicalRightMissingOrUnknown_FailsWithCanonicalRightRequired(byte right)
+        {
+            var input = Request();
+            input.CanonicalRight = right;
+
+            Assert.Equal(DPCommonMessages.CanonicalRightRequired, Assert.Single(_validator.Validate(input).Errors).ErrorMessage);
+            Assert.Equal("Canonical Right Is Required.", DPCommonMessages.CanonicalRightRequired);
+        }
+
+        [Theory]
+        [InlineData((byte)0)]
+        [InlineData((byte)3)]
+        public void Validate_InstituteFormMissingOrUnknown_FailsWithInstituteFormRequired(byte form)
+        {
+            var input = Request();
+            input.InstituteForm = form;
+
+            Assert.Equal(DPCommonMessages.InstituteFormRequired, Assert.Single(_validator.Validate(input).Errors).ErrorMessage);
+            Assert.Equal("Form Is Required.", DPCommonMessages.InstituteFormRequired);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Validate_ClericalOrLay_IsLeftToTheServiceBecauseTheTypeComesFromTheMenu(bool? isClerical)
+        {
+            var input = Request();
+            input.CanonicalRight = (byte)CongregationCanonicalRight.Diocesan;
+            input.InstituteForm = (byte)CongregationInstituteForm.SocietyOfApostolicLife;
+            input.IsClerical = isClerical;
+
+            Assert.True(_validator.Validate(input).IsValid);
         }
 
         [Fact]

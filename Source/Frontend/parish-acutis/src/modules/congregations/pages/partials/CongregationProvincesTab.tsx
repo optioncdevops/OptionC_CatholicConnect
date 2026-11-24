@@ -14,7 +14,7 @@ import { CONGREGATION_PATHS } from '../../utils/congregationUtils'
 
 const PAGE_TITLE = 'Congregation Details'
 
-/** The Provinces tab of a saved congregation: paged on the server (sort keys `name`, `city`, `provincialSuperior`, `isActive`); a province a diocese uses cannot be deleted. */
+/** The Provinces tab of a saved congregation: paged on the server (sort keys `name`, `city`, `provincialSuperior`, `isActive`); a province a diocese or an active portal user uses (the API's `inUse`) cannot be deleted. */
 export default function CongregationProvincesTab({ congregationId, canWrite }: { congregationId: number; canWrite: boolean }) {
   //#region Hooks
   const navigate = useNavigate()

@@ -42,7 +42,8 @@ npm run check       # tsc -b + eslint + vite build, zero warnings (the frontend 
 
 ## 5. Open items
 
-- **Header shows "All Congregation" (RC10, 2026-11-23):** the shared `AppLayout` header shows `parishName ?? dioceseName ?? "All {moduleTitle}"`; a congregation session has neither, so a congregation user sees "All Congregation" instead of the house or congregation name. A fix is a shared change for all apps (F-15); not made in RC10 (`../Platform/frontend.md` Open items).
+- **Header showed "All Congregation" (RC10, 2026-11-23), settled 2026-11-23 (QA pass):** the shared `AppLayout` header shows `parishName ?? dioceseName ?? "All {moduleTitle}"`; the Congregation API now sends the congregation name as `user.dioceseName` in `SignIn` and `GetSession` (`SessionUserResult.DioceseName`), so the header shows the congregation without a shared change. A session stored before the change shows the old text until the user signs in again (`../Platform/frontend.md`).
+- **QA pass (2026-11-23):** the sortable columns Type (Houses, Works) and Since (Formation) now send the sort keys the procedures accept (`type`, `since`); the Assignments list shows the diocese's note (`approvalNote`, "Diocese Note"); the Formation, Assignments and Away & Abroad tabs of Member Details show Add / Edit / Delete by their own feature's right (not the Members right); the dashboard hides its count tiles when the call fails (the alert stays).
 - No Reports page yet: `Report/*` exists in the API, the menu feature 14 is inactive (`IsActive` 0) until the page is built.
 - Not clicked through in a browser by the owner after RC10 (`npm run check` and the API e2e only).
 

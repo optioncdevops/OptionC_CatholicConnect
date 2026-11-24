@@ -41,7 +41,7 @@ namespace CatholicConnect.DPCommon.Application.Validators.CongregationPresence
             RuleFor(input => input.AgreementValidTo).GreaterThanOrEqualTo(input => input.AgreementSignedOn).WithMessage(DPCommonMessages.AgreementDatesInvalid).When(input => input.AgreementValidTo.HasValue && input.AgreementSignedOn.HasValue);
             RuleFor(input => input.ContactName).MaximumLength(CongregationLimits.ContactNameMaxLength).WithMessage(DPCommonMessages.ContactNameTooLong);
             RuleFor(input => input.ContactEmail).MaximumLength(CongregationLimits.EmailMaxLength).WithMessage(DPCommonMessages.EmailInvalid).EmailAddress().WithMessage(DPCommonMessages.EmailInvalid).When(input => !string.IsNullOrEmpty(input.ContactEmail));
-            RuleFor(input => input.ContactPhone).MaximumLength(CongregationLimits.PhoneMaxLength).WithMessage(DPCommonMessages.PhoneTooLong);
+            RuleFor(input => input.ContactPhone).MaximumLength(CongregationLimits.PhoneMaxLength).WithMessage(DPCommonMessages.PhoneTooLong).Matches(CongregationLimits.PhonePattern).WithMessage(DPCommonMessages.PhoneInvalid).When(input => !string.IsNullOrEmpty(input.ContactPhone));
             RuleFor(input => input.Notes).MaximumLength(CongregationLimits.PresenceNotesMaxLength).WithMessage(DPCommonMessages.NotesTooLong);
         }
     }

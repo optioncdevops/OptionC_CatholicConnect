@@ -12,7 +12,7 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { useCongregationRequestList } from '../hooks/useCongregationRequests'
 import type { CongregationRequestListQuery, CongregationRequestSummary } from '../types/CongregationRequest.types'
-import { CONGREGATION_REQUEST_PATHS, CONGREGATION_REQUEST_STATUS_OPTIONS, CONGREGATION_REQUEST_STATUS_TONE, CONGREGATION_REQUEST_TYPE_OPTIONS, requestStatusLabel, requestTypeLabel } from '../utils/congregationRequestUtils'
+import { CONGREGATION_REQUEST_PATHS, CONGREGATION_REQUEST_STATUS_OPTIONS, CONGREGATION_REQUEST_STATUS_TONE, CONGREGATION_REQUEST_TYPE_OPTIONS, requestStatusLabel, requestTypeLabel, statedRightLabel } from '../utils/congregationRequestUtils'
 
 const PAGE_TITLE = 'Congregation Requests'
 
@@ -62,6 +62,7 @@ export default function CongregationRequestListPage() {
     { id: 'diocese', header: 'Diocese', accessorKey: 'dioceseName' },
     { id: 'type', header: 'Type', accessorFn: (row) => requestTypeLabel(row.congregationType) },
     { id: 'name', header: 'Name', accessorKey: 'name' },
+    { id: 'canonicalRight', header: 'Canonical Right', accessorFn: (row) => statedRightLabel(row.canonicalRight), enableSorting: false },
     { id: 'requestedAt', header: 'Requested On', accessorFn: (row) => formatDate(row.requestedAt) },
     {
       id: 'status',

@@ -18,6 +18,12 @@ export interface CongregationRequestSummary {
   reviewNote: string | null
   congregationId: number | null
   congregationName: string | null
+  /** The canonical right the diocese stated (1 Pontifical, 2 Diocesan; Approve As New uses it), or `null` when not stated (approved as Pontifical). */
+  canonicalRight: number | null
+  /** The form the diocese stated (1 Religious Institute, 2 Society Of Apostolic Life), or `null` when not stated (approved as Religious Institute). */
+  instituteForm: number | null
+  /** Clerical or lay for a men's request, or `null` (women, or not stated). */
+  isClerical: boolean | null
 }
 
 /** The query of the request list: paging, search, sort and the status, type and diocese filters. */

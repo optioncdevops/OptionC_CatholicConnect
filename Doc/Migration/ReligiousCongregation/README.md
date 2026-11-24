@@ -99,7 +99,7 @@ Indexes: `UX_Congregation_CongregationType_Name`, `IX_Congregation_List (Congreg
 
 **`dbo.CongregationProvince`**: `Id`, `CongregationId` (FK), `Name` nvarchar(150) (unique per congregation), the address columns (`AddressLine1/2`, `City`, `StateId`, `ZipCode`, `CountryId`), `ProvincialSuperior` nvarchar(150) null, `Email`, `Phone`, `Website`, `IsActive`. Index on `CongregationId`.
 
-**`dbo.CongregationRequest`**: `Id`, `DioceseId` (FK), `CongregationType`, `Name` nvarchar(250), `Abbreviation`, `ProvinceName` nvarchar(150) null, `Website` null, `Notes` nvarchar(1000) null, `Status`, `CongregationId` null (set on approval), `LegacyInstituteId` null (RC10), `ReviewNote` nvarchar(500) null (required on reject), `RequestedBy`, `RequestedAt`, `ReviewedBy`, `ReviewedAt`. Indexes: `(Status, RequestedAt)`, `(DioceseId, Status)`. Rule: one pending request per diocese, type and name.
+**`dbo.CongregationRequest`**: `Id`, `DioceseId` (FK), `CongregationType`, `Name` nvarchar(250), `Abbreviation`, `ProvinceName` nvarchar(150) null, `Website` null, `Notes` nvarchar(1000) null, `Status`, `CongregationId` null (set on approval), `LegacyInstituteId` null (RC10), `ReviewNote` nvarchar(500) null (required on reject), `RequestedBy`, `RequestedAt`, `ReviewedBy`, `ReviewedAt`, and (owner decision 2026-11-24, option A, script 483) `CanonicalRight` tinyint null (1 Pontifical, 2 Diocesan), `InstituteForm` tinyint null (1 Religious Institute, 2 Society Of Apostolic Life), `IsClerical` bit null (men only, CHECK); NULL = not stated (the rows older than script 483). Indexes: `(Status, RequestedAt)`, `(DioceseId, Status)`. Rule: one pending request per diocese, type and name. The Request New Congregation dialog asks Canonical Right and Form (required, default Pontifical / Religious Institute) and, on the Men menu, Clerical Or Lay (required); a Diocesan request has no home diocese field: the requesting diocese is the home diocese.
 
 ### 5.3 Per diocese (written by the Diocese portal; later also by congregation users)
 
@@ -184,7 +184,7 @@ Indexes: `UX_CongregationMember_PersonKey` (one congregation per person, live ro
 | `dbo.usp_CongregationParishView_Get` | Parish | the four read sets of RC12 for the token's parish |
 | `dbo.usp_CongregationReport_Get` | Diocese | phase RC7 (section 8) |
 
-Built in RC0 (2026-11-19): `usp_Congregation_Manage` action 6 also answers the live dioceses (the home diocese select); an approval as new creates the master with Pontifical right and Religious Institute form until Acutis edits it, and the province named by the request is found by name in the master or created; scripts 465 and 466 are later versions of the request and master procedures (same actions and codes).
+Built in RC0 (2026-11-19): `usp_Congregation_Manage` action 6 also answers the live dioceses (the home diocese select); an approval as new creates the master with the canonical right, form and Clerical Or Lay the diocese stated in the request (since 2026-11-24, scripts 483 and 484; a Diocesan master gets the requesting diocese as its home diocese; a request that states nothing, sent before script 483, gives Pontifical / Religious Institute as before; Acutis can still edit the master), linking to an existing master changes nothing on it, and the province named by the request is found by name in the master or created; scripts 465 and 466 are later versions of the request and master procedures (same actions and codes).
 
 Built in RC1 (2026-11-19): scripts 467 to 470. `usp_CongregationDocument_Manage` has action 5 (document type options). The presence delete (script 469, version 2) is refused with houses, parish links (current or ended) or documents; members and works join the check when their tables come. The house delete is not refused for current residents yet: that check is added in RC4. Parish options (action 6 of `usp_CongregationParish_Manage`) serve two callers: with a presence id (Add Parish dialog) the parishes already linked are left out, without one (house form) every parish of the diocese is offered. RC10 was built in RC1: script 470 turned the live `Diocese.Institute` rows into pending requests (0 on the development database) and set `Diocese.ModuleFeature` 12 to `IsActive = 0` (the menu is hidden; the Institutes API and the rights stay, because the access check does not read `IsActive`); the pastors' `Diocese.Person.InstituteId` move in RC2.
 
@@ -204,7 +204,7 @@ Every Diocese procedure takes `@DioceseId` and `@CongregationType` from the serv
 
 Route template `api/v1/[controller]/[action]`. Each list is server-paged (`PagedQueryDTO` in, `PagedResult<T>` out). Messages come from the service's catalog ("Saved Successfully.", "Updated Successfully.", "Deleted Successfully."). Business code is in DPCommon (Diocese / Parish) and ParishAcutis.
 
-### 6.1 ParishAcutis (Acutis portal; new features 10 Congregations and 11 Congregation Requests)
+### 6.1 ParishAcutis (Acutis portal; new features 12 Congregations and 13 Congregation Requests — first 10 / 11, moved by script 482 on 2026-11-24)
 
 | Controller | Actions |
 |---|---|

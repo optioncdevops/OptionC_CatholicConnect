@@ -72,7 +72,7 @@ export default function HouseListPage() {
   const columns = useMemo<ColumnDef<HouseSummary>[]>(() => [
     { id: 'name', header: 'Name', accessorKey: 'name' },
     { id: 'diocese', header: 'Diocese', accessorKey: 'dioceseName' },
-    { id: 'houseType', header: 'Type', accessorKey: 'houseTypeName' },
+    { id: 'type', header: 'Type', accessorKey: 'houseTypeName' },
     { id: 'parish', header: 'Parish', accessorFn: (row) => row.parishName ?? '-' },
     { id: 'localSuperior', header: 'Local Superior', accessorFn: (row) => row.localSuperiorName ?? '-', enableSorting: false },
     { id: 'residents', header: 'Residents', accessorFn: (row) => intToText(row.residentCount ?? 0), enableSorting: false },

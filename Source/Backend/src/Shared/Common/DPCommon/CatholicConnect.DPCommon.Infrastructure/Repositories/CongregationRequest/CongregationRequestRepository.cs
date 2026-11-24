@@ -55,8 +55,9 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationReque
         /// Purpose: The Send button of the Request New Congregation dialog.
         /// Request Flow: ICongregationRequestService.AddAsync() -> ICongregationRequestRepository.AddAsync() -> SQL Server.
         /// Validation Details: None; the form was validated before the action ran.
-        /// Business Logic: The procedure refuses a second pending request of the diocese, type and name (-99) and a congregation of that name already present in the
-        /// diocese (-98); the requester is the signed-in user.
+        /// Business Logic: The procedure refuses a second pending request of the diocese, type and name (-99), a congregation of that name already present in the
+        /// diocese (-98) and Clerical Or Lay on a women's request (-93); it stores the canonical right, form and Clerical Or Lay (script 484); the requester is the
+        /// signed-in user.
         /// Repository Interaction: Runs StoredProcedure.CongregationRequestManage with ActionId DefaultNumber.One (insert) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The new identifier, or the refusal code.
         /// </remarks>
@@ -72,6 +73,9 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.CongregationReque
             parameters.Add(Params.CongregationRequest.ProvinceName, input.ProvinceName, DbType.String, size: CongregationLimits.ProvinceNameMaxLength);
             parameters.Add(Params.Common.Website, input.Website, DbType.String, size: CongregationLimits.WebsiteMaxLength);
             parameters.Add(Params.Common.Notes, input.Notes, DbType.String, size: CongregationLimits.RequestNotesMaxLength);
+            parameters.Add(Params.CongregationRequest.CanonicalRight, input.CanonicalRight, DbType.Byte);
+            parameters.Add(Params.CongregationRequest.InstituteForm, input.InstituteForm, DbType.Byte);
+            parameters.Add(Params.CongregationRequest.IsClerical, input.IsClerical, DbType.Boolean);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             return await dapperHandler.QuerySingleAsync<int>(StoredProcedure.CongregationRequestManage, parameters, CommandType.StoredProcedure);
         }

@@ -62,24 +62,36 @@ export interface CongregationRequestSummary {
   reviewNote: string | null
   congregationId: number | null
   congregationName: string | null
+  /** 1 Pontifical, 2 Diocesan; `null` for a request sent before the field existed (approved as Pontifical). */
+  canonicalRight: number | null
+  /** 1 Religious Institute, 2 Society Of Apostolic Life; `null` when not stated. */
+  instituteForm: number | null
+  /** Clerical or lay (men only); `null` for women or when not stated. */
+  isClerical: boolean | null
 }
 
-/** What the Request New Congregation dialog sends (`CongregationRequestDTO`); an empty optional field is `null`. */
+/** What the Request New Congregation dialog sends (`CongregationRequestDTO`); an empty optional field is `null`, `isClerical` is `null` for women. */
 export interface CongregationRequestInput {
   name: string
   abbreviation: string | null
   provinceName: string | null
   website: string | null
   notes: string | null
+  canonicalRight: number
+  instituteForm: number
+  isClerical: boolean | null
 }
 
-/** The values of the Request New Congregation dialog. */
+/** The values of the Request New Congregation dialog (the selects and radios hold the API values as text; `isClerical` is `'true'`, `'false'` or `''`). */
 export interface CongregationRequestFormValues {
   name: string
   abbreviation: string
   provinceName: string
   website: string
   notes: string
+  canonicalRight: string
+  instituteForm: string
+  isClerical: string
 }
 
 /** The list query of both tabs: the shared paging, search and sort, and the optional status filter. */

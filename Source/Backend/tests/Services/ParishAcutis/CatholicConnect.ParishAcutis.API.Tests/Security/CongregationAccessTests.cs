@@ -135,6 +135,13 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Security
         }
 
         [Fact]
+        public void Features_MatchTheMenuIdsOfScript482()
+        {
+            Assert.Equal(12, (int)ParishAcutisFeature.Congregations);
+            Assert.Equal(13, (int)ParishAcutisFeature.CongregationRequests);
+        }
+
+        [Fact]
         public void Controllers_EveryPublicActionIsCoveredByTheTests()
         {
             foreach (var controller in new[] { typeof(CongregationController), typeof(CongregationProvinceController), typeof(CongregationRequestController) })

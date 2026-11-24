@@ -351,6 +351,15 @@ namespace CatholicConnect.DPCommon.Infrastructure
 
             /// <summary>The province name, or NULL.</summary>
             public const string ProvinceName = "@ProvinceName";
+
+            /// <summary>The canonical right the diocese states: 1 Pontifical, 2 Diocesan (version 4 of the procedure, script 484).</summary>
+            public const string CanonicalRight = "@CanonicalRight";
+
+            /// <summary>The form the diocese states: 1 Religious Institute, 2 Society Of Apostolic Life (script 484).</summary>
+            public const string InstituteForm = "@InstituteForm";
+
+            /// <summary>Clerical (1) or Lay (0) for a men's request, NULL for a women's request (script 484).</summary>
+            public const string IsClerical = "@IsClerical";
         }
 
         /// <summary>

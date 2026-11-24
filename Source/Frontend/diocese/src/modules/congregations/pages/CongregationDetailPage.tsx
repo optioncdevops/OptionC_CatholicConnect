@@ -57,7 +57,10 @@ function CongregationDetail({ kind, id }: { kind: CongregationKindConfig; id: nu
   const data = presence.data
   const active = DETAIL_TABS.find((item) => item.key === tab) ?? DETAIL_TABS[0]
   // RC20: once the congregation has an active portal user, its houses, members, formation, assignments, absences and works are read only here (the server refuses the writes, 409).
-  const readOnlyHere = portalManaged.data === true && PORTAL_MANAGED_TABS.includes(tab)
+  // Until the answer arrives (or when it fails) those tabs offer no write, so an Add or Edit is never shown and then refused.
+  const managedTab = PORTAL_MANAGED_TABS.includes(tab)
+  const readOnlyHere = portalManaged.data === true && managedTab
+  const writableHere = !managedTab || portalManaged.data === false
 
   return (
     <Stack gap={6}>
@@ -77,7 +80,7 @@ function CongregationDetail({ kind, id }: { kind: CongregationKindConfig; id: nu
       <Show when={readOnlyHere}>
         <Alert tone="info" title="Managed In The Congregation Portal">The congregation keeps these records in its own portal; the diocese reads them here.</Alert>
       </Show>
-      {active?.render({ kind, presence: data, canWrite: access.canWrite && !readOnlyHere })}
+      {active?.render({ kind, presence: data, canWrite: access.canWrite && writableHere })}
     </Stack>
   )
   //#endregion

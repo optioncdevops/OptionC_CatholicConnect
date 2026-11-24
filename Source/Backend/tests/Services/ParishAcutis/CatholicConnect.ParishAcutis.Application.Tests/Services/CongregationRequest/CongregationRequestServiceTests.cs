@@ -49,6 +49,32 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CongregationRe
         }
 
         [Fact]
+        public async Task GetRequestByIdAsync_StatedRightFormAndClerical_AreReturnedAsTheProcedureGaveThem()
+        {
+            _repository.Detail = new CongregationRequestDetailResult { Request = new CongregationRequestResult { Id = 9, CongregationType = 1, CanonicalRight = 2, InstituteForm = 2, IsClerical = false } };
+
+            var result = await Service().GetRequestByIdAsync(9);
+
+            var detail = Assert.IsType<CongregationRequestDetailResult>(result.ResultData);
+            Assert.Equal((byte)CongregationCanonicalRight.Diocesan, detail.Request.CanonicalRight);
+            Assert.Equal((byte)CongregationInstituteForm.SocietyOfApostolicLife, detail.Request.InstituteForm);
+            Assert.False(detail.Request.IsClerical);
+        }
+
+        [Fact]
+        public async Task GetRequestListAsync_RequestWithoutStatedValues_KeepsThemNull()
+        {
+            _repository.Page = new PagedResult<CongregationRequestListResult> { Items = [new CongregationRequestListResult { Id = 4 }], TotalCount = 1 };
+
+            var result = await Service().GetRequestListAsync(new CongregationRequestQueryDTO());
+
+            var row = Assert.Single(Assert.IsType<PagedResult<CongregationRequestListResult>>(result.ResultData).Items);
+            Assert.Null(row.CanonicalRight);
+            Assert.Null(row.InstituteForm);
+            Assert.Null(row.IsClerical);
+        }
+
+        [Fact]
         public async Task GetRequestByIdAsync_NoUserOrThrows_ReturnsUnAuthorizedOrInternalServerError()
         {
             Assert.Equal(ErrorCodes.UnAuthorized, (await Service(TestUsers.Anonymous()).GetRequestByIdAsync(9)).StatusCode);

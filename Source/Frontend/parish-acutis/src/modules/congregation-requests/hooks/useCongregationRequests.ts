@@ -21,22 +21,26 @@ export const useCongregationRequest = (id: number | undefined) =>
 export const useLinkCongregationOptions = (congregationType: number, search: string, enabled: boolean) =>
   useQuery({ queryKey: congregationRequestKeys.linkOptions(congregationType, search), queryFn: () => congregationRequestService.linkOptions(congregationType, search), select: (result) => result.data, enabled: enabled && congregationType > 0, placeholderData: keepPreviousData })
 
-/** An approval answers with the `ApiResult` for the page's toast; the request lists and the congregation master refetch. */
+/**
+ * An approval answers with the `ApiResult` for the page's toast; the request lists and the congregation master refetch, also after a refusal (a 409 "no longer
+ * pending" means another reviewer acted first, so the review page shows the new status and hides the actions).
+ */
 export function useApproveCongregationRequest(id: number | undefined) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (congregationId: number | null): Promise<ApiResult<CongregationRequestApproval>> => congregationRequestService.approve(id ?? 0, congregationId),
-    onSuccess: async () => {
+    onSettled: async () => {
       await client.invalidateQueries({ queryKey: congregationRequestKeys.all })
       await client.invalidateQueries({ queryKey: ['congregations'] })
     },
   })
 }
 
+/** A rejection refreshes the request queries whatever the answer (a 409 "no longer pending" means the page was stale). */
 export function useRejectCongregationRequest(id: number | undefined) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (reviewNote: string): Promise<ApiResult<null>> => congregationRequestService.reject(id ?? 0, reviewNote),
-    onSuccess: () => client.invalidateQueries({ queryKey: congregationRequestKeys.all }),
+    onSettled: () => client.invalidateQueries({ queryKey: congregationRequestKeys.all }),
   })
 }

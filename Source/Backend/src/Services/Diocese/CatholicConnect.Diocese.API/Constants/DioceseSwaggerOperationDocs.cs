@@ -1492,7 +1492,7 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string SaveRequestSummary = "Send a request";
 
             /// <summary>Description of SaveRequest.</summary>
-            public const string SaveRequestDescription = "Sends a request for a new congregation of the controller's type; a pending request of the same name, or a congregation of that name already present in the diocese, is refused.";
+            public const string SaveRequestDescription = "Sends a request for a new congregation of the controller's type with its canonical right, form and (men) Clerical Or Lay; a Diocesan congregation gets the requesting diocese as its home diocese on approval. A pending request of the same name, or a congregation of that name already present in the diocese, is refused.";
 
             /// <summary>Summary of WithdrawRequest.</summary>
             public const string WithdrawRequestSummary = "Withdraw a request";

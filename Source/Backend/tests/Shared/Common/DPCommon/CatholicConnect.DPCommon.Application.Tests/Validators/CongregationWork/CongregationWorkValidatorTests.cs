@@ -148,5 +148,37 @@ namespace CatholicConnect.DPCommon.Application.Tests.Validators.CongregationWork
             Assert.Equal(DPCommonMessages.WebsiteInvalid, Single(website));
             Assert.Equal(DPCommonMessages.RequestNotesTooLong, Single(notes));
         }
+
+        /// <summary>
+        /// A phone with a letter or a character other than digits, spaces, +, (, ), - and dots fails with PhoneInvalid (QA: the phone format was not checked).
+        /// </summary>
+        /// <param name="value">The phone.</param>
+        [Theory]
+        [InlineData("555-CALL")]
+        [InlineData("555#0100")]
+        [InlineData("call me")]
+        public void Validate_PhoneWithInvalidCharacters_FailsWithPhoneInvalid(string value)
+        {
+            var input = Valid();
+            input.Phone = value;
+
+            Assert.Equal(DPCommonMessages.PhoneInvalid, Single(input));
+        }
+
+        /// <summary>
+        /// A formatted phone (digits with spaces, +, (, ), - or dots) passes.
+        /// </summary>
+        /// <param name="value">The phone.</param>
+        [Theory]
+        [InlineData("+1 (410) 555-0100")]
+        [InlineData("410.555.0100")]
+        [InlineData("5550100")]
+        public void Validate_FormattedPhone_Passes(string value)
+        {
+            var input = Valid();
+            input.Phone = value;
+
+            Assert.True(_add.Validate(input).IsValid);
+        }
     }
 }

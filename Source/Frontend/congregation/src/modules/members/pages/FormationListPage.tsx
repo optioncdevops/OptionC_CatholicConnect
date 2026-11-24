@@ -54,7 +54,7 @@ export default function FormationListPage() {
     { id: 'kind', header: 'Kind', accessorFn: (row) => statusText(MEMBER_KIND_OPTIONS, row.memberKind) },
     { id: 'diocese', header: 'Diocese', accessorKey: 'dioceseName' },
     { id: 'stage', header: 'Current Stage', accessorFn: (row) => row.formationStageName ?? '-' },
-    { id: 'stageSince', header: 'Since', accessorFn: (row) => formatDate(row.stageSince) },
+    { id: 'since', header: 'Since', accessorFn: (row) => formatDate(row.stageSince) },
     { id: 'firstProfessionDate', header: 'First Profession', accessorFn: (row) => formatDate(row.firstProfessionDate) },
     { id: 'perpetualProfessionDate', header: 'Perpetual Profession', accessorFn: (row) => formatDate(row.perpetualProfessionDate) },
     actionsColumn<FormationSummary>((row) => [

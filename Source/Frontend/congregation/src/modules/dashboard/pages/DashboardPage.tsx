@@ -33,11 +33,13 @@ export default function DashboardPage() {
       <Show when={dashboard.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(dashboard.error)}</Alert>
       </Show>
-      <Grid cols={4}>
-        {DASHBOARD_TILES.map((tile) => (dashboard.isLoading
-          ? <Skeleton key={tile.key} height="lg" />
-          : <StatCard key={tile.key} label={tile.label} value={intToText(dashboard.data?.[tile.key] ?? 0)} tone={tile.tone} icon={<Icon as={tile.icon} />} />))}
-      </Grid>
+      <Show when={!dashboard.error}>
+        <Grid cols={4}>
+          {DASHBOARD_TILES.map((tile) => (dashboard.isLoading
+            ? <Skeleton key={tile.key} height="lg" />
+            : <StatCard key={tile.key} label={tile.label} value={intToText(dashboard.data?.[tile.key] ?? 0)} tone={tile.tone} icon={<Icon as={tile.icon} />} />))}
+        </Grid>
+      </Show>
     </Stack>
   )
   //#endregion

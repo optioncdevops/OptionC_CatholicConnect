@@ -16,6 +16,7 @@
         420-423  RC9
         370-378  RC8 (depends on the RC7 columns of 390 / 403)
         440-454  RC10 (454 drops the old dbo portal procedures)
+        480-484  QA pass 2026-11-23 (480-481: portal accounts block a delete and the type change), 482 (2026-11-24: Acutis menus moved to ids 12 / 13), 483-484 (2026-11-24: the request states the canonical right, form and Clerical Or Lay)
 
     Every script is re-runnable. Each one runs with "sqlcmd -C -I -b -i" (Source/Database/README.md rule 8). With -User the
     password is read by sqlcmd from the environment variable SQLCMDPASSWORD, never from a parameter; without -User the
@@ -58,7 +59,8 @@ $ranges = @(
     @(390, 405),
     @(420, 423),
     @(370, 378),
-    @(440, 454)
+    @(440, 454),
+    @(480, 484)
 )
 
 $scriptFolder = Join-Path $PSScriptRoot '2.Script'
