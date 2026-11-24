@@ -28,6 +28,7 @@
             [
                 nameof(PublicEventController.GetEvents),
                 nameof(PublicEventController.GetEvent),
+                nameof(PublicEventController.GetEventContacts),
                 nameof(PublicEventController.GetTickets),
                 nameof(PublicEventController.GetPricePreview),
                 nameof(PublicEventController.GetRegistrationForm),
@@ -87,6 +88,26 @@
             Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IPublicEventService.GetEventAsync)], _service.Calls);
             Assert.Equal(5, _service.LastEventId);
+        }
+
+        [Fact]
+        public async Task GetEventContacts_ServiceSucceeds_ReturnsOkAndPassesTheEventId()
+        {
+            var result = await Controller().GetEventContacts(5);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IPublicEventService.GetEventContactsAsync)], _service.Calls);
+            Assert.Equal(5, _service.LastEventId);
+        }
+
+        [Fact]
+        public async Task GetEventContacts_EventNotPublic_Returns404()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.NotFound, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().GetEventContacts(5);
+
+            Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
         }
 
         [Fact]

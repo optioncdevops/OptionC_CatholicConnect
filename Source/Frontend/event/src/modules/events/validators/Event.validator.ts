@@ -5,7 +5,6 @@ import { megabytesToBytes } from '@app/utilities/fileSize'
 export const EVENT_FIELD_LIMITS = Object.freeze({
   name: 50,
   description: 500,
-  tags: 200,
   greeting: 200,
   participantsMin: 1,
   participantsMax: 99999,
@@ -29,7 +28,6 @@ export const EVENT_MESSAGES = Object.freeze({
   descriptionTooLong: 'Description Must Be 500 Characters Or Fewer.',
   participantsRequired: 'Number Of Participants Is Required.',
   participantsRange: 'Number Of Participants Must Be A Whole Number From 1 To 99999.',
-  tagsTooLong: 'Tags Must Be 200 Characters Or Fewer.',
   startDateRequired: 'Start Date Is Required.',
   startTimeRequired: 'Start Time Is Required.',
   endDateRequired: 'End Date Is Required.',
@@ -84,7 +82,6 @@ export const eventSchema = z
     description: z.string().trim().min(1, EVENT_MESSAGES.descriptionRequired).max(EVENT_FIELD_LIMITS.description, EVENT_MESSAGES.descriptionTooLong),
     modeOfEvent: z.string(),
     numberOfParticipants: wholeNumber(EVENT_FIELD_LIMITS.participantsMin, EVENT_FIELD_LIMITS.participantsMax, EVENT_MESSAGES.participantsRequired, EVENT_MESSAGES.participantsRange),
-    tags: z.string().trim().max(EVENT_FIELD_LIMITS.tags, EVENT_MESSAGES.tagsTooLong),
     startDate: dateField(EVENT_MESSAGES.startDateRequired),
     startTime: timeField(EVENT_MESSAGES.startTimeRequired),
     endDate: dateField(EVENT_MESSAGES.endDateRequired),

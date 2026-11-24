@@ -156,7 +156,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionDiscountValidity" title="Validity" description="Dates are in the time zone of the event and included. Leave them empty for no limit.">
+      <FormSection id="sectionDiscountValidity" title="Validity">
         <FormGrid cols={3}>
           <FormTextField control={control} id="dtpDiscountValidFrom" name="validFrom" label="Valid From" type="date" placeholder="Select valid from" disabled={!canChange} />
           <FormTextField control={control} id="dtpDiscountValidTo" name="validTo" label="Valid To" type="date" placeholder="Select valid to" disabled={!canChange} />

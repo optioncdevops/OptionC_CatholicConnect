@@ -4,7 +4,10 @@ import { NotFoundPage } from '@app/components/layout/NotFoundPage'
 import { RequireAuth } from '@app/components/layout/RequireAuth'
 import { PageSpinner } from '@app/components/ui'
 import { launchRoute, loginRoute } from '@modules/authentication/routes'
-import { publicLinkRoutes } from '@modules/public-links'
+import { bookingRoutes } from '@modules/bookings'
+import { participantAccountProtectedRoutes, participantAccountRoutes, ParticipantShell, RequireParticipant } from '@modules/participant-account'
+import { participantSurveyRoutes } from '@modules/participant-surveys'
+import { publicEventRoutes } from '@modules/public-events'
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { attendeeRoutes } from '@modules/attendees'
 import { badgeRoutes } from '@modules/badges'
@@ -38,7 +41,15 @@ import { ticketRoutes } from '@modules/tickets'
 export const router = createBrowserRouter([
   { ...loginRoute, HydrateFallback: PageSpinner },
   { ...launchRoute, HydrateFallback: PageSpinner },
-  ...publicLinkRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
+  {
+    element: <ParticipantShell />,
+    HydrateFallback: PageSpinner,
+    children: [
+      ...publicEventRoutes,
+      ...participantAccountRoutes,
+      { element: <RequireParticipant />, children: [...participantAccountProtectedRoutes, ...bookingRoutes, ...participantSurveyRoutes] },
+    ],
+  },
   {
     element: <RequireAuth />,
     HydrateFallback: PageSpinner,

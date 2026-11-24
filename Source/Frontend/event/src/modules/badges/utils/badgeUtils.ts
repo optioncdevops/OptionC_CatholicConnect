@@ -2,7 +2,7 @@ import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
 import { emptyToUndefined, idToText, toPascalCase, toPositiveInt } from '@app/utilities/valueConvert'
 import type { BadgeChoice, BadgeEventPick, BadgeEventPickQuery, BadgeFormState, BadgePeopleQuery, BadgePerson, BadgeRoleFilter, BadgeTemplate, BadgeTemplateFormValues, BadgeTemplateInput } from '../types/Badge.types'
-import { BADGE_ALIGNMENT, BADGE_DEFAULT_COLOR, BADGE_DEFAULT_FONT_SIZE, BADGE_FIELD_LIMITS } from '../validators/Badge.validator'
+import { BADGE_ALIGNMENT, BADGE_DEFAULT_COLOR, BADGE_DEFAULT_FONT_SIZE, BADGE_FIELD_LIMITS, BADGE_PLACEHOLDERS } from '../validators/Badge.validator'
 import { eventPickLabel } from '@modules/event-context'
 
 /** The page size of the server search of the event picker. */
@@ -102,6 +102,9 @@ export const toTemplateInput = (values: BadgeTemplateFormValues): BadgeTemplateI
   alignment: toPositiveInt(values.alignment) ?? 2,
   image: values.image[0],
 })
+
+/** True when the badge text has text but none of the placeholders the API replaces: every badge would print the same text, whoever it is for. */
+export const lacksPlaceholder = (text: string): boolean => text.trim() !== '' && !BADGE_PLACEHOLDERS.some((placeholder) => text.toUpperCase().includes(placeholder))
 
 /** The text with the placeholder added at the end; the text is left as it is when the placeholder would not fit in the limit. */
 export const appendPlaceholder = (text: string, placeholder: string): string =>

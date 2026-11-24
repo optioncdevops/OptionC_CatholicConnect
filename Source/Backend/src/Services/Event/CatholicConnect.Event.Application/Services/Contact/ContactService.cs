@@ -146,7 +146,7 @@ namespace CatholicConnect.Event.Application.Services.Contact
         /// Request Flow: ContactController.SaveContact() -> ContactService.AddContactAsync() -> IContactRepository.AddContactAsync().
         /// Validation Details: ContactDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Maps the procedure outcome: Created with the new id and "Saved Successfully.", Conflict for an e-mail already used by a contact of the parish
-        /// (any letter case), UnprocessableEntity for a category that is not of the parish.
+        /// (any letter case), UnprocessableEntity for a category that is not of the parish or an event that is not of the parish (-3).
         /// Repository Interaction: Calls IContactRepository.AddContactAsync().
         /// Response Details: Created; UnAuthorized; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
@@ -170,7 +170,8 @@ namespace CatholicConnect.Event.Application.Services.Contact
                     {
                         OperationsSaveStatus.Exists => (ErrorCodes.Conflict, EventMessages.ContactEmailExists),
                         OperationsSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OperationsCategoryInvalid),
-                        OperationsSaveStatus.NotFound or OperationsSaveStatus.UserInvalid or OperationsSaveStatus.DateInvalid or OperationsSaveStatus.Completed or OperationsSaveStatus.Limit or OperationsSaveStatus.ModuleDisabled or OperationsSaveStatus.AllottedBelowExpenses or OperationsSaveStatus.OverBalance or OperationsSaveStatus.NotOnline or OperationsSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        OperationsSaveStatus.UserInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.ContactEventInvalid),
+                        OperationsSaveStatus.NotFound or OperationsSaveStatus.DateInvalid or OperationsSaveStatus.Completed or OperationsSaveStatus.Limit or OperationsSaveStatus.ModuleDisabled or OperationsSaveStatus.AllottedBelowExpenses or OperationsSaveStatus.OverBalance or OperationsSaveStatus.NotOnline or OperationsSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -225,7 +226,8 @@ namespace CatholicConnect.Event.Application.Services.Contact
                         OperationsSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         OperationsSaveStatus.Exists => (ErrorCodes.Conflict, EventMessages.ContactEmailExists),
                         OperationsSaveStatus.LookupInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.OperationsCategoryInvalid),
-                        OperationsSaveStatus.UserInvalid or OperationsSaveStatus.DateInvalid or OperationsSaveStatus.Completed or OperationsSaveStatus.Limit or OperationsSaveStatus.ModuleDisabled or OperationsSaveStatus.AllottedBelowExpenses or OperationsSaveStatus.OverBalance or OperationsSaveStatus.NotOnline => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        OperationsSaveStatus.UserInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.ContactEventInvalid),
+                        OperationsSaveStatus.DateInvalid or OperationsSaveStatus.Completed or OperationsSaveStatus.Limit or OperationsSaveStatus.ModuleDisabled or OperationsSaveStatus.AllottedBelowExpenses or OperationsSaveStatus.OverBalance or OperationsSaveStatus.NotOnline => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
