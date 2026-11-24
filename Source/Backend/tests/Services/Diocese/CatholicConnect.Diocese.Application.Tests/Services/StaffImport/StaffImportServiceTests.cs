@@ -103,13 +103,13 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.StaffImport
         {
             await Service().GetImportTemplateAsync();
 
-            Assert.Equal(["Staff", "Role List", "Blood Group List", "Parish List", "Mission Parish List", "Country List", "State List", "Instructions"], _excel.CreatedSheets.Select(sheet => sheet.Name));
+            Assert.Equal(["Staff", "Role List", "Blood Group List", "Parish List", "Cluster List", "Country List", "State List", "Instructions"], _excel.CreatedSheets.Select(sheet => sheet.Name));
             Assert.Equal(StaffImportLimits.Headings, _excel.CreatedSheets[0].Rows[0]);
             Assert.Equal(["Role"], _excel.CreatedSheets[1].Rows[0]);
             Assert.Equal(["Coordinator"], _excel.CreatedSheets[1].Rows[2]);
             Assert.Equal(["O-"], _excel.CreatedSheets[2].Rows[2]);
             Assert.Equal(["7: Holy Cross"], _excel.CreatedSheets[3].Rows[1]);
-            Assert.Equal(["Parish", "Mission Parish"], _excel.CreatedSheets[4].Rows[0]);
+            Assert.Equal(["Parish", "Cluster"], _excel.CreatedSheets[4].Rows[0]);
             Assert.Equal(["St Anne", "71: River Mission"], _excel.CreatedSheets[4].Rows[2]);
             Assert.Equal(["India"], _excel.CreatedSheets[5].Rows[2]);
             Assert.Equal(["India", "Kerala"], _excel.CreatedSheets[6].Rows[3]);
@@ -248,6 +248,24 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.StaffImport
             var result = await Service().ValidateImportAsync(Upload());
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task ValidateImportAsync_TheOldMissionParishHeading_IsStillAccepted()
+        {
+            string?[] header = [.. Header()];
+            header[^1] = StaffImportLimits.LegacyMissionParishHeading;
+            _excel.Content = new ExcelSheetContent { Rows = [header, Row()] };
+
+            var result = await Service().ValidateImportAsync(Upload());
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+        }
+
+        [Fact]
+        public void Headings_LastColumnIsNamedCluster()
+        {
+            Assert.Equal("Cluster", StaffImportLimits.Headings[^1]);
         }
 
         [Fact]
@@ -697,7 +715,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.StaffImport
 
             var error = Assert.Single((await Validate()).Errors);
 
-            Assert.Equal(("Mission Parish", DioceseMessages.ImportStaffMissionParishUnknown), (error.Column, error.Message));
+            Assert.Equal(("Cluster", DioceseMessages.ImportStaffMissionParishUnknown), (error.Column, error.Message));
         }
 
         [Fact]
@@ -707,7 +725,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.StaffImport
 
             var error = Assert.Single((await Validate()).Errors);
 
-            Assert.Equal(("Mission Parish", DioceseMessages.ImportStaffMissionParishUnknown), (error.Column, error.Message));
+            Assert.Equal(("Cluster", DioceseMessages.ImportStaffMissionParishUnknown), (error.Column, error.Message));
         }
 
         [Fact]

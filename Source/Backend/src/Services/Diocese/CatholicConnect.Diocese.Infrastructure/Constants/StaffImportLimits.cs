@@ -44,7 +44,10 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         public const string ParishesSheetName = "Parish List";
 
         /// <summary>The name of the worksheet that lists the mission parishes with their parish.</summary>
-        public const string MissionParishesSheetName = "Mission Parish List";
+        public const string MissionParishesSheetName = "Cluster List";
+
+        /// <summary>The heading of the last Staff column before the rename to Cluster; a file made from the old template is still accepted.</summary>
+        public const string LegacyMissionParishHeading = "Mission Parish";
 
         /// <summary>The name of the worksheet that lists the countries.</summary>
         public const string CountriesSheetName = "Country List";
@@ -71,7 +74,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         public static readonly IReadOnlyList<string> Headings =
         [
             "Staff Id", "First Name *", "Last Name *", "Gender *", "Mobile Number *", "Address Line 1 *", "Address Line 2", "City *", "State *", "Zip Code *", "Country *", "User Name *",
-            "Role", "Birth Date", "Contact Email", "Blood Group", "Parish", "Mission Parish"
+            "Role", "Birth Date", "Contact Email", "Blood Group", "Parish", "Cluster"
         ];
 
         /// <summary>Gets the widths of the columns of the Staff worksheet.</summary>

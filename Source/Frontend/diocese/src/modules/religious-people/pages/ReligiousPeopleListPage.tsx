@@ -61,7 +61,7 @@ function ReligiousPeopleList({ kind }: { kind: ReligiousKind }) {
     { id: 'designation', header: 'Designation', accessorKey: 'designationName' },
     ...(RELIGIOUS_CHOOSES_PARISH || kind === 'seminarians'
       ? [{ id: 'parishName', header: 'Parish', accessorFn: (row: ReligiousPersonRow) => joinFilled([row.parishName, row.missionParishName], ' / ') || '-' }]
-      : [{ id: 'missionParish', header: 'Mission Parish', accessorFn: (row: ReligiousPersonRow) => row.missionParishName ?? '-', enableSorting: false }]),
+      : [{ id: 'missionParish', header: 'Cluster', accessorFn: (row: ReligiousPersonRow) => row.missionParishName ?? '-', enableSorting: false }]),
     { id: 'email', header: 'Email', accessorKey: 'email' },
     { id: 'mobile', header: 'Mobile Number', accessorKey: 'mobile', enableSorting: false },
     { id: 'signIn', header: 'Sign-In', accessorFn: (row) => (row.hasPortalAccess ? 'Yes' : 'No'), enableSorting: false, cell: ({ row }) => (
