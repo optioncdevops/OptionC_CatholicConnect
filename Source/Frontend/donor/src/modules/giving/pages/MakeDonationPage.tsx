@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CreditCard, Save, X } from 'lucide-react'
+import { CreditCard, Save, X, Church, DollarSign, Repeat, UserRound } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -199,7 +199,7 @@ export default function MakeDonationPage() {
           </Show>
           <Form id="formDonation" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
             <FormRequiredNote id="txtRequiredNote" />
-            <FormSection id="sectionAmount" title="Amount">
+            <FormSection id="sectionAmount" icon={<Icon as={DollarSign} />} title="Amount">
               <SegmentedControl id="rdoAmount" label="Amount" options={AMOUNT_OPTIONS} value={amountChoice} onChange={handleAmount} />
               <Show when={amountChoice === 'other'}>
                 <FormGrid>
@@ -220,7 +220,7 @@ export default function MakeDonationPage() {
               </Show>
             </FormSection>
             <Show when={!isOrganization}>
-              <FormSection id="sectionFrequency" title="Donation Frequency">
+              <FormSection id="sectionFrequency" icon={<Icon as={Repeat} />} title="Donation Frequency">
                 <FormGrid>
                   <FormNativeSelect id="ddlDonationFrequency" control={control} name="frequency" label="Donation Frequency" required placeholder="Select donation frequency" options={frequencyOptions} />
                   <Show when={frequency === FREQUENCY_IDS.scheduled}>
@@ -239,7 +239,7 @@ export default function MakeDonationPage() {
                 </Show>
               </FormSection>
             </Show>
-            <FormSection id="sectionPayAs" title="Pay As">
+            <FormSection id="sectionPayAs" icon={<Icon as={UserRound} />} title="Pay As">
               <FormRadioGroup id="rdoPayAs" control={control} name="donorTypeId" legend="Pay As" inline options={payAsOptions(groups.length > 0)} />
               <FormGrid>
                 <Show when={donorTypeId === PAY_AS_IDS.group}>
@@ -250,7 +250,7 @@ export default function MakeDonationPage() {
                 </Show>
               </FormGrid>
             </FormSection>
-            <FormSection id="sectionPrayer" title="Prayer Intentions">
+            <FormSection id="sectionPrayer" icon={<Icon as={Church} />} title="Prayer Intentions">
               <FormCheckbox id="chkPrayerIntention" control={control} name="hasPrayer" label="Add A Prayer Intention" />
               <Show when={hasPrayer}>
                 <FormGrid cols={1}>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X, History, UserCog } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -95,7 +95,7 @@ export default function ProfilePage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formProfile" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionAccount" title="Account" description="The email is your sign-in and cannot be changed here.">
+        <FormSection id="sectionAccount" icon={<Icon as={UserCog} />} title="Account" description="The email is your sign-in and cannot be changed here.">
           <Stack gap={2}>
             <FormFileUpload id="fileProfilePhoto" control={control} name="photo" label="Photo" extensions={DONOR_FILE_LIMITS.extensions} maxSizeMb={DONOR_FILE_LIMITS.maxSizeMb} preview={<Avatar name={joinFilled([firstName, lastName], ' ') || 'Profile'} src={shownPhotoUrl} size="lg" />} />
           </Stack>
@@ -107,7 +107,7 @@ export default function ProfilePage() {
         <DonorProfileFields control={control} stateOptions={stateOptions} countryOptions={countryOptions} today={today} />
 
         {profile.data && (
-          <FormSection id="sectionMyHistory" title="My History">
+          <FormSection id="sectionMyHistory" icon={<Icon as={History} />} title="My History">
             <DonorHistory donor={profile.data} />
           </FormSection>
         )}

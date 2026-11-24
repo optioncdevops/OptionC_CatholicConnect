@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Building2, Save, ShieldCheck, UserCog, X } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -115,7 +115,7 @@ export default function OrganizationFormPage() {
       <Show when={tab === 'details'}>
         <Form id="formOrganization" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
           <FormRequiredNote id="txtRequiredNote" />
-          <FormSection id="sectionOrganizationDetails" title="Organization Details">
+          <FormSection id="sectionOrganizationDetails" title="Organization Details" icon={<Icon as={Building2} />}>
             <Stack gap={2}>
               <FormFileUpload id="fileOrganizationLogo" control={control} name="logo" label="Organization Logo" extensions={ORGANIZATION_FILE_LIMITS.extensions} maxSizeMb={ORGANIZATION_FILE_LIMITS.maxSizeMb} preview={<Avatar name={organizationName.trim() || 'Organization'} src={shownLogoUrl} size="lg" />} />
             </Stack>
@@ -130,17 +130,19 @@ export default function OrganizationFormPage() {
               <FormPhoneField id="txtFax" control={control} name="fax" label="Fax" required placeholder="(###) ###-####" />
             </FormGrid>
           </FormSection>
-  
-          <FormSection id="sectionDmsAccess" title="Access" description="The Donor and Event licences use the same start and end dates.">
-            <FormSwitch id="chkDmsAccess" control={control} name="isDmsAccess" label="Enable DMS Access" />
-            <FormSwitch id="chkEventAccess" control={control} name="isEventAccess" label="Event Access" />
-            <FormGrid>
+
+          <FormSection id="sectionDmsAccess" title="Access" description="The Donor and Event licences use the same start and end dates." icon={<Icon as={ShieldCheck} />}>
+            <FormGrid cols={2}>
+              <FormSwitch id="chkDmsAccess" control={control} name="isDmsAccess" label="Enable DMS Access" />
+              <FormSwitch id="chkEventAccess" control={control} name="isEventAccess" label="Event Access" />
+            </FormGrid>
+            <FormGrid cols={2}>
               <FormTextField id="dtpStartDate" control={control} name="dmsStartDate" label="Start Date" type="date" required placeholder="Select start date" min={isEdit ? undefined : today} />
               <FormTextField id="dtpEndDate" control={control} name="dmsEndDate" label="End Date" type="date" required placeholder="Select end date" />
             </FormGrid>
           </FormSection>
-  
-          <FormSection id="sectionAdminAccount" title="Admin Account" description={isEdit ? 'The organization email is the sign-in of its first Admin and cannot be changed.' : 'An Admin account is created with this email to sign in to the Donor portal.'}>
+
+          <FormSection id="sectionAdminAccount" title="Admin Account" description={isEdit ? 'The organization email is the sign-in of its first Admin and cannot be changed.' : 'An Admin account is created with this email to sign in to the Donor portal.'} icon={<Icon as={UserCog} />}>
             <FormGrid>
               <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required={!isEdit} disabled={isEdit} placeholder="Enter email" maxLength={ORGANIZATION_FIELD_LIMITS.email} autoComplete="off" />
               <Show when={!isEdit}>
@@ -149,7 +151,7 @@ export default function OrganizationFormPage() {
               </Show>
             </FormGrid>
           </FormSection>
-  
+
           <FormActions>
             <Show when={access.canWrite}>
               <Button startIcon={<Icon as={Save} />} id="btnSaveOrganization" type="submit" variant="primary" loading={isSubmitting}>Save</Button>

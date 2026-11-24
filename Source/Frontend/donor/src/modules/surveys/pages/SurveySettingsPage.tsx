@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X, Settings } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormSection, FormSwitch } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormSection, FormSwitch } from '@app/components/form'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -69,11 +69,11 @@ export default function SurveySettingsPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(setting.error)}</Alert>
       </Show>
       <Form id="formSurveySettings" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
-        <FormSection id="sectionSurveySettings" title="Survey">
-          <Stack gap={4}>
+        <FormSection id="sectionSurveySettings" icon={<Icon as={Settings} />} title="Survey">
+          <FormGrid cols={2}>
             <FormSwitch id="chkDefaultSurvey" control={control} name="isDefaultEnabled" label="Default Survey" description={switchStateText(isDefaultEnabled)} disabled={!access.canWrite} />
             <FormSwitch id="chkEventSurvey" control={control} name="isEventEnabled" label="Event Survey" description={switchStateText(isEventEnabled)} disabled={!access.canWrite} />
-          </Stack>
+          </FormGrid>
         </FormSection>
         <FormActions>
           <Show when={access.canWrite}>

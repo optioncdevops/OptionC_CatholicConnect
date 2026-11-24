@@ -1,4 +1,6 @@
 import type { Control } from 'react-hook-form'
+import { BookUser, Mail, MapPin, UserRound } from 'lucide-react'
+import { Icon } from '@app/components/ui'
 import { useWatch } from 'react-hook-form'
 import { FormCheckbox, FormGrid, FormPhoneField, FormRadioGroup, FormSection, FormSelect, FormTextField, FormTextarea, type Option, FormAddressLines } from '@app/components/form'
 import { Show } from '@app/components/layout'
@@ -23,7 +25,7 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
   const sameAsPhysical = useWatch({ control, name: 'sameAsPhysicalAddress' })
   return (
     <>
-      <FormSection id="sectionPersonalDetails" title="Personal Details">
+      <FormSection id="sectionPersonalDetails" icon={<Icon as={UserRound} />} title="Personal Details">
         <FormGrid>
           <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={DONOR_FIELD_LIMITS.firstName} />
           <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={DONOR_FIELD_LIMITS.lastName} />
@@ -35,7 +37,7 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionPhysicalAddress" title="Physical Address">
+      <FormSection id="sectionPhysicalAddress" icon={<Icon as={MapPin} />} title="Physical Address">
         <FormGrid>
           <FormAddressLines control={control} id="txtaPhysicalAddress" name1="physicalAddress1" name2="physicalAddress2" label="Address" maxLength={DONOR_FIELD_LIMITS.address} />
           <FormTextField id="txtPhysicalCity" control={control} name="physicalCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
@@ -45,7 +47,7 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionMailingAddress" title="Mailing Address">
+      <FormSection id="sectionMailingAddress" icon={<Icon as={Mail} />} title="Mailing Address">
         <FormCheckbox id="chkSameAsPhysicalAddress" control={control} name="sameAsPhysicalAddress" label="Same As Physical Address" />
         <Show when={!sameAsPhysical}>
           <FormGrid>
@@ -58,7 +60,7 @@ export function DonorProfileFields({ control, stateOptions, countryOptions, toda
         </Show>
       </FormSection>
 
-      <FormSection id="sectionBackground" title="Background">
+      <FormSection id="sectionBackground" icon={<Icon as={BookUser} />} title="Background">
         <FormGrid cols={4}>
           <FormTextField id="txtEducationLevel" control={control} name="educationLevel" label="Education Level" placeholder="Enter education level" maxLength={DONOR_FIELD_LIMITS.educationLevel} />
           <FormTextField id="txtCollegeAttended" control={control} name="collegeAttended" label="College Attended" placeholder="Enter college attended" maxLength={DONOR_FIELD_LIMITS.collegeAttended} />

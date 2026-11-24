@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X, CalendarDays, HandCoins, ListChecks } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -84,7 +84,7 @@ export default function EventFormPage() {
       <PageHeader id="txtPageTitle" title={pageTitle} />
       <Form id="formEvent" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionEventDetails" title="Event Details">
+        <FormSection id="sectionEventDetails" icon={<Icon as={CalendarDays} />} title="Event Details">
           <FormGrid cols={4}>
             <FormTextField id="txtEventName" control={control} name="eventName" label="Event Name" required autoFocus placeholder="Enter event name" maxLength={EVENT_FIELD_LIMITS.eventName} />
             <FormTextField id="txtLocation" control={control} name="location" label="Location" required placeholder="Enter location" maxLength={EVENT_FIELD_LIMITS.location} />
@@ -99,8 +99,11 @@ export default function EventFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionEventOptions" title="Fund Raising And Sharing">
-          <FormSwitch id="chkFundRaising" control={control} name="isFundRaising" label="Is A Fund Raising Event?" />
+        <FormSection id="sectionEventOptions" icon={<Icon as={HandCoins} />} title="Fund Raising And Sharing">
+          <FormGrid cols={2}>
+            <FormSwitch id="chkFundRaising" control={control} name="isFundRaising" label="Is A Fund Raising Event?" />
+            <FormSwitch id="chkGlobalShare" control={control} name="isGlobalShare" label="Is A Global Share Event?" />
+          </FormGrid>
           <Show when={isFundRaising}>
             <FormGrid>
               <FormTextField
@@ -117,10 +120,9 @@ export default function EventFormPage() {
               />
             </FormGrid>
           </Show>
-          <FormSwitch id="chkGlobalShare" control={control} name="isGlobalShare" label="Is A Global Share Event?" />
         </FormSection>
 
-        <FormSection id="sectionEventItems" title="Event Items">
+        <FormSection id="sectionEventItems" icon={<Icon as={ListChecks} />} title="Event Items">
           <EventItemsTable control={control} canWrite={access.canWrite} />
         </FormSection>
 

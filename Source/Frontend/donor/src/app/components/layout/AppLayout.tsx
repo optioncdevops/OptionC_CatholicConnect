@@ -45,9 +45,9 @@ function SideLink({ place, node, nested, activePath, onNavigate }: { place: stri
   const Icon = navIcon(node.icon)
   const isActive = node.to === activePath
   return (
-    <Link id={navLinkId(place, node.to)} to={node.to} onClick={onNavigate} aria-current={isActive ? 'page' : undefined} className={cn(linkClass({ isActive }), nested && 'py-1 pl-3 font-normal')}>
-      {!nested && <Icon className="size-5" aria-hidden />}
-      {node.label}
+    <Link id={navLinkId(place, node.to)} to={node.to} onClick={onNavigate} aria-current={isActive ? 'page' : undefined} className={cn(linkClass({ isActive }), nested && 'gap-2.5 py-1 pr-2 pl-2.5 text-[13px] font-normal')}>
+      <Icon className={nested ? 'size-4 shrink-0' : 'size-5 shrink-0'} aria-hidden />
+      <span className="min-w-0 truncate">{node.label}</span>
     </Link>
   )
 }
@@ -72,7 +72,7 @@ function SideGroup({ place, node, activePath, onNavigate }: { place: string; nod
         <span className="flex-1 text-left">{node.label}</span>
         <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
-      {open && <div className="mt-0.5 ml-[1.375rem] flex flex-col gap-0.5 border-l border-line pl-2">{node.children.map((child) => <SideLink key={child.key} place={place} node={child} nested activePath={activePath} onNavigate={onNavigate} />)}</div>}
+      {open && <div className="mt-0.5 ml-3 flex flex-col gap-0.5 border-l border-line pl-1">{node.children.map((child) => <SideLink key={child.key} place={place} node={child} nested activePath={activePath} onNavigate={onNavigate} />)}</div>}
     </div>
   )
 }
@@ -263,7 +263,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
     : []
 
   return (
-    <div className={cn('flex min-h-dvh flex-col print:pl-0', !topNav && (collapsed ? 'lg:pl-[4.5rem]' : 'lg:pl-64'))}>
+    <div className={cn('flex min-h-dvh flex-col print:pl-0', !topNav && (collapsed ? 'lg:pl-[4.5rem]' : 'lg:pl-72'))}>
       <a
         id="lnkSkipToMain"
         href="#main-content"
@@ -273,7 +273,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         Skip To Main Content
       </a>
       {!topNav && (
-        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface transition-[width] duration-200 print:hidden lg:flex', collapsed ? 'w-[4.5rem]' : 'w-64')}>
+        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface transition-[width] duration-200 print:hidden lg:flex', collapsed ? 'w-[4.5rem]' : 'w-72')}>
           <div className={cn('flex h-16 shrink-0 items-center', collapsed ? 'justify-center' : 'px-5')}><Brand place="Side" iconOnly={collapsed} /></div>
           <div className="flex min-h-0 flex-1 flex-col"><SideNav place="Side" collapsed={collapsed} onExpand={toggleCollapsed} /></div>
           <div className={cn('flex shrink-0 border-t border-line p-3', collapsed ? 'justify-center' : 'justify-end')}>

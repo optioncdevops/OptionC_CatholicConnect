@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X, HandHeart, UserRound, Wallet } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -110,7 +110,7 @@ export default function InHandFormPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formInHand" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionDonationFrom" title="Donation From">
+        <FormSection id="sectionDonationFrom" icon={<Icon as={UserRound} />} title="Donation From">
           <FormRadioGroup id="rdoDonationFrom" control={control} name="donationFrom" legend="Donation From" inline options={[...DONATION_FROM_OPTIONS]} />
           <Show
             when={isExisting}
@@ -150,7 +150,7 @@ export default function InHandFormPage() {
           </Show>
         </FormSection>
 
-        <FormSection id="sectionDonationFor" title="Donation For">
+        <FormSection id="sectionDonationFor" icon={<Icon as={HandHeart} />} title="Donation For">
           <FormGrid>
             <FormNativeSelect id="ddlDonationFor" control={control} name="donationFor" label="Donation For" required placeholder="Select donation for" options={donationForOptions(hasEvents)} />
             <Show
@@ -162,7 +162,7 @@ export default function InHandFormPage() {
           </FormGrid>
         </FormSection>
 
-        <FormSection id="sectionDonationType" title="Donation Type">
+        <FormSection id="sectionDonationType" icon={<Icon as={Wallet} />} title="Donation Type">
           <FormRadioGroup id="rdoDonationType" control={control} name="donationTypeId" legend="Donation Type" inline options={[...DONATION_TYPE_OPTIONS]} />
           <Show when={eventItems.error}>
             <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(eventItems.error)}</Alert>

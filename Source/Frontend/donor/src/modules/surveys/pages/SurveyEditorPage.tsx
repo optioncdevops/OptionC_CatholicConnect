@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Save, X } from 'lucide-react'
+import { Plus, Save, X, CircleHelp, ClipboardList } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, type FieldErrors } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -127,7 +127,7 @@ export default function SurveyEditorPage() {
       </Show>
       <Form id="formSurvey" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionSurveyDetails" title="Survey Details">
+        <FormSection id="sectionSurveyDetails" icon={<Icon as={ClipboardList} />} title="Survey Details">
           <SurveyImageField surveyId={surveyId ?? 0} hasImage={survey?.hasImage === true} files={files} onChange={handleFiles} error={fileError} disabled={!access.canWrite} />
           <FormGrid cols={2}>
             <FormTextField
@@ -151,7 +151,7 @@ export default function SurveyEditorPage() {
             </Show>
           </FormGrid>
         </FormSection>
-        <FormSection id="sectionSurveyQuestions" title="Questions">
+        <FormSection id="sectionSurveyQuestions" icon={<Icon as={CircleHelp} />} title="Questions">
           <Stack gap={4}>
             {fields.map((field, index) => (
               <SurveyQuestionEditor

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X, ListChecks, UserRound } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -122,7 +122,7 @@ export default function PledgeFormPage() {
           </PrimaryCard>
           <Form id="formPledge" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
             <FormRequiredNote id="txtRequiredNote" />
-            <FormSection id="sectionCommittedAs" title="Committed As">
+            <FormSection id="sectionCommittedAs" icon={<Icon as={UserRound} />} title="Committed As">
               <FormRadioGroup id="rdoCommittedAs" control={control} name="donorTypeId" legend="Committed As" inline options={[...DONOR_TYPE_OPTIONS]} />
               <Show when={isGroup}>
                 <Show when={groups.length > 0} fallback={<Text id="txtNoGroups" tone="muted">{COMMITMENT_MESSAGES.noGroups}</Text>}>
@@ -132,7 +132,7 @@ export default function PledgeFormPage() {
                 </Show>
               </Show>
             </FormSection>
-            <FormSection id="sectionPledgeItems" title="Items">
+            <FormSection id="sectionPledgeItems" icon={<Icon as={ListChecks} />} title="Items">
               <PledgeItemsTable control={control} fields={fields} today={today} />
             </FormSection>
             <FormActions>

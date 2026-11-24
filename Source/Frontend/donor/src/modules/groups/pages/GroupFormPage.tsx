@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Save, UserPlus, X } from 'lucide-react'
+import { Save, UserPlus, X, Users } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -86,7 +86,7 @@ export default function GroupFormPage() {
       <PageHeader id="txtPageTitle" title={pageTitle} />
       <Form id="formGroup" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionGroupDetails" title="Group Details">
+        <FormSection id="sectionGroupDetails" icon={<Icon as={Users} />} title="Group Details">
           <Show when={!isEdit} fallback={<Fact id="txtGroupType" label="Group Type" value={group ? groupTypeLabel(group.isFamilyGroup) : ''} />}>
             <FormRadioGroup id="rdoGroupType" control={control} name="groupType" legend="Group Type" required inline options={[...GROUP_TYPE_OPTIONS]} />
           </Show>
