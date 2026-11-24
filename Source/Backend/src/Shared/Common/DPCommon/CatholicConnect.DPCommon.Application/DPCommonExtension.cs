@@ -19,9 +19,17 @@ namespace CatholicConnect.DPCommon.Application
             // Infrastructure
             services.AddScoped<IReligiousPersonRepository, ReligiousPersonRepository>();
             services.AddScoped<ILegacySyncRepository, LegacySyncRepository>();
+            services.AddScoped<INewsRepository, NewsRepository>();
+            services.AddScoped<IChurchEventRepository, ChurchEventRepository>();
+            services.AddScoped<INewsletterRepository, NewsletterRepository>();
+            services.AddScoped<ICircularRepository, CircularRepository>();
 
             // Application
             services.AddScoped<IReligiousPersonService, ReligiousPersonService>();
+            services.AddScoped<INewsService, NewsService>();
+            services.AddScoped<IChurchEventService, ChurchEventService>();
+            services.AddScoped<INewsletterService, NewsletterService>();
+            services.AddScoped<ICircularService, CircularService>();
             services.AddScoped<ILegacySyncQueueService, LegacySyncQueueService>();
             services.AddValidatorsFromAssembly(typeof(DPCommonExtension).Assembly);
 

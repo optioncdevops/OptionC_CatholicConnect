@@ -27,6 +27,53 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// <summary>The table type of the formation grid of a save (RowNo, FormationStageId, Institution, HeadOfInstitution, DateFrom, DateTo, Place).</summary>
         public const string ReligiousFormationType = "dbo.ReligiousFormationType";
 
+        /// <summary>
+        /// News operations of the Diocese and Parish portals (script 158), selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id with the parishes, roles, tags
+        /// and files, 5 get list, 6 options, 7 add file, 8 remove file, 9 file info of a visible item, 10 set or remove the banner). Parameters: @ActionId, @DioceseId,
+        /// @ParishId, @CallerId, @CanManage, @Id, the item columns, @ParishIds and @RoleIds (<see cref="NewsIdListType"/>), @Tags (<see cref="NewsTagType"/>), @NewsId,
+        /// @FileId, @Kind, @OriginalName, @StoredName, @ContentType, @SizeBytes, the list filters and the paging parameters.
+        /// </summary>
+        public const string NewsManage = "dbo.usp_News_Manage";
+
+        /// <summary>
+        /// Events operations of the Diocese and Parish portals (script 161), selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id with the parishes, roles, files
+        /// and related events, 5 get list, 6 options, 7 add file (a flyer replaces the previous one), 8 remove file, 9 file info of a visible event, 10 set or remove the
+        /// banner, 11 calendar occurrences). Parameters: @ActionId, @DioceseId, @ParishId, @CallerId, @CanManage, @Id, the event columns, @ParishIds and @RoleIds
+        /// (<see cref="NewsIdListType"/>), @EventId, @FileId, @Kind, @OriginalName, @StoredName, @ContentType, @SizeBytes, the list filters (@When among them), @FromDate,
+        /// @ToDate and the paging parameters.
+        /// </summary>
+        public const string ChurchEventManage = "dbo.usp_ChurchEvent_Manage";
+
+        /// <summary>
+        /// Newsletter operations of the Diocese and Parish portals (script 163), selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id with the parishes, roles and
+        /// issue file, 5 get list, 6 options, 7 add the issue file (it replaces the previous one), 8 remove the issue file, 9 file info of a visible newsletter (@Kind NULL the
+        /// cover, 2 the issue file), 10 set or remove the cover, 11 set current). Parameters: @ActionId, @DioceseId, @ParishId, @CallerId, @CanManage, @Id, the newsletter
+        /// columns, @ParishIds and @RoleIds (<see cref="NewsIdListType"/>), @NewsletterId, @Kind, @OriginalName, @StoredName, @ContentType, @SizeBytes, the list filters (@Year
+        /// among them) and the paging parameters.
+        /// </summary>
+        public const string NewsletterManage = "dbo.usp_Newsletter_Manage";
+
+        /// <summary>
+        /// Circulars operations of the Diocese and Parish portals (script 165), selected by @ActionId (1 insert (an empty number is assigned), 2 update, 3 delete, 4 get by id with
+        /// the parishes, roles, files and the acknowledgment, 5 get list, 6 options, 7 add a file (the circular file replaces the previous one; at most 10 attachments), 8 remove a
+        /// file, 9 file info of a visible circular, 10 withdraw or republish, 11 acknowledge (Parish portal), 12 acknowledgment report (Diocese portal), 13 supersede options).
+        /// Parameters: @ActionId, @DioceseId, @ParishId, @CallerId, @CanManage, @Id, the circular columns, @ParishIds and @RoleIds (<see cref="NewsIdListType"/>), @CircularId,
+        /// @FileId, @Kind, @OriginalName, @StoredName, @ContentType, @SizeBytes, the list filters (@Year, @PendingAcknowledgment among them), @ExcludeId and the paging parameters.
+        /// </summary>
+        public const string CircularManage = "dbo.usp_Circular_Manage";
+
+        /// <summary>The table type of the parishes or the roles of a news, event, newsletter or circular save (Id).</summary>
+        public const string NewsIdListType = "dbo.NewsIdListType";
+
+        /// <summary>The table type of the tags of a news save (Tag).</summary>
+        public const string NewsTagType = "dbo.NewsTagType";
+
+        /// <summary>The right of the signed-in Diocese portal user to a Diocese menu feature (@DioceseId, @UserId, @RoleId, @FeatureId): 1 Read/Write, 2 Read Only, 0 Deny.</summary>
+        public const string DioceseModuleRightGetAccess = "Diocese.usp_ModuleRight_GetAccess";
+
+        /// <summary>The right of the signed-in Parish portal user to a Parish menu feature (@ParishId, @UserId, @RoleId, @FeatureId): 1 Read/Write, 2 Read Only, 0 Deny.</summary>
+        public const string ParishModuleRightGetAccess = "Parish.usp_ModuleRight_GetAccess";
+
         /// <summary>Legacy sync (script 156, owner decisions O16 to O18): a diocese with its administrator and its legacy link (@DioceseId), also a deleted one.</summary>
         public const string LegacySyncGetDiocese = "dbo.usp_LegacySync_GetDiocese";
 

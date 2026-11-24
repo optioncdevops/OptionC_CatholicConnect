@@ -450,14 +450,6 @@ namespace CatholicConnect.Parish.Infrastructure
         public const string AnnouncementAudienceType = "dbo.AnnouncementAudienceType";
 
         /// <summary>
-        /// The newsletters of the parish selected by @ActionId (1 insert, 2 update: Result and PreviousFileName, the file columns change only when
-        /// @StoredFileName is given, 3 delete, 4 get by id, 5 one page then the count, 6 the file of one newsletter). Parameters: @ActionId, @ParishId, @Id,
-        /// @Name, @DateFrom, @DateTo, @OriginalFileName, @StoredFileName, @ContentType, @SizeBytes, @FromDate, @ToDate, @CreatedBy, @UpdatedBy, @PageNumber,
-        /// @PageSize, @Search, @SortBy, @SortDescending.
-        /// </summary>
-        public const string NewsletterManage = "Parish.usp_Newsletter_Manage";
-
-        /// <summary>
         /// The connect cards of the parish selected by @ActionId (1 insert, 2 update: Result and PreviousFileName, 3 delete, 4 get by id: the card, its audience,
         /// its gallery images, 5 one page of the cards the caller may see then the count, 6 options: the card types and the roles, 7 add a gallery image, 8 remove
         /// a gallery image: Result and StoredFileName, 9 the file of one gallery image, 10 the file of the background). Parameters: @ActionId, @ParishId,

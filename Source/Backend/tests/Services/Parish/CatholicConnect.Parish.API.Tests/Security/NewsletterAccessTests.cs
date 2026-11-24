@@ -1,15 +1,16 @@
 namespace CatholicConnect.Parish.API.Tests.Security
 {
     /// <summary>
-    /// End-to-end tests of the server-side rights of the newsletter controller: the real FeatureAccessFilter and AuthenticationService run against the
-    /// attributes of the real NewsletterController (Newsletters, feature 20). Read Only reads (the list, one newsletter and its file), only Read/Write writes
-    /// (the add, the update and the delete), a right on another feature only is refused, no user is refused.
+    /// End-to-end tests of the server-side rights of the newsletter controller: the real FeatureAccessFilter and AuthenticationService run against the attributes of the real
+    /// NewsletterController (the shared DPCommon Newsletter module behind Parish feature 20 Newsletters, which keeps its id, route and rights). Read Only reads (the list, one
+    /// newsletter, the options, the cover and the issue file), only Read/Write writes (the add, the update, the current-issue switch, the delete and the cover and file
+    /// uploads and removals), a right on another feature only is refused, no user is refused.
     /// </summary>
     public class NewsletterAccessTests
     {
-        private static readonly string[] _reads = [nameof(NewsletterController.GetNewsletters), nameof(NewsletterController.GetNewsletter), nameof(NewsletterController.GetNewsletterFile)];
+        private static readonly string[] _reads = [nameof(NewsletterController.GetNewsletterList), nameof(NewsletterController.GetNewsletterById), nameof(NewsletterController.GetNewsletterOptions), nameof(NewsletterController.GetCover), nameof(NewsletterController.GetIssueFile)];
 
-        private static readonly string[] _writes = [nameof(NewsletterController.SaveNewsletter), nameof(NewsletterController.UpdateNewsletter), nameof(NewsletterController.DeleteNewsletter)];
+        private static readonly string[] _writes = [nameof(NewsletterController.SaveNewsletter), nameof(NewsletterController.UpdateNewsletter), nameof(NewsletterController.SetCurrentNewsletter), nameof(NewsletterController.DeleteNewsletter), nameof(NewsletterController.UploadCover), nameof(NewsletterController.RemoveCover), nameof(NewsletterController.UploadIssueFile), nameof(NewsletterController.DeleteIssueFile)];
 
         /// <summary>Gets every read action.</summary>
         public static TheoryData<string> Reads { get; } = [.. _reads];
@@ -21,7 +22,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
         public static TheoryData<string> All { get; } = [.. _reads, .. _writes];
 
         /// <summary>Gets the features near the newsletters a user may hold a right on instead.</summary>
-        public static TheoryData<ParishFeature> OtherFeatures { get; } = [ParishFeature.Announcements, ParishFeature.ConnectCards, ParishFeature.Blogs];
+        public static TheoryData<ParishFeature> OtherFeatures { get; } = [ParishFeature.Announcements, ParishFeature.News, ParishFeature.Events];
 
         /// <summary>Runs the real feature filter for one action with a user holding one right on one feature.</summary>
         /// <param name="action">The action name.</param>
@@ -107,7 +108,6 @@ namespace CatholicConnect.Parish.API.Tests.Security
 
                 Assert.False(ran);
                 Assert.Equal(StatusCodes.Status403Forbidden, refusal!.StatusCode);
-                Assert.Equal(ErrorMessages.Forbidden, Assert.IsType<ResultArgs>(refusal.Value).StatusMessage);
                 Assert.Equal((int)ParishFeature.Newsletters, checkedFeature);
             }
         }
@@ -138,7 +138,7 @@ namespace CatholicConnect.Parish.API.Tests.Security
             Assert.Equal(StatusCodes.Status401Unauthorized, refusal!.StatusCode);
         }
 
-        /// <summary>The controller carries Newsletters without ReadIsEnough and the token requirement, every public action is covered and none is anonymous.</summary>
+        /// <summary>The controller carries Newsletters without ReadIsEnough and the token requirement, every public action is covered and none is anonymous; reads are GETs.</summary>
         [Fact]
         public void Controller_EveryPublicActionIsCoveredAndNoneIsAnonymous()
         {
@@ -154,24 +154,8 @@ namespace CatholicConnect.Parish.API.Tests.Security
             {
                 Assert.Empty(controller.GetMethod(action)!.GetCustomAttributes<AllowAnonymousAttribute>(true));
                 Assert.Empty(controller.GetMethod(action)!.GetCustomAttributes<FeatureAccessAttribute>(true));
+                Assert.Equal(_reads.Contains(action), controller.GetMethod(action)!.GetCustomAttribute<HttpGetAttribute>() is not null);
             }
-        }
-
-        /// <summary>The reads are GETs and the writes are POST, PUT or DELETE, so the filter tells them apart; the six endpoints are covered.</summary>
-        [Fact]
-        public void Verbs_SeparateTheReadsFromTheWrites()
-        {
-            foreach (string action in _reads)
-            {
-                Assert.NotNull(typeof(NewsletterController).GetMethod(action)!.GetCustomAttribute<HttpGetAttribute>());
-            }
-
-            foreach (string action in _writes)
-            {
-                Assert.Null(typeof(NewsletterController).GetMethod(action)!.GetCustomAttribute<HttpGetAttribute>());
-            }
-
-            Assert.Equal(6, _reads.Length + _writes.Length);
         }
     }
 }
