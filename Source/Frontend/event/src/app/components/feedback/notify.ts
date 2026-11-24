@@ -2,6 +2,7 @@ import { createElement } from 'react'
 import { toast } from 'sonner'
 import { errorMessage, type ApiResult } from '@app/api/unwrapEnvelope'
 import { ApiError } from '@app/config/httpClient'
+import { isRequiredMessage } from '@app/utilities/formErrors'
 import { focusFirstInvalidField } from '@app/utilities/formFocus'
 import { ToastCard, type ToastType } from './ToastCard'
 
@@ -27,18 +28,24 @@ const show = (type: ToastType, title: string, message: Messages, toastId?: strin
   toast.custom((id) => createElement(ToastCard, { id, type, title, messages, duration }), { duration, id: toastId })
 }
 
+/** The first line of the toast of a refused submit with empty required fields; the lines under it name each field ("Event Name Is Required."), while each field itself says "This Field Is Required." (owner request 2026-11-24). */
+const REQUIRED_SUBMIT_TOAST = 'Please Fill The Required Fields.'
+
 /** The id of the one toast a refused submit may leave (a second refused submit replaces it). */
 const INVALID_SUBMIT_TOAST = 'invalid-submit'
 
 /**
- * A refused submit (client-side validation): the invalid fields already show their own message, so the page scrolls to the first one and
- * focuses it instead of repeating every message in a toast. Only when no field shows an error (a rule the form cannot place on a field) the
- * messages are toasted, once, under a fixed id.
+ * A refused submit (client-side validation): every invalid field shows its own message (an empty required field says "This Field Is Required."), the page scrolls
+ * to the first one and focuses it, and one toast without a page title says "Please Fill The Required Fields." when a required field is empty, then names every invalid
+ * field with its own message ("Event Name Is Required.", a wrong format), once under a fixed id (owner request 2026-11-24; this copy differs from the other apps).
  */
-const invalidSubmit = (title: string, messages: readonly string[]) => {
+const invalidSubmit = (messages: readonly string[]) => {
   toast.dismiss(INVALID_SUBMIT_TOAST)
   window.setTimeout(() => {
-    if (!focusFirstInvalidField() && messages.length > 0) show('error', title, messages, INVALID_SUBMIT_TOAST)
+    focusFirstInvalidField()
+    const named = [...new Set(messages)]
+    const shown = messages.some(isRequiredMessage) ? [REQUIRED_SUBMIT_TOAST, ...named] : named
+    if (shown.length > 0) show('error', '', shown, INVALID_SUBMIT_TOAST)
   }, 60)
 }
 
@@ -51,9 +58,9 @@ export const notify = {
   success: (title: string, message: Messages) => { show('success', title, message) },
   /**
    * One message is an error toast. A **list** is the refused submit of a form (`collectFieldErrorMessages`, rule F-21): the field errors are shown
-   * inline, so it scrolls to and focuses the first invalid field and shows no toast (API outcomes use `result` and `failure`, always a toast).
+   * inline, the page scrolls to and focuses the first invalid field and the list is toasted once (API outcomes use `result` and `failure`).
    */
-  error: (title: string, message: Messages) => { if (typeof message === 'string') show('error', title, message); else invalidSubmit(title, message) },
+  error: (title: string, message: Messages) => { if (typeof message === 'string') show('error', title, message); else invalidSubmit(message) },
   info: (title: string, message: Messages) => { show('info', title, message) },
   warning: (title: string, message: Messages) => { show('warning', title, message) },
   /** A successful call: the API's `statusMessage`, typed by its `statusCode`. */
