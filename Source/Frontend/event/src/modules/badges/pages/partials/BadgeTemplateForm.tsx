@@ -6,15 +6,15 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormFileUpload, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
-import { Row } from '@app/components/layout'
-import { Avatar, Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { Row, Show } from '@app/components/layout'
+import { Alert, Avatar, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { usePreviewBadge, useSaveBadgeTemplate } from '../../hooks/useBadges'
 import type { BadgeTemplateFormValues } from '../../types/Badge.types'
-import { BADGE_ALIGNMENT_CHOICES, appendPlaceholder, badgeTemplatesPath, emptyBadgeTemplate, openBadgeDocument, placeholderButtonId, toTemplateInput } from '../../utils/badgeUtils'
-import { BADGE_FIELD_LIMITS, BADGE_FILE_LIMITS, BADGE_PLACEHOLDERS, badgeTemplateSchema } from '../../validators/Badge.validator'
+import { BADGE_ALIGNMENT_CHOICES, appendPlaceholder, badgeTemplatesPath, emptyBadgeTemplate, lacksPlaceholder, openBadgeDocument, placeholderButtonId, toTemplateInput } from '../../utils/badgeUtils'
+import { BADGE_FIELD_LIMITS, BADGE_FILE_LIMITS, BADGE_NO_PLACEHOLDER_WARNING, BADGE_PLACEHOLDERS, badgeTemplateSchema } from '../../validators/Badge.validator'
 
 export interface BadgeTemplateFormProps {
   eventId: number
@@ -45,6 +45,7 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
     defaultValues: emptyBadgeTemplate(),
   })
   const files = useWatch({ control, name: 'image' })
+  const bodyText = useWatch({ control, name: 'bodyText' })
   //#endregion
 
   //#region Functions
@@ -110,6 +111,11 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
               maxLength={BADGE_FIELD_LIMITS.bodyText}
               showCount
             />
+          </FormSpan>
+          <FormSpan>
+            <Show when={lacksPlaceholder(bodyText)}>
+              <Alert tone="warning" title="No Placeholder">{BADGE_NO_PLACEHOLDER_WARNING}</Alert>
+            </Show>
           </FormSpan>
           <FormSpan>
             <Row gap={2} wrap>

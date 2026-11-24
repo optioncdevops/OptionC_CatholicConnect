@@ -337,7 +337,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         {topNav && <TopNav />}
       </div>
 
-      <main id="main-content" tabIndex={-1} className="w-full min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 print:p-0">
+      <main id="main-content" tabIndex={-1} className="w-full min-w-0 flex-1 px-3 py-3 outline-none sm:px-4 lg:px-4 print:p-0">
         {/* No outer card: the page's own headings and cards sit on the light page background. The shared loader shows while the next page chunk loads and while a page suspends. */}
         <div className="min-w-0">
           {navigation.state === 'loading' ? <PageSpinner /> : (

@@ -44,6 +44,12 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of ChangePassword.</summary>
             public const string ChangePasswordDescription = "Changes the signed-in user's password after checking the current one.";
 
+            /// <summary>Summary of AuthenticateLaunch.</summary>
+            public const string AuthenticateLaunchSummary = "Sign in from CFR";
+
+            /// <summary>Description of AuthenticateLaunch.</summary>
+            public const string AuthenticateLaunchDescription = "Signs a parish user in with the one-time code CFR put in the launch URL: the API exchanges the code with CFR, which proves the e-mail and the parish the person chose, and signs in the matching Parish portal account without a password.";
+
             /// <summary>Summary of ConsumeLoginTransfer.</summary>
             public const string ConsumeLoginTransferSummary = "Sign in with a transfer";
 

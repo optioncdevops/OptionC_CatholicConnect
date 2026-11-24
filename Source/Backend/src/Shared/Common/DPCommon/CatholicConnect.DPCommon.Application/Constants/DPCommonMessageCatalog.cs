@@ -540,6 +540,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>Circulars: the status change is not a withdraw of a Published circular or a republish of a Withdrawn one.</summary>
         public const string CircularStatusChangeInvalid = "Only A Published Circular Can Be Withdrawn And Only A Withdrawn Circular Can Be Republished.";
+
+        /// <summary>The CFR launch cannot run because the CfrSync section of appsettings is incomplete.</summary>
+        public const string CfrLaunchNotConfigured = "CFR Launch Is Not Configured.";
     }
 
     /// <summary>

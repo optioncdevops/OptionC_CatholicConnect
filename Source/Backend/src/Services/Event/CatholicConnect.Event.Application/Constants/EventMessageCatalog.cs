@@ -1014,6 +1014,12 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Another contact of the parish has this e-mail (-1).</summary>
         public const string ContactEmailExists = "A Contact With This Email Already Exists.";
 
+        /// <summary>A contact sent for an event is not a contact of the organisation (-4), or an id is not valid.</summary>
+        public const string ContactPickInvalid = "One Or More Selected Contacts Are Not Valid.";
+
+        /// <summary>More than 50 contacts were sent for an event (-5).</summary>
+        public const string ContactPickTooMany = "At Most 50 Contacts Can Be Selected For An Event.";
+
         /// <summary>Validation: the phone number does not have 10 to 15 digits, holds another character or is too long.</summary>
         public const string ContactPhoneInvalid = "Phone Number Must Have 10 To 15 Digits.";
 
@@ -1709,6 +1715,12 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Adding a contact failed with an exception.</summary>
         public const string SaveContactFailed = "Error while adding a contact for user {UserId}";
+
+        /// <summary>Reading the contacts picked for an event failed.</summary>
+        public const string GetEventContactListFailed = "Error while reading the contacts of event {EventId} for user {UserId}";
+
+        /// <summary>Saving the contacts picked for an event failed.</summary>
+        public const string SaveEventContactsFailed = "Error while saving the contacts of event {EventId} for user {UserId}";
 
         /// <summary>Updating a contact or a favourite flag failed with an exception.</summary>
         public const string UpdateContactFailed = "Error while updating contact {Id} for user {UserId}";

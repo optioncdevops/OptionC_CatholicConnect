@@ -16,7 +16,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Contact
         /// Purpose: The Contacts tab of the Contact Directory.
         /// Request Flow: IContactService.GetContactListAsync() -> ContactRepository.GetContactListAsync() -> SQL Server.
         /// Validation Details: None; the query DTO was validated before the action ran.
-        /// Business Logic: Passes the paging, search and sort as given; the page and the count are read in one round trip.
+        /// Business Logic: Passes the paging, search, sort and the optional event filter as given; the page and the count are read in one round trip.
         /// Repository Interaction: Runs StoredProcedure.ContactManage with ActionId DefaultNumber.Five (contacts) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of ContactResult.
         /// </remarks>
@@ -104,6 +104,26 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Contact
             return form;
         }
 
+        /// <summary>
+        /// Reads the contacts picked for an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The people in charge of the event form. Request Flow: IContactService -> ContactRepository.GetEventContactListAsync() -> SQL Server. Validation Details: None.
+        /// Business Logic: Only for an event of the parish; ordered by first name, last name, id. Repository Interaction: StoredProcedure.ContactManage, ActionId DefaultNumber.Ten.
+        /// Response Details: The contacts (empty for none or for an event of another parish).
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The picked contacts.</returns>
+        public async Task<List<EventContactResult>> GetEventContactListAsync(int eventId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Ten, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
+            var contacts = await dapperHandler.QueryAsync<EventContactResult>(StoredProcedure.ContactManage, parameters, CommandType.StoredProcedure);
+            return [.. contacts];
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -115,7 +135,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Contact
         /// Purpose: Save the add form.
         /// Request Flow: IContactService.AddContactAsync() -> ContactRepository.AddContactAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: The procedure checks the category (node 2 of the parish) and the e-mail (unique in the parish in any letter case); the creator is the
+        /// Business Logic: The procedure checks the event (an event of the parish), the category (node 2 of the parish) and the e-mail (unique in the parish and event in any letter case); the creator is the
         /// signed-in user.
         /// Repository Interaction: Runs StoredProcedure.ContactManage with ActionId DefaultNumber.One (insert) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: the new id, or an OperationsSaveStatus.
@@ -137,6 +157,29 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.Contact
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: ContactLimits.EmailMaxLength);
             parameters.Add(Params.Common.Phone, input.Phone, DbType.String, size: ContactLimits.PhoneMaxLength);
             parameters.Add(Params.Common.Notes, input.Notes, DbType.String, size: ContactLimits.NotesMaxLength);
+            var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.ContactManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Replaces the contacts picked for an event of the parish.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the people in charge of the event. Request Flow: IContactService -> ContactRepository.SaveEventContactsAsync() -> SQL Server. Validation Details: None.
+        /// Business Logic: One transaction in the procedure; the event and the contacts must be of the parish. Repository Interaction: StoredProcedure.ContactManage, ActionId DefaultNumber.Eleven.
+        /// Response Details: The outcome row: 1, or -3, -4, -5 (EventContactSaveStatus).
+        /// </remarks>
+        /// <param name="input">The event and the picked contacts.</param>
+        /// <returns>The outcome row.</returns>
+        public async Task<ContentSaveResult> SaveEventContactsAsync(EventContactsDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Eleven, DbType.Int32);
+            parameters.Add(Params.Common.ParishId, userContext.ParishId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.EventId, input.EventId, DbType.Int32);
+            parameters.Add(Params.Contact.ContactIds, ConversionHelper.ToCommaList(input.ContactIds), DbType.String, size: ContactLimits.EventContactIdsMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.ContactManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

@@ -5,10 +5,10 @@ import { megabytesToBytes } from '@app/utilities/fileSize'
 export const EVENT_FIELD_LIMITS = Object.freeze({
   name: 50,
   description: 500,
-  tags: 200,
   greeting: 200,
   participantsMin: 1,
   participantsMax: 99999,
+  contactsMax: 50,
 } as const)
 
 /** The image rules of the API (`EventFile`): PNG, JPEG or GIF, a cover image at most 2 MB, a logo at most 1 MB, at most 10 images per event, a declared name at most 100 characters. */
@@ -23,13 +23,13 @@ export const EVENT_FILE_LIMITS = Object.freeze({
 /** The texts of the form rules (the same as the API validators where the API has one). */
 export const EVENT_MESSAGES = Object.freeze({
   nameRequired: 'Event Name Is Required.',
+  contactsTooMany: 'Choose At Most 50 Contacts.',
   nameTooLong: 'Event Name Must Be 50 Characters Or Fewer.',
   nameInvalid: 'Event Name Cannot Contain The Characters < Or >.',
   descriptionRequired: 'Description Is Required.',
   descriptionTooLong: 'Description Must Be 500 Characters Or Fewer.',
   participantsRequired: 'Number Of Participants Is Required.',
   participantsRange: 'Number Of Participants Must Be A Whole Number From 1 To 99999.',
-  tagsTooLong: 'Tags Must Be 200 Characters Or Fewer.',
   startDateRequired: 'Start Date Is Required.',
   startTimeRequired: 'Start Time Is Required.',
   endDateRequired: 'End Date Is Required.',
@@ -84,7 +84,6 @@ export const eventSchema = z
     description: z.string().trim().min(1, EVENT_MESSAGES.descriptionRequired).max(EVENT_FIELD_LIMITS.description, EVENT_MESSAGES.descriptionTooLong),
     modeOfEvent: z.string(),
     numberOfParticipants: wholeNumber(EVENT_FIELD_LIMITS.participantsMin, EVENT_FIELD_LIMITS.participantsMax, EVENT_MESSAGES.participantsRequired, EVENT_MESSAGES.participantsRange),
-    tags: z.string().trim().max(EVENT_FIELD_LIMITS.tags, EVENT_MESSAGES.tagsTooLong),
     startDate: dateField(EVENT_MESSAGES.startDateRequired),
     startTime: timeField(EVENT_MESSAGES.startTimeRequired),
     endDate: dateField(EVENT_MESSAGES.endDateRequired),
@@ -99,6 +98,7 @@ export const eventSchema = z
     eventTypeId: z.string().nullable(),
     statusId: z.string().min(1, EVENT_MESSAGES.statusRequired),
     coordinatorUserId: z.string().min(1, EVENT_MESSAGES.coordinatorRequired),
+    contactIds: z.array(z.string()).max(EVENT_FIELD_LIMITS.contactsMax, EVENT_MESSAGES.contactsTooMany),
     greeting1: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
     greeting2: z.string().trim().max(EVENT_FIELD_LIMITS.greeting, EVENT_MESSAGES.greetingTooLong),
   })

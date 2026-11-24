@@ -205,4 +205,36 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.Authentication
         /// </summary>
         public DateTime ExpiresAt { get; set; }
     }
+
+    /// <summary>
+    /// The answer of a sign-in from the CFR app hub: the session and token of a sign-in plus the values the CFR App Switcher widget reads.
+    /// </summary>
+    public class LaunchSignInResult: SignInResult
+    {
+        /// <summary>
+        /// Gets or sets the identifier of the person in CFR.
+        /// </summary>
+        public Guid CfrUserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the e-mail address CFR proved for the person.
+        /// </summary>
+        public string CfrEmail { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the CFR user token the widget sends to CFR.
+        /// </summary>
+        public string CfrLaunchToken { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the identifier of this product in CFR, so the widget does not offer the current app.
+        /// </summary>
+        public Guid CfrProductId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the address to open instead (the Diocese app, for a launch that named a diocese); null when the person stays here.
+        /// When it is set, no session or token is issued here and the launch code is not spent.
+        /// </summary>
+        public string? RedirectUrl { get; set; }
+    }
 }

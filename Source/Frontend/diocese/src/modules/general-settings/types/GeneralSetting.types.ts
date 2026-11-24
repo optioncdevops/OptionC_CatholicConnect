@@ -55,3 +55,13 @@ export interface DioceseSettingFormValues {
   googleCalendarId: string
   googleCalendarUrl: string
 }
+
+/** The time zone of the diocese (`DioceseSetting/GetTimeZone`): an IANA id of one of the seven USA zones, or null when none is configured yet. */
+export interface DioceseTimeZone {
+  timeZoneId: string | null
+}
+
+/** What the time zone save sends (`DioceseTimeZoneDTO`). */
+export interface DioceseTimeZoneInput {
+  timeZoneId: string
+}

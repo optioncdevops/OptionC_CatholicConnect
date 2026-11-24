@@ -124,7 +124,7 @@ export function BudgetForm({ eventId, budget, categories, currencyCode, canChang
       </FormSection>
 
       <Show when={budget}>
-        <FormSection id="sectionBudgetTotals" title="Totals" description="Worked out by the system from the expenses of this budget.">
+        <FormSection id="sectionBudgetTotals" title="Totals">
           <Grid cols={4}>
             <Fact id="txtBudgetExpenseTotal" label="Expenses" value={amountText(budget?.expenseTotal ?? 0, currencyCode)} />
             <Fact id="txtBudgetPaidTotal" label="Paid" value={amountText(budget?.paidTotal ?? 0, currencyCode)} />

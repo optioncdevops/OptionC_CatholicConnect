@@ -6,6 +6,7 @@ import { PageSpinner } from '@app/components/ui'
 import { loginRoute } from '@modules/authentication/routes'
 import { announcementRoutes } from '@modules/announcements'
 import { autoLoginRoutes } from '@modules/auto-login'
+import { cfrLaunchRoutes } from '@modules/cfr-launch'
 import { bishopMessageRoutes } from '@modules/bishop-message'
 import { catholicSchoolRoutes } from '@modules/catholic-schools'
 import { circularRoutes } from '@modules/circulars'
@@ -44,6 +45,7 @@ export const router = createBrowserRouter([
   { ...loginRoute, HydrateFallback: PageSpinner },
   ...passwordResetRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...autoLoginRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
+  ...cfrLaunchRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   {
     element: <RequireAuth />,
     HydrateFallback: PageSpinner,

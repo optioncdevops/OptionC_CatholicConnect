@@ -1,5 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { cn } from '@app/utilities/cn'
+import { displayFieldError } from '@app/utilities/formErrors'
 import { toPascalCase } from '@app/utilities/valueConvert'
 import type { Option } from './NativeSelect'
 
@@ -22,7 +23,7 @@ export function Checkbox({ label, description, error, id, ref, ...rest }: Checkb
           {description && <span className="block text-xs text-fg-muted">{description}</span>}
         </span>
       </label>
-      {error && <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{error}</p>}
+      {error && <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{displayFieldError(error)}</p>}
     </div>
   )
 }
@@ -46,7 +47,7 @@ function GroupShell({ id, legend, hint, error, required, inline, children }: Gro
     <fieldset id={id} className="flex min-w-0 flex-col gap-2">
       {legend && <legend className="mb-1.5 text-[15px] font-medium text-fg">{legend}{required && <span className="ml-0.5 text-danger-600 dark:text-danger-400" aria-hidden>*</span>}</legend>}
       <div className={cn('flex gap-x-6 gap-y-2', inline ? 'min-h-9 flex-row flex-wrap items-center' : 'flex-col')}>{children}</div>
-      {error ? <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{error}</p> : hint && <p className="text-xs text-fg-muted">{hint}</p>}
+      {error ? <p role="alert" className="text-xs text-danger-700 dark:text-danger-400">{displayFieldError(error)}</p> : hint && <p className="text-xs text-fg-muted">{hint}</p>}
     </fieldset>
   )
 }

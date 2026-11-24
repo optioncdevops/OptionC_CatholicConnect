@@ -128,5 +128,48 @@ namespace CatholicConnect.Event.API.Tests.Validators.Contact
         {
             Assert.False(new ContactQueryDTOValidator().Validate(new ContactQueryDTO { PageNumber = 0 }).IsValid);
         }
+
+        private static string[] PickMessages(EventContactsDTO input)
+        {
+            return [.. new EventContactsDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+        }
+
+        [Fact]
+        public void Picks_Valid_HasNoError()
+        {
+            Assert.Empty(PickMessages(new EventContactsDTO { EventId = 12, ContactIds = [1, 2, 3] }));
+        }
+
+        [Fact]
+        public void Picks_EmptyList_IsValid()
+        {
+            Assert.Empty(PickMessages(new EventContactsDTO { EventId = 12 }));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void Picks_EventMissingOrNotPositive_FailsWithEventRequired(int eventId)
+        {
+            Assert.Equal([EventMessages.EventIdRequired], PickMessages(new EventContactsDTO { EventId = eventId }));
+        }
+
+        [Fact]
+        public void Picks_ContactIdNotPositive_FailsWithPickInvalid()
+        {
+            Assert.Equal([EventMessages.ContactPickInvalid], PickMessages(new EventContactsDTO { EventId = 12, ContactIds = [1, 0] }));
+        }
+
+        [Fact]
+        public void Picks_FiftyContacts_IsValid()
+        {
+            Assert.Empty(PickMessages(new EventContactsDTO { EventId = 12, ContactIds = [.. Enumerable.Range(1, ContactLimits.EventContactsMax)] }));
+        }
+
+        [Fact]
+        public void Picks_FiftyOneContacts_FailsWithTooMany()
+        {
+            Assert.Equal([EventMessages.ContactPickTooMany], PickMessages(new EventContactsDTO { EventId = 12, ContactIds = [.. Enumerable.Range(1, ContactLimits.EventContactsMax + 1)] }));
+        }
     }
 }

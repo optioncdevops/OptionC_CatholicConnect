@@ -24,6 +24,9 @@ namespace CatholicConnect.Parish.Infrastructure
         /// <summary>One account (by e-mail or id) with PasswordMatches, its held roles and its menu, three result sets. Parameters: @Email, @UserId, @RoleId, @Password.</summary>
         public const string AuthenticationGetUser = "Parish.usp_Authentication_GetUser";
 
+        /// <summary>The id of the live account with an e-mail in the parish CFR named, allowed to use the Parish portal (script 159). Parameters: @Email, @ParishId.</summary>
+        public const string AuthenticationFindLaunchUser = "Parish.usp_Authentication_FindLaunchUser";
+
         /// <summary>Replaces the password when the current one is right (encrypted in SQL). Parameters: @UserId, @CurrentPassword, @NewPassword, @UpdatedBy. Returns RowsAffected.</summary>
         public const string AuthenticationChangePassword = "Parish.usp_Authentication_ChangePassword";
 

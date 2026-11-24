@@ -106,3 +106,8 @@ export function FilterBar({ children }: { children?: ReactNode }) {
 export function FilterAction({ children }: { children?: ReactNode }) {
   return <div className="mb-6.5 flex h-9 items-center gap-2">{children}</div>
 }
+
+/** A centred column of a readable width for a short page (a sign-in form, a confirmation): the content never stretches across a wide screen. */
+export function NarrowColumn({ children }: { children?: ReactNode }) {
+  return <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">{children}</div>
+}

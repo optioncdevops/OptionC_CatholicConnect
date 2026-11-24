@@ -23,3 +23,18 @@ export const normalizeRichText = (html: string | null | undefined): string => (r
 
 /** True when a stored text is HTML from the editor, false for plain text (a row saved before the editor existed, shown with its line breaks). */
 export const isRichText = (text: string | null | undefined): boolean => /<\/?[a-z][a-z0-9]*(\s[^>]*)?>/i.test(text ?? '')
+
+/**
+ * The text blocks of a stored message, one per paragraph, heading, list item or quote (plain text: one per line), with the white space collapsed and empty blocks
+ * dropped. Used to compare two versions of a message paragraph by paragraph.
+ */
+export const richTextToParagraphs = (text: string | null | undefined): string[] => {
+  const source = text ?? ''
+  if (!isRichText(source)) return source.split(/\r?\n/).map((line) => line.replace(/\s+/g, ' ').trim()).filter((line) => line !== '')
+  const document = new DOMParser().parseFromString(source, 'text/html')
+  const blocks = Array.from(document.body.querySelectorAll('p, h1, h2, h3, li, blockquote')).filter((element) => element.querySelector('p, h1, h2, h3, li, blockquote') === null)
+  const lines = blocks.map((element) => (element.textContent ?? '').replace(/\s+/g, ' ').trim()).filter((line) => line !== '')
+  if (lines.length > 0) return lines
+  const plain = richTextToPlain(source)
+  return plain === '' ? [] : [plain]
+}

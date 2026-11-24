@@ -52,4 +52,20 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Contact
     public class ContactQueryDTO: PagedQueryDTO
     {
     }
+
+    /// <summary>
+    /// Input DTO of the contacts picked for an event: the event and the full list of contacts of the directory that are its people in charge (the list replaces the earlier one).
+    /// </summary>
+    public class EventContactsDTO
+    {
+        /// <summary>
+        /// Gets or sets the event (an event of the organisation).
+        /// </summary>
+        public int EventId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the identifiers of the picked contacts of the directory, at most ContactLimits.EventContactsMax; an empty list clears the picks.
+        /// </summary>
+        public List<int> ContactIds { get; set; } = [];
+    }
 }

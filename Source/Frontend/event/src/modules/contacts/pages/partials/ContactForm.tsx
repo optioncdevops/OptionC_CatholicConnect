@@ -75,7 +75,7 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
     <Form id="formContact" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtContactRequiredNote" />
       <FormSection id="sectionContact" title="Contact">
-        <FormGrid cols={4}>
+        <FormGrid cols={3}>
           <FormTextField control={control} id="txtContactFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={CONTACT_FIELD_LIMITS.name} disabled={!canChange} />
           <FormTextField control={control} id="txtContactLastName" name="lastName" label="Last Name" placeholder="Enter last name" maxLength={CONTACT_FIELD_LIMITS.name} disabled={!canChange} />
           <FormNativeSelect control={control} id="ddlContactCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} disabled={!canChange} />

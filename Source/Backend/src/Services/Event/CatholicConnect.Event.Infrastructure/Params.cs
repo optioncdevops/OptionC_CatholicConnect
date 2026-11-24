@@ -620,6 +620,9 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>Whether a contact or a user is a favourite.</summary>
             public const string IsFavourite = "@IsFavourite";
+
+            /// <summary>The picked contacts of an event as a comma separated list of ids (ActionId 11).</summary>
+            public const string ContactIds = "@ContactIds";
         }
 
         /// <summary>

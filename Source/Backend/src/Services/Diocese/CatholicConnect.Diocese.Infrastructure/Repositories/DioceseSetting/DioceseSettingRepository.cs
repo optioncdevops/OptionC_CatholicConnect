@@ -80,6 +80,27 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.DioceseSetting
             return files;
         }
 
+        /// <summary>
+        /// Reads the time zone of the diocese of the token.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Fill the Time Zone field of General Settings.
+        /// Request Flow: IDioceseSettingService.GetTimeZoneAsync() -> DioceseSettingRepository.GetTimeZoneAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Passes the diocese of the token.
+        /// Repository Interaction: Runs StoredProcedure.DioceseTimeZoneManage with ActionId DefaultNumber.One through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The zone (TimeZoneId null when none is configured), or null when the diocese does not exist.
+        /// </remarks>
+        /// <returns>The time zone result or null.</returns>
+        public async Task<DioceseTimeZoneResult?> GetTimeZoneAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            var zone = await dapperHandler.QueryFirstOrDefaultAsync<DioceseTimeZoneResult>(StoredProcedure.DioceseTimeZoneManage, parameters, CommandType.StoredProcedure);
+            return zone;
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -190,6 +211,31 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.DioceseSetting
             parameters.Add(Params.Common.StoredFileName, storedFileName, DbType.String, size: DioceseSettingLimits.StoredFileNameMaxLength);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<DioceseFileOutcomeResult>(StoredProcedure.DioceseSettingManage, parameters, CommandType.StoredProcedure);
+            return outcome;
+        }
+
+        /// <summary>
+        /// Saves the time zone of the diocese of the token.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The Time Zone field of General Settings.
+        /// Request Flow: IDioceseSettingService.SaveTimeZoneAsync() -> DioceseSettingRepository.SaveTimeZoneAsync() -> SQL Server.
+        /// Validation Details: None; the validator checked the zone.
+        /// Business Logic: Passes the diocese and the user of the token.
+        /// Repository Interaction: Runs StoredProcedure.DioceseTimeZoneManage with ActionId DefaultNumber.Two through IDapperHandler.QuerySingleAsync.
+        /// Response Details: Result 1 saved, 0 diocese not found, 2 zone not supported.
+        /// </remarks>
+        /// <param name="input">The zone.</param>
+        /// <returns>The outcome.</returns>
+        public async Task<DioceseSettingSaveResult> SaveTimeZoneAsync(DioceseTimeZoneDTO input)
+        {
+            ArgumentNullException.ThrowIfNull(input);
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            parameters.Add(Params.DioceseSetting.TimeZoneId, input.TimeZoneId, DbType.String, size: UsaTimeZones.IdMaxLength);
+            parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
+            var outcome = await dapperHandler.QuerySingleAsync<DioceseSettingSaveResult>(StoredProcedure.DioceseTimeZoneManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
 

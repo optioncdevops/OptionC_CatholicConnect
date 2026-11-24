@@ -211,6 +211,30 @@ namespace CatholicConnect.Event.API.Controllers.PublicEvent
             return ApiResultArgs(await service.GetStateListAsync(query), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the people in charge of a public event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The contacts block of the landing page.
+        /// Request Flow: Client API GET -> PublicEventController.GetEventContacts() -> IPublicEventService.GetEventContactsAsync() -> Database.
+        /// Validation Details: None.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IPublicEventService.GetEventContactsAsync().
+        /// Response Details: Standard ResultArgs holding a list of PublicContactResult with status 200, or 404, 500.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The contacts.</returns>
+        /// <response code="200">The contacts.</response>
+        /// <response code="404">The event is not public.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Event.GetEventContacts)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.PublicEvent.GetEventContactsSummary, Description = EventSwaggerOperationDocs.PublicEvent.GetEventContactsDescription)]
+        public async Task<IActionResult> GetEventContacts([FromQuery] int eventId)
+        {
+            return ApiResultArgs(await service.GetEventContactsAsync(eventId), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods

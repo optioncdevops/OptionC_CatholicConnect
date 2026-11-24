@@ -47,6 +47,30 @@ namespace CatholicConnect.Unified.Tests
         }
 
         [Fact]
+        public void TryDeserializeObject_ValidJson_ReadsTheObjectIgnoringCase()
+        {
+            bool read = CommonMethods.TryDeserializeObject<Sample>(/*lang=json,strict*/ "{\"name\":\"A\",\"count\":4}", out var sample);
+
+            Assert.True(read);
+            Assert.Equal("A", sample!.Name);
+            Assert.Equal(4, sample.Count);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData("<html>Bad Gateway</html>")]
+        [InlineData("{ not json")]
+        [InlineData("[1,2]")]
+        [InlineData("null")]
+        public void TryDeserializeObject_EmptyOrNotAnObject_ReturnsFalseWithoutThrowing(string? json)
+        {
+            Assert.False(CommonMethods.TryDeserializeObject<Sample>(json, out var sample));
+            Assert.Null(sample);
+        }
+
+        [Fact]
         public void DeserializeObject_InvalidJson_Throws()
         {
             Assert.ThrowsAny<Newtonsoft.Json.JsonException>(() => CommonMethods.DeserializeObject<Sample>("{ not json"));

@@ -590,5 +590,106 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.DioceseSetting
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Empty(_files.Files);
         }
+
+        [Fact]
+        public async Task GetTimeZoneAsync_Configured_ReturnsTheZone()
+        {
+            _repository.Zone = new DioceseTimeZoneResult { TimeZoneId = "America/Chicago" };
+
+            var result = await Service().GetTimeZoneAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Equal("America/Chicago", ((DioceseTimeZoneResult)result.ResultData!).TimeZoneId);
+        }
+
+        [Fact]
+        public async Task GetTimeZoneAsync_NotConfigured_ReturnsSuccessWithNullZone()
+        {
+            var result = await Service().GetTimeZoneAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Null(((DioceseTimeZoneResult)result.ResultData!).TimeZoneId);
+        }
+
+        [Fact]
+        public async Task GetTimeZoneAsync_DioceseGone_ReturnsNotFound()
+        {
+            _repository.Zone = null;
+
+            var result = await Service().GetTimeZoneAsync();
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetTimeZoneAsync_NoUser_ReturnsUnAuthorizedWithoutReading()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetTimeZoneAsync();
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Fact]
+        public async Task GetTimeZoneAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetTimeZoneAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task SaveTimeZoneAsync_Done_ReturnsUpdatedSuccessfully()
+        {
+            var result = await Service().SaveTimeZoneAsync(new DioceseTimeZoneDTO { TimeZoneId = "America/Denver" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
+            Assert.Equal("America/Denver", _repository.ReceivedZone!.TimeZoneId);
+        }
+
+        [Fact]
+        public async Task SaveTimeZoneAsync_DioceseGone_ReturnsNotFound()
+        {
+            _repository.Outcome = new DioceseSettingSaveResult { Result = 0 };
+
+            var result = await Service().SaveTimeZoneAsync(new DioceseTimeZoneDTO { TimeZoneId = "America/Denver" });
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task SaveTimeZoneAsync_ProcedureRefusesTheZone_ReturnsSaveFailed()
+        {
+            _repository.Outcome = new DioceseSettingSaveResult { Result = 2 };
+
+            var result = await Service().SaveTimeZoneAsync(new DioceseTimeZoneDTO { TimeZoneId = "America/Denver" });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.SaveFailed, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task SaveTimeZoneAsync_NoUser_ReturnsUnAuthorizedWithoutSaving()
+        {
+            var result = await Service(TestUsers.Anonymous()).SaveTimeZoneAsync(new DioceseTimeZoneDTO { TimeZoneId = "America/Denver" });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Null(_repository.ReceivedZone);
+        }
+
+        [Fact]
+        public async Task SaveTimeZoneAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().SaveTimeZoneAsync(new DioceseTimeZoneDTO { TimeZoneId = "America/Denver" });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
     }
 }

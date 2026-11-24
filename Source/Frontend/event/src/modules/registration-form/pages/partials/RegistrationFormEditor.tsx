@@ -118,7 +118,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionRegistrationQuestions" title="Questions" description={`At most ${String(REGISTRATION_FIELD_LIMITS.questions)} questions, shown to the participant in this order.`}>
+      <FormSection id="sectionRegistrationQuestions" title="Questions">
         <SecondaryCard
           actions={
             <Show when={canEditQuestions}>

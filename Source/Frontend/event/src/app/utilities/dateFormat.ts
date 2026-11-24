@@ -1,4 +1,4 @@
-import { addDays, addMonths, endOfMonth, format, isValid, parseISO } from 'date-fns'
+import { addDays, addMonths, differenceInSeconds, endOfMonth, format, isValid, parseISO } from 'date-fns'
 
 const toDate = (value: string | Date | null | undefined): Date | null => {
   if (!value) return null
@@ -176,4 +176,41 @@ export const spacedToIsoDateTime = (value: string | null | undefined): string =>
 export const isoYear = (value: string | null | undefined): number | undefined => {
   const date = isoDatePart(value)
   return date === '' ? undefined : Number(date.slice(0, 4))
+}
+
+/** The start and the end of an event on one line: `Friday, 30 April 2021, 9:00 AM - 5:00 PM`, and both days when it spans more than one; `-` when the start is not a date. */
+export const formatEventWindow = (startDate: string, startTime: string, endDate: string, endTime: string): string => {
+  const start = toDate(`${startDate}T${startTime}`)
+  if (!start) return '-'
+  const end = toDate(`${endDate === '' ? startDate : endDate}T${endTime}`)
+  const startText = format(start, 'EEEE, d MMMM yyyy, h:mm a')
+  if (!end) return startText
+  return format(end, 'yyyy-MM-dd') === format(start, 'yyyy-MM-dd') ? `${startText} - ${format(end, 'h:mm a')}` : `${startText} - ${format(end, 'EEEE, d MMMM yyyy, h:mm a')}`
+}
+
+/** Whole days, hours, minutes and seconds. */
+export interface TimeLeft {
+  days: number
+  hours: number
+  minutes: number
+  seconds: number
+}
+
+const NO_TIME_LEFT: TimeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0 }
+const SECONDS_PER_MINUTE = 60
+const SECONDS_PER_HOUR = 3600
+const SECONDS_PER_DAY = 86_400
+
+/** The time from `now` to the date and time (`yyyy-MM-dd`, `HH:mm`); all zero when it has passed or is not a date. */
+export const timeUntil = (date: string, time: string, now: Date = new Date()): TimeLeft => {
+  const target = toDate(`${date}T${time}`)
+  if (!target) return NO_TIME_LEFT
+  const total = differenceInSeconds(target, now)
+  if (total <= 0) return NO_TIME_LEFT
+  return {
+    days: Math.floor(total / SECONDS_PER_DAY),
+    hours: Math.floor((total % SECONDS_PER_DAY) / SECONDS_PER_HOUR),
+    minutes: Math.floor((total % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE),
+    seconds: total % SECONDS_PER_MINUTE,
+  }
 }

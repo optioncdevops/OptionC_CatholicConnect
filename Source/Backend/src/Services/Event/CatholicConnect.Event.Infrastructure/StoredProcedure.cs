@@ -105,7 +105,7 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>The events of the parish that overlap a window of dates, for the calendar (one action, no @ActionId): one result set. Parameters: @ParishId, @StartDate, @EndDate, @EventTypeId.</summary>
         public const string CalendarGet = "Event.usp_Calendar_Get";
 
-        /// <summary>Contact directory operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 contacts, 6 parish users, 7 contact favourite, 8 user favourite). Parameters: @ActionId, @ParishId, @UserId, @Id, @ContactUserId, @FirstName, @LastName, @CategoryId, @Company, @JobTitle, @Email, @Phone, @Notes, @IsFavourite, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
+        /// <summary>Contact directory operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 contacts, 6 parish users, 7 contact favourite, 8 user favourite, 9 public list, 10 contacts of an event, 11 replace the contacts of an event). Parameters: @ActionId, @ParishId, @UserId, @Id, @ContactUserId, @FirstName, @LastName, @CategoryId, @Company, @JobTitle, @Email, @Phone, @Notes, @IsFavourite, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending, @EventId, @ContactIds.</summary>
         public const string ContactManage = "Event.usp_Contact_Manage";
 
         /// <summary>Event staff user operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 by id, 5 list, 6 set password). Parameters: @ActionId, @ParishId, @UserId, @Id, @FirstName, @LastName, @Email, @Phone, @Password, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>

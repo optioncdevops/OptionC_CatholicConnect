@@ -336,6 +336,24 @@ namespace CatholicConnect.Diocese.Infrastructure
         {
             /// <summary>The Bishop's message (plain text).</summary>
             public const string Message = "@Message";
+
+            /// <summary>The change summary written to the version row.</summary>
+            public const string ChangeSummary = "@ChangeSummary";
+
+            /// <summary>The version a get or a restore addresses.</summary>
+            public const string VersionNo = "@VersionNo";
+
+            /// <summary>The version the administrator saw; a newer one is a conflict.</summary>
+            public const string ExpectedVersionNo = "@ExpectedVersionNo";
+
+            /// <summary>The UTC instant the history filter starts at (inclusive): the start of the From day in the diocese time zone.</summary>
+            public const string UpdatedFromUtc = "@UpdatedFromUtc";
+
+            /// <summary>The UTC instant the history filter ends before (exclusive): the start of the day after the To day in the diocese time zone.</summary>
+            public const string UpdatedToUtc = "@UpdatedToUtc";
+
+            /// <summary>The name of the person who saved, as the history filter.</summary>
+            public const string UpdatedByName = "@UpdatedByName";
         }
 
         /// <summary>
@@ -494,6 +512,9 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class DioceseSetting
         {
+            /// <summary>The IANA time zone of the diocese (one of the seven USA zones).</summary>
+            public const string TimeZoneId = "@TimeZoneId";
+
             /// <summary>Whether the ids are generated from the prefixes (1) or typed by hand (0).</summary>
             public const string IsAutoCode = "@IsAutoCode";
 

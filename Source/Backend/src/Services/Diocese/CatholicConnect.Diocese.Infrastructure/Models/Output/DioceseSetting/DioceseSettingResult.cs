@@ -104,6 +104,16 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.DioceseSetting
     }
 
     /// <summary>
+    /// The time zone of the diocese (Diocese.usp_DioceseTimeZone_Manage ActionId 1).
+    /// </summary>
+    public class DioceseTimeZoneResult
+    {
+        /// <summary>
+        /// Gets or sets the IANA time zone id, or null when none is configured yet.
+        /// </summary>
+        public string? TimeZoneId { get; set; }
+    }
+    /// <summary>
     /// The one-row outcome of a save or a banner insert: the code of <see cref="DioceseSettingSaveStatus"/>, or the new banner identifier.
     /// </summary>
     public class DioceseSettingSaveResult

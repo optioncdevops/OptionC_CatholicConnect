@@ -37,6 +37,27 @@ namespace CatholicConnect.DPCommon.Application
         }
 
         /// <summary>
+        /// Registers the CFR app hub launch of the Diocese and Parish services: the HTTP client, the token cache and the launch client, and binds the CfrSync (client credentials)
+        /// and CfrLaunch (address of the Diocese app) sections. The Diocese and Parish hosts call it from their own AddDIServicesSetup.
+        /// </summary>
+        /// <param name="services">The service collection to register into.</param>
+        /// <param name="configuration">The host configuration that holds the CfrSync and CfrLaunch sections.</param>
+        /// <returns>The same service collection for chaining.</returns>
+        public static IServiceCollection AddDPCfrLaunchSetup(this IServiceCollection services, IConfiguration configuration)
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(configuration);
+
+            services.Configure<CfrSyncSetting>(configuration.GetSection(CfrSyncSetting.SectionName));
+            services.Configure<CfrLaunchRedirectSetting>(configuration.GetSection(CfrLaunchRedirectSetting.SectionName));
+            services.AddHttpBearerTokenCacheSetup();
+            services.AddHttpClient(CfrLaunchConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(CfrLaunchConstants.TimeoutSeconds));
+            services.AddSingleton<ICfrLaunchClient, CfrLaunchClient>();
+
+            return services;
+        }
+
+        /// <summary>
         /// Registers the legacy sync operations and the background queue processor (owner decision O18) in the one host that runs the worker and calls the
         /// legacy API (the Diocese API). That host also registers the shared sync client (AddLegacyDioceseSyncSetup) and the LegacyDioceseApi settings; the
         /// Parish API only queues (AddDPCommonSetup) and holds no legacy key.
