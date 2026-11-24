@@ -74,6 +74,30 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(ImageOutcome);
         }
 
+        /// <summary>Gets or sets the time zone answered by GetTimeZoneAsync.</summary>
+        public DioceseTimeZoneResult? Zone { get; set; } = new();
+
+        /// <summary>Gets the time zone received by the last SaveTimeZoneAsync call.</summary>
+        public DioceseTimeZoneDTO? ReceivedZone { get; private set; }
+
+        /// <summary>Counts the call and returns the configured time zone.</summary>
+        /// <returns>The configured time zone.</returns>
+        public Task<DioceseTimeZoneResult?> GetTimeZoneAsync()
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Zone);
+        }
+
+        /// <summary>Records the time zone and returns the configured outcome.</summary>
+        /// <param name="input">The zone.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<DioceseSettingSaveResult> SaveTimeZoneAsync(DioceseTimeZoneDTO input)
+        {
+            ReceivedZone = input;
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+
         /// <summary>Counts the call and returns the configured settings.</summary>
         /// <returns>The configured settings.</returns>
         public Task<DioceseSettingDetailResult?> GetSettingAsync()

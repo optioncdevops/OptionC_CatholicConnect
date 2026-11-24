@@ -286,6 +286,7 @@ namespace CatholicConnect.Diocese.Application.Services.Priest
                 }
                 else
                 {
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     int saved = await repository.AddPriestAsync(input, input.HasPortalAccess ? input.Password : null);
                     (result.StatusCode, result.StatusMessage) = saved > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : PriestStatusMap.Describe((PriestSaveStatus)saved, ErrorMessages.SavedSuccessfully);
                     result.ResultData = saved > 0 ? saved : null;
@@ -331,6 +332,7 @@ namespace CatholicConnect.Diocese.Application.Services.Priest
                 }
                 else
                 {
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     var status = await repository.UpdatePriestAsync(input, input.HasPortalAccess && !string.IsNullOrEmpty(input.Password) ? input.Password : null);
                     (result.StatusCode, result.StatusMessage) = PriestStatusMap.Describe(status, ErrorMessages.UpdatedSuccessfully);
                 }

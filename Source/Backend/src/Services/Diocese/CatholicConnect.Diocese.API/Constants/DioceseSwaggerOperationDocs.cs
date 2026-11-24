@@ -483,6 +483,18 @@ namespace CatholicConnect.Diocese.API.Constants
             /// <summary>Description of SaveSetting.</summary>
             public const string SaveSettingDescription = "Saves the id format switch, the prefixes (kept only for automatic ids) and the Google Calendar fields of the diocese in one transaction.";
 
+            /// <summary>Summary of GetTimeZone.</summary>
+            public const string GetTimeZoneSummary = "Get the time zone";
+
+            /// <summary>Description of GetTimeZone.</summary>
+            public const string GetTimeZoneDescription = "Returns the IANA time zone of the diocese (one of the seven USA zones), or null when none is configured yet.";
+
+            /// <summary>Summary of SaveTimeZone.</summary>
+            public const string SaveTimeZoneSummary = "Save the time zone";
+
+            /// <summary>Description of SaveTimeZone.</summary>
+            public const string SaveTimeZoneDescription = "Sets the time zone of the diocese, used to show and filter dates in administrative history. Only the seven USA zones are accepted.";
+
             /// <summary>Summary of GetBanner.</summary>
             public const string GetBannerSummary = "Get a banner image";
 
@@ -1171,7 +1183,25 @@ namespace CatholicConnect.Diocese.API.Constants
             public const string SaveMessageSummary = "Save the Bishop's message";
 
             /// <summary>Description of SaveMessage.</summary>
-            public const string SaveMessageDescription = "Saves the diocese's Bishop's message, replacing the current one.";
+            public const string SaveMessageDescription = "Saves the diocese's Bishop's message, replacing the current one, and records a new version when the text changed.";
+
+            /// <summary>Summary of GetMessageHistory.</summary>
+            public const string GetMessageHistorySummary = "Get the Bishop's message history";
+
+            /// <summary>Description of GetMessageHistory.</summary>
+            public const string GetMessageHistoryDescription = "Returns a page of the saved versions of the Bishop's message, newest first, filtered by text, dates and the person who saved.";
+
+            /// <summary>Summary of GetMessageVersion.</summary>
+            public const string GetMessageVersionSummary = "Get one version of the Bishop's message";
+
+            /// <summary>Description of GetMessageVersion.</summary>
+            public const string GetMessageVersionDescription = "Returns one saved version of the Bishop's message with its text, for viewing and comparing.";
+
+            /// <summary>Summary of RestoreMessageVersion.</summary>
+            public const string RestoreMessageVersionSummary = "Restore a version of the Bishop's message";
+
+            /// <summary>Description of RestoreMessageVersion.</summary>
+            public const string RestoreMessageVersionDescription = "Makes a saved version the current message as a new version; the history is kept and a newer save by another administrator is a conflict.";
         }
 
         /// <summary>

@@ -162,11 +162,49 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets the message received by the last SaveMessageAsync.</summary>
         public string? ReceivedMessage { get; private set; }
 
+        /// <summary>Gets the change summary received by the last SaveMessageAsync.</summary>
+        public string? ReceivedSummary { get; private set; }
+
+        /// <summary>Gets or sets the value answered by RestoreMessageVersionAsync.</summary>
+        public int RestoreResult { get; set; } = 1;
+
+        /// <summary>Gets the restore body received by the last RestoreMessageVersionAsync.</summary>
+        public BishopMessageRestoreDTO? ReceivedRestore { get; private set; }
+
+        /// <summary>Gets the summary received by the last RestoreMessageVersionAsync.</summary>
+        public string? ReceivedRestoreSummary { get; private set; }
+
+        /// <summary>Gets or sets the page answered by GetMessageHistoryAsync.</summary>
+        public PagedResult<BishopMessageVersionRowResult> History { get; set; } = new();
+
+        /// <summary>Gets or sets the version answered by GetMessageVersionAsync, or null for none.</summary>
+        public BishopMessageVersionResult? Version { get; set; }
+
+        /// <summary>Gets or sets the time zone answered by GetTimeZoneAsync, or null for none configured.</summary>
+        public string? TimeZoneId { get; set; }
+
+        /// <summary>Gets the inclusive UTC lower bound received by the last GetMessageHistoryAsync.</summary>
+        public DateTime? ReceivedFromUtc { get; private set; }
+
+        /// <summary>Gets the exclusive UTC upper bound received by the last GetMessageHistoryAsync.</summary>
+        public DateTime? ReceivedToUtc { get; private set; }
+
+        /// <summary>Gets the expected version received by the last SaveMessageAsync.</summary>
+        public int? ReceivedExpectedVersionNo { get; private set; }
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
         /// <summary>Gets the number of calls.</summary>
         public int Calls { get; private set; }
+
+        /// <summary>Returns the configured time zone id.</summary>
+        /// <returns>The configured time zone.</returns>
+        public Task<string?> GetTimeZoneIdAsync()
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(TimeZoneId);
+        }
 
         /// <summary>Returns the configured message.</summary>
         /// <returns>The configured message.</returns>
@@ -178,13 +216,55 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
 
         /// <summary>Returns the configured save result.</summary>
         /// <param name="input">The input; its text is recorded.</param>
+        /// <param name="changeSummary">The summary; it is recorded.</param>
         /// <returns>The configured save result.</returns>
-        public Task<int> SaveMessageAsync(BishopMessageDTO input)
+        public Task<int> SaveMessageAsync(BishopMessageDTO input, string? changeSummary)
         {
             ArgumentNullException.ThrowIfNull(input);
             ReceivedMessage = input.Message;
+            ReceivedExpectedVersionNo = input.ExpectedVersionNo;
+            ReceivedSummary = changeSummary;
             Calls++;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(SaveResult);
+        }
+
+        /// <summary>Returns the configured page.</summary>
+        /// <param name="query">The query.</param>
+        /// <param name="updatedFromUtc">The inclusive UTC lower bound; it is recorded.</param>
+        /// <param name="updatedToUtcExclusive">The exclusive UTC upper bound; it is recorded.</param>
+        /// <returns>The configured page.</returns>
+        public Task<PagedResult<BishopMessageVersionRowResult>> GetMessageHistoryAsync(BishopMessageHistoryQueryDTO query, DateTime? updatedFromUtc, DateTime? updatedToUtcExclusive)
+        {
+            ReceivedFromUtc = updatedFromUtc;
+            ReceivedToUtc = updatedToUtcExclusive;
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(History);
+        }
+
+        /// <summary>Returns the configured version.</summary>
+        /// <param name="versionNo">The version number.</param>
+        /// <returns>The configured version.</returns>
+        public Task<BishopMessageVersionResult?> GetMessageVersionAsync(int versionNo)
+        {
+            Calls++;
+            if (Version is null && Message is not null && Message.VersionNo == versionNo)
+            {
+                return Task.FromResult<BishopMessageVersionResult?>(new BishopMessageVersionResult { VersionNo = versionNo, Message = Message.Message });
+            }
+
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Version);
+        }
+
+        /// <summary>Returns the configured restore result.</summary>
+        /// <param name="input">The body; it is recorded.</param>
+        /// <param name="changeSummary">The summary; it is recorded.</param>
+        /// <returns>The configured restore result.</returns>
+        public Task<int> RestoreMessageVersionAsync(BishopMessageRestoreDTO input, string? changeSummary)
+        {
+            ReceivedRestore = input;
+            ReceivedRestoreSummary = changeSummary;
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(RestoreResult);
         }
     }
 }

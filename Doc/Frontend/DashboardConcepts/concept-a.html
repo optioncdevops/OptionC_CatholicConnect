@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept A - Modern Editorial Intelligence</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Concept A: no cards. Hairlines, serif numerals and one editorial reading column. */
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
+  .head .cap { font-size: 15px; color: var(--fg-muted); }
+  .head h1 { margin: 2px 0 0; font: 600 40px/1.1 var(--serif); letter-spacing: -.02em; }
+  .ov { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--fg); border-bottom: 1px solid var(--line); }
+  .ov > div { padding: 20px 24px 18px; border-left: 1px solid var(--line); }
+  .ov > div:first-child { padding-left: 0; border-left: 0; }
+  .ov .n { font-size: 68px; line-height: 1; display: block; color: var(--fg); }
+  .ov a.n:hover { color: var(--p700); }
+  .ov .l { display: block; margin-top: 8px; font-size: 17px; font-weight: 600; }
+  .ov .acts { margin-top: 6px; font-size: 14px; display: flex; gap: 14px; }
+  .setup { display: flex; align-items: center; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .setup .rail { display: flex; gap: 4px; width: 160px; }
+  .setup .rail i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .setup .rail i.d { background: var(--p600); }
+  .setup .grow { flex: 1; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 72px; margin-top: 40px; align-items: start; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-text); margin: 0 0 14px; }
+  .msg p { font: 400 24px/1.5 var(--serif); margin: 0 0 14px; max-width: 34em; }
+  .msg .by { font-size: 15px; color: var(--fg-muted); display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+  .block + .block { margin-top: 44px; }
+  .tot { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .tot .num { font-size: 56px; line-height: 1; }
+  .seg { display: flex; gap: 3px; height: 14px; margin-bottom: 8px; }
+  .seg i { display: block; border-radius: 2px; min-width: 4px; }
+  .ledger { list-style: none; margin: 0; padding: 0; }
+  .ledger li { display: grid; grid-template-columns: 14px 1fr auto 56px; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+  .ledger .dot { width: 10px; height: 10px; border-radius: 2px; }
+  .ledger a { font-weight: 600; font-size: 17px; }
+  .ledger a:hover { color: var(--p700); text-decoration: underline; }
+  .ledger .c { font: 600 22px var(--serif); text-align: right; }
+  .ledger .p { color: var(--fg-muted); text-align: right; font-size: 15px; }
+  .feed { list-style: none; margin: 0 0 22px; padding: 0; }
+  .feed li { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .feed .d { font: 600 15px var(--sans); color: var(--p700); }
+  .feed b { display: block; font-size: 16px; }
+  .feed span { font-size: 14px; color: var(--fg-muted); }
+  .sub { font-size: 14px; font-weight: 700; color: var(--fg); margin: 18px 0 6px; display: flex; justify-content: space-between; }
+  .sub em { font-style: normal; font-weight: 400; color: var(--fg-muted); }
+  dl.ds { margin: 0; }
+  dl.ds div { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); }
+  dl.ds dt { font-size: 16px; } dl.ds dd { margin: 0; font: 600 22px var(--serif); }
+  .schools { margin-top: 48px; padding-top: 18px; border-top: 2px solid var(--fg); display: flex; flex-wrap: wrap; gap: 8px 40px; align-items: baseline; }
+  .schools h2 { margin: 0; font: 600 20px var(--serif); }
+  .schools .s b { font: 600 26px var(--serif); margin-right: 6px; }
+  @media (max-width: 1100px) { .cols { grid-template-columns: 1fr; gap: 40px; } .ov { grid-template-columns: repeat(2, 1fr); } .ov > div:nth-child(3) { padding-left: 0; border-left: 0; } .ov .n { font-size: 52px; } }
+  @media (max-width: 640px) { .head { flex-direction: column; align-items: start; } .setup { flex-wrap: wrap; } .head h1 { font-size: 32px; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="Main menu (stand-in)"><div class="brand">Catholic Manager</div><a class="on" href="#">Dashboard</a><a href="#">Parishes</a><a href="#">Pastors</a><a href="#">Vicariates</a><a href="#">Institutes</a><small>Communication</small><a href="#">Announcements</a><a href="#">Bishop's Message</a></aside>
+  <div>
+    <div class="top"><span>Diocese portal</span><span class="proto">Prototype A: sample data, stand-in sidebar and header</span></div>
+    <main class="main">
+      <div class="head">
+        <div><div class="cap">Tuesday, November 24, 2026</div><h1>Diocese of Springfield</h1></div>
+        <a class="btn primary" href="#">+ Add new</a>
+      </div>
+
+      <nav class="ov" aria-label="Diocese at a glance">
+        <div><a class="n num" href="#" aria-label="42 parishes, view all">42</a><span class="l">Parishes</span><span class="acts"><a class="link" href="#">View all</a><a class="link" href="#">+ Add</a></span></div>
+        <div><a class="n num" href="#" aria-label="38 pastors, view all">38</a><span class="l">Pastors</span><span class="acts"><a class="link" href="#">View all</a><a class="link" href="#">+ Add</a></span></div>
+        <div><a class="n num" href="#" aria-label="6 vicariates, view all">6</a><span class="l">Vicariates</span><span class="acts"><a class="link" href="#">View all</a><a class="link" href="#">+ Add</a></span></div>
+        <div><a class="n num zero" href="#" aria-label="0 institutes, view all">0</a><span class="l">Institutes</span><span class="acts"><a class="link" href="#">View all</a><a class="link" href="#">+ Add</a></span></div>
+      </nav>
+
+      <div class="setup" role="group" aria-label="Diocese setup">
+        <strong>Setup</strong>
+        <div class="rail" role="img" aria-label="2 of 4 setup steps done"><i class="d"></i><i class="d"></i><i></i><i></i></div>
+        <span class="grow">2 of 4 done. Next: <a class="link" href="#">Add an institute</a></span>
+        <a class="link" href="#">Show steps</a>
+      </div>
+
+      <div class="cols">
+        <div>
+          <section class="block msg" aria-labelledby="hMsg">
+            <h2 class="eyebrow" id="hMsg">Bishop's message</h2>
+            <p>Dear brothers and sisters, as Advent begins let us prepare our hearts with prayer, generosity toward our neighbours, and a renewed commitment to the life of every parish in our diocese.</p>
+            <div class="by"><span>Posted November 18, 2026</span><a class="link" href="#">Read full message</a><a class="link" href="#">Message history</a><a class="link" href="#">Edit message</a></div>
+          </section>
+
+          <section class="block" aria-labelledby="hClergy">
+            <h2 class="eyebrow" id="hClergy">Clergy and religious</h2>
+            <div class="tot"><span class="num">218</span><span class="muted">people in total</span></div>
+            <div class="seg" role="img" aria-label="Distribution: Religious Women 51%, Religious Men 25%, Pastors 17%, Seminarians 6%">
+              <i style="flex:38;background:var(--p700)"></i><i style="flex:54;background:var(--gold)"></i><i style="flex:112;background:var(--p300)"></i><i style="flex:14;background:#5b6579"></i>
+            </div>
+            <ul class="ledger">
+              <li><span class="dot" style="background:var(--p700)"></span><a href="#">Pastors</a><span class="c">38</span><span class="p">17%</span></li>
+              <li><span class="dot" style="background:var(--gold)"></span><a href="#">Religious men</a><span class="c">54</span><span class="p">25%</span></li>
+              <li><span class="dot" style="background:var(--p300)"></span><a href="#">Religious women</a><span class="c">112</span><span class="p">51%</span></li>
+              <li><span class="dot" style="background:#5b6579"></span><a href="#">Seminarians</a><span class="c">14</span><span class="p">6%</span></li>
+            </ul>
+          </section>
+
+          <section class="block" aria-labelledby="hCom">
+            <h2 class="eyebrow" id="hCom">Community and operations</h2>
+            <dl class="ds">
+              <div><dt><a href="#">Staff</a></dt><dd>27</dd></div>
+              <div><dt>Members</dt><dd>18,420</dd></div>
+              <div><dt>Families</dt><dd>6,912</dd></div>
+              <div><dt>Ministry bodies</dt><dd>31</dd></div>
+              <div><dt>Programs</dt><dd class="zero">0</dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <div>
+          <section class="block" aria-labelledby="hLife">
+            <h2 class="eyebrow" id="hLife">Diocese life</h2>
+            <div class="sub">Birthdays <em>next 30 days, 3</em></div>
+            <ul class="feed"><li><span class="d">Nov 26</span><div><b>Fr. Thomas Reilly</b><span>Pastor, turning 61</span></div></li><li><span class="d">Dec 02</span><div><b>Sr. Anne Marie</b><span>Religious woman, turning 74</span></div></li><li><span class="d">Dec 11</span><div><b>Fr. Paul Okafor</b><span>Pastor, turning 48</span></div></li></ul>
+            <div class="sub">Jubilees this year <em>2</em></div>
+            <ul class="feed"><li><span class="d">Dec 08</span><div><b>Fr. James Whelan</b><span>Silver jubilee, 25 years</span></div></li><li><span class="d">Dec 20</span><div><b>Msgr. Peter Dunn</b><span>Golden jubilee, 50 years</span></div></li></ul>
+            <div class="sub">Latest announcements <em>2</em></div>
+            <ul class="feed"><li><span class="d">Nov 22</span><div><b>Advent schedule</b><span>To all parishes, until Dec 25</span></div></li><li><span class="d">Nov 19</span><div><b>Clergy retreat</b><span>To pastors, until Dec 01</span></div></li></ul>
+            <a class="link" href="#">Create announcement</a>
+          </section>
+
+        </div>
+      </div>
+
+      <section class="schools" aria-labelledby="hSch">
+        <h2 id="hSch">Catholic schools</h2>
+        <span class="s"><b class="num">24</b><span class="muted">schools</span></span>
+        <span class="s"><b class="num">19</b><span class="muted">use OptionC</span></span>
+        <span class="s"><b class="num">14</b><span class="muted">share data</span></span>
+        <span class="s"><b class="num">9,860</b><span class="muted">students</span></span>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>
