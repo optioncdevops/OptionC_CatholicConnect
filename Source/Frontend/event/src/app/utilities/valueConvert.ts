@@ -83,6 +83,9 @@ export const escapeXml = (text: string | null | undefined): string =>
   (text ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;')
 
 /** The text without the slashes at its end (`'https://host/'` becomes `'https://host'`); `''` for `null`, `undefined` or blank text. */
+/** The text trimmed and cut to at most `maxLength` characters (no marker added), for a value that must fit a column; `''` for `null`, `undefined` or blank text. */
+export const limitText = (text: string | null | undefined, maxLength: number): string => (text ?? '').trim().slice(0, maxLength)
+
 export const withoutTrailingSlash = (text: string | null | undefined): string => (text ?? '').trim().replace(/\/+$/, '')
 
 /** The value of one name of a query string (`'?eventId=5'` and `'eventId'` give `'5'`); `null` when the name is not there. */

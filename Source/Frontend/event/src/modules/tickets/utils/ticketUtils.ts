@@ -20,6 +20,10 @@ export const TICKET_PRICING_CHOICES: readonly TicketChoice[] = [
 export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
 /** The address of the ticket list of an event. */
+/** The places the other tickets of the event already use (the sum of their limited quantities; 0 is unlimited and uses none), leaving out the ticket being edited. The API checks the same sum. */
+export const usedPlaces = (tickets: readonly Ticket[], editedId?: number): number =>
+  tickets.filter((ticket) => ticket.id !== editedId && ticket.quantity > 0).reduce((sum, ticket) => sum + ticket.quantity, 0)
+
 export const ticketListPath = (eventId: number): string => `/tickets?eventId=${String(eventId)}`
 
 /** The edit identity of the router state, or `undefined` when the state holds no valid event (a page opened without the list). */

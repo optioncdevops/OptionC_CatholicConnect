@@ -6,14 +6,14 @@ import { Alert, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { TicketLockNotice } from '../components/TicketLockNotice'
 import { useTicket, useTicketList, useTicketTypes } from '../hooks/useTickets'
-import { ticketListPath, toTicketFormState, toTicketQuery } from '../utils/ticketUtils'
+import { ticketListPath, toTicketFormState, toTicketQuery, usedPlaces } from '../utils/ticketUtils'
 import { TicketForm } from './partials/TicketForm'
 import { EventBand, useRouteIdentity } from '@modules/event-context'
 
 const PAGE_TITLE = 'Ticket Details'
 
-/** The first page of one row: the call only reads the event header (name, Completed, module switch, end and time zone) of the list. */
-const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 1 }
+/** The first page of the list, up to the 50 tickets an event can have: the event header (name, Completed, module switch, end and time zone) and the places the tickets use. */
+const HEADER_STATE = { ...INITIAL_TABLE_STATE, pageSize: 50 }
 
 /**
  * Add (`/add-ticket`) and edit (`/edit-ticket`) a ticket of one event; the event and the ticket id travel in the router state (rule F-22), a page
@@ -39,6 +39,7 @@ export default function TicketFormPage() {
   if (!header.data || !types.data || (formState.id !== undefined && !existing.data)) return <PageSpinner />
 
   const event = header.data
+  const placesLeft = Math.max(0, event.numberOfParticipants - usedPlaces(event.items, formState.id))
   const canChange = access.canWrite && !event.isCompleted && event.isModuleEnabled
   if (formState.id === undefined && !canChange) return <Navigate to={ticketListPath(eventId)} replace />
   return (
@@ -46,7 +47,7 @@ export default function TicketFormPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtTicketEventName" eventId={eventId} name={event.eventName} />
       <TicketLockNotice pageTitle={PAGE_TITLE} isCompleted={event.isCompleted} isModuleEnabled={event.isModuleEnabled} />
-      <TicketForm key={existing.data?.id ?? 0} eventId={eventId} event={event} ticket={existing.data} types={types.data} canChange={canChange} pageTitle={PAGE_TITLE} />
+      <TicketForm key={existing.data?.id ?? 0} eventId={eventId} event={event} placesLeft={placesLeft} ticket={existing.data} types={types.data} canChange={canChange} pageTitle={PAGE_TITLE} />
     </Stack>
   )
   //#endregion

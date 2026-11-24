@@ -7,7 +7,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.Contact
     {
         private static ContactDTO Valid()
         {
-            return new ContactDTO { FirstName = "Ann-Marie", LastName = "O'Brien Jr.", CategoryId = 5, Company = "Acme", JobTitle = "Chef", Email = "ann@example.com", Phone = "+91 (98765) 432-10", Notes = "Caterer" };
+            return new ContactDTO { FirstName = "Ann-Marie", LastName = "O'Brien Jr.", CategoryId = 5, EventId = 12, Company = "Acme", JobTitle = "Chef", Email = "ann@example.com", Phone = "+91 (98765) 432-10", Notes = "Caterer" };
         }
 
         private static string[] Messages(ContactDTO input)
@@ -115,6 +115,23 @@ namespace CatholicConnect.Event.API.Tests.Validators.Contact
             input.Notes = new string('n', ContactLimits.NotesMaxLength + 1);
 
             Assert.Equal([EventMessages.OperationsNotesTooLong], Messages(input));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void Contact_EventMissingOrNotPositive_FailsWithEventRequired(int eventId)
+        {
+            var input = Valid();
+            input.EventId = eventId;
+
+            Assert.Equal([EventMessages.EventIdRequired], Messages(input));
+        }
+
+        [Fact]
+        public void Query_WithEventFilter_IsValid()
+        {
+            Assert.True(new ContactQueryDTOValidator().Validate(new ContactQueryDTO { EventId = 12 }).IsValid);
         }
 
         [Fact]

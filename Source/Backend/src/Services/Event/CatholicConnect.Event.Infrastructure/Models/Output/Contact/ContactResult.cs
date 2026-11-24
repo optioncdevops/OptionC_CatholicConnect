@@ -54,6 +54,16 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Contact
         /// Gets or sets a value indicating whether the contact is a favourite.
         /// </summary>
         public bool IsFavourite { get; set; }
+
+        /// <summary>
+        /// Gets or sets the event the contact is the person in charge of, or null for a contact added before events were linked.
+        /// </summary>
+        public int? EventId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of that event, or an empty text.
+        /// </summary>
+        public string EventName { get; set; } = string.Empty;
     }
 
     /// <summary>

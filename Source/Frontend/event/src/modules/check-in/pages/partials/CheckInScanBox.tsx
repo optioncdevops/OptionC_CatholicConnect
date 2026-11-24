@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { ScanLine } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { Form, TextField } from '@app/components/form'
-import { Row } from '@app/components/layout'
+import { FilterAction, FilterBar } from '@app/components/layout'
 import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { useScanCheckIn } from '../../hooks/useCheckIn'
 import type { CheckInAttendee } from '../../types/CheckIn.types'
@@ -64,22 +64,24 @@ export function CheckInScanBox({ pageTitle, eventId, onCheckedIn }: CheckInScanB
 
   //#region Render
   return (
-    <PrimaryCard title="Scan Attendee">
+    <PrimaryCard title="Scan Ticket">
       <Form id="formCheckInScan" onSubmit={submit}>
-        <Row align="end" wrap>
+        <FilterBar>
           <TextField
             ref={inputRef}
             id="txtAttendeeCode"
-            label="Scan Or Enter Attendee Code"
-            placeholder="Enter attendee code"
+            label="Scan Or Enter Ticket Code"
+            placeholder="Enter ticket code"
             autoFocus
             autoComplete="off"
             maxLength={CHECK_IN_FIELD_LIMITS.attendeeCode}
             value={code}
             onChange={(e) => { setCode(e.target.value) }}
           />
-          <Button id="btnCheckIn" type="submit" variant="primary" startIcon={<Icon as={ScanLine} />} loading={scan.isPending}>Check In</Button>
-        </Row>
+          <FilterAction>
+            <Button id="btnCheckIn" type="submit" variant="primary" startIcon={<Icon as={ScanLine} />} loading={scan.isPending}>Check In</Button>
+          </FilterAction>
+        </FilterBar>
       </Form>
     </PrimaryCard>
   )

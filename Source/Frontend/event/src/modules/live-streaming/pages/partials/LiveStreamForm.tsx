@@ -80,7 +80,7 @@ export function LiveStreamForm({ eventId, event, stream, canChange, pageTitle }:
   return (
     <Form id="formLiveStream" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtLiveStreamRequiredNote" />
-      <FormSection id="sectionLiveStream" title="Live Stream" description="Create the meeting in your meeting tool and paste its join link here; the attendees with a confirmed booking see it in My Events.">
+      <FormSection id="sectionLiveStream" title="Live Stream">
         <FormGrid cols={2}>
           <FormTextField control={control} id="txtLiveStreamTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={LIVE_STREAM_FIELD_LIMITS.title} disabled={!canChange} />
           <FormTextField control={control} id="txtLiveStreamJoinUrl" name="joinUrl" label="Join Link" type="url" required placeholder="Enter join link, starting with https" maxLength={LIVE_STREAM_FIELD_LIMITS.joinUrl} disabled={!canChange} />
@@ -92,7 +92,7 @@ export function LiveStreamForm({ eventId, event, stream, canChange, pageTitle }:
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionLiveStreamTimes" title="Start And End" description="In the time zone of the event, within the start and end of the event.">
+      <FormSection id="sectionLiveStreamTimes" title="Start And End">
         <FormGrid cols={4}>
           <FormTextField control={control} id="dtpLiveStreamStartDate" name="startDate" label="Start Date" type="date" required placeholder="Select start date" min={eventStartDate} max={eventEndDate} disabled={!canChange} />
           <FormTextField control={control} id="dtpLiveStreamStartTime" name="startTime" label="Start Time" type="time" required placeholder="Select start time" disabled={!canChange} />

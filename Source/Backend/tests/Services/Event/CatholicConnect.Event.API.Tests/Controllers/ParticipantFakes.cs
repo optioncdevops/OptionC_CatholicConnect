@@ -111,6 +111,14 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             return Record(nameof(GetEventAsync), eventId, 0);
         }
 
+        /// <summary>Records GetEventContactsAsync.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetEventContactsAsync(int eventId)
+        {
+            return Record(nameof(GetEventContactsAsync), eventId, 0);
+        }
+
         /// <summary>Records GetTicketsAsync.</summary>
         /// <param name="eventId">The event identifier.</param>
         /// <returns>The configured answer.</returns>
