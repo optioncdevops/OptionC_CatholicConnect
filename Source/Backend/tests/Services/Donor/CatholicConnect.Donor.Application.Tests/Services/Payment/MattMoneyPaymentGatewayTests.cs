@@ -53,7 +53,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             var (path, platformKey, body) = Assert.Single(_handler.Requests);
             Assert.Equal(MattMoneySetting.AccessTokenPath, path);
             Assert.Null(platformKey);
-            var json = JsonDocument.Parse(body).RootElement;
+            var json = JsonElement.Parse(body);
             Assert.Equal(("ORG-KEY", "APP-KEY", 501, 1396, 9), (json.GetProperty("OrgKey").GetString(), json.GetProperty("AppKey").GetString(), json.GetProperty("PaymentId").GetInt32(), json.GetProperty("PartnerUserId").GetInt32(), json.GetProperty("MMUserId").GetInt32()));
             Assert.Equal(25.50m, json.GetProperty("Amount").GetDecimal());
             Assert.Equal("https://donor.example/payment-return", json.GetProperty("RedirectUrl").GetString());
@@ -74,7 +74,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             var result = await Gateway().StartAccountSetupAsync(new PaymentRequestDTO { OrganizationId = 1040, Amount = 99m, DonationId = 7 });
 
             Assert.Equal("https://pay.mm.example/profile#t2", result.RedirectUrl);
-            var json = JsonDocument.Parse(Assert.Single(_handler.Requests).Body).RootElement;
+            var json = JsonElement.Parse(Assert.Single(_handler.Requests).Body);
             Assert.Equal((0, 0m, 12), (json.GetProperty("PaymentId").GetInt32(), json.GetProperty("Amount").GetDecimal(), json.GetProperty("MMUserId").GetInt32()));
             Assert.True(json.GetProperty("IsRecurring").GetBoolean());
             Assert.True(Assert.Single(_providers.KeyQueries).CallerMustBeMember);
@@ -140,7 +140,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             Assert.Equal(((int)PaymentStatus.Funded, "TR-77"), (first.PaymentStatusId, first.ProviderReference));
             Assert.Equal((first.PaymentStatusId, first.ProviderReference), (second.PaymentStatusId, second.ProviderReference));
             Assert.Equal(2, _handler.Requests.Count);
-            var json = JsonDocument.Parse(_handler.Requests[0].Body).RootElement;
+            var json = JsonElement.Parse(_handler.Requests[0].Body);
             Assert.Equal(MattMoneySetting.AutoPaymentPath, _handler.Requests[0].Path);
             Assert.Equal(("ORG-KEY", "APP-KEY", 9, 501, 10m), (json.GetProperty("OrgKey").GetString(), json.GetProperty("AppKey").GetString(), json.GetProperty("MMUserId").GetInt32(), json.GetProperty("PaymentId").GetInt32(), json.GetProperty("PaymentAmount").GetDecimal()));
         }
@@ -191,7 +191,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             Assert.Equal((true, 77, "NEW-KEY"), (result.IsRegistered, result.ProviderOrganizationId, result.OrgKey));
             var (path, platformKey, body) = Assert.Single(_handler.Requests);
             Assert.Equal((MattMoneySetting.UpdateOrgDetailsPath, "PLATFORM-KEY"), (path, platformKey));
-            var json = JsonDocument.Parse(body).RootElement;
+            var json = JsonElement.Parse(body);
             Assert.Equal(("APP-KEY", 1040, "St Anne", "12207"), (json.GetProperty("AppKey").GetString(), json.GetProperty("PartnerOrganizationId").GetInt32(), json.GetProperty("OrganizationName").GetString(), json.GetProperty("Zip").GetString()));
             Assert.False(json.TryGetProperty("OrgKey", out _));
         }

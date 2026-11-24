@@ -25,6 +25,30 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The transfer id of a sign-in-as request is missing.</summary>
         public const string TransferIdRequired = "Transfer Id Is Required.";
 
+        /// <summary>The CFR launch could not be verified (CFR refused the code).</summary>
+        public const string LaunchFailed = "Sign In From CFR Failed. Open The App From CFR Again.";
+
+        /// <summary>No Diocese portal account matches the CFR e-mail in the diocese CFR named.</summary>
+        public const string LaunchAccountNotFound = "No Diocese Account Matches Your CFR Email For This Diocese. Contact Your Administrator.";
+
+        /// <summary>The launch named no diocese (an organization, or nothing).</summary>
+        public const string LaunchEntityRequired = "Open The App From A Diocese In CFR.";
+
+        /// <summary>The launch is for the other kind of entity.</summary>
+        public const string LaunchEntityMismatch = "This Launch Is For A Parish. Open The Parish App From CFR.";
+
+        /// <summary>CFR does not know this product's id of the diocese.</summary>
+        public const string LaunchEntityNotLinked = "This Diocese Is Not Linked To Catholic Connect Yet. Contact Your Administrator.";
+
+        /// <summary>The launch code is missing.</summary>
+        public const string LaunchCodeRequired = "Launch Code Is Required.";
+
+        /// <summary>The launch code is longer than the limit.</summary>
+        public const string LaunchCodeTooLong = "Launch Code Is Too Long.";
+
+        /// <summary>The entity type of the launch is longer than the limit.</summary>
+        public const string LaunchEntityTypeTooLong = "Entity Type Is Too Long.";
+
         /// <summary>The account is locked.</summary>
         public const string AccountLocked = "Your Account Is Locked. Contact Your Administrator.";
 
@@ -1071,6 +1095,45 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Data Acquisition: the role is held by a live account and cannot be deleted.</summary>
         public const string RoleInUse = "This Role Is In Use And Cannot Be Deleted.";
 
+        /// <summary>Data Acquisition: a news category with the name exists among the diocese's categories or the system categories.</summary>
+        public const string NewsCategoryNameExists = "A News Category With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: a system news category cannot be renamed or deleted by a diocese.</summary>
+        public const string SystemNewsCategoryReadOnly = "A System Category Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>Data Acquisition: the news category is used by a live news item and cannot be deleted.</summary>
+        public const string NewsCategoryInUse = "This Category Is Used By A News Item And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: an event category with the name exists among the diocese's categories or the system categories.</summary>
+        public const string EventCategoryNameExists = "An Event Category With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the event category is used by a live event and cannot be deleted.</summary>
+        public const string EventCategoryInUse = "This Category Is Used By An Event And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: a newsletter publication with the name exists among the diocese's publications or the system publications.</summary>
+        public const string NewsletterPublicationNameExists = "A Newsletter Publication With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the newsletter publication is used by a live newsletter and cannot be deleted.</summary>
+        public const string NewsletterPublicationInUse = "This Publication Is Used By A Newsletter And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: a system publication (DioceseId NULL) cannot be renamed or deleted.</summary>
+        public const string SystemNewsletterPublicationReadOnly = "A System Publication Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>Data Acquisition: a circular issuer with the name exists among the diocese's issuers or the system issuers.</summary>
+        public const string CircularIssuerNameExists = "A Circular Issuer With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the circular issuer is used by a live circular and cannot be deleted.</summary>
+        public const string CircularIssuerInUse = "This Issuer Is Used By A Circular And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: a system issuer (DioceseId NULL) cannot be renamed or deleted.</summary>
+        public const string SystemCircularIssuerReadOnly = "A System Issuer Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>Data Acquisition: a circular category with the name exists among the diocese's categories or the system categories.</summary>
+        public const string CircularCategoryNameExists = "A Circular Category With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the circular category is used by a live circular and cannot be deleted.</summary>
+        public const string CircularCategoryInUse = "This Category Is Used By A Circular And Cannot Be Deleted.";
+
         /// <summary>My Profile: the country is not a known active country.</summary>
         public const string ProfileCountryInvalid = "The Selected Country Is Not Valid.";
 
@@ -1325,6 +1388,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Consuming a sign-in-as transfer failed with an exception.</summary>
         public const string ConsumeLoginTransferFailed = "Error while signing in with a sign-in transfer";
+
+        /// <summary>A sign-in from a CFR launch failed with an exception.</summary>
+        public const string LaunchSignInFailed = "Error while signing in from a CFR launch";
+
+        /// <summary>A user signed in from a CFR launch (the audit line; no code or e-mail is logged).</summary>
+        public const string LaunchSignedIn = "User {UserId} signed in from a CFR launch for diocese {EntityId}";
+
+        /// <summary>A CFR launch was refused (code refused, wrong kind of entity, no account, or the account cannot sign in); the reason is the status code.</summary>
+        public const string LaunchRefused = "A CFR launch was refused with status {StatusCode}";
 
         /// <summary>A sign-in-as transfer was refused (unknown, used, expired, for another portal, or its account cannot sign in); neither the transfer id nor the reason is logged.</summary>
         public const string LoginTransferRefused = "A sign-in transfer was refused";

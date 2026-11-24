@@ -323,6 +323,72 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         }
 
         /// <summary>
+        /// Parameters of the CFR sync procedure that no other controller uses (@ActionId and the paging, search and sort parameters are in <see cref="Common"/>).
+        /// </summary>
+        public static class CfrSync
+        {
+            /// <summary>The kind of page: 1 Diocese (stages 1 and 4), 2 Parish (stages 2, 3 and 5) (CfrSyncKind).</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The entity id of the last row of the previous batch (the third part of the cursor), or NULL.</summary>
+            public const string AfterEntityId = "@AfterEntityId";
+
+            /// <summary>What a batch pushes: 1 All, 2 One, 3 FailedOnly, 4 Row (CfrSyncScope).</summary>
+            public const string Scope = "@Scope";
+
+            /// <summary>The entity type: 1 Diocese, 2 Parish, 3 Mission, 4 DioceseUser, 5 ParishUser (CfrSyncEntityType); a list filter, the entity of a row scope, and the type of an audit row.</summary>
+            public const string EntityTypeId = "@EntityTypeId";
+
+            /// <summary>The Catholic Connect id of the entity: the diocese or parish of a scope, the entity of a row scope, a history or an audit row.</summary>
+            public const string EntityId = "@EntityId";
+
+            /// <summary>1 to read the administrators too, 0 for dioceses and parishes only.</summary>
+            public const string IncludeUsers = "@IncludeUsers";
+
+            /// <summary>The most source rows to read.</summary>
+            public const string BatchSize = "@BatchSize";
+
+            /// <summary>The stage of the last row of the previous batch (the cursor), or NULL.</summary>
+            public const string AfterStage = "@AfterStage";
+
+            /// <summary>The organisation id of the last row of the previous batch (the cursor), or NULL.</summary>
+            public const string AfterOrgId = "@AfterOrgId";
+
+            /// <summary>The status filter of the list: 1 Synced, 2 Failed, 3 Skipped, 4 Not Synced (CfrSyncStatus), or NULL.</summary>
+            public const string StatusId = "@StatusId";
+
+            /// <summary>The run an audit row belongs to.</summary>
+            public const string RunId = "@RunId";
+
+            /// <summary>The diocese an audit row's entity belongs to.</summary>
+            public const string ParentDioceseId = "@ParentDioceseId";
+
+            /// <summary>The identifier of an audit row: the id as text, or diocese:{id} / parish:{id} for an administrator.</summary>
+            public const string Identifier = "@Identifier";
+
+            /// <summary>The name shown for an audit row.</summary>
+            public const string DisplayName = "@DisplayName";
+
+            /// <summary>1 when CFR accepted the push.</summary>
+            public const string Success = "@Success";
+
+            /// <summary>The outcome of an audit row: Created, Updated, NoChange or Skipped.</summary>
+            public const string Outcome = "@Outcome";
+
+            /// <summary>The CFR error code of an audit row.</summary>
+            public const string ErrorCode = "@ErrorCode";
+
+            /// <summary>The reason of a failed or skipped audit row.</summary>
+            public const string ErrorMessage = "@ErrorMessage";
+
+            /// <summary>1 when the audit row records a dry run.</summary>
+            public const string DryRun = "@DryRun";
+
+            /// <summary>The Acutis user who triggered the run (UserContextData.UserId).</summary>
+            public const string TriggeredBy = "@TriggeredBy";
+        }
+
+        /// <summary>
         /// Parameters of the legacy sync procedures (dbo.usp_LegacySync_* of script 156 and dbo.usp_LegacySyncQueue_* of script 157, owner decisions O16 to O18) that no controller of this service uses; the diocese
         /// is Common.DioceseId.
         /// </summary>

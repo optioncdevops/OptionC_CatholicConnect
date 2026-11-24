@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { PricePreview, PricePreviewQuery, PublicEventContact, PublicEventDetail, PublicFileKind, PublicTicketPage } from '../types/PublicEvent.types'
+import type { PricePreview, PricePreviewQuery, PublicEventDetail, PublicFileKind, PublicTicketPage } from '../types/PublicEvent.types'
 
 const route = (action: string) => apiPath('event', 'PublicEvent', action)
 
@@ -13,10 +13,6 @@ export const publicEventService = {
   /** The public page of an event; an event that is not public is a 404. */
   get: async (eventId: number): Promise<ApiResult<PublicEventDetail>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PublicEventDetail>>(route('GetEvent'), { params: { eventId }, skipAuthRedirect: true })),
-
-  /** The people in charge of a public event (name, job title, company, phone, e-mail); an event that is not public is a 404. */
-  contacts: async (eventId: number): Promise<ApiResult<PublicEventContact[]>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PublicEventContact[]>>(route('GetEventContacts'), { params: { eventId }, skipAuthRedirect: true })),
 
   /** The live tickets with what is left and their offers of today. */
   tickets: async (eventId: number): Promise<ApiResult<PublicTicketPage>> =>

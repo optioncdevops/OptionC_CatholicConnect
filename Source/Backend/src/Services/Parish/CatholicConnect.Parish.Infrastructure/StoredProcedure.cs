@@ -24,6 +24,9 @@ namespace CatholicConnect.Parish.Infrastructure
         /// <summary>One account (by e-mail or id) with PasswordMatches, its held roles and its menu, three result sets. Parameters: @Email, @UserId, @RoleId, @Password.</summary>
         public const string AuthenticationGetUser = "Parish.usp_Authentication_GetUser";
 
+        /// <summary>The id of the live account with an e-mail in the parish CFR named, allowed to use the Parish portal (script 159). Parameters: @Email, @ParishId.</summary>
+        public const string AuthenticationFindLaunchUser = "Parish.usp_Authentication_FindLaunchUser";
+
         /// <summary>Replaces the password when the current one is right (encrypted in SQL). Parameters: @UserId, @CurrentPassword, @NewPassword, @UpdatedBy. Returns RowsAffected.</summary>
         public const string AuthenticationChangePassword = "Parish.usp_Authentication_ChangePassword";
 
@@ -445,14 +448,6 @@ namespace CatholicConnect.Parish.Infrastructure
 
         /// <summary>The table type of the audience of an announcement (AudienceId).</summary>
         public const string AnnouncementAudienceType = "dbo.AnnouncementAudienceType";
-
-        /// <summary>
-        /// The newsletters of the parish selected by @ActionId (1 insert, 2 update: Result and PreviousFileName, the file columns change only when
-        /// @StoredFileName is given, 3 delete, 4 get by id, 5 one page then the count, 6 the file of one newsletter). Parameters: @ActionId, @ParishId, @Id,
-        /// @Name, @DateFrom, @DateTo, @OriginalFileName, @StoredFileName, @ContentType, @SizeBytes, @FromDate, @ToDate, @CreatedBy, @UpdatedBy, @PageNumber,
-        /// @PageSize, @Search, @SortBy, @SortDescending.
-        /// </summary>
-        public const string NewsletterManage = "Parish.usp_Newsletter_Manage";
 
         /// <summary>
         /// The connect cards of the parish selected by @ActionId (1 insert, 2 update: Result and PreviousFileName, 3 delete, 4 get by id: the card, its audience,

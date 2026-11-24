@@ -53,6 +53,7 @@ namespace CatholicConnect.Diocese.API
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<ICfrLaunchService, CfrLaunchService>();
             services.AddScoped<IDioceseService, DioceseService>();
             services.AddScoped<IVicariateService, VicariateService>();
             services.AddScoped<IInstituteService, InstituteService>();
@@ -103,6 +104,9 @@ namespace CatholicConnect.Diocese.API
 
             // Shared library of the Diocese and Parish services (CatholicConnect.DPCommon): its repositories and services
             services.AddDPCommonSetup();
+
+            // CFR app hub launch: the sign-in from /sso/authorization (client credentials in CfrSync, address of the Diocese app in CfrLaunch)
+            services.AddDPCfrLaunchSetup(configuration);
 
             // FluentValidation - validators run before controller actions
             services.AddValidatorsFromAssembly(typeof(ServiceExtension).Assembly);

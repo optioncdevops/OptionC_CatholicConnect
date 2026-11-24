@@ -73,6 +73,13 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         public const string ParishManage = "ParishAcutis.usp_Parish_Manage";
 
         /// <summary>
+        /// CFR data sync operations selected by @ActionId (1 status counts, 2 paged list, 3 next batch of source rows, 4 write an audit row, 5 audit history of an entity), script 158.
+        /// Parameters: @ActionId, @Kind, @Scope, @EntityTypeId, @EntityId, @IncludeUsers, @BatchSize, @AfterStage, @AfterOrgId, @AfterEntityId, @StatusId, @RunId, @ParentDioceseId, @Identifier, @DisplayName,
+        /// @Success, @Outcome, @ErrorCode, @ErrorMessage, @DryRun, @TriggeredBy and the paging, search and sort parameters. ActionId 3 is the only place a password is read.
+        /// </summary>
+        public const string CfrSyncManage = "ParishAcutis.usp_CfrSync_Manage";
+
+        /// <summary>
         /// User Rights operations of the Acutis and Diocese portals selected by @ActionId (1 roles of a portal, 2 get the rights of a role, 3 save the rights of a role, 4 dioceses).
         /// Parameters: @ActionId, @PortalId, @RoleId, @DioceseId, @Rights (table type <see cref="UserRightType"/>), @UpdatedBy, @CreatedBy, @PageNumber, @PageSize, @Search.
         /// </summary>

@@ -19,11 +19,40 @@ namespace CatholicConnect.DPCommon.Application
             // Infrastructure
             services.AddScoped<IReligiousPersonRepository, ReligiousPersonRepository>();
             services.AddScoped<ILegacySyncRepository, LegacySyncRepository>();
+            services.AddScoped<INewsRepository, NewsRepository>();
+            services.AddScoped<IChurchEventRepository, ChurchEventRepository>();
+            services.AddScoped<INewsletterRepository, NewsletterRepository>();
+            services.AddScoped<ICircularRepository, CircularRepository>();
 
             // Application
             services.AddScoped<IReligiousPersonService, ReligiousPersonService>();
+            services.AddScoped<INewsService, NewsService>();
+            services.AddScoped<IChurchEventService, ChurchEventService>();
+            services.AddScoped<INewsletterService, NewsletterService>();
+            services.AddScoped<ICircularService, CircularService>();
             services.AddScoped<ILegacySyncQueueService, LegacySyncQueueService>();
             services.AddValidatorsFromAssembly(typeof(DPCommonExtension).Assembly);
+
+            return services;
+        }
+
+        /// <summary>
+        /// Registers the CFR app hub launch of the Diocese and Parish services: the HTTP client, the token cache and the launch client, and binds the CfrSync (client credentials)
+        /// and CfrLaunch (address of the Diocese app) sections. The Diocese and Parish hosts call it from their own AddDIServicesSetup.
+        /// </summary>
+        /// <param name="services">The service collection to register into.</param>
+        /// <param name="configuration">The host configuration that holds the CfrSync and CfrLaunch sections.</param>
+        /// <returns>The same service collection for chaining.</returns>
+        public static IServiceCollection AddDPCfrLaunchSetup(this IServiceCollection services, IConfiguration configuration)
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(configuration);
+
+            services.Configure<CfrSyncSetting>(configuration.GetSection(CfrSyncSetting.SectionName));
+            services.Configure<CfrLaunchRedirectSetting>(configuration.GetSection(CfrLaunchRedirectSetting.SectionName));
+            services.AddHttpBearerTokenCacheSetup();
+            services.AddHttpClient(CfrLaunchConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(CfrLaunchConstants.TimeoutSeconds));
+            services.AddSingleton<ICfrLaunchClient, CfrLaunchClient>();
 
             return services;
         }

@@ -33,7 +33,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Payment
             string answer = Answer;
             if (Idempotent && path == MattMoneySetting.AutoPaymentPath)
             {
-                string paymentId = JsonDocument.Parse(body).RootElement.GetProperty("PaymentId").GetInt32().ToString(CultureInfo.InvariantCulture);
+                string paymentId = JsonElement.Parse(body).GetProperty("PaymentId").GetInt32().ToString(CultureInfo.InvariantCulture);
                 answer = _firstAnswers.TryGetValue(paymentId, out string? first) ? first : _firstAnswers[paymentId] = Answer;
             }
 
