@@ -162,5 +162,49 @@ namespace CatholicConnect.Event.API.Tests.Controllers.Contact
             Assert.Equal([nameof(IContactService.DeleteContactAsync)], _service.Calls);
             Assert.Equal(4, _service.LastId);
         }
+
+        [Fact]
+        public async Task GetEventContactList_ServiceSucceeds_ReturnsOkAndPassesTheEventId()
+        {
+            var result = await Controller().GetEventContactList(12);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IContactService.GetEventContactListAsync)], _service.Calls);
+            Assert.Equal(12, _service.LastId);
+        }
+
+        [Fact]
+        public async Task SaveEventContacts_ServiceSucceeds_ReturnsOkAndPassesTheBody()
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.SavedSuccessfully };
+            var input = new EventContactsDTO { EventId = 12, ContactIds = [1, 2] };
+
+            var result = await Controller().SaveEventContacts(input);
+
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Equal([nameof(IContactService.SaveEventContactsAsync)], _service.Calls);
+            Assert.Same(input, _service.LastArgument);
+        }
+
+        [Theory]
+        [InlineData(ErrorCodes.NotFound, StatusCodes.Status404NotFound)]
+        [InlineData(ErrorCodes.UnprocessableEntity, StatusCodes.Status422UnprocessableEntity)]
+        [InlineData(ErrorCodes.InternalServerError, StatusCodes.Status500InternalServerError)]
+        public async Task SaveEventContacts_ServiceRefuses_MapsTheStatus(int code, int http)
+        {
+            _service.Answer = new ResultArgs { StatusCode = code, StatusMessage = EventMessages.ContactPickInvalid };
+
+            var result = await Controller().SaveEventContacts(new EventContactsDTO());
+
+            Assert.Equal(http, ActionResults.StatusOf(result));
+        }
+
+        [Fact]
+        public void EventContactsDto_CarriesNoParishAndNoAuditField()
+        {
+            string[] names = [.. typeof(EventContactsDTO).GetProperties().Select(property => property.Name)];
+
+            Assert.Equal(["ContactIds", "EventId"], [.. names.Order()]);
+        }
     }
 }

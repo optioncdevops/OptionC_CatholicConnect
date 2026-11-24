@@ -5,7 +5,6 @@ import type { CheckoutLine, LinePreview, PublicFileKind } from '../types/PublicE
 /** Query keys of the public events module. */
 export const publicEventKeys = {
   detail: (eventId: number) => ['public-events', 'detail', eventId] as const,
-  contacts: (eventId: number) => ['public-events', 'contacts', eventId] as const,
   tickets: (eventId: number) => ['public-events', 'tickets', eventId] as const,
   preview: (eventId: number, ticketId: number, quantity: number) => ['public-events', 'preview', eventId, ticketId, quantity] as const,
   file: (eventId: number, kind: PublicFileKind, id: number) => ['public-events', 'file', eventId, kind, id] as const,
@@ -43,6 +42,3 @@ export const usePublicEventFile = (eventId: number, kind: PublicFileKind, id: nu
     staleTime: Infinity,
   })
 
-/** The people in charge of a public event; no event (undefined), no call, and no retry: a failure only leaves the card out. */
-export const usePublicEventContacts = (eventId: number | undefined) =>
-  useQuery({ queryKey: publicEventKeys.contacts(eventId ?? 0), queryFn: () => publicEventService.contacts(eventId ?? 0), select: (result) => result.data, enabled: eventId !== undefined, retry: false })

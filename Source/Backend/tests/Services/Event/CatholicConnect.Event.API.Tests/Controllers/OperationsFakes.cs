@@ -295,6 +295,23 @@ namespace CatholicConnect.Event.API.Tests.Controllers
         {
             return Record(nameof(DeleteContactAsync), 0, id);
         }
+
+        /// <summary>Records GetEventContactListAsync.</summary>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetEventContactListAsync(int eventId)
+        {
+            return Record(nameof(GetEventContactListAsync), 0, eventId);
+        }
+
+        /// <summary>Records SaveEventContactsAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> SaveEventContactsAsync(EventContactsDTO input)
+        {
+            LastArgument = input;
+            return Record(nameof(SaveEventContactsAsync), 0, 0);
+        }
     }
 
     /// <summary>

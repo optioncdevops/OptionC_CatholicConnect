@@ -17,7 +17,6 @@ export const CONTACT_MESSAGES = Object.freeze({
   firstNameRequired: 'First Name Is Required And Must Be At Most 50 Characters.',
   lastNameTooLong: 'Last Name Must Be At Most 50 Characters.',
   nameInvalid: 'Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.',
-  eventRequired: 'Event Is Required.',
   categoryRequired: 'Category Is Required.',
   companyRequired: 'Company Is Required And Must Be At Most 50 Characters.',
   jobTitleRequired: 'Job Title Is Required And Must Be At Most 50 Characters.',
@@ -44,7 +43,6 @@ const hasPhoneDigits = (phone: string): boolean => {
 
 /** Form rules of the contact form, a preview of the API validator with the same texts; the API also checks the category and the e-mail already used. */
 export const contactSchema = z.object({
-  eventId: z.string().min(1, CONTACT_MESSAGES.eventRequired),
   firstName: z.string().trim().min(1, CONTACT_MESSAGES.firstNameRequired).max(CONTACT_FIELD_LIMITS.name, CONTACT_MESSAGES.firstNameRequired).regex(NAME_PATTERN, CONTACT_MESSAGES.nameInvalid),
   lastName: z.string().trim().max(CONTACT_FIELD_LIMITS.name, CONTACT_MESSAGES.lastNameTooLong).regex(NAME_PATTERN, CONTACT_MESSAGES.nameInvalid),
   categoryId: z.string().min(1, CONTACT_MESSAGES.categoryRequired),
@@ -60,6 +58,3 @@ export const contactSchema = z.object({
     .refine(hasPhoneDigits, CONTACT_MESSAGES.phoneInvalid),
   notes: z.string().max(CONTACT_FIELD_LIMITS.notes, CONTACT_MESSAGES.notesTooLong),
 })
-
-/** The page size of the event select of the contact form and the filter. */
-export const CONTACT_EVENT_PICK_PAGE_SIZE = 20

@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { eventService } from '../services/eventService'
-import type { CoordinatorQuery, EventGreetingsInput, EventInput, EventQuery } from '../types/Event.types'
+import type { ContactPickQuery, CoordinatorQuery, EventContactsInput, EventGreetingsInput, EventInput, EventQuery } from '../types/Event.types'
 
 /** Query keys of the events module: one place, so a mutation invalidates exactly what it changed. The list keys hold the whole query. */
 export const eventKeys = {
@@ -11,6 +11,8 @@ export const eventKeys = {
   detail: (id: number) => ['events', 'detail', id] as const,
   options: ['events', 'options'] as const,
   coordinators: (query: CoordinatorQuery) => ['events', 'coordinators', query] as const,
+  contactPicks: (query: ContactPickQuery) => ['events', 'contactPicks', query] as const,
+  eventContacts: (eventId: number) => ['events', 'contacts', eventId] as const,
   image: (eventId: number, imageId: number) => ['events', 'image', eventId, imageId] as const,
   logo: (eventId: number, fileName: string) => ['events', 'logo', eventId, fileName] as const,
 }
@@ -42,6 +44,23 @@ export const useEventOptions = (enabled = true) =>
 /** The first page of the coordinators that match the typed text; the previous page stays while the next one loads. */
 export const useCoordinators = (query: CoordinatorQuery) =>
   useQuery({ queryKey: eventKeys.coordinators(query), queryFn: () => eventService.coordinators(query), select: (result) => result.data.items, placeholderData: keepPreviousData })
+
+/** The first page of the directory contacts that match the typed text; the previous page stays while the next one loads. */
+export const useContactPicks = (query: ContactPickQuery) =>
+  useQuery({ queryKey: eventKeys.contactPicks(query), queryFn: () => eventService.contactPicks(query), select: (result) => result.data.items, placeholderData: keepPreviousData })
+
+/** The contacts chosen for an event, read from the API every time the form opens. */
+export const useEventContacts = (eventId: number | undefined) =>
+  useQuery({ queryKey: eventKeys.eventContacts(eventId ?? 0), queryFn: () => eventService.eventContacts(eventId ?? 0), select: (result) => result.data, enabled: eventId !== undefined, gcTime: 0, refetchOnWindowFocus: false })
+
+/** Saves the contacts of an event; answers with the `ApiResult`, and the chosen list refetches. */
+export function useSaveEventContacts() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: EventContactsInput): Promise<ApiResult<null>> => eventService.saveEventContacts(input),
+    onSuccess: (_result, input) => client.invalidateQueries({ queryKey: eventKeys.eventContacts(input.eventId) }),
+  })
+}
 
 /** An add answers with the `ApiResult` (and the new id) for the page's toast; the lists refetch. */
 export function useCreateEvent() {

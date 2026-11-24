@@ -5,16 +5,14 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
-import { appConfig } from '@app/config/app.config'
-import { useDebounce } from '@app/hooks/useDebounce'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
-import { useContactEventPicks, useCreateContact, useUpdateContact } from '../../hooks/useContacts'
+import { useCreateContact, useUpdateContact } from '../../hooks/useContacts'
 import type { ContactDetail, ContactFormValues, ContactLookup } from '../../types/Contact.types'
-import { CONTACT_LIST_PATH, emptyContact, toCategoryOptions, toContactEventOptions, toContactEventPickQuery, toFormValues, toInput, withCurrentEventOption } from '../../utils/contactUtils'
+import { CONTACT_LIST_PATH, emptyContact, toCategoryOptions, toFormValues, toInput } from '../../utils/contactUtils'
 import { CONTACT_FIELD_LIMITS, contactSchema } from '../../validators/Contact.validator'
 
 export interface ContactFormProps {
@@ -29,7 +27,7 @@ export interface ContactFormProps {
 }
 
 /**
- * The contact form, one for an add and an edit: the event the contact is in charge of (required, shown to the participants on that event's public page), first and last name, category, company, job title, e-mail, phone and notes. A saved contact returns to the
+ * The contact form, one for an add and an edit: first and last name, category, company, job title, e-mail, phone and notes. A saved contact returns to the
  * list. The API checks every rule again (a category of the parish, an e-mail already used by another contact of the parish).
  */
 export function ContactForm({ contact, categories, canChange, pageTitle }: ContactFormProps) {
@@ -41,7 +39,6 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
 
   //#region States
   const [formError, setFormError] = useState<string>()
-  const [eventText, setEventText] = useState('')
   //#endregion
 
   //#region Form
@@ -53,9 +50,6 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
 
   //#region Functions
   const categoryOptions = useMemo(() => toCategoryOptions(categories), [categories])
-  const eventSearch = useDebounce(eventText, appConfig.searchDebounceMs)
-  const eventPicks = useContactEventPicks(toContactEventPickQuery(eventSearch))
-  const eventOptions = withCurrentEventOption(toContactEventOptions(eventPicks.data), contact?.eventId ?? null, contact?.eventName ?? '')
   const goToList = () => { void navigate(CONTACT_LIST_PATH) }
   const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
@@ -81,8 +75,7 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
     <Form id="formContact" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtContactRequiredNote" />
       <FormSection id="sectionContact" title="Contact">
-        <FormGrid cols={4}>
-          <FormSelect control={control} id="ddlContactEvent" name="eventId" label="Event" required placeholder="Select event" options={eventOptions} loading={eventPicks.isFetching} onSearch={setEventText} disabled={!canChange} />
+        <FormGrid cols={3}>
           <FormTextField control={control} id="txtContactFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={CONTACT_FIELD_LIMITS.name} disabled={!canChange} />
           <FormTextField control={control} id="txtContactLastName" name="lastName" label="Last Name" placeholder="Enter last name" maxLength={CONTACT_FIELD_LIMITS.name} disabled={!canChange} />
           <FormNativeSelect control={control} id="ddlContactCategory" name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions} disabled={!canChange} />

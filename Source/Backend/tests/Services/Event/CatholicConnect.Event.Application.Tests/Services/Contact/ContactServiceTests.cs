@@ -15,7 +15,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.Contact
 
         private static ContactDTO Contact()
         {
-            return new ContactDTO { FirstName = "Ann", CategoryId = 5, EventId = 12, Company = "Acme", JobTitle = "Chef", Email = "ann@example.com", Phone = "9876543210" };
+            return new ContactDTO { FirstName = "Ann", CategoryId = 5, Company = "Acme", JobTitle = "Chef", Email = "ann@example.com", Phone = "9876543210" };
         }
 
         [Fact]
@@ -29,28 +29,6 @@ namespace CatholicConnect.Event.Application.Tests.Services.Contact
             Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
             Assert.Same(_repository.Contacts, result.ResultData);
             Assert.Same(query, _repository.ReceivedArgument);
-        }
-
-        [Fact]
-        public async Task GetContactListAsync_WithEventFilter_PassesTheEventToTheRepository()
-        {
-            var query = new ContactQueryDTO { EventId = 12 };
-
-            var result = await Service().GetContactListAsync(query);
-
-            Assert.Equal(ErrorCodes.Success, result.StatusCode);
-            Assert.Equal(12, ((ContactQueryDTO)_repository.ReceivedArgument!).EventId);
-        }
-
-        [Fact]
-        public async Task AddContactAsync_Saved_PassesTheEventToTheRepository()
-        {
-            _repository.Outcome = new ContentSaveResult { Result = 30 };
-            var input = Contact();
-
-            await Service().AddContactAsync(input);
-
-            Assert.Equal(12, ((ContactDTO)_repository.ReceivedArgument!).EventId);
         }
 
         [Fact]
@@ -162,7 +140,6 @@ namespace CatholicConnect.Event.Application.Tests.Services.Contact
         [Theory]
         [InlineData(-1, ErrorCodes.Conflict, EventMessages.ContactEmailExists)]
         [InlineData(-2, ErrorCodes.UnprocessableEntity, EventMessages.OperationsCategoryInvalid)]
-        [InlineData(-3, ErrorCodes.UnprocessableEntity, EventMessages.ContactEventInvalid)]
         [InlineData(0, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task AddContactAsync_Refused_ReturnsTheMappedAnswer(int outcome, long statusCode, string message)
         {
@@ -199,7 +176,6 @@ namespace CatholicConnect.Event.Application.Tests.Services.Contact
         [InlineData(0, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
         [InlineData(-1, ErrorCodes.Conflict, EventMessages.ContactEmailExists)]
         [InlineData(-2, ErrorCodes.UnprocessableEntity, EventMessages.OperationsCategoryInvalid)]
-        [InlineData(-3, ErrorCodes.UnprocessableEntity, EventMessages.ContactEventInvalid)]
         [InlineData(-6, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
         public async Task UpdateContactAsync_Outcome_ReturnsTheMappedAnswer(int outcome, long statusCode, string message)
         {
@@ -298,6 +274,75 @@ namespace CatholicConnect.Event.Application.Tests.Services.Contact
             _repository.Throws = true;
 
             var result = await Service().DeleteContactAsync(4);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetEventContactListAsync_Always_ReturnsTheContactsOfTheEvent()
+        {
+            _repository.EventContacts = [new EventContactResult { Id = 3, FirstName = "Ann" }];
+
+            var result = await Service().GetEventContactListAsync(12);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.EventContacts, result.ResultData);
+            Assert.Equal(12, _repository.ReceivedId);
+        }
+
+        [Fact]
+        public async Task GetEventContactListAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetEventContactListAsync(12);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Empty(_repository.CallNames);
+        }
+
+        [Fact]
+        public async Task GetEventContactListAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetEventContactListAsync(12);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+        }
+
+        [Theory]
+        [InlineData(1, ErrorCodes.Success, ErrorMessages.SavedSuccessfully)]
+        [InlineData(-3, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(-4, ErrorCodes.UnprocessableEntity, EventMessages.ContactPickInvalid)]
+        [InlineData(-5, ErrorCodes.UnprocessableEntity, EventMessages.ContactPickTooMany)]
+        [InlineData(0, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        public async Task SaveEventContactsAsync_Outcome_ReturnsTheMappedAnswer(int outcome, long statusCode, string message)
+        {
+            _repository.Outcome = new ContentSaveResult { Result = outcome };
+            var input = new EventContactsDTO { EventId = 12, ContactIds = [1, 2] };
+
+            var result = await Service().SaveEventContactsAsync(input);
+
+            Assert.Equal(statusCode, result.StatusCode);
+            Assert.Equal(message, result.StatusMessage);
+            Assert.Same(input, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task SaveEventContactsAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).SaveEventContactsAsync(new EventContactsDTO());
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Empty(_repository.CallNames);
+        }
+
+        [Fact]
+        public async Task SaveEventContactsAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().SaveEventContactsAsync(new EventContactsDTO());
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
         }
