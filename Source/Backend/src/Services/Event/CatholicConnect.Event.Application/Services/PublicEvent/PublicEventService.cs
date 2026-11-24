@@ -314,6 +314,39 @@ namespace CatholicConnect.Event.Application.Services.PublicEvent
             return result;
         }
 
+        /// <summary>
+        /// Returns the people in charge of a public event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The contacts block of the landing page.
+        /// Request Flow: PublicEventController.GetEventContacts() -> PublicEventService.GetEventContactsAsync() -> IPublicEventRepository.GetEventContactsAsync().
+        /// Validation Details: None.
+        /// Business Logic: An event that is not public answers NotFound with "No Record Found."; a public event without contacts answers an empty list.
+        /// Repository Interaction: Calls IPublicEventRepository.GetEventContactsAsync().
+        /// Response Details: Success with the contacts (name, job title, company, phone, e-mail); NotFound; InternalServerError (logged).
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>ResultArgs containing the contacts.</returns>
+        public async Task<ResultArgs> GetEventContactsAsync(int eventId)
+        {
+            var result = new ResultArgs();
+            try
+            {
+                var contacts = await repository.GetEventContactsAsync(eventId);
+                result.StatusCode = contacts is null ? ErrorCodes.NotFound : ErrorCodes.Success;
+                result.StatusMessage = contacts is null ? ErrorMessages.NoRecordFound : ErrorMessages.DataRetrievedSuccessfully;
+                result.ResultData = contacts;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, EventLogMessages.PublicEventReadFailed, nameof(GetEventContactsAsync), eventId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods

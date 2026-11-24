@@ -75,7 +75,6 @@ export default function EventViewPage() {
           <Fact id="txtViewMode" label="Mode Of Event" value={modeLabelOf(event.modeOfEvent)} />
           <Fact id="txtViewParticipants" label="Capacity" value={String(event.numberOfParticipants)} />
           <Fact id="txtViewDescription" label="Description" value={event.description} multiline />
-          <Fact id="txtViewTags" label="Tags" value={event.tags} />
         </Grid>
       </PrimaryCard>
       <PrimaryCard title="Schedule">

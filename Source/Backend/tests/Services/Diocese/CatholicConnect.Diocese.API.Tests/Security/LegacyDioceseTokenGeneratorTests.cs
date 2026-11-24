@@ -6,7 +6,7 @@ namespace CatholicConnect.Diocese.API.Tests.Security
     /// </summary>
     public class LegacyDioceseTokenGeneratorTests
     {
-        private static readonly LegacyDioceseLinkResult _link = new() { LegacyDioceseId = 6, LegacyUserId = 900 };
+        private static readonly LegacyDioceseLinkResult _link = new() { LegacyDioceseId = 6, LegacySiteLoginId = 900 };
 
         private static async Task<TokenValidationResult> ValidateAsLegacy(string token, string key)
         {

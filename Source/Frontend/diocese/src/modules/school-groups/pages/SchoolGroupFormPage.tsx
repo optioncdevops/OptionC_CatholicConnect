@@ -35,7 +35,7 @@ export default function SchoolGroupFormPage() {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SchoolGroupFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<SchoolGroupFormValues>({
     resolver: zodResolver(schoolGroupSchema),
     defaultValues: emptySchoolGroup(),
     values: details.data ? details.data.values : undefined,
@@ -69,7 +69,7 @@ export default function SchoolGroupFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={SCHOOL_GROUP_TITLE} />
-      <Form id="formSchoolGroup" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={SCHOOL_GROUP_TITLE}>
+      <Form id="formSchoolGroup" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={SCHOOL_GROUP_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionGeneralInformation" title="General Information">
           <FormGrid cols={1}>

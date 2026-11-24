@@ -10,6 +10,7 @@ import { auditReportRoutes } from '@modules/audit-report'
 import { forgotPasswordRoute, loginRoute } from '@modules/authentication/routes'
 import { announcementRoutes } from '@modules/announcements'
 import { autoLoginRoutes } from '@modules/auto-login'
+import { cfrLaunchRoutes } from '@modules/cfr-launch'
 import { baptismRoutes } from '@modules/baptism'
 import { baseCommunityRoutes } from '@modules/base-communities'
 import { churchProfileRoutes } from '@modules/church-profile'
@@ -64,6 +65,7 @@ export const router = createBrowserRouter([
   { ...forgotPasswordRoute, HydrateFallback: PageSpinner },
   { ...publicRegistrationRoute, HydrateFallback: PageSpinner },
   ...autoLoginRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
+  ...cfrLaunchRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   {
     element: <RequireAuth />,
     HydrateFallback: PageSpinner,

@@ -13,7 +13,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
 
         private ParishProfileService Service()
         {
-            return new ParishProfileService(_repository, _files, TestUsers.SignedIn(), NullLogger<ParishProfileService>.Instance);
+            return new ParishProfileService(_repository, _files, TestUsers.SignedIn(), new FakeLegacySyncQueueService(), NullLogger<ParishProfileService>.Instance);
         }
 
         [Fact]

@@ -118,7 +118,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         </FormGrid>
       </FormSection>
 
-      <FormSection id="sectionRegistrationQuestions" title="Questions" description={`At most ${String(REGISTRATION_FIELD_LIMITS.questions)} questions, shown to the participant in this order.`}>
+      <FormSection id="sectionRegistrationQuestions" title="Questions">
         <SecondaryCard
           actions={
             <Show when={canEditQuestions}>
@@ -176,7 +176,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
         </SecondaryCard>
       </FormSection>
 
-      <FormActions>
+      <FormActions variant="inline">
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveRegistrationForm" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>

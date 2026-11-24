@@ -25,6 +25,30 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The transfer id of a sign-in-as request is missing.</summary>
         public const string TransferIdRequired = "Transfer Id Is Required.";
 
+        /// <summary>The CFR launch could not be verified (CFR refused the code).</summary>
+        public const string LaunchFailed = "Sign In From CFR Failed. Open The App From CFR Again.";
+
+        /// <summary>No Diocese portal account matches the CFR e-mail in the diocese CFR named.</summary>
+        public const string LaunchAccountNotFound = "No Diocese Account Matches Your CFR Email For This Diocese. Contact Your Administrator.";
+
+        /// <summary>The launch named no diocese (an organization, or nothing).</summary>
+        public const string LaunchEntityRequired = "Open The App From A Diocese In CFR.";
+
+        /// <summary>The launch is for the other kind of entity.</summary>
+        public const string LaunchEntityMismatch = "This Launch Is For A Parish. Open The Parish App From CFR.";
+
+        /// <summary>CFR does not know this product's id of the diocese.</summary>
+        public const string LaunchEntityNotLinked = "This Diocese Is Not Linked To Catholic Connect Yet. Contact Your Administrator.";
+
+        /// <summary>The launch code is missing.</summary>
+        public const string LaunchCodeRequired = "Launch Code Is Required.";
+
+        /// <summary>The launch code is longer than the limit.</summary>
+        public const string LaunchCodeTooLong = "Launch Code Is Too Long.";
+
+        /// <summary>The entity type of the launch is longer than the limit.</summary>
+        public const string LaunchEntityTypeTooLong = "Entity Type Is Too Long.";
+
         /// <summary>The account is locked.</summary>
         public const string AccountLocked = "Your Account Is Locked. Contact Your Administrator.";
 
@@ -1206,6 +1230,48 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Bishop's message: the text is longer than the limit.</summary>
         public const string BishopMessageTooLong = "Message Is Too Long.";
 
+        /// <summary>Bishop's message history: the version number is missing or not positive.</summary>
+        public const string BishopMessageVersionRequired = "Version Is Required.";
+
+        /// <summary>Bishop's message history: the expected version is negative.</summary>
+        public const string BishopMessageExpectedVersionInvalid = "Expected Version Is Invalid.";
+
+        /// <summary>Bishop's message: the version the administrator saw is missing from a save.</summary>
+        public const string BishopMessageExpectedVersionRequired = "Expected Version Is Required.";
+
+        /// <summary>Bishop's message history: the browser time zone is not a known time zone.</summary>
+        public const string BishopMessageHistoryTimeZoneInvalid = "Time Zone Is Invalid.";
+
+        /// <summary>Diocese time zone: the zone is not one of the seven supported USA zones.</summary>
+        public const string DioceseTimeZoneInvalid = "Time Zone Must Be One Of The Supported USA Time Zones.";
+
+        /// <summary>Bishop's message history: the date range ends before it starts.</summary>
+        public const string BishopMessageHistoryDateRange = "From Date Cannot Be After To Date.";
+
+        /// <summary>Bishop's message history: the name filter is too long.</summary>
+        public const string BishopMessageHistoryNameTooLong = "Updated By Is Too Long.";
+
+        /// <summary>Bishop's message: another administrator saved a newer version.</summary>
+        public const string BishopMessageConflict = "The Message Was Changed By Another Administrator. Reload The Page And Try Again.";
+
+        /// <summary>Bishop's message restore: the chosen version is already the current message.</summary>
+        public const string BishopMessageAlreadyCurrent = "This Version Is Already The Current Message.";
+
+        /// <summary>Bishop's message restore: the version was restored.</summary>
+        public const string BishopMessageRestored = "Restored Successfully.";
+
+        /// <summary>Change summary of the first saved message.</summary>
+        public const string BishopMessageCreatedSummary = "Initial Bishop's Message Created";
+
+        /// <summary>Change summary of an edit: words added and words removed.</summary>
+        public static readonly System.Text.CompositeFormat BishopMessageChangedSummary = System.Text.CompositeFormat.Parse("{0} Words Added, {1} Words Removed");
+
+        /// <summary>Change summary of an edit that only changed formatting.</summary>
+        public const string BishopMessageFormattingSummary = "Formatting Updated";
+
+        /// <summary>Change summary of a restore: the version the text came from.</summary>
+        public static readonly System.Text.CompositeFormat BishopMessageRestoredSummary = System.Text.CompositeFormat.Parse("Restored From Version {0}");
+
         /// <summary>Ministries page: the kind filter is not one of the four kinds.</summary>
         public const string MinistryKindInvalid = "Kind Must Be Association, Council, Commission Or Community.";
 
@@ -1218,11 +1284,14 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Legacy school system: the legacy action name of a forwarded call is missing.</summary>
         public const string LegacyActionRequired = "Legacy Action Is Required.";
 
-        /// <summary>Legacy school system: the signed-in user's diocese has no entry in LegacyDioceseApi:Dioceses.</summary>
+        /// <summary>Legacy school system: the signed-in user's diocese has no row in dbo.LegacyDioceseXref (or is closed).</summary>
         public const string LegacyDioceseNotLinked = "This Diocese Is Not Linked To The School System.";
 
         /// <summary>Legacy school system: the legacy API did not answer.</summary>
         public const string LegacyApiUnavailable = "The School System Is Not Available. Please Try Again Later.";
+
+        /// <summary>Legacy school system: the signed-in account has no legacy login of its own and none could be created (owner decision O17).</summary>
+        public const string LegacyUserNotLinked = "Your Account Could Not Be Linked To The School System. Please Try Again Later.";
 
         /// <summary>Parish notifications: the vicariate is not a live vicariate of the signed-in user's diocese.</summary>
         public const string ParishNotificationVicariateInvalid = "The Vicariate Is Not One Of The Diocese's.";
@@ -1283,6 +1352,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Consuming a sign-in-as transfer failed with an exception.</summary>
         public const string ConsumeLoginTransferFailed = "Error while signing in with a sign-in transfer";
+
+        /// <summary>A sign-in from a CFR launch failed with an exception.</summary>
+        public const string LaunchSignInFailed = "Error while signing in from a CFR launch";
+
+        /// <summary>A user signed in from a CFR launch (the audit line; no code or e-mail is logged).</summary>
+        public const string LaunchSignedIn = "User {UserId} signed in from a CFR launch for diocese {EntityId}";
+
+        /// <summary>A CFR launch was refused (code refused, wrong kind of entity, no account, or the account cannot sign in); the reason is the status code.</summary>
+        public const string LaunchRefused = "A CFR launch was refused with status {StatusCode}";
 
         /// <summary>A sign-in-as transfer was refused (unknown, used, expired, for another portal, or its account cannot sign in); neither the transfer id nor the reason is logged.</summary>
         public const string LoginTransferRefused = "A sign-in transfer was refused";
@@ -1379,6 +1457,12 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Saving the General Settings failed with an exception.</summary>
         public const string SaveSettingFailed = "Error while saving the settings of diocese {DioceseId} by user {UserId}";
+
+        /// <summary>The time zone of the diocese could not be loaded.</summary>
+        public const string GetTimeZoneFailed = "Error while loading the time zone of diocese {DioceseId}";
+
+        /// <summary>The time zone of the diocese could not be saved.</summary>
+        public const string SaveTimeZoneFailed = "Error while saving the time zone of diocese {DioceseId} by user {UserId}";
 
         /// <summary>Reading a banner failed with an exception.</summary>
         public const string GetBannerFailed = "Error while reading banner {BannerId} of diocese {DioceseId}";
@@ -1760,6 +1844,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Saving the Bishop's message failed with an exception.</summary>
         public const string SaveBishopMessageFailed = "Error while saving the Bishop's message of diocese {DioceseId}";
+
+        /// <summary>Loading the history of the Bishop's message failed with an exception.</summary>
+        public const string GetBishopMessageHistoryFailed = "Error while loading the Bishop's message history of diocese {DioceseId}";
+
+        /// <summary>Loading one version of the Bishop's message failed with an exception.</summary>
+        public const string GetBishopMessageVersionFailed = "Error while loading version {VersionNo} of the Bishop's message of diocese {DioceseId}";
+
+        /// <summary>Restoring a version of the Bishop's message failed with an exception.</summary>
+        public const string RestoreBishopMessageFailed = "Error while restoring version {VersionNo} of the Bishop's message of diocese {DioceseId}";
 
         /// <summary>A forwarded legacy call was refused because the endpoint is not in LegacyDioceseEndpoints or the method differs.</summary>
         public const string LegacyEndpointRefused = "User {UserId} asked for the legacy endpoint {Endpoint} with method {Method}, which is not allowed";

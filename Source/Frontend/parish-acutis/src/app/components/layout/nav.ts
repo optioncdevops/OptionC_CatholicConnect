@@ -1,6 +1,6 @@
 import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import type { NavActiveFor } from './navActive'
-import { Building, CalendarDays, Church, ClipboardCheck, Database, Landmark, LayoutDashboard, ShieldCheck, Users } from '@app/components/icons/fontAwesome'
+import { Building, CalendarDays, Church, ClipboardCheck, Database, Landmark, LayoutDashboard, RefreshCw, ShieldCheck, Users } from '@app/components/icons/fontAwesome'
 
 export interface NavItem {
   label: string
@@ -24,6 +24,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'User Rights', to: '/user-rights', icon: ShieldCheck },
   { label: 'Data Acquisition', to: '/data-acquisition', icon: Database, section: 'Administration' },
   { label: 'Liturgy Calendar', to: '/liturgy-calendar', icon: CalendarDays },
+  { label: 'CFR Sync - Diocese', to: '/cfr-sync-diocese', icon: RefreshCw },
+  { label: 'CFR Sync - Parish', to: '/cfr-sync-parish', icon: RefreshCw },
 ]
 
 /**

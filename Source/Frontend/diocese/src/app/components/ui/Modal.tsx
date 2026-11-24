@@ -22,6 +22,8 @@ export interface ModalProps {
 }
 
 const WIDTH = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl' }
+/** The width of a drawer: a slim one by default, wide ones (about half of a desktop screen) for a comparison. */
+const DRAWER_WIDTH = { sm: 'max-w-md', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max-w-4xl' }
 
 /**
  * Accessible modal: portal, scroll lock, focus move, focus trap and focus return. It closes only through its Close button or the Cancel button of its footer (owner instruction 2026-11-16):
@@ -33,6 +35,7 @@ export function Modal({ id, open, onClose, title, description, size = 'md', foot
   const descriptionId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
+  const footerRef = useRef<HTMLElement>(null)
 
   /** The highlight of a press outside the panel: the ring and, unless the person asked for less motion, a small swell. */
   const highlight = useCallback(() => {
@@ -49,7 +52,7 @@ export function Modal({ id, open, onClose, title, description, size = 'md', foot
   }, [])
 
   /** Focus goes to the first field of the body (never the Close button first), stays inside the panel, and returns to the trigger on close; only the top-most modal traps. */
-  useDialogFocus(open, panelRef, { initialRef: bodyRef, onEscape: highlight })
+  useDialogFocus(open, panelRef, { initialRef: [bodyRef, footerRef], onEscape: highlight })
 
   if (!open) return null
   const drawer = placement === 'right'
@@ -67,7 +70,7 @@ export function Modal({ id, open, onClose, title, description, size = 'md', foot
         tabIndex={-1}
         className={cn(
           'relative flex max-h-full w-full flex-col bg-surface-raised shadow-pop outline-none',
-          drawer ? 'h-full max-w-md animate-slide-in border-l border-line' : cn('animate-pop-in rounded-2xl border border-line', WIDTH[size]),
+          drawer ? cn('h-full animate-slide-in border-l border-line', DRAWER_WIDTH[size]) : cn('animate-pop-in rounded-2xl border border-line', WIDTH[size]),
         )}
       >
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
@@ -78,7 +81,7 @@ export function Modal({ id, open, onClose, title, description, size = 'md', foot
           <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} />
         </header>
         <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-        {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}
+        {footer && <footer ref={footerRef} className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}
       </div>
     </div>,
     document.body,

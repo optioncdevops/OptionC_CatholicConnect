@@ -9,10 +9,11 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Parish
         private const string UnsafeHtml = "<p>Built <b onclick=\"steal()\">long</b> ago</p><script>alert(1)</script><a href=\"javascript:alert(2)\">bad</a> <a href=\"https://example.org/x\">good</a>";
 
         private readonly FakeParishRepository _repository = new();
+        private readonly FakeLegacySyncQueueService _sync = new();
 
         private ParishService Service()
         {
-            return new ParishService(_repository, TestUsers.SignedIn(), NullLogger<ParishService>.Instance);
+            return new ParishService(_repository, TestUsers.SignedIn(), _sync, NullLogger<ParishService>.Instance);
         }
 
         private static void AssertSafe(string? saved)

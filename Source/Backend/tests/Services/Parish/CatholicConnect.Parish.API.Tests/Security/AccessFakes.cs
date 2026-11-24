@@ -47,6 +47,15 @@ namespace CatholicConnect.Parish.API.Tests.Security
         {
             return Task.FromResult(0);
         }
+
+        /// <summary>Answers 0: no CFR launch account is ever found by this fake.</summary>
+        /// <param name="email">The e-mail.</param>
+        /// <param name="entityId">The id.</param>
+        /// <returns>0.</returns>
+        public Task<int> FindLaunchUserIdAsync(string email, int entityId)
+        {
+            return Task.FromResult(0);
+        }
     }
 
     /// <summary>
@@ -99,6 +108,15 @@ namespace CatholicConnect.Parish.API.Tests.Security
         /// <param name="transferId">The transfer id.</param>
         /// <returns>0.</returns>
         public Task<int> ConsumeLoginTransferAsync(Guid transferId)
+        {
+            return Task.FromResult(0);
+        }
+
+        /// <summary>Answers 0: no CFR launch account is ever found by this fake.</summary>
+        /// <param name="email">The e-mail.</param>
+        /// <param name="entityId">The id.</param>
+        /// <returns>0.</returns>
+        public Task<int> FindLaunchUserIdAsync(string email, int entityId)
         {
             return Task.FromResult(0);
         }

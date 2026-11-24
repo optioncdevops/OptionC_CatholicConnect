@@ -128,5 +128,44 @@ namespace CatholicConnect.DPCommon.Infrastructure
         /// (each a page, then the total count). Scope from the token: @DioceseId (the Diocese CongregationReportController) or @CongregationId, @ProvinceId, @HouseId (the Congregation ReportController).
         /// </summary>
         public const string CongregationReportGet = "dbo.usp_CongregationReport_Get";
+
+        /// <summary>Legacy sync (script 156, owner decisions O16 to O18): a diocese with its administrator and its legacy link (@DioceseId), also a deleted one.</summary>
+        public const string LegacySyncGetDiocese = "dbo.usp_LegacySync_GetDiocese";
+
+        /// <summary>Legacy sync: a parish with its legacy link and its diocese's legacy id (@ParishId), also a deleted one.</summary>
+        public const string LegacySyncGetParish = "dbo.usp_LegacySync_GetParish";
+
+        /// <summary>Legacy sync: stores the link of a live, unlinked diocese and its administrator's legacy login (@DioceseId, @LegacyDioceseId, @LegacySiteLoginId, @LegacyUserId); LinkResult 1, 0 or -1.</summary>
+        public const string LegacySyncSetDioceseLink = "dbo.usp_LegacySync_SetDioceseLink";
+
+        /// <summary>Legacy sync: stores the link of a live, unlinked parish (@ParishId, @LegacyParishId); LinkResult 1, 0 or -1.</summary>
+        public const string LegacySyncSetParishLink = "dbo.usp_LegacySync_SetParishLink";
+
+        /// <summary>Legacy sync: an account, the legacy diocese of its diocese and its own legacy login (@UserId).</summary>
+        public const string LegacySyncGetUser = "dbo.usp_LegacySync_GetUser";
+
+        /// <summary>Legacy sync: stores or replaces the own legacy login of a live account (@UserId, @LegacyDioceseId, @LegacySiteLoginId, @LegacyUserId); LinkResult 1, 0 or -1.</summary>
+        public const string LegacySyncSetUserLink = "dbo.usp_LegacySync_SetUserLink";
+
+        /// <summary>Legacy sync (version 3, script 157): the legacy logins in use, of every legacy diocese, whose account may no longer use them (@MaxRows).</summary>
+        public const string LegacySyncGetRemovedUsers = "dbo.usp_LegacySync_GetRemovedUsers";
+
+        /// <summary>Legacy sync: marks the legacy login of an account as disabled (@UserId, @LegacySiteLoginId); RowsAffected.</summary>
+        public const string LegacySyncSetUserDisabled = "dbo.usp_LegacySync_SetUserDisabled";
+
+        /// <summary>Legacy sync queue (script 157, owner decision O18): asks for a copy (@Kind, @EntityId); RowsAffected.</summary>
+        public const string LegacySyncQueueAdd = "dbo.usp_LegacySyncQueue_Add";
+
+        /// <summary>Legacy sync queue: a parish row for every live main parish of a diocese without a link and without a waiting row (@DioceseId); RowsAffected.</summary>
+        public const string LegacySyncQueueAddPendingParishes = "dbo.usp_LegacySyncQueue_AddPendingParishes";
+
+        /// <summary>Legacy sync queue: takes and claims due rows (@MaxRows, @LockSeconds); Id, Kind, EntityId, Version, Attempts.</summary>
+        public const string LegacySyncQueueClaim = "dbo.usp_LegacySyncQueue_Claim";
+
+        /// <summary>Legacy sync queue: ends a done row (@Id, @Version); RowsAffected 1 removed, 0 kept for another run.</summary>
+        public const string LegacySyncQueueComplete = "dbo.usp_LegacySyncQueue_Complete";
+
+        /// <summary>Legacy sync queue: records a failed attempt (@Id, @Version, @Reason, @DelayMinutes, @GiveUp); RowsAffected.</summary>
+        public const string LegacySyncQueueFail = "dbo.usp_LegacySyncQueue_Fail";
     }
 }

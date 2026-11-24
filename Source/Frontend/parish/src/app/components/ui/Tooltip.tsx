@@ -50,7 +50,7 @@ function place(rect: DOMRect, wanted: TooltipSide, tip: HTMLElement | null): Pla
 
 /**
  * The one tooltip of the application. It opens when a pointer rests on the trigger (after `delay`) or the trigger gets keyboard focus, closes on leaving, on blur and on Escape,
- * stays open while the pointer is over it (WCAG 1.4.13), flips when there is no room, and is described to the control (`aria-describedby`). It is drawn in the body, so no
+ * stays open while the pointer is over it (WCAG 1.4.13), never opens on a focus that came from a mouse click or from code (only keyboard focus does), closes when the trigger is pressed, flips when there is no room, and is described to the control (`aria-describedby`). It is drawn in the body, so no
  * clipping parent cuts it off, and only while shown (it is not in the accessibility tree otherwise). Use it for icon-only controls, short hints and truncated text.
  */
 export function Tooltip({ content, side = 'top', delay = 300, className, triggerClassName, children }: TooltipProps) {
@@ -102,7 +102,7 @@ export function Tooltip({ content, side = 'top', delay = 300, className, trigger
   const described = isValidElement(children) ? cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, { 'aria-describedby': shown ? tipId : undefined }) : children
 
   return (
-    <span ref={anchorRef} className={cn('relative inline-flex', triggerClassName)} onMouseEnter={showSoon} onMouseLeave={hideSoon} onFocus={showNow} onBlur={hide}>
+    <span ref={anchorRef} className={cn('relative inline-flex', triggerClassName)} onMouseEnter={showSoon} onMouseLeave={hideSoon} onFocus={(e) => { if (e.target.matches(':focus-visible')) showNow() }} onBlur={hide} onClick={hide}>
       {described}
       {shown && createPortal(
         <span ref={tipRef} id={tipId} role="tooltip" style={placement.style} onMouseEnter={showNow} onMouseLeave={hideSoon} className={cn('fixed z-[70] max-w-72 rounded-md bg-fg px-2.5 py-1.5 text-xs leading-snug font-medium text-surface shadow-pop', className)}>

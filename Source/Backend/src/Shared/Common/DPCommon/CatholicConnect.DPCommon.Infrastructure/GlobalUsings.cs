@@ -43,6 +43,9 @@ global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationW
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationParish;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationPresence;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationRequest;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.LegacySync;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.LegacySync;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Output.LegacySync;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Output.ReligiousPerson;
 global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationReport;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationReport;
@@ -50,4 +53,5 @@ global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationR
 global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.Enums;
+global using CatholicConnect.Unified.LegacyDioceseApi;
 global using CatholicConnect.Unified.Models;

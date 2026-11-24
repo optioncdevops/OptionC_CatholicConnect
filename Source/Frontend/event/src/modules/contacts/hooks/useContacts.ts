@@ -68,4 +68,3 @@ export function useSetContactFavourite() {
     onSuccess: () => invalidateContacts(client),
   })
 }
-

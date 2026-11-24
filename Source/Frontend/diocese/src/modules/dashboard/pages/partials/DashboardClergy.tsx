@@ -1,41 +1,55 @@
-import { GraduationCap, UserRound, Users, UsersRound, type AppIconComponent } from '@app/components/icons/fontAwesome'
-import { Text } from '@app/components/layout'
-import { Icon } from '@app/components/ui'
-import { CompositionBar, Panel } from '@app/components/workspace'
-import type { DashboardBreakdown, DashboardCounts, DashboardStat } from '../../types/Dashboard.types'
-
-const ICONS: Partial<Record<keyof DashboardCounts, AppIconComponent>> = {
-  pastors: UserRound,
-  religiousMen: Users,
-  religiousWomen: UsersRound,
-  seminarians: GraduationCap,
-}
+import { Plus } from '@app/components/icons/fontAwesome'
+import { useNavigate } from 'react-router-dom'
+import { Row, Text } from '@app/components/layout'
+import { Button, Icon } from '@app/components/ui'
+import { Card, CardCell, CardLink, DonutChart, type DonutSegment, type DonutTone } from '@app/components/workspace'
+import type { DashboardAction } from '../../hooks/useDashboardActions'
+import type { DashboardClergySegment } from '../../types/Dashboard.types'
+import { formatCount } from '../../utils/dashboardUtils'
 
 export interface DashboardClergyProps {
-  stats: DashboardStat[]
-  breakdown: DashboardBreakdown
+  segments: DashboardClergySegment[]
+  /** The create shortcut for a pastor, when the role may use it. */
+  addPastor: DashboardAction | undefined
 }
 
+const TONES: Record<DashboardClergySegment['key'], DonutTone> = { pastors: 1, religiousMen: 2, religiousWomen: 3, seminarians: 4 }
+
 /**
- * Clergy And Religious in one figure: a single proportional bar over four legend cells that carry each count and percent (Pastors opens its page), so the counts and
- * the distribution are not shown twice. With nobody recorded the bar is an empty track and one line says so.
+ * Clergy And Religious as one composition: a donut with the total in the middle and a legend of the four categories beside it (name, count, share), not four cards and
+ * four bars. The data is the dashboard's own counts. A category of zero stays listed; with nobody recorded the card says so and offers Add Pastor.
  */
-export function DashboardClergy({ stats, breakdown }: DashboardClergyProps) {
+export function DashboardClergy({ segments, addPastor }: DashboardClergyProps) {
+  //#region Hooks
+  const navigate = useNavigate()
+  //#endregion
+
   //#region Render
-  const to = (name: string) => stats.find((stat) => stat.label === name)
+  const total = segments.reduce((sum, segment) => sum + segment.value, 0)
+  const donut: DonutSegment[] = segments.map((segment) => ({
+    key: segment.key,
+    label: segment.label,
+    value: segment.value,
+    display: segment.display,
+    percentLabel: segment.percentLabel,
+    tone: TONES[segment.key],
+    to: segment.to,
+    id: segment.to ? `lnkStat${segment.key.charAt(0).toUpperCase()}${segment.key.slice(1)}` : undefined,
+  }))
+  const description = `Clergy and religious, ${String(total)} in total. ${segments.map((segment) => `${segment.label} ${segment.display}, ${segment.percentLabel}`).join('. ')}.`
   return (
-    <Panel id="pnlDashboardClergy" centered title="Clergy And Religious" icon={<Icon as={Users} size="md" />} actions={<Text tone="muted">{`${String(breakdown.total)} In Total`}</Text>}>
-      <CompositionBar
-        id="barDashboardClergy"
-        label="Clergy And Religious Composition"
-        items={breakdown.items.map((item) => {
-          const stat = to(item.name)
-          const key = stat?.key
-          return { ...item, to: stat?.to, id: key ? `lnkStat${key.charAt(0).toUpperCase()}${key.slice(1)}` : undefined, icon: key ? <Icon as={ICONS[key] ?? Users} size="sm" /> : undefined }
-        })}
-      />
-      {breakdown.total === 0 ? <Text tone="muted">No clergy or religious recorded yet. The bar fills in once they are added.</Text> : null}
-    </Panel>
+    <CardCell span="7">
+      <Card id="crdDashboardClergy" title="Clergy and religious" actions={<CardLink id="lnkClergyPastors" to="/priests" arrow description="View pastors">View Pastors</CardLink>}>
+        {total === 0 ? (
+          <Row gap={4}>
+            <Text tone="muted" size="md">No clergy or religious are recorded yet.</Text>
+            {addPastor ? <Button id="btnClergyAddPastor" variant="secondary" startIcon={<Icon as={Plus} size="sm" />} onClick={() => { void navigate(addPastor.to) }}>{addPastor.label}</Button> : null}
+          </Row>
+        ) : (
+          <DonutChart id="chtDashboardClergy" totalDisplay={formatCount(total)} totalLabel="Total" segments={donut} description={description} />
+        )}
+      </Card>
+    </CardCell>
   )
   //#endregion
 }

@@ -44,6 +44,22 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.Authentication
         Task<AccountLookupResult> GetAccountByIdAsync(int userId, int roleId);
 
         /// <summary>
+        /// Finds the account a CFR launch signs in: the live account with the e-mail CFR proved in the diocese CFR named.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Match a CFR person to a Diocese portal account without a password.
+        /// Request Flow: IAuthenticationService.AuthenticateLaunchAsync() -> IAuthenticationRepository.FindLaunchUserIdAsync() -> SQL Server.
+        /// Validation Details: Parameter mapping only.
+        /// Business Logic: The procedure matches the e-mail, the diocese id and the portal-access flag; a deleted account or diocese is not found. Identity is by ids, never by name.
+        /// Repository Interaction: Runs StoredProcedure.AuthenticationFindLaunchUser through IDapperHandler.ExecuteScalarAsync.
+        /// Response Details: The account id, or 0 when none matches.
+        /// </remarks>
+        /// <param name="email">The e-mail address CFR proved.</param>
+        /// <param name="entityId">The Diocese id (dbo.Diocese.Id) CFR sent as this product's id of the diocese.</param>
+        /// <returns>The account id, or 0.</returns>
+        Task<int> FindLaunchUserIdAsync(string email, int entityId);
+
+        /// <summary>
         /// Reads the access of the signed-in user to one feature.
         /// </summary>
         /// <remarks>

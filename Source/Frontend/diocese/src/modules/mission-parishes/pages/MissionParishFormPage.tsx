@@ -5,9 +5,9 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormAddressLines, FormRichTextEditor } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormAddressLines, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -40,7 +40,6 @@ export default function MissionParishFormPage() {
 
   //#region States
   const [formError, setFormError] = useState<string>()
-  const [tab, setTab] = useState<'notes' | 'history'>('notes')
   //#endregion
 
   //#region Form
@@ -125,10 +124,9 @@ export default function MissionParishFormPage() {
         </FormSection>
 
         <FormSection id="sectionNotesAndHistory" title="Notes And History">
-          <Stack gap={3}>
-            <Tabs id="tabsNotesAndHistory" items={[{ key: 'notes', id: 'tabNotes', label: 'Notes' }, { key: 'history', id: 'tabHistory', label: 'History' }]} value={tab} onChange={setTab} />
-            <Show when={tab === 'notes'}><FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" rows={6} /></Show>
-            <Show when={tab === 'history'}><FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={160} /></Show>
+          <Stack gap={4}>
+            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
+            <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={160} />
           </Stack>
         </FormSection>
 

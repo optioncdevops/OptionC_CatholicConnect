@@ -36,6 +36,7 @@ global using CatholicConnect.DPCommon.Application.Contracts.CongregationMember;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationParish;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationPresence;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationRequest;
+global using CatholicConnect.DPCommon.Application.Contracts.LegacySync;
 global using CatholicConnect.DPCommon.Application.Contracts.ReligiousPerson;
 global using CatholicConnect.DPCommon.Infrastructure.Constants;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationDocument;

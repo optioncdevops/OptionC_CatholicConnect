@@ -587,5 +587,47 @@ namespace CatholicConnect.ParishAcutis.API.Constants
             /// <summary>Description of ResetUserPassword.</summary>
             public const string ResetUserPasswordDescription = "Sets a new password (typed twice, the password rules) of a portal account of the congregation; earlier reset links stop working.";
         }
+
+        /// <summary>
+        /// Swagger text of CfrSyncController.
+        /// </summary>
+        public static class CfrSync
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string DioceseControllerDescription = "Manual sync of the dioceses and their users to CFR with the Diocese identity: overview, list, one bounded batch at a time, retry of one row and the audit history.";
+
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ParishControllerDescription = "Manual sync of the parishes, mission parishes and their users to CFR with the Parish identity: overview, list, one bounded batch at a time, retry of one row and the audit history.";
+
+            /// <summary>Summary of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusSummary = "Get CFR sync overview";
+
+            /// <summary>Description of GetCfrSyncStatus.</summary>
+            public const string GetCfrSyncStatusDescription = "Returns whether CFR is configured for this page (never the secret), the batch size, the time of the last push and the counts of synced, failed, skipped and not synced entities per type.";
+
+            /// <summary>Summary of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListSummary = "List CFR sync rows";
+
+            /// <summary>Description of GetCfrSyncList.</summary>
+            public const string GetCfrSyncListDescription = "Returns one page of the entities of this page with the status of their latest push, filtered by type and status, searched by name and sorted on the server.";
+
+            /// <summary>Summary of GetCfrSyncAudit.</summary>
+            public const string GetCfrSyncAuditSummary = "Get CFR sync history";
+
+            /// <summary>Description of GetCfrSyncAudit.</summary>
+            public const string GetCfrSyncAuditDescription = "Returns the latest audit rows of one entity, newest first; an audit row never holds a password.";
+
+            /// <summary>Summary of RunCfrSync.</summary>
+            public const string RunCfrSyncSummary = "Sync next batch to CFR";
+
+            /// <summary>Description of RunCfrSync.</summary>
+            public const string RunCfrSyncDescription = "Pushes one bounded batch of the entities of this page to CFR in the fixed order and returns the counts, the rows and the cursor of the next batch; a dry run only checks and reports what would be sent.";
+
+            /// <summary>Summary of RetryCfrSyncRow.</summary>
+            public const string RetryCfrSyncRowSummary = "Retry one CFR sync row";
+
+            /// <summary>Description of RetryCfrSyncRow.</summary>
+            public const string RetryCfrSyncRowDescription = "Pushes one entity of this page to CFR again and returns the result of that row.";
+        }
     }
 }

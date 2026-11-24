@@ -15,6 +15,7 @@ import { CODE_FORMAT_OPTIONS, GENERAL_SETTING_PATHS, emptyDioceseSetting, toForm
 import { GENERAL_SETTING_FIELD_LIMITS, dioceseSettingSchema } from '../validators/GeneralSetting.validator'
 import { BannerImagesCard } from './partials/BannerImagesCard'
 import { DioceseImageCard } from './partials/DioceseImageCard'
+import { TimeZoneCard } from './partials/TimeZoneCard'
 
 const PAGE_TITLE = 'General Settings'
 
@@ -98,12 +99,13 @@ export default function GeneralSettingPage() {
           </FormGrid>
         </FormSection>
         <Show when={access.canWrite}>
-          <FormActions variant="inline">
+          <FormActions>
             <Button startIcon={<Icon as={Save} />} id="btnSaveSetting" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
             <Button startIcon={<Icon as={X} />} id="btnCancelSetting" variant="outline" onClick={handleCancel} disabled={isSubmitting}>Cancel</Button>
           </FormActions>
         </Show>
       </Form>
+      <TimeZoneCard canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
       <Grid cols={2}>
         <DioceseImageCard
           title="Diocese Logo"

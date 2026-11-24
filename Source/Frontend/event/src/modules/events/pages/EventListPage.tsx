@@ -12,7 +12,6 @@ import { formatDateTimeMedium } from '@app/utilities/dateFormat'
 import { useDeleteEvent, useEventList } from '../hooks/useEvents'
 import type { EventListSummaryRow, EventTabKey } from '../types/Event.types'
 import { EVENT_TABS, canEditEvent, checklistText, eventTabFromQuery, toEventQuery, toLocalDateTime } from '../utils/eventUtils'
-import { EventCoverThumb } from './partials/EventCoverThumb'
 
 const PAGE_TITLE = 'Events'
 
@@ -58,7 +57,6 @@ export default function EventListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<EventListSummaryRow>[]>(() => [
-    { id: 'cover', header: 'Cover', enableSorting: false, cell: ({ row }) => <EventCoverThumb eventId={row.original.id} imageId={row.original.coverImageId} eventName={row.original.name} /> },
     { id: 'name', header: 'Event Name', accessorKey: 'name' },
     { id: 'startsAt', header: 'Starts', accessorFn: (row) => formatDateTimeMedium(toLocalDateTime(row.startDate, row.startTime)) },
     { id: 'endsAt', header: 'Ends', accessorFn: (row) => formatDateTimeMedium(toLocalDateTime(row.endDate, row.endTime)) },
@@ -100,7 +98,6 @@ export default function EventListPage() {
       </Show>
       <DataTable
         id="tblEvents"
-        actionsPlacement="end"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

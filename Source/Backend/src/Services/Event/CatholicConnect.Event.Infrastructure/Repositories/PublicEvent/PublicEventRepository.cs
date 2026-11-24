@@ -187,6 +187,33 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.PublicEvent
             return row?.FileName;
         }
 
+        /// <summary>
+        /// Reads the people in charge of a public event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The contacts block of the landing page.
+        /// Request Flow: IPublicEventService.GetEventContactsAsync() -> PublicEventRepository.GetEventContactsAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Reads the public check and the contacts in one round trip; no event row answers null.
+        /// Repository Interaction: Runs StoredProcedure.ContactManage with ActionId DefaultNumber.Nine (public list) through IDapperHandler.QueryMultipleAsync.
+        /// Response Details: The contacts (name, job title, company, phone, e-mail), or null.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The contacts, or null when the event is not public.</returns>
+        public async Task<List<PublicContactResult>?> GetEventContactsAsync(int eventId)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Nine, DbType.Int32);
+            parameters.Add(Params.Common.EventId, eventId, DbType.Int32);
+            var contacts = await dapperHandler.QueryMultipleAsync(StoredProcedure.ContactManage, parameters, async grid =>
+            {
+                var publicEvent = await grid.ReadFirstOrDefaultAsync<PublicEventIdResult>();
+                var items = await grid.ReadAsync<PublicContactResult>();
+                return publicEvent is null ? null : items.ToList();
+            }, CommandType.StoredProcedure);
+            return contacts;
+        }
+
         #endregion GET Methods
 
         #region POST Methods

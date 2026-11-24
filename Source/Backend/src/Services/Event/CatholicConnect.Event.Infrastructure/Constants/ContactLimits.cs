@@ -34,5 +34,11 @@ namespace CatholicConnect.Event.Infrastructure.Constants
 
         /// <summary>The longest notes of a contact.</summary>
         public const int NotesMaxLength = 500;
+
+        /// <summary>The most contacts that can be picked for one event (Event.usp_Contact_Manage ActionId 11).</summary>
+        public const int EventContactsMax = 50;
+
+        /// <summary>The longest comma separated list of contact ids: 50 ids of at most 10 digits and the commas.</summary>
+        public const int EventContactIdsMaxLength = 600;
     }
 }

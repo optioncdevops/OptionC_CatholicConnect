@@ -19,6 +19,7 @@ global using Microsoft.Net.Http.Headers;
 
 global using CatholicConnect.Core;
 global using CatholicConnect.Core.Extension;
+global using CatholicConnect.Core.LegacyDioceseApi;
 global using CatholicConnect.Diocese.API;
 global using CatholicConnect.Diocese.API.Constants;
 global using CatholicConnect.Diocese.API.Legacy;
@@ -107,6 +108,7 @@ global using CatholicConnect.DPCommon.Application.Contracts.CongregationMember;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationParish;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationPresence;
 global using CatholicConnect.DPCommon.Application.Contracts.CongregationRequest;
+global using CatholicConnect.DPCommon.Application.Contracts.LegacySync;
 global using CatholicConnect.DPCommon.Application.Contracts.ReligiousPerson;
 global using CatholicConnect.DPCommon.Infrastructure.Constants;
 global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationDocument;

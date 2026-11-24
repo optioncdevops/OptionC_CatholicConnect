@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept D - Premium Modular Card Dashboard</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Concept D: separate, individually crafted cards on a 12-column grid. One shared anatomy (12 px radius, 1 px border, no heavy shadow); each card gets its own composition and ONE
+     distinguishing treatment (accent edge, tonal wash, geometric tile, dot pattern or rule). Tokens come from base.css; the dark block mirrors theme.css .dark. */
+  :root { --lav: #f6f2ff; --lav-line: #e3d8fb; --warm2: #fbf8f1; --warm-line: #eee5d2; --gold-wash: #fbf6ea; --gold-line: #ecdcb8;
+          --c-pastors: #5a33a3; --c-men: #a07e48; --c-women: #b79ee6; --c-sem: #5b6579; --accent-p: #7041c6; --accent-g: #a07e48; --accent-i: #4a55a2; --accent-s: #5b6579;
+          --tint-p: #f2ecff; --tint-g: #f7f0e1; --tint-i: #eceefb; --tint-s: #eef0f4; --ink-p: #5a33a3; --ink-g: #6b502a; --ink-i: #343d86; --ink-s: #3e4658; --link: #5a33a3; --hover-shadow: 0 6px 18px rgba(32,36,58,.08); }
+  html[data-theme="dark"] { --surface: #1b2438; --surface-muted: #263049; --page: #121a2b; --fg: #f3f4fa; --fg-muted: #d9deee; --fg-subtle: #adb4cd; --line: #363d5a; --line-strong: #646d94;
+          --lav: #231f3d; --lav-line: #3b3466; --warm2: #232436; --warm-line: #3a3a52; --gold-wash: #28263a; --gold-line: #4a4258;
+          --c-pastors: #b79ee6; --c-men: #d3b574; --c-women: #8f72d8; --c-sem: #9fb0c3; --accent-p: #b79ee6; --accent-g: #d3b574; --accent-i: #98a3ee; --accent-s: #9fb0c3;
+          --tint-p: #2b2650; --tint-g: #3a3426; --tint-i: #2a2e55; --tint-s: #2b3347; --ink-p: #e6dafb; --ink-g: #ecd9a8; --ink-i: #cfd5ff; --ink-s: #dbe1ec; --link: #cdbbf2; --gold-text: #ecd9a8; --hover-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  html[data-theme="dark"] .side, html[data-theme="dark"] .top { background: var(--surface); }
+  html[data-theme="dark"] .side a.on { background: var(--tint-p); color: var(--ink-p); }
+  html[data-theme="dark"] .link { color: var(--link); } html[data-theme="dark"] .btn { background: var(--surface-muted); color: var(--fg); }
+  html[data-theme="dark"] .btn.primary { background: #7041c6; color: #fff; }
+
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; }
+  .head .cap { font-size: 15px; color: var(--fg-muted); } .head h1 { margin: 0; font: 700 28px/1.15 var(--sans); letter-spacing: -.015em; }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s7 { grid-column: span 7; } .s12 { grid-column: span 12; }
+  .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .card h2 { margin: 0; font: 700 16px var(--sans); }
+  .card .sub { font-size: 14px; color: var(--fg-muted); }
+  .chead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; color: var(--link); min-height: 36px; border-radius: 6px; }
+  .a:hover { text-decoration: underline; } .a svg { width: 16px; height: 16px; }
+  .ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* KPI cards: number left, geometric tile right, actions bottom; accent edge differs by category */
+  .kpi { padding: 16px 18px 14px; border-top: 3px solid var(--k); display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; grid-template-areas: "lab tile" "num tile" "act act"; row-gap: 2px; align-self: stretch; }
+  .kpi { transition: none; } @media (prefers-reduced-motion: no-preference) { .kpi { transition: box-shadow .18s, border-color .18s, transform .18s; } }
+  .kpi:hover, .kpi:focus-within { box-shadow: var(--hover-shadow); border-color: var(--k); transform: translateY(-1px); }
+  .kpi .lab { grid-area: lab; font-size: 15px; font-weight: 600; color: var(--fg-muted); display: flex; align-items: center; gap: 8px; } .kpi .lab i { width: 8px; height: 8px; border-radius: 2px; background: var(--k); display: block; }
+  .kpi .num { grid-area: num; font: 700 52px/1.05 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--fg); align-self: end; }
+  .kpi .num.z { color: var(--fg-subtle); font-weight: 600; }
+  .kpi .none { font-size: 14px; color: var(--fg-muted); display: block; font-weight: 400; letter-spacing: 0; margin-top: 2px; }
+  .kpi .tile { grid-area: tile; width: 64px; height: 64px; display: grid; place-items: center; background: var(--t); color: var(--ink); align-self: center; }
+  .kpi .tile .ico { width: 28px; height: 28px; }
+  .kpi.p .tile { border-radius: 32px 32px 8px 8px; } .kpi.g .tile { border-radius: 50%; } .kpi.i .tile { border-radius: 10px; transform: rotate(45deg); width: 54px; height: 54px; margin: 5px 5px 0 0; } .kpi.i .tile .ico { transform: rotate(-45deg); }
+  .kpi.s .tile { border-radius: 4px 20px 4px 20px; }
+  .kpi .act { grid-area: act; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .kpi.p { --k: var(--accent-p); --t: var(--tint-p); --ink: var(--ink-p); } .kpi.g { --k: var(--accent-g); --t: var(--tint-g); --ink: var(--ink-g); }
+  .kpi.i { --k: var(--accent-i); --t: var(--tint-i); --ink: var(--ink-i); } .kpi.s { --k: var(--accent-s); --t: var(--tint-s); --ink: var(--ink-s); }
+  .btn.sm { height: 36px; padding: 0 12px; font-size: 14px; } .btn.tonal { background: var(--tint-p); border-color: var(--lav-line); color: var(--ink-p); } .btn.tonal:hover { border-color: var(--accent-p); }
+
+  /* Setup */
+  .setup { background: var(--lav); border-color: var(--lav-line); padding: 12px 18px; }
+  .setup .row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; } .setup .grow { flex: 1; min-width: 220px; }
+  .ring { width: 48px; height: 48px; flex: none; } .ring text { font: 700 13px var(--sans); fill: var(--fg); }
+  .setup strong { font-size: 16px; display: block; } .setup .nx { font-size: 14px; color: var(--fg-muted); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 2px; padding: 12px 0 0; border-top: 1px solid var(--lav-line); list-style: none; }
+  .steps[hidden] { display: none; } .steps li { display: flex; gap: 8px; align-items: center; font-size: 14px; } .steps .m { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; border: 2px solid var(--line-strong); color: var(--fg-muted); }
+  .steps li.d .m { background: var(--accent-p); border-color: var(--accent-p); color: #fff; } .steps li.n .m { border-color: var(--accent-p); color: var(--accent-p); } .steps li.n { font-weight: 700; } .steps li.d span.t { color: var(--fg-muted); }
+
+  /* Clergy */
+  .clergy { display: grid; grid-template-columns: 188px 1fr; gap: 24px; align-items: center; }
+  .donut { position: relative; width: 188px; height: 188px; } .donut svg { width: 100%; height: 100%; transform: rotate(-90deg); } .donut circle { transition: opacity .15s; }
+  .donut .mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; } .donut .mid b { font: 700 40px/1 var(--sans); letter-spacing: -.02em; } .donut .mid span { font-size: 14px; color: var(--fg-muted); }
+  .leg { list-style: none; margin: 0; padding: 0; } .leg li { display: grid; grid-template-columns: 12px 1fr auto 46px; gap: 10px; align-items: center; padding: 9px 4px; border-top: 1px solid var(--line); border-radius: 4px; } .leg li:first-child { border-top: 0; }
+  .leg li:hover { background: var(--surface-muted); } .leg .mk { width: 12px; height: 12px; border-radius: 3px; } .leg a { font-weight: 600; font-size: 16px; } .leg a:hover { text-decoration: underline; }
+  .leg .c { font: 700 20px var(--sans); font-variant-numeric: tabular-nums; } .leg .p { text-align: right; color: var(--fg-muted); font-size: 14px; } .leg li.z .c, .leg li.z a { color: var(--fg-subtle); font-weight: 500; }
+  .empty { display: flex; gap: 14px; align-items: center; color: var(--fg-muted); font-size: 15px; } .empty .ring0 { width: 64px; height: 64px; border-radius: 50%; border: 8px solid var(--line); flex: none; }
+
+  /* Bishop */
+  .bishop { background: var(--lav); border-color: var(--lav-line); border-left: 4px solid var(--c-women); padding: 20px 22px 16px; }
+  .bishop .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-p); margin: 0 0 10px; display: flex; justify-content: space-between; gap: 12px; } .bishop .eyebrow time { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg-muted); font-size: 14px; }
+  .bishop blockquote { margin: 0 0 14px; font: 400 19px/1.55 var(--serif); } .bishop .acts { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; padding-top: 10px; border-top: 1px solid var(--lav-line); }
+
+  /* Community */
+  .metrics { display: grid; grid-template-columns: repeat(5, 1fr); } .metrics > div { padding: 2px 14px; border-left: 1px solid var(--line); } .metrics > div:first-child { padding-left: 0; border-left: 0; }
+  .metrics .v { font: 700 28px/1.1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.02em; display: block; } .metrics .l { font-size: 14px; color: var(--fg-muted); display: block; margin-top: 2px; }
+  .metrics .z .v { color: var(--fg-subtle); font-weight: 600; } .metrics .u .v { color: var(--fg-subtle); font-weight: 400; } .metrics .hint { font-size: 13px; color: var(--fg-subtle); display: block; margin-top: 4px; } .metrics .u .hint { font-style: italic; }
+  .metrics a:hover .v { color: var(--link); }
+
+  /* Schools */
+  .schools { background: var(--warm2); border-color: var(--warm-line); } .sch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 14px; } .sch .v { font: 700 24px/1.1 var(--sans); font-variant-numeric: tabular-nums; } .sch .l { font-size: 14px; color: var(--fg-muted); display: block; }
+  .sch .bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 6px; overflow: hidden; } .sch .bar i { display: block; height: 100%; background: var(--accent-p); border-radius: 3px; }
+
+  /* Life cards */
+  .life .list { list-style: none; margin: 0; padding: 0; } .life li { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); } .life li:first-child { border-top: 0; }
+  .dt { width: 46px; height: 50px; border-radius: 8px; background: var(--tint-p); color: var(--ink-p); display: grid; place-content: center; text-align: center; line-height: 1.05; } .dt small { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; } .dt b { font: 700 20px var(--sans); }
+  .life b.n { display: block; font-size: 16px; } .life .d { font-size: 14px; color: var(--fg-muted); }
+  .bday { background-image: radial-gradient(circle at 1px 1px, var(--lav-line) 1.2px, transparent 1.4px); background-size: 14px 14px; background-position: right top; background-repeat: no-repeat; background-origin: border-box; }
+  .bday { background: linear-gradient(var(--surface), var(--surface)) padding-box; position: relative; overflow: hidden; } .bday::after { content: ""; position: absolute; top: 0; right: 0; width: 110px; height: 70px; background-image: radial-gradient(circle at 2px 2px, var(--lav-line) 1.6px, transparent 1.9px); background-size: 14px 14px; -webkit-mask-image: linear-gradient(225deg, #000, transparent 70%); mask-image: linear-gradient(225deg, #000, transparent 70%); pointer-events: none; }
+  .jub { border-top: 3px solid var(--accent-g); background: linear-gradient(180deg, var(--gold-wash), var(--surface) 90px); } .jub .dt { background: var(--tint-g); color: var(--ink-g); }
+  .ann { border-left: 3px solid var(--accent-s); } .ann .dt { background: var(--tint-s); color: var(--ink-s); }
+  .cnt { font: 700 13px var(--sans); padding: 2px 9px; border-radius: 999px; background: var(--tint-p); color: var(--ink-p); } .jub .cnt { background: var(--tint-g); color: var(--ink-g); } .ann .cnt { background: var(--tint-s); color: var(--ink-s); }
+  .cempty { font-size: 15px; color: var(--fg-muted); margin: 0 0 8px; }
+
+  /* Prototype controls (not part of the design) */
+  .ctl { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--fg-subtle); flex-wrap: wrap; } .ctl button { height: 28px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--fg); font: 600 12px var(--sans); cursor: pointer; } .ctl button[aria-pressed="true"] { background: var(--accent-p); border-color: var(--accent-p); color: #fff; }
+
+  @media (max-width: 1180px) { .s3 { grid-column: span 6; } .s4, .s5, .s7 { grid-column: span 12; } .clergy { grid-template-columns: 188px 1fr; } .metrics { grid-template-columns: repeat(3, 1fr); row-gap: 14px; } .metrics > div:nth-child(4) { padding-left: 0; border-left: 0; } .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .s3 { grid-column: span 12; } .clergy { grid-template-columns: 1fr; justify-items: center; } .clergy .leg { width: 100%; } .metrics { grid-template-columns: 1fr 1fr; } .metrics > div:nth-child(odd) { padding-left: 0; border-left: 0; } .metrics > div:nth-child(4) { padding-left: 14px; border-left: 1px solid var(--line); } .head { flex-direction: column; align-items: start; } .steps { grid-template-columns: 1fr; } .kpi .num { font-size: 46px; } .sch { grid-template-columns: 1fr 1fr; } .top .ctl { display: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-church" viewBox="0 0 24 24"><path d="M12 2v5M9.5 4.5h5M5 22V13l7-5.5L19 13v9M9.5 22v-4.5a2.5 2.5 0 0 1 5 0V22M3 22h18"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.8"/><path d="M4.5 21v-1.2A5.8 5.8 0 0 1 10.3 14h3.4a5.8 5.8 0 0 1 5.8 5.8V21"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20"/></symbol>
+  <symbol id="i-land" viewBox="0 0 24 24"><path d="M3 21.5h18M5.5 18.5v-7M10 18.5v-7M14 18.5v-7M18.5 18.5v-7M12 2.5l9 5H3z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
+<div class="shell">
+  <aside class="side" aria-label="Main menu (stand-in)"><div class="brand">Catholic Manager</div><a class="on" href="#">Dashboard</a><a href="#">Parishes</a><a href="#">Pastors</a><a href="#">Vicariates</a><a href="#">Institutes</a><small>Communication</small><a href="#">Announcements</a><a href="#">Bishop's Message</a></aside>
+  <div>
+    <div class="top"><span>Diocese portal</span>
+      <span class="ctl" aria-label="Prototype controls"><span>Prototype D, sample data:</span>
+        <button data-state="populated" aria-pressed="true">Populated</button><button data-state="partial" aria-pressed="false">Partial</button><button data-state="empty" aria-pressed="false">Empty</button>
+        <button data-theme="dark" aria-pressed="false">Dark</button></span></div>
+    <main class="main">
+      <div class="head"><div><div class="cap" id="today">Tuesday, November 24, 2026</div><h1 id="dioceseName">Diocese of Springfield</h1></div>
+        <a class="btn primary" href="#"><svg class="ico" style="width:18px;height:18px"><use href="#i-plus"/></svg> Add new</a></div>
+      <div class="grid" id="dash"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* Reference values from the owner's screenshot: Parishes 171, Pastors 54, Vicariates 0, Institutes 0. Every other figure is invented sample data. */
+const STATES = {
+  populated: {
+    kpi: { parishes: 171, pastors: 54, vicariates: 0, institutes: 0 },
+    clergy: { pastors: 54, men: 38, women: 96, seminarians: 12 },
+    community: { staff: 27, members: 18420, families: 6912, ministry: 31, programs: 0 },
+    message: { text: 'Dear brothers and sisters, as Advent begins let us prepare our hearts with prayer, generosity toward our neighbours, and a renewed commitment to the life of every parish in our diocese.', date: 'November 18, 2026' },
+    birthdays: [['Nov', '26', 'Fr. Thomas Reilly', 'Pastor, turning 61'], ['Dec', '02', 'Sr. Anne Marie', 'Religious woman, turning 74'], ['Dec', '11', 'Fr. Paul Okafor', 'Pastor, turning 48']],
+    jubilees: [['Dec', '08', 'Fr. James Whelan', 'Silver jubilee, 25 years'], ['Dec', '20', 'Msgr. Peter Dunn', 'Golden jubilee, 50 years']],
+    announcements: [['Nov', '22', 'Advent schedule', 'To all parishes, until Dec 25'], ['Nov', '19', 'Clergy retreat', 'To pastors, until Dec 01']],
+    schools: { schools: 24, using: 19, sharing: 14, students: 9860 }, canPost: true, canEdit: true },
+  partial: {
+    kpi: { parishes: 171, pastors: 54, vicariates: 0, institutes: 0 },
+    clergy: { pastors: 54, men: 0, women: 0, seminarians: 0 },
+    community: { staff: 4, members: null, families: null, ministry: 0, programs: 0 },
+    message: null,
+    birthdays: [], jubilees: [['Dec', '08', 'Fr. James Whelan', 'Silver jubilee, 25 years']], announcements: [],
+    schools: null, canPost: true, canEdit: true },
+  empty: {
+    kpi: { parishes: 0, pastors: 0, vicariates: 0, institutes: 0 },
+    clergy: { pastors: 0, men: 0, women: 0, seminarians: 0 },
+    community: { staff: 0, members: 0, families: 0, ministry: 0, programs: 0 },
+    message: null, birthdays: [], jubilees: [], announcements: [], schools: null, canPost: true, canEdit: true }
+};
+const fmt = (n) => n.toLocaleString('en-US');
+const icon = (id, cls = 'ico') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+function kpiCard(cls, id, label, value, ico, addLabel, firstZeroPrimary) {
+  const zero = value === 0;
+  const act = zero
+    ? `<a class="btn sm tonal" href="#" aria-label="Add ${label.toLowerCase().slice(0, -1)}">${icon('i-plus', 'ico" style="width:16px;height:16px')} ${addLabel}</a><a class="a" href="#" aria-label="View all ${label.toLowerCase()}">View all ${icon('i-arrow')}</a>`
+    : `<a class="a" href="#" aria-label="View all ${label.toLowerCase()}, ${value} total">View all ${icon('i-arrow')}</a><a class="btn sm" href="#" aria-label="Add ${label.toLowerCase().slice(0, -1)}">${icon('i-plus', 'ico" style="width:16px;height:16px')} Add</a>`;
+  return `<article class="card kpi ${cls} s3" aria-labelledby="k-${id}"><div class="lab" id="k-${id}"><i></i>${label}</div>
+    <div class="num ${zero ? 'z' : ''}">${fmt(value)}${zero ? '<span class="none">None added yet</span>' : ''}</div><div class="tile">${icon(ico)}</div><div class="act">${act}</div></article>`;
+}
+
+function setupCard(k) {
+  const steps = [['Create a vicariate', k.vicariates], ['Register a parish', k.parishes], ['Add a pastor', k.pastors], ['Add an institute', k.institutes]].map(([t, n]) => ({ t, done: n > 0 }));
+  const done = steps.filter((s) => s.done).length;
+  if (done === steps.length) return '';
+  const next = steps.find((s) => !s.done);
+  const C = 2 * Math.PI * 20;
+  const ring = `<svg class="ring" viewBox="0 0 48 48" role="img" aria-label="${done} of 4 setup steps done"><circle cx="24" cy="24" r="20" fill="none" stroke="var(--lav-line)" stroke-width="6"/><circle cx="24" cy="24" r="20" fill="none" stroke="var(--accent-p)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * done / 4).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 24 24)"/><text x="24" y="28.5" text-anchor="middle">${done}/4</text></svg>`;
+  let first = true;
+  const list = steps.map((s, i) => { const cls = s.done ? 'd' : (first && (first = false, true)) ? 'n' : ''; return `<li class="${cls}"><span class="m">${s.done ? '&#10003;' : i + 1}</span><span class="t">${s.t}</span></li>`; }).join('');
+  return `<section class="card setup s12" aria-labelledby="h-setup"><div class="row">${ring}
+    <div class="grow"><strong id="h-setup">Finish setting up your diocese</strong><span class="nx">${done} of 4 steps done. Next: ${next.t.toLowerCase()}.</span></div>
+    <a class="btn primary sm" href="#">${icon('i-plus', 'ico" style="width:16px;height:16px')} ${next.t.replace('Create a ', 'Add ').replace('Register a ', 'Add ').replace('Add a ', 'Add ').replace('Add an ', 'Add ')}</a>
+    <button class="btn sm" id="toggleSteps" aria-expanded="false" aria-controls="stepList">Show steps ${icon('i-chev', 'ico" style="width:16px;height:16px')}</button></div>
+    <ol class="steps" id="stepList" hidden>${list}</ol></section>`;
+}
+
+function clergyCard(c) {
+  const rows = [['Pastors', c.pastors, 'var(--c-pastors)'], ['Religious men', c.men, 'var(--c-men)'], ['Religious women', c.women, 'var(--c-women)'], ['Seminarians', c.seminarians, 'var(--c-sem)']];
+  const total = rows.reduce((s, r) => s + r[1], 0);
+  const head = `<div class="chead"><h2 id="h-clergy">Clergy and religious</h2><a class="a" href="#">View pastors ${icon('i-arrow')}</a></div>`;
+  if (total === 0) return `<section class="card s7" aria-labelledby="h-clergy">${head}<div class="empty"><span class="ring0" aria-hidden="true"></span><div>No clergy or religious are recorded yet.<br><a class="btn sm tonal" style="margin-top:8px" href="#">${icon('i-plus', 'ico" style="width:16px;height:16px')} Add pastor</a></div></div></section>`;
+  let acc = 0; const gap = 0.7;
+  const segs = rows.filter((r) => r[1] > 0).map((r, i) => { const p = r[1] / total * 100; const seg = `<circle data-i="${rows.indexOf(r)}" cx="18" cy="18" r="15.9155" fill="none" stroke="${r[2]}" stroke-width="4.6" stroke-dasharray="${Math.max(p - gap, 0.1).toFixed(2)} ${(100 - Math.max(p - gap, 0.1)).toFixed(2)}" stroke-dashoffset="${(25 - acc).toFixed(2)}"/>`; acc += p; return seg; }).join('');
+  const alt = rows.map((r) => `${r[0]} ${r[1]}, ${Math.round(r[1] / total * 100)} percent`).join('. ');
+  const legend = rows.map((r, i) => `<li class="${r[1] === 0 ? 'z' : ''}" data-i="${i}"><span class="mk" style="background:${r[2]}"></span><a href="#">${r[0]}</a><span class="c">${fmt(r[1])}</span><span class="p">${Math.round(r[1] / total * 100)}%</span></li>`).join('');
+  return `<section class="card s7" aria-labelledby="h-clergy">${head}<div class="clergy"><div class="donut"><svg viewBox="-1.5 -1.5 39 39" role="img" aria-label="Distribution of ${total} clergy and religious. ${alt}.">${segs}</svg><div class="mid"><b>${fmt(total)}</b><span>in total</span></div></div><ul class="leg">${legend}</ul></div></section>`;
+}
+
+function bishopCard(m, canPost) {
+  const head = `<div class="eyebrow"><span id="h-msg">Bishop's message</span>${m ? `<time>Posted ${m.date}</time>` : ''}</div>`;
+  if (!m) return `<section class="card bishop s5" aria-labelledby="h-msg">${head}<p class="cempty" style="font:400 18px/1.5 var(--serif)">The bishop has not posted a message yet.</p>${canPost ? `<a class="btn sm primary" href="#">Post message</a>` : ''}</section>`;
+  return `<section class="card bishop s5" aria-labelledby="h-msg">${head}<blockquote>${m.text}</blockquote><div class="acts"><a class="a" href="#">Read full message ${icon('i-arrow')}</a><a class="a" href="#">Message history</a>${canPost ? '<a class="a" href="#">Edit message</a>' : ''}</div></section>`;
+}
+
+function communityCard(c, wide) {
+  const items = [['Staff', c.staff, 'No staff added yet'], ['Members', c.members, 'No members added yet'], ['Families', c.families, 'No families added yet'], ['Ministry bodies', c.ministry, 'None added yet'], ['Programs', c.programs, 'None added yet']];
+  const cells = items.map(([l, v, hint]) => v === null
+    ? `<div class="u"><span class="v" aria-label="${l}: not available">&ndash;</span><span class="l">${l}</span><span class="hint">Not available</span></div>`
+    : `<div class="${v === 0 ? 'z' : ''}"><a href="#"><span class="v">${fmt(v)}</span><span class="l">${l}</span></a>${v === 0 ? `<span class="hint">${hint}</span>` : ''}</div>`).join('');
+  return `<section class="card ${wide ? 's12' : 's7'}" aria-labelledby="h-com"><div class="chead"><h2 id="h-com">Community and operations</h2></div><div class="metrics">${cells}</div></section>`;
+}
+
+function schoolsCard(s) {
+  if (!s) return '';
+  const pct = (n) => Math.round(n / s.schools * 100);
+  return `<section class="card schools s5" aria-labelledby="h-sch"><div class="chead"><h2 id="h-sch">Catholic schools</h2><a class="a" href="#">View schools ${icon('i-arrow')}</a></div><div class="sch">
+    <div><span class="v">${s.schools}</span><span class="l">schools</span></div><div><span class="v">${fmt(s.students)}</span><span class="l">students</span></div>
+    <div><span class="v">${s.using}</span><span class="l">use OptionC</span><div class="bar" role="img" aria-label="${pct(s.using)} percent of schools"><i style="width:${pct(s.using)}%"></i></div></div>
+    <div><span class="v">${s.sharing}</span><span class="l">share data</span><div class="bar" role="img" aria-label="${pct(s.sharing)} percent of schools"><i style="width:${pct(s.sharing)}%"></i></div></div></div></section>`;
+}
+
+function lifeCard(cls, id, title, rows, emptyText, action) {
+  const body = rows.length === 0
+    ? `<p class="cempty">${emptyText}</p>${action || ''}`
+    : `<ul class="list">${rows.map(([m, d, n, t]) => `<li><div class="dt" aria-hidden="true"><small>${m}</small><b>${d}</b></div><div><b class="n">${n}</b><span class="d"><span class="sr">${m} ${d}. </span>${t}</span></div></li>`).join('')}</ul>${action || ''}`;
+  return `<section class="card life ${cls} s4" aria-labelledby="h-${id}"><div class="chead"><h2 id="h-${id}">${title}</h2><span class="cnt" aria-label="${rows.length} ${title.toLowerCase()}">${rows.length}</span></div>${body}</section>`;
+}
+
+function render(name) {
+  const d = STATES[name];
+  const k = d.kpi;
+  document.getElementById('dash').innerHTML =
+    kpiCard('p', 'parishes', 'Parishes', k.parishes, 'i-church', 'Add parish') + kpiCard('g', 'pastors', 'Pastors', k.pastors, 'i-user', 'Add pastor') +
+    kpiCard('i', 'vicariates', 'Vicariates', k.vicariates, 'i-map', 'Add vicariate') + kpiCard('s', 'institutes', 'Institutes', k.institutes, 'i-land', 'Add institute') +
+    setupCard(k) + clergyCard(d.clergy) + bishopCard(d.message, d.canPost) + communityCard(d.community, !d.schools) + schoolsCard(d.schools) +
+    lifeCard('bday', 'bday', 'Birthdays', d.birthdays, 'No birthday in the next 30 days.') +
+    lifeCard('jub', 'jub', 'Jubilees', d.jubilees, 'No ordination jubilee this year.') +
+    lifeCard('ann', 'ann', 'Latest announcements', d.announcements, 'There is no announcement for you right now.', `<a class="btn sm" href="#" style="margin-top:6px">${icon('i-plus', 'ico" style="width:16px;height:16px')} Create announcement</a>`);
+  const t = document.getElementById('toggleSteps');
+  if (t) t.addEventListener('click', () => { const l = document.getElementById('stepList'); const open = l.hidden; l.hidden = !open; t.setAttribute('aria-expanded', String(open)); t.firstChild.textContent = open ? 'Hide steps ' : 'Show steps '; });
+  document.querySelectorAll('.leg li').forEach((li) => { const on = (v) => document.querySelectorAll('.donut circle').forEach((c) => { c.style.opacity = v === null || c.dataset.i === v ? 1 : .25; }); li.addEventListener('mouseenter', () => on(li.dataset.i)); li.addEventListener('mouseleave', () => on(null)); li.addEventListener('focusin', () => on(li.dataset.i)); li.addEventListener('focusout', () => on(null)); });
+  document.querySelectorAll('[data-state]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === name)));
+}
+const params = new URLSearchParams(location.hash.slice(1).replace(/,/g, '&'));
+const initial = STATES[params.get('state')] ? params.get('state') : (STATES[location.hash.slice(1)] ? location.hash.slice(1) : 'populated');
+if (params.get('theme') === 'dark' || /dark/.test(location.hash)) document.documentElement.dataset.theme = 'dark';
+if (/open/.test(location.hash)) { render(initial); document.getElementById('toggleSteps')?.click(); } else render(initial);
+document.querySelectorAll('[data-state]').forEach((b) => b.addEventListener('click', () => render(b.dataset.state)));
+document.querySelector('[data-theme]').addEventListener('click', (e) => { const dark = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = dark ? 'dark' : 'light'; e.currentTarget.setAttribute('aria-pressed', String(dark)); });
+</script>
+</body>
+</html>

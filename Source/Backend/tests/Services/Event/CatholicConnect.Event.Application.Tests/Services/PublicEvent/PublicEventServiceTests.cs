@@ -247,5 +247,49 @@ namespace CatholicConnect.Event.Application.Tests.Services.PublicEvent
             Assert.Equal(ErrorCodes.InternalServerError, countries.StatusCode);
             Assert.Equal(ErrorCodes.InternalServerError, states.StatusCode);
         }
+
+        [Fact]
+        public async Task GetEventContactsAsync_PublicEvent_ReturnsTheContacts()
+        {
+            var result = await Service().GetEventContactsAsync(5);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.EventContacts, result.ResultData);
+            Assert.Equal(5, _repository.ReceivedArgument);
+        }
+
+        [Fact]
+        public async Task GetEventContactsAsync_PublicEventWithoutContacts_ReturnsAnEmptyList()
+        {
+            _repository.EventContacts = [];
+
+            var result = await Service().GetEventContactsAsync(5);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Empty(Assert.IsType<List<PublicContactResult>>(result.ResultData));
+        }
+
+        [Fact]
+        public async Task GetEventContactsAsync_NotPublic_ReturnsNotFound()
+        {
+            _repository.EventContacts = null;
+
+            var result = await Service().GetEventContactsAsync(5);
+
+            Assert.Equal(ErrorCodes.NotFound, result.StatusCode);
+            Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetEventContactsAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetEventContactsAsync(5);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
     }
 }

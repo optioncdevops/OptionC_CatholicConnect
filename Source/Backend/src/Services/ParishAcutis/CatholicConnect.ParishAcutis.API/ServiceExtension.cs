@@ -21,6 +21,7 @@ namespace CatholicConnect.ParishAcutis.API
 
             // Infrastructure
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
+            services.AddScoped<ICfrSyncRepository, CfrSyncRepository>();
             services.AddScoped<ICongregationRepository, CongregationRepository>();
             services.AddScoped<ICongregationProvinceRepository, CongregationProvinceRepository>();
             services.AddScoped<ICongregationUserRepository, CongregationUserRepository>();
@@ -36,9 +37,13 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ISupportDataRepository, SupportDataRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IUserRightRepository, UserRightRepository>();
+            services.AddScoped<ILegacySyncRepository, LegacySyncRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<ICfrSyncService, CfrSyncService>();
+            services.AddScoped<ICfrPushService, CfrPushService>();
+            services.AddScoped<ICfrPayloadService, CfrPayloadService>();
             services.AddScoped<ICongregationService, CongregationService>();
             services.AddScoped<ICongregationProvinceService, CongregationProvinceService>();
             services.AddScoped<ICongregationUserService, CongregationUserService>();
@@ -54,6 +59,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ISupportDataService, SupportDataService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IUserRightService, UserRightService>();
+            services.AddScoped<ILegacySyncService, LegacySyncService>();
 
             // Security: the ParishAcutis service issues the Acutis portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -75,11 +81,21 @@ namespace CatholicConnect.ParishAcutis.API
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
             services.Configure<LoginTransferSetting>(configuration.GetSection(LoginTransferSetting.SectionName));
 
+            // CFR data sync: the CfrSync settings (BaseUrl and, per page, CfrSync:Diocese and CfrSync:Parish with ClientId and, from user secrets or the CfrSync__Diocese__ClientSecret and CfrSync__Parish__ClientSecret environment variables only, ClientSecret; both identities must belong to the same CFR product), the token cache and the HttpClient of the CFR calls; the client is a singleton so that the access token is shared by every request
+            services.Configure<CfrDataSyncSetting>(configuration.GetSection(CfrDataSyncSetting.SectionName));
+            services.AddHttpBearerTokenCacheSetup();
+            services.AddHttpClient(CfrSyncConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(CfrSyncLimits.TimeoutSeconds));
+            services.AddSingleton<ICfrDataSyncClient, CfrDataSyncClient>();
+
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);
 
             // Excel templates and uploads (BSoft.XlsxForge, in memory: no file is stored)
             services.AddExcelWorkbookSetup();
+
+            // Legacy OptionC Diocese API (owner decisions O16 to O18): a new diocese is created there inline with the typed password, every other copy is queued
+            // for the worker of the Diocese API (LegacyDioceseApi; only the sync-only key SyncSigningKey, from user-secrets or the environment; empty = no call)
+            services.AddLegacyDioceseSyncSetup(configuration);
 
             return services;
         }

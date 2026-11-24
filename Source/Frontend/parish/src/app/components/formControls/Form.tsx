@@ -1,4 +1,5 @@
-import { Children, isValidElement, useEffect, useId, useRef, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
+import { Children, cloneElement, isValidElement, useContext, useEffect, useId, useMemo, useRef, useState, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
+import { Show } from '@app/components/layout/primitives'
 import { Alert } from '@app/components/ui/Alert'
 import { inActionOrder } from '@app/components/ui/actionOrder'
 
@@ -11,7 +12,10 @@ import { CARD_SPACING, CARD_SURFACE, type CardLevel } from '@app/components/ui/C
 import { useUnsavedChangesGuard } from '@app/hooks/useUnsavedChangesGuard'
 import { cn } from '@app/utilities/cn'
 import { FormPanel, FormPanelSection } from './FormPanel'
+import { defaultSectionIcon } from './sectionIcon'
 import { FormReadOnlyContext } from './FormReadOnly'
+import { FormRequiredNote } from './FormRequiredNote'
+import { FormStateContext, FormStatus } from './FormStatus'
 
 export interface FormProps {
   /** Id of the form (`formUser`). */
@@ -35,7 +39,8 @@ type SectionElementProps = { id?: string; title: string; description?: string; i
 
 /**
  * Gathers the page-level `FormSection`s that sit next to each other directly in a form into ONE `FormPanel` (the sections become its hairline-separated parts), so a form page reads as a single
- * panel the way Diocese Details does. Anything else (a note, an alert, the action bar, a section wrapped in another element) stays where it is and ends the group.
+ * panel the way Diocese Details does. A section inside a `Show` joins the panel when the condition holds (and is left out when it does not), and the required-field note (drawn in the title band) never ends
+ * the group. Anything else (an alert, the action bar, a section wrapped in another element) stays where it is and ends the group.
  */
 function groupSections(children: ReactNode): ReactNode[] {
   const out: ReactNode[] = []
@@ -51,13 +56,20 @@ function groupSections(children: ReactNode): ReactNode[] {
     )
     group = []
   }
-  for (const child of Children.toArray(children)) {
-    if (isValidElement<SectionElementProps>(child) && child.type === FormSection && (child.props.level ?? 'primary') === 'primary') group.push(child)
-    else {
-      flush()
-      out.push(child)
+  const isSection = (node: ReactNode): node is ReactElement<SectionElementProps> => isValidElement<SectionElementProps>(node) && (node.type === FormSection || (node.type as { displayName?: string }).displayName === 'FormSection') && (node.props.level ?? 'primary') === 'primary'
+  const visit = (nodes: ReactNode) => {
+    for (const child of Children.toArray(nodes)) {
+      if (isSection(child)) group.push(child)
+      else if (isValidElement<{ when?: unknown; children?: ReactNode }>(child) && (child.type === Show || (child.type as { displayName?: string }).displayName === 'Show') && Children.toArray(child.props.children).every(isSection)) {
+        if (child.props.when) visit(child.props.children)
+      } else if (isValidElement(child) && child.type === FormRequiredNote) out.push(child)
+      else {
+        flush()
+        out.push(child)
+      }
     }
   }
+  visit(children)
   flush()
   return out
 }
@@ -66,6 +78,15 @@ function groupSections(children: ReactNode): ReactNode[] {
 export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
   const errorRef = useRef<HTMLDivElement>(null)
+  // The last save worked: the form finished submitting with no error, and nothing has been edited since.
+  const [saved, setSaved] = useState(false)
+  const wasSubmitting = useRef(false)
+  useEffect(() => {
+    if (submitting) setSaved(false)
+    else if (wasSubmitting.current && !error) setSaved(true)
+    wasSubmitting.current = submitting ?? false
+  }, [submitting, error])
+  const state = useMemo(() => ({ tracked: dirty !== undefined, dirty: dirty ?? false, saved, readOnly: readOnly ?? false }), [dirty, saved, readOnly])
 
   // The Save bar is at the bottom of a long form: when a refused save puts its message at the top, bring the message into view.
   useEffect(() => {
@@ -74,12 +95,14 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
 
   return (
     <FormReadOnlyContext.Provider value={readOnly ?? false}>
+      <FormStateContext.Provider value={state}>
       <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-5">
         {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
         {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
         {groupSections(children)}
       </form>
       {guard}
+      </FormStateContext.Provider>
     </FormReadOnlyContext.Provider>
   )
 }
@@ -87,21 +110,23 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
 /**
  * A titled group of fields inside a form: a page-level (primary) section is the common panel (`FormPanel` with one `FormPanelSection`: a gradient-free icon, the title, the description as an info
  * tooltip, the required count and a thin rule over the fields), so every form page has the same section look and sections of a page stack as equal panels. A secondary or tertiary section is a
- * lighter card inside a card (the heading above the fields with a rule under it). `id` is the section id (`sectionAddress`).
+ * flat group inside the panel (a smaller header than a page section (16 px semibold title, 20 px icon, a 1 px rule) so the levels read as levels, a hairline between groups); a tertiary one is a small card. `id` is the section id (`sectionAddress`).
  */
 
-export function FormSection({ id, title, description, icon, level = 'primary', progress, children }: { id?: string; title: string; description?: string; icon?: ReactNode; level?: CardLevel; /** The required fields filled so far (a page-level section only): a chip in the header says "3 of 7 Required", or ticks once all are filled. */ progress?: SectionProgress; children: ReactNode }) {
+export function FormSection({ id, title, description, icon, level = 'primary', progress, actions, children }: { id?: string; /** Controls at the end of the header of a secondary or tertiary section (an Add button). */ actions?: ReactNode; title: string; description?: string; icon?: ReactNode; level?: CardLevel; /** The required fields filled so far (a page-level section only): a chip in the header says "3 of 7 Required", or ticks once all are filled. */ progress?: SectionProgress; children: ReactNode }) {
   const headingId = useId()
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
-  const tile = 'flex shrink-0 items-center justify-center rounded-xl bg-surface text-primary-700 ring-1 ring-primary-100 dark:bg-primary-950 dark:text-primary-300 dark:ring-primary-800'
   if (level === 'primary') return <FormPanel><FormPanelSection id={id} title={title} description={description} icon={icon} progress={progress}>{children}</FormPanelSection></FormPanel>
+  // A secondary section is flat, like the page sections: the same header (icon, title, rule) and fields on the panel itself, one group split from the next by a hairline; only a tertiary one is a small card.
+  const flat = level === 'secondary'
   return (
-    <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', CARD_SURFACE[level], CARD_SPACING[level].body)}>
+    <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', flat ? '[&:not(:first-child)]:border-t [&:not(:first-child)]:border-line [&:not(:first-child)]:pt-7' : cn(CARD_SURFACE[level], CARD_SPACING[level].body))}>
       <div className="grid gap-x-6 gap-y-4">
-        <header className="flex flex-col gap-1.5 border-b border-line pb-3">
+        <header className={cn('flex flex-col gap-1.5 border-b pb-3', flat ? 'border-line' : 'border-line-strong/50')}>
           <div className="flex items-center gap-2.5">
-            {icon && <span className={cn(tile, 'size-8')} aria-hidden>{icon}</span>}
-            <Heading id={headingId} className={CARD_SPACING[level].title}>{title}</Heading>
+            <span className={cn('flex text-primary-600 dark:text-primary-300', '[&>svg]:size-5')} aria-hidden>{icon ?? defaultSectionIcon(title)}</span>
+            <Heading id={headingId} className={flat ? 'font-sans text-base leading-6 font-semibold text-fg' : CARD_SPACING[level].title}>{title}</Heading>
+            {actions && <span className="ml-auto flex items-center gap-2">{actions}</span>}
           </div>
           {description && <p className="text-sm text-fg-muted">{description}</p>}
         </header>
@@ -110,14 +135,15 @@ export function FormSection({ id, title, description, icon, level = 'primary', p
     </section>
   )
 }
+FormSection.displayName = 'FormSection'
 
-/** Fields laid out in columns that collapse on a phone: three to a row on a large screen by default, four (`cols={4}`) for a group of four or eight short fields, two for a dialog. */
+/** Fields laid out in columns that collapse on a phone: three to a row on a large screen by default (four on an extra large one, 1152 px of grid and wider), four (`cols={4}`) for a group of four or eight short fields, two for a dialog. */
 export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; children: ReactNode }) {
   // The columns follow the width of the grid's own box (a container query), so the same grid is right in a full-width form, beside a section title and in a dialog.
   const map = {
     1: 'grid-cols-1',
     2: 'grid-cols-1 @md:grid-cols-2',
-    3: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3',
+    3: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 @6xl:grid-cols-4',
     4: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4',
   }
   return <div className="@container"><div className={`grid gap-x-5 gap-y-4 ${map[cols]}`}>{children}</div></div>
@@ -132,12 +158,22 @@ export function FormSpan({ children }: { children: ReactNode }) {
  * Cancel / Save buttons. `bar` (the default, for a form page) is the Unified Directory action bar: the buttons centred (the status stays at the left edge, above the buttons on a phone), running to the edges of the page's
  * main card (it undoes the card's padding, so use it only as the last child of a form on a page), and sticky to the bottom of the window while the fields scroll. `inline` is the plain centred row for a dialog, a sign-in style page or a card inside a page.
  */
-export function FormActions({ children, status, variant = 'bar' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. */ status?: ReactNode; variant?: 'bar' | 'inline' }) {
+export function FormActions({ children, status, variant = 'bar' }: { children: ReactNode; /** Where the person stands (unsaved changes, saved): at the start of the bar, with the buttons at the end. Left out, a form that passes `dirty` to `Form` gets the shared `FormStatus`. */ status?: ReactNode; variant?: 'bar' | 'inline' }) {
+  const { tracked } = useContext(FormStateContext)
   if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
+  // The buttons of a page bar are the large size (44 px targets) unless the page chose one.
+  const large = (node: ReactNode): ReactNode => {
+    if (!isValidElement<{ size?: string; children?: ReactNode }>(node)) return node
+    // A button inside a `Show` (the Save button of a read-only page) gets the size too, so Save and Cancel are always the same height.
+    if (node.type === Show) return cloneElement(node, undefined, Children.map(node.props.children, large))
+    return node.props.size === undefined ? cloneElement(node, { size: 'lg' }) : node
+  }
+  const buttons = inActionOrder(children).map(large)
+  const shown = status ?? (tracked ? <FormStatus /> : null)
   return (
-    <div className="sticky bottom-0 z-20 -mx-4 -mb-6 flex flex-col items-center gap-2 border-t border-line bg-surface/95 px-4 py-3 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-6 sm:flex-row sm:justify-center lg:-mx-8 dark:bg-surface-raised/95">
-      {status && <div className="min-w-0 sm:absolute sm:top-1/2 sm:left-6 sm:-translate-y-1/2 lg:left-8">{status}</div>}
-      <div className="flex flex-wrap items-center justify-center gap-2">{inActionOrder(children)}</div>
+    <div className="sticky bottom-0 z-20 -mx-3 -mb-3 flex flex-col items-center gap-2 border-t border-line bg-surface/95 px-3 py-2 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-4 sm:flex-row sm:justify-center lg:-mx-4 dark:bg-surface-raised/95">
+      {shown && <div className="min-w-0 sm:absolute sm:top-1/2 sm:left-4 sm:-translate-y-1/2 lg:left-4">{shown}</div>}
+      <div className="flex flex-wrap items-center justify-center gap-2">{buttons}</div>
     </div>
   )
 }

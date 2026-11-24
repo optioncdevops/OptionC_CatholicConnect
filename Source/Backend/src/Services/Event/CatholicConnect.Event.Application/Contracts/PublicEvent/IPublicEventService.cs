@@ -130,6 +130,21 @@ namespace CatholicConnect.Event.Application.Contracts.PublicEvent
         /// <returns>ResultArgs containing the page.</returns>
         Task<ResultArgs> GetStateListAsync(StateQueryDTO query);
 
+        /// <summary>
+        /// Returns the people in charge of a public event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The contacts block of the landing page.
+        /// Request Flow: PublicEventController.GetEventContacts() -> IPublicEventService.GetEventContactsAsync() -> IPublicEventRepository.GetEventContactsAsync().
+        /// Validation Details: None.
+        /// Business Logic: An event that is not public answers NotFound; a public event without contacts answers an empty list.
+        /// Repository Interaction: Calls IPublicEventRepository.GetEventContactsAsync().
+        /// Response Details: Success with the contacts; NotFound; InternalServerError.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>ResultArgs containing the contacts.</returns>
+        Task<ResultArgs> GetEventContactsAsync(int eventId);
+
         #endregion GET Methods
 
         #region POST Methods

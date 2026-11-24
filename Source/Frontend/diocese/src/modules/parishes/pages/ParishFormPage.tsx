@@ -5,9 +5,9 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormAddressLines, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea, FormRichTextEditor } from '@app/components/formControls'
+import { Form, FormActions, FormAddressLines, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, SecondaryCard, Tabs } from '@app/components/ui'
+import { Alert, Button, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -45,7 +45,6 @@ export default function ParishFormPage() {
 
   //#region States
   const [formError, setFormError] = useState<string>()
-  const [tab, setTab] = useState<'history' | 'landmark' | 'notes'>('history')
   //#endregion
 
   //#region Form
@@ -147,11 +146,10 @@ export default function ParishFormPage() {
         </FormSection>
 
         <FormSection id="sectionHistoryAndLandmark" title="History And Landmark">
-          <Stack gap={3}>
-            <Tabs id="tabsHistoryAndLandmark" items={[{ key: 'history', id: 'tabHistory', label: 'History' }, { key: 'landmark', id: 'tabLandmark', label: 'Landmark' }, { key: 'notes', id: 'tabNotes', label: 'Notes' }]} value={tab} onChange={setTab} />
-            <Show when={tab === 'history'}><FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={160} /></Show>
-            <Show when={tab === 'landmark'}><FormTextField id="txtLandmark" control={control} name="landmark" label="Landmark" placeholder="Enter landmark" maxLength={PARISH_FIELD_LIMITS.landmark} /></Show>
-            <Show when={tab === 'notes'}><FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" rows={6} /></Show>
+          <Stack gap={4}>
+            <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={160} />
+            <FormTextField id="txtLandmark" control={control} name="landmark" label="Landmark" placeholder="Enter landmark" maxLength={PARISH_FIELD_LIMITS.landmark} />
+            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
           </Stack>
         </FormSection>
 

@@ -10,10 +10,11 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
 
         private readonly FakeParishProfileRepository _repository = new();
         private readonly FakeFileHandlerService _files = new();
+        private readonly FakeLegacySyncQueueService _sync = new();
 
         private ParishProfileService Service(UserContextData? user = null)
         {
-            return new ParishProfileService(_repository, _files, user ?? TestUsers.SignedIn(), NullLogger<ParishProfileService>.Instance);
+            return new ParishProfileService(_repository, _files, user ?? TestUsers.SignedIn(), _sync, NullLogger<ParishProfileService>.Instance);
         }
 
         private static FormFile Logo(string name)
@@ -196,6 +197,18 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
             Assert.Null(_repository.ReceivedLogoFileName);
             Assert.Empty(_files.Files);
             Assert.Empty(_files.Deleted);
+            Assert.Equal("EnqueueAsync:Parish:12", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task UpdateParishAsync_QueueFails_KeepsTheSuccessAnswer()
+        {
+            _sync.Result = false;
+
+            var result = await Service().UpdateParishAsync(new ParishProfileUpdateDTO { Name = "St. Mary" });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.UpdatedSuccessfully, result.StatusMessage);
         }
 
         [Fact]
@@ -243,6 +256,7 @@ namespace CatholicConnect.Parish.Application.Tests.Services.ParishProfile
             Assert.Equal(message, result.StatusMessage);
             Assert.Empty(_files.Files);
             Assert.Single(_files.Deleted);
+            Assert.Empty(_sync.Calls);
         }
 
         [Fact]

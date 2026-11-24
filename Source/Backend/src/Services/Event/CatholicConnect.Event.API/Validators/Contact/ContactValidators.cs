@@ -38,4 +38,21 @@ namespace CatholicConnect.Event.API.Validators.Contact
             Include(new PagedQueryDTOValidator());
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for EventContactsDTO (the contacts picked for an event): the event (a positive identifier) and the contact list (present, at most 50 ids, each a
+    /// positive identifier). Whether the event and the contacts are of the organisation is a business rule of the procedure.
+    /// </summary>
+    public class EventContactsDTOValidator: AbstractValidator<EventContactsDTO>
+    {
+        /// <summary>
+        /// Declares the rules of the picked contacts.
+        /// </summary>
+        public EventContactsDTOValidator()
+        {
+            RuleLevelCascadeMode = CascadeMode.Stop;
+            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(EventMessages.EventIdRequired);
+            RuleFor(input => input.ContactIds).NotNull().WithMessage(EventMessages.ContactPickInvalid).Must(ids => ids.Count <= ContactLimits.EventContactsMax).WithMessage(EventMessages.ContactPickTooMany).Must(ids => ids.All(id => id > 0)).WithMessage(EventMessages.ContactPickInvalid);
+        }
+    }
 }

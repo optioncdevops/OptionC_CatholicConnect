@@ -1,6 +1,6 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 
-/** One contact of the parish directory (`ContactResult`); contacts belong to the parish, not to an event. */
+/** One contact of the parish directory (`ContactResult`): an address book entry of the parish (a vendor, a speaker, a helper), not tied to an event. */
 export interface Contact {
   id: number
   firstName: string

@@ -1,4 +1,4 @@
-import { Church, Plus } from '@app/components/icons/fontAwesome'
+import { Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Show, Stack } from '@app/components/layout'
@@ -11,11 +11,10 @@ import { useDashboard } from '../hooks/useDashboard'
 import { useDashboardActions } from '../hooks/useDashboardActions'
 import { DASHBOARD_TITLE } from '../utils/dashboardUtils'
 import { DashboardContent } from './partials/DashboardContent'
-import { DashboardKpis } from './partials/DashboardKpis'
 
 /**
- * The dashboard of the Diocese app: a plain title row (the date, the diocese name, the Add New menu), the four headline tiles, then the setup band, Clergy And
- * Religious, the Bishop's Message, Community And Operations, Diocese Life and Quick Actions. Everything is of the signed-in user's diocese and comes from the
+ * The dashboard of the Diocese app: a light heading (the date, the diocese name, the Add New menu), one overview strip of the four headline counts, then the collapsible
+ * setup panel and two columns: Clergy And Religious with Diocese Life, and the Bishop's Message with Community And Operations. Everything is of the signed-in user's diocese and comes from the
  * dashboard API; the wait shows the shared `PageSpinner` (F-13) and a failed load an alert titled with the page title.
  */
 export default function DashboardPage() {
@@ -39,10 +38,8 @@ export default function DashboardPage() {
         id="txtPageTitle"
         caption={formatLongDate(todayIsoDate())}
         title={dioceseName ?? DASHBOARD_TITLE}
-        icon={<Icon as={Church} size="md" />}
         actions={addNew.length > 0 ? <MenuDropdown id="menuAddNew" items={addNew} render={(trigger) => <Button id="btnAddNew" variant="primary" startIcon={<Icon as={Plus} />} {...trigger}>Add New</Button>} /> : undefined}
       />
-      {dashboard.data ? <DashboardKpis counts={dashboard.data.counts} actions={actions} /> : null}
       <Show when={dashboard.error}>
         <Alert tone="danger" title={DASHBOARD_TITLE}>{errorMessage(dashboard.error)}</Alert>
       </Show>

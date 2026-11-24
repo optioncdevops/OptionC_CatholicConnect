@@ -5,10 +5,9 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormTextField, FormTextarea, FormRichTextEditor } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormTextField, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, SegmentedControl } from '@app/components/ui'
-import { EditStatus } from './partials/EditStatus'
+import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { ProfileCompleteness } from './partials/ProfileCompleteness'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -17,7 +16,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { idToText } from '@app/utilities/valueConvert'
 import { useDioceseOptions, useDioceseProfile, useUpdateDiocese } from '../hooks/useDiocese'
 import type { DioceseFormValues } from '../types/Diocese.types'
-import { DIOCESE_PATHS, toFormValues, toInput, toSectionProgress, toSelectOptions } from '../utils/dioceseUtils'
+import { DIOCESE_PATHS, toFormValues, toInput, toSelectOptions } from '../utils/dioceseUtils'
 import { DIOCESE_FIELD_LIMITS, dioceseSchema } from '../validators/Diocese.validator'
 
 const PAGE_TITLE = 'Diocese Details'
@@ -34,8 +33,6 @@ export default function DioceseFormPage() {
 
   //#region States
   const [formError, setFormError] = useState<string>()
-  const [tab, setTab] = useState<'history' | 'notes'>('history')
-  const [justSaved, setJustSaved] = useState(false)
   //#endregion
 
   //#region Form
@@ -51,7 +48,6 @@ export default function DioceseFormPage() {
 
   //#region Functions
   const today = todayIsoDate()
-  const sectionProgress = toSectionProgress(allValues)
   const allStates = options.data?.states
   const countryStates = useMemo(() => (allStates ?? []).filter((state) => idToText(state.countryId) === countryId), [allStates, countryId])
   const stateIsStale = allStates !== undefined && countryId !== undefined && stateId !== undefined && !countryStates.some((state) => idToText(state.id) === stateId)
@@ -66,10 +62,8 @@ export default function DioceseFormPage() {
   //#region Handlers
   const handleValid = async (values: DioceseFormValues) => {
     setFormError(undefined)
-    setJustSaved(false)
     try {
       notify.result(PAGE_TITLE, await save.mutateAsync(toInput(values)))
-      setJustSaved(true)
     } catch (e) {
       setFormError(errorMessage(e))
     }
@@ -93,7 +87,7 @@ export default function DioceseFormPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={access.canWrite ? <><ProfileCompleteness values={allValues} /><Text id="txtRequiredNote" tone="muted"><Text as="span" tone="danger" weight="bold">*</Text> Indicates A Required Field</Text></> : <ProfileCompleteness values={allValues} />} />
       <Form id="formDiocese" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormPanel>
-          <FormPanelSection id="sectionBasicInformation" title="Basic Information" description="Name, motto and leadership of the diocese." icon={<Icon as={Landmark} />} progress={sectionProgress.basic}>
+          <FormPanelSection id="sectionBasicInformation" title="Basic Information" description="Name, motto and leadership of the diocese." icon={<Icon as={Landmark} />}>
             <FormGrid>
               <FormTextField id="txtCode" control={control} name="code" label="Id" placeholder="Assigned By The System" disabled />
               <FormTextField id="txtName" control={control} name="name" label="Diocese Name" required autoFocus placeholder="Enter diocese name" maxLength={DIOCESE_FIELD_LIMITS.name} />
@@ -107,15 +101,15 @@ export default function DioceseFormPage() {
             </FormGrid>
           </FormPanelSection>
 
-          <FormPanelSection id="sectionAddressDetails" title="Address & Contact" description="Where the chancery is and how to reach it." icon={<Icon as={MapPin} />} progress={sectionProgress.address}>
+          <FormPanelSection id="sectionAddressDetails" title="Address & Contact" description="Where the chancery is and how to reach it." icon={<Icon as={MapPin} />}>
             <FormGrid cols={2}>
               <FormTextField id="txtAddressLine1" control={control} name="addressLine1" label="Address Line 1" required placeholder="Enter address line 1" maxLength={DIOCESE_FIELD_LIMITS.address} />
               <FormTextField id="txtAddressLine2" control={control} name="addressLine2" label="Address Line 2" placeholder="Enter address line 2" maxLength={DIOCESE_FIELD_LIMITS.address} />
             </FormGrid>
             <FormGrid cols={4}>
-              <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={DIOCESE_FIELD_LIMITS.city} />
               <FormSelect id="ddlCountry" control={control} name="countryId" label="Country" required placeholder="Select country" options={toSelectOptions(countries)} />
               <FormSelect id="ddlState" control={control} name="stateId" label="State" required placeholder="Select state" options={toSelectOptions(countryStates)} />
+              <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={DIOCESE_FIELD_LIMITS.city} />
               <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
             </FormGrid>
             <FormGrid cols={4}>
@@ -130,21 +124,16 @@ export default function DioceseFormPage() {
           </FormPanelSection>
 
           <FormPanelSection id="sectionHistoryAndNotes" title="History & Notes" description="The story of the diocese and internal notes." icon={<Icon as={BookOpen} />}>
-            <SegmentedControl id="segHistoryAndNotes" label="History Or Notes" items={[{ key: 'history', id: 'segHistory', label: 'History' }, { key: 'notes', id: 'segNotes', label: 'Notes' }]} value={tab} onChange={setTab} />
-            <Show when={tab === 'history'}>
-              <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={140} />
-            </Show>
-            <Show when={tab === 'notes'}>
-              <FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" rows={6} />
-            </Show>
+            <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={140} />
+            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
           </FormPanelSection>
         </FormPanel>
 
-        <FormActions status={<EditStatus id="badgeEditStatus" canWrite={access.canWrite} dirty={isDirty} saved={justSaved} />}>
+        <FormActions>
           <Show when={access.canWrite}>
-            <Button startIcon={<Icon as={Save} />} id="btnSaveDiocese" type="submit" variant="primary" loading={isSubmitting} disabled={!isDirty}>Save</Button>
+            <Button startIcon={<Icon as={Save} />} id="btnSaveDiocese" type="submit" variant="primary" size="lg" loading={isSubmitting} disabled={!isDirty}>Save</Button>
           </Show>
-          <Button startIcon={<Icon as={X} />} id="btnCancelDiocese" variant="outline" onClick={() => { void navigate(DIOCESE_PATHS.home) }}>Cancel</Button>
+          <Button startIcon={<Icon as={X} />} id="btnCancelDiocese" variant="outline" size="lg" onClick={() => { void navigate(DIOCESE_PATHS.home) }}>Cancel</Button>
         </FormActions>
       </Form>
     </Stack>

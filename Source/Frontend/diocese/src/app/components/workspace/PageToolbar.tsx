@@ -9,22 +9,25 @@ export interface PageToolbarProps {
   title: string
   /** A small glyph in the mark at the left of the title. */
   icon?: ReactNode
+  /** One short line under the title (what the page shows). */
+  description?: string
   /** Right side: the primary action. */
   actions?: ReactNode
 }
 
 /**
- * The page title row on a soft lavender wash that fades out downward and runs to the edges of the page (it undoes the page padding through negative margins): a small
- * mark, a quiet caption, the title in the interface font and the primary action at the right. No banner, no artwork.
+ * The page title row on a light grey wash that runs to the edges of the page (it undoes the page padding through negative margins): a mark,
+ * a small uppercase caption, the title, one short description line and the primary action at the right, closed by a hairline. No banner, no artwork.
  */
-export function PageToolbar({ id, caption, title, icon, actions }: PageToolbarProps) {
+export function PageToolbar({ id, caption, title, icon, description, actions }: PageToolbarProps) {
   return (
-    <header className="-mx-4 -mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-gradient-to-b from-primary-50 via-primary-50/40 to-transparent px-4 pt-6 pb-5 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 dark:from-primary-950/40 dark:via-primary-950/10">
-      <div className="flex min-w-0 items-center gap-3.5">
-        {icon && <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-card" aria-hidden>{icon}</span>}
+    <header className="-mx-3 -mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line/60 bg-line-strong/30 px-3 pt-3 pb-3 sm:-mx-4 sm:px-4 lg:-mx-4 lg:px-4 dark:bg-surface-raised">
+      <div className="flex min-w-0 items-center gap-4">
+        {icon && <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-xl text-white shadow-card ring-4 ring-primary-100/70 dark:ring-primary-900/40" aria-hidden>{icon}</span>}
         <div className="min-w-0">
-          {caption && <p className="text-sm text-fg-muted">{caption}</p>}
-          <h1 id={id} className="font-sans text-2xl leading-8 font-semibold tracking-tight text-fg [overflow-wrap:anywhere] sm:text-3xl sm:leading-9">{title}</h1>
+          {caption && <p className="text-xs font-semibold tracking-wider text-fg-muted uppercase">{caption}</p>}
+          <h1 id={id} className="font-sans text-[1.625rem] leading-8 font-semibold! tracking-tight text-fg [overflow-wrap:anywhere] sm:text-[1.75rem] sm:leading-9">{title}</h1>
+          {description && <p className="mt-0.5 text-sm text-fg-muted">{description}</p>}
         </div>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 print:hidden">{actions}</div>}

@@ -132,7 +132,6 @@ export default function InKindGiftListPage() {
         </Show>
         <DataTable
           id="tblInKindItems"
-          actionsPlacement="end"
           columns={columns}
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}

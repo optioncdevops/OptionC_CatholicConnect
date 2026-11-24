@@ -59,8 +59,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// <summary>
         /// Diocese administration selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 form options, 7 users of a diocese, 8 logo file name).
         /// Parameters: @ActionId, @Id, @Code, @Name, @Motto, @StartedOn, @EstablishedOn, @AddressLine1, @AddressLine2, @City, @StateId, @ZipCode, @CountryId, @Email,
-        /// @Mobile, @Phone, @Fax, @Website, @IsClosed, @LogoFileName, @RemoveLogo, @AdminEmail, @AdminFirstName, @AdminLastName, @AdminGender, @Password,
-        /// @LegacyDioceseId, @LegacyUserId (the legacy school system link, script 152; result -9 when another diocese has the legacy diocese), @CreatedBy,
+        /// @Mobile, @Phone, @Fax, @Website, @IsClosed, @LogoFileName, @RemoveLogo, @AdminEmail, @AdminFirstName, @AdminLastName, @AdminGender, @Password, @CreatedBy,
         /// @UpdatedBy and the paging parameters.
         /// </summary>
         public const string DioceseManage = "ParishAcutis.usp_Diocese_Manage";
@@ -72,6 +71,13 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// @AdminLastName, @AdminGender, @Password, @CreatedBy, @UpdatedBy and the paging parameters.
         /// </summary>
         public const string ParishManage = "ParishAcutis.usp_Parish_Manage";
+
+        /// <summary>
+        /// CFR data sync operations selected by @ActionId (1 status counts, 2 paged list, 3 next batch of source rows, 4 write an audit row, 5 audit history of an entity), script 158.
+        /// Parameters: @ActionId, @Kind, @Scope, @EntityTypeId, @EntityId, @IncludeUsers, @BatchSize, @AfterStage, @AfterOrgId, @AfterEntityId, @StatusId, @RunId, @ParentDioceseId, @Identifier, @DisplayName,
+        /// @Success, @Outcome, @ErrorCode, @ErrorMessage, @DryRun, @TriggeredBy and the paging, search and sort parameters. ActionId 3 is the only place a password is read.
+        /// </summary>
+        public const string CfrSyncManage = "ParishAcutis.usp_CfrSync_Manage";
 
         /// <summary>
         /// User Rights operations of the Acutis and Diocese portals selected by @ActionId (1 roles of a portal, 2 get the rights of a role, 3 save the rights of a role, 4 dioceses).
@@ -126,5 +132,17 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
         /// <summary>The table type of the @Rights parameter of <see cref="UserRightManage"/>: one row per feature (FeatureId int, AccessRight tinyint). A table type is named here because only a procedure call uses it.</summary>
         public const string UserRightType = "ParishAcutis.UserRightType";
+
+        /// <summary>Legacy sync (dbo, script 156, owner decisions O16 and O17): the values a legacy diocese is created or updated from and its link (@DioceseId).</summary>
+        public const string LegacySyncGetDiocese = "dbo.usp_LegacySync_GetDiocese";
+
+        /// <summary>Legacy sync: stores the link of a live, unlinked diocese and its administrator's legacy login (@DioceseId, @LegacyDioceseId, @LegacySiteLoginId, @LegacyUserId); LinkResult 1, 0 or -1.</summary>
+        public const string LegacySyncSetDioceseLink = "dbo.usp_LegacySync_SetDioceseLink";
+
+        /// <summary>Legacy sync queue (script 157, owner decision O18): asks for a copy by the background worker of the Diocese API (@Kind, @EntityId); RowsAffected.</summary>
+        public const string LegacySyncQueueAdd = "dbo.usp_LegacySyncQueue_Add";
+
+        /// <summary>Legacy sync queue: a parish row for every live main parish of a diocese without a link and without a waiting row (@DioceseId); RowsAffected.</summary>
+        public const string LegacySyncQueueAddPendingParishes = "dbo.usp_LegacySyncQueue_AddPendingParishes";
     }
 }

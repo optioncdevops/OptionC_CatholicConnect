@@ -1,10 +1,13 @@
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
 import type { Option } from '@app/components/form'
-import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
+import { emptyToUndefined, idToText, joinFilled, toPositiveInt } from '@app/utilities/valueConvert'
 import type {
+  ContactPick,
+  ContactPickQuery,
   Coordinator,
   CoordinatorQuery,
+  EventContactsInput,
   EventDetail,
   EventFormValues,
   EventGreetingsFormValues,
@@ -37,6 +40,9 @@ const UTC_TIME_ZONE = 'UTC'
 /** The largest page the API serves (backend rule 0.28): the coordinator search asks for pages of at most this size. */
 export const COORDINATOR_PAGE_SIZE = 25
 
+/** The page size of the contact picker of the event form. */
+export const CONTACT_PICK_PAGE_SIZE = 25
+
 /** The mode of event as the form holds it: the text of the API's 0 (Offline) and 1 (Online). */
 export const EVENT_MODES = Object.freeze({ offline: '0', online: '1' } as const)
 
@@ -60,6 +66,27 @@ export const toEventQuery = (tab: EventTabKey, state: TableState): EventQuery =>
 
 /** The query of the coordinator search: the typed text, the first page. */
 export const toCoordinatorQuery = (search: string): CoordinatorQuery => ({ pageNumber: 1, pageSize: COORDINATOR_PAGE_SIZE, search: emptyToUndefined(search) })
+
+/** The query of the contact picker: the typed text, the first page. */
+export const toContactPickQuery = (search: string): ContactPickQuery => ({ pageNumber: 1, pageSize: CONTACT_PICK_PAGE_SIZE, search: emptyToUndefined(search) })
+
+/** The full name of a contact of the picker. */
+export const contactPickName = (contact: Pick<ContactPick, 'firstName' | 'lastName'>): string => joinFilled([contact.firstName, contact.lastName], ' ')
+
+/** The label of a contact in the picker: the name, then the company and job title when there are any. */
+export const contactPickLabel = (contact: ContactPick): string => {
+  const detail = joinFilled([contact.company, contact.jobTitle], ', ')
+  return detail === '' ? contactPickName(contact) : `${contactPickName(contact)} (${detail})`
+}
+
+/** The picked contacts as the options of the multi select (the id as text); a chosen contact the search no longer returns stays as an option. */
+export const toContactPickOptions = (known: ReadonlyMap<number, ContactPick>): Option[] => [...known.values()].map((contact) => ({ value: idToText(contact.id), label: contactPickLabel(contact) }))
+
+/** The ids (as text) of the contacts chosen for an event. */
+export const toContactIds = (contacts: readonly ContactPick[]): string[] => contacts.map((contact) => idToText(contact.id))
+
+/** The body of the save of the contacts of an event. */
+export const toEventContactsInput = (eventId: number, values: EventFormValues): EventContactsInput => ({ eventId, contactIds: values.contactIds.map((id) => toPositiveInt(id) ?? 0).filter((id) => id > 0) })
 
 /** The start or end of an event as one local date-time text (`2026-11-20T09:30`), for the shared date formatter; the zone is never applied. */
 export const toLocalDateTime = (date: string, time: string): string => `${date}T${time}`
@@ -127,7 +154,6 @@ export const emptyEvent = (timeZoneId = '', currencyCode = '', statusId = ''): E
   name: '',
   description: '',
   modeOfEvent: EVENT_MODES.offline,
-  tags: '',
   startDate: '',
   startTime: '',
   endDate: '',
@@ -141,6 +167,7 @@ export const emptyEvent = (timeZoneId = '', currencyCode = '', statusId = ''): E
   eventTypeId: null,
   statusId,
   coordinatorUserId: '',
+  contactIds: [],
   greeting1: '',
   greeting2: '',
 })
@@ -151,7 +178,6 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
   description: event.description,
   modeOfEvent: String(event.modeOfEvent),
   numberOfParticipants: event.numberOfParticipants,
-  tags: event.tags ?? '',
   startDate: event.startDate,
   startTime: event.startTime,
   endDate: event.endDate,
@@ -166,6 +192,7 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
   eventTypeId: event.eventTypeId === null ? null : idToText(event.eventTypeId),
   statusId: idToText(event.statusId),
   coordinatorUserId: idToText(event.coordinatorUserId),
+  contactIds: [],
   greeting1: event.greeting1 ?? '',
   greeting2: event.greeting2 ?? '',
 })
@@ -179,7 +206,6 @@ export const toInput = (values: EventFormValues, statusId?: number): EventInput 
   description: values.description.trim(),
   modeOfEvent: toPositiveInt(values.modeOfEvent) ?? 0,
   numberOfParticipants: values.numberOfParticipants ?? 0,
-  tags: emptyToUndefined(values.tags) ?? null,
   startDate: values.startDate,
   startTime: values.startTime,
   endDate: values.endDate,
