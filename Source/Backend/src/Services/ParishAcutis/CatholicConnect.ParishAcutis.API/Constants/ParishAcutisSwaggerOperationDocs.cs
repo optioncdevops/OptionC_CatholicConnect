@@ -415,6 +415,180 @@ namespace CatholicConnect.ParishAcutis.API.Constants
         }
 
         /// <summary>
+        /// Swagger texts of CongregationController.
+        /// </summary>
+        public static class Congregation
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The global master of the religious congregations of men and women, kept by the Acutis portal: list, add, edit, delete and logo.";
+
+            /// <summary>Summary of GetCongregations.</summary>
+            public const string GetCongregationsSummary = "Get congregations";
+
+            /// <summary>Description of GetCongregations.</summary>
+            public const string GetCongregationsDescription = "Returns one page of the congregation master, searched by the start of the name or abbreviation, filtered by type, canonical right and active, and sorted by name, abbreviation, type, right or number of dioceses.";
+
+            /// <summary>Summary of GetCongregation.</summary>
+            public const string GetCongregationSummary = "Get congregation";
+
+            /// <summary>Description of GetCongregation.</summary>
+            public const string GetCongregationDescription = "Returns one congregation with every field of the form, its home diocese, generalate country, logo flag and the number of its dioceses and provinces.";
+
+            /// <summary>Summary of GetCongregationOptions.</summary>
+            public const string GetCongregationOptionsSummary = "Get congregation options";
+
+            /// <summary>Description of GetCongregationOptions.</summary>
+            public const string GetCongregationOptionsDescription = "Returns the active congregations whose name or abbreviation starts with the search text (at most the page size, optionally of one type) and the live dioceses.";
+
+            /// <summary>Summary of SaveCongregation.</summary>
+            public const string SaveCongregationSummary = "Add a congregation";
+
+            /// <summary>Description of SaveCongregation.</summary>
+            public const string SaveCongregationDescription = "Adds a congregation to the master; refuses a name already used by a congregation of the same type.";
+
+            /// <summary>Summary of UpdateCongregation.</summary>
+            public const string UpdateCongregationSummary = "Update a congregation";
+
+            /// <summary>Description of UpdateCongregation.</summary>
+            public const string UpdateCongregationDescription = "Saves the changes to a congregation; refuses a used name and a change of type while the congregation is present in a diocese.";
+
+            /// <summary>Summary of DeleteCongregation.</summary>
+            public const string DeleteCongregationSummary = "Delete a congregation";
+
+            /// <summary>Description of DeleteCongregation.</summary>
+            public const string DeleteCongregationDescription = "Deletes a congregation (a soft delete) and its logo; refused while a diocese or a province uses it.";
+
+            /// <summary>Summary of GetCongregationLogo.</summary>
+            public const string GetCongregationLogoSummary = "Get congregation logo";
+
+            /// <summary>Description of GetCongregationLogo.</summary>
+            public const string GetCongregationLogoDescription = "Returns the logo of a congregation as a PNG or JPEG file.";
+
+            /// <summary>Summary of SaveCongregationLogo.</summary>
+            public const string SaveCongregationLogoSummary = "Upload congregation logo";
+
+            /// <summary>Description of SaveCongregationLogo.</summary>
+            public const string SaveCongregationLogoDescription = "Stores a PNG or JPEG logo of at most 1 MB under a name chosen by the server and replaces the previous logo.";
+
+            /// <summary>Summary of DeleteCongregationLogo.</summary>
+            public const string DeleteCongregationLogoSummary = "Remove congregation logo";
+
+            /// <summary>Description of DeleteCongregationLogo.</summary>
+            public const string DeleteCongregationLogoDescription = "Removes the logo of a congregation and its file.";
+        }
+
+        /// <summary>
+        /// Swagger texts of CongregationProvinceController.
+        /// </summary>
+        public static class CongregationProvince
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The provinces of a congregation of the master: list, add, edit and delete.";
+
+            /// <summary>Summary of GetProvinces.</summary>
+            public const string GetProvincesSummary = "Get provinces";
+
+            /// <summary>Description of GetProvinces.</summary>
+            public const string GetProvincesDescription = "Returns one page of the provinces of a congregation, searched by the start of the name and sorted by name, city, provincial superior or active.";
+
+            /// <summary>Summary of GetProvince.</summary>
+            public const string GetProvinceSummary = "Get province";
+
+            /// <summary>Description of GetProvince.</summary>
+            public const string GetProvinceDescription = "Returns one province with its address and contact.";
+
+            /// <summary>Summary of SaveProvince.</summary>
+            public const string SaveProvinceSummary = "Add a province";
+
+            /// <summary>Description of SaveProvince.</summary>
+            public const string SaveProvinceDescription = "Adds a province to a congregation; refuses a name the congregation already has.";
+
+            /// <summary>Summary of UpdateProvince.</summary>
+            public const string UpdateProvinceSummary = "Update a province";
+
+            /// <summary>Description of UpdateProvince.</summary>
+            public const string UpdateProvinceDescription = "Saves the changes to a province; refuses a name the congregation already has.";
+
+            /// <summary>Summary of DeleteProvince.</summary>
+            public const string DeleteProvinceSummary = "Delete a province";
+
+            /// <summary>Description of DeleteProvince.</summary>
+            public const string DeleteProvinceDescription = "Deletes a province (a soft delete); refused while a diocese uses it.";
+        }
+
+        /// <summary>
+        /// Swagger texts of CongregationRequestController.
+        /// </summary>
+        public static class CongregationRequest
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The review of the dioceses' requests for a new congregation: list, read with similar congregations, approve as new or linked to an existing one, reject.";
+
+            /// <summary>Summary of GetRequests.</summary>
+            public const string GetRequestsSummary = "Get congregation requests";
+
+            /// <summary>Description of GetRequests.</summary>
+            public const string GetRequestsDescription = "Returns one page of the requests of every diocese, pending first, filtered by status, type and diocese.";
+
+            /// <summary>Summary of GetRequest.</summary>
+            public const string GetRequestSummary = "Get congregation request";
+
+            /// <summary>Description of GetRequest.</summary>
+            public const string GetRequestDescription = "Returns one request and up to ten congregations of the same type with the same abbreviation or a similar name.";
+
+            /// <summary>Summary of ApproveRequest.</summary>
+            public const string ApproveRequestSummary = "Approve a congregation request";
+
+            /// <summary>Description of ApproveRequest.</summary>
+            public const string ApproveRequestDescription = "Approves a pending request in one transaction: creates the congregation (or links an existing one of the same type), adds it to the requesting diocese and marks the request approved.";
+
+            /// <summary>Summary of RejectRequest.</summary>
+            public const string RejectRequestSummary = "Reject a congregation request";
+
+            /// <summary>Description of RejectRequest.</summary>
+            public const string RejectRequestDescription = "Rejects a pending request with a note the diocese reads.";
+        }
+
+        /// <summary>
+        /// Operation summaries and descriptions of the CongregationUserController (the Users tab of the congregation form).
+        /// </summary>
+        public static class CongregationUser
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Congregation portal accounts of a congregation of the master: onboard its Provincials, edit, deactivate and reset the password of its accounts.";
+
+            /// <summary>Summary of GetUsers.</summary>
+            public const string GetUsersSummary = "List the portal accounts of a congregation";
+
+            /// <summary>Description of GetUsers.</summary>
+            public const string GetUsersDescription = "Returns one page of the Provincials and Local Superiors of a congregation; search by first name, last name or e-mail prefix, sort by name, email, role, province, house, diocese, status or lastSignInAt, optional role and isActive filters.";
+
+            /// <summary>Summary of SaveUser.</summary>
+            public const string SaveUserSummary = "Add a Provincial";
+
+            /// <summary>Description of SaveUser.</summary>
+            public const string SaveUserDescription = "Creates the Provincial of a congregation, or of one of its provinces (required when the congregation has provinces), with a starting password; the e-mail must not be used by another account.";
+
+            /// <summary>Summary of UpdateUser.</summary>
+            public const string UpdateUserSummary = "Update a portal account";
+
+            /// <summary>Description of UpdateUser.</summary>
+            public const string UpdateUserDescription = "Updates the names, e-mail, status and (for a Provincial) the province of a portal account of the congregation.";
+
+            /// <summary>Summary of DeactivateUser.</summary>
+            public const string DeactivateUserSummary = "Deactivate a portal account";
+
+            /// <summary>Description of DeactivateUser.</summary>
+            public const string DeactivateUserDescription = "Deactivates a portal account of the congregation: it can no longer sign in and its open session is refused on the next request.";
+
+            /// <summary>Summary of ResetUserPassword.</summary>
+            public const string ResetUserPasswordSummary = "Set a new password of a portal account";
+
+            /// <summary>Description of ResetUserPassword.</summary>
+            public const string ResetUserPasswordDescription = "Sets a new password (typed twice, the password rules) of a portal account of the congregation; earlier reset links stop working.";
+        }
+
+        /// <summary>
         /// Swagger text of CfrSyncController.
         /// </summary>
         public static class CfrSync

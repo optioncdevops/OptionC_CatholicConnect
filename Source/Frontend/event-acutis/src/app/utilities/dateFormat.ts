@@ -19,7 +19,7 @@ export const formatDateTime = (value: string | Date | null | undefined): string 
 }
 
 /** Matches a date-time that already carries `Z` or an offset (`+05:30`). */
-const HAS_OFFSET = /(Z|[+-]d{2}:?d{2})$/i
+const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/i
 
 /** A UTC audit timestamp (created, answered) in the browser's time zone; the API sends it without `Z`; `-` when empty. */
 export const formatUtcDateTime = (value: string | null | undefined): string => {

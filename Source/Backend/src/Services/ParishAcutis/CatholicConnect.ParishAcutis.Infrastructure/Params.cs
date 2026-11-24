@@ -129,6 +129,27 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The diocese (dbo.Diocese.Id): the diocese of a new parish, the diocese filter of the parish list (NULL for all) and of the clergy lists, or the diocese whose portal rights are read or saved.</summary>
             public const string DioceseId = "@DioceseId";
+
+            /// <summary>The status: 1 active, 0 inactive (a user, a congregation, a province).</summary>
+            public const string IsActive = "@IsActive";
+
+            /// <summary>The landline number (a diocese, a congregation province).</summary>
+            public const string Phone = "@Phone";
+
+            /// <summary>The congregation type: 1 Men, 2 Women (the master, its options and the request review).</summary>
+            public const string CongregationType = "@CongregationType";
+
+            /// <summary>The congregation (dbo.Congregation.Id): the congregation of a province, or the congregation a request is linked to on approval.</summary>
+            public const string CongregationId = "@CongregationId";
+
+            /// <summary>The first name (Acutis users, the portal accounts of a congregation).</summary>
+            public const string FirstName = "@FirstName";
+
+            /// <summary>The last name (Acutis users, the portal accounts of a congregation).</summary>
+            public const string LastName = "@LastName";
+
+            /// <summary>The new password of a password change, a reset or a portal account reset, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
+            public const string NewPassword = "@NewPassword";
         }
 
         /// <summary>
@@ -145,9 +166,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
             /// <summary>The current password of a password change, checked by the procedure.</summary>
             public const string CurrentPassword = "@CurrentPassword";
 
-            /// <summary>The new password of a password change, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
-            public const string NewPassword = "@NewPassword";
-
             /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset token; the token itself is never sent to the database.</summary>
             public const string TokenHash = "@TokenHash";
 
@@ -163,14 +181,8 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// </summary>
         public static class User
         {
-            /// <summary>The first name.</summary>
-            public const string FirstName = "@FirstName";
-
             /// <summary>The middle name.</summary>
             public const string MiddleName = "@MiddleName";
-
-            /// <summary>The last name.</summary>
-            public const string LastName = "@LastName";
 
             /// <summary>The gender: 0 male, 1 female.</summary>
             public const string Gender = "@Gender";
@@ -189,9 +201,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
 
             /// <summary>The second address line.</summary>
             public const string Address2 = "@Address2";
-
-            /// <summary>The status: 1 active, 0 inactive.</summary>
-            public const string IsActive = "@IsActive";
 
             /// <summary>The server-chosen file name of a new photo.</summary>
             public const string PhotoFileName = "@PhotoFileName";
@@ -220,9 +229,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         {
             /// <summary>The motto.</summary>
             public const string Motto = "@Motto";
-
-            /// <summary>The landline number.</summary>
-            public const string Phone = "@Phone";
 
             /// <summary>The fax number.</summary>
             public const string Fax = "@Fax";
@@ -320,6 +326,88 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         {
             /// <summary>The rows of the import file (a ParishAcutis.LiturgyReadingImportType table-valued parameter).</summary>
             public const string Rows = "@Rows";
+        }
+
+        /// <summary>
+        /// Parameters of the CongregationController procedure (dbo.usp_Congregation_Manage) that no other controller uses.
+        /// </summary>
+        public static class Congregation
+        {
+            /// <summary>The abbreviation (nvarchar(20)), or NULL.</summary>
+            public const string Abbreviation = "@Abbreviation";
+
+            /// <summary>The canonical right: 1 Pontifical, 2 Diocesan.</summary>
+            public const string CanonicalRight = "@CanonicalRight";
+
+            /// <summary>The form: 1 Religious Institute, 2 Society Of Apostolic Life.</summary>
+            public const string InstituteForm = "@InstituteForm";
+
+            /// <summary>Whether a men's congregation is clerical, or NULL.</summary>
+            public const string IsClerical = "@IsClerical";
+
+            /// <summary>The home diocese of a congregation of diocesan right, or NULL.</summary>
+            public const string HomeDioceseId = "@HomeDioceseId";
+
+            /// <summary>The founder (nvarchar(150)), or NULL.</summary>
+            public const string Founder = "@Founder";
+
+            /// <summary>The place of foundation (nvarchar(150)), or NULL.</summary>
+            public const string FoundedPlace = "@FoundedPlace";
+
+            /// <summary>The founding year (smallint), or NULL.</summary>
+            public const string FoundedYear = "@FoundedYear";
+
+            /// <summary>The charism (nvarchar(1000)), or NULL.</summary>
+            public const string Charism = "@Charism";
+
+            /// <summary>The feast day (nvarchar(100)), or NULL.</summary>
+            public const string FeastDay = "@FeastDay";
+
+            /// <summary>The address of the generalate (nvarchar(255)), or NULL.</summary>
+            public const string GeneralateAddress = "@GeneralateAddress";
+
+            /// <summary>The city of the generalate (nvarchar(100)), or NULL.</summary>
+            public const string GeneralateCity = "@GeneralateCity";
+
+            /// <summary>The country of the generalate, or NULL.</summary>
+            public const string GeneralateCountryId = "@GeneralateCountryId";
+        }
+
+        /// <summary>
+        /// Parameters of the CongregationProvinceController procedure (dbo.usp_CongregationProvince_Manage) that no other controller uses.
+        /// </summary>
+        public static class CongregationProvince
+        {
+            /// <summary>The provincial superior (nvarchar(150)), or NULL.</summary>
+            public const string ProvincialSuperior = "@ProvincialSuperior";
+        }
+
+        /// <summary>
+        /// Parameters of the CongregationRequestController procedure (dbo.usp_CongregationRequest_Manage) that no other controller uses.
+        /// </summary>
+        public static class CongregationRequest
+        {
+            /// <summary>The status filter of the request list: 1 Pending, 2 Approved, 3 Rejected, 4 Withdrawn, or NULL.</summary>
+            public const string Status = "@Status";
+
+            /// <summary>The reason of a rejection (nvarchar(500)).</summary>
+            public const string ReviewNote = "@ReviewNote";
+        }
+
+        /// <summary>
+        /// Parameters of the CongregationUserController procedure (dbo.usp_CongregationUser_Manage, script 353) that no other controller uses. The congregation, names, e-mail,
+        /// password, status and audit parameters are in <see cref="Common"/>; the portal scope parameters (@ScopeProvinceId, @ManagedRole) are left out: Acutis manages every account.
+        /// </summary>
+        public static class CongregationUser
+        {
+            /// <summary>The province of a Provincial (required when the congregation has active provinces).</summary>
+            public const string ProvinceId = "@ProvinceId";
+
+            /// <summary>The role of a new account (1 Provincial for the Acutis onboarding).</summary>
+            public const string PortalRole = "@PortalRole";
+
+            /// <summary>The role filter of the list (1 Provincial, 2 Local Superior), or NULL.</summary>
+            public const string Role = "@Role";
         }
 
         /// <summary>

@@ -70,8 +70,8 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>The Parish Details report, the Directory (menu "Reports" > "Parish Details").</summary>
         DirectoryReport = 32,
 
-        /// <summary>The Institute Report (menu "Reports" > "Institute Report").</summary>
-        InstituteReport = 37,
+        /// <summary>The Congregation Report (menu "Reports" > "Congregation Report", Religious Congregations RC9; until RC9 the Institute Report, whose endpoints keep this feature).</summary>
+        CongregationReport = 37,
 
         /// <summary>The Custom Report pages (menu "Reports" > "Custom Report").</summary>
         CustomReport = 42,
@@ -87,6 +87,15 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>The Data Acquisition page (menu "Settings" > "Data Acquisition").</summary>
         DataAcquisition = 36,
+
+        /// <summary>The Religious Congregations menu group (Church Profile section, beside Institutes); it has no page of its own (script 146).</summary>
+        ReligiousCongregations = 70,
+
+        /// <summary>The Religious Men Congregations page (menu "Religious Congregations" > "Religious Men Congregations", script 146).</summary>
+        ReligiousMenCongregations = 71,
+
+        /// <summary>The Religious Women Congregations page (menu "Religious Congregations" > "Religious Women Congregations", script 146).</summary>
+        ReligiousWomenCongregations = 72,
 
         /// <summary>The U.S. Diocese Directory of the legacy school system (menu "Diocese" > "Diocese Directory").</summary>
         DioceseDirectory = 45,
@@ -125,7 +134,22 @@ namespace CatholicConnect.Diocese.Application.Constants
         Support = 57,
 
         /// <summary>The school reports, the school days approval and the ad hoc reports (menu "Reports" > "School Reports").</summary>
-        SchoolReports = 58
+        SchoolReports = 58,
+
+        /// <summary>The news of the diocese, targeted to its parishes and roles (menu "Communication" > "News", script 158; shared DPCommon service).</summary>
+        News = 59,
+
+        /// <summary>The Diocese Calendar page (menu "Diocese Calendar", the Month view of the diocese events): a read right on it also reads the event calendar, an event and its files.</summary>
+        DioceseCalendar = 40,
+
+        /// <summary>The events of the diocese, targeted to its parishes and roles (menu "Communication" > "Events", script 161; shared DPCommon service).</summary>
+        Events = 60,
+
+        /// <summary>The newsletters of the diocese, targeted to its parishes and roles (menu "Communication" > "Newsletter", script 163; shared DPCommon service).</summary>
+        Newsletter = 61,
+
+        /// <summary>The circulars of the diocese, targeted to its parishes and roles, with the acknowledgment report (menu "Communication" > "Circulars", script 165; shared DPCommon service).</summary>
+        Circulars = 62
     }
 
     /// <summary>

@@ -20,6 +20,7 @@ import { dailyReadingRoutes } from '@modules/daily-readings'
 import { dashboardRoutes } from '@modules/dashboard'
 import { dataAcquisitionRoutes } from '@modules/data-acquisition'
 import { eucharistRoutes } from '@modules/eucharist'
+import { eventRoutes } from '@modules/events'
 import { familyRoutes } from '@modules/families'
 import { familyImportRoutes } from '@modules/family-import'
 import { funeralRoutes } from '@modules/funeral'
@@ -34,7 +35,9 @@ import { memberRoutes } from '@modules/members'
 import { ministryRoutes } from '@modules/ministries'
 import { missionParishRoutes } from '@modules/mission-parishes'
 import { myMinistryRoutes } from '@modules/my-ministries'
+import { newsRoutes } from '@modules/news'
 import { newsletterRoutes } from '@modules/newsletters'
+import { circularRoutes } from '@modules/circulars'
 import { NotificationBell, notificationRoutes } from '@modules/notifications'
 import { ourPastorsRoutes } from '@modules/our-pastors'
 import { parish360Routes } from '@modules/parish-360'
@@ -46,6 +49,7 @@ import { profileRoutes } from '@modules/profile'
 import { programRoutes } from '@modules/programs'
 import { publicRegistrationRoute } from '@modules/public-registration'
 import { registrationRoutes } from '@modules/registrations'
+import { religiousCongregationRoutes } from '@modules/religious-congregations'
 import { religiousPeopleRoutes } from '@modules/religious-people'
 import { reportRoutes } from '@modules/reports'
 import { customReportRoutes } from '@modules/custom-reports'
@@ -90,6 +94,7 @@ export const router = createBrowserRouter([
           ...familyImportRoutes,
           ...religiousPeopleRoutes,
           ...institutionRoutes,
+          ...religiousCongregationRoutes,
           ...ministryRoutes,
           ...baseCommunityRoutes,
           ...programRoutes,
@@ -104,7 +109,10 @@ export const router = createBrowserRouter([
           ...worshipPlannerRoutes,
           ...pastorMessageRoutes,
           ...announcementRoutes,
+          ...newsRoutes,
+          ...eventRoutes,
           ...newsletterRoutes,
+          ...circularRoutes,
           ...connectCardRoutes,
           ...postRoutes,
           ...surveyRoutes,

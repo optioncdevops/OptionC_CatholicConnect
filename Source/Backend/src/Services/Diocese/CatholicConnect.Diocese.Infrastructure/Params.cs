@@ -225,35 +225,20 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>A vicariate (dbo.Vicariate.Id): the vicariate of a parish, the vicariate the parish list is filtered on, or the vicariate a parish notification is sent to.</summary>
             public const string VicariateId = "@VicariateId";
-        }
 
-        /// <summary>
-        /// Parameters of the AuthenticationController procedures.
-        /// </summary>
-        public static class Authentication
-        {
-            /// <summary>The account identifier.</summary>
+            /// <summary>The account identifier (sign-in, profile, password change).</summary>
             public const string UserId = "@UserId";
-
-            /// <summary>The feature whose access is checked (Diocese.ModuleFeature.Id).</summary>
-            public const string FeatureId = "@FeatureId";
 
             /// <summary>The current password of a password change, checked by the procedure.</summary>
             public const string CurrentPassword = "@CurrentPassword";
 
-            /// <summary>The new password of a password change, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
+            /// <summary>The new password of a password change or a reset, encrypted by the procedure (dbo.usp_Password_Encrypt).</summary>
             public const string NewPassword = "@NewPassword";
 
-            /// <summary>The id of a sign-in-as transfer (dbo.LoginTransfer.Id).</summary>
-            public const string TransferId = "@TransferId";
-
-            /// <summary>The portal that consumes the transfer (a LoginTransferPortal value); a transfer made for another portal is neither consumed nor burned.</summary>
-            public const string TargetPortal = "@TargetPortal";
-
-            /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset token; the token itself is never sent to the database.</summary>
+            /// <summary>The SHA-256 hash (lower-case hexadecimal) of a reset or invite token; the token itself is never sent to the database.</summary>
             public const string TokenHash = "@TokenHash";
 
-            /// <summary>The minutes a reset token stays valid, passed from PasswordResetLimits.</summary>
+            /// <summary>The minutes a reset or invite token stays valid, passed from PasswordResetLimits.</summary>
             public const string ExpiryMinutes = "@ExpiryMinutes";
 
             /// <summary>The most reset tokens one account can be sent within the request window.</summary>
@@ -261,6 +246,30 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The length of the reset request window, in minutes.</summary>
             public const string WindowMinutes = "@WindowMinutes";
+
+            /// <summary>The landline number (a diocese, a congregation house or work).</summary>
+            public const string Phone = "@Phone";
+
+            /// <summary>The first day of a period (an announcement, a formation row).</summary>
+            public const string DateFrom = "@DateFrom";
+
+            /// <summary>The last day of a period, or NULL for no end (an announcement, a formation row).</summary>
+            public const string DateTo = "@DateTo";
+        }
+
+        /// <summary>
+        /// Parameters of the AuthenticationController procedures. The account, password and token parameters are in <see cref="Common"/>.
+        /// </summary>
+        public static class Authentication
+        {
+            /// <summary>The feature whose access is checked (Diocese.ModuleFeature.Id).</summary>
+            public const string FeatureId = "@FeatureId";
+
+            /// <summary>The id of a sign-in-as transfer (dbo.LoginTransfer.Id).</summary>
+            public const string TransferId = "@TransferId";
+
+            /// <summary>The portal that consumes the transfer (a LoginTransferPortal value); a transfer made for another portal is neither consumed nor burned.</summary>
+            public const string TargetPortal = "@TargetPortal";
         }
 
         /// <summary>
@@ -287,12 +296,6 @@ namespace CatholicConnect.Diocese.Infrastructure
         /// </summary>
         public static class Announcement
         {
-            /// <summary>The first day the announcement is shown.</summary>
-            public const string DateFrom = "@DateFrom";
-
-            /// <summary>The last day the announcement is shown, or NULL for no end.</summary>
-            public const string DateTo = "@DateTo";
-
             /// <summary>Who the announcement is posted to, as a JSON array of audience codes.</summary>
             public const string Audiences = "@Audiences";
         }
@@ -375,9 +378,6 @@ namespace CatholicConnect.Diocese.Infrastructure
 
             /// <summary>The administrator (dbo.UserDetails.Id).</summary>
             public const string AdministratorId = "@AdministratorId";
-
-            /// <summary>The landline number.</summary>
-            public const string Phone = "@Phone";
 
             /// <summary>The fax number.</summary>
             public const string Fax = "@Fax";

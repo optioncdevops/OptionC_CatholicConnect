@@ -51,7 +51,7 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The alerts (menu "Alerts").</summary>
         Alerts = 19,
 
-        /// <summary>The newsletters (menu "Newsletters").</summary>
+        /// <summary>The newsletters of the parish and, read only, the diocese's newsletters targeted to the parish and the caller's role (menu "Communication" > "Newsletters"; the id, route and rights kept, the screen replaced by the shared DPCommon Newsletter module, script 163).</summary>
         Newsletters = 20,
 
         /// <summary>The announcements (menu "Announcements").</summary>
@@ -204,6 +204,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The forums (menu "Forums").</summary>
         Forums = 110,
 
+        /// <summary>The read-only view of the religious congregations related to the parish (menu "Religious Congregations", decision RC12, script 335).</summary>
+        ReligiousCongregations = 113,
+
         /// <summary>The mass requests (menu "Mass Requests" under Worship &amp; Scheduling; legacy id, brought back by owner decision O7, script 148).</summary>
         MassRequests = 62,
 
@@ -218,7 +221,16 @@ namespace CatholicConnect.Parish.Application.Constants
         /// the menu entry (and so the /notifications page in the menu): NotificationController deliberately carries no FeatureAccess, because the bell of the
         /// header must work for every role, and its data is per user (each caller reads and marks only the notifications addressed to them).
         /// </summary>
-        Notifications = 112
+        Notifications = 112,
+
+        /// <summary>The news of the parish and, read only, the diocese's news targeted to the parish and the caller's role (menu "Communication" > "News", script 158; shared DPCommon service).</summary>
+        News = 114,
+
+        /// <summary>The events of the parish and, read only, the diocese's events targeted to the parish and the caller's role (menu "Communication" > "Events", script 161; shared DPCommon service).</summary>
+        Events = 115,
+
+        /// <summary>The circulars of the parish and, read only, the diocese's circulars targeted to the parish and the caller's role, with their acknowledgment (menu "Communication" > "Circulars", script 165; shared DPCommon service).</summary>
+        Circulars = 116
     }
 
     /// <summary>

@@ -27,7 +27,7 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.LegacyDiocese
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
-            parameters.Add(Params.Authentication.UserId, userContext.UserId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
             var link = await dapperHandler.QueryFirstOrDefaultAsync<LegacyDioceseLinkResult>(StoredProcedure.LegacyLinkGet, parameters, CommandType.StoredProcedure);
             return link;
         }

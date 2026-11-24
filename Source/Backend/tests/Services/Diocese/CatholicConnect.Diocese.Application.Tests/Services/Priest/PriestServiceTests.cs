@@ -34,6 +34,19 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
         }
 
         [Fact]
+        public async Task GetPriestListAsync_SignedIn_CarriesTheCongregationColumnUnchanged()
+        {
+            _repository.ListItems = [new PriestSummaryResult { Id = 5, CongregationName = "Society of Jesus", CongregationAbbreviation = "SJ" }, new PriestSummaryResult { Id = 6 }];
+
+            var result = await Service().GetPriestListAsync(new PriestQueryDTO());
+
+            var page = Assert.IsType<PagedResult<PriestSummaryResult>>(result.ResultData);
+            Assert.Equal("Society of Jesus", page.Items[0].CongregationName);
+            Assert.Equal("SJ", page.Items[0].CongregationAbbreviation);
+            Assert.Null(page.Items[1].CongregationName);
+        }
+
+        [Fact]
         public async Task GetPriestListAsync_NoUser_ReturnsUnAuthorizedWithoutReadingData()
         {
             var result = await Service(TestUsers.Anonymous()).GetPriestListAsync(new PriestQueryDTO());
@@ -160,7 +173,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Priest
         [InlineData(PriestSaveStatus.FormationInvalid, ErrorCodes.UnprocessableEntity, "A Formation Row Is Not Valid.")]
         [InlineData(PriestSaveStatus.EducationInvalid, ErrorCodes.UnprocessableEntity, "An Education Row Is Not Valid.")]
         [InlineData(PriestSaveStatus.StateCountryMismatch, ErrorCodes.UnprocessableEntity, "State Does Not Belong To The Selected Country.")]
-        [InlineData(PriestSaveStatus.ParishInvalid, ErrorCodes.UnprocessableEntity, "Parish Or Mission Parish Is Not Valid.")]
+        [InlineData(PriestSaveStatus.ParishInvalid, ErrorCodes.UnprocessableEntity, "Parish Or Cluster Is Not Valid.")]
         [InlineData(PriestSaveStatus.RoleInvalid, ErrorCodes.UnprocessableEntity, "Role Is Not Valid.")]
         public async Task AddPriestAsync_ANegativeCode_IsMappedToItsStatusAndMessage(PriestSaveStatus code, int statusCode, string message)
         {

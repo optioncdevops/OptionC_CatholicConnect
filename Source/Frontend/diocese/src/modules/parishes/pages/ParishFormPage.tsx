@@ -154,10 +154,10 @@ export default function ParishFormPage() {
         </FormSection>
 
         <Show when={isEdit && existing.data}>
-          <FormSection id="sectionMissionParishDetails" title="Mission Parish Details">
+          <FormSection id="sectionMissionParishDetails" title="Cluster Details">
             <SecondaryCard
-              title="Mission Parishes"
-              actions={missionAccess.canWrite ? <Button size="sm" id="btnAddMissionParish" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(PARISH_MISSION_PATHS.add, { state: { mainParishId: id, returnTo: PARISH_PATHS.edit, returnId: id } }) }}>Add Mission Parish</Button> : undefined}
+              title="Clusters"
+              actions={missionAccess.canWrite ? <Button size="sm" id="btnAddMissionParish" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(PARISH_MISSION_PATHS.add, { state: { mainParishId: id, returnTo: PARISH_PATHS.edit, returnId: id } }) }}>Add Cluster</Button> : undefined}
             >
               <MissionParishGrid rows={existing.data?.missionParishes ?? []} canOpen={missionAccess.canRead} />
             </SecondaryCard>

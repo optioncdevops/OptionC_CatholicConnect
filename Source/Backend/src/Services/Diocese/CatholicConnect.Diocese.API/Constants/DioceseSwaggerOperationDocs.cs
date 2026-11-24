@@ -1211,6 +1211,45 @@ namespace CatholicConnect.Diocese.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of CongregationReportController (Religious Congregations RC9).
+        /// </summary>
+        public static class CongregationReport
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The Congregation Report of the signed-in user's diocese: the summary per congregation, the religious away and overdue, the temporary assignments ending, the houses and the works, paged, searched and sorted on the server.";
+
+            /// <summary>Summary of GetSummary.</summary>
+            public const string GetSummarySummary = "Congregation report: summary";
+
+            /// <summary>Description of GetSummary.</summary>
+            public const string GetSummaryDescription = "Returns one page of the congregations present in the diocese with their houses, members by status, members in formation, away now, overdue, works and parishes.";
+
+            /// <summary>Summary of GetAwayMembers.</summary>
+            public const string GetAwayMembersSummary = "Congregation report: away and overdue";
+
+            /// <summary>Description of GetAwayMembers.</summary>
+            public const string GetAwayMembersDescription = "Returns one page of the religious of the diocese who are away now (status 1, the default) or overdue (status 2), with the abroad flag and filter.";
+
+            /// <summary>Summary of GetAssignmentsEnding.</summary>
+            public const string GetAssignmentsEndingSummary = "Congregation report: assignments ending";
+
+            /// <summary>Description of GetAssignmentsEnding.</summary>
+            public const string GetAssignmentsEndingDescription = "Returns one page of the temporary assignments that end within the given number of days (1 to 365, default 30) or are overdue.";
+
+            /// <summary>Summary of GetHouses.</summary>
+            public const string GetHousesSummary = "Congregation report: houses";
+
+            /// <summary>Description of GetHouses.</summary>
+            public const string GetHousesDescription = "Returns one page of the houses of the congregations present in the diocese with their Local Superior and residents.";
+
+            /// <summary>Summary of GetWorks.</summary>
+            public const string GetWorksSummary = "Congregation report: works";
+
+            /// <summary>Description of GetWorks.</summary>
+            public const string GetWorksDescription = "Returns one page of the works of the congregations present in the diocese with their head.";
+        }
+
+        /// <summary>
         /// Swagger text of DashboardController.
         /// </summary>
         public static class Dashboard
@@ -1409,6 +1448,520 @@ namespace CatholicConnect.Diocese.API.Constants
         }
 
         /// <summary>
+        /// Swagger text of MenCongregationController and WomenCongregationController (the congregations present in the diocese, shared DPCommon service).
+        /// </summary>
+        public static class Congregation
+        {
+            /// <summary>Text shown under the MenCongregation controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationControllerDescription = "The congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): list, details, options, master search, provinces, add, edit and remove.";
+
+            /// <summary>Text shown under the WomenCongregation controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationControllerDescription = "The congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): list, details, options, master search, provinces, add, edit and remove.";
+
+            /// <summary>Summary of GetCongregations.</summary>
+            public const string GetCongregationsSummary = "Get the congregations";
+
+            /// <summary>Description of GetCongregations.</summary>
+            public const string GetCongregationsDescription = "Returns one page of the congregations of the controller's type present in the signed-in user's diocese (server-side paging, search by the prefix of the name or abbreviation, sort by name, abbreviation, province, arrivedOn or status, optional status filter).";
+
+            /// <summary>Summary of GetMasterOptions.</summary>
+            public const string GetMasterOptionsSummary = "Search the congregation master";
+
+            /// <summary>Description of GetMasterOptions.</summary>
+            public const string GetMasterOptionsDescription = "Returns at most 20 active congregations of the controller's type that are not yet present in the diocese and whose name or abbreviation starts with the search text.";
+
+            /// <summary>Summary of GetProvinceOptions.</summary>
+            public const string GetProvinceOptionsSummary = "Get the provinces of a congregation";
+
+            /// <summary>Description of GetProvinceOptions.</summary>
+            public const string GetProvinceOptionsDescription = "Returns the active provinces of a congregation of the controller's type; a congregation of the other type gives none.";
+
+            /// <summary>Summary of SaveCongregation.</summary>
+            public const string SaveCongregationSummary = "Add a congregation to the diocese";
+
+            /// <summary>Description of SaveCongregation.</summary>
+            public const string SaveCongregationDescription = "Adds an active congregation of the master of the controller's type to the signed-in user's diocese with its province and arrival date; a congregation already present or a province of another congregation is refused.";
+
+            /// <summary>Summary of DeleteCongregation.</summary>
+            public const string DeleteCongregationSummary = "Remove a congregation from the diocese";
+
+            /// <summary>Description of DeleteCongregation.</summary>
+            public const string DeleteCongregationDescription = "Removes (soft delete) a congregation of the controller's type from the signed-in user's diocese; one of another diocese or type is not found, one with houses, parish links or documents is refused (409).";
+
+            /// <summary>Summary of GetCongregation.</summary>
+            public const string GetCongregationSummary = "Get a congregation of the diocese";
+
+            /// <summary>Description of GetCongregation.</summary>
+            public const string GetCongregationDescription = "Returns one congregation of the controller's type present in the signed-in user's diocese: the presence, the read-only card of the master and the counts of houses, current parish links and documents; one of another diocese or type is not found.";
+
+            /// <summary>Summary of GetCongregationOptions.</summary>
+            public const string GetCongregationOptionsSummary = "Get the congregations of the diocese for a select";
+
+            /// <summary>Description of GetCongregationOptions.</summary>
+            public const string GetCongregationOptionsDescription = "Returns the active congregations of the controller's type present in the signed-in user's diocese (presence id, name, abbreviation).";
+
+            /// <summary>Summary of UpdateCongregation.</summary>
+            public const string UpdateCongregationSummary = "Update a congregation of the diocese";
+
+            /// <summary>Description of UpdateCongregation.</summary>
+            public const string UpdateCongregationDescription = "Updates the province, dates, status, agreement, contact and notes of a congregation of the controller's type present in the signed-in user's diocese; the congregation itself never changes, a province of another congregation is refused.";
+        }
+
+        /// <summary>
+        /// Swagger text of MenCongregationRequestController and WomenCongregationRequestController (the diocese's requests for a new congregation, shared DPCommon service).
+        /// </summary>
+        public static class CongregationRequest
+        {
+            /// <summary>Text shown under the MenCongregationRequest controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationRequestControllerDescription = "The signed-in user's diocese asks Acutis to add a congregation of men to the master (menu Religious Men Congregations, feature 71): list, send and withdraw.";
+
+            /// <summary>Text shown under the WomenCongregationRequest controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationRequestControllerDescription = "The signed-in user's diocese asks Acutis to add a congregation of women to the master (menu Religious Women Congregations, feature 72): list, send and withdraw.";
+
+            /// <summary>Summary of GetRequests.</summary>
+            public const string GetRequestsSummary = "Get the requests";
+
+            /// <summary>Description of GetRequests.</summary>
+            public const string GetRequestsDescription = "Returns one page of the signed-in user's diocese's requests of the controller's type (pending first then newest by default; search by name prefix; sort by requestedAt, name or status; optional status filter).";
+
+            /// <summary>Summary of SaveRequest.</summary>
+            public const string SaveRequestSummary = "Send a request";
+
+            /// <summary>Description of SaveRequest.</summary>
+            public const string SaveRequestDescription = "Sends a request for a new congregation of the controller's type with its canonical right, form and (men) Clerical Or Lay; a Diocesan congregation gets the requesting diocese as its home diocese on approval. A pending request of the same name, or a congregation of that name already present in the diocese, is refused.";
+
+            /// <summary>Summary of WithdrawRequest.</summary>
+            public const string WithdrawRequestSummary = "Withdraw a request";
+
+            /// <summary>Description of WithdrawRequest.</summary>
+            public const string WithdrawRequestDescription = "Withdraws a pending request of the signed-in user's diocese and the controller's type; a request that is no longer pending is refused.";
+        }
+
+        /// <summary>
+        /// Swagger text of MenCongregationHouseController and WomenCongregationHouseController (the houses of a congregation present in the diocese, shared DPCommon service).
+        /// </summary>
+        public static class CongregationHouse
+        {
+            /// <summary>Text shown under the MenCongregationHouse controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationHouseControllerDescription = "The houses of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): list, details, options, add, edit and delete.";
+
+            /// <summary>Text shown under the WomenCongregationHouse controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationHouseControllerDescription = "The houses of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): list, details, options, add, edit and delete.";
+
+            /// <summary>Summary of GetHouses.</summary>
+            public const string GetHousesSummary = "Get the houses of a congregation";
+
+            /// <summary>Description of GetHouses.</summary>
+            public const string GetHousesDescription = "Returns one page of the houses of a congregation of the controller's type in the signed-in user's diocese (server-side paging, search by name prefix, sort by name, type, parish, city, establishedOn or active, optional active filter).";
+
+            /// <summary>Summary of GetHouse.</summary>
+            public const string GetHouseSummary = "Get a house";
+
+            /// <summary>Description of GetHouse.</summary>
+            public const string GetHouseDescription = "Returns one house with every field of the edit dialog; a house of another diocese or type is not found.";
+
+            /// <summary>Summary of GetHouseOptions.</summary>
+            public const string GetHouseOptionsSummary = "Get the house types and houses";
+
+            /// <summary>Description of GetHouseOptions.</summary>
+            public const string GetHouseOptionsDescription = "Returns the active house types and the active houses of a congregation of the controller's type in the signed-in user's diocese.";
+
+            /// <summary>Summary of SaveHouse.</summary>
+            public const string SaveHouseSummary = "Add a house";
+
+            /// <summary>Description of SaveHouse.</summary>
+            public const string SaveHouseDescription = "Adds a house to a congregation of the controller's type in the signed-in user's diocese; a name already used, a parish of another diocese or an inactive house type is refused.";
+
+            /// <summary>Summary of UpdateHouse.</summary>
+            public const string UpdateHouseSummary = "Update a house";
+
+            /// <summary>Description of UpdateHouse.</summary>
+            public const string UpdateHouseDescription = "Updates a house of a congregation of the controller's type in the signed-in user's diocese with the same rules as the add.";
+
+            /// <summary>Summary of DeleteHouse.</summary>
+            public const string DeleteHouseSummary = "Delete a house";
+
+            /// <summary>Description of DeleteHouse.</summary>
+            public const string DeleteHouseDescription = "Deletes (soft delete) a house of a congregation of the controller's type in the signed-in user's diocese; one of another diocese or type is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of MenCongregationParishController and WomenCongregationParishController (the parish links of a congregation present in the diocese, RC13, shared
+        /// DPCommon service).
+        /// </summary>
+        public static class CongregationParish
+        {
+            /// <summary>Text shown under the MenCongregationParish controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationParishControllerDescription = "The parishes the congregations of men serve in or are entrusted with in the signed-in user's diocese (menu Religious Men Congregations, feature 71): list, parish search, link, edit, end and delete.";
+
+            /// <summary>Text shown under the WomenCongregationParish controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationParishControllerDescription = "The parishes the congregations of women serve in in the signed-in user's diocese (menu Religious Women Congregations, feature 72; Entrusted is refused): list, parish search, link, edit, end and delete.";
+
+            /// <summary>Summary of GetParishes.</summary>
+            public const string GetParishesSummary = "Get the parish links of a congregation";
+
+            /// <summary>Description of GetParishes.</summary>
+            public const string GetParishesDescription = "Returns one page of the parish links of a congregation of the controller's type in the signed-in user's diocese (search by parish name prefix, sort by parish, linkKind, startedOn, agreementValidTo or endedOn, optional kind and current / ended filters).";
+
+            /// <summary>Summary of GetParishOptions.</summary>
+            public const string GetParishOptionsSummary = "Search the parishes of the diocese";
+
+            /// <summary>Description of GetParishOptions.</summary>
+            public const string GetParishOptionsDescription = "Returns at most 20 parishes of the signed-in user's diocese whose name starts with the search text; with a congregation, the parishes it already links with an open link are left out.";
+
+            /// <summary>Summary of SaveParish.</summary>
+            public const string SaveParishSummary = "Link a congregation to a parish";
+
+            /// <summary>Description of SaveParish.</summary>
+            public const string SaveParishDescription = "Links a congregation of the controller's type to a parish of the signed-in user's diocese as Serves In or (men only) Entrusted; a second open link to the parish, a parish already entrusted or a parish of another diocese is refused.";
+
+            /// <summary>Summary of UpdateParish.</summary>
+            public const string UpdateParishSummary = "Update a parish link";
+
+            /// <summary>Description of UpdateParish.</summary>
+            public const string UpdateParishDescription = "Updates the kind, start date, agreement end and notes of a parish link; the congregation and the parish never change.";
+
+            /// <summary>Summary of EndParish.</summary>
+            public const string EndParishSummary = "End a parish link";
+
+            /// <summary>Description of EndParish.</summary>
+            public const string EndParishDescription = "Records the end date of a current parish link; an end before the start or a link already ended is refused.";
+
+            /// <summary>Summary of DeleteParish.</summary>
+            public const string DeleteParishSummary = "Delete a parish link";
+
+            /// <summary>Description of DeleteParish.</summary>
+            public const string DeleteParishDescription = "Deletes (soft delete) a parish link entered by mistake; one of another diocese or type is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of MenCongregationDocumentController and WomenCongregationDocumentController (the documents of a congregation present in the diocese, shared DPCommon
+        /// service).
+        /// </summary>
+        public static class CongregationDocument
+        {
+            /// <summary>Text shown under the MenCongregationDocument controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationDocumentControllerDescription = "The documents of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): list, types, download, upload and delete.";
+
+            /// <summary>Text shown under the WomenCongregationDocument controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationDocumentControllerDescription = "The documents of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): list, types, download, upload and delete.";
+
+            /// <summary>Summary of GetDocuments.</summary>
+            public const string GetDocumentsSummary = "Get the documents of a congregation";
+
+            /// <summary>Description of GetDocuments.</summary>
+            public const string GetDocumentsDescription = "Returns one page of the documents of a congregation of the controller's type in the signed-in user's diocese (search by title prefix, sort by title, type, documentDate or validTo, optional type filter).";
+
+            /// <summary>Summary of GetDocumentTypeOptions.</summary>
+            public const string GetDocumentTypeOptionsSummary = "Get the document types";
+
+            /// <summary>Description of GetDocumentTypeOptions.</summary>
+            public const string GetDocumentTypeOptionsDescription = "Returns the active congregation document types (Agreement With The Diocese, Bishop's Consent For A House, Decree, Constitutions, Other).";
+
+            /// <summary>Summary of GetDocumentFile.</summary>
+            public const string GetDocumentFileSummary = "Download a document";
+
+            /// <summary>Description of GetDocumentFile.</summary>
+            public const string GetDocumentFileDescription = "Returns the file of a document of a congregation of the controller's type in the signed-in user's diocese with its stored content type and its original file name; one of another diocese or type is not found.";
+
+            /// <summary>Summary of SaveDocument.</summary>
+            public const string SaveDocumentSummary = "Upload a document";
+
+            /// <summary>Description of SaveDocument.</summary>
+            public const string SaveDocumentDescription = "Uploads one PDF, JPEG or PNG file of at most 5 MB (checked by extension and first bytes, stored under a server-chosen name) with its type, title, dates and optional house.";
+
+            /// <summary>Summary of DeleteDocument.</summary>
+            public const string DeleteDocumentSummary = "Delete a document";
+
+            /// <summary>Description of DeleteDocument.</summary>
+            public const string DeleteDocumentDescription = "Deletes (soft delete) a document and removes its file; one of another diocese or type is not found.";
+        }
+
+        /// <summary>
+        /// Swagger texts of the congregation formation controllers (phase RC3).
+        /// </summary>
+        public static class CongregationFormation
+        {
+            /// <summary>Text shown under the MenCongregationFormation controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationFormationControllerDescription = "The formation of the members of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): the members in formation with their current stage, the formation history of a member and the men's stages; read only.";
+
+            /// <summary>Text shown under the WomenCongregationFormation controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationFormationControllerDescription = "The formation of the members of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): the members in formation with their current stage, the formation history of a member and the women's stages; read only.";
+
+            /// <summary>Summary of GetFormation.</summary>
+            public const string GetFormationSummary = "Get the members in formation of a congregation";
+
+            /// <summary>Description of GetFormation.</summary>
+            public const string GetFormationDescription = "Returns one page of the members of a congregation of the controller's type in the signed-in user's diocese who are in formation (status In Formation, or Active and neither perpetually professed nor ordained; pastors are not listed), with the current stage (the latest formation row of the person), since, entry and profession dates (server-side paging, search by first or last name prefix, sort by name, kind, stage, since, entryDate, firstProfessionDate or perpetualProfessionDate, optional current-stage filter).";
+
+            /// <summary>Summary of GetMemberFormation.</summary>
+            public const string GetMemberFormationSummary = "Get the formation history of a member";
+
+            /// <summary>Description of GetMemberFormation.</summary>
+            public const string GetMemberFormationDescription = "Returns the member (religious person or pastor, and the kind) and every formation row of the person in date order; a member of another diocese or type is not found. The rows are changed on the person form.";
+
+            /// <summary>Summary of GetFormationStageOptions.</summary>
+            public const string GetFormationStageOptionsSummary = "Get the formation stages of the type";
+
+            /// <summary>Description of GetFormationStageOptions.</summary>
+            public const string GetFormationStageOptionsDescription = "Returns the active formation stages of the controller's type: the men's stages (including Temporary Professed, Perpetually Professed and Diaconate) on the Men controller, the women's stages on the Women controller.";
+        }
+
+        /// <summary>
+        /// Swagger texts of the MenCongregationMember and WomenCongregationMember controllers (the members of a congregation present in the diocese, decision RC5).
+        /// </summary>
+        public static class CongregationMember
+        {
+            /// <summary>Text shown under the MenCongregationMember controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationMemberControllerDescription = "The members of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): religious men, seminarians and pastors; list, details, person search, add, edit and unlink.";
+
+            /// <summary>Text shown under the WomenCongregationMember controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationMemberControllerDescription = "The members of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): religious women; list, details, person search, add, edit and unlink.";
+
+            /// <summary>Summary of GetMembers.</summary>
+            public const string GetMembersSummary = "Get the members of a congregation";
+
+            /// <summary>Description of GetMembers.</summary>
+            public const string GetMembersDescription = "Returns one page of the members of a congregation of the controller's type in the signed-in user's diocese (server-side paging, search by first or last name prefix, sort by name, kind, status, entryDate, firstProfessionDate or perpetualProfessionDate, optional status filter).";
+
+            /// <summary>Summary of GetMember.</summary>
+            public const string GetMemberSummary = "Get a member";
+
+            /// <summary>Description of GetMember.</summary>
+            public const string GetMemberDescription = "Returns one member with the person summary and the congregation; a member of another diocese or type is not found.";
+
+            /// <summary>Summary of GetPersonOptions.</summary>
+            public const string GetPersonOptionsSummary = "Search the persons who can become members";
+
+            /// <summary>Description of GetPersonOptions.</summary>
+            public const string GetPersonOptionsDescription = "Returns at most 20 persons of the signed-in user's diocese who are not yet members of a congregation and whose first or last name starts with the search text: religious men, seminarians and pastors on the Men controller, religious women on the Women controller.";
+
+            /// <summary>Summary of SaveMember.</summary>
+            public const string SaveMemberSummary = "Add a member";
+
+            /// <summary>Description of SaveMember.</summary>
+            public const string SaveMemberDescription = "Adds an existing person (a religious person or, on the Men controller, a pastor) to a congregation of the controller's type in the signed-in user's diocese; a person of another diocese or type, a person already a member and dates out of order are refused.";
+
+            /// <summary>Summary of UpdateMember.</summary>
+            public const string UpdateMemberSummary = "Update a member";
+
+            /// <summary>Description of UpdateMember.</summary>
+            public const string UpdateMemberDescription = "Updates the entry and profession dates, the status and the notes of a member; the congregation and the person never change.";
+
+            /// <summary>Summary of DeleteMember.</summary>
+            public const string DeleteMemberSummary = "Unlink a member";
+
+            /// <summary>Description of DeleteMember.</summary>
+            public const string DeleteMemberDescription = "Unlinks (soft delete) a member from the congregation; the person stays and may join another congregation. One of another diocese or type is not found.";
+        }
+        /// <summary>
+        /// Swagger texts of the MenCongregationAssignment and WomenCongregationAssignment controllers (the assignments of the members of a congregation present in the
+        /// diocese, decision RC7, phase RC4).
+        /// </summary>
+        public static class CongregationAssignment
+        {
+            /// <summary>Text shown under the MenCongregationAssignment controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationAssignmentControllerDescription = "The assignments of the members of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): where a member lives and works; list, details, target options, add, edit, end and delete.";
+
+            /// <summary>Text shown under the WomenCongregationAssignment controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationAssignmentControllerDescription = "The assignments of the members of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): where a member lives and works; list, details, target options, add, edit, end and delete.";
+
+            /// <summary>Summary of GetAssignments.</summary>
+            public const string GetAssignmentsSummary = "Get the assignments of a congregation or a member";
+
+            /// <summary>Description of GetAssignments.</summary>
+            public const string GetAssignmentsDescription = "Returns one page of the assignments of every member of a congregation (presenceId) or of one member (memberId) of the controller's type in the signed-in user's diocese, with the place, role, dates and the status derived on the server date (1 Current, 2 Ending Soon, 3 Overdue, 4 Ended); search by member name or place prefix, sort by member, kind, place, role, startDate, expectedEndDate, endDate or status, optional kind and status filters (1 Current, 2 Ending In 30 Days, 3 Overdue, 4 Ended).";
+
+            /// <summary>Summary of GetAssignment.</summary>
+            public const string GetAssignmentSummary = "Get an assignment";
+
+            /// <summary>Description of GetAssignment.</summary>
+            public const string GetAssignmentDescription = "Returns one assignment with every field of the edit dialog; one of another diocese or type is not found.";
+
+            /// <summary>Summary of GetTargetOptions.</summary>
+            public const string GetTargetOptionsSummary = "Get the places and roles of an assignment kind";
+
+            /// <summary>Description of GetTargetOptions.</summary>
+            public const string GetTargetOptionsDescription = "Returns, for one kind, the places (kind 1 the active houses of the congregation, kind 2 the active works of every congregation of the diocese, kind 3 the parish institutions and kind 4 the parishes of the diocese searched by name prefix, at most 20), the roles of the kind (House roles for a residence, Ministry roles otherwise) and, for kind 6, the countries.";
+
+            /// <summary>Summary of SaveAssignment.</summary>
+            public const string SaveAssignmentSummary = "Add an assignment";
+
+            /// <summary>Description of SaveAssignment.</summary>
+            public const string SaveAssignmentDescription = "Adds an assignment to a member: the kind and its place (a house of the member's congregation, a work of any congregation of the diocese, a parish institution or parish of the diocese, or a place name), the role, temporary with an expected end, the start date. A member has at most one current residence.";
+
+            /// <summary>Summary of UpdateAssignment.</summary>
+            public const string UpdateAssignmentSummary = "Update an assignment";
+
+            /// <summary>Description of UpdateAssignment.</summary>
+            public const string UpdateAssignmentDescription = "Updates an assignment (the member never changes; an ended assignment keeps its end date); the rules of the add apply.";
+
+            /// <summary>Summary of EndAssignment.</summary>
+            public const string EndAssignmentSummary = "End an assignment";
+
+            /// <summary>Description of EndAssignment.</summary>
+            public const string EndAssignmentDescription = "Sets the end date of a current assignment (not in the future, not before the start); an assignment already ended is refused.";
+
+            /// <summary>Summary of DeleteAssignment.</summary>
+            public const string DeleteAssignmentSummary = "Delete an assignment";
+
+            /// <summary>Description of DeleteAssignment.</summary>
+            public const string DeleteAssignmentDescription = "Deletes (soft delete) an assignment entered by mistake; one of another diocese or type is not found.";
+        }
+
+        /// <summary>
+        /// Swagger texts of the MenCongregationAbsence and WomenCongregationAbsence controllers (the absences of the members of a congregation present in the diocese,
+        /// decision RC8, phase RC4).
+        /// </summary>
+        public static class CongregationAbsence
+        {
+            /// <summary>Text shown under the MenCongregationAbsence controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationAbsenceControllerDescription = "The absences of the members of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): who is away, where and why; list, details, options, add, edit, record return and delete.";
+
+            /// <summary>Text shown under the WomenCongregationAbsence controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationAbsenceControllerDescription = "The absences of the members of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): who is away, where and why; list, details, options, add, edit, record return and delete.";
+
+            /// <summary>Summary of GetAbsences.</summary>
+            public const string GetAbsencesSummary = "Get the absences of a congregation or a member";
+
+            /// <summary>Description of GetAbsences.</summary>
+            public const string GetAbsencesDescription = "Returns one page of the absences of every member of a congregation (presenceId) or of one member (memberId) of the controller's type in the signed-in user's diocese, with the status derived on the server date (1 Planned, 2 Away, 3 Overdue, 4 Returned) and whether the country differs from the diocese's; search by member name, city or host institution prefix, sort by member, purpose, country, city, startDate, expectedReturnDate, returnDate or status, optional status filter (1 Planned, 2 Away Now, 3 Overdue, 4 Returned).";
+
+            /// <summary>Summary of GetAbsence.</summary>
+            public const string GetAbsenceSummary = "Get an absence";
+
+            /// <summary>Description of GetAbsence.</summary>
+            public const string GetAbsenceDescription = "Returns one absence with every field of the edit dialog; one of another diocese or type is not found.";
+
+            /// <summary>Summary of GetAbsenceOptions.</summary>
+            public const string GetAbsenceOptionsSummary = "Get the purposes and countries of an absence";
+
+            /// <summary>Description of GetAbsenceOptions.</summary>
+            public const string GetAbsenceOptionsDescription = "Returns the active absence purposes, the active countries and the country of the signed-in user's diocese (the default).";
+
+            /// <summary>Summary of SaveAbsence.</summary>
+            public const string SaveAbsenceSummary = "Add an absence";
+
+            /// <summary>Description of SaveAbsence.</summary>
+            public const string SaveAbsenceDescription = "Records an absence of a member (purpose, country, city, host institution, address, contact, start, expected return and, for a past absence, the return); absences of one member cannot overlap.";
+
+            /// <summary>Summary of UpdateAbsence.</summary>
+            public const string UpdateAbsenceSummary = "Update an absence";
+
+            /// <summary>Description of UpdateAbsence.</summary>
+            public const string UpdateAbsenceDescription = "Updates an absence (the member never changes); the rules of the add apply.";
+
+            /// <summary>Summary of RecordReturn.</summary>
+            public const string RecordReturnSummary = "Record the return of an absence";
+
+            /// <summary>Description of RecordReturn.</summary>
+            public const string RecordReturnDescription = "Sets the return date of an absence (not in the future, not before the start); a return already recorded, or one that makes the absence overlap a later one, is refused.";
+
+            /// <summary>Summary of DeleteAbsence.</summary>
+            public const string DeleteAbsenceSummary = "Delete an absence";
+
+            /// <summary>Description of DeleteAbsence.</summary>
+            public const string DeleteAbsenceDescription = "Deletes (soft delete) an absence entered by mistake; one of another diocese or type is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of MenCongregationWorkController and WomenCongregationWorkController (the works of a congregation present in the diocese, phase RC5, shared DPCommon
+        /// service).
+        /// </summary>
+        public static class CongregationWork
+        {
+            /// <summary>Text shown under the MenCongregationWork controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationWorkControllerDescription = "The works (schools, hospitals, retreat houses, ...) of the congregations of men present in the signed-in user's diocese (menu Religious Men Congregations, feature 71): list, details, options, add, edit and delete.";
+
+            /// <summary>Text shown under the WomenCongregationWork controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationWorkControllerDescription = "The works (schools, hospitals, retreat houses, ...) of the congregations of women present in the signed-in user's diocese (menu Religious Women Congregations, feature 72): list, details, options, add, edit and delete.";
+
+            /// <summary>Summary of GetWorks.</summary>
+            public const string GetWorksSummary = "Get the works of a congregation";
+
+            /// <summary>Description of GetWorks.</summary>
+            public const string GetWorksDescription = "Returns one page of the works of a congregation of the controller's type in the signed-in user's diocese (server-side paging, search by name prefix, sort by name, type, parish, city, startedOn or active, optional active and work type filters), each with its head.";
+
+            /// <summary>Summary of GetWork.</summary>
+            public const string GetWorkSummary = "Get a work";
+
+            /// <summary>Description of GetWork.</summary>
+            public const string GetWorkDescription = "Returns one work with every field of the edit dialog; a work of another diocese or type is not found.";
+
+            /// <summary>Summary of GetWorkOptions.</summary>
+            public const string GetWorkOptionsSummary = "Get the work types and the works of the diocese";
+
+            /// <summary>Description of GetWorkOptions.</summary>
+            public const string GetWorkOptionsDescription = "Returns the active work types and at most 20 active works of every congregation in the signed-in user's diocese (both types) whose name starts with the search.";
+
+            /// <summary>Summary of SaveWork.</summary>
+            public const string SaveWorkSummary = "Add a work";
+
+            /// <summary>Description of SaveWork.</summary>
+            public const string SaveWorkDescription = "Adds a work to a congregation of the controller's type in the signed-in user's diocese; a name already used, a parish or parish institution of another diocese or an inactive work type is refused.";
+
+            /// <summary>Summary of UpdateWork.</summary>
+            public const string UpdateWorkSummary = "Update a work";
+
+            /// <summary>Description of UpdateWork.</summary>
+            public const string UpdateWorkDescription = "Updates a work of a congregation of the controller's type in the signed-in user's diocese with the same rules as the add.";
+
+            /// <summary>Summary of DeleteWork.</summary>
+            public const string DeleteWorkSummary = "Delete a work";
+
+            /// <summary>Description of DeleteWork.</summary>
+            public const string DeleteWorkDescription = "Deletes (soft delete) a work of a congregation of the controller's type in the signed-in user's diocese; refused while current assignments point at it; one of another diocese or type is not found.";
+        }
+
+        /// <summary>
+        /// Swagger text of MenCongregationApprovalController and WomenCongregationApprovalController (the Diocese Approvals inbox and the read-only switch, phase RC8).
+        /// </summary>
+        public static class CongregationApproval
+        {
+            /// <summary>Text shown under the MenCongregationApproval controller name on the Swagger and Scalar pages.</summary>
+            public const string MenCongregationApprovalControllerDescription = "The assignments to diocesan posts and the parish links the congregations of men proposed in their portal (menu Religious Men Congregations, feature 71): list, get, approve, decline, pending counts and the read-only switch.";
+
+            /// <summary>Text shown under the WomenCongregationApproval controller name on the Swagger and Scalar pages.</summary>
+            public const string WomenCongregationApprovalControllerDescription = "The assignments to diocesan posts and the parish links the congregations of women proposed in their portal (menu Religious Women Congregations, feature 72): list, get, approve, decline, pending counts and the read-only switch.";
+
+            /// <summary>Summary of GetApprovals.</summary>
+            public const string GetApprovalsSummary = "Get the approvals";
+
+            /// <summary>Description of GetApprovals.</summary>
+            public const string GetApprovalsDescription = "Returns one page of the proposed assignments and parish links of the controller's type in the signed-in user's diocese (optionally of one congregation; filters item kind, status, assignment kind; search by member, congregation or place prefix; sort kind, congregation, member, place, proposedOn, startDate, status; default pending first, newest first).";
+
+            /// <summary>Summary of GetApproval.</summary>
+            public const string GetApprovalSummary = "Get one approval item";
+
+            /// <summary>Description of GetApproval.</summary>
+            public const string GetApprovalDescription = "Returns one proposed assignment (itemKind 1) or parish link (itemKind 2) of the controller's type in the signed-in user's diocese.";
+
+            /// <summary>Summary of GetPendingCounts.</summary>
+            public const string GetPendingCountsSummary = "Get the pending counts";
+
+            /// <summary>Description of GetPendingCounts.</summary>
+            public const string GetPendingCountsDescription = "Returns the number of pending items of every congregation of the controller's type in the signed-in user's diocese that has any.";
+
+            /// <summary>Summary of GetPortalManaged.</summary>
+            public const string GetPortalManagedSummary = "Get the read-only switch";
+
+            /// <summary>Description of GetPortalManaged.</summary>
+            public const string GetPortalManagedDescription = "Tells whether an active portal user of the congregation covers the presence; the diocese then only reads its houses, members, formation, assignments, absences and works.";
+
+            /// <summary>Summary of ApproveItem.</summary>
+            public const string ApproveItemSummary = "Approve an item";
+
+            /// <summary>Description of ApproveItem.</summary>
+            public const string ApproveItemDescription = "Approves a pending assignment or parish link with an optional note; the approver and the time are recorded.";
+
+            /// <summary>Summary of DeclineItem.</summary>
+            public const string DeclineItemSummary = "Decline an item";
+
+            /// <summary>Description of DeclineItem.</summary>
+            public const string DeclineItemDescription = "Declines a pending assignment or parish link with a required note; the row stays and is no longer current.";
+        }
+
+        /// <summary>
         /// Swagger text of MinistryOverviewController.
         /// </summary>
         public static class MinistryOverview
@@ -1493,6 +2046,359 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of CancelParishNotification.</summary>
             public const string CancelParishNotificationDescription = "Cancels a notification the diocese sent to parishes and removes it from the recipients' notification bells.";
+        }
+        /// <summary>
+        /// Swagger text of NewsController.
+        /// </summary>
+        public static class News
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The news of the signed-in user's diocese: items for the Vatican or the diocese, targeted to all or chosen parishes and to roles, with a banner, a gallery and attachments; they show read only in the Parish portal of the targeted parishes.";
+
+            /// <summary>Summary of GetNewsList.</summary>
+            public const string GetNewsListSummary = "List news";
+
+            /// <summary>Description of GetNewsList.</summary>
+            public const string GetNewsListDescription = "Returns one page of the news items the signed-in user may see, latest first by default, filtered, searched and sorted on the server, with the total count.";
+
+            /// <summary>Summary of GetNewsById.</summary>
+            public const string GetNewsByIdSummary = "Get a news item";
+
+            /// <summary>Description of GetNewsById.</summary>
+            public const string GetNewsByIdDescription = "Returns one news item the signed-in user may see with its target parishes, audience roles, tags, gallery images and attachments.";
+
+            /// <summary>Summary of GetNewsOptions.</summary>
+            public const string GetNewsOptionsSummary = "List news form options";
+
+            /// <summary>Description of GetNewsOptions.</summary>
+            public const string GetNewsOptionsDescription = "Returns the categories, the audience roles and (Diocese portal) the parishes the news form offers.";
+
+            /// <summary>Summary of SaveNews.</summary>
+            public const string SaveNewsSummary = "Add a news item";
+
+            /// <summary>Description of SaveNews.</summary>
+            public const string SaveNewsDescription = "Adds a news item in the signed-in user's diocese and returns its identifier.";
+
+            /// <summary>Summary of UpdateNews.</summary>
+            public const string UpdateNewsSummary = "Update a news item";
+
+            /// <summary>Description of UpdateNews.</summary>
+            public const string UpdateNewsDescription = "Updates a news item of the signed-in user's diocese and replaces its audience and tags.";
+
+            /// <summary>Summary of DeleteNews.</summary>
+            public const string DeleteNewsSummary = "Delete a news item";
+
+            /// <summary>Description of DeleteNews.</summary>
+            public const string DeleteNewsDescription = "Deletes (soft delete) a news item of the signed-in user's diocese.";
+
+            /// <summary>Summary of UploadBanner.</summary>
+            public const string UploadBannerSummary = "Upload a news banner";
+
+            /// <summary>Description of UploadBanner.</summary>
+            public const string UploadBannerDescription = "Stores the banner of a news item (a PNG or JPEG image of at most 5 MB), replacing the previous one.";
+
+            /// <summary>Summary of RemoveBanner.</summary>
+            public const string RemoveBannerSummary = "Remove a news banner";
+
+            /// <summary>Description of RemoveBanner.</summary>
+            public const string RemoveBannerDescription = "Removes the banner of a news item and its file.";
+
+            /// <summary>Summary of GetBanner.</summary>
+            public const string GetBannerSummary = "Get a news banner";
+
+            /// <summary>Description of GetBanner.</summary>
+            public const string GetBannerDescription = "Returns the banner of a news item the signed-in user may see as an image file.";
+
+            /// <summary>Summary of UploadFile.</summary>
+            public const string UploadFileSummary = "Upload a news file";
+
+            /// <summary>Description of UploadFile.</summary>
+            public const string UploadFileDescription = "Stores a gallery image (PNG or JPEG, at most 5 MB, 20 per item) or a PDF attachment (at most 10 MB, 10 per item) of a news item and returns its identifier.";
+
+            /// <summary>Summary of DeleteFile.</summary>
+            public const string DeleteFileSummary = "Delete a news file";
+
+            /// <summary>Description of DeleteFile.</summary>
+            public const string DeleteFileDescription = "Removes a gallery image or attachment of a news item and its file.";
+
+            /// <summary>Summary of GetFile.</summary>
+            public const string GetFileSummary = "Get a news file";
+
+            /// <summary>Description of GetFile.</summary>
+            public const string GetFileDescription = "Returns a gallery image or attachment of a news item the signed-in user may see.";
+        }
+
+        /// <summary>
+        /// Swagger text of ChurchEventController.
+        /// </summary>
+        public static class ChurchEvent
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The events of the signed-in user's diocese: one-day, multi-day and weekly or monthly repeating events, targeted to all or chosen parishes and to roles, with a banner, a gallery and a flyer, and their calendar; they show read only in the Parish portal of the targeted parishes. The Diocese Calendar right also reads the calendar, an event and its files.";
+
+            /// <summary>Summary of GetEventList.</summary>
+            public const string GetEventListSummary = "List events";
+
+            /// <summary>Description of GetEventList.</summary>
+            public const string GetEventListDescription = "Returns one page of the events the signed-in user may see (upcoming first or latest first by default), filtered, searched and sorted on the server, with the total count.";
+
+            /// <summary>Summary of GetEventById.</summary>
+            public const string GetEventByIdSummary = "Get an event";
+
+            /// <summary>Description of GetEventById.</summary>
+            public const string GetEventByIdDescription = "Returns one event the signed-in user may see with its target parishes, audience roles, gallery images, flyer and up to five related upcoming events of the same category.";
+
+            /// <summary>Summary of GetEventOptions.</summary>
+            public const string GetEventOptionsSummary = "List event form options";
+
+            /// <summary>Description of GetEventOptions.</summary>
+            public const string GetEventOptionsDescription = "Returns the categories, the audience roles and (Diocese portal) the parishes the event form and filters offer.";
+
+            /// <summary>Summary of GetEventCalendar.</summary>
+            public const string GetEventCalendarSummary = "Get the event calendar";
+
+            /// <summary>Description of GetEventCalendar.</summary>
+            public const string GetEventCalendarDescription = "Returns one row per occurrence (repeating events expanded) of the published events the signed-in user may see between two days at most 62 days apart.";
+
+            /// <summary>Summary of SaveEvent.</summary>
+            public const string SaveEventSummary = "Add an event";
+
+            /// <summary>Description of SaveEvent.</summary>
+            public const string SaveEventDescription = "Adds an event in the signed-in user's scope and returns its identifier.";
+
+            /// <summary>Summary of UpdateEvent.</summary>
+            public const string UpdateEventSummary = "Update an event";
+
+            /// <summary>Description of UpdateEvent.</summary>
+            public const string UpdateEventDescription = "Updates an event of the signed-in user's scope and replaces its audience.";
+
+            /// <summary>Summary of DeleteEvent.</summary>
+            public const string DeleteEventSummary = "Delete an event";
+
+            /// <summary>Description of DeleteEvent.</summary>
+            public const string DeleteEventDescription = "Deletes (soft delete) an event of the signed-in user's scope.";
+
+            /// <summary>Summary of UploadBanner.</summary>
+            public const string UploadBannerSummary = "Upload an event banner";
+
+            /// <summary>Description of UploadBanner.</summary>
+            public const string UploadBannerDescription = "Stores the banner of an event (a PNG or JPEG image of at most 5 MB), replacing the previous one.";
+
+            /// <summary>Summary of RemoveBanner.</summary>
+            public const string RemoveBannerSummary = "Remove an event banner";
+
+            /// <summary>Description of RemoveBanner.</summary>
+            public const string RemoveBannerDescription = "Removes the banner of an event and its file.";
+
+            /// <summary>Summary of GetBanner.</summary>
+            public const string GetBannerSummary = "Get an event banner";
+
+            /// <summary>Description of GetBanner.</summary>
+            public const string GetBannerDescription = "Returns the banner of an event the signed-in user may see as an image file.";
+
+            /// <summary>Summary of UploadFile.</summary>
+            public const string UploadFileSummary = "Upload an event file";
+
+            /// <summary>Description of UploadFile.</summary>
+            public const string UploadFileDescription = "Stores a gallery image (PNG or JPEG, at most 5 MB, 20 per event) or the flyer (PNG, JPEG or PDF, at most 10 MB, replacing the previous flyer) of an event and returns its identifier.";
+
+            /// <summary>Summary of DeleteFile.</summary>
+            public const string DeleteFileSummary = "Delete an event file";
+
+            /// <summary>Description of DeleteFile.</summary>
+            public const string DeleteFileDescription = "Removes a gallery image or the flyer of an event and its file.";
+
+            /// <summary>Summary of GetFile.</summary>
+            public const string GetFileSummary = "Get an event file";
+
+            /// <summary>Description of GetFile.</summary>
+            public const string GetFileDescription = "Returns a gallery image or the flyer of an event the signed-in user may see.";
+        }
+
+        /// <summary>
+        /// Swagger text of NewsletterController.
+        /// </summary>
+        public static class Newsletter
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The newsletters of the signed-in user's diocese: issues of a publication (a file or an external link, with a cover), one current issue per publication, targeted to all or chosen parishes and to roles; they show read only in the Parish portal of the targeted parishes.";
+
+            /// <summary>Summary of GetNewsletterList.</summary>
+            public const string GetNewsletterListSummary = "List newsletters";
+
+            /// <summary>Description of GetNewsletterList.</summary>
+            public const string GetNewsletterListDescription = "Returns one page of the newsletters the signed-in user may see (latest issue first by default), filtered by publication, status, featured, current and year, searched and sorted on the server, with the total count.";
+
+            /// <summary>Summary of GetNewsletterById.</summary>
+            public const string GetNewsletterByIdSummary = "Get a newsletter";
+
+            /// <summary>Description of GetNewsletterById.</summary>
+            public const string GetNewsletterByIdDescription = "Returns one newsletter the signed-in user may see with its target parishes, audience roles and issue file.";
+
+            /// <summary>Summary of GetNewsletterOptions.</summary>
+            public const string GetNewsletterOptionsSummary = "List newsletter form options";
+
+            /// <summary>Description of GetNewsletterOptions.</summary>
+            public const string GetNewsletterOptionsDescription = "Returns the publications, the audience roles and (Diocese portal) the parishes the newsletter form and filters offer.";
+
+            /// <summary>Summary of SaveNewsletter.</summary>
+            public const string SaveNewsletterSummary = "Add a newsletter";
+
+            /// <summary>Description of SaveNewsletter.</summary>
+            public const string SaveNewsletterDescription = "Adds a newsletter in the signed-in user's scope and returns its identifier; a File newsletter is published only once its file is uploaded.";
+
+            /// <summary>Summary of UpdateNewsletter.</summary>
+            public const string UpdateNewsletterSummary = "Update a newsletter";
+
+            /// <summary>Description of UpdateNewsletter.</summary>
+            public const string UpdateNewsletterDescription = "Updates a newsletter of the signed-in user's scope and replaces its audience.";
+
+            /// <summary>Summary of DeleteNewsletter.</summary>
+            public const string DeleteNewsletterSummary = "Delete a newsletter";
+
+            /// <summary>Description of DeleteNewsletter.</summary>
+            public const string DeleteNewsletterDescription = "Deletes (soft delete) a newsletter of the signed-in user's scope.";
+
+            /// <summary>Summary of SetCurrentNewsletter.</summary>
+            public const string SetCurrentNewsletterSummary = "Set the current issue";
+
+            /// <summary>Description of SetCurrentNewsletter.</summary>
+            public const string SetCurrentNewsletterDescription = "Makes a newsletter the current issue of its publication (the previous current issue of the same owner is cleared), or not current.";
+
+            /// <summary>Summary of UploadCover.</summary>
+            public const string UploadCoverSummary = "Upload a newsletter cover";
+
+            /// <summary>Description of UploadCover.</summary>
+            public const string UploadCoverDescription = "Stores the cover of a newsletter (a PNG or JPEG image of at most 5 MB), replacing the previous one.";
+
+            /// <summary>Summary of RemoveCover.</summary>
+            public const string RemoveCoverSummary = "Remove a newsletter cover";
+
+            /// <summary>Description of RemoveCover.</summary>
+            public const string RemoveCoverDescription = "Removes the cover of a newsletter and its file.";
+
+            /// <summary>Summary of GetCover.</summary>
+            public const string GetCoverSummary = "Get a newsletter cover";
+
+            /// <summary>Description of GetCover.</summary>
+            public const string GetCoverDescription = "Returns the cover of a newsletter the signed-in user may see as an image file.";
+
+            /// <summary>Summary of UploadIssueFile.</summary>
+            public const string UploadIssueFileSummary = "Upload a newsletter file";
+
+            /// <summary>Description of UploadIssueFile.</summary>
+            public const string UploadIssueFileDescription = "Stores the issue file of a newsletter (a PDF, PNG or JPEG file of at most 10 MB), replacing the previous one, and returns its identifier.";
+
+            /// <summary>Summary of DeleteIssueFile.</summary>
+            public const string DeleteIssueFileSummary = "Delete a newsletter file";
+
+            /// <summary>Description of DeleteIssueFile.</summary>
+            public const string DeleteIssueFileDescription = "Removes the issue file of a newsletter that is not a published File newsletter, and its file.";
+
+            /// <summary>Summary of GetIssueFile.</summary>
+            public const string GetIssueFileSummary = "Get a newsletter file";
+
+            /// <summary>Description of GetIssueFile.</summary>
+            public const string GetIssueFileDescription = "Returns the issue file of a newsletter the signed-in user may see (a PDF as a download, an image inline).";
+        }
+
+        /// <summary>
+        /// Swagger text of the Circular controller.
+        /// </summary>
+        public static class Circular
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The circulars of the signed-in user's diocese: numbered decrees, letters and notices with their PDF and attachments, targeted to all or chosen parishes and to roles, withdrawn or superseded when replaced, with an acknowledgment per parish and its report; they show read only in the Parish portal of the targeted parishes.";
+
+            /// <summary>Summary of GetCircularList.</summary>
+            public const string GetCircularListSummary = "List circulars";
+
+            /// <summary>Description of GetCircularList.</summary>
+            public const string GetCircularListDescription = "Returns one page of the circulars the signed-in user may see (latest issue first by default), filtered by category, issuer, year, status, language, featured, source and pending acknowledgment, searched by number or title and sorted on the server, with the total count.";
+
+            /// <summary>Summary of GetCircularById.</summary>
+            public const string GetCircularByIdSummary = "Get a circular";
+
+            /// <summary>Description of GetCircularById.</summary>
+            public const string GetCircularByIdDescription = "Returns one circular the signed-in user may see with its target parishes, audience roles, files and the acknowledgment (the parish's own, or the summary for a diocese manager).";
+
+            /// <summary>Summary of GetCircularOptions.</summary>
+            public const string GetCircularOptionsSummary = "List circular form options";
+
+            /// <summary>Description of GetCircularOptions.</summary>
+            public const string GetCircularOptionsDescription = "Returns the categories, issuers, languages, audience roles and (Diocese portal) parishes the circular form and filters offer.";
+
+            /// <summary>Summary of GetSupersedeOptions.</summary>
+            public const string GetSupersedeOptionsSummary = "List supersede options";
+
+            /// <summary>Description of GetSupersedeOptions.</summary>
+            public const string GetSupersedeOptionsDescription = "Returns at most 20 circulars of the same owner that the edited or a new circular can supersede, searched by number or title.";
+
+            /// <summary>Summary of SaveCircular.</summary>
+            public const string SaveCircularSummary = "Add a circular";
+
+            /// <summary>Description of SaveCircular.</summary>
+            public const string SaveCircularDescription = "Adds a circular in the signed-in user's scope and returns its identifier; an empty number is assigned as year/sequence, and a circular is published only once its PDF is uploaded.";
+
+            /// <summary>Summary of UpdateCircular.</summary>
+            public const string UpdateCircularSummary = "Update a circular";
+
+            /// <summary>Description of UpdateCircular.</summary>
+            public const string UpdateCircularDescription = "Updates a circular of the signed-in user's scope and replaces its audience; an empty number keeps the number.";
+
+            /// <summary>Summary of DeleteCircular.</summary>
+            public const string DeleteCircularSummary = "Delete a circular";
+
+            /// <summary>Description of DeleteCircular.</summary>
+            public const string DeleteCircularDescription = "Deletes (soft delete) a circular of the signed-in user's scope.";
+
+            /// <summary>Summary of SetCircularStatus.</summary>
+            public const string SetCircularStatusSummary = "Withdraw or republish a circular";
+
+            /// <summary>Description of SetCircularStatus.</summary>
+            public const string SetCircularStatusDescription = "Withdraws a published circular (it stays visible with a Withdrawn badge) or republishes a withdrawn one.";
+
+            /// <summary>Summary of UploadCircularFile.</summary>
+            public const string UploadCircularFileSummary = "Upload the circular file";
+
+            /// <summary>Description of UploadCircularFile.</summary>
+            public const string UploadCircularFileDescription = "Stores the PDF of a circular, replacing the previous one.";
+
+            /// <summary>Summary of DeleteCircularFile.</summary>
+            public const string DeleteCircularFileSummary = "Remove the circular file";
+
+            /// <summary>Description of DeleteCircularFile.</summary>
+            public const string DeleteCircularFileDescription = "Removes the PDF of a draft circular; the PDF of a published or withdrawn circular can only be replaced.";
+
+            /// <summary>Summary of GetCircularFile.</summary>
+            public const string GetCircularFileSummary = "Get the circular file";
+
+            /// <summary>Description of GetCircularFile.</summary>
+            public const string GetCircularFileDescription = "Returns the PDF of a circular the signed-in user may see, with its file name.";
+
+            /// <summary>Summary of UploadAttachment.</summary>
+            public const string UploadAttachmentSummary = "Upload an attachment";
+
+            /// <summary>Description of UploadAttachment.</summary>
+            public const string UploadAttachmentDescription = "Stores an attachment (PDF, PNG or JPEG) of a circular; a circular holds at most 10.";
+
+            /// <summary>Summary of DeleteAttachment.</summary>
+            public const string DeleteAttachmentSummary = "Remove an attachment";
+
+            /// <summary>Description of DeleteAttachment.</summary>
+            public const string DeleteAttachmentDescription = "Removes an attachment of a circular of the signed-in user's scope.";
+
+            /// <summary>Summary of GetAttachment.</summary>
+            public const string GetAttachmentSummary = "Get an attachment";
+
+            /// <summary>Description of GetAttachment.</summary>
+            public const string GetAttachmentDescription = "Returns an attachment of a circular the signed-in user may see.";
+
+            /// <summary>Summary of GetAcknowledgmentReport.</summary>
+            public const string GetAcknowledgmentReportSummary = "Get the acknowledgment report";
+
+            /// <summary>Description of GetAcknowledgmentReport.</summary>
+            public const string GetAcknowledgmentReportDescription = "Returns the acknowledgment counts of a diocese circular and one page of its target parishes with their status (acknowledged, pending, overdue), who acknowledged and when.";
         }
     }
 }

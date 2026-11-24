@@ -1,8 +1,8 @@
 import type { DateRange } from '@app/components/formControls'
 
 /*
- * Rules of the general report screens (Directory, Institute Report, Pastor Transfer report): a preview of the API validators (`ReportController`, authoritative). Only the Pastor
- * Transfer report has an input of its own, the date range; the other filters are choices from a list. A parish or an institute that is not valid is decided by the server.
+ * Rules of the general report screens (Directory, Congregation Report, Pastor Transfer report): a preview of the API validators (`ReportController`, authoritative). Only the Pastor
+ * Transfer report has an input of its own, the date range; the other filters are choices from a list. A parish, a type or a window that is not valid is decided by the server.
  */
 
 /** The texts of the filter rules: Title Case sentences that name the field, the same as the server's where it has one. */

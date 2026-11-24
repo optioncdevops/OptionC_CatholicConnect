@@ -101,10 +101,10 @@ namespace CatholicConnect.Diocese.Application.Services.SupportData
         /// Adds a role of the signed-in user's diocese.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Add button of the User Role list.
+        /// Purpose: The Add button of the User Role list and of the News Category, Event Category, Newsletter Publication, Circular Issuer and Circular Category lists (scripts 159, 162, 164 and 166).
         /// Request Flow: SupportDataController.SaveSupportData() -> SupportDataService.AddSupportDataAsync() -> ISupportDataRepository.AddSupportDataAsync().
         /// Validation Details: SupportDataDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Only the User Role list is written: any other list answers Forbidden before data is touched; a duplicate name answers Conflict.
+        /// Business Logic: Only the User Role, News Category, Event Category, Newsletter Publication, Circular Issuer and Circular Category lists are written: any other list answers Forbidden before data is touched; a duplicate name answers Conflict (the message names the list).
         /// Repository Interaction: Calls ISupportDataRepository.AddSupportDataAsync().
         /// Response Details: Created with "Saved Successfully." and the new id; UnAuthorized; Forbidden; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -121,7 +121,7 @@ namespace CatholicConnect.Diocese.Application.Services.SupportData
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
-                else if (input.SupportDataId != (int)SupportDataNode.UserRole)
+                else if (input.SupportDataId is not ((int)SupportDataNode.UserRole or (int)SupportDataNode.NewsCategory or (int)SupportDataNode.EventCategory or (int)SupportDataNode.NewsletterPublication or (int)SupportDataNode.CircularIssuer or (int)SupportDataNode.CircularCategory))
                 {
                     result.StatusCode = ErrorCodes.Forbidden;
                     result.StatusMessage = DioceseMessages.SupportDataReadOnly;
@@ -131,7 +131,7 @@ namespace CatholicConnect.Diocese.Application.Services.SupportData
                     var saved = await repository.AddSupportDataAsync(input);
                     (result.StatusCode, result.StatusMessage) = saved.Result > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (SupportDataSaveStatus)saved.Result switch
                     {
-                        SupportDataSaveStatus.NameExists => (ErrorCodes.Conflict, DioceseMessages.SupportDataNameExists),
+                        SupportDataSaveStatus.NameExists => (ErrorCodes.Conflict, input.SupportDataId switch { (int)SupportDataNode.NewsCategory => DioceseMessages.NewsCategoryNameExists, (int)SupportDataNode.EventCategory => DioceseMessages.EventCategoryNameExists, (int)SupportDataNode.NewsletterPublication => DioceseMessages.NewsletterPublicationNameExists, (int)SupportDataNode.CircularIssuer => DioceseMessages.CircularIssuerNameExists, (int)SupportDataNode.CircularCategory => DioceseMessages.CircularCategoryNameExists, _ => DioceseMessages.SupportDataNameExists }),
                         SupportDataSaveStatus.ReadOnlyList => (ErrorCodes.Forbidden, DioceseMessages.SupportDataReadOnly),
                         SupportDataSaveStatus.InUse or SupportDataSaveStatus.SystemRole or SupportDataSaveStatus.NotFound or SupportDataSaveStatus.Done => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
@@ -157,10 +157,10 @@ namespace CatholicConnect.Diocese.Application.Services.SupportData
         /// Renames a role of the signed-in user's diocese.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Edit action of the User Role list.
+        /// Purpose: The Edit action of the User Role list and of the News Category, Event Category, Newsletter Publication, Circular Issuer and Circular Category lists.
         /// Request Flow: SupportDataController.UpdateSupportData() -> SupportDataService.UpdateSupportDataAsync() -> ISupportDataRepository.UpdateSupportDataAsync().
         /// Validation Details: SupportDataUpdateDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Only the User Role list is written (Forbidden otherwise); a global role answers Forbidden, a role of another diocese or an unknown id NotFound, a duplicate name Conflict.
+        /// Business Logic: Only the User Role, News Category, Event Category, Newsletter Publication, Circular Issuer and Circular Category lists are written (Forbidden otherwise); a global role, system category, system publication or system issuer answers Forbidden, a row of another diocese or an unknown id NotFound, a duplicate name Conflict.
         /// Repository Interaction: Calls ISupportDataRepository.UpdateSupportDataAsync().
         /// Response Details: Success with "Updated Successfully."; UnAuthorized; Forbidden; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -177,7 +177,7 @@ namespace CatholicConnect.Diocese.Application.Services.SupportData
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
-                else if (input.SupportDataId != (int)SupportDataNode.UserRole)
+                else if (input.SupportDataId is not ((int)SupportDataNode.UserRole or (int)SupportDataNode.NewsCategory or (int)SupportDataNode.EventCategory or (int)SupportDataNode.NewsletterPublication or (int)SupportDataNode.CircularIssuer or (int)SupportDataNode.CircularCategory))
                 {
                     result.StatusCode = ErrorCodes.Forbidden;
                     result.StatusMessage = DioceseMessages.SupportDataReadOnly;
@@ -189,8 +189,8 @@ namespace CatholicConnect.Diocese.Application.Services.SupportData
                     {
                         SupportDataSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully),
                         SupportDataSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        SupportDataSaveStatus.NameExists => (ErrorCodes.Conflict, DioceseMessages.SupportDataNameExists),
-                        SupportDataSaveStatus.SystemRole => (ErrorCodes.Forbidden, DioceseMessages.SystemRoleReadOnly),
+                        SupportDataSaveStatus.NameExists => (ErrorCodes.Conflict, input.SupportDataId switch { (int)SupportDataNode.NewsCategory => DioceseMessages.NewsCategoryNameExists, (int)SupportDataNode.EventCategory => DioceseMessages.EventCategoryNameExists, (int)SupportDataNode.NewsletterPublication => DioceseMessages.NewsletterPublicationNameExists, (int)SupportDataNode.CircularIssuer => DioceseMessages.CircularIssuerNameExists, (int)SupportDataNode.CircularCategory => DioceseMessages.CircularCategoryNameExists, _ => DioceseMessages.SupportDataNameExists }),
+                        SupportDataSaveStatus.SystemRole => (ErrorCodes.Forbidden, input.SupportDataId switch { (int)SupportDataNode.NewsCategory or (int)SupportDataNode.EventCategory or (int)SupportDataNode.CircularCategory => DioceseMessages.SystemNewsCategoryReadOnly, (int)SupportDataNode.NewsletterPublication => DioceseMessages.SystemNewsletterPublicationReadOnly, (int)SupportDataNode.CircularIssuer => DioceseMessages.SystemCircularIssuerReadOnly, _ => DioceseMessages.SystemRoleReadOnly }),
                         SupportDataSaveStatus.ReadOnlyList => (ErrorCodes.Forbidden, DioceseMessages.SupportDataReadOnly),
                         SupportDataSaveStatus.InUse => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
@@ -215,10 +215,10 @@ namespace CatholicConnect.Diocese.Application.Services.SupportData
         /// Deletes a role of the signed-in user's diocese.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Delete action of the User Role list.
+        /// Purpose: The Delete action of the User Role list and of the News Category, Event Category, Newsletter Publication, Circular Issuer and Circular Category lists.
         /// Request Flow: SupportDataController.DeleteSupportData() -> SupportDataService.DeleteSupportDataAsync() -> ISupportDataRepository.DeleteSupportDataAsync().
         /// Validation Details: SupportDataKeyDTOValidator ran before the action; the request must carry a user.
-        /// Business Logic: Only the User Role list is written (Forbidden otherwise); a global role answers Forbidden, a role of another diocese or an unknown id NotFound, a role held by a live account Conflict.
+        /// Business Logic: Only the User Role, News Category, Event Category, Newsletter Publication, Circular Issuer and Circular Category lists are written (Forbidden otherwise); a global role, system category, system publication or system issuer answers Forbidden, a row of another diocese or an unknown id NotFound, a role held by a live account or a category, publication or issuer used by a live news item, event, newsletter or circular Conflict.
         /// Repository Interaction: Calls ISupportDataRepository.DeleteSupportDataAsync().
         /// Response Details: Success with "Deleted Successfully."; UnAuthorized; Forbidden; NotFound; Conflict; InternalServerError (logged).
         /// </remarks>
@@ -235,7 +235,7 @@ namespace CatholicConnect.Diocese.Application.Services.SupportData
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
-                else if (key.SupportDataId != (int)SupportDataNode.UserRole)
+                else if (key.SupportDataId is not ((int)SupportDataNode.UserRole or (int)SupportDataNode.NewsCategory or (int)SupportDataNode.EventCategory or (int)SupportDataNode.NewsletterPublication or (int)SupportDataNode.CircularIssuer or (int)SupportDataNode.CircularCategory))
                 {
                     result.StatusCode = ErrorCodes.Forbidden;
                     result.StatusMessage = DioceseMessages.SupportDataReadOnly;
@@ -247,9 +247,9 @@ namespace CatholicConnect.Diocese.Application.Services.SupportData
                     {
                         SupportDataSaveStatus.Done => (ErrorCodes.Success, ErrorMessages.DeleteSuccess),
                         SupportDataSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        SupportDataSaveStatus.SystemRole => (ErrorCodes.Forbidden, DioceseMessages.SystemRoleReadOnly),
+                        SupportDataSaveStatus.SystemRole => (ErrorCodes.Forbidden, key.SupportDataId switch { (int)SupportDataNode.NewsCategory or (int)SupportDataNode.EventCategory or (int)SupportDataNode.CircularCategory => DioceseMessages.SystemNewsCategoryReadOnly, (int)SupportDataNode.NewsletterPublication => DioceseMessages.SystemNewsletterPublicationReadOnly, (int)SupportDataNode.CircularIssuer => DioceseMessages.SystemCircularIssuerReadOnly, _ => DioceseMessages.SystemRoleReadOnly }),
                         SupportDataSaveStatus.ReadOnlyList => (ErrorCodes.Forbidden, DioceseMessages.SupportDataReadOnly),
-                        SupportDataSaveStatus.InUse => (ErrorCodes.Conflict, DioceseMessages.RoleInUse),
+                        SupportDataSaveStatus.InUse => (ErrorCodes.Conflict, key.SupportDataId switch { (int)SupportDataNode.NewsCategory => DioceseMessages.NewsCategoryInUse, (int)SupportDataNode.EventCategory => DioceseMessages.EventCategoryInUse, (int)SupportDataNode.NewsletterPublication => DioceseMessages.NewsletterPublicationInUse, (int)SupportDataNode.CircularIssuer => DioceseMessages.CircularIssuerInUse, (int)SupportDataNode.CircularCategory => DioceseMessages.CircularCategoryInUse, _ => DioceseMessages.RoleInUse }),
                         SupportDataSaveStatus.NameExists => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };

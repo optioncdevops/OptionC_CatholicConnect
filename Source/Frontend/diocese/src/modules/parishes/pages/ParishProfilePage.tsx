@@ -83,7 +83,7 @@ export default function ParishProfilePage() {
       <PrimaryCard title="History">
         <RichTextView id="txtParishHistory" value={parish.history} emptyText="No history recorded." />
       </PrimaryCard>
-      <PrimaryCard title="Mission Parish Details" flush>
+      <PrimaryCard title="Cluster Details" flush>
         <MissionParishGrid rows={missionParishes} canOpen={missionAccess.canRead} />
       </PrimaryCard>
     </Stack>

@@ -1,0 +1,160 @@
+import { useMemo } from 'react'
+import { CalendarDays, ChevronLeft, ChevronRight } from '@app/components/icons/fontAwesome'
+import { cn } from '@app/utilities/cn'
+import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
+import { IconButton } from '../ui/IconButton'
+import { Skeleton } from '../ui/Skeleton'
+import { addMonths, buildMonthGrid, formatIsoDate, groupByDate, longDate, monthTitle, weekdayNames, type WeekStart } from './calendarDates'
+
+export type CalendarTone = 'primary' | 'success' | 'warning' | 'danger' | 'neutral'
+
+export interface CalendarEvent {
+  id: string | number
+  /** The day of the event, 'yyyy-MM-dd'. */
+  date: string
+  title: string
+  tone?: CalendarTone
+  /** For one day of a multi-day event: where the day sits in the event. The days join into one bar and the title shows on the first day and on the first day of each week. */
+  span?: 'start' | 'middle' | 'end'
+}
+
+export interface MonthCalendarProps {
+  /** Id of the calendar (`calEvents`): the buttons are `{id}Previous`, `{id}Today` and `{id}Next`, a day `{id}Day{yyyy-MM-dd}`, an event `{id}Event{eventId}` and a "+N More" button `{id}More{yyyy-MM-dd}`. */
+  id?: string
+  /** Any day of the month to show. */
+  month: Date
+  /** Called with the first day of the month the user moved to (Previous Month, Next Month, Today). */
+  onMonthChange: (month: Date) => void
+  events: CalendarEvent[]
+  onEventClick?: (event: CalendarEvent) => void
+  /** Called with 'yyyy-MM-dd' when a day number or a "+N More" button is clicked. */
+  onDayClick?: (isoDate: string) => void
+  /** Shows skeletons in place of the events while the month loads. */
+  loading?: boolean
+  /** 0 is Sunday (default), 1 is Monday. */
+  weekStartsOn?: WeekStart
+  /** Events shown in a day before "+N More" (default 2). */
+  maxEventsPerDay?: number
+  className?: string
+}
+
+/** The shape of one day of a multi-day event: square on the side that joins the next or the previous day, pulled over the cell padding so the days read as one bar. */
+const SPAN: Record<'start' | 'middle' | 'end', string> = {
+  start: 'rounded-r-none -mr-1.5 w-[calc(100%+0.375rem)]',
+  middle: 'rounded-none -mx-1.5 w-[calc(100%+0.75rem)]',
+  end: 'rounded-l-none -ml-1.5 w-[calc(100%+0.375rem)]',
+}
+
+const TONE: Record<CalendarTone, string> = {
+  neutral: 'bg-surface-muted text-fg-muted ring-line',
+  primary: 'bg-primary-50 text-primary-700 ring-primary-200 dark:bg-primary-950 dark:text-primary-200 dark:ring-primary-800',
+  success: 'bg-success-50 text-success-700 ring-success-500/30 dark:bg-success-700/20 dark:text-success-400',
+  warning: 'bg-warning-50 text-warning-700 ring-warning-500/30 dark:bg-warning-700/20 dark:text-warning-400',
+  danger: 'bg-danger-50 text-danger-700 ring-danger-500/30 dark:bg-danger-700/20 dark:text-danger-400',
+}
+
+/**
+ * A month grid with events. It holds no state: the page owns the shown month and the events (loaded for that month) and
+ * reacts to `onMonthChange`, `onEventClick` and `onDayClick`. Dates are plain 'yyyy-MM-dd' text, never shifted by a time zone.
+ */
+export function MonthCalendar({ id, month, onMonthChange, events, onEventClick, onDayClick, loading, weekStartsOn = 0, maxEventsPerDay = 2, className }: MonthCalendarProps) {
+  const year = month.getFullYear()
+  const monthIndex = month.getMonth()
+  const grid = useMemo(() => buildMonthGrid(new Date(year, monthIndex, 1), weekStartsOn), [year, monthIndex, weekStartsOn])
+  const byDay = useMemo(() => groupByDate(events, grid), [events, grid])
+  const names = weekdayNames(weekStartsOn)
+  const now = new Date()
+  const today = formatIsoDate(now)
+  const limit = Math.max(1, maxEventsPerDay)
+
+  return (
+    <div id={id} className={cn('rounded-xl border border-line bg-surface shadow-card', className)}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+        <h3 aria-live="polite" className="text-base font-semibold text-fg">{monthTitle(month)}</h3>
+        <div className="flex items-center gap-1">
+          <IconButton id={id ? `${id}Previous` : undefined} size="sm" label="Previous Month" icon={<Icon as={ChevronLeft} />} onClick={() => { onMonthChange(addMonths(month, -1)) }} />
+          <Button id={id ? `${id}Today` : undefined} size="sm" startIcon={<CalendarDays className="size-4" />} variant="outline" onClick={() => { onMonthChange(new Date(now.getFullYear(), now.getMonth(), 1)) }}>Today</Button>
+          <IconButton id={id ? `${id}Next` : undefined} size="sm" label="Next Month" icon={<Icon as={ChevronRight} />} onClick={() => { onMonthChange(addMonths(month, 1)) }} />
+        </div>
+      </div>
+      <div role="grid" aria-label={monthTitle(month)} aria-busy={loading ? true : undefined} className="overflow-x-auto">
+        <div className="min-w-[42rem]">
+          <div role="row" className="grid grid-cols-7 border-b border-line bg-surface-muted">
+            {names.map((name) => (
+              <div key={name} role="columnheader" aria-label={name} className="px-2 py-2 text-center text-xs font-medium tracking-wide text-fg-subtle uppercase">{name.slice(0, 3)}</div>
+            ))}
+          </div>
+          {grid.map((week) => (
+            <div key={week[0]?.iso} role="row" className="grid grid-cols-7">
+              {week.map((day) => {
+                const items = byDay.get(day.iso) ?? []
+                const shown = items.slice(0, limit)
+                const hidden = items.length - shown.length
+                const isToday = day.iso === today
+                const numberStyle = cn(
+                  'inline-flex size-7 items-center justify-center rounded-full text-sm transition-colors',
+                  isToday ? 'bg-primary-600 font-semibold text-white' : day.inMonth ? 'font-medium text-fg' : 'text-fg-subtle',
+                )
+                return (
+                  <div
+                    key={day.iso}
+                    role="gridcell"
+                    aria-current={isToday ? 'date' : undefined}
+                    className={cn('flex min-h-28 min-w-0 flex-col gap-1 border-r border-b border-line p-1.5 last:border-r-0', !day.inMonth && 'bg-surface-muted/50')}
+                  >
+                    <div className="flex items-center justify-between">
+                      {onDayClick ? (
+                        <button
+                          id={id ? `${id}Day${day.iso}` : undefined}
+                          type="button"
+                          aria-label={`${longDate(day.iso)}${isToday ? ' (Today)' : ''}`}
+                          onClick={() => { onDayClick(day.iso) }}
+                          className={cn(numberStyle, isToday ? 'hover:bg-primary-700' : 'hover:bg-surface-muted')}
+                        >
+                          {day.day}
+                        </button>
+                      ) : (
+                        <span className={numberStyle}>{day.day}</span>
+                      )}
+                    </div>
+                    {loading ? (
+                      day.inMonth && <Skeleton height="sm" />
+                    ) : (
+                      <>
+                        {shown.map((event) => (
+                          <button
+                            key={event.id}
+                            id={id ? `${id}Event${String(event.id)}` : undefined}
+                            type="button"
+                            aria-label={`${event.title}, ${longDate(event.date)}`}
+                            title={event.title}
+                            onClick={() => { onEventClick?.(event) }}
+                            className={cn('block min-h-6 truncate rounded px-1.5 py-1 text-left text-xs font-medium ring-1 ring-inset transition-opacity hover:opacity-80', event.span ? SPAN[event.span] : 'w-full', TONE[event.tone ?? 'primary'], !day.inMonth && 'opacity-60')}
+                          >
+                            {event.span && event.span !== 'start' && day.iso !== week[0]?.iso ? '\u00A0' : event.title}
+                          </button>
+                        ))}
+                        {hidden > 0 && (
+                          <button
+                            id={id ? `${id}More${day.iso}` : undefined}
+                            type="button"
+                            aria-label={`${String(hidden)} More ${hidden === 1 ? 'Event' : 'Events'}, ${longDate(day.iso)}`}
+                            onClick={() => { onDayClick?.(day.iso) }}
+                            className="min-h-6 rounded px-1.5 py-1 text-left text-xs font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
+                          >
+                            +{hidden} More
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}

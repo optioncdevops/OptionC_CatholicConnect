@@ -7,6 +7,7 @@ global using Microsoft.Extensions.Options;
 global using CatholicConnect.Diocese.Application.Constants;
 global using CatholicConnect.Diocese.Application.Contracts.Authentication;
 global using CatholicConnect.Diocese.Application.Services.Authentication;
+global using CatholicConnect.Diocese.Application.Services.CongregationReport;
 global using CatholicConnect.Diocese.Application.Services.Diocese;
 global using CatholicConnect.Diocese.Application.Services.Institute;
 global using CatholicConnect.Diocese.Application.Services.DioceseSetting;
@@ -136,6 +137,9 @@ global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.PasswordReset;
 global using CatholicConnect.Unified.Services;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationReport;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationReport;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CongregationReport;
 
 global using Xunit;
 global using CatholicConnect.DPCommon.Application.Contracts.CfrLaunch;

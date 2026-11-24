@@ -8,7 +8,7 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 
 | Item | Value |
 |---|---|
-| App folder | `Source/Frontend/donor` (one of the six API apps: the shared app code plus this API's own modules) |
+| App folder | `Source/Frontend/donor` (one of the API apps of rule F-15 (`congregation` joined the set in RC10, 2026-11-23): the shared app code plus this API's own modules) |
 | Package | `catholic-connect-donor-web` |
 | Dev server | `http://localhost:5186` (`npm run dev`, strict port) |
 | API | `Donor` through the gateway: `API_PREFIX.donor = 'donor'` in `src/app/config/apiRoutes.ts` (the only key this app has), `apiPath('donor', '{Controller}', '{Action}')` -> `/donor/api/v1/{Controller}/{Action}` |
@@ -57,6 +57,7 @@ npm run check    # tsc -b + eslint + vite build, zero warnings (the frontend has
 - **Merge of `master` (2026-11-16):** `master` had re-synced this app's shared code (card levels `PrimaryCard` / `SecondaryCard` / `TertiaryCard`, `Card` no longer exported, rich-text editor with `jodit-react`, `httpClient` reading refused downloads). The merge takes `master`'s shared files and re-adds only the Donor-only pieces: the organisation name in `AppLayout`, `LinkButton` (export), the grouped `NativeSelect` option. The Donor screens moved from `Card` to `PrimaryCard`; `app.config.ts` keeps `authApi = 'donor'` and `moduleTitle: 'Donor'` (`master`'s copy had `null` / `'Donors'`).
 
 - Shared converters of 2026-11-19 (Diocese phase 11, rules F-15 and F-18), byte-identical with `diocese`, `parish-acutis`, `parish` and `event` (a change from the Diocese work into this app, not the other way): `toArray`, `flagToBoolean`, `splitList`, `valueToText`, `escapeXml` (`valueConvert.ts`), `fromUsDate`, `toUsDate`, `isIsoDateTime`, `spacedToIsoDateTime`, `isoYear` (`dateFormat.ts`), `base64ToBytes` (`fileDownload.ts`); `npm run check` passes in this app. What each does: `../Platform/frontend.md`, "Shared utilities and hooks".
+- Shared `dateFormat.ts` change of 2026-11-23 (Diocese and Parish News, rule F-15): the `HAS_OFFSET` regex fixed and `localToUtcInstant` / `utcInstantToLocal` added, as in the other five apps; this app's copy still differs from `parish` by its own `currentYear` (older, known divergence). Details: `../Platform/frontend.md`, "Shared utilities and hooks".
 - Cards and page width (2026-11-16, rule F-28): the shell uses the full width and every screen is layered with `PrimaryCard` / `SecondaryCard` / `TertiaryCard` (`FormSection` and `DataTable` take a `level`); filter bars sit in a `PrimaryCard`. Shared files are identical to `parish`.
 - Form controls (2026-11-17, shared in all six apps; detail in `../Platform/frontend.md`, "Form controls (2026-11-17)"): `DataTable` always puts the `actionsColumn` first (left-aligned); date, time and date-time fields open the browser picker on a click, icon at the end; `FileUpload` is one compact row with an `Avatar` `preview`; Address Line 1 and 2 are two side-by-side textareas in one `FormAddressLines` row (ids `txtaAddressLine1`, `txtaAddressLine2` ...); `RichTextEditor` is restyled (this app has no rich text field). The pages are in `pages.md` (row "Form controls").
 

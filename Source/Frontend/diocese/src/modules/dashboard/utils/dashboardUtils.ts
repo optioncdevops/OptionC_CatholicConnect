@@ -16,7 +16,7 @@ const NO_FIGURE = '-'
 /** The cards of the count grid in display order: the key of the count and the card label. */
 const STAT_LABELS: readonly { key: keyof DashboardCounts; label: string }[] = [
   { key: 'parishes', label: 'Parishes' },
-  { key: 'missionParishes', label: 'Mission Parishes' },
+  { key: 'missionParishes', label: 'Clusters' },
   { key: 'vicariates', label: 'Vicariates' },
   { key: 'pastors', label: 'Pastors' },
   { key: 'staff', label: 'Staff' },
@@ -24,6 +24,8 @@ const STAT_LABELS: readonly { key: keyof DashboardCounts; label: string }[] = [
   { key: 'religiousWomen', label: 'Religious Women' },
   { key: 'seminarians', label: 'Seminarians' },
   { key: 'institutes', label: 'Institutes' },
+  { key: 'congregations', label: 'Congregations' },
+  { key: 'religiousAwayNow', label: 'Religious Away Now' },
   { key: 'ministryBodies', label: 'Ministry Bodies' },
   { key: 'programs', label: 'Programs' },
   { key: 'families', label: 'Families' },
@@ -45,6 +47,9 @@ const CLERGY_KEYS: readonly (keyof DashboardCounts)[] = ['pastors', 'religiousMe
 /** The counts of the community and its operations. */
 const COMMUNITY_KEYS: readonly (keyof DashboardCounts)[] = ['staff', 'members', 'families', 'ministryBodies', 'programs']
 
+/** The counts of the religious congregations (RC9). */
+const CONGREGATION_KEYS: readonly (keyof DashboardCounts)[] = ['congregations', 'religiousAwayNow']
+
 /** The count cards of the dashboard: every count as text, '-' for a count the API could not give (`null`). */
 export const toDashboardStats = (counts: DashboardCounts): DashboardStat[] =>
   STAT_LABELS.map(({ key, label }) => ({ key, label, value: counts[key] === null ? NO_FIGURE : String(counts[key]), to: STAT_ROUTES[key] }))
@@ -60,6 +65,12 @@ export const toHeadlineStats = (counts: DashboardCounts): DashboardStat[] =>
 export const toCommunityStats = (counts: DashboardCounts): DashboardStat[] => {
   const stats = toDashboardStats(counts)
   return COMMUNITY_KEYS.flatMap((key) => stats.filter((stat) => stat.key === key))
+}
+
+/** The religious congregation counts, in display order (the Religious Congregations strip). */
+export const toCongregationStats = (counts: DashboardCounts): DashboardStat[] => {
+  const stats = toDashboardStats(counts)
+  return CONGREGATION_KEYS.flatMap((key) => stats.filter((stat) => stat.key === key))
 }
 
 /** The clergy and religious counts, in display order (the four tiles of the Clergy And Religious row). */

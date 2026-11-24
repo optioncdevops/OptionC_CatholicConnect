@@ -97,6 +97,7 @@ namespace CatholicConnect.Unified
             public const string Parish = "Parish";
             public const string Event = "Event";
             public const string Donor = "Donor";
+            public const string Congregation = "Congregation";
         }
 
         /// <summary>
@@ -111,6 +112,7 @@ namespace CatholicConnect.Unified
             public const string Parish = "Parish";
             public const string Event = "Event";
             public const string Donor = "Donor";
+            public const string Congregation = "Congregation";
         }
 
         /// <summary>
@@ -160,6 +162,18 @@ namespace CatholicConnect.Unified
 
             /// <summary>Claim holding the identifier of the organisation the signed-in user works in (0 for none, for example a Donor SuperAdmin); it scopes every Donor API query. Only the Donor service writes it.</summary>
             public const string OrganizationId = "OrganizationId";
+
+            /// <summary>Claim holding the congregation of a Congregation portal account; it scopes every portal query. Only the Congregation service writes it, in its own tokens (audience {Audience}.Congregation).</summary>
+            public const string CongregationId = "CongregationId";
+
+            /// <summary>Claim holding the province a Congregation portal account works in (0 for every presence of the congregation). Only the Congregation service writes it.</summary>
+            public const string ProvinceId = "ProvinceId";
+
+            /// <summary>Claim holding the house of a Local Superior of the Congregation portal (0 for a Provincial). Only the Congregation service writes it.</summary>
+            public const string HouseId = "HouseId";
+
+            /// <summary>Claim holding the role of a Congregation portal account (1 Provincial, 2 Local Superior). Only the Congregation service writes it.</summary>
+            public const string PortalRole = "PortalRole";
         }
     }
 }

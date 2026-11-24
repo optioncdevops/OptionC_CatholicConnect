@@ -133,9 +133,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.User
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
             parameters.Add(Params.Common.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
-            parameters.Add(Params.User.FirstName, input.FirstName, DbType.String, size: UserLimits.FirstNameMaxLength);
+            parameters.Add(Params.Common.FirstName, input.FirstName, DbType.String, size: UserLimits.FirstNameMaxLength);
             parameters.Add(Params.User.MiddleName, input.MiddleName, DbType.String, size: UserLimits.MiddleNameMaxLength);
-            parameters.Add(Params.User.LastName, input.LastName, DbType.String, size: UserLimits.LastNameMaxLength);
+            parameters.Add(Params.Common.LastName, input.LastName, DbType.String, size: UserLimits.LastNameMaxLength);
             parameters.Add(Params.User.Gender, input.Gender, DbType.Byte);
             parameters.Add(Params.User.HomePhone, input.HomePhone, DbType.String, size: UserLimits.PhoneMaxLength);
             parameters.Add(Params.User.CellPhone, input.CellPhone, DbType.String, size: UserLimits.PhoneMaxLength);
@@ -147,7 +147,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.User
             parameters.Add(Params.Common.CountryId, input.CountryId, DbType.Int32);
             parameters.Add(Params.Common.ZipCode, input.ZipCode, DbType.String, size: UserLimits.ZipMaxLength);
             parameters.Add(Params.Common.RoleId, input.RoleId, DbType.Int32);
-            parameters.Add(Params.User.IsActive, input.IsActive, DbType.Boolean);
+            parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
             parameters.Add(Params.User.PhotoFileName, photoFileName, DbType.String, size: UserLimits.PhotoFileNameMaxLength);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<UserSaveResult>(StoredProcedure.UserManage, parameters, CommandType.StoredProcedure);
@@ -179,9 +179,9 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.User
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
             parameters.Add(Params.Common.Id, input.Id, DbType.Int32);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
-            parameters.Add(Params.User.FirstName, input.FirstName, DbType.String, size: UserLimits.FirstNameMaxLength);
+            parameters.Add(Params.Common.FirstName, input.FirstName, DbType.String, size: UserLimits.FirstNameMaxLength);
             parameters.Add(Params.User.MiddleName, input.MiddleName, DbType.String, size: UserLimits.MiddleNameMaxLength);
-            parameters.Add(Params.User.LastName, input.LastName, DbType.String, size: UserLimits.LastNameMaxLength);
+            parameters.Add(Params.Common.LastName, input.LastName, DbType.String, size: UserLimits.LastNameMaxLength);
             parameters.Add(Params.User.Gender, input.Gender, DbType.Byte);
             parameters.Add(Params.User.HomePhone, input.HomePhone, DbType.String, size: UserLimits.PhoneMaxLength);
             parameters.Add(Params.User.CellPhone, input.CellPhone, DbType.String, size: UserLimits.PhoneMaxLength);
@@ -193,7 +193,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.User
             parameters.Add(Params.Common.CountryId, input.CountryId, DbType.Int32);
             parameters.Add(Params.Common.ZipCode, input.ZipCode, DbType.String, size: UserLimits.ZipMaxLength);
             parameters.Add(Params.Common.RoleId, input.RoleId, DbType.Int32);
-            parameters.Add(Params.User.IsActive, input.IsActive, DbType.Boolean);
+            parameters.Add(Params.Common.IsActive, input.IsActive, DbType.Boolean);
             parameters.Add(Params.User.PhotoFileName, photoFileName, DbType.String, size: UserLimits.PhotoFileNameMaxLength);
             parameters.Add(Params.User.RemovePhoto, input.RemovePhoto, DbType.Boolean);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
