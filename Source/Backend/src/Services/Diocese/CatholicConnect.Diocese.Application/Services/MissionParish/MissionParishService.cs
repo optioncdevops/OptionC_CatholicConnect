@@ -162,6 +162,7 @@ namespace CatholicConnect.Diocese.Application.Services.MissionParish
                 else
                 {
                     input.History = ConversionHelper.ToSafeRichText(input.History);
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     int saved = await repository.AddMissionParishAsync(input);
                     (result.StatusCode, result.StatusMessage) = saved > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : (ParishSaveStatus)saved switch
                     {
@@ -218,6 +219,7 @@ namespace CatholicConnect.Diocese.Application.Services.MissionParish
                 else
                 {
                     input.History = ConversionHelper.ToSafeRichText(input.History);
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     var status = await repository.UpdateMissionParishAsync(input);
                     (result.StatusCode, result.StatusMessage) = status switch
                     {

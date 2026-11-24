@@ -40,7 +40,7 @@ export function DataTablePagination({ id, pageIndex, pageSize, total, onPageChan
   const sizeId = id ? `${id}PageSize` : `${autoId}-page-size`
   const pageCount = Math.max(1, Math.ceil(total / pageSize))
   return (
-    <div id={id ? `${id}Pagination` : undefined} className="flex flex-col gap-2 border-t border-line bg-surface px-5 py-3 text-xs sm:px-6 text-fg-muted sm:flex-row sm:items-center sm:justify-between print:hidden">
+    <div id={id ? `${id}Pagination` : undefined} className="flex flex-col gap-2 border-t border-line bg-surface px-3 py-2 text-xs sm:px-4 text-fg-muted sm:flex-row sm:items-center sm:justify-between print:hidden">
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={sizeId}>Rows Per Page</label>
         <select id={sizeId} value={pageSize >= ALL_ROWS_PAGE_SIZE ? 'all' : pageSize} onChange={(e) => { onPageSizeChange(e.target.value === 'all' ? ALL_ROWS_PAGE_SIZE : (toPositiveInt(e.target.value) ?? pageSize)) }} className="h-7 rounded-md border border-field-border bg-surface px-2 text-base text-fg sm:text-xs focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none">

@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwra
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { DioceseSettingDetail, DioceseSettingInput } from '../types/GeneralSetting.types'
+import type { DioceseSettingDetail, DioceseSettingInput, DioceseTimeZone, DioceseTimeZoneInput } from '../types/GeneralSetting.types'
 
 const route = (action: string) => apiPath('diocese', 'DioceseSetting', action)
 
@@ -18,6 +18,14 @@ export const dioceseSettingService = {
 
   save: async (input: DioceseSettingInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SaveSetting'), input)),
+
+  /** The time zone of the diocese; the id is null while none is configured. */
+  timeZone: async (): Promise<ApiResult<DioceseTimeZone>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DioceseTimeZone>>(route('GetTimeZone'))),
+
+  /** Sets the time zone of the diocese (one of the seven USA zones; needs Read/Write). */
+  saveTimeZone: async (input: DioceseTimeZoneInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('SaveTimeZone'), input)),
 
   /** A banner as an image (it needs the bearer token, so an `<img src>` cannot fetch it); a banner of another diocese is a 404. */
   banner: async (id: number): Promise<Blob> =>

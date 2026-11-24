@@ -85,7 +85,7 @@ namespace CatholicConnect.Diocese.Application.Constants
             [$"Establishment Date: an Excel date, or text in the format {ParishImportLimits.DateFormat} (for example 1998-04-23); it is also the start date of the parish."],
             ["Country and State: type the names as written in the worksheets Country List and State List; the state must belong to the country."],
             ["Zip Code: five digits, or five digits, a dash and four digits. Mobile Number: at least 10 digits."],
-            [$"Email: at most {ParishLimits.TextMaxLength} characters; unique in the file and among the parishes and mission parishes."],
+            [$"Email: at most {ParishLimits.TextMaxLength} characters; unique in the file and among the parishes and clusters."],
             [$"Administrator First Name and Last Name: letters, spaces, apostrophes, dots and hyphens, at most {ParishLimits.PersonNameMaxLength} characters. Administrator Email: the login of the parish portal; unique in the file and among all accounts."],
             [$"Administrator Password: {AuthenticationLimits.PasswordMinLength} to {AuthenticationLimits.PasswordMaxLength} characters with a lower-case letter, an upper-case letter, a digit and a special character. The file is read in memory and never stored, but it holds passwords: delete it as soon as the import is done."],
             [$"The file: an Excel workbook (.xlsx) of at most {ParishImportLimits.MaxFileBytes / (1024 * 1024)} MB with at most {ParishImportLimits.MaxDataRows} parishes. Empty rows are skipped."],

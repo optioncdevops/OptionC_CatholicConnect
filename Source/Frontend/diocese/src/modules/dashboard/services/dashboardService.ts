@@ -14,6 +14,10 @@ export const dashboardService = {
   get: async (): Promise<ApiResult<Dashboard>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<Dashboard>>(route('GetDashboard'))),
 
+  /** The diocese time zone, read from the Bishop's Message answer (null while none is configured); the dashboard shows the posted date in it. */
+  bishopMessageZone: async (): Promise<ApiResult<{ timeZoneId: string | null }>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<{ timeZoneId: string | null }>>(apiPath('diocese', 'BishopMessage', 'GetMessage'))),
+
   /** The school figures of the legacy school system (legacy `Dashboard/GetDetails` through the forwarder; the diocese and the login come from the token). */
   schools: async (): Promise<ApiResult<LegacyDashboardSchools | null>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<LegacyDashboardSchools | null>>(apiPath('diocese', 'Legacy/Dashboard', 'GetDetails'))),

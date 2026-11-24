@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormTextField, FormTextarea, FormRichTextEditor } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormPanel, FormPanelSection, FormSelect, FormTextField, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { ProfileCompleteness } from './partials/ProfileCompleteness'
@@ -125,7 +125,7 @@ export default function DioceseFormPage() {
 
           <FormPanelSection id="sectionHistoryAndNotes" title="History & Notes" description="The story of the diocese and internal notes." icon={<Icon as={BookOpen} />}>
             <FormRichTextEditor id="txtaHistory" control={control} name="history" label="History" placeholder="Enter history" minHeight={140} />
-            <FormTextarea id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" rows={6} />
+            <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
           </FormPanelSection>
         </FormPanel>
 

@@ -14,7 +14,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.BishopMessage
         [Fact]
         public void Valid_PassesWithoutErrors()
         {
-            Assert.Empty(Messages(new BishopMessageDTO { Message = "Peace be with you." }));
+            Assert.Empty(Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = "Peace be with you." }));
         }
 
         [Theory]
@@ -22,7 +22,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.BishopMessage
         [InlineData("   ")]
         public void Message_Empty_FailsWithMessageRequired(string message)
         {
-            Assert.Equal([DioceseMessages.BishopMessageRequired], Messages(new BishopMessageDTO { Message = message }));
+            Assert.Equal([DioceseMessages.BishopMessageRequired], Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = message }));
         }
 
         [Theory]
@@ -32,7 +32,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.BishopMessage
         [InlineData("<p> </p><p><br></p>")]
         public void Message_HtmlWithNoText_FailsWithMessageRequired(string message)
         {
-            Assert.Equal([DioceseMessages.BishopMessageRequired], Messages(new BishopMessageDTO { Message = message }));
+            Assert.Equal([DioceseMessages.BishopMessageRequired], Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = message }));
         }
 
         [Fact]
@@ -41,22 +41,22 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.BishopMessage
             string html = "<p>" + new string('m', BishopMessageLimits.MessageMaxLength - "<p></p>".Length) + "</p>";
 
             Assert.Equal(BishopMessageLimits.MessageMaxLength, html.Length);
-            Assert.Empty(Messages(new BishopMessageDTO { Message = html }));
-            Assert.Empty(Messages(new BishopMessageDTO { Message = "<p>Peace <strong>be</strong> with <a href=\"https://example.org\">you</a>.</p>" }));
+            Assert.Empty(Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = html }));
+            Assert.Empty(Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = "<p>Peace <strong>be</strong> with <a href=\"https://example.org\">you</a>.</p>" }));
         }
 
         [Fact]
         public void Message_AboveTheFourThousandCharactersOfTheOldColumn_Passes()
         {
             Assert.True(BishopMessageLimits.MessageMaxLength > 4000);
-            Assert.Empty(Messages(new BishopMessageDTO { Message = "<p>" + new string('m', 5000) + "</p>" }));
+            Assert.Empty(Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = "<p>" + new string('m', 5000) + "</p>" }));
         }
 
         [Fact]
         public void Message_AtTheLimit_PassesAndOneOverFails()
         {
-            Assert.Empty(Messages(new BishopMessageDTO { Message = new string('m', BishopMessageLimits.MessageMaxLength) }));
-            Assert.Equal([DioceseMessages.BishopMessageTooLong], Messages(new BishopMessageDTO { Message = new string('m', BishopMessageLimits.MessageMaxLength + 1) }));
+            Assert.Empty(Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = new string('m', BishopMessageLimits.MessageMaxLength) }));
+            Assert.Equal([DioceseMessages.BishopMessageTooLong], Messages(new BishopMessageDTO { ExpectedVersionNo = 0, Message = new string('m', BishopMessageLimits.MessageMaxLength + 1) }));
         }
     }
 }

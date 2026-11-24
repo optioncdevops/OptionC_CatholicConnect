@@ -2,7 +2,7 @@ import type { TabItem } from '@app/components/ui'
 import { formatDate, type TimeLeft } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/format'
 import { toPositiveInt } from '@app/utilities/valueConvert'
-import type { CheckoutLine, CheckoutSignInState, CheckoutState, LinePreview, PublicEventContact, PublicEventBase, PublicEventDetail, PublicOffer, PublicSpeaker, PublicSponsor } from '../types/PublicEvent.types'
+import type { CheckoutLine, CheckoutSignInState, CheckoutState, LinePreview, PublicEventBase, PublicEventDetail, PublicOffer, PublicSpeaker, PublicSponsor } from '../types/PublicEvent.types'
 
 /** The offer types of the API (`PublicOfferResult.OfferType`). */
 const OFFER_BUY_GET_FREE = 1
@@ -106,8 +106,3 @@ export const sectionTabs = (event: PublicEventDetail): TabItem<EventSection>[] =
 /** The address of the landing page of an event (the legacy-compatible public link: the one id on the query string, rule F-22). */
 export const landingPath = (eventId: number): string => `/registration?eventId=${String(eventId)}`
 
-/** The full name of a person in charge of an event (first name, then last name when there is one). */
-export const contactNameText = (contact: Pick<PublicEventContact, 'firstName' | 'lastName'>): string => [contact.firstName, contact.lastName].filter((part) => part !== null && part !== '').join(' ')
-
-/** The job title and company of a person in charge on one line. */
-export const contactRoleText = (contact: Pick<PublicEventContact, 'jobTitle' | 'company'>): string => [contact.jobTitle, contact.company].filter((part) => part !== '').join(', ')

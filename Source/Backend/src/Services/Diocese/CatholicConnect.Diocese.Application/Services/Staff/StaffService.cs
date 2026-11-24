@@ -221,6 +221,7 @@ namespace CatholicConnect.Diocese.Application.Services.Staff
                 }
                 else
                 {
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     int saved = await repository.AddStaffAsync(input);
                     (result.StatusCode, result.StatusMessage) = saved > 0 ? (ErrorCodes.Created, ErrorMessages.SavedSuccessfully) : StaffStatusMap.Describe((StaffSaveStatus)saved, ErrorMessages.SavedSuccessfully);
                     result.ResultData = saved > 0 ? saved : null;
@@ -266,6 +267,7 @@ namespace CatholicConnect.Diocese.Application.Services.Staff
                 }
                 else
                 {
+                    input.Notes = ConversionHelper.ToSafeRichText(input.Notes);
                     var status = await repository.UpdateStaffAsync(input);
                     (result.StatusCode, result.StatusMessage) = StaffStatusMap.Describe(status, ErrorMessages.UpdatedSuccessfully);
                 }

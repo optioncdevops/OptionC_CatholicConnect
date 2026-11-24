@@ -60,6 +60,8 @@ export interface DataTableProps<T> {
   onRowClick?: (row: T) => void
   /** Buttons at the right of the toolbar. */
   toolbarActions?: ReactNode
+  /** The table sits inside a card the page already draws (its own frame, shadow and the title and filter slots are left out), so the card is the only frame. */
+  embedded?: boolean
   /** A filter select (or two, with their labels) in a row of their own at the top of the panel, above the toolbar: the list is filtered by a control that belongs to the table, not one floating above its panel. */
   filters?: ReactNode
   /** Shown while a row selection exists (bulk actions). */
@@ -99,7 +101,7 @@ const isInteractiveTarget = (target: EventTarget): boolean => target instanceof 
 
 export function DataTable<T>({
   id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
-  onRowClick, toolbarActions, filters, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
+  onRowClick, toolbarActions, embedded = false, filters, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: initialPageSize })
@@ -218,16 +220,16 @@ export function DataTable<T>({
     <>
     {/* Layers: the full-screen table (backdrop z-40, table z-41) must stay BELOW a Modal (z-50), so a dialog opened from a full-screen table draws on top of it. */}
     {fullscreen && <div className="fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-[1px] print:hidden" onClick={() => { setFullscreen(false) }} aria-hidden />}
-    <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
+    <div className={cn('relative min-w-0 overflow-hidden print:overflow-visible', !embedded && CARD_SURFACE[level], 'bg-surface dark:bg-surface-raised', fullscreen && 'fixed inset-4 z-[41] flex flex-col print:static print:inset-auto')}>
       {loading && <div className="absolute inset-x-0 top-0 z-10 h-1 animate-pulse bg-primary-600" role="progressbar" aria-label="Loading" />}
-      {!fullscreen && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line empty:hidden" />}
-      {!fullscreen && level === 'primary' && <div ref={claimFilterSlot} className="border-b border-line bg-surface px-5 py-4 sm:px-6 empty:hidden print:hidden" />}
-      {filters && <div className="flex flex-wrap items-end gap-4 border-b border-line bg-surface px-5 py-4 sm:px-6 print:hidden [&>*]:w-full sm:[&>*]:w-72">{filters}</div>}
+      {!fullscreen && !embedded && level === 'primary' && <div ref={claimTitleSlot} className="border-b border-line empty:hidden" />}
+      {!fullscreen && !embedded && level === 'primary' && <div ref={claimFilterSlot} className="border-b border-line bg-surface px-3 py-2.5 sm:px-4 empty:hidden print:hidden" />}
+      {filters && <div className="flex flex-wrap items-end gap-4 border-b border-line bg-surface px-3 py-2.5 sm:px-4 print:hidden [&>*:not([data-auto-width])]:w-full sm:[&>*:not([data-auto-width])]:w-72">{filters}</div>}
       {(searchable || columnMenu || exportFileName || toolbarActions) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3 sm:px-6 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2 sm:px-4 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
             {exportFileName && (
-              <div className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-line bg-surface pr-0.5 pl-3" role="group" aria-label="Export">
+              <div className="inline-flex h-8 items-center gap-0.5" role="group" aria-label="Export">
                 <span className="mr-1 text-sm font-medium text-fg-muted">Export</span>
                 <span className="mr-0.5 h-4 w-px bg-line" aria-hidden />
                 {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
@@ -260,7 +262,7 @@ export function DataTable<T>({
       )}
 
       {/* The box scrolls in both directions up to 70% of the screen, so the sticky header row stays in view while a long page scrolls inside it. */}
-      <div className={cn('px-5 py-4 sm:px-6 print:p-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
+      <div className={cn('px-3 py-2.5 sm:px-4 print:p-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
       <div className={cn('overflow-hidden rounded-xl border border-line-strong print:overflow-visible print:rounded-none print:border-0', fullscreen && 'flex min-h-0 flex-1 flex-col')}>
       <div className={cn('max-h-[70dvh] overflow-auto print:max-h-none print:overflow-visible', fullscreen && 'max-h-none min-h-0 flex-1')}>
         <table id={id} className="w-full border-collapse text-sm">
@@ -276,7 +278,7 @@ export function DataTable<T>({
                       {header.isPlaceholder ? null : canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          {sorted === 'asc' ? <ArrowUp className="size-3.5" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUpDown className="size-3.5 opacity-0 transition-opacity group-hover/th:opacity-50 group-focus-within/th:opacity-50" aria-hidden />}
+                          {sorted === 'asc' ? <ArrowUp className="size-3.5 text-primary-700 dark:text-primary-300" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5 text-primary-700 dark:text-primary-300" aria-hidden /> : <ArrowUpDown className="size-3.5 text-fg-subtle transition-colors group-hover/th:text-primary-700 group-focus-within/th:text-primary-700 dark:group-hover/th:text-primary-300 dark:group-focus-within/th:text-primary-300" aria-hidden />}
                         </button>
                       ) : flexRender(header.column.columnDef.header, header.getContext())}
                     </th>

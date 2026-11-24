@@ -89,6 +89,30 @@ namespace CatholicConnect.Event.API.Controllers.Contact
             return ApiResultArgs(await service.GetContactByIdAsync(id), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the contacts picked for an event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The people in charge of the event form.
+        /// Request Flow: Client API GET -> ContactController.GetEventContactList() -> IContactService.GetEventContactListAsync() -> Database.
+        /// Validation Details: FeatureAccessFilter checks the right on the Contact Directory feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IContactService.GetEventContactListAsync().
+        /// Response Details: Standard ResultArgs holding a list of EventContactResult with status 200, or 401, 403, 500.
+        /// </remarks>
+        /// <param name="eventId">The event identifier.</param>
+        /// <returns>The picked contacts.</returns>
+        /// <response code="200">The contacts (empty for none).</response>
+        /// <response code="403">No right on the Contact Directory feature.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Event.GetEventContactList)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Contact.GetEventContactListSummary, Description = EventSwaggerOperationDocs.Contact.GetEventContactListDescription)]
+        public async Task<IActionResult> GetEventContactList([FromQuery] int eventId)
+        {
+            return ApiResultArgs(await service.GetEventContactListAsync(eventId), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods
@@ -110,7 +134,7 @@ namespace CatholicConnect.Event.API.Controllers.Contact
         /// <response code="400">The form values are invalid.</response>
         /// <response code="403">No Read/Write right on the Contact Directory feature.</response>
         /// <response code="409">A contact of the parish has this e-mail.</response>
-        /// <response code="422">The category or the event is not of the parish.</response>
+        /// <response code="422">The category is not of the parish.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPost]
         [ActionName(ApiActionName.Event.SaveContact)]
@@ -118,6 +142,33 @@ namespace CatholicConnect.Event.API.Controllers.Contact
         public async Task<IActionResult> SaveContact([FromBody] ContactDTO input)
         {
             return ApiResultArgs(await service.AddContactAsync(input), APIHttpType.HttpPost);
+        }
+
+        /// <summary>
+        /// Replaces the contacts picked for an event.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Save the people in charge of the event.
+        /// Request Flow: Client API POST -> ContactController.SaveEventContacts() -> IContactService.SaveEventContactsAsync() -> Database.
+        /// Validation Details: EventContactsDTOValidator runs before the action; FeatureAccessFilter checks Read/Write on the Contact Directory feature.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IContactService.SaveEventContactsAsync().
+        /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 422, 500.
+        /// </remarks>
+        /// <param name="input">The event and the picked contacts.</param>
+        /// <returns>The outcome.</returns>
+        /// <response code="200">Saved.</response>
+        /// <response code="400">The values are invalid.</response>
+        /// <response code="403">No Read/Write right on the Contact Directory feature.</response>
+        /// <response code="404">No such event in the parish.</response>
+        /// <response code="422">A contact is not of the parish, or more than 50 contacts.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpPost]
+        [ActionName(ApiActionName.Event.SaveEventContacts)]
+        [SwaggerOperation(Summary = EventSwaggerOperationDocs.Contact.SaveEventContactsSummary, Description = EventSwaggerOperationDocs.Contact.SaveEventContactsDescription)]
+        public async Task<IActionResult> SaveEventContacts([FromBody] EventContactsDTO input)
+        {
+            return ApiResultArgs(await service.SaveEventContactsAsync(input), APIHttpType.HttpPost);
         }
 
         #endregion POST Methods
@@ -143,7 +194,7 @@ namespace CatholicConnect.Event.API.Controllers.Contact
         /// <response code="403">No Read/Write right on the Contact Directory feature.</response>
         /// <response code="404">No such contact in the parish.</response>
         /// <response code="409">Another contact of the parish has this e-mail.</response>
-        /// <response code="422">The category or the event is not of the parish.</response>
+        /// <response code="422">The category is not of the parish.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
         [ActionName(ApiActionName.Event.UpdateContact)]

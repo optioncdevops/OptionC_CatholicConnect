@@ -25,7 +25,7 @@ export const formatDateTime = (value: string | Date | null | undefined): string 
 }
 
 /** Matches a date-time that already carries `Z` or an offset (`+05:30`). */
-const HAS_OFFSET = /(Z|[+-]d{2}:?d{2})$/i
+const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/i
 
 /** The `MM/dd/yyyy h:mm a` text of a UTC audit timestamp (created, booked, submitted, completed). The API sends these without `Z`; they are read as UTC and shown in the browser's time zone; `-` when empty. */
 export const formatUtcDateTime = (value: string | null | undefined): string => {
@@ -59,6 +59,19 @@ const ISO_DATE_TIME_START = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/
 
 /** `yyyy-MM-ddTHH:mm`, the value of a native date-time input, taken from the text of an API date-time (never shifted by a time zone); `''` when there is none. */
 export const toInputDateTime = (value: string | null | undefined): string => ISO_DATE_TIME_START.exec(value?.trim() ?? '')?.[1] ?? ''
+
+/** The local `yyyy-MM-ddTHH:mm` of a date-time input as the UTC instant an API reads (`2026-11-23T14:30:00Z`); `undefined` when empty or not a date. */
+export const localToUtcInstant = (value: string | null | undefined): string | undefined => {
+  const text = value?.trim() ?? ''
+  const date = parseISO(text)
+  return text !== '' && isValid(date) ? date.toISOString().replace(/\.\d{3}Z$/, 'Z') : undefined
+}
+
+/** A UTC instant of an API (`...Z`) as the local `yyyy-MM-ddTHH:mm` of a date-time input; `''` when empty or not a date. */
+export const utcInstantToLocal = (value: string | null | undefined): string => {
+  const date = toDate(value?.trim())
+  return date ? format(date, "yyyy-MM-dd'T'HH:mm") : ''
+}
 
 /** Matches the `HH:mm` start of an API time (`07:30:00`) or of a time input (`07:30`). */
 const TIME_START = /^([01]\d|2[0-3]):([0-5]\d)/

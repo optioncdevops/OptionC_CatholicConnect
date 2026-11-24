@@ -98,6 +98,7 @@ global using CatholicConnect.Event.Infrastructure.Models.Output.Event;
 global using CatholicConnect.Event.Infrastructure.Models.Output.EventContent;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Invitation;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Operations;
+global using CatholicConnect.Event.Infrastructure.Models.Output.Contact;
 global using CatholicConnect.Event.Infrastructure.Models.Output.OrganizationProfile;
 global using CatholicConnect.Event.Infrastructure.Models.Output.Participant;
 global using CatholicConnect.Event.Infrastructure.Models.Output.SupportData;

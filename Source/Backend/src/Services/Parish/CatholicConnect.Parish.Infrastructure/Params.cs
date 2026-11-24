@@ -1302,37 +1302,6 @@ namespace CatholicConnect.Parish.Infrastructure
         }
 
         /// <summary>
-        /// Parameters of NewsletterController's procedure (Parish.usp_Newsletter_Manage) that no other controller uses; the parish, the identifier, the name,
-        /// the audit columns and the paging are those of <see cref="Common"/>.
-        /// </summary>
-        public static class Newsletter
-        {
-            /// <summary>The first day of the newsletter (date).</summary>
-            public const string DateFrom = "@DateFrom";
-
-            /// <summary>The last day of the newsletter (date), or NULL.</summary>
-            public const string DateTo = "@DateTo";
-
-            /// <summary>The client's file name (nvarchar(255)), or NULL on an update that keeps the file.</summary>
-            public const string OriginalFileName = "@OriginalFileName";
-
-            /// <summary>The file name the server chose (nvarchar(100)), or NULL on an update that keeps the file.</summary>
-            public const string StoredFileName = "@StoredFileName";
-
-            /// <summary>The content type taken from the file's signature (nvarchar(50)), or NULL on an update that keeps the file.</summary>
-            public const string ContentType = "@ContentType";
-
-            /// <summary>The size of the file in bytes (int), or NULL on an update that keeps the file.</summary>
-            public const string SizeBytes = "@SizeBytes";
-
-            /// <summary>The first day of the list filter (date), or NULL for all the newsletters.</summary>
-            public const string FromDate = "@FromDate";
-
-            /// <summary>The last day of the list filter (date), or NULL for all the newsletters.</summary>
-            public const string ToDate = "@ToDate";
-        }
-
-        /// <summary>
         /// Parameters of ConnectCardController's procedure (Parish.usp_ConnectCard_Manage) that no other controller uses; the parish, the role, the identifier,
         /// the name and the paging are those of <see cref="Common"/>, the caller is <see cref="Authentication.UserId"/>.
         /// </summary>

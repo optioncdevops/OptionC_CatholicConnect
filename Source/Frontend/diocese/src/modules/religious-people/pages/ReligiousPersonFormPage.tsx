@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormTextarea } from '@app/components/formControls'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormRichTextEditor } from '@app/components/formControls'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useClearStaleValue } from '@app/hooks/useClearStaleValue'
@@ -127,7 +127,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
             <Show when={RELIGIOUS_CHOOSES_PARISH}>
               <FormSelect control={control} id="ddlParish" name="parishId" label="Name Of Parish" required={rules.parishRequired} placeholder="Select name of parish" options={options.data.parishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             </Show>
-            <FormSelect control={control} id="ddlMissionParish" name="missionParishId" label="Name Of Mission Parish" placeholder="Select name of mission parish" options={missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
+            <FormSelect control={control} id="ddlMissionParish" name="missionParishId" label="Name Of Cluster" placeholder="Select name of cluster" options={missionParishes.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormSelect control={control} id="ddlDesignation" name="designationId" label="Designation" required placeholder="Select designation" options={options.data.designations.map((item) => ({ value: idToText(item.id), label: item.name }))} />
             <FormTextField control={control} id="txtConsecrators" name="consecrators" label="Consecrators" placeholder="Enter consecrators" maxLength={RELIGIOUS_FIELD_LIMITS.consecrators} />
             <FormTextField control={control} id="txtMobileNumber" name="mobile" label="Mobile Number" type="tel" required placeholder="Enter mobile number" inputFormat="phone" />
@@ -161,7 +161,7 @@ function ReligiousPersonForm({ kind, id }: { kind: ReligiousKind; id: number | u
         </FormSection>
 
         <FormSection id="sectionNotes" title="Notes">
-          <FormTextarea control={control} id="txtaNotes" name="notes" label="Notes" placeholder="Enter notes" rows={4} maxLength={RELIGIOUS_FIELD_LIMITS.notes} />
+          <FormRichTextEditor id="txtaNotes" control={control} name="notes" label="Notes" placeholder="Enter notes" minHeight={140} />
         </FormSection>
 
         <FormSection id="sectionAccessSecurity" title="Access And Security">
