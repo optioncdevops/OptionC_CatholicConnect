@@ -159,3 +159,19 @@ export const toUsDioceses = (data: LegacyDioceseDirectory | null | undefined): U
     }
   })
 }
+
+/** How many diocese cards the Diocese Directory shows at first and adds with each Show More. */
+export const DIOCESE_CARD_PAGE_SIZE = 24
+
+/** The dioceses whose name contains the search text, ignoring case and accents; every diocese when the text is empty. */
+export function filterDioceses(dioceses: UsDiocese[], text: string): UsDiocese[] {
+  const words = text.trim()
+  if (words === '') return dioceses
+  const collator = new Intl.Collator(undefined, { sensitivity: 'base', usage: 'search' })
+  return dioceses.filter((diocese) => {
+    for (let start = 0; start + words.length <= diocese.name.length; start++) {
+      if (collator.compare(diocese.name.slice(start, start + words.length), words) === 0) return true
+    }
+    return false
+  })
+}
