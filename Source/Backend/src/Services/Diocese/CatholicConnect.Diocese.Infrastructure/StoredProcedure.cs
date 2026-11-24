@@ -170,8 +170,8 @@ namespace CatholicConnect.Diocese.Infrastructure
         public const string UserRightType = "Diocese.UserRightType";
 
         /// <summary>
-        /// Data Acquisition operations selected by @ActionId over the node @SupportDataId (1 User Role, 2 Designation, 3 Education Level, 4 Program, 5 Ministries Role): 1 insert, 2 update, 3 delete
-        /// (node 1 only), 4 get by id, 5 get list (page + total count), script 095. Parameters: @ActionId, @DioceseId, @SupportDataId, @Id, @Name, @CreatedBy, @UpdatedBy and the paging parameters.
+        /// Data Acquisition operations selected by @ActionId over the node @SupportDataId (1 User Role, 2 Designation, 3 Education Level, 4 Program, 5 Ministries Role, 6 News Category, 7 Event Category, 8 Newsletter Publication, 9 Circular Issuer, 10 Circular Category): 1 insert, 2 update, 3 delete
+        /// (nodes 1 and 6 to 10), 4 get by id, 5 get list (page + total count), script 095, latest version script 166. Parameters: @ActionId, @DioceseId, @SupportDataId, @Id, @Name, @CreatedBy, @UpdatedBy and the paging parameters.
         /// </summary>
         public const string SupportDataManage = "Diocese.usp_SupportData_Manage";
 

@@ -1071,6 +1071,45 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Data Acquisition: the role is held by a live account and cannot be deleted.</summary>
         public const string RoleInUse = "This Role Is In Use And Cannot Be Deleted.";
 
+        /// <summary>Data Acquisition: a news category with the name exists among the diocese's categories or the system categories.</summary>
+        public const string NewsCategoryNameExists = "A News Category With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: a system news category cannot be renamed or deleted by a diocese.</summary>
+        public const string SystemNewsCategoryReadOnly = "A System Category Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>Data Acquisition: the news category is used by a live news item and cannot be deleted.</summary>
+        public const string NewsCategoryInUse = "This Category Is Used By A News Item And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: an event category with the name exists among the diocese's categories or the system categories.</summary>
+        public const string EventCategoryNameExists = "An Event Category With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the event category is used by a live event and cannot be deleted.</summary>
+        public const string EventCategoryInUse = "This Category Is Used By An Event And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: a newsletter publication with the name exists among the diocese's publications or the system publications.</summary>
+        public const string NewsletterPublicationNameExists = "A Newsletter Publication With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the newsletter publication is used by a live newsletter and cannot be deleted.</summary>
+        public const string NewsletterPublicationInUse = "This Publication Is Used By A Newsletter And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: a system publication (DioceseId NULL) cannot be renamed or deleted.</summary>
+        public const string SystemNewsletterPublicationReadOnly = "A System Publication Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>Data Acquisition: a circular issuer with the name exists among the diocese's issuers or the system issuers.</summary>
+        public const string CircularIssuerNameExists = "A Circular Issuer With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the circular issuer is used by a live circular and cannot be deleted.</summary>
+        public const string CircularIssuerInUse = "This Issuer Is Used By A Circular And Cannot Be Deleted.";
+
+        /// <summary>Data Acquisition: a system issuer (DioceseId NULL) cannot be renamed or deleted.</summary>
+        public const string SystemCircularIssuerReadOnly = "A System Issuer Is Read Only And Cannot Be Renamed Or Deleted.";
+
+        /// <summary>Data Acquisition: a circular category with the name exists among the diocese's categories or the system categories.</summary>
+        public const string CircularCategoryNameExists = "A Circular Category With This Name Already Exists.";
+
+        /// <summary>Data Acquisition: the circular category is used by a live circular and cannot be deleted.</summary>
+        public const string CircularCategoryInUse = "This Category Is Used By A Circular And Cannot Be Deleted.";
+
         /// <summary>My Profile: the country is not a known active country.</summary>
         public const string ProfileCountryInvalid = "The Selected Country Is Not Valid.";
 

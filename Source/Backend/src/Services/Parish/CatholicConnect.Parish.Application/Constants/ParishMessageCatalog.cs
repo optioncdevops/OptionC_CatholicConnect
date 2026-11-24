@@ -1659,42 +1659,6 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The list range is longer than allowed.</summary>
         public const string AnnouncementRangeTooLong = "Choose A Date Range Of At Most One Year.";
 
-        /// <summary>The newsletter name is empty.</summary>
-        public const string NewsletterNameRequired = "Newsletter Name Is Required.";
-
-        /// <summary>The newsletter name is longer than its column.</summary>
-        public const string NewsletterNameTooLong = "Newsletter Name Must Be 200 Characters Or Fewer.";
-
-        /// <summary>The first day of the newsletter is missing.</summary>
-        public const string NewsletterDateFromRequired = "Date From Is Required.";
-
-        /// <summary>The last day is before the first (the form or the list range).</summary>
-        public const string NewsletterDateToBeforeDateFrom = "Date To Must Be On Or After Date From.";
-
-        /// <summary>An add has no file, or an empty one.</summary>
-        public const string NewsletterFileRequired = "File Is Required.";
-
-        /// <summary>The file is larger than NewsletterLimits.MaxFileBytes.</summary>
-        public const string NewsletterFileTooLarge = "The File Must Be 5 MB Or Smaller.";
-
-        /// <summary>The client's file name is longer than its column.</summary>
-        public const string NewsletterFileNameTooLong = "The File Name Must Be 255 Characters Or Fewer.";
-
-        /// <summary>The file is not a PDF, JPEG or PNG file (by its extension in the validator, by its signature in the service).</summary>
-        public const string NewsletterFileInvalid = "Choose A PDF, JPEG Or PNG File.";
-
-        /// <summary>The newsletter identifier of an update is not valid.</summary>
-        public const string NewsletterInvalid = "The Selected Newsletter Is Not Valid.";
-
-        /// <summary>The parish has a live newsletter with the name.</summary>
-        public const string NewsletterNameExists = "Newsletter Name Already Exists.";
-
-        /// <summary>Only one date of the list range is given.</summary>
-        public const string NewsletterRangeIncomplete = "Choose Both Dates Of The Range.";
-
-        /// <summary>The list range is longer than allowed.</summary>
-        public const string NewsletterRangeTooLong = "Choose A Date Range Of At Most One Year.";
-
         /// <summary>The type of a connect card is missing or not one of the four card types.</summary>
         public const string ConnectCardTypeRequired = "Card Type Is Required.";
 
@@ -2639,24 +2603,6 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>Log text: an announcement could not be deleted.</summary>
         public const string DeleteAnnouncementFailed = "Error while deleting announcement {Id} by user {UserId}";
-
-        /// <summary>Log text: the newsletters or one newsletter could not be read.</summary>
-        public const string GetNewslettersFailed = "Error while reading the newsletters of parish {ParishId}";
-
-        /// <summary>Log text: the file of a newsletter could not be read.</summary>
-        public const string GetNewsletterFileFailed = "Error while reading the file of newsletter {Id}";
-
-        /// <summary>Log text: the file of a live newsletter is missing from the file folder.</summary>
-        public const string NewsletterFileMissing = "The file of newsletter {Id} is missing from the file folder";
-
-        /// <summary>Log text: a newsletter could not be saved.</summary>
-        public const string SaveNewsletterFailed = "Error while saving a newsletter of parish {ParishId} by user {UserId}";
-
-        /// <summary>Log text: a newsletter could not be deleted.</summary>
-        public const string DeleteNewsletterFailed = "Error while deleting newsletter {Id} by user {UserId}";
-
-        /// <summary>Log text: a stored newsletter file (a refused or failed save, or a replaced file) could not be removed.</summary>
-        public const string NewsletterFileCleanupFailed = "The newsletter file {FileName} could not be removed";
 
         /// <summary>Log text: the connect cards, one card or the options could not be read.</summary>
         public const string GetConnectCardsFailed = "Error while reading the connect cards of parish {ParishId}";

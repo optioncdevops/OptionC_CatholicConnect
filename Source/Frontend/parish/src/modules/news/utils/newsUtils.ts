@@ -1,0 +1,99 @@
+import type { TableState } from '@app/components/dataTable'
+import { isoDatePart, localToUtcInstant, toInputTime, utcInstantToLocal } from '@app/utilities/dateFormat'
+import { emptyToUndefined, idToText, toNumberOrUndefined, toPositiveInt } from '@app/utilities/valueConvert'
+import type { NewsDetail, NewsFile, NewsFilters, NewsFormValues, NewsInput, NewsLookup, NewsQuery, NewsUpdateInput } from '../types/News.types'
+import { NEWS_STATUS, NEWS_STATUS_OPTIONS, NEWS_TYPE, NEWS_TYPE_OPTIONS } from '../validators/News.validator'
+
+/** The id the edit and view screens received in `location.state` (`{ id }`), or `undefined`. */
+export const newsIdFromState = (state: unknown): number | undefined => {
+  if (typeof state !== 'object' || state === null || !('id' in state)) return undefined
+  return typeof state.id === 'number' ? toPositiveInt(String(state.id)) : undefined
+}
+
+/** The filters of a new list: every value, both sources. */
+export const INITIAL_NEWS_FILTERS: NewsFilters = Object.freeze({ categoryId: '', status: '', newsType: '', featured: '', source: '0' })
+
+/** The query of the grid: the table state and the filters. */
+export const toNewsQuery = (filters: NewsFilters, state: TableState): NewsQuery => ({
+  pageNumber: state.pageIndex + 1,
+  pageSize: state.pageSize,
+  search: emptyToUndefined(state.search),
+  sortBy: state.sorting[0]?.id,
+  sortDescending: state.sorting[0]?.desc,
+  categoryId: toPositiveInt(filters.categoryId),
+  status: toPositiveInt(filters.status),
+  newsType: toPositiveInt(filters.newsType),
+  isFeatured: filters.featured === '' ? undefined : filters.featured === 'true',
+  source: toNumberOrUndefined(filters.source) ?? 0,
+})
+
+/** The options of a lookup select. */
+export const lookupOptions = (items: NewsLookup[]) => items.map((item) => ({ value: idToText(item.id), label: item.name }))
+
+/** The word of a news type (`Vatican`, `Diocese`, `Parish`), or `-`. */
+export const newsTypeName = (newsType: number): string => NEWS_TYPE_OPTIONS.find((option) => option.value === idToText(newsType))?.label ?? '-'
+
+/** The word of a status (`Draft`, `Published`, `Archived`), or `-`. */
+export const newsStatusName = (status: number): string => NEWS_STATUS_OPTIONS.find((option) => option.value === idToText(status))?.label ?? '-'
+
+/** The badge tone of a status. */
+export const newsStatusTone = (status: number): 'success' | 'neutral' | 'warning' => {
+  const value = idToText(status)
+  if (value === NEWS_STATUS.published) return 'success'
+  if (value === NEWS_STATUS.archived) return 'warning'
+  return 'neutral'
+}
+
+/** The files of one kind, in their sort order. */
+export const filesOfKind = (files: NewsFile[], kind: number): NewsFile[] => files.filter((file) => file.kind === kind).sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
+
+/** A new form: a Parish item, a draft, not featured, every role. */
+export const emptyNews = (): NewsFormValues => ({
+  categoryId: '', newsType: NEWS_TYPE.parish, title: '', newsDate: '', newsTime: '', author: '', shortDescription: '', description: '', videoUrl: '', sourceUrl: '',
+  tags: [], status: NEWS_STATUS.draft, publishAt: '', expiresAt: '', isFeatured: false, roleIds: [],
+})
+
+/** Fills the edit form from the API answer. */
+export const toNewsFormValues = (detail: NewsDetail): NewsFormValues => ({
+  categoryId: idToText(detail.item.categoryId),
+  newsType: idToText(detail.item.newsType),
+  title: detail.item.title,
+  newsDate: isoDatePart(detail.item.newsDate),
+  newsTime: toInputTime(detail.item.newsTime),
+  author: detail.item.author ?? '',
+  shortDescription: detail.item.shortDescription,
+  description: detail.item.description,
+  videoUrl: detail.item.videoUrl ?? '',
+  sourceUrl: detail.item.sourceUrl ?? '',
+  tags: detail.tags,
+  status: idToText(detail.item.status),
+  publishAt: utcInstantToLocal(detail.item.publishAt),
+  expiresAt: utcInstantToLocal(detail.item.expiresAt),
+  isFeatured: detail.item.isFeatured,
+  roleIds: detail.roles.map((role) => idToText(role.id)),
+})
+
+/** The JSON body of an add; a parish item never targets parishes (the Parish API ignores both fields). */
+export const toNewsInput = (v: NewsFormValues): NewsInput => ({
+  categoryId: toPositiveInt(v.categoryId) ?? 0,
+  newsType: toPositiveInt(v.newsType) ?? 0,
+  title: v.title.trim(),
+  newsDate: v.newsDate,
+  newsTime: emptyToUndefined(toInputTime(v.newsTime)) ?? null,
+  author: emptyToUndefined(v.author) ?? null,
+  shortDescription: v.shortDescription.trim(),
+  description: v.description,
+  videoUrl: emptyToUndefined(v.videoUrl) ?? null,
+  sourceUrl: emptyToUndefined(v.sourceUrl) ?? null,
+  status: toPositiveInt(v.status) ?? 0,
+  publishAt: localToUtcInstant(v.publishAt) ?? '',
+  expiresAt: localToUtcInstant(v.expiresAt) ?? null,
+  isFeatured: v.isFeatured,
+  allParishes: false,
+  parishIds: [],
+  roleIds: v.roleIds.map((role) => toPositiveInt(role)).filter((role): role is number => role !== undefined),
+  tags: v.tags.map((tag) => tag.trim()).filter((tag) => tag !== ''),
+})
+
+/** The JSON body of an update. */
+export const toNewsUpdateInput = (id: number, v: NewsFormValues): NewsUpdateInput => ({ ...toNewsInput(v), id })

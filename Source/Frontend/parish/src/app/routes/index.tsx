@@ -19,6 +19,7 @@ import { dailyReadingRoutes } from '@modules/daily-readings'
 import { dashboardRoutes } from '@modules/dashboard'
 import { dataAcquisitionRoutes } from '@modules/data-acquisition'
 import { eucharistRoutes } from '@modules/eucharist'
+import { eventRoutes } from '@modules/events'
 import { familyRoutes } from '@modules/families'
 import { familyImportRoutes } from '@modules/family-import'
 import { funeralRoutes } from '@modules/funeral'
@@ -33,7 +34,9 @@ import { memberRoutes } from '@modules/members'
 import { ministryRoutes } from '@modules/ministries'
 import { missionParishRoutes } from '@modules/mission-parishes'
 import { myMinistryRoutes } from '@modules/my-ministries'
+import { newsRoutes } from '@modules/news'
 import { newsletterRoutes } from '@modules/newsletters'
+import { circularRoutes } from '@modules/circulars'
 import { NotificationBell, notificationRoutes } from '@modules/notifications'
 import { ourPastorsRoutes } from '@modules/our-pastors'
 import { parish360Routes } from '@modules/parish-360'
@@ -102,7 +105,10 @@ export const router = createBrowserRouter([
           ...worshipPlannerRoutes,
           ...pastorMessageRoutes,
           ...announcementRoutes,
+          ...newsRoutes,
+          ...eventRoutes,
           ...newsletterRoutes,
+          ...circularRoutes,
           ...connectCardRoutes,
           ...postRoutes,
           ...surveyRoutes,
