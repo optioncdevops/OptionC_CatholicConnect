@@ -93,18 +93,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese
         public bool IsClosed { get; set; }
 
         /// <summary>
-        /// Gets or sets the legacy school system diocese this diocese is linked to (dbo.Diocese.LegacyDioceseId, owner decision O15), or null when it is
-        /// not linked. Given together with LegacyUserId; no other live diocese may use the same value. Only the Acutis form sets it, never the Diocese portal.
-        /// </summary>
-        public int? LegacyDioceseId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the legacy school system user every call of this diocese is made as (dbo.Diocese.LegacyUserId), or null when it is not linked.
-        /// Given together with LegacyDioceseId.
-        /// </summary>
-        public int? LegacyUserId { get; set; }
-
-        /// <summary>
         /// Gets or sets the first name of the administrator account.
         /// </summary>
         public string AdminFirstName { get; set; } = string.Empty;

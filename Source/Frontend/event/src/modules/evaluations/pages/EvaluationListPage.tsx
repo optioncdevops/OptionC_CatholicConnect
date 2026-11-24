@@ -62,7 +62,6 @@ export default function EvaluationListPage() {
       </Show>
       <DataTable
         id="tblEventEvaluations"
-        actionsPlacement="end"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.eventId)}

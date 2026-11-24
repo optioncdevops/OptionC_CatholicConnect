@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Mail } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useForm, type FieldErrors } from 'react-hook-form'
 import { useLocation, useNavigate, useNavigation } from 'react-router-dom'
 import { z } from 'zod'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import { notify } from '@app/components/feedback'
 import { AuthShell, Stack, Text } from '@app/components/layout'
 import { Form, FormTextField } from '@app/components/form'
 import { Button, Icon } from '@app/components/ui'
+import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
 
@@ -27,6 +29,8 @@ export default function LoginPage() {
   const [error, setError] = useState<string>()
   const { control, handleSubmit, formState: { isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } })
 
+  const invalid = (errors: FieldErrors<Values>) => { notify.error('Welcome Back', collectFieldErrorMessages(errors)) }
+
   const submit = handleSubmit(async ({ email, password }) => {
     setError(undefined)
     try {
@@ -37,7 +41,7 @@ export default function LoginPage() {
     } catch (e) {
       setError(errorMessage(e))
     }
-  })
+  }, invalid)
 
   return (
     <AuthShell title="Welcome Back" subtitle="Sign in to continue">

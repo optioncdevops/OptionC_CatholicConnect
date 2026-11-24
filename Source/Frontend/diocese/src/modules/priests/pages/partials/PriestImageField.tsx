@@ -1,7 +1,7 @@
 import { Trash2 } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
-import { Show, Stack } from '@app/components/layout'
+import { Row, Show, Stack } from '@app/components/layout'
 import { Button, ImagePreview, Icon } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { PRIEST_FILE_LIMITS } from '../../validators/Priest.validator'
@@ -30,7 +30,7 @@ export interface PriestImageFieldProps {
 }
 
 /**
- * One image of the pastor form (the photo or the signature): the stored or the chosen image and, for a writer, the choice of a PNG or JPEG file (at most 1 MB). On an edit the
+ * One image of the pastor form (the photo or the signature) as one row: a small square of the stored or chosen image with its upload area beside it and, for a writer, the choice of a PNG or JPEG file (at most 1 MB). On an edit the
  * file is uploaded as soon as it is chosen and a stored image can be removed; on an add the file is kept and uploaded after the pastor is saved.
  */
 export function PriestImageField({ title, idStem, saved, hasSaved, loading, pending, onPendingChange, canWrite, immediate, busy, onUpload, onRemove, pageTitle }: PriestImageFieldProps) {
@@ -52,9 +52,10 @@ export function PriestImageField({ title, idStem, saved, hasSaved, loading, pend
 
   //#region Render
   return (
-    <Stack gap={3}>
-      <ImagePreview id={`img${idStem}`} src={url} alt={title} loading={loading} aspect="photo" />
+    <Row gap={4} align="start">
+      <ImagePreview id={`img${idStem}`} src={url} alt={title} loading={loading} aspect="thumb" />
       <Show when={canWrite}>
+      <Stack gap={3}>
         <FileDropzone
           id={`file${idStem}`}
           label={`Upload ${title}`}
@@ -67,8 +68,9 @@ export function PriestImageField({ title, idStem, saved, hasSaved, loading, pend
         <Show when={immediate && hasSaved}>
           <Button id={`btnRemove${idStem}`} variant="danger" startIcon={<Icon as={Trash2} />} loading={busy} onClick={() => { void onRemove() }}>{`Remove ${title}`}</Button>
         </Show>
+      </Stack>
       </Show>
-    </Stack>
+    </Row>
   )
   //#endregion
 }

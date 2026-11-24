@@ -33,6 +33,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ISupportDataRepository, SupportDataRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IUserRightRepository, UserRightRepository>();
+            services.AddScoped<ILegacySyncRepository, LegacySyncRepository>();
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -50,6 +51,7 @@ namespace CatholicConnect.ParishAcutis.API
             services.AddScoped<ISupportDataService, SupportDataService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IUserRightService, UserRightService>();
+            services.AddScoped<ILegacySyncService, LegacySyncService>();
 
             // Security: the ParishAcutis service issues the Acutis portal's tokens (JWTSetting) and checks the menu rights on the server before every action
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -82,6 +84,10 @@ namespace CatholicConnect.ParishAcutis.API
 
             // Excel templates and uploads (BSoft.XlsxForge, in memory: no file is stored)
             services.AddExcelWorkbookSetup();
+
+            // Legacy OptionC Diocese API (owner decisions O16 to O18): a new diocese is created there inline with the typed password, every other copy is queued
+            // for the worker of the Diocese API (LegacyDioceseApi; only the sync-only key SyncSigningKey, from user-secrets or the environment; empty = no call)
+            services.AddLegacyDioceseSyncSetup(configuration);
 
             return services;
         }

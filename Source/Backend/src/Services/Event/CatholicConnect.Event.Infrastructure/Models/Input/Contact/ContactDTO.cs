@@ -21,6 +21,11 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Contact
         public int CategoryId { get; set; }
 
         /// <summary>
+        /// Gets or sets the event the contact is the person in charge of (an event of the organisation).
+        /// </summary>
+        public int EventId { get; set; }
+
+        /// <summary>
         /// Gets or sets the company or individual name.
         /// </summary>
         public string Company { get; set; } = string.Empty;
@@ -47,9 +52,13 @@ namespace CatholicConnect.Event.Infrastructure.Models.Input.Contact
     }
 
     /// <summary>
-    /// The query of the contact and parish user lists: the paging, search and sort values (the parish is the token's).
+    /// The query of the contact and parish user lists: the paging, search and sort values (the parish is the token's) and, for the contacts, an optional event filter.
     /// </summary>
     public class ContactQueryDTO: PagedQueryDTO
     {
+        /// <summary>
+        /// Gets or sets the event the contacts are listed for, or null for all (the Parish Users tab ignores it).
+        /// </summary>
+        public int? EventId { get; set; }
     }
 }

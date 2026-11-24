@@ -2472,6 +2472,9 @@ namespace CatholicConnect.Unified
             /// <summary>Sets the favourite flag of a user of the parish (ContactController).</summary>
             public const string SetUserFavourite = nameof(SetUserFavourite);
 
+            /// <summary>Returns the people in charge of a public event (PublicEventController).</summary>
+            public const string GetEventContacts = nameof(GetEventContacts);
+
             /// <summary>Returns one page of the staff users of the organisation (UserController).</summary>
             public const string GetUsers = nameof(GetUsers);
 

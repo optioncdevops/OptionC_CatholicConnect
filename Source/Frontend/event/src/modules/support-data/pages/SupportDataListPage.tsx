@@ -86,7 +86,6 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
       </Show>
       <DataTable
         id="tblSupportData"
-        actionsPlacement="end"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

@@ -234,9 +234,11 @@ namespace CatholicConnect.Diocese.Infrastructure
         public const string ParishNotificationManage = "Diocese.usp_ParishNotification_Manage";
 
         /// <summary>
-        /// The legacy school system link of a diocese (script 152, owner decision O15): LegacyDioceseId and LegacyUserId of a live, not closed diocese with both set, or no row.
-        /// Parameters: @DioceseId (always UserContextData.DioceseId).
+        /// The legacy school system link of the signed-in account (script 157, owner decision O17): LegacyDioceseId of its live, not closed, linked diocese, the
+        /// account's own LegacySiteLoginId (or NULL), UserSyncDue (version 3, script 157); no row when the diocese is not linked.
+        /// Parameters: @DioceseId and @UserId (always UserContextData).
         /// </summary>
         public const string LegacyLinkGet = "Diocese.usp_LegacyLink_Get";
+
     }
 }

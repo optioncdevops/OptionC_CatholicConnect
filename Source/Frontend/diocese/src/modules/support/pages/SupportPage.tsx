@@ -32,7 +32,7 @@ export default function SupportPage() {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, reset, formState: { isSubmitting } } = useForm<SupportMessageFormValues>({
+  const { control, handleSubmit, reset, formState: { isSubmitting, isDirty } } = useForm<SupportMessageFormValues>({
     resolver: zodResolver(supportMessageSchema),
     defaultValues: emptySupportMessage(),
   })
@@ -60,7 +60,7 @@ export default function SupportPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={SUPPORT_TITLE} />
-      <Form id="formSupportMessage" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={SUPPORT_TITLE}>
+      <Form id="formSupportMessage" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={SUPPORT_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionYourMessage" title="Your Message" description="Your message goes to OptionC support, and a copy is sent to your own e-mail address.">
           <FormGrid cols={1}>

@@ -41,6 +41,7 @@ export const TICKET_MESSAGES = Object.freeze({
   minAboveMax: 'Minimum Tickets Per Order Cannot Be More Than The Maximum.',
   maxAboveQuantity: 'Maximum Tickets Per Order Cannot Be More Than The Available Quantity.',
   quantityAboveParticipants: 'Ticket Quantity Cannot Be More Than The Number Of Participants Of The Event.',
+  quantityAbovePlacesLeft: (placesLeft: number): string => `The Other Tickets Already Use The Places Of The Event: Only ${String(placesLeft)} Left For This Ticket.`,
   salesEndAfterEvent: 'The Sales Period Must End No Later Than The End Of The Event.',
 } as const)
 
@@ -102,9 +103,10 @@ export interface TicketEventLimits {
  * The warnings of the inline preview: the quantity is above the participants of the event, or the sales end after the event ends. They are only a
  * hint shown while the person types; the API refuses the save with its own message and stays authoritative.
  */
-export const ticketWarnings = (values: { quantity?: number | undefined; salesEndDate: string; salesEndTime: string }, event: TicketEventLimits): string[] => {
+export const ticketWarnings = (values: { quantity?: number | undefined; salesEndDate: string; salesEndTime: string }, event: TicketEventLimits, placesLeft: number): string[] => {
   const warnings: string[] = []
   if (values.quantity !== undefined && values.quantity > event.numberOfParticipants) warnings.push(TICKET_MESSAGES.quantityAboveParticipants)
+  else if (values.quantity !== undefined && values.quantity > placesLeft) warnings.push(TICKET_MESSAGES.quantityAbovePlacesLeft(placesLeft))
   if (DATE_PATTERN.test(values.salesEndDate) && TIME_PATTERN.test(values.salesEndTime) && momentOf(values.salesEndDate, values.salesEndTime) > momentOf(event.eventEndDate, event.eventEndTime)) {
     warnings.push(TICKET_MESSAGES.salesEndAfterEvent)
   }

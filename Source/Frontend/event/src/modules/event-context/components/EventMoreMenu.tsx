@@ -1,22 +1,23 @@
-import { ChevronDown, Ellipsis } from 'lucide-react'
-import { Button, Icon, MenuDropdown, type MenuItemDef } from '@app/components/ui'
+import { Button, type MenuItemDef } from '@app/components/ui'
 
 export interface EventMoreMenuProps {
-  /** Id of the menu (`menuAttendeeMore`); the button gets `{id}Button`. */
+  /** Id of the group (`menuAttendeeMore`); kept so the pages that name it keep working. */
   id: string
   /** The secondary actions of the page, in the order they show. */
   items: MenuItemDef[]
 }
 
-/** The "More" button of an event page title: the secondary actions (Choose Another Event, Import ...) in one menu, so the primary action stays the only highlighted button. */
-export function EventMoreMenu({ id, items }: EventMoreMenuProps) {
+/**
+ * The secondary actions of an event page title (Choose Another Event, Import ...), each as its own outline button beside the primary action, so every
+ * action is visible at once instead of hidden in a "More" menu (owner request 2026-11-23). The name stays from the menu it replaced; an item keeps its
+ * `id`, label, icon and `disabled` state, and the primary action stays the only filled button.
+ */
+export function EventMoreMenu({ items }: EventMoreMenuProps) {
   return (
-    <MenuDropdown
-      id={id}
-      items={items}
-      render={(trigger) => (
-        <Button id={`${id}Button`} variant="outline" startIcon={<Icon as={Ellipsis} />} endIcon={<Icon as={ChevronDown} />} {...trigger}>More</Button>
-      )}
-    />
+    <>
+      {items.map((item) => (
+        <Button key={item.key} id={item.id} variant="outline" startIcon={item.icon} disabled={item.disabled} onClick={item.onSelect}>{item.label}</Button>
+      ))}
+    </>
   )
 }

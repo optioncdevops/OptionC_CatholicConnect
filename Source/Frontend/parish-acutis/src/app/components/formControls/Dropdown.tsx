@@ -137,6 +137,8 @@ interface BaseDropdownProps
   /** Show “(optional)” suffix when the field is not required */
   optional?: boolean;
   className?: string;
+  /** A 32 px trigger with 14 px text, for a select inside a table row (enabled or disabled). */
+  compact?: boolean;
   /** Controlled value (when not using react-hook-form) */
   value?: string | number;
   /** Default value for uncontrolled mode */
@@ -190,6 +192,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
   required,
   optional,
   className,
+  compact,
   value,
   defaultValue,
   onValueChange,
@@ -769,6 +772,7 @@ const DropdownInner = <TFieldValues extends FieldValues = FieldValues>({
               triggerErrorClasses,
               disabled && themeFieldDisabledClass,
               !disabled && className,
+              compact && "h-8 text-sm",
             )}
             onClick={() => {
               if (disabled) {

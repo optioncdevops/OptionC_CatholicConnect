@@ -26,6 +26,15 @@ namespace CatholicConnect.Event.Application.Tests.Services.Badge
         }
 
         [Fact]
+        public void BuildDocument_PlaceholderInAnyCase_IsReplaced()
+        {
+            string html = new BadgeHtmlBuilder().BuildDocument(Data("[name] - [Userrole] at [EventName]"), null);
+
+            Assert.Contains("Mary Jones - Participant at Parish Feast", html, StringComparison.Ordinal);
+            Assert.DoesNotContain("[name]", html, StringComparison.Ordinal);
+        }
+
+        [Fact]
         public void BuildDocument_OneBadgePerPerson_InTheGivenOrder()
         {
             string html = new BadgeHtmlBuilder().BuildDocument(Data("[NAME]", new BadgePrintPersonResult { Name = "Ann" }, new BadgePrintPersonResult { Name = "Bob" }, new BadgePrintPersonResult { Name = "Cy" }), null);

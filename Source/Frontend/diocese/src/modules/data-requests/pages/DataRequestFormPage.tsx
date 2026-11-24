@@ -41,7 +41,7 @@ export default function DataRequestFormPage() {
   //#region Form
   const existing = useMemo(() => (id === undefined ? undefined : requests.data?.find((request) => request.id === id)), [id, requests.data])
   const schema = useMemo(() => dataRequestSchema(!isEdit, today), [isEdit, today])
-  const { control, handleSubmit } = useForm<DataRequestFormValues>({
+  const { control, handleSubmit, formState: { isDirty, isSubmitting } } = useForm<DataRequestFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyDataRequest(categoryIdFromState(location.state)),
     values: existing ? toDataRequestFormValues(existing) : undefined,
@@ -86,7 +86,7 @@ export default function DataRequestFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={DATA_REQUEST_TITLE} />
-      <Form id="formDataRequest" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={DATA_REQUEST_TITLE}>
+      <Form id="formDataRequest" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={DATA_REQUEST_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <Show when={options.error}>
           <Alert tone="danger" title={DATA_REQUEST_TITLE}>{errorMessage(options.error)}</Alert>

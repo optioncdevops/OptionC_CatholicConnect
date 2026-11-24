@@ -15,16 +15,16 @@ export interface ImagePreviewProps {
   actions?: ReactNode
   /** True while the image is being fetched: a spinner takes the place of the image. */
   loading?: boolean
-  /** `banner` is wide (3:1), `square` is 1:1, `photo` is 4:3 (default). A banner fills the width it is given; a photo or a square logo stays at most 24rem or 20rem wide, so a wide card does not stretch it. */
-  aspect?: 'banner' | 'square' | 'photo'
+  /** `banner` is wide (3:1), `square` is 1:1, `photo` is 4:3 (default), `thumb` is a 9 rem square beside its upload control. A banner fills the width it is given; a photo or a square logo stays at most 24rem or 20rem wide, so a wide card does not stretch it. */
+  aspect?: 'banner' | 'square' | 'photo' | 'thumb'
   /** `cover` fills the frame and crops the image (default, a tile); `contain` shows the whole image inside the frame (a full-size view). */
   fit?: 'cover' | 'contain'
   className?: string
 }
 
-const ASPECT = { banner: 'aspect-[3/1]', square: 'aspect-square', photo: 'aspect-[4/3]' }
+const ASPECT = { banner: 'aspect-[3/1]', square: 'aspect-square', photo: 'aspect-[4/3]', thumb: 'aspect-square' }
 const FIT = { cover: 'object-cover', contain: 'object-contain' }
-const WIDTH = { banner: 'w-full', square: 'w-full max-w-xs', photo: 'w-full max-w-sm' }
+const WIDTH = { banner: 'w-full', square: 'w-full max-w-xs', photo: 'w-full max-w-sm', thumb: 'w-36 shrink-0' }
 
 /** A framed image with a caption line: a banner, a photo or a logo the page received from the API or the user chose. Without a source it shows a placeholder. */
 export function ImagePreview({ id, src, alt, caption, actions, loading, aspect = 'photo', fit = 'cover', className }: ImagePreviewProps) {

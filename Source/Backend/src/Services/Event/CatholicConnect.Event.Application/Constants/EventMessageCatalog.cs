@@ -1014,6 +1014,9 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Another contact of the parish has this e-mail (-1).</summary>
         public const string ContactEmailExists = "A Contact With This Email Already Exists.";
 
+        /// <summary>The event picked for a contact is not an event of the organisation (-3).</summary>
+        public const string ContactEventInvalid = "The Selected Event Is Not Valid.";
+
         /// <summary>Validation: the phone number does not have 10 to 15 digits, holds another character or is too long.</summary>
         public const string ContactPhoneInvalid = "Phone Number Must Have 10 To 15 Digits.";
 
@@ -1898,7 +1901,7 @@ namespace CatholicConnect.Event.Application.Constants
         public static readonly System.Text.CompositeFormat FacebookShareUrl = System.Text.CompositeFormat.Parse("https://www.facebook.com/sharer/sharer.php?u={0}");
 
         /// <summary>The Twitter share link: {0} the escaped registration address, {1} the escaped event name.</summary>
-        public static readonly System.Text.CompositeFormat TwitterShareUrl = System.Text.CompositeFormat.Parse("https://twitter.com/intent/tweet?url={0}&text={1}");
+        public static readonly System.Text.CompositeFormat TwitterShareUrl = System.Text.CompositeFormat.Parse("https://x.com/intent/post?url={0}&text={1}");
 
         /// <summary>The subject of the e-mail verification mail.</summary>
         public const string VerificationSubject = "Your Verification Code";

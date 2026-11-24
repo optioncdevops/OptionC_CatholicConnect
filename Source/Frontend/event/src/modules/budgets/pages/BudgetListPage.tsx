@@ -136,7 +136,6 @@ export default function BudgetListPage() {
         </Show>
         <DataTable
           id="tblBudgets"
-          actionsPlacement="end"
           columns={columns}
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}

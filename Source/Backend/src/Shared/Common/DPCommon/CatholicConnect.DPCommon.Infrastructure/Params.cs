@@ -254,5 +254,51 @@ namespace CatholicConnect.DPCommon.Infrastructure
             /// <summary>The sacrament column BurialRites, or NULL.</summary>
             public const string BurialRites = "@BurialRites";
         }
+
+        /// <summary>
+        /// Parameters of the legacy sync and its background queue (dbo.usp_LegacySync_* of script 156, dbo.usp_LegacySyncQueue_* of script 157, owner decisions
+        /// O16 to O18); the diocese, the parish and the queue row are Common.DioceseId, Common.ParishId and Common.Id.
+        /// </summary>
+        public static class LegacySync
+        {
+            /// <summary>The account whose own legacy login is read or stored (dbo.UserDetails.Id).</summary>
+            public const string UserId = "@UserId";
+
+            /// <summary>The legacy diocese id (optionccom dbo.Diocese.DioceseID).</summary>
+            public const string LegacyDioceseId = "@LegacyDioceseId";
+
+            /// <summary>The legacy login (optionccom Access.SiteLogins.SiteLoginID).</summary>
+            public const string LegacySiteLoginId = "@LegacySiteLoginId";
+
+            /// <summary>The legacy user row (optionccom Diocese.Users.ID) of that login; 0 when not known.</summary>
+            public const string LegacyUserId = "@LegacyUserId";
+
+            /// <summary>The legacy parish id (optionccom Diocese.ParishList.ID, negative).</summary>
+            public const string LegacyParishId = "@LegacyParishId";
+
+            /// <summary>The most rows one read or claim returns.</summary>
+            public const string MaxRows = "@MaxRows";
+
+            /// <summary>What a queue row asks for (LegacySyncKind, tinyint).</summary>
+            public const string Kind = "@Kind";
+
+            /// <summary>The diocese or parish a queue row is about.</summary>
+            public const string EntityId = "@EntityId";
+
+            /// <summary>The version a queue row had when it was claimed.</summary>
+            public const string Version = "@Version";
+
+            /// <summary>How long a claim of queue rows lasts, in seconds.</summary>
+            public const string LockSeconds = "@LockSeconds";
+
+            /// <summary>The short reason of a failed attempt (LastError).</summary>
+            public const string Reason = "@Reason";
+
+            /// <summary>The minutes until the next attempt of a failed queue row.</summary>
+            public const string DelayMinutes = "@DelayMinutes";
+
+            /// <summary>Whether a failed queue row is given up.</summary>
+            public const string GiveUp = "@GiveUp";
+        }
     }
 }

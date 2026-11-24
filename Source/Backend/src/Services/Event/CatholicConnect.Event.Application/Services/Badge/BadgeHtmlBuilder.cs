@@ -9,9 +9,9 @@ namespace CatholicConnect.Event.Application.Services.Badge
     public partial class BadgeHtmlBuilder: IBadgeHtmlBuilder
     {
         /// <summary>
-        /// Gets the compiled pattern of the four placeholders of a badge text (case sensitive, as the template page shows them).
+        /// Gets the compiled pattern of the four placeholders of a badge text (the template page shows them in capitals; [Name] and [name] are replaced too, so a badge never prints a placeholder as text because of its case).
         /// </summary>
-        [System.Text.RegularExpressions.GeneratedRegex(@"\[(NAME|EVENTNAME|LOCATION|USERROLE)\]")]
+        [System.Text.RegularExpressions.GeneratedRegex(@"\[(NAME|EVENTNAME|LOCATION|USERROLE)\]", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
         private static partial System.Text.RegularExpressions.Regex Placeholder { get; }
 
         /// <summary>
@@ -68,7 +68,7 @@ namespace CatholicConnect.Event.Application.Services.Badge
             {
                 string name = WebUtility.HtmlEncode(person.Name);
                 string role = WebUtility.HtmlEncode(person.Role);
-                string text = Placeholder.Replace(body, match => match.Groups[1].Value switch
+                string text = Placeholder.Replace(body, match => match.Groups[1].Value.ToUpperInvariant() switch
                 {
                     "NAME" => name,
                     "EVENTNAME" => eventName,

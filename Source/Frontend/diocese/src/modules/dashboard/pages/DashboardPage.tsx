@@ -40,6 +40,7 @@ export default function DashboardPage() {
         caption={formatLongDate(todayIsoDate())}
         title={dioceseName ?? DASHBOARD_TITLE}
         icon={<Icon as={Church} size="md" />}
+        description="Parishes, pastors, vicariates and institutes at a glance."
         actions={addNew.length > 0 ? <MenuDropdown id="menuAddNew" items={addNew} render={(trigger) => <Button id="btnAddNew" variant="primary" startIcon={<Icon as={Plus} />} {...trigger}>Add New</Button>} /> : undefined}
       />
       {dashboard.data ? <DashboardKpis counts={dashboard.data.counts} actions={actions} /> : null}

@@ -31,7 +31,7 @@ namespace CatholicConnect.Diocese.API.Security
         /// that controller is not on the allow-list (owner decision O15, which dropped the separate legacy organization id). The token is created
         /// for one call and never sent to the browser.
         /// </remarks>
-        /// <param name="link">The legacy identity of the diocese (dbo.Diocese.LegacyDioceseId and LegacyUserId).</param>
+        /// <param name="link">The legacy identity of the call: the diocese's legacy diocese and the signed-in account's own legacy login (owner decision O17).</param>
         /// <returns>The signed token text.</returns>
         /// <exception cref="InvalidOperationException">LegacyDioceseApi:SigningKey is empty.</exception>
         public string CreateToken(LegacyDioceseLinkResult link)
@@ -49,8 +49,8 @@ namespace CatholicConnect.Diocese.API.Security
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.ASCII.GetBytes(setting.SigningKey)), SecurityAlgorithms.HmacSha256),
                 Claims = new Dictionary<string, object>
                 {
-                    [UserIdClaim] = link.LegacyUserId,
-                    [SiteLoginIdClaim] = link.LegacyUserId,
+                    [UserIdClaim] = link.LegacySiteLoginId.GetValueOrDefault(),
+                    [SiteLoginIdClaim] = link.LegacySiteLoginId.GetValueOrDefault(),
                     [DioceseIdClaim] = link.LegacyDioceseId,
                     [OrgIdClaim] = link.LegacyDioceseId
                 }

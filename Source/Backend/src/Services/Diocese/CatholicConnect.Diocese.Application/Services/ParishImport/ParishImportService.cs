@@ -6,7 +6,7 @@ namespace CatholicConnect.Diocese.Application.Services.ParishImport
     /// - Builds the template, reads the uploaded workbook in memory, validates every row (shape in code; the vicariate, pastor, country and state against the form lists; duplicates in the database), saves all rows or none,
     ///   and owns the ResultArgs responses and the logging; the diocese and the user are the signed-in user's. The administrator passwords of the file are never returned or logged.
     /// </summary>
-    public class ParishImportService(IParishImportRepository repository, IParishRepository parishRepository, IExcelWorkbookService excel, UserContextData userContext, ILogger<ParishImportService> logger): IParishImportService
+    public class ParishImportService(IParishImportRepository repository, IParishRepository parishRepository, IExcelWorkbookService excel, UserContextData userContext, ILegacySyncQueueService legacySyncQueue, ILogger<ParishImportService> logger): IParishImportService
     {
         #region GET Methods
 
@@ -617,7 +617,7 @@ namespace CatholicConnect.Diocese.Application.Services.ParishImport
         /// Request Flow: ParishImportController.CommitParishImport() -> ParishImportService.CommitImportAsync() -> ParishImportService.AnalyzeImportAsync() and IParishImportRepository.CommitRowsAsync().
         /// Validation Details: The same checks as the validation, repeated on the file that is sent (the client is not trusted to have validated it).
         /// Business Logic: All rows or none, in one transaction; the procedure re-checks the database at the moment of saving.
-        /// Repository Interaction: Calls IParishImportRepository.CommitRowsAsync().
+        /// Repository Interaction: Calls IParishImportRepository.CommitRowsAsync(); after a successful import, ILegacySyncQueueService.EnqueuePendingParishesAsync() for the caller's diocese (owner decisions O16 and O18: the background worker creates the imported parishes in the legacy school system when the diocese is linked; queueing never changes this answer).
         /// Response Details: Created with the number of rows and "Imported Successfully."; UnprocessableEntity with the validation when the file has errors; Conflict when another user added data meanwhile; BadRequest; UnAuthorized; InternalServerError (logged).
         /// </remarks>
         /// <param name="input">The uploaded workbook.</param>
@@ -652,6 +652,10 @@ namespace CatholicConnect.Diocese.Application.Services.ParishImport
                         var saved = await repository.CommitRowsAsync(analysis.Rows);
                         (result.StatusCode, result.StatusMessage) = saved.ImportedRows > 0 && saved.Errors.Count == 0 ? (ErrorCodes.Created, DioceseMessages.ImportSaved) : saved.Errors.Count > 0 ? (ErrorCodes.Conflict, DioceseMessages.ImportConflict) : (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed);
                         result.ResultData = saved.ImportedRows > 0 && saved.Errors.Count == 0 ? new ParishImportCommitResult { ImportedRows = saved.ImportedRows } : null;
+                        if (saved.ImportedRows > 0 && saved.Errors.Count == 0)
+                        {
+                            _ = await legacySyncQueue.EnqueuePendingParishesAsync(userContext.DioceseId);
+                        }
                     }
                 }
             }

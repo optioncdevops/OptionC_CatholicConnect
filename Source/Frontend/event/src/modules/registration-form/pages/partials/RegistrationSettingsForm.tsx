@@ -8,7 +8,6 @@ import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
-import { formatDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useSaveRegistrationSettings } from '../../hooks/useRegistration'
@@ -82,7 +81,7 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
       <Show when={active}>
         <FormRequiredNote id="txtRegistrationSettingsRequiredNote" />
       </Show>
-      <FormSection id="sectionRegistrationSettings" title="Registration" description={`The event ends on ${formatDate(settings.eventEndDate)}: registration closes no later than that day.`}>
+      <FormSection id="sectionRegistrationSettings" title="Registration">
         <FormGrid cols={4}>
           <FormCheckbox control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" autoFocus disabled={!canChange} />
           <Show when={isEnabled}>
@@ -105,7 +104,7 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
           </Show>
         </FormGrid>
       </FormSection>
-      <FormActions>
+      <FormActions variant="inline">
         <Show when={canChange}>
           <Button startIcon={<Icon as={Save} />} id="btnSaveRegistrationSettings" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
         </Show>

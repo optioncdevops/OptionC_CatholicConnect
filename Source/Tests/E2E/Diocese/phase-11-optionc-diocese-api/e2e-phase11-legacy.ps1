@@ -1,6 +1,7 @@
 # End-to-end checks of Diocese phase 11 steps D11-A to D11-H: the guarded forwarder to the legacy OptionC Diocese API (LegacyDioceseController) and
 # the menu rows of script 142, the pages' legacy calls, the notifications to parishes of script 146, and the diocese link of script 152 (owner decision O15: the link is a dbo.Diocese row, not a
-# setting), against the real Diocese API and the database that scripts 001 to 152 were applied to.
+# setting; corrected 2026-11-20 by script 154: it is set only by SQL, the Acutis API and form no longer take it), against the real Diocese API and the database that
+# scripts 001 to 154 were applied to. The link is set here with SQL UPDATE dbo.Diocese, as the administrator does; nothing calls the ParishAcutis API.
 # The legacy API is replaced by fake-legacy-api.js (node), which checks the token the way the legacy API does and records what it receives, so the
 # whole chain (our sign-in, the allow-list, the menu right, the diocese link, the signed legacy token, the forwarded request and answer) is tested
 # without the real legacy system and without its key.
@@ -168,6 +169,7 @@ $baseline = $null
 $apiProcess = $null; $legacyProcess = $null
 $legacyLog = Join-Path ([System.IO.Path]::GetTempPath()) ("e2e-phase11-legacy-" + [guid]::NewGuid().ToString('N') + '.jsonl')
 $signingKey = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+$syncSigningKey = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
 try
 {
     if (Wait-Port $ApiPort 0) { throw "Port $ApiPort is in use: stop the Diocese API first (this script starts it with the legacy settings)." }
@@ -204,25 +206,30 @@ try
     $null = New-Account $dA 'staff' 7 $secretStaff
     #endregion
 
-    #region Link diocese A in the database (owner decision O15: dbo.Diocese.LegacyDioceseId / LegacyUserId, edited on the Acutis Diocese form); diocese B stays unlinked
-    Invoke-Sql "UPDATE dbo.Diocese SET LegacyDioceseId = 77, LegacyUserId = 900 WHERE Id = $dA" | Out-Null
-    $link = Get-One "SELECT CONCAT((SELECT CONCAT(LegacyDioceseId, '/', LegacyUserId) FROM dbo.Diocese WHERE Id = $dA), ' ', (SELECT CONCAT(ISNULL(LegacyDioceseId, 0), '/', ISNULL(LegacyUserId, 0)) FROM dbo.Diocese WHERE Id = $dB))"
-    Add-Case 'DB-4' 'Script 152: diocese A is linked to legacy diocese 77 as legacy user 900 in dbo.Diocese, diocese B is not' '77/900 0/0' $link ($link -eq '77/900 0/0')
+    #region Link diocese A in the database (owner decision O17, script 156: dbo.LegacyDioceseXref; the administrator's own legacy login 900 in dbo.LegacyUserXref, as
+    # 1.GoLiveScript/004 or CreateDiocese stores it); diocese B stays unlinked; every other account of A gets its own login from the (fake) SyncUser on first use
+    Invoke-Sql "INSERT INTO dbo.LegacyDioceseXref (DioceseId, LegacyDioceseId) VALUES ($dA, 77); INSERT INTO dbo.LegacyUserXref (UserId, LegacyDioceseId, LegacySiteLoginId) SELECT Id, 77, 900 FROM dbo.UserDetails WHERE Email = N'admin$domain' AND IsDeleted = 0;" | Out-Null
+    $link = Get-One "SELECT CONCAT(ISNULL((SELECT LegacyDioceseId FROM dbo.LegacyDioceseXref WHERE DioceseId = $dA), 0), '/', ISNULL((SELECT x.LegacySiteLoginId FROM dbo.LegacyUserXref AS x INNER JOIN dbo.UserDetails AS u ON u.Id = x.UserId WHERE u.Email = N'admin$domain'), 0), ' ', ISNULL((SELECT LegacyDioceseId FROM dbo.LegacyDioceseXref WHERE DioceseId = $dB), 0))"
+    Add-Case 'DB-4' 'Script 156: diocese A is linked to legacy diocese 77 and its administrator to the own legacy login 900; diocese B is not linked' '77/900 0' $link ($link -eq '77/900 0')
     #endregion
 
     #region Start the fake legacy API and the Diocese API with the legacy address and key (no diocese link in the settings)
     $env:FAKE_LEGACY_KEY = $signingKey
+    $env:FAKE_LEGACY_SYNC_KEY = $syncSigningKey
     $legacyProcess = Start-Process node -ArgumentList @((Join-Path $PSScriptRoot 'fake-legacy-api.js'), $LegacyPort, $legacyLog) -PassThru -WindowStyle Hidden
-    Remove-Item Env:FAKE_LEGACY_KEY
+    Remove-Item Env:FAKE_LEGACY_KEY, Env:FAKE_LEGACY_SYNC_KEY
     if (-not (Wait-Port $LegacyPort 15)) { throw 'The fake legacy API did not start.' }
     $env:ASPNETCORE_ENVIRONMENT = 'Development'
     $env:ASPNETCORE_URLS = $BaseUrl
     $env:LegacyDioceseApi__BaseUrl = "http://127.0.0.1:$LegacyPort"
     $env:LegacyDioceseApi__SigningKey = $signingKey
+    $env:LegacyDioceseApi__SyncSigningKey = $syncSigningKey
+    $env:LegacyDioceseApi__QueueIntervalSeconds = '1'
+    $env:LegacyDioceseApi__RemovedUsersSweepMinutes = '1'
     $apiExe = Join-Path $apiProject 'bin\Debug\net10.0\CatholicConnect.Diocese.API.exe'
     if (-not (Test-Path $apiExe)) { throw 'Build the solution first (the API executable is missing).' }
     $apiProcess = Start-Process $apiExe -WorkingDirectory $apiProject -PassThru -WindowStyle Hidden
-    Remove-Item Env:LegacyDioceseApi__SigningKey
+    Remove-Item Env:LegacyDioceseApi__SigningKey, Env:LegacyDioceseApi__SyncSigningKey, Env:LegacyDioceseApi__QueueIntervalSeconds, Env:LegacyDioceseApi__RemovedUsersSweepMinutes
     if (-not (Wait-Port $ApiPort 90)) { throw 'The Diocese API did not start.' }
     Start-Sleep -Seconds 2
     #endregion
@@ -323,15 +330,41 @@ try
     $state = (Get-One "SELECT TOP (1) CONCAT(s.Id, '/', s.CountryId) FROM dbo.State AS s INNER JOIN dbo.Country AS c ON c.Id = s.CountryId WHERE s.IsActive = 1 AND c.IsActive = 1 ORDER BY s.CountryId, s.Id") -split '/'
     $profileBody = @{ name = $dioceseA; startedOn = '2000-01-01'; establishedOn = '2000-01-01'; addressLine1 = 'E2E Link Road 1'; city = 'E2E City'; stateId = [int]$state[0]; countryId = [int]$state[1]; zipCode = '12345'; email = "diocese$domain"; mobile = '5551234567'; legacyDioceseId = 5; legacyUserId = 1 }
     $a = Invoke-Json 'PUT' '/api/v1/Diocese/UpdateDiocese' $admin $profileBody
-    $after = Get-One "SELECT CONCAT(AddressLine1, ' ', LegacyDioceseId, '/', LegacyUserId) FROM dbo.Diocese WHERE Id = $dA"
-    Add-Case 'LINK-1' 'The diocese administrator''s own Diocese Profile save, with legacyDioceseId and legacyUserId in its body, is saved but cannot change the link' '200, E2E Link Road 1 77/900' "$($a.Status) $($a.Message), $after" (($a.Status -eq 200) -and ($after -eq 'E2E Link Road 1 77/900'))
+    $after = Get-One "SELECT CONCAT(d.AddressLine1, ' ', x.LegacyDioceseId) FROM dbo.Diocese AS d INNER JOIN dbo.LegacyDioceseXref AS x ON x.DioceseId = d.Id WHERE d.Id = $dA"
+    Add-Case 'LINK-1' 'The diocese administrator''s own Diocese Profile save, with legacyDioceseId and legacyUserId in its body, is saved but cannot change the link' '200, E2E Link Road 1 77' "$($a.Status) $($a.Message), $after" (($a.Status -eq 200) -and ($after -eq 'E2E Link Road 1 77'))
+    $profileSync = @()
+    for ($w = 0; ($w -lt 120) -and ($profileSync.Count -lt 1); $w++) { Start-Sleep -Milliseconds 250; $profileSync = @((Read-LegacyLog) | Where-Object { $_.url -like '/api/v1/CatholicConnectSync/UpdateDiocese*' }) }
+    $profileSent = if ($profileSync.Count -ge 1) { $profileSync[-1].bodyText | ConvertFrom-Json } else { $null }
+    Add-Case 'LINK-1B' 'O17: that Diocese Profile save sent one UpdateDiocese call (sync token) with legacy diocese 77 and the new address' '1 call, true, 77, E2E Link Road 1' "$($profileSync.Count) call, $(if ($profileSync.Count) { "$($profileSync[-1].claims.CatholicConnectSync), $($profileSent.legacyDioceseId), $($profileSent.address)" })" (($profileSync.Count -eq 1) -and ($profileSync[0].claims.CatholicConnectSync -eq 'true') -and ($profileSent.legacyDioceseId -eq 77) -and ($profileSent.address -eq 'E2E Link Road 1'))
 
     $secretNewAdmin = New-Secret
     $null = New-Account $dA 'newadmin' 1 $secretNewAdmin
     $newAdmin = Get-Token "newadmin$domain" $secretNewAdmin
+    $before = (Read-LegacyLog).Count
     $a = Invoke-Json 'GET' '/api/v1/Legacy/CatholicSchool/GetList' $newAdmin
-    $seen = (Read-LegacyLog)[-1]
-    Add-Case 'LINK-2' 'A new account added to diocese A (role 1) while the API runs reaches the legacy API as the diocese''s legacy user, with no settings change' '200, DioceseID 77, UserId 900, OrgId 77, ?dioceseId=77&siteLoginId=900' "$($a.Status), DioceseID $($seen.claims.DioceseID), UserId $($seen.claims.UserId), OrgId $($seen.claims.OrgId), $($seen.url)" ([bool]$newAdmin -and ($a.Status -eq 200) -and ($seen.claims.DioceseID -eq 77) -and ($seen.claims.UserId -eq 900) -and ($seen.claims.OrgId -eq 77) -and ($seen.url -eq '/api/v1/CatholicSchool/GetList?dioceseId=77&siteLoginId=900'))
+    $newLines = @(Read-LegacyLog | Select-Object -Skip $before)
+    $userSync = @($newLines | Where-Object { $_.url -like '/api/v1/CatholicConnectSync/SyncUser*' })
+    $seen = $newLines[-1]
+    $syncSent = if ($userSync.Count -eq 1) { $userSync[0].bodyText | ConvertFrom-Json } else { $null }
+    $own = Get-One "SELECT ISNULL((SELECT CONCAT(x.LegacyDioceseId, '/', x.LegacySiteLoginId) FROM dbo.LegacyUserXref AS x INNER JOIN dbo.UserDetails AS u ON u.Id = x.UserId WHERE u.Email = N'newadmin$domain'), '0/0')"
+    $ownLogin = [int]($own -split '/')[1]
+    Add-Case 'LINK-2' 'O17: a new account of diocese A gets its OWN legacy login on its first school page (one SyncUser call with its e-mail, login 0) and the call is made as that login, stored in dbo.LegacyUserXref' "200, 1 SyncUser newadmin 0, 77/<new login, not 900>, UserId = SiteLoginID = siteLoginId = that login" "$($a.Status), $($userSync.Count) SyncUser $(if ($syncSent) { "$($syncSent.email) $($syncSent.legacySiteLoginId)" }), $own, UserId $($seen.claims.UserId), SiteLoginID $($seen.claims.SiteLoginID), $($seen.url)" ([bool]$newAdmin -and ($a.Status -eq 200) -and ($userSync.Count -eq 1) -and $syncSent -and ($syncSent.email -eq "newadmin$domain") -and ($syncSent.legacySiteLoginId -eq 0) -and ($ownLogin -gt 0) -and ($ownLogin -ne 900) -and ($own -like '77/*') -and ($seen.claims.UserId -eq $ownLogin) -and ($seen.claims.SiteLoginID -eq $ownLogin) -and ($seen.claims.DioceseID -eq 77) -and ($seen.url -eq "/api/v1/CatholicSchool/GetList?dioceseId=77&siteLoginId=$ownLogin"))
+    $before = (Read-LegacyLog).Count
+    $a = Invoke-Json 'GET' '/api/v1/Legacy/CatholicSchool/GetList' $newAdmin
+    $again = @(Read-LegacyLog | Select-Object -Skip $before)
+    Add-Case 'LINK-2B' 'O17: the second school page of that account makes no SyncUser call and acts as the same login' "200, 0 SyncUser, siteLoginId=$ownLogin" "$($a.Status), $(@($again | Where-Object { $_.url -like '*SyncUser*' }).Count) SyncUser, $($again[-1].url)" (($a.Status -eq 200) -and (@($again | Where-Object { $_.url -like '*SyncUser*' }).Count -eq 0) -and ($again[-1].url -like "*siteLoginId=$ownLogin"))
+    Invoke-Sql "UPDATE dbo.UserDetails SET IsActive = 0 WHERE Email = N'newadmin$domain'" | Out-Null
+    $before = (Read-LegacyLog).Count
+    $a = Invoke-Json 'GET' '/api/v1/Legacy/CatholicSchool/GetList' $admin
+    # O18: the school page no longer disables anything; the worker's sweep (every minute here) does, within about a minute
+    $disable = @()
+    for ($w = 0; ($w -lt 300) -and ($disable.Count -lt 1); $w++) { Start-Sleep -Milliseconds 250; $disable = @(Read-LegacyLog | Select-Object -Skip $before | Where-Object { $_.url -like '/api/v1/CatholicConnectSync/DisableUser*' }) }
+    $again = @(Read-LegacyLog | Select-Object -Skip $before | Where-Object { $_.url -notlike '/api/v1/CatholicConnectSync/*' })
+    $disableSent = if ($disable.Count -eq 1) { $disable[0].bodyText | ConvertFrom-Json } else { $null }
+    Start-Sleep -Milliseconds 500
+    $disabledAt = Get-One "SELECT CASE WHEN x.DisabledAt IS NULL THEN 'open' ELSE 'disabled' END FROM dbo.LegacyUserXref AS x INNER JOIN dbo.UserDetails AS u ON u.Id = x.UserId WHERE u.Email = N'newadmin$domain'"
+    Add-Case 'LINK-2C' 'O18: after that account is deactivated, the worker''s sweep disables its legacy login within about a minute (one DisableUser call, signed with the sync key), marked in dbo.LegacyUserXref; the administrator''s school page still acts as 900' "200, 1 DisableUser 77/$ownLogin, disabled, siteLoginId=900" "$($a.Status), $($disable.Count) DisableUser $(if ($disableSent) { "$($disableSent.legacyDioceseId)/$($disableSent.legacySiteLoginId)" }), $disabledAt, $($again[-1].url)" (($a.Status -eq 200) -and ($disable.Count -eq 1) -and $disableSent -and ($disableSent.legacyDioceseId -eq 77) -and ($disableSent.legacySiteLoginId -eq $ownLogin) -and ($disabledAt -eq 'disabled') -and ($again[-1].url -like '*siteLoginId=900'))
+    Invoke-Sql "UPDATE dbo.UserDetails SET IsActive = 1 WHERE Email = N'newadmin$domain'" | Out-Null
 
     $before = (Read-LegacyLog).Count
     Invoke-Sql "UPDATE dbo.Diocese SET IsClosed = 1 WHERE Id = $dA" | Out-Null
@@ -471,7 +504,7 @@ try
 }
 finally
 {
-    foreach ($name in @('AdminPassword', 'E2E_SECRET', 'FAKE_LEGACY_KEY', 'LegacyDioceseApi__SigningKey', 'LegacyDioceseApi__BaseUrl', 'ASPNETCORE_URLS')) { Remove-Item "Env:$name" -ErrorAction SilentlyContinue }
+    foreach ($name in @('AdminPassword', 'E2E_SECRET', 'FAKE_LEGACY_KEY', 'FAKE_LEGACY_SYNC_KEY', 'LegacyDioceseApi__SigningKey', 'LegacyDioceseApi__SyncSigningKey', 'LegacyDioceseApi__QueueIntervalSeconds', 'LegacyDioceseApi__RemovedUsersSweepMinutes', 'LegacyDioceseApi__BaseUrl', 'ASPNETCORE_URLS')) { Remove-Item "Env:$name" -ErrorAction SilentlyContinue }
     if ($apiProcess) { Stop-Process -Id $apiProcess.Id -Force -ErrorAction SilentlyContinue }
     if ($legacyProcess) { Stop-Process -Id $legacyProcess.Id -Force -ErrorAction SilentlyContinue }
     Remove-Item Env:ASPNETCORE_ENVIRONMENT -ErrorAction SilentlyContinue

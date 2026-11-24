@@ -154,6 +154,25 @@ namespace CatholicConnect.Unified
     }
 
     /// <summary>
+    /// Log templates of the legacy sync client (CatholicConnect.Core LegacyDioceseSyncClient, owner decisions O16 and O17), shared by the ParishAcutis,
+    /// Diocese and Parish APIs. They carry the action and ids only: never a password, a token, a name or an e-mail.
+    /// </summary>
+    public static class LegacyDioceseSyncLogMessages
+    {
+        /// <summary>The LegacyDioceseApi section has no usable BaseUrl or SyncSigningKey: no legacy sync call is made (logged once per process).</summary>
+        public const string NotConfigured = "LegacyDioceseApi:BaseUrl or LegacyDioceseApi:SyncSigningKey is not set: nothing is copied to the legacy school system";
+
+        /// <summary>The legacy API answered an error status.</summary>
+        public const string CallRefused = "Legacy sync call {Action} answered HTTP {StatusCode}";
+
+        /// <summary>The legacy API could not be reached, timed out or answered something that is not JSON.</summary>
+        public const string CallFailed = "Legacy sync call {Action} failed";
+
+        /// <summary>The legacy API answered success without the expected ids.</summary>
+        public const string AnswerIncomplete = "Legacy sync call {Action} answered HTTP {StatusCode} without the expected ids";
+    }
+
+    /// <summary>
     /// Log templates written by the SMTP mail services.
     /// </summary>
     public static class SmtpLogMessages

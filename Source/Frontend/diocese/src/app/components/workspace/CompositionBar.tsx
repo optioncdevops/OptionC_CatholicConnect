@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowRight } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export interface CompositionItem {
@@ -9,7 +10,7 @@ export interface CompositionItem {
   percent: number
   /** Id of the link (`lnkStatPastors`); required with `to`. */
   id?: string
-  /** Route of the module behind the figure: the legend cell becomes a link. */
+  /** Route of the module behind the figure: the tile becomes a link. */
   to?: string
   icon?: ReactNode
 }
@@ -24,34 +25,41 @@ export interface CompositionBarProps {
 const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)']
 
 /**
- * One proportional bar over an open legend, so the counts and their distribution are one figure: the bar splits into one rounded coloured segment per category that
- * has people (an empty track when nobody is recorded) and each legend cell, split from the next by a thin line, carries the colour, the name, the count and the percent.
+ * A breakdown in two parts: one slim proportional bar for the whole, then one tile per category (2 x 2, 4 across on a wide panel). Each tile has a colour-matched icon
+ * chip, the name, the count, its share as a percent and its own progress bar; a tile with a page is a link with an arrow. The tiles share the height the panel is given.
  */
 export function CompositionBar({ id, label, items }: CompositionBarProps) {
   const total = items.reduce((sum, item) => sum + item.value, 0)
   return (
-    <div id={id} className="flex flex-col gap-6">
-      <div role="img" aria-label={`${label}: ${items.map((item) => `${item.name} ${String(item.value)}`).join(', ')}`} className="flex h-3.5 w-full gap-1 overflow-hidden rounded-full bg-surface-muted">
+    <div id={id} className="flex flex-1 flex-col gap-5">
+      <div role="img" aria-label={`${label}: ${items.map((item) => `${item.name} ${String(item.value)}`).join(', ')}`} className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-surface-muted">
         {items.map((item, index) => (item.value > 0 && total > 0 ? <span key={item.name} className="h-full rounded-full" style={{ width: `${String(item.percent)}%`, background: COLORS[index % COLORS.length] }} /> : null))}
       </div>
-      <ul className="grid grid-cols-2 gap-x-2 gap-y-5 xl:grid-cols-4 xl:gap-x-0 xl:gap-y-0 xl:divide-x xl:divide-line/70">
+      <ul className="grid flex-1 auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
         {items.map((item, index) => {
+          const color = COLORS[index % COLORS.length]
           const body = (
             <>
-              <span className="flex items-center gap-2 text-sm font-medium text-fg-muted">
-                <span className="size-2.5 shrink-0 rounded-full" style={{ background: COLORS[index % COLORS.length] }} aria-hidden />
-                {item.name}
+              <span className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl" style={{ color, background: `color-mix(in srgb, ${color} 14%, transparent)` }} aria-hidden>{item.icon}</span>
+                  <span className="truncate text-sm font-semibold text-fg-muted">{item.name}</span>
+                </span>
+                {item.to && <ArrowRight className="size-4 shrink-0 text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden />}
               </span>
-              <span className="mt-1.5 flex items-baseline gap-2">
-                <span className={cn('text-4xl leading-10 font-semibold tracking-tight tabular-nums', item.value === 0 ? 'text-fg-muted' : 'text-fg')}>{item.value}</span>
-                <span className="text-sm font-medium tabular-nums text-fg-subtle">{`${String(item.percent)}%`}</span>
+              <span className="mt-3 flex items-baseline justify-between gap-2">
+                <span className={cn('text-3xl leading-9 font-bold tracking-tight tabular-nums', item.value === 0 ? 'text-fg-subtle' : 'text-fg')}>{item.value}</span>
+                <span className="text-sm font-semibold tabular-nums text-fg-muted">{`${String(item.percent)}%`}</span>
+              </span>
+              <span className="mt-2 block h-1.5 w-full overflow-hidden rounded-full bg-surface-muted" aria-hidden>
+                <span className="block h-full rounded-full" style={{ width: `${String(item.percent)}%`, background: color }} />
               </span>
             </>
           )
-          const cell = 'block h-full rounded-lg px-3 py-1 xl:rounded-none xl:px-5'
+          const tile = 'group flex h-full flex-col justify-center rounded-xl border border-line/70 bg-surface-muted/40 p-4 transition motion-reduce:transition-none'
           return (
-            <li key={item.name} className="xl:first:[&>*]:pl-0">
-              {item.to ? <Link id={item.id} to={item.to} className={cn(cell, 'transition-colors hover:bg-primary-50/70 motion-reduce:transition-none dark:hover:bg-primary-950/40')}>{body}</Link> : <div className={cell}>{body}</div>}
+            <li key={item.name}>
+              {item.to ? <Link id={item.id} to={item.to} className={cn(tile, 'hover:border-primary-200 hover:bg-surface hover:shadow-card')}>{body}</Link> : <div className={tile}>{body}</div>}
             </li>
           )
         })}

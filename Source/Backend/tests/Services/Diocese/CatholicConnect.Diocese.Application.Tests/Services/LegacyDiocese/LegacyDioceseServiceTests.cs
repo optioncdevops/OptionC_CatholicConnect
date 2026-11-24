@@ -14,14 +14,16 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.LegacyDiocese
             SigningKey = "a-development-test-key-of-at-least-32-bytes"
         };
 
+        private readonly FakeLegacySyncService _sync = new();
+
         private FakeLegacyDioceseRepository? _repository;
 
         private LegacyDioceseService Service(UserContextData? user = null)
         {
             var context = user ?? TestUsers.SignedIn();
             _repository = new FakeLegacyDioceseRepository(context);
-            _repository.Links[1] = new LegacyDioceseLinkResult { LegacyDioceseId = 6, LegacyUserId = 900 };
-            return new LegacyDioceseService(_access, _repository, Options.Create(_setting), context, NullLogger<LegacyDioceseService>.Instance);
+            _repository.Links[1] = new LegacyDioceseLinkResult { LegacyDioceseId = 6, LegacySiteLoginId = 900 };
+            return new LegacyDioceseService(_access, _repository, _sync, Options.Create(_setting), context, NullLogger<LegacyDioceseService>.Instance);
         }
 
         private static LegacyForwardDTO Call(string controller, string action)
@@ -39,7 +41,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.LegacyDiocese
             var target = Assert.IsType<LegacyForwardResult>(result.ResultData);
             Assert.Equal("/api/v1/CatholicSchool/GetList", target.LegacyPath);
             Assert.Equal(6, target.Link.LegacyDioceseId);
-            Assert.Equal(900, target.Link.LegacyUserId);
+            Assert.Equal(900, target.Link.LegacySiteLoginId);
             Assert.Equal(DioceseFeature.CatholicSchools, _access.LastFeature);
             Assert.False(_access.LastRequiresWrite);
             Assert.Equal(1, _repository!.LastDioceseId);
@@ -50,14 +52,14 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.LegacyDiocese
         [InlineData(55, 1)]
         [InlineData(56, 7)]
         [InlineData(57, 2)]
-        public async Task GetForwardAccessAsync_AnyAccountOfALinkedDiocese_GetsTheLinkOfTheDiocese(int userId, int roleId)
+        public async Task GetForwardAccessAsync_AnyAccountOfALinkedDiocese_GetsTheLegacyDioceseOfItsDiocese(int userId, int roleId)
         {
             var result = await Service(new UserContextData { UserId = userId, DioceseId = 1, RoleId = roleId }).GetForwardAccessAsync(Call("CatholicSchool", "GetList"), HttpMethod.Get);
 
             Assert.Equal(ErrorCodes.Success, result.StatusCode);
             var target = Assert.IsType<LegacyForwardResult>(result.ResultData);
             Assert.Equal(6, target.Link.LegacyDioceseId);
-            Assert.Equal(900, target.Link.LegacyUserId);
+            Assert.Equal(900, target.Link.LegacySiteLoginId);
         }
 
         [Fact]
@@ -173,19 +175,108 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.LegacyDiocese
         }
 
         [Theory]
-        [InlineData(0, 900)]
-        [InlineData(6, 0)]
-        [InlineData(-1, 900)]
-        public async Task GetForwardAccessAsync_LinkWithoutBothIds_ReturnsConflict(int legacyDioceseId, int legacyUserId)
+        [InlineData(0)]
+        [InlineData(-1)]
+        public async Task GetForwardAccessAsync_LinkWithoutLegacyDiocese_ReturnsConflict(int legacyDioceseId)
         {
             var service = Service();
-            _repository!.Links[1] = new LegacyDioceseLinkResult { LegacyDioceseId = legacyDioceseId, LegacyUserId = legacyUserId };
+            _repository!.Links[1] = new LegacyDioceseLinkResult { LegacyDioceseId = legacyDioceseId, LegacySiteLoginId = 900 };
 
             var result = await service.GetForwardAccessAsync(Call("CatholicSchool", "GetList"), HttpMethod.Get);
 
             Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
             Assert.Equal(DioceseMessages.LegacyDioceseNotLinked, result.StatusMessage);
             Assert.Null(result.ResultData);
+            Assert.Empty(_sync.Calls);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData(0)]
+        public async Task GetForwardAccessAsync_AccountWithoutLoginAndNoSyncDue_ReturnsConflictForTheAccount(int? siteLoginId)
+        {
+            var service = Service();
+            _repository!.Links[1] = new LegacyDioceseLinkResult { LegacyDioceseId = 6, LegacySiteLoginId = siteLoginId };
+
+            var result = await service.GetForwardAccessAsync(Call("CatholicSchool", "GetList"), HttpMethod.Get);
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(DioceseMessages.LegacyUserNotLinked, result.StatusMessage);
+            Assert.Null(result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetForwardAccessAsync_LoginInUseAndNoSyncDue_DoesNotCallTheSync()
+        {
+            var result = await Service().GetForwardAccessAsync(Call("CatholicSchool", "GetList"), HttpMethod.Get);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Empty(_sync.Calls);
+        }
+
+        [Fact]
+        public async Task GetForwardAccessAsync_UserSyncDue_ActsAsTheLoginTheSyncAnswered()
+        {
+            var service = Service();
+            _repository!.Links[1] = new LegacyDioceseLinkResult { LegacyDioceseId = 6, LegacySiteLoginId = null, UserSyncDue = true };
+
+            var result = await service.GetForwardAccessAsync(Call("CatholicSchool", "GetList"), HttpMethod.Get);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var target = Assert.IsType<LegacyForwardResult>(result.ResultData);
+            Assert.Equal(950, target.Link.LegacySiteLoginId);
+            Assert.Equal("SyncUserAsync:7", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task GetForwardAccessAsync_UserSyncDueAndSyncFails_KeepsTheLoginInUse()
+        {
+            var service = Service();
+            _sync.UserSiteLoginId = null;
+            _repository!.Links[1] = new LegacyDioceseLinkResult { LegacyDioceseId = 6, LegacySiteLoginId = 900, UserSyncDue = true };
+
+            var result = await service.GetForwardAccessAsync(Call("CatholicSchool", "GetList"), HttpMethod.Get);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(900, Assert.IsType<LegacyForwardResult>(result.ResultData).Link.LegacySiteLoginId);
+        }
+
+        [Fact]
+        public async Task GetForwardAccessAsync_UserSyncDueAndRefused_ReturnsConflictEvenWithAnOldLogin()
+        {
+            var service = Service();
+            _sync.UserSiteLoginId = 0;
+            _repository!.Links[1] = new LegacyDioceseLinkResult { LegacyDioceseId = 6, LegacySiteLoginId = 900, UserSyncDue = true };
+
+            var result = await service.GetForwardAccessAsync(Call("CatholicSchool", "GetList"), HttpMethod.Get);
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(DioceseMessages.LegacyUserNotLinked, result.StatusMessage);
+            Assert.Null(result.ResultData);
+            Assert.Equal("SyncUserAsync:7", Assert.Single(_sync.Calls));
+        }
+
+        [Fact]
+        public async Task GetForwardAccessAsync_UserSyncDueAndNoLoginAtAll_ReturnsConflictForTheAccount()
+        {
+            var service = Service();
+            _sync.UserSiteLoginId = null;
+            _repository!.Links[1] = new LegacyDioceseLinkResult { LegacyDioceseId = 6, LegacySiteLoginId = null, UserSyncDue = true };
+
+            var result = await service.GetForwardAccessAsync(Call("CatholicSchool", "GetList"), HttpMethod.Get);
+
+            Assert.Equal(ErrorCodes.Conflict, result.StatusCode);
+            Assert.Equal(DioceseMessages.LegacyUserNotLinked, result.StatusMessage);
+            Assert.Equal("Your Account Could Not Be Linked To The School System. Please Try Again Later.", result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetForwardAccessAsync_LoginInUse_NeverDisablesOtherLoginsInTheRequest()
+        {
+            var result = await Service().GetForwardAccessAsync(Call("CatholicSchool", "GetList"), HttpMethod.Get);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.DoesNotContain("DisableRemovedUsersAsync", _sync.Calls);
         }
 
         [Fact]
@@ -205,7 +296,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.LegacyDiocese
         public async Task GetForwardAccessAsync_RightsCheckThrows_ReturnsInternalServerError()
         {
             var user = TestUsers.SignedIn();
-            var service = new LegacyDioceseService(new ThrowingFeatureAccessService(), new FakeLegacyDioceseRepository(user), Options.Create(_setting), user, NullLogger<LegacyDioceseService>.Instance);
+            var service = new LegacyDioceseService(new ThrowingFeatureAccessService(), new FakeLegacyDioceseRepository(user), _sync, Options.Create(_setting), user, NullLogger<LegacyDioceseService>.Instance);
 
             var result = await service.GetForwardAccessAsync(Call("CatholicSchool", "GetList"), HttpMethod.Get);
 

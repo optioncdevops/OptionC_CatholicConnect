@@ -162,7 +162,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Diocese
         /// Purpose: Save the add form.
         /// Request Flow: IDioceseService.AddDioceseAsync() -> IDioceseRepository.AddDioceseAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.UserId as CreatedBy; the procedure makes the administrator account (role 1, Diocese portal access) with the given hash and stores the legacy school system link (both ids or none; -9 when another live diocese has the legacy diocese).
+        /// Business Logic: Passes UserContextData.UserId as CreatedBy; the procedure makes the administrator account (role 1, Diocese portal access) with the given hash.
         /// Repository Interaction: Runs StoredProcedure.DioceseManage with ActionId DefaultNumber.One (insert) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: the new identifier, or a negative DioceseSaveStatus.
         /// </remarks>
@@ -198,8 +198,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Diocese
             parameters.Add(Params.Common.AdminLastName, input.AdminLastName, DbType.String, size: DioceseLimits.AdminNameMaxLength);
             parameters.Add(Params.Common.AdminGender, input.AdminGender, DbType.Byte);
             parameters.Add(Params.Common.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
-            parameters.Add(Params.Diocese.LegacyDioceseId, input.LegacyDioceseId, DbType.Int32);
-            parameters.Add(Params.Diocese.LegacyUserId, input.LegacyUserId, DbType.Int32);
             parameters.Add(Params.Common.CreatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<DioceseSaveResult>(StoredProcedure.DioceseManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -216,7 +214,7 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Diocese
         /// Purpose: Save the edit form.
         /// Request Flow: IDioceseService.UpdateDioceseAsync() -> IDioceseRepository.UpdateDioceseAsync() -> SQL Server.
         /// Validation Details: Parameter mapping only.
-        /// Business Logic: Passes UserContextData.UserId as UpdatedBy; the procedure changes only what the form edits (the legacy school system link included: both ids, or none to remove it; -9 when another live diocese has the legacy diocese) and the password only when a hash is given.
+        /// Business Logic: Passes UserContextData.UserId as UpdatedBy; the procedure changes only what the form edits and the password only when a hash is given.
         /// Repository Interaction: Runs StoredProcedure.DioceseManage with ActionId DefaultNumber.Two (update) through IDapperHandler.QuerySingleAsync.
         /// Response Details: The outcome row: a DioceseSaveStatus and the logo file to remove.
         /// </remarks>
@@ -254,8 +252,6 @@ namespace CatholicConnect.ParishAcutis.Infrastructure.Repositories.Diocese
             parameters.Add(Params.Common.AdminLastName, input.AdminLastName, DbType.String, size: DioceseLimits.AdminNameMaxLength);
             parameters.Add(Params.Common.AdminGender, input.AdminGender, DbType.Byte);
             parameters.Add(Params.Common.Password, password, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
-            parameters.Add(Params.Diocese.LegacyDioceseId, input.LegacyDioceseId, DbType.Int32);
-            parameters.Add(Params.Diocese.LegacyUserId, input.LegacyUserId, DbType.Int32);
             parameters.Add(Params.Common.UpdatedBy, userContext.UserId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<DioceseSaveResult>(StoredProcedure.DioceseManage, parameters, CommandType.StoredProcedure);
             return outcome;

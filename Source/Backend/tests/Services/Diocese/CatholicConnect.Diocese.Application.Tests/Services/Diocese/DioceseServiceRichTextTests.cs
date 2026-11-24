@@ -12,7 +12,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Diocese
 
         private DioceseService Service()
         {
-            return new DioceseService(_repository, TestUsers.SignedIn(), NullLogger<DioceseService>.Instance);
+            return new DioceseService(_repository, TestUsers.SignedIn(), new FakeLegacySyncQueueService(), NullLogger<DioceseService>.Instance);
         }
 
         [Fact]

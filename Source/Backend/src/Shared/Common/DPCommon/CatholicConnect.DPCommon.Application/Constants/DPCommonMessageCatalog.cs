@@ -208,6 +208,63 @@ namespace CatholicConnect.DPCommon.Application.Constants
     /// </summary>
     public static class DPCommonLogMessages
     {
+        /// <summary>The legacy sync of a diocese, parish or account (owner decisions O16 to O18) failed with an exception.</summary>
+        public const string LegacySyncFailed = "Legacy sync {Operation} of {Id} failed";
+
+        /// <summary>A diocese has no administrator e-mail, so no legacy login (and no legacy diocese) can be created.</summary>
+        public const string LegacyDioceseNoAdministrator = "Diocese {DioceseId} was not copied to the legacy school system: it has no administrator e-mail";
+
+        /// <summary>The legacy create of a diocese failed (refused, unreachable, or no ids answered); the queue row is tried again.</summary>
+        public const string LegacyDioceseCreateFailed = "Diocese {DioceseId} was not created in the legacy school system; it is tried again";
+
+        /// <summary>The legacy ids of a diocese were not stored (linked already, deleted, or a legacy id belongs to another row).</summary>
+        public const string LegacyDioceseLinkNotStored = "Legacy diocese {LegacyDioceseId} was not stored for diocese {DioceseId} (link result {LinkResult})";
+
+        /// <summary>A diocese was linked by the background worker, without the administrator's typed password: the new legacy login got a random password.</summary>
+        public const string LegacyDioceseRandomPassword = "Diocese {DioceseId} was linked to legacy diocese {LegacyDioceseId} without the administrator's password: the new legacy login {LegacySiteLoginId} got a random password, which the administrator must reset in the legacy school system";
+
+        /// <summary>The legacy update of a linked diocese failed; the queue row is tried again.</summary>
+        public const string LegacyDioceseUpdateFailed = "Legacy diocese {LegacyDioceseId} of diocese {DioceseId} was not updated in the legacy school system; it is tried again";
+
+        /// <summary>The legacy soft delete of a diocese failed; the queue row is tried again.</summary>
+        public const string LegacyDioceseDeleteFailed = "Legacy diocese {LegacyDioceseId} of diocese {DioceseId} was not deleted in the legacy school system; it is tried again";
+
+        /// <summary>A parish was not copied because its diocese is not linked (it is queued again when the diocese is linked).</summary>
+        public const string LegacyParishSkippedNotLinked = "Parish {ParishId} was not copied to the legacy school system: diocese {DioceseId} is not linked";
+
+        /// <summary>The legacy create of a parish failed; the queue row is tried again.</summary>
+        public const string LegacyParishCreateFailed = "Parish {ParishId} was not created in the legacy school system; it is tried again";
+
+        /// <summary>The legacy parish id was not stored (the parish is linked already, deleted, or another parish has that legacy parish).</summary>
+        public const string LegacyParishLinkNotStored = "Legacy parish {LegacyParishId} was not stored for parish {ParishId} (link result {LinkResult})";
+
+        /// <summary>The legacy update of a linked parish failed; the queue row is tried again.</summary>
+        public const string LegacyParishUpdateFailed = "Legacy parish {LegacyParishId} of parish {ParishId} was not updated in the legacy school system; it is tried again";
+
+        /// <summary>The legacy soft delete of a parish failed; the queue row is tried again.</summary>
+        public const string LegacyParishDeleteFailed = "Legacy parish {LegacyParishId} of parish {ParishId} was not deleted in the legacy school system; it is tried again";
+
+        /// <summary>The own legacy login of an account could not be created or updated (owner decision O17).</summary>
+        public const string LegacyUserSyncFailed = "The legacy login of account {UserId} in legacy diocese {LegacyDioceseId} was not created or updated";
+
+        /// <summary>The legacy login answered for an account was not stored (link result -1: another account has it, 0: the account is gone).</summary>
+        public const string LegacyUserLinkNotStored = "Legacy login {LegacySiteLoginId} was not stored for account {UserId} (link result {LinkResult})";
+
+        /// <summary>The legacy login of a removed account could not be disabled; it is tried again on the next sweep.</summary>
+        public const string LegacyUserDisableFailed = "Legacy login {LegacySiteLoginId} of removed account {UserId} was not disabled in the legacy school system";
+
+        /// <summary>A copy to the legacy system could not be queued (owner decision O18); the user's save stands.</summary>
+        public const string LegacyQueueAddFailed = "Legacy sync {Kind} of {EntityId} could not be queued";
+
+        /// <summary>A queue row failed QueueMaxAttempts times and was given up (Status 1 in dbo.LegacySyncQueue, for the administrator).</summary>
+        public const string LegacyQueueItemGivenUp = "Legacy sync {Kind} of {EntityId} was given up after {Attempts} attempts; see dbo.LegacySyncQueue (Status 1)";
+
+        /// <summary>One round of the background legacy sync worker failed with an exception; the next round runs as usual.</summary>
+        public const string LegacyQueueRoundFailed = "A round of the legacy sync worker failed";
+
+        /// <summary>The reason stored as LastError of a failed queue row (no personal data; the detail is in the Diocese API log).</summary>
+        public const string LegacyQueueFailedReason = "The legacy call failed or was refused; see the Diocese API log at this time.";
+
         /// <summary>Log text: the list could not be read.</summary>
         public const string GetReligiousPeopleFailed = "Error while reading the religious people of type {PersonType} of diocese {DioceseId}";
 

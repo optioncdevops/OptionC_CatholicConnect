@@ -127,6 +127,8 @@ global using CatholicConnect.Diocese.Infrastructure.Models.Output.Dashboard;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.Report;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.ParishNotification;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.LegacyDiocese;
+global using CatholicConnect.DPCommon.Application.Constants;
+global using CatholicConnect.DPCommon.Application.Contracts.LegacySync;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.Excel;
 global using CatholicConnect.Unified.LegacyDioceseApi;
