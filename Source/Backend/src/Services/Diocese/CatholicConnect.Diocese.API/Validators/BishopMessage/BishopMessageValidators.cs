@@ -12,7 +12,7 @@ namespace CatholicConnect.Diocese.API.Validators.BishopMessage
         {
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.Message).NotEmpty().WithMessage(DioceseMessages.BishopMessageRequired).Must(message => ConversionHelper.ToSafeRichText(message) is not null).WithMessage(DioceseMessages.BishopMessageRequired).MaximumLength(BishopMessageLimits.MessageMaxLength).WithMessage(DioceseMessages.BishopMessageTooLong);
-            RuleFor(input => input.ExpectedVersionNo).GreaterThanOrEqualTo(0).When(input => input.ExpectedVersionNo.HasValue).WithMessage(DioceseMessages.BishopMessageExpectedVersionInvalid);
+            RuleFor(input => input.ExpectedVersionNo).NotNull().WithMessage(DioceseMessages.BishopMessageExpectedVersionRequired).GreaterThanOrEqualTo(0).WithMessage(DioceseMessages.BishopMessageExpectedVersionInvalid);
         }
     }
 
@@ -29,6 +29,7 @@ namespace CatholicConnect.Diocese.API.Validators.BishopMessage
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.UpdatedByName).MaximumLength(BishopMessageLimits.UpdatedByNameMaxLength).WithMessage(DioceseMessages.BishopMessageHistoryNameTooLong);
             RuleFor(input => input.DateTo).GreaterThanOrEqualTo(input => input.DateFrom).When(input => input.DateFrom.HasValue && input.DateTo.HasValue).WithMessage(DioceseMessages.BishopMessageHistoryDateRange);
+            RuleFor(input => input.TimeZoneId).Must(zone => UsaTimeZones.TryGetTimeZone(zone, out _)).When(input => !string.IsNullOrEmpty(input.TimeZoneId)).WithMessage(DioceseMessages.BishopMessageHistoryTimeZoneInvalid);
         }
     }
 

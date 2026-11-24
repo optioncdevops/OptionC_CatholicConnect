@@ -69,6 +69,45 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.BishopMessage
             Assert.Equal([DioceseMessages.BishopMessageExpectedVersionInvalid], validator.Validate(new BishopMessageRestoreDTO { VersionNo = 2, ExpectedVersionNo = -1 }).Errors.Select(error => error.ErrorMessage));
         }
 
+        /// <summary>A save body without an expected version is refused: the first message sends 0.</summary>
+        [Fact]
+        public void SaveBody_MissingExpectedVersion_FailsWithExpectedVersionRequired()
+        {
+            string[] messages = [.. new BishopMessageDTOValidator().Validate(new BishopMessageDTO { Message = "Peace." }).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Equal([DioceseMessages.BishopMessageExpectedVersionRequired], messages);
+        }
+
+        /// <summary>The first save of a diocese sends expected version 0 and passes.</summary>
+        [Fact]
+        public void SaveBody_ExpectedVersionZero_Passes()
+        {
+            Assert.Empty(new BishopMessageDTOValidator().Validate(new BishopMessageDTO { Message = "Peace.", ExpectedVersionNo = 0 }).Errors);
+        }
+
+        /// <summary>A browser time zone that exists passes; garbage is refused.</summary>
+        [Fact]
+        public void HistoryQuery_BrowserTimeZone_ValidatedWhenGiven()
+        {
+            Assert.Empty(new BishopMessageHistoryQueryDTOValidator().Validate(new BishopMessageHistoryQueryDTO { TimeZoneId = "America/Chicago" }).Errors);
+            string[] messages = [.. new BishopMessageHistoryQueryDTOValidator().Validate(new BishopMessageHistoryQueryDTO { TimeZoneId = "Not/AZone" }).Errors.Select(error => error.ErrorMessage)];
+            Assert.Equal([DioceseMessages.BishopMessageHistoryTimeZoneInvalid], messages);
+        }
+
+        /// <summary>Only the seven USA zones can be saved as the diocese time zone.</summary>
+        [Fact]
+        public void DioceseTimeZone_OnlySupportedUsaZones_Pass()
+        {
+            var validator = new DioceseTimeZoneDTOValidator();
+            foreach (var zone in UsaTimeZones.All)
+            {
+                Assert.Empty(validator.Validate(new DioceseTimeZoneDTO { TimeZoneId = zone.Id }).Errors);
+            }
+
+            Assert.NotEmpty(validator.Validate(new DioceseTimeZoneDTO { TimeZoneId = "Asia/Kolkata" }).Errors);
+            Assert.NotEmpty(validator.Validate(new DioceseTimeZoneDTO { TimeZoneId = "" }).Errors);
+        }
+
         /// <summary>A save body with a negative expected version is refused.</summary>
         [Fact]
         public void SaveBody_NegativeExpectedVersion_FailsWithExpectedVersionInvalid()

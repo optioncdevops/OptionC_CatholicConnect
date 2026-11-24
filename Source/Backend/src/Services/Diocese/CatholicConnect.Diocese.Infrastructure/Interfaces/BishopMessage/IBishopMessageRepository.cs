@@ -34,8 +34,24 @@ namespace CatholicConnect.Diocese.Infrastructure.Interfaces.BishopMessage
         /// Response Details: A page of rows with the total count.
         /// </remarks>
         /// <param name="query">Paging, search and filters.</param>
+        /// <param name="updatedFromUtc">Inclusive UTC lower bound, or null.</param>
+        /// <param name="updatedToUtcExclusive">Exclusive UTC upper bound, or null.</param>
         /// <returns>The page of versions.</returns>
-        Task<PagedResult<BishopMessageVersionRowResult>> GetMessageHistoryAsync(BishopMessageHistoryQueryDTO query);
+        Task<PagedResult<BishopMessageVersionRowResult>> GetMessageHistoryAsync(BishopMessageHistoryQueryDTO query, DateTime? updatedFromUtc, DateTime? updatedToUtcExclusive);
+
+        /// <summary>
+        /// Reads the time zone configured for the diocese of the token.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Show and filter the history in the diocese time zone.
+        /// Request Flow: IBishopMessageService -> IBishopMessageRepository.GetTimeZoneIdAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Passes the diocese of the token.
+        /// Repository Interaction: Runs StoredProcedure.BishopMessageManage with ActionId DefaultNumber.Six through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The IANA id, or null when none is configured.
+        /// </remarks>
+        /// <returns>The time zone id or null.</returns>
+        Task<string?> GetTimeZoneIdAsync();
 
         /// <summary>
         /// Reads one saved version of the Bishop's message with its text.

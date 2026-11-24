@@ -46,6 +46,17 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Input.DioceseSetting
     /// Base of the image uploads of the General Settings page: one image file, PNG or JPEG. Bound from a multipart form; each upload has its own derived type so
     /// that its own size rule applies.
     /// </summary>
+    /// <summary>
+    /// The time zone of the diocese (DioceseSettingController.SaveTimeZone): one of the seven supported USA IANA ids.
+    /// </summary>
+    public class DioceseTimeZoneDTO
+    {
+        /// <summary>
+        /// Gets or sets the IANA time zone id, for example America/Chicago.
+        /// </summary>
+        public string TimeZoneId { get; set; } = string.Empty;
+    }
+
     public class DioceseImageDTO
     {
         /// <summary>

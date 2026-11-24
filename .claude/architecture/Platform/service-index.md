@@ -17,3 +17,4 @@ One row per service. The full endpoint table of a service (route, verb, request,
 
 When the first endpoint of a service is built, add its row to the endpoint table of that service's `endpoints.md` and update the count here, and register its pair under the matching comment group in `ServiceExtension.cs`. The order for a new feature `{F}`: constants (`StoredProcedure`, `Params`, `QueryText`) + DTO + Result, repository interface + implementation, service contract + implementation, validator + controller, DI registrations, tests, and the SQL script. Every file sits in a subfolder named after its feature in every layer.
 - 2026-11-23: Diocese gained three endpoints (BishopMessage `GetMessageHistory`, `GetMessageVersion`, `RestoreMessageVersion`); the Diocese count in the table above is three higher.
+- 2026-11-24: Diocese gained two more endpoints (DioceseSetting `GetTimeZone`, `SaveTimeZone`); the Diocese count in the table above is two higher again.

@@ -7,7 +7,7 @@ import { notify } from '@app/components/feedback'
 import { DatePicker } from '@app/components/formControls'
 import { FilterAction, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
-import { formatUtcDateTime } from '@app/utilities/dateFormat'
+import { browserTimeZoneId, formatUtcInstantInZone, timeZoneLabel } from '@app/utilities/timeZone'
 import { useBishopMessageHistory, useRestoreBishopMessageVersion } from '../../hooks/useBishopMessage'
 import type { BishopMessageVersionRow } from '../../types/BishopMessage.types'
 import { BISHOP_MESSAGE_CHANGE, BISHOP_MESSAGE_TITLE, toBishopMessageHistoryQuery } from '../../utils/bishopMessageUtils'
@@ -19,13 +19,15 @@ export interface BishopMessageHistoryCardProps {
   canRestore: boolean
   /** The current version the page shows; a restore is refused by the API when a newer one was saved meanwhile. */
   currentVersionNo: number | undefined
+  /** The time zone of the diocese: the dates and the date filter use it. Null while none is configured (the browser's zone is then used and sent to the API). */
+  timeZoneId: string | null | undefined
 }
 
 /**
  * The Message History under the editor: every saved version, newest first, in a table paged, searched and filtered by date on the server. A row can be viewed (read only),
  * compared with the version before it, or (for a role that may edit) restored, which writes a new version and keeps the history.
  */
-export function BishopMessageHistoryCard({ canRestore, currentVersionNo }: BishopMessageHistoryCardProps) {
+export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZoneId }: BishopMessageHistoryCardProps) {
   //#region Hooks
   const restore = useRestoreBishopMessageVersion()
   //#endregion
@@ -39,7 +41,7 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo }: Bisho
   //#endregion
 
   //#region Functions
-  const history = useBishopMessageHistory(toBishopMessageHistoryQuery(state, range.from, range.to))
+  const history = useBishopMessageHistory(toBishopMessageHistoryQuery(state, range.from, range.to, timeZoneId ? undefined : browserTimeZoneId()))
   const hasFilters = range.from !== '' || range.to !== '' || state.search.trim() !== ''
   //#endregion
 
@@ -71,7 +73,7 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo }: Bisho
         </Row>
       ),
     },
-    { id: 'updatedOn', header: 'Updated On', enableSorting: false, cell: ({ row }) => formatUtcDateTime(row.original.updatedOn) },
+    { id: 'updatedOn', header: 'Updated On', enableSorting: false, cell: ({ row }) => formatUtcInstantInZone(row.original.updatedOn, timeZoneId) },
     { id: 'updatedByName', header: 'Updated By', enableSorting: false, accessorKey: 'updatedByName' },
     {
       id: 'changeSummary',
@@ -89,7 +91,7 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo }: Bisho
       { key: 'compare', id: 'menuItemCompareVersion', label: 'Compare', icon: <Icon as={ArrowRightLeft} size="sm" />, onSelect: () => { setComparing(version) } },
       ...(canRestore && !version.isCurrent ? [{ key: 'restore', id: 'menuItemRestoreVersion', label: 'Restore', icon: <Icon as={RotateCcw} size="sm" />, onSelect: () => { setRestoring(version) } }] : []),
     ], (version) => `Version ${String(version.versionNo)}`),
-  ], [canRestore])
+  ], [canRestore, timeZoneId])
   //#endregion
 
   //#region Render
@@ -102,6 +104,8 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo }: Bisho
       actions={<Badge tone="primary">{`${String(history.data?.totalCount ?? 0)} ${history.data?.totalCount === 1 ? 'Version' : 'Versions'}`}</Badge>}
     >
       <Stack gap={0}>
+        <Show when={timeZoneId}><Text id="txtBishopMessageTimeZone" tone="subtle">{`Dates and times are shown in ${timeZoneLabel(timeZoneId)}.`}</Text></Show>
+        <Show when={!timeZoneId}><Alert tone="info" title="Time Zone">{`No diocese time zone is set, so dates follow your browser (${browserTimeZoneId()}). An administrator can set it in General Settings.`}</Alert></Show>
         <Show when={history.error}><Alert tone="danger" title="Message History">{errorMessage(history.error)}</Alert></Show>
         <DataTable
           id="tblBishopMessageHistory"
@@ -126,13 +130,13 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo }: Bisho
           )}
         />
       </Stack>
-      <BishopMessageVersionDrawer versionNo={viewing} onClose={() => { setViewing(undefined) }} />
-      <BishopMessageCompareDrawer row={comparing} onClose={() => { setComparing(undefined) }} />
+      <BishopMessageVersionDrawer versionNo={viewing} timeZoneId={timeZoneId} onClose={() => { setViewing(undefined) }} />
+      <BishopMessageCompareDrawer row={comparing} timeZoneId={timeZoneId} onClose={() => { setComparing(undefined) }} />
       <ConfirmDialog
         id="dlgRestoreBishopMessage"
         open={restoring !== undefined}
         title="Restore Bishop's Message?"
-        message={`You are about to restore Version ${String(restoring?.versionNo ?? 0)}, saved on ${formatUtcDateTime(restoring?.updatedOn)}. The restored content will become the current message and a new version will be recorded.`}
+        message={`You are about to restore Version ${String(restoring?.versionNo ?? 0)}, saved on ${formatUtcInstantInZone(restoring?.updatedOn, timeZoneId)}. The restored content will become the current message and a new version will be recorded.`}
         confirmLabel="Restore Version"
         cancelLabel="Cancel"
         confirmIcon={<Icon as={RotateCcw} size="sm" />}

@@ -24,5 +24,10 @@ namespace CatholicConnect.Diocese.Infrastructure.Models.Output.BishopMessage
         /// Gets or sets the name of the person who saved the current version.
         /// </summary>
         public string? UpdatedByName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the IANA time zone of the diocese, or null when none is configured yet (filled by the service, not by the procedure).
+        /// </summary>
+        public string? TimeZoneId { get; set; }
     }
 }

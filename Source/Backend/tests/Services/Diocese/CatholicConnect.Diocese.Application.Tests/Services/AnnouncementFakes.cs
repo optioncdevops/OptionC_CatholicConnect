@@ -180,11 +180,31 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets or sets the version answered by GetMessageVersionAsync, or null for none.</summary>
         public BishopMessageVersionResult? Version { get; set; }
 
+        /// <summary>Gets or sets the time zone answered by GetTimeZoneAsync, or null for none configured.</summary>
+        public string? TimeZoneId { get; set; }
+
+        /// <summary>Gets the inclusive UTC lower bound received by the last GetMessageHistoryAsync.</summary>
+        public DateTime? ReceivedFromUtc { get; private set; }
+
+        /// <summary>Gets the exclusive UTC upper bound received by the last GetMessageHistoryAsync.</summary>
+        public DateTime? ReceivedToUtc { get; private set; }
+
+        /// <summary>Gets the expected version received by the last SaveMessageAsync.</summary>
+        public int? ReceivedExpectedVersionNo { get; private set; }
+
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
 
         /// <summary>Gets the number of calls.</summary>
         public int Calls { get; private set; }
+
+        /// <summary>Returns the configured time zone id.</summary>
+        /// <returns>The configured time zone.</returns>
+        public Task<string?> GetTimeZoneIdAsync()
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(TimeZoneId);
+        }
 
         /// <summary>Returns the configured message.</summary>
         /// <returns>The configured message.</returns>
@@ -202,6 +222,7 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         {
             ArgumentNullException.ThrowIfNull(input);
             ReceivedMessage = input.Message;
+            ReceivedExpectedVersionNo = input.ExpectedVersionNo;
             ReceivedSummary = changeSummary;
             Calls++;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(SaveResult);
@@ -209,9 +230,13 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
 
         /// <summary>Returns the configured page.</summary>
         /// <param name="query">The query.</param>
+        /// <param name="updatedFromUtc">The inclusive UTC lower bound; it is recorded.</param>
+        /// <param name="updatedToUtcExclusive">The exclusive UTC upper bound; it is recorded.</param>
         /// <returns>The configured page.</returns>
-        public Task<PagedResult<BishopMessageVersionRowResult>> GetMessageHistoryAsync(BishopMessageHistoryQueryDTO query)
+        public Task<PagedResult<BishopMessageVersionRowResult>> GetMessageHistoryAsync(BishopMessageHistoryQueryDTO query, DateTime? updatedFromUtc, DateTime? updatedToUtcExclusive)
         {
+            ReceivedFromUtc = updatedFromUtc;
+            ReceivedToUtc = updatedToUtcExclusive;
             Calls++;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(History);
         }
@@ -222,6 +247,11 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         public Task<BishopMessageVersionResult?> GetMessageVersionAsync(int versionNo)
         {
             Calls++;
+            if (Version is null && Message is not null && Message.VersionNo == versionNo)
+            {
+                return Task.FromResult<BishopMessageVersionResult?>(new BishopMessageVersionResult { VersionNo = versionNo, Message = Message.Message });
+            }
+
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Version);
         }
 

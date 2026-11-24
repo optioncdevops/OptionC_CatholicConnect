@@ -8,12 +8,15 @@ export interface BishopMessage {
   /** The UTC time the current version was saved (no `Z`), or null. */
   updatedOn: string | null
   updatedByName: string | null
+  /** The IANA time zone of the diocese (`America/Chicago`), or null when none is configured: dates are then shown in the browser time zone. */
+  timeZoneId: string | null
 }
 
 /** What the Bishop's Message form sends (`BishopMessageDTO`): the text and the version the person saw (a newer one is a conflict). */
 export interface BishopMessageInput {
   message: string
-  expectedVersionNo?: number
+  /** The version the person saw; 0 when no message exists yet. Always sent: the API refuses a save without it and answers 409 when a newer version exists. */
+  expectedVersionNo: number
 }
 
 /** The values of the Bishop's Message form. */
@@ -42,6 +45,8 @@ export interface BishopMessageVersion extends BishopMessageVersionRow {
 export interface BishopMessageHistoryQuery extends PageQuery {
   dateFrom?: string
   dateTo?: string
+  /** The browser time zone, sent only while the diocese has none configured (the API ignores it otherwise). */
+  timeZoneId?: string
   updatedByName?: string
 }
 
@@ -77,5 +82,7 @@ export interface BishopMessageDiffSummary {
 /** The result of comparing two versions. */
 export interface BishopMessageDiff {
   rows: BishopMessageDiffRow[]
+  /** True when the change was too large for a word-level comparison and some paragraphs are shown as replaced. */
+  approximate: boolean
   summary: BishopMessageDiffSummary
 }

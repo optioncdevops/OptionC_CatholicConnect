@@ -1209,6 +1209,15 @@ namespace CatholicConnect.Diocese.Application.Constants
         /// <summary>Bishop's message history: the expected version is negative.</summary>
         public const string BishopMessageExpectedVersionInvalid = "Expected Version Is Invalid.";
 
+        /// <summary>Bishop's message: the version the administrator saw is missing from a save.</summary>
+        public const string BishopMessageExpectedVersionRequired = "Expected Version Is Required.";
+
+        /// <summary>Bishop's message history: the browser time zone is not a known time zone.</summary>
+        public const string BishopMessageHistoryTimeZoneInvalid = "Time Zone Is Invalid.";
+
+        /// <summary>Diocese time zone: the zone is not one of the seven supported USA zones.</summary>
+        public const string DioceseTimeZoneInvalid = "Time Zone Must Be One Of The Supported USA Time Zones.";
+
         /// <summary>Bishop's message history: the date range ends before it starts.</summary>
         public const string BishopMessageHistoryDateRange = "From Date Cannot Be After To Date.";
 
@@ -1412,6 +1421,12 @@ namespace CatholicConnect.Diocese.Application.Constants
 
         /// <summary>Saving the General Settings failed with an exception.</summary>
         public const string SaveSettingFailed = "Error while saving the settings of diocese {DioceseId} by user {UserId}";
+
+        /// <summary>The time zone of the diocese could not be loaded.</summary>
+        public const string GetTimeZoneFailed = "Error while loading the time zone of diocese {DioceseId}";
+
+        /// <summary>The time zone of the diocese could not be saved.</summary>
+        public const string SaveTimeZoneFailed = "Error while saving the time zone of diocese {DioceseId} by user {UserId}";
 
         /// <summary>Reading a banner failed with an exception.</summary>
         public const string GetBannerFailed = "Error while reading banner {BannerId} of diocese {DioceseId}";

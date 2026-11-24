@@ -42,8 +42,10 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.BishopMessage
         /// Response Details: A page of rows with the total count.
         /// </remarks>
         /// <param name="query">Paging, search and filters.</param>
+        /// <param name="updatedFromUtc">Inclusive UTC lower bound, or null.</param>
+        /// <param name="updatedToUtcExclusive">Exclusive UTC upper bound, or null.</param>
         /// <returns>The page of versions.</returns>
-        public async Task<PagedResult<BishopMessageVersionRowResult>> GetMessageHistoryAsync(BishopMessageHistoryQueryDTO query)
+        public async Task<PagedResult<BishopMessageVersionRowResult>> GetMessageHistoryAsync(BishopMessageHistoryQueryDTO query, DateTime? updatedFromUtc, DateTime? updatedToUtcExclusive)
         {
             ArgumentNullException.ThrowIfNull(query);
             var parameters = new DynamicParameters();
@@ -52,8 +54,8 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.BishopMessage
             parameters.Add(Params.Common.PageNumber, query.PageNumber, DbType.Int32);
             parameters.Add(Params.Common.PageSize, query.PageSize, DbType.Int32);
             parameters.Add(Params.Common.Search, query.Search, DbType.String, size: BishopMessageLimits.HistorySearchMaxLength);
-            parameters.Add(Params.BishopMessage.DateFrom, query.DateFrom?.Date, DbType.Date);
-            parameters.Add(Params.BishopMessage.DateTo, query.DateTo?.Date, DbType.Date);
+            parameters.Add(Params.BishopMessage.UpdatedFromUtc, updatedFromUtc, DbType.DateTime2);
+            parameters.Add(Params.BishopMessage.UpdatedToUtc, updatedToUtcExclusive, DbType.DateTime2);
             parameters.Add(Params.BishopMessage.UpdatedByName, query.UpdatedByName, DbType.String, size: BishopMessageLimits.UpdatedByNameMaxLength);
             var page = await dapperHandler.QueryMultipleAsync(StoredProcedure.BishopMessageManage, parameters, async grid => new PagedResult<BishopMessageVersionRowResult>
             {
@@ -86,6 +88,27 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.BishopMessage
             parameters.Add(Params.BishopMessage.VersionNo, versionNo, DbType.Int32);
             var version = await dapperHandler.QueryFirstOrDefaultAsync<BishopMessageVersionResult>(StoredProcedure.BishopMessageManage, parameters, CommandType.StoredProcedure);
             return version;
+        }
+
+        /// <summary>
+        /// Reads the time zone configured for the diocese of the token.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: Show and filter the history in the diocese time zone.
+        /// Request Flow: IBishopMessageService -> BishopMessageRepository.GetTimeZoneIdAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: Passes the diocese of the token.
+        /// Repository Interaction: Runs StoredProcedure.BishopMessageManage with ActionId DefaultNumber.Six through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The IANA id, or null when none is configured.
+        /// </remarks>
+        /// <returns>The time zone id or null.</returns>
+        public async Task<string?> GetTimeZoneIdAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Six, DbType.Int32);
+            parameters.Add(Params.Common.DioceseId, userContext.DioceseId, DbType.Int32);
+            string? zone = await dapperHandler.QueryFirstOrDefaultAsync<string>(StoredProcedure.BishopMessageManage, parameters, CommandType.StoredProcedure);
+            return zone;
         }
 
         #endregion GET Methods

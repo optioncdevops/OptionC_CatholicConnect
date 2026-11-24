@@ -1,16 +1,19 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, DiffText, Modal, RichTextView, SecondaryCard, Spinner, TabPanel, Tabs } from '@app/components/ui'
-import { formatUtcDateTime } from '@app/utilities/dateFormat'
+import { formatUtcInstantInZone } from '@app/utilities/timeZone'
 import { sanitizeHtml } from '@app/utilities/sanitizeHtml'
 import { useBishopMessageVersion } from '../../hooks/useBishopMessage'
 import type { BishopMessageVersionRow } from '../../types/BishopMessage.types'
-import { compareBishopMessages } from '../../utils/bishopMessageUtils'
+import type { BishopMessageDiff } from '../../types/BishopMessage.types'
+import { compareBishopMessages } from '../../utils/bishopMessageDiff'
 
 export interface BishopMessageCompareDrawerProps {
   /** The version to compare with the one before it, or undefined when the drawer is closed. */
   row: BishopMessageVersionRow | undefined
+  /** The time zone of the diocese the dates are shown in (null: the browser's). */
+  timeZoneId: string | null | undefined
   onClose: () => void
 }
 
@@ -18,7 +21,7 @@ export interface BishopMessageCompareDrawerProps {
  * Compares a saved version with the version before it in a side drawer: a compact summary counted from the real difference, then every paragraph with the added words on a
  * green ground and the removed words struck through on a red one. The first version is compared with an empty message, so all of its text shows as added.
  */
-export function BishopMessageCompareDrawer({ row, onClose }: BishopMessageCompareDrawerProps) {
+export function BishopMessageCompareDrawer({ row, timeZoneId, onClose }: BishopMessageCompareDrawerProps) {
   //#region States
   const [tab, setTab] = useState<'changes' | 'previous' | 'updated'>('changes')
   //#endregion
@@ -27,15 +30,23 @@ export function BishopMessageCompareDrawer({ row, onClose }: BishopMessageCompar
   const selected = useBishopMessageVersion(row?.versionNo)
   const previousNo = selected.data?.previousVersionNo ?? undefined
   const previous = useBishopMessageVersion(previousNo)
-  const diff = useMemo(
-    () => (selected.data && (previousNo === undefined || previous.data) ? compareBishopMessages(previous.data?.message ?? '', selected.data.message) : undefined),
-    [selected.data, previous.data, previousNo],
-  )
+  const oldText = previousNo === undefined ? '' : previous.data?.message
+  const newText = selected.data?.message
+  const inputsReady = newText !== undefined && oldText !== undefined
+  const [computed, setComputed] = useState<{ oldText: string; newText: string; diff: BishopMessageDiff }>()
+  // The comparison is bounded by MAX_DIFF_CELLS, so it takes a few milliseconds and needs no Web Worker; it still runs after the drawer has painted, and a result for versions the
+  // person has already left is dropped (the cleanup cancels the pending run, and the stored result is used only for the texts on screen).
+  useEffect(() => {
+    if (oldText === undefined || newText === undefined) return undefined
+    const timer = setTimeout(() => { setComputed({ oldText, newText, diff: compareBishopMessages(oldText, newText) }) }, 0)
+    return () => { clearTimeout(timer) }
+  }, [oldText, newText])
+  const diff = computed !== undefined && computed.oldText === oldText && computed.newText === newText ? computed.diff : undefined
   //#endregion
 
   //#region Render
   if (row === undefined) return null
-  const loading = selected.isLoading || (previousNo !== undefined && previous.isLoading)
+  const loading = selected.isLoading || (previousNo !== undefined && previous.isLoading) || (inputsReady && diff === undefined)
   const failure = selected.error ?? previous.error
   const summary = diff?.summary
   return (
@@ -44,7 +55,7 @@ export function BishopMessageCompareDrawer({ row, onClose }: BishopMessageCompar
       open
       onClose={onClose}
       title={`Compare Version ${String(row.versionNo)}`}
-      description={previousNo === undefined ? 'The first saved version, compared with an empty message.' : `Version ${String(previousNo)} to Version ${String(row.versionNo)}, saved ${formatUtcDateTime(row.updatedOn)} by ${row.updatedByName}.`}
+      description={previousNo === undefined ? 'The first saved version, compared with an empty message.' : `Version ${String(previousNo)} to Version ${String(row.versionNo)}, saved ${formatUtcInstantInZone(row.updatedOn, timeZoneId)} by ${row.updatedByName}.`}
       placement="right"
       size="xl"
       footer={<Button id="btnCloseBishopMessageCompare" variant="outline" onClick={onClose}>Close</Button>}
@@ -53,6 +64,7 @@ export function BishopMessageCompareDrawer({ row, onClose }: BishopMessageCompar
       <Show when={failure}><Alert tone="danger" title="Compare">{errorMessage(failure)}</Alert></Show>
       <Show when={diff}>
         <Stack gap={4}>
+          <Show when={diff?.approximate}><Alert tone="info" title="Compare">Very large change: shown as replaced paragraphs.</Alert></Show>
           <Row gap={2} wrap>
             <Show when={(summary?.wordsAdded ?? 0) > 0}><Badge tone="success">{`${String(summary?.wordsAdded ?? 0)} Words Added`}</Badge></Show>
             <Show when={(summary?.wordsRemoved ?? 0) > 0}><Badge tone="danger">{`${String(summary?.wordsRemoved ?? 0)} Words Removed`}</Badge></Show>

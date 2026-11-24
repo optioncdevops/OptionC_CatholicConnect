@@ -96,4 +96,18 @@ namespace CatholicConnect.Diocese.API.Validators.DioceseSetting
             RuleFor(input => input.Image).Must(image => image is null || image.Length <= DioceseSettingLimits.LogoMaxBytes).WithMessage(DioceseMessages.LogoTooLarge);
         }
     }
+
+    /// <summary>
+    /// FluentValidation validator for DioceseTimeZoneDTO: the zone must be one of the seven supported USA time zones (IANA ids).
+    /// </summary>
+    public class DioceseTimeZoneDTOValidator: AbstractValidator<DioceseTimeZoneDTO>
+    {
+        /// <summary>
+        /// Declares the rule of the time zone.
+        /// </summary>
+        public DioceseTimeZoneDTOValidator()
+        {
+            RuleFor(input => input.TimeZoneId).Must(UsaTimeZones.IsSupported).WithMessage(DioceseMessages.DioceseTimeZoneInvalid);
+        }
+    }
 }

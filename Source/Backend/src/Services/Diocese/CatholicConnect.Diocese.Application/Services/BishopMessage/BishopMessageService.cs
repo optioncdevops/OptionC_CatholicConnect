@@ -33,7 +33,9 @@ namespace CatholicConnect.Diocese.Application.Services.BishopMessage
                 }
                 else
                 {
-                    result.ResultData = await repository.GetMessageAsync() ?? new BishopMessageResult();
+                    var message = await repository.GetMessageAsync() ?? new BishopMessageResult();
+                    message.TimeZoneId = await repository.GetTimeZoneIdAsync();
+                    result.ResultData = message;
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
                 }
@@ -74,7 +76,11 @@ namespace CatholicConnect.Diocese.Application.Services.BishopMessage
                 }
                 else
                 {
-                    result.ResultData = await repository.GetMessageHistoryAsync(query);
+                    string? configured = await repository.GetTimeZoneIdAsync();
+                    // The diocese zone is authoritative; the viewer's browser zone is used only while none is configured (what the grid shows); UTC when neither resolves.
+                    var zone = UsaTimeZones.TryGetTimeZone(configured, out var dioceseZone) ? dioceseZone : UsaTimeZones.TryGetTimeZone(query.TimeZoneId, out var browserZone) ? browserZone : TimeZoneInfo.Utc;
+                    var (fromUtc, toUtcExclusive) = UsaTimeZones.LocalDayRangeToUtc(query.DateFrom, query.DateTo, zone);
+                    result.ResultData = await repository.GetMessageHistoryAsync(query, fromUtc, toUtcExclusive);
                     result.StatusCode = ErrorCodes.Success;
                     result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
                 }
@@ -170,17 +176,21 @@ namespace CatholicConnect.Diocese.Application.Services.BishopMessage
                 else
                 {
                     input.Message = ConversionHelper.ToSafeRichText(input.Message) ?? string.Empty;
-                    var current = await repository.GetMessageAsync();
+                    // The version the administrator saw. A caller that sends none (outside the API validator) is protected only between this read and the save, not against a stale client.
+                    int expected = input.ExpectedVersionNo ?? (await repository.GetMessageAsync())?.VersionNo ?? 0;
+                    // The summary is written against the exact version being replaced (an immutable row), and the procedure refuses the save unless that version is still the latest.
+                    var replaced = expected > 0 ? await repository.GetMessageVersionAsync(expected) : null;
                     string summary = DioceseMessages.BishopMessageCreatedSummary;
-                    if (current is not null)
+                    if (replaced is not null)
                     {
-                        var oldWords = ConversionHelper.RichTextToText(current.Message).Split(' ', StringSplitOptions.RemoveEmptyEntries).GroupBy(word => word, StringComparer.OrdinalIgnoreCase).ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
+                        var oldWords = ConversionHelper.RichTextToText(replaced.Message).Split(' ', StringSplitOptions.RemoveEmptyEntries).GroupBy(word => word, StringComparer.OrdinalIgnoreCase).ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
                         var newWords = ConversionHelper.RichTextToText(input.Message).Split(' ', StringSplitOptions.RemoveEmptyEntries).GroupBy(word => word, StringComparer.OrdinalIgnoreCase).ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
                         int added = newWords.Sum(pair => Math.Max(0, pair.Value - oldWords.GetValueOrDefault(pair.Key)));
                         int removed = oldWords.Sum(pair => Math.Max(0, pair.Value - newWords.GetValueOrDefault(pair.Key)));
                         summary = added + removed == 0 ? DioceseMessages.BishopMessageFormattingSummary : string.Format(CultureInfo.InvariantCulture, DioceseMessages.BishopMessageChangedSummary, added, removed);
                     }
 
+                    input.ExpectedVersionNo = expected;
                     int saved = await repository.SaveMessageAsync(input, summary);
                     (result.StatusCode, result.StatusMessage) = saved switch
                     {

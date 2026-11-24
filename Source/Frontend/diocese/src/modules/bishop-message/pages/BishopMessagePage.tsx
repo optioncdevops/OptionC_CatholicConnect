@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, X } from '@app/components/icons/fontAwesome'
+import { RotateCcw, Save, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
+import { ApiError } from '@app/config/httpClient'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormRequiredNote, FormRichTextEditor, FormSection } from '@app/components/formControls'
 import { PageHeader, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, Icon, PageSpinner, PrimaryCard, RichTextView } from '@app/components/ui'
+import { Alert, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard, RichTextView } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
-import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { formatUtcInstantInZone } from '@app/utilities/timeZone'
 import { useBishopMessage, useSaveBishopMessage } from '../hooks/useBishopMessage'
 import type { BishopMessageFormValues } from '../types/BishopMessage.types'
 import { BISHOP_MESSAGE_PATH, BISHOP_MESSAGE_TITLE, toBishopMessageFormValues, toBishopMessageInput } from '../utils/bishopMessageUtils'
@@ -30,10 +31,12 @@ export default function BishopMessagePage() {
 
   //#region States
   const [formError, setFormError] = useState<string>()
+  const [conflict, setConflict] = useState(false)
+  const [draft, setDraft] = useState<string>()
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, reset, formState: { isDirty, isSubmitting } } = useForm<BishopMessageFormValues>({
+  const { control, handleSubmit, reset, getValues, setValue, formState: { isDirty, isSubmitting } } = useForm<BishopMessageFormValues>({
     resolver: zodResolver(bishopMessageSchema),
     defaultValues: { message: '' },
     values: current.data ? toBishopMessageFormValues(current.data) : undefined,
@@ -46,8 +49,26 @@ export default function BishopMessagePage() {
     try {
       notify.result(BISHOP_MESSAGE_TITLE, await save.mutateAsync(toBishopMessageInput(values, current.data?.versionNo)))
     } catch (e) {
-      setFormError(errorMessage(e))
+      // 409: another administrator saved a newer version. The unsaved text stays in the form; nothing is retried, so nothing is overwritten.
+      if (e instanceof ApiError && e.status === 409) setConflict(true)
+      else setFormError(errorMessage(e))
     }
+  }
+
+  const handleReload = async () => {
+    setDraft(getValues('message'))
+    setConflict(false)
+    setFormError(undefined)
+    await current.refetch()
+  }
+
+  const handleContinueEditing = () => {
+    setConflict(false)
+  }
+
+  const handleUseMyText = () => {
+    if (draft !== undefined) setValue('message', draft, { shouldDirty: true })
+    setDraft(undefined)
   }
 
   const handleInvalid = (errors: FieldErrors<BishopMessageFormValues>) => {
@@ -56,6 +77,7 @@ export default function BishopMessagePage() {
 
   const handleCancel = () => {
     setFormError(undefined)
+    setDraft(undefined)
     reset(current.data ? toBishopMessageFormValues(current.data) : { message: '' })
   }
 
@@ -66,7 +88,7 @@ export default function BishopMessagePage() {
   if (current.isLoading) return <PageSpinner />
   if (current.error) return <Alert tone="danger" title={BISHOP_MESSAGE_TITLE}>{errorMessage(current.error)}</Alert>
 
-  const lastUpdated = current.data?.updatedOn ? `Last Updated: ${formatUtcDateTime(current.data.updatedOn)} By ${current.data.updatedByName ?? '-'}` : undefined
+  const lastUpdated = current.data?.updatedOn ? `Last Updated: ${formatUtcInstantInZone(current.data.updatedOn, current.data.timeZoneId)} By ${current.data.updatedByName ?? '-'}` : undefined
 
   if (!access.canWrite) {
     return (
@@ -75,7 +97,7 @@ export default function BishopMessagePage() {
         <PrimaryCard title="Message To The Diocese" description={lastUpdated}>
           <RichTextView id="txtBishopMessage" value={current.data?.message} emptyText="No message has been posted yet." />
         </PrimaryCard>
-        <BishopMessageHistoryCard canRestore={false} currentVersionNo={current.data?.versionNo} />
+        <BishopMessageHistoryCard canRestore={false} currentVersionNo={current.data?.versionNo} timeZoneId={current.data?.timeZoneId} />
       </Stack>
     )
   }
@@ -86,6 +108,12 @@ export default function BishopMessagePage() {
       <Form id="formBishopMessage" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={BISHOP_MESSAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBishopMessage" title="Message To The Diocese">
+          <Show when={draft !== undefined}>
+            <Alert tone="info" title="Your Unsaved Changes">
+              The latest version has been loaded. Your unsaved text was kept. Choose Use My Text to put it back in the editor, then review it before saving.
+            </Alert>
+            <Button startIcon={<Icon as={RotateCcw} />} id="btnUseMyBishopMessageText" variant="outline" onClick={handleUseMyText}>Use My Text</Button>
+          </Show>
           <Show when={lastUpdated}><Text id="txtBishopMessageUpdated" tone="muted">{lastUpdated}</Text></Show>
           <FormRichTextEditor id="txtaBishopMessage" control={control} name="message" label="Message" required autoFocus placeholder="Enter message" minHeight={300} />
         </FormSection>
@@ -95,7 +123,20 @@ export default function BishopMessagePage() {
           <Button startIcon={<Icon as={X} />} id="btnCancelBishopMessage" variant="outline" onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
-      <BishopMessageHistoryCard canRestore currentVersionNo={current.data?.versionNo} />
+      <ConfirmDialog
+        id="dlgBishopMessageConflict"
+        open={conflict}
+        tone="warning"
+        title="Message Updated By Another Administrator"
+        message="This Bishop's Message has been updated by another administrator since you opened it. Please reload the latest version before saving your changes."
+        confirmLabel="Reload Latest Version"
+        cancelLabel="Continue Editing"
+        confirmIcon={<Icon as={RotateCcw} size="sm" />}
+        loading={current.isFetching}
+        onConfirm={() => { void handleReload() }}
+        onCancel={handleContinueEditing}
+      />
+      <BishopMessageHistoryCard canRestore currentVersionNo={current.data?.versionNo} timeZoneId={current.data?.timeZoneId} />
     </Stack>
   )
   //#endregion

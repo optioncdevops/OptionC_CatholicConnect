@@ -256,6 +256,12 @@ namespace CatholicConnect.Unified
             /// <summary>Saves the General Settings of the diocese (DioceseSettingController).</summary>
             public const string SaveSetting = nameof(SaveSetting);
 
+            /// <summary>Returns the time zone of the diocese (DioceseSettingController).</summary>
+            public const string GetTimeZone = nameof(GetTimeZone);
+
+            /// <summary>Saves the time zone of the diocese (DioceseSettingController).</summary>
+            public const string SaveTimeZone = nameof(SaveTimeZone);
+
             /// <summary>Returns one banner image of the diocese (DioceseSettingController).</summary>
             public const string GetBanner = nameof(GetBanner);
 

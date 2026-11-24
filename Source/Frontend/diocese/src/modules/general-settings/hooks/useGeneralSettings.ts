@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { dioceseSettingService } from '../services/dioceseSettingService'
-import type { DioceseSettingInput } from '../types/GeneralSetting.types'
+import type { DioceseSettingInput, DioceseTimeZoneInput } from '../types/GeneralSetting.types'
 
 /** Query keys of the General Settings module: one place, so a save invalidates the settings and an image change its image. */
 export const generalSettingKeys = {
@@ -9,6 +9,7 @@ export const generalSettingKeys = {
   setting: ['general-settings', 'setting'] as const,
   banner: (id: number) => ['general-settings', 'banner', id] as const,
   logo: ['general-settings', 'logo'] as const,
+  timeZone: ['general-settings', 'time-zone'] as const,
   signature: ['general-settings', 'signature'] as const,
 }
 
@@ -78,6 +79,22 @@ export function useUploadSignature() {
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: generalSettingKeys.signature })
       await client.invalidateQueries({ queryKey: generalSettingKeys.setting })
+    },
+  })
+}
+
+/** The time zone of the diocese. It never refetches on focus: the dropdown holds an unsaved choice. */
+export const useDioceseTimeZone = () =>
+  useQuery({ queryKey: generalSettingKeys.timeZone, queryFn: () => dioceseSettingService.timeZone(), select: (result) => result.data, refetchOnWindowFocus: false })
+
+/** A time zone save answers with the `ApiResult` for the page's toast; the time zone and every Bishop's Message screen (which shows dates in it) refetch. */
+export function useSaveDioceseTimeZone() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: DioceseTimeZoneInput): Promise<ApiResult<null>> => dioceseSettingService.saveTimeZone(input),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: generalSettingKeys.timeZone })
+      await client.invalidateQueries({ queryKey: ['bishop-message'] })
     },
   })
 }

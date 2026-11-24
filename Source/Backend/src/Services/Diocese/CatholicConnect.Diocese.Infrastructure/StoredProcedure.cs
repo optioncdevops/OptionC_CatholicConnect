@@ -195,9 +195,14 @@ namespace CatholicConnect.Diocese.Infrastructure
         public const string AnnouncementManage = "Diocese.usp_Announcement_Manage";
 
         /// <summary>
-        /// Bishop's message operations selected by @ActionId: 1 get, 2 save (insert or update the diocese's one row) (script 100). Parameters: @ActionId, @DioceseId, @Message, @CreatedBy, @UpdatedBy.
+        /// Bishop's message operations selected by @ActionId: 1 get, 2 save, 3 history, 4 version, 5 restore, 6 diocese time zone (scripts 158, 159). The history filter takes UTC instants (@UpdatedFromUtc inclusive, @UpdatedToUtc exclusive); save requires @ExpectedVersionNo.
         /// </summary>
         public const string BishopMessageManage = "Diocese.usp_BishopMessage_Manage";
+
+        /// <summary>
+        /// Diocese time zone operations selected by @ActionId (script 159): 1 get, 2 save. Parameters: @ActionId, @DioceseId, @TimeZoneId, @UpdatedBy.
+        /// </summary>
+        public const string DioceseTimeZoneManage = "Diocese.usp_DioceseTimeZone_Manage";
 
         /// <summary>
         /// The dashboard read (script 101), six result sets: the counts, the personal-data flag, the birthdays, the jubilees, the Bishop's message and the text of the announcements named by

@@ -10,9 +10,9 @@ export const bishopMessageKeys = {
   version: (versionNo: number | undefined) => [...bishopMessageKeys.all, 'version', versionNo] as const,
 }
 
-/** The current message as the API knows it now. */
+/** The current message as the API knows it now. It never refetches on focus: the form holds unsaved text and the version it was loaded with, and a silent refetch must not change either. */
 export const useBishopMessage = () =>
-  useQuery({ queryKey: bishopMessageKeys.current(), queryFn: () => bishopMessageService.get(), select: (result) => result.data })
+  useQuery({ queryKey: bishopMessageKeys.current(), queryFn: () => bishopMessageService.get(), select: (result) => result.data, refetchOnWindowFocus: false })
 
 /** One page of the Message History; the previous page stays while the next loads. */
 export const useBishopMessageHistory = (query: BishopMessageHistoryQuery) =>

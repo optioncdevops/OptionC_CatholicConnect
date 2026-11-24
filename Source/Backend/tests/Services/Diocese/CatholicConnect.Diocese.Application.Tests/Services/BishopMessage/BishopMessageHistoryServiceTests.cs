@@ -75,6 +75,80 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.BishopMessage
             Assert.Equal(DioceseMessages.BishopMessageConflict, result.StatusMessage);
         }
 
+        /// <summary>A save without an expected version falls back to the version the service read, so the procedure always gets one.</summary>
+        /// <returns>The task.</returns>
+        [Fact]
+        public async Task SaveMessageAsync_NoExpectedVersion_UsesTheVersionItRead()
+        {
+            _repository.Message = new BishopMessageResult { Message = "<p>Peace.</p>", VersionNo = 5 };
+
+            await Service().SaveMessageAsync(new BishopMessageDTO { Message = "<p>Peace and joy.</p>" });
+
+            Assert.Equal(5, _repository.ReceivedExpectedVersionNo);
+        }
+
+        /// <summary>The first message with no history at all is saved with expected version 0.</summary>
+        /// <returns>The task.</returns>
+        [Fact]
+        public async Task SaveMessageAsync_NothingSavedYet_ExpectsVersionZero()
+        {
+            await Service().SaveMessageAsync(new BishopMessageDTO { Message = "<p>Peace.</p>" });
+
+            Assert.Equal(0, _repository.ReceivedExpectedVersionNo);
+        }
+
+        /// <summary>The summary is worked out against the version the administrator saw, not against a newer current message.</summary>
+        /// <returns>The task.</returns>
+        [Fact]
+        public async Task SaveMessageAsync_ExpectedVersionGiven_SummaryIsAgainstThatVersion()
+        {
+            _repository.Message = new BishopMessageResult { Message = "<p>A completely newer text here.</p>", VersionNo = 9 };
+            _repository.Version = new BishopMessageVersionResult { VersionNo = 3, Message = "<p>Peace be with you</p>" };
+
+            await Service().SaveMessageAsync(new BishopMessageDTO { Message = "<p>Peace be with you all</p>", ExpectedVersionNo = 3 });
+
+            Assert.Equal("1 Words Added, 0 Words Removed", _repository.ReceivedSummary);
+            Assert.Equal(3, _repository.ReceivedExpectedVersionNo);
+        }
+
+        /// <summary>The history is read with UTC bounds from the diocese-local days: Central Time in November is UTC-6.</summary>
+        /// <returns>The task.</returns>
+        [Fact]
+        public async Task GetMessageHistoryAsync_ConfiguredZone_ConvertsLocalDaysToUtcBounds()
+        {
+            _repository.TimeZoneId = "America/Chicago";
+
+            await Service().GetMessageHistoryAsync(new BishopMessageHistoryQueryDTO { DateFrom = new DateTime(2026, 11, 10), DateTo = new DateTime(2026, 11, 10), TimeZoneId = "Asia/Kolkata" });
+
+            Assert.Equal(new DateTime(2026, 11, 10, 6, 0, 0, DateTimeKind.Utc), _repository.ReceivedFromUtc);
+            Assert.Equal(new DateTime(2026, 11, 11, 6, 0, 0, DateTimeKind.Utc), _repository.ReceivedToUtc);
+        }
+
+        /// <summary>A diocese without a zone uses the zone of the viewer browser, and UTC when that is missing too.</summary>
+        /// <returns>The task.</returns>
+        [Fact]
+        public async Task GetMessageHistoryAsync_NoConfiguredZone_FallsBackToBrowserZoneThenUtc()
+        {
+            await Service().GetMessageHistoryAsync(new BishopMessageHistoryQueryDTO { DateFrom = new DateTime(2026, 11, 10), TimeZoneId = "America/Los_Angeles" });
+            Assert.Equal(new DateTime(2026, 11, 10, 8, 0, 0, DateTimeKind.Utc), _repository.ReceivedFromUtc);
+
+            await Service().GetMessageHistoryAsync(new BishopMessageHistoryQueryDTO { DateFrom = new DateTime(2026, 11, 10) });
+            Assert.Equal(new DateTime(2026, 11, 10, 0, 0, 0, DateTimeKind.Utc), _repository.ReceivedFromUtc);
+        }
+
+        /// <summary>From-only and To-only filters leave the other bound open.</summary>
+        /// <returns>The task.</returns>
+        [Fact]
+        public async Task GetMessageHistoryAsync_OneSidedRange_LeavesTheOtherBoundOpen()
+        {
+            _repository.TimeZoneId = "America/New_York";
+
+            await Service().GetMessageHistoryAsync(new BishopMessageHistoryQueryDTO { DateTo = new DateTime(2026, 11, 10) });
+
+            Assert.Null(_repository.ReceivedFromUtc);
+            Assert.Equal(new DateTime(2026, 11, 11, 5, 0, 0, DateTimeKind.Utc), _repository.ReceivedToUtc);
+        }
+
         /// <summary>The history of a signed-in user is the repository page.</summary>
         /// <returns>The task.</returns>
         [Fact]

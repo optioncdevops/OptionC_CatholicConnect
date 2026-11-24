@@ -483,6 +483,18 @@ namespace CatholicConnect.Diocese.API.Constants
             /// <summary>Description of SaveSetting.</summary>
             public const string SaveSettingDescription = "Saves the id format switch, the prefixes (kept only for automatic ids) and the Google Calendar fields of the diocese in one transaction.";
 
+            /// <summary>Summary of GetTimeZone.</summary>
+            public const string GetTimeZoneSummary = "Get the time zone";
+
+            /// <summary>Description of GetTimeZone.</summary>
+            public const string GetTimeZoneDescription = "Returns the IANA time zone of the diocese (one of the seven USA zones), or null when none is configured yet.";
+
+            /// <summary>Summary of SaveTimeZone.</summary>
+            public const string SaveTimeZoneSummary = "Save the time zone";
+
+            /// <summary>Description of SaveTimeZone.</summary>
+            public const string SaveTimeZoneDescription = "Sets the time zone of the diocese, used to show and filter dates in administrative history. Only the seven USA zones are accepted.";
+
             /// <summary>Summary of GetBanner.</summary>
             public const string GetBannerSummary = "Get a banner image";
 
