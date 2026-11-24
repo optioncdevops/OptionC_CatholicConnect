@@ -237,3 +237,7 @@ global using CatholicConnect.Unified.Services;
 global using CatholicConnect.Unified;
 
 global using Xunit;
+global using Microsoft.Extensions.Options;
+global using CatholicConnect.DPCommon.Application.Contracts.CfrLaunch;
+global using CatholicConnect.DPCommon.Application.Settings;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Output.CfrLaunch;

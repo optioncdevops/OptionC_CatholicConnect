@@ -7,6 +7,7 @@ global using Microsoft.AspNetCore.Http;
 
 global using CatholicConnect.ParishAcutis.Infrastructure.Constants;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Authentication;
+global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.CfrSync;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.LiturgyReadingImport;
@@ -19,6 +20,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.SupportData;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.User;
 global using CatholicConnect.ParishAcutis.Infrastructure.Interfaces.UserRight;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Authentication;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.CfrSync;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.LiturgyReadingImport;
@@ -27,6 +29,7 @@ global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.SupportDat
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.User;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Input.UserRight;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Authentication;
+global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.CfrSync;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.Diocese;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.LiturgyReading;
 global using CatholicConnect.ParishAcutis.Infrastructure.Models.Output.LiturgyReadingImport;

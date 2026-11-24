@@ -206,3 +206,7 @@ global using CatholicConnect.Unified.MailService;
 global using CatholicConnect.Unified.Models;
 global using CatholicConnect.Unified.Services;
 global using CatholicConnect.Unified;
+global using Microsoft.Extensions.Options;
+global using CatholicConnect.DPCommon.Application.Constants;
+global using CatholicConnect.DPCommon.Application.Contracts.CfrLaunch;
+global using CatholicConnect.DPCommon.Application.Settings;

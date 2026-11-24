@@ -198,6 +198,9 @@ namespace CatholicConnect.DPCommon.Application.Constants
 
         /// <summary>The person identifier is missing.</summary>
         public const string PersonInvalid = "The Selected Person Is Not Valid.";
+
+        /// <summary>The CFR launch cannot run because the CfrSync section of appsettings is incomplete.</summary>
+        public const string CfrLaunchNotConfigured = "CFR Launch Is Not Configured.";
     }
 
     /// <summary>

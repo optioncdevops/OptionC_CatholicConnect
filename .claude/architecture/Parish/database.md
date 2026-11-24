@@ -58,3 +58,5 @@ Created by the logger at startup when `AuditLogDB` is reachable (not yet verifie
 ## 6. Keep this note current
 
 Update it in the same change as the script: a new table, column, index, procedure, function, seed row, or a settled or new open item. **Also update the Platform note**: `../Platform/database.md` section 2.0 (counts and script name of this schema) and, for a new rule, sections 3 and 5, plus the script index in `Source/Database/2.Script/README.md`.
+
+**CFR launch lookup (script 159, 2026-11-24).** `Parish.usp_Authentication_FindLaunchUser @Email, @ParishId` returns the id of the live `dbo.UserDetails` row (not deleted; its parish not deleted) with that e-mail whose `ParishId` equals the id and `HasParishPortalAccess = 1`, or no row. Used only by `AuthenticateLaunch`; a locked or deactivated account is found on purpose so the API answers 403 instead of 404. Applied to `optionccom_parish` on the Development server 2026-11-24 (backup `optionccom_parish_before_CfrLaunch_20261124.bak`).

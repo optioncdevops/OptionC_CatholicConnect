@@ -161,6 +161,17 @@ namespace CatholicConnect.Unified
             public const string ImportValidate = nameof(ImportValidate);
             /// <summary>Saves the readings of an uploaded Excel workbook, all or none (LiturgyReadingController).</summary>
             public const string ImportCommit = nameof(ImportCommit);
+
+            /// <summary>Returns the CFR sync overview: whether CFR is configured and the counts per entity type (CfrSyncController).</summary>
+            public const string GetCfrSyncStatus = nameof(GetCfrSyncStatus);
+            /// <summary>Returns one page of the dioceses, parishes, missions and administrators with the status of their latest CFR push (CfrSyncController).</summary>
+            public const string GetCfrSyncList = nameof(GetCfrSyncList);
+            /// <summary>Returns the audit history of one entity of the CFR sync (CfrSyncController).</summary>
+            public const string GetCfrSyncAudit = nameof(GetCfrSyncAudit);
+            /// <summary>Pushes one bounded batch of dioceses, parishes and administrators to CFR, or previews it (CfrSyncController).</summary>
+            public const string RunCfrSync = nameof(RunCfrSync);
+            /// <summary>Pushes one entity to CFR again (CfrSyncController).</summary>
+            public const string RetryCfrSyncRow = nameof(RetryCfrSyncRow);
         }
 
         /// <summary>
@@ -189,6 +200,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Signs in with the one-time transfer made by an Acutis administrator (AuthenticationController); anonymous.</summary>
             public const string ConsumeLoginTransfer = nameof(ConsumeLoginTransfer);
+
+            /// <summary>Signs in with the one-time code of a CFR app hub launch (AuthenticationController); anonymous.</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
 
             /// <summary>Returns the signed-in user's diocese (DioceseController).</summary>
             public const string GetDiocese = nameof(GetDiocese);
@@ -749,6 +763,9 @@ namespace CatholicConnect.Unified
 
             /// <summary>Signs in with the one-time transfer made by an Acutis administrator (AuthenticationController); anonymous.</summary>
             public const string ConsumeLoginTransfer = nameof(ConsumeLoginTransfer);
+
+            /// <summary>Signs in with the one-time code of a CFR app hub launch (AuthenticationController); anonymous.</summary>
+            public const string AuthenticateLaunch = nameof(AuthenticateLaunch);
 
             /// <summary>Returns the roles the signed-in user's parish can grant rights to (UserRightController).</summary>
             public const string GetRightRoles = nameof(GetRightRoles);

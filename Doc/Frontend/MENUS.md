@@ -305,6 +305,8 @@ SETTINGS
 | 7 | Settings | User Rights |  | `/user-rights` | Developed | Category, Main Menu, Sub-Menu, Access (radios Read/Write, Read Only, Deny; header rows have none; a group row sets all its children) |
 | 8 | Settings | Data Acquisition |  | `/data-acquisition` | Developed | Per tab: **Diocese Role**: Diocese Role, System, In Use. **Parish Role**: Parish Role, System, In Use. **Country**: Country, System, In Use. **State**: State, Country, System, In Use |
 | 9 | Settings | Liturgy Calendar |  | `/liturgy-calendar` | Developed | Grid view: Date, Title, First Reading, Gospel (cut texts). Calendar view: month calendar (`MonthCalendar`, readings per day). Import step 3: rows table Row, Date, Title, Status; errors table Row, Column, Message |
+| 10 | - | CFR Sync - Diocese |  | `/cfr-sync-diocese` | Developed | Status card (Configured badge, last run, counts for Diocese and Diocese User). Run: Sync All Dioceses, Retry Failed, Include Diocese Users, Preview Only, progress and Stop. Records (tabs All / Diocese / Diocese User): Type, Name, Identifier, Status, Last Outcome, Last Synced, Error; row actions Sync, Sync This Diocese, History (Read/Write; History for Read Only) |
+| 11 | - | CFR Sync - Parish |  | `/cfr-sync-parish` | Developed | Same page for parishes: counts for Parish, Mission and Parish User; Sync All Parishes, Retry Failed, Include Parish Users, Preview Only. Tabs All / Parish / Mission / Parish User; row actions Sync, Sync This Parish / Mission, History |
 
 All 8 rows of the legacy Acutis menu are kept. Liturgy Calendar was added: the legacy app had its routes but no menu entry. The legacy features that are not a menu page any more (moved, deferred or dropped) are listed in Appendix D.
 
