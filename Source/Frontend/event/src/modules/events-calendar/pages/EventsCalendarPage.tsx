@@ -3,7 +3,7 @@ import { List } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { currentMonth, MonthCalendar } from '@app/components/calendar'
-import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { PageHeader, Row, Show, Stack, Text, PagePanel } from '@app/components/layout'
 import { Alert, Badge, Button, Icon, Modal } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useEventsCalendar } from '../hooks/useEventsCalendar'
@@ -42,6 +42,7 @@ export default function EventsCalendarPage() {
   return (
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={<Button id="btnEventsListView" variant="outline" startIcon={<Icon as={List} />} onClick={() => { void navigate('/events') }}>List View</Button>} />
+      <PagePanel>
       <Show when={entries.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(entries.error)}</Alert>
       </Show>
@@ -64,6 +65,7 @@ export default function EventsCalendarPage() {
         loading={entries.isLoading || entries.isFetching}
         maxEventsPerDay={2}
       />
+      </PagePanel>
       <Modal id="dlgCalendarDay" open={day !== null} onClose={() => { setDay(null) }} title={day === null ? 'Events' : `Events On ${formatDate(day)}`} size="md">
         <Stack gap={2}>
           <Show when={dayEvents.length === 0}>

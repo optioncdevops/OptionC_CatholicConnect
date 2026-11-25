@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Plus } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Button, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SURVEY_PATHS } from '../utils/surveyUtils'
@@ -43,10 +43,12 @@ export default function SurveyListPage() {
         title={PAGE_TITLE}
         actions={access.canWrite ? <Button id="btnCreateSurvey" startIcon={<Icon as={Plus} />} onClick={handleCreate}>Create Survey</Button> : undefined}
       />
+      <PagePanel>
       <Tabs id="tabsSurveys" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'survey'} fallback={<DefaultSurveyTab pageTitle={PAGE_TITLE} />}>
         <EventSurveysTab canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
       </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

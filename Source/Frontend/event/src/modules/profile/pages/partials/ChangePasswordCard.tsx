@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormTextField } from '@app/components/form'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Button, PrimaryCard, Icon } from '@app/components/ui'
+import { Button, SecondaryCard, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useChangePassword } from '../../hooks/useProfile'
 import type { ChangePasswordFormValues } from '../../types/Profile.types'
@@ -57,7 +57,7 @@ export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
 
   //#region Render
   return (
-    <PrimaryCard title="Change Password">
+    <SecondaryCard title="Change Password">
       <Form id="formChangePassword" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtPasswordRequiredNote" placement="inline" />
         <FormGrid cols={3}>
@@ -80,7 +80,7 @@ export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
           <Button startIcon={<Icon as={X} />} id="btnCancelPassword" variant="outline" onClick={handleCancel}>Cancel</Button>
         </FormActions>
       </Form>
-    </PrimaryCard>
+    </SecondaryCard>
   )
   //#endregion
 }

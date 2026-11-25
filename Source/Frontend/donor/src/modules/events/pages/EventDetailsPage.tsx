@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { ArrowLeft, CreditCard, Heart } from '@app/components/icons/fontAwesome'
+import { ArrowLeft, CalendarDays, CreditCard, Heart, Images } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FormActions } from '@app/components/form'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, Icon, PageSpinner, PrimaryCard, ProgressBar } from '@app/components/ui'
+import { Alert, Badge, Button, Icon, PageSpinner, ProgressBar } from '@app/components/ui'
+import { Section, SectionPanel } from '@app/components/workspace'
 import { formatDate, toInputTime } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
 import { useSession } from '@app/stores/sessionStore'
@@ -77,42 +78,44 @@ export default function EventDetailsPage() {
       </Show>
       {event && (
         <>
-          <PrimaryCard id="cardEventInfo" title={event.eventName} actions={<Badge tone={eventStatusTone(event.statusId)}>{eventStatusLabel(event.statusId)}</Badge>}>
-            <Stack gap={4}>
-              <Grid cols={3}>
-                <Fact id="txtPostedBy" label="Posted By" value={event.organizationName} />
-                <Fact id="txtStartDate" label="Start Date" value={`${formatDate(event.startDate)} ${toInputTime(event.startTime)}`.trim()} />
-                <Fact id="txtEndDate" label="End Date" value={`${formatDate(event.endDate)} ${toInputTime(event.endTime)}`.trim()} />
-                <Fact id="txtLocation" label="Location" value={event.location} />
-                <Fact id="txtCurrentStatus" label="Current Status" value={eventStatusLabel(event.statusId)} />
-                <Fact id="txtDonorCount" label="No Of Donors Donated" value={String(event.donorCount)} />
-                <Fact id="txtGoal" label="Goal" value={formatMoney(event.goalAmount)} />
-                <Show when={event.isRaisedShown}>
-                  <Fact id="txtRaised" label="Raised" value={`${formatMoney(event.raisedAmount)} (${percentLabel(percent)})`} />
-                </Show>
-              </Grid>
-              <Show when={event.isRaisedShown}>
-                <ProgressBar value={percent} label="Raised" tone="success" showValue />
-              </Show>
-              <Show when={event.invitedByName || event.invitedGroupName}>
+          <SectionPanel>
+            <Section id="secEventInfo" title={event.eventName} description="What the event is and how it is going" icon={<Icon as={CalendarDays} size="lg" />} actions={<Badge tone={eventStatusTone(event.statusId)}>{eventStatusLabel(event.statusId)}</Badge>}>
+              <Stack gap={4}>
                 <Grid cols={3}>
-                  <Fact id="txtInvitedBy" label="Invited By" value={event.invitedByName} />
-                  <Fact id="txtInvitedGroup" label="Invited Group Name" value={event.invitedGroupName} />
-                  <Fact id="txtInvitedOn" label="Invited Date" value={formatDate(event.invitedOn)} />
+                  <Fact id="txtPostedBy" label="Posted By" value={event.organizationName} />
+                  <Fact id="txtStartDate" label="Start Date" value={`${formatDate(event.startDate)} ${toInputTime(event.startTime)}`.trim()} />
+                  <Fact id="txtEndDate" label="End Date" value={`${formatDate(event.endDate)} ${toInputTime(event.endTime)}`.trim()} />
+                  <Fact id="txtLocation" label="Location" value={event.location} />
+                  <Fact id="txtCurrentStatus" label="Current Status" value={eventStatusLabel(event.statusId)} />
+                  <Fact id="txtDonorCount" label="No Of Donors Donated" value={String(event.donorCount)} />
+                  <Fact id="txtGoal" label="Goal" value={formatMoney(event.goalAmount)} />
+                  <Show when={event.isRaisedShown}>
+                    <Fact id="txtRaised" label="Raised" value={`${formatMoney(event.raisedAmount)} (${percentLabel(percent)})`} />
+                  </Show>
                 </Grid>
-              </Show>
-              <Fact id="txtDescription" label="Description" value={event.description} multiline />
-            </Stack>
-          </PrimaryCard>
-          <Show when={event.images.length > 0}>
-            <PrimaryCard id="cardEventImages" title="Images">
-              <Grid cols={3}>
-                {event.images.map((image, index) => (
-                  <DonorEventImageTile key={image.eventImageId} eventId={event.eventId} imageId={image.eventImageId} caption={`Image ${String(index + 1)}`} />
-                ))}
-              </Grid>
-            </PrimaryCard>
-          </Show>
+                <Show when={event.isRaisedShown}>
+                  <ProgressBar value={percent} label="Raised" tone="success" showValue />
+                </Show>
+                <Show when={event.invitedByName || event.invitedGroupName}>
+                  <Grid cols={3}>
+                    <Fact id="txtInvitedBy" label="Invited By" value={event.invitedByName} />
+                    <Fact id="txtInvitedGroup" label="Invited Group Name" value={event.invitedGroupName} />
+                    <Fact id="txtInvitedOn" label="Invited Date" value={formatDate(event.invitedOn)} />
+                  </Grid>
+                </Show>
+                <Fact id="txtDescription" label="Description" value={event.description} multiline />
+              </Stack>
+            </Section>
+            <Show when={event.images.length > 0}>
+              <Section id="secEventImages" title="Images" description="The pictures of the event" icon={<Icon as={Images} size="lg" />}>
+                <Grid cols={3}>
+                  {event.images.map((image, index) => (
+                    <DonorEventImageTile key={image.eventImageId} eventId={event.eventId} imageId={image.eventImageId} caption={`Image ${String(index + 1)}`} />
+                  ))}
+                </Grid>
+              </Section>
+            </Show>
+          </SectionPanel>
         </>
       )}
       <FormActions variant="inline">

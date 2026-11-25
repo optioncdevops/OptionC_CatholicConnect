@@ -21,7 +21,7 @@ export interface PageToolbarProps {
  */
 export function PageToolbar({ id, caption, title, icon, description, actions }: PageToolbarProps) {
   return (
-    <header className="-mx-4 -mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line/60 bg-line-strong/30 px-4 pt-6 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 dark:bg-surface-raised">
+    <header className="-mx-3 -mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line/60 bg-line-strong/30 px-3 pt-3 pb-3 sm:-mx-4 sm:px-4 lg:-mx-4 lg:px-4 dark:bg-surface-raised">
       <div className="flex min-w-0 items-center gap-4">
         {icon && <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-xl text-white shadow-card ring-4 ring-primary-100/70 dark:ring-primary-900/40" aria-hidden>{icon}</span>}
         <div className="min-w-0">

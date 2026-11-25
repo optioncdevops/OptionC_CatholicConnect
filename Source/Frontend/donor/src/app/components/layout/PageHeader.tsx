@@ -73,15 +73,15 @@ export function PageHeader({ id, title, breadcrumbs, actions }: PageHeaderProps)
     </nav>
   ) : null
   const band = (
-    <div className={slot ? 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-surface px-5 py-3 sm:px-6 print:p-0' : 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1 print:p-0'}>
+    <div className={slot ? 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-line-strong/30 px-5 py-1.5 sm:px-6 dark:bg-surface-raised dark:bg-none print:p-0' : 'relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1 print:p-0'}>
       <div className="relative flex min-w-0 items-center gap-3">
         {PageIcon ? (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-muted text-primary-700 print:hidden dark:text-primary-300" aria-hidden><PageIcon className="size-[18px]" /></span>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-sm print:hidden" aria-hidden><PageIcon className="size-4" /></span>
         ) : (
-          <span className="h-7 w-1 shrink-0 rounded-full bg-primary-600 print:hidden" aria-hidden />
+          <span className="h-6 w-1 shrink-0 rounded-full bg-gradient-to-b from-primary-500 to-primary-700 print:hidden" aria-hidden />
         )}
         <div className="min-w-0">
-          <h1 id={id} className="font-sans text-2xl leading-8 font-semibold tracking-tight text-fg [overflow-wrap:anywhere] print:text-black">{title}</h1>
+          <h1 id={id} className="font-sans text-lg leading-7 font-semibold tracking-tight text-fg [overflow-wrap:anywhere] sm:text-[1.25rem] print:text-black">{title}</h1>
         </div>
       </div>
       <div className="relative ml-auto flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 print:hidden">

@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { TextField, type DateRange } from '@app/components/form'
-import { FilterBar, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Row, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
@@ -154,6 +154,7 @@ export default function DonorListPage() {
             )
           : undefined}
       />
+      <PagePanel>
       <Tabs id="tabsDonors" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'individual'} fallback={<DonorGroupsTable pageTitle={PAGE_TITLE} />}>
         <FilterBar>
@@ -200,6 +201,7 @@ export default function DonorListPage() {
         onConfirm={confirmRoleChange}
         onCancel={() => { setRoleChange(null) }}
       />
+      </PagePanel>
     </Stack>
   )
   //#endregion

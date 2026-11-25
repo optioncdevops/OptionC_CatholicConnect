@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Tabs } from '@app/components/ui'
 import { FAILED_LIST_IDS } from '../validators/Giving.validator'
 import { FailedDonationsTable } from './partials/FailedDonationsTable'
@@ -27,6 +27,7 @@ export default function FailedDonationPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Tabs id="tabsFailedDonations" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'online'}>
         <FailedDonationsTable listKind={FAILED_LIST_IDS.online} pageTitle={PAGE_TITLE} />
@@ -34,6 +35,7 @@ export default function FailedDonationPage() {
       <Show when={tab === 'cheques'}>
         <FailedDonationsTable listKind={FAILED_LIST_IDS.cheque} pageTitle={PAGE_TITLE} />
       </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

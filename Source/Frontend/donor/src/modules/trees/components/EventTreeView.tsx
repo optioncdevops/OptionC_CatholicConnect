@@ -3,7 +3,7 @@ import { DollarSign, HandCoins, Layers, Network, Users } from '@app/components/i
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { NativeSelect } from '@app/components/form'
 import { Grid, Show, Stack, StatCard } from '@app/components/layout'
-import { Alert, EmptyState, Icon, PrimaryCard, Skeleton, TreeView, TreeViewActions, useTreeView } from '@app/components/ui'
+import { Alert, EmptyState, Icon, SecondaryCard, Skeleton, TreeView, TreeViewActions, useTreeView } from '@app/components/ui'
 import { formatMoney } from '@app/utilities/money'
 import { useEventTree, useTreeEvents } from '../hooks/useTrees'
 import type { TreeKind } from '../types/Tree.types'
@@ -48,7 +48,7 @@ export function EventTreeView({ kind, pageTitle }: EventTreeViewProps) {
         <Alert tone="danger" title={pageTitle}>{errorMessage(tree.error)}</Alert>
       </Show>
       {/* The tree card is always on the page (owner, 2026-11-25: no blank area): it asks for an event, shows a placeholder while the tree loads, then the tree. */}
-      <PrimaryCard id="cardEventTree" title={tree.data?.eventName ?? 'Tree'} actions={tree.data ? <TreeViewActions id="treeEvent" state={treeState} /> : undefined}>
+      <SecondaryCard id="cardEventTree" title={tree.data?.eventName ?? 'Tree'} actions={tree.data ? <TreeViewActions id="treeEvent" state={treeState} /> : undefined}>
         <Show when={isEventChosen(event)} fallback={<EmptyState icon={<Icon as={Network} size="lg" />} title={noEvents ? 'No Events Found' : 'Select An Event'} description={noEvents ? 'There is no event to show a tree for yet.' : 'Choose an event above to see its tree.'} />}>
           <Show when={!tree.isLoading} fallback={<Skeleton height="lg" />}>
             <Show when={branches.length > 0} fallback={<EmptyState icon={<Icon as={Network} size="lg" />} title="No Data Available" />}>
@@ -56,7 +56,7 @@ export function EventTreeView({ kind, pageTitle }: EventTreeViewProps) {
             </Show>
           </Show>
         </Show>
-      </PrimaryCard>
+      </SecondaryCard>
     </Stack>
   )
   //#endregion

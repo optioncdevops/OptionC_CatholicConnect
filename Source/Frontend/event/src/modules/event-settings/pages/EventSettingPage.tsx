@@ -1,7 +1,7 @@
 import { ArrowLeftRight } from '@app/components/icons/fontAwesome'
 import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, PageSpinner, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useEventSetting } from '../hooks/useEventSettings'
@@ -36,6 +36,7 @@ export default function EventSettingPage() {
           </Show>
         }
       />
+      <PagePanel>
       <Show when={eventId === undefined}>
         <EventPicker pageTitle={PAGE_TITLE} onPick={(id) => { setParams({ eventId: String(id) }) }} />
       </Show>
@@ -46,6 +47,7 @@ export default function EventSettingPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(setting.error)}</Alert>
       </Show>
       {eventId !== undefined && setting.data && <EventSettingForm key={eventId} eventId={eventId} detail={setting.data} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+      </PagePanel>
     </Stack>
   )
   //#endregion

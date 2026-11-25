@@ -34,3 +34,5 @@ export function FormRequiredNote({ id, placement = 'header' }: FormRequiredNoteP
     </Row>
   )
 }
+
+FormRequiredNote.displayName = 'FormRequiredNote'

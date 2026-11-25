@@ -1,9 +1,13 @@
-import { useEffect, useId, useRef, type FormEventHandler, type ReactNode } from 'react'
+import { Children, isValidElement, useEffect, useId, useRef, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
+import { Show } from '@app/components/layout/primitives'
+import { inActionOrder } from '@app/components/ui/actionOrder'
 import { Alert } from '@app/components/ui/Alert'
 import { CARD_SPACING, CARD_SURFACE, type CardLevel } from '@app/components/ui/Card'
 import { useUnsavedChangesGuard } from '@app/hooks/useUnsavedChangesGuard'
 import { cn } from '@app/utilities/cn'
+import { FormPanel, FormPanelSection } from './FormPanel'
 import { FormReadOnlyContext } from './FormReadOnly'
+import { FormRequiredNote } from './FormRequiredNote'
 
 export interface FormProps {
   /** Id of the form (`formUser`). */
@@ -24,6 +28,49 @@ export interface FormProps {
   children: ReactNode
 }
 
+/** True when the element is of that component, by identity or by display name: after a hot reload during development a page may still hold the previous copy of a component, and the form must not stop recognising its sections then. */
+const isOfType = (node: ReactElement, component: unknown, name: string): boolean => node.type === component || (typeof node.type === 'function' && (node.type as { displayName?: string }).displayName === name)
+
+/** The props of a page-level section, read from the element when the form gathers its sections into one panel. */
+type SectionElementProps = { id?: string; title: string; description?: string; icon?: ReactNode; actions?: ReactNode; level?: CardLevel; children: ReactNode }
+
+/**
+ * Gathers the page-level `FormSection`s that sit next to each other directly in a form into ONE `FormPanel` (the sections become its hairline-separated parts), so a form page reads as a single
+ * panel the way Diocese Details does. A section inside a `Show` joins the panel when the condition holds, and the required-field note never ends the group. Anything else (an alert, the action
+ * bar, a section wrapped in another element) stays where it is and ends the group.
+ */
+function groupSections(children: ReactNode): ReactNode[] {
+  const out: ReactNode[] = []
+  let group: ReactElement<SectionElementProps>[] = []
+  const flush = () => {
+    if (group.length === 0) return
+    out.push(
+      <FormPanel key={`panel${String(out.length)}`}>
+        {group.map((section) => (
+          <FormPanelSection key={section.key ?? section.props.title} id={section.props.id} title={section.props.title} description={section.props.description} icon={section.props.icon} actions={section.props.actions}>{section.props.children}</FormPanelSection>
+        ))}
+      </FormPanel>,
+    )
+    group = []
+  }
+  const isSection = (node: ReactNode): node is ReactElement<SectionElementProps> => isValidElement<SectionElementProps>(node) && isOfType(node, FormSection, 'FormSection') && (node.props.level ?? 'primary') === 'primary'
+  const visit = (nodes: ReactNode) => {
+    for (const child of Children.toArray(nodes)) {
+      if (isSection(child)) group.push(child)
+      else if (isValidElement<{ when?: unknown; children?: ReactNode }>(child) && isOfType(child, Show, 'Show') && Children.toArray(child.props.children).every(isSection)) {
+        if (child.props.when) visit(child.props.children)
+      } else if (isValidElement(child) && isOfType(child, FormRequiredNote, 'FormRequiredNote')) out.push(child)
+      else {
+        flush()
+        out.push(child)
+      }
+    }
+  }
+  visit(children)
+  flush()
+  return out
+}
+
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
 export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, compact, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
@@ -39,7 +86,7 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
       <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className={cn('flex flex-col', compact ? 'gap-1.5' : 'gap-6')}>
         {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
         {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
-        {children}
+        {groupSections(children)}
       </form>
       {guard}
     </FormReadOnlyContext.Provider>
@@ -54,6 +101,7 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
 export function FormSection({ id, title, description, icon, actions, level = 'primary', children }: { id?: string; title: string; description?: string; icon?: ReactNode; actions?: ReactNode; level?: CardLevel; children: ReactNode }) {
   const headingId = useId()
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
+  if (level === 'primary') return <FormPanel><FormPanelSection id={id} title={title} description={description} icon={icon} actions={actions}>{children}</FormPanelSection></FormPanel>
   return (
     <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', CARD_SURFACE[level], CARD_SPACING[level].body)}>
       <div className="grid gap-y-4">
@@ -90,10 +138,17 @@ export function FormSpan({ children }: { children: ReactNode }) {
 }
 
 /**
- * Cancel / Save buttons. `bar` (the default, for a form page) is the Unified Directory action bar: centred, running to the edges of the page's
- * main card (it undoes the card's padding, so use it only as the last child of a form on a page), and sticky to the bottom of the window while the fields scroll. `inline` is the plain centred row for a dialog, a sign-in style page or a card inside a page.
+ * Cancel / Save buttons. `bar` (the default, for a form page) is the action bar: the buttons of the normal size (36 px) and centred, in the order people expect (Cancel first, the primary action last: a page writes
+ * the primary first and `inActionOrder` puts them in the display order), running to the edges of the page (it undoes the page padding, so use it only as the last child of a form on a page) and sticky to
+ * the bottom of the window while the fields scroll. `inline` is the plain row at the right for a dialog, a sign-in style page or a card inside a page.
  */
 export function FormActions({ children, variant = 'bar' }: { children: ReactNode; variant?: 'bar' | 'inline' }) {
-  if (variant === 'inline') return <div className="flex flex-wrap items-center justify-center gap-2">{children}</div>
-  return <div className="sticky bottom-0 z-20 -mx-4 -mb-6 flex flex-wrap items-center justify-center gap-2 border-t border-line bg-surface/95 px-4 py-3 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-6 lg:-mx-8 dark:bg-surface-raised/95">{children}</div>
+  if (variant === 'inline') return <div className="flex flex-wrap items-center justify-end gap-2">{inActionOrder(children)}</div>
+  return (
+    <div className="sticky bottom-0 z-20 -mx-3 -mb-3 flex flex-wrap items-center justify-center gap-2 border-t border-line bg-surface/95 px-3 py-2 shadow-[0_-4px_16px_rgb(var(--shadow-color)/0.05)] backdrop-blur-md sm:-mx-4 lg:-mx-4 dark:bg-surface-raised/95">
+      {inActionOrder(children)}
+    </div>
+  )
 }
+
+FormSection.displayName = 'FormSection'

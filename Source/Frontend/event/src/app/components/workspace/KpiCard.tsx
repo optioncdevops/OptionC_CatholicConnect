@@ -31,8 +31,8 @@ export function KpiCard({ id, label, value, zero, icon, actions }: KpiCardProps)
     >
       <div className="flex flex-1 items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[0.9375rem] leading-5 font-medium text-fg-muted">{label}</p>
-          <p className={cn('mt-0.5 font-sans text-[2.375rem] leading-[1.15] font-semibold tracking-tight tabular-nums', zero ? 'text-fg-subtle' : 'text-fg')}>{value}</p>
+          <p className="text-sm leading-5 font-medium text-fg-muted">{label}</p>
+          <p className={cn('mt-0.5 font-sans text-[2rem] leading-[1.15] font-semibold tracking-tight tabular-nums', zero ? 'text-fg-subtle' : 'text-fg')}>{value}</p>
         </div>
         <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-xl text-fg-muted" aria-hidden>{icon}</span>
       </div>

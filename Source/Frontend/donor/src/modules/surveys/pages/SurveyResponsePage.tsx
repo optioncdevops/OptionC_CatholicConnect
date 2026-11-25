@@ -6,8 +6,8 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions } from '@app/components/form'
-import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
+import { Fact, Grid, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
+import { Alert, Button, EmptyState, Icon, PageSpinner, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useMySurveyAnswers, useSaveSurveyAnswers, useSurveyForEvent } from '../hooks/useSurveys'
 import type { SurveyAnswerFormValues } from '../types/Survey.types'
@@ -71,6 +71,7 @@ export default function SurveyResponsePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Show when={loadError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(loadError)}</Alert>
       </Show>
@@ -84,14 +85,14 @@ export default function SurveyResponsePage() {
       </Show>
       {survey && (
         <Form id="formSurveyResponse" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
-          <PrimaryCard id="cardSurveyResponse" title={survey.surveyTitle}>
+          <SecondaryCard id="cardSurveyResponse" title={survey.surveyTitle}>
             <Stack gap={4}>
               <Grid cols={3}>
                 <Fact id="txtSurveyEventName" label="Event Name" value={survey.eventName} />
               </Grid>
               <SurveyAnswerFields control={control} questions={survey.questions} readOnly={readOnly} />
             </Stack>
-          </PrimaryCard>
+          </SecondaryCard>
           <FormActions>
             <Show
               when={readOnly}
@@ -107,6 +108,7 @@ export default function SurveyResponsePage() {
           </FormActions>
         </Form>
       )}
+      </PagePanel>
     </Stack>
   )
   //#endregion

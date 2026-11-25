@@ -113,3 +113,5 @@ export function FilterAction({ children }: { children?: ReactNode }) {
 export function NarrowColumn({ children }: { children?: ReactNode }) {
   return <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">{children}</div>
 }
+
+Show.displayName = 'Show'

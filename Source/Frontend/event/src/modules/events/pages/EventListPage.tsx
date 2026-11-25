@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTimeMedium } from '@app/utilities/dateFormat'
@@ -98,11 +98,13 @@ export default function EventListPage() {
           </>
         }
       />
+      <PagePanel>
       <Tabs id="tabsEvents" items={EVENT_TABS.map((item) => ({ key: item.key, id: `tabEvents${item.label}`, label: item.label }))} value={tab} onChange={changeTab} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblEvents"
         columns={columns}
         data={data?.items ?? []}
@@ -114,6 +116,7 @@ export default function EventListPage() {
         emptyDescription={access.canWrite ? 'Try a different tab or search, or add the first event.' : 'Try a different tab or search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
+      </PagePanel>
       <EventStatusModal event={statusRow} statuses={statuses ?? []} pageTitle={PAGE_TITLE} onClose={() => { setStatusRow(null) }} />
       <ConfirmDialog
         id="dlgDeleteEvent"

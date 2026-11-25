@@ -42,3 +42,9 @@ The shared code (`src/app`, `src/designSystem`, `src/assets`, `main.tsx`, `App.t
 | Sidebar (`app/components/layout/nav.ts`) | Dashboard only; shown only when the API sent no menu |
 
 Every module follows F-1 (types, validators, services, hooks, utils, routes, barrel); no mock, no test, no demo page (owner instruction 2026-11-17), no `className` in a module; every control has an id (F-20); messages come from the API unchanged (F-11).
+
+Event Details (`/event-details`, `modules/events`, 2026-11-25): one `SectionPanel` (event info section with the status badge in its header, Images section); tabs are the bordered `Tabs`. See `frontend.md`.
+
+Page panel (2026-11-25): Donations, Donors, My Giving, Failed Donations, Groups, Organization details, Pledges, Surveys list and the five reports sit in one `PagePanel` after the `PageHeader`; form pages are one `FormPanel` (2026-11-25, `Form` groups the sections; not browser-checked). See `frontend.md`.
+
+Page panel, more pages (2026-11-25): Change Password, Subscription, Survey Response, Giving Tree and Invited Tree also sit in one `PagePanel`. Pages whose first block is a table, `FormPanel` or `SectionPanel` already draw the title inside it. See `frontend.md`.
