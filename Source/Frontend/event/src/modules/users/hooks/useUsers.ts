@@ -9,6 +9,7 @@ export const userKeys = {
   list: (query: UserQuery) => ['users', 'list', query] as const,
   details: ['users', 'detail'] as const,
   detail: (id: number) => ['users', 'detail', id] as const,
+  roles: ['users', 'roles'] as const,
 }
 
 /** Refetches the list and the open user after a change. */
@@ -30,6 +31,10 @@ export const useUserForm = (id: number) =>
     gcTime: 0,
     refetchOnWindowFocus: false,
   })
+
+/** The roles of the organisation for the Role field; always read again when the form opens, so a role added a moment ago is there. */
+export const useUserRoles = () =>
+  useQuery({ queryKey: userKeys.roles, queryFn: () => userService.roles(), select: (result) => result.data, staleTime: 0, refetchOnWindowFocus: false })
 
 /** An add answers with the `ApiResult` (and the new id) for the page's toast; the list refetches. */
 export function useCreateUser() {

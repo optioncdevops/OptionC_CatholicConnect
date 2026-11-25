@@ -273,4 +273,47 @@ namespace CatholicConnect.Event.API.Tests.Controllers
             return Task.FromResult(Answer);
         }
     }
+
+    /// <summary>
+    /// Hand-written fake of IRoleRightService: every method answers with the same configured ResultArgs and records its name and argument.
+    /// </summary>
+    public sealed class FakeRoleRightService: IRoleRightService
+    {
+        /// <summary>Gets or sets the answer of every method.</summary>
+        public ResultArgs Answer { get; set; } = new() { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.Success };
+
+        /// <summary>Gets the names of the methods called, in order.</summary>
+        public List<string> Calls { get; } = [];
+
+        /// <summary>Gets the last argument received.</summary>
+        public object? LastArgument { get; private set; }
+
+        /// <summary>Records GetRoleRightRolesAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetRoleRightRolesAsync()
+        {
+            Calls.Add(nameof(GetRoleRightRolesAsync));
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records GetRoleRightsAsync.</summary>
+        /// <param name="query">The role.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetRoleRightsAsync(RoleRightQueryDTO query)
+        {
+            Calls.Add(nameof(GetRoleRightsAsync));
+            LastArgument = query;
+            return Task.FromResult(Answer);
+        }
+
+        /// <summary>Records UpdateRoleRightsAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> UpdateRoleRightsAsync(RoleRightDTO input)
+        {
+            Calls.Add(nameof(UpdateRoleRightsAsync));
+            LastArgument = input;
+            return Task.FromResult(Answer);
+        }
+    }
 }

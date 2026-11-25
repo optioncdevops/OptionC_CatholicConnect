@@ -1,0 +1,6 @@
+export { congregationRoutes } from './routes'
+export * from './types/Congregation.types'
+export * from './services/congregationService'
+export * from './services/provinceService'
+export * from './utils/congregationUtils'
+export * from './validators/Congregation.validator'

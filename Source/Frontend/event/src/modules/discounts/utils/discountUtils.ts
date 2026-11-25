@@ -6,8 +6,6 @@ import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueC
 import type {
   Discount,
   DiscountChoice,
-  DiscountEventPick,
-  DiscountEventPickQuery,
   DiscountFormState,
   DiscountFormValues,
   DiscountInput,
@@ -16,10 +14,6 @@ import type {
   PricePreviewQuery,
 } from '../types/Discount.types'
 import { DISCOUNT_CODES } from '../validators/Discount.validator'
-import { eventPickLabel } from '@modules/event-context'
-
-/** The page size of the server search of the event picker. */
-export const DISCOUNT_PICK_PAGE_SIZE = 25
 
 /** The offer types of the API, in the order shown. */
 export const OFFER_TYPES: readonly DiscountChoice[] = [
@@ -34,9 +28,6 @@ export const APPLIES_TO_CHOICES: readonly DiscountChoice[] = [
   { value: DISCOUNT_CODES.specificTickets, label: 'Specific Tickets' },
   { value: DISCOUNT_CODES.ticketRange, label: 'Ticket Range' },
 ]
-
-/** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */
-export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
 /** The address of the discount list of an event. */
 export const discountListPath = (eventId: number): string => `/discounts?eventId=${String(eventId)}`
@@ -58,19 +49,6 @@ export const toDiscountQuery = (eventId: number | undefined, state: TableState):
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
 })
-
-/** The query of the event picker: every event, searched by the start of the typed name, the first page, by name. */
-export const toDiscountEventPickQuery = (search: string): DiscountEventPickQuery => ({
-  tab: 0,
-  pageNumber: 1,
-  pageSize: DISCOUNT_PICK_PAGE_SIZE,
-  search: emptyToUndefined(search),
-  sortBy: 'name',
-  sortDescending: false,
-})
-
-/** The events of the search as the options of a select (the id as text). */
-export const toDiscountEventOptions = (items: readonly DiscountEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The paid tickets of the event as the options of the Ticket select (a free ticket cannot have a discount); the id as text. */
 export const toDiscountTicketOptions = (items: readonly DiscountTicket[] | undefined): Option[] =>

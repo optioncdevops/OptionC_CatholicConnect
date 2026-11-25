@@ -1,17 +1,17 @@
-import { useState } from 'react'
-import { ArrowDown, ArrowUp, Plus, Save, Trash2, X } from 'lucide-react'
+import { useImperativeHandle, useState, type Ref } from 'react'
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormCheckbox, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon, IconButton, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useDeleteRegistrationQuestion, useSaveRegistrationForm } from '../../hooks/useRegistration'
-import type { RegistrationForm, RegistrationFormValues } from '../../types/Registration.types'
+import type { RegistrationForm, RegistrationFormValues, RegistrationSectionHandle } from '../../types/Registration.types'
 import { emptyQuestion, toFormInput, toFormValues, toInputTypeOptions } from '../../utils/registrationUtils'
 import { REGISTRATION_FIELD_LIMITS, needsOptions, registrationFormSchema } from '../../validators/Registration.validator'
 
@@ -22,8 +22,10 @@ export interface RegistrationFormEditorProps {
   canChange: boolean
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
   pageTitle: string
-  /** True while this section is on screen: only then does it draw the required-field note (both sections stay mounted, so it would show twice). */
+  /** True for the box that draws the required-field note (the other one does not, so it shows once). */
   active: boolean
+  /** The page's hold on this box: its Save, its Cancel and its unsaved changes. */
+  handleRef: Ref<RegistrationSectionHandle>
 }
 
 /** A saved question waiting for the delete confirmation: its place in the editor and its id. */
@@ -38,7 +40,7 @@ interface PendingDelete {
  * or a dropdown, required), in their order. Save sends the whole form (a question removed here is removed by the save); the trash icon of a saved
  * question deletes it at once after a confirmation, a new row is only taken out. The ids of the question rows are their place in the form (1 to 30).
  */
-export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active }: RegistrationFormEditorProps) {
+export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef }: RegistrationFormEditorProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveRegistrationForm()
@@ -56,7 +58,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<RegistrationFormValues>({
+  const { control, handleSubmit, formState: { isDirty } } = useForm<RegistrationFormValues>({
     resolver: zodResolver(registrationFormSchema),
     defaultValues: toFormValues(form),
   })
@@ -72,18 +74,26 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
   //#endregion
 
   //#region Handlers
-  const onValid = async (values: RegistrationFormValues) => {
+  const onValid = async (values: RegistrationFormValues): Promise<boolean> => {
     setFormError(undefined)
     try {
       notify.result(pageTitle, await save.mutateAsync({ eventId, input: toFormInput(values) }))
+      return true
     } catch (e) {
       setFormError(errorMessage(e))
+      return false
     }
   }
 
   const onInvalid = (errors: FieldErrors<RegistrationFormValues>) => {
     notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
+
+  useImperativeHandle(handleRef, () => ({
+    save: () => (canChange ? new Promise<boolean>((resolve) => { void handleSubmit((values) => onValid(values).then(resolve), (errors) => { onInvalid(errors); resolve(false) })() }) : Promise.resolve(true)),
+    isDirty: () => isDirty,
+    requestLeave: guard.requestLeave,
+  }))
 
   const askRemove = (index: number) => {
     const question = questions[index]
@@ -161,7 +171,6 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
                           label="Input Values"
                           required
                           placeholder="Enter input values separated by commas"
-                          hint="2 to 20 values separated by commas, like Small,Medium,Large."
                           maxLength={REGISTRATION_FIELD_LIMITS.options}
                           disabled={!canEditQuestions}
                         />
@@ -175,13 +184,6 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
           </Stack>
         </SecondaryCard>
       </FormSection>
-
-      <FormActions variant="inline">
-        <Show when={canChange}>
-          <Button startIcon={<Icon as={Save} />} id="btnSaveRegistrationForm" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-        </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationForm" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
-      </FormActions>
 
       <ConfirmDialog id="dlgDiscardRegistrationForm" {...guard.dialogProps} />
 

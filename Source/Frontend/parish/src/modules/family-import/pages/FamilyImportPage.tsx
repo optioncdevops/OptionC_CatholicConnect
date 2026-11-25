@@ -5,8 +5,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
-import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, PrimaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -99,91 +99,93 @@ export default function FamilyImportPage() {
           </Row>
         }
       />
-      <PrimaryCard title="Instructions">
-        <Stack gap={2}>
-          <Text tone="muted">Download the template. Fill one row per family on the Families sheet with a Family Ref of your choice (unique in the file), and one row per member on the Members sheet with the Family Ref of the member&apos;s family. Keep the header rows as they are.</Text>
-          <Text tone="muted">Columns marked * are required. Enter dates as YYYY-MM-DD and pick the listed values from the drop-downs. Mark at most one member of a family as the head; without one, the first member is the head. Fill the Id columns only when your parish types its ids (General Settings).</Text>
-          <Text tone="muted">A member signs in only with Sign-In Access set to Yes, and then needs the sign-in email and password. At most {FAMILY_IMPORT_MAX_ROWS.families} families and {FAMILY_IMPORT_MAX_ROWS.members} members per file.</Text>
-          <Text tone="muted">A family is imported with all its members or not at all: when the family or one of its members has an error, nothing of that family is imported. Correct the rows in the file and upload it again.</Text>
-        </Stack>
-      </PrimaryCard>
-      <Show when={access.canWrite}>
-        <PrimaryCard title="Upload File" description={pending ? 'A new upload replaces the pending one.' : undefined}>
-          <Stack gap={4}>
-            <FileDropzone id="fileFamilyImport" label="Families And Members File" value={files} onChange={setFiles} extensions={FAMILY_IMPORT_FILE_LIMITS.extensions} maxSizeMb={FAMILY_IMPORT_FILE_LIMITS.maxSizeMb} />
-            <Row justify="end">
-              <Button id="btnUploadFamilyFile" startIcon={<Icon as={Upload} />} disabled={files.length === 0} loading={upload.isPending} onClick={uploadFile}>Upload</Button>
-            </Row>
+      <PagePanel>
+        <SecondaryCard title="Instructions">
+          <Stack gap={2}>
+            <Text tone="muted">Download the template. Fill one row per family on the Families sheet with a Family Ref of your choice (unique in the file), and one row per member on the Members sheet with the Family Ref of the member&apos;s family. Keep the header rows as they are.</Text>
+            <Text tone="muted">Columns marked * are required. Enter dates as YYYY-MM-DD and pick the listed values from the drop-downs. Mark at most one member of a family as the head; without one, the first member is the head. Fill the Id columns only when your parish types its ids (General Settings).</Text>
+            <Text tone="muted">A member signs in only with Sign-In Access set to Yes, and then needs the sign-in email and password. At most {FAMILY_IMPORT_MAX_ROWS.families} families and {FAMILY_IMPORT_MAX_ROWS.members} members per file.</Text>
+            <Text tone="muted">A family is imported with all its members or not at all: when the family or one of its members has an error, nothing of that family is imported. Correct the rows in the file and upload it again.</Text>
           </Stack>
-        </PrimaryCard>
-      </Show>
-      <Show when={summary.isLoading}>
-        <PageSpinner />
-      </Show>
-      <Show when={summary.error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(summary.error)}</Alert>
-      </Show>
-      <Show when={pending}>
-        {pending && (
-          <PrimaryCard
-            title="Pending Upload"
-            actions={
-              <Show when={access.canWrite}>
-                <Row gap={2}>
-                  <Button id="btnConfirmFamilyImport" startIcon={<Icon as={CheckCircle2} />} disabled={familiesToImport(pending) === 0} onClick={() => { setAsking('confirm') }}>Confirm Import</Button>
-                  <Button id="btnDiscardFamilyImport" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setAsking('discard') }}>Discard</Button>
-                </Row>
-              </Show>
-            }
-          >
-            <Stack gap={5}>
-              <Grid cols={3}>
-                <Fact id="txtImportFile" label="File" value={pending.fileName} />
-                <Fact id="txtImportUploadedBy" label="Uploaded By" value={pending.uploadedBy} />
-                <Fact id="txtImportUploadedAt" label="Uploaded On" value={formatDateTime(pending.uploadedAt)} />
-                <Fact id="txtImportFamilies" label="Families To Import" value={`${familiesToImport(pending)} of ${pending.totalFamilies}`} />
-                <Fact id="txtImportMembers" label="Members To Import" value={`${membersToImport(pending)} of ${pending.totalMembers}`} />
-              </Grid>
-              <Tabs
-                id="tabsFamilyImportRows"
-                value={view}
-                onChange={showView}
-                items={[
-                  { key: 'familyErrors', id: 'tabFamilyImportFamilyErrors', label: 'Families With Errors', badge: <Badge tone={pending.familyErrorRows > 0 ? 'danger' : 'neutral'}>{pending.familyErrorRows}</Badge> },
-                  { key: 'familyValid', id: 'tabFamilyImportFamilies', label: 'Families To Import', badge: <Badge tone="success">{familiesToImport(pending)}</Badge> },
-                  { key: 'memberErrors', id: 'tabFamilyImportMemberErrors', label: 'Members With Errors', badge: <Badge tone={pending.memberErrorRows > 0 ? 'danger' : 'neutral'}>{pending.memberErrorRows}</Badge> },
-                  { key: 'memberValid', id: 'tabFamilyImportMembers', label: 'Members To Import', badge: <Badge tone="success">{membersToImport(pending)}</Badge> },
-                ]}
-              />
-              <Show when={shown.error}>
-                <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(shown.error)}</Alert>
-              </Show>
-              <Show when={isFamilyView(view)}>
-                <FamilyRowsTable
-                  withErrors={view === 'familyErrors'}
-                  showCode={!pending.isAutoCode}
-                  rows={families.data?.items ?? []}
-                  total={families.data?.totalCount ?? 0}
-                  loading={families.isLoading || families.isFetching}
-                  state={state}
-                  onStateChange={setState}
-                />
-              </Show>
-              <Show when={!isFamilyView(view)}>
-                <MemberRowsTable
-                  withErrors={view === 'memberErrors'}
-                  showCode={!pending.isAutoCode}
-                  rows={members.data?.items ?? []}
-                  total={members.data?.totalCount ?? 0}
-                  loading={members.isLoading || members.isFetching}
-                  state={state}
-                  onStateChange={setState}
-                />
-              </Show>
+        </SecondaryCard>
+        <Show when={access.canWrite}>
+          <SecondaryCard title="Upload File" description={pending ? 'A new upload replaces the pending one.' : undefined}>
+            <Stack gap={4}>
+              <FileDropzone id="fileFamilyImport" label="Families And Members File" value={files} onChange={setFiles} extensions={FAMILY_IMPORT_FILE_LIMITS.extensions} maxSizeMb={FAMILY_IMPORT_FILE_LIMITS.maxSizeMb} />
+              <Row justify="end">
+                <Button id="btnUploadFamilyFile" startIcon={<Icon as={Upload} />} disabled={files.length === 0} loading={upload.isPending} onClick={uploadFile}>Upload</Button>
+              </Row>
             </Stack>
-          </PrimaryCard>
-        )}
-      </Show>
+          </SecondaryCard>
+        </Show>
+        <Show when={summary.isLoading}>
+          <PageSpinner />
+        </Show>
+        <Show when={summary.error}>
+          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(summary.error)}</Alert>
+        </Show>
+        <Show when={pending}>
+          {pending && (
+            <SecondaryCard
+              title="Pending Upload"
+              actions={
+                <Show when={access.canWrite}>
+                  <Row gap={2}>
+                    <Button id="btnConfirmFamilyImport" startIcon={<Icon as={CheckCircle2} />} disabled={familiesToImport(pending) === 0} onClick={() => { setAsking('confirm') }}>Confirm Import</Button>
+                    <Button id="btnDiscardFamilyImport" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setAsking('discard') }}>Discard</Button>
+                  </Row>
+                </Show>
+              }
+            >
+              <Stack gap={5}>
+                <Grid cols={3}>
+                  <Fact id="txtImportFile" label="File" value={pending.fileName} />
+                  <Fact id="txtImportUploadedBy" label="Uploaded By" value={pending.uploadedBy} />
+                  <Fact id="txtImportUploadedAt" label="Uploaded On" value={formatDateTime(pending.uploadedAt)} />
+                  <Fact id="txtImportFamilies" label="Families To Import" value={`${familiesToImport(pending)} of ${pending.totalFamilies}`} />
+                  <Fact id="txtImportMembers" label="Members To Import" value={`${membersToImport(pending)} of ${pending.totalMembers}`} />
+                </Grid>
+                <Tabs
+                  id="tabsFamilyImportRows"
+                  value={view}
+                  onChange={showView}
+                  items={[
+                    { key: 'familyErrors', id: 'tabFamilyImportFamilyErrors', label: 'Families With Errors', badge: <Badge tone={pending.familyErrorRows > 0 ? 'danger' : 'neutral'}>{pending.familyErrorRows}</Badge> },
+                    { key: 'familyValid', id: 'tabFamilyImportFamilies', label: 'Families To Import', badge: <Badge tone="success">{familiesToImport(pending)}</Badge> },
+                    { key: 'memberErrors', id: 'tabFamilyImportMemberErrors', label: 'Members With Errors', badge: <Badge tone={pending.memberErrorRows > 0 ? 'danger' : 'neutral'}>{pending.memberErrorRows}</Badge> },
+                    { key: 'memberValid', id: 'tabFamilyImportMembers', label: 'Members To Import', badge: <Badge tone="success">{membersToImport(pending)}</Badge> },
+                  ]}
+                />
+                <Show when={shown.error}>
+                  <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(shown.error)}</Alert>
+                </Show>
+                <Show when={isFamilyView(view)}>
+                  <FamilyRowsTable
+                    withErrors={view === 'familyErrors'}
+                    showCode={!pending.isAutoCode}
+                    rows={families.data?.items ?? []}
+                    total={families.data?.totalCount ?? 0}
+                    loading={families.isLoading || families.isFetching}
+                    state={state}
+                    onStateChange={setState}
+                  />
+                </Show>
+                <Show when={!isFamilyView(view)}>
+                  <MemberRowsTable
+                    withErrors={view === 'memberErrors'}
+                    showCode={!pending.isAutoCode}
+                    rows={members.data?.items ?? []}
+                    total={members.data?.totalCount ?? 0}
+                    loading={members.isLoading || members.isFetching}
+                    state={state}
+                    onStateChange={setState}
+                  />
+                </Show>
+              </Stack>
+            </SecondaryCard>
+          )}
+        </Show>
+      </PagePanel>
       <ConfirmDialog
         id="dlgConfirmFamilyImport"
         open={asking === 'confirm'}

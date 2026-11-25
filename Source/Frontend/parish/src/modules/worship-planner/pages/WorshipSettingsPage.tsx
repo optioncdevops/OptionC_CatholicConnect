@@ -40,7 +40,7 @@ export default function WorshipSettingsPage() {
 
   //#region Form
   const values = useMemo(() => (setting.data ? toWorshipSettingFormValues(setting.data) : undefined), [setting.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<WorshipSettingFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<WorshipSettingFormValues>({
     resolver: zodResolver(worshipSettingSchema),
     defaultValues: toWorshipSettingFormValues(undefined),
     values,
@@ -69,7 +69,7 @@ export default function WorshipSettingsPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="The default times prefill a new worship service and a new rehearsal." />
-      <Form id="formWorshipSettings" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formWorshipSettings" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         {PANELS.map((panel, index) => (
           <FormSection key={panel.prefix} id={`section${panel.id}Times`} title={panel.title}>
             <FormGrid cols={4}>

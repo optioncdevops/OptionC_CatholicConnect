@@ -44,7 +44,6 @@ export function DirectoryParishesTab({ onPrintChange }: ReportTabProps) {
       loadAll={loadAll}
       exportFileName="directory-parishes"
       getRowId={(row) => String(row.id)}
-      searchPlaceholder="Search by parish name..."
       printSubtitle={['Parishes']}
       onPrintChange={onPrintChange}
       emptyTitle="No Parishes Found"

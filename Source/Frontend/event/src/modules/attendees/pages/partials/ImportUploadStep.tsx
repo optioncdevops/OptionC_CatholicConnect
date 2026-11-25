@@ -32,7 +32,7 @@ export function ImportUploadStep({ pageTitle, file, onFileChange, canChange, imp
 
   //#region Render
   return (
-    <PrimaryCard title="Upload" description={`An Excel file (.xlsx) of at most ${String(ATTENDEE_FILE_LIMITS.maxSizeMb)} MB and ${String(ATTENDEE_FILE_LIMITS.maxRows)} rows.`}>
+    <PrimaryCard title="Upload">
       <Stack gap={4}>
         <FileUpload
           id="fileAttendeesImport"

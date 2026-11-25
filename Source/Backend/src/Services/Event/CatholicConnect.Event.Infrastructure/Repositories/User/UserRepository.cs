@@ -97,6 +97,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.User
             parameters.Add(Params.Common.LastName, input.LastName, DbType.String, size: UserLimits.NameMaxLength);
             parameters.Add(Params.Common.Email, input.Email, DbType.String, size: UserLimits.EmailMaxLength);
             parameters.Add(Params.Common.Phone, input.Phone, DbType.String, size: UserLimits.PhoneMaxLength);
+            parameters.Add(Params.Common.RoleId, input.RoleId, DbType.Int32);
             parameters.Add(Params.Common.Password, input.Password, DbType.String, size: UserLimits.PasswordMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.UserManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -107,7 +108,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.User
         #region PUT Methods
 
         /// <summary>
-        /// Updates the name and the phone of an Event staff user.
+        /// Updates the name, the phone and the role of an Event staff user.
         /// </summary>
         /// <remarks>
         /// Purpose: The edit form.
@@ -118,7 +119,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.User
         /// Response Details: The outcome row: 1, or a UserSaveStatus.
         /// </remarks>
         /// <param name="id">The user identifier.</param>
-        /// <param name="input">The name and the phone.</param>
+        /// <param name="input">The name, the phone and the role.</param>
         /// <returns>The outcome row.</returns>
         public async Task<ContentSaveResult> UpdateUserAsync(int id, UserBaseDTO input)
         {
@@ -131,6 +132,7 @@ namespace CatholicConnect.Event.Infrastructure.Repositories.User
             parameters.Add(Params.Common.FirstName, input.FirstName, DbType.String, size: UserLimits.NameMaxLength);
             parameters.Add(Params.Common.LastName, input.LastName, DbType.String, size: UserLimits.NameMaxLength);
             parameters.Add(Params.Common.Phone, input.Phone, DbType.String, size: UserLimits.PhoneMaxLength);
+            parameters.Add(Params.Common.RoleId, input.RoleId, DbType.Int32);
             var outcome = await dapperHandler.QuerySingleAsync<ContentSaveResult>(StoredProcedure.UserManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

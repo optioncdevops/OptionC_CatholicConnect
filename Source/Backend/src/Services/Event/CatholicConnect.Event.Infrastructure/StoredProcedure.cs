@@ -30,6 +30,12 @@ namespace CatholicConnect.Event.Infrastructure
         /// <summary>The access of the signed-in user to one feature (0 Deny, 1 Read/Write, 2 Read Only). Parameters: @ParishId, @UserId, @RoleId, @FeatureId.</summary>
         public const string ModuleRightGetAccess = "Event.usp_ModuleRight_GetAccess";
 
+        /// <summary>Role rights operations selected by @ActionId (1 list of the editable roles, 2 the effective page rights of a role, 3 save the page rights of a role). Parameters: @ActionId, @ParishId, @RoleId, @Rights.</summary>
+        public const string RoleRightManage = "Event.usp_RoleRight_Manage";
+
+        /// <summary>Role operations selected by @ActionId (1 insert, 2 update the name, 3 delete, 4 get by id, 5 list, 6 options). Parameters: @ActionId, @ParishId, @UserId, @Id, @RoleName, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
+        public const string RoleManage = "Event.usp_Role_Manage";
+
         /// <summary>Support data operations selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 list of a node, 6 countries, 7 states). Parameters: @ActionId, @ParishId, @NodeId, @Id, @Name, @CountryId, @CreatedBy, @UpdatedBy, @PageNumber, @PageSize, @Search, @SortBy, @SortDescending.</summary>
         public const string SupportDataManage = "Event.usp_SupportData_Manage";
 

@@ -62,7 +62,6 @@ export default function EucharistReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => intToText(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or holy eucharist id"
         toolbarActions={<ReportActions request={{ kind: 'eucharists', filter: toRangeFilter(filters, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.eucharists} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Holy Eucharist Entries Found"
         emptyDescription="No entry is dated in this range. Try a different range or search."

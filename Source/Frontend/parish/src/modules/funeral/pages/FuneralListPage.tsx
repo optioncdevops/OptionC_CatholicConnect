@@ -99,8 +99,8 @@ export default function FuneralListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-funeral', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by last name, first name or id"
         exportFileName="funerals"
         emptyTitle="No Funeral Entries Found"
         emptyDescription={access.canWrite ? 'Try a different search or date range, or add the first entry.' : 'Try a different search or date range.'}

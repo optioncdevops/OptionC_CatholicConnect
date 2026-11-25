@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Stack } from '@app/components/layout'
 import { Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { ActivitiesTable } from './partials/ActivitiesTable'
@@ -28,17 +28,19 @@ export default function ActivitiesPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Tabs<ActivitiesTab>
-        id="tabsActivities"
-        items={[
-          { key: 'calendar', id: 'tabActivityCalendar', label: 'Calendar' },
-          { key: 'church', id: 'tabChurchActivities', label: 'Church Activities' },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-      {tab === 'calendar' && <ActivityCalendar pageTitle={PAGE_TITLE} />}
-      {tab === 'church' && <ActivitiesTable kind="church" canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+      <PagePanel>
+        <Tabs<ActivitiesTab>
+          id="tabsActivities"
+          items={[
+            { key: 'calendar', id: 'tabActivityCalendar', label: 'Calendar' },
+            { key: 'church', id: 'tabChurchActivities', label: 'Church Activities' },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+        {tab === 'calendar' && <ActivityCalendar pageTitle={PAGE_TITLE} />}
+        {tab === 'church' && <ActivitiesTable kind="church" canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+      </PagePanel>
     </Stack>
   )
   //#endregion

@@ -8,6 +8,7 @@ global using Microsoft.Extensions.Options;
 
 global using CatholicConnect.Diocese.Application.Constants;
 global using CatholicConnect.Diocese.Application.Contracts.Authentication;
+global using CatholicConnect.Diocese.Application.Contracts.CongregationReport;
 global using CatholicConnect.Diocese.Application.Contracts.Diocese;
 global using CatholicConnect.Diocese.Application.Contracts.Institute;
 global using CatholicConnect.Diocese.Application.Contracts.MissionParish;
@@ -121,6 +122,8 @@ global using CatholicConnect.Diocese.Infrastructure.Models.Output.Announcement;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.BishopMessage;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.CustomReport;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.Dashboard;
+global using CatholicConnect.DPCommon.Infrastructure.Interfaces.CongregationReport;
+global using CatholicConnect.DPCommon.Infrastructure.Models.Input.CongregationReport;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.ParishNotification;
 global using CatholicConnect.Diocese.Infrastructure.Models.Output.LegacyDiocese;
 global using CatholicConnect.DPCommon.Application.Contracts.LegacySync;

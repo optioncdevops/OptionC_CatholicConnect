@@ -29,6 +29,7 @@ import { Skeleton } from '@app/components/ui/Skeleton'
 import { DataTablePagination } from './DataTablePagination'
 import { columnTitle, downloadCsv, toCsv, toCsvFromItems } from './exportCsv'
 import type { ExportAllConfig, ServerSideConfig } from './types'
+import { SEARCH_PLACEHOLDER, searchAllColumns } from './searchAllColumns'
 
 export interface DataTableProps<T> {
   /**
@@ -43,7 +44,6 @@ export interface DataTableProps<T> {
   loading?: boolean
   /** Show the search box. Client mode filters all columns; server mode reports the text. */
   searchable?: boolean
-  searchPlaceholder?: string
   selectable?: boolean
   onSelectionChange?: (rows: T[]) => void
   /** Adds the column menu and the CSV button. */
@@ -80,7 +80,7 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
 const isInteractiveTarget = (target: EventTarget): boolean => target instanceof Element && target.closest('button, a, input, select, textarea, [role="menu"], [role="menuitem"]') !== null
 
 export function DataTable<T>({
-  id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, columnMenu = true,
+  id, columns, data, getRowId, loading, searchable = true, selectable, onSelectionChange, exportFileName, columnMenu = true,
   onRowClick, toolbarActions, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
@@ -150,6 +150,8 @@ export function DataTable<T>({
     onColumnVisibilityChange: setVisibility,
     onRowSelectionChange,
     enableRowSelection: Boolean(selectable),
+    globalFilterFn: searchAllColumns,
+    getColumnCanGlobalFilter: () => true,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: server ? undefined : getSortedRowModel(),
     getFilteredRowModel: server ? undefined : getFilteredRowModel(),
@@ -219,7 +221,7 @@ export function DataTable<T>({
                   id={id ? `${id}Search` : undefined}
                   type="search"
                   aria-label="Search Table"
-                  placeholder={searchPlaceholder}
+                  placeholder={SEARCH_PLACEHOLDER}
                   value={server ? searchText : globalFilter}
                   onChange={(e) => { if (server) setSearchText(e.target.value); else { setGlobalFilter(e.target.value) } }}
                   className="h-8 w-full rounded-lg border border-line-strong bg-surface pr-3 pl-9 text-sm text-fg placeholder:text-fg-subtle focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 focus:outline-none"

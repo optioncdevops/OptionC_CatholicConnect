@@ -77,7 +77,6 @@ export default function MinistryOverviewPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name..."
         exportFileName="ministries"
         onRowClick={handleRowClick}
         emptyTitle="No Ministries Found"

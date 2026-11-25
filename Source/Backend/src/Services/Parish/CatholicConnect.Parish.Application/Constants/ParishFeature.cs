@@ -204,6 +204,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The forums (menu "Forums").</summary>
         Forums = 110,
 
+        /// <summary>The read-only view of the religious congregations related to the parish (menu "Religious Congregations", decision RC12, script 335).</summary>
+        ReligiousCongregations = 113,
+
         /// <summary>The mass requests (menu "Mass Requests" under Worship &amp; Scheduling; legacy id, brought back by owner decision O7, script 148).</summary>
         MassRequests = 62,
 

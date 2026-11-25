@@ -59,6 +59,7 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
     { id: 'lastName', header: 'Last Name', accessorKey: 'lastName' },
     { id: 'email', header: 'Email', accessorKey: 'email' },
     { id: 'phone', header: 'Phone', accessorKey: 'phone' },
+    { id: 'roleName', header: 'Role', accessorKey: 'roleName' },
     { id: 'createdDate', header: 'Created', accessorFn: (row) => formatDate(row.createdDate) },
     {
       id: 'organization',
@@ -93,7 +94,6 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
         data={data?.items ?? []}
         getRowId={(row) => String(row.userId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By Name Or Email"
         exportFileName="users"
         emptyTitle="No Users Found"
         emptyDescription={canChange ? 'Try a different search, or add the first user.' : 'Try a different search.'}

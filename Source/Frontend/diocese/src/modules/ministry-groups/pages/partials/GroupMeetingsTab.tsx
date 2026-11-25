@@ -43,7 +43,6 @@ export function GroupMeetingsTab({ ministryId }: GroupMeetingsTabProps) {
         data={data?.items ?? []}
         getRowId={(meeting) => String(meeting.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by meeting..."
         columnMenu={false}
         emptyTitle="No Meetings Found"
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

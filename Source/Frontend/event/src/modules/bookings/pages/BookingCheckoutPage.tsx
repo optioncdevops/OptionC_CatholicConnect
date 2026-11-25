@@ -32,7 +32,7 @@ export default function BookingCheckoutPage() {
   //#region Render
   if (!checkout) {
     return (
-      <Stack gap={6}>
+      <Stack gap={4}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
         <EmptyState title="No Tickets Selected" description="Open the registration link of the event and choose its tickets first." />
       </Stack>
@@ -47,7 +47,7 @@ export default function BookingCheckoutPage() {
 
   const ticketNames = lines.map((line, index) => lineTicketName(line.ticketId, tickets.data.tickets, previews.data[index]))
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Heading id="txtCheckoutEventName" level={3}>{form.data.eventName}</Heading>
       <CheckoutForm

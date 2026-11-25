@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.API.Controllers.Report
 {
     /// <summary>
-    /// API controller for the general reports of the signed-in user's diocese in the Diocese microservice: the Directory (menu "Parish Details", feature 32), the Institute Report (feature 37) and
+    /// API controller for the general reports of the signed-in user's diocese in the Diocese microservice: the Directory (menu "Parish Details", feature 32), the Institute Report (feature 37, since RC9 the Congregation Report: these three actions keep working but no menu item links them) and
     /// the Pastor Transfer report (feature 44). Every report is a paged read; nothing is written to a file (the legacy saved a PDF in the public folder).
     /// Service Responsibility:
     /// - IReportService answers each report from the diocese of the token; the right on each report is checked per action by FeatureAccess.
@@ -135,7 +135,7 @@ namespace CatholicConnect.Diocese.API.Controllers.Report
         /// <response code="403">No right on the feature.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
-        [FeatureAccess(DioceseFeature.InstituteReport)]
+        [FeatureAccess(DioceseFeature.CongregationReport)]
         [ActionName(ApiActionName.Diocese.GetInstituteReport)]
         [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Report.GetInstituteReportSummary, Description = DioceseSwaggerOperationDocs.Report.GetInstituteReportDescription)]
         public async Task<IActionResult> GetInstituteReport([FromQuery] ReportQueryDTO query)
@@ -161,7 +161,7 @@ namespace CatholicConnect.Diocese.API.Controllers.Report
         /// <response code="403">No right on the feature.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
-        [FeatureAccess(DioceseFeature.InstituteReport)]
+        [FeatureAccess(DioceseFeature.CongregationReport)]
         [ActionName(ApiActionName.Diocese.GetInstituteMemberReport)]
         [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Report.GetInstituteMemberReportSummary, Description = DioceseSwaggerOperationDocs.Report.GetInstituteMemberReportDescription)]
         public async Task<IActionResult> GetInstituteMemberReport([FromQuery] InstituteMemberReportQueryDTO query)
@@ -187,7 +187,7 @@ namespace CatholicConnect.Diocese.API.Controllers.Report
         /// <response code="403">No right on the feature.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
-        [FeatureAccess(DioceseFeature.InstituteReport)]
+        [FeatureAccess(DioceseFeature.CongregationReport)]
         [ActionName(ApiActionName.Diocese.GetInstitutionReport)]
         [SwaggerOperation(Summary = DioceseSwaggerOperationDocs.Report.GetInstitutionReportSummary, Description = DioceseSwaggerOperationDocs.Report.GetInstitutionReportDescription)]
         public async Task<IActionResult> GetInstitutionReport([FromQuery] ReportQueryDTO query)

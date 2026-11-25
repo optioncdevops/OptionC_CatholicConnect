@@ -1,7 +1,7 @@
 import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { StaffUser, UserCreateInput, UserPasswordInput, UserQuery, UserUpdateInput } from '../types/User.types'
+import type { StaffUser, UserCreateInput, UserPasswordInput, UserQuery, UserRoleOption, UserUpdateInput } from '../types/User.types'
 
 const route = (action: string) => apiPath('event', 'User', action)
 
@@ -17,6 +17,10 @@ export const userService = {
   /** One user of the organisation (404 for a user of another organisation). */
   get: async (id: number): Promise<ApiResult<StaffUser>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<StaffUser>>(route('GetUserById'), { params: { id } })),
+
+  /** The roles of the organisation for the Role field of the form (`RoleController`; the right needed is the one on the Users page). */
+  roles: async (): Promise<ApiResult<UserRoleOption[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<UserRoleOption[]>>(apiPath('event', 'Role', 'GetRoleOptions'))),
 
   /** Adds a user (201); the answer's data is the new user id. */
   create: async (input: UserCreateInput): Promise<ApiResult<number>> =>

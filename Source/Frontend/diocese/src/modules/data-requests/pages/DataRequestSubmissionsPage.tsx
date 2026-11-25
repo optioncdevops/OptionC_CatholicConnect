@@ -157,7 +157,6 @@ export default function DataRequestSubmissionsPage() {
         data={rows}
         getRowId={(row) => String(row.schoolId)}
         loading={isFetching || isDownloading}
-        searchPlaceholder="Search by school..."
         exportFileName="data-request-submissions"
         emptyTitle="No Schools Found"
         emptyDescription="No school matches this filter."

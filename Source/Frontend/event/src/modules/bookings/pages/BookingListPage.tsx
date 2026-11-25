@@ -52,7 +52,7 @@ export default function BookingListPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={user !== null && !user.emailVerified && !verifyDismissed}>
         <Alert tone="info" title="Verify Your Email Address">
@@ -70,6 +70,7 @@ export default function BookingListPage() {
       </Show>
       <DataTable
         id="tblMyBookings"
+        searchable={false}
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}

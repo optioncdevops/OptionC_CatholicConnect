@@ -57,7 +57,7 @@ export default function FamilyFormPage() {
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
   const schema = useMemo(() => familySchema(codeShown, stateRequired), [codeShown, stateRequired])
   const stored = useMemo(() => (isEdit ? (existing.data ? toFamilyFormValues(existing.data.family) : undefined) : (setting ? emptyFamily(setting) : undefined)), [isEdit, existing.data, setting])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<FamilyFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<FamilyFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyFamily(),
     values: stored,
@@ -166,7 +166,7 @@ export default function FamilyFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formFamily" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formFamily" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

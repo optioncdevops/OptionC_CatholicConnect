@@ -107,7 +107,6 @@ function ShareSurveyForm({ survey, pageTitle, onClose }: ShareSurveyFormProps) {
         id="ddlShareSurveyAttendees"
         label="Attendees"
         placeholder="Select attendees"
-        hint="Attendees without an email address are skipped."
         required
         disabled={eventId === 0}
         options={options}

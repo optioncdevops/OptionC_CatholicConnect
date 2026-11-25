@@ -1,7 +1,7 @@
-import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
+import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { LiveStream, LiveStreamEventPick, LiveStreamEventPickQuery, LiveStreamInput, LiveStreamList } from '../types/LiveStream.types'
+import type { LiveStream, LiveStreamInput, LiveStreamList } from '../types/LiveStream.types'
 
 const route = (action: string) => apiPath('event', 'LiveStream', action)
 
@@ -26,8 +26,4 @@ export const liveStreamService = {
 
   remove: async (eventId: number, id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteLiveStream'), { params: { eventId, id } })),
-
-  /** One page of the events of the parish for the event picker (`Event/GetEvents`). */
-  events: async (query: LiveStreamEventPickQuery): Promise<ApiResult<PagedResult<LiveStreamEventPick>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<LiveStreamEventPick>>>(apiPath('event', 'Event', 'GetEvents'), { params: query })),
 }

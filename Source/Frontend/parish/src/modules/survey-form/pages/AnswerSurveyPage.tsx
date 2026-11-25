@@ -34,7 +34,7 @@ function AnswerForm({ survey, onDone }: AnswerFormProps) {
 
   //#region Form
   const schema = useMemo(() => surveyAnswerSchema(survey.questions), [survey.questions])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SurveyAnswerFormValues>({ resolver: zodResolver(schema), defaultValues: emptyAnswers(survey.questions) })
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<SurveyAnswerFormValues>({ resolver: zodResolver(schema), defaultValues: emptyAnswers(survey.questions) })
   //#endregion
 
   //#region Handlers
@@ -55,7 +55,7 @@ function AnswerForm({ survey, onDone }: AnswerFormProps) {
 
   //#region Render
   return (
-    <Form id="formSurveyAnswers" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+    <Form id="formSurveyAnswers" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting}>
       <FormRequiredNote id="txtRequiredNote" />
       {survey.questions.map((question, index) => {
         const key = questionKey(question)

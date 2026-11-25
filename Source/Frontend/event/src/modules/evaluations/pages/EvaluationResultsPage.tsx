@@ -37,7 +37,7 @@ export default function EvaluationResultsPage() {
   if (report.isLoading) return <PageSpinner />
   if (report.error) {
     return (
-      <Stack gap={6}>
+      <Stack gap={4}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={<Button id="btnBackToEventEvaluations" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/event-evaluations') }}>Back To Event Evaluations</Button>} />
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(report.error)}</Alert>
       </Stack>
@@ -47,7 +47,7 @@ export default function EvaluationResultsPage() {
 
   const result = report.data
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
@@ -56,7 +56,7 @@ export default function EvaluationResultsPage() {
       <Heading id="txtEvaluationResultsTitle" level={3}>{result.title}</Heading>
       <Text id="txtEvaluationResponseCount" tone="muted">{`${String(result.responseCount)} Evaluations`}</Text>
       {result.questions.map((question) => (
-        <PrimaryCard key={question.id} title={question.text} description={`${String(question.answerCount)} Of ${String(result.responseCount)} Evaluations Answered This Question`}>
+        <PrimaryCard key={question.id} title={question.text}>
           <Show
             when={isChoiceQuestion(question.questionType)}
             fallback={(

@@ -45,7 +45,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell title="Welcome Back" subtitle="Sign in to continue">
-      <Stack gap={5}>
+      <Stack gap={4}>
         <Form onSubmit={(e) => { void submit(e) }} error={error} errorTitle="Welcome Back">
           <FormTextField control={control} name="email" label="Email" type="email" autoComplete="email" startIcon={<Icon as={Mail} />} required />
           <FormTextField control={control} name="password" label="Password" type="password" autoComplete="current-password" required />

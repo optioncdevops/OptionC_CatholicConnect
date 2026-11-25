@@ -95,7 +95,6 @@ export default function StudentSearchPage() {
           data={search.data ?? []}
           getRowId={(row) => String(row.id)}
           loading={search.isLoading || search.isFetching}
-          searchPlaceholder="Filter these results..."
           exportFileName="student-search"
           emptyTitle="No Students Found"
           emptyDescription="No student, prospect or alumnus of a school sharing its data matches this search."

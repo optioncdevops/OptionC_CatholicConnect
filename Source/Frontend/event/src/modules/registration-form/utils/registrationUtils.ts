@@ -12,7 +12,6 @@ import type {
   RegistrationSettings,
   RegistrationSettingsFormValues,
   RegistrationSettingsInput,
-  RegistrationTab,
 } from '../types/Registration.types'
 import { REGISTRATION_INPUT_TYPES, REGISTRATION_OPTION_SEPARATOR, needsOptions } from '../validators/Registration.validator'
 import { eventPickLabel } from '@modules/event-context'
@@ -29,12 +28,6 @@ export const INPUT_TYPES: readonly RegistrationChoice[] = [
   { value: REGISTRATION_INPUT_TYPES.email, label: 'Email' },
   { value: REGISTRATION_INPUT_TYPES.phone, label: 'Phone' },
   { value: REGISTRATION_INPUT_TYPES.number, label: 'Number' },
-]
-
-/** The tabs of the page, in the order shown. */
-export const REGISTRATION_TABS: readonly { key: RegistrationTab; id: string; label: string }[] = [
-  { key: 'form', id: 'tabRegistrationForm', label: 'Registration Form' },
-  { key: 'settings', id: 'tabRegistrationSettings', label: 'Registration Settings' },
 ]
 
 /** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */

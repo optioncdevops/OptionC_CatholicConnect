@@ -97,6 +97,36 @@ namespace CatholicConnect.ParishAcutis.Infrastructure
         /// </summary>
         public const string LiturgyReadingImport = "ParishAcutis.usp_LiturgyReading_Import";
 
+        /// <summary>
+        /// The congregation master (dbo, written only by this service, Religious Congregations RC2) selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list,
+        /// 6 options, 7 set logo, 8 clear logo); scripts 143 and 148. Parameters: @ActionId, @Id, @CongregationType, @Name, @Abbreviation, @CanonicalRight, @InstituteForm, @IsClerical,
+        /// @HomeDioceseId, @Founder, @FoundedPlace, @FoundedYear, @Charism, @FeastDay, @GeneralateAddress, @GeneralateCity, @GeneralateCountryId, @Website, @IsActive, @LogoFileName,
+        /// @CreatedBy, @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string CongregationManage = "dbo.usp_Congregation_Manage";
+
+        /// <summary>
+        /// The provinces of a congregation selected by @ActionId (1 insert, 2 update, 3 delete, 4 get by id, 5 get list, 6 options); script 143. Parameters: @ActionId, @Id,
+        /// @CongregationId, @Name, @AddressLine1, @AddressLine2, @City, @StateId, @ZipCode, @CountryId, @ProvincialSuperior, @Email, @Phone, @Website, @IsActive, @CreatedBy,
+        /// @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string CongregationProvinceManage = "dbo.usp_CongregationProvince_Manage";
+
+        /// <summary>
+        /// The requests of the dioceses for a new congregation, shared with the Diocese API (DPCommon), selected by @ActionId (1 insert, 2 withdraw, 3 approve, 4 reject,
+        /// 5 get list, 6 get by id); scripts 144 and 147. This service calls 3, 4, 5 and 6. Parameters: @ActionId, @Id, @DioceseId, @CongregationType, @Status, @CongregationId,
+        /// @ReviewNote, @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string CongregationRequestManage = "dbo.usp_CongregationRequest_Manage";
+
+        /// <summary>
+        /// The portal accounts of a congregation (dbo, Religious Congregations RC6, script 353) selected by @ActionId: 1 insert, 2 update, 3 deactivate, 4 get by id, 5 get list
+        /// (page + total count), 6 reset password. This service onboards Provincials (@PortalRole 1) with no portal scope; the Diocese API (Congregation portal) calls it for the
+        /// Local Superiors. Parameters: @ActionId, @CongregationId, @Id, @PortalRole, @ProvinceId, @FirstName, @LastName, @Email, @Password, @IsActive, @Role, @CreatedBy,
+        /// @UpdatedBy and the paging parameters.
+        /// </summary>
+        public const string CongregationUserManage = "dbo.usp_CongregationUser_Manage";
+
         /// <summary>The table type of the @Rows parameter of <see cref="LiturgyReadingImport"/>: one row per reading of the import file (RowNumber, LiturgyDate and the eight reading columns). A table type is named here because only a procedure call uses it.</summary>
         public const string LiturgyReadingImportType = "ParishAcutis.LiturgyReadingImportType";
 

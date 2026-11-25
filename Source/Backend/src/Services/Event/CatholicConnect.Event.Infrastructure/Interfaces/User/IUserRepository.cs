@@ -64,7 +64,7 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.User
         #region PUT Methods
 
         /// <summary>
-        /// Updates the name and the phone of an Event staff user.
+        /// Updates the name, the phone and the role of an Event staff user.
         /// </summary>
         /// <remarks>
         /// Purpose: The edit form.
@@ -75,7 +75,7 @@ namespace CatholicConnect.Event.Infrastructure.Interfaces.User
         /// Response Details: The outcome row: 1, or a UserSaveStatus.
         /// </remarks>
         /// <param name="id">The user identifier.</param>
-        /// <param name="input">The name and the phone.</param>
+        /// <param name="input">The name, the phone and the role.</param>
         /// <returns>The outcome row.</returns>
         Task<ContentSaveResult> UpdateUserAsync(int id, UserBaseDTO input);
 

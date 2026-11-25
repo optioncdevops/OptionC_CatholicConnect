@@ -73,12 +73,12 @@ export function ArchivedMembersTable({ canWrite, pageTitle }: ArchivedMembersTab
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblArchivedMembers"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, id or family"
         exportFileName="archived-members"
         emptyTitle="No Archived Users Found"
         emptyDescription="Try a different search."

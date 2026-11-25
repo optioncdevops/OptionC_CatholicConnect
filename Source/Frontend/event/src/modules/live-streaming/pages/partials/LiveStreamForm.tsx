@@ -85,7 +85,7 @@ export function LiveStreamForm({ eventId, event, stream, canChange, pageTitle }:
           <FormTextField control={control} id="txtLiveStreamTitle" name="title" label="Title" required autoFocus placeholder="Enter title" maxLength={LIVE_STREAM_FIELD_LIMITS.title} disabled={!canChange} />
           <FormTextField control={control} id="txtLiveStreamJoinUrl" name="joinUrl" label="Join Link" type="url" required placeholder="Enter join link, starting with https" maxLength={LIVE_STREAM_FIELD_LIMITS.joinUrl} disabled={!canChange} />
           <FormTextField control={control} id="txtLiveStreamMeetingId" name="meetingId" label="Meeting Id" placeholder="Enter meeting id" maxLength={LIVE_STREAM_FIELD_LIMITS.meetingId} disabled={!canChange} />
-          <FormTextField control={control} id="txtLiveStreamPasscode" name="passcode" label="Passcode" type="password" placeholder="Enter passcode" hint="Shown to staff and to attendees with a confirmed booking." maxLength={LIVE_STREAM_FIELD_LIMITS.passcode} autoComplete="off" disabled={!canChange} />
+          <FormTextField control={control} id="txtLiveStreamPasscode" name="passcode" label="Passcode" type="password" placeholder="Enter passcode" maxLength={LIVE_STREAM_FIELD_LIMITS.passcode} autoComplete="off" disabled={!canChange} />
           <FormSpan>
             <FormTextarea control={control} id="txtaLiveStreamDescription" name="description" label="Description" placeholder="Enter description" maxLength={LIVE_STREAM_FIELD_LIMITS.description} showCount disabled={!canChange} />
           </FormSpan>

@@ -115,11 +115,10 @@ export default function SurveyListPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        description={`${view.label}: ${view.description}`}
         actions={
           <Show when={access.canWrite}>
             <Button id="btnAddSurvey" startIcon={<Icon as={Plus} />} onClick={() => { void navigate('/add-survey') }}>Add Survey</Button>
@@ -146,7 +145,6 @@ export default function SurveyListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By Survey Title"
         exportFileName="surveys"
         emptyTitle="No Surveys Found"
         emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first survey.' : 'Try a different search or filter.'}

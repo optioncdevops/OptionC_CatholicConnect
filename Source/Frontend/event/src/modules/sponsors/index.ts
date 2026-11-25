@@ -1,4 +1,5 @@
 export { sponsorRoutes } from './routes'
+export { SponsorsPanel, type SponsorsPanelProps } from './pages/partials/SponsorsPanel'
 export * from './types/Sponsor.types'
 export * from './services/sponsorService'
 export * from './utils/sponsorUtils'

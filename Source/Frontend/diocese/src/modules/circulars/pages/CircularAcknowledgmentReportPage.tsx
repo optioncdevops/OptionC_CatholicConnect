@@ -127,7 +127,6 @@ function CircularAcknowledgmentReport({ circularId }: { circularId: number }) {
         data={data?.page.items ?? []}
         getRowId={(row) => String(row.parishId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by parish name"
         exportFileName="circular-acknowledgments"
         emptyTitle="No Parishes Found"
         emptyDescription="Try a different search or filter."

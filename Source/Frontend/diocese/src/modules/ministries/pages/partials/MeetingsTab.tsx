@@ -87,7 +87,6 @@ export function MeetingsTab({ owner, ownerId, pageTitle, canWrite, ownerIsActive
           data={data?.items ?? []}
           getRowId={(meeting) => String(meeting.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search by meeting..."
           columnMenu={false}
           emptyTitle="No Meetings Found"
           emptyDescription={canWrite ? 'Try a different search, or add the first meeting.' : 'Try a different search.'}

@@ -34,15 +34,19 @@ namespace CatholicConnect.Event.API.Tests.Controllers.User
         }
 
         [Fact]
-        public void Dtos_CarryNoOrganizationNoRoleNoAccessFlagAndNoAuditField()
+        public void Dtos_CarryNoOrganizationNoAccessFlagAndNoAuditField_AndOnlyTheUserFormsCarryTheRole()
         {
+            Assert.Contains("RoleId", typeof(UserBaseDTO).GetProperties().Select(property => property.Name));
+            Assert.Contains("RoleId", typeof(UserDTO).GetProperties().Select(property => property.Name));
+            Assert.DoesNotContain("RoleId", typeof(UserPasswordDTO).GetProperties().Select(property => property.Name));
+            Assert.DoesNotContain("RoleId", typeof(UserQueryDTO).GetProperties().Select(property => property.Name));
+
             foreach (var type in new[] { typeof(UserBaseDTO), typeof(UserDTO), typeof(UserPasswordDTO), typeof(UserQueryDTO) })
             {
                 string[] names = [.. type.GetProperties().Select(property => property.Name)];
 
                 Assert.DoesNotContain("ParishId", names);
                 Assert.DoesNotContain("OrgId", names);
-                Assert.DoesNotContain("RoleId", names);
                 Assert.DoesNotContain("EMSRoleId", names);
                 Assert.DoesNotContain("IsEMSAccess", names);
                 Assert.DoesNotContain("IsDeleted", names);

@@ -85,7 +85,6 @@ export default function FileLibraryListPage() {
         data={data ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by title, description or target..."
         exportFileName="file-library"
         onRowClick={access.canWrite ? (row) => { void navigate(FILE_LIBRARY_PATHS.edit, { state: { id: row.id } }) } : undefined}
         emptyTitle="No Files Found"

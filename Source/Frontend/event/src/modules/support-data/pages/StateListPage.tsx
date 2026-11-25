@@ -40,7 +40,7 @@ export default function StateListPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader title={PAGE_TITLE} />
       <Alert tone="info" title={PAGE_TITLE}>{READ_ONLY_LIST_NOTICE}</Alert>
       <Show when={countries.error}>
@@ -66,7 +66,6 @@ export default function StateListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By State"
         emptyTitle="No States Found"
         emptyDescription="Try a different search or country."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

@@ -40,6 +40,13 @@ namespace CatholicConnect.DPCommon.Infrastructure.Models.Output.ReligiousPerson
 
         /// <summary>Gets or sets a value indicating whether the person may sign in.</summary>
         public bool HasPortalAccess { get; set; }
+
+        /// <summary>Gets or sets the name of the person's congregation (a live membership not marked Left The Congregation; version 2 of the procedure, script 157), or null
+        /// for a diocesan person (the lists show "Diocesan").</summary>
+        public string? CongregationName { get; set; }
+
+        /// <summary>Gets or sets the abbreviation of the person's congregation, or null.</summary>
+        public string? CongregationAbbreviation { get; set; }
     }
 
     /// <summary>

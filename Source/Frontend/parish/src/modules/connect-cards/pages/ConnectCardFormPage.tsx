@@ -49,7 +49,7 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
   const hasBackground = existing.data?.hasBackground === true
   const schema = useMemo(() => connectCardSchema(hasBackground), [hasBackground])
   const values = useMemo(() => (existing.data ? toConnectCardFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<ConnectCardFormValues>({ resolver: zodResolver(schema), defaultValues: emptyConnectCard(), values })
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<ConnectCardFormValues>({ resolver: zodResolver(schema), defaultValues: emptyConnectCard(), values })
   const typeId = useWatch({ control, name: 'typeId' })
   const used = fieldsOfType(typeId)
   const types = useMemo(() => lookupOptions(options.data?.types ?? []), [options.data])
@@ -92,7 +92,7 @@ function ConnectCardForm({ id }: { id: number | undefined }) {
       <Show when={id !== undefined && !canWrite}>
         <Alert tone="info" title={PAGE_TITLE}>Only the author or the pastor can change this card.</Alert>
       </Show>
-      <Form id="formConnectCard" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formConnectCard" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionConnectCard" title="Card">
           <FormGrid cols={2}>

@@ -104,7 +104,6 @@ export default function TrainingListPage() {
             data={events.data ?? []}
             getRowId={(row) => String(row.id)}
             loading={events.isLoading || events.isFetching}
-            searchPlaceholder="Search by training..."
             exportFileName="training-events"
             onRowClick={access.canWrite ? (row) => { void navigate(TRAINING_PATHS.edit, { state: { id: row.id } }) } : undefined}
             emptyTitle="No Training Events Found"

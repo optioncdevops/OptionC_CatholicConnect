@@ -1,6 +1,6 @@
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import type { TableState } from '@app/components/dataTable'
-import type { BadgeTone, TabItem } from '@app/components/ui'
+import type { BadgeTone } from '@app/components/ui'
 import { intToText, joinFilled } from '@app/utilities/valueConvert'
 import { CFR_SYNC_KIND_ENTITY_TYPES, CFR_SYNC_LIMITS, CFR_SYNC_MESSAGES, validateCfrSyncRun } from '../validators/CfrSync.validator'
 import type {
@@ -18,7 +18,6 @@ import type {
   CfrSyncRunResult,
   CfrSyncStatusFilter,
   CfrSyncStatusKey,
-  CfrSyncTabKey,
 } from '../types/CfrSync.types'
 
 /** The names of the two API controllers (one per page); the kind is never sent in a request, the controller decides it. */
@@ -35,7 +34,6 @@ export interface CfrSyncKindConfig {
   /** The entity types of the page, in the order the API lists them: the tabs, and the only types the page may send. */
   entityTypes: readonly CfrSyncEntityType[]
   syncAllLabel: string
-  includeUsersLabel: string
   /** The short note under the actions. */
   infoLine: string
   /** What Sync All sends, for the confirm dialog. */
@@ -59,7 +57,6 @@ export const CFR_SYNC_KINDS: Readonly<Record<CfrSyncKind, CfrSyncKindConfig>> = 
     route: '/cfr-sync-diocese',
     entityTypes: CFR_SYNC_KIND_ENTITY_TYPES.Diocese,
     syncAllLabel: 'Sync All Dioceses',
-    includeUsersLabel: 'Include Diocese Users',
     infoLine: CFR_SYNC_DIOCESE_INFO,
     allSentText: 'All Dioceses',
     usersText: 'Diocese Users',
@@ -71,7 +68,6 @@ export const CFR_SYNC_KINDS: Readonly<Record<CfrSyncKind, CfrSyncKindConfig>> = 
     route: '/cfr-sync-parish',
     entityTypes: CFR_SYNC_KIND_ENTITY_TYPES.Parish,
     syncAllLabel: 'Sync All Parishes',
-    includeUsersLabel: 'Include Parish Users',
     infoLine: CFR_SYNC_PARISH_INFO,
     allSentText: 'All Parishes And Missions',
     usersText: 'Parish Users',
@@ -90,46 +86,63 @@ export const cfrSyncEntityLabel = (type: CfrSyncEntityType): string => {
 /** True for a user row (it is sent with the password of the user). */
 export const isCfrSyncUserType = (type: CfrSyncEntityType): boolean => type === 'DioceseUser' || type === 'ParishUser'
 
-/** The choices of the status filter: the value is the key, the label what the person reads. */
-export const CFR_SYNC_STATUS_OPTIONS = Object.freeze([
-  { value: 'All', label: 'All' },
-  { value: 'Synced', label: 'Synced' },
-  { value: 'Failed', label: 'Failed' },
-  { value: 'Skipped', label: 'Skipped' },
-  { value: 'NotSynced', label: 'Not Synced' },
+/** The pills of the status filter, in the order they are shown ("All Statuses" is last): the key is what the filter holds, the label what the person reads without its count. */
+export const CFR_SYNC_STATUS_CHIPS = Object.freeze([
+  { key: 'Synced', label: 'Synced' },
+  { key: 'Failed', label: 'Failed' },
+  { key: 'Skipped', label: 'Skipped' },
+  { key: 'NotSynced', label: 'Not Synced' },
+  { key: 'All', label: 'All Statuses' },
 ] as const)
 
-/** The status the filter holds as a `CfrSyncStatusKey`; anything else is `All`. */
-export const toCfrSyncStatusKey = (value: string | undefined): CfrSyncStatusKey =>
-  CFR_SYNC_STATUS_OPTIONS.find((option) => option.value === value)?.value ?? 'All'
+/** A pill of the status filter with its count in the label ("Failed (3)"). */
+export interface CfrSyncStatusChip {
+  key: CfrSyncStatusKey
+  label: string
+}
 
 /** The status the API takes for a filter choice (`undefined` for every status). */
 export const statusFilterOf = (key: CfrSyncStatusKey): CfrSyncStatusFilter | undefined => (key === 'All' ? undefined : key)
 
-/** The entity type the API takes for a tab (`undefined` for the All tab). */
-export const entityTypeOfTab = (key: CfrSyncTabKey): CfrSyncEntityType | undefined => (key === 'All' ? undefined : key)
+/** How many records of the page have a status: the counts of the overview added up over the types (`undefined` while the overview has not loaded). */
+export const cfrSyncStatusCount = (entities: readonly CfrSyncEntityStatus[] | undefined, key: CfrSyncStatusKey): number | undefined => {
+  if (!entities) return undefined
+  return entities.reduce((sum, entity) => sum + (key === 'All' ? entity.total : key === 'Synced' ? entity.synced : key === 'Failed' ? entity.failed : key === 'Skipped' ? entity.skipped : entity.notSynced), 0)
+}
 
-/** The list query of the table state, the tab and the status filter: page, sort (the column ids are the sort keys the API whitelists), search and the two filters. */
-export const toCfrSyncListQuery = (state: TableState, tab: CfrSyncTabKey, status: CfrSyncStatusKey): CfrSyncListQuery => ({
+/** What Retry Failed sends again: the records that failed or were skipped in their latest push. */
+export const cfrSyncRetryCount = (entities: readonly CfrSyncEntityStatus[] | undefined): number =>
+  (cfrSyncStatusCount(entities, 'Failed') ?? 0) + (cfrSyncStatusCount(entities, 'Skipped') ?? 0)
+
+/** The pills with their counts; before the overview has loaded the label is the name alone. */
+export const cfrSyncStatusChips = (entities: readonly CfrSyncEntityStatus[] | undefined): CfrSyncStatusChip[] =>
+  CFR_SYNC_STATUS_CHIPS.map(({ key, label }) => {
+    const count = cfrSyncStatusCount(entities, key)
+    return { key, label: count === undefined ? label : `${label} (${intToText(count)})` }
+  })
+
+/** The text of the button of a row: Sync for a record never sent, Retry for one that failed or was skipped, Re-sync for one that is already synced (it can always be sent again). */
+export const cfrSyncRowActionLabel = (status: string): string => {
+  switch (status) {
+    case 'Synced': return 'Re-sync'
+    case 'Failed':
+    case 'Skipped': return 'Retry'
+    default: return 'Sync'
+  }
+}
+
+/** True for a diocese, parish or mission row: its Sync sends it with the users under it (a run of that one organization); a user row is sent alone. */
+export const isCfrSyncOrganizationType = (type: CfrSyncEntityType): boolean => type === 'Diocese' || type === 'Parish' || type === 'Mission'
+
+/** The list query of the table state and the status filter: page, sort (the column ids are the sort keys the API whitelists), search and the status. */
+export const toCfrSyncListQuery = (state: TableState, status: CfrSyncStatusKey): CfrSyncListQuery => ({
   pageNumber: state.pageIndex + 1,
   pageSize: Math.min(state.pageSize, CFR_SYNC_LIMITS.pageSizeMax),
   search: state.search || undefined,
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0] ? state.sorting[0].desc : undefined,
-  entityType: entityTypeOfTab(tab),
   status: statusFilterOf(status),
 })
-
-/** The tabs of the list: All and one per type of the page, each with the number of records the overview counted (the overview may not have loaded yet: the label is then the name alone). */
-export const cfrSyncTabItems = (config: CfrSyncKindConfig, entities: readonly CfrSyncEntityStatus[] | undefined): TabItem<CfrSyncTabKey>[] => {
-  const countOf = (type: CfrSyncEntityType) => entities?.find((entity) => entity.entityType === type)?.total
-  const labelOf = (name: string, total: number | undefined) => (total === undefined ? name : `${name} (${intToText(total)})`)
-  const all = entities?.reduce((sum, entity) => sum + entity.total, 0)
-  return [
-    { key: 'All', id: 'tabCfrSyncAll', label: labelOf('All', entities ? all : undefined) },
-    ...config.entityTypes.map((type): TabItem<CfrSyncTabKey> => ({ key: type, id: `tabCfrSync${type}`, label: labelOf(cfrSyncEntityLabel(type), countOf(type)) })),
-  ]
-}
 
 /** The badge colour of a status of the list or of a run row. */
 export const cfrSyncStatusTone = (status: string): BadgeTone => {
@@ -230,12 +243,6 @@ export const cfrSyncProgressLabel = (progress: CfrSyncProgress): string =>
 
 /** The most the bar counts to: the rows processed and those still to do (at least 1, so an empty run does not divide by zero). */
 export const cfrSyncProgressMax = (progress: CfrSyncProgress): number => Math.max(1, progress.processed + progress.remaining)
-
-/** The note under the result table when it holds only the first rows of the run. */
-export const cfrSyncRowsCutNote = (): string => `Only The First ${intToText(CFR_SYNC_LIMITS.maxResultRows)} Result Rows Are Listed. The Totals Above Count Every Row.`
-
-/** The title of the first column of the counts that says what "succeeded" is: a preview counts the rows that would be sent. */
-export const cfrSyncSucceededLabel = (dryRun: boolean): string => (dryRun ? 'Would Send' : 'Succeeded')
 
 /** The sentence the confirm dialog shows whenever users are sent: their passwords go to CFR (owner decision 2026-11-23). */
 export const CFR_SYNC_PASSWORD_NOTICE = 'User Passwords Are Sent To CFR.'

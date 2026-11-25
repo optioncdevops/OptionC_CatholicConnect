@@ -72,7 +72,7 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         title={node.title}
         actions={
@@ -90,7 +90,6 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By Name"
         emptyTitle={`No ${node.title} Found`}
         emptyDescription={access.canWrite ? 'Try a different search, or add the first one.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

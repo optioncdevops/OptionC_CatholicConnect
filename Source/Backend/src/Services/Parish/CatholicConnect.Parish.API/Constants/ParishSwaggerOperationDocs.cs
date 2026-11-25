@@ -3496,6 +3496,34 @@ namespace CatholicConnect.Parish.API.Constants
             /// <summary>Description of DeleteCustomReport.</summary>
             public const string DeleteCustomReportDescription = "Deletes (soft delete) the report; its code is never given again.";
         }
+
+        /// <summary>
+        /// Swagger text of ParishCongregationController (the read-only Religious Congregations page, decision RC12, shared DPCommon service).
+        /// </summary>
+        public static class ParishCongregation
+        {
+            /// <summary>Text shown under the ParishCongregation controller name on the Swagger and Scalar pages.</summary>
+            public const string ParishCongregationControllerDescription = "The religious congregations related to the signed-in user's parish (an open Serves In or Entrusted link, a house or a work located in the parish) and the religious serving there (menu Religious Congregations, feature 113): read only.";
+
+            /// <summary>Summary of GetCongregations.</summary>
+            public const string GetCongregationsSummary = "Get the congregations of the parish";
+
+            /// <summary>Description of GetCongregations.</summary>
+            public const string GetCongregationsDescription = "Returns one page of the active congregations of the diocese related to the signed-in user's parish (an open parish link, a house or a work located in it) with the link, the houses, works and religious serving there (server-side paging, search by name or abbreviation prefix, sort by name, type or link, optional type filter).";
+
+            /// <summary>Summary of GetReligiousServing.</summary>
+            public const string GetReligiousServingSummary = "Get the religious serving in the parish";
+
+            /// <summary>Description of GetReligiousServing.</summary>
+            public const string GetReligiousServingDescription = "Returns one page of the current assignments of religious to the signed-in user's parish, its institutions or the works located in it: member, congregation, place, role, temporary, start, expected end and status (server-side paging, search by member or congregation prefix, sort, optional type filter).";
+
+            /// <summary>Summary of GetCongregation.</summary>
+            public const string GetCongregationSummary = "Get a congregation of the parish";
+
+            /// <summary>Description of GetCongregation.</summary>
+            public const string GetCongregationDescription = "Returns the profile of a congregation related to the signed-in user's parish with its houses and works located in the parish; any other congregation is not found.";
+        }
+
         /// <summary>
         /// Swagger text of NewsController.
         /// </summary>

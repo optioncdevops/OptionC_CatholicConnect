@@ -13,25 +13,29 @@ export interface StaffUser {
   isHomeOrganization: boolean
   isCurrentUser: boolean
   createdDate: string
+  roleId: number
+  roleName: string
 }
 
-/** The query of the list: the page, sort (`firstName`, `lastName` (default), `email`, `phone`, `createdDate`) and search. */
+/** The query of the list: the page, sort (`firstName`, `lastName` (default), `email`, `phone`, `roleName`, `createdDate`) and search. */
 export type UserQuery = PageQuery
 
-/** The body of `User/SaveUser`: the name, the phone, the e-mail (the sign-in name) and the first password. */
+/** The body of `User/SaveUser`: the name, the phone, the role, the e-mail (the sign-in name) and the first password. */
 export interface UserCreateInput {
   firstName: string
   lastName: string | null
   phone: string | null
+  roleId: number
   email: string
   password: string
 }
 
-/** The body of `User/UpdateUser`: the name and the phone; the user id travels in the query string and the e-mail never changes. */
+/** The body of `User/UpdateUser`: the name, the phone and the role; the user id travels in the query string and the e-mail never changes. */
 export interface UserUpdateInput {
   firstName: string
   lastName: string | null
   phone: string | null
+  roleId: number
 }
 
 /** The body of `User/SetUserPassword`; the user id travels in the query string. */
@@ -45,6 +49,7 @@ export interface UserFormValues {
   lastName: string
   email: string
   phone: string
+  roleId: string
   password: string
   confirmPassword: string
 }
@@ -58,4 +63,10 @@ export interface UserPasswordFormValues {
 /** The edit identity in the router state of `/add-user` (none) and `/edit-user` (the user). */
 export interface UserFormState {
   id?: number
+}
+
+/** One role of the organisation for the Role pick list (`RoleOptionResult`, `Role\/GetRoleOptions`). */
+export interface UserRoleOption {
+  roleId: number
+  roleName: string
 }

@@ -41,8 +41,9 @@ Keep this table current: add a row whenever a service is scaffolded and remove i
 | `Parish` | **5084** | `/parish` | `Parish` |
 | `Event` | **5085** | `/event` | `Event` |
 | `Donor` | **5086** | `/donor` | `Donor` |
+| `Congregation` | **5087** | `/congregation` | `Congregation` |
 
-The next free port is `5087`. Browsers refuse some ports (`ERR_UNSAFE_PORT`, for example 5060, 5061, 6000, 6665 to 6669, 10080); check a new port is not on that list. Every API host has an `http` and an `https` launch profile on the same port number and a profile lists **one** scheme only (a profile listing the same port for http and https fails with "address already in use"). The gateway reaches services over `http` in every environment.
+The next free port is `5088`. Browsers refuse some ports (`ERR_UNSAFE_PORT`, for example 5060, 5061, 6000, 6665 to 6669, 10080); check a new port is not on that list. Every API host has an `http` and an `https` launch profile on the same port number and a profile lists **one** scheme only (a profile listing the same port for http and https fails with "address already in use"). The gateway reaches services over `http` in every environment.
 
 ### The first feature is named after the service
 
@@ -126,9 +127,9 @@ These are the **direct** references; project references are transitive, so the A
 
 Never reference another service's projects. Services talk to each other through the gateway or messaging, never project references.
 
-### Group libraries (code shared by two services, injected, never run on their own)
+### Group libraries (code shared by two or more services, injected, never run on their own)
 
-Code that two services share lives in a **group library** under `src/Shared/Common/{G}Common/`, not in either service and not in `CatholicConnect.Unified`. Today: `DPCommon` (Diocese + Parish) and `EDCommon` (Event + Donor). A group library is **not a service**: it has no API project, no controller, no port, no gateway route and no Swagger document; it is compiled into the hosts of its member services and registered through DI like their own repositories and services.
+Code that two or more services share lives in a **group library** under `src/Shared/Common/{G}Common/`, not in either service and not in `CatholicConnect.Unified`. Today: `DPCommon` (Diocese + Parish + Congregation) and `EDCommon` (Event + Donor). A group library is **not a service**: it has no API project, no controller, no port, no gateway route and no Swagger document; it is compiled into the hosts of its member services and registered through DI like their own repositories and services.
 
 ```
 src/Shared/Common/{G}Common/

@@ -17,7 +17,7 @@ export function EventDetailsCard({ event }: EventDetailsCardProps) {
   //#region Render
   return (
     <PrimaryCard title="Event Details">
-      <Stack gap={5}>
+      <Stack gap={4}>
         <Show when={banner}>
           <PublicEventImage id="imgEventBanner" eventId={event.id} kind={PUBLIC_FILE_KIND.image} fileId={banner?.id ?? 0} alt={event.name} aspect="banner" />
         </Show>

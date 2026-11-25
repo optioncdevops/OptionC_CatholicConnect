@@ -7,7 +7,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.User
     {
         private static UserDTO Valid()
         {
-            return new UserDTO { FirstName = "Ann-Marie", LastName = "O'Brien Jr.", Email = "ann@example.com", Phone = "+91 (98765) 432-10", Password = "Abcdef1!x" };
+            return new UserDTO { FirstName = "Ann-Marie", LastName = "O'Brien Jr.", Email = "ann@example.com", Phone = "+91 (98765) 432-10", RoleId = 2, Password = "Abcdef1!x" };
         }
 
         private static string[] Messages(UserDTO input)
@@ -143,7 +143,24 @@ namespace CatholicConnect.Event.API.Tests.Validators.User
         [Fact]
         public void UserBase_Valid_IsValid()
         {
-            Assert.True(new UserBaseDTOValidator().Validate(new UserBaseDTO { FirstName = "Ann" }).IsValid);
+            Assert.True(new UserBaseDTOValidator().Validate(new UserBaseDTO { FirstName = "Ann", RoleId = 2 }).IsValid);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void User_RoleMissing_FailsWithRoleRequired(int roleId)
+        {
+            var input = Valid();
+            input.RoleId = roleId;
+
+            Assert.Equal([EventMessages.UserRoleRequired], Messages(input));
+        }
+
+        [Fact]
+        public void UserBase_RoleMissing_IsNotValid()
+        {
+            Assert.False(new UserBaseDTOValidator().Validate(new UserBaseDTO { FirstName = "Ann" }).IsValid);
         }
 
         [Fact]

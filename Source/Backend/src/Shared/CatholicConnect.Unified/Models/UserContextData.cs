@@ -38,12 +38,32 @@ namespace CatholicConnect.Unified.Models
         public int RoleId { get; set; }
 
         /// <summary>
+        /// Gets or sets the congregation of a Congregation portal account; 0 when the token is not a congregation token.
+        /// </summary>
+        public int CongregationId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the province a Congregation portal account works in; 0 for every presence of the congregation, or when the token is not a congregation token.
+        /// </summary>
+        public int ProvinceId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the house of a Local Superior of the Congregation portal; 0 for a Provincial, or when the token is not a congregation token.
+        /// </summary>
+        public int HouseId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the role of a Congregation portal account (1 Provincial, 2 Local Superior); 0 when the token is not a congregation token.
+        /// </summary>
+        public int PortalRole { get; set; }
+
+        /// <summary>
         /// Builds the user context of a request from the claims of its validated token.
         /// </summary>
         /// <remarks>
         /// Purpose: The one place where claims become the user context (backend-api-standards rule 0.9).
         /// Business Logic: An absent or unauthenticated principal gives an empty context (UserId 0), which services answer with UnAuthorized.
-        /// The numbers are read with ConversionHelper.ToInt32, so a missing or malformed claim gives 0. The first UserDetails row is the
+        /// The numbers (also the congregation claims of a Congregation portal token) are read with ConversionHelper.ToInt32, so a missing or malformed claim gives 0. The first UserDetails row is the
         /// signed-in user, marked active because a token is only issued to an active account.
         /// </remarks>
         /// <param name="principal">The user of the HTTP request, or null outside a request.</param>
@@ -64,6 +84,10 @@ namespace CatholicConnect.Unified.Models
                 ParishId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.ParishId)?.Value),
                 OrganizationId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.OrganizationId)?.Value),
                 RoleId = roleId,
+                CongregationId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.CongregationId)?.Value),
+                ProvinceId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.ProvinceId)?.Value),
+                HouseId = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.HouseId)?.Value),
+                PortalRole = ConversionHelper.ToInt32(principal.FindFirst(Constant.SessionField.PortalRole)?.Value),
                 UserDetails =
                 [
                     new UserDetails

@@ -27,7 +27,7 @@ export default function SurveyFormPage() {
   if (edit.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(edit.error)}</Alert>
   if (!edit.data || (formState.id !== undefined && !edit.data.survey)) return <PageSpinner />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <SurveyForm key={edit.data.survey?.id ?? 0} survey={edit.data.survey ?? undefined} events={edit.data.events} canChange={access.canWrite} pageTitle={PAGE_TITLE} />
     </Stack>

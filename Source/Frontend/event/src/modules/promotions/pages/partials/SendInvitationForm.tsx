@@ -74,7 +74,7 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
       <FormSection id="sectionInvitation" title="Invitation">
         <FormGrid cols={1}>
           <FormTextField control={control} id="txtInvitationSubject" name="subject" label="Subject" required autoFocus placeholder="Enter subject" maxLength={INVITATION_FIELD_LIMITS.subject} autoComplete="off" />
-          <FormTextarea control={control} id="txtaInvitationMessage" name="message" label="Message" placeholder="Enter message" hint="Plain text. The link of the event is added to the mail." maxLength={INVITATION_FIELD_LIMITS.message} showCount rows={5} />
+          <FormTextarea control={control} id="txtaInvitationMessage" name="message" label="Message" placeholder="Enter message" maxLength={INVITATION_FIELD_LIMITS.message} showCount rows={5} />
           <FormTextarea
             control={control}
             id="txtaInvitationRecipients"
@@ -82,7 +82,6 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
             label="Recipients"
             required
             placeholder="Enter email addresses separated by commas"
-            hint={`Up to ${String(INVITATION_FIELD_LIMITS.recipientsMax)} addresses, separated by commas or new lines.`}
             maxLength={INVITATION_FIELD_LIMITS.recipientsText}
             rows={3}
           />

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Stack } from '@app/components/layout'
 import { Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { RegistrationLinkCard } from './partials/RegistrationLinkCard'
@@ -28,20 +28,22 @@ export default function RegistrationListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <RegistrationLinkCard pageTitle={PAGE_TITLE} />
-      <Tabs<RegistrationTab>
-        id="tabsRegistrations"
-        items={[
-          { key: 'families', id: 'tabFamilyRequests', label: 'Family Requests' },
-          { key: 'members', id: 'tabMemberRequests', label: 'Member Requests' },
-          { key: 'sacraments', id: 'tabSacramentalRequests', label: 'Sacramental Requests' },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-      {tab === 'families' && <RegistrationsTable key="families" kind={1} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
-      {tab === 'members' && <RegistrationsTable key="members" kind={2} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
-      {tab === 'sacraments' && <SacramentRequestsTable canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+      <PagePanel>
+        <RegistrationLinkCard pageTitle={PAGE_TITLE} />
+        <Tabs<RegistrationTab>
+          id="tabsRegistrations"
+          items={[
+            { key: 'families', id: 'tabFamilyRequests', label: 'Family Requests' },
+            { key: 'members', id: 'tabMemberRequests', label: 'Member Requests' },
+            { key: 'sacraments', id: 'tabSacramentalRequests', label: 'Sacramental Requests' },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+        {tab === 'families' && <RegistrationsTable key="families" kind={1} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+        {tab === 'members' && <RegistrationsTable key="members" kind={2} canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+        {tab === 'sacraments' && <SacramentRequestsTable canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+      </PagePanel>
     </Stack>
   )
   //#endregion

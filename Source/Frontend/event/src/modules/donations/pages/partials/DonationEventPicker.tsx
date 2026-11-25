@@ -31,7 +31,7 @@ export function DonationEventPicker({ pageTitle, onPick }: DonationEventPickerPr
 
   //#region Render
   return (
-    <PrimaryCard title="Choose An Event" description="Choose the event whose donations you want to see.">
+    <PrimaryCard title="Choose An Event">
       <Show when={picks.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(picks.error)}</Alert>
       </Show>

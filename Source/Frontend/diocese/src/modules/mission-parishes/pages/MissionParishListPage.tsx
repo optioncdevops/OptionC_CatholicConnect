@@ -92,7 +92,6 @@ export default function MissionParishListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or id..."
         exportFileName="mission-parish-details"
         onRowClick={(row) => { void navigate(MISSION_PARISH_PATHS.edit, { state: { id: row.id } }) }}
         error={error ? errorMessage(error) : undefined}

@@ -427,4 +427,55 @@ namespace CatholicConnect.Event.Application.Tests.Services
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
         }
     }
+
+    /// <summary>
+    /// Hand-written fake of IRoleRightRepository: answers with the values a test sets and records what it was asked.
+    /// </summary>
+    public sealed class FakeRoleRightRepository: IRoleRightRepository
+    {
+        /// <summary>Gets or sets the roles answered by GetRoleRightRolesAsync.</summary>
+        public List<RoleRightRoleResult> Roles { get; set; } = [];
+
+        /// <summary>Gets or sets the pages answered by GetRoleRightsAsync.</summary>
+        public List<RoleRightResult> Pages { get; set; } = [];
+
+        /// <summary>Gets or sets the outcome answered by UpdateRoleRightsAsync.</summary>
+        public EventSaveResult Outcome { get; set; } = new() { Result = 1 };
+
+        /// <summary>Gets or sets a value indicating whether every call throws.</summary>
+        public bool Throws { get; set; }
+
+        /// <summary>Gets the number of calls of any method.</summary>
+        public int Calls { get; private set; }
+
+        /// <summary>Gets the last body received.</summary>
+        public RoleRightDTO? ReceivedInput { get; private set; }
+
+        /// <summary>Records the call and returns the configured roles.</summary>
+        /// <returns>The configured roles.</returns>
+        public Task<List<RoleRightRoleResult>> GetRoleRightRolesAsync()
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Roles);
+        }
+
+        /// <summary>Records the call and returns the configured pages.</summary>
+        /// <param name="query">The role.</param>
+        /// <returns>The configured pages.</returns>
+        public Task<List<RoleRightResult>> GetRoleRightsAsync(RoleRightQueryDTO query)
+        {
+            Calls++;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Pages);
+        }
+
+        /// <summary>Records the body and returns the configured outcome.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured outcome.</returns>
+        public Task<EventSaveResult> UpdateRoleRightsAsync(RoleRightDTO input)
+        {
+            Calls++;
+            ReceivedInput = input;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Outcome);
+        }
+    }
 }

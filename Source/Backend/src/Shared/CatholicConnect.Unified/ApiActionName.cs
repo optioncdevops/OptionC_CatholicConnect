@@ -39,17 +39,23 @@ namespace CatholicConnect.Unified
             /// <summary>Creates the one-time transfer that signs an Acutis administrator in as the administrator of a diocese or a parish (DioceseController, ParishController).</summary>
             public const string CreateLoginTransfer = nameof(CreateLoginTransfer);
 
-            /// <summary>Returns a page of Acutis users (UserController).</summary>
+            /// <summary>Returns a page of Acutis users (UserController); a page of the portal accounts of a congregation (CongregationUserController).</summary>
             public const string GetUsers = nameof(GetUsers);
 
             /// <summary>Returns one Acutis user (UserController).</summary>
             public const string GetUser = nameof(GetUser);
 
-            /// <summary>Adds an Acutis user (UserController).</summary>
+            /// <summary>Adds an Acutis user (UserController); adds the Provincial of a congregation or province (CongregationUserController).</summary>
             public const string SaveUser = nameof(SaveUser);
 
-            /// <summary>Updates an Acutis user (UserController).</summary>
+            /// <summary>Updates an Acutis user (UserController); updates a portal account of a congregation (CongregationUserController).</summary>
             public const string UpdateUser = nameof(UpdateUser);
+
+            /// <summary>Deactivates a portal account of a congregation (CongregationUserController).</summary>
+            public const string DeactivateUser = nameof(DeactivateUser);
+
+            /// <summary>Sets a new password of a portal account of a congregation (CongregationUserController).</summary>
+            public const string ResetUserPassword = nameof(ResetUserPassword);
 
             /// <summary>Deletes an Acutis user (UserController).</summary>
             public const string DeleteUser = nameof(DeleteUser);
@@ -161,6 +167,42 @@ namespace CatholicConnect.Unified
             public const string ImportValidate = nameof(ImportValidate);
             /// <summary>Saves the readings of an uploaded Excel workbook, all or none (LiturgyReadingController).</summary>
             public const string ImportCommit = nameof(ImportCommit);
+            /// <summary>Lists the congregation master, paged (CongregationController).</summary>
+            public const string GetCongregations = nameof(GetCongregations);
+            /// <summary>Gets one congregation of the master (CongregationController).</summary>
+            public const string GetCongregation = nameof(GetCongregation);
+            /// <summary>Gets the matching active congregations and the dioceses (CongregationController).</summary>
+            public const string GetCongregationOptions = nameof(GetCongregationOptions);
+            /// <summary>Adds a congregation to the master (CongregationController).</summary>
+            public const string SaveCongregation = nameof(SaveCongregation);
+            /// <summary>Updates a congregation of the master (CongregationController).</summary>
+            public const string UpdateCongregation = nameof(UpdateCongregation);
+            /// <summary>Deletes a congregation of the master (CongregationController).</summary>
+            public const string DeleteCongregation = nameof(DeleteCongregation);
+            /// <summary>Returns the logo of a congregation as a file (CongregationController).</summary>
+            public const string GetCongregationLogo = nameof(GetCongregationLogo);
+            /// <summary>Uploads the logo of a congregation (CongregationController).</summary>
+            public const string SaveCongregationLogo = nameof(SaveCongregationLogo);
+            /// <summary>Removes the logo of a congregation (CongregationController).</summary>
+            public const string DeleteCongregationLogo = nameof(DeleteCongregationLogo);
+            /// <summary>Lists the provinces of a congregation, paged (CongregationProvinceController).</summary>
+            public const string GetProvinces = nameof(GetProvinces);
+            /// <summary>Gets one province (CongregationProvinceController).</summary>
+            public const string GetProvince = nameof(GetProvince);
+            /// <summary>Adds a province to a congregation (CongregationProvinceController).</summary>
+            public const string SaveProvince = nameof(SaveProvince);
+            /// <summary>Updates a province (CongregationProvinceController).</summary>
+            public const string UpdateProvince = nameof(UpdateProvince);
+            /// <summary>Deletes a province (CongregationProvinceController).</summary>
+            public const string DeleteProvince = nameof(DeleteProvince);
+            /// <summary>Lists the dioceses' congregation requests, paged (CongregationRequestController).</summary>
+            public const string GetRequests = nameof(GetRequests);
+            /// <summary>Gets one congregation request with the similar congregations (CongregationRequestController).</summary>
+            public const string GetRequest = nameof(GetRequest);
+            /// <summary>Approves a congregation request as new or linked (CongregationRequestController).</summary>
+            public const string ApproveRequest = nameof(ApproveRequest);
+            /// <summary>Rejects a congregation request with a note (CongregationRequestController).</summary>
+            public const string RejectRequest = nameof(RejectRequest);
 
             /// <summary>Returns the CFR sync overview: whether CFR is configured and the counts per entity type (CfrSyncController).</summary>
             public const string GetCfrSyncStatus = nameof(GetCfrSyncStatus);
@@ -231,22 +273,22 @@ namespace CatholicConnect.Unified
             /// <summary>Deletes a vicariate (VicariateController).</summary>
             public const string DeleteVicariate = nameof(DeleteVicariate);
 
-            /// <summary>Returns a page of parishes (ParishController).</summary>
+            /// <summary>Returns a page of parishes (ParishController); one page of the parish links of a congregation (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string GetParishes = nameof(GetParishes);
 
             /// <summary>Returns one parish with its mission parishes, administrator and clergy (ParishController).</summary>
             public const string GetParish = nameof(GetParish);
 
-            /// <summary>Returns the lists of the parish form (ParishController).</summary>
+            /// <summary>Returns the lists of the parish form (ParishController); the parishes of the diocese matching a prefix (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string GetParishOptions = nameof(GetParishOptions);
 
-            /// <summary>Adds a parish (ParishController).</summary>
+            /// <summary>Adds a parish (ParishController); links a congregation to a parish (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string SaveParish = nameof(SaveParish);
 
-            /// <summary>Updates a parish (ParishController).</summary>
+            /// <summary>Updates a parish (ParishController); updates a congregation parish link (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string UpdateParish = nameof(UpdateParish);
 
-            /// <summary>Deletes a parish (ParishController).</summary>
+            /// <summary>Deletes a parish (ParishController); deletes a congregation parish link (MenCongregationParish and WomenCongregationParish controllers).</summary>
             public const string DeleteParish = nameof(DeleteParish);
 
             /// <summary>Returns a page of mission parishes (MissionParishController).</summary>
@@ -716,7 +758,8 @@ namespace CatholicConnect.Unified
             /// <summary>Returns one religious person with the sacraments, education and formation (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string GetPerson = nameof(GetPerson);
 
-            /// <summary>Returns the lists of the religious person form (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
+            /// <summary>Returns the lists of the religious person form (ReligiousMen, ReligiousWomen and Seminarians controllers), or the persons who can become members
+            /// of a congregation (MenCongregationMember and WomenCongregationMember controllers).</summary>
             public const string GetPersonOptions = nameof(GetPersonOptions);
 
             /// <summary>Adds a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
@@ -727,6 +770,186 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a religious person (ReligiousMen, ReligiousWomen and Seminarians controllers).</summary>
             public const string DeletePerson = nameof(DeletePerson);
+
+            /// <summary>Returns one page of the congregations present in the diocese (MenCongregation and WomenCongregation controllers).</summary>
+            public const string GetCongregations = nameof(GetCongregations);
+
+            /// <summary>Returns the congregations of the master not yet present in the diocese that match a prefix (MenCongregation and WomenCongregation controllers).</summary>
+            public const string GetMasterOptions = nameof(GetMasterOptions);
+
+            /// <summary>Returns the provinces of a congregation of the master (MenCongregation and WomenCongregation controllers).</summary>
+            public const string GetProvinceOptions = nameof(GetProvinceOptions);
+
+            /// <summary>Adds a congregation of the master to the diocese (MenCongregation and WomenCongregation controllers).</summary>
+            public const string SaveCongregation = nameof(SaveCongregation);
+
+            /// <summary>Removes a congregation from the diocese (MenCongregation and WomenCongregation controllers).</summary>
+            public const string DeleteCongregation = nameof(DeleteCongregation);
+
+            /// <summary>Returns one page of the diocese's requests for a new congregation (MenCongregationRequest and WomenCongregationRequest controllers).</summary>
+            public const string GetRequests = nameof(GetRequests);
+
+            /// <summary>Sends a request for a new congregation (MenCongregationRequest and WomenCongregationRequest controllers).</summary>
+            public const string SaveRequest = nameof(SaveRequest);
+
+            /// <summary>Withdraws a pending request for a new congregation (MenCongregationRequest and WomenCongregationRequest controllers).</summary>
+            public const string WithdrawRequest = nameof(WithdrawRequest);
+
+            /// <summary>Returns one congregation present in the diocese with the master card (MenCongregation and WomenCongregation controllers).</summary>
+            public const string GetCongregation = nameof(GetCongregation);
+
+            /// <summary>Updates a congregation present in the diocese (MenCongregation and WomenCongregation controllers).</summary>
+            public const string UpdateCongregation = nameof(UpdateCongregation);
+
+            /// <summary>Returns the active congregations present in the diocese (MenCongregation and WomenCongregation controllers).</summary>
+            public const string GetCongregationOptions = nameof(GetCongregationOptions);
+
+            /// <summary>Returns one page of the houses of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouses = nameof(GetHouses);
+
+            /// <summary>Returns one house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouse = nameof(GetHouse);
+
+            /// <summary>Returns the house types and the houses of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouseOptions = nameof(GetHouseOptions);
+
+            /// <summary>Adds a house to a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string SaveHouse = nameof(SaveHouse);
+
+            /// <summary>Updates a house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string UpdateHouse = nameof(UpdateHouse);
+
+            /// <summary>Deletes a house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string DeleteHouse = nameof(DeleteHouse);
+
+            /// <summary>Ends a congregation parish link (MenCongregationParish and WomenCongregationParish controllers).</summary>
+            public const string EndParish = nameof(EndParish);
+
+            /// <summary>Returns one page of the documents of a congregation (MenCongregationDocument and WomenCongregationDocument controllers).</summary>
+            public const string GetDocuments = nameof(GetDocuments);
+
+            /// <summary>Returns the congregation document types (MenCongregationDocument and WomenCongregationDocument controllers).</summary>
+            public const string GetDocumentTypeOptions = nameof(GetDocumentTypeOptions);
+
+            /// <summary>Returns the file of a congregation document (MenCongregationDocument and WomenCongregationDocument controllers).</summary>
+            public const string GetDocumentFile = nameof(GetDocumentFile);
+
+            /// <summary>Uploads a document of a congregation (MenCongregationDocument and WomenCongregationDocument controllers).</summary>
+            public const string SaveDocument = nameof(SaveDocument);
+
+            /// <summary>Deletes a document of a congregation and its file (MenCongregationDocument and WomenCongregationDocument controllers).</summary>
+            public const string DeleteDocument = nameof(DeleteDocument);
+
+            /// <summary>Returns one page of the members of a congregation (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string GetMembers = nameof(GetMembers);
+
+            /// <summary>Returns one member of a congregation with the person summary (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string GetMember = nameof(GetMember);
+
+            /// <summary>Adds an existing person to a congregation as a member (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string SaveMember = nameof(SaveMember);
+
+            /// <summary>Updates the member fields of a congregation member (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string UpdateMember = nameof(UpdateMember);
+
+            /// <summary>Unlinks a member from a congregation (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string DeleteMember = nameof(DeleteMember);
+
+            /// <summary>Returns one page of the members in formation of a congregation (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetFormation = nameof(GetFormation);
+
+            /// <summary>Returns the formation history of a congregation member (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetMemberFormation = nameof(GetMemberFormation);
+
+            /// <summary>Returns the formation stages of the type (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetFormationStageOptions = nameof(GetFormationStageOptions);
+
+            /// <summary>Returns one page of the assignments of a congregation or a member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetAssignments = nameof(GetAssignments);
+
+            /// <summary>Returns one assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetAssignment = nameof(GetAssignment);
+
+            /// <summary>Returns the places, roles and countries of an assignment kind (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetTargetOptions = nameof(GetTargetOptions);
+
+            /// <summary>Adds an assignment to a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string SaveAssignment = nameof(SaveAssignment);
+
+            /// <summary>Updates an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string UpdateAssignment = nameof(UpdateAssignment);
+
+            /// <summary>Ends an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string EndAssignment = nameof(EndAssignment);
+
+            /// <summary>Deletes an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string DeleteAssignment = nameof(DeleteAssignment);
+
+            /// <summary>Returns one page of the absences of a congregation or a member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsences = nameof(GetAbsences);
+
+            /// <summary>Returns one absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsence = nameof(GetAbsence);
+
+            /// <summary>Returns the absence purposes, the countries and the diocese country (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsenceOptions = nameof(GetAbsenceOptions);
+
+            /// <summary>Records an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string SaveAbsence = nameof(SaveAbsence);
+
+            /// <summary>Updates an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string UpdateAbsence = nameof(UpdateAbsence);
+
+            /// <summary>Records the return of an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string RecordReturn = nameof(RecordReturn);
+
+            /// <summary>Deletes an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string DeleteAbsence = nameof(DeleteAbsence);
+
+            /// <summary>Returns one page of the works of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWorks = nameof(GetWorks);
+
+            /// <summary>Returns one work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWork = nameof(GetWork);
+
+            /// <summary>Returns one page of the congregation summary report (CongregationReportController; PortalReportController, Congregation portal).</summary>
+            public const string GetSummary = nameof(GetSummary);
+
+            /// <summary>Returns one page of the members away now and overdue (CongregationReportController; PortalReportController, Congregation portal).</summary>
+            public const string GetAwayMembers = nameof(GetAwayMembers);
+
+            /// <summary>Returns one page of the temporary assignments ending soon or overdue (CongregationReportController; PortalReportController, Congregation portal).</summary>
+            public const string GetAssignmentsEnding = nameof(GetAssignmentsEnding);
+
+            /// <summary>Returns the work types and the works of every congregation in the diocese (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWorkOptions = nameof(GetWorkOptions);
+
+            /// <summary>Adds a work to a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string SaveWork = nameof(SaveWork);
+
+            /// <summary>Updates a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string UpdateWork = nameof(UpdateWork);
+
+            /// <summary>Deletes a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string DeleteWork = nameof(DeleteWork);
+
+            /// <summary>Returns one page of the Approvals inbox ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetApprovals = nameof(GetApprovals);
+
+            /// <summary>Returns one item of the Approvals inbox ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetApproval = nameof(GetApproval);
+
+            /// <summary>Returns the pending approval counts per congregation ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetPendingCounts = nameof(GetPendingCounts);
+
+            /// <summary>Returns the read-only switch of a congregation ({Men|Women}CongregationApprovalController).</summary>
+            public const string GetPortalManaged = nameof(GetPortalManaged);
+
+            /// <summary>Approves a pending item ({Men|Women}CongregationApprovalController).</summary>
+            public const string ApproveItem = nameof(ApproveItem);
+
+            /// <summary>Declines a pending item with a note ({Men|Women}CongregationApprovalController).</summary>
+            public const string DeclineItem = nameof(DeclineItem);
 
             /// <summary>Returns one page of every ministry body of the diocese, all kinds or one (MinistryOverviewController).</summary>
             public const string GetMinistryOverview = nameof(GetMinistryOverview);
@@ -2182,6 +2405,16 @@ namespace CatholicConnect.Unified
 
             /// <summary>Deletes a custom report (CustomReportController).</summary>
             public const string DeleteCustomReport = nameof(DeleteCustomReport);
+
+            /// <summary>Returns one page of the congregations related to the parish (ParishCongregationController).</summary>
+            public const string GetCongregations = nameof(GetCongregations);
+
+            /// <summary>Returns one page of the religious serving in the parish (ParishCongregationController).</summary>
+            public const string GetReligiousServing = nameof(GetReligiousServing);
+
+            /// <summary>Returns one congregation related to the parish with its houses and works there (ParishCongregationController).</summary>
+            public const string GetCongregation = nameof(GetCongregation);
+
             /// <summary>Returns one page of the news items the caller may see (NewsController).</summary>
             public const string GetNewsList = nameof(GetNewsList);
 
@@ -2409,6 +2642,33 @@ namespace CatholicConnect.Unified
 
             /// <summary>Updates the module switches of an event (EventSettingController).</summary>
             public const string UpdateEventSetting = nameof(UpdateEventSetting);
+
+            /// <summary>Returns one page of the roles of the organisation (RoleController).</summary>
+            public const string GetRoles = nameof(GetRoles);
+
+            /// <summary>Returns one role of the organisation (RoleController).</summary>
+            public const string GetRoleById = nameof(GetRoleById);
+
+            /// <summary>Returns every role of the organisation for a pick list (RoleController).</summary>
+            public const string GetRoleOptions = nameof(GetRoleOptions);
+
+            /// <summary>Adds a role (RoleController).</summary>
+            public const string SaveRole = nameof(SaveRole);
+
+            /// <summary>Renames a role (RoleController).</summary>
+            public const string UpdateRole = nameof(UpdateRole);
+
+            /// <summary>Deletes a role (RoleController).</summary>
+            public const string DeleteRole = nameof(DeleteRole);
+
+            /// <summary>Returns the roles whose page rights can be edited (RoleRightController).</summary>
+            public const string GetRoleRightRoles = nameof(GetRoleRightRoles);
+
+            /// <summary>Returns the effective page rights of a role (RoleRightController).</summary>
+            public const string GetRoleRights = nameof(GetRoleRights);
+
+            /// <summary>Saves the page rights of a role (RoleRightController).</summary>
+            public const string UpdateRoleRights = nameof(UpdateRoleRights);
 
             /// <summary>Returns the organization profile of the parish (OrganizationProfileController).</summary>
             public const string GetOrganizationProfile = nameof(GetOrganizationProfile);
@@ -3336,6 +3596,186 @@ namespace CatholicConnect.Unified
 
             /// <summary>Returns the signed-in donor's unread group invitations of the notification bell (DashboardController).</summary>
             public const string GetNotifications = nameof(GetNotifications);
+        }
+
+        /// <summary>
+        /// Action names of the Congregation microservice (the Congregation portal, RC10).
+        /// </summary>
+        public static class Congregation
+        {
+            /// <summary>Changes the signed-in user's password (AuthenticationController).</summary>
+            public const string ChangePassword = nameof(ChangePassword);
+
+            /// <summary>Deactivates a Local Superior (UserController).</summary>
+            public const string DeactivateUser = nameof(DeactivateUser);
+
+            /// <summary>Deletes an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string DeleteAbsence = nameof(DeleteAbsence);
+
+            /// <summary>Deletes an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string DeleteAssignment = nameof(DeleteAssignment);
+
+            /// <summary>Deletes a house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string DeleteHouse = nameof(DeleteHouse);
+
+            /// <summary>Unlinks a member from a congregation (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string DeleteMember = nameof(DeleteMember);
+
+            /// <summary>Deletes a formation row of a member (FormationController).</summary>
+            public const string DeleteMemberFormation = nameof(DeleteMemberFormation);
+
+            /// <summary>Deletes a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string DeleteWork = nameof(DeleteWork);
+
+            /// <summary>Ends an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string EndAssignment = nameof(EndAssignment);
+
+            /// <summary>Starts the forgot-password flow for an e-mail; anonymous, always the same neutral answer (AuthenticationController).</summary>
+            public const string ForgotPassword = nameof(ForgotPassword);
+
+            /// <summary>Returns one absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsence = nameof(GetAbsence);
+
+            /// <summary>Returns the absence purposes, the countries and the diocese country (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsenceOptions = nameof(GetAbsenceOptions);
+
+            /// <summary>Returns one page of the absences of a congregation or a member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string GetAbsences = nameof(GetAbsences);
+
+            /// <summary>Returns one assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetAssignment = nameof(GetAssignment);
+
+            /// <summary>Returns one page of the assignments of a congregation or a member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetAssignments = nameof(GetAssignments);
+
+            /// <summary>Returns one page of the temporary assignments ending soon or overdue (CongregationReportController; ReportController).</summary>
+            public const string GetAssignmentsEnding = nameof(GetAssignmentsEnding);
+
+            /// <summary>Returns one page of the members away now and overdue (CongregationReportController; ReportController).</summary>
+            public const string GetAwayMembers = nameof(GetAwayMembers);
+
+            /// <summary>Returns the dashboard of the signed-in user's diocese (DashboardController).</summary>
+            public const string GetDashboard = nameof(GetDashboard);
+
+            /// <summary>Returns one page of the members in formation of a congregation (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetFormation = nameof(GetFormation);
+
+            /// <summary>Returns the formation stages of the type (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetFormationStageOptions = nameof(GetFormationStageOptions);
+
+            /// <summary>Returns one house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouse = nameof(GetHouse);
+
+            /// <summary>Returns the house types and the houses of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouseOptions = nameof(GetHouseOptions);
+
+            /// <summary>Returns one page of the houses of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string GetHouses = nameof(GetHouses);
+
+            /// <summary>Returns one member of a congregation with the person summary (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string GetMember = nameof(GetMember);
+
+            /// <summary>Returns the formation history of a congregation member (MenCongregationFormation and WomenCongregationFormation controllers).</summary>
+            public const string GetMemberFormation = nameof(GetMemberFormation);
+
+            /// <summary>Returns one page of the members of a congregation (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string GetMembers = nameof(GetMembers);
+
+            /// <summary>Returns a page of parishes (ParishController); one page of the parish links of a congregation (MenCongregationParish and WomenCongregationParish controllers).</summary>
+            public const string GetParishes = nameof(GetParishes);
+
+            /// <summary>Returns one presence of the signed-in account's congregation (PresenceController).</summary>
+            public const string GetPresence = nameof(GetPresence);
+
+            /// <summary>Returns one page of the dioceses where the signed-in account's congregation is present (PresenceController).</summary>
+            public const string GetPresences = nameof(GetPresences);
+
+            /// <summary>Reads the profile of the signed-in user (ProfileController).</summary>
+            public const string GetProfile = nameof(GetProfile);
+
+            /// <summary>Returns the signed-in user, roles and menu (AuthenticationController).</summary>
+            public const string GetSession = nameof(GetSession);
+
+            /// <summary>Returns one page of the congregation summary report (CongregationReportController; ReportController).</summary>
+            public const string GetSummary = nameof(GetSummary);
+
+            /// <summary>Returns the places, roles and countries of an assignment kind (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string GetTargetOptions = nameof(GetTargetOptions);
+
+            /// <summary>Returns the moves of a member between dioceses (MemberController).</summary>
+            public const string GetTransferHistory = nameof(GetTransferHistory);
+
+            /// <summary>Returns one account a Provincial manages (UserController).</summary>
+            public const string GetUser = nameof(GetUser);
+
+            /// <summary>Returns one page of the accounts a Provincial manages (UserController).</summary>
+            public const string GetUsers = nameof(GetUsers);
+
+            /// <summary>Returns one work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWork = nameof(GetWork);
+
+            /// <summary>Returns the work types and the works of every congregation in the diocese (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWorkOptions = nameof(GetWorkOptions);
+
+            /// <summary>Returns one page of the works of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string GetWorks = nameof(GetWorks);
+
+            /// <summary>Proposes a parish link, Pending until the diocese approves it (ParishController, Congregation portal, RC19).</summary>
+            public const string ProposeParish = nameof(ProposeParish);
+
+            /// <summary>Records the return of an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string RecordReturn = nameof(RecordReturn);
+
+            /// <summary>Sets a new password with a reset-password token; anonymous (AuthenticationController).</summary>
+            public const string ResetPassword = nameof(ResetPassword);
+
+            /// <summary>Mails a new password reset link to a Local Superior (UserController).</summary>
+            public const string ResetUserPassword = nameof(ResetUserPassword);
+
+            /// <summary>Records an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string SaveAbsence = nameof(SaveAbsence);
+
+            /// <summary>Adds an assignment to a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string SaveAssignment = nameof(SaveAssignment);
+
+            /// <summary>Adds a house to a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string SaveHouse = nameof(SaveHouse);
+
+            /// <summary>Adds an existing person to a congregation as a member (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string SaveMember = nameof(SaveMember);
+
+            /// <summary>Adds or changes a formation row of a member (FormationController).</summary>
+            public const string SaveMemberFormation = nameof(SaveMemberFormation);
+
+            /// <summary>Invites a Local Superior of a house (UserController).</summary>
+            public const string SaveUser = nameof(SaveUser);
+
+            /// <summary>Adds a work to a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string SaveWork = nameof(SaveWork);
+
+            /// <summary>Signs a diocese user in and issues the access token (AuthenticationController).</summary>
+            public const string SignIn = nameof(SignIn);
+
+            /// <summary>Moves a member to the congregation's presence in another diocese (MemberController, Congregation portal, RC18).</summary>
+            public const string TransferMember = nameof(TransferMember);
+
+            /// <summary>Updates an absence of a congregation member (MenCongregationAbsence and WomenCongregationAbsence controllers).</summary>
+            public const string UpdateAbsence = nameof(UpdateAbsence);
+
+            /// <summary>Updates an assignment of a congregation member (MenCongregationAssignment and WomenCongregationAssignment controllers).</summary>
+            public const string UpdateAssignment = nameof(UpdateAssignment);
+
+            /// <summary>Updates a house of a congregation (MenCongregationHouse and WomenCongregationHouse controllers).</summary>
+            public const string UpdateHouse = nameof(UpdateHouse);
+
+            /// <summary>Updates the member fields of a congregation member (MenCongregationMember and WomenCongregationMember controllers).</summary>
+            public const string UpdateMember = nameof(UpdateMember);
+
+            /// <summary>Updates a Local Superior (UserController).</summary>
+            public const string UpdateUser = nameof(UpdateUser);
+
+            /// <summary>Updates a work of a congregation (MenCongregationWork and WomenCongregationWork controllers).</summary>
+            public const string UpdateWork = nameof(UpdateWork);
         }
     }
 }

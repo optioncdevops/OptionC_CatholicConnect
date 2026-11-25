@@ -72,7 +72,6 @@ export function CustomReportResultTable({ id, result, loading, error, state, onS
           columns={columns}
           data={result?.rows ?? []}
           loading={loading}
-          searchPlaceholder="Search by first or last name..."
           exportFileName={loadAll ? exportFileName : undefined}
           emptyTitle="No People Found"
           emptyDescription="Try a different search."

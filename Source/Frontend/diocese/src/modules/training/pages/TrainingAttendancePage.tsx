@@ -93,7 +93,6 @@ export default function TrainingAttendancePage() {
         data={attendance.data?.attendees ?? []}
         getRowId={(row) => String(row.userId)}
         loading={attendance.isLoading || attendance.isFetching || update.isPending}
-        searchPlaceholder="Search by name, school or e-mail..."
         exportFileName="training-attendance"
         toolbarActions={canWrite ? (
           <Row gap={2}>

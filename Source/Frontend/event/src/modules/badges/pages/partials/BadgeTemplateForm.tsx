@@ -106,7 +106,6 @@ export function BadgeTemplateForm({ eventId, pageTitle }: BadgeTemplateFormProps
               label="Badge Text"
               required
               placeholder="Enter badge text"
-              hint={`Plain text only. ${BADGE_PLACEHOLDERS.join(', ')} are replaced when the badge is printed.`}
               rows={4}
               maxLength={BADGE_FIELD_LIMITS.bodyText}
               showCount

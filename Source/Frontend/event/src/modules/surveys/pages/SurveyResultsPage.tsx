@@ -45,7 +45,7 @@ export default function SurveyResultsPage() {
   const isDefault = survey.data.survey?.eventId === null
   const isParticipantSurvey = intToText(survey.data.survey?.audience) === SURVEY_CODES.audienceParticipants
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
