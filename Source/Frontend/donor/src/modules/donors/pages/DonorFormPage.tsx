@@ -11,13 +11,14 @@ import { Alert, Avatar, Button, Icon, PageSpinner } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { todayIsoDate } from '@app/utilities/dateFormat'
+import { PASSWORD_HINT } from '@app/utilities/passwordRule'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { joinFilled } from '@app/utilities/valueConvert'
 import { DonorProfileFields } from '../components/DonorProfileFields'
 import { useCreateDonor, useDonor, useDonorCountries, useDonorPhoto, useDonorStates, useUpdateDonor, useUploadDonorPhoto } from '../hooks/useDonors'
 import type { DonorFormValues } from '../types/Donor.types'
 import { DONOR_PATHS, donorIdFromState, emptyDonor, lookupOptions, toCreateInput, toFormValues, toUpdateInput } from '../utils/donorUtils'
-import { DONOR_FIELD_LIMITS, DONOR_FILE_LIMITS, DONOR_PASSWORD_HINT, donorSchema } from '../validators/Donor.validator'
+import { DONOR_FIELD_LIMITS, DONOR_FILE_LIMITS, donorSchema } from '../validators/Donor.validator'
 import { SetPasswordModal } from './partials/SetPasswordModal'
 
 /**
@@ -133,7 +134,7 @@ export default function DonorFormPage() {
               <FormGrid cols={1}>
                 <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required={!isEdit} disabled={isEdit} placeholder="Enter email" maxLength={DONOR_FIELD_LIMITS.email} autoComplete="off" />
                 <Show when={!isEdit}>
-                  <FormTextField id="txtPassword" control={control} name="password" label="Password" type="password" required placeholder="Enter password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={DONOR_PASSWORD_HINT} />
+                  <FormTextField id="txtPassword" control={control} name="password" label="Password" type="password" required placeholder="Enter password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={PASSWORD_HINT} />
                   <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
                 </Show>
               </FormGrid>

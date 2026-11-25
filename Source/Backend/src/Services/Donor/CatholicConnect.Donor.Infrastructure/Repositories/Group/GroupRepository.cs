@@ -115,8 +115,8 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Group
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scoped(DefaultNumber.One);
-            parameters.Add(Params.Group.GroupName, input.GroupName.Trim(), DbType.AnsiString, size: GroupLimits.NameMaxLength);
-            parameters.Add(Params.Group.Purpose, input.Purpose.Trim(), DbType.AnsiString, size: GroupLimits.PurposeMaxLength);
+            parameters.Add(Params.Group.GroupName, input.GroupName.Trim(), DbType.String, size: GroupLimits.NameMaxLength);
+            parameters.Add(Params.Group.Purpose, input.Purpose.Trim(), DbType.String, size: GroupLimits.PurposeMaxLength);
             parameters.Add(Params.Group.IsFamilyGroup, input.IsFamilyGroup, DbType.Boolean);
             var outcome = await dapperHandler.QuerySingleAsync<GroupSaveResult>(StoredProcedure.GroupManage, parameters, CommandType.StoredProcedure);
             return outcome;
@@ -182,8 +182,8 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Group
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scoped(DefaultNumber.Two);
             parameters.Add(Params.Common.GroupId, input.GroupId, DbType.Int32);
-            parameters.Add(Params.Group.GroupName, input.GroupName.Trim(), DbType.AnsiString, size: GroupLimits.NameMaxLength);
-            parameters.Add(Params.Group.Purpose, input.Purpose.Trim(), DbType.AnsiString, size: GroupLimits.PurposeMaxLength);
+            parameters.Add(Params.Group.GroupName, input.GroupName.Trim(), DbType.String, size: GroupLimits.NameMaxLength);
+            parameters.Add(Params.Group.Purpose, input.Purpose.Trim(), DbType.String, size: GroupLimits.PurposeMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<GroupSaveResult>(StoredProcedure.GroupManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

@@ -36,6 +36,9 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Authentication
         [Theory]
         [InlineData("", DonorMessages.EmailRequired)]
         [InlineData("nope", DonorMessages.EmailInvalid)]
+        [InlineData("user@example", DonorMessages.EmailInvalid)]
+        [InlineData("user@example.1a", DonorMessages.EmailInvalid)]
+        [InlineData("user.@", DonorMessages.EmailInvalid)]
         public void ForgotPassword_InvalidEmail_FailsWithTheMessage(string email, string message)
         {
             var result = new ForgotPasswordDTOValidator().Validate(new ForgotPasswordDTO { Email = email });

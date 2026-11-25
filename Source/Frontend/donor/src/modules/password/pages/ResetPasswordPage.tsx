@@ -9,10 +9,11 @@ import { Form, FormActions, FormTextField } from '@app/components/form'
 import { AuthShell, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, TextLink } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { PASSWORD_HINT } from '@app/utilities/passwordRule'
 import { useResetPassword } from '../hooks/usePassword'
 import type { ResetPasswordFormValues } from '../types/Password.types'
 import { PASSWORD_PATHS, emptyResetPassword, resetTokenFromSearch, toResetInput } from '../utils/passwordUtils'
-import { PASSWORD_FIELD_LIMITS, PASSWORD_HINT, resetPasswordSchema } from '../validators/Password.validator'
+import { PASSWORD_FIELD_LIMITS, resetPasswordSchema } from '../validators/Password.validator'
 
 const PAGE_TITLE = 'Reset Password'
 

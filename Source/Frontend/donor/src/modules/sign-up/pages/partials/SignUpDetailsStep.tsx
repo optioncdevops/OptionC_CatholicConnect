@@ -5,14 +5,15 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormPhoneField, FormTextField } from '@app/components/form'
 import { Fact, Show } from '@app/components/layout'
 import { Alert, Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { PASSWORD_HINT } from '@app/utilities/passwordRule'
 import { useSignUp } from '../../hooks/useSignUp'
 import type { CheckedEmail, SignUpFormValues } from '../../types/SignUp.types'
 import { SIGN_UP_PATHS, emptySignUp, toSignUpInput } from '../../utils/signUpUtils'
-import { SIGN_UP_FIELD_LIMITS, SIGN_UP_PASSWORD_HINT, signUpSchema } from '../../validators/SignUp.validator'
+import { SIGN_UP_FIELD_LIMITS, signUpSchema } from '../../validators/SignUp.validator'
 
 interface SignUpDetailsStepProps {
   /** The title of the page: the title of every toast and of the refused-save alert (rule F-11). */
@@ -26,7 +27,7 @@ interface SignUpDetailsStepProps {
 }
 
 /**
- * The second step of the sign-up (legacy `donor-registration` and `ValidateUserViaEmail`): a new e-mail gives the name and a password twice; an
+ * The second step of the sign-up (legacy `donor-registration` and `ValidateUserViaEmail`): a new e-mail gives the name, the phone number and a password twice; an
  * existing account gives only its password and is added to the organisation. The account is a Donor; the API decides the role.
  */
 export function SignUpDetailsStep({ pageTitle, checked, organizationName, onBack }: SignUpDetailsStepProps) {
@@ -79,7 +80,8 @@ export function SignUpDetailsStep({ pageTitle, checked, organizationName, onBack
           <FormTextField control={control} id="txtFirstName" name="firstName" label="First Name" placeholder="Enter first name" autoComplete="given-name" autoFocus startIcon={<Icon as={UserRound} />} maxLength={SIGN_UP_FIELD_LIMITS.firstName} required />
           <FormTextField control={control} id="txtLastName" name="lastName" label="Last Name" placeholder="Enter last name" autoComplete="family-name" startIcon={<Icon as={UserRound} />} maxLength={SIGN_UP_FIELD_LIMITS.lastName} required />
         </FormGrid>
-        <FormTextField control={control} id="txtPassword" name="password" label="Password" type="password" placeholder="Enter password" autoComplete="new-password" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Lock} />} maxLength={SIGN_UP_FIELD_LIMITS.passwordMax} hint={SIGN_UP_PASSWORD_HINT} required />
+        <FormPhoneField control={control} id="txtPhoneNumber" name="phoneNumber" label="Phone Number" placeholder="(###) ###-####" autoComplete="tel" required />
+        <FormTextField control={control} id="txtPassword" name="password" label="Password" type="password" placeholder="Enter password" autoComplete="new-password" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Lock} />} maxLength={SIGN_UP_FIELD_LIMITS.passwordMax} hint={PASSWORD_HINT} required />
         <FormTextField control={control} id="txtConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" placeholder="Re-enter password" autoComplete="new-password" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Lock} />} maxLength={SIGN_UP_FIELD_LIMITS.passwordMax} required />
       </Show>
       <Show when={!isNew}>

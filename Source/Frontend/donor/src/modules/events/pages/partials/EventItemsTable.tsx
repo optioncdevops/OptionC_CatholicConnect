@@ -62,10 +62,7 @@ export function EventItemsTable({ control, canWrite }: EventItemsTableProps) {
             hideLabel
             required
             disabled={!canWrite}
-            type="number"
-            min={EVENT_FIELD_LIMITS.quantityMin}
-            max={EVENT_FIELD_LIMITS.quantityMax}
-            step={1}
+            inputFormat="integer"
             placeholder="Enter required quantity"
           />
         ),

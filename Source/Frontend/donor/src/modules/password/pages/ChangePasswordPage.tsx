@@ -9,10 +9,11 @@ import { Form, FormActions, FormGrid, FormRequiredNote, FormTextField } from '@a
 import { PageHeader, Stack } from '@app/components/layout'
 import { Button, Icon, PrimaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { PASSWORD_HINT } from '@app/utilities/passwordRule'
 import { useChangePassword } from '../hooks/usePassword'
 import type { ChangePasswordFormValues } from '../types/Password.types'
 import { PASSWORD_PATHS, emptyChangePassword, toChangePasswordInput } from '../utils/passwordUtils'
-import { PASSWORD_FIELD_LIMITS, PASSWORD_HINT, changePasswordSchema } from '../validators/Password.validator'
+import { PASSWORD_FIELD_LIMITS, changePasswordSchema } from '../validators/Password.validator'
 
 const PAGE_TITLE = 'Change Password'
 

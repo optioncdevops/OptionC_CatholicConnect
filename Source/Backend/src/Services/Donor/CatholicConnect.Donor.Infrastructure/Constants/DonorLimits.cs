@@ -25,6 +25,19 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
 
         /// <summary>The strength rule of a new password: a lower-case letter, an upper-case letter, a digit and one of !@#$%&amp;.</summary>
         public const string PasswordPattern = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%&]).+$";
+
+        /// <summary>
+        /// The one e-mail format of every Donor form (sign-in, sign-up, forgot password, add donor, organisation, import rows, in-hand new donor,
+        /// share and invite lists): letters, digits and ._%+- before the @, a domain of letters, digits, dots and hyphens, and a top-level domain of
+        /// at least two letters. The frontend uses the same expression.
+        /// </summary>
+        public const string EmailPattern = @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$";
+
+        /// <summary>
+        /// The no-digits rule of a first name, a last name and a city (owner decision 2026-11-25, "do what legacy does": the legacy .txtOnly
+        /// rule blocks digits only): any text without a digit 0 to 9. Checked only when the value is not empty.
+        /// </summary>
+        public const string NoDigitsPattern = @"^[^0-9]*$";
     }
 
     /// <summary>
@@ -190,15 +203,15 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
 
     /// <summary>
     /// Limits of the donor's groups (legacy group-add, now on the server): the columns of the reused legacy tables Donor.GroupsDetails
-    /// (GroupName varchar(100), Purpose varchar(1000)) and Donor.DonorGroupMembers (Email varchar(50)), the invitation batch and the relation
+    /// (GroupName nvarchar(100), Purpose nvarchar(1000) since 051) and Donor.DonorGroupMembers (Email varchar(50)), the invitation batch and the relation
     /// types the legacy page offers (dbo.RelationTypes 101 Mother, 102 Father).
     /// </summary>
     public static class GroupLimits
     {
-        /// <summary>The longest group name (Donor.GroupsDetails.GroupName varchar(100); legacy maxlength 100).</summary>
+        /// <summary>The longest group name (Donor.GroupsDetails.GroupName nvarchar(100); legacy maxlength 100).</summary>
         public const int NameMaxLength = 100;
 
-        /// <summary>The longest purpose (Donor.GroupsDetails.Purpose varchar(1000)).</summary>
+        /// <summary>The longest purpose (Donor.GroupsDetails.Purpose nvarchar(1000)).</summary>
         public const int PurposeMaxLength = 1000;
 
         /// <summary>The fewest e-mails of one invitation.</summary>
@@ -364,7 +377,7 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
     }
 
     /// <summary>
-    /// Limits of the charitable organisation donation categories (legacy table Donor.OrgDonationPurposeCategory, CategoryName varchar(100); the
+    /// Limits of the charitable organisation donation categories (legacy table Donor.OrgDonationPurposeCategory, CategoryName nvarchar(100) since 051; the
     /// legacy form maxlength 100). The global category of every organisation has OrgId -1.
     /// </summary>
     public static class CategoryLimits
@@ -376,8 +389,8 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
     /// <summary>
     /// Limits of the in-hand donations and the donation lists (PHASE.md 2.2; legacy form rules of Inhands.cshtml and ChequeRejectStatus.js, now
     /// checked on the server, defect 27). Columns: Donor.Ref_InHandCashDetails.Amount / Ref_InHandChequeDetails.ChequeAmount /
-    /// Ref_InKindOrGiftDetails.EstimatedAmount decimal(18,2), GiftType varchar(100), ChequeNumber / AccountNumber varchar(30), Reason varchar(500),
-    /// Donor.InKindOrCashInHand.Description varchar(1000) (the form takes 500).
+    /// Ref_InKindOrGiftDetails.EstimatedAmount decimal(18,2), GiftType nvarchar(100), ChequeNumber / AccountNumber varchar(30), Reason nvarchar(500),
+    /// Donor.InKindOrCashInHand.Description nvarchar(1000) (the form takes 500; the free texts are nvarchar since 051).
     /// </summary>
     public static class DonationLimits
     {
@@ -402,7 +415,7 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The most item lines of one in-kind gift (as EventLimits.ItemsMax, the most items an event has).</summary>
         public const int LinesMax = 50;
 
-        /// <summary>The longest free-text gift type (Ref_InKindOrGiftDetails.GiftType varchar(100)).</summary>
+        /// <summary>The longest free-text gift type (Ref_InKindOrGiftDetails.GiftType nvarchar(100)).</summary>
         public const int GiftTypeMaxLength = 100;
 
         /// <summary>The cheque number: 1 to 20 digits (legacy form).</summary>
@@ -417,10 +430,10 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The longest description of an in-hand donation (the legacy form).</summary>
         public const int DescriptionMaxLength = 500;
 
-        /// <summary>The column length of the description (Donor.InKindOrCashInHand.Description varchar(1000)).</summary>
+        /// <summary>The column length of the description (Donor.InKindOrCashInHand.Description nvarchar(1000)).</summary>
         public const int DescriptionColumnLength = 1000;
 
-        /// <summary>The longest reason of a rejected cheque (Ref_InHandChequeDetails.Reason varchar(500)).</summary>
+        /// <summary>The longest reason of a rejected cheque (Ref_InHandChequeDetails.Reason nvarchar(500)).</summary>
         public const int ReasonMaxLength = 500;
 
         /// <summary>Donor type Individual.</summary>
@@ -458,7 +471,7 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
     /// <summary>
     /// Limits of Make Donation (Donor phase 3 slice A, PHASE.md 1.1 Q8, Q12 and the range cap): amounts, frequencies, the instalment dates and the
     /// prayer intention. Columns: Donor.Donations.Amount decimal(18,2) and dbo.RecurringTransactions.Amount decimal(8,2) (so at most 999,999.99),
-    /// dbo.RecurringTransactions.RecurringDays char(7), Donor.Prayers.PrayerIntention varchar(250) (the form takes 200).
+    /// dbo.RecurringTransactions.RecurringDays char(7), Donor.Prayers.PrayerIntention nvarchar(250) (the form takes 200).
     /// </summary>
     public static class GivingLimits
     {
@@ -652,13 +665,13 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The most groups of a group share.</summary>
         public const int GroupsMax = 50;
 
-        /// <summary>The longest description of a group share (Donor.EventsSharedViaGroup.Description varchar(500)).</summary>
+        /// <summary>The longest description of a group share (Donor.EventsSharedViaGroup.Description nvarchar(500)).</summary>
         public const int DescriptionMaxLength = 500;
     }
 
     /// <summary>
     /// Limits of donor feedback and the Admin's replies (script 028; PHASE.md 1.1 "Feedback (G7)"): the legacy browser limits (the columns
-    /// Donor.Feedback.FeedBack and Response are varchar(2000)) and the feedback types.
+    /// Donor.Feedback.FeedBack and Response are nvarchar(2000) since 051) and the feedback types.
     /// </summary>
     public static class FeedbackLimits
     {
@@ -677,12 +690,12 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
 
     /// <summary>
     /// Limits and codes of the surveys (scripts 029 to 032; PHASE.md 1.1 "Builder limits", "Answering", API-CONTRACT.md slices B and C): the
-    /// columns of the reused legacy tables (Survey.SurveyDetails.SurveyTitle varchar(100), Survey.DonorAnsweredDetails.Answer varchar(100)), the
+    /// columns of the reused legacy tables (Survey.SurveyDetails.SurveyTitle nvarchar(100), Survey.DonorAnsweredDetails.Answer nvarchar(100), since 051), the
     /// legacy editor (200-character questions, 2 to 4 options of at most 100 characters) and the server caps.
     /// </summary>
     public static class SurveyLimits
     {
-        /// <summary>The longest survey title (Survey.SurveyDetails.SurveyTitle varchar(100)).</summary>
+        /// <summary>The longest survey title (Survey.SurveyDetails.SurveyTitle nvarchar(100)).</summary>
         public const int TitleMaxLength = 100;
 
         /// <summary>The fewest questions of a survey.</summary>
@@ -691,7 +704,7 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The most questions of a survey (a server cap; the legacy had none).</summary>
         public const int QuestionsMax = 50;
 
-        /// <summary>The longest question (the legacy Admin editor; Survey.QuestionDetails.Question is varchar(250)).</summary>
+        /// <summary>The longest question (the legacy Admin editor; Survey.QuestionDetails.Question is nvarchar(250)).</summary>
         public const int QuestionMaxLength = 200;
 
         /// <summary>The question type Textbox.</summary>
@@ -715,7 +728,7 @@ namespace CatholicConnect.Donor.Infrastructure.Constants
         /// <summary>The longest stored image name (Survey.SurveyDetails.ImageName varchar(100)).</summary>
         public const int ImageNameMaxLength = 100;
 
-        /// <summary>The longest text answer (the legacy maxlength; Survey.DonorAnsweredDetails.Answer varchar(100)).</summary>
+        /// <summary>The longest text answer (the legacy maxlength; Survey.DonorAnsweredDetails.Answer nvarchar(100)).</summary>
         public const int AnswerMaxLength = 100;
 
         /// <summary>The most respondents of an Excel export.</summary>
