@@ -1,4 +1,4 @@
-import { Hammer } from 'lucide-react'
+import { Hammer } from '@app/components/icons/fontAwesome'
 import { useLocation } from 'react-router-dom'
 import { NotFoundPage, PageHeader, Stack } from '@app/components/layout'
 import { EmptyState, Icon, PrimaryCard } from '@app/components/ui'

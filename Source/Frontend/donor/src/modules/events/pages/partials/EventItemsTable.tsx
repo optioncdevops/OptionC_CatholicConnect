@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'

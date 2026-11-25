@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react'
-import { KeyRound, LogIn, LogOut, Moon, Sun } from 'lucide-react'
+import { KeyRound, LogIn, LogOut, Moon, Sun } from '@app/components/icons/fontAwesome'
 import { Link, NavLink, Outlet, useNavigate, useNavigation } from 'react-router-dom'
 import { appConfig } from '@app/config/app.config'
 import { useTheme } from '@app/stores/themeStore'

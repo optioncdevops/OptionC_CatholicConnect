@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { KeyRound, X } from 'lucide-react'
+import { KeyRound, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormGrid, FormRequiredNote, FormTextField } from '@app/components/form'
-import { PageHeader, Stack } from '@app/components/layout'
-import { Button, Icon, PrimaryCard } from '@app/components/ui'
+import { PageHeader, Stack, PagePanel } from '@app/components/layout'
+import { Button, Icon, SecondaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { PASSWORD_HINT } from '@app/utilities/passwordRule'
 import { useChangePassword } from '../hooks/usePassword'
@@ -56,7 +56,8 @@ export default function ChangePasswordPage() {
   return (
     <Stack gap={6}>
       <PageHeader title={PAGE_TITLE} />
-      <PrimaryCard description={PASSWORD_HINT}>
+      <PagePanel>
+      <SecondaryCard description={PASSWORD_HINT}>
         <Form id="formChangePassword" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
           <FormRequiredNote id="txtPasswordRequiredNote" placement="inline" />
           <FormGrid cols={3}>
@@ -69,7 +70,8 @@ export default function ChangePasswordPage() {
             <Button id="btnCancelChangePassword" startIcon={<Icon as={X} />} variant="outline" onClick={handleCancel}>Cancel</Button>
           </FormActions>
         </Form>
-      </PrimaryCard>
+      </SecondaryCard>
+      </PagePanel>
     </Stack>
   )
   //#endregion

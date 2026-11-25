@@ -1,28 +1,35 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
+import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type RowActionItem, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Show } from '@app/components/layout'
-import { Alert, Badge, ConfirmDialog, Icon, type MenuItemDef } from '@app/components/ui'
+import { Alert, ConfirmDialog, Icon } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteRole, useRoleList } from '../../hooks/useRoles'
 import type { OrganizationRole } from '../../types/Role.types'
 import { toRoleQuery } from '../../utils/roleUtils'
 
+/** Why a row action is disabled: the tooltip of the greyed icon. Same rules as the API (403 for the Event Manager role and a Read Only role, 409 while staff hold the role). */
+const ROLE_REASONS = Object.freeze({
+  eventManager: 'The Event Manager Role Cannot Be Changed.',
+  readOnly: 'Your Role Has Read-Only Access.',
+  inUse: 'A Role That Staff Still Hold Cannot Be Deleted.',
+})
+
 export interface RolesTableProps {
-  /** False for a Read Only role: the rows only open as View and there is no Delete. */
+  /** False for a Read Only role: Edit and Delete are disabled on every row. */
   canChange: boolean
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
   pageTitle: string
-  /** Opens the dialog of a role (Edit, or View when the role cannot be changed). */
+  /** Opens the dialog of a role (Edit). */
   onOpen: (role: OrganizationRole) => void
 }
 
 /**
- * The Roles list: the roles of the organisation, paged, searched (start of the name) and sorted on the server. The row menu opens the dialog (Edit, or View for the built-in
- * Event Manager role and for a Read Only role) and deletes after a confirmation; the built-in role and a role that staff still hold cannot be deleted.
+ * The Roles list: the roles of the organisation, paged, searched (start of the name) and sorted on the server. Every row has the Edit icon (opens the dialog) and the Delete icon (asks first); there is no
+ * View icon. Where the API would refuse, the icon is disabled and its tooltip gives the reason: the Event Manager role cannot be changed or deleted, a Read Only role changes nothing, and a role that staff still hold cannot be deleted.
  */
 export function RolesTable({ canChange, pageTitle, onOpen }: RolesTableProps) {
   //#region Hooks
@@ -53,21 +60,15 @@ export function RolesTable({ canChange, pageTitle, onOpen }: RolesTableProps) {
   //#region Columns
   const columns = useMemo<ColumnDef<OrganizationRole>[]>(() => [
     { id: 'roleName', header: 'Role Name', accessorKey: 'roleName' },
-    {
-      id: 'type',
-      header: 'Type',
-      accessorFn: (row) => (row.isBuiltIn ? 'Built-In' : 'Custom'),
-      enableSorting: false,
-      cell: ({ row }) => (row.original.isBuiltIn ? <Badge tone="neutral" dot>Built-In</Badge> : <Badge tone="success" dot>Custom</Badge>),
-    },
     { id: 'userCount', header: 'Users', accessorKey: 'userCount' },
     { id: 'createdDate', header: 'Created', accessorFn: (row) => formatDate(row.createdDate) },
     actionsColumn<OrganizationRole>((row) => {
-      const open = () => { onOpen(row) }
-      if (!canChange || row.isBuiltIn) return [{ key: 'view', id: 'menuItemViewRole', label: 'View', icon: <Icon as={Eye} />, onSelect: open }]
-      const items: MenuItemDef[] = [
-        { key: 'edit', id: 'menuItemEditRole', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: open },
-        { key: 'delete', id: 'menuItemDeleteRole', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } },
+      // Every row has Edit and Delete; where the API would refuse the action the icon is disabled and its tooltip says why.
+      const lockedReason = row.isBuiltIn ? ROLE_REASONS.eventManager : canChange ? undefined : ROLE_REASONS.readOnly
+      const deleteReason = lockedReason ?? (row.userCount > 0 ? ROLE_REASONS.inUse : undefined)
+      const items: RowActionItem[] = [
+        { key: 'edit', id: 'menuItemEditRole', label: 'Edit', icon: <Icon as={Pencil} />, disabled: lockedReason !== undefined, disabledReason: lockedReason, onSelect: () => { onOpen(row) } },
+        { key: 'delete', id: 'menuItemDeleteRole', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', disabled: deleteReason !== undefined, disabledReason: deleteReason, onSelect: () => { setToDelete(row) } },
       ]
       return items
     }),

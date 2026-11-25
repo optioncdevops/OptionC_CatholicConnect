@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { NativeSelect } from '@app/components/form'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Tabs } from '@app/components/ui'
 import { toPositiveInt } from '@app/utilities/valueConvert'
 import { usePledgeEvents } from '../hooks/usePledges'
@@ -48,6 +48,7 @@ export default function PledgeListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Show when={events.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(events.error)}</Alert>
       </Show>
@@ -77,6 +78,7 @@ export default function PledgeListPage() {
       <Show when={tab === 'status'}>
         <PledgeStatusTable key={tableKey} eventId={toPositiveInt(eventId)} pageTitle={PAGE_TITLE} />
       </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

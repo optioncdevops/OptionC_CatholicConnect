@@ -1,4 +1,4 @@
-import { CreditCard, Ticket } from 'lucide-react'
+import { CreditCard, Ticket } from '@app/components/icons/fontAwesome'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'

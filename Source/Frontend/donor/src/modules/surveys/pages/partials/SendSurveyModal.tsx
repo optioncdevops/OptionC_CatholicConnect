@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Send, X } from 'lucide-react'
+import { Send, X } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FormActions } from '@app/components/form'
 import { Show, Stack, Text } from '@app/components/layout'

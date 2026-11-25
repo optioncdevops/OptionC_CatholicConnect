@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { EMAIL_MAX_LENGTH, emailField } from '@app/utilities/email'
-import { PASSWORD_LIMITS, PASSWORD_MESSAGES } from '@app/utilities/passwordRule'
+import { EMAIL_MAX_LENGTH, EMAIL_PATTERN } from '@app/utilities/email'
+import { PASSWORD_LIMITS } from '@app/utilities/passwordRule'
 
 /**
  * The limits of the sign-in form: the e-mail column size of `dbo.UserDetails` and the password maximum of the Donor API (`AuthenticationLimits`,
@@ -8,15 +8,20 @@ import { PASSWORD_LIMITS, PASSWORD_MESSAGES } from '@app/utilities/passwordRule'
  */
 export const SIGN_IN_FIELD_LIMITS = Object.freeze({ email: EMAIL_MAX_LENGTH, passwordMax: PASSWORD_LIMITS.max } as const)
 
-/** The texts of the organisation chooser (the e-mail and password texts are the shared rules', the API's own). */
+/** The texts of the sign-in form and the organisation chooser: sentence-case messages that name the field (owner request 2026-11-25, the sign-in pages only); the limits and the e-mail pattern are the shared rules'. */
 export const SIGN_IN_MESSAGES = Object.freeze({
-  organizationRequired: 'Organization Is Required.',
+  emailRequired: 'Email is required.',
+  emailTooLong: 'Email is too long.',
+  emailInvalid: 'Enter a valid email address.',
+  passwordRequired: 'Password is required.',
+  passwordTooLong: 'Password is too long.',
+  organizationRequired: 'Organization is required.',
 } as const)
 
 /** The schema of the sign-in form. */
 export const signInSchema = z.object({
-  email: emailField(),
-  password: z.string().min(1, PASSWORD_MESSAGES.required).max(SIGN_IN_FIELD_LIMITS.passwordMax, PASSWORD_MESSAGES.tooLong),
+  email: z.string().trim().min(1, SIGN_IN_MESSAGES.emailRequired).max(SIGN_IN_FIELD_LIMITS.email, SIGN_IN_MESSAGES.emailTooLong).regex(EMAIL_PATTERN, SIGN_IN_MESSAGES.emailInvalid),
+  password: z.string().min(1, SIGN_IN_MESSAGES.passwordRequired).max(SIGN_IN_FIELD_LIMITS.passwordMax, SIGN_IN_MESSAGES.passwordTooLong),
 })
 
 /** The schema of the organisation chooser: one organisation of the list the API sent. */

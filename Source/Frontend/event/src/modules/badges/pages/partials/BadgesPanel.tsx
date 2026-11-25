@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Eye, Printer, Tags } from 'lucide-react'
+import { Eye, Printer, Tags } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { NativeSelect, SegmentedControl } from '@app/components/form'
-import { FilterAction, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, Icon, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
@@ -90,7 +90,7 @@ export function BadgesPanel({ eventId, pageTitle }: BadgesPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <Stack gap={3}>
       <Show when={people.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(people.error)}</Alert>
       </Show>
@@ -98,7 +98,7 @@ export function BadgesPanel({ eventId, pageTitle }: BadgesPanelProps) {
         <Alert tone="danger" title={pageTitle}>{errorMessage(templates.error)}</Alert>
       </Show>
       <PrimaryCard id="sectionBadgeOptions" title="Badge Options">
-        <Stack gap={4}>
+        <FilterBar cols={3}>
           <NativeSelect
             id="ddlBadgeTemplate"
             label="Badge Template"
@@ -107,13 +107,13 @@ export function BadgesPanel({ eventId, pageTitle }: BadgesPanelProps) {
             value={chosenTemplate}
             onChange={(e) => { setTemplateText(e.target.value) }}
           />
-          <Row gap={3} wrap>
+          <FilterAction>
             <Button id="btnPreviewBadge" variant="outline" startIcon={<Icon as={Eye} />} loading={preview.isPending} onClick={previewBadge}>Preview Badge In New Tab</Button>
             <Show when={access.canWrite}>
               <Button id="btnPrintBadges" startIcon={<Icon as={Printer} />} loading={print.isPending} onClick={printBadges}>Print Badges</Button>
             </Show>
-          </Row>
-        </Stack>
+          </FilterAction>
+        </FilterBar>
       </PrimaryCard>
       <PrimaryCard
         id="sectionBadges"

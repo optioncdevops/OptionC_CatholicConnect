@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Undo2, X } from 'lucide-react'
+import { Undo2, X } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'

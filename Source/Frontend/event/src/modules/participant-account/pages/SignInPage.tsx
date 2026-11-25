@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Mail } from 'lucide-react'
+import { Mail } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { Link, useLocation, useNavigate, useNavigation } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'

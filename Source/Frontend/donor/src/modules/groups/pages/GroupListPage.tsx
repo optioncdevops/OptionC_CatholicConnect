@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Check, Eye, LogOut, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Check, Eye, LogOut, Pencil, Plus, Trash2, X } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -151,6 +151,7 @@ export default function GroupListPage() {
         title={PAGE_TITLE}
         actions={access.canWrite ? <Button id="btnAddGroup" startIcon={<Icon as={Plus} />} onClick={handleAdd}>Add Group</Button> : undefined}
       />
+      <PagePanel>
       <Tabs id="tabsGroups" items={TABS} value={tab} onChange={handleTab} />
       <Show when={tab === 'shared'}>
         <SharedEventsTable pageTitle={PAGE_TITLE} />
@@ -183,6 +184,7 @@ export default function GroupListPage() {
         onConfirm={handleConfirm}
         onCancel={() => { setPending(null) }}
       />
+      </PagePanel>
     </Stack>
   )
   //#endregion

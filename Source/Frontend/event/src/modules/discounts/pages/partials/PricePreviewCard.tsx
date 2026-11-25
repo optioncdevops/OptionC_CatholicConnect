@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Calculator } from 'lucide-react'
+import { Calculator } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Select, TextField } from '@app/components/form'
 import { Fact, Grid, Row, Show, Stack } from '@app/components/layout'

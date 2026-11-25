@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ClipboardList, Eye, Pencil, Search, Send, Trash2 } from 'lucide-react'
+import { ClipboardList, Eye, Pencil, Search, Send, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'

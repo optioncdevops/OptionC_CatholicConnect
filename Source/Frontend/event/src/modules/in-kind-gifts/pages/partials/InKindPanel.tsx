@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Gift, Pencil, Plus, Power, PowerOff, Trash2 } from 'lucide-react'
+import { Eye, Gift, Pencil, Plus, Power, PowerOff, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
@@ -101,13 +101,13 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <Stack gap={3}>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <Show when={data}>
         <InKindLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
-        <Grid cols={4}>
+        <Grid cols={4} gap={3}>
           <StatCard label="Items" value={quantityText(data?.itemCount ?? 0)} />
           <StatCard label="Total Received" value={quantityText(data?.totalReceived ?? 0)} />
         </Grid>

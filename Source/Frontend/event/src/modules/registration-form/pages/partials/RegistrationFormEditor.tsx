@@ -1,12 +1,12 @@
-import { useImperativeHandle, useState, type Ref } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { useImperativeHandle, useState, type ReactNode, type Ref } from 'react'
+import { ArrowDown, ArrowUp, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormCheckbox, FormGrid, FormNativeSelect, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterAction, FilterBar, Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon, IconButton, SecondaryCard, TertiaryCard } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
@@ -26,6 +26,8 @@ export interface RegistrationFormEditorProps {
   active: boolean
   /** The page's hold on this box: its Save, its Cancel and its unsaved changes. */
   handleRef: Ref<RegistrationSectionHandle>
+  /** The registration settings fields (enable, most registrations, period), drawn at the top of the Registration section, above the form title. */
+  leading?: ReactNode
 }
 
 /** A saved question waiting for the delete confirmation: its place in the editor and its id. */
@@ -40,7 +42,7 @@ interface PendingDelete {
  * or a dropdown, required), in their order. Save sends the whole form (a question removed here is removed by the save); the trash icon of a saved
  * question deletes it at once after a confirmation, a new row is only taken out. The ids of the question rows are their place in the form (1 to 30).
  */
-export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef }: RegistrationFormEditorProps) {
+export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, active, handleRef, leading }: RegistrationFormEditorProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveRegistrationForm()
@@ -121,8 +123,9 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
       <Show when={active}>
         <FormRequiredNote id="txtRegistrationRequiredNote" />
       </Show>
-      <FormSection id="sectionRegistrationForm" title="Form">
-        <FormGrid cols={1}>
+      <FormSection id="sectionRegistrationForm" title="Registration">
+        {leading}
+        <FormGrid cols={2}>
           <FormTextField control={control} id="txtRegistrationTitle" name="title" label="Form Title" autoFocus placeholder="Enter form title" maxLength={REGISTRATION_FIELD_LIMITS.title} disabled={!canChange} autoComplete="off" />
           <FormTextarea control={control} id="txtaRegistrationDescription" name="description" label="Form Description" placeholder="Enter form description" maxLength={REGISTRATION_FIELD_LIMITS.description} showCount rows={2} disabled={!canChange} />
         </FormGrid>
@@ -159,9 +162,12 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
                     </Show>
                   }
                 >
-                  <FormGrid>
+                  <FilterBar cols={3}>
                     <FormTextField control={control} id={`txtQuestionLabel${number}`} name={`questions.${index}.label`} label="Field Name" required placeholder="Enter field name" maxLength={REGISTRATION_FIELD_LIMITS.label} disabled={!canEditQuestions} autoComplete="off" />
                     <FormNativeSelect control={control} id={`ddlQuestionInputType${number}`} name={`questions.${index}.inputType`} label="Input Type" required placeholder="Select input type" options={inputTypeOptions} disabled={!canEditQuestions} />
+                    <FilterAction>
+                      <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={!canEditQuestions} />
+                    </FilterAction>
                     <Show when={needsOptions(questions[index]?.inputType ?? '')}>
                       <FormSpan>
                         <FormTextField
@@ -176,8 +182,7 @@ export function RegistrationFormEditor({ eventId, form, canChange, pageTitle, ac
                         />
                       </FormSpan>
                     </Show>
-                    <FormCheckbox control={control} id={`chkQuestionRequired${number}`} name={`questions.${index}.isRequired`} label="Required" disabled={!canEditQuestions} />
-                  </FormGrid>
+                  </FilterBar>
                 </TertiaryCard>
               )
             })}
