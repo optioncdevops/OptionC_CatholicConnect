@@ -18,7 +18,7 @@ import type { MissionParishFormValues } from '../types/MissionParish.types'
 import { MISSION_PARISH_PATHS, emptyMissionParish, missionParishIdFromState, missionParishOriginFromState, toFormValues, toInput, toSelectOptions, toStateOptions } from '../utils/missionParishUtils'
 import { MISSION_PARISH_FIELD_LIMITS, missionParishSchema } from '../validators/MissionParish.validator'
 
-const PAGE_TITLE = 'Mission Parish Details'
+const PAGE_TITLE = 'Cluster Details'
 
 /**
  * Add (`/add-mission-parish`) and edit (`/edit-mission-parish`, the id in `location.state`) a mission parish (legacy `/add-sub-parish`,
@@ -96,7 +96,7 @@ export default function MissionParishFormPage() {
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formMissionParish" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the mission parish is saved.' : undefined}>
+        <FormSection id="sectionBasicInformation" title="Basic Information" description={isAutoCode && !isEdit ? 'The Id is generated when the cluster is saved.' : undefined}>
           <FormGrid>
             <Show when={showCode}>
               <FormTextField id="txtCode" control={control} name="code" label="Id" required={!isEdit} disabled={isEdit} autoFocus={codeIsFirst} placeholder="Enter id" maxLength={MISSION_PARISH_FIELD_LIMITS.code} />

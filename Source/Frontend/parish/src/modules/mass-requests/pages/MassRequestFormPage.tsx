@@ -64,7 +64,7 @@ export default function MassRequestFormPage() {
   const isMemberView = options.data?.isMemberView === true
   const schema = useMemo(() => massRequestSchema(isMemberView), [isMemberView])
   const stored = useMemo(() => (isEdit ? (existing.data ? toMassRequestFormValues(existing.data) : undefined) : (options.data ? emptyMassRequest(options.data) : undefined)), [isEdit, existing.data, options.data])
-  const { control, handleSubmit, setValue, getValues, formState: { isSubmitting } } = useForm<MassRequestFormValues>({ resolver: zodResolver(schema), defaultValues: emptyMassRequest(), values: stored })
+  const { control, handleSubmit, setValue, getValues, formState: { isSubmitting, isDirty } } = useForm<MassRequestFormValues>({ resolver: zodResolver(schema), defaultValues: emptyMassRequest(), values: stored })
   const [requesterKind, memberId] = useWatch({ control, name: ['requesterKind', 'memberId'] })
   const isVisitor = requesterKind === MASS_REQUEST_KINDS.visitor
   const search = useDebounce(searchText, appConfig.searchDebounceMs)
@@ -121,7 +121,7 @@ export default function MassRequestFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formMassRequest" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formMassRequest" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <Show when={!isMemberView}>
           <FormSection id="sectionRequester" title="Requester">

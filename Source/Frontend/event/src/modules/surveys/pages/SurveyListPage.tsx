@@ -145,7 +145,6 @@ export default function SurveyListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By Survey Title"
         exportFileName="surveys"
         emptyTitle="No Surveys Found"
         emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first survey.' : 'Try a different search or filter.'}

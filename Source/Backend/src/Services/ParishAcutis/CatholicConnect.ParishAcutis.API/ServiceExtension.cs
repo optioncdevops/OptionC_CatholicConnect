@@ -21,6 +21,11 @@ namespace CatholicConnect.ParishAcutis.API
 
             // Infrastructure
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
+            services.AddScoped<ICfrSyncRepository, CfrSyncRepository>();
+            services.AddScoped<ICongregationRepository, CongregationRepository>();
+            services.AddScoped<ICongregationProvinceRepository, CongregationProvinceRepository>();
+            services.AddScoped<ICongregationUserRepository, CongregationUserRepository>();
+            services.AddScoped<ICongregationRequestRepository, CongregationRequestRepository>();
             services.AddScoped<IDioceseRepository, DioceseRepository>();
             services.AddScoped<ILiturgyReadingRepository, LiturgyReadingRepository>();
             services.AddScoped<ILiturgyReadingImportRepository, LiturgyReadingImportRepository>();
@@ -36,6 +41,13 @@ namespace CatholicConnect.ParishAcutis.API
 
             // Application
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<ICfrSyncService, CfrSyncService>();
+            services.AddScoped<ICfrPushService, CfrPushService>();
+            services.AddScoped<ICfrPayloadService, CfrPayloadService>();
+            services.AddScoped<ICongregationService, CongregationService>();
+            services.AddScoped<ICongregationProvinceService, CongregationProvinceService>();
+            services.AddScoped<ICongregationUserService, CongregationUserService>();
+            services.AddScoped<ICongregationRequestService, CongregationRequestService>();
             services.AddScoped<IDioceseService, DioceseService>();
             services.AddScoped<ILiturgyReadingService, LiturgyReadingService>();
             services.AddScoped<ILiturgyReadingImportService, LiturgyReadingImportService>();
@@ -68,6 +80,12 @@ namespace CatholicConnect.ParishAcutis.API
             // Forgot / reset password: the address of the reset page (PasswordReset:ResetUrl); sign in as: the auto-login pages of the portals (LoginTransfer)
             services.Configure<PasswordResetSetting>(configuration.GetSection(PasswordResetSetting.SectionName));
             services.Configure<LoginTransferSetting>(configuration.GetSection(LoginTransferSetting.SectionName));
+
+            // CFR data sync: the CfrSync settings (BaseUrl and, per page, CfrSync:Diocese and CfrSync:Parish with ClientId and, from user secrets or the CfrSync__Diocese__ClientSecret and CfrSync__Parish__ClientSecret environment variables only, ClientSecret; both identities must belong to the same CFR product), the token cache and the HttpClient of the CFR calls; the client is a singleton so that the access token is shared by every request
+            services.Configure<CfrDataSyncSetting>(configuration.GetSection(CfrDataSyncSetting.SectionName));
+            services.AddHttpBearerTokenCacheSetup();
+            services.AddHttpClient(CfrSyncConstants.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(CfrSyncLimits.TimeoutSeconds));
+            services.AddSingleton<ICfrDataSyncClient, CfrDataSyncClient>();
 
             // Uploaded files (ApplicationFilePath:Doc_BasePath)
             services.AddFileHandlerSetup(configuration);

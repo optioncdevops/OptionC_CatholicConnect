@@ -23,7 +23,6 @@ export interface MinistryKindConfig {
   /** The same word for running text ("council"): a placeholder or a hint. */
   noun: string
   addLabel: string
-  searchPlaceholder: string
   exportFileName: string
   emptyTitle: string
   emptyDescription: string
@@ -42,7 +41,6 @@ export const MINISTRY_KINDS: readonly MinistryKindConfig[] = Object.freeze([
     label: 'Council',
     noun: 'council',
     addLabel: 'Add Council',
-    searchPlaceholder: 'Search by name...',
     exportFileName: 'council-details',
     emptyTitle: 'No Councils Found',
     emptyDescription: 'the first council',
@@ -57,7 +55,6 @@ export const MINISTRY_KINDS: readonly MinistryKindConfig[] = Object.freeze([
     label: 'Commission',
     noun: 'commission',
     addLabel: 'Add Commission',
-    searchPlaceholder: 'Search by name...',
     exportFileName: 'commission-details',
     emptyTitle: 'No Commissions Found',
     emptyDescription: 'the first commission',
@@ -72,7 +69,6 @@ export const MINISTRY_KINDS: readonly MinistryKindConfig[] = Object.freeze([
     label: 'Association',
     noun: 'association',
     addLabel: 'Add Association',
-    searchPlaceholder: 'Search by name...',
     exportFileName: 'association-details',
     emptyTitle: 'No Associations Found',
     emptyDescription: 'the first association',
@@ -87,7 +83,6 @@ export const MINISTRY_KINDS: readonly MinistryKindConfig[] = Object.freeze([
     label: 'Community',
     noun: 'community',
     addLabel: 'Add Community',
-    searchPlaceholder: 'Search by name...',
     exportFileName: 'community-details',
     emptyTitle: 'No Communities Found',
     emptyDescription: 'the first community',

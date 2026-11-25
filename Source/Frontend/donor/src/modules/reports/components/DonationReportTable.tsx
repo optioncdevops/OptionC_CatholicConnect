@@ -122,7 +122,6 @@ export function DonationReportTable({ id, report, layout, filter, kind, isGroupM
         getRowId={donationRowKey}
         loading={enabled && (isLoading || isFetching)}
         searchable={searchable}
-        searchPlaceholder="Search donor or group name"
         emptyTitle="No Donations Found"
         emptyDescription="Try different filters or dates."
         server={{ total: data?.totalCount ?? 0, state, onStateChange }}

@@ -114,7 +114,6 @@ export function CertificationPeriodsTab({ pageTitle, canWrite }: CertificationPe
         data={periods.data?.rows ?? []}
         getRowId={(row) => row.key}
         loading={periods.isLoading || periods.isFetching}
-        searchPlaceholder="Search by school or name..."
         exportFileName="certification-periods"
         emptyTitle="No Staff Found"
         emptyDescription="No staff member of a school sharing its data has a certification period."

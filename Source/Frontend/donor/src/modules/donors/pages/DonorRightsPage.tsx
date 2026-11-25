@@ -99,7 +99,6 @@ export default function DonorRightsPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.userId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or email..."
         emptyTitle="No Donors Found"
         emptyDescription="Donors are listed here after they have signed in once."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

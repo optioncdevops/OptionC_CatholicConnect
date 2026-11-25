@@ -112,7 +112,6 @@ export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search By Ticket Type"
           exportFileName="tickets"
           emptyTitle="No Tickets Found"
           emptyDescription={canChange ? 'Try a different search, or add the first ticket.' : 'Try a different search.'}

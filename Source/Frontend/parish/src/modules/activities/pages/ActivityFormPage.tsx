@@ -55,7 +55,7 @@ function ActivityForm({ route }: { route: ActivityRouteState }) {
   const establishedOn = isoDatePart(options.data?.parent.establishedOn)
   const schema = useMemo(() => activitySchema(establishedOn), [establishedOn])
   const values = useMemo(() => (existing.data ? toActivityFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<ActivityFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<ActivityFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyActivity(),
     values,
@@ -102,7 +102,7 @@ function ActivityForm({ route }: { route: ActivityRouteState }) {
       <Show when={!options.data.parent.isActive}>
         <Alert tone="info" title={PAGE_TITLE}>This group is inactive, so its activities are read only.</Alert>
       </Show>
-      <Form id="formActivity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formActivity" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionActivity" title={options.data.parent.name}>
           <FormGrid>

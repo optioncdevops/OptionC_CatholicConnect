@@ -49,7 +49,7 @@ export default function InstitutionFormPage() {
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
   const schema = useMemo(() => institutionSchema(stateRequired), [stateRequired])
   const stored = useMemo(() => (isEdit ? (existing.data ? toInstitutionFormValues(existing.data) : undefined) : (options.data ? emptyInstitution(options.data) : undefined)), [isEdit, existing.data, options.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<InstitutionFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<InstitutionFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyInstitution(),
     values: stored,
@@ -97,7 +97,7 @@ export default function InstitutionFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formInstitution" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formInstitution" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

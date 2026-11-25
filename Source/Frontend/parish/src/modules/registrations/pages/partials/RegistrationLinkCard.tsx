@@ -1,7 +1,7 @@
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { InputField } from '@app/components/formControls'
 import { Show, Stack } from '@app/components/layout'
-import { Alert, Badge, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Alert, Badge, SecondaryCard, Skeleton } from '@app/components/ui'
 import { useRegistrationLink } from '../../hooks/useRegistrations'
 import { registrationLinkUrl } from '../../utils/registrationUtils'
 
@@ -16,7 +16,7 @@ export interface RegistrationLinkCardProps {
 export function RegistrationLinkCard({ pageTitle }: RegistrationLinkCardProps) {
   const link = useRegistrationLink()
   return (
-    <PrimaryCard title="Registration Link" description="Share this address with the families who want to register with the parish." actions={link.data ? <Badge tone={link.data.isOpen ? 'success' : 'neutral'}>{link.data.isOpen ? 'Open' : 'Closed'}</Badge> : undefined}>
+    <SecondaryCard title="Registration Link" description="Share this address with the families who want to register with the parish." actions={link.data ? <Badge tone={link.data.isOpen ? 'success' : 'neutral'}>{link.data.isOpen ? 'Open' : 'Closed'}</Badge> : undefined}>
       <Stack gap={3}>
         <Show when={link.isLoading}>
           <Skeleton />
@@ -28,6 +28,6 @@ export function RegistrationLinkCard({ pageTitle }: RegistrationLinkCardProps) {
           <InputField id="txtRegistrationLink" label="Registration Link" value={link.data ? registrationLinkUrl(window.location.origin, link.data.registrationKey) : ''} readOnly onChange={() => undefined} helperText="Select the address and copy it. Registration is accepted only while the registration switch of General Settings is on." />
         </Show>
       </Stack>
-    </PrimaryCard>
+    </SecondaryCard>
   )
 }

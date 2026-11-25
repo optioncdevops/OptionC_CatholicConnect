@@ -54,7 +54,7 @@ export default function BaptismFormPage() {
   const codeRequired = !isEdit && options.data?.isAutomaticCode === false
   const schema = useMemo(() => baptismSchema(codeRequired), [codeRequired])
   const stored = useMemo(() => (isEdit ? (existing.data ? toBaptismFormValues(existing.data) : undefined) : (options.data ? emptyBaptism(options.data) : undefined)), [isEdit, existing.data, options.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<BaptismFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<BaptismFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyBaptism(),
     values: stored,
@@ -118,7 +118,7 @@ export default function BaptismFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formBaptism" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formBaptism" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPerson" title="Person" description="Choose a member of the parish, or leave Member empty and type the details of a non-member.">
           <FormGrid>

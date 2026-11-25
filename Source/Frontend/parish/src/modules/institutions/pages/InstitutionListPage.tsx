@@ -85,8 +85,8 @@ export default function InstitutionListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-institution', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or id"
         exportFileName="institutions"
         emptyTitle="No Institutions Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first institution.' : 'Try a different search.'}

@@ -129,7 +129,6 @@ export function InKindPanel({ eventId, pageTitle }: InKindPanelProps) {
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search By Item"
           exportFileName="in-kind-items"
           emptyTitle="No Items Found"
           emptyDescription={(data?.items.length ?? 0) > 0 ? 'Try a different search.' : (canChange ? 'Add the first item to get started.' : 'No items have been added to this event.')}

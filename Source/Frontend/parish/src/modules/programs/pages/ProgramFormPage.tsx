@@ -40,7 +40,7 @@ export default function ProgramFormPage() {
 
   //#region Form
   const values = useMemo(() => (existing.data ? toProgramFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<ProgramFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<ProgramFormValues>({
     resolver: zodResolver(programSchema),
     defaultValues: emptyProgram(),
     values,
@@ -75,7 +75,7 @@ export default function ProgramFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formProgram" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formProgram" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

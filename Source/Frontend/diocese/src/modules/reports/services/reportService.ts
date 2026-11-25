@@ -6,10 +6,6 @@ import type {
   DirectoryCommunity,
   DirectoryMissionParish,
   DirectoryParish,
-  InstituteMemberQuery,
-  InstituteMemberReportRow,
-  InstituteReportRow,
-  InstitutionReportRow,
   PastorTransferReportQuery,
   PastorTransferReportRow,
   ReportParishOption,
@@ -38,18 +34,6 @@ export const reportService = {
   /** Directory, Communities tab: the active communities with their president and active member count. */
   directoryCommunities: async (query: PageQuery): Promise<ApiResult<PagedResult<DirectoryCommunity>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DirectoryCommunity>>>(route('GetDirectoryCommunities'), { params: query })),
-
-  /** Institute Report, Institutes tab: the institutes of the diocese with their member counts. */
-  institutes: async (query: PageQuery): Promise<ApiResult<PagedResult<InstituteReportRow>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<InstituteReportRow>>>(route('GetInstituteReport'), { params: query })),
-
-  /** Institute Report, Members tab: the pastors who belong to an institute; `instituteId` limits the list to one institute. */
-  instituteMembers: async (query: InstituteMemberQuery): Promise<ApiResult<PagedResult<InstituteMemberReportRow>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<InstituteMemberReportRow>>>(route('GetInstituteMemberReport'), { params: query })),
-
-  /** Institute Report, Institutions tab: the institutions of the diocese's parishes. */
-  institutions: async (query: PageQuery): Promise<ApiResult<PagedResult<InstitutionReportRow>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<InstitutionReportRow>>>(route('GetInstitutionReport'), { params: query })),
 
   /** Pastor Transfer report: the postings whose period overlaps the date range (both dates or neither), newest first; `parishId` limits the list to one parish. */
   pastorTransfers: async (query: PastorTransferReportQuery): Promise<ApiResult<PagedResult<PastorTransferReportRow>>> =>

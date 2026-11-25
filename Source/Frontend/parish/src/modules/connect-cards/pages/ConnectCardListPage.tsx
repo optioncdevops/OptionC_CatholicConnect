@@ -97,8 +97,8 @@ export default function ConnectCardListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/connect-card', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by card name"
         exportFileName="connect-cards"
         emptyTitle="No Connect Cards Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first card.' : 'There is no current card for you.'}

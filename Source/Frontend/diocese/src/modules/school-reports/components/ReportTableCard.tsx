@@ -43,7 +43,6 @@ export function ReportTableCard({ id, title, columns, rows, loading, exportFileN
       data={rows}
       getRowId={(row) => row.key}
       loading={loading}
-      searchPlaceholder="Search these results..."
       exportFileName={exportFileName}
       emptyTitle="No Records Found"
       emptyDescription="The school system returned no rows for these filters."

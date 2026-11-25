@@ -84,7 +84,6 @@ export default function MassRequestReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, dedicated to or intention"
         toolbarActions={<ReportActions request={{ kind: 'massRequests', filter: toMassRequestFilter(filters, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.massRequests} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Mass Requests Found"
         emptyDescription="No mass request was made in this range. Try a different range, status or search."

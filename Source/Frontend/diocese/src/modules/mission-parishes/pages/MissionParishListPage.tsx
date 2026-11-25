@@ -14,7 +14,7 @@ import { useDeleteMissionParish, useMissionParishList, useMissionParishOptions }
 import type { MissionParishSummary } from '../types/MissionParish.types'
 import { MISSION_PARISH_PATHS, toMissionParishQuery, toSelectOptions } from '../utils/missionParishUtils'
 
-const PAGE_TITLE = 'Mission Parish Details'
+const PAGE_TITLE = 'Cluster Details'
 
 /**
  * The mission parishes of the diocese (legacy `/sub-parish-details`): paged, sorted and searched on the server, with the legacy "Parish"
@@ -78,7 +78,7 @@ export default function MissionParishListPage() {
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
-        actions={access.canWrite ? <Button id="btnAddMissionParish" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(MISSION_PARISH_PATHS.add) }}>Add Mission Parish</Button> : undefined}
+        actions={access.canWrite ? <Button id="btnAddMissionParish" startIcon={<Icon as={Plus} />} onClick={() => { void navigate(MISSION_PARISH_PATHS.add) }}>Add Cluster</Button> : undefined}
       />
       <Show when={error ?? options.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
@@ -92,20 +92,19 @@ export default function MissionParishListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or id..."
         exportFileName="mission-parish-details"
         onRowClick={(row) => { void navigate(MISSION_PARISH_PATHS.edit, { state: { id: row.id } }) }}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        emptyTitle="No Mission Parishes Found"
-        emptyDescription={access.canWrite ? 'Try a different search or parish, or add the first mission parish.' : 'Try a different search or parish.'}
+        emptyTitle="No Clusters Found"
+        emptyDescription={access.canWrite ? 'Try a different search or parish, or add the first cluster.' : 'Try a different search or parish.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <ConfirmDialog
         id="dlgDeleteMissionParish"
         open={toDelete !== null}
-        title="Delete Mission Parish"
-        message={`Delete ${toDelete?.name ?? 'This Mission Parish'}? This Cannot Be Undone.`}
+        title="Delete Cluster"
+        message={`Delete ${toDelete?.name ?? 'This Cluster'}? This Cannot Be Undone.`}
         confirmLabel="Delete"
         tone="danger"
         loading={remove.isPending}

@@ -165,7 +165,6 @@ export default function GroupListPage() {
           data={list.data?.items ?? []}
           getRowId={(row) => idToText(row.groupId)}
           loading={list.isLoading || list.isFetching}
-          searchPlaceholder="Search by group name..."
           onRowClick={handleView}
           emptyTitle="No Groups Found"
           emptyDescription={tab === 'created' ? 'Try a different search, or add the first group.' : 'Groups you are invited to or have joined appear here.'}

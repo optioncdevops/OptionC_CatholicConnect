@@ -80,7 +80,6 @@ export default function ParishUsersPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.userId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or email..."
         exportFileName="parish-users"
         emptyTitle="No Users Found"
         emptyDescription="Try a different search."

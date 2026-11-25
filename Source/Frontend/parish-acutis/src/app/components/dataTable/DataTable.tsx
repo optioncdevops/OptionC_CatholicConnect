@@ -31,6 +31,7 @@ import { columnTitle } from './exportCsv'
 import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
 import type { ExportAllConfig, ServerSideConfig } from './types'
 import { claimFilterSlot, claimTitleSlot } from '../layout/pageHeaderSlot'
+import { SEARCH_PLACEHOLDER, searchAllColumns } from './searchAllColumns'
 
 export interface DataTableProps<T> {
   /**
@@ -45,7 +46,6 @@ export interface DataTableProps<T> {
   loading?: boolean
   /** Show the search box. Client mode filters all columns; server mode reports the text. */
   searchable?: boolean
-  searchPlaceholder?: string
   selectable?: boolean
   onSelectionChange?: (rows: T[]) => void
   /** Adds the column menu and the CSV button. */
@@ -100,7 +100,7 @@ const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
 const isInteractiveTarget = (target: EventTarget): boolean => target instanceof Element && target.closest('button, a, input, select, textarea, [role="menu"], [role="menuitem"]') !== null
 
 export function DataTable<T>({
-  id, columns, data, getRowId, loading, searchable = true, searchPlaceholder = 'Search...', selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
+  id, columns, data, getRowId, loading, searchable = true, selectable, onSelectionChange, exportFileName, initiallyHidden, actionsPlacement = 'start', hidePrint, columnMenu = true,
   onRowClick, toolbarActions, embedded = false, filters, bulkActions, emptyTitle = 'Nothing To Show', emptyDescription, emptyAction, error, onRetry, initialPageSize = appConfig.defaultPageSize, server, exportAll, level = 'primary',
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([])
@@ -170,6 +170,8 @@ export function DataTable<T>({
     onColumnVisibilityChange: setVisibility,
     onRowSelectionChange,
     enableRowSelection: Boolean(selectable),
+    globalFilterFn: searchAllColumns,
+    getColumnCanGlobalFilter: () => true,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: server ? undefined : getSortedRowModel(),
     getFilteredRowModel: server ? undefined : getFilteredRowModel(),
@@ -250,7 +252,7 @@ export function DataTable<T>({
                   id={id ? `${id}Search` : undefined}
                   type="search"
                   aria-label="Search Table"
-                  placeholder={searchPlaceholder}
+                  placeholder={SEARCH_PLACEHOLDER}
                   value={server ? searchText : globalFilter}
                   onChange={(e) => { if (server) setSearchText(e.target.value); else { setGlobalFilter(e.target.value) } }}
                   className="h-8 w-full rounded-lg border border-field-border bg-surface pr-3 pl-9 text-base text-fg md:text-sm placeholder:text-fg-subtle focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 focus:outline-none"
@@ -278,7 +280,7 @@ export function DataTable<T>({
                       {header.isPlaceholder ? null : canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          {sorted === 'asc' ? <ArrowUp className="size-3.5" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUpDown className="size-3.5 opacity-0 transition-opacity group-hover/th:opacity-50 group-focus-within/th:opacity-50" aria-hidden />}
+                          {sorted === 'asc' ? <ArrowUp className="size-3.5 text-primary-700 dark:text-primary-300" aria-hidden /> : sorted === 'desc' ? <ArrowDown className="size-3.5 text-primary-700 dark:text-primary-300" aria-hidden /> : <ArrowUpDown className="size-3.5 text-fg-subtle transition-colors group-hover/th:text-primary-700 group-focus-within/th:text-primary-700 dark:group-hover/th:text-primary-300 dark:group-focus-within/th:text-primary-300" aria-hidden />}
                         </button>
                       ) : flexRender(header.column.columnDef.header, header.getContext())}
                     </th>

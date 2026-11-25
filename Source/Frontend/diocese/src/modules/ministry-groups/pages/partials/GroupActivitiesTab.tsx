@@ -47,7 +47,6 @@ export function GroupActivitiesTab({ ministryId }: GroupActivitiesTabProps) {
         data={data?.items ?? []}
         getRowId={(activity) => String(activity.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by title..."
         columnMenu={false}
         emptyTitle="No Activities Found"
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

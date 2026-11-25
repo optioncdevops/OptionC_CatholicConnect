@@ -59,7 +59,6 @@ export default function FindEventsPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By Event Name"
         emptyTitle="No Events Found"
         emptyDescription="Try a different search, or come back later."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

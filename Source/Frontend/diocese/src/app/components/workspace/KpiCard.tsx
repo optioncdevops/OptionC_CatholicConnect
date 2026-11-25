@@ -12,7 +12,7 @@ export interface KpiCardProps {
   /** One outline icon, drawn in neutral grey on a neutral tile of the same size in every card. */
   icon: ReactNode
   /** The links and buttons at the bottom, always in the same places (View All left, Add right). */
-  actions: ReactNode
+  actions?: ReactNode
 }
 
 /**
@@ -36,7 +36,7 @@ export function KpiCard({ id, label, value, zero, icon, actions }: KpiCardProps)
         </div>
         <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-xl text-fg-muted" aria-hidden>{icon}</span>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5">{actions}</div>
+      {actions ? <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5">{actions}</div> : null}
     </article>
   )
 }

@@ -169,7 +169,6 @@ export function AttendeesPanel({ eventId, pageTitle }: AttendeesPanelProps) {
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search By Name, Email Or Code"
           exportFileName="attendees"
           exportAll={{ load: () => loadAllAttendees(toAttendeeQuery(eventId, state, ticketFilter, paidFilter), exportAnswers.current), onError: (e) => { notify.failure(pageTitle, e) } }}
           emptyTitle="No Attendees Found"

@@ -17,6 +17,11 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.SupportData
         [InlineData(3)]
         [InlineData(4)]
         [InlineData(5)]
+        [InlineData(6)]
+        [InlineData(7)]
+        [InlineData(8)]
+        [InlineData(9)]
+        [InlineData(10)]
         public void Add_ValidNameOfEachNode_IsValid(int node)
         {
             Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = node, Name = "St. Mary's" }).IsValid);
@@ -24,7 +29,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.SupportData
 
         [Theory]
         [InlineData(0)]
-        [InlineData(6)]
+        [InlineData(11)]
         [InlineData(-1)]
         public void Add_NodeOutOfRange_FailsWithNodeInvalid(int node)
         {
@@ -45,6 +50,44 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.SupportData
             Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = 1, Name = new string('a', SupportDataLimits.RoleNameMaxLength) }).IsValid);
 
             Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = 1, Name = new string('a', SupportDataLimits.RoleNameMaxLength + 1) }));
+        }
+
+        [Fact]
+        public void Add_NewsCategoryNameUpToItsColumn_IsValidAndOneMoreFails()
+        {
+            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsCategory, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength) }).IsValid);
+
+            Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsCategory, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength + 1) }));
+            Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.UserRole, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength) }));
+        }
+
+        [Fact]
+        public void Add_EventCategoryNameUpToItsColumn_IsValidAndOneMoreFails()
+        {
+            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = (int)SupportDataNode.EventCategory, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength) }).IsValid);
+
+            Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.EventCategory, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength + 1) }));
+            Assert.Equal(7, (int)SupportDataNode.EventCategory);
+        }
+
+        [Fact]
+        public void Add_NewsletterPublicationNameUpToItsColumn_IsValidAndOneMoreFails()
+        {
+            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsletterPublication, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength) }).IsValid);
+
+            Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = (int)SupportDataNode.NewsletterPublication, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength + 1) }));
+            Assert.Equal(8, (int)SupportDataNode.NewsletterPublication);
+        }
+
+        [Theory]
+        [InlineData((int)SupportDataNode.CircularIssuer)]
+        [InlineData((int)SupportDataNode.CircularCategory)]
+        public void Add_CircularIssuerOrCategoryNameUpToItsColumn_IsValidAndOneMoreFails(int node)
+        {
+            Assert.True(new SupportDataDTOValidator().Validate(new SupportDataDTO { SupportDataId = node, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength) }).IsValid);
+
+            Assert.Equal([DioceseMessages.SupportDataNameTooLong], Messages(new SupportDataDTO { SupportDataId = node, Name = new string('a', SupportDataLimits.NewsCategoryNameMaxLength + 1) }));
+            Assert.Equal((9, 10), ((int)SupportDataNode.CircularIssuer, (int)SupportDataNode.CircularCategory));
         }
 
         [Fact]
@@ -84,7 +127,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.SupportData
         [Fact]
         public void Key_NodeOutOfRange_FailsWithNodeInvalid()
         {
-            var errors = new SupportDataKeyDTOValidator().Validate(new SupportDataKeyDTO { SupportDataId = 9, Id = 9 }).Errors;
+            var errors = new SupportDataKeyDTOValidator().Validate(new SupportDataKeyDTO { SupportDataId = 11, Id = 9 }).Errors;
 
             Assert.Equal([DioceseMessages.SupportDataNodeInvalid], errors.Select(error => error.ErrorMessage));
         }
@@ -105,7 +148,7 @@ namespace CatholicConnect.Diocese.API.Tests.Validators.SupportData
 
         [Theory]
         [InlineData(0)]
-        [InlineData(6)]
+        [InlineData(11)]
         public void Query_NodeOutOfRange_FailsWithNodeInvalid(int node)
         {
             var errors = new SupportDataQueryDTOValidator().Validate(new SupportDataQueryDTO { SupportDataId = node }).Errors;

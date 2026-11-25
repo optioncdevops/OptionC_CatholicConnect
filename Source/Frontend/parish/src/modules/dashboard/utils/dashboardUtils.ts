@@ -2,6 +2,11 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { joinFilled } from '@app/utilities/valueConvert'
 import type { DashboardMinistry, DashboardParish, DashboardTile, DashboardTileDefinition } from '../types/Dashboard.types'
 
+const COUNT_FORMAT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+
+/** A count of records as whole-number text with thousands separators (1,368); the same helper as the Diocese dashboard (candidate for the shared converters). */
+export const formatCount = (value: number): string => COUNT_FORMAT.format(value)
+
 /** The figures of the dashboard in the page order: the menu feature each counts, its label and the page it opens (legacy widget 2, P76). */
 export const DASHBOARD_TILES: readonly DashboardTileDefinition[] = Object.freeze([
   { featureId: 34, label: 'Mission Parishes', path: '/mission-parishes' },

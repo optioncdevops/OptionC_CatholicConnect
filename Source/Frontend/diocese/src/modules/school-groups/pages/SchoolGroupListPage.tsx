@@ -69,7 +69,6 @@ export default function SchoolGroupListPage() {
         data={data ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name..."
         exportFileName="school-groups"
         onRowClick={access.canWrite ? (row) => { void navigate(SCHOOL_GROUP_PATHS.edit, { state: { id: row.id } }) } : undefined}
         emptyTitle="No School Groups Found"

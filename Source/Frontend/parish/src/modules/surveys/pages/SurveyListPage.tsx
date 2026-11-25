@@ -87,8 +87,8 @@ export default function SurveyListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-survey', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by survey name"
         exportFileName="surveys"
         emptyTitle="No Surveys Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first survey.' : 'Try a different search.'}

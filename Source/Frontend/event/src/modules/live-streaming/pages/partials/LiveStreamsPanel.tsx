@@ -119,7 +119,6 @@ export function LiveStreamsPanel({ eventId, pageTitle }: LiveStreamsPanelProps) 
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isFetching}
-          searchPlaceholder="Search By Title"
           exportFileName="live-streams"
           emptyTitle="No Live Streams Found"
           emptyDescription={canChange ? 'Add the first live stream of this event.' : undefined}

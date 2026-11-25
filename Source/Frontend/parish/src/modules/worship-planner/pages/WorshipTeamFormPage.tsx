@@ -47,7 +47,7 @@ function WorshipTeamForm({ route }: { route: WorshipTeamRouteState }) {
 
   //#region Form
   const values = useMemo(() => (existing.data ? toWorshipTeamFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<WorshipTeamFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<WorshipTeamFormValues>({
     resolver: zodResolver(worshipTeamSchema),
     defaultValues: emptyWorshipTeam(),
     values,
@@ -82,7 +82,7 @@ function WorshipTeamForm({ route }: { route: WorshipTeamRouteState }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description={serviceId === undefined ? 'A team of the parish.' : 'A team of this worship service.'} />
-      <Form id="formWorshipTeam" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formWorshipTeam" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionWorshipTeam" title="Team">
           <FormGrid>

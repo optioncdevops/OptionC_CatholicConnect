@@ -66,7 +66,6 @@ export default function EvaluationListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.eventId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By Event Name"
         exportFileName="event-evaluations"
         emptyTitle={isEmptyList ? 'No Completed Events Yet' : 'No Events Found'}
         emptyDescription={isEmptyList ? emptyEvaluationText(eventCounts) : 'Try a different search.'}

@@ -61,7 +61,6 @@ export function PendingInvitationsTable({ groupId, pageTitle }: PendingInvitatio
         data={pending.data ?? []}
         getRowId={(row) => idToText(row.invitationId)}
         loading={pending.isLoading}
-        searchPlaceholder="Search by email..."
         emptyTitle="No Pending Invitations"
       />
       <ConfirmDialog

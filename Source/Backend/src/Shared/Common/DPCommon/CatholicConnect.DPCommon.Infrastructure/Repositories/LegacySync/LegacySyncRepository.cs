@@ -49,14 +49,14 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.LegacySync
         /// <remarks>
         /// Purpose: What the account's own legacy login is created or updated from, and whether it may have one.
         /// Request Flow: ILegacySyncService.SyncUserAsync() -> ILegacySyncRepository.GetUserAsync() -> SQL Server.
-        /// Repository Interaction: Runs StoredProcedure.LegacySyncGetUser with Params.LegacySync.UserId through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Repository Interaction: Runs StoredProcedure.LegacySyncGetUser with Params.Common.UserId through IDapperHandler.QueryFirstOrDefaultAsync.
         /// </remarks>
         /// <param name="userId">The account identifier.</param>
         /// <returns>The account, or null.</returns>
         public async Task<LegacySyncUserResult?> GetUserAsync(int userId)
         {
             var parameters = new DynamicParameters();
-            parameters.Add(Params.LegacySync.UserId, userId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userId, DbType.Int32);
             return await dapperHandler.QueryFirstOrDefaultAsync<LegacySyncUserResult>(StoredProcedure.LegacySyncGetUser, parameters, CommandType.StoredProcedure);
         }
 
@@ -96,7 +96,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.LegacySync
         public async Task<int> EnqueueAsync(LegacySyncKind kind, int entityId)
         {
             var parameters = new DynamicParameters();
-            parameters.Add(Params.LegacySync.Kind, (byte)kind, DbType.Byte);
+            parameters.Add(Params.Common.Kind, (byte)kind, DbType.Byte);
             parameters.Add(Params.LegacySync.EntityId, entityId, DbType.Int32);
             return await dapperHandler.QuerySingleAsync<int>(StoredProcedure.LegacySyncQueueAdd, parameters, CommandType.StoredProcedure);
         }
@@ -198,7 +198,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.LegacySync
         {
             ArgumentNullException.ThrowIfNull(link);
             var parameters = new DynamicParameters();
-            parameters.Add(Params.LegacySync.UserId, userId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userId, DbType.Int32);
             parameters.Add(Params.LegacySync.LegacyDioceseId, legacyDioceseId, DbType.Int32);
             parameters.Add(Params.LegacySync.LegacySiteLoginId, link.LegacySiteLoginId, DbType.Int32);
             parameters.Add(Params.LegacySync.LegacyUserId, link.LegacyUserId, DbType.Int32);
@@ -219,7 +219,7 @@ namespace CatholicConnect.DPCommon.Infrastructure.Repositories.LegacySync
         public async Task<int> SetUserDisabledAsync(int userId, int legacySiteLoginId)
         {
             var parameters = new DynamicParameters();
-            parameters.Add(Params.LegacySync.UserId, userId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userId, DbType.Int32);
             parameters.Add(Params.LegacySync.LegacySiteLoginId, legacySiteLoginId, DbType.Int32);
             return await dapperHandler.QuerySingleAsync<int>(StoredProcedure.LegacySyncSetUserDisabled, parameters, CommandType.StoredProcedure);
         }

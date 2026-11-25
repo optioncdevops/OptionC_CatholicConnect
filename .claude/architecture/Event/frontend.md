@@ -8,7 +8,7 @@ The notes of **this one app**. How the shared app code is built (stack, layout, 
 
 | Item | Value |
 |---|---|
-| App folder | `Source/Frontend/event` (one of the six API apps: the shared app code plus this API's own module; the staff side of the Event API. The public participant side is the app `event-acutis`, section 2.1) |
+| App folder | `Source/Frontend/event` (one of the API apps of rule F-15 (`congregation` joined the set in RC10, 2026-11-23): the shared app code plus this API's own module; the staff side of the Event API. The public participant side is the app `event-acutis`, section 2.1) |
 | Package | `catholic-connect-event-web` |
 | Dev server | `http://localhost:5185` (`npm run dev`, strict port) |
 | API | `Event` through the gateway: `API_PREFIX.event = 'event'` in `src/app/config/apiRoutes.ts` (the only key this app has), `apiPath('event', '{Controller}', '{Action}')` -> `/event/api/v1/{Controller}/{Action}` |
@@ -28,7 +28,7 @@ The public side of the Event API is the app `Source/Frontend/event-acutis` (buil
 | Dev server | `http://localhost:5182` (`npm run dev`, strict port); `EventPortal:PublicBaseUrl` of the Event API Development settings is `http://localhost:5182/`, so the share links and mails point to it |
 | API | `Event` through the gateway: `API_PREFIX.event = 'event'` (the only key); anonymous reads `PublicEvent/*`, participant calls `ParticipantAccount/*`, `ParticipantBooking/*`, `ParticipantNotification/*` with the participant token |
 | Session | its own store key `cc-portal-session` (never shares a session with the staff app); the participant token is sent only to these controllers |
-| Shared code | its own copy of the shared app code of `event` (components, data layer, tooling); **it is not one of the six apps of rule F-15**: whether it joins the shared set is an open item. One portal-only shared converter, `formatMoney(amount, currencyCode?)` in `src/app/utilities/format.ts` |
+| Shared code | its own copy of the shared app code of `event` (components, data layer, tooling); **it is not one of the apps of rule F-15**: whether it joins the shared set is an open item. One portal-only shared converter, `formatMoney(amount, currencyCode?)` in `src/app/utilities/format.ts` |
 | Layout | the public layout: header with Find Events, My Events, the Notifications bell and an account menu (Change Password, Sign Out); no staff menu; `appConfig.moduleTitle` "Event Portal", `signInPath` `/sign-in` |
 
 | Module | Routes | Calls |
@@ -71,6 +71,7 @@ npm run check    # tsc -b + eslint + vite build, zero warnings (the frontend has
 - Every message shown comes from the API (rule F-11): when a service exists it returns `ApiResult` (`data`, `statusCode`, `statusMessage`) and the page calls `notify.result(pageTitle, result)` / `notify.failure(pageTitle, error)`.
 
 - Shared converters of 2026-11-19 (Diocese phase 11, rules F-15 and F-18), byte-identical with `diocese`, `parish-acutis`, `parish` and `donor`: `toArray`, `flagToBoolean`, `splitList`, `valueToText`, `escapeXml` (`valueConvert.ts`), `fromUsDate`, `toUsDate`, `isIsoDateTime`, `spacedToIsoDateTime`, `isoYear` (`dateFormat.ts`), `base64ToBytes` (`fileDownload.ts`); `npm run check` passes in this app. `event-acutis` got only `toArray` and `flagToBoolean` in its own copy of `valueConvert.ts`. What each does: `../Platform/frontend.md`, "Shared utilities and hooks".
+- Shared `dateFormat.ts` change of 2026-11-23 (Diocese and Parish News, rule F-15): the `HAS_OFFSET` regex fixed and `localToUtcInstant` / `utcInstantToLocal` added in this app; `event-acutis` got the regex fix only, in its own copy. Details: `../Platform/frontend.md`, "Shared utilities and hooks".
 - Cards and page width (2026-11-16, rule F-28): the shell uses the full width and every screen is layered with `PrimaryCard` / `SecondaryCard` / `TertiaryCard` (`FormSection` and `DataTable` take a `level`); filter bars sit in a `PrimaryCard`. Shared files are identical to `parish`.
 - Form controls (2026-11-17, shared in all six apps; detail in `../Platform/frontend.md`, "Form controls (2026-11-17)"): `DataTable` always puts the `actionsColumn` first (left-aligned); date, time and date-time fields open the browser picker on a click, icon at the end; `FileUpload` is one compact row with an `Avatar` `preview`; Address Line 1 and 2 are two side-by-side textareas in one `FormAddressLines` row (ids `txtaAddressLine1`, `txtaAddressLine2` ...); `RichTextEditor` is restyled (this app has no rich text field). The page is in `pages.md` (row "Form controls").
 

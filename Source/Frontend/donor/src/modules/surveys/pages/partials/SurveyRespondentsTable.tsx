@@ -54,7 +54,6 @@ export function SurveyRespondentsTable({ id, pageTitle, filter, question, option
         data={data?.items ?? []}
         getRowId={(row) => `${idToText(row.donorId)}Event${idToText(row.eventId)}`}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name..."
         columnMenu={false}
         emptyTitle="No Answers Found"
         emptyDescription="No donor answered this question yet."

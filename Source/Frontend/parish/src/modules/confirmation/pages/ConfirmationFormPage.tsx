@@ -56,7 +56,7 @@ export default function ConfirmationFormPage() {
   const unbaptisedMemberId = appliedMember?.baptismDate === null ? idToText(appliedMember.id) : undefined
   const schema = useMemo(() => confirmationSchema(codeRequired, unbaptisedMemberId), [codeRequired, unbaptisedMemberId])
   const stored = useMemo(() => (isEdit ? (existing.data ? toConfirmationFormValues(existing.data) : undefined) : (options.data ? emptyConfirmation(options.data) : undefined)), [isEdit, existing.data, options.data])
-  const { control, handleSubmit, setValue, getValues, formState: { isSubmitting } } = useForm<ConfirmationFormValues>({
+  const { control, handleSubmit, setValue, getValues, formState: { isSubmitting, isDirty } } = useForm<ConfirmationFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyConfirmation(),
     values: stored,
@@ -120,7 +120,7 @@ export default function ConfirmationFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formConfirmation" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formConfirmation" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPerson" title="Person" description="Choose a baptised member of the parish, or leave Member empty and type the details of a non-member.">
           <FormGrid>

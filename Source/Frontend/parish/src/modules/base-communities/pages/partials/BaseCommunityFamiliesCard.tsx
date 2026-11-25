@@ -42,7 +42,6 @@ export function BaseCommunityFamiliesCard({ baseCommunityId, pageTitle }: BaseCo
         data={families.data ?? []}
         getRowId={(row) => String(row.id)}
         loading={families.isLoading || families.isFetching}
-        searchPlaceholder="Search families"
         exportFileName="base-community-families"
         emptyTitle="No Families Found"
         emptyDescription="A family joins the community on the family form."

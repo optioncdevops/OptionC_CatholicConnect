@@ -6,7 +6,8 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormTextField } from '@app/components/formControls'
-import { AuthShell, Stack, Text } from '@app/components/layout'
+import { Stack, Text } from '@app/components/layout'
+import { InsetPanelAuthShell } from '@app/components/layout/InsetPanelAuthShell'
 import { Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useForgotPassword } from '../hooks/usePasswordReset'
@@ -54,7 +55,7 @@ export default function ForgotPasswordPage() {
 
   //#region Render
   return (
-    <AuthShell title={PAGE_TITLE} subtitle="We will send a reset link to your email">
+    <InsetPanelAuthShell title={PAGE_TITLE} subtitle="We will send a reset link to your email">
       <Stack gap={5}>
         <Form id="formForgotPassword" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
           <FormTextField control={control} id="txtEmail" name="email" size="lg" label="Email" type="email" placeholder="Enter your email address" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} autoFocus startIcon={<Icon as={Mail} />} maxLength={PASSWORD_RESET_FIELD_LIMITS.email} required />
@@ -65,7 +66,7 @@ export default function ForgotPasswordPage() {
         </Form>
         <Text tone="muted" size="sm">If the email belongs to an account, a link to choose a new password is sent to it. The link works once and expires.</Text>
       </Stack>
-    </AuthShell>
+    </InsetPanelAuthShell>
   )
   //#endregion
 }

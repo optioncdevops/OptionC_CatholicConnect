@@ -62,7 +62,7 @@ function MinistryForm({ kind, id, viaGroups = false }: { kind: MinistryKind; id:
 
   //#region Form
   const values = useMemo(() => (existing.data ? toMinistryFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<MinistryFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<MinistryFormValues>({
     resolver: zodResolver(ministrySchema),
     defaultValues: emptyMinistry(),
     values,
@@ -97,7 +97,7 @@ function MinistryForm({ kind, id, viaGroups = false }: { kind: MinistryKind; id:
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={config.formTitle} />
-      <Form id={`form${config.idPart}`} onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={config.formTitle}>
+      <Form id={`form${config.idPart}`} onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={config.formTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

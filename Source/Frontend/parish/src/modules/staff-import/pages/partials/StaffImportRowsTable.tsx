@@ -49,7 +49,6 @@ export function StaffImportRowsTable({ filter, showCode, rows, total, loading, s
       data={rows}
       getRowId={(row) => String(row.rowNo)}
       loading={loading}
-      searchPlaceholder="Search by name or sign-in email"
       emptyTitle={filter === 'errors' ? 'No Rows With Errors' : 'No Rows To Import'}
       server={{ total, state, onStateChange }}
     />

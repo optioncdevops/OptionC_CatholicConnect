@@ -95,7 +95,6 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search By Name Or Email"
           exportFileName="pledges"
           emptyTitle="No Pledges Found"
           emptyDescription={state.search !== '' ? 'Try a different search.' : 'No visitor has made a pledge for this event yet.'}

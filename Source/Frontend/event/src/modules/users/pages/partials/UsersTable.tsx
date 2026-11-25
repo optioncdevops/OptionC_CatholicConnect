@@ -94,7 +94,6 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
         data={data?.items ?? []}
         getRowId={(row) => String(row.userId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By Name Or Email"
         exportFileName="users"
         emptyTitle="No Users Found"
         emptyDescription={canChange ? 'Try a different search, or add the first user.' : 'Try a different search.'}

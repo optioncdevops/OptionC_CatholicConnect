@@ -1,0 +1,5 @@
+export { newsletterRoutes } from './routes'
+export * from './types/Newsletter.types'
+export * from './services/newsletterService'
+export * from './utils/newsletterUtils'
+export * from './validators/Newsletter.validator'

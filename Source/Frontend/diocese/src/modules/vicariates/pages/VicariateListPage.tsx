@@ -82,7 +82,6 @@ export default function VicariateListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or id..."
         exportFileName="vicariate-details"
         onRowClick={(row) => { void navigate(VICARIATE_PATHS.edit, { state: { id: row.id } }) }}
         error={error ? errorMessage(error) : undefined}

@@ -141,7 +141,6 @@ export function CheckInPanel({ eventId, pageTitle }: CheckInPanelProps) {
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search By Name, Email Or Code"
           exportFileName="check-in"
           exportAll={{ load: () => loadAllCheckIns(toCheckInQuery(eventId, status, state), exportAnswers.current), onError: (e) => { notify.failure(pageTitle, e) } }}
           emptyTitle="No Attendees Found"

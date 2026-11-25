@@ -54,7 +54,6 @@ export function DonorGroupsTable({ pageTitle }: { pageTitle: string }) {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.groupId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by group name..."
         exportFileName="donor-groups"
         onRowClick={setMembersOf}
         emptyTitle="No Groups Found"

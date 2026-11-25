@@ -45,7 +45,6 @@ export function BaseCommunityMembersCard({ baseCommunityId, pageTitle }: BaseCom
         data={members.data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={members.isLoading || members.isFetching}
-        searchPlaceholder="Search by last or first name"
         exportFileName="base-community-members"
         emptyTitle="No Members Found"
         emptyDescription="The members of the families of the community are listed here."

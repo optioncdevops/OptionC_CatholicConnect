@@ -129,7 +129,6 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search By Budget Name"
           exportFileName="budgets"
           emptyTitle="No Budgets Found"
           emptyDescription={canChange ? 'Try a different search, or add the first budget.' : 'Try a different search.'}

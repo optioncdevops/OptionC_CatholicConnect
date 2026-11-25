@@ -81,7 +81,6 @@ export default function CustomReportListPage() {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        searchPlaceholder="Search by name or code..."
         exportFileName="custom-reports"
         onRowClick={(row) => { void navigate(CUSTOM_REPORT_PATHS.view, { state: { id: row.id, typeId: row.typeId } }) }}
         emptyTitle="No Custom Reports Found"

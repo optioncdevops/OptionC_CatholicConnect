@@ -45,7 +45,7 @@ export default function ParishFormPage() {
   const countries = options.data?.countries
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
   const schema = useMemo(() => parishProfileSchema(stateRequired), [stateRequired])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<ParishProfileFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<ParishProfileFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyParishProfile(),
     values: detail.data ? toFormValues(detail.data.parish, detail.data.clergy) : undefined,
@@ -100,7 +100,7 @@ export default function ParishFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formParish" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formParish" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid cols={2}>

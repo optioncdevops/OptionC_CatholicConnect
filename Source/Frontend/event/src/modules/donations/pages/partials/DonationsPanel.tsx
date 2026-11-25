@@ -125,7 +125,6 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}
             loading={isLoading || isFetching}
-            searchPlaceholder="Search By Donor Name"
             exportFileName="donations"
             emptyTitle="No Donations Found"
             emptyDescription={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first donation to get started.' : 'No donations have been recorded for this event.')}

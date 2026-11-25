@@ -64,7 +64,6 @@ export function SharedEventsTable({ pageTitle }: SharedEventsTableProps) {
         data={data?.items ?? []}
         getRowId={(row) => `${idToText(row.groupId)}E${idToText(row.eventId)}`}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by event name..."
         emptyTitle="No Shared Events"
         emptyDescription="Events shared in the groups you have joined appear here."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

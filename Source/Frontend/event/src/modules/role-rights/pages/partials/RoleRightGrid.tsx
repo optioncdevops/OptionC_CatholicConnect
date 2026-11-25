@@ -88,7 +88,6 @@ export function RoleRightGrid({ roleId, canWrite, pageTitle }: RoleRightGridProp
           loading={rights.isLoading || rights.isFetching}
           error={rights.error ? errorMessage(rights.error) : null}
           onRetry={() => { void rights.refetch() }}
-          searchPlaceholder="Search By Page Name"
           emptyTitle="No Pages Found"
           initialPageSize={50}
           columnMenu={false}

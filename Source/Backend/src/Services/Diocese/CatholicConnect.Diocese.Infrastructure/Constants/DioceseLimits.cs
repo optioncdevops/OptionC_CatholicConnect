@@ -11,6 +11,12 @@ namespace CatholicConnect.Diocese.Infrastructure.Constants
         /// <summary>Maximum length of an e-mail address (dbo.UserDetails.Email).</summary>
         public const int EmailMaxLength = 255;
 
+        /// <summary>Maximum length of the one-time CFR launch code.</summary>
+        public const int LaunchCodeMaxLength = 200;
+
+        /// <summary>Maximum length of the entity-type hint of a CFR launch ("diocese", "parish", 2, 3).</summary>
+        public const int LaunchEntityTypeMaxLength = 20;
+
         /// <summary>Minimum length of a password.</summary>
         public const int PasswordMinLength = 8;
 

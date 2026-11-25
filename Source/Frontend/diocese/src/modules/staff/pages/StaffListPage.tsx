@@ -88,7 +88,6 @@ export default function StaffListPage() {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        searchPlaceholder="Search by name, id or email..."
         exportFileName="staff-details"
         onRowClick={(row) => { void navigate(STAFF_PATHS.edit, { state: { id: row.id } }) }}
         emptyTitle="No Staff Found"

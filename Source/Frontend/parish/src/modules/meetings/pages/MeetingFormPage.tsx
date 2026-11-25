@@ -56,7 +56,7 @@ function MeetingForm({ route }: { route: MeetingRouteState }) {
   const establishedOn = isoDatePart(options.data?.ministry.establishedOn)
   const schema = useMemo(() => meetingSchema(establishedOn), [establishedOn])
   const values = useMemo(() => (existing.data ? toMeetingFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<MeetingFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<MeetingFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyMeeting(),
     values,
@@ -118,7 +118,7 @@ function MeetingForm({ route }: { route: MeetingRouteState }) {
       <Show when={!options.data.ministry.isActive}>
         <Alert tone="info" title={PAGE_TITLE}>This group is inactive, so its meetings are read only.</Alert>
       </Show>
-      <Form id="formMeeting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formMeeting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionMeeting" title={options.data.ministry.name}>
           <FormGrid>

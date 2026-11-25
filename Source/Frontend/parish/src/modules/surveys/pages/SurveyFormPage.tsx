@@ -41,7 +41,7 @@ export default function SurveyFormPage() {
 
   //#region Form
   const values = useMemo(() => (existing.data ? toSurveyFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<SurveyFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<SurveyFormValues>({
     resolver: zodResolver(surveySchema),
     defaultValues: emptySurvey(),
     values,
@@ -82,7 +82,7 @@ export default function SurveyFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formSurvey" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formSurvey" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionSurvey" title="Survey Details">
           <FormGrid>

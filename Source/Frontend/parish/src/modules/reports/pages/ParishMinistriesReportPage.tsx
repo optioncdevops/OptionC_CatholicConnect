@@ -60,7 +60,6 @@ export default function ParishMinistriesReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => intToText(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by ministry name"
         toolbarActions={<ReportActions request={{ kind: 'ministries', filter: toMinistryFilter(kind, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.ministries} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Ministries Found"
         emptyDescription="Try a different ministry type or search."

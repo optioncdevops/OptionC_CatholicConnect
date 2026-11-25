@@ -2,15 +2,15 @@ import { useCallback } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { fetchAllPages } from '@app/api/fetchAllPages'
 import type { ApiResult, PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
+import { congregationReportService } from '../services/congregationReportService'
 import { reportService } from '../services/reportService'
-import type { InstituteMemberQuery, PastorTransferReportQuery } from '../types/Report.types'
-import { INSTITUTE_OPTIONS_QUERY } from '../utils/reportUtils'
+import type { CongregationAssignmentEndingQuery, CongregationAwayQuery, CongregationPlaceQuery, CongregationSummaryQuery } from '../types/CongregationReport.types'
+import type { PastorTransferReportQuery } from '../types/Report.types'
 
 /** Query keys of the general reports: one place. Every list key carries the report name and the whole query. */
 export const reportKeys = {
   all: ['reports'] as const,
   page: (report: string, query: unknown) => ['reports', report, query] as const,
-  instituteOptions: ['reports', 'institute-options'] as const,
   parishOptions: ['reports', 'parish-options'] as const,
 }
 
@@ -32,15 +32,13 @@ export const useDirectoryMissionParishes = (query: PageQuery) => useReport('dire
 export const useDirectoryAssociations = (query: PageQuery) => useReport('directory-associations', query, reportService.directoryAssociations)
 export const useDirectoryCommunities = (query: PageQuery) => useReport('directory-communities', query, reportService.directoryCommunities)
 
-export const useInstituteReport = (query: PageQuery) => useReport('institutes', query, reportService.institutes)
-export const useInstituteMemberReport = (query: InstituteMemberQuery) => useReport('institute-members', query, reportService.instituteMembers)
-export const useInstitutionReport = (query: PageQuery) => useReport('institutions', query, reportService.institutions)
-
 export const usePastorTransferReport = (query: PastorTransferReportQuery) => useReport('pastor-transfers', query, reportService.pastorTransfers)
 
-/** The options of the Institute filter of the Members tab: the first page (100) of the institutes by name, a bounded list. */
-export const useInstituteOptions = () =>
-  useQuery({ queryKey: reportKeys.instituteOptions, queryFn: () => reportService.institutes(INSTITUTE_OPTIONS_QUERY), select: (result) => result.data.items })
+export const useCongregationSummaryReport = (query: CongregationSummaryQuery) => useReport('congregation-summary', query, congregationReportService.summary)
+export const useCongregationAwayReport = (query: CongregationAwayQuery) => useReport('congregation-away', query, congregationReportService.awayMembers)
+export const useCongregationAssignmentsEndingReport = (query: CongregationAssignmentEndingQuery) => useReport('congregation-assignments-ending', query, congregationReportService.assignmentsEnding)
+export const useCongregationHouseReport = (query: CongregationPlaceQuery) => useReport('congregation-houses', query, congregationReportService.houses)
+export const useCongregationWorkReport = (query: CongregationPlaceQuery) => useReport('congregation-works', query, congregationReportService.works)
 
 /** The options of the Parish filter of the Pastor Transfer report: the diocese's main parishes. */
 export const useReportParishOptions = () =>

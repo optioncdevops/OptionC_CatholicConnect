@@ -26,10 +26,10 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.PasswordReset
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.One, DbType.Int32);
             parameters.Add(Params.Common.Email, email, DbType.String, size: AuthenticationLimits.EmailMaxLength);
-            parameters.Add(Params.Authentication.TokenHash, tokenHash, DbType.AnsiStringFixedLength, size: PasswordResetLimits.TokenHashLength);
-            parameters.Add(Params.Authentication.ExpiryMinutes, PasswordResetLimits.ExpiryMinutes, DbType.Int32);
-            parameters.Add(Params.Authentication.MaxRequests, PasswordResetLimits.MaxRequests, DbType.Int32);
-            parameters.Add(Params.Authentication.WindowMinutes, PasswordResetLimits.WindowMinutes, DbType.Int32);
+            parameters.Add(Params.Common.TokenHash, tokenHash, DbType.AnsiStringFixedLength, size: PasswordResetLimits.TokenHashLength);
+            parameters.Add(Params.Common.ExpiryMinutes, PasswordResetLimits.ExpiryMinutes, DbType.Int32);
+            parameters.Add(Params.Common.MaxRequests, PasswordResetLimits.MaxRequests, DbType.Int32);
+            parameters.Add(Params.Common.WindowMinutes, PasswordResetLimits.WindowMinutes, DbType.Int32);
             var user = await dapperHandler.QueryFirstOrDefaultAsync<PasswordResetUserResult>(StoredProcedure.PasswordResetManage, parameters, CommandType.StoredProcedure);
             return user;
         }
@@ -52,8 +52,8 @@ namespace CatholicConnect.Diocese.Infrastructure.Repositories.PasswordReset
         {
             var parameters = new DynamicParameters();
             parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Two, DbType.Int32);
-            parameters.Add(Params.Authentication.TokenHash, tokenHash, DbType.AnsiStringFixedLength, size: PasswordResetLimits.TokenHashLength);
-            parameters.Add(Params.Authentication.NewPassword, newPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
+            parameters.Add(Params.Common.TokenHash, tokenHash, DbType.AnsiStringFixedLength, size: PasswordResetLimits.TokenHashLength);
+            parameters.Add(Params.Common.NewPassword, newPassword, DbType.String, size: AuthenticationLimits.PasswordMaxLength);
             int rows = await dapperHandler.ExecuteScalarAsync<int>(StoredProcedure.PasswordResetManage, parameters, CommandType.StoredProcedure);
             return rows;
         }

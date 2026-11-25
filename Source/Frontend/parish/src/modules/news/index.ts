@@ -1,0 +1,5 @@
+export { newsRoutes } from './routes'
+export * from './types/News.types'
+export * from './services/newsService'
+export * from './utils/newsUtils'
+export * from './validators/News.validator'

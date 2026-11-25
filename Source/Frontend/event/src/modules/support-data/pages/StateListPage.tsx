@@ -66,7 +66,6 @@ export default function StateListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By State"
         emptyTitle="No States Found"
         emptyDescription="Try a different search or country."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

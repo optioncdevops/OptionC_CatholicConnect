@@ -6,18 +6,24 @@ import { PageSpinner } from '@app/components/ui'
 import { loginRoute } from '@modules/authentication/routes'
 import { announcementRoutes } from '@modules/announcements'
 import { autoLoginRoutes } from '@modules/auto-login'
+import { cfrLaunchRoutes } from '@modules/cfr-launch'
 import { bishopMessageRoutes } from '@modules/bishop-message'
 import { catholicSchoolRoutes } from '@modules/catholic-schools'
+import { circularRoutes } from '@modules/circulars'
+import { congregationRoutes } from '@modules/congregations'
 import { dashboardRoutes } from '@modules/dashboard/routes'
 import { dataAcquisitionRoutes } from '@modules/data-acquisition'
 import { dataRequestRoutes } from '@modules/data-requests'
 import { dioceseRoutes } from '@modules/diocese'
+import { eventRoutes } from '@modules/events'
 import { fileLibraryRoutes } from '@modules/file-library'
 import { generalSettingRoutes } from '@modules/general-settings'
 import { instituteRoutes } from '@modules/institutes'
 import { ministryRoutes } from '@modules/ministries'
 import { ministryGroupRoutes } from '@modules/ministry-groups'
 import { missionParishRoutes } from '@modules/mission-parishes'
+import { newsRoutes } from '@modules/news'
+import { newsletterRoutes } from '@modules/newsletters'
 import { notificationRoutes } from '@modules/notifications'
 import { parishRoutes } from '@modules/parishes'
 import { passwordResetRoutes } from '@modules/password-reset'
@@ -40,6 +46,7 @@ export const router = createBrowserRouter([
   { ...loginRoute, HydrateFallback: PageSpinner },
   ...passwordResetRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   ...autoLoginRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
+  ...cfrLaunchRoutes.map((route) => ({ ...route, HydrateFallback: PageSpinner })),
   {
     element: <RequireAuth />,
     HydrateFallback: PageSpinner,
@@ -47,7 +54,7 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <AppLayout />,
-        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...bishopMessageRoutes, ...reportRoutes, ...catholicSchoolRoutes, ...schoolGroupRoutes, ...notificationRoutes, ...dataRequestRoutes, ...fileLibraryRoutes, ...trainingRoutes, ...supportRoutes, ...schoolReportRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
+        children: [...dashboardRoutes, ...dioceseRoutes, ...vicariateRoutes, ...parishRoutes, ...missionParishRoutes, ...instituteRoutes, ...congregationRoutes, ...priestRoutes, ...religiousPeopleRoutes, ...staffRoutes, ...pastorTransferRoutes, ...ministryRoutes, ...ministryGroupRoutes, ...generalSettingRoutes, ...userRightRoutes, ...dataAcquisitionRoutes, ...profileRoutes, ...announcementRoutes, ...newsRoutes, ...eventRoutes, ...newsletterRoutes, ...circularRoutes, ...bishopMessageRoutes, ...reportRoutes, ...catholicSchoolRoutes, ...schoolGroupRoutes, ...notificationRoutes, ...dataRequestRoutes, ...fileLibraryRoutes, ...trainingRoutes, ...supportRoutes, ...schoolReportRoutes, ...placeholderRoutes, { path: '*', element: <NotFoundPage /> }],
       },
     ],
   },

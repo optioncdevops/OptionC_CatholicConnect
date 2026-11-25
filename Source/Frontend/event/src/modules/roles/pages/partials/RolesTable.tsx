@@ -86,7 +86,6 @@ export function RolesTable({ canChange, pageTitle, onOpen }: RolesTableProps) {
         data={data?.items ?? []}
         getRowId={(row) => String(row.roleId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By Role Name"
         exportFileName="roles"
         emptyTitle="No Roles Found"
         emptyDescription={canChange ? 'Try a different search, or add the first role.' : 'Try a different search.'}

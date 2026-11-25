@@ -138,7 +138,6 @@ export function BadgesPanel({ eventId, pageTitle }: BadgesPanelProps) {
           loading={people.isLoading || people.isFetching}
           selectable
           onSelectionChange={changeSelection}
-          searchPlaceholder="Search By Name"
           emptyTitle="No People Found"
           emptyDescription="Try a different search or role. Participants are the attendees of the event."
           server={{ total: people.data?.totalCount ?? 0, state, onStateChange: setState }}
