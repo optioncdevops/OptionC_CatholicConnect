@@ -1,5 +1,6 @@
 import { Show } from '@app/components/layout'
-import { CardGrid } from '@app/components/workspace'
+import { CatholicContentWidget, catholicContentWidgetEnabled } from '@app/components/integrations'
+import { CardCell, CardGrid } from '@app/components/workspace'
 import type { Dashboard } from '../../types/Dashboard.types'
 import type { DashboardActions } from '../../hooks/useDashboardActions'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -23,7 +24,7 @@ export interface DashboardContentProps {
 }
 
 /**
- * The loaded dashboard as a grid of separate cards: the four count cards, the setup card (only while a step is open), Clergy And Religious beside the Bishop's Message,
+ * The loaded dashboard as a grid of separate cards: the four count cards, the Saint of the Day of Catholic Content (full width, only in a build with the widget key), the setup card (only while a step is open), Clergy And Religious beside the Bishop's Message,
  * Community And Operations beside the Schools card (Community takes the row when there is no Schools card), the Religious Congregations card and the three Diocese Life cards side by side. Every card is as
  * tall as its own content. The create shortcuts are the Add New menu of the heading and the buttons inside the cards.
  */
@@ -40,6 +41,11 @@ export function DashboardContent({ data, actions }: DashboardContentProps) {
   return (
     <CardGrid>
       <DashboardKpis counts={data.counts} actions={actions} />
+      <Show when={catholicContentWidgetEnabled}>
+        <CardCell span="12">
+          <CatholicContentWidget id="widgetSaintOfTheDay" sections={['saint']} layout="compact" showDate={false} />
+        </CardCell>
+      </Show>
       <Show when={setupOpen}>
         <DashboardSetupStepper steps={steps} canAdd={actions.canAddVicariate || actions.canAddInstitute || actions.all.length > 0} />
       </Show>

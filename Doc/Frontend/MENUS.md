@@ -589,8 +589,8 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Form (main fields) | - |
 | Sub-pages | none |
 | API | `Dashboard/GetDashboard` |
-| Legacy | Dashboard `/dashboard`; MAPPING 1.1 and 1.4 (Gospel 1.2 and Saint of the Day 1.3 deferred, D4) |
-| Notes | Legacy "Upcoming Events" widget stays Blocked with the Diocese Calendar (4.11). Families and Members counts come from the Parish registers. |
+| Legacy | Dashboard `/dashboard`; MAPPING 1.1 and 1.4 (Gospel 1.2 deferred, D4; Saint of the Day 1.3 is shown by the outside Catholic Content widget, the legacy saint view and procedure are not migrated) |
+| Notes | Legacy "Upcoming Events" widget stays Blocked with the Diocese Calendar (4.11). Families and Members counts come from the Parish registers. Saint of the Day: a full-width card under the count cards with the Catholic Content daily widget (served by Catholic Content, not by our API), shown only in a build with the widget script and key (Development and Pilot today; see `.claude/architecture/Platform/frontend.md`). |
 
 #### 3. Administration > User Rights
 | Item | Detail |
@@ -1130,8 +1130,8 @@ Sources: `Source/Frontend/parish/src/modules/*` (headers, buttons and labels cop
 | Form (main fields) | none |
 | Sub-pages | `/profile`; View All opens `/announcements`, `/connect-cards`, `/councils`, `/associations`, `/institutions` |
 | API | `Dashboard/GetDashboard`, `Dashboard/GetDashboardBanner` |
-| Legacy | `dashboard` (12 widgets, most data from `Parish/GetParishProfile`); MAPPING 13.1 Tested; 13.2 Today's Gospel Deferred (saint of the day too, P9) |
-| Notes | P76: the server sends only the sections the role may read (figures by features 34, 5, 6, 40, 42, 43, 100; sections by 18, 21, 40, 42, 43, 100). The Parish Details card repeats the content of `/parish` (Id 33). |
+| Legacy | `dashboard` (12 widgets, most data from `Parish/GetParishProfile`); MAPPING 13.1 Tested; 13.2 Today's Gospel Deferred (P9); 13.3 Saint of the Day shown by the outside Catholic Content widget (the legacy saint view and procedure are not migrated) |
+| Notes | P76: the server sends only the sections the role may read (figures by features 34, 5, 6, 40, 42, 43, 100; sections by 18, 21, 40, 42, 43, 100). The Parish Details card repeats the content of `/parish` (Id 33). Saint of the Day: a full-width card under the figures with the Catholic Content daily widget (served by Catholic Content, not by our API), shown only in a build with the widget script and key (Development and Pilot today; see `.claude/architecture/Platform/frontend.md`). |
 
 #### 3. Administration > New Registrations
 | Item | Detail |

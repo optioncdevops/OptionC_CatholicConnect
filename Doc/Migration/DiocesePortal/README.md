@@ -79,7 +79,7 @@ The plan, the status board, the decisions and the open questions live in **`.cla
 
 - Database: `optionccom_parish` on the development server; the connection string is in the Diocese API user-secrets.
 - First diocese and administrator: created with `Source/Database/1.GoLiveScript/001_dbo_FirstDioceseAdministrator.sql` (fictional "Development Diocese", `admin@dev.catholicconnect.local`); a fictional pastor account `pastor@dev.catholicconnect.local` (no password) exists to choose a vicar. Give the administrator a password of your own with `dbo.usp_Password_Encrypt` and an `UPDATE` of `dbo.UserDetails.PasswordEncrypted` (`Source/Database/README.md`, rule 10), or sign in and use Change Password.
-- Run: `dotnet run` the Diocese API (5083) and the gateway (5080), then in `Source/Frontend/diocese` run `npm run dev` (5183; the app uses the API by default, `.env.development` sets only `VITE_API_BASE_URL`).
+- Run: `dotnet run` the Diocese API (5083) and the gateway (5080), then in `Source/Frontend/diocese` run `npm run dev` (5183; the app uses the API by default, `.env.development` sets `VITE_API_BASE_URL`, the CFR keys and the Catholic Content widget keys).
 
 ## 7. Risks and open dependencies
 
