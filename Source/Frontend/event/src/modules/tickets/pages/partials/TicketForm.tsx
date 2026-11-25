@@ -122,7 +122,6 @@ export function TicketForm({ eventId, event, placesLeft, ticket, types, canChang
             type="number"
             required
             placeholder="Enter available quantity"
-            hint={`Zero is unlimited. The event has ${String(event.numberOfParticipants)} participants, ${String(placesLeft)} left for this ticket.`}
             min={TICKET_FIELD_LIMITS.quantityMin}
             max={TICKET_FIELD_LIMITS.quantityMax}
             step={TICKET_FIELD_LIMITS.quantityStep}

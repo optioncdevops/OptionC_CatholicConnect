@@ -44,6 +44,16 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.User
         /// Gets or sets the date the account was created.
         /// </summary>
         public DateTime CreatedDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the identifier of the role of the user in the organisation.
+        /// </summary>
+        public int RoleId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the role of the user in the organisation.
+        /// </summary>
+        public string RoleName { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -68,6 +78,12 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.User
 
         /// <summary>A name or the e-mail holds a character the column cannot store, or the password is empty.</summary>
         ValueRejected = -6,
+
+        /// <summary>The role is not a live role of the organisation (script 161).</summary>
+        RoleInvalid = -7,
+
+        /// <summary>The caller tries to change his own role (script 161).</summary>
+        OwnRoleChange = -8,
 
         /// <summary>The user is not staff of the organisation (or the organisation does not exist).</summary>
         NotFound = 0,

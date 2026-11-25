@@ -96,10 +96,10 @@ export function Show({ when, fallback = null, children }: { when: unknown; fallb
 
 /**
  * The filter row above a list or a form (Unified Directory look): the controls side by side, three to a row on a large screen (two on a
- * medium one, one on a phone), each filling its column and lined up on the bottom edge of its field. No card around it.
+ * medium one, one on a phone; `cols={4}` makes it four to a row on a large screen), each filling its column and lined up on the bottom edge of its field. No card around it.
  */
-export function FilterBar({ children }: { children?: ReactNode }) {
-  return <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 lg:grid-cols-3">{children}</div>
+export function FilterBar({ cols = 3, children }: { cols?: 3 | 4; children?: ReactNode }) {
+  return <div className={`grid grid-cols-1 items-end gap-3 md:grid-cols-2 ${cols === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>{children}</div>
 }
 
 /** A button or a short note in a `FilterBar` cell, as high as a field (36 px) and lifted by the line every field reserves for its message (26 px), so it lines up with the input boxes beside it. */
@@ -109,5 +109,5 @@ export function FilterAction({ children }: { children?: ReactNode }) {
 
 /** A centred column of a readable width for a short page (a sign-in form, a confirmation): the content never stretches across a wide screen. */
 export function NarrowColumn({ children }: { children?: ReactNode }) {
-  return <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">{children}</div>
+  return <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">{children}</div>
 }

@@ -8,7 +8,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useLastEvent } from '@modules/event-context'
 import { EventImageTile, OrganizerLogoTile } from '../components/EventImageTile'
-import { EventStatusCard } from '../components/EventStatusCard'
+import { EventStatusAction } from '../components/EventStatusAction'
 import { useEvent, useEventOptions } from '../hooks/useEvents'
 import { eventIdFromParam, modeLabelOf, targetAmountText, toEventOrigin, toLocalDateTime, toYesNo } from '../utils/eventUtils'
 
@@ -16,8 +16,8 @@ const PAGE_TITLE = 'Event Details'
 
 /**
  * The read-only page of one event (`/events/:id`): every field, the cover images, the organizer logo and the greetings. A role with Write also
- * sees the Edit button (never for a Completed event) and the Status buttons, which are the way to reopen a Completed event; a Read Only role sees
- * no control but Back.
+ * sees the Edit button (never for a Completed event) and the Status icon button, whose menu is the only place to change the status and the way to reopen a
+ * Completed event; a Read Only role sees no control but Back.
  */
 export default function EventViewPage() {
   //#region Hooks
@@ -56,12 +56,13 @@ export default function EventViewPage() {
   if (!event) return <PageSpinner />
 
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
         actions={
           <>
+            {access.canWrite && options.data && <EventStatusAction eventId={event.id} currentStatusId={event.statusId} currentStatusName={event.statusName ?? ''} statuses={options.data.statuses} pageTitle={PAGE_TITLE} />}
             <Button id="btnBackToEvents" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate(origin.path) }}>{origin.label}</Button>
             <Show when={access.canWrite && !event.isCompleted}>
               <Button id="btnEditEvent" startIcon={<Icon as={Pencil} />} onClick={() => { void navigate(`/events/${String(event.id)}/edit`) }}>Edit Event</Button>
@@ -159,7 +160,6 @@ export default function EventViewPage() {
           </Row>
         </PrimaryCard>
       </Show>
-      {access.canWrite && options.data && <EventStatusCard eventId={event.id} currentStatusId={event.statusId} currentStatusName={event.statusName ?? ''} statuses={options.data.statuses} pageTitle={PAGE_TITLE} />}
     </Stack>
   )
   //#endregion

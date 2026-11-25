@@ -34,7 +34,7 @@ export default function AttendeeFormPage() {
   const canChange = access.canWrite && !data.isCompleted
   if (formState.id === undefined && !canChange) return <Navigate to={attendeeListPath(eventId)} replace />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtAttendeeEventName" eventId={eventId} name={data.eventName} />
       <AttendeeLockNotice pageTitle={PAGE_TITLE} isCompleted={data.isCompleted} />

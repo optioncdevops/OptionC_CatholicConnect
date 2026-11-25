@@ -29,7 +29,7 @@ export default function ContactFormPage() {
   if (form.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(form.error)}</Alert>
   if (!form.data) return <PageSpinner />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <ContactForm key={form.data.contact?.id ?? 0} contact={form.data.contact} categories={form.data.categories} canChange={access.canWrite} pageTitle={PAGE_TITLE} />
     </Stack>

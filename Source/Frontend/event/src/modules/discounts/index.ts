@@ -1,4 +1,5 @@
 export { discountRoutes } from './routes'
+export { DiscountsPanel, type DiscountsPanelProps } from './pages/partials/DiscountsPanel'
 export * from './types/Discount.types'
 export * from './services/discountService'
 export * from './utils/discountUtils'

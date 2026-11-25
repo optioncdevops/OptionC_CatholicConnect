@@ -36,7 +36,7 @@ export default function LiveStreamFormPage() {
   const canChange = access.canWrite && !event.isCompleted && event.isOnline
   if (formState.id === undefined && !canChange) return <Navigate to={liveStreamListPath(eventId)} replace />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtLiveStreamEventName" eventId={eventId} name={event.eventName} />
       <Text id="txtLiveStreamTimeZone" tone="muted">{`Times are in the time zone of the event: ${event.timeZoneId}.`}</Text>

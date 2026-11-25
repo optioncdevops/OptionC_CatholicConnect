@@ -25,7 +25,7 @@ export default function BookingEditPage() {
   //#region Render
   if (!bookingState) {
     return (
-      <Stack gap={6}>
+      <Stack gap={4}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
         <EmptyState title="No Booking Selected" description="Open a booking from My Events." action={<Button id="btnGoToMyEvents" onClick={() => { void navigate('/my-events') }}>My Events</Button>} />
       </Stack>
@@ -38,7 +38,7 @@ export default function BookingEditPage() {
   const data = booking.data
   if (!canEditDetails(data)) return <Navigate to="/my-events" replace />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Heading id="txtEditMyDetailsEventName" level={3}>{data.eventName}</Heading>
       <BookingItems items={data.items} ticketAmount={data.ticketAmount} discountAmount={data.discountAmount} totalAmount={data.totalAmount} />

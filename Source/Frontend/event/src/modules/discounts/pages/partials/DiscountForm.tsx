@@ -85,7 +85,7 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
       <FormRequiredNote id="txtDiscountRequiredNote" />
       <FormSection id="sectionDiscount" title="Discount">
         <FormGrid>
-          <FormNativeSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required autoFocus placeholder="Select ticket" hint={discount ? 'The ticket of a saved discount cannot be changed.' : 'Only paid tickets are listed.'} options={toDiscountTicketOptions(tickets)} disabled={!canChange || discount !== undefined} />
+          <FormNativeSelect control={control} id="ddlDiscountTicket" name="ticketId" label="Ticket" required autoFocus placeholder="Select ticket" options={toDiscountTicketOptions(tickets)} disabled={!canChange || discount !== undefined} />
           <FormTextField control={control} id="txtDiscountCode" name="code" label="Discount Code" required placeholder="Enter discount code" maxLength={DISCOUNT_FIELD_LIMITS.code} disabled={!canChange} />
         </FormGrid>
       </FormSection>
@@ -130,7 +130,6 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
               type="number"
               required
               placeholder={isPercentage ? 'Enter discount percentage' : 'Enter discount value'}
-              hint={isPercentage ? undefined : 'Per ticket, less than the ticket price.'}
               min={isPercentage ? DISCOUNT_FIELD_LIMITS.percentageMin : DISCOUNT_FIELD_LIMITS.reductionMin}
               max={isPercentage ? DISCOUNT_FIELD_LIMITS.percentageMax : DISCOUNT_FIELD_LIMITS.reductionMax}
               step={isPercentage ? DISCOUNT_FIELD_LIMITS.percentageStep : DISCOUNT_FIELD_LIMITS.reductionStep}
@@ -146,7 +145,6 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
                   label={appliesTo === DISCOUNT_CODES.ticketRange ? 'Ticket Range' : 'Ticket Numbers'}
                   required
                   placeholder={appliesTo === DISCOUNT_CODES.ticketRange ? 'Enter ticket range, like 1-10' : 'Enter ticket numbers, like 1,2,5'}
-                  hint="A ticket number is the place of the ticket in its sale: 1 is the first ticket sold."
                   maxLength={DISCOUNT_FIELD_LIMITS.ticketNumbers}
                   disabled={!canChange}
                 />
@@ -167,7 +165,6 @@ export function DiscountForm({ eventId, discount, tickets, canChange, pageTitle 
             label="Usage Limit"
             type="number"
             placeholder="Enter usage limit"
-            hint="The most tickets the discount applies to."
             min={DISCOUNT_FIELD_LIMITS.usageLimitMin}
             max={DISCOUNT_FIELD_LIMITS.usageLimitMax}
             step={DISCOUNT_FIELD_LIMITS.usageLimitStep}

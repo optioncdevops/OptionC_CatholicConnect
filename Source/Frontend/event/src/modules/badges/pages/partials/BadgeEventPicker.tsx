@@ -37,7 +37,7 @@ export function BadgeEventPicker({ pageTitle, onPick }: BadgeEventPickerProps) {
 
   //#region Render
   return (
-    <PrimaryCard title="Choose An Event" description="Choose the event whose badges you want to work with.">
+    <PrimaryCard title="Choose An Event">
       <Show when={picks.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(picks.error)}</Alert>
       </Show>

@@ -134,8 +134,9 @@ namespace CatholicConnect.Event.Application.Services.User
                         UserSaveStatus.EmailExists => (ErrorCodes.Conflict, EventMessages.UserEmailExists),
                         UserSaveStatus.EmailRemoved => (ErrorCodes.Conflict, EventMessages.UserEmailRemoved),
                         UserSaveStatus.ValueRejected => (ErrorCodes.UnprocessableEntity, EventMessages.UserValueRejected),
+                        UserSaveStatus.RoleInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.UserRoleInvalid),
                         UserSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
-                        UserSaveStatus.Done or UserSaveStatus.CannotDeleteSelf or UserSaveStatus.LastManager or UserSaveStatus.OtherOrganization => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        UserSaveStatus.Done or UserSaveStatus.CannotDeleteSelf or UserSaveStatus.LastManager or UserSaveStatus.OtherOrganization or UserSaveStatus.OwnRoleChange => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     result.ResultData = saved.Result > 0 ? saved.Result : null;
@@ -161,19 +162,20 @@ namespace CatholicConnect.Event.Application.Services.User
         #region PUT Methods
 
         /// <summary>
-        /// Updates the name and the phone of a staff user.
+        /// Updates the name, the phone and the role of a staff user.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the edit form.
         /// Request Flow: UserController.UpdateUser() -> UserService.UpdateUserAsync() -> IUserRepository.UpdateUserAsync().
         /// Validation Details: UserBaseDTOValidator ran before the action; the request must carry a user; an id below 1 answers BadRequest.
         /// Business Logic: Maps the procedure outcome: Success with "Updated Successfully."; NotFound for a user who is not staff of the organisation; Forbidden for a member whose
-        /// account belongs to another organisation; UnprocessableEntity for a value the column cannot store.
+        /// account belongs to another organisation; UnprocessableEntity for a value the column cannot store or a role that is not one of the organisation; Conflict when the caller
+        /// changes his own role or the last Event Manager would lose the role.
         /// Repository Interaction: Calls IUserRepository.UpdateUserAsync().
-        /// Response Details: Success; BadRequest; UnAuthorized; NotFound; Forbidden; UnprocessableEntity; InternalServerError (logged).
+        /// Response Details: Success; BadRequest; UnAuthorized; NotFound; Forbidden; Conflict; UnprocessableEntity; InternalServerError (logged).
         /// </remarks>
         /// <param name="id">The user identifier.</param>
-        /// <param name="input">The name and the phone.</param>
+        /// <param name="input">The name, the phone and the role.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         public async Task<ResultArgs> UpdateUserAsync(int id, UserBaseDTO input)
         {
@@ -200,7 +202,10 @@ namespace CatholicConnect.Event.Application.Services.User
                         UserSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         UserSaveStatus.OtherOrganization => (ErrorCodes.Forbidden, EventMessages.UserOtherOrganization),
                         UserSaveStatus.ValueRejected => (ErrorCodes.UnprocessableEntity, EventMessages.UserValueRejected),
-                        UserSaveStatus.EmailExists or UserSaveStatus.EmailRemoved or UserSaveStatus.CannotDeleteSelf or UserSaveStatus.LastManager => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        UserSaveStatus.RoleInvalid => (ErrorCodes.UnprocessableEntity, EventMessages.UserRoleInvalid),
+                        UserSaveStatus.OwnRoleChange => (ErrorCodes.Conflict, EventMessages.UserOwnRoleChange),
+                        UserSaveStatus.LastManager => (ErrorCodes.Conflict, EventMessages.UserLastManagerRole),
+                        UserSaveStatus.EmailExists or UserSaveStatus.EmailRemoved or UserSaveStatus.CannotDeleteSelf => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                     if ((UserSaveStatus)saved.Result == UserSaveStatus.Done)
@@ -260,7 +265,7 @@ namespace CatholicConnect.Event.Application.Services.User
                         UserSaveStatus.NotFound => (ErrorCodes.NotFound, ErrorMessages.NoRecordFound),
                         UserSaveStatus.OtherOrganization => (ErrorCodes.Forbidden, EventMessages.UserOtherOrganization),
                         UserSaveStatus.ValueRejected => (ErrorCodes.UnprocessableEntity, EventMessages.UserPasswordRequired),
-                        UserSaveStatus.EmailExists or UserSaveStatus.EmailRemoved or UserSaveStatus.CannotDeleteSelf or UserSaveStatus.LastManager => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
+                        UserSaveStatus.EmailExists or UserSaveStatus.EmailRemoved or UserSaveStatus.CannotDeleteSelf or UserSaveStatus.LastManager or UserSaveStatus.RoleInvalid or UserSaveStatus.OwnRoleChange => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)
                     };
                 }
@@ -318,7 +323,7 @@ namespace CatholicConnect.Event.Application.Services.User
                         UserSaveStatus.OtherOrganization => (ErrorCodes.Forbidden, EventMessages.UserOtherOrganization),
                         UserSaveStatus.CannotDeleteSelf => (ErrorCodes.Conflict, EventMessages.UserCannotDeleteSelf),
                         UserSaveStatus.LastManager => (ErrorCodes.Conflict, EventMessages.UserLastManager),
-                        UserSaveStatus.EmailExists or UserSaveStatus.EmailRemoved or UserSaveStatus.ValueRejected => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
+                        UserSaveStatus.EmailExists or UserSaveStatus.EmailRemoved or UserSaveStatus.ValueRejected or UserSaveStatus.RoleInvalid or UserSaveStatus.OwnRoleChange => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed),
                         _ => (ErrorCodes.InternalServerError, ErrorMessages.DeleteFailed)
                     };
                 }

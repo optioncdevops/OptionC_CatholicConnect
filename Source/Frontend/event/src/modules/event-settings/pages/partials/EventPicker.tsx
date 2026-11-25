@@ -37,7 +37,7 @@ export function EventPicker({ pageTitle, onPick }: EventPickerProps) {
 
   //#region Render
   return (
-    <PrimaryCard title="Choose An Event" description="Choose the event whose modules you want to switch on or off.">
+    <PrimaryCard title="Choose An Event">
       <Show when={picks.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(picks.error)}</Alert>
       </Show>

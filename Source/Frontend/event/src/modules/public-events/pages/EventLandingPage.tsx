@@ -45,7 +45,7 @@ export default function EventLandingPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={eventId === undefined}>
         <EmptyState title="Event Not Found" description="The link is not correct. Ask the organizer for the registration link of the event." />

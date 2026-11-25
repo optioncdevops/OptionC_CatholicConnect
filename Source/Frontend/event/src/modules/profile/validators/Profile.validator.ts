@@ -21,7 +21,6 @@ export const PROFILE_MESSAGES = Object.freeze({
 } as const)
 
 /** The hint of the change password card. */
-export const PROFILE_PASSWORD_HINT = `Use ${String(PROFILE_FIELD_LIMITS.passwordMin)} to ${String(PROFILE_FIELD_LIMITS.passwordMax)} characters with an upper-case letter, a lower-case letter, a digit and a special character.`
 
 /** One rule of the password policy for the live checklist under the new password field: its text and whether the typed password meets it. */
 export interface PasswordRuleCheck {

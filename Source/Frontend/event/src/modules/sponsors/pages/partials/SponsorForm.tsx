@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/form'
-import { Grid, Show } from '@app/components/layout'
+import { Grid, Show, Text } from '@app/components/layout'
 import { Avatar, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -135,7 +135,6 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
               type="number"
               required
               placeholder="Enter donation amount"
-              hint={currency === '' ? undefined : `In ${currency}, the currency of the event.`}
               endSymbol={currency}
               min={SPONSOR_FIELD_LIMITS.amountMin}
               max={SPONSOR_FIELD_LIMITS.amountMax}
@@ -165,7 +164,7 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
       </FormSection>
 
       <FormSection id="sectionSponsorLogo" title="Logo">
-        {sponsor && (
+        {sponsor?.logoFileName ? (
           <Grid cols={3}>
             <SponsorLogoTile
               eventId={eventId}
@@ -173,7 +172,10 @@ export function SponsorForm({ eventId, sponsor, canChange, pageTitle }: SponsorF
               actions={canChange && sponsor.logoFileName ? <IconButton id="btnRemoveSponsorLogo" label="Remove Logo" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { setConfirmRemoveLogo(true) }} /> : undefined}
             />
           </Grid>
-        )}
+        ) : null}
+        <Show when={!canChange && !sponsor?.logoFileName}>
+          <Text id="txtNoSponsorLogo" tone="muted">No Logo Yet.</Text>
+        </Show>
         <Show when={canChange}>
           <FileUpload
             id="fileSponsorLogo"

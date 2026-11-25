@@ -42,7 +42,6 @@ export const BUDGET_MESSAGES = Object.freeze({
   expenseAmountRequired: 'Amount Is Required.',
   expenseAmountInvalid: 'Amount Must Be Between 0.01 And 99,999,999.99.',
   expenseOverBalance: 'Amount Is More Than The Balance Available Of The Budget.',
-  noBalance: 'No Balance Is Left Of The Fund Allotted, So No Expense Can Be Added. Raise The Fund Allotted To Add One.',
   expenseStatusInvalid: 'Payment Status Must Be Pending Or Paid.',
   paymentDateRequired: 'Payment Date Is Required.',
   paymentDateInvalid: 'Payment Date Is Required For A Paid Expense And Cannot Be In The Future.',

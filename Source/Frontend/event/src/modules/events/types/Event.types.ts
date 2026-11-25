@@ -166,6 +166,19 @@ export interface EventContactsInput {
   contactIds: number[]
 }
 
+/** The nine module switches of an event (`EventSetting/UpdateEventSetting`); Event Basic Info is always on and is not one of them. */
+export interface EventModuleFlags {
+  checklistEnabled: boolean
+  budgetEnabled: boolean
+  donationEnabled: boolean
+  inKindGiftsEnabled: boolean
+  registrationFormEnabled: boolean
+  discountsEnabled: boolean
+  sponsorsEnabled: boolean
+  speakersEnabled: boolean
+  photoGalleryEnabled: boolean
+}
+
 /** The two greeting texts of the event form (saved by their own endpoint together with the event). */
 export interface EventGreetingsFormValues {
   greeting1: string
@@ -173,7 +186,7 @@ export interface EventGreetingsFormValues {
 }
 
 /** The values of the event form. Selects hold the id as text; the numbers are `undefined` while the field is empty. */
-export interface EventFormValues extends EventSchedule, EventGreetingsFormValues {
+export interface EventFormValues extends EventSchedule, EventGreetingsFormValues, EventModuleFlags {
   name: string
   description: string
   /** `'0'` Offline or `'1'` Online. */

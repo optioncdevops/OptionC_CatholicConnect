@@ -102,7 +102,7 @@ namespace CatholicConnect.Event.API.Controllers.User
         #region PUT Methods
 
         /// <summary>
-        /// Updates the name and the phone of a staff user.
+        /// Updates the name, the phone and the role of a staff user.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the edit form.
@@ -113,13 +113,14 @@ namespace CatholicConnect.Event.API.Controllers.User
         /// Response Details: Standard ResultArgs with status 200, or 400, 401, 403, 404, 422, 500.
         /// </remarks>
         /// <param name="id">The user identifier.</param>
-        /// <param name="input">The name and the phone.</param>
+        /// <param name="input">The name, the phone and the role.</param>
         /// <returns>The outcome.</returns>
         /// <response code="200">Updated.</response>
         /// <response code="400">The form values or the identifier are invalid.</response>
         /// <response code="403">No Read/Write right on the Users feature, or the user belongs to another organization.</response>
         /// <response code="404">No such user in the organization.</response>
-        /// <response code="422">A value cannot be saved.</response>
+        /// <response code="409">The caller changes his own role, or the last Event Manager would lose the role.</response>
+        /// <response code="422">A value cannot be saved, or the role is not one of the organization.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpPut]
         [ActionName(ApiActionName.Event.UpdateUser)]

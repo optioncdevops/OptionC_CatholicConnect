@@ -29,7 +29,7 @@ export default function BadgeTemplateFormPage() {
   if (templates.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(templates.error)}</Alert>
   if (!templates.data) return <PageSpinner />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtBadgeTemplateEventName" eventId={eventId} name={templates.data.eventName} />
       <BadgeTemplateForm eventId={eventId} pageTitle={PAGE_TITLE} />

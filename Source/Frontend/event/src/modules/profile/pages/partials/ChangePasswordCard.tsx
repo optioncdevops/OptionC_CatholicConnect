@@ -11,7 +11,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useChangePassword } from '../../hooks/useProfile'
 import type { ChangePasswordFormValues } from '../../types/Profile.types'
 import { emptyChangePassword } from '../../utils/profileUtils'
-import { PROFILE_FIELD_LIMITS, PROFILE_PASSWORD_HINT, changePasswordSchema, passwordRuleChecks } from '../../validators/Profile.validator'
+import { PROFILE_FIELD_LIMITS, changePasswordSchema, passwordRuleChecks } from '../../validators/Profile.validator'
 
 interface ChangePasswordCardProps {
   /** The title of the page: the title of every toast and of the refused-save alert (rule F-11). */
@@ -57,7 +57,7 @@ export function ChangePasswordCard({ pageTitle }: ChangePasswordCardProps) {
 
   //#region Render
   return (
-    <PrimaryCard title="Change Password" description={PROFILE_PASSWORD_HINT}>
+    <PrimaryCard title="Change Password">
       <Form id="formChangePassword" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtPasswordRequiredNote" placement="inline" />
         <FormGrid cols={3}>

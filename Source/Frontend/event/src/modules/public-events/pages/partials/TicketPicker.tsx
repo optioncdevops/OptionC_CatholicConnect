@@ -57,7 +57,7 @@ export function TicketPicker({ pageTitle, eventId, page, onCheckout }: TicketPic
       <Show when={page.tickets.length === 0}>
         <EmptyState title="No Tickets Available" description="Tickets for this event are not on sale yet." />
       </Show>
-      <Stack gap={5}>
+      <Stack gap={4}>
         {page.tickets.map((ticket) => (
           <TicketRow
             key={ticket.id}

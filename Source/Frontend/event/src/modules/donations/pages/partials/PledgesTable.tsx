@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Grid, Show, Stack, StatCard } from '@app/components/layout'
-import { Alert, ConfirmDialog, Icon } from '@app/components/ui'
+import { Alert, ConfirmDialog, Icon, PrimaryCard } from '@app/components/ui'
 import { formatUtcDateTime } from '@app/utilities/dateFormat'
 import { shortenText } from '@app/utilities/valueConvert'
 import { useDeletePledge, usePledgeList } from '../../hooks/useDonations'
@@ -87,29 +87,32 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
           <StatCard label="Total Pledged" value={amountText(data?.totalAmount ?? 0, currency)} />
         </Grid>
       </Show>
-      <DataTable
-        id="tblPledges"
-        columns={columns}
-        data={data?.items ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={isLoading || isFetching}
-        searchPlaceholder="Search By Name Or Email"
-        exportFileName="pledges"
-        emptyTitle="No Pledges Found"
-        emptyDescription={state.search !== '' ? 'Try a different search.' : 'No visitor has made a pledge for this event yet.'}
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
-      <ConfirmDialog
-        id="dlgDeletePledge"
-        open={toDelete !== null}
-        title="Delete Pledge"
-        message={toDelete ? `The Pledge Of ${pledgeName(toDelete)} Will Be Deleted. This Cannot Be Undone.` : ''}
-        confirmLabel="Delete"
-        tone="danger"
-        loading={remove.isPending}
-        onConfirm={confirmDelete}
-        onCancel={() => { setToDelete(null) }}
-      />
+      <PrimaryCard id="sectionPledges" title="Pledges" flush>
+        <DataTable
+          id="tblPledges"
+          embedded
+          columns={columns}
+          data={data?.items ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={isLoading || isFetching}
+          searchPlaceholder="Search By Name Or Email"
+          exportFileName="pledges"
+          emptyTitle="No Pledges Found"
+          emptyDescription={state.search !== '' ? 'Try a different search.' : 'No visitor has made a pledge for this event yet.'}
+          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        />
+        <ConfirmDialog
+          id="dlgDeletePledge"
+          open={toDelete !== null}
+          title="Delete Pledge"
+          message={toDelete ? `The Pledge Of ${pledgeName(toDelete)} Will Be Deleted. This Cannot Be Undone.` : ''}
+          confirmLabel="Delete"
+          tone="danger"
+          loading={remove.isPending}
+          onConfirm={confirmDelete}
+          onCancel={() => { setToDelete(null) }}
+        />
+      </PrimaryCard>
     </Stack>
   )
   //#endregion

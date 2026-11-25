@@ -75,7 +75,7 @@ export default function ImportAttendeesPage() {
 
   const canChange = access.canWrite && !header.data.isCompleted
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtAttendeeEventName" eventId={eventId} name={header.data.eventName} />
       <AttendeeLockNotice pageTitle={PAGE_TITLE} isCompleted={header.data.isCompleted} isReadOnly={!access.canWrite} />

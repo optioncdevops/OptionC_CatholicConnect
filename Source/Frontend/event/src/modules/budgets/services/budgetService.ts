@@ -3,8 +3,6 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
-  BudgetEventPick,
-  BudgetEventPickQuery,
   BudgetForm,
   BudgetIdsInput,
   BudgetInput,
@@ -65,8 +63,4 @@ export const budgetService = {
   /** The attachment of an expense as a file (it needs the bearer token, so it is fetched as a blob). */
   attachment: async (eventId: number, id: number): Promise<Blob> =>
     await httpClient.get<Blob>(route('GetExpenseAttachment'), { params: { eventId, id }, responseType: 'blob' }),
-
-  /** One page of the events of the parish for the event picker (`Event/GetEvents`). */
-  events: async (query: BudgetEventPickQuery): Promise<ApiResult<PagedResult<BudgetEventPick>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<BudgetEventPick>>>(apiPath('event', 'Event', 'GetEvents'), { params: query })),
 }

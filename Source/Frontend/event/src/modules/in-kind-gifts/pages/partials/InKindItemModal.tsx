@@ -79,7 +79,6 @@ export function InKindItemModal({ eventId, item, canChange, pageTitle, onClose }
             type="number"
             required
             placeholder="Enter required quantity"
-            hint="Use 0 when there is no fixed target."
             min={INKIND_FIELD_LIMITS.requiredMin}
             max={INKIND_FIELD_LIMITS.quantityMax}
             step={1}

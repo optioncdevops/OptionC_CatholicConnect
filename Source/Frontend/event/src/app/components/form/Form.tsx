@@ -1,9 +1,12 @@
-import { useEffect, useId, useRef, type FormEventHandler, type ReactNode } from 'react'
+import { Children, isValidElement, useEffect, useId, useRef, type FormEventHandler, type ReactElement, type ReactNode } from 'react'
+import { Show } from '@app/components/layout/primitives'
 import { Alert } from '@app/components/ui/Alert'
 import { CARD_SPACING, CARD_SURFACE, type CardLevel } from '@app/components/ui/Card'
 import { useUnsavedChangesGuard } from '@app/hooks/useUnsavedChangesGuard'
 import { cn } from '@app/utilities/cn'
+import { FormPanel, FormPanelSection } from './FormPanel'
 import { FormReadOnlyContext } from './FormReadOnly'
+import { FormRequiredNote } from './FormRequiredNote'
 
 export interface FormProps {
   /** Id of the form (`formUser`). */
@@ -22,6 +25,46 @@ export interface FormProps {
   children: ReactNode
 }
 
+/** The props of a page-level section, read from the element when the form gathers its sections into one panel. */
+type SectionElementProps = { id?: string; title: string; description?: string; icon?: ReactNode; level?: CardLevel; children: ReactNode }
+
+/**
+ * Gathers the page-level `FormSection`s that sit next to each other directly in a form into ONE `FormPanel` (the sections become its hairline-separated parts), so a form page reads as a single
+ * panel the way Diocese Details does. A section inside a `Show` joins the panel when the condition holds, and the required-field note never ends the group. Anything else (an alert, the action
+ * bar, a section wrapped in another element) stays where it is and ends the group.
+ */
+function groupSections(children: ReactNode): ReactNode[] {
+  const out: ReactNode[] = []
+  let group: ReactElement<SectionElementProps>[] = []
+  const flush = () => {
+    if (group.length === 0) return
+    out.push(
+      <FormPanel key={`panel${String(out.length)}`}>
+        {group.map((section) => (
+          <FormPanelSection key={section.key ?? section.props.title} id={section.props.id} title={section.props.title} description={section.props.description} icon={section.props.icon}>{section.props.children}</FormPanelSection>
+        ))}
+      </FormPanel>,
+    )
+    group = []
+  }
+  const isSection = (node: ReactNode): node is ReactElement<SectionElementProps> => isValidElement<SectionElementProps>(node) && node.type === FormSection && (node.props.level ?? 'primary') === 'primary'
+  const visit = (nodes: ReactNode) => {
+    for (const child of Children.toArray(nodes)) {
+      if (isSection(child)) group.push(child)
+      else if (isValidElement<{ when?: unknown; children?: ReactNode }>(child) && child.type === Show && Children.toArray(child.props.children).every(isSection)) {
+        if (child.props.when) visit(child.props.children)
+      } else if (isValidElement(child) && child.type === FormRequiredNote) out.push(child)
+      else {
+        flush()
+        out.push(child)
+      }
+    }
+  }
+  visit(children)
+  flush()
+  return out
+}
+
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
 export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
@@ -34,10 +77,10 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
 
   return (
     <FormReadOnlyContext.Provider value={readOnly ?? false}>
-      <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-6">
+      <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-4">
         {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
         {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
-        {children}
+        {groupSections(children)}
       </form>
       {guard}
     </FormReadOnlyContext.Provider>
@@ -52,6 +95,7 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
 export function FormSection({ id, title, description, icon, level = 'primary', children }: { id?: string; title: string; description?: string; icon?: ReactNode; level?: CardLevel; children: ReactNode }) {
   const headingId = useId()
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
+  if (level === 'primary') return <FormPanel><FormPanelSection id={id} title={title} description={description} icon={icon}>{children}</FormPanelSection></FormPanel>
   return (
     <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', CARD_SURFACE[level], CARD_SPACING[level].body)}>
       <div className="grid gap-y-4">
@@ -62,7 +106,7 @@ export function FormSection({ id, title, description, icon, level = 'primary', c
           </div>
           {description && <p className="text-sm text-fg-muted">{description}</p>}
         </header>
-        <div className="flex min-w-0 flex-col gap-4">{children}</div>
+        <div className="flex min-w-0 flex-col gap-3">{children}</div>
       </div>
     </section>
   )

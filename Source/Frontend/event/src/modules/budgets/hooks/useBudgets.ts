@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { budgetService } from '../services/budgetService'
-import type { BudgetEventPickQuery, BudgetIdsInput, BudgetInput, BudgetQuery, ExpenseInput, ExpenseQuery } from '../types/Budget.types'
+import type { BudgetIdsInput, BudgetInput, BudgetQuery, ExpenseInput, ExpenseQuery } from '../types/Budget.types'
 
 /** Query keys of the budgets module: one place, so a mutation invalidates exactly what it changed. The list keys hold the whole query. */
 export const budgetKeys = {
@@ -11,7 +11,6 @@ export const budgetKeys = {
   detail: (eventId: number, id: number) => ['budgets', 'detail', eventId, id] as const,
   expenses: ['budgets', 'expenses'] as const,
   expensePage: (query: ExpenseQuery) => ['budgets', 'expenses', query] as const,
-  events: (query: BudgetEventPickQuery) => ['budgets', 'events', query] as const,
 }
 
 /** Refetches the lists, the open budget and its expenses after a change (the totals of a budget change with its expenses). */
@@ -41,10 +40,6 @@ export const useBudgetForm = (eventId: number, id: number) =>
 /** One page of the expenses of a budget; the previous rows stay on screen while the next page loads. */
 export const useExpenseList = (query: ExpenseQuery) =>
   useQuery({ queryKey: budgetKeys.expensePage(query), queryFn: () => budgetService.expenses(query), select: (result) => result.data, enabled: query.eventId > 0 && query.budgetId > 0, placeholderData: keepPreviousData })
-
-/** The first page of the events that match the typed text, for the event picker; the previous page stays while the next one loads. */
-export const useBudgetEventPicks = (query: BudgetEventPickQuery) =>
-  useQuery({ queryKey: budgetKeys.events(query), queryFn: () => budgetService.events(query), select: (result) => result.data.items, placeholderData: keepPreviousData })
 
 /** An add answers with the `ApiResult` (and the new id) for the page's toast; the budgets refetch. */
 export function useCreateBudget() {

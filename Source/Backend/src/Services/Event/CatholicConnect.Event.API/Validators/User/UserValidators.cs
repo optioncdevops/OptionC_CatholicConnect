@@ -1,7 +1,8 @@
 namespace CatholicConnect.Event.API.Validators.User
 {
     /// <summary>
-    /// FluentValidation validator for UserBaseDTO (the editable columns of a staff user, shared by the add and the update): the first name (1 to 50) and the last name (0 to 50)
+    /// FluentValidation validator for UserBaseDTO (the editable columns of a staff user, shared by the add and the update): the role (required; that it belongs to the organisation is a
+    /// business rule of the procedure), the first name (1 to 50) and the last name (0 to 50)
     /// of letters, spaces, apostrophes, hyphens and dots, and the phone (optional; 10 to 15 digits after removing spaces, parentheses, hyphens, dots and a leading plus, at most
     /// 20 as typed).
     /// </summary>
@@ -15,6 +16,7 @@ namespace CatholicConnect.Event.API.Validators.User
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.FirstName).NotEmpty().WithMessage(EventMessages.UserFirstNameRequired).Must(name => name.Trim().Length <= UserLimits.NameMaxLength).WithMessage(EventMessages.UserFirstNameRequired).Matches(UserLimits.NamePattern).WithMessage(EventMessages.UserNameInvalid);
             RuleFor(input => input.LastName).Must(name => name is null || name.Trim().Length <= UserLimits.NameMaxLength).WithMessage(EventMessages.UserLastNameTooLong).Matches(UserLimits.NamePattern).WithMessage(EventMessages.UserNameInvalid).When(input => !string.IsNullOrEmpty(input.LastName));
+            RuleFor(input => input.RoleId).GreaterThan(0).WithMessage(EventMessages.UserRoleRequired);
             RuleFor(input => input.Phone).Must(phone => phone!.Trim().Length <= UserLimits.PhoneMaxLength).WithMessage(EventMessages.UserPhoneInvalid).Matches(UserLimits.PhonePattern).WithMessage(EventMessages.UserPhoneInvalid).Must(phone => phone!.Count(char.IsAsciiDigit) is >= UserLimits.PhoneDigitsMin and <= UserLimits.PhoneDigitsMax).WithMessage(EventMessages.UserPhoneInvalid).When(input => !string.IsNullOrWhiteSpace(input.Phone));
         }
     }

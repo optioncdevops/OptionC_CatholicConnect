@@ -1,8 +1,8 @@
-import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
+import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { AttendeeDetail, AttendeeEventPick, AttendeeEventPickQuery, AttendeeInput, AttendeePage, AttendeeQuery, ImportResult } from '../types/Attendee.types'
+import type { AttendeeDetail, AttendeeInput, AttendeePage, AttendeeQuery, ImportResult } from '../types/Attendee.types'
 
 const route = (action: string) => apiPath('event', 'Attendee', action)
 
@@ -37,8 +37,4 @@ export const attendeeService = {
   /** Imports the attendees of an `.xlsx` file (201 with the counts; a 422 carries the row errors), the part name is `file`. */
   importFile: async (eventId: number, file: File): Promise<ApiResult<ImportResult>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<ImportResult>>(route('ImportAttendees'), toFormData({ file }), { params: { eventId } })),
-
-  /** One page of the events of the parish for the event picker (`Event/GetEvents`). */
-  events: async (query: AttendeeEventPickQuery): Promise<ApiResult<PagedResult<AttendeeEventPick>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<AttendeeEventPick>>>(apiPath('event', 'Event', 'GetEvents'), { params: query })),
 }

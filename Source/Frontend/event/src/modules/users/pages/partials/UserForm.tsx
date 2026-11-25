@@ -5,14 +5,14 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSelect, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
-import { useCreateUser, useUpdateUser } from '../../hooks/useUsers'
+import { useCreateUser, useUpdateUser, useUserRoles } from '../../hooks/useUsers'
 import type { StaffUser, UserFormValues } from '../../types/User.types'
-import { USER_LIST_PATH, emptyUser, toCreateInput, toFormValues, toUpdateInput } from '../../utils/userUtils'
+import { USER_LIST_PATH, emptyUser, toCreateInput, toFormValues, toRoleOptions, toUpdateInput } from '../../utils/userUtils'
 import { USER_FIELD_LIMITS, userSchema } from '../../validators/User.validator'
 
 export interface UserFormProps {
@@ -25,7 +25,7 @@ export interface UserFormProps {
 }
 
 /**
- * The user form, one for an add and an edit: first and last name, e-mail, phone and, for an add, the first password with its confirmation. The e-mail is the sign-in name
+ * The user form, one for an add and an edit: first and last name, e-mail, phone, the role (a role of the organisation; the signed-in user cannot change his own) and, for an add, the first password with its confirmation. The e-mail is the sign-in name
  * and never changes after the add; the password of an existing user is set from the list (Set Password). A saved user returns to the list. The API checks every rule again
  * (an e-mail that already has an account is refused and never taken over).
  */
@@ -34,6 +34,7 @@ export function UserForm({ user, canChange, pageTitle }: UserFormProps) {
   const navigate = useNavigate()
   const create = useCreateUser()
   const update = useUpdateUser()
+  const roles = useUserRoles()
   //#endregion
 
   //#region States
@@ -51,6 +52,8 @@ export function UserForm({ user, canChange, pageTitle }: UserFormProps) {
 
   //#region Functions
   const editable = canChange && (user === null || user.isHomeOrganization)
+  const roleOptions = useMemo(() => toRoleOptions(roles.data ?? []), [roles.data])
+  const ownRole = user?.isCurrentUser === true
   const goToList = () => { void navigate(USER_LIST_PATH) }
   const guard = useUnsavedChangesGuard(isDirty, goToList)
   //#endregion
@@ -79,10 +82,11 @@ export function UserForm({ user, canChange, pageTitle }: UserFormProps) {
         <FormGrid cols={4}>
           <FormTextField control={control} id="txtUserFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={USER_FIELD_LIMITS.name} disabled={!editable} />
           <FormTextField control={control} id="txtUserLastName" name="lastName" label="Last Name" placeholder="Enter last name" maxLength={USER_FIELD_LIMITS.name} disabled={!editable} />
-          <FormTextField control={control} id="txtUserEmail" name="email" label="Email" type="email" required={isNew} placeholder="Enter email" hint={isNew ? 'The sign-in name; it cannot be changed later.' : undefined} maxLength={USER_FIELD_LIMITS.email} disabled={!isNew || !editable} />
-          <FormTextField control={control} id="txtUserPhone" name="phone" label="Phone Number" type="tel" placeholder="Enter phone number" hint="10 to 15 digits." maxLength={USER_FIELD_LIMITS.phone} disabled={!editable} />
+          <FormTextField control={control} id="txtUserEmail" name="email" label="Email" type="email" required={isNew} placeholder="Enter email" maxLength={USER_FIELD_LIMITS.email} disabled={!isNew || !editable} />
+          <FormTextField control={control} id="txtUserPhone" name="phone" label="Phone Number" type="tel" placeholder="Enter phone number" maxLength={USER_FIELD_LIMITS.phone} disabled={!editable} />
+          <FormSelect control={control} id="ddlUserRole" name="roleId" label="Role" required clearable={false} placeholder="Select role" options={roleOptions} disabled={!editable || ownRole} />
           <Show when={isNew}>
-            <FormTextField control={control} id="txtUserPassword" name="password" label="Password" type="password" required autoComplete="new-password" placeholder="Enter password" hint="8 to 40 characters with upper and lower case, a digit and a special character." maxLength={USER_FIELD_LIMITS.passwordMax} />
+            <FormTextField control={control} id="txtUserPassword" name="password" label="Password" type="password" required autoComplete="new-password" placeholder="Enter password" maxLength={USER_FIELD_LIMITS.passwordMax} />
             <FormTextField control={control} id="txtUserConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" required autoComplete="new-password" placeholder="Enter password again" maxLength={USER_FIELD_LIMITS.passwordMax} />
           </Show>
         </FormGrid>

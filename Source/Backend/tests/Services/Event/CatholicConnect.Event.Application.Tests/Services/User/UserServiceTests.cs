@@ -152,6 +152,9 @@ namespace CatholicConnect.Event.Application.Tests.Services.User
         [InlineData(UserSaveStatus.NotFound)]
         [InlineData(UserSaveStatus.OtherOrganization)]
         [InlineData(UserSaveStatus.ValueRejected)]
+        [InlineData(UserSaveStatus.RoleInvalid)]
+        [InlineData(UserSaveStatus.OwnRoleChange)]
+        [InlineData(UserSaveStatus.LastManager)]
         public async Task UpdateUserAsync_Refused_SendsNothingToCfr(UserSaveStatus status)
         {
             _repository.Outcome = new ContentSaveResult { Result = (int)status };
@@ -165,6 +168,7 @@ namespace CatholicConnect.Event.Application.Tests.Services.User
         [InlineData(UserSaveStatus.EmailExists, ErrorCodes.Conflict, "An Account With This Email Already Exists.")]
         [InlineData(UserSaveStatus.EmailRemoved, ErrorCodes.Conflict, "A Removed Account Uses This Email. Contact Support To Restore It.")]
         [InlineData(UserSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "A Value Contains A Character That Cannot Be Saved.")]
+        [InlineData(UserSaveStatus.RoleInvalid, ErrorCodes.UnprocessableEntity, "The Selected Role Is Not A Role Of This Organization.")]
         [InlineData(UserSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
         public async Task AddUserAsync_Refused_MapsTheOutcome(UserSaveStatus status, int code, string message)
         {
@@ -226,6 +230,9 @@ namespace CatholicConnect.Event.Application.Tests.Services.User
         [InlineData(UserSaveStatus.NotFound, ErrorCodes.NotFound, "No Record Found.")]
         [InlineData(UserSaveStatus.OtherOrganization, ErrorCodes.Forbidden, "This User Belongs To Another Organization And Cannot Be Changed Here.")]
         [InlineData(UserSaveStatus.ValueRejected, ErrorCodes.UnprocessableEntity, "A Value Contains A Character That Cannot Be Saved.")]
+        [InlineData(UserSaveStatus.RoleInvalid, ErrorCodes.UnprocessableEntity, "The Selected Role Is Not A Role Of This Organization.")]
+        [InlineData(UserSaveStatus.OwnRoleChange, ErrorCodes.Conflict, "You Cannot Change Your Own Role.")]
+        [InlineData(UserSaveStatus.LastManager, ErrorCodes.Conflict, "The Last Event Manager Of The Organization Must Keep The Event Manager Role.")]
         public async Task UpdateUserAsync_Refused_MapsTheOutcome(UserSaveStatus status, int code, string message)
         {
             _repository.Outcome = new ContentSaveResult { Result = (int)status };
