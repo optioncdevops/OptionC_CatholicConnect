@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { List } from 'lucide-react'
+import { List } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { currentMonth, MonthCalendar } from '@app/components/calendar'

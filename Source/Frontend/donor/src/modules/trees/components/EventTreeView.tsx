@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DollarSign, HandCoins, Layers, Network, Users } from 'lucide-react'
+import { DollarSign, HandCoins, Layers, Network, Users } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { NativeSelect } from '@app/components/form'
 import { Grid, Show, Stack, StatCard } from '@app/components/layout'

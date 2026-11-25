@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Check } from 'lucide-react'
+import { Check } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable } from '@app/components/dataTable'
 import { FormActions } from '@app/components/form'

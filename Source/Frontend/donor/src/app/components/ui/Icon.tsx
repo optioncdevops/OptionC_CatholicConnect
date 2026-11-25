@@ -1,11 +1,11 @@
-import type { LucideIcon } from 'lucide-react'
+import type { AppIconComponent } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 const SIZE = { xs: 'size-3.5', sm: 'size-4', md: 'size-5', lg: 'size-6', xl: 'size-8' }
 
 export interface IconProps {
-  /** A lucide icon component: `<Icon as={Plus} />`. */
-  as: LucideIcon
+  /** An icon component of the Font Awesome wrapper: `<Icon as={Plus} />`. */
+  as: AppIconComponent
   size?: keyof typeof SIZE
   /** Set when the icon alone carries meaning; otherwise it is hidden from screen readers. */
   label?: string

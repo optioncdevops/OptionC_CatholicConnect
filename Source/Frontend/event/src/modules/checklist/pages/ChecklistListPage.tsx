@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeftRight, Plus, RotateCcw, Save } from 'lucide-react'
+import { ArrowLeftRight, Plus, RotateCcw, Save } from '@app/components/icons/fontAwesome'
 import { useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'

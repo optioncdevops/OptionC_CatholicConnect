@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, Eye, Flag, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarDays, Eye, Flag, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'

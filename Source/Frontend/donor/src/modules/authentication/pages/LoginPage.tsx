@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Lock, LogIn, Mail, ShieldCheck } from 'lucide-react'
+import { Lock, LogIn, Mail, ShieldCheck } from '@app/components/icons/fontAwesome'
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate, useNavigation } from 'react-router-dom'
 import { z } from 'zod'

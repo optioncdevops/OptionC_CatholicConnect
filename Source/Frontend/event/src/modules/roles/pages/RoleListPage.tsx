@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus } from '@app/components/icons/fontAwesome'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Button, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'

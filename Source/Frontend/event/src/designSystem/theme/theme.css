@@ -37,6 +37,11 @@
   --chart-5: #dc2626;
   --chart-6: #4a8ba6;
   --chart-active: #123e51;
+  /* The dashboard series: the brand teal in three steps and a neutral gray, each at least 3:1 on the card surface (the lightest teal of the brand palette, #a9c8d3, is only 1.7:1, so the third step is #5f93a9). */
+  --chart-primary: #184f66;
+  --chart-secondary: #52859a;
+  --chart-tertiary: #5f93a9;
+  --chart-neutral: #7b8a9b;
   /* Layer scale: header 20, sidebar 30, drawer 40, full-screen table 50, dialog 60, toast 70. A Modal that still uses z-50 must stay ABOVE a
      full-screen table, so DataTable draws that table at z-40 (see DataTable); move both to these values together. */
   --z-header: 20;
@@ -76,6 +81,10 @@
   --chart-5: #f87171;
   --chart-6: #5f9fbb;
   --chart-active: #d6e7ef;
+  --chart-primary: #8fc0d6;
+  --chart-secondary: #6aa3bb;
+  --chart-tertiary: #4a8ba6;
+  --chart-neutral: #94a3b8;
   --shadow-color: 0 0 0;
 }
 

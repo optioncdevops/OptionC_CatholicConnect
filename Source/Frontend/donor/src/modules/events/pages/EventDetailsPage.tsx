@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, CreditCard, Heart } from 'lucide-react'
+import { ArrowLeft, CreditCard, Heart } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'

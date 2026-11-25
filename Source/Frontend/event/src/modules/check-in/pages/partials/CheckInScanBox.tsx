@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { ScanLine } from 'lucide-react'
+import { ScanLine } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Form, TextField } from '@app/components/form'
 import { FilterAction, FilterBar } from '@app/components/layout'

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { ChartColumn, CircleCheck, CirclePause, Eye, Pencil, Plus, Share2, Trash2 } from 'lucide-react'
+import { ChartColumn, CircleCheck, CirclePause, Eye, Pencil, Plus, Share2, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'

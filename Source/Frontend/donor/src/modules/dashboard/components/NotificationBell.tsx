@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Bell, UsersRound } from 'lucide-react'
+import { Bell, UsersRound } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Text } from '@app/components/layout'
 import { Icon, IconButton, MenuDropdown, type MenuItemDef } from '@app/components/ui'

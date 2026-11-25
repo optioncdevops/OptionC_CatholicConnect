@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronRight, Eye } from 'lucide-react'
+import { ChevronRight, Eye } from '@app/components/icons/fontAwesome'
 import { Link, useLocation } from 'react-router-dom'
 import { appConfig } from '@app/config/app.config'
 import { usePageTitle } from '@app/hooks/usePageTitle'
@@ -87,9 +87,9 @@ export function PageHeader({ id, title, breadcrumbs, actions }: PageHeaderProps)
           <h1 id={id} className="font-sans text-2xl leading-8 font-semibold tracking-tight text-fg [overflow-wrap:anywhere] print:text-black">{title}</h1>
         </div>
       </div>
-      <div className="relative ml-auto flex shrink-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 print:hidden">
+      <div className="relative ml-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 print:hidden">
         {(preview || actions) && (
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
             {preview && (
               <Button id="btnPagePreview" variant="outline" startIcon={<Eye aria-hidden />} onClick={() => { window.open(preview.href, '_blank', 'noopener,noreferrer') }}>{preview.label}</Button>
             )}

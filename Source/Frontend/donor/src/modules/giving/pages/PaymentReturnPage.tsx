@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { HandCoins, Heart } from 'lucide-react'
+import { HandCoins, Heart } from '@app/components/icons/fontAwesome'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'

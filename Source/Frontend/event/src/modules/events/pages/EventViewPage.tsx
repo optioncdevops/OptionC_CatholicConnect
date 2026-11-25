@@ -1,4 +1,4 @@
-import { ArrowLeft, ClipboardList, Images, Mail, Megaphone, Mic, Pencil, Percent, Share2, ShoppingCart, Ticket } from 'lucide-react'
+import { ArrowLeft, ClipboardList, Images, Mail, Megaphone, Mic, Pencil, Percent, Share2, ShoppingCart, Ticket } from '@app/components/icons/fontAwesome'
 import { useEffect } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'

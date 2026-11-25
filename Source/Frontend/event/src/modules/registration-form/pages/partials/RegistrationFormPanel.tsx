@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { FormActions } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'

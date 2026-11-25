@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CircleAlert } from 'lucide-react'
+import { CircleAlert } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 import { displayFieldError } from '@app/utilities/formErrors'
 

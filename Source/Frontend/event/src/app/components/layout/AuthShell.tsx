@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CalendarDays, HandHeart, Ticket, TrendingUp } from 'lucide-react'
+import { CalendarDays, HandHeart, Ticket, TrendingUp } from '@app/components/icons/fontAwesome'
 import { usePageTitle } from '@app/hooks/usePageTitle'
 import { AppFooter } from './AppFooter'
 import { BrandLogo } from './BrandLogo'

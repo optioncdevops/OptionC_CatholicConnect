@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KeyRound, X } from 'lucide-react'
+import { KeyRound, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'

@@ -38,6 +38,7 @@ const COLS = {
   kpi: 'grid-cols-2 xl:grid-cols-4',
   'cards-3': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
   'kpi-5': 'grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5',
+  'kpi-6': 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6',
   '2-1': 'grid-cols-1 lg:grid-cols-3 [&>:first-child]:lg:col-span-2',
 }
 

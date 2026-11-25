@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Flag } from 'lucide-react'
+import { Flag } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, Button, ConfirmDialog, Icon, Modal } from '@app/components/ui'

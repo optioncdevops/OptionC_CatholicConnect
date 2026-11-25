@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check } from '@app/components/icons/fontAwesome'
 import { FormActions } from '@app/components/form'
 import { Fact, Grid, Stack, Text } from '@app/components/layout'
 import { Button, Icon, Modal } from '@app/components/ui'

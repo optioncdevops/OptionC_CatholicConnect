@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowDownCircle, ArrowUpCircle, Eye, FileUp, HandCoins, Pencil, Plus, Trash2, Undo2 } from 'lucide-react'
+import { ArrowDownCircle, ArrowUpCircle, Eye, FileUp, HandCoins, Pencil, Plus, Trash2, Undo2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'

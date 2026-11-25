@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Trash2 } from '@app/components/icons/fontAwesome'
 import { ImagePreview, IconButton, Icon } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { idToText } from '@app/utilities/valueConvert'

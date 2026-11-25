@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Filter } from 'lucide-react'
+import { Filter } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'

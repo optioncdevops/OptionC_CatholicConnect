@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Filter, MessageSquare } from 'lucide-react'
+import { Filter, MessageSquare } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
