@@ -91,20 +91,27 @@ export default function ProfilePage() {
   if (countries.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(countries.error)}</Alert>
 
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Form id="formProfile" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionAccount" icon={<Icon as={UserCog} />} title="Account">
-          <Stack gap={2}>
-            <FormFileUpload id="fileProfilePhoto" control={control} name="photo" label="Photo" extensions={DONOR_FILE_LIMITS.extensions} maxSizeMb={DONOR_FILE_LIMITS.maxSizeMb} preview={<Avatar name={joinFilled([firstName, lastName], ' ') || 'Profile'} src={shownPhotoUrl} size="lg" />} />
-          </Stack>
-          <FormGrid>
-            <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" disabled maxLength={DONOR_FIELD_LIMITS.email} />
-          </FormGrid>
-        </FormSection>
 
-        <DonorProfileFields control={control} stateOptions={stateOptions} countryOptions={countryOptions} today={today} />
+        <DonorProfileFields
+          control={control}
+          stateOptions={stateOptions}
+          countryOptions={countryOptions}
+          today={today}
+          account={(
+            <FormSection id="sectionAccount" icon={<Icon as={UserCog} />} title="Account">
+              <Stack gap={2}>
+                <FormFileUpload id="fileProfilePhoto" control={control} name="photo" label="Photo" extensions={DONOR_FILE_LIMITS.extensions} maxSizeMb={DONOR_FILE_LIMITS.maxSizeMb} preview={<Avatar name={joinFilled([firstName, lastName], ' ') || 'Profile'} src={shownPhotoUrl} size="lg" />} />
+              </Stack>
+              <FormGrid cols={1}>
+                <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" disabled maxLength={DONOR_FIELD_LIMITS.email} />
+              </FormGrid>
+            </FormSection>
+          )}
+        />
 
         {profile.data && (
           <FormSection id="sectionMyHistory" icon={<Icon as={History} />} title="My History">

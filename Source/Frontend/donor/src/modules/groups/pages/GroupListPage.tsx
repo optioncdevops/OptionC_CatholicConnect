@@ -123,7 +123,7 @@ export default function GroupListPage() {
     ...(tab === 'referred' ? referredColumns : []),
     { id: 'created', header: 'Created Date', accessorFn: (row) => formatDate(row.createdDate) },
     actionsColumn<GroupSummary>((row) => [
-      { key: 'view', id: 'menuItemViewGroupMembers', label: 'View Members', icon: <Icon as={Eye} />, onSelect: () => { handleView(row) } },
+      { key: 'view', id: 'menuItemViewGroupMembers', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { handleView(row) } },
       ...(access.canWrite && isInvitation(row)
         ? [
             { key: 'join', id: 'menuItemJoinGroup', label: 'Join', icon: <Icon as={Check} />, onSelect: () => { setPending({ kind: 'join', group: row }) } },
@@ -165,7 +165,6 @@ export default function GroupListPage() {
           data={list.data?.items ?? []}
           getRowId={(row) => idToText(row.groupId)}
           loading={list.isLoading || list.isFetching}
-          searchPlaceholder="Search by group name..."
           onRowClick={handleView}
           emptyTitle="No Groups Found"
           emptyDescription={tab === 'created' ? 'Try a different search, or add the first group.' : 'Groups you are invited to or have joined appear here.'}

@@ -63,7 +63,6 @@ export function ShareGroupPicker({ surveyId, pageTitle, selected, onChange }: Sh
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.groupId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by group name..."
         columnMenu={false}
         emptyTitle="No Groups Found"
         emptyDescription="Every group of the organization has this survey already."

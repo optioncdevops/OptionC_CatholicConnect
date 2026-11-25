@@ -86,12 +86,12 @@ export default function PledgeFormPage() {
   if (events.isLoading) return <PageSpinner />
 
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={events.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(events.error)}</Alert>
       </Show>
-      <Grid cols={2}>
+      <Grid cols={4}>
         <NativeSelect
           id="ddlEvent"
           label="Event"
@@ -111,27 +111,30 @@ export default function PledgeFormPage() {
       </Show>
       {loaded && (
         <>
-          <PrimaryCard title="Event Info">
-            <Grid cols={3}>
-              <Fact id="txtEventName" label="Event Name" value={loaded.event.eventName} />
-              <Fact id="txtOrganizationName" label="Organization" value={orDash(loaded.event.organizationName)} />
-              <Fact id="txtEventLocation" label="Location" value={orDash(loaded.event.location)} />
-              <Fact id="txtEventStartDate" label="Start Date" value={formatDate(loaded.event.startDate)} />
-              <Fact id="txtEventEndDate" label="End Date" value={formatDate(loaded.event.endDate)} />
-            </Grid>
-          </PrimaryCard>
           <Form id="formPledge" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
             <FormRequiredNote id="txtRequiredNote" />
-            <FormSection id="sectionCommittedAs" icon={<Icon as={UserRound} />} title="Committed As">
-              <FormRadioGroup id="rdoCommittedAs" control={control} name="donorTypeId" legend="Committed As" inline options={[...DONOR_TYPE_OPTIONS]} />
-              <Show when={isGroup}>
-                <Show when={groups.length > 0} fallback={<Text id="txtNoGroups" tone="muted">{COMMITMENT_MESSAGES.noGroups}</Text>}>
-                  <FormGrid>
-                    <FormNativeSelect id="ddlGroup" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(groups)} />
-                  </FormGrid>
+            {/* Event Info and Committed As side by side (owner, 2026-11-25: both panels in one row). */}
+            <Grid cols={2}>
+              <PrimaryCard title="Event Info">
+                <Grid cols={3}>
+                  <Fact id="txtEventName" label="Event Name" value={loaded.event.eventName} />
+                  <Fact id="txtOrganizationName" label="Organization" value={orDash(loaded.event.organizationName)} />
+                  <Fact id="txtEventLocation" label="Location" value={orDash(loaded.event.location)} />
+                  <Fact id="txtEventStartDate" label="Start Date" value={formatDate(loaded.event.startDate)} />
+                  <Fact id="txtEventEndDate" label="End Date" value={formatDate(loaded.event.endDate)} />
+                </Grid>
+              </PrimaryCard>
+              <FormSection id="sectionCommittedAs" icon={<Icon as={UserRound} />} title="Committed As">
+                <FormRadioGroup id="rdoCommittedAs" control={control} name="donorTypeId" legend="Committed As" inline options={[...DONOR_TYPE_OPTIONS]} />
+                <Show when={isGroup}>
+                  <Show when={groups.length > 0} fallback={<Text id="txtNoGroups" tone="muted">{COMMITMENT_MESSAGES.noGroups}</Text>}>
+                    <FormGrid cols={2}>
+                      <FormNativeSelect id="ddlGroup" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(groups)} />
+                    </FormGrid>
+                  </Show>
                 </Show>
-              </Show>
-            </FormSection>
+              </FormSection>
+            </Grid>
             <FormSection id="sectionPledgeItems" icon={<Icon as={ListChecks} />} title="Items">
               <PledgeItemsTable control={control} fields={fields} today={today} />
             </FormSection>

@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom'
-import { Church, ChevronDown, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from 'lucide-react'
+import { Church, ChevronDown, KeyRound, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Sun, UserRound, X } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
 import { useAccountPhoto } from '@app/hooks/useAccountPhoto'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
@@ -232,6 +232,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
   const { mode, toggle } = useTheme()
   const photo = useAccountPhoto()
   const profilePath = appConfig.profilePath
+  const changePasswordPath = appConfig.changePasswordPath
   const drawerRef = useRef<HTMLElement>(null)
   /** The slide-over menu is a real dialog: focus moves in, is trapped and returns to the Open Menu button; Escape closes it (it is navigation, not a form). */
   useDialogFocus(mobile.open, drawerRef, { onEscape: mobile.onClose })
@@ -260,6 +261,10 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
 
   const profileItems: MenuItemDef[] = profilePath
     ? [{ key: 'profile', id: 'menuItemProfile', label: 'Profile', icon: <UserRound className="size-4" />, onSelect: () => { void navigate(profilePath) } }]
+    : []
+
+  const passwordItems: MenuItemDef[] = changePasswordPath
+    ? [{ key: 'password', id: 'menuItemChangePassword', label: 'Change Password', icon: <KeyRound className="size-4" />, onSelect: () => { void navigate(changePasswordPath) } }]
     : []
 
   return (
@@ -322,7 +327,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
                   </dl>
                 </>
               )}
-              items={[...profileItems, ...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { const cfrLoginUrl = getCfrSignOutTarget(); logout(); if (cfrLoginUrl) globalThis.location.replace(cfrLoginUrl); else void navigate('/login') } }]}
+              items={[...profileItems, ...passwordItems, ...roleItems, { key: 'out', id: 'menuItemSignOut', label: 'Sign Out', icon: <LogOut className="size-4" />, tone: 'danger', onSelect: () => { const cfrLoginUrl = getCfrSignOutTarget(); logout(); if (cfrLoginUrl) globalThis.location.replace(cfrLoginUrl); else void navigate('/login') } }]}
               render={(props) => (
                 <button id="btnAccountMenu" type="button" aria-label="Account Menu" className="flex items-center gap-2 rounded-full" {...props}>
                   <span className="hidden text-right leading-tight md:block">

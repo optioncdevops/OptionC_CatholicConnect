@@ -49,7 +49,7 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
  * and the fields sit under it (owner request 2026-11-23 for Event, 2026-11-24 for Donor: no column of text at the left; the Event and Donor copies differ from the other apps). The heading level follows the card level
  * (h2 primary, h3 secondary, h4 tertiary). `id` is the section id (`sectionAddress`).
  */
-export function FormSection({ id, title, description, icon, level = 'primary', children }: { id?: string; title: string; description?: string; icon?: ReactNode; level?: CardLevel; children: ReactNode }) {
+export function FormSection({ id, title, description, icon, actions, level = 'primary', children }: { id?: string; title: string; description?: string; icon?: ReactNode; actions?: ReactNode; level?: CardLevel; children: ReactNode }) {
   const headingId = useId()
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
   return (
@@ -59,6 +59,8 @@ export function FormSection({ id, title, description, icon, level = 'primary', c
           <div className="flex items-center gap-2.5">
             {icon && <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300" aria-hidden>{icon}</span>}
             <Heading id={headingId} className={CARD_SPACING[level].title}>{title}</Heading>
+            {/* A control that applies to the whole section (Same As Physical Address), at the end of the header (Donor, 2026-11-25). */}
+            {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
           </div>
           {description && <p className="text-sm text-fg-muted">{description}</p>}
         </header>

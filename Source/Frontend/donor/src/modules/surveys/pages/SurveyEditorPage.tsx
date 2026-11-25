@@ -129,7 +129,7 @@ export default function SurveyEditorPage() {
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionSurveyDetails" icon={<Icon as={ClipboardList} />} title="Survey Details">
           <SurveyImageField surveyId={surveyId ?? 0} hasImage={survey?.hasImage === true} files={files} onChange={handleFiles} error={fileError} disabled={!access.canWrite} />
-          <FormGrid cols={2}>
+          <FormGrid cols={3}>
             <FormTextField
               id="txtSurveyTitle"
               control={control}

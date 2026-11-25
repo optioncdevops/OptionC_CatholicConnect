@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronRight, Pencil, Square } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
-import { Row, Show, Stack } from '@app/components/layout'
-import { Alert, Button, Icon, IconButton, PrimaryCard } from '@app/components/ui'
+import { actionsColumn, DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { Show, Stack } from '@app/components/layout'
+import { Alert, Icon, IconButton, PrimaryCard } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
 import { toPositiveInt } from '@app/utilities/valueConvert'
@@ -64,18 +64,10 @@ export function RecurringGivingTable({ donorTypeId, isActive, pageTitle, canWrit
         )
       },
     }
-    const action: ColumnDef<RecurringGiving> = {
-      id: 'action',
-      header: 'Action',
-      enableSorting: false,
-      meta: { system: true },
-      cell: ({ row }) => (
-        <Row gap={2}>
-          <Button id={`btnEditRecurring${row.id}`} size="sm" variant="outline" startIcon={<Icon as={Pencil} />} onClick={() => { onEdit(row.original) }}>Edit</Button>
-          <Button id={`btnStopRecurring${row.id}`} size="sm" variant="danger" startIcon={<Icon as={Square} />} onClick={() => { onStop(row.original) }}>Stop</Button>
-        </Row>
-      ),
-    }
+    const action = actionsColumn<RecurringGiving>((row) => [
+      { key: 'edit', id: 'menuItemEditRecurring', label: 'Edit', icon: <Icon as={Pencil} />, onSelect: () => { onEdit(row) } },
+      { key: 'stop', id: 'menuItemStopRecurring', label: 'Stop', icon: <Icon as={Square} />, tone: 'danger', onSelect: () => { onStop(row) } },
+    ])
     return [
       expand,
       ...(isActive && canWrite ? [action] : []),
@@ -110,7 +102,6 @@ export function RecurringGivingTable({ donorTypeId, isActive, pageTitle, canWrit
           data={data?.items ?? []}
           getRowId={(row) => String(row.scheduleId)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search event"
           exportFileName={isActive ? 'active-recurring-transactions' : 'inactive-recurring-transactions'}
           emptyTitle={`No ${name} Recurring Transactions`}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

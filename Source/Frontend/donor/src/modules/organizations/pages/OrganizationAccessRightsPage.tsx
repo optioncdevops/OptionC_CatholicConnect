@@ -125,7 +125,6 @@ export default function OrganizationAccessRightsPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.organizationId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by organization name or id..."
         emptyTitle="No Organizations Found"
         emptyDescription="Only organizations whose licence has not ended are listed."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

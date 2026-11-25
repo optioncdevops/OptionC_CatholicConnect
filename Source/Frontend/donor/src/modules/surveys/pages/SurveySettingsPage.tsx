@@ -70,9 +70,9 @@ export default function SurveySettingsPage() {
       </Show>
       <Form id="formSurveySettings" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormSection id="sectionSurveySettings" icon={<Icon as={Settings} />} title="Survey">
-          <FormGrid cols={2}>
-            <FormSwitch id="chkDefaultSurvey" control={control} name="isDefaultEnabled" label="Default Survey" description={switchStateText(isDefaultEnabled)} disabled={!access.canWrite} />
-            <FormSwitch id="chkEventSurvey" control={control} name="isEventEnabled" label="Event Survey" description={switchStateText(isEventEnabled)} disabled={!access.canWrite} />
+          <FormGrid cols={3}>
+            <FormSwitch id="chkDefaultSurvey" field control={control} name="isDefaultEnabled" label="Default Survey" description={switchStateText(isDefaultEnabled)} disabled={!access.canWrite} />
+            <FormSwitch id="chkEventSurvey" field control={control} name="isEventEnabled" label="Event Survey" description={switchStateText(isEventEnabled)} disabled={!access.canWrite} />
           </FormGrid>
         </FormSection>
         <FormActions>

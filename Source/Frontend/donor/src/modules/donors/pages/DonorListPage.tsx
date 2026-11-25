@@ -5,15 +5,15 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { DateRangeField, type DateRange } from '@app/components/form'
+import { TextField, type DateRange } from '@app/components/form'
 import { FilterBar, PageHeader, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
-import { formatDate } from '@app/utilities/dateFormat'
+import { formatDate, isoDatePart } from '@app/utilities/dateFormat'
 import { formatPhoneMask } from '@app/utilities/phoneFormat'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import { loadAllDonors, useChangeDonorRole, useDeleteDonor, useDonorList, useDonorRevertList } from '../hooks/useDonors'
+import { loadAllDonors, useChangeDonorRole, useDeleteDonor, useDonorDateRange, useDonorList, useDonorRevertList } from '../hooks/useDonors'
 import type { DonorListQuery, DonorRoleId, DonorSummary } from '../types/Donor.types'
 import { DONOR_PATHS, DONOR_ROLE, canDeleteDonor, canDemoteDonor, canPromoteDonor, donorName, genderLabel, roleLabel, toPageQuery } from '../utils/donorUtils'
 import { DONOR_MESSAGES, isValidDateRange } from '../validators/Donor.validator'
@@ -59,18 +59,21 @@ export default function DonorListPage() {
   //#region States
   const [tab, setTab] = useState<DonorTab>('individual')
   const [state, setState] = useState<TableState>(INITIAL_TABLE_STATE)
-  const [dates, setDates] = useState<DateRange>({ from: '', to: '' })
+  const [chosenDates, setDates] = useState<DateRange | null>(null)
   const [viewId, setViewId] = useState<number>()
   const [toDelete, setToDelete] = useState<DonorSummary | null>(null)
   const [roleChange, setRoleChange] = useState<RoleChange | null>(null)
   const [revertOpen, setRevertOpen] = useState(false)
+  const dateRange = useDonorDateRange()
+  // Until the user changes a date, the filter shows the default range the API reads from the donors' joined dates.
+  const dates: DateRange = chosenDates ?? { from: isoDatePart(dateRange.data?.dateFrom), to: isoDatePart(dateRange.data?.dateTo) }
   const datesValid = isValidDateRange(dates.from, dates.to)
   const query: DonorListQuery = {
     ...toPageQuery(state),
     dateFrom: datesValid ? emptyToUndefined(dates.from) : undefined,
     dateTo: datesValid ? emptyToUndefined(dates.to) : undefined,
   }
-  const { data, isLoading, isFetching, error } = useDonorList(query, tab === 'individual')
+  const { data, isLoading, isFetching, error } = useDonorList(query, tab === 'individual' && !dateRange.isPending)
   //#endregion
 
   //#region Handlers
@@ -154,7 +157,8 @@ export default function DonorListPage() {
       <Tabs id="tabsDonors" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'individual'} fallback={<DonorGroupsTable pageTitle={PAGE_TITLE} />}>
         <FilterBar>
-          <DateRangeField id="dtpJoinedDate" label="Joined Date" value={dates} onChange={handleDates} error={datesValid ? undefined : DONOR_MESSAGES.dateRangeInvalid} />
+          <TextField id="dtpJoinedDateFrom" label="Joined Date From" type="date" max={dates.to || undefined} value={dates.from} onChange={(e) => { handleDates({ ...dates, from: e.target.value }) }} />
+          <TextField id="dtpJoinedDateTo" label="Joined Date To" type="date" min={dates.from || undefined} value={dates.to} error={datesValid ? undefined : DONOR_MESSAGES.dateRangeInvalid} onChange={(e) => { handleDates({ ...dates, to: e.target.value }) }} />
         </FilterBar>
         <Show when={error}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
@@ -165,7 +169,6 @@ export default function DonorListPage() {
           data={data?.items ?? []}
           getRowId={(row) => idToText(row.userId)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search by name, email or phone..."
           exportFileName="donors"
           onRowClick={(row) => { setViewId(row.userId) }}
           emptyTitle="No Donors Found"

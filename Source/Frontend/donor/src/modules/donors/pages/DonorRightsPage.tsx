@@ -84,8 +84,8 @@ export default function DonorRightsPage() {
         actions={
           <Show when={access.canWrite}>
             <Row gap={2}>
-              <Button id="btnResetDonorRights" variant="outline" startIcon={<Icon as={Undo2} />} disabled={changedCount === 0 || save.isPending} onClick={handleReset}>Reset</Button>
               <Button id="btnSaveDonorRights" startIcon={<Icon as={Save} />} disabled={changedCount === 0} loading={save.isPending} onClick={handleSave}>Save</Button>
+              <Button id="btnResetDonorRights" variant="outline" startIcon={<Icon as={Undo2} />} disabled={changedCount === 0 || save.isPending} onClick={handleReset}>Reset</Button>
             </Row>
           </Show>
         }
@@ -99,7 +99,6 @@ export default function DonorRightsPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.userId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or email..."
         emptyTitle="No Donors Found"
         emptyDescription="Donors are listed here after they have signed in once."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

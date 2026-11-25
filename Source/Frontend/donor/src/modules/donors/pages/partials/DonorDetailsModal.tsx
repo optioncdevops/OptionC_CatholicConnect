@@ -37,7 +37,7 @@ export function DonorDetailsModal({ donorId, pageTitle, onClose }: DonorDetailsM
             <Avatar name={donorName(data)} src={photoUrl} size="lg" />
             <Heading level={3}>{donorName(data)}</Heading>
           </Row>
-          <Grid cols={2}>
+          <Grid cols={3}>
             <Fact id="txtDetailEmail" label="Email" value={data.email} />
             <Fact id="txtDetailPhoneNumber" label="Phone Number" value={formatPhoneMask(data.phoneNumber)} />
             <Fact id="txtDetailHomeNumber" label="Home Number" value={formatPhoneMask(data.homeNumber)} />
@@ -61,7 +61,7 @@ export function DonorDetailsModal({ donorId, pageTitle, onClose }: DonorDetailsM
           </Stack>
           <Stack gap={3}>
             <Heading level={4}>Background</Heading>
-            <Grid cols={2}>
+            <Grid cols={3}>
               <Fact id="txtDetailEducationLevel" label="Education Level" value={data.educationLevel} />
               <Fact id="txtDetailCollegeAttended" label="College Attended" value={data.collegeAttended} />
               <Fact id="txtDetailHighSchoolAttended" label="High School Attended" value={data.highSchoolAttended} />

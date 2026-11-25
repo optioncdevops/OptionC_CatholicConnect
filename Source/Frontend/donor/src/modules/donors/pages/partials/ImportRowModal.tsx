@@ -37,7 +37,7 @@ function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onCl
     <Form id="formImportRow" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }}>
       <FormRequiredNote id="txtImportRowRequiredNote" placement="inline" />
       <FormSection id="sectionImportPersonal" icon={<Icon as={UserRound} />} title="Personal Details">
-        <FormGrid cols={2}>
+        <FormGrid cols={3}>
           <FormTextField id="txtImportFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={DONOR_FIELD_LIMITS.firstName} />
           <FormTextField id="txtImportLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={DONOR_FIELD_LIMITS.lastName} />
           <FormRadioGroup id="rdoImportGender" control={control} name="gender" legend="Gender" required inline options={[...IMPORT_GENDER_OPTIONS]} />
@@ -50,7 +50,7 @@ function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onCl
         </FormGrid>
       </FormSection>
       <FormSection id="sectionImportAddress" icon={<Icon as={MapPin} />} title="Physical Address">
-        <FormGrid cols={2}>
+        <FormGrid cols={3}>
           <FormAddressLines control={control} id="txtaImportAddress" name1="physicalAddress1" name2="physicalAddress2" label="Address" maxLength={DONOR_FIELD_LIMITS.address} />
           <FormTextField id="txtImportCity" control={control} name="physicalCity" label="City" placeholder="Enter city" maxLength={DONOR_FIELD_LIMITS.city} />
           <FormSelect id="ddlImportState" control={control} name="physicalState" label="State" placeholder="Select state" options={stateOptions} />
@@ -58,7 +58,7 @@ function ImportRowForm({ row, otherEmails, stateOptions, pageTitle, onSave, onCl
         </FormGrid>
       </FormSection>
       <FormSection id="sectionImportOther" icon={<Icon as={BookUser} />} title="Education, Occupation And Interests">
-        <FormGrid cols={2}>
+        <FormGrid cols={3}>
           <FormTextField id="txtImportEducationLevel" control={control} name="educationLevel" label="Education Level" placeholder="Enter education level" maxLength={DONOR_FIELD_LIMITS.educationLevel} />
           <FormTextField id="txtImportCollegeAttended" control={control} name="collegeAttended" label="College Attended" placeholder="Enter college attended" maxLength={DONOR_FIELD_LIMITS.collegeAttended} />
           <FormTextField id="txtImportHighSchoolAttended" control={control} name="highSchoolAttended" label="High School Attended" placeholder="Enter high school attended" maxLength={DONOR_FIELD_LIMITS.highSchoolAttended} />

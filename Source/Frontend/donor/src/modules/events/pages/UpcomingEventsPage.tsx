@@ -57,7 +57,6 @@ export default function UpcomingEventsPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.eventId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by event name..."
         emptyTitle="No Upcoming Events"
         emptyDescription="Fund-raising events that start after today appear here."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

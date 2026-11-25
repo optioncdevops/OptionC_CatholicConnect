@@ -36,7 +36,7 @@ export function DonorGroupsTable({ pageTitle }: { pageTitle: string }) {
     { id: 'members', header: 'Active Members', accessorKey: 'activeMemberCount', enableSorting: false, meta: { align: 'right' } },
     { id: 'created', header: 'Created Date', accessorFn: (row) => formatDate(row.createdDate) },
     actionsColumn<DonorGroup>((row) => [
-      { key: 'members', id: 'menuItemGroupMembers', label: 'View Members', icon: <Icon as={Users} />, onSelect: () => { setMembersOf(row) } },
+      { key: 'members', id: 'menuItemGroupMembers', label: 'View', icon: <Icon as={Users} />, onSelect: () => { setMembersOf(row) } },
       { key: 'donations', id: 'menuItemGroupDonations', label: 'Donations', icon: <Icon as={HandCoins} />, onSelect: () => { setDonationsOf(row) } },
     ]),
   ], [])
@@ -54,7 +54,6 @@ export function DonorGroupsTable({ pageTitle }: { pageTitle: string }) {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.groupId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by group name..."
         exportFileName="donor-groups"
         onRowClick={setMembersOf}
         emptyTitle="No Groups Found"

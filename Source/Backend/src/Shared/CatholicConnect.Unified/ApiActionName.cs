@@ -3085,6 +3085,9 @@ namespace CatholicConnect.Unified
             /// <summary>Returns a bounded picker list (EventController, CategoryController).</summary>
             public const string GetPicker = nameof(GetPicker);
 
+            /// <summary>Returns the default date range of a list's date filter (EventController, DonorController).</summary>
+            public const string GetDateRange = nameof(GetDateRange);
+
             /// <summary>Returns the lists of the in-hand form: donors, groups, events and categories (InHandController).</summary>
             public const string GetFormData = nameof(GetFormData);
 

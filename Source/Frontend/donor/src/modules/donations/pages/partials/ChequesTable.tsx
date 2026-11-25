@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { Ban, Check } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { actionsColumn, DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, LinkButton } from '@app/components/ui'
+import { Show, Stack } from '@app/components/layout'
+import { Alert, Badge, ConfirmDialog, Icon, LinkButton } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
 import { idToText } from '@app/utilities/valueConvert'
@@ -56,20 +56,12 @@ export function ChequesTable({ filter, pageTitle, canWrite, onOpenDonor }: Chequ
 
   //#region Columns
   const columns = useMemo<ColumnDef<Cheque>[]>(() => {
-    const action: ColumnDef<Cheque> = {
-      id: 'action',
-      header: 'Action',
-      enableSorting: false,
-      meta: { system: true },
-      cell: ({ row }) => (canChangeCheque(row.original)
-        ? (
-            <Row gap={2}>
-              <Button id={`btnApproveCheck${row.id}`} size="sm" variant="success" startIcon={<Icon as={Check} />} onClick={() => { setToApprove(row.original) }}>Approve</Button>
-              <Button id={`btnRejectCheck${row.id}`} size="sm" variant="danger" startIcon={<Icon as={Ban} />} onClick={() => { setToReject(row.original) }}>Reject</Button>
-            </Row>
-          )
-        : '-'),
-    }
+    const action = actionsColumn<Cheque>((row) => (canChangeCheque(row)
+      ? [
+          { key: 'approve', id: 'menuItemApproveCheck', label: 'Approve', icon: <Icon as={Check} />, onSelect: () => { setToApprove(row) } },
+          { key: 'reject', id: 'menuItemRejectCheck', label: 'Reject', icon: <Icon as={Ban} />, tone: 'danger' as const, onSelect: () => { setToReject(row) } },
+        ]
+      : []))
     return [
       ...(canWrite ? [action] : []),
       { id: 'event', header: 'Event / Category', accessorFn: (row) => eventOrCategory(row), enableSorting: false },

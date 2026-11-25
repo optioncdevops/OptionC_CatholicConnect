@@ -107,7 +107,7 @@ export default function DonorFormPage() {
   if (countries.error) return <Alert tone="danger" title={pageTitle}>{errorMessage(countries.error)}</Alert>
 
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
         title={pageTitle}
@@ -119,20 +119,27 @@ export default function DonorFormPage() {
       />
       <Form id="formDonor" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionAccount" icon={<Icon as={UserCog} />} title="Account">
-          <Stack gap={2}>
-            <FormFileUpload id="fileDonorPhoto" control={control} name="photo" label="Photo" extensions={DONOR_FILE_LIMITS.extensions} maxSizeMb={DONOR_FILE_LIMITS.maxSizeMb} preview={<Avatar name={joinFilled([firstName, lastName], ' ') || 'Donor'} src={shownPhotoUrl} size="lg" />} />
-          </Stack>
-          <FormGrid>
-            <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required={!isEdit} disabled={isEdit} placeholder="Enter email" maxLength={DONOR_FIELD_LIMITS.email} autoComplete="off" />
-            <Show when={!isEdit}>
-              <FormTextField id="txtPassword" control={control} name="password" label="Password" type="password" required placeholder="Enter password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={DONOR_PASSWORD_HINT} />
-              <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
-            </Show>
-          </FormGrid>
-        </FormSection>
 
-        <DonorProfileFields control={control} stateOptions={stateOptions} countryOptions={countryOptions} today={today} />
+        <DonorProfileFields
+          control={control}
+          stateOptions={stateOptions}
+          countryOptions={countryOptions}
+          today={today}
+          account={(
+            <FormSection id="sectionAccount" icon={<Icon as={UserCog} />} title="Account">
+              <Stack gap={2}>
+                <FormFileUpload id="fileDonorPhoto" control={control} name="photo" label="Photo" extensions={DONOR_FILE_LIMITS.extensions} maxSizeMb={DONOR_FILE_LIMITS.maxSizeMb} preview={<Avatar name={joinFilled([firstName, lastName], ' ') || 'Donor'} src={shownPhotoUrl} size="lg" />} />
+              </Stack>
+              <FormGrid cols={1}>
+                <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required={!isEdit} disabled={isEdit} placeholder="Enter email" maxLength={DONOR_FIELD_LIMITS.email} autoComplete="off" />
+                <Show when={!isEdit}>
+                  <FormTextField id="txtPassword" control={control} name="password" label="Password" type="password" required placeholder="Enter password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={DONOR_PASSWORD_HINT} />
+                  <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={DONOR_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
+                </Show>
+              </FormGrid>
+            </FormSection>
+          )}
+        />
 
         <FormActions>
           <Show when={access.canWrite}>

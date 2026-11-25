@@ -5,7 +5,7 @@ import { useForm, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Fact, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -90,9 +90,11 @@ export default function GroupFormPage() {
           <Show when={!isEdit} fallback={<Fact id="txtGroupType" label="Group Type" value={group ? groupTypeLabel(group.isFamilyGroup) : ''} />}>
             <FormRadioGroup id="rdoGroupType" control={control} name="groupType" legend="Group Type" required inline options={[...GROUP_TYPE_OPTIONS]} />
           </Show>
-          <FormGrid cols={1}>
+          <FormGrid>
             <FormTextField id="txtGroupName" control={control} name="groupName" label="Group Name" required autoFocus placeholder="Enter group name" maxLength={GROUP_FIELD_LIMITS.groupName} />
-            <FormTextarea id="txtaPurpose" control={control} name="purpose" label="Purpose" required placeholder="Enter purpose" maxLength={GROUP_FIELD_LIMITS.purpose} />
+            <FormSpan>
+              <FormTextarea id="txtaPurpose" control={control} name="purpose" label="Purpose" required placeholder="Enter purpose" maxLength={GROUP_FIELD_LIMITS.purpose} />
+            </FormSpan>
           </FormGrid>
         </FormSection>
         <FormActions variant={isEdit ? 'inline' : 'bar'}>

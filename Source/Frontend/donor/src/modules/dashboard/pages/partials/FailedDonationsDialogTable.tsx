@@ -59,7 +59,6 @@ export function FailedDonationsDialogTable({ listKind, pageTitle }: FailedDonati
         data={data?.items ?? []}
         getRowId={(row) => String(row.recordId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search event or organization"
         columnMenu={false}
         emptyTitle={isOnline ? 'No Failed Online Donations' : 'No Rejected Checks'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

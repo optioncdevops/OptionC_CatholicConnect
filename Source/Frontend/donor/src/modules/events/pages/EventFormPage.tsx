@@ -100,12 +100,10 @@ export default function EventFormPage() {
         </FormSection>
 
         <FormSection id="sectionEventOptions" icon={<Icon as={HandCoins} />} title="Fund Raising And Sharing">
-          <FormGrid cols={2}>
-            <FormSwitch id="chkFundRaising" control={control} name="isFundRaising" label="Is A Fund Raising Event?" />
-            <FormSwitch id="chkGlobalShare" control={control} name="isGlobalShare" label="Is A Global Share Event?" />
-          </FormGrid>
-          <Show when={isFundRaising}>
-            <FormGrid>
+          <FormGrid>
+            <FormSwitch id="chkFundRaising" field control={control} name="isFundRaising" label="Is A Fund Raising Event?" />
+            <FormSwitch id="chkGlobalShare" field control={control} name="isGlobalShare" label="Is A Global Share Event?" />
+            <Show when={isFundRaising}>
               <FormTextField
                 id="txtTargetAmount"
                 control={control}
@@ -118,8 +116,8 @@ export default function EventFormPage() {
                 step={0.01}
                 placeholder="Enter target amount"
               />
-            </FormGrid>
-          </Show>
+            </Show>
+          </FormGrid>
         </FormSection>
 
         <FormSection id="sectionEventItems" icon={<Icon as={ListChecks} />} title="Event Items">

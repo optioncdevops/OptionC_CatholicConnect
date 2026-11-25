@@ -257,6 +257,12 @@ namespace CatholicConnect.Donor.API.Constants
             /// <summary>Description of GetRights.</summary>
             public const string GetRightsDescription = "Returns one page of the donors who have signed in, with their Donor access switch.";
 
+            /// <summary>Summary of GetDateRange.</summary>
+            public const string GetDateRangeSummary = "Get donor list date range";
+
+            /// <summary>Description of GetDateRange.</summary>
+            public const string GetDateRangeDescription = "Returns the earliest and latest join date of the listed members (null when none), the default date filter of the donor list.";
+
             /// <summary>Summary of SaveRights.</summary>
             public const string SaveRightsSummary = "Save donor rights";
 
@@ -556,6 +562,12 @@ namespace CatholicConnect.Donor.API.Constants
 
             /// <summary>Description of GetPicker.</summary>
             public const string GetPickerDescription = "Returns the organisation's fund-raising events by name for the donation screens, deleted ones only when asked for.";
+
+            /// <summary>Summary of GetDateRange.</summary>
+            public const string GetDateRangeSummary = "Get event list date range";
+
+            /// <summary>Description of GetDateRange.</summary>
+            public const string GetDateRangeDescription = "Returns the earliest and latest start date of the organisation's events (null when none), the default date filter of the event list.";
         }
 
         /// <summary>

@@ -15,7 +15,7 @@ import {
   type VisibilityState,
 } from '@tanstack/react-table'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Download, Eye, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Columns3, Eye, FileSpreadsheet, FileText, Loader2, Maximize2, Minimize2, Printer, RefreshCw, Search } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
 import { useClickOutside } from '@app/hooks/useClickOutside'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -27,7 +27,8 @@ import { IconButton } from '@app/components/ui/IconButton'
 import { EmptyState } from '@app/components/ui/EmptyState'
 import { Skeleton } from '@app/components/ui/Skeleton'
 import { DataTablePagination } from './DataTablePagination'
-import { columnTitle, downloadCsv, toCsv, toCsvFromItems } from './exportCsv'
+import { columnTitle } from './exportCsv'
+import { downloadDocx, downloadXlsx, toExportTable, toExportTableFromItems, type ExportTable } from './exportOffice'
 import type { ExportAllConfig, ServerSideConfig } from './types'
 
 export interface DataTableProps<T> {
@@ -91,6 +92,12 @@ const placeActions = <T,>(columns: ColumnDef<T>[], placement: 'start' | 'end'): 
 
 const ALIGN = { left: 'text-left', right: 'text-right', center: 'text-center' }
 
+/** A `fit` column (row actions, selection) is as narrow as its buttons (`w-px` lets the table shrink it to its content and the cell's `min-w-24`), so with few data columns it does not take an equal share of the width (Donor, 2026-11-25). */
+const FIT_WIDTH = 'w-px whitespace-nowrap'
+
+/** The least width of a column that holds a control (`meta.minWidth`). */
+const MIN_WIDTH = { sm: 'min-w-32', md: 'min-w-40', lg: 'min-w-56' }
+
 /**
  * The one data table (TanStack Table): sort, search, paging, column visibility, row selection and CSV export, over a full list
  * (client mode) or one server page (`server` prop). Cells are defined by column definitions; row actions by `actionsColumn`.
@@ -148,7 +155,7 @@ export function DataTable<T>({
           id: 'select',
           enableSorting: false,
           enableHiding: false,
-          meta: { system: true },
+          meta: { system: true, fit: true },
           header: ({ table: t }) => (
             <input id={id ? `${id}SelectAll` : undefined} type="checkbox" aria-label="Select All Rows" className="size-4 accent-primary-600" checked={t.getIsAllPageRowsSelected()} ref={(el) => { if (el) el.indeterminate = t.getIsSomePageRowsSelected() }} onChange={t.getToggleAllPageRowsSelectedHandler()} />
           ),
@@ -198,11 +205,13 @@ export function DataTable<T>({
     return () => { window.removeEventListener('keydown', onKey) }
   }, [fullscreen])
 
-  const exportCsv = async () => {
+  /** Writes the table to a file (as Parish): the whole filtered list in server mode when the page gave `exportAll`, else the rows on screen. */
+  const exportAs = async (write: (exported: ExportTable, fileName: string) => void) => {
+    const fileName = exportFileName ?? 'export'
     if (server && exportAll) {
       setExporting(true)
       try {
-        downloadCsv(toCsvFromItems(table.getVisibleLeafColumns(), await exportAll.load()), exportFileName ?? 'export')
+        write(toExportTableFromItems(table.getVisibleLeafColumns(), await exportAll.load()), fileName)
       } catch (error) {
         exportAll.onError(error)
       } finally {
@@ -211,7 +220,7 @@ export function DataTable<T>({
       return
     }
     const exportRows = server ? table.getRowModel().rows : table.getSortedRowModel().rows
-    downloadCsv(toCsv(table.getVisibleLeafColumns(), exportRows), exportFileName ?? 'export')
+    write(toExportTable(table.getVisibleLeafColumns(), exportRows), fileName)
   }
 
   return (
@@ -224,9 +233,11 @@ export function DataTable<T>({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-3 py-2.5 print:hidden">
           <div className="flex flex-wrap items-center gap-2">
             {exportFileName && (
-              <div className="flex items-center gap-1">
-                <Button id={id ? `${id}Export` : undefined} variant="outline" size="sm" startIcon={exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportCsv() }}>Export</Button>
-                {!hidePrint && <Button id={id ? `${id}Print` : undefined} variant="outline" size="sm" startIcon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }}>Print</Button>}
+              <div className="inline-flex h-8 items-center gap-0.5" role="group" aria-label="Export">
+                <span className="mr-1 text-sm font-medium text-fg-muted">Export</span>
+                {!hidePrint && <IconButton id={id ? `${id}Print` : undefined} label="Print" size="sm" tone="primary" icon={<Printer className="size-4" />} disabled={rows.length === 0} onClick={() => { window.print() }} />}
+                <IconButton id={id ? `${id}ExportExcel` : undefined} label="Export To Excel" size="sm" tone="primary" icon={exporting ? <Loader2 className="size-4 animate-spin" /> : <FileSpreadsheet className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadXlsx) }} />
+                <IconButton id={id ? `${id}ExportWord` : undefined} label="Export To Word" size="sm" tone="primary" icon={<FileText className="size-4" />} disabled={rows.length === 0 || exporting} onClick={() => { void exportAs(downloadDocx) }} />
               </div>
             )}
             {selectedRows.length > 0 && bulkActions?.(selectedRows)}
@@ -264,7 +275,7 @@ export function DataTable<T>({
                   const canSort = header.column.getCanSort()
                   const align = header.column.columnDef.meta?.align ?? 'left'
                   return (
-                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], printHidden(header.column.id))}>
+                    <th key={header.id} scope="col" aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined} className={cn('border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2.5 font-semibold whitespace-nowrap print:whitespace-normal', ALIGN[align], header.column.columnDef.meta?.fit && FIT_WIDTH, header.column.columnDef.meta?.minWidth && MIN_WIDTH[header.column.columnDef.meta.minWidth], printHidden(header.column.id))}>
                       {header.isPlaceholder ? null : canSort ? (
                         <button id={id ? `${id}Sort${toPascalCase(header.column.id)}` : undefined} type="button" onClick={header.column.getToggleSortingHandler()} className="flex w-full items-center justify-between gap-1.5 font-semibold hover:text-primary-700 dark:hover:text-primary-300">
                           {flexRender(header.column.columnDef.header, header.getContext())}
@@ -301,7 +312,7 @@ export function DataTable<T>({
                         className={cn('bg-surface transition-colors hover:bg-primary-50/60 data-selected:bg-primary-50 dark:hover:bg-primary-400/10 dark:data-selected:bg-primary-950/60', onRowClick && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
                       >
                         {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id} className={cn('min-w-24 border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2.5 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                          <td key={cell.id} className={cn('min-w-24 border border-line-strong border-t-0 first:border-l-0 last:border-r-0 px-3 py-2.5 text-fg', ALIGN[cell.column.columnDef.meta?.align ?? 'left'], cell.column.columnDef.meta?.fit && FIT_WIDTH, cell.column.columnDef.meta?.minWidth && MIN_WIDTH[cell.column.columnDef.meta.minWidth], printHidden(cell.column.id))}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}
                       </tr>
                       {subRow !== null && subRow !== undefined && (

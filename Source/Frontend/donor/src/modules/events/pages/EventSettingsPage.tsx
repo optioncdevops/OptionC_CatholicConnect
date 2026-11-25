@@ -107,7 +107,6 @@ export default function EventSettingsPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.eventId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by event name..."
         emptyTitle="No Data Available In Table"
         emptyDescription="The fund-raising events of your organization appear here."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

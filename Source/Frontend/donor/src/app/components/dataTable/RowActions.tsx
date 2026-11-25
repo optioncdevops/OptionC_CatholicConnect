@@ -23,21 +23,20 @@ const toneOf = (item: MenuItemDef): NonNullable<IconButtonProps['tone']> => (ite
  * `{id}Row{rowId}Actions` and the open menu `{id}Row{rowId}Menu`; every icon button and menu item carries the id of its definition followed by the row id
  * (`menuItemEditPriest` becomes `menuItemEditPriest12`), so the ids are unique in the table.
  *
- * `rowLabel` names the row for a screen reader: the button label becomes "Edit Fr. John Smith" instead of "Edit" (the tooltip shows the same text).
+ * Each button is named by its action only ("View", "Edit", "Delete"), in its label and tooltip (Donor owner rule, 2026-11-25: no row name added).
  * A disabled item with a `disabledReason` adds the reason to its name and shows it in a tooltip.
  * `maxDirect` raises the number of icon buttons shown before the "..." menu (default 4) for a page whose rows must show every action.
  */
-export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: (row: T) => string, maxDirect: number = DEFAULT_MAX_DIRECT_ACTIONS): ColumnDef<T> {
+export function actionsColumn<T>(items: (row: T) => RowActionItem[], maxDirect: number = DEFAULT_MAX_DIRECT_ACTIONS): ColumnDef<T> {
   return {
     id: 'actions',
     header: () => <span className="sr-only">Actions</span>,
     enableSorting: false,
     enableHiding: false,
-    meta: { align: 'left', system: true },
+    meta: { align: 'left', system: true, fit: true },
     cell: ({ row, table }) => {
       const rowId = table.options.meta?.tableId ? `${table.options.meta.tableId}Row${row.id}` : undefined
       const suffix = toPascalCase(row.id)
-      const who = rowLabel?.(row.original).trim() ?? ''
       const all = items(row.original)
       const withIcon = all.filter((item) => item.icon !== undefined)
       const direct = withIcon.length === all.length && all.length <= maxDirect ? all : withIcon.slice(0, maxDirect - 1)
@@ -46,7 +45,8 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: 
         <div className="flex flex-nowrap items-center justify-start gap-0.5">
           {direct.map((item) => {
             const reason = item.disabled ? item.disabledReason : undefined
-            const name = [who ? `${item.label} ${who}` : item.label, reason].filter(Boolean).join(', ')
+            // Only the action's own name (View, Edit, Delete): owner rule 2026-11-25, as the menu items.
+            const name = [item.label, reason].filter(Boolean).join(', ')
             const button = <IconButton key={item.key} id={item.id ? `${item.id}${suffix}` : undefined} label={name} tone={toneOf(item)} size="sm" icon={item.icon} disabled={item.disabled} onClick={item.onSelect} />
             return reason ? <Tooltip key={item.key} text={reason}>{button}</Tooltip> : button
           })}
@@ -54,7 +54,7 @@ export function actionsColumn<T>(items: (row: T) => RowActionItem[], rowLabel?: 
             <MenuDropdown
               id={rowId ? `${rowId}Menu` : undefined}
               items={overflow}
-              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label={who ? `More Actions For ${who}` : 'More Actions'} size="sm" icon={<MoreHorizontal className="size-4" />} {...props} />}
+              render={(props) => <IconButton id={rowId ? `${rowId}Actions` : undefined} label="More Actions" size="sm" icon={<MoreHorizontal className="size-4" />} {...props} />}
             />
           )}
         </div>

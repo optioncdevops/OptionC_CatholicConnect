@@ -3,7 +3,7 @@ import { CreditCard, Eye, Trash2, WalletCards } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { actionsColumn, DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
@@ -11,7 +11,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
 import { formatMoney } from '@app/utilities/money'
 import { usePayWishlist, useRemoveFromWishlist, useStartAccountSetup, useWishlist } from '../hooks/useWishlist'
-import type { WishlistEntry, WishlistItem, WishlistPaymentOutcome } from '../types/Wishlist.types'
+import type { WishlistEntry, WishlistItem, WishlistPaymentOutcome, WishlistRow } from '../types/Wishlist.types'
 import {
   WISHLIST_PATHS, accountSetupOrganization, emptyEntry, entriesToPay, openPaymentPage, entriesTotal, entryAmount, goalRaisedLabel, organizationLabel, payResultFromError, toPageQuery, toPayInput,
 } from '../utils/wishlistUtils'
@@ -110,22 +110,12 @@ export default function WishlistPage() {
   //#endregion
 
   //#region Columns
-  const columns = useMemo<ColumnDef<WishlistItem>[]>(() => {
-    const action: ColumnDef<WishlistItem> = {
-      id: 'action',
-      header: 'Action',
-      enableSorting: false,
-      meta: { system: true },
-      cell: ({ row }) => (
-        <Row gap={2}>
-          <Button id={`btnViewWishlist${row.id}`} size="sm" variant="outline" startIcon={<Icon as={Eye} />} onClick={() => { void navigate(WISHLIST_PATHS.eventDetails, { state: { eventId: row.original.eventId, fromWishlist: true } }) }}>View</Button>
-          <Show when={access.canWrite}>
-            <Button id={`btnRemoveWishlist${row.id}`} size="sm" variant="danger" startIcon={<Icon as={Trash2} />} onClick={() => { setToRemove(row.original) }}>Remove</Button>
-          </Show>
-        </Row>
-      ),
-    }
-    const entryOf = (row: WishlistItem): WishlistEntry => entries[row.eventId] ?? emptyEntry(row)
+  const rows = useMemo<WishlistRow[]>(() => (data?.items ?? []).map((item) => ({ ...item, entry: entries[item.eventId] ?? emptyEntry(item) })), [data, entries])
+  const columns = useMemo<ColumnDef<WishlistRow>[]>(() => {
+    const action = actionsColumn<WishlistRow>((row) => [
+      { key: 'view', id: 'menuItemViewWishlist', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { void navigate(WISHLIST_PATHS.eventDetails, { state: { eventId: row.eventId, fromWishlist: true } }) } },
+      ...(access.canWrite ? [{ key: 'remove', id: 'menuItemRemoveWishlist', label: 'Remove', icon: <Icon as={Trash2} />, tone: 'danger' as const, onSelect: () => { setToRemove(row) } }] : []),
+    ])
     return [
       action,
       { id: 'organization', header: 'Organization Name', accessorFn: (row) => organizationLabel(row) },
@@ -146,25 +136,25 @@ export default function WishlistPage() {
         id: 'amount',
         header: 'Amount',
         enableSorting: false,
-        meta: { system: true },
-        cell: ({ row }) => <WishlistAmountField rowId={row.id} entry={entryOf(row.original)} enabled={row.original.canPay && access.canWrite} onChange={(patch) => { change(row.original, patch) }} />,
+        meta: { system: true, minWidth: 'sm' },
+        cell: ({ row }) => <WishlistAmountField rowId={row.id} entry={row.original.entry} enabled={row.original.canPay && access.canWrite} onChange={(patch) => { change(row.original, patch) }} />,
       },
       {
         id: 'donateAs',
         header: 'Donate As',
         enableSorting: false,
-        meta: { system: true },
-        cell: ({ row }) => <WishlistDonateAsField rowId={row.id} entry={entryOf(row.original)} enabled={row.original.canPay && access.canWrite && groups.length > 0} onChange={(patch) => { change(row.original, patch) }} />,
+        meta: { system: true, minWidth: 'md' },
+        cell: ({ row }) => <WishlistDonateAsField rowId={row.id} entry={row.original.entry} enabled={row.original.canPay && access.canWrite && groups.length > 0} onChange={(patch) => { change(row.original, patch) }} />,
       },
       {
         id: 'group',
         header: 'Group',
         enableSorting: false,
-        meta: { system: true },
-        cell: ({ row }) => <WishlistGroupField rowId={row.id} entry={entryOf(row.original)} enabled={row.original.canPay && access.canWrite} groups={groups} onChange={(patch) => { change(row.original, patch) }} />,
+        meta: { system: true, minWidth: 'lg' },
+        cell: ({ row }) => <WishlistGroupField rowId={row.id} entry={row.original.entry} enabled={row.original.canPay && access.canWrite} groups={groups} onChange={(patch) => { change(row.original, patch) }} />,
       },
     ]
-  }, [access.canWrite, change, entries, groups, navigate])
+  }, [access.canWrite, change, groups, navigate])
   //#endregion
 
   //#region Render
@@ -185,10 +175,9 @@ export default function WishlistPage() {
       <DataTable
         id="tblWishlist"
         columns={columns}
-        data={data?.items ?? []}
+        data={rows}
         getRowId={(row) => String(row.wishlistId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search event or organization"
         emptyTitle="No Events In Your Wishlist"
         emptyDescription="Events you mark as Interested appear here."
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

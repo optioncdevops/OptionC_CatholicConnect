@@ -57,7 +57,6 @@ export function ImportPreviewTable({ rows, onEdit, onRemove }: ImportPreviewTabl
       columns={columns}
       data={rows}
       getRowId={(row) => idToText(row.rowNumber)}
-      searchPlaceholder="Search by name, email or error..."
       onRowClick={onEdit}
       initialPageSize={25}
       emptyTitle="No Rows To Import"

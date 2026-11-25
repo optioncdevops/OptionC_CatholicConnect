@@ -76,7 +76,6 @@ export default function TopDonorListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.donorId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search donor name"
         emptyTitle="No Donors Found"
         server={{ total: data?.totalCount ?? 0, state: table, onStateChange: setTable }}
       />

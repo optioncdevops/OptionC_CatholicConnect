@@ -11,7 +11,7 @@ import { EventOrCategoryCell } from '../../components/EventOrCategoryCell'
 import { ReportTotal } from '../../components/ReportTotal'
 import { useFailedDonationReport } from '../../hooks/useReports'
 import type { FailedReportFilter, FailedReportRow } from '../../types/Report.types'
-import { FAILED_REPORT_LIST_IDS, orDash, toPageQuery } from '../../utils/reportUtils'
+import { FAILED_REPORT_LIST_IDS, orDash, paymentTypeLabel, toPageQuery } from '../../utils/reportUtils'
 
 interface FailedReportTableProps {
   /** The applied tab and dates. */
@@ -43,7 +43,7 @@ export function FailedReportTable({ filter, state, onStateChange, pageTitle }: F
     { id: 'date', header: 'Donated On', accessorFn: (row) => formatDate(row.donatedOn) },
     ...(isOnline
       ? [
-          { id: 'paymentType', header: 'Payment Type', accessorFn: (row: FailedReportRow) => orDash(row.paymentType), enableSorting: false },
+          { id: 'paymentType', header: 'Payment Type', accessorFn: (row: FailedReportRow) => paymentTypeLabel(row.paymentType), enableSorting: false },
           { id: 'paymentStatus', header: 'Payment Status', accessorFn: (row: FailedReportRow) => orDash(row.paymentStatusName), enableSorting: false },
           { id: 'failedReason', header: 'Failed Reason', accessorFn: (row: FailedReportRow) => orDash(row.failedReason), enableSorting: false },
         ]
@@ -67,7 +67,6 @@ export function FailedReportTable({ filter, state, onStateChange, pageTitle }: F
         data={data?.items ?? []}
         getRowId={(row) => String(row.recordId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search donor name"
         emptyTitle={isOnline ? 'No Failed Online Donations' : 'No Rejected Checks'}
         emptyDescription="Try different dates."
         server={{ total: data?.totalCount ?? 0, state, onStateChange }}

@@ -97,6 +97,11 @@ export interface WishlistEntry {
   groupId: string
 }
 
+/** A row of the wishlist table: the item with what the donor typed for it, so the columns stay the same while he types (a new column set would re-create the inputs and lose the focus). */
+export interface WishlistRow extends WishlistItem {
+  entry: WishlistEntry
+}
+
 //#endregion
 
 //#region Payment account

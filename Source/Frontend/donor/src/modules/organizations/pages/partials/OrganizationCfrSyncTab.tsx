@@ -148,7 +148,6 @@ export function OrganizationCfrSyncTab({ organizationId, canWrite, pageTitle }: 
             data={rows.data?.items ?? []}
             getRowId={(row) => `${row.entityType}-${row.identifier}`}
             loading={rows.isLoading || rows.isFetching || run.isPending}
-            searchPlaceholder="Search by name or email..."
             exportFileName="cfr-sync"
             emptyTitle="No Users Found"
             emptyDescription="No user of this organization can be sent to CFR yet."

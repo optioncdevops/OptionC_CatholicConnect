@@ -244,6 +244,13 @@ namespace CatholicConnect.Donor.API.Tests.Controllers
             return Record(nameof(GetRightsAsync), query);
         }
 
+        /// <summary>Records GetDateRangeAsync.</summary>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetDateRangeAsync()
+        {
+            return Record(nameof(GetDateRangeAsync));
+        }
+
         /// <summary>Records CreateAsync.</summary>
         /// <param name="input">The argument.</param>
         /// <returns>The configured answer.</returns>
