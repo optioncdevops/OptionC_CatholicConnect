@@ -3,7 +3,7 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
-  DonorCreateInput, DonorCreated, DonorGroup, DonorGroupMember, GroupDonationPage, GroupDonationQuery, DonorImportCommitInput, DonorImportCommitted, DonorImportPreview, DonorImportReverted, DonorListQuery,
+  DonorCreateInput, DonorCreated, DonorDateRange, DonorGroup, DonorGroupMember, GroupDonationPage, GroupDonationQuery, DonorImportCommitInput, DonorImportCommitted, DonorImportPreview, DonorImportReverted, DonorListQuery,
   DonorPasswordInput, DonorProfile, DonorProfileInput, DonorRevertItem, DonorRight, DonorRightsInput, DonorRoleInput, DonorSummary, DonorUpdateInput, LookupItem,
 } from '../types/Donor.types'
 
@@ -21,6 +21,10 @@ const donationRoute = (action: string) => apiPath('donor', 'Donation', action)
  * call `DonorImportController` (Admin only).
  */
 export const donorService = {
+  /** The default range of the list's Joined Date filter (the earliest and latest joined date of the listed donors). */
+  dateRange: async (): Promise<ApiResult<DonorDateRange>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<DonorDateRange>>(route('GetDateRange'))),
+
   list: async (query: DonorListQuery): Promise<ApiResult<PagedResult<DonorSummary>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DonorSummary>>>(route('GetList'), { params: query })),
 

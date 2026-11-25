@@ -222,6 +222,17 @@ export const familyGroupOptions = (groups: ReportGroup[]): Option[] =>
 export const orDash = (value: string | number | null | undefined): string => (value === null || value === undefined || value === '' ? '-' : String(value))
 
 /** The event of a row, or its category for an organisation donation. */
+/**
+ * The Payment Type of an online donation as a name: the legacy column `Donor.Donations.PaymentMethod` holds 'Credit Card', 'Credit' or '4'
+ * for a card and 'eCheck' or '5' for an eCheck (phase 3 rule); '0', empty or anything else has no method recorded and shows '-'.
+ */
+export const paymentTypeLabel = (value: string | null | undefined): string => {
+  const text = (value ?? '').trim().toLowerCase()
+  if (text === '4' || text === 'credit card' || text === 'credit') return 'Credit Card'
+  if (text === '5' || text === 'echeck') return 'eCheck'
+  return '-'
+}
+
 export const eventOrCategory = (row: { isOrgDonation: boolean; eventName: string | null; categoryName: string | null }): string =>
   orDash(row.isOrgDonation ? row.categoryName : row.eventName)
 

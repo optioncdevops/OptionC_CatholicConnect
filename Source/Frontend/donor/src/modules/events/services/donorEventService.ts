@@ -34,6 +34,10 @@ export const donorEventService = {
   addToWishlist: async (eventId: number): Promise<ApiResult<WishlistAdded>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<WishlistAdded>>(wishlistRoute('Add'), { eventId })),
 
+  /** A filled heart clicked: removes that row from My Wishlist (the answer has the same shape as Add). */
+  removeFromWishlist: async (wishlistId: number): Promise<ApiResult<WishlistAdded>> =>
+    unwrapEnvelope(await httpClient.delete<ApiResponse<WishlistAdded>>(wishlistRoute('Remove'), { params: { wishlistId } })),
+
   /** One page of the upcoming fund-raising events of the Admin's organisation (`sortBy` `start` / `name`). */
   upcoming: async (query: PageQuery): Promise<ApiResult<PagedResult<UpcomingEvent>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<UpcomingEvent>>>(settingRoute('GetUpcoming'), { params: query })),

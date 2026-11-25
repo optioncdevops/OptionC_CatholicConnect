@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { TextField } from '@app/components/form'
-import { FilterBar, Grid, Row, Show, Stack } from '@app/components/layout'
+import { Grid, Row, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -54,13 +54,14 @@ export function DefaultSurveyTab({ pageTitle }: DefaultSurveyTabProps) {
   //#region Render
   return (
     <Stack gap={4}>
-      <FilterBar>
-        <TextField id="txtSearchDefaultSurveyEvents" label="Search" placeholder="Search by event name..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
-      </FilterBar>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <PrimaryCard id="cardDefaultSurveyEvents" title="Default Survey">
+      <PrimaryCard
+        id="cardDefaultSurveyEvents"
+        title="Default Survey"
+        actions={<TextField id="txtSearchDefaultSurveyEvents" label="Search" hideLabel placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />}
+      >
         <Stack gap={4}>
           <Show when={isLoading}>
             <Grid cols={3}>

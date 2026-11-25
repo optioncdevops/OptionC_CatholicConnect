@@ -4,13 +4,13 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { NativeSelect } from '@app/components/form'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, PrimaryCard, Tabs } from '@app/components/ui'
+import { Alert, Tabs } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { DonationReportTable } from '../components/DonationReportTable'
 import { ReportActions } from '../components/ReportActions'
 import { ReportDateRange } from '../components/ReportDateRange'
-import { useExportDonationReport, useReportEvents } from '../hooks/useReports'
+import { useExportDonationReport, useReportEvents, useRerunReport } from '../hooks/useReports'
 import type { DonationReportFilterValues, EventDonationFilter } from '../types/Report.types'
 import {
   DONOR_TYPE_OPTIONS, EVENT_STATUS_OPTIONS, REPORT_DONOR_TYPE_IDS, REPORT_FILE_NAMES, REPORT_KIND_TABS, defaultDonationValues, eventOptions,
@@ -30,6 +30,7 @@ export default function EventDonationReportPage() {
   //#region Hooks
   const events = useReportEvents()
   const exportReport = useExportDonationReport()
+  const rerun = useRerunReport()
   //#endregion
 
   //#region States
@@ -66,6 +67,7 @@ export default function EventDonationReportPage() {
     }
     setApplied(values)
     restart()
+    rerun()
   }
 
   const handleExport = () => {
@@ -78,44 +80,39 @@ export default function EventDonationReportPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={events.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(events.error)}</Alert>
       </Show>
       <Tabs id="tabsEventDonation" items={REPORT_KIND_TABS} value={tab} onChange={handleTab} />
-      <PrimaryCard id="cardEventDonationFilters" title="Filters">
-        <Stack gap={4}>
-          <FilterBar>
-            <NativeSelect
-              id="ddlEventStatus"
-              label="Event Status"
-              placeholder="All"
-              options={[...EVENT_STATUS_OPTIONS]}
-              value={values.eventStatusId}
-              onChange={(e) => { change({ eventStatusId: e.target.value, eventId: '' }) }}
-            />
-            <NativeSelect
-              id="ddlDonorType"
-              label="Donor Type"
-              options={[...DONOR_TYPE_OPTIONS]}
-              value={values.donorTypeId}
-              onChange={(e) => { change({ donorTypeId: e.target.value }) }}
-            />
-            <NativeSelect
-              id="ddlEvents"
-              label="Events"
-              placeholder="All"
-              options={options}
-              disabled={events.isLoading}
-              value={values.eventId}
-              onChange={(e) => { change({ eventId: e.target.value }) }}
-            />
-            <ReportDateRange dateFrom={values.dateFrom} dateTo={values.dateTo} onChange={change} />
-          </FilterBar>
-          <ReportActions onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />
-        </Stack>
-      </PrimaryCard>
+      <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
+        <NativeSelect
+          id="ddlEventStatus"
+          label="Event Status"
+          placeholder="All"
+          options={[...EVENT_STATUS_OPTIONS]}
+          value={values.eventStatusId}
+          onChange={(e) => { change({ eventStatusId: e.target.value, eventId: '' }) }}
+        />
+        <NativeSelect
+          id="ddlDonorType"
+          label="Donor Type"
+          options={[...DONOR_TYPE_OPTIONS]}
+          value={values.donorTypeId}
+          onChange={(e) => { change({ donorTypeId: e.target.value }) }}
+        />
+        <NativeSelect
+          id="ddlEvents"
+          label="Events"
+          placeholder="All"
+          options={options}
+          disabled={events.isLoading}
+          value={values.eventId}
+          onChange={(e) => { change({ eventId: e.target.value }) }}
+        />
+        <ReportDateRange dateFrom={values.dateFrom} dateTo={values.dateTo} onChange={change} />
+      </FilterBar>
       <DonationReportTable
         key={tableKey}
         id="tblEventDonations"

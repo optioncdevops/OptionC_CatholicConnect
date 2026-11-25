@@ -42,7 +42,8 @@ export function WishlistDonateAsField({ rowId, entry, enabled, onChange }: Wishl
   return (
     <NativeSelect
       id={`ddlDonateAs${rowId}`}
-      aria-label="Donate As"
+      label="Donate As"
+      hideLabel
       options={[...DONATE_AS_OPTIONS]}
       disabled={!enabled}
       value={entry.donorTypeId}
@@ -59,7 +60,8 @@ export function WishlistGroupField({ rowId, entry, enabled, groups, onChange }: 
   return (
     <NativeSelect
       id={`ddlGroup${rowId}`}
-      aria-label="Group"
+      label="Group"
+      hideLabel
       placeholder="Select group"
       options={groupOptions(groups)}
       disabled={!enabled || entry.donorTypeId !== DONATE_AS_IDS.group}

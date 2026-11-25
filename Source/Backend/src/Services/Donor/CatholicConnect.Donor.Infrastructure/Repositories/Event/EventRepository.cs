@@ -112,6 +112,25 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Event
             return [.. rows];
         }
 
+        /// <summary>
+        /// Returns the default date range of the event list: the earliest and latest start date of the organisation's events.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The default Date From / Date To of the Event List filter.
+        /// Request Flow: EventService.GetDateRangeAsync() -> EventRepository.GetDateRangeAsync() -> Donor.usp_Event_Manage.
+        /// Validation Details: None.
+        /// Business Logic: Passes the scope of the token; the procedure aggregates the rows ActionId 5 lists with no filter.
+        /// Repository Interaction: Donor.usp_Event_Manage ActionId 10 (DefaultNumber.Ten) through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The range; both dates null when the organisation has no event.
+        /// </remarks>
+        /// <returns>The range.</returns>
+        public async Task<ListDateRangeResult> GetDateRangeAsync()
+        {
+            var parameters = Scoped(DefaultNumber.Ten);
+            var row = await dapperHandler.QueryFirstOrDefaultAsync<ListDateRangeResult>(StoredProcedure.EventManage, parameters, CommandType.StoredProcedure);
+            return row ?? new ListDateRangeResult();
+        }
+
         #endregion GET Methods
 
         #region POST Methods

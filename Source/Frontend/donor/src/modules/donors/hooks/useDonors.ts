@@ -11,6 +11,7 @@ import type {
 export const donorKeys = {
   all: ['donors'] as const,
   list: (query: DonorListQuery) => ['donors', 'list', query] as const,
+  dateRange: ['donors', 'date-range'] as const,
   detail: (id: number) => ['donors', 'detail', id] as const,
   photo: (id: number) => ['donors', 'photo', id] as const,
   groups: (query: PageQuery) => ['donors', 'groups', query] as const,
@@ -25,6 +26,10 @@ export const donorKeys = {
 }
 
 const ONE_DAY_MS = 24 * 60 * 60_000
+
+/** The default range of the Joined Date filter, read once when the list opens. */
+export const useDonorDateRange = () =>
+  useQuery({ queryKey: donorKeys.dateRange, queryFn: () => donorService.dateRange(), select: (result) => result.data })
 
 export const useDonorList = (query: DonorListQuery, enabled = true) =>
   useQuery({ queryKey: donorKeys.list(query), queryFn: () => donorService.list(query), select: (result) => result.data, placeholderData: keepPreviousData, enabled })

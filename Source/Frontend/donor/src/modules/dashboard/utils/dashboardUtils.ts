@@ -32,7 +32,6 @@ export const isLicenceAlertDue = (daysLeft: number | null | undefined): daysLeft
 
 /** The routes the dashboard links to (the pages of phases 1 to 6). Event details, the pledge page and Make Donation take their ids in `location.state`. */
 export const DASHBOARD_PATHS = Object.freeze({
-  changePassword: '/change-password',
   events: '/events',
   eventDetails: '/event-details',
   upcomingEvents: '/upcoming-events',

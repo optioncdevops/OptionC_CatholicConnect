@@ -50,7 +50,7 @@ export default function SurveyAnswersPage() {
       {summary && (
         <PrimaryCard id="cardSurveyAnswers" title={summary.surveyTitle}>
           <Stack gap={4}>
-            <Grid cols={2}>
+            <Grid cols={3}>
               <Fact id="txtSurveyAnswersTitle" label="Survey Title" value={summary.surveyTitle} />
               <Show when={target.eventId !== undefined}>
                 <Fact id="txtSurveyAnswersEvent" label="Event Name" value={eventName ?? '-'} />

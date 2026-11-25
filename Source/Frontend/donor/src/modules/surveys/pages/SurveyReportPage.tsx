@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { NativeSelect } from '@app/components/form'
-import { Fact, FilterBar, Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { Fact, FilterBar, Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PageSpinner, PrimaryCard, Skeleton } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
@@ -68,7 +68,7 @@ export default function SurveyReportPage() {
   if (surveys.isLoading) return <PageSpinner />
 
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={pageTitle} />
       <Show when={loadError}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(loadError)}</Alert>
@@ -77,39 +77,38 @@ export default function SurveyReportPage() {
         <EmptyState icon={<Icon as={ClipboardList} size="lg" />} title="No Survey Found" description="No survey has answers to report yet." />
       </Show>
       <Show when={surveyId !== undefined}>
-        <PrimaryCard id="cardSurveyReportFilters" title="Filters">
-          <Stack gap={4}>
-            <FilterBar>
-              <NativeSelect
-                id="ddlReportSurvey"
-                label="Survey Name"
-                options={surveyOptions}
-                value={idToText(surveyId)}
-                onChange={(e) => { handleSurvey(e.target.value) }}
-              />
-              <NativeSelect
-                id="ddlReportQuestion"
-                label="Question Name"
-                options={questionOptions}
-                value={questionText}
-                disabled={base.isLoading}
-                onChange={(e) => { setQuestionText(e.target.value) }}
-              />
-              <NativeSelect
-                id="ddlReportEvent"
-                label="Event"
-                options={eventOptions}
-                value={eventText}
-                disabled={base.isLoading}
-                onChange={(e) => { setEventText(e.target.value) }}
-              />
-            </FilterBar>
-            <Row gap={2} justify="end" wrap>
+        <FilterBar
+          actions={(
+            <>
               <Button id="btnExportSurveyReport" variant="outline" startIcon={<Icon as={FileSpreadsheet} />} loading={exportReport.isPending} onClick={handleExport}>Export To Excel</Button>
               <Button id="btnPrintSurveyReport" variant="outline" startIcon={<Icon as={Printer} />} onClick={handlePrint}>Print</Button>
-            </Row>
-          </Stack>
-        </PrimaryCard>
+            </>
+          )}
+        >
+          <NativeSelect
+            id="ddlReportSurvey"
+            label="Survey Name"
+            options={surveyOptions}
+            value={idToText(surveyId)}
+            onChange={(e) => { handleSurvey(e.target.value) }}
+          />
+          <NativeSelect
+            id="ddlReportQuestion"
+            label="Question Name"
+            options={questionOptions}
+            value={questionText}
+            disabled={base.isLoading}
+            onChange={(e) => { setQuestionText(e.target.value) }}
+          />
+          <NativeSelect
+            id="ddlReportEvent"
+            label="Event"
+            options={eventOptions}
+            value={eventText}
+            disabled={base.isLoading}
+            onChange={(e) => { setEventText(e.target.value) }}
+          />
+        </FilterBar>
       </Show>
       <Show when={view.isLoading}>
         <Skeleton height="lg" />
@@ -117,7 +116,7 @@ export default function SurveyReportPage() {
       {view.data && respondentFilter && (
         <PrimaryCard id="cardSurveyReport" title={view.data.surveyTitle}>
           <Stack gap={4}>
-            <Grid cols={2}>
+            <Grid cols={3}>
               <Fact id="txtReportSurveyTitle" label="Survey Title" value={view.data.surveyTitle} />
               <Fact id="txtReportEventName" label="Event Name" value={eventName} />
             </Grid>

@@ -9,10 +9,12 @@ export interface IconProps {
   size?: keyof typeof SIZE
   /** Set when the icon alone carries meaning; otherwise it is hidden from screen readers. */
   label?: string
+  /** Fill the glyph with its own colour (a chosen state, such as a heart for an event in the wishlist). */
+  filled?: boolean
   className?: string
 }
 
 /** The one way to draw an icon, so sizes stay on the same scale and pages never pass a class name. */
-export function Icon({ as: Glyph, size = 'sm', label, className }: IconProps) {
-  return <Glyph className={cn(SIZE[size], className)} aria-hidden={label ? undefined : true} aria-label={label} role={label ? 'img' : undefined} />
+export function Icon({ as: Glyph, size = 'sm', label, filled = false, className }: IconProps) {
+  return <Glyph className={cn(SIZE[size], filled && 'fill-current', className)} aria-hidden={label ? undefined : true} aria-label={label} role={label ? 'img' : undefined} />
 }

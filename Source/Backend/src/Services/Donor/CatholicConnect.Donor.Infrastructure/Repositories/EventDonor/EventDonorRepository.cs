@@ -18,7 +18,8 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.EventDonor
         /// Purpose: The donor Events page (legacy GetEventInformation with the donor from the browser).
         /// Request Flow: EventDonorService -> EventDonorRepository.GetEventsAsync() -> Donor.usp_EventDonor_Manage.
         /// Validation Details: None; EventDonorQueryDTOValidator ran before the action.
-        /// Business Logic: Passes the caller, the shown status, the search, paging and sort; result set 1 the page, 2 the count.
+        /// Business Logic: Passes the caller, the shown status, the search, paging and sort; result set 1 the page (each row with IsInWishlist
+        /// and WishlistId of the token's user, script 049), 2 the count.
         /// Repository Interaction: Donor.usp_EventDonor_Manage ActionId 1 (DefaultNumber.One) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: A PagedResult of DonorEventCardResult.
         /// </remarks>
@@ -50,7 +51,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.EventDonor
         /// Request Flow: EventDonorService -> EventDonorRepository.GetEventDetailsAsync() -> Donor.usp_EventDonor_Manage.
         /// Validation Details: None; EventDonorKeyDTOValidator ran before the action.
         /// Business Logic: Passes the caller, his organisation and role and the event; result set 1 the event (no row when the caller may not see
-        /// it), 2 its images.
+        /// it; with IsInWishlist of the token's user, script 048, and its WishlistId, script 049), 2 its images.
         /// Repository Interaction: Donor.usp_EventDonor_Manage ActionId 2 (DefaultNumber.Two) through IDapperHandler.QueryMultipleAsync.
         /// Response Details: The details with the images, or null.
         /// </remarks>

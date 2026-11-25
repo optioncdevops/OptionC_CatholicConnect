@@ -11,6 +11,9 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets or sets the stored image file GetImageFileNameAsync answers.</summary>
         public StoredFileResult? StoredFile { get; set; }
 
+        /// <summary>Gets or sets the range GetDateRangeAsync answers (both dates null = no event).</summary>
+        public ListDateRangeResult DateRange { get; set; } = new();
+
         /// <summary>Gets or sets the outcome every write answers.</summary>
         public int Outcome { get; set; } = (int)DonationOutcome.Done;
 
@@ -61,6 +64,14 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         {
             Check(includeDeleted);
             return Task.FromResult<List<EventPickerResult>>([new EventPickerResult { EventId = 66, IsDeleted = includeDeleted }]);
+        }
+
+        /// <summary>Answers the configured date range.</summary>
+        /// <returns>The range.</returns>
+        public Task<ListDateRangeResult> GetDateRangeAsync()
+        {
+            Check(null);
+            return Task.FromResult(DateRange);
         }
 
         /// <summary>Answers the configured outcome.</summary>

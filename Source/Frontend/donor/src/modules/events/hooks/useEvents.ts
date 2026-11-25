@@ -7,14 +7,19 @@ import type { EventCreated, EventImageCreated, EventInput, EventListQuery, Event
 export const eventKeys = {
   all: ['events'] as const,
   list: (query: EventListQuery) => ['events', 'list', query] as const,
+  dateRange: ['events', 'date-range'] as const,
   detail: (id: number) => ['events', 'detail', id] as const,
   /** Outside `all`, so a save does not fetch the image files again (an image never changes). */
   image: (eventId: number, imageId: number) => ['event-images', eventId, imageId] as const,
 }
 
+/** The default range of the Start Date filter, read once when the list opens (a save refreshes it with the rest of `all`). */
+export const useEventDateRange = () =>
+  useQuery({ queryKey: eventKeys.dateRange, queryFn: () => eventService.dateRange(), select: (result) => result.data })
+
 /** The event list (paged, sorted, searched and filtered on the server); the previous page stays while the next loads. */
-export const useEventList = (query: EventListQuery) =>
-  useQuery({ queryKey: eventKeys.list(query), queryFn: () => eventService.list(query), select: (result) => result.data, placeholderData: keepPreviousData })
+export const useEventList = (query: EventListQuery, enabled = true) =>
+  useQuery({ queryKey: eventKeys.list(query), queryFn: () => eventService.list(query), select: (result) => result.data, placeholderData: keepPreviousData, enabled })
 
 export const useEvent = (id: number | undefined) =>
   useQuery({ queryKey: eventKeys.detail(id ?? 0), queryFn: () => eventService.get(id ?? 0), select: (result) => result.data, enabled: Boolean(id) })
