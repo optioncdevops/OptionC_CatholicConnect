@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { appConfig } from '@app/config/app.config'
 
-/** The text of the browser tab for a page: the page title, a bar and the app name (`Diocese Details | Grace Connect`); the app name alone when there is no title. */
+/** The text of the browser tab for a page: the page title, a bar and the app name (`Diocese Details | EventGive`); the app name alone when there is no title. */
 export const pageTitleText = (title: string | undefined, appName: string = appConfig.appName): string => {
   const trimmed = title?.trim() ?? ''
   return trimmed === '' ? appName : `${trimmed} | ${appName}`

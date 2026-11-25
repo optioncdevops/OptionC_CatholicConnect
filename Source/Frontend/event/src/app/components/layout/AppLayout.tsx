@@ -301,7 +301,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
           <div className="hidden min-w-0 max-w-72 items-center gap-2.5 text-sm font-semibold text-fg sm:flex">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300"><Church className="size-4" aria-hidden /></span>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-surface-muted text-primary-700 dark:text-primary-300"><Church className="size-4" aria-hidden /></span>
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="text-xs font-medium text-fg-muted">Organization</span>
               <span className="truncate">{user?.parishName ?? user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>
@@ -339,7 +339,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
         {topNav && <TopNav />}
       </div>
 
-      <main id="main-content" tabIndex={-1} className="w-full min-w-0 flex-1 px-4 py-4 outline-none sm:px-6 lg:px-8 print:p-0">
+      <main id="main-content" tabIndex={-1} className="w-full min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 print:p-0">
         {/* No outer card: the page's own headings and cards sit on the light page background. The shared loader shows while the next page chunk loads and while a page suspends. */}
         <div className="min-w-0">
           {navigation.state === 'loading' ? <PageSpinner /> : (

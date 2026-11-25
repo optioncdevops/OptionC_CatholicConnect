@@ -22,6 +22,8 @@ export interface FormProps {
   submitting?: boolean
   /** View-only: every bound control is disabled and a note says so. The page hides its Save button. */
   readOnly?: boolean
+  /** Tight spacing between the fields of a short stack, as on the sign-in page. */
+  compact?: boolean
   children: ReactNode
 }
 
@@ -66,7 +68,7 @@ function groupSections(children: ReactNode): ReactNode[] {
 }
 
 /** `<form>` with `noValidate` (zod owns validation, so the browser's own bubbles stay out of the way), a top error slot, an unsaved-changes guard and a view-only mode. */
-export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, children }: FormProps) {
+export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readOnly, compact, children }: FormProps) {
   const guard = useUnsavedChangesGuard({ dirty: dirty ?? false, submitting })
   const errorRef = useRef<HTMLDivElement>(null)
 
@@ -77,7 +79,7 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
 
   return (
     <FormReadOnlyContext.Provider value={readOnly ?? false}>
-      <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className="flex flex-col gap-4">
+      <form id={id} onSubmit={onSubmit} noValidate data-readonly={readOnly ? 'true' : undefined} className={cn('flex flex-col', compact ? 'gap-1.5' : 'gap-4')}>
         {readOnly && <Alert tone="info">You have view-only access to this record.</Alert>}
         {error && <div ref={errorRef}><Alert tone="danger" title={errorTitle}>{error}</Alert></div>}
         {groupSections(children)}
@@ -106,7 +108,7 @@ export function FormSection({ id, title, description, icon, level = 'primary', c
           </div>
           {description && <p className="text-sm text-fg-muted">{description}</p>}
         </header>
-        <div className="flex min-w-0 flex-col gap-3">{children}</div>
+        <div className="flex min-w-0 flex-col gap-2">{children}</div>
       </div>
     </section>
   )
@@ -121,7 +123,7 @@ export function FormGrid({ cols = 3, children }: { cols?: 1 | 2 | 3 | 4; childre
     3: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3',
     4: 'grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4',
   }
-  return <div className="@container"><div className={`grid gap-x-4 gap-y-3.5 ${map[cols]}`}>{children}</div></div>
+  return <div className="@container"><div className={`grid gap-x-4 gap-y-2.5 ${map[cols]}`}>{children}</div></div>
 }
 
 /** A field that spans the full width of a `FormGrid`. */

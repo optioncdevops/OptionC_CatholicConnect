@@ -301,7 +301,7 @@ export function AppLayout({ headerActions }: AppLayoutProps) {
           <IconButton id="ibtnOpenMenu" label="Open Menu" icon={<Menu className="size-5" />} onClick={mobile.onOpen} className="lg:hidden" />
           {topNav && <div className="hidden lg:block"><Brand place="Top" /></div>}
           <div className="hidden min-w-0 max-w-72 items-center gap-2.5 text-sm font-semibold text-fg sm:flex">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300"><Church className="size-4" aria-hidden /></span>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-surface-muted text-primary-700 dark:text-primary-300"><Church className="size-4" aria-hidden /></span>
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="text-xs font-medium text-fg-muted">Organization</span>
               <span className="truncate">{user?.organizationName ?? user?.parishName ?? user?.dioceseName ?? `All ${appConfig.moduleTitle}`}</span>

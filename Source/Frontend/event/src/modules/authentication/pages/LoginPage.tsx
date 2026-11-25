@@ -1,22 +1,23 @@
 import { useState } from 'react'
+import { Lock, LogIn, Mail, ShieldCheck } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Mail } from 'lucide-react'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useLocation, useNavigate, useNavigation } from 'react-router-dom'
 import { z } from 'zod'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { AuthShell, Stack, Text } from '@app/components/layout'
+import { AuthShell, Row, Show, Stack, Text } from '@app/components/layout'
 import { Form, FormTextField } from '@app/components/form'
-import { Button, Icon } from '@app/components/ui'
+import { Alert, Button, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { authService } from '@app/services/authService'
 import { useSession } from '@app/stores/sessionStore'
+import { takeSessionNotice } from '@app/utilities/sessionNotice'
 
 // A preview of the server rules (the API validator is authoritative): the password strength rule applies when a password is set, not at
 // sign-in, so an account with an older password can still sign in.
 const schema = z.object({
-  email: z.string().min(1, 'Email Is Required.').pipe(z.email('Enter a valid email address')),
+  email: z.string().min(1, 'Email is required.').pipe(z.email('Enter a valid email address')),
   password: z.string().min(1, 'Enter your password').max(40, 'At most 40 characters'),
 })
 type Values = z.infer<typeof schema>
@@ -27,9 +28,12 @@ export default function LoginPage() {
   const location = useLocation()
   const login = useSession((s) => s.login)
   const [error, setError] = useState<string>()
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } })
+  const [notice] = useState(takeSessionNotice)
+  const { control, handleSubmit, formState: { isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), mode: 'onBlur', defaultValues: { email: '', password: '' } })
 
-  const invalid = (errors: FieldErrors<Values>) => { notify.error('Welcome Back', collectFieldErrorMessages(errors)) }
+  const busy = isSubmitting || navigation.state !== 'idle'
+
+  const invalid = (errors: FieldErrors<Values>) => { notify.error('Welcome back', collectFieldErrorMessages(errors)) }
 
   const submit = handleSubmit(async ({ email, password }) => {
     setError(undefined)
@@ -44,14 +48,23 @@ export default function LoginPage() {
   }, invalid)
 
   return (
-    <AuthShell title="Welcome Back" subtitle="Sign in to continue">
-      <Stack gap={4}>
-        <Form onSubmit={(e) => { void submit(e) }} error={error} errorTitle="Welcome Back">
-          <FormTextField control={control} name="email" label="Email" type="email" autoComplete="email" startIcon={<Icon as={Mail} />} required />
-          <FormTextField control={control} name="password" label="Password" type="password" autoComplete="current-password" required />
-          <Button type="submit" loading={isSubmitting || navigation.state !== 'idle'} fullWidth>Sign In</Button>
+    <AuthShell title="Welcome back" subtitle="Sign in to your EventGive account.">
+      <Stack gap={5}>
+        <Show when={notice}>
+          <Alert tone="warning" title="Session expired">{notice}</Alert>
+        </Show>
+        <Form compact onSubmit={(e) => { void submit(e) }} error={error} errorTitle="Welcome back">
+          <FormTextField control={control} id="txtEmail" name="email" label="Email" size="lg" type="email" placeholder="Enter your email address" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Mail} />} required />
+          <FormTextField control={control} id="txtPassword" name="password" label="Password" size="lg" type="password" placeholder="Enter your password" autoComplete="current-password" autoCapitalize="none" spellCheck={false} startIcon={<Icon as={Lock} />} required />
+          <Button id="btnSignIn" startIcon={<Icon as={LogIn} />} type="submit" loading={busy} size="lg" fullWidth>{busy ? 'Signing in…' : 'Sign in'}</Button>
         </Form>
-        <Text tone="subtle" size="xs">Access is limited to authorised staff.</Text>
+        <Row gap={2} align="start">
+          <Icon as={ShieldCheck} size="md" />
+          <Stack gap={0}>
+            <Text tone="default" size="sm" weight="medium">Authorized access only</Text>
+            <Text tone="muted" size="sm">Need access? Contact your administrator.</Text>
+          </Stack>
+        </Row>
       </Stack>
     </AuthShell>
   )

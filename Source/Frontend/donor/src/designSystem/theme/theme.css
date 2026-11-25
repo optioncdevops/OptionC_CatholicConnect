@@ -1,40 +1,42 @@
 /*
- * Design tokens. Brand scale (liturgical violet) + semantic surfaces that switch with the `.dark` class.
+ * Design tokens. Brand scale (EventGive teal #184F66, secondary green #247C68, heritage gold #C5A059) + semantic surfaces that switch with the `.dark` class.
  * Components use the semantic names (bg-surface, text-fg, border-line ...) so a theme change touches this file only.
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --surface: #ffffff;
-  --surface-muted: #f3f2f8;
+  --surface-muted: #eef2f5;
+  /* The inset product panel of the sign-in page. */
+  --brand-panel: #f0f4f5;
   --surface-raised: #ffffff;
-  --page: #f7f7fb;
-  --fg: #344054;
-  --fg-muted: #5b6478;
-  --fg-subtle: #667085;
-  --line: #eaecf0;
+  --page: #f7f8fa;
+  --fg: #243746;
+  --fg-muted: #475569;
+  --fg-subtle: #64748b;
+  --line: #d8e0e5;
   --line-strong: #d0d5dd;
-  --ring: #6d45c5;
+  --ring: #184f66;
   --field: #ffffff;
   /* Border of a form control and the off state of a switch: 3.34:1 on white, 3.12:1 on the page (WCAG 1.4.11 asks 3:1). */
-  --field-border: #858d9d;
+  --field-border: #81909b;
   --grid: #eef0f4;
   --shadow-color: 16 24 40;
   /* Status colour for TEXT on a surface: the 600/700 shade in light, the 400 shade in dark. */
-  --primary-text: #5b37aa;
+  --primary-text: #184f66;
   --success-text: #047857;
   --warning-text: #b45309;
-  --danger-text: #b91c1c;
+  --danger-text: #b42318;
   --info-text: #1d4ed8;
   --gold-text: #7a5a12;
   /* Chart series: every one is >= 3:1 on the card surface in its own theme. */
-  --chart-1: #6d45c5;
+  --chart-1: #184f66;
   --chart-2: #8f6d28;
   --chart-3: #2563eb;
   --chart-4: #059669;
   --chart-5: #dc2626;
-  --chart-6: #9a73de;
-  --chart-active: #482c8a;
+  --chart-6: #4a8ba6;
+  --chart-active: #123e51;
   /* Layer scale: header 20, sidebar 30, drawer 40, full-screen table 50, dialog 60, toast 70. A Modal that still uses z-50 must stay ABOVE a
      full-screen table, so DataTable draws that table at z-40 (see DataTable); move both to these values together. */
   --z-header: 20;
@@ -48,6 +50,7 @@
 .dark {
   --surface: #1b2438;
   --surface-muted: #263049;
+  --brand-panel: #162036;
   --surface-raised: #212b42;
   --page: #121a2b;
   --fg: #f3f4fa;
@@ -55,36 +58,37 @@
   --fg-subtle: #adb4cd;
   --line: #363d5a;
   --line-strong: #646d94;
-  --ring: #b095ee;
+  --ring: #8fc0d6;
   --field: #121a2b;
   /* 4.71:1 on field, 4.20:1 on surface, 3.56:1 on surface-muted. */
   --field-border: #7a84a8;
   --grid: #4b5478;
-  --primary-text: #b095ee;
+  --primary-text: #8fc0d6;
   --success-text: #34d399;
   --warning-text: #fbbf24;
   --danger-text: #f87171;
   --info-text: #60a5fa;
   --gold-text: #d6b574;
-  --chart-1: #b095ee;
+  --chart-1: #8fc0d6;
   --chart-2: #d6b574;
   --chart-3: #60a5fa;
   --chart-4: #34d399;
   --chart-5: #f87171;
-  --chart-6: #8f6ae0;
-  --chart-active: #e4d9fb;
+  --chart-6: #5f9fbb;
+  --chart-active: #d6e7ef;
   --shadow-color: 0 0 0;
 }
 
 @theme {
   /* Font roles; change a family here only. sans: interface and data. heading: headings and the brand name. display: selective editorial titles. */
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-heading: 'Public Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Merriweather Variable', ui-serif, Georgia, serif;
 
   --color-surface: var(--surface);
   --color-field: var(--field);
   --color-surface-muted: var(--surface-muted);
+  --color-brand-panel: var(--brand-panel);
   --color-surface-raised: var(--surface-raised);
   --color-page: var(--page);
   --color-fg: var(--fg);
@@ -101,26 +105,34 @@
   --color-gold-text: var(--gold-text);
   --color-ring: var(--ring);
 
-  --color-primary-50: #f0eafe;
-  --color-primary-100: #e6ddfb;
-  --color-primary-200: #d3c1f7;
-  --color-primary-300: #b99dee;
-  --color-primary-400: #9a73de;
-  --color-primary-500: #8059d0;
-  --color-primary-600: #6d45c5;
-  --color-primary-700: #5b37aa;
-  --color-primary-800: #482c8a;
-  --color-primary-900: #36206b;
-  --color-primary-950: #231546;
+  --color-primary-50: #e8f1f4;
+  --color-primary-100: #d6e7ef;
+  --color-primary-200: #b5d3e0;
+  --color-primary-300: #8fc0d6;
+  --color-primary-400: #5f9fbb;
+  --color-primary-500: #2f7494;
+  --color-primary-600: #184f66;
+  --color-primary-700: #123e51;
+  --color-primary-800: #0e3141;
+  --color-primary-900: #0a2531;
+  --color-primary-950: #061820;
 
   --color-navy-900: #18243b;
   --color-ivory: #faf9f6;
   --color-sage-100: #e8f0e8;
 
   --color-gold-400: #d8b66a;
-  --color-gold-500: #c6a15b;
+
+  --color-gold-500: #c5a059;
   --color-gold-600: #8f6d28;
   --color-gold-700: #6f5419;
+
+  --color-secondary-50: #eaf5f0;
+  --color-secondary-100: #d3ebe1;
+  --color-secondary-500: #2f9a82;
+  --color-secondary-600: #247c68;
+  --color-secondary-700: #1b6050;
+  --color-secondary-800: #144a3e;
 
   --color-success-50: #ecfdf5;
   --color-success-500: #10b981;
