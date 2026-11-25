@@ -21,7 +21,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       </svg>
       <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-16">
         <div className="hidden space-y-6 lg:block">
-          <BrandLogo size="lg" tagline />
+          <BrandLogo size="lg" />
           <h2 className="font-heading text-3xl leading-tight font-bold tracking-tight text-fg xl:text-4xl">
             One Connected Platform For&nbsp;Your <span className="block text-primary-700 dark:text-primary-300">Diocese And Parishes</span>
           </h2>

@@ -17,7 +17,7 @@ const navLayout: NavLayout = 'side'
 
 /** Static application settings: names, paging defaults, upload limits. Business rules live on the server. */
 export const appConfig = {
-  appName: 'Catholic Manager',
+  appName: 'Grace Connect',
   /** The page title of the one module of this app (the Donor API). */
   moduleTitle: 'Donor',
   pageSizes: [10, 25, 50, 100],
