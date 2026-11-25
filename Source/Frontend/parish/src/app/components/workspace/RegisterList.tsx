@@ -25,14 +25,14 @@ export interface RegisterRow {
 }
 
 /**
- * Registers one under the other inside one card: a small neutral icon tile and the register name with View All on the first line, then the latest entries as compact lines (or one
- * quiet sentence), one hairline between registers. Heights follow the content.
+ * Registers as tiles in two columns inside one section (a last odd tile takes the full row): a small neutral icon tile and the register name with View All on the first line, then the latest entries as compact lines (or one
+ * quiet sentence). Heights follow the content.
  */
 export function RegisterList({ id, rows }: { id: string; rows: readonly RegisterRow[] }) {
   return (
-    <ul>
+    <ul className="grid gap-3 sm:grid-cols-2">
       {rows.map((row) => (
-        <li key={row.id} id={`${id}${row.id}`} className="border-t border-line py-3 first:border-t-0 first:pt-0 last:pb-0">
+        <li key={row.id} id={`${id}${row.id}`} className="rounded-lg border border-line bg-surface-muted/50 p-4 sm:[&:last-child:nth-child(odd)]:col-span-2 dark:bg-surface">
           <div className="flex items-center justify-between gap-3">
             <span className="flex min-w-0 items-center gap-3">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-base text-fg-muted" aria-hidden>{row.icon}</span>

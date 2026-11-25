@@ -6,7 +6,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { Form, FormActions, FormTextField } from '@app/components/formControls'
-import { AuthShell, Show, Stack, Text } from '@app/components/layout'
+import { Show, Stack, Text } from '@app/components/layout'
+import { InsetPanelAuthShell } from '@app/components/layout/InsetPanelAuthShell'
 import { Alert, Button, Icon, TextLink } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useResetPassword } from '../hooks/usePasswordReset'
@@ -63,7 +64,7 @@ export default function ResetPasswordPage() {
 
   //#region Render
   return (
-    <AuthShell title={PAGE_TITLE} subtitle="Choose a new password for your account">
+    <InsetPanelAuthShell title={PAGE_TITLE} subtitle="Choose a new password for your account">
       <Stack gap={5}>
         <Show when={token === ''}>
           <Alert tone="warning" title={PAGE_TITLE}>This reset link is not complete. Open the link of the email again, or ask for a new one.</Alert>
@@ -81,7 +82,7 @@ export default function ResetPasswordPage() {
           <Text tone="muted" size="sm">After the reset, sign in with the new password.</Text>
         </Show>
       </Stack>
-    </AuthShell>
+    </InsetPanelAuthShell>
   )
   //#endregion
 }

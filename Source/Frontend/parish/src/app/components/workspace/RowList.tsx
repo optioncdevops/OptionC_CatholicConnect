@@ -6,6 +6,8 @@ export interface RowListItem {
   id: string
   primary: string
   secondary?: string
+  /** An avatar or icon before the text. */
+  leading?: ReactNode
   badge?: ReactNode
   /** A link or button at the right of the row (View). */
   action?: ReactNode
@@ -17,9 +19,12 @@ export function RowList({ id, items }: { id: string; items: readonly RowListItem
     <ul>
       {items.map((item) => (
         <li key={item.id} id={`${id}${item.id}`} className="flex items-center justify-between gap-3 border-t border-line py-2.5 first:border-t-0 first:pt-0 last:pb-0">
-          <span className="min-w-0">
-            <span className="block text-base font-medium text-fg">{item.primary}</span>
-            {item.secondary ? <span className="block text-sm text-fg-muted">{item.secondary}</span> : null}
+          <span className="flex min-w-0 items-center gap-3">
+            {item.leading}
+            <span className="min-w-0">
+              <span className="block text-base font-medium text-fg">{item.primary}</span>
+              {item.secondary ? <span className="block text-sm text-fg-muted">{item.secondary}</span> : null}
+            </span>
           </span>
           {item.badge || item.action ? (
             <span className="flex shrink-0 items-center gap-2">
