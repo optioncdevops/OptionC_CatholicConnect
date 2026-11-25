@@ -50,6 +50,26 @@ namespace CatholicConnect.Donor.Application.Tests.Services.EventDonor
             Assert.Same(query, _repository.LastInput);
         }
 
+        /// <summary>The cards carry IsInWishlist and WishlistId of the procedure unchanged (a listed event true and its row id, an unlisted one false and 0).</summary>
+        [Fact]
+        public async Task GetEventsAsync_PassesIsInWishlistAndWishlistIdOn()
+        {
+            _repository.Page = new PagedResult<DonorEventCardResult>
+            {
+                Items = [new DonorEventCardResult { EventId = 44, OrganizationId = 1040, IsInWishlist = true, WishlistId = 97 }, new DonorEventCardResult { EventId = 67, OrganizationId = 1040 }],
+                TotalCount = 2
+            };
+
+            var result = await Service().GetEventsAsync(new EventDonorQueryDTO());
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            var page = Assert.IsType<PagedResult<DonorEventCardResult>>(result.ResultData);
+            Assert.True(page.Items[0].IsInWishlist);
+            Assert.Equal(97, page.Items[0].WishlistId);
+            Assert.False(page.Items[1].IsInWishlist);
+            Assert.Equal(0, page.Items[1].WishlistId);
+        }
+
         /// <summary>A failed read of the cards is a 500 with no data.</summary>
         [Fact]
         public async Task GetEventsAsync_RepositoryThrows_ReturnsInternalServerError()
@@ -97,6 +117,25 @@ namespace CatholicConnect.Donor.Application.Tests.Services.EventDonor
             var detail = Assert.IsType<DonorEventDetailResult>(result.ResultData);
             Assert.Equal(canPay, detail.CanPay);
             Assert.Single(detail.Images);
+        }
+
+        /// <summary>The details carry IsInWishlist and WishlistId of the procedure unchanged (a listed event true and its row id, an unlisted one false and 0).</summary>
+        /// <param name="isInWishlist">The value the procedure answers.</param>
+        /// <param name="wishlistId">The wishlist row id the procedure answers.</param>
+        [Theory]
+        [InlineData(true, 97)]
+        [InlineData(false, 0)]
+        public async Task GetEventDetailsAsync_Visible_PassesIsInWishlistOn(bool isInWishlist, int wishlistId)
+        {
+            _repository.Detail = new DonorEventDetailResult { EventId = 44, OrganizationId = 1040, IsInWishlist = isInWishlist, WishlistId = wishlistId };
+
+            var result = await Service().GetEventDetailsAsync(new EventDonorKeyDTO { EventId = 44 });
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var detail = Assert.IsType<DonorEventDetailResult>(result.ResultData);
+            Assert.Equal(isInWishlist, detail.IsInWishlist);
+            Assert.Equal(wishlistId, detail.WishlistId);
         }
 
         /// <summary>A failed details read is a 500.</summary>

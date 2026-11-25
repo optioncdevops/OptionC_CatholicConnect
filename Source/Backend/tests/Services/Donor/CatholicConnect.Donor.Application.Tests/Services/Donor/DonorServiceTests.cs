@@ -143,6 +143,43 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Donor
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
         }
 
+        [Fact]
+        public async Task GetDateRangeAsync_Members_ReturnsTheRange()
+        {
+            _repository.DateRange = new ListDateRangeResult { DateFrom = new DateTime(2000, 12, 12, 0, 0, 0, DateTimeKind.Unspecified), DateTo = new DateTime(2024, 3, 9, 0, 0, 0, DateTimeKind.Unspecified) };
+
+            var result = await Service().GetDateRangeAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var range = Assert.IsType<ListDateRangeResult>(result.ResultData);
+            Assert.Equal(new DateTime(2000, 12, 12, 0, 0, 0, DateTimeKind.Unspecified), range.DateFrom);
+            Assert.Equal(new DateTime(2024, 3, 9, 0, 0, 0, DateTimeKind.Unspecified), range.DateTo);
+        }
+
+        [Fact]
+        public async Task GetDateRangeAsync_NoMember_ReturnsSuccessWithNullDates()
+        {
+            var result = await Service().GetDateRangeAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var range = Assert.IsType<ListDateRangeResult>(result.ResultData);
+            Assert.Null(range.DateFrom);
+            Assert.Null(range.DateTo);
+        }
+
+        [Fact]
+        public async Task GetDateRangeAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetDateRangeAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
         [Theory]
         [InlineData(DirectoryOutcome.Done, ErrorCodes.Created, ErrorMessages.SavedSuccessfully)]
         [InlineData(DirectoryOutcome.Joined, ErrorCodes.Success, DonorMessages.DonorJoined)]

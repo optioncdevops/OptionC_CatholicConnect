@@ -55,7 +55,7 @@ export function SurveyQuestionEditor({ control, index, rowKey, hasAnswers, canWr
         : undefined}
     >
       <Stack gap={3}>
-        <FormGrid cols={2}>
+        <FormGrid cols={3}>
           <FormTextField
             id={`txtQuestion${rowKey}`}
             control={control}
@@ -79,7 +79,7 @@ export function SurveyQuestionEditor({ control, index, rowKey, hasAnswers, canWr
           />
         </FormGrid>
         <Show when={isChoice}>
-          <FormGrid cols={2}>
+          <FormGrid cols={4}>
             {fields.map((field, optionIndex) => (
               <FormTextField
                 key={field.fieldKey}

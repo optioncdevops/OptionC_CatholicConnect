@@ -15,6 +15,8 @@ interface DonorEventCardTileProps {
   onView: (event: DonorEventCard) => void
   onDonate: (event: DonorEventCard) => void
   onInterested: (event: DonorEventCard) => void
+  /** The event is in the donor's wishlist: the heart of Interested is filled. */
+  inWishlist: boolean
   onShare: (event: DonorEventCard) => void
 }
 
@@ -22,7 +24,7 @@ interface DonorEventCardTileProps {
  * One event card (legacy `events.js` card): the first image, the status, the name and description, Goal, and Raised with its percentage and bar
  * when the event shows it; View, Donate (only when the organisation can take the payment), Interested and Share.
  */
-export function DonorEventCardTile({ event, interestedLoading, onView, onDonate, onInterested, onShare }: DonorEventCardTileProps) {
+export function DonorEventCardTile({ event, interestedLoading, inWishlist, onView, onDonate, onInterested, onShare }: DonorEventCardTileProps) {
   //#region Functions
   const key = idToText(event.eventId)
   const percent = raisedPercent(event)
@@ -51,7 +53,7 @@ export function DonorEventCardTile({ event, interestedLoading, onView, onDonate,
           <Show when={event.canPay}>
             <Button id={`btnDonateEvent${key}`} size="sm" variant="primary" startIcon={<Icon as={CreditCard} />} onClick={() => { onDonate(event) }}>Donate</Button>
           </Show>
-          <Button id={`btnInterestedEvent${key}`} size="sm" variant="secondary" startIcon={<Icon as={Heart} />} loading={interestedLoading} onClick={() => { onInterested(event) }}>Interested</Button>
+          <Button id={`btnInterestedEvent${key}`} size="sm" variant="secondary" startIcon={<Icon as={Heart} filled={inWishlist} />} loading={interestedLoading} onClick={() => { onInterested(event) }}>Interested</Button>
           <Button id={`btnShareEvent${key}`} size="sm" variant="ghost" startIcon={<Icon as={Share2} />} onClick={() => { onShare(event) }}>Share</Button>
         </Row>
       </Stack>

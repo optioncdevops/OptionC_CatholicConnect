@@ -123,7 +123,7 @@ export default function GroupListPage() {
     ...(tab === 'referred' ? referredColumns : []),
     { id: 'created', header: 'Created Date', accessorFn: (row) => formatDate(row.createdDate) },
     actionsColumn<GroupSummary>((row) => [
-      { key: 'view', id: 'menuItemViewGroupMembers', label: 'View Members', icon: <Icon as={Eye} />, onSelect: () => { handleView(row) } },
+      { key: 'view', id: 'menuItemViewGroupMembers', label: 'View', icon: <Icon as={Eye} />, onSelect: () => { handleView(row) } },
       ...(access.canWrite && isInvitation(row)
         ? [
             { key: 'join', id: 'menuItemJoinGroup', label: 'Join', icon: <Icon as={Check} />, onSelect: () => { setPending({ kind: 'join', group: row }) } },

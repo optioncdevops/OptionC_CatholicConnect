@@ -105,3 +105,11 @@ export const changedSettings = (changes: Readonly<Record<number, EventSettingLin
 
 /** Invite Donors is offered on a fund-raising event that is not Suspended (the API checks it again). */
 export const canInviteDonors = (row: Pick<EventSummary, 'isFundRaising' | 'statusId'>): boolean => row.isFundRaising && row.statusId !== SUSPENDED_STATUS_ID
+
+/**
+ * The wishlist row of an event as the page knows it now: what Interested / Remove answered in this visit (0 = removed), else what the API
+ * listed (`wishlistId`; an older answer only has `isInWishlist`, shown as -1: in the wishlist, row not known, so a click adds it again and
+ * learns the row from "Already Added To Wishlist.").
+ */
+export const currentWishlistId = (event: { eventId: number; isInWishlist: boolean; wishlistId?: number }, answered: ReadonlyMap<number, number>): number =>
+  answered.get(event.eventId) ?? (event.wishlistId !== undefined && event.wishlistId > 0 ? event.wishlistId : event.isInWishlist ? -1 : 0)

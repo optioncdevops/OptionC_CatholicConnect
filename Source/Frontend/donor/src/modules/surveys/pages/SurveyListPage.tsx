@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Plus } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { PageHeader, Show, Stack } from '@app/components/layout'
-import { Tabs } from '@app/components/ui'
+import { Button, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SURVEY_PATHS } from '../utils/surveyUtils'
 import { DefaultSurveyTab } from './partials/DefaultSurveyTab'
@@ -21,6 +23,7 @@ const TABS: { key: SurveyTab; id: string; label: string }[] = [
  */
 export default function SurveyListPage() {
   //#region Hooks
+  const navigate = useNavigate()
   const access = useFeatureAccess(SURVEY_PATHS.list)
   //#endregion
 
@@ -28,10 +31,18 @@ export default function SurveyListPage() {
   const [tab, setTab] = useState<SurveyTab>('survey')
   //#endregion
 
+  //#region Handlers
+  const handleCreate = () => { void navigate(SURVEY_PATHS.editor) }
+  //#endregion
+
   //#region Render
   return (
     <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PageHeader
+        id="txtPageTitle"
+        title={PAGE_TITLE}
+        actions={access.canWrite ? <Button id="btnCreateSurvey" startIcon={<Icon as={Plus} />} onClick={handleCreate}>Create Survey</Button> : undefined}
+      />
       <Tabs id="tabsSurveys" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'survey'} fallback={<DefaultSurveyTab pageTitle={PAGE_TITLE} />}>
         <EventSurveysTab canWrite={access.canWrite} pageTitle={PAGE_TITLE} />

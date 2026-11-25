@@ -69,6 +69,20 @@ namespace CatholicConnect.Donor.Application.Contracts.Event
         /// <returns>ResultArgs with the events.</returns>
         Task<ResultArgs> GetPickerAsync(bool includeDeleted);
 
+        /// <summary>
+        /// Returns the default date range of the event list.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The default Date From / Date To of the Event List filter.
+        /// Request Flow: EventController.GetDateRange() -> IEventService.GetDateRangeAsync() -> IEventRepository.GetDateRangeAsync().
+        /// Validation Details: None.
+        /// Business Logic: None beyond the procedure; no event is a success with both dates null.
+        /// Repository Interaction: Calls IEventRepository.GetDateRangeAsync().
+        /// Response Details: ResultArgs with the range, or InternalServerError.
+        /// </remarks>
+        /// <returns>ResultArgs with the range.</returns>
+        Task<ResultArgs> GetDateRangeAsync();
+
         #endregion GET Methods
 
         #region POST Methods

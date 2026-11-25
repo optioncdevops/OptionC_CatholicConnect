@@ -3,9 +3,9 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
+import { actionsColumn, DataTable, INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { PageHeader, Row, Show, Stack } from '@app/components/layout'
+import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -55,29 +55,19 @@ export default function CommitmentListPage() {
 
   //#region Columns
   const columns = useMemo<ColumnDef<Commitment>[]>(() => {
-    const action: ColumnDef<Commitment> = {
-      id: 'action',
-      header: 'Action',
-      enableSorting: false,
-      meta: { system: true },
-      cell: ({ row }) => (
-        <Row gap={2}>
-          <Button
-            id={`btnEditCommitment${row.id}`}
-            size="sm"
-            variant="outline"
-            startIcon={<Icon as={Pencil} />}
-            onClick={() => {
-              if (isItemPledge(row.original)) void navigate(COMMITMENT_PATHS.pledge, { state: { eventId: row.original.eventId } })
-              else void navigate(COMMITMENT_PATHS.donation, { state: { donationId: row.original.donationId } })
-            }}
-          >
-            Edit
-          </Button>
-          <Button id={`btnDeleteCommitment${row.id}`} size="sm" variant="danger" startIcon={<Icon as={Trash2} />} onClick={() => { setToDelete(row.original) }}>Delete</Button>
-        </Row>
-      ),
-    }
+    const action = actionsColumn<Commitment>((row) => [
+      {
+        key: 'edit',
+        id: 'menuItemEditCommitment',
+        label: 'Edit',
+        icon: <Icon as={Pencil} />,
+        onSelect: () => {
+          if (isItemPledge(row)) void navigate(COMMITMENT_PATHS.pledge, { state: { eventId: row.eventId } })
+          else void navigate(COMMITMENT_PATHS.donation, { state: { donationId: row.donationId } })
+        },
+      },
+      { key: 'delete', id: 'menuItemDeleteCommitment', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger', onSelect: () => { setToDelete(row) } },
+    ])
     return [
       ...(access.canWrite ? [action] : []),
       { id: 'event', header: 'Event Name', accessorFn: (row) => orDash(row.eventName) },

@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { ClipboardList, Eye, Pencil, Plus, Search, Send, Trash2 } from 'lucide-react'
+import { ClipboardList, Eye, Pencil, Search, Send, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { TextField } from '@app/components/form'
-import { FilterBar, Grid, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Button, ConfirmDialog, Icon, PrimaryCard, SecondaryCard, Skeleton } from '@app/components/ui'
+import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Button, ConfirmDialog, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
 import { idToText } from '@app/utilities/valueConvert'
@@ -56,7 +56,6 @@ export function EventSurveysTab({ canWrite, pageTitle }: EventSurveysTabProps) {
     setPageIndex(0)
   }
 
-  const handleCreate = () => { void navigate(SURVEY_PATHS.editor) }
 
   const handleEdit = (survey: SurveySummary) => { void navigate(SURVEY_PATHS.editor, { state: { surveyId: survey.surveyId } }) }
 
@@ -74,25 +73,21 @@ export function EventSurveysTab({ canWrite, pageTitle }: EventSurveysTabProps) {
   //#region Render
   return (
     <Stack gap={4}>
-      <FilterBar>
-        <TextField id="txtSearchSurveys" label="Search" placeholder="Search by survey title..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />
-      </FilterBar>
-      <Text id="txtSurveyDeleteNote" tone="muted">{DELETE_NOTE}</Text>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
-      <PrimaryCard id="cardEventSurveys" title="Surveys">
+      {/* Search sits in the card header and the delete note under its title; Create Survey is in the page title band (owner, 2026-11-25). */}
+      <PrimaryCard
+        id="cardEventSurveys"
+        title="Surveys"
+        description={<Text id="txtSurveyDeleteNote" tone="muted">{DELETE_NOTE}</Text>}
+        actions={<TextField id="txtSearchSurveys" label="Search" hideLabel placeholder="Search..." startIcon={<Icon as={Search} />} value={search} onChange={(e) => { handleSearch(e.target.value) }} />}
+      >
         <Stack gap={4}>
+          <Show when={!isLoading && !error && (data?.totalCount ?? 0) === 0}>
+            <EmptyState icon={<Icon as={ClipboardList} size="lg" />} title="No Survey Found" description={canWrite ? 'Create the first survey for one of your events.' : 'No survey to show.'} />
+          </Show>
           <Grid cols={3}>
-            <Show when={canWrite}>
-              <SecondaryCard id="cardCreateSurvey" title="Create Survey">
-                <Stack gap={3} align="center">
-                  <Icon as={ClipboardList} size="xl" />
-                  <Text id="txtCreateSurveyHint" tone="muted">Build a new survey for one of your events.</Text>
-                  <Button id="btnCreateSurvey" variant="primary" startIcon={<Icon as={Plus} />} onClick={handleCreate}>Create Survey</Button>
-                </Stack>
-              </SecondaryCard>
-            </Show>
             <Show when={isLoading}>
               <Skeleton height="lg" />
               <Skeleton height="lg" />

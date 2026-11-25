@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CreditCard, Save, X } from 'lucide-react'
+import { CreditCard, Save, X, Church, DollarSign, Repeat, UserRound } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -160,7 +160,7 @@ export default function MakeDonationPage() {
   const frequencyOptions = schedule.data ? editFrequencyOptions(schedule.data.schedule.isMoneyPledge) : [...FREQUENCY_OPTIONS]
 
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={loadError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(loadError)}</Alert>
@@ -199,65 +199,68 @@ export default function MakeDonationPage() {
           </Show>
           <Form id="formDonation" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
             <FormRequiredNote id="txtRequiredNote" />
-            <FormSection id="sectionAmount" title="Amount">
-              <SegmentedControl id="rdoAmount" label="Amount" options={AMOUNT_OPTIONS} value={amountChoice} onChange={handleAmount} />
-              <Show when={amountChoice === 'other'}>
-                <FormGrid>
-                  <FormTextField
-                    id="txtOtherAmount"
-                    control={control}
-                    name="otherAmount"
-                    label="Amount"
-                    type="number"
-                    required
-                    autoFocus
-                    min={GIVING_FIELD_LIMITS.amountMin}
-                    max={GIVING_FIELD_LIMITS.amountMax}
-                    step={0.01}
-                    placeholder="Enter amount"
-                  />
-                </FormGrid>
-              </Show>
-            </FormSection>
-            <Show when={!isOrganization}>
-              <FormSection id="sectionFrequency" title="Donation Frequency">
-                <FormGrid>
-                  <FormNativeSelect id="ddlDonationFrequency" control={control} name="frequency" label="Donation Frequency" required placeholder="Select donation frequency" options={frequencyOptions} />
-                  <Show when={frequency === FREQUENCY_IDS.scheduled}>
-                    <FormTextField id="dtpTransactionOn" control={control} name="transactionOn" label="Date" type="date" required min={today} placeholder="Select date" />
-                  </Show>
-                  <Show when={isRecurringFrequency(frequency)}>
-                    <FormTextField id="dtpEffectiveFrom" control={control} name="effectiveFrom" label="Effective From" type="date" required min={today} placeholder="Select effective from" />
-                    <FormTextField id="dtpAuthorizedUntil" control={control} name="authorizedUntil" label="Authorized Until Date" type="date" required min={today} placeholder="Select authorized until date" />
-                  </Show>
-                  <Show when={frequency === FREQUENCY_IDS.monthly || frequency === FREQUENCY_IDS.annual}>
-                    <FormNativeSelect id="ddlChooseDate" control={control} name="dayOfMonth" label="Choose Date" required placeholder="Select choose date" options={[...DAY_OF_MONTH_OPTIONS]} />
-                  </Show>
-                </FormGrid>
-                <Show when={frequency === FREQUENCY_IDS.weekly}>
-                  <FormCheckboxGroup id="chkWeekDays" control={control} name="weekDays" legend="Post Payment On These Days" required inline options={[...WEEKDAY_OPTIONS]} />
+            {/* The panels of the form two to a row (owner, 2026-11-25: combine the panels, keep them): Amount and Donation Frequency, then Pay As and Prayer Intentions. */}
+            <Grid cols={2}>
+              <FormSection id="sectionAmount" icon={<Icon as={DollarSign} />} title="Amount">
+                <SegmentedControl id="rdoAmount" label="Amount" options={AMOUNT_OPTIONS} value={amountChoice} onChange={handleAmount} />
+                <Show when={amountChoice === 'other'}>
+                  <FormGrid>
+                    <FormTextField
+                      id="txtOtherAmount"
+                      control={control}
+                      name="otherAmount"
+                      label="Amount"
+                      type="number"
+                      required
+                      autoFocus
+                      min={GIVING_FIELD_LIMITS.amountMin}
+                      max={GIVING_FIELD_LIMITS.amountMax}
+                      step={0.01}
+                      placeholder="Enter amount"
+                    />
+                  </FormGrid>
                 </Show>
               </FormSection>
-            </Show>
-            <FormSection id="sectionPayAs" title="Pay As">
-              <FormRadioGroup id="rdoPayAs" control={control} name="donorTypeId" legend="Pay As" inline options={payAsOptions(groups.length > 0)} />
-              <FormGrid>
-                <Show when={donorTypeId === PAY_AS_IDS.group}>
-                  <FormNativeSelect id="ddlGroup" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(groups)} />
-                </Show>
-                <Show when={isOrganization}>
-                  <FormNativeSelect id="ddlCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions(data?.categories ?? [])} />
-                </Show>
-              </FormGrid>
-            </FormSection>
-            <FormSection id="sectionPrayer" title="Prayer Intentions">
-              <FormCheckbox id="chkPrayerIntention" control={control} name="hasPrayer" label="Add A Prayer Intention" />
-              <Show when={hasPrayer}>
-                <FormGrid cols={1}>
-                  <FormTextarea id="txtaPrayerIntention" control={control} name="prayerIntention" label="Prayer Intention" placeholder="Enter prayer intention" maxLength={GIVING_FIELD_LIMITS.prayerIntention} showCount />
-                </FormGrid>
+              <Show when={!isOrganization}>
+                <FormSection id="sectionFrequency" icon={<Icon as={Repeat} />} title="Donation Frequency">
+                  <FormGrid>
+                    <FormNativeSelect id="ddlDonationFrequency" control={control} name="frequency" label="Donation Frequency" required placeholder="Select donation frequency" options={frequencyOptions} />
+                    <Show when={frequency === FREQUENCY_IDS.scheduled}>
+                      <FormTextField id="dtpTransactionOn" control={control} name="transactionOn" label="Date" type="date" required min={today} placeholder="Select date" />
+                    </Show>
+                    <Show when={isRecurringFrequency(frequency)}>
+                      <FormTextField id="dtpEffectiveFrom" control={control} name="effectiveFrom" label="Effective From" type="date" required min={today} placeholder="Select effective from" />
+                      <FormTextField id="dtpAuthorizedUntil" control={control} name="authorizedUntil" label="Authorized Until Date" type="date" required min={today} placeholder="Select authorized until date" />
+                    </Show>
+                    <Show when={frequency === FREQUENCY_IDS.monthly || frequency === FREQUENCY_IDS.annual}>
+                      <FormNativeSelect id="ddlChooseDate" control={control} name="dayOfMonth" label="Choose Date" required placeholder="Select choose date" options={[...DAY_OF_MONTH_OPTIONS]} />
+                    </Show>
+                  </FormGrid>
+                  <Show when={frequency === FREQUENCY_IDS.weekly}>
+                    <FormCheckboxGroup id="chkWeekDays" control={control} name="weekDays" legend="Post Payment On These Days" required inline options={[...WEEKDAY_OPTIONS]} />
+                  </Show>
+                </FormSection>
               </Show>
-            </FormSection>
+              <FormSection id="sectionPayAs" icon={<Icon as={UserRound} />} title="Pay As">
+                <FormRadioGroup id="rdoPayAs" control={control} name="donorTypeId" legend="Pay As" inline options={payAsOptions(groups.length > 0)} />
+                <FormGrid>
+                  <Show when={donorTypeId === PAY_AS_IDS.group}>
+                    <FormNativeSelect id="ddlGroup" control={control} name="groupId" label="Group" required placeholder="Select group" options={groupOptions(groups)} />
+                  </Show>
+                  <Show when={isOrganization}>
+                    <FormNativeSelect id="ddlCategory" control={control} name="categoryId" label="Category" required placeholder="Select category" options={categoryOptions(data?.categories ?? [])} />
+                  </Show>
+                </FormGrid>
+              </FormSection>
+              <FormSection id="sectionPrayer" icon={<Icon as={Church} />} title="Prayer Intentions">
+                <FormCheckbox id="chkPrayerIntention" control={control} name="hasPrayer" label="Add A Prayer Intention" />
+                <Show when={hasPrayer}>
+                  <FormGrid cols={1}>
+                    <FormTextarea id="txtaPrayerIntention" control={control} name="prayerIntention" label="Prayer Intention" placeholder="Enter prayer intention" maxLength={GIVING_FIELD_LIMITS.prayerIntention} showCount />
+                  </FormGrid>
+                </Show>
+              </FormSection>
+            </Grid>
             <FormActions>
               <Show when={access.canWrite}>
                 <Show

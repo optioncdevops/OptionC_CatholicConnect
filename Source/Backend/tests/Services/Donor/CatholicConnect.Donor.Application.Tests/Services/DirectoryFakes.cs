@@ -150,6 +150,9 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         /// <summary>Gets or sets the answer of GetGroupMembersAsync.</summary>
         public List<GroupMemberResult>? Members { get; set; }
 
+        /// <summary>Gets or sets the answer of GetDateRangeAsync (both dates null = no listed member).</summary>
+        public ListDateRangeResult DateRange { get; set; } = new();
+
         /// <summary>Gets or sets the outcome code of every write.</summary>
         public int Outcome { get; set; } = (int)DirectoryOutcome.Done;
 
@@ -217,6 +220,14 @@ namespace CatholicConnect.Donor.Application.Tests.Services
         {
             LastInput = query;
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(new PagedResult<DonorRightResult>());
+        }
+
+        /// <summary>Returns the configured date range.</summary>
+        /// <returns>The range.</returns>
+        public Task<ListDateRangeResult> GetDateRangeAsync()
+        {
+            LastInput = null;
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(DateRange);
         }
 
         /// <summary>Returns the configured outcome.</summary>

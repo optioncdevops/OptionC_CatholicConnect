@@ -75,7 +75,7 @@ export default function FeedbackFormPage() {
       </Show>
       <Form id="formFeedback" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
-        <FormSection id="sectionFeedbackDetails" title="Feedback Details">
+        <FormSection id="sectionFeedbackDetails" icon={<Icon as={MessageSquare} />} title="Feedback Details">
           <FormGrid cols={3}>
             <FormNativeSelect
               id="ddlOrganization"

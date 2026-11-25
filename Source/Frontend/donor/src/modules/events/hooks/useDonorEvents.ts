@@ -45,6 +45,12 @@ export const useAddToWishlist = () => {
   return useMutation({ mutationFn: (eventId: number) => donorEventService.addToWishlist(eventId), onSuccess: () => client.invalidateQueries({ queryKey: ['wishlist'] }) })
 }
 
+/** A filled heart clicked: removes the event from My Wishlist (the wishlist and the event lists read it again). */
+export const useRemoveFromWishlist = () => {
+  const client = useQueryClient()
+  return useMutation({ mutationFn: (wishlistId: number) => donorEventService.removeFromWishlist(wishlistId), onSuccess: () => client.invalidateQueries({ queryKey: ['wishlist'] }) })
+}
+
 /** Saves the Event Settings switches and reads the screens again. */
 export const useSaveEventSettings = () => {
   const client = useQueryClient()

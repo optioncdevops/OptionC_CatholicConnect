@@ -45,20 +45,22 @@ export function Form({ id, onSubmit, error, errorTitle, dirty, submitting, readO
 }
 
 /**
- * A titled group of fields inside a form, drawn as a card of its own level: on a wide screen (xl) a primary section puts its title, icon and description in a column at the left and the fields at the right; otherwise the heading sits above the fields with a rule under it (`primary` on the page, `secondary` inside a primary card, `tertiary` inside
- * a secondary one). `id` is the section id (`sectionAddress`).
+ * A titled group of fields inside a form, drawn as a card of its own level: the title (with the icon and the optional description) is the header of the card, over a thin rule,
+ * and the fields sit under it (owner request 2026-11-23 for Event, 2026-11-24 for Donor: no column of text at the left; the Event and Donor copies differ from the other apps). The heading level follows the card level
+ * (h2 primary, h3 secondary, h4 tertiary). `id` is the section id (`sectionAddress`).
  */
-export function FormSection({ id, title, description, icon, level = 'primary', children }: { id?: string; title: string; description?: string; icon?: ReactNode; level?: CardLevel; children: ReactNode }) {
+export function FormSection({ id, title, description, icon, actions, level = 'primary', children }: { id?: string; title: string; description?: string; icon?: ReactNode; actions?: ReactNode; level?: CardLevel; children: ReactNode }) {
   const headingId = useId()
   const Heading = level === 'primary' ? 'h2' : level === 'secondary' ? 'h3' : 'h4'
-  const split = level === 'primary'
   return (
     <section id={id} role="group" aria-labelledby={headingId} className={cn('min-w-0', CARD_SURFACE[level], CARD_SPACING[level].body)}>
-      <div className={cn('grid gap-x-6 gap-y-4', split && 'xl:grid-cols-[12rem_minmax(0,1fr)]')}>
-        <header className={cn('flex flex-col gap-1', split ? 'border-b border-line pb-3 xl:border-b-0 xl:pb-0' : 'border-b border-line pb-3')}>
+      <div className="grid gap-y-4">
+        <header className="flex flex-col gap-1 border-b border-line pb-3">
           <div className="flex items-center gap-2.5">
             {icon && <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300" aria-hidden>{icon}</span>}
             <Heading id={headingId} className={CARD_SPACING[level].title}>{title}</Heading>
+            {/* A control that applies to the whole section (Same As Physical Address), at the end of the header (Donor, 2026-11-25). */}
+            {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
           </div>
           {description && <p className="text-sm text-fg-muted">{description}</p>}
         </header>

@@ -8,7 +8,7 @@ export interface ToastCardProps {
   /** The id sonner gave the toast (closing it needs it). */
   id: string | number
   type: ToastType
-  /** The page title. */
+  /** The page title; a refused submit has none (blank hides the line). */
   title: string
   /** One line for each message (a refused submit lists every invalid field). */
   messages: readonly string[]
@@ -37,7 +37,7 @@ export function ToastCard({ id, type, title, messages, duration }: ToastCardProp
       <div className="flex items-start gap-3 px-4 pt-3 pb-4">
         <Glyph className="mt-0.5 size-5 shrink-0" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold tracking-wide uppercase">{title}</p>
+          {title && <p className="text-xs font-bold tracking-wide uppercase">{title}</p>}
           <ul className="mt-1 space-y-0.5 text-sm font-medium">
             {messages.map((message, index) => <li key={`${String(index)}-${message}`}>{message}</li>)}
           </ul>

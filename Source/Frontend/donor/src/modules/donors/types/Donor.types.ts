@@ -4,6 +4,12 @@ import type { PageQuery, PagedResult } from '@app/api/unwrapEnvelope'
 export type DonorRoleId = 2 | 3
 
 /** A row of the donor list (`Donor/GetList`): members of the token's organisation with access, Admins included. */
+/** `Donor/GetDateRange`: the earliest and latest joined date (MemberSince) of the listed donors (the default of the Joined Date From / To filter), null when there is none. */
+export interface DonorDateRange {
+  dateFrom: string | null
+  dateTo: string | null
+}
+
 export interface DonorSummary {
   userId: number
   firstName: string

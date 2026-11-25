@@ -22,7 +22,8 @@ namespace CatholicConnect.Donor.Application.Services.EventDonor
         /// Validation Details: EventDonorQueryDTOValidator ran before the action (paging, status 1 to 3).
         /// Business Logic: CanPay = IPaymentGateway.CanPay answers true for the event's organisation and the caller's account.
         /// Repository Interaction: Calls IEventDonorRepository.GetEventsAsync() (Donor.usp_EventDonor_Manage ActionId 1).
-        /// Response Details: Success "Data Retrieved Successfully." with the PagedResult; InternalServerError (logged).
+        /// Response Details: Success "Data Retrieved Successfully." with the PagedResult (each card's IsInWishlist and WishlistId answered by the
+        /// procedure and passed on unchanged); InternalServerError (logged).
         /// </remarks>
         /// <param name="query">Paging, search, sort and the shown status.</param>
         /// <returns>ResultArgs with the page.</returns>
@@ -61,7 +62,9 @@ namespace CatholicConnect.Donor.Application.Services.EventDonor
         /// Request Flow: EventDonorController.GetEventDetails() -> EventDonorService.GetEventDetailsAsync() -> IEventDonorRepository.GetEventDetailsAsync().
         /// Validation Details: EventDonorKeyDTOValidator ran before the action.
         /// Business Logic: No row (an event the caller may not see: another organisation, deleted, not fund-raising or suspended for a donor) ->
-        /// NotFound "No Record Found."; else CanPay as for the cards (always false for an Admin: the details are read only for him).
+        /// NotFound "No Record Found."; else CanPay as for the cards (always false for an Admin: the details are read only for him). IsInWishlist
+        /// and WishlistId are answered by the procedure (the caller's listed wishlist row of the event and its id; false and 0 for an Admin)
+        /// and passed on unchanged.
         /// Repository Interaction: Calls IEventDonorRepository.GetEventDetailsAsync() (Donor.usp_EventDonor_Manage ActionId 2).
         /// Response Details: Success "Data Retrieved Successfully." with the DonorEventDetailResult; NotFound; InternalServerError (logged).
         /// </remarks>
