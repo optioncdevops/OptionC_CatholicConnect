@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { findActiveNavPath } from '@app/components/layout/navActive'
 import { EventHeaderSlot, Heading, Row, Stack, Text } from '@app/components/layout'

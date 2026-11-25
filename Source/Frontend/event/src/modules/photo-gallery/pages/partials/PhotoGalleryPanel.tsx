@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ImageOff } from 'lucide-react'
+import { ImageOff } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'

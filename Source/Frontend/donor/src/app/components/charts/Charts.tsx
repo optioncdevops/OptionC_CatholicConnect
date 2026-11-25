@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { PrimaryCard } from '@app/components/ui/Card'
+import { Card } from '@app/components/workspace'
 import { EmptyState } from '@app/components/ui/EmptyState'
 
 /** Chart colours come from the `--chart-N` theme tokens, so a chart follows light / dark and a brand change; each one is at least 3:1 on the card surface in both themes. */
@@ -73,9 +73,9 @@ function NoChartData({ title, description }: { title?: string; description?: str
 
 export function BarChartCard({ title, description, data, height = 260, emptyTitle, emptyDescription }: ChartCardProps) {
   const still = usePrefersReducedMotion()
-  if (hasNoData(data)) return <PrimaryCard title={title} description={description}><NoChartData title={emptyTitle} description={emptyDescription} /></PrimaryCard>
+  if (hasNoData(data)) return <Card title={title} description={description}><NoChartData title={emptyTitle} description={emptyDescription} /></Card>
   return (
-    <PrimaryCard title={title} description={description}>
+    <Card title={title} description={description}>
       <ChartSummary title={title} data={data} />
       <div role="group" aria-label={`${title} chart`} style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -90,14 +90,14 @@ export function BarChartCard({ title, description, data, height = 260, emptyTitl
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </PrimaryCard>
+    </Card>
   )
 }
 
 export function AreaChartCard({ title, description, data, height = 260 }: ChartCardProps) {
   const still = usePrefersReducedMotion()
   return (
-    <PrimaryCard title={title} description={description}>
+    <Card title={title} description={description}>
       <ChartSummary title={title} data={data} />
       <div role="group" aria-label={`${title} chart`} style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -131,7 +131,7 @@ export function AreaChartCard({ title, description, data, height = 260 }: ChartC
           </AreaChart>
         </ResponsiveContainer>
       </div>
-    </PrimaryCard>
+    </Card>
   )
 }
 
@@ -139,9 +139,9 @@ export function DonutChartCard({ title, description, data, totalLabel, height = 
   const still = usePrefersReducedMotion()
   const total = data.reduce((sum, d) => sum + d.value, 0)
   const show = (value: number) => (formatValue ? formatValue(value) : String(value))
-  if (hasNoData(data)) return <PrimaryCard title={title} description={description}><NoChartData title={emptyTitle} description={emptyDescription} /></PrimaryCard>
+  if (hasNoData(data)) return <Card title={title} description={description}><NoChartData title={emptyTitle} description={emptyDescription} /></Card>
   return (
-    <PrimaryCard title={title} description={description}>
+    <Card title={title} description={description}>
       <div className="flex flex-col items-center gap-4 sm:flex-row">
         <ChartSummary title={title} data={data} />
         <div role="group" aria-label={`${title} chart`} className="relative w-full sm:w-1/2" style={{ height }}>
@@ -167,7 +167,7 @@ export function DonutChartCard({ title, description, data, totalLabel, height = 
           ))}
         </ul>
       </div>
-    </PrimaryCard>
+    </Card>
   )
 }
 
@@ -198,10 +198,10 @@ export function LineChartCard({ title, description, categories, series, height =
   const still = usePrefersReducedMotion()
   const show = (value: number) => (formatValue ? formatValue(value) : String(value))
   const empty = series.length === 0 || series.every((line) => line.values.every((value) => value === 0))
-  if (empty) return <PrimaryCard title={title} description={description}><NoChartData title={emptyTitle} description={emptyDescription} /></PrimaryCard>
+  if (empty) return <Card title={title} description={description}><NoChartData title={emptyTitle} description={emptyDescription} /></Card>
   const rows = categories.map((name, index) => ({ name, ...Object.fromEntries(series.map((line) => [line.key, line.values[index] ?? 0])) }))
   return (
-    <PrimaryCard title={title} description={description}>
+    <Card title={title} description={description}>
       <table className="sr-only">
         <caption>{title}</caption>
         <thead><tr><th scope="col">Name</th>{categories.map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
@@ -221,6 +221,6 @@ export function LineChartCard({ title, description, categories, series, height =
           </LineChart>
         </ResponsiveContainer>
       </div>
-    </PrimaryCard>
+    </Card>
   )
 }

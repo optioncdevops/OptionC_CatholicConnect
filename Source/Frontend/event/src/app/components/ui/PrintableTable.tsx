@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Printer } from 'lucide-react'
+import { Printer } from '@app/components/icons/fontAwesome'
 import { Button } from './Button'
 import { Icon } from './Icon'
 

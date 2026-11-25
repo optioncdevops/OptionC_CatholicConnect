@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ShoppingCart } from 'lucide-react'
+import { ShoppingCart } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Button, EmptyState, Icon, PrimaryCard } from '@app/components/ui'

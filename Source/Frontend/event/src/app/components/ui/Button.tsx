@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
-import { Loader2 } from 'lucide-react'
+import { Loader2 } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success' | 'warning' | 'info'

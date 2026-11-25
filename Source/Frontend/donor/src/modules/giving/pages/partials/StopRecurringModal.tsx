@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Square, X } from 'lucide-react'
+import { Square, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'

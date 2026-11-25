@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { KeyRound, Save, X, UserCog } from 'lucide-react'
+import { KeyRound, Save, X, UserCog } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'

@@ -1,0 +1,60 @@
+import { useId, type ReactNode } from 'react'
+import { cn } from '@app/utilities/cn'
+
+/** The surface of a card: white, or a very subtle tint for the one editorial card (the Bishop's Message). */
+export type CardTone = 'default' | 'subtle'
+
+const TONE: Record<CardTone, string> = {
+  default: 'bg-surface',
+  subtle: 'bg-primary-50/40 dark:bg-surface',
+}
+
+export interface CardProps {
+  /** Id of the card (`crdDashboardClergy`). */
+  id?: string
+  title: string
+  /** A supporting line under the title (13 px, muted): a date or a progress sentence. */
+  description?: string
+  /** A monochrome icon on a small neutral tile before the title (the three Diocese Life cards). */
+  icon?: ReactNode
+  /** Something before the title, such as a progress ring (the setup card). */
+  leading?: ReactNode
+  /** Right side of the title row: a link, a count or buttons. */
+  actions?: ReactNode
+  tone?: CardTone
+  /** Less padding, for a card that is one short row (the collapsed setup card). */
+  compact?: boolean
+  /** Links under the content behind a hairline, split from one another by thin vertical rules. */
+  footer?: ReactNode
+  children?: ReactNode
+}
+
+/**
+ * One dashboard card: white, a 12 px radius, a clear neutral border and an extremely soft two-layer shadow that lifts it off the grey page; no coloured edge, pattern or
+ * icon chip in colour. The title row (mark, title, supporting line, actions), the content and the footer are the same in every card, and the content grows so a footer
+ * always sits at the bottom of a stretched card.
+ */
+export function Card({ id, title, description, icon, leading, actions, tone = 'default', compact, footer, children }: CardProps) {
+  const headingId = useId()
+  return (
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      className={cn('flex min-w-0 flex-col rounded-xl border border-line-strong/60 shadow-[0_1px_2px_rgb(16_24_40/0.05),0_6px_16px_-10px_rgb(16_24_40/0.10)] dark:border-line', compact ? 'px-5 py-3.5' : 'p-5', TONE[tone])}
+    >
+      <div className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-2', children ? (compact ? 'mb-3' : 'mb-4') : '')}>
+        <div className="flex min-w-0 items-center gap-3">
+          {leading}
+          {icon ? <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-base text-fg-muted" aria-hidden>{icon}</span> : null}
+          <div className="min-w-0">
+            <h2 id={headingId} className="font-sans text-[1.0625rem] leading-6 font-semibold! text-fg">{title}</h2>
+            {description ? <p className="text-[0.8125rem] leading-5 text-fg-muted">{description}</p> : null}
+          </div>
+        </div>
+        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+      </div>
+      {children ? <div className="flex-1">{children}</div> : null}
+      {footer ? <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-3 sm:gap-x-0 sm:[&>a]:px-4 sm:[&>a+a]:border-l sm:[&>a+a]:border-line sm:[&>a:first-child]:pl-0">{footer}</div> : null}
+    </section>
+  )
+}

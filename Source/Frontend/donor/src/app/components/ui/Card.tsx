@@ -1,8 +1,11 @@
-import type { ReactNode } from 'react'
+import { createContext, type ReactNode } from 'react'
 import { cn } from '@app/utilities/cn'
 
 /** The three layers of a screen: a primary card holds a whole section, a secondary card a group inside it, a tertiary card one item inside that. */
 export type CardLevel = 'primary' | 'secondary' | 'tertiary'
+
+/** The level a table drawn without its own `level` takes: `primary` on a page, `secondary` inside a `PagePanel` (the page is then one panel and its blocks are secondary cards, F-28). */
+export const CardLevelContext = createContext<CardLevel>('primary')
 
 /**
  * Surface of each level (the form section and the data table use the same looks, so every screen layers the same way): primary is the white raised

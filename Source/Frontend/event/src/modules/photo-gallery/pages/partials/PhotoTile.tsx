@@ -1,4 +1,4 @@
-import { Maximize2, Trash2 } from 'lucide-react'
+import { Maximize2, Trash2 } from '@app/components/icons/fontAwesome'
 import { Row } from '@app/components/layout'
 import { Icon, IconButton, ImagePreview } from '@app/components/ui'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'

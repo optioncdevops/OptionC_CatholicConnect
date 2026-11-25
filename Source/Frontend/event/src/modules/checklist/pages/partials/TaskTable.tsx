@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ArrowDown, ArrowUp, Eye, Pencil, Star, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, Pencil, Star, Trash2 } from '@app/components/icons/fontAwesome'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
 import { Checkbox } from '@app/components/form'

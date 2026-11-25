@@ -1,5 +1,5 @@
 import { Fragment, useMemo, type ReactNode } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 import { Button } from '../ui/Button'
 import { HoverCard } from '../ui/HoverCard'

@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
-import { ChartColumn, CircleCheck, CirclePause, Eye, Pencil, Plus, Share2, Trash2 } from 'lucide-react'
+import { ChartColumn, CircleCheck, CirclePause, Eye, Pencil, Plus, Share2, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { SurveyAvatar } from '../components/SurveyImage'
@@ -125,6 +125,7 @@ export default function SurveyListPage() {
           </Show>
         }
       />
+      <PagePanel>
       <Tabs
         id="tabsSurveys"
         value={viewKey}
@@ -140,6 +141,7 @@ export default function SurveyListPage() {
         </FilterBar>
       </Show>
       <DataTable
+        level="secondary"
         id="tblSurveys"
         columns={columns}
         data={data?.items ?? []}
@@ -150,6 +152,7 @@ export default function SurveyListPage() {
         emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first survey.' : 'Try a different search or filter.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
+      </PagePanel>
       <ShareSurveyModal survey={toShare} pageTitle={PAGE_TITLE} onClose={() => { setToShare(null) }} />
       <ConfirmDialog
         id="dlgSurveyStatus"

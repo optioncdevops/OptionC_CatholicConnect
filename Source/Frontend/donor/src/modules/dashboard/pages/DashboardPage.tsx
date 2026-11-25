@@ -1,7 +1,10 @@
 import { useEffect } from 'react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { PageHeader, Show, Stack, WelcomeBanner } from '@app/components/layout'
+import { Show, Stack } from '@app/components/layout'
 import { Alert } from '@app/components/ui'
+import { PageToolbar } from '@app/components/workspace'
+import { usePageTitle } from '@app/hooks/usePageTitle'
+import { formatLongDate, todayIsoDate } from '@app/utilities/dateFormat'
 import { useSession } from '@app/stores/sessionStore'
 import { useSessionRefresh } from '../hooks/useDashboard'
 import { DASHBOARD_ROLES, toRefreshedSession } from '../utils/dashboardUtils'
@@ -18,8 +21,10 @@ const PAGE_TITLE = 'Dashboard'
  */
 export default function DashboardPage() {
   //#region Hooks
+  usePageTitle(PAGE_TITLE)
   const { token, login } = useSession()
   const roleId = useSession((state) => state.user?.roleId)
+  const organizationName = useSession((state) => state.user?.organizationName)
   const session = useSessionRefresh()
   //#endregion
 
@@ -34,9 +39,8 @@ export default function DashboardPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
-      <PageHeader title={PAGE_TITLE} />
-      <WelcomeBanner description="Here's what's happening with your giving." />
+    <Stack gap={5}>
+      <PageToolbar id="txtPageTitle" caption={formatLongDate(todayIsoDate())} title={organizationName ?? PAGE_TITLE} description={roleId === DASHBOARD_ROLES.donor ? "Here's what's happening with your giving." : undefined} />
       <Show when={session.isError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(session.error)}</Alert>
       </Show>

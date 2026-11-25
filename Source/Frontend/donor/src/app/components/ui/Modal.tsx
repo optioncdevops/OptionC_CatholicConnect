@@ -1,8 +1,9 @@
 import { useCallback, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from 'lucide-react'
+import { X } from '@app/components/icons/fontAwesome'
 import { useDialogFocus } from '@app/hooks/useDialogFocus'
 import { cn } from '@app/utilities/cn'
+import { inActionOrder } from './actionOrder'
 import { IconButton } from './IconButton'
 
 export interface ModalProps {
@@ -12,8 +13,10 @@ export interface ModalProps {
   onClose: () => void
   title: string
   description?: string
+  /** An outline icon on a soft tile before the title (what the dialog is about). */
+  icon?: ReactNode
   size?: 'sm' | 'md' | 'lg' | 'xl'
-  /** Buttons at the bottom right. */
+  /** Buttons at the bottom right: the secondary action (Cancel) first, the primary action last. A page writes the primary first; `inActionOrder` puts them in the display order. */
   footer?: ReactNode
   /** Where the panel sits: a centred dialog or a side drawer. */
   placement?: 'center' | 'right'
@@ -21,13 +24,18 @@ export interface ModalProps {
 }
 
 const WIDTH = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-4xl' }
+/** The width of a drawer: a slim one by default, wide ones (about half of a desktop screen) for a comparison. */
+const DRAWER_WIDTH = { sm: 'max-w-md', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max-w-4xl' }
 
 /**
  * Accessible modal: portal, scroll lock, focus move, focus trap and focus return. It closes only through its Close button or the Cancel button of its footer (owner instruction 2026-11-16):
  * a press on the backdrop or the Escape key does not close it but gives the panel a short highlight (a ring that flashes and a small swell), so the
  * person sees it is waiting for an answer and a half-filled form is never lost by a stray click. `placement="right"` makes it a drawer.
+ *
+ * The look: a soft blurred backdrop, a large radius and a deep, soft shadow; a header with an optional icon tile, the title, one description line and the Close button; a body with room to
+ * breathe; and a footer on a quiet grey band with the buttons at the right, Cancel before the primary action.
  */
-export function Modal({ id, open, onClose, title, description, size = 'md', footer, placement = 'center', children }: ModalProps) {
+export function Modal({ id, open, onClose, title, description, icon, size = 'md', footer, placement = 'center', children }: ModalProps) {
   const titleId = useId()
   const descriptionId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -55,7 +63,7 @@ export function Modal({ id, open, onClose, title, description, size = 'md', foot
 
   return createPortal(
     <div className={cn('fixed inset-0 z-50 flex', drawer ? 'justify-end' : 'items-center justify-center p-4')}>
-      <div className="absolute inset-0 animate-fade-in bg-black/50 backdrop-blur-[2px]" onClick={highlight} aria-hidden />
+      <div className="absolute inset-0 animate-fade-in bg-slate-900/45 backdrop-blur-sm" onClick={highlight} aria-hidden />
       <div
         ref={panelRef}
         id={id}
@@ -65,19 +73,22 @@ export function Modal({ id, open, onClose, title, description, size = 'md', foot
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative flex max-h-full w-full flex-col bg-surface-raised shadow-pop outline-none',
-          drawer ? 'h-full max-w-md animate-slide-in border-l border-line' : cn('animate-pop-in rounded-2xl border border-line', WIDTH[size]),
+          'relative flex max-h-full w-full flex-col overflow-hidden bg-surface-raised shadow-[0_24px_64px_-16px_rgb(16_24_40/0.45),0_4px_12px_rgb(16_24_40/0.08)] outline-none',
+          drawer ? cn('h-full animate-slide-in border-l border-line', DRAWER_WIDTH[size]) : cn('animate-pop-in rounded-2xl border border-line', WIDTH[size]),
         )}
       >
-        <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
-          <div>
-            <h2 id={titleId} className="text-lg font-semibold text-fg">{title}</h2>
-            {description && <p id={descriptionId} className="mt-0.5 text-sm text-fg-muted">{description}</p>}
+        <header className="flex items-start justify-between gap-4 px-6 pt-5 pb-4">
+          <div className="flex min-w-0 items-start gap-3.5">
+            {icon ? <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-lg text-primary-700 ring-1 ring-primary-100 dark:bg-primary-950 dark:text-primary-300 dark:ring-primary-900" aria-hidden>{icon}</span> : null}
+            <div className="min-w-0">
+              <h2 id={titleId} className="font-sans text-xl leading-7 font-semibold tracking-tight text-fg">{title}</h2>
+              {description && <p id={descriptionId} className="mt-0.5 text-sm leading-5 text-fg-muted">{description}</p>}
+            </div>
           </div>
           <IconButton id={id ? `${id}Close` : undefined} label="Close" size="sm" icon={<X className="size-4" />} onClick={onClose} />
         </header>
-        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-        {footer && <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-line px-5 py-3">{footer}</footer>}
+        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto border-t border-line/70 px-6 py-5">{children}</div>
+        {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface-muted/60 px-6 py-3.5 dark:bg-surface">{typeof footer === 'string' ? footer : inActionOrder(footer)}</footer>}
       </div>
     </div>,
     document.body,

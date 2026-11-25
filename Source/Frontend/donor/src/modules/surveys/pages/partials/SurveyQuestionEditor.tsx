@@ -1,4 +1,4 @@
-import { Plus, Trash2, X } from 'lucide-react'
+import { Plus, Trash2, X } from '@app/components/icons/fontAwesome'
 import { useFieldArray, useWatch, type Control } from 'react-hook-form'
 import { FormGrid, FormNativeSelect, FormTextField } from '@app/components/form'
 import { Row, Show, Stack, Text } from '@app/components/layout'

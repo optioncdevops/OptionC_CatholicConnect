@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ClipboardList, FileSpreadsheet, Printer } from 'lucide-react'
+import { ClipboardList, FileSpreadsheet, Printer } from '@app/components/icons/fontAwesome'
 import { useLocation } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'

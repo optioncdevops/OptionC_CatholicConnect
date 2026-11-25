@@ -1,4 +1,4 @@
-import { ArrowLeftRight } from 'lucide-react'
+import { ArrowLeftRight } from '@app/components/icons/fontAwesome'
 import { useSearchParams } from 'react-router-dom'
 import { PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Icon, PageSpinner } from '@app/components/ui'

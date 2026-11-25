@@ -1,4 +1,4 @@
-import { CreditCard, Eye, Heart, Share2 } from 'lucide-react'
+import { CreditCard, Eye, Heart, Share2 } from '@app/components/icons/fontAwesome'
 import { Row, Show, Stack, Text } from '@app/components/layout'
 import { Badge, Button, Icon, ImagePreview, ProgressBar, SecondaryCard } from '@app/components/ui'
 import { formatMoney } from '@app/utilities/money'

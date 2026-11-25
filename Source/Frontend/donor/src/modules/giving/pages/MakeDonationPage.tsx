@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CreditCard, Save, X, Church, DollarSign, Repeat, UserRound } from 'lucide-react'
+import { CreditCard, Save, X, Church, DollarSign, Repeat, UserRound } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'

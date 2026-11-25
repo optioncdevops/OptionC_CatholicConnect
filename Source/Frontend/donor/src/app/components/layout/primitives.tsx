@@ -116,3 +116,5 @@ export function FilterBar({ actions, children }: { actions?: ReactNode; children
 export function FilterAction({ children }: { children?: ReactNode }) {
   return <div className="mb-6.5 flex h-9 items-center gap-2">{children}</div>
 }
+
+Show.displayName = 'Show'
