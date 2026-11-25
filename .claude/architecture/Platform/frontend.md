@@ -285,3 +285,5 @@ ode_modules, so they were not built.
 - `PagePanel` (shared `layout/PagePanel.tsx`, identical in diocese, parish, parish-acutis): the one panel of a page that holds several blocks; the title band is drawn at its top and the blocks inside use `SecondaryCard` and `level="secondary"` tables. First user: Parish New Registrations (registration link, tabs, grid in one panel).
 
 - Shared (2026-11-24, identical in diocese, parish, parish-acutis): `Avatar` no longer shrinks inside a flex row (`shrink-0`); `icons/fontAwesome.tsx` gains Droplet, Flame, Ring and Wheat (sacrament icons).
+
+**Sign-in layout of `parish-acutis` (2026-11-25):** that app's auth pages use its own `InsetPanelAuthShell` (inset brand panel, form without a card) instead of the shared `AuthShell`; no shared file changed and F-15 still holds. The other apps keep `AuthShell`. Details in `ParishAcutis/frontend.md` and `Doc/Frontend/UIUX/LOGIN-REDESIGN.md`. Roll the layout out to another app only by adding the file there and switching its auth pages.
