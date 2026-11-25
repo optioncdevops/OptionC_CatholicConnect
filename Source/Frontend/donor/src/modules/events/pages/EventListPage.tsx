@@ -147,7 +147,6 @@ export default function EventListPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.eventId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by event name..."
         onRowClick={access.canWrite ? handleEdit : undefined}
         emptyTitle="No Events Found"
         emptyDescription={access.canWrite ? 'Try a different search, status or dates, or add the first event.' : 'Try a different search, status or dates.'}

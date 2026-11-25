@@ -96,7 +96,6 @@ export function CongregationViewModal({ id, pageTitle, onClose }: CongregationVi
             columns={houseColumns}
             data={detail.data.houses}
             getRowId={(row) => String(row.id)}
-            searchPlaceholder="Search houses..."
             exportFileName="congregation-houses-in-parish"
             emptyTitle="No Houses In This Parish"
           />
@@ -106,7 +105,6 @@ export function CongregationViewModal({ id, pageTitle, onClose }: CongregationVi
             columns={workColumns}
             data={detail.data.works}
             getRowId={(row) => String(row.id)}
-            searchPlaceholder="Search works..."
             exportFileName="congregation-works-in-parish"
             emptyTitle="No Works In This Parish"
           />

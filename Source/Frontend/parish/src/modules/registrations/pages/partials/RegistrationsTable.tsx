@@ -66,12 +66,12 @@ export function RegistrationsTable({ kind, canWrite, pageTitle }: RegistrationsT
         <Select id={kind === 1 ? 'filterFamilyRegistrationStatus' : 'filterMemberRegistrationStatus'} label="Status" placeholder="Select status" options={REGISTRATION_STATUS_OPTIONS} value={status} onChange={changeStatus} />
       </FilterBar>
       <DataTable
+        level="secondary"
         id={kind === 1 ? 'tblFamilyRegistrations' : 'tblMemberRegistrations'}
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or email"
         exportFileName={kind === 1 ? 'family-requests' : 'member-requests'}
         emptyTitle="No Registrations Found"
         emptyDescription="Try a different search or status."

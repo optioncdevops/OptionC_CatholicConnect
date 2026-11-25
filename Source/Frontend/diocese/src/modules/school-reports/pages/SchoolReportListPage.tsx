@@ -78,7 +78,6 @@ export default function SchoolReportListPage() {
         data={catalogue.data?.reports ?? []}
         getRowId={(row) => row.key}
         loading={catalogue.isLoading || catalogue.isFetching}
-        searchPlaceholder="Search by name, category or description..."
         exportFileName="school-reports"
         onRowClick={handleOpen}
         emptyTitle="No Reports Found"

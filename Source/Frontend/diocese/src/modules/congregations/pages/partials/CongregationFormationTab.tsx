@@ -69,7 +69,6 @@ export function CongregationFormationTab({ kind, presence }: CongregationDetailT
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by first or last name..."
         exportFileName={`${kind.exportFileName}-formation`}
         emptyTitle="No Members In Formation"
         emptyDescription="Try a different search or stage, or set a member's status to In Formation."

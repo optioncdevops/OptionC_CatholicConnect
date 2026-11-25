@@ -95,7 +95,6 @@ export function CongregationHousesTab({ kind, presence, canWrite }: Congregation
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by house name..."
         exportFileName={`${kind.exportFileName}-houses`}
         emptyTitle="No Houses Found"
         emptyDescription={canWrite ? 'Try a different search, or add the first house.' : 'Try a different search.'}

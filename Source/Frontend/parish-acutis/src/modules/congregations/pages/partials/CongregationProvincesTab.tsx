@@ -86,7 +86,6 @@ export default function CongregationProvincesTab({ congregationId, canWrite }: {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by province name..."
         exportFileName="congregation-provinces"
         emptyTitle="No Provinces Found"
         emptyDescription={canWrite ? 'Add the first province of this congregation.' : 'This congregation has no provinces.'}

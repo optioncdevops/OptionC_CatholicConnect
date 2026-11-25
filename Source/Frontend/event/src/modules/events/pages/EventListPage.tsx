@@ -102,7 +102,6 @@ export default function EventListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search By Event Name"
         exportFileName="events"
         initiallyHidden={['endsAt', 'category', 'checklist']}
         emptyTitle="No Events Found"

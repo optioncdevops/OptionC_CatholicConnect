@@ -59,7 +59,6 @@ export function SacramentImportRowsTable({ register, filter, showCode, rows, tot
       data={rows}
       getRowId={(row) => String(row.rowNo)}
       loading={loading}
-      searchPlaceholder="Search by name or member id"
       emptyTitle={filter === 'errors' ? 'No Rows With Errors' : 'No Rows To Import'}
       server={{ total, state, onStateChange }}
     />

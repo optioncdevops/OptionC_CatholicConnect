@@ -77,7 +77,6 @@ export function SchoolNotificationsTab({ canWrite }: SchoolNotificationsTabProps
         data={data ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by subject or schools..."
         exportFileName="notifications"
         emptyTitle="No Notifications Found"
         emptyDescription="Notifications you sent that ended more than a week ago are not listed."

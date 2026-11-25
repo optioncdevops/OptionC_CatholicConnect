@@ -124,8 +124,8 @@ export default function NewsListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/view-news', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by title"
         exportFileName="news"
         emptyTitle="No News Found"
         emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first news item.' : 'Try a different search or filter.'}

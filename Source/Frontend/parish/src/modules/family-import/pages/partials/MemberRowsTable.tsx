@@ -43,7 +43,6 @@ export function MemberRowsTable({ withErrors, showCode, rows, total, loading, st
       data={rows}
       getRowId={(row) => String(row.rowNo)}
       loading={loading}
-      searchPlaceholder="Search by name or family ref"
       emptyTitle={withErrors ? 'No Members With Errors' : 'No Members To Import'}
       server={{ total, state, onStateChange }}
     />

@@ -32,7 +32,6 @@ export interface ReportTableProps<T> {
   /** The file name of the CSV export (without the extension). */
   exportFileName: string
   getRowId: (row: T) => string
-  searchPlaceholder?: string
   /** False for a report whose API takes no search text (the Pastor Transfer report). */
   searchable?: boolean
   emptyTitle: string
@@ -48,7 +47,7 @@ export interface ReportTableProps<T> {
  * only the page on screen. A failed load shows an alert titled with the page title; a failed export shows the toast.
  */
 export function ReportTable<T>({
-  id, pageTitle, columns, page, loading, error, state, onStateChange, loadAll, exportFileName, getRowId, searchPlaceholder, searchable, emptyTitle, emptyDescription, printSubtitle, onPrintChange,
+  id, pageTitle, columns, page, loading, error, state, onStateChange, loadAll, exportFileName, getRowId, searchable, emptyTitle, emptyDescription, printSubtitle, onPrintChange,
 }: ReportTableProps<T>) {
   //#region Hooks
   const { rows, printing, print } = usePrintRows(loadAll, pageTitle)
@@ -74,7 +73,6 @@ export function ReportTable<T>({
         getRowId={getRowId}
         loading={loading}
         searchable={searchable}
-        searchPlaceholder={searchPlaceholder}
         exportFileName={exportFileName}
         hidePrint
         emptyTitle={emptyTitle}

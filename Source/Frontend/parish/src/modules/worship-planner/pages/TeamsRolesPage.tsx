@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PageHeader, Show, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { WorshipRolesCard } from './partials/WorshipRolesCard'
@@ -28,13 +28,15 @@ export default function TeamsRolesPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Tabs id="tabsTeamsRoles" items={TAB_ITEMS} value={tab} onChange={setTab} />
-      <Show when={tab === 'teams'}>
-        <WorshipTeamsTable canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
-      </Show>
-      <Show when={tab === 'roles'}>
-        <WorshipRolesCard canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
-      </Show>
+      <PagePanel>
+        <Tabs id="tabsTeamsRoles" items={TAB_ITEMS} value={tab} onChange={setTab} />
+        <Show when={tab === 'teams'}>
+          <WorshipTeamsTable canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
+        </Show>
+        <Show when={tab === 'roles'}>
+          <WorshipRolesCard canWrite={access.canWrite} pageTitle={PAGE_TITLE} />
+        </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

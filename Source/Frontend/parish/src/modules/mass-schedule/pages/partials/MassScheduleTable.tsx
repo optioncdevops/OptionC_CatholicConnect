@@ -45,7 +45,6 @@ export function MassScheduleTable({ id, rows, loading, onEdit, onDelete, emptyDe
       data={rows}
       getRowId={(row) => `${String(row.scheduleId)}-${String(row.rowNo)}`}
       loading={loading}
-      searchPlaceholder="Search the schedule"
       exportFileName="mass-schedule"
       emptyTitle="No Mass Schedule Found"
       emptyDescription={emptyDescription}

@@ -34,7 +34,7 @@ export default function GeneralSettingPage() {
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, reset, formState: { isSubmitting } } = useForm<ParishSettingFormValues>({
+  const { control, handleSubmit, reset, formState: { isSubmitting, isDirty } } = useForm<ParishSettingFormValues>({
     resolver: zodResolver(parishSettingSchema),
     defaultValues: emptyParishSetting(),
     values: detail.data ? toFormValues(detail.data.setting) : undefined,
@@ -70,7 +70,7 @@ export default function GeneralSettingPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} description={detail.data?.setting.parishName} />
-      <Form id="formGeneralSetting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formGeneralSetting" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormSection id="sectionPrefixSettings" title="Prefix Settings">
           <Alert tone="info" title="Id Format">
             Enter the prefix of each id, for example PAR for ids like PAR00001: the number is added when a profile or a register entry is created. Choose Enter Manually to type every id yourself.

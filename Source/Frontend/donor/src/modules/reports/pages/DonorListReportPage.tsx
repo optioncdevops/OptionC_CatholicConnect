@@ -160,7 +160,6 @@ export default function DonorListReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.donorId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search name or email"
         emptyTitle="No Donors Found"
         emptyDescription="Try different filters or dates."
         server={{ total: data?.totalCount ?? 0, state: table, onStateChange: setTable }}

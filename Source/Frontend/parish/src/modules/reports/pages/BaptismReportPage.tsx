@@ -64,7 +64,6 @@ export default function BaptismReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => intToText(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or baptism id"
         toolbarActions={<ReportActions request={{ kind: 'baptisms', filter: toRangeFilter(filters, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.baptisms} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Baptisms Found"
         emptyDescription="No entry is dated in this range. Try a different range or search."

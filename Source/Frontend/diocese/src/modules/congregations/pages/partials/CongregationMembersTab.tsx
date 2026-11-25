@@ -111,7 +111,6 @@ export function CongregationMembersTab({ kind, presence, canWrite }: Congregatio
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by first or last name..."
         exportFileName={`${kind.exportFileName}-members`}
         emptyTitle="No Members Found"
         emptyDescription={canWrite ? 'Try a different search, or add the first member.' : 'Try a different search.'}

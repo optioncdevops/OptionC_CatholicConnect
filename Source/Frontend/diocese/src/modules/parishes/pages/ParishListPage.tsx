@@ -86,7 +86,6 @@ export default function ParishListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or id..."
         exportFileName="parish-details"
         onRowClick={(row) => { void navigate(PARISH_PATHS.profile, { state: { id: row.id } }) }}
         error={error ? errorMessage(error) : undefined}

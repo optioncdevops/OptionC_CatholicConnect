@@ -112,7 +112,6 @@ export default function CongregationListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or abbreviation..."
         exportFileName="congregations"
         emptyTitle="No Congregations Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first congregation.' : 'Try a different search.'}

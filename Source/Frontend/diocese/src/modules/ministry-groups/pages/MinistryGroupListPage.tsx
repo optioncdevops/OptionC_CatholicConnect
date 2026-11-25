@@ -65,7 +65,6 @@ export default function MinistryGroupListPage() {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        searchPlaceholder="Search by name..."
         exportFileName="ministry-groups"
         onRowClick={openGroup}
         emptyTitle="No Groups Found"

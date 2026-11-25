@@ -109,7 +109,6 @@ export function CongregationParishesTab({ kind, presence, canWrite }: Congregati
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by parish name..."
         exportFileName={`${kind.exportFileName}-parishes`}
         emptyTitle="No Parishes Found"
         emptyDescription={canWrite ? 'Try a different search, or add the first parish.' : 'Try a different search.'}

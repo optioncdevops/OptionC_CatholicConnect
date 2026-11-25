@@ -126,7 +126,6 @@ export default function EventListPage() {
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search by title"
           exportFileName="events"
           emptyTitle="No Events Found"
           emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first event.' : 'Try a different search or filter.'}

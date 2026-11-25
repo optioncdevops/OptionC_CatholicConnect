@@ -62,7 +62,7 @@ export default function CustomReportFormPage() {
 
   //#region Form
   const values = useMemo(() => (existing.data ? toCustomReportFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting, errors } } = useForm<CustomReportFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty, errors } } = useForm<CustomReportFormValues>({
     resolver: zodResolver(customReportSchema),
     defaultValues: emptyCustomReport(),
     values,
@@ -122,7 +122,7 @@ export default function CustomReportFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={pageTitle} description={existing.data ? existing.data.code : undefined} />
-      <Form id="formCustomReport" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <Form id="formCustomReport" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionReportColumns" title="Report Columns" description="Tick the columns of the report; they are added in the order you tick them.">
           <FormGrid cols={2}>

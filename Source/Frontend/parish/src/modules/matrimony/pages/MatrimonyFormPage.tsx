@@ -52,7 +52,7 @@ export default function MatrimonyFormPage() {
   const unbaptised = useMemo(() => [appliedGroom, appliedBride].filter((member) => member?.baptismDate === null).map((member) => idToText(member?.id ?? null)), [appliedGroom, appliedBride])
   const schema = useMemo(() => matrimonySchema(codeRequired, unbaptised), [codeRequired, unbaptised])
   const stored = useMemo(() => (isEdit ? (existing.data ? toMatrimonyFormValues(existing.data) : undefined) : (options.data ? emptyMatrimony(options.data) : undefined)), [isEdit, existing.data, options.data])
-  const { control, handleSubmit, setValue, getValues, formState: { isSubmitting } } = useForm<MatrimonyFormValues>({
+  const { control, handleSubmit, setValue, getValues, formState: { isSubmitting, isDirty } } = useForm<MatrimonyFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyMatrimony(),
     values: stored,
@@ -93,7 +93,7 @@ export default function MatrimonyFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formMatrimony" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formMatrimony" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <SpouseFields side="groom" control={control} setValue={setValue} getValues={getValues} canWrite={access.canWrite} stored={existing.data ? matrimonyStoredMember(existing.data, 'groom') : undefined} applied={appliedGroom} onApplied={setAppliedGroom} maxBirthDate={maxBirthDate} />
         <SpouseFields side="bride" control={control} setValue={setValue} getValues={getValues} canWrite={access.canWrite} stored={existing.data ? matrimonyStoredMember(existing.data, 'bride') : undefined} applied={appliedBride} onApplied={setAppliedBride} maxBirthDate={maxBirthDate} />

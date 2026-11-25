@@ -83,7 +83,6 @@ export default function DioceseUsersPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.userId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or email..."
         exportFileName="diocese-users"
         emptyTitle="No Users Found"
         emptyDescription="Try a different search."

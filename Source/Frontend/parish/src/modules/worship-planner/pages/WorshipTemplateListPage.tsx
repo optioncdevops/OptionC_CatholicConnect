@@ -78,8 +78,8 @@ export default function WorshipTemplateListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={services.canRead ? (row) => { void navigate('/edit-worship-service', { state: { id: row.id } }) } : undefined}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by template name"
         exportFileName="worship-service-templates"
         emptyTitle="No Templates Found"
         emptyDescription="Turn on Use As A Template on a worship service to list it here."

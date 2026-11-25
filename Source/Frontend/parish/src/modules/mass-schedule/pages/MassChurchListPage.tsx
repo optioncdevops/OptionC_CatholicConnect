@@ -50,8 +50,8 @@ export default function MassChurchListPage() {
         columns={columns}
         data={data ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/view-mass-schedule', { state: { churchId: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by church"
         emptyTitle="No Churches Found"
         emptyDescription="The parish and its mission parishes appear here."
       />

@@ -98,7 +98,6 @@ export default function CategoryListPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.categoryId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by category name..."
         emptyTitle="No Categories Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first category.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

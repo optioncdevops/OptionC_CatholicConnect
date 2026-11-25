@@ -161,7 +161,6 @@ export default function PastorTransferPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by first or last name..."
         exportFileName="pastor-transfer"
         emptyTitle="No Pastors Found"
         emptyDescription="Try a different search or parish."

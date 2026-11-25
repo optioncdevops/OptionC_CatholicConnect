@@ -55,7 +55,7 @@ export default function FuneralFormPage() {
   const codeRequired = !isEdit && options.data?.isAutomaticCode === false
   const schema = useMemo(() => funeralSchema(codeRequired), [codeRequired])
   const stored = useMemo(() => (isEdit ? (existing.data ? toFuneralFormValues(existing.data) : undefined) : (options.data ? emptyFuneral(options.data) : undefined)), [isEdit, existing.data, options.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<FuneralFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<FuneralFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyFuneral(),
     values: stored,
@@ -117,7 +117,7 @@ export default function FuneralFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formFuneral" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formFuneral" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPerson" title="Deceased" description="Choose a member of the parish (the member and the sign-in account become inactive), or leave Member empty and type the details of a non-member.">
           <FormGrid>

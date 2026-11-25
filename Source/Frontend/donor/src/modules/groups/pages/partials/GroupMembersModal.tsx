@@ -53,7 +53,6 @@ export function GroupMembersModal({ group, pageTitle, onClose }: GroupMembersMod
         data={detail.data?.members ?? []}
         getRowId={(row) => idToText(row.memberId)}
         loading={detail.isLoading}
-        searchPlaceholder="Search members..."
         emptyTitle="No Members Found"
       />
     </Modal>

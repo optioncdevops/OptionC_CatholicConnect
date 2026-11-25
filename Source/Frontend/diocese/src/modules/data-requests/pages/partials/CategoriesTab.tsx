@@ -74,7 +74,6 @@ export function CategoriesTab({ canWrite }: CategoriesTabProps) {
         data={data ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by category..."
         exportFileName="data-request-categories"
         onRowClick={(row) => { setViewed(row) }}
         emptyTitle="No Categories Found"

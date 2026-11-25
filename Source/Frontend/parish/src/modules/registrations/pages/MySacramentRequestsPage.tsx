@@ -72,8 +72,8 @@ export default function MySacramentRequestsPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { setViewing(row) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by entry id"
         exportFileName="my-requests"
         emptyTitle="No Requests Found"
         emptyDescription="Requests you send from a register list appear here."

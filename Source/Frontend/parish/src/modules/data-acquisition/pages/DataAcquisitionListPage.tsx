@@ -5,7 +5,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, PagePanel, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useSession } from '@app/stores/sessionStore'
@@ -117,35 +117,37 @@ export default function DataAcquisitionListPage() {
           </Show>
         }
       />
-      <Tabs id="tabsDataAcquisition" items={tabs} value={String(nodeId)} onChange={selectNode} />
-      <Show when={error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
-      </Show>
-      <Show when={isProgram}>
-        <FilterBar>
-          <Select
-            id="filterStudyLevel"
-            label="Filter By Study Level"
-            placeholder="All study levels"
-            value={studyLevelFilter}
-            loading={studyLevels.isLoading}
-            options={(studyLevels.data ?? []).map((level) => ({ value: String(level.id), label: level.name }))}
-            onChange={selectStudyLevelFilter}
-          />
-        </FilterBar>
-      </Show>
-      <DataTable
-        id="tblSupportData"
-        key={nodeId}
-        columns={columns}
-        data={data?.items ?? []}
-        getRowId={(row) => String(row.id)}
-        loading={isLoading || isFetching}
-        searchPlaceholder="Search by name"
-        emptyTitle={`No ${node.label} Found`}
-        emptyDescription={access.canWrite ? 'Try a different search, or add the first one.' : 'Try a different search.'}
-        server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
-      />
+      <PagePanel>
+        <Tabs id="tabsDataAcquisition" items={tabs} value={String(nodeId)} onChange={selectNode} />
+        <Show when={error}>
+          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
+        </Show>
+        <Show when={isProgram}>
+          <FilterBar>
+            <Select
+              id="filterStudyLevel"
+              label="Filter By Study Level"
+              placeholder="All study levels"
+              value={studyLevelFilter}
+              loading={studyLevels.isLoading}
+              options={(studyLevels.data ?? []).map((level) => ({ value: String(level.id), label: level.name }))}
+              onChange={selectStudyLevelFilter}
+            />
+          </FilterBar>
+        </Show>
+        <DataTable
+          level="secondary"
+          id="tblSupportData"
+          key={nodeId}
+          columns={columns}
+          data={data?.items ?? []}
+          getRowId={(row) => String(row.id)}
+          loading={isLoading || isFetching}
+          emptyTitle={`No ${node.label} Found`}
+          emptyDescription={access.canWrite ? 'Try a different search, or add the first one.' : 'Try a different search.'}
+          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+        />
+      </PagePanel>
       <SupportDataModal node={node} open={modal !== null} editId={modal?.editId} pageTitle={PAGE_TITLE} onClose={() => { setModal(null) }} />
       <ConfirmDialog
         id="dlgDeleteSupportData"

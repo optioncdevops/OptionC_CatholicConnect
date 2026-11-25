@@ -108,8 +108,8 @@ export default function AnnouncementListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { setViewId(row.id) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by announcement title"
         exportFileName="announcements"
         emptyTitle="No Announcements Found"
         emptyDescription={previous ? 'Choose both dates of the range, or a different range.' : 'There is no current announcement for you.'}

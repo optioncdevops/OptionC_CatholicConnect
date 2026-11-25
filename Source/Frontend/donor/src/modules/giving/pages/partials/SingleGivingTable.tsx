@@ -63,7 +63,6 @@ export function SingleGivingTable({ filter, pageTitle }: SingleGivingTableProps)
         data={data?.items ?? []}
         getRowId={singleRowKey}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search event or organization"
         exportFileName="my-giving"
         emptyTitle="No Donations Found"
         emptyDescription="Try different filters."

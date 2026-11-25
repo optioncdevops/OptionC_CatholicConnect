@@ -109,7 +109,6 @@ export default function DioceseListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by code or name..."
         exportFileName="diocese-details"
         emptyTitle="No Dioceses Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first diocese.' : 'Try a different search.'}

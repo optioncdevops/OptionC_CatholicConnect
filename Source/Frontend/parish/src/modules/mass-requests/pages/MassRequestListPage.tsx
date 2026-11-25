@@ -157,7 +157,6 @@ export default function MassRequestListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, dedicated to or intention"
         exportFileName="mass-requests"
         emptyTitle="No Mass Requests Found"
         emptyDescription={access.canWrite ? 'Try different filters, or add a mass request.' : 'Try different filters.'}

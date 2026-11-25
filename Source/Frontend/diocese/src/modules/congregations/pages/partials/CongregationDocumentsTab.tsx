@@ -91,7 +91,6 @@ export function CongregationDocumentsTab({ kind, presence, canWrite }: Congregat
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching || isDownloading}
-        searchPlaceholder="Search by title..."
         exportFileName={`${kind.exportFileName}-documents`}
         emptyTitle="No Documents Found"
         emptyDescription={canWrite ? 'Try a different search, or upload the first document.' : 'Try a different search.'}

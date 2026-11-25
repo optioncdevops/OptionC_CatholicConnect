@@ -114,7 +114,6 @@ export function BishopMessageHistoryCard({ canRestore, currentVersionNo, timeZon
           data={history.data?.items ?? []}
           getRowId={(version) => String(version.versionNo)}
           loading={history.isLoading || history.isFetching}
-          searchPlaceholder="Search History..."
           columnMenu={false}
           emptyTitle={hasFilters ? 'No Matching Updates' : 'No History Available'}
           emptyDescription={hasFilters ? 'No message updates match the selected filters.' : 'Message history will appear here after the first message is saved.'}

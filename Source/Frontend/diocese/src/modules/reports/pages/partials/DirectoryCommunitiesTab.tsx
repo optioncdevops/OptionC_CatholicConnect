@@ -39,7 +39,6 @@ export function DirectoryCommunitiesTab({ onPrintChange }: ReportTabProps) {
       loadAll={loadAll}
       exportFileName="directory-communities"
       getRowId={(row) => String(row.id)}
-      searchPlaceholder="Search by community name..."
       printSubtitle={['Communities']}
       onPrintChange={onPrintChange}
       emptyTitle="No Communities Found"

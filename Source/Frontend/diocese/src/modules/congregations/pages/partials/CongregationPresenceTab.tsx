@@ -106,7 +106,6 @@ export function CongregationPresenceTab({ kind, canWrite }: CongregationPresence
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or abbreviation..."
         exportFileName={kind.exportFileName}
         emptyTitle="No Congregations Found"
         emptyDescription={canWrite ? 'Try a different search, or add the first congregation.' : 'Try a different search.'}

@@ -6,7 +6,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable, INITIAL_TABLE_STATE, actionsColumn, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/formControls'
-import { FilterBar, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
+import { FilterBar, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate } from '@app/utilities/dateFormat'
@@ -116,42 +116,45 @@ export default function EventListPage() {
           </Show>
         }
       />
-      <Tabs<EventView>
-        id="tabsEvents"
-        items={[
-          { key: 'list', id: 'tabEventList', label: 'List', icon: <Icon as={List} /> },
-          { key: 'month', id: 'tabEventMonth', label: 'Month', icon: <Icon as={CalendarDays} /> },
-        ]}
-        value={view}
-        onChange={setView}
-      />
-      <Show when={view === 'month'}>
-        <EventMonthView pageTitle={PAGE_TITLE} />
-      </Show>
-      <Show when={view === 'list'}>
-        <Show when={error ?? options.error}>
-          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
-        </Show>
-        <FilterBar>
-          <Select id="filterEventSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={EVENT_SOURCE_OPTIONS} clearable={false} searchable={false} />
-          <Select id="filterEventWhen" label="When" value={filters.when} onChange={changeFilter('when')} options={EVENT_WHEN_OPTIONS} clearable={false} searchable={false} />
-          <Select id="filterEventCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
-          <Select id="filterEventStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={EVENT_STATUS_OPTIONS} searchable={false} />
-          <Select id="filterEventFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={EVENT_FEATURED_OPTIONS} searchable={false} />
-        </FilterBar>
-        <DataTable
-          id="tblEvents"
-          columns={columns}
-          data={data?.items ?? []}
-          getRowId={(row) => String(row.id)}
-          loading={isLoading || isFetching}
-          searchPlaceholder="Search by title"
-          exportFileName="events"
-          emptyTitle="No Events Found"
-          emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first event.' : 'Try a different search or filter.'}
-          server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+      <PagePanel>
+        <Tabs<EventView>
+          id="tabsEvents"
+          items={[
+            { key: 'list', id: 'tabEventList', label: 'List', icon: <Icon as={List} /> },
+            { key: 'month', id: 'tabEventMonth', label: 'Month', icon: <Icon as={CalendarDays} /> },
+          ]}
+          value={view}
+          onChange={setView}
         />
-      </Show>
+        <Show when={view === 'month'}>
+          <EventMonthView pageTitle={PAGE_TITLE} />
+        </Show>
+        <Show when={view === 'list'}>
+          <Show when={error ?? options.error}>
+            <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error ?? options.error)}</Alert>
+          </Show>
+          <FilterBar>
+            <Select id="filterEventSource" label="Source" value={filters.source} onChange={changeFilter('source')} options={EVENT_SOURCE_OPTIONS} clearable={false} searchable={false} />
+            <Select id="filterEventWhen" label="When" value={filters.when} onChange={changeFilter('when')} options={EVENT_WHEN_OPTIONS} clearable={false} searchable={false} />
+            <Select id="filterEventCategory" label="Category" placeholder="All" value={filters.categoryId} onChange={changeFilter('categoryId')} options={categories} />
+            <Select id="filterEventStatus" label="Status" placeholder="All" value={filters.status} onChange={changeFilter('status')} options={EVENT_STATUS_OPTIONS} searchable={false} />
+            <Select id="filterEventFeatured" label="Featured" placeholder="All" value={filters.featured} onChange={changeFilter('featured')} options={EVENT_FEATURED_OPTIONS} searchable={false} />
+          </FilterBar>
+          <DataTable
+            level="secondary"
+            id="tblEvents"
+            columns={columns}
+            data={data?.items ?? []}
+            getRowId={(row) => String(row.id)}
+            onRowClick={(row) => { void navigate('/view-event', { state: { id: row.id } }) }}
+            loading={isLoading || isFetching}
+            exportFileName="events"
+            emptyTitle="No Events Found"
+            emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first event.' : 'Try a different search or filter.'}
+            server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
+          />
+        </Show>
+      </PagePanel>
       <ConfirmDialog
         id="dlgDeleteEvent"
         open={toDelete !== null}

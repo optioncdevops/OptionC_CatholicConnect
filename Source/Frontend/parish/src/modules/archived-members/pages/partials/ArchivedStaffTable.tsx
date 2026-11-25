@@ -71,12 +71,12 @@ export function ArchivedStaffTable({ canWrite, pageTitle }: ArchivedStaffTablePr
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblArchivedStaff"
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, id or sign-in email"
         exportFileName="archived-staff"
         emptyTitle="No Archived Staff Found"
         emptyDescription="Try a different search."

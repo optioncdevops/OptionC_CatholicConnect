@@ -47,7 +47,7 @@ export default function BulkEditFamiliesPage() {
   const countries = options.data?.countries
   const stateRequired = useCallback((countryId: string) => countries?.find((country) => idToText(country.countryId) === countryId)?.hasStates ?? false, [countries])
   const schema = useMemo(() => familyBulkSchema(), [])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<FamilyBulkFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<FamilyBulkFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyFamilyBulk(),
   })
@@ -118,7 +118,6 @@ export default function BulkEditFamiliesPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by id or name"
         selectable
         onSelectionChange={handleSelection}
         columnMenu={false}
@@ -127,7 +126,7 @@ export default function BulkEditFamiliesPage() {
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
       />
       <Text id="txtSelectedFamilies" tone="muted">{`${String(familyIds.length)} Families Selected`}</Text>
-      <Form id="formBulkEditFamilies" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formBulkEditFamilies" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormSection id="sectionBulkFields" title="Fields To Change">
           <Stack gap={4}>
             <FormGrid>

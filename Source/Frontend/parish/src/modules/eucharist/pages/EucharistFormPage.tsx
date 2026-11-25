@@ -56,7 +56,7 @@ export default function EucharistFormPage() {
   const unbaptisedMemberId = appliedMember?.baptismDate === null ? idToText(appliedMember.id) : undefined
   const schema = useMemo(() => eucharistSchema(codeRequired, unbaptisedMemberId), [codeRequired, unbaptisedMemberId])
   const stored = useMemo(() => (isEdit ? (existing.data ? toEucharistFormValues(existing.data) : undefined) : (options.data ? emptyEucharist(options.data) : undefined)), [isEdit, existing.data, options.data])
-  const { control, handleSubmit, setValue, getValues, formState: { isSubmitting } } = useForm<EucharistFormValues>({
+  const { control, handleSubmit, setValue, getValues, formState: { isSubmitting, isDirty } } = useForm<EucharistFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyEucharist(),
     values: stored,
@@ -120,7 +120,7 @@ export default function EucharistFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formEucharist" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formEucharist" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPerson" title="Person" description="Choose a baptised member of the parish, or leave Member empty and type the details of a non-member.">
           <FormGrid>

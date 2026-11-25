@@ -116,7 +116,6 @@ export function CfrSyncListCard({ config, entities, canWrite, busy, configured, 
           data={data?.items ?? []}
           getRowId={(row) => `${row.entityType}-${row.identifier}`}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search by name or identifier..."
           exportFileName="cfr-sync"
           emptyTitle="No Records Found"
           emptyDescription="Try a different search or status."

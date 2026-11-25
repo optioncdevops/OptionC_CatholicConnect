@@ -137,7 +137,6 @@ export default function CircularListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by number or title"
         exportFileName="circulars"
         emptyTitle="No Circulars Found"
         emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first circular.' : 'Try a different search or filter.'}

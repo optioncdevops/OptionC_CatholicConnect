@@ -97,8 +97,8 @@ export default function CustomReportListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => intToText(row.id)}
+        onRowClick={(row) => { void navigate(CUSTOM_REPORT_PATHS.view, { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by report name or code"
         emptyTitle="No Custom Reports Found"
         emptyDescription={access.canWrite ? 'Try a different search, or create the first report.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

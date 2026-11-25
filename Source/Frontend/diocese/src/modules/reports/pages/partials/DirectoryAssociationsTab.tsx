@@ -39,7 +39,6 @@ export function DirectoryAssociationsTab({ onPrintChange }: ReportTabProps) {
       loadAll={loadAll}
       exportFileName="directory-associations"
       getRowId={(row) => String(row.id)}
-      searchPlaceholder="Search by association name..."
       printSubtitle={['Associations']}
       onPrintChange={onPrintChange}
       emptyTitle="No Associations Found"

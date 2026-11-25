@@ -65,7 +65,6 @@ export function CongregationWorksTab({ onPrintChange }: ReportTabProps) {
         loadAll={loadAll}
         exportFileName="congregation-works"
         getRowId={(row) => String(row.id)}
-        searchPlaceholder="Search by work or congregation..."
         printSubtitle={['Works']}
         onPrintChange={onPrintChange}
         emptyTitle="No Works Found"

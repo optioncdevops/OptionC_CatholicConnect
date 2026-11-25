@@ -108,8 +108,8 @@ export default function StaffListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-staff', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, id or sign-in email"
         exportFileName="staff"
         emptyTitle="No Staff Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first staff member.' : 'Try a different search.'}

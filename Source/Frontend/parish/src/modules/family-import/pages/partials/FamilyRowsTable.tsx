@@ -41,7 +41,6 @@ export function FamilyRowsTable({ withErrors, showCode, rows, total, loading, st
       data={rows}
       getRowId={(row) => String(row.rowNo)}
       loading={loading}
-      searchPlaceholder="Search by family name or family ref"
       emptyTitle={withErrors ? 'No Families With Errors' : 'No Families To Import'}
       server={{ total, state, onStateChange }}
     />

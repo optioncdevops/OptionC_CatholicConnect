@@ -63,7 +63,6 @@ export default function SchoolDaysPage() {
         data={data?.schools ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name..."
         exportFileName="school-days"
         onRowClick={access.canWrite ? (row) => { setEditing(row) } : undefined}
         emptyTitle="No Schools Found"

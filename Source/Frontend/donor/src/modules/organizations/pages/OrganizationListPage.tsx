@@ -92,7 +92,6 @@ export default function OrganizationListPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.organizationId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by organization name or id..."
         exportFileName="organizations"
         onRowClick={access.canWrite ? handleEdit : undefined}
         emptyTitle="No Organizations Found"
