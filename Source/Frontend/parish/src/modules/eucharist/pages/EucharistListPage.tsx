@@ -101,8 +101,8 @@ export default function EucharistListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-eucharist', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by last name, first name or id"
         exportFileName="holy-eucharist"
         emptyTitle="No Holy Eucharist Entries Found"
         emptyDescription={access.canWrite ? 'Try a different search or date range, or add the first entry.' : 'Try a different search or date range.'}

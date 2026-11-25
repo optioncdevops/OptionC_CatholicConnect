@@ -106,8 +106,8 @@ function PostList({ kind }: { kind: PostKind }) {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/post', { state: { kind, id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by title"
         exportFileName={config.plural.toLowerCase()}
         emptyTitle={`No ${config.plural} Found`}
         emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first one.' : 'Try a different search or filter.'}

@@ -78,7 +78,6 @@ export default function AdHocReportListPage() {
         data={data ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, category or description..."
         exportFileName="ad-hoc-reports"
         onRowClick={handleOpen}
         emptyTitle="No Ad Hoc Reports Found"

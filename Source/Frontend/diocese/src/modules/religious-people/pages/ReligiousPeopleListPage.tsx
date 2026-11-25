@@ -100,7 +100,6 @@ function ReligiousPeopleList({ kind }: { kind: ReligiousKind }) {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        searchPlaceholder="Search by last name, first name or email"
         exportFileName={config.exportName}
         onRowClick={(row) => { void navigate(config.editPath, { state: { id: row.id } }) }}
         emptyTitle="No Records Found"

@@ -42,7 +42,6 @@ export function SchoolStatusTab() {
         data={data ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by school..."
         exportFileName="data-request-school-status"
         emptyTitle="No Schools Found"
         emptyDescription="The school system lists no school for this diocese."

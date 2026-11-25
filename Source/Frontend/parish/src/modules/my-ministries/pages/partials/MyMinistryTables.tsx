@@ -59,7 +59,6 @@ export function MyMinistryActivitiesTable({ ministryId, pageTitle }: { ministryI
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by title"
         exportFileName="group-activities"
         emptyTitle="No Activities Found"
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}
@@ -105,7 +104,6 @@ export function MyMinistryMeetingsTable({ ministryId, pageTitle }: { ministryId:
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by meeting name"
         exportFileName="group-meetings"
         emptyTitle="No Meetings Found"
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

@@ -82,7 +82,6 @@ export function ParishNotificationsTab({ canWrite }: ParishNotificationsTabProps
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by title..."
         exportFileName="parish-notifications"
         onRowClick={(row) => { setViewId(row.id) }}
         emptyTitle="No Notifications Found"

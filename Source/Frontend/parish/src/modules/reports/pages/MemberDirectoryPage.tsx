@@ -100,7 +100,6 @@ export default function MemberDirectoryPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder={type === 6 ? 'Search by family name or id' : 'Search by name'}
         toolbarActions={<ReportActions request={{ kind: 'directory', filter: toDirectoryFilter(type, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.directory} disabled={!data || data.totalCount === 0} />}
         emptyTitle={`No ${directoryTitle(type)} Found`}
         emptyDescription="Try a different directory or search."

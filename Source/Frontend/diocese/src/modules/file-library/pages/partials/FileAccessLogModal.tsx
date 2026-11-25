@@ -48,7 +48,6 @@ export function FileAccessLogModal({ file, pageTitle, onClose }: FileAccessLogMo
           data={log.data?.users ?? []}
           getRowId={(row) => row.key}
           loading={log.isLoading || log.isFetching}
-          searchPlaceholder="Search by name or school..."
           exportFileName="file-access-log"
           columnMenu={false}
           emptyTitle="No Access Recorded"

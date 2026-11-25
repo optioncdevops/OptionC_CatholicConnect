@@ -139,7 +139,6 @@ function AssignmentsList({ kind, presenceId, member, canWrite }: AssignmentsList
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder={showMember ? 'Search by member or place...' : 'Search by place...'}
         exportFileName={`${kind.exportFileName}-assignments`}
         emptyTitle="No Assignments Found"
         emptyDescription={canWrite ? 'Try a different search, or add the first assignment.' : 'Try a different search.'}

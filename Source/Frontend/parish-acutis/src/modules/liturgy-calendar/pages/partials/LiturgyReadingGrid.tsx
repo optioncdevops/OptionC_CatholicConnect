@@ -91,7 +91,6 @@ export function LiturgyReadingGrid({ canWrite, onOpen, onEdit, onDelete }: Litur
         data={data?.items ?? []}
         getRowId={(row) => String(row.liturgyId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by title..."
         exportFileName="liturgy-calendar"
         emptyTitle="No Readings Found"
         emptyDescription={canWrite ? 'Try a different search or date range, or add the first reading.' : 'Try a different search or date range.'}

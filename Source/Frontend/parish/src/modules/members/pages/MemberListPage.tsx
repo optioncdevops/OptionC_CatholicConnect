@@ -104,8 +104,8 @@ export default function MemberListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-member', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, id or family"
         exportFileName="members"
         emptyTitle="No Members Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first member.' : 'Try a different search.'}

@@ -127,7 +127,6 @@ export default function DiscountListPage() {
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search By Code"
           exportFileName="discounts"
           emptyTitle="No Discounts Found"
           emptyDescription={canChange ? 'Try a different search, or add the first discount.' : 'Try a different search.'}

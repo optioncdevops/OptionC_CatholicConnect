@@ -79,7 +79,6 @@ export function ReligiousServingTab({ pageTitle }: ReligiousServingTabProps) {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by member or congregation..."
         exportFileName="religious-serving-here"
         emptyTitle="No Religious Serving Here"
         emptyDescription="No religious has a current assignment to this parish, its institutions or the works located in it."

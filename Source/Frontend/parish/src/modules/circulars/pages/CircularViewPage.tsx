@@ -3,8 +3,8 @@ import { ArrowLeft, ArrowRight, Ban, CheckCheck, Pencil, RotateCcw } from '@app/
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard, RichTextView } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, SecondaryCard, RichTextView } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDate, formatDateTime } from '@app/utilities/dateFormat'
 import { CircularAttachmentsCard } from '../components/CircularAttachmentsCard'
@@ -80,79 +80,81 @@ export default function CircularViewPage() {
           </Row>
         }
       />
-      <PrimaryCard id="sectionCircularView" title={item.title} description={circularIssueText(item.circularNumber, item.issueDate)}>
-        <Stack gap={4}>
-          <Row gap={2} wrap>
-            <Badge tone="primary">{item.categoryName}</Badge>
-            <Show when={item.isDiocese}><Badge tone="info">Diocese</Badge></Show>
-            <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
-            <CircularStatusBadges status={item.status} isSuperseded={item.supersededById !== null} showStatus={item.isEditable} />
-          </Row>
-          <Show when={item.supersededById !== null || item.supersedesId !== null}>
+      <PagePanel>
+        <SecondaryCard id="sectionCircularView" title={item.title} description={circularIssueText(item.circularNumber, item.issueDate)}>
+          <Stack gap={4}>
             <Row gap={2} wrap>
-              <Show when={item.supersededById !== null}>
-                <Button id="btnViewSupersededBy" variant="ghost" size="sm" endIcon={<Icon as={ArrowRight} />} onClick={() => { if (item.supersededById !== null) openCircular(item.supersededById) }}>
-                  {`Superseded By ${item.supersededByNumber ?? ''}`}
-                </Button>
-              </Show>
-              <Show when={item.supersedesId !== null}>
-                <Button id="btnViewSupersedes" variant="ghost" size="sm" endIcon={<Icon as={ArrowRight} />} onClick={() => { if (item.supersedesId !== null) openCircular(item.supersedesId) }}>
-                  {`Supersedes ${item.supersedesNumber ?? ''}`}
-                </Button>
-              </Show>
+              <Badge tone="primary">{item.categoryName}</Badge>
+              <Show when={item.isDiocese}><Badge tone="info">Diocese</Badge></Show>
+              <Show when={item.isFeatured}><Badge tone="gold">Featured</Badge></Show>
+              <CircularStatusBadges status={item.status} isSuperseded={item.supersededById !== null} showStatus={item.isEditable} />
             </Row>
-          </Show>
-          <Grid cols={3}>
-            <Fact id="txtCircularIssuedBy" label="Issued By" value={item.issuedByName} />
-            <Fact id="txtCircularCategory" label="Category" value={item.categoryName} />
-            <Fact id="txtCircularLanguage" label="Language" value={item.languageName} />
-            <Fact id="txtCircularIssueDate" label="Issue Date" value={formatDate(item.issueDate)} />
-            <Fact id="txtCircularEffectiveDate" label="Effective Date" value={formatDate(item.effectiveDate)} />
-            <Show when={needsAcknowledgment}>
-              <Fact id="txtCircularAcknowledgmentDueDate" label="Acknowledgment Due Date" value={formatDate(item.acknowledgmentDueDate)} />
-            </Show>
-          </Grid>
-          <Show when={item.readOutInstruction}>
-            <Alert tone="info" title="Read-Out Instruction">{item.readOutInstruction}</Alert>
-          </Show>
-          <Text id="txtCircularShortDescription" size="md" weight="semibold">{item.shortDescription}</Text>
-          <RichTextView id="txtCircularContent" value={item.content} />
-          <Row gap={2} wrap>
-            <CircularOpenButton id="btnOpenCircular" circularId={item.id} title={item.title} hasFile={item.hasFile} fileName={circularFileOf(files)?.originalName} pageTitle={PAGE_TITLE} />
-          </Row>
-        </Stack>
-      </PrimaryCard>
-      <Show when={needsAcknowledgment}>
-        <PrimaryCard id="sectionCircularAcknowledgment" title="Acknowledgment">
-          <Show
-            when={acknowledgment}
-            fallback={(
-              <Row gap={3} wrap>
-                <Text id="txtCircularAcknowledgmentPending" as="span" tone="muted">This Parish Has Not Acknowledged This Circular Yet.</Text>
-                <Show when={canAcknowledge}>
-                  <Button id="btnAcknowledgeCircular" startIcon={<Icon as={CheckCheck} />} onClick={() => { setConfirmAcknowledge(true) }}>Acknowledge</Button>
+            <Show when={item.supersededById !== null || item.supersedesId !== null}>
+              <Row gap={2} wrap>
+                <Show when={item.supersededById !== null}>
+                  <Button id="btnViewSupersededBy" variant="ghost" size="sm" endIcon={<Icon as={ArrowRight} />} onClick={() => { if (item.supersededById !== null) openCircular(item.supersededById) }}>
+                    {`Superseded By ${item.supersededByNumber ?? ''}`}
+                  </Button>
+                </Show>
+                <Show when={item.supersedesId !== null}>
+                  <Button id="btnViewSupersedes" variant="ghost" size="sm" endIcon={<Icon as={ArrowRight} />} onClick={() => { if (item.supersedesId !== null) openCircular(item.supersedesId) }}>
+                    {`Supersedes ${item.supersedesNumber ?? ''}`}
+                  </Button>
                 </Show>
               </Row>
-            )}
-          >
-            <Text id="txtCircularAcknowledged">{acknowledgment ? `Acknowledged on ${formatDateTime(acknowledgment.acknowledgedAt)} by ${acknowledgment.acknowledgedByName}` : ''}</Text>
-          </Show>
-        </PrimaryCard>
-      </Show>
-      <Show when={attachments.length > 0}>
-        <CircularAttachmentsCard circularId={item.id} attachments={attachments} canWrite={false} pageTitle={PAGE_TITLE} />
-      </Show>
-      <CircularStatusDialog target={toToggle} pageTitle={PAGE_TITLE} onClose={() => { setToToggle(null) }} />
-      <ConfirmDialog
-        id="dlgAcknowledgeCircular"
-        open={confirmAcknowledge}
-        title="Acknowledge Circular"
-        message={`${item.title} Will Be Acknowledged For The Whole Parish. This Cannot Be Undone.`}
-        confirmLabel="Acknowledge"
-        loading={acknowledge.isPending}
-        onConfirm={acknowledgeCircular}
-        onCancel={() => { setConfirmAcknowledge(false) }}
-      />
+            </Show>
+            <Grid cols={3}>
+              <Fact id="txtCircularIssuedBy" label="Issued By" value={item.issuedByName} />
+              <Fact id="txtCircularCategory" label="Category" value={item.categoryName} />
+              <Fact id="txtCircularLanguage" label="Language" value={item.languageName} />
+              <Fact id="txtCircularIssueDate" label="Issue Date" value={formatDate(item.issueDate)} />
+              <Fact id="txtCircularEffectiveDate" label="Effective Date" value={formatDate(item.effectiveDate)} />
+              <Show when={needsAcknowledgment}>
+                <Fact id="txtCircularAcknowledgmentDueDate" label="Acknowledgment Due Date" value={formatDate(item.acknowledgmentDueDate)} />
+              </Show>
+            </Grid>
+            <Show when={item.readOutInstruction}>
+              <Alert tone="info" title="Read-Out Instruction">{item.readOutInstruction}</Alert>
+            </Show>
+            <Text id="txtCircularShortDescription" size="md" weight="semibold">{item.shortDescription}</Text>
+            <RichTextView id="txtCircularContent" value={item.content} />
+            <Row gap={2} wrap>
+              <CircularOpenButton id="btnOpenCircular" circularId={item.id} title={item.title} hasFile={item.hasFile} fileName={circularFileOf(files)?.originalName} pageTitle={PAGE_TITLE} />
+            </Row>
+          </Stack>
+        </SecondaryCard>
+        <Show when={needsAcknowledgment}>
+          <SecondaryCard id="sectionCircularAcknowledgment" title="Acknowledgment">
+            <Show
+              when={acknowledgment}
+              fallback={(
+                <Row gap={3} wrap>
+                  <Text id="txtCircularAcknowledgmentPending" as="span" tone="muted">This Parish Has Not Acknowledged This Circular Yet.</Text>
+                  <Show when={canAcknowledge}>
+                    <Button id="btnAcknowledgeCircular" startIcon={<Icon as={CheckCheck} />} onClick={() => { setConfirmAcknowledge(true) }}>Acknowledge</Button>
+                  </Show>
+                </Row>
+              )}
+            >
+              <Text id="txtCircularAcknowledged">{acknowledgment ? `Acknowledged on ${formatDateTime(acknowledgment.acknowledgedAt)} by ${acknowledgment.acknowledgedByName}` : ''}</Text>
+            </Show>
+          </SecondaryCard>
+        </Show>
+        <Show when={attachments.length > 0}>
+          <CircularAttachmentsCard circularId={item.id} attachments={attachments} canWrite={false} pageTitle={PAGE_TITLE} />
+        </Show>
+        <CircularStatusDialog target={toToggle} pageTitle={PAGE_TITLE} onClose={() => { setToToggle(null) }} />
+        <ConfirmDialog
+          id="dlgAcknowledgeCircular"
+          open={confirmAcknowledge}
+          title="Acknowledge Circular"
+          message={`${item.title} Will Be Acknowledged For The Whole Parish. This Cannot Be Undone.`}
+          confirmLabel="Acknowledge"
+          loading={acknowledge.isPending}
+          onConfirm={acknowledgeCircular}
+          onCancel={() => { setConfirmAcknowledge(false) }}
+        />
+      </PagePanel>
     </Stack>
   )
   //#endregion

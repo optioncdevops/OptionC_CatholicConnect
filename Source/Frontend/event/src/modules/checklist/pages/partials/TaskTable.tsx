@@ -99,7 +99,6 @@ export function TaskTable({ id, tasks, isPendingList, canChange, loading, onOpen
       data={tasks}
       getRowId={(row) => String(row.id)}
       loading={loading}
-      searchPlaceholder="Search By Task Name"
       exportFileName={isPendingList ? 'pending-tasks' : 'completed-tasks'}
       emptyTitle={isPendingList ? 'No Pending Tasks' : 'No Completed Tasks'}
       emptyDescription={isPendingList && canChange ? 'Add the first task of this event.' : undefined}

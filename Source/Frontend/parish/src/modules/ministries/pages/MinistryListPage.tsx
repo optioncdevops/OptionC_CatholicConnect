@@ -93,8 +93,8 @@ function MinistryList({ kind }: { kind: MinistryKind }) {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate(config.editPath, { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name"
         exportFileName={config.exportName}
         emptyTitle={`No ${config.listTitle} Found`}
         emptyDescription={access.canWrite ? 'Try a different search, or add the first one.' : 'Try a different search.'}

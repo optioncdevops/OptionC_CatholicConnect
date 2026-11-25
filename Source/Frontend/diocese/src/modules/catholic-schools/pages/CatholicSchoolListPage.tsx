@@ -72,7 +72,6 @@ export default function CatholicSchoolListPage() {
         data={data?.schools ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, principal or city..."
         exportFileName="catholic-schools"
         onRowClick={(row) => { void navigate(CATHOLIC_SCHOOL_PATHS.details, { state: { id: row.id } }) }}
         emptyTitle="No Catholic Schools"

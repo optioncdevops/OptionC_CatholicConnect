@@ -131,7 +131,6 @@ export default function DataAcquisitionListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name"
         onRowClick={node.editable ? (row) => { if (canEdit) { if (!row.isSystem) setModal({ editId: row.id }) } else setModal({ editId: row.id, readOnly: true }) } : undefined}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}

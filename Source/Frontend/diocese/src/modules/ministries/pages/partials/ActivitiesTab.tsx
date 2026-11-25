@@ -89,7 +89,6 @@ export function ActivitiesTab({ owner, ownerId, pageTitle, canWrite, ownerIsActi
           data={data?.items ?? []}
           getRowId={(activity) => String(activity.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search by title..."
           columnMenu={false}
           emptyTitle="No Activities Found"
           emptyDescription={canWrite ? 'Try a different search, or add the first activity.' : 'Try a different search.'}

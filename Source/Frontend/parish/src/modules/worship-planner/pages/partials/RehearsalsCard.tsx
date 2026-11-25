@@ -75,7 +75,6 @@ export function RehearsalsCard({ serviceId, defaults, canWrite, pageTitle }: Reh
           data={rehearsals.data ?? []}
           getRowId={(row) => String(row.id)}
           loading={rehearsals.isLoading || rehearsals.isFetching}
-          searchPlaceholder="Search the rehearsals"
           exportFileName="rehearsals"
           emptyTitle="No Rehearsals Found"
           emptyDescription={canWrite ? 'Add a schedule item first, then its rehearsals.' : 'No rehearsals are recorded.'}

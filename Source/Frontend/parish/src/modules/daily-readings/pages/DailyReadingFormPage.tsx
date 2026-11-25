@@ -40,7 +40,7 @@ export default function DailyReadingFormPage() {
 
   //#region Form
   const values = useMemo(() => (existing.data ? toDailyReadingFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<DailyReadingFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<DailyReadingFormValues>({
     resolver: zodResolver(dailyReadingSchema),
     defaultValues: emptyDailyReading(),
     values,
@@ -75,7 +75,7 @@ export default function DailyReadingFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formDailyReading" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formDailyReading" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid>

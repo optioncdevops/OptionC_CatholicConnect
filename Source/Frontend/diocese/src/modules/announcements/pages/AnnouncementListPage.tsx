@@ -118,7 +118,6 @@ export default function AnnouncementListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by title..."
         exportFileName="announcements"
         onRowClick={(row) => { setViewId(row.id) }}
         error={error ? errorMessage(error) : undefined}

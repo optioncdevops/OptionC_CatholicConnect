@@ -70,7 +70,6 @@ export function ArchiveTab({ canWrite }: ArchiveTabProps) {
         data={data ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by request or category..."
         exportFileName="data-requests-archived"
         onRowClick={(row) => { void navigate(DATA_REQUEST_PATHS.submissions, { state: { id: row.id } }) }}
         emptyTitle="No Archived Data Requests"

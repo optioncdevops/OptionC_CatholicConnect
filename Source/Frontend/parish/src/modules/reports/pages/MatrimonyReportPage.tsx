@@ -61,7 +61,6 @@ export default function MatrimonyReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => intToText(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by bridegroom, bride or matrimony id"
         toolbarActions={<ReportActions request={{ kind: 'matrimonies', filter: toRangeFilter(filters, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.matrimonies} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Marriages Found"
         emptyDescription="No entry is dated in this range. Try a different range or search."

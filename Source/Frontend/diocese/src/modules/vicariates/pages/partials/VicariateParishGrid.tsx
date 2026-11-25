@@ -50,7 +50,6 @@ export function VicariateParishGrid({ vicariateId, title }: { vicariateId: numbe
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or id..."
         onRowClick={access.canRead ? (row) => { void navigate(VICARIATE_PARISH_PATHS.edit, { state: { id: row.id, returnTo: VICARIATE_PATHS.edit, returnId: vicariateId } }) } : undefined}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}

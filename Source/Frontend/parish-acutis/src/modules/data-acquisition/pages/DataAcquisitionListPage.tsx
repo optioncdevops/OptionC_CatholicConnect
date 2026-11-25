@@ -139,7 +139,6 @@ export default function DataAcquisitionListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name"
         emptyTitle={`No ${node.label} Found`}
         emptyDescription={access.canWrite ? 'Try a different search, or add the first one.' : 'Try a different search.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

@@ -41,7 +41,7 @@ export default function AnnouncementFormPage() {
 
   //#region Form
   const values = useMemo(() => (existing.data ? toAnnouncementFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<AnnouncementFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<AnnouncementFormValues>({
     resolver: zodResolver(announcementSchema),
     defaultValues: emptyAnnouncement(),
     values,
@@ -82,7 +82,7 @@ export default function AnnouncementFormPage() {
       <Show when={isEdit && !canWrite}>
         <Alert tone="info" title={PAGE_TITLE}>Only the author or the pastor can change this announcement.</Alert>
       </Show>
-      <Form id="formAnnouncement" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formAnnouncement" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionAnnouncement" title="Announcement">
           <FormGrid cols={2}>

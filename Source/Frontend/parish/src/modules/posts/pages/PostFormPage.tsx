@@ -46,7 +46,7 @@ function PostForm({ route }: { route: PostRouteState }) {
 
   //#region Form
   const values = useMemo(() => (existing.data ? toPostFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<PostFormValues>({ resolver: zodResolver(postSchema), defaultValues: emptyPost(), values })
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<PostFormValues>({ resolver: zodResolver(postSchema), defaultValues: emptyPost(), values })
   const categories = useMemo(() => lookupOptions((options.data?.categories ?? []).map((item) => ({ id: item.id, name: item.name }))), [options.data])
   const tags = useMemo(() => lookupOptions((options.data?.tags ?? []).map((item) => ({ id: item.id, name: item.name }))), [options.data])
   //#endregion
@@ -82,7 +82,7 @@ function PostForm({ route }: { route: PostRouteState }) {
       <Show when={categories.length === 0}>
         <Alert tone="info" title={pageTitle}>Add the categories and tags on the Blogs And Forums tabs of Data Acquisition first.</Alert>
       </Show>
-      <Form id="formPost" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle}>
+      <Form id="formPost" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={pageTitle} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPost" title={config.single}>
           <FormGrid>

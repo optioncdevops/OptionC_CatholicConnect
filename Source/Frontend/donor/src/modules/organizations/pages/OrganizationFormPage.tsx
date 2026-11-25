@@ -130,7 +130,6 @@ export default function OrganizationFormPage() {
               <FormPhoneField id="txtFax" control={control} name="fax" label="Fax" required placeholder="(###) ###-####" />
             </FormGrid>
           </FormSection>
-  
           <FormSection id="sectionDmsAccess" title="Access" description="The Donor and Event licences use the same start and end dates.">
             <FormSwitch id="chkDmsAccess" control={control} name="isDmsAccess" label="Enable DMS Access" />
             <FormSwitch id="chkEventAccess" control={control} name="isEventAccess" label="Event Access" />
@@ -139,7 +138,6 @@ export default function OrganizationFormPage() {
               <FormTextField id="dtpEndDate" control={control} name="dmsEndDate" label="End Date" type="date" required placeholder="Select end date" />
             </FormGrid>
           </FormSection>
-  
           <FormSection id="sectionAdminAccount" title="Admin Account" description={isEdit ? 'The organization email is the sign-in of its first Admin and cannot be changed.' : 'An Admin account is created with this email to sign in to the Donor portal.'}>
             <FormGrid>
               <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required={!isEdit} disabled={isEdit} placeholder="Enter email" maxLength={ORGANIZATION_FIELD_LIMITS.email} autoComplete="off" />
@@ -149,7 +147,6 @@ export default function OrganizationFormPage() {
               </Show>
             </FormGrid>
           </FormSection>
-  
           <FormActions>
             <Show when={access.canWrite}>
               <Button startIcon={<Icon as={Save} />} id="btnSaveOrganization" type="submit" variant="primary" loading={isSubmitting}>Save</Button>

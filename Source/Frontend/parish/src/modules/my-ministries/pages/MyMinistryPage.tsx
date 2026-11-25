@@ -1,8 +1,8 @@
 import { ArrowLeft, Pencil } from '@app/components/icons/fontAwesome'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Row, Show, Stack } from '@app/components/layout'
-import { Alert, Badge, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack } from '@app/components/layout'
+import { Alert, Badge, Button, SecondaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useMyMinistry } from '../hooks/useMyMinistries'
 import { editTarget, myMinistryKind, myMinistryStateFrom } from '../utils/myMinistryUtils'
@@ -46,24 +46,26 @@ function MyMinistryDetail({ ministryId }: { ministryId: number }) {
           </Row>
         }
       />
-      <PrimaryCard title="About" actions={<Badge tone={data.isActive ? 'success' : 'danger'} dot>{data.isActive ? 'Active' : 'Inactive'}</Badge>}>
-        <Grid cols={3}>
-          <Fact id="txtGroupKind" label="Kind" value={myMinistryKind(data.kind).label} />
-          <Fact id="txtGroupEstablishedOn" label="Date Established" value={formatDate(data.establishedOn)} />
-          <Fact id="txtGroupVision" label="Vision" value={data.vision} />
-          <Fact id="txtGroupMission" label="Mission" value={data.mission} />
-          <Fact id="txtGroupDescription" label="Description" value={data.description} />
-        </Grid>
-      </PrimaryCard>
-      <PrimaryCard title="Group Members">
-        <MyMinistryMembersTable members={data.members} />
-      </PrimaryCard>
-      <PrimaryCard title="Group Activities">
-        <MyMinistryActivitiesTable ministryId={ministryId} pageTitle={pageTitle} />
-      </PrimaryCard>
-      <PrimaryCard title="Minutes Of Meeting">
-        <MyMinistryMeetingsTable ministryId={ministryId} pageTitle={pageTitle} />
-      </PrimaryCard>
+      <PagePanel>
+        <SecondaryCard title="About" actions={<Badge tone={data.isActive ? 'success' : 'danger'} dot>{data.isActive ? 'Active' : 'Inactive'}</Badge>}>
+          <Grid cols={3}>
+            <Fact id="txtGroupKind" label="Kind" value={myMinistryKind(data.kind).label} />
+            <Fact id="txtGroupEstablishedOn" label="Date Established" value={formatDate(data.establishedOn)} />
+            <Fact id="txtGroupVision" label="Vision" value={data.vision} />
+            <Fact id="txtGroupMission" label="Mission" value={data.mission} />
+            <Fact id="txtGroupDescription" label="Description" value={data.description} />
+          </Grid>
+        </SecondaryCard>
+        <SecondaryCard title="Group Members">
+          <MyMinistryMembersTable members={data.members} />
+        </SecondaryCard>
+        <SecondaryCard title="Group Activities">
+          <MyMinistryActivitiesTable ministryId={ministryId} pageTitle={pageTitle} />
+        </SecondaryCard>
+        <SecondaryCard title="Minutes Of Meeting">
+          <MyMinistryMeetingsTable ministryId={ministryId} pageTitle={pageTitle} />
+        </SecondaryCard>
+      </PagePanel>
     </Stack>
   )
   //#endregion

@@ -110,7 +110,6 @@ export function RecurringGivingTable({ donorTypeId, isActive, pageTitle, canWrit
           data={data?.items ?? []}
           getRowId={(row) => String(row.scheduleId)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search event"
           exportFileName={isActive ? 'active-recurring-transactions' : 'inactive-recurring-transactions'}
           emptyTitle={`No ${name} Recurring Transactions`}
           server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

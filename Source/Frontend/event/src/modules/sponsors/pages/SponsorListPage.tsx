@@ -149,7 +149,6 @@ export default function SponsorListPage() {
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}
             loading={isLoading || isFetching}
-            searchPlaceholder="Search By Sponsor Name"
             exportFileName="sponsors"
             emptyTitle="No Sponsors Found"
             emptyDescription={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first sponsor to get started.' : 'No sponsors have been added to this event.')}

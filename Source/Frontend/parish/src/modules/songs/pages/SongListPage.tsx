@@ -98,8 +98,8 @@ export default function SongListPage() {
         columns={columns}
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
+        onRowClick={(row) => { void navigate('/edit-song', { state: { id: row.id } }) }}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by song name"
         exportFileName="song-library"
         emptyTitle="No Songs Found"
         emptyDescription={access.canWrite ? 'Try a different search, or add the first song.' : 'Try a different search.'}

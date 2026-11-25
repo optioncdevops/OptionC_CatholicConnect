@@ -98,7 +98,6 @@ export function ContactsTable({ canChange, pageTitle }: ContactsTableProps) {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching || isTogglingFavourite}
-        searchPlaceholder="Search By Name, Company Or Email"
         exportFileName="contacts"
         emptyTitle="No Contacts Found"
         emptyDescription={canChange ? 'Try a different search, or add the first contact.' : 'Try a different search.'}

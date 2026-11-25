@@ -89,7 +89,6 @@ export function CongregationRequestsTab({ kind, canWrite }: CongregationRequests
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name..."
         exportFileName={`${kind.exportFileName}-requests`}
         emptyTitle="No Requests Found"
         emptyDescription="Try a different search or status."

@@ -102,7 +102,6 @@ export default function OrganizationDetailsPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.organizationId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by organization name or ID..."
         emptyTitle="No Organizations Found"
         emptyDescription={isInvited ? 'Invitations to join an organization appear here.' : 'The organizations you belong to appear here.'}
         server={{ total: data?.totalCount ?? 0, state, onStateChange: setState }}

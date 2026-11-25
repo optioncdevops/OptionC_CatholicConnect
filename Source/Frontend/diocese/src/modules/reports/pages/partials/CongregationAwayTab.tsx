@@ -87,7 +87,6 @@ export function CongregationAwayTab({ onPrintChange }: ReportTabProps) {
         loadAll={loadAll}
         exportFileName="congregation-away-overdue"
         getRowId={(row) => String(row.id)}
-        searchPlaceholder="Search by member, city or host institution..."
         printSubtitle={['Away & Overdue']}
         onPrintChange={onPrintChange}
         emptyTitle="No Religious Away"

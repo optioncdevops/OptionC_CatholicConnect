@@ -86,7 +86,6 @@ export function CongregationAssignmentsEndingTab({ onPrintChange }: ReportTabPro
         loadAll={loadAll}
         exportFileName="congregation-assignments-ending"
         getRowId={(row) => String(row.id)}
-        searchPlaceholder="Search by member or place..."
         printSubtitle={['Assignments Ending']}
         onPrintChange={onPrintChange}
         emptyTitle="No Assignments Ending"

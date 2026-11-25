@@ -81,7 +81,6 @@ export function CongregationSummaryTab({ onPrintChange }: ReportTabProps) {
         loadAll={loadAll}
         exportFileName="congregation-summary"
         getRowId={(row) => String(row.presenceId)}
-        searchPlaceholder="Search by congregation, abbreviation or diocese..."
         printSubtitle={['Summary']}
         onPrintChange={onPrintChange}
         emptyTitle="No Congregations Found"

@@ -55,7 +55,7 @@ export default function AnointingFormPage() {
   const codeRequired = !isEdit && options.data?.isAutomaticCode === false
   const schema = useMemo(() => anointingSchema(codeRequired), [codeRequired])
   const stored = useMemo(() => (isEdit ? (existing.data ? toAnointingFormValues(existing.data) : undefined) : (options.data ? emptyAnointing(options.data) : undefined)), [isEdit, existing.data, options.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<AnointingFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<AnointingFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyAnointing(),
     values: stored,
@@ -117,7 +117,7 @@ export default function AnointingFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formAnointing" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formAnointing" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionPerson" title="Person" description="Choose a member of the parish, or leave Member empty and type the details of a non-member.">
           <FormGrid>

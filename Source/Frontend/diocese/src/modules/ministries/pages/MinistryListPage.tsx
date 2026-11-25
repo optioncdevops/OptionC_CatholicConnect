@@ -82,7 +82,6 @@ function MinistryList({ kind }: { kind: MinistryKindConfig }) {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        searchPlaceholder={kind.searchPlaceholder}
         exportFileName={kind.exportFileName}
         onRowClick={(row) => { void navigate(kind.paths.edit, { state: { id: row.id } }) }}
         emptyTitle={kind.emptyTitle}

@@ -74,7 +74,6 @@ export function CongregationsTab({ pageTitle }: CongregationsTabProps) {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by congregation name or abbreviation..."
         exportFileName="religious-congregations"
         emptyTitle="No Congregations Found"
         emptyDescription="No congregation serves in, is entrusted with, or has a house or a work in this parish."

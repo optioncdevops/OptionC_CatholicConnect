@@ -1,7 +1,7 @@
 import { Church, House, Map } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Show, Stack, StatCard, Text } from '@app/components/layout'
-import { Alert, PrimaryCard, EmptyState, Icon, PageSpinner } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Show, Stack, StatCard, Text } from '@app/components/layout'
+import { Alert, SecondaryCard, EmptyState, Icon, PageSpinner } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useVicariate } from '../hooks/useChurchProfile'
 import { isNotFound } from '../utils/churchProfileUtils'
@@ -23,9 +23,9 @@ export default function VicariatePage() {
     return (
       <Stack gap={6}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-        <PrimaryCard>
+        <SecondaryCard>
           <EmptyState icon={<Icon as={Map} size="lg" />} title={errorMessage(vicariate.error)} />
-        </PrimaryCard>
+        </SecondaryCard>
       </Stack>
     )
   }
@@ -36,33 +36,35 @@ export default function VicariatePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Grid cols={2}>
-        <StatCard label="Parishes" value={String(data.parishCount)} icon={<Icon as={Church} size="md" />} />
-        <StatCard label="Mission Parishes" value={String(data.missionParishCount)} tone="info" icon={<Icon as={House} size="md" />} />
-      </Grid>
-      <PrimaryCard title="Vicariate Information">
-        <Grid cols={3}>
-          <Fact id="txtVicariateName" label="Name" value={data.name} />
-          <Fact id="txtVicariateCode" label="Id" value={data.code} />
-          <Fact id="txtVicariateDiocese" label="Diocese" value={data.dioceseName} />
-          <Fact id="txtVicariateVicar" label="Vicar" value={data.vicarName} />
-          <Fact id="txtVicariateVicarEmail" label="Vicar Email" value={data.vicarEmail} />
-          <Fact id="txtVicariateStartDate" label="Start Date" value={formatDate(data.startedOn)} />
-          <Fact id="txtVicariateEstablishmentDate" label="Establishment Date" value={formatDate(data.establishedOn)} />
+      <PagePanel>
+        <Grid cols={2}>
+          <StatCard label="Parishes" value={String(data.parishCount)} icon={<Icon as={Church} size="md" />} />
+          <StatCard label="Mission Parishes" value={String(data.missionParishCount)} tone="info" icon={<Icon as={House} size="md" />} />
         </Grid>
-      </PrimaryCard>
-      <PrimaryCard title="Contact Details">
-        <Grid cols={3}>
-          <Fact id="txtVicariateMobile" label="Mobile Number" value={data.mobile} />
-          <Fact id="txtVicariateLandline" label="Phone (Landline)" value={data.landline} />
-          <Fact id="txtVicariateEmail" label="Email" value={data.email} />
-        </Grid>
-      </PrimaryCard>
-      <Show when={data.notes}>
-        <PrimaryCard title="Notes">
-          <Text id="txtVicariateNotes">{data.notes}</Text>
-        </PrimaryCard>
-      </Show>
+        <SecondaryCard title="Vicariate Information">
+          <Grid cols={3}>
+            <Fact id="txtVicariateName" label="Name" value={data.name} />
+            <Fact id="txtVicariateCode" label="Id" value={data.code} />
+            <Fact id="txtVicariateDiocese" label="Diocese" value={data.dioceseName} />
+            <Fact id="txtVicariateVicar" label="Vicar" value={data.vicarName} />
+            <Fact id="txtVicariateVicarEmail" label="Vicar Email" value={data.vicarEmail} />
+            <Fact id="txtVicariateStartDate" label="Start Date" value={formatDate(data.startedOn)} />
+            <Fact id="txtVicariateEstablishmentDate" label="Establishment Date" value={formatDate(data.establishedOn)} />
+          </Grid>
+        </SecondaryCard>
+        <SecondaryCard title="Contact Details">
+          <Grid cols={3}>
+            <Fact id="txtVicariateMobile" label="Mobile Number" value={data.mobile} />
+            <Fact id="txtVicariateLandline" label="Phone (Landline)" value={data.landline} />
+            <Fact id="txtVicariateEmail" label="Email" value={data.email} />
+          </Grid>
+        </SecondaryCard>
+        <Show when={data.notes}>
+          <SecondaryCard title="Notes">
+            <Text id="txtVicariateNotes">{data.notes}</Text>
+          </SecondaryCard>
+        </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

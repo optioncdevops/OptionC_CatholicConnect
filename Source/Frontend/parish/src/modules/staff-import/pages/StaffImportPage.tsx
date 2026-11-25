@@ -5,8 +5,8 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FileDropzone } from '@app/components/formControls'
-import { Fact, Grid, PageHeader, Row, Show, Stack, Text } from '@app/components/layout'
-import { Alert, Badge, Button, PrimaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Row, Show, Stack, Text } from '@app/components/layout'
+import { Alert, Badge, Button, SecondaryCard, ConfirmDialog, Icon, PageSpinner, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { saveFile } from '@app/utilities/fileDownload'
@@ -95,77 +95,79 @@ export default function StaffImportPage() {
           </Row>
         }
       />
-      <PrimaryCard title="Instructions">
-        <Stack gap={2}>
-          <Text tone="muted">Download the template, fill one row per staff member on the Staff sheet, keep the header row as it is, and upload the file.</Text>
-          <Text tone="muted">Columns marked * are required. Enter dates as YYYY-MM-DD and pick the listed values from the drop-downs. Fill Staff Id only when your parish types its ids (General Settings).</Text>
-          <Text tone="muted">Every imported person becomes a staff member with the Staff role and signs in with the sign-in email and password of the row. At most {STAFF_IMPORT_MAX_ROWS} rows per file.</Text>
-          <Text tone="muted">Rows with an error are listed with the reason and are not imported; correct them in the file and upload it again.</Text>
-        </Stack>
-      </PrimaryCard>
-      <Show when={access.canWrite}>
-        <PrimaryCard title="Upload File" description={pending ? 'A new upload replaces the pending one.' : undefined}>
-          <Stack gap={4}>
-            <FileDropzone id="fileStaffImport" label="Staff File" value={files} onChange={setFiles} extensions={STAFF_IMPORT_FILE_LIMITS.extensions} maxSizeMb={STAFF_IMPORT_FILE_LIMITS.maxSizeMb} />
-            <Row justify="end">
-              <Button id="btnUploadStaffFile" startIcon={<Icon as={Upload} />} disabled={files.length === 0} loading={upload.isPending} onClick={uploadFile}>Upload</Button>
-            </Row>
+      <PagePanel>
+        <SecondaryCard title="Instructions">
+          <Stack gap={2}>
+            <Text tone="muted">Download the template, fill one row per staff member on the Staff sheet, keep the header row as it is, and upload the file.</Text>
+            <Text tone="muted">Columns marked * are required. Enter dates as YYYY-MM-DD and pick the listed values from the drop-downs. Fill Staff Id only when your parish types its ids (General Settings).</Text>
+            <Text tone="muted">Every imported person becomes a staff member with the Staff role and signs in with the sign-in email and password of the row. At most {STAFF_IMPORT_MAX_ROWS} rows per file.</Text>
+            <Text tone="muted">Rows with an error are listed with the reason and are not imported; correct them in the file and upload it again.</Text>
           </Stack>
-        </PrimaryCard>
-      </Show>
-      <Show when={summary.isLoading}>
-        <PageSpinner />
-      </Show>
-      <Show when={summary.error}>
-        <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(summary.error)}</Alert>
-      </Show>
-      <Show when={pending}>
-        {pending && (
-          <PrimaryCard
-            title="Pending Upload"
-            actions={
-              <Show when={access.canWrite}>
-                <Row gap={2}>
-                  <Button id="btnConfirmStaffImport" startIcon={<Icon as={CheckCircle2} />} disabled={rowsToImport(pending) === 0} onClick={() => { setAsking('confirm') }}>Confirm Import</Button>
-                  <Button id="btnDiscardStaffImport" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setAsking('discard') }}>Discard</Button>
-                </Row>
-              </Show>
-            }
-          >
-            <Stack gap={5}>
-              <Grid cols={3}>
-                <Fact id="txtImportFile" label="File" value={pending.fileName} />
-                <Fact id="txtImportUploadedBy" label="Uploaded By" value={pending.uploadedBy} />
-                <Fact id="txtImportUploadedAt" label="Uploaded On" value={formatDateTime(pending.uploadedAt)} />
-                <Fact id="txtImportTotalRows" label="Rows" value={pending.totalRows} />
-                <Fact id="txtImportErrorRows" label="Rows With Errors" value={pending.errorRows} />
-                <Fact id="txtImportValidRows" label="Rows To Import" value={rowsToImport(pending)} />
-              </Grid>
-              <Tabs
-                id="tabsStaffImportRows"
-                value={filter}
-                onChange={showRows}
-                items={[
-                  { key: 'errors', id: 'tabStaffImportErrors', label: 'Rows With Errors', badge: <Badge tone={pending.errorRows > 0 ? 'danger' : 'neutral'}>{pending.errorRows}</Badge> },
-                  { key: 'valid', id: 'tabStaffImportValid', label: 'Rows To Import', badge: <Badge tone="success">{rowsToImport(pending)}</Badge> },
-                ]}
-              />
-              <Show when={rows.error}>
-                <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(rows.error)}</Alert>
-              </Show>
-              <StaffImportRowsTable
-                filter={filter}
-                showCode={!pending.isAutoCode}
-                rows={rows.data?.items ?? []}
-                total={rows.data?.totalCount ?? 0}
-                loading={rows.isLoading || rows.isFetching}
-                state={state}
-                onStateChange={setState}
-              />
+        </SecondaryCard>
+        <Show when={access.canWrite}>
+          <SecondaryCard title="Upload File" description={pending ? 'A new upload replaces the pending one.' : undefined}>
+            <Stack gap={4}>
+              <FileDropzone id="fileStaffImport" label="Staff File" value={files} onChange={setFiles} extensions={STAFF_IMPORT_FILE_LIMITS.extensions} maxSizeMb={STAFF_IMPORT_FILE_LIMITS.maxSizeMb} />
+              <Row justify="end">
+                <Button id="btnUploadStaffFile" startIcon={<Icon as={Upload} />} disabled={files.length === 0} loading={upload.isPending} onClick={uploadFile}>Upload</Button>
+              </Row>
             </Stack>
-          </PrimaryCard>
-        )}
-      </Show>
+          </SecondaryCard>
+        </Show>
+        <Show when={summary.isLoading}>
+          <PageSpinner />
+        </Show>
+        <Show when={summary.error}>
+          <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(summary.error)}</Alert>
+        </Show>
+        <Show when={pending}>
+          {pending && (
+            <SecondaryCard
+              title="Pending Upload"
+              actions={
+                <Show when={access.canWrite}>
+                  <Row gap={2}>
+                    <Button id="btnConfirmStaffImport" startIcon={<Icon as={CheckCircle2} />} disabled={rowsToImport(pending) === 0} onClick={() => { setAsking('confirm') }}>Confirm Import</Button>
+                    <Button id="btnDiscardStaffImport" variant="outline" startIcon={<Icon as={Trash2} />} onClick={() => { setAsking('discard') }}>Discard</Button>
+                  </Row>
+                </Show>
+              }
+            >
+              <Stack gap={5}>
+                <Grid cols={3}>
+                  <Fact id="txtImportFile" label="File" value={pending.fileName} />
+                  <Fact id="txtImportUploadedBy" label="Uploaded By" value={pending.uploadedBy} />
+                  <Fact id="txtImportUploadedAt" label="Uploaded On" value={formatDateTime(pending.uploadedAt)} />
+                  <Fact id="txtImportTotalRows" label="Rows" value={pending.totalRows} />
+                  <Fact id="txtImportErrorRows" label="Rows With Errors" value={pending.errorRows} />
+                  <Fact id="txtImportValidRows" label="Rows To Import" value={rowsToImport(pending)} />
+                </Grid>
+                <Tabs
+                  id="tabsStaffImportRows"
+                  value={filter}
+                  onChange={showRows}
+                  items={[
+                    { key: 'errors', id: 'tabStaffImportErrors', label: 'Rows With Errors', badge: <Badge tone={pending.errorRows > 0 ? 'danger' : 'neutral'}>{pending.errorRows}</Badge> },
+                    { key: 'valid', id: 'tabStaffImportValid', label: 'Rows To Import', badge: <Badge tone="success">{rowsToImport(pending)}</Badge> },
+                  ]}
+                />
+                <Show when={rows.error}>
+                  <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(rows.error)}</Alert>
+                </Show>
+                <StaffImportRowsTable
+                  filter={filter}
+                  showCode={!pending.isAutoCode}
+                  rows={rows.data?.items ?? []}
+                  total={rows.data?.totalCount ?? 0}
+                  loading={rows.isLoading || rows.isFetching}
+                  state={state}
+                  onStateChange={setState}
+                />
+              </Stack>
+            </SecondaryCard>
+          )}
+        </Show>
+      </PagePanel>
       <ConfirmDialog
         id="dlgConfirmStaffImport"
         open={asking === 'confirm'}

@@ -87,7 +87,6 @@ export default function OrderListPage() {
           data={data?.items ?? []}
           getRowId={(row) => String(row.id)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search By Booking Code Or E-Mail"
           exportFileName="orders"
           emptyTitle="No Orders Found"
           emptyDescription={state.search === '' ? 'No bookings yet for this event.' : 'Try a different search.'}

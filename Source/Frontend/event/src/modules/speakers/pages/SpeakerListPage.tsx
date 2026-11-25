@@ -148,7 +148,6 @@ export default function SpeakerListPage() {
             data={data?.items ?? []}
             getRowId={(row) => String(row.id)}
             loading={isLoading || isFetching}
-            searchPlaceholder="Search By First Or Last Name"
             exportFileName="speakers"
             emptyTitle="No Speakers Found"
             emptyDescription={state.search !== '' ? 'Try a different search.' : (canChange ? 'Add the first speaker to get started.' : 'No speakers have been added to this event.')}

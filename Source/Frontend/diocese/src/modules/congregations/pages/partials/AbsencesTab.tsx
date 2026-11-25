@@ -127,7 +127,6 @@ function AbsencesList({ kind, presenceId, member, canWrite }: AbsencesListProps)
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder={showMember ? 'Search by member, city or host institution...' : 'Search by city or host institution...'}
         exportFileName={`${kind.exportFileName}-away-and-abroad`}
         emptyTitle="No Absences Found"
         emptyDescription={canWrite ? 'Try a different search, or add the first absence.' : 'Try a different search.'}

@@ -91,7 +91,6 @@ export default function UserListPage() {
         data={data?.items ?? []}
         getRowId={(row) => idToText(row.userId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or email..."
         exportFileName="user-details"
         onRowClick={access.canWrite ? handleRowClick : undefined}
         emptyTitle="No Users Found"

@@ -81,7 +81,6 @@ export default function ProgramListPage() {
         loading={isLoading || isFetching}
         error={error ? errorMessage(error) : undefined}
         onRetry={() => { void refetch() }}
-        searchPlaceholder="Search by name..."
         exportFileName="program-details"
         onRowClick={(row) => { void navigate(PROGRAM_PATHS.edit, { state: { id: row.id } }) }}
         emptyTitle="No Programs Found"

@@ -1,7 +1,7 @@
 import { Church, House, Map } from '@app/components/icons/fontAwesome'
 import { errorMessage } from '@app/api/unwrapEnvelope'
-import { Fact, Grid, PageHeader, Show, Stack, StatCard } from '@app/components/layout'
-import { Alert, PrimaryCard, Icon, PageSpinner, RichTextView } from '@app/components/ui'
+import { Fact, Grid, PageHeader, PagePanel, Show, Stack, StatCard } from '@app/components/layout'
+import { Alert, SecondaryCard, Icon, PageSpinner, RichTextView } from '@app/components/ui'
 import { formatDate } from '@app/utilities/dateFormat'
 import { useDiocese } from '../hooks/useChurchProfile'
 import { dioceseAddressLine } from '../utils/churchProfileUtils'
@@ -26,37 +26,39 @@ export default function DiocesePage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Grid cols={3}>
-        <StatCard label="Parishes" value={String(data.parishCount)} icon={<Icon as={Church} size="md" />} />
-        <StatCard label="Mission Parishes" value={String(data.missionParishCount)} tone="info" icon={<Icon as={House} size="md" />} />
-        <StatCard label="Vicariates" value={String(data.vicariateCount)} tone="warning" icon={<Icon as={Map} size="md" />} />
-      </Grid>
-      <PrimaryCard title="Diocese Information">
+      <PagePanel>
         <Grid cols={3}>
-          <Fact id="txtDioceseName" label="Name" value={data.name} />
-          <Fact id="txtDioceseCode" label="Id" value={data.code} />
-          <Fact id="txtDioceseMotto" label="Motto" value={data.motto} />
-          <Fact id="txtDioceseBishop" label="Bishop" value={data.bishopName} />
-          <Fact id="txtDioceseBishopEmail" label="Bishop Email" value={data.bishopEmail} />
-          <Fact id="txtDioceseStartDate" label="Start Date" value={formatDate(data.startedOn)} />
-          <Fact id="txtDioceseEstablishmentDate" label="Establishment Date" value={formatDate(data.establishedOn)} />
+          <StatCard label="Parishes" value={String(data.parishCount)} icon={<Icon as={Church} size="md" />} />
+          <StatCard label="Mission Parishes" value={String(data.missionParishCount)} tone="info" icon={<Icon as={House} size="md" />} />
+          <StatCard label="Vicariates" value={String(data.vicariateCount)} tone="warning" icon={<Icon as={Map} size="md" />} />
         </Grid>
-      </PrimaryCard>
-      <PrimaryCard title="Contact Details">
-        <Grid cols={3}>
-          <Fact id="txtDioceseAddress" label="Address" value={dioceseAddressLine(data)} />
-          <Fact id="txtDioceseEmail" label="Email" value={data.email} />
-          <Fact id="txtDioceseMobile" label="Mobile Number" value={data.mobile} />
-          <Fact id="txtDiocesePhone" label="Phone" value={data.phone} />
-          <Fact id="txtDioceseFax" label="Fax" value={data.fax} />
-          <Fact id="txtDioceseWebsite" label="Website" value={data.website} />
-        </Grid>
-      </PrimaryCard>
-      <Show when={data.history}>
-        <PrimaryCard title="History">
-          <RichTextView id="txtDioceseHistory" value={data.history} />
-        </PrimaryCard>
-      </Show>
+        <SecondaryCard title="Diocese Information">
+          <Grid cols={3}>
+            <Fact id="txtDioceseName" label="Name" value={data.name} />
+            <Fact id="txtDioceseCode" label="Id" value={data.code} />
+            <Fact id="txtDioceseMotto" label="Motto" value={data.motto} />
+            <Fact id="txtDioceseBishop" label="Bishop" value={data.bishopName} />
+            <Fact id="txtDioceseBishopEmail" label="Bishop Email" value={data.bishopEmail} />
+            <Fact id="txtDioceseStartDate" label="Start Date" value={formatDate(data.startedOn)} />
+            <Fact id="txtDioceseEstablishmentDate" label="Establishment Date" value={formatDate(data.establishedOn)} />
+          </Grid>
+        </SecondaryCard>
+        <SecondaryCard title="Contact Details">
+          <Grid cols={3}>
+            <Fact id="txtDioceseAddress" label="Address" value={dioceseAddressLine(data)} />
+            <Fact id="txtDioceseEmail" label="Email" value={data.email} />
+            <Fact id="txtDioceseMobile" label="Mobile Number" value={data.mobile} />
+            <Fact id="txtDiocesePhone" label="Phone" value={data.phone} />
+            <Fact id="txtDioceseFax" label="Fax" value={data.fax} />
+            <Fact id="txtDioceseWebsite" label="Website" value={data.website} />
+          </Grid>
+        </SecondaryCard>
+        <Show when={data.history}>
+          <SecondaryCard title="History">
+            <RichTextView id="txtDioceseHistory" value={data.history} />
+          </SecondaryCard>
+        </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

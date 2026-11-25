@@ -104,7 +104,6 @@ export default function CongregationUsersTab({ congregationId, canWrite }: { con
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or email..."
         exportFileName="congregation-users"
         emptyTitle="No Users Found"
         emptyDescription={canWrite ? 'Add the Provincial who signs in to the Congregation portal.' : 'This congregation has no portal users.'}

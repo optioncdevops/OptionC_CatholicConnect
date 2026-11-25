@@ -74,7 +74,6 @@ export default function MinistryMembersReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => intToText(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name or ministry"
         toolbarActions={<ReportActions request={{ kind: 'ministryMembers', filter: toMinistryMemberFilter(kind, ministryId, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.ministryMembers} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Ministry Members Found"
         emptyDescription="Try a different ministry type, ministry or search."

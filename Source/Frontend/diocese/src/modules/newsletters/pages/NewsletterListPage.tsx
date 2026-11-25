@@ -142,7 +142,6 @@ export default function NewsletterListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by title"
         exportFileName="newsletters"
         emptyTitle="No Newsletters Found"
         emptyDescription={access.canWrite ? 'Try a different search or filter, or add the first newsletter.' : 'Try a different search or filter.'}

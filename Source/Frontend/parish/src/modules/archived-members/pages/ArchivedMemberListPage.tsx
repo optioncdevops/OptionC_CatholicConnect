@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PageHeader, Stack } from '@app/components/layout'
+import { PageHeader, PagePanel, Stack } from '@app/components/layout'
 import { Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { ArchivedMembersTable } from './partials/ArchivedMembersTable'
@@ -27,13 +27,15 @@ export default function ArchivedMemberListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Tabs<ArchiveTab>
-        id="tabsArchivedUsers"
-        items={[{ key: 'members', id: 'tabArchivedMembers', label: 'Members' }, { key: 'staff', id: 'tabArchivedStaff', label: 'Staff' }]}
-        value={tab}
-        onChange={setTab}
-      />
-      {tab === 'members' ? <ArchivedMembersTable canWrite={access.canWrite} pageTitle={PAGE_TITLE} /> : <ArchivedStaffTable canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+      <PagePanel>
+        <Tabs<ArchiveTab>
+          id="tabsArchivedUsers"
+          items={[{ key: 'members', id: 'tabArchivedMembers', label: 'Members' }, { key: 'staff', id: 'tabArchivedStaff', label: 'Staff' }]}
+          value={tab}
+          onChange={setTab}
+        />
+        {tab === 'members' ? <ArchivedMembersTable canWrite={access.canWrite} pageTitle={PAGE_TITLE} /> : <ArchivedStaffTable canWrite={access.canWrite} pageTitle={PAGE_TITLE} />}
+      </PagePanel>
     </Stack>
   )
   //#endregion

@@ -112,7 +112,6 @@ export function CongregationWorksTab({ kind, presence, canWrite }: CongregationD
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by work name..."
         exportFileName={`${kind.exportFileName}-works`}
         emptyTitle="No Works Found"
         emptyDescription={canWrite ? 'Try a different search, or add the first work.' : 'Try a different search.'}

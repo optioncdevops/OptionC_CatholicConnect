@@ -165,7 +165,6 @@ export default function DonorListPage() {
           data={data?.items ?? []}
           getRowId={(row) => idToText(row.userId)}
           loading={isLoading || isFetching}
-          searchPlaceholder="Search by name, email or phone..."
           exportFileName="donors"
           onRowClick={(row) => { setViewId(row.userId) }}
           emptyTitle="No Donors Found"

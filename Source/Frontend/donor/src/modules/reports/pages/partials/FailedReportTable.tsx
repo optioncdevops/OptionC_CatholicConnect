@@ -67,7 +67,6 @@ export function FailedReportTable({ filter, state, onStateChange, pageTitle }: F
         data={data?.items ?? []}
         getRowId={(row) => String(row.recordId)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search donor name"
         emptyTitle={isOnline ? 'No Failed Online Donations' : 'No Rejected Checks'}
         emptyDescription="Try different dates."
         server={{ total: data?.totalCount ?? 0, state, onStateChange }}

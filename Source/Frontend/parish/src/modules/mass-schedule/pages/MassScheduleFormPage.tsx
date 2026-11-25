@@ -54,7 +54,7 @@ function MassScheduleForm({ route }: { route: MassScheduleRouteState }) {
   const days = useMemo(() => options.data?.days ?? [], [options.data])
   const schema = useMemo(() => massScheduleSchema(days), [days])
   const values = useMemo(() => (existing.data ? toMassScheduleFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, formState: { isSubmitting } } = useForm<MassScheduleFormValues>({
+  const { control, handleSubmit, formState: { isSubmitting, isDirty } } = useForm<MassScheduleFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyMassSchedule(),
     values,
@@ -97,7 +97,7 @@ function MassScheduleForm({ route }: { route: MassScheduleRouteState }) {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formMassSchedule" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formMassSchedule" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionMassSchedule" title={churchName}>
           <FormGrid>

@@ -93,7 +93,6 @@ export default function CongregationRequestListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by congregation name..."
         exportFileName="congregation-requests"
         emptyTitle="No Requests Found"
         emptyDescription="Try a different search or status."

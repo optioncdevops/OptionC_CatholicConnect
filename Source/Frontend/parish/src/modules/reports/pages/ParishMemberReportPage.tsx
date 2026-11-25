@@ -94,7 +94,6 @@ export default function ParishMemberReportPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by name, id or family"
         toolbarActions={<ReportActions request={{ kind: 'parishMembers', filter: toParishMemberFilter(filters, state) }} pageTitle={PAGE_TITLE} backTo={REPORT_PATHS.parishMembers} disabled={!data || data.totalCount === 0} />}
         emptyTitle="No Members Found"
         emptyDescription="Try different filters or search."

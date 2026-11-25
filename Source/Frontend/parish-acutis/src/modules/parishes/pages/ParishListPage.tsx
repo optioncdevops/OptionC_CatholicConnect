@@ -129,7 +129,6 @@ export default function ParishListPage() {
         data={data?.items ?? []}
         getRowId={(row) => String(row.id)}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by code or name..."
         exportFileName="parish-details"
         emptyTitle="No Parishes Found"
         emptyDescription={access.canWrite ? 'Try a different search or diocese, or add the first parish.' : 'Try a different search or diocese.'}

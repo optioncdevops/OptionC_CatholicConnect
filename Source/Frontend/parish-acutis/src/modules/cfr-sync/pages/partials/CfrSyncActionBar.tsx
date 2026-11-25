@@ -1,39 +1,33 @@
 import { RefreshCw, RotateCcw } from '@app/components/icons/fontAwesome'
-import { CommonSwitch } from '@app/components/formControls'
 import { Row } from '@app/components/layout'
-import { Button, Icon, PrimaryCard } from '@app/components/ui'
+import { Button, Icon } from '@app/components/ui'
+import { intToText } from '@app/utilities/valueConvert'
 import type { CfrSyncKindConfig } from '../../utils/cfrSyncUtils'
 
 interface CfrSyncActionBarProps {
   config: CfrSyncKindConfig
-  /** True when CFR is configured: a real run is then allowed; a preview is always allowed. */
+  /** True when CFR is configured: a run is only allowed then. */
   configured: boolean
-  /** True while a run or a retry is in progress: every control is disabled. */
+  /** True while a run or a retry is in progress: both buttons are disabled. */
   running: boolean
-  includeUsers: boolean
-  dryRun: boolean
-  onIncludeUsersChange: (value: boolean) => void
-  onDryRunChange: (value: boolean) => void
+  /** How many records failed or were skipped in their latest push: what Retry Failed sends again. */
+  failedCount: number
   onSyncAll: () => void
   onRetryFailed: () => void
 }
 
 /**
- * The actions of the page (shown only to a Read/Write role): Sync All (the label names the page: Sync All Dioceses or Sync All Parishes), Retry Failed (the rows that failed or were skipped), the Include Users switch (the users of the page go
- * with their organizations) and the Preview Only switch (a dry run: nothing is sent). A real run is disabled while CFR is not configured; a preview is not.
+ * The two buttons of the page (shown only to a Read/Write role): Sync All (the label names the page) and Retry Failed (the records that failed or were skipped, with their number). There is
+ * no limit on how often either is used: everything can be sent again at any time.
  */
-export function CfrSyncActionBar({ config, configured, running, includeUsers, dryRun, onIncludeUsersChange, onDryRunChange, onSyncAll, onRetryFailed }: CfrSyncActionBarProps) {
+export function CfrSyncActionBar({ config, configured, running, failedCount, onSyncAll, onRetryFailed }: CfrSyncActionBarProps) {
   //#region Render
-  const blocked = running || (!configured && !dryRun)
+  const blocked = running || !configured
   return (
-    <PrimaryCard id="sectionCfrSyncActions" title="Run A Sync">
-      <Row gap={6} wrap>
-        <Button id="btnCfrSyncAll" startIcon={<Icon as={RefreshCw} />} disabled={blocked} onClick={onSyncAll}>{config.syncAllLabel}</Button>
-        <Button id="btnCfrSyncRetryFailed" variant="outline" startIcon={<Icon as={RotateCcw} />} disabled={blocked} onClick={onRetryFailed}>Retry Failed</Button>
-        <CommonSwitch name="chkCfrSyncIncludeUsers" label={config.includeUsersLabel} checked={includeUsers} disabled={running} onCheckedChange={onIncludeUsersChange} />
-        <CommonSwitch name="chkCfrSyncPreviewOnly" label="Preview Only (Nothing Is Sent)" checked={dryRun} disabled={running} onCheckedChange={onDryRunChange} />
-      </Row>
-    </PrimaryCard>
+    <Row gap={3} wrap>
+      <Button id="btnCfrSyncAll" startIcon={<Icon as={RefreshCw} />} disabled={blocked} onClick={onSyncAll}>{config.syncAllLabel}</Button>
+      <Button id="btnCfrSyncRetryFailed" variant="outline" startIcon={<Icon as={RotateCcw} />} disabled={blocked || failedCount === 0} onClick={onRetryFailed}>{`Retry Failed (${intToText(failedCount)})`}</Button>
+    </Row>
   )
   //#endregion
 }

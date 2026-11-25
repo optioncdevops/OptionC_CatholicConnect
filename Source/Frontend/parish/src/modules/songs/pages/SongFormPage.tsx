@@ -43,7 +43,7 @@ export default function SongFormPage() {
 
   //#region Form
   const values = useMemo(() => (existing.data ? toSongFormValues(existing.data) : undefined), [existing.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<SongFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<SongFormValues>({
     resolver: zodResolver(songSchema),
     defaultValues: emptySong(),
     values,
@@ -84,7 +84,7 @@ export default function SongFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formSong" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formSong" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionSong" title="Song Details">
           <FormGrid>

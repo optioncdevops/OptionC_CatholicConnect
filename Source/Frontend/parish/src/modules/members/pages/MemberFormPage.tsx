@@ -62,7 +62,7 @@ export default function MemberFormPage() {
   const hasAccount = isEdit && existing.data !== undefined && existing.data.member.loginEmail !== null
   const schema = useMemo(() => memberSchema(codeShown, !hasAccount), [codeShown, hasAccount])
   const stored = useMemo(() => (isEdit && existing.data ? toMemberFormValues(existing.data) : undefined), [isEdit, existing.data])
-  const { control, handleSubmit, setValue, formState: { isSubmitting } } = useForm<MemberFormValues>({
+  const { control, handleSubmit, setValue, formState: { isSubmitting, isDirty } } = useForm<MemberFormValues>({
     resolver: zodResolver(schema),
     defaultValues: emptyMember(),
     values: stored,
@@ -121,7 +121,7 @@ export default function MemberFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formMember" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formMember" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE} dirty={isDirty} submitting={isSubmitting} readOnly={!access.canWrite}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <FormGrid cols={4}>

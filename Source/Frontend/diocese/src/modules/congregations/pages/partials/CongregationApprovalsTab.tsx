@@ -103,7 +103,6 @@ export function CongregationApprovalsTab({ kind, canWrite, presenceId }: Congreg
         data={data?.items ?? []}
         getRowId={(row) => `${String(row.itemKind)}-${String(row.id)}`}
         loading={isLoading || isFetching}
-        searchPlaceholder="Search by member, congregation or place..."
         exportFileName={`${kind.exportFileName}-approvals`}
         emptyTitle="No Approvals Found"
         emptyDescription="Nothing waits for a decision with these filters."
