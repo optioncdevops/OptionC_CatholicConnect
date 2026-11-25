@@ -9,15 +9,17 @@ export interface FactProps {
   value?: ReactNode
   /** Keeps the line breaks of a text value (a reading, a note); the default folds them into the line. */
   multiline?: boolean
+  /** A dense card (the calendar details): the label is bold and the value is a size smaller. */
+  compact?: boolean
 }
 
 /** One label over its value in a read-only details card (a `Grid` of facts makes the card). */
-export function Fact({ id, label, value, multiline }: FactProps) {
+export function Fact({ id, label, value, multiline, compact }: FactProps) {
   const empty = value === undefined || value === null || value === ''
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="text-xs font-medium text-fg-muted">{label}</span>
-      <span id={id} className={cn('text-sm break-words text-fg', multiline && 'whitespace-pre-line')}>{empty ? '-' : value}</span>
+      <span className={cn('text-xs text-fg-muted', compact ? 'font-bold' : 'font-medium')}>{label}</span>
+      <span id={id} className={cn(compact ? 'text-xs' : 'text-sm', 'break-words text-fg', multiline && 'whitespace-pre-line')}>{empty ? '-' : value}</span>
     </div>
   )
 }

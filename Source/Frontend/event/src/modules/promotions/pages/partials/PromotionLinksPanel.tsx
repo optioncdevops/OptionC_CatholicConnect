@@ -3,7 +3,7 @@ import { Copy, Share2 } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { TextField } from '@app/components/form'
-import { Row, Show, Stack, Text } from '@app/components/layout'
+import { Grid, Row, Show, Stack, Text } from '@app/components/layout'
 import { Alert, Button, PrimaryCard, Icon, PageSpinner } from '@app/components/ui'
 import { openInNewTab } from '@app/utilities/openInNewTab'
 import { useEventBand } from '@modules/event-context'
@@ -69,7 +69,7 @@ export function PromotionLinksPanel({ eventId, pageTitle }: PromotionLinksPanelP
             </PrimaryCard>
           </Show>
           <PrimaryCard title="Links">
-            <Stack gap={4}>
+            <Grid cols={2}>
               <TextField
                 id="txtRegistrationLink"
                 label="Registration Link"
@@ -84,7 +84,7 @@ export function PromotionLinksPanel({ eventId, pageTitle }: PromotionLinksPanelP
                 readOnly
                 endAdornment={<Button id="btnCopyInvitationLink" variant="ghost" size="sm" startIcon={<Icon as={Copy} />} onClick={() => { copy('invitation', links.data?.invitationUrl ?? '') }}>{copied === 'invitation' ? 'Copied' : 'Copy'}</Button>}
               />
-            </Stack>
+            </Grid>
           </PrimaryCard>
           <PrimaryCard title="Share">
             <Row wrap>

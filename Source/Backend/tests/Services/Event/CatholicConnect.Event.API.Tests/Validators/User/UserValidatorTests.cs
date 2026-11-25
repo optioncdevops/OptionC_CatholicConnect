@@ -22,13 +22,23 @@ namespace CatholicConnect.Event.API.Tests.Validators.User
         }
 
         [Fact]
-        public void User_NoLastNameAndNoPhone_IsValid()
+        public void User_NoPhone_IsValid()
         {
             var input = Valid();
-            input.LastName = null;
             input.Phone = null;
 
             Assert.Empty(Messages(input));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void User_LastNameMissing_FailsWithLastNameRequired(string? lastName)
+        {
+            var input = Valid();
+            input.LastName = lastName;
+
+            Assert.Equal([EventMessages.UserLastNameRequired], Messages(input));
         }
 
         [Fact]
@@ -59,12 +69,12 @@ namespace CatholicConnect.Event.API.Tests.Validators.User
         }
 
         [Fact]
-        public void User_LastNameOf51_FailsWithLastNameTooLong()
+        public void User_LastNameOf51_FailsWithLastNameRequired()
         {
             var input = Valid();
             input.LastName = new string('a', UserLimits.NameMaxLength + 1);
 
-            Assert.Equal([EventMessages.UserLastNameTooLong], Messages(input));
+            Assert.Equal([EventMessages.UserLastNameRequired], Messages(input));
         }
 
         [Theory]
@@ -143,7 +153,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.User
         [Fact]
         public void UserBase_Valid_IsValid()
         {
-            Assert.True(new UserBaseDTOValidator().Validate(new UserBaseDTO { FirstName = "Ann", RoleId = 2 }).IsValid);
+            Assert.True(new UserBaseDTOValidator().Validate(new UserBaseDTO { FirstName = "Ann", LastName = "Lee", RoleId = 2 }).IsValid);
         }
 
         [Theory]
@@ -160,7 +170,7 @@ namespace CatholicConnect.Event.API.Tests.Validators.User
         [Fact]
         public void UserBase_RoleMissing_IsNotValid()
         {
-            Assert.False(new UserBaseDTOValidator().Validate(new UserBaseDTO { FirstName = "Ann" }).IsValid);
+            Assert.False(new UserBaseDTOValidator().Validate(new UserBaseDTO { FirstName = "Ann", LastName = "Lee" }).IsValid);
         }
 
         [Fact]

@@ -81,7 +81,7 @@ export function UserForm({ user, canChange, pageTitle }: UserFormProps) {
       <FormSection id="sectionUser" title="User">
         <FormGrid cols={4}>
           <FormTextField control={control} id="txtUserFirstName" name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={USER_FIELD_LIMITS.name} disabled={!editable} />
-          <FormTextField control={control} id="txtUserLastName" name="lastName" label="Last Name" placeholder="Enter last name" maxLength={USER_FIELD_LIMITS.name} disabled={!editable} />
+          <FormTextField control={control} id="txtUserLastName" name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={USER_FIELD_LIMITS.name} disabled={!editable} />
           <FormTextField control={control} id="txtUserEmail" name="email" label="Email" type="email" required={isNew} placeholder="Enter email" maxLength={USER_FIELD_LIMITS.email} disabled={!isNew || !editable} />
           <FormTextField control={control} id="txtUserPhone" name="phone" label="Phone Number" type="tel" placeholder="Enter phone number" maxLength={USER_FIELD_LIMITS.phone} disabled={!editable} />
           <FormSelect control={control} id="ddlUserRole" name="roleId" label="Role" required clearable={false} placeholder="Select role" options={roleOptions} disabled={!editable || ownRole} />

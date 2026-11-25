@@ -10,7 +10,7 @@ import { Alert, Button, ConfirmDialog, Icon, PrimaryCard } from '@app/components
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useEventCurrency } from '@modules/event-context'
 import { TicketLockNotice } from '../../components/TicketLockNotice'
-import { useDeleteTicket, useRegistrationOpen, useTicketList } from '../../hooks/useTickets'
+import { useDeleteTicket, useTicketList } from '../../hooks/useTickets'
 import type { Ticket, TicketFormState } from '../../types/Ticket.types'
 import { perOrderText, priceText, quantityText, salesPeriodText, toTicketQuery } from '../../utils/ticketUtils'
 
@@ -38,7 +38,6 @@ export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
   const [toDelete, setToDelete] = useState<Ticket | null>(null)
   const { data, isLoading, isFetching, error } = useTicketList(toTicketQuery(eventId, state))
   const currency = useEventCurrency(eventId)
-  const registrationOpen = useRegistrationOpen(eventId)
   //#endregion
 
   //#region Functions
@@ -93,7 +92,7 @@ export function TicketsPanel({ eventId, pageTitle }: TicketsPanelProps) {
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <Show when={data}>
-        <TicketLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} isRegistrationOpen={registrationOpen.data} onOpenRegistration={() => { void navigate(`/registration-form?eventId=${String(eventId)}&section=settings`) }} />
+        <TicketLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
       </Show>
       <PrimaryCard
         id="sectionTickets"
