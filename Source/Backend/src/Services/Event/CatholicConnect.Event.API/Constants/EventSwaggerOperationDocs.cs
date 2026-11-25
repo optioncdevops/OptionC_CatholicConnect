@@ -1108,7 +1108,7 @@ namespace CatholicConnect.Event.API.Constants
             public const string UpdateUserSummary = "Update a user";
 
             /// <summary>Description of UpdateUser.</summary>
-            public const string UpdateUserDescription = "Updates the name and the phone of a staff user of the organization; the e-mail never changes.";
+            public const string UpdateUserDescription = "Updates the name, the phone and the role of a staff user of the organization; the e-mail never changes.";
 
             /// <summary>Summary of SetUserPassword.</summary>
             public const string SetUserPasswordSummary = "Set a password";
@@ -1520,6 +1520,78 @@ namespace CatholicConnect.Event.API.Constants
 
             /// <summary>Description of SaveMySurvey.</summary>
             public const string SaveMySurveyDescription = "Saves the participant's answers to a survey of a Confirmed booking; a survey is answered once for an event.";
+        }
+
+        /// <summary>
+        /// Swagger text of RoleRightController.
+        /// </summary>
+        public static class RoleRight
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The page rights of the roles of the organisation: which pages of the Event portal a role cannot open, may only read or may also change.";
+
+            /// <summary>Summary of GetRoleRightRoles.</summary>
+            public const string GetRoleRightRolesSummary = "List the roles";
+
+            /// <summary>Description of GetRoleRightRoles.</summary>
+            public const string GetRoleRightRolesDescription = "Returns the roles whose page rights can be edited.";
+
+            /// <summary>Summary of GetRoleRights.</summary>
+            public const string GetRoleRightsSummary = "Get the page rights of a role";
+
+            /// <summary>Description of GetRoleRights.</summary>
+            public const string GetRoleRightsDescription = "Returns every page of the portal with its group, route and the access the role has in the signed-in organisation (None, Read Only or Read/Write).";
+
+            /// <summary>Summary of UpdateRoleRights.</summary>
+            public const string UpdateRoleRightsSummary = "Save the page rights of a role";
+
+            /// <summary>Description of UpdateRoleRights.</summary>
+            public const string UpdateRoleRightsDescription = "Saves the access of a role to the listed pages for the signed-in organisation in one transaction; a role cannot remove its own access to the Role Rights page.";
+        }
+
+        /// <summary>
+        /// Swagger text of RoleController.
+        /// </summary>
+        public static class Role
+        {
+            /// <summary>Text shown under the controller name on the Swagger and Scalar pages.</summary>
+            public const string ControllerDescription = "The roles of the organization: list, add, rename and delete the roles that staff users hold; the page rights of a role are set on Role Rights.";
+
+            /// <summary>Summary of GetRoles.</summary>
+            public const string GetRolesSummary = "Get the roles";
+
+            /// <summary>Description of GetRoles.</summary>
+            public const string GetRolesDescription = "Returns one page of the roles of the organization (the built-in Event Manager role and its own), with the number of users of each, search and sort.";
+
+            /// <summary>Summary of GetRoleById.</summary>
+            public const string GetRoleByIdSummary = "Get a role";
+
+            /// <summary>Description of GetRoleById.</summary>
+            public const string GetRoleByIdDescription = "Returns one role of the organization for the edit form.";
+
+            /// <summary>Summary of GetRoleOptions.</summary>
+            public const string GetRoleOptionsSummary = "Get the role options";
+
+            /// <summary>Description of GetRoleOptions.</summary>
+            public const string GetRoleOptionsDescription = "Returns every role of the organization by name for the Role field of the user form.";
+
+            /// <summary>Summary of SaveRole.</summary>
+            public const string SaveRoleSummary = "Add a role";
+
+            /// <summary>Description of SaveRole.</summary>
+            public const string SaveRoleDescription = "Adds a role to the organization; the name must not be used by another role of the organization. The role has no page right until it is set on Role Rights.";
+
+            /// <summary>Summary of UpdateRole.</summary>
+            public const string UpdateRoleSummary = "Rename a role";
+
+            /// <summary>Description of UpdateRole.</summary>
+            public const string UpdateRoleDescription = "Renames a role of the organization; the built-in Event Manager role cannot be renamed.";
+
+            /// <summary>Summary of DeleteRole.</summary>
+            public const string DeleteRoleSummary = "Delete a role";
+
+            /// <summary>Description of DeleteRole.</summary>
+            public const string DeleteRoleDescription = "Deletes a role of the organization and its page rights; refused for the built-in Event Manager role and while users hold the role.";
         }
     }
 }

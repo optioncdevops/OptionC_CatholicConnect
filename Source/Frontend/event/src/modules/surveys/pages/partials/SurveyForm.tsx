@@ -140,14 +140,14 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
       <FormSection id="sectionSurvey" title="Survey">
         <FormGrid cols={2}>
           <FormTextField control={control} id="txtSurveyTitle" name="title" label="Survey Title" required autoFocus placeholder="Enter survey title" maxLength={SURVEY_FIELD_LIMITS.title} disabled={!canChange} autoComplete="off" />
-          <FormSelect control={control} id="ddlSurveyStatus" name="status" label="Status" required clearable={false} searchable={false} placeholder="Select status" hint="A survey can be shared with attendees only when it is Published." options={[...SURVEY_STATUSES]} disabled={!canChange} />
-          <FormSelect control={control} id="ddlSurveyEvent" name="eventId" label="Event" required clearable={false} placeholder="Select event" hint="Choose one event, or Default Survey (Every Event) to use the survey for all events." options={eventOptions} disabled={!canChangeStructure} />
+          <FormSelect control={control} id="ddlSurveyStatus" name="status" label="Status" required clearable={false} searchable={false} placeholder="Select status" options={[...SURVEY_STATUSES]} disabled={!canChange} />
+          <FormSelect control={control} id="ddlSurveyEvent" name="eventId" label="Event" required clearable={false} placeholder="Select event" options={eventOptions} disabled={!canChangeStructure} />
           <FormRadioGroup control={control} id="rdoSurveyAudience" name="audience" legend="Audience" required inline options={audienceOptions} />
         </FormGrid>
       </FormSection>
 
       <FormSection id="sectionSurveyImage" title="Cover Image">
-        {survey && (
+        {survey?.hasImage ? (
           <Grid cols={2}>
             <SurveyImageTile
               id={survey.id}
@@ -156,7 +156,10 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
               actions={canChange && survey.hasImage ? <IconButton id="btnRemoveSurveyImage" label="Remove Image" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { setConfirmRemoveImage(true) }} /> : undefined}
             />
           </Grid>
-        )}
+        ) : null}
+        <Show when={!canChange && !survey?.hasImage}>
+          <Text id="txtNoSurveyImage" tone="muted">No Cover Image Yet.</Text>
+        </Show>
         <Show when={canChange}>
           <FileUpload
             id="fileSurveyImage"

@@ -27,7 +27,7 @@ export default function UserFormPage() {
   if (form.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(form.error)}</Alert>
   if (formState.id !== undefined && !form.data) return <PageSpinner />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <UserForm key={form.data?.userId ?? 0} user={form.data ?? null} canChange={access.canWrite} pageTitle={PAGE_TITLE} />
     </Stack>

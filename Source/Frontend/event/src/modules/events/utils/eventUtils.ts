@@ -9,6 +9,7 @@ import type {
   CoordinatorQuery,
   EventContactsInput,
   EventDetail,
+  EventModuleFlags,
   EventFormValues,
   EventGreetingsFormValues,
   EventGreetingsInput,
@@ -31,8 +32,8 @@ export const EVENT_TABS: readonly EventTab[] = [
   { key: 'past', label: 'Completed', value: 3 },
 ]
 
-/** The tab the list opens on (the legacy list opened on the ongoing events). */
-export const DEFAULT_EVENT_TAB: EventTabKey = 'ongoing'
+/** The tab the list opens on: All (owner instruction 2026-11-24; the legacy list opened on the ongoing events). */
+export const DEFAULT_EVENT_TAB: EventTabKey = 'all'
 
 /** The name of Coordinated Universal Time in the time zone list. */
 const UTC_TIME_ZONE = 'UTC'
@@ -84,6 +85,45 @@ export const toContactPickOptions = (known: ReadonlyMap<number, ContactPick>): O
 
 /** The ids (as text) of the contacts chosen for an event. */
 export const toContactIds = (contacts: readonly ContactPick[]): string[] => contacts.map((contact) => idToText(contact.id))
+
+/** The switches of the form as the body of the module save. */
+export const toModuleFlags = (values: EventModuleFlags): EventModuleFlags => ({
+  checklistEnabled: values.checklistEnabled,
+  budgetEnabled: values.budgetEnabled,
+  donationEnabled: values.donationEnabled,
+  inKindGiftsEnabled: values.inKindGiftsEnabled,
+  registrationFormEnabled: values.registrationFormEnabled,
+  discountsEnabled: values.discountsEnabled,
+  sponsorsEnabled: values.sponsorsEnabled,
+  speakersEnabled: values.speakersEnabled,
+  photoGalleryEnabled: values.photoGalleryEnabled,
+})
+
+/** The switches of the Event Settings section in the order shown, with the id of each control. */
+export const EVENT_MODULE_SWITCHES: readonly { name: keyof EventModuleFlags; label: string; id: string }[] = [
+  { name: 'checklistEnabled', label: 'Checklist', id: 'chkChecklist' },
+  { name: 'budgetEnabled', label: 'Budget', id: 'chkBudget' },
+  { name: 'donationEnabled', label: 'Donation', id: 'chkDonation' },
+  { name: 'inKindGiftsEnabled', label: 'In-Kind Gifts', id: 'chkInKindGifts' },
+  { name: 'registrationFormEnabled', label: 'Registration Form', id: 'chkRegistrationForm' },
+  { name: 'discountsEnabled', label: 'Discounts', id: 'chkDiscounts' },
+  { name: 'sponsorsEnabled', label: 'Sponsors', id: 'chkSponsors' },
+  { name: 'speakersEnabled', label: 'Speakers', id: 'chkSpeakers' },
+  { name: 'photoGalleryEnabled', label: 'Photo Gallery', id: 'chkPhotoGallery' },
+]
+
+/**
+ * The switches of the Event Settings section grouped by the tab of the event they open, in the order of the tab bar, so a person can see where a switch lives (Discounts is a section of
+ * Registration Setup, Speakers and Sponsors share one tab): the group title is the tab title (`MERGED_TABS` of `event-context`), `names` the switches of the tab. The Registration Form switch
+ * also governs Tickets (Registration Setup) and Orders (Registrations).
+ */
+export const EVENT_MODULE_SWITCH_GROUPS: readonly { id: string; title: string; names: readonly (keyof EventModuleFlags)[] }[] = [
+  { id: 'cardSettingsChecklist', title: 'Checklist', names: ['checklistEnabled'] },
+  { id: 'cardSettingsSpeakersSponsors', title: 'Speakers & Sponsors', names: ['speakersEnabled', 'sponsorsEnabled'] },
+  { id: 'cardSettingsPhotos', title: 'Photos & Live Streaming', names: ['photoGalleryEnabled'] },
+  { id: 'cardSettingsRegistrationSetup', title: 'Registration Setup', names: ['registrationFormEnabled', 'discountsEnabled'] },
+  { id: 'cardSettingsMoney', title: 'Money', names: ['budgetEnabled', 'donationEnabled', 'inKindGiftsEnabled'] },
+]
 
 /** The body of the save of the contacts of an event. */
 export const toEventContactsInput = (eventId: number, values: EventFormValues): EventContactsInput => ({ eventId, contactIds: values.contactIds.map((id) => toPositiveInt(id) ?? 0).filter((id) => id > 0) })
@@ -168,6 +208,15 @@ export const emptyEvent = (timeZoneId = '', currencyCode = '', statusId = ''): E
   statusId,
   coordinatorUserId: '',
   contactIds: [],
+  checklistEnabled: true,
+  budgetEnabled: true,
+  donationEnabled: true,
+  inKindGiftsEnabled: true,
+  registrationFormEnabled: true,
+  discountsEnabled: true,
+  sponsorsEnabled: true,
+  speakersEnabled: true,
+  photoGalleryEnabled: true,
   greeting1: '',
   greeting2: '',
 })
@@ -193,6 +242,15 @@ export const toFormValues = (event: EventDetail): EventFormValues => ({
   statusId: idToText(event.statusId),
   coordinatorUserId: idToText(event.coordinatorUserId),
   contactIds: [],
+  checklistEnabled: true,
+  budgetEnabled: true,
+  donationEnabled: true,
+  inKindGiftsEnabled: true,
+  registrationFormEnabled: true,
+  discountsEnabled: true,
+  sponsorsEnabled: true,
+  speakersEnabled: true,
+  photoGalleryEnabled: true,
   greeting1: event.greeting1 ?? '',
   greeting2: event.greeting2 ?? '',
 })
@@ -269,3 +327,21 @@ export const orderStatuses = <T extends EventLookup>(statuses: T[]): T[] => {
   }
   return [...statuses].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
 }
+
+/**
+ * The manual status moves an event offers from its current status: Ongoing never is a choice, and Planned is only the way back (Reopen) from Completed or Cancelled, because Planned and Ongoing follow the dates.
+ * A current status that is not among the parish statuses is treated as a manual one, so Reopen is offered.
+ */
+export const statusMovesOf = (statuses: EventStatusOption[], currentStatusId: number | undefined): EventStatusOption[] => {
+  const ordered = orderStatuses(statuses)
+  const stored = ordered.find((status) => status.id === currentStatusId)
+  const isAutomatic = stored?.systemKey === EVENT_STATUS_KEYS.planned || stored?.systemKey === EVENT_STATUS_KEYS.ongoing
+  return ordered.filter((status) => status.id !== currentStatusId && status.systemKey !== EVENT_STATUS_KEYS.ongoing && (status.systemKey !== EVENT_STATUS_KEYS.planned || !isAutomatic))
+}
+
+/** The id of the parish status a list row shows (the list gives the status name only), or undefined when no status has that name. */
+export const statusIdOfName = (statuses: EventStatusOption[], statusName: string): number | undefined => statuses.find((status) => status.name.toLowerCase() === statusName.toLowerCase())?.id
+
+/** The button text of a status move: Planned is Reopen, Completed is Complete, Cancelled is Cancel Event, any other status keeps its name. */
+export const statusMoveLabel = (status: EventStatusOption): string =>
+  status.systemKey === EVENT_STATUS_KEYS.planned ? 'Reopen' : status.systemKey === EVENT_STATUS_KEYS.completed ? 'Complete' : status.systemKey === EVENT_STATUS_KEYS.cancelled ? 'Cancel Event' : status.name

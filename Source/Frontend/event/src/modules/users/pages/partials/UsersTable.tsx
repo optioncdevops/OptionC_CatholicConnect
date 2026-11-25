@@ -59,6 +59,7 @@ export function UsersTable({ canChange, pageTitle }: UsersTableProps) {
     { id: 'lastName', header: 'Last Name', accessorKey: 'lastName' },
     { id: 'email', header: 'Email', accessorKey: 'email' },
     { id: 'phone', header: 'Phone', accessorKey: 'phone' },
+    { id: 'roleName', header: 'Role', accessorKey: 'roleName' },
     { id: 'createdDate', header: 'Created', accessorFn: (row) => formatDate(row.createdDate) },
     {
       id: 'organization',

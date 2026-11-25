@@ -44,7 +44,6 @@ const hasPhoneDigits = (phone: string): boolean => {
 }
 
 /** The hint under the X / Twitter and Facebook fields: both are saved as typed and only their length is checked. */
-export const SOCIAL_LINK_HINT = `A link or a handle. It is saved as typed (up to ${String(ORGANIZATION_PROFILE_FIELD_LIMITS.link)} characters); the address is not checked.`
 
 const link = z.string().trim().max(ORGANIZATION_PROFILE_FIELD_LIMITS.link, ORGANIZATION_PROFILE_MESSAGES.linkTooLong)
 

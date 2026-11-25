@@ -18,19 +18,19 @@ VALUES (@OrgB, 0, 'Fx', 'OtherOrg', 'fx.other@e2e.catholicconnect.local', GETDAT
 SET @Other = SCOPE_IDENTITY();
 
 PRINT '--- 1 insert';
-INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Ann', @LastName = N'Lee', @Email = N'fx.ann@e2e.catholicconnect.local', @Phone = N'9876543210', @Password = N'Abcdef1!x';
+INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @RoleId = 2, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Ann', @LastName = N'Lee', @Email = N'fx.ann@e2e.catholicconnect.local', @Phone = N'9876543210', @Password = N'Abcdef1!x';
 SELECT @New = Result FROM @R; DELETE @R; SELECT 'new id > 0' AS Check_, CASE WHEN @New > 0 THEN 'PASS' ELSE 'FAIL' END AS Outcome;
 SELECT 'row shape' AS Check_, CASE WHEN OrgId = @OrgA AND IsEMSAccess = 1 AND EMSRoleId = 2 AND IsDMSAccess = 0 AND DMSRoleId = 0 AND CreatedBy = @Caller AND dbo.fn_PasswordMatches(PasswordEncrypted, N'Abcdef1!x') = 1 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM dbo.UserDetails WHERE UserId = @New;
-INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Ann', @Email = N'FX.ANN@e2e.catholicconnect.local', @Password = N'Abcdef1!x';
+INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @RoleId = 2, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Ann', @Email = N'FX.ANN@e2e.catholicconnect.local', @Password = N'Abcdef1!x';
 SELECT 'duplicate active e-mail (any case) = -1' AS Check_, CASE WHEN Result = -1 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM @R; DELETE @R;
-INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Bob', @Email = N'fx.other@e2e.catholicconnect.local', @Password = N'Abcdef1!x';
+INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @RoleId = 2, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Bob', @Email = N'fx.other@e2e.catholicconnect.local', @Password = N'Abcdef1!x';
 SELECT 'e-mail of an account of another organisation = -1 (not taken over)' AS Check_, CASE WHEN Result = -1 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM @R; DELETE @R;
 SELECT 'other account untouched' AS Check_, CASE WHEN OrgId = @OrgB THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM dbo.UserDetails WHERE UserId = @Other;
-INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Zoe', @LastName = @Odd, @Email = N'fx.zoe@e2e.catholicconnect.local', @Password = N'Abcdef1!x';
+INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @RoleId = 2, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Zoe', @LastName = @Odd, @Email = N'fx.zoe@e2e.catholicconnect.local', @Password = N'Abcdef1!x';
 SELECT 'character the column cannot store = -6' AS Check_, CASE WHEN Result = -6 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM @R; DELETE @R;
-INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Zoe', @Email = N'fx.zoe@e2e.catholicconnect.local', @Password = N'';
+INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @RoleId = 2, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Zoe', @Email = N'fx.zoe@e2e.catholicconnect.local', @Password = N'';
 SELECT 'empty password = -6' AS Check_, CASE WHEN Result = -6 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM @R; DELETE @R;
-INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @ParishId = -1, @UserId = @Caller, @FirstName = N'Zoe', @Email = N'fx.zoe@e2e.catholicconnect.local', @Password = N'Abcdef1!x';
+INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @RoleId = 2, @ParishId = -1, @UserId = @Caller, @FirstName = N'Zoe', @Email = N'fx.zoe@e2e.catholicconnect.local', @Password = N'Abcdef1!x';
 SELECT 'unknown organisation = 0' AS Check_, CASE WHEN Result = 0 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM @R; DELETE @R;
 
 PRINT '--- 4 by id (one row; none for another organisation)';
@@ -42,10 +42,10 @@ EXEC Event.usp_User_Manage @ActionId = 5, @ParishId = @OrgA, @UserId = @Caller, 
 EXEC Event.usp_User_Manage @ActionId = 5, @ParishId = @OrgA, @UserId = @Caller, @PageNumber = 99, @PageSize = 5, @Search = N'zzz';
 
 PRINT '--- 2 update';
-INSERT @R EXEC Event.usp_User_Manage @ActionId = 2, @ParishId = @OrgA, @UserId = @Caller, @Id = @New, @FirstName = N'Anne', @LastName = N'Lee-Smith', @Phone = N'9876500000';
+INSERT @R EXEC Event.usp_User_Manage @ActionId = 2, @RoleId = 2, @ParishId = @OrgA, @UserId = @Caller, @Id = @New, @FirstName = N'Anne', @LastName = N'Lee-Smith', @Phone = N'9876500000';
 SELECT 'update = 1' AS Check_, CASE WHEN Result = 1 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM @R; DELETE @R;
 SELECT 'update stored, e-mail unchanged' AS Check_, CASE WHEN FirstName = 'Anne' AND LastName = 'Lee-Smith' AND PhoneNumber = '9876500000' AND Email = 'fx.ann@e2e.catholicconnect.local' THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM dbo.UserDetails WHERE UserId = @New;
-INSERT @R EXEC Event.usp_User_Manage @ActionId = 2, @ParishId = @OrgA, @UserId = @Caller, @Id = @Other, @FirstName = N'Hack';
+INSERT @R EXEC Event.usp_User_Manage @ActionId = 2, @RoleId = 2, @ParishId = @OrgA, @UserId = @Caller, @Id = @Other, @FirstName = N'Hack';
 SELECT 'update of another organisation = 0' AS Check_, CASE WHEN Result = 0 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM @R; DELETE @R;
 
 PRINT '--- 6 set password';
@@ -58,7 +58,7 @@ SELECT 'password of another organisation = 0' AS Check_, CASE WHEN Result = 0 TH
 PRINT '--- member through Ref_EventManagerDetails: listed, read only';
 INSERT INTO dbo.Ref_EventManagerDetails (UserId, OrgId, IsEMSAccess, EMSRoleId) VALUES (@Other, @OrgA, 1, 2);
 EXEC Event.usp_User_Manage @ActionId = 4, @ParishId = @OrgA, @UserId = @Caller, @Id = @Other;
-INSERT @R EXEC Event.usp_User_Manage @ActionId = 2, @ParishId = @OrgA, @UserId = @Caller, @Id = @Other, @FirstName = N'Hack';
+INSERT @R EXEC Event.usp_User_Manage @ActionId = 2, @RoleId = 2, @ParishId = @OrgA, @UserId = @Caller, @Id = @Other, @FirstName = N'Hack';
 SELECT 'update of a member = -5' AS Check_, CASE WHEN Result = -5 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM @R; DELETE @R;
 INSERT @R EXEC Event.usp_User_Manage @ActionId = 6, @ParishId = @OrgA, @UserId = @Caller, @Id = @Other, @Password = N'Newpass2@y';
 SELECT 'set password of a member = -5' AS Check_, CASE WHEN Result = -5 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM @R; DELETE @R;
@@ -73,7 +73,7 @@ SELECT 'delete = 1' AS Check_, CASE WHEN Result = 1 THEN 'PASS' ELSE 'FAIL' END 
 SELECT 'soft deleted' AS Check_, CASE WHEN IsDeleted = 1 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM dbo.UserDetails WHERE UserId = @New;
 INSERT @R EXEC Event.usp_User_Manage @ActionId = 3, @ParishId = @OrgA, @UserId = @Caller, @Id = @New;
 SELECT 'delete again = 0' AS Check_, CASE WHEN Result = 0 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM @R; DELETE @R;
-INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Ann', @Email = N'fx.ann@e2e.catholicconnect.local', @Password = N'Abcdef1!x';
+INSERT @R EXEC Event.usp_User_Manage @ActionId = 1, @RoleId = 2, @ParishId = @OrgA, @UserId = @Caller, @FirstName = N'Ann', @Email = N'fx.ann@e2e.catholicconnect.local', @Password = N'Abcdef1!x';
 SELECT 'e-mail of a deleted account = -2' AS Check_, CASE WHEN Result = -2 THEN 'PASS' ELSE 'FAIL' END AS Outcome FROM @R; DELETE @R;
 SELECT 'deleted account no longer signs in (script 104)' AS Check_, CASE WHEN NOT EXISTS (SELECT 1 FROM Event.fn_UserMembership(@New, CAST(GETDATE() AS date))) THEN 'PASS' ELSE 'FAIL' END AS Outcome;
 

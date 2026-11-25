@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { UploadCloud } from 'lucide-react'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
-import { Show, Stack } from '@app/components/layout'
+import { Show, Stack, Text } from '@app/components/layout'
 import { Button, PrimaryCard, Icon } from '@app/components/ui'
 import { OrganizerLogoTile } from '../../components/EventImageTile'
 import { useUploadOrganizerLogo } from '../../hooks/useEventFiles'
@@ -18,7 +18,7 @@ export interface OrganizerLogoCardProps {
   pageTitle: string
 }
 
-/** The Organizer Logo card of the event form: the stored logo and, unless the event is locked, the upload of a new one (PNG, JPEG or GIF, at most 1 MB; it replaces the stored one). */
+/** The Organizer Logo card of the event form: the stored logo (no empty placeholder box when there is none) and, unless the event is locked, the upload of a new one (PNG, JPEG or GIF, at most 1 MB; it replaces the stored one). */
 export function OrganizerLogoCard({ eventId, fileName, locked, pageTitle }: OrganizerLogoCardProps) {
   //#region Hooks
   const upload = useUploadOrganizerLogo()
@@ -46,9 +46,14 @@ export function OrganizerLogoCard({ eventId, fileName, locked, pageTitle }: Orga
 
   //#region Render
   return (
-    <PrimaryCard title="Organizer Logo" description="The logo of the organizer, shown with the event.">
+    <PrimaryCard title="Organizer Logo">
       <Stack gap={4}>
-        <OrganizerLogoTile eventId={eventId} fileName={fileName} />
+        <Show when={fileName !== null}>
+          <OrganizerLogoTile eventId={eventId} fileName={fileName} />
+        </Show>
+        <Show when={fileName === null && locked}>
+          <Text id="txtNoOrganizerLogo" tone="muted">No Organizer Logo Yet.</Text>
+        </Show>
         <Show when={!locked}>
           <FileUpload
             id="fileOrganizerLogo"

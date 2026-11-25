@@ -25,7 +25,7 @@ export default function SurveyAnswerPage() {
   if (survey.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(survey.error)}</Alert>
   if (!survey.data) return <PageSpinner />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <SurveyAnswerForm key={survey.data.survey.id} bookingId={answerState.bookingId} survey={survey.data} isAnswered={answerState.isAnswered} pageTitle={PAGE_TITLE} />
     </Stack>

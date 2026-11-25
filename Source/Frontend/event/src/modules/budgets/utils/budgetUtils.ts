@@ -5,8 +5,6 @@ import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueC
 import type {
   Budget,
   BudgetDetail,
-  BudgetEventPick,
-  BudgetEventPickQuery,
   BudgetFormState,
   BudgetFormValues,
   BudgetInput,
@@ -18,10 +16,6 @@ import type {
   ExpenseQuery,
 } from '../types/Budget.types'
 import { BUDGET_CODES } from '../validators/Budget.validator'
-import { eventPickLabel } from '@modules/event-context'
-
-/** The page size of the server search of the event picker. */
-export const BUDGET_PICK_PAGE_SIZE = 25
 
 /** The page size of the expense table of a budget. */
 export const EXPENSE_PAGE_SIZE = 10
@@ -30,9 +24,6 @@ export const EXPENSE_PAGE_SIZE = 10
 const AMOUNT_DECIMALS = 2
 
 const amountFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: AMOUNT_DECIMALS, maximumFractionDigits: AMOUNT_DECIMALS })
-
-/** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */
-export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
 /** The address of the budget list of an event. */
 export const budgetListPath = (eventId: number): string => `/budgets?eventId=${String(eventId)}`
@@ -65,19 +56,6 @@ export const toExpenseQuery = (eventId: number, budgetId: number, state: TableSt
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
 })
-
-/** The query of the event picker: every event, searched by the start of the typed name, the first page, by name. */
-export const toBudgetEventPickQuery = (search: string): BudgetEventPickQuery => ({
-  tab: 0,
-  pageNumber: 1,
-  pageSize: BUDGET_PICK_PAGE_SIZE,
-  search: emptyToUndefined(search),
-  sortBy: 'name',
-  sortDescending: false,
-})
-
-/** The events of the search as the options of a select (the id as text). */
-export const toBudgetEventOptions = (items: readonly BudgetEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The categories of the parish as the options of the Category select (the id as text). */
 export const toCategoryOptions = (items: readonly BudgetLookup[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))

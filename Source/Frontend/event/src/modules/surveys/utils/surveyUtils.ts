@@ -41,14 +41,14 @@ export const SURVEY_AUDIENCES: readonly SurveyChoice[] = [
 
 /** The tab the survey list opens on, and the answer for an unknown key. */
 const EVENT_PARTICIPANTS_VIEW: SurveyListView = {
-  key: 'eventParticipants', label: 'Event Participants', id: 'tabSurveyEventParticipants', scope: SURVEY_CODES.scopeEvent, audience: SURVEY_CODES.audienceParticipants, description: 'Surveys of one event, answered by the people who attend it. Use Filter By Event to see one event.' }
+  key: 'eventParticipants', label: 'Event Participants', id: 'tabSurveyEventParticipants', scope: SURVEY_CODES.scopeEvent, audience: SURVEY_CODES.audienceParticipants }
 
 /** The tabs of the survey list, in the order shown: one tab for each combination of who the survey is for and who answers it. */
 export const SURVEY_LIST_VIEWS: readonly SurveyListView[] = [
   EVENT_PARTICIPANTS_VIEW,
-  { key: 'eventStaff', label: 'Event Staff', id: 'tabSurveyEventStaff', scope: SURVEY_CODES.scopeEvent, audience: SURVEY_CODES.audienceStaff, description: 'Questionnaires of one event, answered by the staff of the parish. Use Filter By Event to see one event.' },
-  { key: 'defaultParticipants', label: 'Default Participants', id: 'tabSurveyDefaultParticipants', scope: SURVEY_CODES.scopeDefault, audience: SURVEY_CODES.audienceParticipants, description: 'Surveys that apply to every event, answered by the people who attend.' },
-  { key: 'defaultStaff', label: 'Default Staff', id: 'tabSurveyDefaultStaff', scope: SURVEY_CODES.scopeDefault, audience: SURVEY_CODES.audienceStaff, description: 'Questionnaires that apply to every event, answered by the staff of the parish.' },
+  { key: 'eventStaff', label: 'Event Staff', id: 'tabSurveyEventStaff', scope: SURVEY_CODES.scopeEvent, audience: SURVEY_CODES.audienceStaff },
+  { key: 'defaultParticipants', label: 'Default Participants', id: 'tabSurveyDefaultParticipants', scope: SURVEY_CODES.scopeDefault, audience: SURVEY_CODES.audienceParticipants },
+  { key: 'defaultStaff', label: 'Default Staff', id: 'tabSurveyDefaultStaff', scope: SURVEY_CODES.scopeDefault, audience: SURVEY_CODES.audienceStaff },
 ]
 
 /** The tab of a key (the first one for an unknown key). */

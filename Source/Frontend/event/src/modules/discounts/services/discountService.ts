@@ -1,7 +1,7 @@
-import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
+import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { Discount, DiscountEventPick, DiscountEventPickQuery, DiscountInput, DiscountPage, DiscountQuery, DiscountTicket, PricePreview, PricePreviewQuery } from '../types/Discount.types'
+import type { Discount, DiscountInput, DiscountPage, DiscountQuery, DiscountTicket, PricePreview, PricePreviewQuery } from '../types/Discount.types'
 
 const route = (action: string) => apiPath('event', 'Discount', action)
 
@@ -34,8 +34,4 @@ export const discountService = {
 
   remove: async (eventId: number, id: number): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.delete<ApiResponse<null>>(route('DeleteDiscount'), { params: { eventId, id } })),
-
-  /** One page of the events of the parish for the event picker (`Event/GetEvents`). */
-  events: async (query: DiscountEventPickQuery): Promise<ApiResult<PagedResult<DiscountEventPick>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<DiscountEventPick>>>(apiPath('event', 'Event', 'GetEvents'), { params: query })),
 }

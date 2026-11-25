@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { FileUpload, Form, FormActions, FormGrid, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
-import { Grid, Show } from '@app/components/layout'
+import { Grid, Show, Text } from '@app/components/layout'
 import { Avatar, Button, ConfirmDialog, Icon, IconButton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -135,7 +135,6 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
               required
               clearable={false}
               placeholder="Select existing user"
-              hint="The name and the email are taken from the user."
               options={userOptions}
               onSearch={setUserText}
               loading={users.isFetching}
@@ -150,13 +149,13 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
           <FormTextField control={control} id="txtSpeakerJobTitle" name="jobTitle" label="Job Title" placeholder="Enter job title" maxLength={SPEAKER_FIELD_LIMITS.jobTitle} disabled={!canChange} />
           <FormTextField control={control} id="txtSpeakerOrganization" name="organization" label="Organization" placeholder="Enter organization" maxLength={SPEAKER_FIELD_LIMITS.organization} disabled={!canChange} />
           <FormSpan>
-            <FormTextarea control={control} id="txtaSpeakerProfile" name="profile" label="Profile" placeholder="Enter profile" rows={4} maxLength={SPEAKER_FIELD_LIMITS.profile} showCount disabled={!canChange} />
+            <FormTextarea control={control} id="txtaSpeakerProfile" name="profile" label="Profile" placeholder="Enter profile" rows={2} maxLength={SPEAKER_FIELD_LIMITS.profile} showCount disabled={!canChange} />
           </FormSpan>
         </FormGrid>
       </FormSection>
 
       <FormSection id="sectionSpeakerLogo" title="Photo">
-        {speaker && (
+        {speaker?.logoFileName ? (
           <Grid cols={3}>
             <SpeakerLogoTile
               eventId={eventId}
@@ -164,7 +163,10 @@ export function SpeakerForm({ eventId, speaker, canChange, pageTitle }: SpeakerF
               actions={canChange && speaker.logoFileName ? <IconButton id="btnRemoveSpeakerLogo" label="Remove Photo" tone="danger" size="sm" icon={<Icon as={Trash2} />} onClick={() => { setConfirmRemoveLogo(true) }} /> : undefined}
             />
           </Grid>
-        )}
+        ) : null}
+        <Show when={!canChange && !speaker?.logoFileName}>
+          <Text id="txtNoSpeakerPhoto" tone="muted">No Photo Yet.</Text>
+        </Show>
         <Show when={canChange}>
           <FileUpload
             id="fileSpeakerLogo"

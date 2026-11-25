@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { ticketService } from '../services/ticketService'
-import type { TicketEventPickQuery, TicketInput, TicketQuery } from '../types/Ticket.types'
+import type { TicketInput, TicketQuery } from '../types/Ticket.types'
 
 /** Query keys of the tickets module: one place, so a mutation invalidates exactly what it changed. The list keys hold the whole query. */
 export const ticketKeys = {
@@ -11,7 +11,6 @@ export const ticketKeys = {
   detail: (eventId: number, id: number) => ['tickets', 'detail', eventId, id] as const,
   types: ['tickets', 'types'] as const,
   registration: (eventId: number) => ['tickets', 'registration', eventId] as const,
-  events: (query: TicketEventPickQuery) => ['tickets', 'events', query] as const,
 }
 
 /** Refetches the lists and the open ticket after a change. */
@@ -36,10 +35,6 @@ export const useTicket = (eventId: number, id: number | undefined) =>
 
 /** The ticket types of the parish for the select of the form. */
 export const useTicketTypes = () => useQuery({ queryKey: ticketKeys.types, queryFn: () => ticketService.types(), select: (result) => result.data })
-
-/** The first page of the events that match the typed text, for the event picker; the previous page stays while the next one loads. */
-export const useTicketEventPicks = (query: TicketEventPickQuery) =>
-  useQuery({ queryKey: ticketKeys.events(query), queryFn: () => ticketService.events(query), select: (result) => result.data.items, placeholderData: keepPreviousData })
 
 /** An add answers with the `ApiResult` (and the new id) for the page's toast; the lists refetch. */
 export function useCreateTicket() {

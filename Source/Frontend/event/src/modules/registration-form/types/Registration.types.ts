@@ -95,9 +95,6 @@ export interface RegistrationChoice {
   label: string
 }
 
-/** The tabs of the page. */
-export type RegistrationTab = 'form' | 'settings'
-
 /** An event of the picker (`Event/GetEvents`, all tabs): the id, the name, the start date and the phase are read. */
 export interface RegistrationEventPick {
   id: number
@@ -110,4 +107,14 @@ export interface RegistrationEventPick {
 /** The query of the event picker: every event (tab 0), searched by the start of the name, sorted by name. */
 export interface RegistrationEventPickQuery extends PageQuery {
   tab: 0
+}
+
+/** What the page asks of one of its two boxes (the form, the settings) so that one Save and one Cancel serve both. */
+export interface RegistrationSectionHandle {
+  /** Validates and saves the box; true when it saved (or the box is read only), false when a rule or the API refused it. */
+  save: () => Promise<boolean>
+  /** True when the box has an unsaved change. */
+  isDirty: () => boolean
+  /** Leaves the page, asking first when the box has an unsaved change. */
+  requestLeave: () => void
 }

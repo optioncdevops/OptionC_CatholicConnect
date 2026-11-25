@@ -3,21 +3,14 @@ import type { Option } from '@app/components/form'
 import { formatDateTime, todayIsoDate } from '@app/utilities/dateFormat'
 import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Ticket, TicketChoice, TicketEventPick, TicketEventPickQuery, TicketFormState, TicketFormValues, TicketInput, TicketPage, TicketQuery, TicketType } from '../types/Ticket.types'
+import type { Ticket, TicketChoice, TicketFormState, TicketFormValues, TicketInput, TicketPage, TicketQuery, TicketType } from '../types/Ticket.types'
 import { TICKET_FIELD_LIMITS, TICKET_PRICING } from '../validators/Ticket.validator'
-import { eventPickLabel } from '@modules/event-context'
-
-/** The page size of the server search of the event picker. */
-export const TICKET_PICK_PAGE_SIZE = 25
 
 /** The Free / Paid choice of the form, in the order shown. */
 export const TICKET_PRICING_CHOICES: readonly TicketChoice[] = [
   { value: TICKET_PRICING.free, label: 'Free', id: 'rdoTicketPricingFree' },
   { value: TICKET_PRICING.paid, label: 'Paid', id: 'rdoTicketPricingPaid' },
 ]
-
-/** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */
-export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
 /** The address of the ticket list of an event. */
 /** The places the other tickets of the event already use (the sum of their limited quantities; 0 is unlimited and uses none), leaving out the ticket being edited. The API checks the same sum. */
@@ -43,19 +36,6 @@ export const toTicketQuery = (eventId: number | undefined, state: TableState): T
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
 })
-
-/** The query of the event picker: every event, searched by the start of the typed name, the first page, by name. */
-export const toTicketEventPickQuery = (search: string): TicketEventPickQuery => ({
-  tab: 0,
-  pageNumber: 1,
-  pageSize: TICKET_PICK_PAGE_SIZE,
-  search: emptyToUndefined(search),
-  sortBy: 'name',
-  sortDescending: false,
-})
-
-/** The events of the search as the options of a select (the id as text). */
-export const toTicketEventOptions = (items: readonly TicketEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The ticket types as the options of a select (the id as text). */
 export const toTicketTypeOptions = (items: readonly TicketType[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: item.name }))

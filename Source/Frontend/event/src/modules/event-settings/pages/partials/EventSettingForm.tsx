@@ -64,9 +64,9 @@ export function EventSettingForm({ eventId, detail, canWrite, pageTitle }: Event
       <Show when={detail.isCompleted}>
         <Alert tone="warning" title={pageTitle}>This event is completed: its settings can be viewed but not changed.</Alert>
       </Show>
-      <PrimaryCard title="Event Modules" description="Switch on the modules this event uses.">
+      <PrimaryCard title="Event Modules">
         <Stack gap={4}>
-          <Switch id="chkEventBasicInfo" label="Event Basic Info" description="Always on." checked disabled onChange={() => undefined} />
+          <Switch id="chkEventBasicInfo" label="Event Basic Info" checked disabled onChange={() => undefined} />
           {EVENT_SETTING_SWITCHES.map((item) => (
             <FormSwitch
               key={item.name}

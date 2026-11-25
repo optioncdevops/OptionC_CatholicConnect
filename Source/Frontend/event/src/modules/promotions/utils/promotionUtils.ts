@@ -53,8 +53,5 @@ export const toInvitationInput = (values: InvitationFormValues): InvitationInput
   recipients: splitRecipients(values.recipients),
 })
 
-/** The address of a page of the module for an event (`/marketing?eventId=12`). */
-export const promotionPath = (page: 'marketing' | 'send-invitations', eventId: number): string => `/${page}?eventId=${String(eventId)}`
-
 /** Puts a text on the clipboard of the browser; rejects when the browser refuses. */
 export const copyText = (text: string): Promise<void> => navigator.clipboard.writeText(text)

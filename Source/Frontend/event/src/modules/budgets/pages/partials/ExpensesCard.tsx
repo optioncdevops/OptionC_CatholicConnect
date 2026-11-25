@@ -11,7 +11,7 @@ import { formatDate } from '@app/utilities/dateFormat'
 import { useDeleteExpense, useDownloadExpenseAttachment, useExpenseList } from '../../hooks/useBudgets'
 import type { Expense } from '../../types/Budget.types'
 import { EXPENSE_PAGE_SIZE, amountText, expenseStatusLabel, isPaid, toExpenseQuery } from '../../utils/budgetUtils'
-import { BUDGET_MESSAGES, hasBalance } from '../../validators/Budget.validator'
+import { hasBalance } from '../../validators/Budget.validator'
 import { ExpenseModal } from './ExpenseModal'
 
 export interface ExpensesCardProps {
@@ -103,7 +103,6 @@ export function ExpensesCard({ eventId, budgetId, balanceAmount, currencyCode, c
   return (
     <PrimaryCard
       title="Expenses"
-      description={canChange && noBalance ? BUDGET_MESSAGES.noBalance : `The payments made against this budget. Balance left: ${amountText(balanceAmount, currencyCode)}. An expense cannot take the budget above its fund allotted.`}
       actions={
         <Show when={canChange}>
           <Button id="btnAddExpense" size="sm" startIcon={<Icon as={Plus} />} disabled={noBalance} onClick={() => { setEditing({ kind: 'add' }) }}>Add Expense</Button>
@@ -133,7 +132,6 @@ export function ExpensesCard({ eventId, budgetId, balanceAmount, currencyCode, c
           budgetId={budgetId}
           balanceAmount={balanceAmount}
           expense={editing.kind === 'row' ? editing.expense : null}
-          currencyCode={currencyCode}
           canChange={canChange}
           pageTitle={pageTitle}
           onClose={() => { setEditing({ kind: 'none' }) }}

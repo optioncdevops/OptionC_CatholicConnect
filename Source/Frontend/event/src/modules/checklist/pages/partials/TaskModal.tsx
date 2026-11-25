@@ -70,7 +70,7 @@ function TaskForm({ eventId, form, canChange, pageTitle, onClose }: TaskFormProp
     <Form id="formTask" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtTaskRequiredNote" placement="inline" />
       <FormTextField control={control} id="txtTaskTitle" name="title" label="Task Name" required autoFocus placeholder="Enter task name" maxLength={CHECKLIST_FIELD_LIMITS.title} disabled={!canChange} />
-      <FormTextField control={control} id="dtpTaskDueDate" name="dueDate" label="Due Date" type="date" placeholder="Select due date" hint="Today or later, up to the last day of the event." disabled={!canChange} />
+      <FormTextField control={control} id="dtpTaskDueDate" name="dueDate" label="Due Date" type="date" placeholder="Select due date" disabled={!canChange} />
       <FormSelect control={control} id="ddlTaskCategory" name="categoryId" label="Category" placeholder="Select category" options={categoryOptions} disabled={!canChange} />
       <FormSelect control={control} id="ddlTaskAssignedUser" name="assignedUserId" label="Assigned To" placeholder="Select user" options={userOptions} disabled={!canChange} />
       <FormCheckbox control={control} id="chkTaskCompleted" name="isCompleted" label="Completed" disabled={!canChange} />

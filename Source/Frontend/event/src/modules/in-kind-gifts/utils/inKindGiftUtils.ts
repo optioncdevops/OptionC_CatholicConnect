@@ -1,10 +1,7 @@
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
 import { isoDatePart } from '@app/utilities/dateFormat'
-import { emptyToUndefined, toPositiveInt, idToText } from '@app/utilities/valueConvert'
+import { emptyToUndefined } from '@app/utilities/valueConvert'
 import type {
-  InKindEventPick,
-  InKindEventPickQuery,
   InKindGift,
   InKindGiftFormValues,
   InKindGiftInput,
@@ -13,18 +10,11 @@ import type {
   InKindItemFormValues,
   InKindItemInput,
 } from '../types/InKindGift.types'
-import { eventPickLabel } from '@modules/event-context'
-
-/** The page size of the server search of the event picker. */
-export const INKIND_PICK_PAGE_SIZE = 25
 
 /** The page size of the gift table of an item. */
 export const INKIND_GIFT_PAGE_SIZE = 10
 
 const quantityFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
-
-/** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */
-export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
 /** The query of the gift table of an item from the table state (sort keys `date`, `name`, `quantity`; the API sorts by date, newest first, by default). */
 export const toInKindGiftQuery = (eventId: number, itemId: number, state: TableState): InKindGiftQuery => ({
@@ -36,19 +26,6 @@ export const toInKindGiftQuery = (eventId: number, itemId: number, state: TableS
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
 })
-
-/** The query of the event picker: every event, searched by the start of the typed name, the first page, by name. */
-export const toInKindEventPickQuery = (search: string): InKindEventPickQuery => ({
-  tab: 0,
-  pageNumber: 1,
-  pageSize: INKIND_PICK_PAGE_SIZE,
-  search: emptyToUndefined(search),
-  sortBy: 'name',
-  sortDescending: false,
-})
-
-/** The events of the search as the options of a select (the id as text). */
-export const toInKindEventOptions = (items: readonly InKindEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** A quantity as the page shows it, with thousands separators (`12,500`). */
 export const quantityText = (quantity: number): string => quantityFormat.format(quantity)

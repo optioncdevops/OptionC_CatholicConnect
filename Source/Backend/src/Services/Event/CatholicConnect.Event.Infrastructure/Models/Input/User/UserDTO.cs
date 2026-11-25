@@ -1,10 +1,16 @@
 namespace CatholicConnect.Event.Infrastructure.Models.Input.User
 {
     /// <summary>
-    /// The editable columns of an Event staff user (the update form): the name and the phone. The organisation, the role and the access flags are never part of an input.
+    /// The editable columns of an Event staff user (the add and the update form): the name, the phone and the role (a role of the organisation, script 161). The organisation and
+    /// the access flags are never part of an input.
     /// </summary>
     public class UserBaseDTO
     {
+        /// <summary>
+        /// Gets or sets the role of the user: the identifier of a role of the organisation (Event.Role).
+        /// </summary>
+        public int RoleId { get; set; }
+
         /// <summary>
         /// Gets or sets the first name.
         /// </summary>

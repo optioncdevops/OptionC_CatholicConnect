@@ -4,7 +4,7 @@ import { Show, Stack, Text } from '@app/components/layout'
 import { Button, PrimaryCard, Icon, ProgressBar } from '@app/components/ui'
 import { idToText } from '@app/utilities/valueConvert'
 import type { SurveyReportQuestion } from '../../types/Survey.types'
-import { isChoiceType, optionCountLabel, responseCountText } from '../../utils/surveyUtils'
+import { isChoiceType, optionCountLabel } from '../../utils/surveyUtils'
 import { TextAnswersTable } from './TextAnswersTable'
 
 export interface QuestionResultCardProps {
@@ -33,7 +33,7 @@ export function QuestionResultCard({ pageTitle, surveyId, question, responseCoun
 
   //#region Render
   return (
-    <PrimaryCard title={question.text} description={`${String(question.answerCount)} Of ${responseCountText(responseCount)} Answered This Question`}>
+    <PrimaryCard title={question.text}>
       <Show when={isChoice}>
         <Stack gap={3}>
           {question.options.map((option) => (

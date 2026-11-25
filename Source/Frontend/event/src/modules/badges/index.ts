@@ -1,4 +1,5 @@
 export { badgeRoutes } from './routes'
+export { BadgesPanel, type BadgesPanelProps } from './pages/partials/BadgesPanel'
 export * from './types/Badge.types'
 export * from './services/badgeService'
 export * from './utils/badgeUtils'

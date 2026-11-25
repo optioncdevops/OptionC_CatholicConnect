@@ -93,3 +93,10 @@ global using CatholicConnect.Persistence.Handlers;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.Enums;
 global using CatholicConnect.Unified.Models;
+
+global using CatholicConnect.Event.Infrastructure.Interfaces.RoleRight;
+global using CatholicConnect.Event.Infrastructure.Models.Input.RoleRight;
+global using CatholicConnect.Event.Infrastructure.Models.Output.RoleRight;
+global using CatholicConnect.Event.Infrastructure.Interfaces.Role;
+global using CatholicConnect.Event.Infrastructure.Models.Input.Role;
+global using CatholicConnect.Event.Infrastructure.Models.Output.Role;

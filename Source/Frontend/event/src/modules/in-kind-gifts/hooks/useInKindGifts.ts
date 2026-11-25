@@ -1,14 +1,13 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { inKindGiftService } from '../services/inKindGiftService'
-import type { InKindEventPickQuery, InKindGiftInput, InKindGiftQuery, InKindItemInput } from '../types/InKindGift.types'
+import type { InKindGiftInput, InKindGiftQuery, InKindItemInput } from '../types/InKindGift.types'
 
 /** Query keys of the in-kind gifts module: one place, so a mutation invalidates exactly what it changed. */
 export const inKindKeys = {
   all: ['in-kind-gifts'] as const,
   items: (eventId: number) => ['in-kind-gifts', 'items', eventId] as const,
   gifts: (query: InKindGiftQuery) => ['in-kind-gifts', 'gifts', query] as const,
-  events: (query: InKindEventPickQuery) => ['in-kind-gifts', 'events', query] as const,
 }
 
 /** Refetches the items and the open gift page after a change (the received quantities change with every gift). */
@@ -21,10 +20,6 @@ export const useInKindItemList = (eventId: number) =>
 /** One page of the gifts of an item; the previous rows stay on screen while the next page loads. */
 export const useInKindGiftList = (query: InKindGiftQuery) =>
   useQuery({ queryKey: inKindKeys.gifts(query), queryFn: () => inKindGiftService.gifts(query), select: (result) => result.data, enabled: query.eventId > 0 && query.itemId > 0, placeholderData: keepPreviousData })
-
-/** The first page of the events that match the typed text, for the event picker; the previous page stays while the next one loads. */
-export const useInKindEventPicks = (query: InKindEventPickQuery) =>
-  useQuery({ queryKey: inKindKeys.events(query), queryFn: () => inKindGiftService.events(query), select: (result) => result.data.items, placeholderData: keepPreviousData })
 
 /** An item add answers with the `ApiResult` (and the new id) for the page's toast; the items refetch. */
 export function useCreateInKindItem() {

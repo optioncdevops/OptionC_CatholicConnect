@@ -1,7 +1,7 @@
-import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
+import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
-import type { Ticket, TicketEventPick, TicketEventPickQuery, TicketInput, TicketPage, TicketQuery, TicketType } from '../types/Ticket.types'
+import type { Ticket, TicketInput, TicketPage, TicketQuery, TicketType } from '../types/Ticket.types'
 
 const route = (action: string) => apiPath('event', 'Ticket', action)
 
@@ -35,8 +35,4 @@ export const ticketService = {
   /** Whether registration is open for the event (`Registration/GetRegistrationSettings`, read only): the page warns when tickets are added while it is off. */
   registrationOpen: async (eventId: number): Promise<ApiResult<{ isRegistrationEnabled: boolean }>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<{ isRegistrationEnabled: boolean }>>(apiPath('event', 'Registration', 'GetRegistrationSettings'), { params: { eventId } })),
-
-  /** One page of the events of the parish for the event picker (`Event/GetEvents`). */
-  events: async (query: TicketEventPickQuery): Promise<ApiResult<PagedResult<TicketEventPick>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<TicketEventPick>>>(apiPath('event', 'Event', 'GetEvents'), { params: query })),
 }

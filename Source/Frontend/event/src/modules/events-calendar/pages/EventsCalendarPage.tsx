@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, List } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { currentMonth, MonthCalendar, type CalendarEvent } from '@app/components/calendar'
@@ -43,8 +43,8 @@ export default function EventsCalendarPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+    <Stack gap={4}>
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={<Button id="btnEventsListView" variant="outline" startIcon={<Icon as={List} />} onClick={() => { void navigate('/events') }}>List View</Button>} />
       <Show when={entries.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(entries.error)}</Alert>
       </Show>

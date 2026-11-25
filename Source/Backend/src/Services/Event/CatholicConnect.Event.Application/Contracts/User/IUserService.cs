@@ -65,7 +65,7 @@ namespace CatholicConnect.Event.Application.Contracts.User
         #region PUT Methods
 
         /// <summary>
-        /// Updates the name and the phone of a staff user.
+        /// Updates the name, the phone and the role of a staff user.
         /// </summary>
         /// <remarks>
         /// Purpose: Save the edit form.
@@ -76,7 +76,7 @@ namespace CatholicConnect.Event.Application.Contracts.User
         /// Response Details: Success; BadRequest; UnAuthorized; NotFound; Forbidden; UnprocessableEntity; InternalServerError.
         /// </remarks>
         /// <param name="id">The user identifier.</param>
-        /// <param name="input">The name and the phone.</param>
+        /// <param name="input">The name, the phone and the role.</param>
         /// <returns>ResultArgs with the outcome.</returns>
         Task<ResultArgs> UpdateUserAsync(int id, UserBaseDTO input);
 
