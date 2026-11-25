@@ -10,7 +10,7 @@ export default function ComingSoonPage() {
   const { pathname } = useLocation()
   const title = useSession((state) => state.menu.find((entry) => entry.routePath === pathname)?.title) ?? appConfig.moduleTitle
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader title={title} />
       <PrimaryCard>
         <EmptyState icon={<Icon as={Hammer} size="lg" />} title="Coming Soon" description="This screen is being migrated from the legacy Event portal." />

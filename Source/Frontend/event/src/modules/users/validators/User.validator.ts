@@ -23,6 +23,7 @@ export const USER_MESSAGES = Object.freeze({
   passwordTooShort: 'Password Must Be At Least 8 Characters.',
   passwordTooLong: 'Password Must Be At Most 40 Characters.',
   passwordWeak: 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
+  roleRequired: 'Role Is Required.',
   confirmRequired: 'Confirm Password Is Required.',
   passwordsDoNotMatch: 'Password And Confirm Password Do Not Match.',
 } as const)
@@ -51,8 +52,9 @@ const passwordRule = z
   .max(USER_FIELD_LIMITS.passwordMax, USER_MESSAGES.passwordTooLong)
   .regex(PASSWORD_PATTERN, USER_MESSAGES.passwordWeak)
 
-/** The name and phone rules shared by the add and the edit form. */
+/** The role, name and phone rules shared by the add and the edit form. */
 const baseShape = {
+  roleId: z.string().min(1, USER_MESSAGES.roleRequired),
   firstName: z.string().trim().min(1, USER_MESSAGES.firstNameRequired).max(USER_FIELD_LIMITS.name, USER_MESSAGES.firstNameRequired).regex(NAME_PATTERN, USER_MESSAGES.nameInvalid),
   lastName: z.string().trim().max(USER_FIELD_LIMITS.name, USER_MESSAGES.lastNameTooLong).regex(NAME_PATTERN, USER_MESSAGES.nameInvalid),
   phone: z

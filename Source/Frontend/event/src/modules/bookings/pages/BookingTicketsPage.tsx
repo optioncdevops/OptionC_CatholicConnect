@@ -30,7 +30,7 @@ export default function BookingTicketsPage() {
   //#region Render
   if (!bookingState) {
     return (
-      <Stack gap={6}>
+      <Stack gap={4}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
         <EmptyState title="No Booking Selected" description="Open a booking from My Events." action={<Button id="btnGoToMyEvents" onClick={goToMyEvents}>My Events</Button>} />
       </Stack>
@@ -42,7 +42,7 @@ export default function BookingTicketsPage() {
 
   const data = booking.data
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}

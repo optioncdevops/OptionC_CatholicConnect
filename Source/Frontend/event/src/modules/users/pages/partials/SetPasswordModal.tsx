@@ -9,7 +9,6 @@ import { Button, Icon, Modal } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useSetUserPassword } from '../../hooks/useUsers'
 import type { StaffUser, UserPasswordFormValues } from '../../types/User.types'
-import { userName } from '../../utils/userUtils'
 import { USER_FIELD_LIMITS, passwordSchema } from '../../validators/User.validator'
 
 export interface SetPasswordModalProps {
@@ -58,7 +57,7 @@ function SetPasswordForm({ user, pageTitle, onClose }: SetPasswordModalProps) {
   return (
     <Form id="formUserPassword" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtUserPasswordRequiredNote" placement="inline" />
-      <FormTextField control={control} id="txtSetPassword" name="password" label="New Password" type="password" required autoFocus autoComplete="new-password" placeholder="Enter new password" hint={`For ${userName(user)}: 8 to 40 characters with upper and lower case, a digit and a special character.`} maxLength={USER_FIELD_LIMITS.passwordMax} />
+      <FormTextField control={control} id="txtSetPassword" name="password" label="New Password" type="password" required autoFocus autoComplete="new-password" placeholder="Enter new password" maxLength={USER_FIELD_LIMITS.passwordMax} />
       <FormTextField control={control} id="txtSetPasswordConfirm" name="confirmPassword" label="Confirm Password" type="password" required autoComplete="new-password" placeholder="Enter password again" maxLength={USER_FIELD_LIMITS.passwordMax} />
       <FormActions variant="inline">
         <Button startIcon={<Icon as={Save} />} id="btnSaveUserPassword" type="submit" variant="primary" loading={isSubmitting}>Save</Button>

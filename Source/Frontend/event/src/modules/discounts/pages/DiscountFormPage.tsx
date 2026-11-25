@@ -42,7 +42,7 @@ export default function DiscountFormPage() {
   const canChange = access.canWrite && !event.isCompleted && event.isModuleEnabled
   if (formState.id === undefined && !canChange) return <Navigate to={discountListPath(eventId)} replace />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtDiscountEventName" eventId={eventId} name={event.eventName} />
       <DiscountLockNotice pageTitle={PAGE_TITLE} isCompleted={event.isCompleted} isModuleEnabled={event.isModuleEnabled} />

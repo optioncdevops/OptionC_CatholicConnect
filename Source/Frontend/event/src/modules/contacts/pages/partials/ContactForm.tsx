@@ -82,7 +82,7 @@ export function ContactForm({ contact, categories, canChange, pageTitle }: Conta
           <FormTextField control={control} id="txtContactCompany" name="company" label="Company Or Individual Name" required placeholder="Enter company or individual name" maxLength={CONTACT_FIELD_LIMITS.company} disabled={!canChange} />
           <FormTextField control={control} id="txtContactJobTitle" name="jobTitle" label="Job Title" required placeholder="Enter job title" maxLength={CONTACT_FIELD_LIMITS.jobTitle} disabled={!canChange} />
           <FormTextField control={control} id="txtContactEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={CONTACT_FIELD_LIMITS.email} disabled={!canChange} />
-          <FormTextField control={control} id="txtContactPhone" name="phone" label="Phone Number" type="tel" required placeholder="Enter phone number, for example (555) 123-4567" hint="10 to 15 digits. Spaces, hyphens, dots, parentheses and a leading plus are allowed." maxLength={CONTACT_FIELD_LIMITS.phone} disabled={!canChange} />
+          <FormTextField control={control} id="txtContactPhone" name="phone" label="Phone Number" type="tel" required placeholder="Enter phone number, for example (555) 123-4567" maxLength={CONTACT_FIELD_LIMITS.phone} disabled={!canChange} />
           <FormSpan>
             <FormTextarea control={control} id="txtaContactNotes" name="notes" label="Notes" placeholder="Enter notes" maxLength={CONTACT_FIELD_LIMITS.notes} showCount disabled={!canChange} />
           </FormSpan>

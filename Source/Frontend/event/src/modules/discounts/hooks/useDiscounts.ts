@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
 import { discountService } from '../services/discountService'
-import type { DiscountEventPickQuery, DiscountInput, DiscountQuery, PricePreview, PricePreviewQuery } from '../types/Discount.types'
+import type { DiscountInput, DiscountQuery, PricePreview, PricePreviewQuery } from '../types/Discount.types'
 
 /** Query keys of the discounts module: one place, so a mutation invalidates exactly what it changed. The list keys hold the whole query. */
 export const discountKeys = {
@@ -10,7 +10,6 @@ export const discountKeys = {
   details: ['discounts', 'detail'] as const,
   detail: (eventId: number, id: number) => ['discounts', 'detail', eventId, id] as const,
   tickets: (eventId: number) => ['discounts', 'tickets', eventId] as const,
-  events: (query: DiscountEventPickQuery) => ['discounts', 'events', query] as const,
 }
 
 /** Refetches the lists and the open discount after a change. */
@@ -36,10 +35,6 @@ export const useDiscount = (eventId: number, id: number | undefined) =>
 /** The tickets of the event for the Ticket select; no event (id 0), no call. */
 export const useDiscountTickets = (eventId: number) =>
   useQuery({ queryKey: discountKeys.tickets(eventId), queryFn: () => discountService.tickets(eventId), select: (result) => result.data, enabled: eventId > 0 })
-
-/** The first page of the events that match the typed text, for the event picker; the previous page stays while the next one loads. */
-export const useDiscountEventPicks = (query: DiscountEventPickQuery) =>
-  useQuery({ queryKey: discountKeys.events(query), queryFn: () => discountService.events(query), select: (result) => result.data.items, placeholderData: keepPreviousData })
 
 /** The price preview of an order, asked on demand (the button), never cached: it answers with the `ApiResult` for the card. */
 export function usePricePreview() {

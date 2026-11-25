@@ -53,7 +53,7 @@ export function PricePreviewCard({ eventId, pageTitle }: PricePreviewCardProps) 
 
   //#region Render
   return (
-    <PrimaryCard title="Price Preview" description="See what an order costs with the discounts that apply today. Only paid tickets can be previewed.">
+    <PrimaryCard title="Price Preview">
       <Stack gap={4}>
         <Grid cols={3}>
           <Select

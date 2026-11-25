@@ -1,9 +1,7 @@
 import type { RouteObject } from 'react-router-dom'
 
 /**
- * The In-Kind Gifts screen (feature 14, menu path `/in-kind-gifts`): the items of one event (`/in-kind-gifts?eventId=12`, or the event picker); the
- * item dialogs and the Gifts dialog of an item open on the list, so there is no separate form route.
+ * The In-Kind Gifts screen (feature 14, menu path `/in-kind-gifts`) has no route of its own: its items are the In-Kind Gifts section of the Money page
+ * (`/in-kind-gifts` is a route of the Donations module, `InKindPanel`); the item dialogs and the Gifts dialog of an item open on that page.
  */
-export const inKindGiftRoutes: RouteObject[] = [
-  { path: 'in-kind-gifts', lazy: async () => ({ Component: (await import('../pages/InKindGiftListPage')).default }) },
-]
+export const inKindGiftRoutes: RouteObject[] = []

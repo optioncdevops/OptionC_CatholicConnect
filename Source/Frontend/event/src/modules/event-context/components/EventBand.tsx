@@ -1,13 +1,14 @@
 import { useEffect, useMemo } from 'react'
+import { CalendarDays } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { findActiveNavPath } from '@app/components/layout/navActive'
 import { Heading, Row, Stack, Text } from '@app/components/layout'
-import { Badge, Tabs } from '@app/components/ui'
+import { Badge, Icon, PrimaryCard, Tabs, Tooltip, type TabItem } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDateTime } from '@app/utilities/dateFormat'
 import { useEventBand, useEventTabSwitches } from '../hooks/useEventBand'
 import { useLastEvent } from '../hooks/useLastEvent'
-import { BASIC_INFO_TAB, eventEditLink, eventTabLink, toEventTabGroups } from '../utils/eventTabs'
+import { BASIC_INFO_TAB, eventEditLink, eventTabLink, MERGED_TAB_ALIASES, toEventTabGroups } from '../utils/eventTabs'
 
 export interface EventBandProps {
   /** Id of the event name (`txtBudgetEventName`). */
@@ -37,9 +38,11 @@ export function EventBand({ id, eventId, name }: EventBandProps) {
   const event = band.data
   // The tab rows wait for the module switches too: built before they arrive they would show only Setup and flash into the full bar.
   const groups = useMemo(() => (event && !switches.isPending ? toEventTabGroups(event, switches.data, menu) : []), [event, switches.isPending, switches.data, menu])
+  // A merged tab (Speakers And Sponsors, Photos And Live Streaming, Promotions, Money) is selected on every page it holds, whichever page keys it (`MERGED_TAB_ALIASES`).
   const isEditPage = /^\/events\/[^/]+\/edit$/.test(pathname)
-  const active = isEditPage ? BASIC_INFO_TAB : findActiveNavPath(pathname, groups.flatMap((group) => group.pages.map((tab) => tab.key))) ?? ''
-  const activeGroup = groups.find((group) => group.pages.some((tab) => tab.key === active)) ?? groups[0]
+  const active = isEditPage ? BASIC_INFO_TAB : findActiveNavPath(pathname, groups.flatMap((group) => group.pages.map((tab) => tab.key)), MERGED_TAB_ALIASES) ?? ''
+  // One row: every page of every group, in the order of the groups (Event Basic Info first).
+  const tabs = groups.flatMap((group) => group.pages).map((tab): TabItem => (tab.parts ? { ...tab, label: <Tooltip text={tab.parts.join(', ')}><Text as="span">{tab.label}</Text></Tooltip> } : tab))
   //#endregion
 
   //#region Effects
@@ -50,35 +53,33 @@ export function EventBand({ id, eventId, name }: EventBandProps) {
   //#endregion
 
   //#region Handlers
-  const handleGroup = (key: string) => {
-    const first = groups.find((item) => item.key === key)?.pages[0]
-    if (first) handleTab(first.key)
-  }
-
   const handleTab = (key: string) => {
     if (eventId === undefined || key === active) return
     void navigate(key === BASIC_INFO_TAB ? eventEditLink(eventId) : eventTabLink(key, eventId))
-  }
-  //#endregion
+  }  //#endregion
 
   //#region Render
   return (
     <Stack gap={3}>
-      <Stack gap={1}>
-        <Heading id={id} level={3}>{name ?? event?.name}</Heading>
-        {event && (
-          <Row wrap gap={3}>
-            <Text id={`${id}Schedule`} size="sm" tone="muted">{`Starts ${formatDateTime(`${event.startDate}T${event.startTime}`)}  -  Ends ${formatDateTime(`${event.endDate}T${event.endTime}`)} (${event.timeZoneId})`}</Text>
-            <Text id={`${id}Location`} size="sm" tone="muted">{event.locationName}</Text>
-            <Badge tone={event.isCompleted ? 'neutral' : 'info'} dot>{event.statusName}</Badge>
-          </Row>
-        )}
-      </Stack>
-      {activeGroup && (
-        <Stack gap={1}>
-          <Tabs id={`${id}GroupTabs`} items={groups.map((group) => group.tab)} value={activeGroup.key} onChange={handleGroup} />
-          <Tabs id={`${id}Tabs`} items={activeGroup.pages} value={active} onChange={handleTab} />
-        </Stack>
+      <PrimaryCard id={`${id}Card`}>
+        <Row gap={4}>
+          <Icon as={CalendarDays} size="xl" />
+          <Stack gap={1}>
+            <Heading id={id} level={3}>{name ?? event?.name}</Heading>
+            {event && (
+              <Row wrap gap={3}>
+                <Text id={`${id}Schedule`} size="sm" tone="muted">{`${formatDateTime(`${event.startDate}T${event.startTime}`)}  -  ${formatDateTime(`${event.endDate}T${event.endTime}`)} (${event.timeZoneId})`}</Text>
+                <Text id={`${id}Location`} size="sm" tone="muted">{event.locationName}</Text>
+                <Badge tone={event.isCompleted ? 'neutral' : 'info'} dot>{event.statusName}</Badge>
+              </Row>
+            )}
+          </Stack>
+        </Row>
+      </PrimaryCard>
+      {tabs.length > 0 && (
+        <PrimaryCard id={`${id}TabCard`}>
+          <Tabs id={`${id}Tabs`} items={tabs} value={active} onChange={handleTab} wrap />
+        </PrimaryCard>
       )}
     </Stack>
   )

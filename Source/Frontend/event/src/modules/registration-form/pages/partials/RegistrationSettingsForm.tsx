@@ -1,17 +1,16 @@
-import { useEffect, useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { useEffect, useImperativeHandle, useState, type Ref } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
+import { Form, FormCheckbox, FormGrid, FormRequiredNote, FormSection, FormTextField } from '@app/components/form'
 import { Show } from '@app/components/layout'
-import { Button, ConfirmDialog, Icon } from '@app/components/ui'
+import { ConfirmDialog } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useSaveRegistrationSettings } from '../../hooks/useRegistration'
-import type { RegistrationSettings, RegistrationSettingsFormValues } from '../../types/Registration.types'
+import type { RegistrationSectionHandle, RegistrationSettings, RegistrationSettingsFormValues } from '../../types/Registration.types'
 import { defaultRegistrationPeriod, toSettingsFormValues, toSettingsInput } from '../../utils/registrationUtils'
 import { REGISTRATION_FIELD_LIMITS, registrationSettingsSchema } from '../../validators/Registration.validator'
 
@@ -22,15 +21,17 @@ export interface RegistrationSettingsFormProps {
   canChange: boolean
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
   pageTitle: string
-  /** True while this section is on screen: only then does it draw the required-field note (both sections stay mounted, so it would show twice). */
+  /** True for the box that draws the required-field note (the other one does not, so it shows once). */
   active: boolean
+  /** The page's hold on this box: its Save, its Cancel and its unsaved changes. */
+  handleRef: Ref<RegistrationSectionHandle>
 }
 
 /**
  * The registration settings of the event: whether registration is open, its period (bounded by the end date of the event) and the most registrations
  * (0 is no limit). Turning registration off clears the period. The API checks every rule again.
  */
-export function RegistrationSettingsForm({ eventId, settings, canChange, pageTitle, active }: RegistrationSettingsFormProps) {
+export function RegistrationSettingsForm({ eventId, settings, canChange, pageTitle, active, handleRef }: RegistrationSettingsFormProps) {
   //#region Hooks
   const navigate = useNavigate()
   const save = useSaveRegistrationSettings()
@@ -41,7 +42,7 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
   //#endregion
 
   //#region Form
-  const { control, handleSubmit, getValues, setValue, formState: { isSubmitting, isDirty } } = useForm<RegistrationSettingsFormValues>({
+  const { control, handleSubmit, getValues, setValue, formState: { isDirty } } = useForm<RegistrationSettingsFormValues>({
     resolver: zodResolver(registrationSettingsSchema(settings.eventEndDate)),
     defaultValues: toSettingsFormValues(settings),
   })
@@ -61,18 +62,25 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
   //#endregion
 
   //#region Handlers
-  const onValid = async (values: RegistrationSettingsFormValues) => {
+  const onValid = async (values: RegistrationSettingsFormValues): Promise<boolean> => {
     setFormError(undefined)
     try {
       notify.result(pageTitle, await save.mutateAsync({ eventId, input: toSettingsInput(values) }))
+      return true
     } catch (e) {
       setFormError(errorMessage(e))
+      return false
     }
   }
 
   const onInvalid = (errors: FieldErrors<RegistrationSettingsFormValues>) => {
     notify.error(pageTitle, collectFieldErrorMessages(errors))
   }
+  useImperativeHandle(handleRef, () => ({
+    save: () => (canChange ? new Promise<boolean>((resolve) => { void handleSubmit((values) => onValid(values).then(resolve), (errors) => { onInvalid(errors); resolve(false) })() }) : Promise.resolve(true)),
+    isDirty: () => isDirty,
+    requestLeave: guard.requestLeave,
+  }))
   //#endregion
 
   //#region Render
@@ -83,7 +91,7 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
       </Show>
       <FormSection id="sectionRegistrationSettings" title="Registration">
         <FormGrid cols={4}>
-          <FormCheckbox control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" autoFocus disabled={!canChange} />
+          <FormCheckbox control={control} id="chkRegistrationEnabled" name="isRegistrationEnabled" label="Enable Registration" disabled={!canChange} />
           <Show when={isEnabled}>
             <FormTextField
               control={control}
@@ -93,7 +101,6 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
               type="number"
               required
               placeholder="Enter max registration count"
-              hint="Zero is no limit; the places of the event still apply."
               min={REGISTRATION_FIELD_LIMITS.maxRegistrationsMin}
               max={REGISTRATION_FIELD_LIMITS.maxRegistrationsMax}
               step={REGISTRATION_FIELD_LIMITS.maxRegistrationsStep}
@@ -104,12 +111,6 @@ export function RegistrationSettingsForm({ eventId, settings, canChange, pageTit
           </Show>
         </FormGrid>
       </FormSection>
-      <FormActions variant="inline">
-        <Show when={canChange}>
-          <Button startIcon={<Icon as={Save} />} id="btnSaveRegistrationSettings" type="submit" variant="primary" loading={isSubmitting}>Save</Button>
-        </Show>
-        <Button startIcon={<Icon as={X} />} id="btnCancelRegistrationSettings" variant="outline" onClick={guard.requestLeave} disabled={isSubmitting}>Cancel</Button>
-      </FormActions>
       <ConfirmDialog id="dlgDiscardRegistrationSettings" {...guard.dialogProps} />
     </Form>
   )

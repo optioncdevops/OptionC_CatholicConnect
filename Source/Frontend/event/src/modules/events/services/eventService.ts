@@ -7,6 +7,7 @@ import type {
   Coordinator,
   CoordinatorQuery,
   EventContactsInput,
+  EventModuleFlags,
   EventDetail,
   EventGreetingsInput,
   EventInput,
@@ -67,6 +68,14 @@ export const eventService = {
     unwrapEnvelope(await httpClient.get<ApiResponse<ContactPick[]>>(contactRoute('GetEventContactList'), { params: { eventId } })),
 
   /** Replaces the contacts chosen for an event; the participants see them on the public event page. */
+  /** The nine module switches of an event (`EventSetting/GetEventSetting`). */
+  modules: async (eventId: number): Promise<ApiResult<EventModuleFlags>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<EventModuleFlags>>(apiPath('event', 'EventSetting', 'GetEventSetting'), { params: { eventId } })),
+
+  /** Saves the nine module switches of an event (`EventSetting/UpdateEventSetting`); the event id is in the query string. */
+  saveModules: async (eventId: number, input: EventModuleFlags): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(apiPath('event', 'EventSetting', 'UpdateEventSetting'), input, { params: { eventId } })),
+
   saveEventContacts: async (input: EventContactsInput): Promise<ApiResult<null>> =>
     unwrapEnvelope(await httpClient.post<ApiResponse<null>>(contactRoute('SaveEventContacts'), input)),
 }

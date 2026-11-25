@@ -54,7 +54,7 @@ export default function PaymentReturnPage() {
   //#region Render
   if (!input) {
     return (
-      <Stack gap={6}>
+      <Stack gap={4}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
         <EmptyState title="No Payment Result" description="This page opens when the payment provider sends you back." action={<Button id="btnGoToMyEvents" onClick={goToMyEvents}>My Events</Button>} />
       </Stack>
@@ -62,7 +62,7 @@ export default function PaymentReturnPage() {
   }
   if (!outcome) return <PageSpinner />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Alert tone={paymentOutcomeTone(outcome)} title={PAGE_TITLE}>{outcome.statusMessage}</Alert>
       <Show when={!isInFrame()}>

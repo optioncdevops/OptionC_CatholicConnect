@@ -16,7 +16,7 @@ export default function ProfilePage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <PrimaryCard title="Account">
         <Grid cols={3}>

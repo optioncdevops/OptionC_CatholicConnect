@@ -52,8 +52,8 @@ export default function EvaluationListPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
-      <PageHeader id="txtPageTitle" title={PAGE_TITLE} description="Only completed events can be evaluated." />
+    <Stack gap={4}>
+      <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>

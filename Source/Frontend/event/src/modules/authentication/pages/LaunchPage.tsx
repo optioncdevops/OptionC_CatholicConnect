@@ -35,7 +35,7 @@ export default function LaunchPage() {
 
   return (
     <AuthShell title={PAGE_TITLE} subtitle="Opening Your Account From CFR">
-      <Stack gap={5}>
+      <Stack gap={4}>
         <Show when={launch.isError} fallback={<Spinner label="Signing In" />}>
           <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(launch.error)}</Alert>
           <TextLink id="lnkBackToSignIn" to="/login">Back To Sign In</TextLink>

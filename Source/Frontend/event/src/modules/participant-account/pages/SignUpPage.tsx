@@ -95,7 +95,7 @@ export default function SignUpPage() {
           <FormGrid cols={2}>
             <FormTextField control={control} id="txtSignUpEmail" name="email" label="Email" type="email" autoComplete="email" autoFocus required placeholder="Enter email" maxLength={ACCOUNT_FIELD_LIMITS.email} />
             <FormTextField control={control} id="txtSignUpPhone" name="phone" label="Phone Number" type="tel" autoComplete="tel" placeholder="Enter phone number" maxLength={ACCOUNT_FIELD_LIMITS.phone} />
-            <FormTextField control={control} id="txtSignUpPassword" name="password" label="Password" type="password" autoComplete="new-password" required placeholder="Enter password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} hint="8 to 40 characters with an upper-case letter, a lower-case letter, a digit and a special character." />
+            <FormTextField control={control} id="txtSignUpPassword" name="password" label="Password" type="password" autoComplete="new-password" required placeholder="Enter password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
             <FormTextField control={control} id="txtSignUpConfirmPassword" name="confirmPassword" label="Confirm Password" type="password" autoComplete="new-password" required placeholder="Enter confirm password" maxLength={ACCOUNT_FIELD_LIMITS.passwordMax} />
           </FormGrid>
         </FormSection>

@@ -47,7 +47,7 @@ export default function MySurveysPage() {
   if (surveys.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(surveys.error)}</Alert>
   if (!surveys.data) return <PageSpinner />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}

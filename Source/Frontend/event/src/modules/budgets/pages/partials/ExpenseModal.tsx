@@ -11,7 +11,7 @@ import { collectFieldErrorMessages } from '@app/utilities/formErrors'
 import { useUnsavedChangesGuard } from '@modules/event-context'
 import { useCreateExpense, useDeleteExpenseAttachment, useUpdateExpense, useUploadExpenseAttachment } from '../../hooks/useBudgets'
 import type { Expense, ExpenseFormValues } from '../../types/Budget.types'
-import { EXPENSE_STATUS_OPTIONS, amountText, emptyExpense, toExpenseFormValues, toExpenseInput } from '../../utils/budgetUtils'
+import { EXPENSE_STATUS_OPTIONS, emptyExpense, toExpenseFormValues, toExpenseInput } from '../../utils/budgetUtils'
 import { BUDGET_CODES, BUDGET_FIELD_LIMITS, BUDGET_FILE_LIMITS, BUDGET_MESSAGES, availableBalance, expenseSchema, isOverBalance, validateExpenseAttachment } from '../../validators/Budget.validator'
 
 export interface ExpenseModalProps {
@@ -21,8 +21,6 @@ export interface ExpenseModalProps {
   balanceAmount: number
   /** The expense to edit; `null` for an add. */
   expense: Expense | null
-  /** The currency of the event, shown as the hint of the amount. */
-  currencyCode: string
   /** False for a Read Only role, a Completed event or a switched-off module: every field is read only and there is no Save. */
   canChange: boolean
   /** The title of the page: the title of every toast and of the error alert (rule F-11). */
@@ -35,7 +33,7 @@ export interface ExpenseModalProps {
  * (PDF, PNG or JPEG, at most 2 MB). The attachment is sent after the expense is saved and replaces the stored one; an edit can also remove it. The
  * API checks every rule again (a payment date in the future, an expense above the balance of the budget).
  */
-export function ExpenseModal({ eventId, budgetId, balanceAmount, expense, currencyCode, canChange, pageTitle, onClose }: ExpenseModalProps) {
+export function ExpenseModal({ eventId, budgetId, balanceAmount, expense, canChange, pageTitle, onClose }: ExpenseModalProps) {
   //#region Hooks
   const create = useCreateExpense()
   const update = useUpdateExpense()
@@ -127,7 +125,6 @@ export function ExpenseModal({ eventId, budgetId, balanceAmount, expense, curren
             type="number"
             required
             placeholder="Enter amount"
-            hint={`${currencyCode === '' ? '' : `In ${currencyCode}. `}Balance available: ${amountText(available, currencyCode)}.`}
             min={BUDGET_FIELD_LIMITS.expenseAmountMin}
             max={BUDGET_FIELD_LIMITS.amountMax}
             step={BUDGET_FIELD_LIMITS.amountStep}
@@ -146,7 +143,6 @@ export function ExpenseModal({ eventId, budgetId, balanceAmount, expense, curren
           <FileUpload
             id="fileExpenseAttachment"
             label={expense?.hasAttachment ? 'Replace Attachment' : 'Attachment'}
-            hint="A PDF, PNG or JPEG file of at most 2 MB, sent after the expense is saved. Only a paid expense can have an attachment."
             value={files}
             onChange={setFiles}
             extensions={BUDGET_FILE_LIMITS.extensions}

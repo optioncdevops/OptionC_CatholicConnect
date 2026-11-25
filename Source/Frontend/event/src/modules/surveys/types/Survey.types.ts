@@ -115,8 +115,6 @@ export interface SurveyListView {
   scope: number
   /** The audience code the list is asked for. */
   audience: string
-  /** What the tab shows, for the line under the page title. */
-  description: string
 }
 
 /** One choice of a fixed list of the API: the value as text, its label and the id of its control. */

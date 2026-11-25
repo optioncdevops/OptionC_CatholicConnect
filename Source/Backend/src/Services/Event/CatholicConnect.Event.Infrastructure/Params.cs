@@ -366,10 +366,19 @@ namespace CatholicConnect.Event.Infrastructure
 
         /// <summary>
         /// Parameters of the UserController procedure (Event.usp_User_Manage) that no other controller uses: none, its parameters (ActionId, ParishId, UserId, Id, FirstName,
-        /// LastName, Email, Phone, Password and the paging values) are all in Params.Common.
+        /// LastName, Email, Phone, RoleId, Password and the paging values) are all in Params.Common.
         /// </summary>
         public static class User
         {
+        }
+
+        /// <summary>
+        /// Parameters of the RoleController procedure (Event.usp_Role_Manage) that no other controller uses; the others (ActionId, ParishId, UserId, Id and the paging values) are in Params.Common.
+        /// </summary>
+        public static class Role
+        {
+            /// <summary>The name of the role.</summary>
+            public const string RoleName = "@RoleName";
         }
 
         /// <summary>
@@ -711,6 +720,15 @@ namespace CatholicConnect.Event.Infrastructure
 
             /// <summary>The identifier of the respondent in the table of its kind (the signed-in staff user for an evaluation).</summary>
             public const string RespondentId = "@RespondentId";
+        }
+
+        /// <summary>
+        /// Parameters of the RoleRightController procedure (Event.usp_RoleRight_Manage) that no other controller uses; the role and the organisation are Params.Common.RoleId and Params.Common.ParishId.
+        /// </summary>
+        public static class RoleRight
+        {
+            /// <summary>The page rights to save as a JSON array of { featureId, accessRight }.</summary>
+            public const string Rights = "@Rights";
         }
     }
 }

@@ -1,4 +1,5 @@
 export { attendeeRoutes } from './routes'
+export { AttendeesPanel, type AttendeesPanelProps } from './pages/partials/AttendeesPanel'
 export * from './types/Attendee.types'
 export * from './services/attendeeService'
 export * from './utils/attendeeUtils'

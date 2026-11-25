@@ -29,7 +29,7 @@ export default function EvaluationFormPage() {
   if (form.isLoading) return <PageSpinner />
   if (form.error) {
     return (
-      <Stack gap={6}>
+      <Stack gap={4}>
         <PageHeader id="txtPageTitle" title={PAGE_TITLE} actions={<Button id="btnBackToEventEvaluations" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={() => { void navigate('/event-evaluations') }}>Back To Event Evaluations</Button>} />
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(form.error)}</Alert>
       </Stack>
@@ -37,7 +37,7 @@ export default function EvaluationFormPage() {
   }
   if (!form.data) return <PageSpinner />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtEvaluationEventName" eventId={eventId} name={form.data.eventName} />
       <EvaluationAnswerForm key={form.data.survey.id} eventId={eventId} form={form.data} canChange={access.canWrite} pageTitle={PAGE_TITLE} />

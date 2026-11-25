@@ -2643,6 +2643,33 @@ namespace CatholicConnect.Unified
             /// <summary>Updates the module switches of an event (EventSettingController).</summary>
             public const string UpdateEventSetting = nameof(UpdateEventSetting);
 
+            /// <summary>Returns one page of the roles of the organisation (RoleController).</summary>
+            public const string GetRoles = nameof(GetRoles);
+
+            /// <summary>Returns one role of the organisation (RoleController).</summary>
+            public const string GetRoleById = nameof(GetRoleById);
+
+            /// <summary>Returns every role of the organisation for a pick list (RoleController).</summary>
+            public const string GetRoleOptions = nameof(GetRoleOptions);
+
+            /// <summary>Adds a role (RoleController).</summary>
+            public const string SaveRole = nameof(SaveRole);
+
+            /// <summary>Renames a role (RoleController).</summary>
+            public const string UpdateRole = nameof(UpdateRole);
+
+            /// <summary>Deletes a role (RoleController).</summary>
+            public const string DeleteRole = nameof(DeleteRole);
+
+            /// <summary>Returns the roles whose page rights can be edited (RoleRightController).</summary>
+            public const string GetRoleRightRoles = nameof(GetRoleRightRoles);
+
+            /// <summary>Returns the effective page rights of a role (RoleRightController).</summary>
+            public const string GetRoleRights = nameof(GetRoleRights);
+
+            /// <summary>Saves the page rights of a role (RoleRightController).</summary>
+            public const string UpdateRoleRights = nameof(UpdateRoleRights);
+
             /// <summary>Returns the organization profile of the parish (OrganizationProfileController).</summary>
             public const string GetOrganizationProfile = nameof(GetOrganizationProfile);
 

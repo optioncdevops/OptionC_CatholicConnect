@@ -61,9 +61,9 @@ export function EventImagesCard({ eventId, images, locked, pageTitle }: EventIma
 
   //#region Render
   return (
-    <PrimaryCard title="Cover Images" description={`Up to ${String(EVENT_FILE_LIMITS.maxImages)} images. The first image is the cover. ${String(images.length)} / ${String(EVENT_FILE_LIMITS.maxImages)} added.`}>
+    <PrimaryCard title="Cover Images">
       <Stack gap={4}>
-        <Show when={images.length === 0}>
+        <Show when={images.length === 0 && locked}>
           <Text id="txtNoEventImages" tone="muted">No Cover Images Yet.</Text>
         </Show>
         <Show when={images.length > 0}>

@@ -14,7 +14,7 @@ import { toCurrencyOptions, useUnsavedChangesGuard } from '@modules/event-contex
 import { useOrganizationProfileOptions, useSaveOrganizationProfile } from '../../hooks/useOrganizationProfile'
 import type { OrganizationProfileDetail, OrganizationProfileFormValues } from '../../types/OrganizationProfile.types'
 import { countryHasStates, toCountryOptions, toFormValues, toInput, toLookupOptions, toStateOptions } from '../../utils/organizationProfileUtils'
-import { ORGANIZATION_PROFILE_FIELD_LIMITS, SOCIAL_LINK_HINT, organizationProfileSchema } from '../../validators/OrganizationProfile.validator'
+import { ORGANIZATION_PROFILE_FIELD_LIMITS, organizationProfileSchema } from '../../validators/OrganizationProfile.validator'
 
 export interface OrganizationProfileFormProps {
   profile: OrganizationProfileDetail
@@ -96,7 +96,7 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
         <FormGrid cols={2}>
           <FormSelect control={control} id="ddlIndustry" name="industryId" label="Industry" placeholder="Select industry" options={toLookupOptions(options.data?.industries)} disabled={!canWrite} />
           <FormSelect control={control} id="ddlBusinessType" name="businessTypeId" label="Business Type" placeholder="Select business type" options={toLookupOptions(options.data?.businessTypes)} disabled={!canWrite} />
-          <FormSelect control={control} id="ddlOrganizationCurrency" name="currencyCode" label="Default Currency" placeholder="Select currency" options={toCurrencyOptions(options.data?.currencies)} disabled={!canWrite} hint="A new event starts with this currency; each event can use another." />
+          <FormSelect control={control} id="ddlOrganizationCurrency" name="currencyCode" label="Default Currency" placeholder="Select currency" options={toCurrencyOptions(options.data?.currencies)} disabled={!canWrite} />
         </FormGrid>
       </FormSection>
 
@@ -116,14 +116,14 @@ export function OrganizationProfileForm({ profile, canWrite, pageTitle }: Organi
         <FormGrid>
           <FormTextField control={control} id="txtPhone" name="phone" label="Phone" type="tel" required placeholder="Enter phone" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.phone} disabled={!canWrite} />
           <FormTextField control={control} id="txtOrganizationEmail" name="email" label="Email" type="email" required placeholder="Enter email" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.email} disabled={!canWrite} autoComplete="off" />
-          <FormTextField control={control} id="txtWebAddress" name="webAddress" label="Web Address" type="url" placeholder="Enter web address" hint="Starts with http:// or https://." maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
+          <FormTextField control={control} id="txtWebAddress" name="webAddress" label="Web Address" type="url" placeholder="Enter web address" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
         </FormGrid>
       </FormSection>
 
       <FormSection id="sectionOrganizationSocial" title="Social Media">
         <FormGrid cols={2}>
-          <FormTextField control={control} id="txtTwitter" name="twitter" label="X / Twitter" placeholder="Enter X link or handle" hint={SOCIAL_LINK_HINT} maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
-          <FormTextField control={control} id="txtFacebook" name="facebook" label="Facebook" placeholder="Enter Facebook link or handle" hint={SOCIAL_LINK_HINT} maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
+          <FormTextField control={control} id="txtTwitter" name="twitter" label="X / Twitter" placeholder="Enter X link or handle" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
+          <FormTextField control={control} id="txtFacebook" name="facebook" label="Facebook" placeholder="Enter Facebook link or handle" maxLength={ORGANIZATION_PROFILE_FIELD_LIMITS.link} disabled={!canWrite} />
         </FormGrid>
       </FormSection>
 

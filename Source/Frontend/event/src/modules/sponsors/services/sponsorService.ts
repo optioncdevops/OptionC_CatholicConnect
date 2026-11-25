@@ -1,8 +1,8 @@
-import { unwrapEnvelope, type ApiResponse, type ApiResult, type PagedResult } from '@app/api/unwrapEnvelope'
+import { unwrapEnvelope, type ApiResponse, type ApiResult } from '@app/api/unwrapEnvelope'
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { Sponsor, SponsorEventPick, SponsorEventPickQuery, SponsorInput, SponsorPage, SponsorQuery } from '../types/Sponsor.types'
+import type { Sponsor, SponsorInput, SponsorPage, SponsorQuery } from '../types/Sponsor.types'
 
 const route = (action: string) => apiPath('event', 'Sponsor', action)
 
@@ -39,8 +39,4 @@ export const sponsorService = {
   /** The logo of a sponsor as an image file (it needs the bearer token, so it is fetched as a blob). */
   logo: async (eventId: number, id: number): Promise<Blob> =>
     await httpClient.get<Blob>(route('GetSponsorLogo'), { params: { eventId, id }, responseType: 'blob' }),
-
-  /** One page of the events of the parish for the event picker (`Event/GetEvents`). */
-  events: async (query: SponsorEventPickQuery): Promise<ApiResult<PagedResult<SponsorEventPick>>> =>
-    unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<SponsorEventPick>>>(apiPath('event', 'Event', 'GetEvents'), { params: query })),
 }

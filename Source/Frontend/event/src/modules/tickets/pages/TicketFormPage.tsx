@@ -43,7 +43,7 @@ export default function TicketFormPage() {
   const canChange = access.canWrite && !event.isCompleted && event.isModuleEnabled
   if (formState.id === undefined && !canChange) return <Navigate to={ticketListPath(eventId)} replace />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtTicketEventName" eventId={eventId} name={event.eventName} />
       <TicketLockNotice pageTitle={PAGE_TITLE} isCompleted={event.isCompleted} isModuleEnabled={event.isModuleEnabled} />

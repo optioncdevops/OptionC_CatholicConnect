@@ -1,13 +1,8 @@
 import type { TableState } from '@app/components/dataTable'
-import type { Option } from '@app/components/form'
 import { formatAmount } from '@app/utilities/format'
 import { emptyToUndefined, idToText, toPositiveInt } from '@app/utilities/valueConvert'
-import type { Sponsor, SponsorChoice, SponsorEventPick, SponsorEventPickQuery, SponsorFormState, SponsorFormValues, SponsorInput, SponsorQuery } from '../types/Sponsor.types'
+import type { Sponsor, SponsorChoice, SponsorFormState, SponsorFormValues, SponsorInput, SponsorQuery } from '../types/Sponsor.types'
 import { SPONSOR_CODES } from '../validators/Sponsor.validator'
-import { eventPickLabel } from '@modules/event-context'
-
-/** The page size of the server search of the event picker. */
-export const SPONSOR_PICK_PAGE_SIZE = 25
 
 /** The types of sponsorship of the API, in the order shown. */
 export const SPONSORSHIP_TYPES: readonly SponsorChoice[] = [
@@ -20,9 +15,6 @@ export const DONATION_TYPES: readonly SponsorChoice[] = [
   { value: SPONSOR_CODES.amount, label: 'Amount', id: 'rdoDonationTypeAmount' },
   { value: SPONSOR_CODES.inKind, label: 'In Kind Gifts', id: 'rdoDonationTypeInKind' },
 ]
-
-/** The id of the event in the address (`?eventId=12`), or `undefined` when there is none or it is not a positive whole number. */
-export const eventIdFromQuery = (value: string | null): number | undefined => toPositiveInt(value)
 
 /** The address of the sponsor list of an event. */
 export const sponsorListPath = (eventId: number): string => `/sponsors?eventId=${String(eventId)}`
@@ -44,19 +36,6 @@ export const toSponsorQuery = (eventId: number | undefined, state: TableState): 
   sortBy: state.sorting[0]?.id,
   sortDescending: state.sorting[0]?.desc,
 })
-
-/** The query of the event picker: every event, searched by the start of the typed name, the first page, by name. */
-export const toSponsorEventPickQuery = (search: string): SponsorEventPickQuery => ({
-  tab: 0,
-  pageNumber: 1,
-  pageSize: SPONSOR_PICK_PAGE_SIZE,
-  search: emptyToUndefined(search),
-  sortBy: 'name',
-  sortDescending: false,
-})
-
-/** The events of the search as the options of a select (the id as text). */
-export const toSponsorEventOptions = (items: readonly SponsorEventPick[] | undefined): Option[] => (items ?? []).map((item) => ({ value: idToText(item.id), label: eventPickLabel(item) }))
 
 /** The label of a code of a fixed list (`1` of the types of sponsorship is `Title Sponsor`); `''` for an unknown code. */
 const labelOf = (choices: readonly SponsorChoice[], code: number): string => choices.find((choice) => choice.value === idToText(code))?.label ?? ''

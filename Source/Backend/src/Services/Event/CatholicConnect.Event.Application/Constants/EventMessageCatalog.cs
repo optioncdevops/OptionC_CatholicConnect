@@ -225,6 +225,30 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>The settings of a Completed event cannot change (none of the nine switches).</summary>
         public const string EventSettingsLocked = "The Settings Of A Completed Event Cannot Be Changed.";
 
+        /// <summary>Role Rights validation: no role is chosen.</summary>
+        public const string RoleRightRoleRequired = "Role Is Required.";
+
+        /// <summary>Role Rights validation: the list of page rights is missing or empty.</summary>
+        public const string RoleRightRightsRequired = "At Least One Page Right Is Required.";
+
+        /// <summary>Role Rights validation: a page identifier is not a positive number.</summary>
+        public const string RoleRightFeatureInvalid = "Page Is Not Valid.";
+
+        /// <summary>Role Rights validation: an access value is not 0 (None), 1 (Read/Write) or 2 (Read Only).</summary>
+        public const string RoleRightAccessInvalid = "Access Must Be None, Read Only Or Read/Write.";
+
+        /// <summary>Role Rights validation: a page appears twice in the list.</summary>
+        public const string RoleRightDuplicate = "A Page Appears More Than Once.";
+
+        /// <summary>The role is not one whose rights can be edited.</summary>
+        public const string RoleRightRoleNotFound = "Role Not Found.";
+
+        /// <summary>A page of the list does not exist or is a section header.</summary>
+        public const string RoleRightPageNotFound = "One Or More Pages Were Not Found.";
+
+        /// <summary>The signed-in user's own role cannot lose access to the Role Rights page.</summary>
+        public const string RoleRightOwnAccess = "You Cannot Remove Your Own Access To The Role Rights Page.";
+
         /// <summary>Validation: the organization name is missing.</summary>
         public const string OrganizationNameRequired = "Organization Name Is Required.";
 
@@ -1071,6 +1095,36 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>A name or the e-mail holds a character that cannot be stored, or the password is empty (-6).</summary>
         public const string UserValueRejected = "A Value Contains A Character That Cannot Be Saved.";
 
+        /// <summary>Validation: the role of the user is missing.</summary>
+        public const string UserRoleRequired = "Role Is Required.";
+
+        /// <summary>The role is not a role of the organisation (-7).</summary>
+        public const string UserRoleInvalid = "The Selected Role Is Not A Role Of This Organization.";
+
+        /// <summary>The caller tries to change his own role (-8).</summary>
+        public const string UserOwnRoleChange = "You Cannot Change Your Own Role.";
+
+        /// <summary>The user is the last Event Manager, who must keep the role (-4 on an update).</summary>
+        public const string UserLastManagerRole = "The Last Event Manager Of The Organization Must Keep The Event Manager Role.";
+
+        /// <summary>Validation: the role name is missing or too long.</summary>
+        public const string RoleNameRequired = "Role Name Is Required And Must Be At Most 50 Characters.";
+
+        /// <summary>Validation: the role name holds a character that is not allowed.</summary>
+        public const string RoleNameInvalid = "Role Name Can Contain Letters, Digits, Spaces, Apostrophes, Hyphens, Dots, Ampersands And Parentheses Only.";
+
+        /// <summary>The role identifier is below 1.</summary>
+        public const string RoleIdInvalid = "Role Is Invalid.";
+
+        /// <summary>A role of the organisation already has this name (-1).</summary>
+        public const string RoleNameExists = "A Role With This Name Already Exists.";
+
+        /// <summary>The built-in role cannot be changed or deleted (-2).</summary>
+        public const string RoleBuiltIn = "The Event Manager Role Cannot Be Changed Or Deleted.";
+
+        /// <summary>Staff still hold the role, so it cannot be deleted (-3).</summary>
+        public const string RoleInUse = "This Role Is Assigned To Users And Cannot Be Deleted.";
+
         /// <summary>Validation: the live stream title is missing or too long.</summary>
         public const string LiveStreamTitleRequired = "Title Is Required And Must Be At Most 100 Characters.";
 
@@ -1409,6 +1463,33 @@ namespace CatholicConnect.Event.Application.Constants
 
         /// <summary>Updating the settings failed with an exception.</summary>
         public const string UpdateEventSettingFailed = "Error while updating the settings of event {EventId} by user {UserId}";
+
+        /// <summary>Listing the roles of the Role Rights page failed with an exception.</summary>
+        public const string GetRoleRightRolesFailed = "Error while listing the roles of the Role Rights page for user {UserId}";
+
+        /// <summary>Reading the page rights of a role failed with an exception.</summary>
+        public const string GetRoleRightsFailed = "Error while reading the page rights of role {RoleId}";
+
+        /// <summary>Saving the page rights of a role failed with an exception.</summary>
+        public const string UpdateRoleRightsFailed = "Error while saving the page rights of role {RoleId} by user {UserId}";
+
+        /// <summary>Reading the roles of the organization failed with an exception.</summary>
+        public const string GetRolesFailed = "Error while reading the roles of the organization for user {UserId}";
+
+        /// <summary>Reading one role failed with an exception.</summary>
+        public const string GetRoleByIdFailed = "Error while reading role {Id} for user {UserId}";
+
+        /// <summary>Reading the role options failed with an exception.</summary>
+        public const string GetRoleOptionsFailed = "Error while reading the role options for user {UserId}";
+
+        /// <summary>Adding a role failed with an exception.</summary>
+        public const string SaveRoleFailed = "Error while adding a role for user {UserId}";
+
+        /// <summary>Renaming a role failed with an exception.</summary>
+        public const string UpdateRoleFailed = "Error while renaming role {Id} for user {UserId}";
+
+        /// <summary>Deleting a role failed with an exception.</summary>
+        public const string DeleteRoleFailed = "Error while deleting role {Id} for user {UserId}";
 
         /// <summary>Reading the profile failed with an exception.</summary>
         public const string GetOrganizationProfileFailed = "Error while reading the organization profile of parish {ParishId}";

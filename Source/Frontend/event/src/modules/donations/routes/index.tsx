@@ -1,9 +1,14 @@
 import type { RouteObject } from 'react-router-dom'
 
+const moneyPage = async () => ({ Component: (await import('../pages/MoneyPage')).default })
+
 /**
- * The Donations screen (feature 13, menu path `/donations`): the list of one event with the total (`/donations?eventId=12`, or the event picker);
- * the add and edit dialogs open on the list, so there is no separate form route.
+ * The Money screen (feature 13, menu path `/donations`): the budgets, the donations (with the totals and pledges) and the in-kind items of one event on one page
+ * (`/donations?eventId=12`, or the event picker; `/budgets` and `/in-kind-gifts` open the same page, so each role reaches it through the menu entry it holds); the add and edit
+ * dialogs open on the page, so there is no separate form route.
  */
 export const donationRoutes: RouteObject[] = [
-  { path: 'donations', lazy: async () => ({ Component: (await import('../pages/DonationListPage')).default }) },
+  { path: 'budgets', lazy: moneyPage },
+  { path: 'donations', lazy: moneyPage },
+  { path: 'in-kind-gifts', lazy: moneyPage },
 ]

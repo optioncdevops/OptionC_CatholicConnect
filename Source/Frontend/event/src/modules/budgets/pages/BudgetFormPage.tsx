@@ -36,7 +36,7 @@ export default function BudgetFormPage() {
   const canChange = access.canWrite && !data.isCompleted && data.isModuleEnabled
   if (formState.id === undefined && !canChange) return <Navigate to={budgetListPath(eventId)} replace />
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <EventBand id="txtBudgetEventName" eventId={eventId} name={data.eventName} />
       <BudgetLockNotice pageTitle={PAGE_TITLE} isCompleted={data.isCompleted} isModuleEnabled={data.isModuleEnabled} />

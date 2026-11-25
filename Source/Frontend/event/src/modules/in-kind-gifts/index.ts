@@ -1,4 +1,5 @@
 export { inKindGiftRoutes } from './routes'
+export { InKindPanel, type InKindPanelProps } from './pages/partials/InKindPanel'
 export * from './types/InKindGift.types'
 export * from './services/inKindGiftService'
 export * from './utils/inKindGiftUtils'

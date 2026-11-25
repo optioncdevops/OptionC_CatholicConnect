@@ -86,13 +86,12 @@ function DonationFormBody({ eventId, form, canChange, pageTitle, onClose }: Dona
           type="number"
           required
           placeholder="Enter amount"
-          hint={form.currencyCode === '' ? undefined : `In ${form.currencyCode}.`}
           min={DONATION_FIELD_LIMITS.amountMin}
           max={DONATION_FIELD_LIMITS.amountMax}
           step={DONATION_FIELD_LIMITS.amountStep}
           disabled={!canChange}
         />
-        <FormNativeSelect control={control} id="ddlDonationPaymentType" name="paymentTypeId" label="Payment Type" required placeholder="Select payment type" hint={paymentTypeOptions.length === 0 ? 'Add payment types in Support Data.' : undefined} options={paymentTypeOptions} disabled={!canChange} />
+        <FormNativeSelect control={control} id="ddlDonationPaymentType" name="paymentTypeId" label="Payment Type" required placeholder="Select payment type" options={paymentTypeOptions} disabled={!canChange} />
         <FormTextField control={control} id="dtpDonationDate" name="donationDate" label="Donation Date" type="date" required placeholder="Select donation date" max={form.today} disabled={!canChange} />
       </FormGrid>
       <FormActions variant="inline">

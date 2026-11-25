@@ -72,7 +72,7 @@ export default function SupportDataListPage({ node }: SupportDataListPageProps) 
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         title={node.title}
         actions={

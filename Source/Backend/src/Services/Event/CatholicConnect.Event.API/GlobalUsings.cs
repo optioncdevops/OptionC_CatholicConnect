@@ -186,3 +186,13 @@ global using Swashbuckle.AspNetCore.Annotations;
 global using Swashbuckle.AspNetCore.SwaggerGen;
 
 global using static CatholicConnect.Unified.Constant;
+global using CatholicConnect.Event.Application.Contracts.RoleRight;
+global using CatholicConnect.Event.Application.Services.RoleRight;
+global using CatholicConnect.Event.Infrastructure.Interfaces.RoleRight;
+global using CatholicConnect.Event.Infrastructure.Models.Input.RoleRight;
+global using CatholicConnect.Event.Infrastructure.Repositories.RoleRight;
+global using CatholicConnect.Event.Application.Contracts.Role;
+global using CatholicConnect.Event.Application.Services.Role;
+global using CatholicConnect.Event.Infrastructure.Interfaces.Role;
+global using CatholicConnect.Event.Infrastructure.Models.Input.Role;
+global using CatholicConnect.Event.Infrastructure.Repositories.Role;

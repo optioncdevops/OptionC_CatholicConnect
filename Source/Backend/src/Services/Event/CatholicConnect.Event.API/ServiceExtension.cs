@@ -24,6 +24,8 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IEventRepository, EventRepository>();
             services.AddScoped<IEventFileRepository, EventFileRepository>();
             services.AddScoped<IEventSettingRepository, EventSettingRepository>();
+            services.AddScoped<IRoleRightRepository, RoleRightRepository>();
+            services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<IOrganizationProfileRepository, OrganizationProfileRepository>();
             services.AddScoped<ISpeakerRepository, SpeakerRepository>();
             services.AddScoped<ISponsorRepository, SponsorRepository>();
@@ -55,6 +57,8 @@ namespace CatholicConnect.Event.API
             services.AddScoped<IEventService, EventService>();
             services.AddScoped<IEventFileService, EventFileService>();
             services.AddScoped<IEventSettingService, EventSettingService>();
+            services.AddScoped<IRoleRightService, RoleRightService>();
+            services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<IOrganizationProfileService, OrganizationProfileService>();
             services.AddScoped<ISpeakerService, SpeakerService>();
             services.AddScoped<ISponsorService, SponsorService>();

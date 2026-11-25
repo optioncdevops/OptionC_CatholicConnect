@@ -71,7 +71,7 @@ export default function DashboardPage() {
   const finance = financeRows(data.revenue, data.income)
 
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}
