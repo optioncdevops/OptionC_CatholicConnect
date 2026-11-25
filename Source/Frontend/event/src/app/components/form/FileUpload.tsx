@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { FileText, Trash2, UploadCloud } from 'lucide-react'
 import { appConfig } from '@app/config/app.config'
+import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { cn } from '@app/utilities/cn'
 import { formatFileSize, megabytesToBytes } from '@app/utilities/fileSize'
 import { toPascalCase } from '@app/utilities/valueConvert'
@@ -23,6 +24,14 @@ export interface FileUploadProps {
   onReject?: (message: string) => void
   /** Shown at the start of the drop area (the current photo or logo as an `Avatar`), so the picture and its upload take one row. */
   preview?: ReactNode
+}
+
+/** A small picture of a chosen image file; any other file gets the document icon. */
+function FileThumb({ file }: { file: File }) {
+  const isImage = file.type.startsWith('image/')
+  const url = useObjectUrl(isImage ? file : null)
+  if (isImage && url) return <img src={url} alt="" className="size-12 shrink-0 rounded border border-line bg-surface object-cover" />
+  return <FileText className="size-5 shrink-0 text-fg-subtle" aria-hidden />
 }
 
 const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
@@ -79,7 +88,7 @@ export function FileUpload({ id: givenId, label, hint, error, required, value, o
         <ul className="divide-y divide-line rounded-lg border border-line">
           {value.map((file, index) => (
             <li key={`${file.name}-${index}`} className="flex items-center gap-3 px-3 py-2">
-              <FileText className="size-5 shrink-0 text-fg-subtle" aria-hidden />
+              <FileThumb file={file} />
               <span className="min-w-0 flex-1 truncate text-sm text-fg">{file.name}</span>
               <span className="text-xs text-fg-muted">{formatFileSize(file.size)}</span>
               <button id={`${id}Remove${toPascalCase(file.name)}`} type="button" aria-label={`Remove ${file.name}`} onClick={() => { onChange(value.filter((_, i) => i !== index)) }} className="inline-flex size-6 items-center justify-center rounded text-fg-subtle hover:text-danger-700 dark:hover:text-danger-400"><Trash2 className="size-4" aria-hidden /></button>

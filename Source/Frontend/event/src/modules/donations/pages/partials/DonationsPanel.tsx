@@ -89,7 +89,7 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <Stack gap={3}>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
@@ -99,7 +99,7 @@ export function DonationsPanel({ eventId, pageTitle }: DonationsPanelProps) {
       <Tabs id="tabsDonations" items={TABS} value={tab} onChange={setTab} />
       <Show when={tab === 'donations'}>
         <Show when={data}>
-          <Grid cols={4}>
+          <Grid cols={4} gap={3}>
             <StatCard label="Total Donations" value={amountText(data?.totalAmount ?? 0, currency)} />
             <StatCard label="Cash Sponsorships" value={amountText(data?.sponsorshipAmount ?? 0, currency)} />
             <StatCard label="Funds Raised" value={amountText(data?.fundsRaised ?? 0, currency)} />

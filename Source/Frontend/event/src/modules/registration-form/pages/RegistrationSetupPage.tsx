@@ -26,7 +26,7 @@ export default function RegistrationSetupPage() {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <Stack gap={3}>
       <PageHeader
         id="txtPageTitle"
         title={PAGE_TITLE}

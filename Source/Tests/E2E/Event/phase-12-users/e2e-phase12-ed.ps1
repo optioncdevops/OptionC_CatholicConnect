@@ -182,12 +182,12 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
     $rowB1 = Row $mail.adminB
     $sib = SignIn $mail.adminB $passAdmin
     Add-Case 'E12-24' 'The e-mail of an account of ANOTHER organisation: 409, the account is not taken over (same organisation, name, flags and password as before)' '409 "An Account With This Email Already Exists."; row unchanged; its owner still signs in' "$($dup3.Status) $($dup3.Message); same=$($rowB1 -ceq $rowB0); owner sign-in $($sib.Status)" ($dup3.Status -eq 409 -and $dup3.Message -ceq 'An Account With This Email Already Exists.' -and $rowB1 -ceq $rowB0 -and $sib.Status -eq 200)
-    $mailBody = @{ firstName = 'Bob'; lastName = ''; phone = ''; email = $mail.bob; password = $passNew }
+    $mailBody = @{ firstName = 'Bob'; lastName = 'Stone'; phone = ''; email = $mail.bob; password = $passNew }
     $c2 = Invoke-Api 'POST' 'User' 'SaveUser' '' $mailBody $adminToken
     $bobId = [int]$c2.Data
     $rb = Row $mail.bob
-    Add-Case 'E12-25' 'A user with no last name and no phone is saved (both optional); the row holds NULL, not text' '201; last name and phone empty' "$($c2.Status); $rb" ($c2.Status -eq 201 -and $rb -ceq "$orgA|1|2|0|0|0|$adminId|Bob||")
-    $spoof = Invoke-Api 'POST' 'User' 'SaveUser' '' '{"firstName":"Spoof","email":"SPOOFMAIL","password":"PASSWORD","orgId":999999,"parishId":999999,"roleId":1,"isDMSAccess":true,"isEMSAccess":false,"eMSRoleId":9,"createdBy":1,"isDeleted":true}'.Replace('SPOOFMAIL', "$tag.spoof$domain").Replace('PASSWORD', $passNew) $adminToken
+    Add-Case 'E12-25' 'A user with no phone is saved (the phone is optional, the last name is required); the row holds NULL, not text' '201; phone empty' "$($c2.Status); $rb" ($c2.Status -eq 201 -and $rb -ceq "$orgA|1|2|0|0|0|$adminId|Bob|Stone|")
+    $spoof = Invoke-Api 'POST' 'User' 'SaveUser' '' '{"firstName":"Spoof","lastName":"Spoof","email":"SPOOFMAIL","password":"PASSWORD","orgId":999999,"parishId":999999,"roleId":1,"isDMSAccess":true,"isEMSAccess":false,"eMSRoleId":9,"createdBy":1,"isDeleted":true}'.Replace('SPOOFMAIL', "$tag.spoof$domain").Replace('PASSWORD', $passNew) $adminToken
     $rs = Row "$tag.spoof$domain"
     Add-Case 'E12-26' 'Extra fields in the body (organisation, role, access flags, creator, IsDeleted) are ignored: the row is the organiser of the caller''s organisation' "201; row $orgA|1|2|0|0|0|$adminId" "$($spoof.Status); $rs" ($spoof.Status -eq 201 -and $rs -ceq "$orgA|1|2|0|0|0|$adminId|Spoof||")
     #endregion
@@ -205,7 +205,8 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
         (Bad 'first name empty' (With 'firstName' '') 'First Name Is Required And Must Be At Most 50 Characters.'),
         (Bad 'first name 51' (With 'firstName' ('a' * 51)) 'First Name Is Required And Must Be At Most 50 Characters.'),
         (Bad 'first name digits' (With 'firstName' 'Ann2') 'Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.'),
-        (Bad 'last name 51' (With 'lastName' ('b' * 51)) 'Last Name Must Be At Most 50 Characters.'),
+        (Bad 'last name empty' (With 'lastName' '') 'Last Name Is Required And Must Be At Most 50 Characters.'),
+        (Bad 'last name 51' (With 'lastName' ('b' * 51)) 'Last Name Is Required And Must Be At Most 50 Characters.'),
         (Bad 'last name symbol' (With 'lastName' 'Lee@') 'Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.'),
         (Bad 'email empty' (With 'email' '') 'Email Must Be A Valid Email Address Of At Most 50 Characters.'),
         (Bad 'email no at' (With 'email' 'not-an-email') 'Email Must Be A Valid Email Address Of At Most 50 Characters.'),
@@ -222,7 +223,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
         (Bad 'password no special' (With 'password' 'Abcdefg1x') 'Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.'))
     $badFailed = @($bad | Where-Object { -not $_.Pass })
     $rowsAfter = Cnt "SELECT COUNT(*) FROM dbo.UserDetails WHERE Email LIKE N'$tag.%$domain'"
-    Add-Case 'E12-30' 'Add: 18 invalid bodies (first name, last name, e-mail, phone, password rules) each answer 400 with the exact message of the rule; no row is written' '18 x 400 with the message; rows unchanged' "failed: $(($badFailed | ForEach-Object { "$($_.Name) -> $($_.Actual)" }) -join '; '); rows $rowsBefore -> $rowsAfter" ($badFailed.Count -eq 0 -and $rowsBefore -eq $rowsAfter)
+    Add-Case 'E12-30' 'Add: 19 invalid bodies (first name, last name, e-mail, phone, password rules) each answer 400 with the exact message of the rule; no row is written' '19 x 400 with the message; rows unchanged' "failed: $(($badFailed | ForEach-Object { "$($_.Name) -> $($_.Actual)" }) -join '; '); rows $rowsBefore -> $rowsAfter" ($badFailed.Count -eq 0 -and $rowsBefore -eq $rowsAfter)
     $upd400 = Invoke-Api 'PUT' 'User' 'UpdateUser' "id=$annId" @{ firstName = ''; phone = '12' } $adminToken
     $pw400 = Invoke-Api 'PUT' 'User' 'SetUserPassword' "id=$annId" @{ password = 'weakpass' } $adminToken
     $pw400b = Invoke-Api 'PUT' 'User' 'SetUserPassword' "id=$annId" @{ password = '' } $adminToken
@@ -230,7 +231,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
     $paging = @((Users 'pageNumber=0' $adminToken), (Users 'pageSize=0' $adminToken), (Users 'pageSize=101' $adminToken), (Users 'sortBy=a;drop' $adminToken))
     Add-Case 'E12-32' 'List: page 0, page size 0, page size 101 and a sort column with a semicolon answer 400' '400 x4' (($paging | ForEach-Object { $_.Status }) -join ' ') (@($paging | Where-Object { $_.Status -ne 400 }).Count -eq 0)
     $ids = @((Invoke-Api 'GET' 'User' 'GetUserById' 'id=0' $null $adminToken), (Invoke-Api 'GET' 'User' 'GetUserById' 'id=-5' $null $adminToken),
-        (Invoke-Api 'PUT' 'User' 'UpdateUser' 'id=0' @{ firstName = 'Ok' } $adminToken), (Invoke-Api 'PUT' 'User' 'SetUserPassword' 'id=-1' @{ password = $passReset } $adminToken), (Invoke-Api 'DELETE' 'User' 'DeleteUser' 'id=0' $null $adminToken))
+        (Invoke-Api 'PUT' 'User' 'UpdateUser' 'id=0' @{ firstName = 'Ok'; lastName = 'Ok' } $adminToken), (Invoke-Api 'PUT' 'User' 'SetUserPassword' 'id=-1' @{ password = $passReset } $adminToken), (Invoke-Api 'DELETE' 'User' 'DeleteUser' 'id=0' $null $adminToken))
     Add-Case 'E12-33' 'An id below 1 (0 or negative) on GetUserById, UpdateUser, SetUserPassword and DeleteUser answers 400 "User Is Invalid."' '400 x5 with the message' (($ids | ForEach-Object { "$($_.Status) $($_.Message)" }) -join ' | ') (@($ids | Where-Object { $_.Status -ne 400 -or $_.Message -cne 'User Is Invalid.' }).Count -eq 0)
     #endregion
 
@@ -246,7 +247,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
     Add-Case 'E12-42' 'Update the name and the phone: 200 "Updated Successfully."; read back; the e-mail and the organisation are unchanged' '200; Anne|Lee-Smith|9876500000; same e-mail' "$($u1.Status) $($u1.Message); $($g2.Data.firstName)|$($g2.Data.lastName)|$($g2.Data.phone) $($g2.Data.email)" ($u1.Status -eq 200 -and $u1.Message -ceq 'Updated Successfully.' -and $g2.Data.firstName -ceq 'Anne' -and $g2.Data.lastName -ceq 'Lee-Smith' -and $g2.Data.phone -ceq '9876500000' -and $g2.Data.email -ceq $mail.ann -and (Row $mail.ann).StartsWith("$orgA|1|2|0|0|0|"))
     $u2 = Invoke-Api 'PUT' 'User' 'UpdateUser' "id=$annId" '{"firstName":"Anne","lastName":"Lee-Smith","phone":"9876500000","email":"changed@e2e.catholicconnect.local","orgId":999999}' $adminToken
     Add-Case 'E12-43' 'An e-mail or organisation in an update body is ignored (the e-mail never changes)' '200; e-mail unchanged' "$($u2.Status); $((Row $mail.ann)) / $(Get-Scalar "SELECT Email FROM dbo.UserDetails WHERE UserId = $annId")" ($u2.Status -eq 200 -and (Get-Scalar "SELECT Email FROM dbo.UserDetails WHERE UserId = $annId") -ceq $mail.ann)
-    $ub = Invoke-Api 'PUT' 'User' 'UpdateUser' "id=$adminBId" @{ firstName = 'Hacked' } $adminToken
+    $ub = Invoke-Api 'PUT' 'User' 'UpdateUser' "id=$adminBId" @{ firstName = 'Hacked'; lastName = 'Hacked' } $adminToken
     Add-Case 'E12-44' 'Update of a user of another organisation: 404 and its row is unchanged' '404; row unchanged' "$($ub.Status) $($ub.Message); same=$((Row $mail.adminB) -ceq $rowB0)" ($ub.Status -eq 404 -and (Row $mail.adminB) -ceq $rowB0)
     $p1 = Invoke-Api 'PUT' 'User' 'SetUserPassword' "id=$annId" @{ password = $passReset } $adminToken
     $oldIn = SignIn $mail.ann $passNew
@@ -274,7 +275,7 @@ SELECT CAST(@A AS varchar(12)) + '|' + CAST(@B AS varchar(12));
     Invoke-Sql "INSERT INTO dbo.Ref_EventManagerDetails (UserId, OrgId, IsEMSAccess, EMSRoleId) VALUES ($adminBId, $orgA, 1, 2)" | Out-Null
     $lm = Users 'pageSize=100' $adminToken
     $member = @($lm.Data.items | Where-Object { $_.email -ceq $mail.adminB })[0]
-    $mu = Invoke-Api 'PUT' 'User' 'UpdateUser' "id=$adminBId" @{ firstName = 'Hacked' } $adminToken
+    $mu = Invoke-Api 'PUT' 'User' 'UpdateUser' "id=$adminBId" @{ firstName = 'Hacked'; lastName = 'Hacked' } $adminToken
     $mp = Invoke-Api 'PUT' 'User' 'SetUserPassword' "id=$adminBId" @{ password = $passReset } $adminToken
     $md = Invoke-Api 'DELETE' 'User' 'DeleteUser' "id=$adminBId" $null $adminToken
     $mg = Invoke-Api 'GET' 'User' 'GetUserById' "id=$adminBId" $null $adminToken

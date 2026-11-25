@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormGrid, FormRequiredNote, FormSection, FormSpan, FormTextField, FormTextarea } from '@app/components/form'
 import { Show, Text } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon } from '@app/components/ui'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
@@ -70,11 +70,13 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
   //#region Render
   return (
     <Form id="formSendInvitation" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
-      <FormRequiredNote id="txtInvitationRequiredNote" placement="inline" />
+      <FormRequiredNote id="txtInvitationRequiredNote" />
       <FormSection id="sectionInvitation" title="Invitation">
-        <FormGrid cols={1}>
-          <FormTextField control={control} id="txtInvitationSubject" name="subject" label="Subject" required autoFocus placeholder="Enter subject" maxLength={INVITATION_FIELD_LIMITS.subject} autoComplete="off" />
-          <FormTextarea control={control} id="txtaInvitationMessage" name="message" label="Message" placeholder="Enter message" maxLength={INVITATION_FIELD_LIMITS.message} showCount rows={5} />
+        <FormGrid cols={2}>
+          <FormSpan>
+            <FormTextField control={control} id="txtInvitationSubject" name="subject" label="Subject" required autoFocus placeholder="Enter subject" maxLength={INVITATION_FIELD_LIMITS.subject} autoComplete="off" />
+          </FormSpan>
+          <FormTextarea control={control} id="txtaInvitationMessage" name="message" label="Message" placeholder="Enter message" maxLength={INVITATION_FIELD_LIMITS.message} showCount rows={3} />
           <FormTextarea
             control={control}
             id="txtaInvitationRecipients"
@@ -85,6 +87,7 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
             maxLength={INVITATION_FIELD_LIMITS.recipientsText}
             rows={3}
           />
+          <FormSpan>
           <Show when={recipientCount > 0}>
             <Text id="txtInvitationRecipientCount" size="sm" tone={invalidCount > 0 ? 'danger' : 'muted'}>
               {invalidCount > 0
@@ -92,6 +95,7 @@ export function SendInvitationForm({ eventId, pageTitle }: SendInvitationFormPro
                 : `${String(recipientCount)} Recipients.`}
             </Text>
           </Show>
+          </FormSpan>
         </FormGrid>
       </FormSection>
       <FormActions variant="inline">

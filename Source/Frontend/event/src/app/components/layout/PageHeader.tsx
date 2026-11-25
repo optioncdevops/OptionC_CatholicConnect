@@ -8,7 +8,7 @@ import { toPascalCase } from '@app/utilities/valueConvert'
 import { Button } from '../ui/Button'
 import { useActivePath, useNavNodes } from './AppLayout'
 import { navIcon } from './navIcons'
-import { PAGE_HEADER_NOTE_SLOT_ID, pageTitleSlot } from './pageHeaderSlot'
+import { PAGE_HEADER_NOTE_SLOT_ID, eventHeaderSlot, pageTitleSlot } from './pageHeaderSlot'
 
 export interface Crumb {
   label: string
@@ -60,6 +60,9 @@ export function PageHeader({ id, title, breadcrumbs, actions }: PageHeaderProps)
   const preview = appConfig.pagePreview?.(location) ?? null
   const PageIcon = usePageIcon()
   const slot = useSyncExternalStore(pageTitleSlot.subscribe, pageTitleSlot.get)
+  // An event page with no form panel shows the title band under the event tabs (the slot of `EventBand`).
+  const eventSlot = useSyncExternalStore(eventHeaderSlot.subscribe, eventHeaderSlot.get)
+  const moved = slot === null && eventSlot !== null
   const crumbs = breadcrumbs && breadcrumbs.length > 0 ? (
     <nav aria-label="Breadcrumb" className="print:hidden">
       <ol className="flex flex-wrap items-center gap-1 text-sm text-fg-muted">
@@ -100,13 +103,13 @@ export function PageHeader({ id, title, breadcrumbs, actions }: PageHeaderProps)
   )
   return (
     <>
-      {slot && !crumbs ? null : (
+      {(slot !== null || moved) && !crumbs ? null : (
         <header className="flex flex-col gap-2 print:border-b-2 print:border-black print:pb-2">
           {crumbs}
-          {slot ? null : band}
+          {slot !== null || moved ? null : band}
         </header>
       )}
-      {slot ? createPortal(band, slot) : null}
+      {slot ? createPortal(band, slot) : eventSlot ? createPortal(band, eventSlot) : null}
     </>
   )
 }
