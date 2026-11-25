@@ -28,7 +28,8 @@ export interface Vicariate extends VicariateSummary {
 /** What the vicariate form sends (`VicariateBaseDTO`); `code` only on an add, `id` only on an update. */
 export interface VicariateInput {
   name: string
-  vicarId: number
+  /** The vicar general, or null: the field is optional. */
+  vicarId: number | null
   startedOn: string
   establishedOn: string
   mobile: string
@@ -52,6 +53,21 @@ export interface VicariateParish {
   name: string
   pastorName: string | null
   city: string
+}
+
+/** A parish that can be added to the vicariate, as the "Add Parish To The Vicariate" dialog lists it (`VicariateParishOptionResult`). */
+export interface VicariateParishOption {
+  id: number
+  name: string
+  code: string
+  pastorName: string | null
+  city: string
+}
+
+/** What "Add Parish To The Vicariate" sends (`VicariateParishDTO`). */
+export interface VicariateParishInput {
+  vicariateId: number
+  parishIds: number[]
 }
 
 /** The query of the parish grid of one vicariate (`ParishQueryDTO` with its `vicariateId`). */

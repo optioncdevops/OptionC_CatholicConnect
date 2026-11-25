@@ -65,6 +65,7 @@ export function ArchiveTab({ canWrite }: ArchiveTabProps) {
         <Alert tone="danger" title={DATA_REQUEST_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <DataTable
+        level="secondary"
         id="tblArchivedDataRequests"
         columns={columns}
         data={data ?? []}

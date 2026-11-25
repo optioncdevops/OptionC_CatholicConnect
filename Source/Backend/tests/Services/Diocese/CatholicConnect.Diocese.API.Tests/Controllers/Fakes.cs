@@ -142,6 +142,22 @@ namespace CatholicConnect.Diocese.API.Tests.Controllers
             return Record(nameof(DeleteVicariateAsync), id);
         }
 
+        /// <summary>Records GetVicariateParishOptionsAsync.</summary>
+        /// <param name="id">The vicariate id.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> GetVicariateParishOptionsAsync(int id)
+        {
+            return Record(nameof(GetVicariateParishOptionsAsync), id);
+        }
+
+        /// <summary>Records AddParishesToVicariateAsync.</summary>
+        /// <param name="input">The body.</param>
+        /// <returns>The configured answer.</returns>
+        public Task<ResultArgs> AddParishesToVicariateAsync(VicariateParishDTO input)
+        {
+            return Record(nameof(AddParishesToVicariateAsync), input);
+        }
+
         /// <summary>Records GetParishListAsync.</summary>
         /// <param name="query">The query.</param>
         /// <returns>The configured answer.</returns>

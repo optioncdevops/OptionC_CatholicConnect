@@ -36,7 +36,7 @@ export function FileAccessLogModal({ file, pageTitle, onClose }: FileAccessLogMo
 
   //#region Render
   return (
-    <Modal id="dlgFileAccessLog" open={file !== null} onClose={onClose} title={`${file?.title ?? ''} Access Log`} size="xl">
+    <Modal id="dlgFileAccessLog" open={file !== null} onClose={onClose} title={`${file?.title ?? ''} Access Log`} size="2xl">
       <Stack gap={4}>
         <Show when={log.error}>
           <Alert tone="danger" title={pageTitle}>{errorMessage(log.error)}</Alert>

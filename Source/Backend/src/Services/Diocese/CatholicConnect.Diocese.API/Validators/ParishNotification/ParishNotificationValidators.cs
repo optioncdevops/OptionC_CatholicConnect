@@ -1,7 +1,7 @@
 namespace CatholicConnect.Diocese.API.Validators.ParishNotification
 {
     /// <summary>
-    /// FluentValidation validator for ParishNotificationDTO (send): the title required within the Diocese.ParishNotification column, the plain text required within 2,000 characters, at least
+    /// FluentValidation validator for ParishNotificationDTO (send): the title required within the Diocese.ParishNotification column, the plain text required within 2,000 characters, both dates (the end date not before the start date), at least
     /// one of the administrators and the staff, the scope 1 to 3, the vicariate for scope 2 and one to 500 parishes for scope 3. Whether the vicariate and the parishes are the diocese's and
     /// whether any user matches are business rules of the procedure.
     /// </summary>
@@ -15,6 +15,9 @@ namespace CatholicConnect.Diocese.API.Validators.ParishNotification
             RuleLevelCascadeMode = CascadeMode.Stop;
             RuleFor(input => input.Title).NotEmpty().WithMessage(DioceseMessages.ParishNotificationTitleRequired).MaximumLength(ParishNotificationLimits.TitleMaxLength).WithMessage(DioceseMessages.ParishNotificationTitleTooLong);
             RuleFor(input => input.Content).NotEmpty().WithMessage(DioceseMessages.ParishNotificationContentRequired).MaximumLength(ParishNotificationLimits.ContentMaxLength).WithMessage(DioceseMessages.ParishNotificationContentTooLong);
+            RuleFor(input => input.StartDate).NotNull().WithMessage(DioceseMessages.ParishNotificationStartDateRequired);
+            RuleFor(input => input.EndDate).NotNull().WithMessage(DioceseMessages.ParishNotificationEndDateRequired)
+                .Must((input, endDate) => endDate is null || input.StartDate is null || endDate.Value.Date >= input.StartDate.Value.Date).WithMessage(DioceseMessages.ParishNotificationEndBeforeStart);
             RuleFor(input => input.ToStaff).Must((input, toStaff) => toStaff || input.ToAdministrators).WithMessage(DioceseMessages.ParishNotificationRecipientsRequired);
             RuleFor(input => input.Scope).IsInEnum().WithMessage(DioceseMessages.ParishNotificationScopeInvalid);
             RuleFor(input => input.VicariateId).NotNull().WithMessage(DioceseMessages.VicariateIdRequired).GreaterThan(0).WithMessage(DioceseMessages.VicariateIdRequired).When(input => input.Scope == ParishNotificationScope.Vicariate);

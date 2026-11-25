@@ -122,7 +122,7 @@ SETTINGS
 | 6 | Administration | Communication | Bishop's Message | `/bishop-message` | Developed | - |
 | 8 | Church Profile | Diocese |  | `/diocese` | Developed | - |
 | 9 | Church Profile | Vicariate |  | `/vicariates` | Developed | Id, Name, Vicar General, Establishment Date, Email |
-| 10 | Church Profile | Parish |  | `/parishes` | Developed | Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, City, Mobile Number |
+| 10 | Church Profile | Parish |  | `/parishes` | Developed | Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, Address, City, State, Zip Code, Mobile Number |
 | 11 | Church Profile | Mission Parish |  | `/mission-parishes` | Developed | Id, Name, Parish, Patron, Establishment Date, Mobile Number |
 | 12 | Church Profile | Institutes |  | `/institutes` | Developed | Institute Id, Institute Name, Manage By, Status |
 | 14 | Church Profile | Members | Pastors Details | `/priests` | Developed | First Name, Last Name, Current Parish, Role, Designation, Email, Mobile Number |
@@ -676,9 +676,9 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Main columns | Id, Name, Vicar General, Establishment Date, Email |
 | Search and filters | Search "Search by name or id..." |
 | Actions | Import, Add Vicariate (Read/Write only); row Edit (also row click), Delete (refused while parishes use it); CSV / Print |
-| Form (main fields) | Basic Information: Id, Name, Vicar General, Start Date, Establishment Date; Contact Details: Mobile Number, Phone (Landline), Email; Notes: Notes; Parish Details grid (edit only: Parish Name, Parish Id, Pastor Name, City; row opens the parish) |
+| Form (main fields) | Basic Information: Id, Name, Vicar General (optional), Start Date, Establishment Date; Contact Details: Mobile Number, Phone (Landline), Email (the phones shown in the mask when a record loads); Notes: Notes; Parish Details grid (edit only: Parish Name, Parish Id, Pastor Name, City; row opens the parish; Read/Write: "Add Parish To The Vicariate" opens a dialog of the diocese's parishes that have no vicariate yet (Parish Name, Parish Id, Pastor Name, City) to tick and Save; a parish already in another vicariate stays there) |
 | Sub-pages | `/add-vicariate`, `/edit-vicariate`, `/import-vicariate` (Download Template, upload, validate result grid, Back / Next / Save / Cancel) |
-| API | `Vicariate/GetVicariates`, `GetVicariate`, `GetVicariateOptions`, `SaveVicariate`, `UpdateVicariate`, `DeleteVicariate`; `Parish/GetParishes?vicariateId=`; `VicariateImport/GetVicariateTemplate`, `ValidateVicariateImport`, `CommitVicariateImport` |
+| API | `Vicariate/GetVicariates`, `GetVicariate`, `GetVicariateOptions`, `GetVicariateParishOptions`, `SaveVicariate`, `UpdateVicariate`, `AddParishesToVicariate`, `DeleteVicariate`; `Parish/GetParishes?vicariateId=`; `VicariateImport/GetVicariateTemplate`, `ValidateVicariateImport`, `CommitVicariateImport` |
 | Legacy | `/vicariate-details`, `/add-vicariate-profile`, `/import-vicariate`; MAPPING 2.4, 2.5, 2.6, 2.7 |
 | Notes | Menu title singular, route plural. |
 
@@ -688,7 +688,7 @@ Source: `Source/Frontend/diocese/src/modules/*` (pages, utils, services), `Doc/M
 | Route | `/parishes` |
 | Status | Developed |
 | Page type | List + Add/Edit form + read-only profile + Import wizard (page title "Parish Details") |
-| Main columns | Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, City, Mobile Number |
+| Main columns | Id, Name, Patron, Vicariate Name, Establishment Date, Pastor, Address, City, State, Zip Code, Mobile Number (every column but Mobile Number sortable) |
 | Search and filters | Search "Search by name or id..." (no vicariate filter in the UI although the API accepts `vicariateId`) |
 | Actions | Import, Add Parish (Read/Write only); row View (also row click -> Parish Profile), Edit, Delete (refused while it has mission parishes); CSV / Print |
 | Form (main fields) | Basic Information: Id, Name, Patron, Vicariate Name, Start Date, Establishment Date, Pastor, Associate Pastors, Assistant Pastors; Contact Details: Address, City, Country, State, Zip Code, Mobile Number, Phone (Landline), Email, Website; User Account: First Name, Last Name, Email, Password / New Password, Confirm Password; History And Landmark (tabs History / Landmark / Notes); Mission Parish Details grid with Add Mission Parish (edit) |

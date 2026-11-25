@@ -2,7 +2,7 @@ import { unwrapEnvelope, type ApiResponse, type ApiResult, type PageQuery, type 
 import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
-import type { Vicariate, VicariateImportCommitResult, VicariateImportResult, VicariateInput, VicariateOptions, VicariateParish, VicariateParishQuery, VicariateSummary } from '../types/Vicariate.types'
+import type { Vicariate, VicariateImportCommitResult, VicariateImportResult, VicariateInput, VicariateOptions, VicariateParish, VicariateParishInput, VicariateParishOption, VicariateParishQuery, VicariateSummary } from '../types/Vicariate.types'
 
 const route = (action: string) => apiPath('diocese', 'Vicariate', action)
 const importRoute = (action: string) => apiPath('diocese', 'VicariateImport', action)
@@ -34,6 +34,14 @@ export const vicariateService = {
   /** The parishes of one vicariate (the grid of the vicariate form), paged on the server through `Parish/GetParishes?vicariateId=`. */
   parishes: async (query: VicariateParishQuery): Promise<ApiResult<PagedResult<VicariateParish>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<VicariateParish>>>(apiPath('diocese', 'Parish', 'GetParishes'), { params: query })),
+
+  /** The parishes of the diocese that are not in the vicariate (the "Add Parish To The Vicariate" dialog): a bounded list of one diocese. */
+  parishOptions: async (id: number): Promise<ApiResult<VicariateParishOption[]>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<VicariateParishOption[]>>(route('GetVicariateParishOptions'), { params: { id } })),
+
+  /** Moves the chosen parishes into the vicariate. */
+  addParishes: async (input: VicariateParishInput): Promise<ApiResult<null>> =>
+    unwrapEnvelope(await httpClient.put<ApiResponse<null>>(route('AddParishesToVicariate'), input)),
 
   /** The Excel template of the import (the Vicariate worksheet, the list of vicars and the instructions) as a file; it needs the bearer token, so the browser cannot fetch it from a link. */
   importTemplate: async (): Promise<Blob> =>

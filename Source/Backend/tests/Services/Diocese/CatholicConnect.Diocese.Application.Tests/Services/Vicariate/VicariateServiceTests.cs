@@ -224,5 +224,73 @@ namespace CatholicConnect.Diocese.Application.Tests.Services.Vicariate
 
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
         }
+
+        [Fact]
+        public async Task GetVicariateParishOptionsAsync_SignedIn_ReturnsTheParishes()
+        {
+            _repository.ParishOptions = [new VicariateParishOptionResult { Id = 11, Name = "St. Mary", Code = "P11", PastorName = "John Doe", City = "Austin" }];
+
+            var result = await Service().GetVicariateParishOptionsAsync(5);
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            Assert.Same(_repository.ParishOptions, result.ResultData);
+        }
+
+        [Fact]
+        public async Task GetVicariateParishOptionsAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).GetVicariateParishOptionsAsync(5);
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task GetVicariateParishOptionsAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetVicariateParishOptionsAsync(5);
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Theory]
+        [InlineData(VicariateSaveStatus.Done, ErrorCodes.Success, ErrorMessages.UpdatedSuccessfully)]
+        [InlineData(VicariateSaveStatus.NotFound, ErrorCodes.NotFound, ErrorMessages.NoRecordFound)]
+        [InlineData(VicariateSaveStatus.InvalidParish, ErrorCodes.UnprocessableEntity, DioceseMessages.VicariateParishInvalid)]
+        [InlineData(VicariateSaveStatus.ParishInOtherVicariate, ErrorCodes.UnprocessableEntity, DioceseMessages.VicariateParishInOtherVicariate)]
+        [InlineData(VicariateSaveStatus.InUse, ErrorCodes.InternalServerError, ErrorMessages.SaveFailed)]
+        public async Task AddParishesToVicariateAsync_ProcedureResult_MapsToStatusAndMessage(VicariateSaveStatus status, int expectedCode, string expectedMessage)
+        {
+            _repository.Status = status;
+
+            var result = await Service().AddParishesToVicariateAsync(new VicariateParishDTO { VicariateId = 5, ParishIds = [11] });
+
+            Assert.Equal(expectedCode, result.StatusCode);
+            Assert.Equal(expectedMessage, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task AddParishesToVicariateAsync_NoUser_ReturnsUnAuthorized()
+        {
+            var result = await Service(TestUsers.Anonymous()).AddParishesToVicariateAsync(new VicariateParishDTO { VicariateId = 5, ParishIds = [11] });
+
+            Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode);
+            Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage);
+        }
+
+        [Fact]
+        public async Task AddParishesToVicariateAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().AddParishesToVicariateAsync(new VicariateParishDTO { VicariateId = 5, ParishIds = [11] });
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
     }
 }

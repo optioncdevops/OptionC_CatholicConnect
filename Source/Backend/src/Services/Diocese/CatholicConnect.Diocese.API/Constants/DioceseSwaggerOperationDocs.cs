@@ -133,6 +133,18 @@ namespace CatholicConnect.Diocese.API.Constants
 
             /// <summary>Description of DeleteVicariate.</summary>
             public const string DeleteVicariateDescription = "Deletes a vicariate of the diocese.";
+
+            /// <summary>Summary of GetVicariateParishOptions.</summary>
+            public const string GetVicariateParishOptionsSummary = "List parishes to add to a vicariate";
+
+            /// <summary>Description of GetVicariateParishOptions.</summary>
+            public const string GetVicariateParishOptionsDescription = "Returns the parishes of the diocese that have no vicariate yet, with their pastor and city; a parish already in another vicariate is not offered.";
+
+            /// <summary>Summary of AddParishesToVicariate.</summary>
+            public const string AddParishesToVicariateSummary = "Add parishes to a vicariate";
+
+            /// <summary>Description of AddParishesToVicariate.</summary>
+            public const string AddParishesToVicariateDescription = "Moves the chosen parishes of the diocese into the vicariate.";
         }
 
         /// <summary>

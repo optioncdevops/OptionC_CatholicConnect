@@ -197,8 +197,11 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <summary>Gets or sets the options answered by GetVicariateOptionsAsync (the vicars and the id format).</summary>
         public VicariateOptionsResult Options { get; set; } = new();
 
-        /// <summary>Gets or sets the status answered by UpdateVicariateAsync and DeleteVicariateAsync.</summary>
+        /// <summary>Gets or sets the status answered by UpdateVicariateAsync, AddParishesToVicariateAsync and DeleteVicariateAsync.</summary>
         public VicariateSaveStatus Status { get; set; } = VicariateSaveStatus.Done;
+
+        /// <summary>Gets or sets the parishes answered by GetVicariateParishOptionsAsync.</summary>
+        public List<VicariateParishOptionResult> ParishOptions { get; set; } = [];
 
         /// <summary>Gets or sets a value indicating whether every call throws.</summary>
         public bool Throws { get; set; }
@@ -247,6 +250,22 @@ namespace CatholicConnect.Diocese.Application.Tests.Services
         /// <param name="id">Ignored.</param>
         /// <returns>The configured status.</returns>
         public Task<VicariateSaveStatus> DeleteVicariateAsync(int id)
+        {
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
+        }
+
+        /// <summary>Returns the configured parishes.</summary>
+        /// <param name="id">Ignored.</param>
+        /// <returns>The configured parishes.</returns>
+        public Task<List<VicariateParishOptionResult>> GetVicariateParishOptionsAsync(int id)
+        {
+            return Throws ? throw new InvalidOperationException("test") : Task.FromResult(ParishOptions);
+        }
+
+        /// <summary>Returns the configured status.</summary>
+        /// <param name="input">Ignored.</param>
+        /// <returns>The configured status.</returns>
+        public Task<VicariateSaveStatus> AddParishesToVicariateAsync(VicariateParishDTO input)
         {
             return Throws ? throw new InvalidOperationException("test") : Task.FromResult(Status);
         }

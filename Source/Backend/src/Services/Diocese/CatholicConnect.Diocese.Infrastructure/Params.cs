@@ -43,6 +43,9 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>The search text, or NULL for no search (PagedQueryDTO.Search).</summary>
             public const string Search = "@Search";
 
+            /// <summary>A list of dbo.Parish ids as a JSON array: the parishes added to a vicariate (Vicariate) or the chosen parishes of a scope-3 notification (ParishNotification).</summary>
+            public const string ParishIds = "@ParishIds";
+
             /// <summary>The sort column name, matched against a whitelist in the procedure (PagedQueryDTO.SortBy).</summary>
             public const string SortBy = "@SortBy";
 
@@ -391,7 +394,6 @@ namespace CatholicConnect.Diocese.Infrastructure
         {
             /// <summary>The vicar (dbo.UserDetails.Id).</summary>
             public const string VicarId = "@VicarId";
-
         }
         /// <summary>
         /// Parameters of the InstituteController procedure (Diocese.usp_Institute_Manage) that no other controller uses. The code and the name are in <see cref="Common"/>.
@@ -669,8 +671,11 @@ namespace CatholicConnect.Diocese.Infrastructure
             /// <summary>Which parishes receive the notification: 1 every parish, 2 one vicariate, 3 chosen parishes (a ParishNotificationScope value).</summary>
             public const string Scope = "@Scope";
 
-            /// <summary>The chosen parishes of a scope-3 notification, as a JSON array of ids.</summary>
-            public const string ParishIds = "@ParishIds";
+            /// <summary>The first day the notification is meant for (date only).</summary>
+            public const string StartDate = "@StartDate";
+
+            /// <summary>The last day the notification is meant for (date only, never before the start date).</summary>
+            public const string EndDate = "@EndDate";
         }
     }
 }

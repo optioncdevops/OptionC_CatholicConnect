@@ -161,6 +161,10 @@ export interface ParishNotificationSummary {
   createdByName?: string | null
   /** ISO date-time (UTC) of the cancellation; `null` while the notification is active. */
   cancelledAt?: string | null
+  /** The first day the notification is meant for (ISO date); `null` for a notification sent before the dates were asked. */
+  startDate?: string | null
+  /** The last day the notification is meant for (ISO date); `null` for a notification sent before the dates were asked. */
+  endDate?: string | null
 }
 
 /** A parish or vicariate of a parish notification. */
@@ -191,6 +195,10 @@ export interface ParishNotificationOptions {
 export interface ParishNotificationInput {
   title: string
   content: string
+  /** `yyyy-MM-dd`. */
+  startDate: string
+  /** `yyyy-MM-dd`, not before `startDate`. */
+  endDate: string
   toAdministrators: boolean
   toStaff: boolean
   scope: ParishNotificationScope
@@ -204,6 +212,9 @@ export interface ParishNotificationInput {
 export interface ParishNotificationFormValues {
   title: string
   content: string
+  /** `yyyy-MM-dd` (date input). */
+  startDate: string
+  endDate: string
   /** The parish user groups addressed: `administrators` and / or `staff`. */
   audienceIds: string[]
   /** `1`, `2` or `3` (`ParishNotificationScope` as text). */
