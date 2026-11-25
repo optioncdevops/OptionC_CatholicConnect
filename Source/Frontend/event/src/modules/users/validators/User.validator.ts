@@ -14,7 +14,7 @@ export const USER_FIELD_LIMITS = Object.freeze({
 /** The texts of the form rules: the same as the API validators (`UserBaseDTOValidator`, `UserDTOValidator`, `UserPasswordDTOValidator`). */
 export const USER_MESSAGES = Object.freeze({
   firstNameRequired: 'First Name Is Required And Must Be At Most 50 Characters.',
-  lastNameTooLong: 'Last Name Must Be At Most 50 Characters.',
+  lastNameRequired: 'Last Name Is Required And Must Be At Most 50 Characters.',
   nameInvalid: 'Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.',
   emailRequired: 'Email Is Required.',
   emailInvalid: 'Email Must Be A Valid Email Address Of At Most 50 Characters.',
@@ -56,7 +56,7 @@ const passwordRule = z
 const baseShape = {
   roleId: z.string().min(1, USER_MESSAGES.roleRequired),
   firstName: z.string().trim().min(1, USER_MESSAGES.firstNameRequired).max(USER_FIELD_LIMITS.name, USER_MESSAGES.firstNameRequired).regex(NAME_PATTERN, USER_MESSAGES.nameInvalid),
-  lastName: z.string().trim().max(USER_FIELD_LIMITS.name, USER_MESSAGES.lastNameTooLong).regex(NAME_PATTERN, USER_MESSAGES.nameInvalid),
+  lastName: z.string().trim().min(1, USER_MESSAGES.lastNameRequired).max(USER_FIELD_LIMITS.name, USER_MESSAGES.lastNameRequired).regex(NAME_PATTERN, USER_MESSAGES.nameInvalid),
   phone: z
     .string()
     .trim()

@@ -29,16 +29,18 @@ export interface OrganizerLogoTileProps {
   fileName: string | null
   /** The replace button of the edit page; the view page passes none. */
   actions?: ReactNode
+  /** A small thumbnail, for the edit page where the logo sits beside its upload. */
+  compact?: boolean
 }
 
 /** The organizer logo of the event: its file from the API, or a placeholder when the event has none. */
-export function OrganizerLogoTile({ eventId, fileName, actions }: OrganizerLogoTileProps) {
+export function OrganizerLogoTile({ eventId, fileName, actions, compact }: OrganizerLogoTileProps) {
   //#region Hooks
   const file = useOrganizerLogo(eventId, fileName)
   const url = useObjectUrl(file.data)
   //#endregion
 
   //#region Render
-  return <ImagePreview id="imgOrganizerLogo" src={url} alt={fileName ?? 'No Organizer Logo'} caption={fileName ?? 'No Organizer Logo'} loading={Boolean(fileName) && file.isLoading} aspect="square" actions={actions} />
+  return <ImagePreview id="imgOrganizerLogo" src={url} alt={fileName ?? 'No Organizer Logo'} caption={fileName ?? 'No Organizer Logo'} loading={Boolean(fileName) && file.isLoading} aspect="square" size={compact ? 'sm' : undefined} actions={actions} />
   //#endregion
 }
