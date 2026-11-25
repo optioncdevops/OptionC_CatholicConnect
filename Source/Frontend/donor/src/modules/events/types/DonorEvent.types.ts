@@ -25,6 +25,10 @@ export interface DonorEventBase {
 
 /** One event card (`EventDonor/GetEvents`). */
 export interface DonorEventCard extends DonorEventBase {
+  /** The event is in the signed-in donor's wishlist (`EventDonor/GetEvents`; false for an Admin). */
+  isInWishlist: boolean
+  /** That wishlist row (0 when the event is not in it), for Remove. Missing until the API sends it. */
+  wishlistId?: number
   firstImageId: number | null
   imageCount: number
 }
@@ -37,6 +41,10 @@ export interface DonorEventImage {
 
 /** The details of an event (`EventDonor/GetEventDetails`); times `HH:mm:ss` or null. */
 export interface DonorEventDetail extends DonorEventBase {
+  /** The event is in the signed-in donor's wishlist (`EventDonor/GetEventDetails`; false for an Admin). */
+  isInWishlist: boolean
+  /** That wishlist row (0 when the event is not in it), for Remove. Missing until the API sends it. */
+  wishlistId?: number
   startTime: string | null
   endTime: string | null
   location: string

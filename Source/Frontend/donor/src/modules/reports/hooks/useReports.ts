@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { PageQuery } from '@app/api/unwrapEnvelope'
 import { donationReportService, type DonationReportAction } from '../services/donationReportService'
 import { donorReportService } from '../services/donorReportService'
@@ -21,6 +21,18 @@ export const reportKeys = {
   donation: (report: DonationReportAction, query: PageQuery & object) => ['reports', 'donation', report, query] as const,
   failed: (query: PageQuery & FailedReportFilter) => ['reports', 'failed', query] as const,
   groups: (query: PageQuery & GroupReportFilter) => ['reports', 'groups', query] as const,
+}
+
+/** The report lists Run Report reads again (not the pickers). */
+const RUN_REPORT_LISTS: readonly unknown[] = ['donor-list', 'donation', 'failed', 'groups']
+
+/**
+ * Run Report always asks the server again: the cached rows of the report lists are marked stale, so the list reads them even when the
+ * filters did not change (the same filters gave the same query key, so the click sent no request).
+ */
+export const useRerunReport = () => {
+  const queryClient = useQueryClient()
+  return () => { void queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === reportKeys.all[0] && RUN_REPORT_LISTS.includes(query.queryKey[1]) }) }
 }
 
 //#region Pickers

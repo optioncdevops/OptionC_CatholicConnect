@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { CircleAlert } from 'lucide-react'
 import { cn } from '@app/utilities/cn'
+import { displayFieldError } from '@app/utilities/formErrors'
 
 /** Classes every text-like control shares, so inputs, selects and pickers look alike. The text is 16 px so a phone browser does not zoom in on focus. */
 export const fieldBase =
@@ -35,7 +36,7 @@ export function FieldShell({ id, label, required, hint, error, hideLabel, large,
   const message = error ? (
     <p id={`${id}-error`} role="alert" className="flex items-start gap-1.5 text-[13px] leading-4 text-danger-700 dark:text-danger-400">
       <CircleAlert className="size-4 shrink-0" aria-hidden />
-      <span>{error}</span>
+      <span>{displayFieldError(error)}</span>
     </p>
   ) : hint ? (
     <p id={`${id}-hint`} className="text-[13px] leading-4 text-fg-muted">{hint}</p>

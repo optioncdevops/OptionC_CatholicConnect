@@ -159,6 +159,28 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Donor
             return page;
         }
 
+        /// <summary>
+        /// Returns the default date range of the donor list: the earliest and latest join date of the listed members.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The default Date From / Date To of the donor list's join-date filter.
+        /// Request Flow: DonorService.GetDateRangeAsync() -> DonorRepository.GetDateRangeAsync() -> Donor.usp_Donor_Manage.
+        /// Validation Details: None.
+        /// Business Logic: Passes the scope of the token; the procedure aggregates MemberSince over the rows ActionId 5 lists with no filter.
+        /// Repository Interaction: Donor.usp_Donor_Manage ActionId 13 (DefaultNumber.Thirteen) through IDapperHandler.QueryFirstOrDefaultAsync.
+        /// Response Details: The range; both dates null when the organisation has no listed member.
+        /// </remarks>
+        /// <returns>The range.</returns>
+        public async Task<ListDateRangeResult> GetDateRangeAsync()
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add(Params.Common.ActionId, (int)DefaultNumber.Thirteen, DbType.Int32);
+            parameters.Add(Params.Common.OrgId, userContext.OrganizationId, DbType.Int32);
+            parameters.Add(Params.Common.UserId, userContext.UserId, DbType.Int32);
+            var row = await dapperHandler.QueryFirstOrDefaultAsync<ListDateRangeResult>(StoredProcedure.DonorManage, parameters, CommandType.StoredProcedure);
+            return row ?? new ListDateRangeResult();
+        }
+
         #endregion GET Methods
 
         #region POST Methods

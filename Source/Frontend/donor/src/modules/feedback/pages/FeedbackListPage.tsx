@@ -4,7 +4,7 @@ import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { NativeSelect, TextField } from '@app/components/form'
-import { FilterAction, FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Button, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
@@ -68,7 +68,7 @@ export default function FeedbackListPage() {
       <Show when={pickerError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(pickerError)}</Alert>
       </Show>
-      <FilterBar>
+      <FilterBar actions={<Button id="btnFilterFeedback" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>}>
         <NativeSelect
           id="filterDonor"
           label="Donor List"
@@ -112,9 +112,6 @@ export default function FeedbackListPage() {
           error={datesValid ? undefined : FEEDBACK_MESSAGES.endDateBeforeStart}
           onChange={(e) => { change({ endDate: e.target.value }) }}
         />
-        <FilterAction>
-          <Button id="btnFilterFeedback" startIcon={<Icon as={Filter} />} onClick={handleFilter}>Filter</Button>
-        </FilterAction>
       </FilterBar>
       <Show when={summary.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(summary.error)}</Alert>

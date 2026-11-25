@@ -62,10 +62,7 @@ export function RegistrationFormPanel({ eventId, pageTitle }: RegistrationFormPa
 
   //#region Render
   return (
-    <Stack id="sectionRegistrationPanel" gap={4}>
-      <Show when={settings.data?.isRegistrationEnabled === false}>
-        <Alert tone="warning" title={pageTitle}>Registration is turned off, so the public event page cannot take bookings yet. Switch it on in Registration Settings below.</Alert>
-      </Show>
+    <Stack id="sectionRegistrationPanel" gap={3}>
       <Show when={form.isLoading || settings.isLoading}>
         <PageSpinner />
       </Show>
@@ -75,13 +72,7 @@ export function RegistrationFormPanel({ eventId, pageTitle }: RegistrationFormPa
       {form.data && (
         <Stack gap={4}>
           <RegistrationLockNotice pageTitle={pageTitle} isCompleted={form.data.isCompleted} isModuleEnabled={form.data.isModuleEnabled} hasRegistrations={form.data.hasRegistrations} />
-          <RegistrationFormEditor key={`${String(eventId)}-${String(form.dataUpdatedAt)}`} eventId={eventId} form={form.data} canChange={canChangeForm} handleRef={formRef} pageTitle={pageTitle} active />
-        </Stack>
-      )}
-      {settings.data && (
-        <Stack gap={4}>
-          <RegistrationLockNotice pageTitle={pageTitle} isCompleted={settings.data.isCompleted} isModuleEnabled />
-          <RegistrationSettingsForm key={`${String(eventId)}-${String(settings.dataUpdatedAt)}`} eventId={eventId} settings={settings.data} canChange={canChangeSettings} handleRef={settingsRef} pageTitle={pageTitle} active={false} />
+          <RegistrationFormEditor key={`${String(eventId)}-${String(form.dataUpdatedAt)}`} eventId={eventId} form={form.data} canChange={canChangeForm} handleRef={formRef} pageTitle={pageTitle} active leading={settings.data && <RegistrationSettingsForm key={`${String(eventId)}-${String(settings.dataUpdatedAt)}`} eventId={eventId} settings={settings.data} canChange={canChangeSettings} handleRef={settingsRef} pageTitle={pageTitle} active={false} embedded />} />
         </Stack>
       )}
       <Show when={form.data && settings.data}>

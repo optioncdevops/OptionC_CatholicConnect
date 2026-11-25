@@ -3,7 +3,7 @@ import { apiPath } from '@app/config/apiRoutes'
 import { httpClient } from '@app/config/httpClient'
 import { toFormData } from '@app/utilities/multipart'
 import type {
-  EventCreated, EventDetail, EventImageCreated, EventInput, EventListQuery, EventPickerItem, EventSummary, EventUpdateInput,
+  EventCreated, EventDateRange, EventDetail, EventImageCreated, EventInput, EventListQuery, EventPickerItem, EventSummary, EventUpdateInput,
 } from '../types/Event.types'
 
 const route = (action: string) => apiPath('donor', 'Event', action)
@@ -15,6 +15,10 @@ const route = (action: string) => apiPath('donor', 'Event', action)
  * API's message (rule F-11), except `image`, which is the image file itself.
  */
 export const eventService = {
+  /** The default range of the list's Start Date filter (the earliest and latest event start date of the organisation). */
+  dateRange: async (): Promise<ApiResult<EventDateRange>> =>
+    unwrapEnvelope(await httpClient.get<ApiResponse<EventDateRange>>(route('GetDateRange'))),
+
   list: async (query: EventListQuery): Promise<ApiResult<PagedResult<EventSummary>>> =>
     unwrapEnvelope(await httpClient.get<ApiResponse<PagedResult<EventSummary>>>(route('GetList'), { params: query })),
 

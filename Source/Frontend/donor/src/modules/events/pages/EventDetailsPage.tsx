@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ArrowLeft, CreditCard, Heart } from 'lucide-react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -9,8 +10,8 @@ import { formatDate, toInputTime } from '@app/utilities/dateFormat'
 import { formatMoney } from '@app/utilities/money'
 import { useSession } from '@app/stores/sessionStore'
 import { DonorEventImageTile } from '../components/DonorEventImageTile'
-import { useAddToWishlist, useDonorEventDetails } from '../hooks/useDonorEvents'
-import { DONOR_EVENT_PATHS, EVENT_ROLES, detailsStateOf, percentLabel, raisedPercent } from '../utils/donorEventUtils'
+import { useAddToWishlist, useDonorEventDetails, useRemoveFromWishlist } from '../hooks/useDonorEvents'
+import { DONOR_EVENT_PATHS, EVENT_ROLES, currentWishlistId, detailsStateOf, percentLabel, raisedPercent } from '../utils/donorEventUtils'
 import { EVENT_PATHS, eventStatusLabel, eventStatusTone } from '../utils/eventUtils'
 
 const PAGE_TITLE = 'Event Details'
@@ -29,12 +30,17 @@ export default function EventDetailsPage() {
   const user = useSession((state) => state.user)
   const details = useDonorEventDetails(route?.eventId)
   const interested = useAddToWishlist()
+  const uninterested = useRemoveFromWishlist()
   //#endregion
 
   //#region States
   const event = details.data
   const isDonor = user?.roleId !== EVENT_ROLES.admin
   const percent = event ? raisedPercent(event) : 0
+  // The heart toggles: empty adds the event to My Wishlist, filled removes it (owner, 2026-11-25). `answered` keeps the row each answer gave (0 = removed).
+  const [answered, setAnswered] = useState<ReadonlyMap<number, number>>(() => new Map())
+  const wishlistId = event ? currentWishlistId(event, answered) : 0
+  const inWishlist = wishlistId !== 0
   //#endregion
 
   //#region Handlers
@@ -42,8 +48,16 @@ export default function EventDetailsPage() {
 
   const handleWishlist = () => {
     if (!event) return
+    const remember = (rowId: number) => { setAnswered((current) => new Map(current).set(event.eventId, rowId)) }
+    if (wishlistId > 0) {
+      uninterested.mutate(wishlistId, {
+        onSuccess: (result) => { remember(0); notify.result(PAGE_TITLE, result) },
+        onError: (e) => { notify.failure(PAGE_TITLE, e) },
+      })
+      return
+    }
     interested.mutate(event.eventId, {
-      onSuccess: (result) => { notify.result(PAGE_TITLE, result) },
+      onSuccess: (result) => { remember(result.data.wishlistId > 0 ? result.data.wishlistId : -1); notify.result(PAGE_TITLE, result) },
       onError: (e) => { notify.failure(PAGE_TITLE, e) },
     })
   }
@@ -106,7 +120,7 @@ export default function EventDetailsPage() {
           <Button id="btnDonateEvent" variant="primary" startIcon={<Icon as={CreditCard} />} onClick={handleDonate}>Donate</Button>
         </Show>
         <Show when={isDonor && event !== undefined && route.fromWishlist !== true}>
-          <Button id="btnAddToWishlist" variant="secondary" startIcon={<Icon as={Heart} />} loading={interested.isPending} onClick={handleWishlist}>Add To Wishlist</Button>
+          <Button id="btnAddToWishlist" variant="secondary" startIcon={<Icon as={Heart} filled={inWishlist} />} loading={interested.isPending || uninterested.isPending} onClick={handleWishlist}>{wishlistId > 0 ? 'Remove From Wishlist' : 'Add To Wishlist'}</Button>
         </Show>
         <Button id="btnCancelEventDetails" variant="outline" startIcon={<Icon as={ArrowLeft} />} onClick={handleCancel}>Cancel</Button>
       </FormActions>

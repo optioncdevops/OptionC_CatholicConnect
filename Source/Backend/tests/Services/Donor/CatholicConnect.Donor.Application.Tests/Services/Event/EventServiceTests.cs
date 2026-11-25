@@ -69,6 +69,43 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Event
         }
 
         [Fact]
+        public async Task GetDateRangeAsync_Events_ReturnsTheRange()
+        {
+            _repository.DateRange = new ListDateRangeResult { DateFrom = new DateTime(2024, 2, 21, 0, 0, 0, DateTimeKind.Unspecified), DateTo = new DateTime(2024, 5, 6, 0, 0, 0, DateTimeKind.Unspecified) };
+
+            var result = await Service().GetDateRangeAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var range = Assert.IsType<ListDateRangeResult>(result.ResultData);
+            Assert.Equal(new DateTime(2024, 2, 21, 0, 0, 0, DateTimeKind.Unspecified), range.DateFrom);
+            Assert.Equal(new DateTime(2024, 5, 6, 0, 0, 0, DateTimeKind.Unspecified), range.DateTo);
+        }
+
+        [Fact]
+        public async Task GetDateRangeAsync_NoEvent_ReturnsSuccessWithNullDates()
+        {
+            var result = await Service().GetDateRangeAsync();
+
+            Assert.Equal(ErrorCodes.Success, result.StatusCode);
+            Assert.Equal(ErrorMessages.DataRetrievedSuccessfully, result.StatusMessage);
+            var range = Assert.IsType<ListDateRangeResult>(result.ResultData);
+            Assert.Null(range.DateFrom);
+            Assert.Null(range.DateTo);
+        }
+
+        [Fact]
+        public async Task GetDateRangeAsync_RepositoryThrows_ReturnsInternalServerError()
+        {
+            _repository.Throws = true;
+
+            var result = await Service().GetDateRangeAsync();
+
+            Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
+            Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
+        }
+
+        [Fact]
         public async Task CreateAsync_Done_ReturnsCreatedWithTheId()
         {
             var result = await Service().CreateAsync(new EventCreateDTO { EventName = "Feast" });

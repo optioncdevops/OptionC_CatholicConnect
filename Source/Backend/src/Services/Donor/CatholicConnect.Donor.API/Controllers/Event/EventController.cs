@@ -120,6 +120,30 @@ namespace CatholicConnect.Donor.API.Controllers.Event
             return ApiResultArgs(await service.GetPickerAsync(includeDeleted), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the default date range of the event list.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The default Date From / Date To of the Event List filter (legacy: the earliest and latest event date, every row shows).
+        /// Request Flow: Client API GET -> EventController.GetDateRange() -> IEventService.GetDateRangeAsync() -> Database.
+        /// Validation Details: None.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IEventService.GetDateRangeAsync().
+        /// Response Details: Standard ResultArgs holding a ListDateRangeResult (dateFrom, dateTo; null when no event) with status 200, 401, 403 or 500.
+        /// </remarks>
+        /// <returns>The range.</returns>
+        /// <response code="200">The range.</response>
+        /// <response code="401">No valid token.</response>
+        /// <response code="403">The caller is not an Admin.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Donor.GetDateRange)]
+        [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Event.GetDateRangeSummary, Description = DonorSwaggerOperationDocs.Event.GetDateRangeDescription)]
+        public async Task<IActionResult> GetDateRange()
+        {
+            return ApiResultArgs(await service.GetDateRangeAsync(), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods

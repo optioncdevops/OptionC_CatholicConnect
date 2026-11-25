@@ -171,6 +171,30 @@ namespace CatholicConnect.Donor.API.Controllers.Donor
             return ApiResultArgs(await service.GetRightsAsync(query), APIHttpType.HttpGet);
         }
 
+        /// <summary>
+        /// Returns the default date range of the donor list.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The default Date From / Date To of the donor list's join-date filter (every row shows on the first load).
+        /// Request Flow: Client API GET -> DonorController.GetDateRange() -> IDonorService.GetDateRangeAsync() -> Database.
+        /// Validation Details: None.
+        /// Business Logic: None at the controller level; delegates to the service layer.
+        /// Service Interaction: Calls IDonorService.GetDateRangeAsync().
+        /// Response Details: Standard ResultArgs holding a ListDateRangeResult (dateFrom, dateTo; null when no member) with status 200, 401, 403 or 500.
+        /// </remarks>
+        /// <returns>The range.</returns>
+        /// <response code="200">The range.</response>
+        /// <response code="401">No valid token.</response>
+        /// <response code="403">The caller is not an Admin of the organisation.</response>
+        /// <response code="500">Internal server error occurred.</response>
+        [HttpGet]
+        [ActionName(ApiActionName.Donor.GetDateRange)]
+        [SwaggerOperation(Summary = DonorSwaggerOperationDocs.Donor.GetDateRangeSummary, Description = DonorSwaggerOperationDocs.Donor.GetDateRangeDescription)]
+        public async Task<IActionResult> GetDateRange()
+        {
+            return ApiResultArgs(await service.GetDateRangeAsync(), APIHttpType.HttpGet);
+        }
+
         #endregion GET Methods
 
         #region POST Methods

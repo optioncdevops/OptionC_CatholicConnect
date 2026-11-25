@@ -34,3 +34,6 @@ export const toCalendarEvents = (entries: CalendarEntry[], windowStart: string, 
 
 /** The event id of a calendar event built by `toCalendarEvents` (its id is `{eventId}-{yyyy-MM-dd}`). */
 export const calendarEventId = (event: CalendarEvent): string => String(event.id).split('-')[0] ?? ''
+
+/** The text of the mode of an event (0 Offline, 1 Online). */
+export const calendarModeText = (mode: number): string => (mode === 1 ? 'Online' : 'Offline')

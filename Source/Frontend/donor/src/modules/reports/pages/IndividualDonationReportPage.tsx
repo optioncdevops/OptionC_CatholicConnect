@@ -4,15 +4,14 @@ import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { Select } from '@app/components/form'
 import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
-import { Alert, PrimaryCard, Tabs } from '@app/components/ui'
+import { Alert, Tabs } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { idToText, toPositiveInt } from '@app/utilities/valueConvert'
 import { DonationReportTable } from '../components/DonationReportTable'
-import { OrganizationNote } from '../components/OrganizationNote'
 import { ReportActions } from '../components/ReportActions'
 import { ReportDateRange } from '../components/ReportDateRange'
-import { useExportDonationReport, useReportFormData } from '../hooks/useReports'
+import { useExportDonationReport, useReportFormData, useRerunReport } from '../hooks/useReports'
 import type { DonationReportFilterValues } from '../types/Report.types'
 import {
   REPORT_FILE_NAMES, REPORT_KIND_TABS, defaultDonationValues, donorOptions, toIndividualDonationFilter, toReportKind, toSortQuery, type ReportKindTab,
@@ -31,6 +30,7 @@ export default function IndividualDonationReportPage() {
   //#region Hooks
   const formData = useReportFormData()
   const exportReport = useExportDonationReport()
+  const rerun = useRerunReport()
   //#endregion
 
   //#region States
@@ -69,6 +69,7 @@ export default function IndividualDonationReportPage() {
     }
     setApplied(values)
     restart()
+    rerun()
   }
 
   const handleExport = () => {
@@ -85,30 +86,24 @@ export default function IndividualDonationReportPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Show when={formData.error}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(formData.error)}</Alert>
       </Show>
       <Tabs id="tabsIndividualDonation" items={REPORT_KIND_TABS} value={tab} onChange={handleTab} />
-      <PrimaryCard id="cardIndividualDonationFilters" title="Filters">
-        <Stack gap={4}>
-          <FilterBar>
-            <Select
-              id="ddlDonor"
-              label="Donor"
-              placeholder="Select donor"
-              options={options}
-              loading={formData.isLoading}
-              value={values.donorId || idToText(firstDonorId)}
-              onChange={(value) => { change({ donorId: value ?? '' }) }}
-            />
-            <ReportDateRange dateFrom={values.dateFrom} dateTo={values.dateTo} onChange={change} />
-          </FilterBar>
-          <ReportActions onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />
-        </Stack>
-      </PrimaryCard>
-      <OrganizationNote />
+      <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
+        <Select
+          id="ddlDonor"
+          label="Donor"
+          placeholder="Select donor"
+          options={options}
+          loading={formData.isLoading}
+          value={values.donorId || idToText(firstDonorId)}
+          onChange={(value) => { change({ donorId: value ?? '' }) }}
+        />
+        <ReportDateRange dateFrom={values.dateFrom} dateTo={values.dateTo} onChange={change} />
+      </FilterBar>
       <DonationReportTable
         key={tableKey}
         id="tblIndividualDonations"

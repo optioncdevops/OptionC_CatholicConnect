@@ -2,13 +2,12 @@ import { useMemo, useState } from 'react'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
 import { FilterBar, PageHeader, Stack } from '@app/components/layout'
-import { PrimaryCard, Tabs } from '@app/components/ui'
+import { Tabs } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { todayIsoDate } from '@app/utilities/dateFormat'
-import { OrganizationNote } from '../components/OrganizationNote'
 import { ReportActions } from '../components/ReportActions'
 import { ReportDateRange } from '../components/ReportDateRange'
-import { useExportFailedDonationReport } from '../hooks/useReports'
+import { useExportFailedDonationReport, useRerunReport } from '../hooks/useReports'
 import type { FailedReportFilter, ReportDateFilter } from '../types/Report.types'
 import { FAILED_REPORT_LIST_IDS, REPORT_FILE_NAMES, toDateFilter, toSortQuery } from '../utils/reportUtils'
 import { REPORT_MESSAGES, isValidDateRange } from '../validators/Report.validator'
@@ -31,6 +30,7 @@ const TABS: { key: FailedReportTab; id: string; label: string }[] = [
 export default function FailedDonationReportPage() {
   //#region Hooks
   const exportReport = useExportFailedDonationReport()
+  const rerun = useRerunReport()
   //#endregion
 
   //#region States
@@ -66,6 +66,7 @@ export default function FailedDonationReportPage() {
     }
     setApplied(toDateFilter(dates.dateFrom, dates.dateTo))
     restart()
+    rerun()
   }
 
   const handleExport = () => {
@@ -78,18 +79,12 @@ export default function FailedDonationReportPage() {
 
   //#region Render
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
       <Tabs id="tabsFailedDonationReport" items={TABS} value={tab} onChange={handleTab} />
-      <PrimaryCard id="cardFailedDonationFilters" title="Filters">
-        <Stack gap={4}>
-          <FilterBar>
-            <ReportDateRange dateFrom={dates.dateFrom} dateTo={dates.dateTo} onChange={(patch) => { setDates((current) => ({ ...current, ...patch })) }} />
-          </FilterBar>
-          <ReportActions onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />
-        </Stack>
-      </PrimaryCard>
-      <OrganizationNote />
+      <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
+        <ReportDateRange dateFrom={dates.dateFrom} dateTo={dates.dateTo} onChange={(patch) => { setDates((current) => ({ ...current, ...patch })) }} />
+      </FilterBar>
       <FailedReportTable key={tableKey} filter={filter} state={table} onStateChange={setTable} pageTitle={PAGE_TITLE} />
     </Stack>
   )

@@ -59,7 +59,7 @@ export default function SignInPage() {
     }
     const { token, user, roles, menu } = outcome.session
     login(token, user, roles, menu)
-    void navigate(returnPathOf(location.state), { replace: true })
+    void navigate(returnPathOf(location.state, menu), { replace: true })
   }
   //#endregion
 

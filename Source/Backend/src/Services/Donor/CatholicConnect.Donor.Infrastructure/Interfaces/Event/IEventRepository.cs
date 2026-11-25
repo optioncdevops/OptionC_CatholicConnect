@@ -70,6 +70,20 @@ namespace CatholicConnect.Donor.Infrastructure.Interfaces.Event
         /// <returns>The events.</returns>
         Task<List<EventPickerResult>> GetPickerAsync(bool includeDeleted);
 
+        /// <summary>
+        /// Returns the default date range of the event list: the earliest and latest start date of the organisation's events.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The default Date From / Date To of the Event List filter (legacy: every row shows on the first load).
+        /// Request Flow: EventService.GetDateRangeAsync() -> IEventRepository.GetDateRangeAsync() -> SQL Server.
+        /// Validation Details: None.
+        /// Business Logic: The rows of the list with no status, date or search filter (the token organisation, not deleted).
+        /// Repository Interaction: Donor.usp_Event_Manage ActionId DefaultNumber.Ten.
+        /// Response Details: The range; both dates null when the organisation has no event.
+        /// </remarks>
+        /// <returns>The range.</returns>
+        Task<ListDateRangeResult> GetDateRangeAsync();
+
         #endregion GET Methods
 
         #region POST Methods

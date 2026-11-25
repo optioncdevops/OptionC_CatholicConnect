@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import { Network } from 'lucide-react'
+import { DollarSign, HandCoins, Layers, Network, Users } from 'lucide-react'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { NativeSelect } from '@app/components/form'
-import { FilterBar, Show, Stack, Text } from '@app/components/layout'
-import { Alert, EmptyState, Icon, PrimaryCard, Skeleton } from '@app/components/ui'
+import { Grid, Show, Stack, StatCard } from '@app/components/layout'
+import { Alert, EmptyState, Icon, PrimaryCard, Skeleton, TreeView, TreeViewActions, useTreeView } from '@app/components/ui'
 import { formatMoney } from '@app/utilities/money'
 import { useEventTree, useTreeEvents } from '../hooks/useTrees'
 import type { TreeKind } from '../types/Tree.types'
-import { buildTree, chosenEventId, treeEventOptions } from '../utils/treeUtils'
+import { buildTree, chosenEventId, toTreeViewItems, treeEventOptions, treeSummary } from '../utils/treeUtils'
 import { isEventChosen } from '../validators/Tree.validator'
-import { TreeBranchView } from './TreeBranchView'
 
 interface EventTreeViewProps {
   kind: TreeKind
@@ -23,32 +22,41 @@ export function EventTreeView({ kind, pageTitle }: EventTreeViewProps) {
   const events = useTreeEvents(kind)
   const tree = useEventTree(kind, chosenEventId(event))
   const branches = buildTree(tree.data?.nodes ?? [])
+  const summary = treeSummary(branches)
+  const items = toTreeViewItems(branches)
+  const treeState = useTreeView(items)
+  const noEvents = events.isSuccess && events.data.length === 0
   //#endregion
 
   //#region Render
   return (
     <Stack gap={6}>
-      <FilterBar>
+      {/* The event picker and the figures of its tree share one row (owner, 2026-11-25). */}
+      <Grid cols="picker-kpi" align="center">
         <NativeSelect id="ddlTreeEvent" label="Events" placeholder="Select event" options={treeEventOptions(events.data ?? [])} value={event} onChange={(e) => { setEvent(e.target.value) }} />
-      </FilterBar>
+        <Show when={tree.data}>
+          <StatCard id="txtTreeRaised" label="Raised Amount" value={formatMoney(tree.data?.raisedAmount)} hint={tree.data?.eventName} icon={<Icon as={DollarSign} />} />
+          <StatCard id="txtTreePeople" label="People In Tree" value={String(summary.people)} icon={<Icon as={Users} />} tone="info" muted={summary.people === 0} />
+          <StatCard id="txtTreeGivers" label="Givers" value={String(summary.givers)} icon={<Icon as={HandCoins} />} tone="warning" muted={summary.givers === 0} />
+          <StatCard id="txtTreeLevels" label="Levels" value={String(summary.levels)} icon={<Icon as={Layers} />} tone="danger" muted={summary.levels === 0} />
+        </Show>
+      </Grid>
       <Show when={events.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(events.error)}</Alert>
       </Show>
       <Show when={tree.error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(tree.error)}</Alert>
       </Show>
-      <Show when={isEventChosen(event) && tree.isLoading}>
-        <Skeleton height="lg" />
-      </Show>
-      <Show when={tree.data}>
-        <PrimaryCard id="cardEventTree" title={tree.data?.eventName} actions={<Text id="txtTreeRaised" weight="semibold">{`Raised Amount: ${formatMoney(tree.data?.raisedAmount)}`}</Text>}>
-          <Show when={branches.length > 0} fallback={<EmptyState icon={<Icon as={Network} size="lg" />} title="No Data Available" />}>
-            <Stack gap={4}>
-              {branches.map((branch) => <TreeBranchView key={branch.node.nodeId} branch={branch} />)}
-            </Stack>
+      {/* The tree card is always on the page (owner, 2026-11-25: no blank area): it asks for an event, shows a placeholder while the tree loads, then the tree. */}
+      <PrimaryCard id="cardEventTree" title={tree.data?.eventName ?? 'Tree'} actions={tree.data ? <TreeViewActions id="treeEvent" state={treeState} /> : undefined}>
+        <Show when={isEventChosen(event)} fallback={<EmptyState icon={<Icon as={Network} size="lg" />} title={noEvents ? 'No Events Found' : 'Select An Event'} description={noEvents ? 'There is no event to show a tree for yet.' : 'Choose an event above to see its tree.'} />}>
+          <Show when={!tree.isLoading} fallback={<Skeleton height="lg" />}>
+            <Show when={branches.length > 0} fallback={<EmptyState icon={<Icon as={Network} size="lg" />} title="No Data Available" />}>
+              <TreeView id="treeEvent" label={tree.data?.eventName ?? 'Tree'} items={items} state={treeState} />
+            </Show>
           </Show>
-        </PrimaryCard>
-      </Show>
+        </Show>
+      </PrimaryCard>
     </Stack>
   )
   //#endregion

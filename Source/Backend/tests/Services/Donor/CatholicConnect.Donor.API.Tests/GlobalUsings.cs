@@ -171,6 +171,7 @@ global using CatholicConnect.Donor.Infrastructure.Models.Input.Wishlist;
 global using CatholicConnect.Donor.Infrastructure.Models.Output.Authentication;
 global using CatholicConnect.Donor.Infrastructure.Models.Output.Dashboard;
 global using CatholicConnect.EDCommon.Infrastructure.Models.Output.CfrSync;
+global using CatholicConnect.Donor.Infrastructure.Models.Output.EventDonor;
 global using CatholicConnect.Donor.Infrastructure.Models.Output.Payment;
 global using CatholicConnect.Unified;
 global using CatholicConnect.Unified.Models;

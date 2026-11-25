@@ -2,8 +2,8 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.EventDonor
 {
     /// <summary>
     /// The columns every donor-side view of an event shows (Donor.usp_EventDonor_Manage ActionIds 1 and 2): the event, its organisation, the
-    /// dates, the shown status, Goal and Raised, the share switch, whether it can be paid (set by the service) and the payment check data (never
-    /// sent to the browser).
+    /// dates, the shown status, Goal and Raised, the share switch, whether it is in the caller's wishlist and that row's id (048, 049), whether it can
+    /// be paid (set by the service) and the payment check data (never sent to the browser).
     /// </summary>
     public class DonorEventBaseResult
     {
@@ -43,6 +43,12 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.EventDonor
         /// <summary>Gets or sets a value indicating whether the event may be shared on Facebook, Twitter and by e-mail (group sharing is always offered).</summary>
         public bool IsGlobalShare { get; set; }
 
+        /// <summary>Gets or sets a value indicating whether the event is in the caller's wishlist (a listed Donor.MyWishlist row of the token's user, the rows Wishlist/Add answers "Already Added To Wishlist." for); always false for an Admin.</summary>
+        public bool IsInWishlist { get; set; }
+
+        /// <summary>Gets or sets the id of that listed Donor.MyWishlist row (the one Wishlist/Add answers for; read by Wishlist/Remove), or 0 when the event is not in the caller's wishlist; always 0 for an Admin.</summary>
+        public int WishlistId { get; set; }
+
         /// <summary>Gets or sets a value indicating whether Donate is offered: IPaymentGateway.CanPay answers true for the event's organisation (set by the service).</summary>
         public bool CanPay { get; set; }
 
@@ -56,7 +62,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.EventDonor
     }
 
     /// <summary>
-    /// One event card of the donor event list (ActionId 1): the base columns and the first image.
+    /// One event card of the donor event list (ActionId 1): the base columns (IsInWishlist and WishlistId since script 049) and the first image.
     /// </summary>
     public class DonorEventCardResult: DonorEventBaseResult
     {
@@ -69,7 +75,7 @@ namespace CatholicConnect.Donor.Infrastructure.Models.Output.EventDonor
 
     /// <summary>
     /// The event details of a donor or a read-only Admin (ActionId 2): the base columns, the times and location, No of Donors Donated, the real
-    /// Invited By / Group / Date (legacy hard-coded values, defect 15) and the images.
+    /// Invited By / Group / Date (legacy hard-coded values, defect 15) and the images (IsInWishlist, script 048, and WishlistId, script 049, are in the base).
     /// </summary>
     public class DonorEventDetailResult: DonorEventBaseResult
     {

@@ -86,7 +86,7 @@ export default function SurveyResponsePage() {
         <Form id="formSurveyResponse" onSubmit={(e) => { void handleSubmit(handleValid, handleInvalid)(e) }} error={formError} errorTitle={PAGE_TITLE}>
           <PrimaryCard id="cardSurveyResponse" title={survey.surveyTitle}>
             <Stack gap={4}>
-              <Grid cols={2}>
+              <Grid cols={3}>
                 <Fact id="txtSurveyEventName" label="Event Name" value={survey.eventName} />
               </Grid>
               <SurveyAnswerFields control={control} questions={survey.questions} readOnly={readOnly} />

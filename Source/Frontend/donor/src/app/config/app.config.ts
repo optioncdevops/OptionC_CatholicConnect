@@ -9,6 +9,9 @@ const authApi: ApiService | null = 'donor'
 /** The route of the signed-in user's own profile page, or null when the app has none (the account menu then has no Profile entry). */
 const profilePath: string | null = null
 
+/** The route of the signed-in user's change password page, or null when the app has none (the account menu then has no Change Password entry). */
+const changePasswordPath: string | null = '/change-password'
+
 /** Where the API serves the signed-in user's own photo (the header avatar), or null when the app serves none (the avatar shows the initials). */
 const accountPhoto: AccountPhotoSource | null = null
 
@@ -20,13 +23,14 @@ export const appConfig = {
   appName: 'EventGive',
   /** The page title of the one module of this app (the Donor API). */
   moduleTitle: 'Donor',
-  pageSizes: [10, 25, 50, 100],
-  defaultPageSize: 10,
+  pageSizes: [25, 50, 75, 100],
+  defaultPageSize: 25,
   maxFileSizeMb: 10,
   allowedFileExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'csv'],
   searchDebounceMs: 350,
   authApi,
   profilePath,
+  changePasswordPath,
   accountPhoto,
   navLayout,
   /** The Preview button of the page header: this app has none. */

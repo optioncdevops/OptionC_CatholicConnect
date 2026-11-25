@@ -7,6 +7,9 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.EventDonor
     /// </summary>
     public class EventDonorControllerTests
     {
+        /// <summary>The JSON options of the API's answers (camelCase names, as ASP.NET Core writes them).</summary>
+        private static readonly JsonSerializerOptions _webJson = new(JsonSerializerDefaults.Web);
+
         private readonly FakeEventDonorService _service = new();
 
         /// <summary>Builds the controller with an empty HTTP context.</summary>
@@ -69,6 +72,24 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.EventDonor
             Assert.Same(query, _service.LastArguments[0]);
         }
 
+        /// <summary>The 200 body of GetEvents carries each card's IsInWishlist and WishlistId as the JSON fields isInWishlist and wishlistId (listed: true and the row id; unlisted: false and 0).</summary>
+        /// <param name="isInWishlist">The value the service answers.</param>
+        /// <param name="wishlistId">The wishlist row id the service answers.</param>
+        [Theory]
+        [InlineData(true, 97)]
+        [InlineData(false, 0)]
+        public async Task GetEvents_Body_CarriesIsInWishlist(bool isInWishlist, int wishlistId)
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = new PagedResult<DonorEventCardResult> { Items = [new DonorEventCardResult { EventId = 44, IsInWishlist = isInWishlist, WishlistId = wishlistId }], TotalCount = 1 } };
+
+            var result = await Controller().GetEvents(new EventDonorQueryDTO());
+
+            string body = JsonSerializer.Serialize(Assert.IsType<ObjectResult>(result, exactMatch: false).Value, _webJson);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Contains($"\"isInWishlist\":{(isInWishlist ? "true" : "false")}", body, StringComparison.Ordinal);
+            Assert.Contains($"\"wishlistId\":{wishlistId.ToString(System.Globalization.CultureInfo.InvariantCulture)}", body, StringComparison.Ordinal);
+        }
+
         /// <summary>The status of GetEventDetails is the service status: 200, 404 (not an event the caller may see), 500.</summary>
         /// <param name="status">The service status.</param>
         /// <param name="http">The HTTP status.</param>
@@ -86,6 +107,24 @@ namespace CatholicConnect.Donor.API.Tests.Controllers.EventDonor
             Assert.Equal(http, ActionResults.StatusOf(result));
             Assert.Equal([nameof(IEventDonorService.GetEventDetailsAsync)], _service.Calls);
             Assert.Same(key, _service.LastArguments[0]);
+        }
+
+        /// <summary>The 200 body of GetEventDetails carries the service's IsInWishlist and WishlistId as the JSON fields isInWishlist and wishlistId (listed: true and the row id; unlisted: false and 0).</summary>
+        /// <param name="isInWishlist">The value the service answers.</param>
+        /// <param name="wishlistId">The wishlist row id the service answers.</param>
+        [Theory]
+        [InlineData(true, 97)]
+        [InlineData(false, 0)]
+        public async Task GetEventDetails_Body_CarriesIsInWishlist(bool isInWishlist, int wishlistId)
+        {
+            _service.Answer = new ResultArgs { StatusCode = ErrorCodes.Success, StatusMessage = ErrorMessages.DataRetrievedSuccessfully, ResultData = new DonorEventDetailResult { EventId = 44, IsInWishlist = isInWishlist, WishlistId = wishlistId } };
+
+            var result = await Controller().GetEventDetails(new EventDonorKeyDTO { EventId = 44 });
+
+            string body = JsonSerializer.Serialize(Assert.IsType<ObjectResult>(result, exactMatch: false).Value, _webJson);
+            Assert.Equal(StatusCodes.Status200OK, ActionResults.StatusOf(result));
+            Assert.Contains($"\"isInWishlist\":{(isInWishlist ? "true" : "false")}", body, StringComparison.Ordinal);
+            Assert.Contains($"\"wishlistId\":{wishlistId.ToString(System.Globalization.CultureInfo.InvariantCulture)}", body, StringComparison.Ordinal);
         }
 
         /// <summary>A found image is answered as the file with its media type.</summary>

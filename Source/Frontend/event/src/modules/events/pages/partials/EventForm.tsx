@@ -5,7 +5,7 @@ import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
-import { Form, FormActions, FormCheckbox, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSpan, FormSwitch, FormTextField, FormTextarea } from '@app/components/form'
+import { Form, FormActions, FormCheckbox, FormGrid, FormMultiSelect, FormRadioGroup, FormRequiredNote, FormSection, FormSelect, FormSwitch, FormTextField, FormTextarea } from '@app/components/form'
 import { FilterAction, FilterBar, Grid, Show, Stack } from '@app/components/layout'
 import { Button, ConfirmDialog, Icon, SecondaryCard } from '@app/components/ui'
 import { appConfig } from '@app/config/app.config'
@@ -38,7 +38,7 @@ const MODE_OPTIONS_BASE = [
 ]
 
 /**
- * The event form, one for an add and an edit: Basic, Schedule, Where And Who, Who To Contact (people of the Contact Directory the participants see on the public page), Money and Greetings. The status is chosen on an add
+ * The event form, one for an add and an edit: Basic, Schedule, Where And Who (with the contacts: people of the Contact Directory the participants see on the public page), Money and Greetings. The status is chosen on an add
  * only; an edit changes it through the Status card. The coordinator is searched on the server (debounced). A saved add or edit opens the read-only view page
  * of the event (`/events/:id`). The API checks every rule again, and answers each refusal with its own message.
  */
@@ -157,12 +157,10 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
     <Form id="formEvent" onSubmit={(e) => { void handleSubmit(onValid, onInvalid)(e) }} error={formError} errorTitle={pageTitle}>
       <FormRequiredNote id="txtEventRequiredNote" />
       <FormSection id="sectionEventBasic" title="Basic">
-        <FormGrid cols={2}>
+        <FormGrid cols={3}>
           <FormTextField control={control} id="txtEventName" name="name" label="Event Name" required autoFocus placeholder="Enter event name" maxLength={EVENT_FIELD_LIMITS.name} disabled={locked} autoComplete="off" />
           <FormRadioGroup control={control} id="rdoModeOfEvent" name="modeOfEvent" legend="Mode Of Event" inline options={modeOptions} />
-          <FormSpan>
-            <FormTextarea control={control} id="txtaEventDescription" name="description" label="Description" required placeholder="Enter description" rows={2} maxLength={EVENT_FIELD_LIMITS.description} showCount disabled={locked} />
-          </FormSpan>
+          <FormTextarea control={control} id="txtaEventDescription" name="description" label="Description" required placeholder="Enter description" rows={2} maxLength={EVENT_FIELD_LIMITS.description} showCount disabled={locked} />
         </FormGrid>
       </FormSection>
 
@@ -177,7 +175,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
       </FormSection>
 
       <FormSection id="sectionEventWhereAndWho" title="Where And Who">
-        <FormGrid cols={2}>
+        <FormGrid cols={3}>
           <FormSelect control={control} id="ddlEventLocation" name="locationId" label="Location" required clearable={false} placeholder="Select location" options={toLookupOptions(options.locations)} disabled={locked} />
           <FormSelect control={control} id="ddlEventCategory" name="categoryId" label="Category" required clearable={false} placeholder="Select category" options={toLookupOptions(options.categories)} disabled={locked} />
           <FormSelect control={control} id="ddlEventType" name="eventTypeId" label="Event Type" placeholder="Select type" options={toLookupOptions(options.eventTypes)} disabled={locked} />
@@ -195,11 +193,6 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
             disabled={locked}
           />
           <FormTextField control={control} id="txtNumberOfParticipants" name="numberOfParticipants" label="Capacity" type="number" required placeholder="Enter capacity" min={EVENT_FIELD_LIMITS.participantsMin} max={EVENT_FIELD_LIMITS.participantsMax} disabled={locked} />
-        </FormGrid>
-      </FormSection>
-
-      <FormSection id="sectionEventContacts" title="Who To Contact">
-        <FormGrid cols={1}>
           <FormMultiSelect
             control={control}
             id="ddlEventContacts"
@@ -237,7 +230,7 @@ export function EventForm({ event, currentStatusId, options, locked, pageTitle, 
       </FormSection>
 
       <FormSection id="sectionEventSettings" title="Event Settings">
-          <Grid cols={3}>
+          <Grid cols={5} gap={3}>
             {EVENT_MODULE_SWITCH_GROUPS.map((group) => (
               <SecondaryCard key={group.id} id={group.id} title={group.title}>
                 <Stack gap={2}>

@@ -112,6 +112,12 @@ export interface EventImageCreated {
 }
 
 /** An entry of `Event/GetPicker`: the organisation's fund-raising events. */
+/** `Event/GetDateRange`: the earliest and latest start date of the organisation's events (the default of the Start Date From / To filter), null when it has none. */
+export interface EventDateRange {
+  dateFrom: string | null
+  dateTo: string | null
+}
+
 export interface EventPickerItem {
   eventId: number
   eventName: string

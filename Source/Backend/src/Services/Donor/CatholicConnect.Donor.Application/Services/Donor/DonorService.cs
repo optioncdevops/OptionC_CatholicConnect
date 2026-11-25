@@ -252,6 +252,37 @@ namespace CatholicConnect.Donor.Application.Services.Donor
             return result;
         }
 
+        /// <summary>
+        /// Returns the default date range of the donor list.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The default Date From / Date To of the donor list's join-date filter (every row shows on the first load).
+        /// Request Flow: DonorController.GetDateRange() -> DonorService.GetDateRangeAsync() -> IDonorRepository.GetDateRangeAsync().
+        /// Validation Details: None.
+        /// Business Logic: Passes the result as given; an organisation without listed members is a success with both dates null.
+        /// Repository Interaction: Calls IDonorRepository.GetDateRangeAsync() (Donor.usp_Donor_Manage ActionId 13).
+        /// Response Details: Success with "Data Retrieved Successfully." and a ListDateRangeResult; InternalServerError (logged).
+        /// </remarks>
+        /// <returns>ResultArgs with the range.</returns>
+        public async Task<ResultArgs> GetDateRangeAsync()
+        {
+            var result = new ResultArgs();
+            try
+            {
+                result.ResultData = await repository.GetDateRangeAsync();
+                result.StatusCode = ErrorCodes.Success;
+                result.StatusMessage = ErrorMessages.DataRetrievedSuccessfully;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.LogError(logger, ex, DonorLogMessages.GetDonorsFailed, userContext.OrganizationId);
+                result.StatusCode = ErrorCodes.InternalServerError;
+                result.StatusMessage = ErrorMessages.InternalServerError;
+            }
+
+            return result;
+        }
+
         #endregion GET Methods
 
         #region POST Methods

@@ -77,13 +77,13 @@ export function PledgesTable({ eventId, pageTitle, canWrite }: PledgesTableProps
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <Stack gap={3}>
       <Alert tone="info" title="Pledges">A pledge is a promise a visitor made on the public event page. Nothing has been charged, and pledges are not part of Total Donations.</Alert>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <Show when={data}>
-        <Grid cols={4}>
+        <Grid cols={4} gap={3}>
           <StatCard label="Total Pledged" value={amountText(data?.totalAmount ?? 0, currency)} />
         </Grid>
       </Show>

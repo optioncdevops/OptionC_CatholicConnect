@@ -98,6 +98,20 @@ namespace CatholicConnect.Donor.Application.Contracts.Donor
         /// <returns>ResultArgs with the page.</returns>
         Task<ResultArgs> GetRightsAsync(DonorQueryDTO query);
 
+        /// <summary>
+        /// Returns the default date range of the donor list.
+        /// </summary>
+        /// <remarks>
+        /// Purpose: The default Date From / Date To of the donor list's join-date filter.
+        /// Request Flow: DonorController.GetDateRange() -> IDonorService.GetDateRangeAsync() -> IDonorRepository.GetDateRangeAsync().
+        /// Validation Details: None.
+        /// Business Logic: None beyond the procedure; no listed member is a success with both dates null.
+        /// Repository Interaction: Calls IDonorRepository.GetDateRangeAsync().
+        /// Response Details: ResultArgs with the range, or InternalServerError.
+        /// </remarks>
+        /// <returns>ResultArgs with the range.</returns>
+        Task<ResultArgs> GetDateRangeAsync();
+
         #endregion GET Methods
 
         #region POST Methods
