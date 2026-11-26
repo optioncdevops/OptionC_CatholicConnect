@@ -34,6 +34,7 @@ const eventIdOfPage: (location: { pathname: string; search: string; state: unkno
  * `public-events` module), opened in a new tab. It shows only when the page has an event.
  */
 const pagePreview: PagePreviewResolver = (location) => {
+  if (location.pathname === '/registration' || location.pathname === '/sharing') return null
   const eventId = eventIdOfPage(location)
   return eventId === undefined ? null : { label: 'Preview', href: `/registration?eventId=${idToText(eventId)}` }
 }

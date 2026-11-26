@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react'
-import { Flag } from '@app/components/icons/fontAwesome'
+import { Check, Flag, RefreshCw, X } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { Row, Show, Stack, Text } from '@app/components/layout'
-import { Badge, Button, ConfirmDialog, Icon, Modal } from '@app/components/ui'
+import { Button, Icon, Modal } from '@app/components/ui'
 import { useUpdateEventStatus } from '../hooks/useEvents'
 import type { EventStatusOption } from '../types/Event.types'
-import { EVENT_STATUS_KEYS, statusIdOfName, statusMoveLabel, statusMovesOf } from '../utils/eventUtils'
+import { eventHasEnded, statusIdOfName, statusMoveLabel, statusMovesOf } from '../utils/eventUtils'
 
 export interface EventStatusModalProps {
   /** The event whose status is changed (a row of the list), or null while the dialog is closed. */
-  event: { id: number; name: string; statusName: string } | null
+  event: { id: number; name: string; statusName: string; endDate?: string; endTime?: string } | null
   /** The statuses of the parish (`Event/GetEventOptions`). */
   statuses: EventStatusOption[]
   /** The title of the page: the title of every toast (rule F-11). */
@@ -18,8 +18,9 @@ export interface EventStatusModalProps {
 }
 
 /**
- * The status dialog of the event list: the current status of the picked event and the manual moves it offers (Complete, Cancel Event, parish statuses, Reopen), the same rules as the status
- * menu of the view page (`statusMovesOf`). A move asks for confirmation first; the API enforces the rules. Shown to a writer only.
+ * The status dialog of the event list: the current status of the picked event, marked as current, and the manual moves it offers (Complete, Cancel Event, Ongoing, Reopen, parish statuses),
+ * the same rules as the status menu of the view page (`statusMovesOf`). One choice is picked and Update saves it; the API enforces the rules and its message comes back as a toast.
+ * Shown to a writer only.
  */
 export function EventStatusModal({ event, statuses, pageTitle, onClose }: EventStatusModalProps) {
   //#region Hooks
@@ -27,62 +28,67 @@ export function EventStatusModal({ event, statuses, pageTitle, onClose }: EventS
   //#endregion
 
   //#region States
-  const [pending, setPending] = useState<EventStatusOption | null>(null)
+  const [picked, setPicked] = useState<string | null>(null)
   //#endregion
 
   //#region Functions
   const currentId = event ? statusIdOfName(statuses, event.statusName) : undefined
-  const moves = useMemo(() => statusMovesOf(statuses, currentId), [statuses, currentId])
+  const ended = event?.endDate !== undefined && event.endTime !== undefined && eventHasEnded({ endDate: event.endDate, endTime: event.endTime })
+  const moves = useMemo(() => statusMovesOf(statuses, currentId, ended), [statuses, currentId, ended])
+  const current = String(currentId ?? 0)
+  const chosen = picked ?? current
+  const options = [
+    { value: current, label: `${event?.statusName ?? ''} (Current)`},
+    ...moves.map((status) => ({ value: String(status.id), label: statusMoveLabel(status)})),
+  ]
+  const close = () => { setPicked(null); onClose() }
   //#endregion
 
   //#region Handlers
-  const confirm = () => {
-    if (!event || !pending) return
-    update.mutate({ id: event.id, statusId: pending.id }, {
-      onSuccess: (result) => { notify.result(pageTitle, result); setPending(null); onClose() },
-      onError: (e) => { notify.failure(pageTitle, e); setPending(null) },
+  const save = () => {
+    if (!event || chosen === current) return
+    update.mutate({ id: event.id, statusId: Number(chosen) }, {
+      onSuccess: (result) => { notify.result(pageTitle, result); close() },
+      onError: (e) => { notify.failure(pageTitle, e) },
     })
   }
   //#endregion
 
   //#region Render
   return (
-    <>
-      <Modal id="dlgEventStatusList" open={event !== null && pending === null} onClose={onClose} title="Change Status" description={event?.name} size="sm" footer={<Button id="btnCancelEventStatusList" variant="outline" onClick={onClose}>Cancel</Button>}>
-        <Stack gap={3}>
-          <Row gap={2} wrap>
-            <Text id="txtEventListCurrentStatusLabel" tone="muted">Current Status:</Text>
-            <Badge tone="primary" dot>{event?.statusName ?? ''}</Badge>
-          </Row>
-          <Show when={moves.length === 0}>
-            <Text id="txtEventNoStatusMoves" tone="muted">No Status Change Is Available.</Text>
-          </Show>
-          <Row gap={2} wrap>
-            {moves.map((status) => (
-              <Button
-                key={status.id}
-                id={`btnEventListStatus${String(status.id)}`}
-                variant={status.systemKey === EVENT_STATUS_KEYS.cancelled ? 'danger' : 'outline'}
-                startIcon={<Icon as={Flag} />}
-                onClick={() => { setPending(status) }}
-              >
-                {statusMoveLabel(status)}
-              </Button>
-            ))}
-          </Row>
+    <Modal
+      id="dlgEventStatusList"
+      open={event !== null}
+      onClose={close}
+      title="Change Status"
+      icon={<Icon as={RefreshCw} />}
+      size="sm"
+    >
+      <Stack gap={3}>
+        <Show when={moves.length === 0}>
+          <Text id="txtEventNoStatusMoves" tone="muted">No Status Change Is Available.</Text>
+        </Show>
+        <Stack gap={2}>
+          {options.map((option) => (
+            <Button
+              key={option.value}
+              id={`btnEventListStatus${option.value}`}
+              variant={option.value === chosen ? 'success' : 'outline'}
+              size="lg"
+              fullWidth
+              startIcon={option.value === chosen ? <Icon as={Check} /> : <Icon as={Flag} />}
+              onClick={() => { setPicked(option.value) }}
+            >
+              {option.label}
+            </Button>
+          ))}
         </Stack>
-      </Modal>
-      <ConfirmDialog
-        id="dlgEventStatusListConfirm"
-        open={event !== null && pending !== null}
-        title="Change Status"
-        message={`Move this event to ${pending?.name ?? ''}?`}
-        confirmLabel="Change Status"
-        loading={update.isPending}
-        onConfirm={confirm}
-        onCancel={() => { setPending(null) }}
-      />
-    </>
+        <Row gap={2} justify="center">
+          <Button id="btnCancelEventStatusList" variant="outline" startIcon={<Icon as={X} />} onClick={close}>Cancel</Button>
+          <Button id="btnUpdateEventStatusList" startIcon={<Icon as={Check} />} loading={update.isPending} disabled={moves.length === 0 || chosen === current} onClick={save}>Update</Button>
+        </Row>
+      </Stack>
+    </Modal>
   )
   //#endregion
 }

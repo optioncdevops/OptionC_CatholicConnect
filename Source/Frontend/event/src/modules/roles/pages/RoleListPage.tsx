@@ -12,7 +12,7 @@ const PAGE_TITLE = 'Roles'
 
 /**
  * Roles: the roles of the signed-in user's organisation, paged, searched and sorted on the server. Add Role, Edit and Delete show only with Write; a Read Only role opens a
- * role as View. The add and the rename are a dialog on the list; what each role may open is set on Role Rights.
+ * role as View. The add and the rename are a dialog on the list; what each role may open is set on User Rights.
  */
 export default function RoleListPage() {
   //#region Hooks

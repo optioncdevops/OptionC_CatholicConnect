@@ -386,6 +386,9 @@ namespace CatholicConnect.Event.Infrastructure.Models.Output.Event
         /// <summary>The currency cannot change: the event already has donations, pledges or bookings.</summary>
         CurrencyLocked = -11,
 
+        /// <summary>The event cannot be set to Ongoing before it has started.</summary>
+        OngoingNotStarted = -12,
+
         /// <summary>The event does not exist in the parish.</summary>
         NotFound = 0,
 
