@@ -34,9 +34,10 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
         /// Response Details: The status code, the outcome (Created, Updated, NoChange) of a 2xx answer, and for a refusal its error code and the start of its body; a non-2xx answer is returned, not thrown.
         /// </remarks>
         /// <param name="request">The kind, the method, the path and the body.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up or the batch deadline passes; the request to CFR is then abandoned.</param>
         /// <returns>The answer of CFR.</returns>
         /// <exception cref="InvalidOperationException">The kind is not configured, or the sign-in was refused.</exception>
-        public async Task<CfrDataSyncHttpResult> SendAsync(CfrDataSyncRequest request)
+        public async Task<CfrDataSyncHttpResult> SendAsync(CfrDataSyncRequest request, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(request);
             var settings = options.Value;
@@ -57,16 +58,16 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
             for (int attempt = 0; ; attempt++)
             {
                 signIn.ForceRefresh = attempt > 0;
-                string token = await tokenCache.GetTokenAsync(client, signIn);
+                string token = await tokenCache.GetTokenAsync(client, signIn, cancellationToken);
                 using var message = new HttpRequestMessage(request.Method, settings.BaseUrl + request.Path) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
                 message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                using var response = await client.SendAsync(message);
+                using var response = await client.SendAsync(message, cancellationToken);
                 if (attempt == 0 && response.StatusCode == HttpStatusCode.Unauthorized)
                 {
                     continue;
                 }
 
-                string text = await response.Content.ReadAsStringAsync();
+                string text = await response.Content.ReadAsStringAsync(cancellationToken);
                 var result = new CfrDataSyncHttpResult { Success = response.IsSuccessStatusCode, StatusCode = (int)response.StatusCode };
                 _ = CommonMethods.TryDeserializeObject<CfrDataSyncAnswer>(text, out var answer);
                 if (result.Success)
@@ -95,10 +96,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
         /// Response Details: The answer of CFR.
         /// </remarks>
         /// <param name="body">The diocese.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up or the batch deadline passes; the request to CFR is then abandoned.</param>
         /// <returns>The answer of CFR.</returns>
-        public async Task<CfrDataSyncHttpResult> UpsertDioceseAsync(CfrDioceseUpsertDTO body)
+        public async Task<CfrDataSyncHttpResult> UpsertDioceseAsync(CfrDioceseUpsertDTO body, CancellationToken cancellationToken = default)
         {
-            return await SendAsync(new CfrDataSyncRequest { Kind = CfrSyncKind.Diocese, Method = HttpMethod.Post, Path = CfrSyncConstants.UpsertDiocesePath, Payload = body });
+            return await SendAsync(new CfrDataSyncRequest { Kind = CfrSyncKind.Diocese, Method = HttpMethod.Post, Path = CfrSyncConstants.UpsertDiocesePath, Payload = body }, cancellationToken);
         }
 
         /// <summary>
@@ -113,10 +115,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
         /// Response Details: The answer of CFR.
         /// </remarks>
         /// <param name="body">The parish.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up or the batch deadline passes; the request to CFR is then abandoned.</param>
         /// <returns>The answer of CFR.</returns>
-        public async Task<CfrDataSyncHttpResult> UpsertParishAsync(CfrParishUpsertDTO body)
+        public async Task<CfrDataSyncHttpResult> UpsertParishAsync(CfrParishUpsertDTO body, CancellationToken cancellationToken = default)
         {
-            return await SendAsync(new CfrDataSyncRequest { Kind = CfrSyncKind.Parish, Method = HttpMethod.Post, Path = CfrSyncConstants.UpsertParishPath, Payload = body });
+            return await SendAsync(new CfrDataSyncRequest { Kind = CfrSyncKind.Parish, Method = HttpMethod.Post, Path = CfrSyncConstants.UpsertParishPath, Payload = body }, cancellationToken);
         }
 
         /// <summary>
@@ -132,10 +135,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
         /// </remarks>
         /// <param name="kind">The kind whose identity signs in: Diocese for a diocese user, Parish for a parish user.</param>
         /// <param name="body">The user, with his password.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up or the batch deadline passes; the request to CFR is then abandoned.</param>
         /// <returns>The answer of CFR.</returns>
-        public async Task<CfrDataSyncHttpResult> UpsertUserAsync(CfrSyncKind kind, CfrUserUpsertDTO body)
+        public async Task<CfrDataSyncHttpResult> UpsertUserAsync(CfrSyncKind kind, CfrUserUpsertDTO body, CancellationToken cancellationToken = default)
         {
-            return await SendAsync(new CfrDataSyncRequest { Kind = kind, Method = HttpMethod.Post, Path = CfrSyncConstants.UpsertUserPath, Payload = body });
+            return await SendAsync(new CfrDataSyncRequest { Kind = kind, Method = HttpMethod.Post, Path = CfrSyncConstants.UpsertUserPath, Payload = body }, cancellationToken);
         }
 
         #endregion POST Methods

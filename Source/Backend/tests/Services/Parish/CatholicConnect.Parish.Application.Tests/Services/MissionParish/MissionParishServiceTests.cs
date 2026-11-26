@@ -271,6 +271,20 @@ namespace CatholicConnect.Parish.Application.Tests.Services.MissionParish
             Assert.Equal(ErrorMessages.DeleteFailed, result.StatusMessage);
         }
 
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-5)]
+        public async Task GetAndDeleteMissionParish_IdentifierBelowOne_ReturnBadRequestWithoutReadingData(int id)
+        {
+            var read = await Service().GetMissionParishByIdAsync(id);
+            var deleted = await Service().DeleteMissionParishAsync(id);
+
+            Assert.Equal(ErrorCodes.BadRequest, read.StatusCode);
+            Assert.Equal(ErrorCodes.BadRequest, deleted.StatusCode);
+            Assert.Equal(ErrorMessages.BadRequest, deleted.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
         [Fact]
         public async Task DeleteMissionParishAsync_NoUser_ReturnsUnAuthorizedWithoutDeleting()
         {

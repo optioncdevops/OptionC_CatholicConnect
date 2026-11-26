@@ -84,6 +84,7 @@ namespace CatholicConnect.Unified
     public static class ValidationMessages
     {
         public const string PageNumberInvalid = "Page Number Must Be Greater Than Zero.";
+        public const string PageNumberTooLarge = "Page Number Is Out Of Range.";
         public const string PageSizeInvalid = "Page Size Is Out Of Range.";
         public const string SearchTooLong = "Search Text Is Too Long.";
         public const string SortByInvalid = "Sort Column Is Not Valid.";

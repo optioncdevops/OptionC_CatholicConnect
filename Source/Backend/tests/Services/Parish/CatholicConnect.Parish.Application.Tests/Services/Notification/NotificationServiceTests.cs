@@ -186,6 +186,18 @@ namespace CatholicConnect.Parish.Application.Tests.Services.Notification
             Assert.Equal(ErrorMessages.NoRecordFound, result.StatusMessage);
         }
 
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-2)]
+        public async Task DeleteAsync_IdentifierBelowOne_ReturnsBadRequestWithoutDeleting(int id)
+        {
+            var result = await Service().DeleteAsync(id);
+
+            Assert.Equal(ErrorCodes.BadRequest, result.StatusCode);
+            Assert.Equal(ErrorMessages.BadRequest, result.StatusMessage);
+            Assert.Equal(0, _repository.Calls);
+        }
+
         [Fact]
         public async Task DeleteAsync_NoUser_ReturnsUnAuthorized()
         {

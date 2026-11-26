@@ -100,6 +100,11 @@ namespace CatholicConnect.Parish.Application.Services.Dashboard
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
                 }
+                else if (bannerId <= 0)
+                {
+                    result.StatusCode = ErrorCodes.BadRequest;
+                    result.StatusMessage = ErrorMessages.BadRequest;
+                }
                 else
                 {
                     var file = await settingRepository.GetBannerFileAsync(bannerId);

@@ -106,5 +106,73 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.CongregationUser
             Assert.Equal(StatusCodes.Status404NotFound, ActionResults.StatusOf(result));
             Assert.Same(_service.Answer, Assert.IsType<NotFoundObjectResult>(result).Value);
         }
+
+        [Theory]
+        [InlineData(401)]
+        [InlineData(500)]
+        public async Task GetUsers_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.UnAuthorized };
+
+            var result = await Controller().GetUsers(new CongregationUserQueryDTO { CongregationId = 3 });
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
+
+        [Theory]
+        [InlineData(401)]
+        [InlineData(500)]
+        public async Task SaveUser_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.UnAuthorized };
+
+            var result = await Controller().SaveUser(new CongregationUserDTO { CongregationId = 3 });
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
+
+        [Theory]
+        [InlineData(404)]
+        [InlineData(409)]
+        [InlineData(422)]
+        public async Task UpdateUser_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().UpdateUser(new CongregationUserUpdateDTO { Id = 7, CongregationId = 3 });
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
+
+        [Theory]
+        [InlineData(401)]
+        [InlineData(404)]
+        [InlineData(500)]
+        public async Task DeactivateUser_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().DeactivateUser(new CongregationUserKeyDTO { Id = 7, CongregationId = 3 });
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
+
+        [Theory]
+        [InlineData(401)]
+        [InlineData(404)]
+        [InlineData(500)]
+        public async Task ResetUserPassword_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().ResetUserPassword(new CongregationUserPasswordDTO { Id = 7, CongregationId = 3 });
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
     }
 }

@@ -11,6 +11,9 @@ export const NEWSLETTER_FILE_LIMITS = Object.freeze({
   cover: { maxSizeMb: 5, extensions: ['png', 'jpg', 'jpeg'] },
 } as const)
 
+/** The longest file name the API accepts (the `FileName` column, 255 characters). */
+export const NEWSLETTER_FILE_NAME_MAX_LENGTH = 255
+
 /** The statuses (`Status`): 1 Draft, 2 Published, 3 Archived. */
 export const NEWSLETTER_STATUS = Object.freeze({ draft: '1', published: '2', archived: '3' } as const)
 
@@ -52,6 +55,7 @@ export const NEWSLETTER_MESSAGES = Object.freeze({
   publishAtRequired: 'Publish At Is Required.',
   expiresAtBeforePublishAt: 'Expires At Must Be After Publish At.',
   issueFileTooLarge: 'Newsletter File Must Be 10 MB Or Smaller.',
+  fileNameTooLong: 'File Name Must Be 255 Characters Or Fewer.',
   issueFileInvalidType: 'Newsletter File Must Be A PDF, PNG Or JPEG File.',
   coverTooLarge: 'Cover Must Be 5 MB Or Smaller.',
   coverInvalidType: 'Cover Must Be A PNG Or JPEG Image.',
@@ -111,6 +115,7 @@ export const validateNewsletterFiles = (next: File[], kind: NewsletterUploadKind
   let message: string | undefined
   for (const file of next) {
     if (!(rules.extensions as readonly string[]).includes(extensionOf(file.name))) message ??= isIssueFile ? NEWSLETTER_MESSAGES.issueFileInvalidType : NEWSLETTER_MESSAGES.coverInvalidType
+    else if (file.name.length > NEWSLETTER_FILE_NAME_MAX_LENGTH) message ??= NEWSLETTER_MESSAGES.fileNameTooLong
     else if (file.size > megabytesToBytes(rules.maxSizeMb)) message ??= isIssueFile ? NEWSLETTER_MESSAGES.issueFileTooLarge : NEWSLETTER_MESSAGES.coverTooLarge
     else valid.push(file)
   }

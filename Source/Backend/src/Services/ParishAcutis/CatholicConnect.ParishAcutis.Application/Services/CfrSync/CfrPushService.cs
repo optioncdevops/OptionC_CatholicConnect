@@ -23,12 +23,15 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
         /// Response Details: One CfrSyncRowResult per row, in the same order.
         /// </remarks>
         /// <param name="batch">The rows, the run and the dry-run flag.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up; the calls to CFR are then abandoned.</param>
         /// <returns>The row results.</returns>
-        public async Task<List<CfrSyncRowResult>> PushBatchAsync(CfrPushBatchDTO batch)
+        public async Task<List<CfrSyncRowResult>> PushBatchAsync(CfrPushBatchDTO batch, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(batch);
             var results = new List<CfrSyncRowResult>();
             var accepted = new Dictionary<string, bool>();
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            deadline.CancelAfter(TimeSpan.FromSeconds(CfrSyncLimits.BatchDeadlineSeconds));
             foreach (var row in batch.Rows)
             {
                 string? parentKey = row.Stage switch
@@ -45,8 +48,11 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
                     (int)CfrSyncStage.ParishUser => ParishAcutisMessages.CfrSyncParishNotSynced,
                     _ => null
                 };
+                cancellationToken.ThrowIfCancellationRequested();
+                bool timeLimitReached = deadline.IsCancellationRequested;
                 bool parentFailed = parentKey is not null && (accepted.TryGetValue(parentKey, out bool parentAccepted) ? !parentAccepted : row.ParentState == 0);
-                var result = await PushRowAsync(new CfrPushRowDTO { Row = row, RunId = batch.RunId, DryRun = batch.DryRun, SkipMessage = parentFailed ? parentMessage : null });
+                string? skipMessage = timeLimitReached ? ParishAcutisMessages.CfrSyncTimeLimitReached : parentFailed ? parentMessage : null;
+                var result = await PushRowAsync(new CfrPushRowDTO { Row = row, RunId = batch.RunId, DryRun = batch.DryRun, SkipMessage = skipMessage }, deadline.Token);
                 results.Add(result);
                 if (row.Stage < (int)CfrSyncStage.DioceseUser)
                 {
@@ -69,8 +75,9 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
         /// Response Details: The row result; its message never holds the password.
         /// </remarks>
         /// <param name="input">The row, the run, the dry-run flag and an optional skip reason.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up; the calls to CFR are then abandoned.</param>
         /// <returns>The row result.</returns>
-        public async Task<CfrSyncRowResult> PushRowAsync(CfrPushRowDTO input)
+        public async Task<CfrSyncRowResult> PushRowAsync(CfrPushRowDTO input, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(input);
             var row = input.Row;
@@ -93,7 +100,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
                     note = built.Message;
                     if (status == CfrPayloadStatus.Ready && !input.DryRun)
                     {
-                        http = await client.UpsertDioceseAsync(built.Payload!);
+                        http = await client.UpsertDioceseAsync(built.Payload!, cancellationToken);
                     }
                 }
                 else if (row.Stage is (int)CfrSyncStage.Parish or (int)CfrSyncStage.Mission)
@@ -103,7 +110,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
                     note = built.Message;
                     if (status == CfrPayloadStatus.Ready && !input.DryRun)
                     {
-                        http = await client.UpsertParishAsync(built.Payload!);
+                        http = await client.UpsertParishAsync(built.Payload!, cancellationToken);
                         if (!http.Success && http.ErrorCode == CfrSyncConstants.DioceseNotOnboarded)
                         {
                             if (!client.IsConfigured(CfrSyncKind.Diocese))
@@ -115,10 +122,10 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
                             else
                             {
                                 var dioceseRows = await repository.GetCfrSyncSourceAsync(new CfrSyncSourceQueryDTO { Kind = CfrSyncKind.Diocese, Scope = CfrSyncScope.Row, EntityType = CfrSyncEntityType.Diocese, EntityId = row.DioceseId, IncludeUsers = false, BatchSize = 1 });
-                                var dioceseResult = dioceseRows.Count > 0 ? await PushRowAsync(new CfrPushRowDTO { Row = dioceseRows[0], RunId = input.RunId }) : null;
+                                var dioceseResult = dioceseRows.Count > 0 ? await PushRowAsync(new CfrPushRowDTO { Row = dioceseRows[0], RunId = input.RunId }, cancellationToken) : null;
                                 if (dioceseResult?.Status == CfrSyncConstants.StatusSynced)
                                 {
-                                    http = await client.UpsertParishAsync(built.Payload!);
+                                    http = await client.UpsertParishAsync(built.Payload!, cancellationToken);
                                 }
                                 else
                                 {
@@ -135,7 +142,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
                     note = built.Message;
                     if (status == CfrPayloadStatus.Ready && !input.DryRun)
                     {
-                        http = await client.UpsertUserAsync(CfrSyncKinds.OfStage(row.Stage), built.Payload!);
+                        http = await client.UpsertUserAsync(CfrSyncKinds.OfStage(row.Stage), built.Payload!, cancellationToken);
                     }
                 }
             }
@@ -177,12 +184,10 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
             }
             else
             {
-                string body = http.ErrorBody ?? string.Empty;
-                string password = row.Password ?? string.Empty;
-                if (password.Length > 0)
-                {
-                    body = body.Replace(password, CfrSyncConstants.Redacted, StringComparison.Ordinal);
-                }
+                // A refused request that carried a password never puts the answer of CFR into the API response or the audit text: the answer may echo the request in a form no pattern matches (JSON-escaped, cut in the middle by the length limit).
+                // The status code and the error code still tell what happened. Any other answer is shown cut to ErrorBodyMaxLength, after the check.
+                bool carriedPassword = !string.IsNullOrEmpty(row.Password);
+                string body = carriedPassword ? string.Empty : ConversionHelper.LimitText(http.ErrorBody, CfrSyncLimits.ErrorBodyMaxLength) ?? string.Empty;
 
                 result.Status = CfrSyncConstants.StatusFailed;
                 result.ErrorCode = http.ErrorCode ?? CfrSyncConstants.HttpFailed;

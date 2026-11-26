@@ -1,5 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApiResult } from '@app/api/unwrapEnvelope'
+import { toLoginResult } from '@app/services/authService'
+import { useSession } from '@app/stores/sessionStore'
 import { userRightService } from '../services/userRightService'
 import type { RightDiocesesQuery, RightParishesQuery, RightRolesQuery, RightsQuery, SaveRightsInput } from '../types/UserRight.types'
 
@@ -28,11 +30,29 @@ export const useRightParishes = (query: RightParishesQuery, enabled: boolean) =>
 export const useRights = (query: RightsQuery, enabled: boolean) =>
   useQuery({ queryKey: userRightKeys.tree(query), queryFn: () => userRightService.rights(query), select: (result) => result.data, enabled, refetchOnWindowFocus: false })
 
-/** A save answers with the `ApiResult` for the page's toast; the trees refetch before it resolves. */
+/**
+ * Reads the session again and stores it, so the menu and rights of the signed-in user follow a save that changed their own role. A failed read keeps
+ * the stored session (the next sign-in or the 401 redirect fixes it); it never fails the save.
+ */
+const refreshOwnSession = async (): Promise<void> => {
+  const token = useSession.getState().token
+  if (!token) return
+  try {
+    const session = await userRightService.session()
+    const next = toLoginResult({ ...session.data, token, expiresAt: '' })
+    useSession.getState().login(token, next.user, next.roles, next.menu)
+  } catch {
+    // The saved rights stay saved; only the local copy of the menu is not refreshed.
+  }
+}
+
+/** A save answers with the `ApiResult` for the page's toast; the trees refetch and the own session is read again before it resolves. */
 export function useSaveRights() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: SaveRightsInput): Promise<ApiResult<number>> => userRightService.save(input),
-    onSuccess: () => client.invalidateQueries({ queryKey: userRightKeys.trees }),
+    onSuccess: async () => {
+      await Promise.all([client.invalidateQueries({ queryKey: userRightKeys.trees }), refreshOwnSession()])
+    },
   })
 }

@@ -475,5 +475,14 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.Authentication
             Assert.Equal(ErrorCodes.InternalServerError, result.StatusCode);
             Assert.Equal(ErrorMessages.InternalServerError, result.StatusMessage);
         }
+
+        [Fact]
+        public async Task Methods_NullInput_ThrowArgumentNullException()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().SignInAsync(null!));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => Service().ChangePasswordAsync(null!));
+            Assert.Equal(0, _repository.AccountByIdCalls);
+            Assert.Null(_repository.PasswordChange);
+        }
     }
 }

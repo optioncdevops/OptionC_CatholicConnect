@@ -41,11 +41,11 @@ namespace CatholicConnect.Parish.Infrastructure.Interfaces.Ministry
         /// <returns>The outcome.</returns>
         Task<MinistrySaveResult> DeleteAsync(MinistryKind kind, int id);
 
-        /// <summary>Reads the members of one ministry of a kind.</summary>
+        /// <summary>Reads one page of the members of one ministry of a kind.</summary>
         /// <param name="kind">The kind.</param>
-        /// <param name="ministryId">The ministry.</param>
-        /// <returns>The members.</returns>
-        Task<List<MinistryMemberResult>> GetMembersAsync(MinistryKind kind, int ministryId);
+        /// <param name="query">The ministry, the paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        Task<PagedResult<MinistryMemberResult>> GetMembersAsync(MinistryKind kind, MinistryMemberQueryDTO query);
 
         /// <summary>Reads one member of a ministry of a kind.</summary>
         /// <param name="kind">The kind.</param>

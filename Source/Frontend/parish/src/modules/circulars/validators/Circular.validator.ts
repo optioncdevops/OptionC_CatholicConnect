@@ -11,6 +11,9 @@ export const CIRCULAR_FILE_LIMITS = Object.freeze({
   attachment: { maxSizeMb: 10, extensions: ['pdf', 'png', 'jpg', 'jpeg'], maxCount: 10 },
 } as const)
 
+/** The longest file name the API accepts (the `FileName` column, 255 characters). */
+export const CIRCULAR_FILE_NAME_MAX_LENGTH = 255
+
 /** The statuses (`Status`): 1 Draft, 2 Published, 3 Withdrawn. */
 export const CIRCULAR_STATUS = Object.freeze({ draft: '1', published: '2', withdrawn: '3' } as const)
 
@@ -52,6 +55,7 @@ export const CIRCULAR_MESSAGES = Object.freeze({
   circularFileTooLarge: 'Circular File Must Be 10 MB Or Smaller.',
   attachmentInvalidType: 'Attachment Must Be A PDF, PNG Or JPEG File.',
   attachmentTooLarge: 'Attachment Must Be 10 MB Or Smaller.',
+  fileNameTooLong: 'File Name Must Be 255 Characters Or Fewer.',
   tooManyAttachments: 'A Circular Holds At Most 10 Attachments.',
 } as const)
 
@@ -105,6 +109,7 @@ export const validateCircularFiles = (existing: CircularFile[], next: File[], ki
   let message: string | undefined
   for (const file of next) {
     if (!(rules.extensions as readonly string[]).includes(extensionOf(file.name))) message ??= isCircularFile ? CIRCULAR_MESSAGES.circularFileInvalidType : CIRCULAR_MESSAGES.attachmentInvalidType
+    else if (file.name.length > CIRCULAR_FILE_NAME_MAX_LENGTH) message ??= CIRCULAR_MESSAGES.fileNameTooLong
     else if (file.size > megabytesToBytes(rules.maxSizeMb)) message ??= isCircularFile ? CIRCULAR_MESSAGES.circularFileTooLarge : CIRCULAR_MESSAGES.attachmentTooLarge
     else valid.push(file)
   }

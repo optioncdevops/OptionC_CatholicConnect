@@ -50,7 +50,10 @@ export function useUpdateFamily() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: FamilyUpdateInput): Promise<ApiResult<null>> => familyService.update(input),
-    onSuccess: () => client.invalidateQueries({ queryKey: familyKeys.all }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: familyKeys.all })
+      void client.invalidateQueries({ queryKey: ['members'] })
+    },
   })
 }
 
@@ -59,7 +62,10 @@ export function useBulkUpdateFamilies() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: FamilyBulkUpdateInput): Promise<ApiResult<number>> => familyService.bulkUpdate(input),
-    onSuccess: () => client.invalidateQueries({ queryKey: familyKeys.all }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: familyKeys.all })
+      void client.invalidateQueries({ queryKey: ['members'] })
+    },
   })
 }
 
@@ -68,7 +74,11 @@ export function useDeleteFamily() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (id: number): Promise<ApiResult<null>> => familyService.remove(id),
-    onSuccess: () => client.invalidateQueries({ queryKey: familyKeys.all }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: familyKeys.all })
+      void client.invalidateQueries({ queryKey: ['members'] })
+      void client.invalidateQueries({ queryKey: ['archived-members'] })
+    },
   })
 }
 
@@ -77,6 +87,10 @@ export function useTransferFamily() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: FamilyTransferInput): Promise<ApiResult<null>> => familyTransferService.transfer(input),
-    onSuccess: () => client.invalidateQueries({ queryKey: familyKeys.all }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: familyKeys.all })
+      void client.invalidateQueries({ queryKey: ['members'] })
+      void client.invalidateQueries({ queryKey: ['archived-members'] })
+    },
   })
 }

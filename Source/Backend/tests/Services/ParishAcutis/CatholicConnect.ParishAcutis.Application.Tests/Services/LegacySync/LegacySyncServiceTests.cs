@@ -123,5 +123,25 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.LegacySync
             Assert.False(await Service().SyncDioceseAsync(7, "Typed1!pass"));
             Assert.False(await Service().QueueAsync(LegacySyncKind.Parish, 11));
         }
+
+        [Fact]
+        public async Task QueueAsync_RepositoryThrows_ReturnsFalseAndQueuesNothing()
+        {
+            _repository.Throw = true;
+
+            Assert.False(await Service().QueueAsync(LegacySyncKind.ParishDelete, 12));
+
+            Assert.Empty(_repository.Enqueued);
+        }
+
+        [Fact]
+        public async Task SyncDioceseAsync_NullPasswordAndRepositoryThrows_ReturnsFalse()
+        {
+            _repository.Throw = true;
+
+            Assert.False(await Service().SyncDioceseAsync(7, null));
+
+            Assert.Empty(_client.DioceseRequests);
+        }
     }
 }

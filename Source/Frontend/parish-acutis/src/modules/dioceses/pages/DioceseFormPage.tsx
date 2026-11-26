@@ -93,6 +93,7 @@ export default function DioceseFormPage() {
 
   //#region Render
   if (isEdit && id === undefined) return <Navigate to={DIOCESE_PATHS.list} replace />
+  if (!isEdit && !access.canWrite) return <Navigate to={DIOCESE_PATHS.list} replace />
   if ((isEdit && existing.isLoading) || options.isLoading) return <PageSpinner />
   if (isEdit && existing.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(existing.error)}</Alert>
   if (options.error) return <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(options.error)}</Alert>
@@ -100,7 +101,7 @@ export default function DioceseFormPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <Form id="formDiocese" onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
+      <Form id="formDiocese" readOnly={!access.canWrite} onSubmit={(e) => { void submit(e) }} error={formError} errorTitle={PAGE_TITLE}>
         <FormRequiredNote id="txtRequiredNote" />
         <FormSection id="sectionBasicInformation" title="Basic Information">
           <Stack gap={2}>

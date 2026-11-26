@@ -20,6 +20,21 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
         /// <summary>Sign-in succeeded.</summary>
         public const string SignedInSuccessfully = "Signed In Successfully.";
 
+        /// <summary>The text of the start-up failure when JWTSetting:Audience is empty or is not the audience of the ParishAcutis API.</summary>
+        public const string JwtAudienceMissing = "The JWTSetting:Audience Setting Of The ParishAcutis API Must End With \".ParishAcutis\".";
+
+        /// <summary>The rate limit of the anonymous and password endpoints refused the call (status 429).</summary>
+        public const string TooManyRequests = "Too Many Requests. Try Again In A Minute.";
+
+        /// <summary>Only an Acutis Admin may give, change or take away the Acutis Admin role (status 403).</summary>
+        public const string AdminRoleRestricted = "Only An Acutis Admin Can Grant, Change Or Remove The Acutis Admin Role.";
+
+        /// <summary>Nobody may change the role of their own account (status 403).</summary>
+        public const string OwnRoleChangeForbidden = "You Cannot Change The Role Of Your Own Account.";
+
+        /// <summary>The uploaded liturgy workbook expands to more than the allowed size or has too many parts (status 422).</summary>
+        public const string LiturgyImportArchiveTooLarge = "The Workbook Is Too Large When Unpacked Or Has Too Many Parts. Upload A Smaller File.";
+
         /// <summary>The account is locked.</summary>
         public const string AccountLocked = "Your Account Is Locked. Contact Your Administrator.";
 
@@ -730,6 +745,9 @@ namespace CatholicConnect.ParishAcutis.Application.Constants
 
         /// <summary>CFR sync row skipped: the diocese of the row was not synced.</summary>
         public const string CfrSyncDioceseNotSynced = "Skipped: Diocese Not Synced.";
+
+        /// <summary>CFR sync row skipped: the batch deadline passed before the row was started.</summary>
+        public const string CfrSyncTimeLimitReached = "Skipped: Time Limit Reached, Run Again To Continue.";
 
         /// <summary>CFR sync row skipped: the main parish of a mission was not synced.</summary>
         public const string CfrSyncMainParishNotSynced = "Skipped: Main Parish Not Synced.";

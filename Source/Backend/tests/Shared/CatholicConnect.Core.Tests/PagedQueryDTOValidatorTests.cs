@@ -24,6 +24,23 @@ namespace CatholicConnect.Core.Tests
         }
 
         [Theory]
+        [InlineData(Constant.Paging.MaxPageNumber + 1)]
+        [InlineData(int.MaxValue)]
+        public void Validate_PageNumberAboveTheMaximum_FailsWithTheCatalogMessage(int pageNumber)
+        {
+            var result = _validator.Validate(new PagedQueryDTO { PageNumber = pageNumber });
+
+            Assert.Contains(result.Errors, error => error.ErrorMessage == ValidationMessages.PageNumberTooLarge);
+        }
+
+        [Fact]
+        public void Validate_LastAllowedPageWithTheLargestPageSize_IsValidAndTheOffsetFitsAnInt()
+        {
+            Assert.True(_validator.Validate(new PagedQueryDTO { PageNumber = Constant.Paging.MaxPageNumber, PageSize = Constant.Paging.MaxPageSize }).IsValid);
+            Assert.True((long)(Constant.Paging.MaxPageNumber - 1) * Constant.Paging.MaxPageSize <= int.MaxValue);
+        }
+
+        [Theory]
         [InlineData(0)]
         [InlineData(Constant.Paging.MaxPageSize + 1)]
         public void Validate_PageSizeOutOfRange_FailsWithTheCatalogMessage(int pageSize)

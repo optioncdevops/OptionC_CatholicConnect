@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { isFutureIsoDate } from '@app/utilities/dateFormat'
 
 /** The column sizes of Parish.Family and the rules of the API validators (`FamilyLimits`, `FamilyDTOValidator`, `FamilyBulkUpdateDTOValidator`, `FamilyTransferDTOValidator`); the API is authoritative. */
-export const FAMILY_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, phone: 20, phoneMinDigits: 10, email: 255, address: 255, city: 100, zip: 10, pastorFeedback: 4000, bulkMaxFamilies: 500 } as const)
+export const FAMILY_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, phone: 20, phoneMinDigits: 10, email: 255, address: 255, city: 100, zip: 10, pastorFeedback: 4000, bulkMaxFamilies: 500, newFamilyMaxMembers: 50 } as const)
 
 /** The column sizes of Parish.Member and the sign-in rules of the API validator (`MemberLimits`, `FamilyMemberDTOValidator`); the API is authoritative. */
 export const FAMILY_MEMBER_FIELD_LIMITS = Object.freeze({ code: 20, name: 100, email: 255, phone: 20, passwordMin: 8, passwordMax: 40 } as const)
@@ -48,6 +48,7 @@ export const FAMILY_MESSAGES = Object.freeze({
   passwordInvalid: 'Password Must Be 8 To 40 Characters With An Upper-Case Letter, A Lower-Case Letter, A Digit And A Special Character.',
   oneHeadOnly: 'Choose At Most One Head Of The Family.',
   noMember: 'Add At Least One Member To The Family.',
+  tooManyMembers: 'A New Family Can Have At Most 50 Members.',
   bulkNoFamily: 'Select At Least One Family.',
   bulkTooManyFamilies: 'At Most 500 Families Can Be Updated At Once.',
   bulkNoField: 'Fill At Least One Field To Update.',

@@ -14,7 +14,10 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationParish
         }
 
         /// <summary>Gets the users the service must refuse: no user, no parish, no diocese.</summary>
-        public static TheoryData<int, int, int> RefusedUsers { get; } = new() { { 0, 12, 1 }, { 7, 0, 1 }, { 7, 12, 0 } };
+        public static TheoryData<int, int, int> RefusedUsers { get; } = new() { { 0, 12, 1 }, { 0, 0, 0 } };
+
+        /// <summary>Gets the signed-in users of another portal the service must refuse with 403: no parish or no diocese.</summary>
+        public static TheoryData<int, int, int> WrongPortalUsers { get; } = new() { { 7, 0, 1 }, { 7, 12, 0 }, { 7, 0, 0 } };
 
         private static async Task<ResultArgs[]> CallEveryMethodAsync(CongregationParishViewService service)
         {
@@ -28,12 +31,35 @@ namespace CatholicConnect.DPCommon.Application.Tests.Services.CongregationParish
 
         [Theory]
         [MemberData(nameof(RefusedUsers))]
-        public async Task EveryMethod_NoUserParishOrDiocese_ReturnsUnAuthorizedWithoutReadingData(int userId, int parishId, int dioceseId)
+        public async Task EveryMethod_NoUser_ReturnsUnAuthorizedWithoutReadingData(int userId, int parishId, int dioceseId)
         {
             var results = await CallEveryMethodAsync(Service(new UserContextData { UserId = userId, ParishId = parishId, DioceseId = dioceseId }));
 
             Assert.All(results, result => Assert.Equal(ErrorCodes.UnAuthorized, result.StatusCode));
             Assert.All(results, result => Assert.Equal(ErrorMessages.UnAuthorized, result.StatusMessage));
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Theory]
+        [MemberData(nameof(WrongPortalUsers))]
+        public async Task EveryMethod_UserOfAnotherPortal_ReturnsForbiddenWithoutReadingData(int userId, int parishId, int dioceseId)
+        {
+            var results = await CallEveryMethodAsync(Service(new UserContextData { UserId = userId, ParishId = parishId, DioceseId = dioceseId }));
+
+            Assert.All(results, result => Assert.Equal(ErrorCodes.Forbidden, result.StatusCode));
+            Assert.All(results, result => Assert.Equal(ErrorMessages.Forbidden, result.StatusMessage));
+            Assert.Equal(0, _repository.Calls);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-3)]
+        public async Task GetCongregationAsync_IdBelowOne_ReturnsBadRequestWithoutReadingData(int id)
+        {
+            var result = await Service().GetCongregationAsync(id);
+
+            Assert.Equal(ErrorCodes.BadRequest, result.StatusCode);
+            Assert.Equal(ErrorMessages.BadRequest, result.StatusMessage);
             Assert.Equal(0, _repository.Calls);
         }
 

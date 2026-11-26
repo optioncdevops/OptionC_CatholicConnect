@@ -61,8 +61,13 @@ export default function CongregationListPage() {
 
   const handleConfirmDelete = () => {
     if (deleteId === null) return
+    const lastOnPage = data?.items.length === 1 && state.pageIndex > 0
     remove.mutate(deleteId, {
-      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setDeleteId(null) },
+      onSuccess: (result) => {
+        notify.result(PAGE_TITLE, result)
+        setDeleteId(null)
+        if (lastOnPage) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
+      },
       onError: (e) => { notify.failure(PAGE_TITLE, e); setDeleteId(null) },
     })
   }
@@ -103,8 +108,8 @@ export default function CongregationListPage() {
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(error)}</Alert>
       </Show>
       <FilterBar>
-        <Select id="filterCongregationType" label="Type" placeholder="All types" value={congregationType} options={[...CONGREGATION_TYPE_OPTIONS]} searchable={false} onChange={handleTypeChange} />
-        <Select id="filterCanonicalRight" label="Canonical Right" placeholder="All rights" value={canonicalRight} options={[...CONGREGATION_RIGHT_OPTIONS]} searchable={false} onChange={handleRightChange} />
+        <Select id="filterCongregationType" label="Type" placeholder="All Types" value={congregationType} options={[...CONGREGATION_TYPE_OPTIONS]} searchable={false} onChange={handleTypeChange} />
+        <Select id="filterCanonicalRight" label="Canonical Right" placeholder="All Rights" value={canonicalRight} options={[...CONGREGATION_RIGHT_OPTIONS]} searchable={false} onChange={handleRightChange} />
       </FilterBar>
       <DataTable
         id="tblCongregations"

@@ -66,27 +66,28 @@ namespace CatholicConnect.Parish.API.Controllers.BaseCommunity
         }
 
         /// <summary>
-        /// Returns the live families of a base community.
+        /// Returns one page of the live families of a base community.
         /// </summary>
         /// <remarks>
-        /// Purpose: The Families card of the edit form.
+        /// Purpose: The Families card of the edit form (server-side paging, search and sort).
         /// Request Flow: Client API GET -> BaseCommunityController.GetBaseCommunityFamilies() -> IBaseCommunityService.GetFamiliesAsync() -> Database.
-        /// Validation Details: FeatureAccessFilter checks the right on Base Community.
+        /// Validation Details: BaseCommunityFamilyQueryDTOValidator runs before the action; FeatureAccessFilter checks the right on Base Community.
         /// Business Logic: None at the controller level; delegates to the service layer.
         /// Service Interaction: Calls IBaseCommunityService.GetFamiliesAsync().
-        /// Response Details: Standard ResultArgs holding a list of BaseCommunityFamilyResult with status 200, or 401, 403, 500.
+        /// Response Details: Standard ResultArgs holding a PagedResult of BaseCommunityFamilyResult with status 200, or 400, 401, 403, 500.
         /// </remarks>
-        /// <param name="id">The community identifier.</param>
-        /// <returns>The families.</returns>
-        /// <response code="200">The families.</response>
+        /// <param name="query">The community, the paging, search and sort values.</param>
+        /// <returns>The page and the total count.</returns>
+        /// <response code="200">The page.</response>
+        /// <response code="400">The query values are invalid.</response>
         /// <response code="403">No right on Base Community.</response>
         /// <response code="500">Internal server error occurred.</response>
         [HttpGet]
         [ActionName(ApiActionName.Parish.GetBaseCommunityFamilies)]
         [SwaggerOperation(Summary = ParishSwaggerOperationDocs.BaseCommunity.GetBaseCommunityFamiliesSummary, Description = ParishSwaggerOperationDocs.BaseCommunity.GetBaseCommunityFamiliesDescription)]
-        public async Task<IActionResult> GetBaseCommunityFamilies([FromQuery] int id)
+        public async Task<IActionResult> GetBaseCommunityFamilies([FromQuery] BaseCommunityFamilyQueryDTO query)
         {
-            return ApiResultArgs(await service.GetFamiliesAsync(id), APIHttpType.HttpGet);
+            return ApiResultArgs(await service.GetFamiliesAsync(query), APIHttpType.HttpGet);
         }
 
         /// <summary>

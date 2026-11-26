@@ -169,8 +169,9 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
         /// </remarks>
         /// <param name="kind">The kind of page: its entities are pushed with its CFR identity.</param>
         /// <param name="input">The scope, the options and the cursor.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up; the calls to CFR are then abandoned.</param>
         /// <returns>ResultArgs containing the run result.</returns>
-        public async Task<ResultArgs> RunCfrSyncAsync(CfrSyncKind kind, CfrSyncRunDTO input)
+        public async Task<ResultArgs> RunCfrSyncAsync(CfrSyncKind kind, CfrSyncRunDTO input, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(input);
             var result = new ResultArgs();
@@ -202,7 +203,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
                         AfterEntityId = cursor.Length == 3 ? ConversionHelper.ToInt32(cursor[2]) : null
                     });
                     var runId = input.RunId ?? Guid.NewGuid();
-                    var rowResults = await pushService.PushBatchAsync(new CfrPushBatchDTO { Rows = rows, RunId = runId, DryRun = input.DryRun });
+                    var rowResults = await pushService.PushBatchAsync(new CfrPushBatchDTO { Rows = rows, RunId = runId, DryRun = input.DryRun }, cancellationToken);
                     int remaining = rows.Count == 0 ? 0 : rows[0].Remaining;
                     result.ResultData = new CfrSyncRunResult
                     {
@@ -243,8 +244,9 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
         /// </remarks>
         /// <param name="kind">The kind of page: the entity type must belong to it.</param>
         /// <param name="input">The entity type and id.</param>
+        /// <param name="cancellationToken">Cancelled when the caller gives up; the calls to CFR are then abandoned.</param>
         /// <returns>ResultArgs containing the run result.</returns>
-        public async Task<ResultArgs> RetryCfrSyncRowAsync(CfrSyncKind kind, CfrSyncRetryDTO input)
+        public async Task<ResultArgs> RetryCfrSyncRowAsync(CfrSyncKind kind, CfrSyncRetryDTO input, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(input);
             var result = new ResultArgs();
@@ -285,7 +287,7 @@ namespace CatholicConnect.ParishAcutis.Application.Services.CfrSync
                     else
                     {
                         var runId = Guid.NewGuid();
-                        var rowResults = await pushService.PushBatchAsync(new CfrPushBatchDTO { Rows = rows, RunId = runId, DryRun = false });
+                        var rowResults = await pushService.PushBatchAsync(new CfrPushBatchDTO { Rows = rows, RunId = runId, DryRun = false }, cancellationToken);
                         result.ResultData = new CfrSyncRunResult
                         {
                             RunId = runId,

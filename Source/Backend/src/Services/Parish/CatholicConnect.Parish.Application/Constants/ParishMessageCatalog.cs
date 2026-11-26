@@ -279,6 +279,12 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>Validation: the website is not an http or https address or is too long.</summary>
         public const string WebsiteInvalid = "Enter A Valid Website Address Starting With http:// Or https://.";
 
+        /// <summary>Validation: the notes of a parish or mission parish are longer than ParishPlaceLimits.NotesMaxLength.</summary>
+        public const string ParishNotesTooLong = "Notes Must Be 4000 Characters Or Fewer.";
+
+        /// <summary>Validation: the history of a parish or mission parish is longer than ParishPlaceLimits.HistoryMaxLength.</summary>
+        public const string ParishHistoryTooLong = "History Must Be 20000 Characters Or Fewer.";
+
         /// <summary>Validation: the landmark is longer than 255 characters.</summary>
         public const string LandmarkTooLong = "Landmark Must Be 255 Characters Or Fewer.";
 
@@ -1209,6 +1215,9 @@ namespace CatholicConnect.Parish.Application.Constants
         /// <summary>The remarks are too long.</summary>
         public const string MeetingRemarksTooLong = "Remarks Must Be 20000 Characters Or Fewer.";
 
+        /// <summary>The list of action items of a meeting is missing (null).</summary>
+        public const string MeetingActionItemsRequired = "Action Items Cannot Be Null.";
+
         /// <summary>A meeting has too many action items.</summary>
         public const string MeetingActionItemsTooMany = "At Most 50 Action Items Can Be Added.";
 
@@ -1958,6 +1967,9 @@ namespace CatholicConnect.Parish.Application.Constants
 
         /// <summary>The custom report has no name.</summary>
         public const string CustomReportNameRequired = "Report Name Is Required.";
+
+        /// <summary>The custom report name starts or ends with a space (two names that differ only by a trailing space would pass the unique index).</summary>
+        public const string CustomReportNameSpaces = "Report Name Cannot Start Or End With A Space.";
 
         /// <summary>The custom report name is longer than CustomReportLimits.NameMaxLength.</summary>
         public const string CustomReportNameTooLong = "Report Name Cannot Exceed 50 Characters.";

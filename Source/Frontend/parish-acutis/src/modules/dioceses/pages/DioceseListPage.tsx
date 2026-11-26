@@ -56,8 +56,13 @@ export default function DioceseListPage() {
 
   const handleConfirmDelete = () => {
     if (deleteId === null) return
+    const lastOnPage = data?.items.length === 1 && state.pageIndex > 0
     remove.mutate(deleteId, {
-      onSuccess: (result) => { notify.result(PAGE_TITLE, result); setDeleteId(null) },
+      onSuccess: (result) => {
+        notify.result(PAGE_TITLE, result)
+        setDeleteId(null)
+        if (lastOnPage) setState((current) => ({ ...current, pageIndex: current.pageIndex - 1 }))
+      },
       onError: (e) => { notify.failure(PAGE_TITLE, e); setDeleteId(null) },
     })
   }
@@ -83,13 +88,13 @@ export default function DioceseListPage() {
       { key: 'edit', id: 'menuItemEditDiocese', label: access.canWrite ? 'Edit' : 'View', icon: <Icon as={Pencil} />, onSelect: () => { void navigate(DIOCESE_PATHS.edit, { state: { id: diocese.id } }) } },
       { key: 'users', id: 'menuItemUsersDiocese', label: 'Users', icon: <Icon as={Users} />, onSelect: () => { void navigate(DIOCESE_PATHS.users, { state: { id: diocese.id } }) } },
       ...(access.canWrite && !diocese.isClosed
-        ? [{ key: 'signIn', id: 'menuItemSignInDiocese', label: 'Sign In', icon: <Icon as={LogIn} />, onSelect: () => { handleSignIn(diocese.id) } }]
+        ? [{ key: 'signIn', id: 'menuItemSignInDiocese', label: 'Sign In', icon: <Icon as={LogIn} />, disabled: signIn.isPending, onSelect: () => { handleSignIn(diocese.id) } }]
         : []),
       ...(access.canWrite
         ? [{ key: 'delete', id: 'menuItemDeleteDiocese', label: 'Delete', icon: <Icon as={Trash2} />, tone: 'danger' as const, disabled: diocese.inUse, onSelect: () => { setDeleteId(diocese.id) } }]
         : []),
     ]),
-  ], [navigate, access.canWrite, handleSignIn])
+  ], [navigate, access.canWrite, handleSignIn, signIn.isPending])
   //#endregion
 
   //#region Render

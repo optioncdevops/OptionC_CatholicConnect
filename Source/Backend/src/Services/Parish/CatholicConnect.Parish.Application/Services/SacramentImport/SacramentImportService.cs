@@ -63,7 +63,7 @@ namespace CatholicConnect.Parish.Application.Services.SacramentImport
         /// Validation Details: The request must carry a user.
         /// Business Logic: None besides the parish scope.
         /// Repository Interaction: Calls ISacramentImportRepository.GetSummaryAsync().
-        /// Response Details: Success with the summary or no data; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with the summary or no data; UnAuthorized; Forbidden for a parishioner (role 10); InternalServerError (logged).
         /// </remarks>
         /// <param name="kind">The register.</param>
         /// <returns>ResultArgs containing the pending upload, or no data.</returns>
@@ -77,6 +77,12 @@ namespace CatholicConnect.Parish.Application.Services.SacramentImport
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.RoleId == ParishRoleIds.Member)
+                {
+                    // The pending upload holds the register's personal data (names, dates, parents): a staff screen, never for a parishioner of role 10.
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
                 }
                 else
                 {
@@ -104,7 +110,7 @@ namespace CatholicConnect.Parish.Application.Services.SacramentImport
         /// Validation Details: ImportRowQueryDTOValidator ran before the action; the request must carry a user.
         /// Business Logic: Each row's ErrorFlags become the register's messages (SacramentImportDefinition.Errors).
         /// Repository Interaction: Calls ISacramentImportRepository.GetRowsAsync().
-        /// Response Details: Success with the page; UnAuthorized; InternalServerError (logged).
+        /// Response Details: Success with the page; UnAuthorized; Forbidden for a parishioner (role 10); InternalServerError (logged).
         /// </remarks>
         /// <param name="kind">The register.</param>
         /// <param name="query">The paging, the error filter and the search.</param>
@@ -120,6 +126,12 @@ namespace CatholicConnect.Parish.Application.Services.SacramentImport
                 {
                     result.StatusCode = ErrorCodes.UnAuthorized;
                     result.StatusMessage = ErrorMessages.UnAuthorized;
+                }
+                else if (userContext.RoleId == ParishRoleIds.Member)
+                {
+                    // The rows hold the register's personal data: a staff screen, never for a parishioner of role 10.
+                    result.StatusCode = ErrorCodes.Forbidden;
+                    result.StatusMessage = ErrorMessages.Forbidden;
                 }
                 else
                 {

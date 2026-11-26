@@ -111,5 +111,33 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Controllers.CongregationProvinc
             Assert.Equal(http, ActionResults.StatusOf(result));
             Assert.Equal(6, _service.LastArgument);
         }
+
+        [Theory]
+        [InlineData(404)]
+        [InlineData(409)]
+        [InlineData(422)]
+        public async Task GetProvinces_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().GetProvinces(new CongregationProvinceQueryDTO { CongregationId = 3 });
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
+
+        [Theory]
+        [InlineData(404)]
+        [InlineData(409)]
+        [InlineData(422)]
+        public async Task UpdateProvince_ServiceRefuses_ReturnsTheMappedStatus(int status)
+        {
+            _service.Answer = new ResultArgs { StatusCode = status, StatusMessage = ErrorMessages.NoRecordFound };
+
+            var result = await Controller().UpdateProvince(new CongregationProvinceUpdateDTO { Id = 4, Name = "East" });
+
+            Assert.Equal(status, ActionResults.StatusOf(result));
+            Assert.Same(_service.Answer, Assert.IsAssignableFrom<ObjectResult>(result).Value);
+        }
     }
 }

@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { DataTable } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FormActions, Select } from '@app/components/formControls'
+import { FormActions, Select, type Option } from '@app/components/formControls'
 import { Fact, Grid, PageHeader, Show, Stack } from '@app/components/layout'
 import { Alert, Badge, Button, ConfirmDialog, Icon, PageSpinner, PrimaryCard } from '@app/components/ui'
 import { useDebounce } from '@app/hooks/useDebounce'
@@ -36,6 +36,8 @@ export default function CongregationRequestReviewPage() {
 
   //#region States
   const [linkId, setLinkId] = useState<string | null>(null)
+  /** The congregation picked for Link To Existing, kept so its label stays when a new search no longer lists it. */
+  const [linkChoice, setLinkChoice] = useState<Option | null>(null)
   const [linkSearch, setLinkSearch] = useState('')
   const [confirm, setConfirm] = useState<'new' | 'link' | null>(null)
   const [rejectOpen, setRejectOpen] = useState(false)
@@ -50,8 +52,13 @@ export default function CongregationRequestReviewPage() {
   const pickerOptions = useMemo(() => {
     const found = (linkOptions.data ?? []).map((option) => ({ value: idToText(option.id), label: option.abbreviation ? `${option.name} (${option.abbreviation})` : option.name }))
     const fromSimilar = (similar ?? []).filter((item) => item.isActive && !found.some((option) => option.value === idToText(item.id))).map((item) => ({ value: idToText(item.id), label: item.abbreviation ? `${item.name} (${item.abbreviation})` : item.name }))
-    return [...found, ...fromSimilar]
-  }, [linkOptions.data, similar])
+    const listed = [...found, ...fromSimilar]
+    return linkChoice && !listed.some((option) => option.value === linkChoice.value) ? [linkChoice, ...listed] : listed
+  }, [linkOptions.data, similar, linkChoice])
+  const selectLink = (value: string | null) => {
+    setLinkId(value)
+    setLinkChoice(pickerOptions.find((option) => option.value === value) ?? null)
+  }
   const back = () => { void navigate(CONGREGATION_REQUEST_PATHS.list) }
   //#endregion
 
@@ -131,7 +138,7 @@ export default function CongregationRequestReviewPage() {
             loading={linkOptions.isFetching}
             options={pickerOptions}
             onSearch={setLinkSearch}
-            onChange={setLinkId}
+            onChange={selectLink}
           />
         </PrimaryCard>
       </Show>

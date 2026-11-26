@@ -111,6 +111,15 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.CongregationUser
             Assert.True(new CongregationUserUpdateDTOValidator().Validate(new CongregationUserUpdateDTO { Id = 7, CongregationId = 3, FirstName = "Maria", LastName = "Lopez", Email = "maria@example.org" }).IsValid);
         }
 
+        [Fact]
+        public void Update_StatusOmitted_IsValidAndStaysUnknownSoNothingIsReactivated()
+        {
+            var input = new CongregationUserUpdateDTO { Id = 7, CongregationId = 3, FirstName = "Maria", LastName = "Lopez", Email = "maria@example.org" };
+
+            Assert.Null(input.IsActive);
+            Assert.True(new CongregationUserUpdateDTOValidator().Validate(input).IsValid);
+        }
+
         [Theory]
         [InlineData(0, 3, false)]
         [InlineData(7, 0, false)]
@@ -137,6 +146,93 @@ namespace CatholicConnect.ParishAcutis.API.Tests.Validators.CongregationUser
         public void Query_CongregationAndRole(int congregationId, byte? role, bool valid)
         {
             Assert.Equal(valid, new CongregationUserQueryDTOValidator().Validate(new CongregationUserQueryDTO { CongregationId = congregationId, Role = role }).IsValid);
+        }
+
+        [Theory]
+        [InlineData((byte)0)]
+        [InlineData((byte)3)]
+        [InlineData((byte)255)]
+        public void Query_RoleOutOfRange_GivesRoleInvalid(byte role)
+        {
+            var result = new CongregationUserQueryDTOValidator().Validate(new CongregationUserQueryDTO { CongregationId = 3, Role = role });
+
+            Assert.Equal([CongregationUserMessages.RoleInvalid], result.Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Theory]
+        [InlineData(1, Constant.Paging.MinPageSize, true)]
+        [InlineData(1, 0, false)]
+        [InlineData(1, Constant.Paging.MaxPageSize, true)]
+        [InlineData(1, Constant.Paging.MaxPageSize + 1, false)]
+        [InlineData(0, 10, false)]
+        public void Query_PagingBoundaries(int pageNumber, int pageSize, bool valid)
+        {
+            Assert.Equal(valid, new CongregationUserQueryDTOValidator().Validate(new CongregationUserQueryDTO { CongregationId = 3, PageNumber = pageNumber, PageSize = pageSize }).IsValid);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void Add_ProvinceNotPositive_GivesProvinceIdInvalid(int provinceId)
+        {
+            var input = ValidAdd();
+            input.ProvinceId = provinceId;
+
+            Assert.Equal([CongregationUserMessages.ProvinceIdInvalid], new CongregationUserDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Fact]
+        public void Add_NamesAtTheLimitPassAndOneOverFailsWithTheirMessages()
+        {
+            var input = ValidAdd();
+            input.FirstName = new string('a', CongregationUserLimits.NameMaxLength);
+            input.LastName = new string('b', CongregationUserLimits.NameMaxLength);
+            Assert.True(new CongregationUserDTOValidator().Validate(input).IsValid);
+
+            input.FirstName = new string('a', CongregationUserLimits.NameMaxLength + 1);
+            input.LastName = new string('b', CongregationUserLimits.NameMaxLength + 1);
+            string[] messages = [.. new CongregationUserDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Contains(ParishAcutisMessages.FirstNameTooLong, messages);
+            Assert.Contains(ParishAcutisMessages.LastNameTooLong, messages);
+        }
+
+        [Fact]
+        public void Add_EmailAtTheLimitPassesAndOneOverFailsWithEmailTooLong()
+        {
+            const string domain = "@example.org";
+            var input = ValidAdd();
+            input.Email = new string('a', AuthenticationLimits.EmailMaxLength - domain.Length) + domain;
+            Assert.True(new CongregationUserDTOValidator().Validate(input).IsValid);
+
+            input.Email = new string('a', AuthenticationLimits.EmailMaxLength - domain.Length + 1) + domain;
+            Assert.Equal([ParishAcutisMessages.EmailTooLong], new CongregationUserDTOValidator().Validate(input).Errors.Select(error => error.ErrorMessage));
+        }
+
+        [Theory]
+        [InlineData(0, 3)]
+        [InlineData(7, 0)]
+        [InlineData(-1, 3)]
+        [InlineData(7, -1)]
+        public void Key_ZeroOrNegativeValues_GiveTheirMessages(int id, int congregationId)
+        {
+            string[] messages = [.. new CongregationUserKeyDTOValidator().Validate(new CongregationUserKeyDTO { Id = id, CongregationId = congregationId }).Errors.Select(error => error.ErrorMessage)];
+
+            Assert.Equal([id <= 0 ? CongregationUserMessages.UserIdRequired : CongregationUserMessages.CongregationRequired], messages);
+        }
+
+        [Fact]
+        public void Update_NamesAtTheLimitPassAndOneOverFails()
+        {
+            var update = new CongregationUserUpdateDTO { Id = 7, CongregationId = 3, FirstName = new string('a', CongregationUserLimits.NameMaxLength), LastName = "Lopez", Email = "maria@example.org" };
+            Assert.True(new CongregationUserUpdateDTOValidator().Validate(update).IsValid);
+
+            update.FirstName = new string('a', CongregationUserLimits.NameMaxLength + 1);
+            Assert.Equal([ParishAcutisMessages.FirstNameTooLong], new CongregationUserUpdateDTOValidator().Validate(update).Errors.Select(error => error.ErrorMessage));
+
+            update.FirstName = "Maria";
+            update.LastName = new string('b', CongregationUserLimits.NameMaxLength + 1);
+            Assert.Equal([ParishAcutisMessages.LastNameTooLong], new CongregationUserUpdateDTOValidator().Validate(update).Errors.Select(error => error.ErrorMessage));
         }
     }
 }

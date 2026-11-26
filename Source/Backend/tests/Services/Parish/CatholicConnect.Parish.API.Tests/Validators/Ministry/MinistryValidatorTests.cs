@@ -6,6 +6,28 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Ministry
     /// </summary>
     public class MinistryValidatorTests
     {
+        [Fact]
+        public void MemberQuery_AMinistry_IsValid()
+        {
+            Assert.True(new MinistryMemberQueryDTOValidator().Validate(new MinistryMemberQueryDTO { MinistryId = 3 }).IsValid);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-2)]
+        public void MemberQuery_NoMinistry_GivesTheMinistryMessage(int ministryId)
+        {
+            var errors = new MinistryMemberQueryDTOValidator().Validate(new MinistryMemberQueryDTO { MinistryId = ministryId }).Errors;
+
+            Assert.Equal(ParishMessages.MinistryInvalid, Assert.Single(errors).ErrorMessage);
+        }
+
+        [Fact]
+        public void MemberQuery_PageSizeAboveTheMaximum_IsRefused()
+        {
+            Assert.False(new MinistryMemberQueryDTOValidator().Validate(new MinistryMemberQueryDTO { MinistryId = 3, PageSize = Constant.Paging.MaxPageSize + 1 }).IsValid);
+        }
+
         private static MinistryDTO Ministry()
         {
             return new MinistryDTO { Name = "Pastoral Council", EstablishedOn = new DateTime(2010, 1, 1), IsActive = true };
@@ -125,6 +147,16 @@ namespace CatholicConnect.Parish.API.Tests.Validators.Ministry
             input.DateTo = new DateTime(2015, 6, 30);
 
             Assert.Equal([ParishMessages.ExitDateNotAllowed], Messages(input));
+        }
+
+        [Fact]
+        public void Member_ExitDateInTheFuture_GivesTheExitDateInFutureMessage()
+        {
+            var input = Member();
+            input.Status = MinistryMemberStatus.Exit;
+            input.DateTo = DateTime.UtcNow.AddDays(3);
+
+            Assert.Equal([ParishMessages.ExitDateInFuture], Messages(input));
         }
 
         [Fact]

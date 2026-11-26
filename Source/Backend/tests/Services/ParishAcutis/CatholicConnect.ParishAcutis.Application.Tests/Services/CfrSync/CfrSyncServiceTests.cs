@@ -143,6 +143,17 @@ namespace CatholicConnect.ParishAcutis.Application.Tests.Services.CfrSync
         }
 
         [Fact]
+        public async Task RunCfrSyncAsync_Token_IsPassedToThePushService()
+        {
+            _repository.Source = Rows(1, 0);
+            using var source = new CancellationTokenSource();
+
+            await Service().RunCfrSyncAsync(CfrSyncKind.Diocese, new CfrSyncRunDTO { Scope = CfrSyncScope.All }, source.Token);
+
+            Assert.Equal(source.Token, _push.BatchToken);
+        }
+
+        [Fact]
         public async Task RunCfrSyncAsync_NotConfigured_Returns412AndReadsNothing()
         {
             _client.DioceseConfigured = false;
