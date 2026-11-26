@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react'
+import { ChevronRight, TrendingDown, TrendingUp } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export interface StatCardProps {
@@ -30,9 +30,9 @@ export interface StatFact {
 
 const TILE = {
   primary: 'bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300',
-  info: 'bg-info-50 text-info-700 dark:bg-info-700/20 dark:text-info-400',
-  warning: 'bg-gold-400/20 text-gold-700 dark:bg-gold-500/20 dark:text-gold-400',
-  danger: 'bg-danger-50 text-danger-700 dark:bg-danger-700/20 dark:text-danger-400',
+  info: 'bg-surface-muted text-primary-700 dark:text-primary-300',
+  warning: 'bg-surface-muted text-warning-700 dark:text-warning-400',
+  danger: 'bg-surface-muted text-danger-700 dark:text-danger-400',
 } as const
 
 /** One figure of a dashboard: icon tile, label, the figure (24 px, tabular) and an optional trend. With `to` the whole card is a link with a hover, a keyboard ring and a chevron. */
@@ -43,7 +43,7 @@ export function StatCard({ label, value, icon, trend, hint, to, id, muted, tone 
       {icon && <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', TILE[tone])}>{icon}</span>}
       <div className="min-w-0 flex-1">
         <p className="text-sm leading-5 font-medium text-fg-muted">{label}</p>
-        <p className={cn('font-heading text-3xl leading-8 font-semibold tracking-tight whitespace-nowrap tabular-nums', muted ? 'text-fg-subtle' : 'text-fg')}>{value}</p>
+        <p className={cn('font-sans text-3xl leading-8 font-semibold tracking-tight whitespace-nowrap tabular-nums', muted ? 'text-fg-subtle' : 'text-fg')}>{value}</p>
         {(trend !== undefined || hint) && (
           <div className="mt-0.5 flex items-center gap-2 text-xs">
             {trend !== undefined && (

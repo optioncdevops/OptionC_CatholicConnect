@@ -778,15 +778,15 @@ BEGIN
     BEGIN
         SELECT e.Id AS EventId
         FROM dbo.Event AS e
-        INNER JOIN Event.RegistrationSetting AS rs ON rs.EventId = e.Id AND rs.IsRegistrationEnabled = 1
-        WHERE e.Id = @EventId AND e.IsDeleted = 0;
+        INNER JOIN Event.SupportData AS ps ON ps.Id = e.StatusId
+        WHERE e.Id = @EventId AND e.IsDeleted = 0 AND e.EndsAtUtc > SYSUTCDATETIME() AND ISNULL(ps.SystemKey, 0) <> 1;
 
         SELECT c.FirstName, c.LastName, c.JobTitle, c.Company, c.Email, c.Phone
         FROM dbo.Event AS e
-        INNER JOIN Event.RegistrationSetting AS rs ON rs.EventId = e.Id AND rs.IsRegistrationEnabled = 1
+        INNER JOIN Event.SupportData AS ps ON ps.Id = e.StatusId
         INNER JOIN Event.EventContact AS ec ON ec.EventId = e.Id AND ec.OrgId = e.OrgId
         INNER JOIN Event.Contact AS c ON c.Id = ec.ContactId AND c.OrgId = ec.OrgId
-        WHERE e.Id = @EventId AND e.IsDeleted = 0
+        WHERE e.Id = @EventId AND e.IsDeleted = 0 AND e.EndsAtUtc > SYSUTCDATETIME() AND ISNULL(ps.SystemKey, 0) <> 1
         ORDER BY c.FirstName, c.LastName, c.Id;
     END
     ELSE IF @ActionId = 10  -- the contacts picked for an event (staff)

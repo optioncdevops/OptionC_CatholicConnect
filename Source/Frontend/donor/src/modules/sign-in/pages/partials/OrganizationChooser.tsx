@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Building2, Check, X } from 'lucide-react'
+import { Building2, Check, X } from '@app/components/icons/fontAwesome'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigation } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'

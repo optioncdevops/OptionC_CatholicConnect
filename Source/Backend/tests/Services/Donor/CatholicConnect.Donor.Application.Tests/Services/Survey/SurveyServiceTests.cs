@@ -85,7 +85,7 @@ namespace CatholicConnect.Donor.Application.Tests.Services.Survey
             var superAdmin = await Service(DonorRole.SuperAdmin).CreateAsync(new SurveyCreateDTO { SurveyTitle = "T" });
 
             Assert.Equal(ErrorCodes.BadRequest, admin.StatusCode);
-            Assert.Equal(DonorMessages.EventSelectRequired, admin.StatusMessage);
+            Assert.Equal(DonorMessages.SurveyEventRequired, admin.StatusMessage);
             Assert.Equal(ErrorCodes.Created, superAdmin.StatusCode);
             Assert.Equal([nameof(ISurveyRepository.CreateAsync)], _repository.Calls);
         }

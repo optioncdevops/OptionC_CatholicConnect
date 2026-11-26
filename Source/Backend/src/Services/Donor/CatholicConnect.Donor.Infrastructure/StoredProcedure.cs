@@ -132,13 +132,13 @@ namespace CatholicConnect.Donor.Infrastructure
         /// <summary>The table type of the recipients of a survey share (DonorId int, TokenHash char(64); script 032).</summary>
         public const string SurveyShareRecipientListType = "Donor.SurveyShareRecipientList";
 
-        /// <summary>The table type of the questions of a survey save (RowNo int, QuestionId int (0 = new), QuestionText varchar(200), QuestionType tinyint, SortOrder int; script 029).</summary>
+        /// <summary>The table type of the questions of a survey save (RowNo int, QuestionId int (0 = new), QuestionText nvarchar(200), QuestionType tinyint, SortOrder int; script 029, nvarchar since 051).</summary>
         public const string SurveyQuestionListType = "Donor.SurveyQuestionList";
 
         /// <summary>The table type of the options of a survey save (RowNo int, SortOrder tinyint, OptionText nvarchar(100); script 029).</summary>
         public const string SurveyOptionListType = "Donor.SurveyOptionList";
 
-        /// <summary>The table type of the answers of a survey answer save (QuestionId int, OptionId int NULL, AnswerText varchar(100) NULL; script 030).</summary>
+        /// <summary>The table type of the answers of a survey answer save (QuestionId int, OptionId int NULL, AnswerText nvarchar(100) NULL; script 030, nvarchar since 051).</summary>
         public const string SurveyAnswerListType = "Donor.SurveyAnswerList";
 
         /// <summary>The table type of the items of an event save (ItemId int NULL, ItemName nvarchar(50), RequiredQuantity int, Purpose nvarchar(500) NULL, DateFrom date NULL, DateTo date NULL, IsActive bit; script 013).</summary>

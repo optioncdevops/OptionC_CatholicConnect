@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { INITIAL_TABLE_STATE, type TableState } from '@app/components/dataTable'
 import { notify } from '@app/components/feedback'
-import { FilterBar, PageHeader, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Stack, PagePanel } from '@app/components/layout'
 import { Tabs } from '@app/components/ui'
 import { downloadBlob } from '@app/utilities/downloadFile'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -81,11 +81,13 @@ export default function FailedDonationReportPage() {
   return (
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Tabs id="tabsFailedDonationReport" items={TABS} value={tab} onChange={handleTab} />
       <FilterBar actions={<ReportActions compact onRun={handleRun} onExport={handleExport} exporting={exportReport.isPending} />}>
         <ReportDateRange dateFrom={dates.dateFrom} dateTo={dates.dateTo} onChange={(patch) => { setDates((current) => ({ ...current, ...patch })) }} />
       </FilterBar>
       <FailedReportTable key={tableKey} filter={filter} state={table} onStateChange={setTable} pageTitle={PAGE_TITLE} />
+      </PagePanel>
     </Stack>
   )
   //#endregion

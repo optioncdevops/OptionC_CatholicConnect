@@ -1,9 +1,10 @@
 import { z } from 'zod'
+import { EMAIL_MAX_LENGTH, EMAIL_MESSAGES, EMAIL_PATTERN } from '@app/utilities/email'
 
 /** The limits of the API's share validators (phase 4 API contract: 1 to 10 addresses of at most 50 characters, content 1 to 100, 1 to 50 groups, description at most 500); the API validator is authoritative. */
 export const EVENT_SHARE_LIMITS = Object.freeze({
   emailsMax: 10,
-  email: 50,
+  email: EMAIL_MAX_LENGTH,
   content: 100,
   groupsMax: 50,
   description: 500,
@@ -15,7 +16,8 @@ export const EVENT_SETTING_LIMITS = Object.freeze({ rowsMax: 100 } as const)
 /** The texts of the share forms and the settings save: the API's own texts. */
 export const EVENT_SHARE_MESSAGES = Object.freeze({
   emailsRange: `Enter Between 1 And ${String(EVENT_SHARE_LIMITS.emailsMax)} Email Addresses.`,
-  emailInvalid: 'Enter A Valid Email Address.',
+  emailInvalid: EMAIL_MESSAGES.invalid,
+  emailTooLong: EMAIL_MESSAGES.tooLong,
   emailsDuplicate: 'Each Email Address Can Be Entered Only Once.',
   contentRequired: 'Content Is Required.',
   contentTooLong: `Content Must Be At Most ${String(EVENT_SHARE_LIMITS.content)} Characters.`,
@@ -34,7 +36,8 @@ export const shareEmailSchema = z
   .superRefine((values, ctx) => {
     const lower = values.emails.map((email) => email.trim().toLowerCase())
     if (values.emails.length === 0 || values.emails.length > EVENT_SHARE_LIMITS.emailsMax) ctx.addIssue({ code: 'custom', path: ['emails'], message: EVENT_SHARE_MESSAGES.emailsRange })
-    else if (values.emails.some((email) => email.length > EVENT_SHARE_LIMITS.email || !z.email().safeParse(email.trim()).success)) ctx.addIssue({ code: 'custom', path: ['emails'], message: EVENT_SHARE_MESSAGES.emailInvalid })
+    else if (values.emails.some((email) => email.trim().length > EVENT_SHARE_LIMITS.email)) ctx.addIssue({ code: 'custom', path: ['emails'], message: EVENT_SHARE_MESSAGES.emailTooLong })
+    else if (values.emails.some((email) => !EMAIL_PATTERN.test(email.trim()))) ctx.addIssue({ code: 'custom', path: ['emails'], message: EVENT_SHARE_MESSAGES.emailInvalid })
     else if (new Set(lower).size !== lower.length) ctx.addIssue({ code: 'custom', path: ['emails'], message: EVENT_SHARE_MESSAGES.emailsDuplicate })
   })
 

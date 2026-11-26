@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Building2, Save, ShieldCheck, UserCog, X } from 'lucide-react'
+import { Building2, Save, ShieldCheck, UserCog, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -12,6 +12,7 @@ import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { useObjectUrl } from '@app/hooks/useObjectUrl'
 import { todayIsoDate } from '@app/utilities/dateFormat'
 import { collectFieldErrorMessages } from '@app/utilities/formErrors'
+import { PASSWORD_HINT } from '@app/utilities/passwordRule'
 import {
   useCreateOrganization, useOrganization, useOrganizationCountries, useOrganizationLogo, useOrganizationStates, useUpdateOrganization, useUploadOrganizationLogo,
 } from '../hooks/useOrganizations'
@@ -19,7 +20,7 @@ import type { OrganizationFormValues, OrganizationTabKey } from '../types/Organi
 import {
   DEFAULT_COUNTRY_NAME, ORGANIZATION_PATHS, ORGANIZATION_TABS, countryOptions, emptyOrganization, organizationIdFromState, stateOptions, toCreateInput, toFormValues, toUpdateInput,
 } from '../utils/organizationUtils'
-import { ORGANIZATION_FIELD_LIMITS, ORGANIZATION_FILE_LIMITS, ORGANIZATION_PASSWORD_HINT, organizationSchema } from '../validators/Organization.validator'
+import { ORGANIZATION_FIELD_LIMITS, ORGANIZATION_FILE_LIMITS, organizationSchema } from '../validators/Organization.validator'
 import { OrganizationCfrSyncTab } from './partials/OrganizationCfrSyncTab'
 
 /**
@@ -59,7 +60,7 @@ export default function OrganizationFormPage() {
     defaultValues: emptyOrganization(today, DEFAULT_COUNTRY_NAME),
     values: existing.data ? toFormValues(existing.data) : undefined,
   })
-  const [organizationName, logo] = useWatch({ control, name: ['organizationName', 'logo'] })
+  const [organizationName, logo, dmsStartDate] = useWatch({ control, name: ['organizationName', 'logo', 'dmsStartDate'] })
   //#endregion
 
   //#region Functions
@@ -124,10 +125,10 @@ export default function OrganizationFormPage() {
               <FormTextField id="txtAddress" control={control} name="address" label="Address" required placeholder="Enter address" maxLength={ORGANIZATION_FIELD_LIMITS.address} />
               <FormTextField id="txtCity" control={control} name="city" label="City" required placeholder="Enter city" maxLength={ORGANIZATION_FIELD_LIMITS.city} />
               <FormSelect id="ddlState" control={control} name="state" label="State" required placeholder="Select state" options={stateOptions(states.data ?? [])} />
-              <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" maxLength={ORGANIZATION_FIELD_LIMITS.zipCode} />
+              <FormTextField id="txtZipCode" control={control} name="zipCode" label="Zip Code" required placeholder="Enter zip code" inputFormat="zip" />
               <FormSelect id="ddlCountry" control={control} name="country" label="Country" required placeholder="Select country" options={countryOptions(countries.data ?? [])} />
               <FormPhoneField id="txtPhoneNumber" control={control} name="phoneNumber" label="Phone Number" required placeholder="(###) ###-####" />
-              <FormPhoneField id="txtFax" control={control} name="fax" label="Fax" required placeholder="(###) ###-####" />
+              <FormTextField id="txtFax" control={control} name="fax" label="Fax" required placeholder="Enter fax" inputFormat="digits" maxLength={ORGANIZATION_FIELD_LIMITS.phoneDigits} />
             </FormGrid>
           </FormSection>
 
@@ -136,7 +137,7 @@ export default function OrganizationFormPage() {
               <FormSwitch id="chkDmsAccess" field control={control} name="isDmsAccess" label="Enable DMS Access" />
               <FormSwitch id="chkEventAccess" field control={control} name="isEventAccess" label="Event Access" />
               <FormTextField id="dtpStartDate" control={control} name="dmsStartDate" label="Start Date" type="date" required placeholder="Select start date" min={isEdit ? undefined : today} />
-              <FormTextField id="dtpEndDate" control={control} name="dmsEndDate" label="End Date" type="date" required placeholder="Select end date" />
+              <FormTextField id="dtpEndDate" control={control} name="dmsEndDate" label="End Date" type="date" required placeholder="Select end date" min={dmsStartDate || undefined} />
             </FormGrid>
           </FormSection>
 
@@ -144,7 +145,7 @@ export default function OrganizationFormPage() {
             <FormGrid>
               <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required={!isEdit} disabled={isEdit} placeholder="Enter email" maxLength={ORGANIZATION_FIELD_LIMITS.email} autoComplete="off" />
               <Show when={!isEdit}>
-                <FormTextField id="txtPassword" control={control} name="adminPassword" label="Password" type="password" required placeholder="Enter password" maxLength={ORGANIZATION_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={ORGANIZATION_PASSWORD_HINT} />
+                <FormTextField id="txtPassword" control={control} name="adminPassword" label="Password" type="password" required placeholder="Enter password" maxLength={ORGANIZATION_FIELD_LIMITS.passwordMax} autoComplete="new-password" hint={PASSWORD_HINT} />
                 <FormTextField id="txtConfirmPassword" control={control} name="confirmPassword" label="Confirm Password" type="password" required placeholder="Enter confirm password" maxLength={ORGANIZATION_FIELD_LIMITS.passwordMax} autoComplete="new-password" />
               </Show>
             </FormGrid>

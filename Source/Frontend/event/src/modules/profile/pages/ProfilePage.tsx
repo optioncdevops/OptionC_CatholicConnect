@@ -1,5 +1,5 @@
-import { Fact, Grid, PageHeader, Stack } from '@app/components/layout'
-import { PrimaryCard } from '@app/components/ui'
+import { Fact, Grid, PageHeader, Stack, PagePanel } from '@app/components/layout'
+import { SecondaryCard } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { ChangePasswordCard } from './partials/ChangePasswordCard'
 
@@ -18,14 +18,16 @@ export default function ProfilePage() {
   return (
     <Stack gap={4}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
-      <PrimaryCard title="Account">
+      <PagePanel>
+      <SecondaryCard title="Account">
         <Grid cols={3}>
           <Fact id="txtProfileName" label="Name" value={user?.name ?? '-'} />
           <Fact id="txtProfileEmail" label="User Name" value={user?.email ?? '-'} />
           <Fact id="txtProfileRole" label="Role" value={user?.role ?? '-'} />
         </Grid>
-      </PrimaryCard>
+      </SecondaryCard>
       <ChangePasswordCard pageTitle={PAGE_TITLE} />
+      </PagePanel>
     </Stack>
   )
   //#endregion

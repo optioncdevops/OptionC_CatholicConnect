@@ -29,3 +29,5 @@ export function FormRequiredNote({ id, placement = 'header' }: FormRequiredNoteP
   }
   return <Text id={id} size="xs" tone="subtle">* Indicates A Required Field</Text>
 }
+
+FormRequiredNote.displayName = 'FormRequiredNote'

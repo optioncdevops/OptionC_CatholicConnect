@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useFieldArray, type Control } from 'react-hook-form'
 import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable, actionsColumn } from '@app/components/dataTable'
@@ -62,10 +62,7 @@ export function EventItemsTable({ control, canWrite }: EventItemsTableProps) {
             hideLabel
             required
             disabled={!canWrite}
-            type="number"
-            min={EVENT_FIELD_LIMITS.quantityMin}
-            max={EVENT_FIELD_LIMITS.quantityMax}
-            step={1}
+            inputFormat="integer"
             placeholder="Enter required quantity"
           />
         ),

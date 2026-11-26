@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Save, Trash2, X } from 'lucide-react'
+import { Plus, Save, Trash2, X } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, type FieldErrors } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -138,7 +138,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
         <Alert tone="warning" title={pageTitle}>This survey already has answers: only its title, its image and its status can change.</Alert>
       </Show>
       <FormSection id="sectionSurvey" title="Survey">
-        <FormGrid cols={2}>
+        <FormGrid cols={4}>
           <FormTextField control={control} id="txtSurveyTitle" name="title" label="Survey Title" required autoFocus placeholder="Enter survey title" maxLength={SURVEY_FIELD_LIMITS.title} disabled={!canChange} autoComplete="off" />
           <FormSelect control={control} id="ddlSurveyStatus" name="status" label="Status" required clearable={false} searchable={false} placeholder="Select status" options={[...SURVEY_STATUSES]} disabled={!canChange} />
           <FormSelect control={control} id="ddlSurveyEvent" name="eventId" label="Event" required clearable={false} placeholder="Select event" options={eventOptions} disabled={!canChangeStructure} />
@@ -148,7 +148,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
 
       <FormSection id="sectionSurveyImage" title="Cover Image">
         {survey?.hasImage ? (
-          <Grid cols={2}>
+          <Grid cols={4}>
             <SurveyImageTile
               id={survey.id}
               title={survey.title}
@@ -182,7 +182,7 @@ export function SurveyForm({ survey, events, canChange, pageTitle }: SurveyFormP
             </Show>
           }
         >
-          <Stack gap={4}>
+          <Stack gap={3}>
             {fields.map((field, index) => (
               <SurveyQuestionFields key={field.id} control={control} index={index} count={fields.length} disabled={!canChangeStructure} onMove={move} onRemove={removeQuestion} />
             ))}

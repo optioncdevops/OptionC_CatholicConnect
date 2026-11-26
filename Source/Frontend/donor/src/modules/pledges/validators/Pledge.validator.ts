@@ -18,7 +18,7 @@ export const DONOR_TYPE_IDS = Object.freeze({ individual: '1', group: '2' } as c
 
 /** The texts of Confirm Donation: the API's own texts, Title Case sentences that name the field. */
 export const PLEDGE_MESSAGES = Object.freeze({
-  linesRequired: 'Received Quantity Can Not Be Empty.',
+  linesRequired: 'Received Quantity Is Required.',
   linesTooMany: `At Most ${String(PLEDGE_FIELD_LIMITS.linesMax)} Pledges Can Be Confirmed At Once.`,
   quantityRange: 'Quantity Must Be Between 1 And 9,999.',
   estimateRange: 'Estimate Must Be Between 0.00 And 99,999,999.99.',

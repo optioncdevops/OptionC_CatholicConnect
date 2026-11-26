@@ -146,7 +146,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.EventShare
             parameters.Add(Params.Common.RoleId, userContext.RoleId, DbType.Int32);
             parameters.Add(Params.Common.EventId, input.EventId, DbType.Int32);
             parameters.Add(Params.EventShare.Groups, groups.AsTableValuedParameter(StoredProcedure.IdListType));
-            parameters.Add(Params.Common.Description, string.IsNullOrWhiteSpace(input.Description) ? null : input.Description.Trim(), DbType.AnsiString, size: EventShareLimits.DescriptionMaxLength);
+            parameters.Add(Params.Common.Description, string.IsNullOrWhiteSpace(input.Description) ? null : input.Description.Trim(), DbType.String, size: EventShareLimits.DescriptionMaxLength);
             var saved = await dapperHandler.QueryMultipleAsync(StoredProcedure.EventShareManage, parameters, async grid =>
             {
                 var outcome = await grid.ReadSingleAsync<ShareGroupsSaveResult>();

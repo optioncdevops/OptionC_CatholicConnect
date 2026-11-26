@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Save, X, HandHeart, UserRound, Wallet } from 'lucide-react'
+import { Save, X, HandHeart, UserRound, Wallet } from '@app/components/icons/fontAwesome'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -119,7 +119,7 @@ export default function InHandFormPage() {
                 <FormTextField id="txtFirstName" control={control} name="firstName" label="First Name" required autoFocus placeholder="Enter first name" maxLength={DONATION_FIELD_LIMITS.firstName} />
                 <FormTextField id="txtLastName" control={control} name="lastName" label="Last Name" required placeholder="Enter last name" maxLength={DONATION_FIELD_LIMITS.lastName} />
                 <FormTextField id="txtEmail" control={control} name="email" label="Email" type="email" required placeholder="Enter email" maxLength={DONATION_FIELD_LIMITS.email} />
-                <FormPhoneField id="txtPhoneNumber" control={control} name="phoneNumber" label="Phone Number" required placeholder="Enter phone number" />
+                <FormPhoneField id="txtPhoneNumber" control={control} name="phoneNumber" label="Phone Number" required placeholder="(###) ###-####" />
               </FormGrid>
             )}
           >
@@ -169,8 +169,8 @@ export default function InHandFormPage() {
           </Show>
           <Show when={isCheck}>
             <FormGrid>
-              <FormTextField id="txtCheckNumber" control={control} name="chequeNumber" label="Check Number" required inputMode="numeric" placeholder="Enter check number" maxLength={DONATION_FIELD_LIMITS.chequeNumber} />
-              <FormTextField id="txtAccountNumber" control={control} name="accountNumber" label="Account Number" required inputMode="numeric" placeholder="Enter account number" maxLength={DONATION_FIELD_LIMITS.accountNumber} />
+              <FormTextField id="txtCheckNumber" control={control} name="chequeNumber" label="Check Number" required inputFormat="digits" placeholder="Enter check number" maxLength={DONATION_FIELD_LIMITS.chequeNumber} />
+              <FormTextField id="txtAccountNumber" control={control} name="accountNumber" label="Account Number" required inputFormat="digits" placeholder="Enter account number" maxLength={DONATION_FIELD_LIMITS.accountNumber} />
               <FormTextField id="dtpCheckDate" control={control} name="chequeDate" label="Check Date" type="date" required min={today} placeholder="Select check date" />
             </FormGrid>
           </Show>
@@ -185,11 +185,8 @@ export default function InHandFormPage() {
                 control={control}
                 name="giftQuantity"
                 label="Gift Quantity"
-                type="number"
+                inputFormat="integer"
                 required
-                min={DONATION_FIELD_LIMITS.quantityMin}
-                max={DONATION_FIELD_LIMITS.quantityMax}
-                step={1}
                 placeholder="Enter gift quantity"
               />
             </FormGrid>
@@ -201,11 +198,9 @@ export default function InHandFormPage() {
                 control={control}
                 name="amount"
                 label={isGift ? 'Estimate Amount' : 'Amount'}
-                type="number"
+                inputFormat="money"
+                startSymbol="$"
                 required
-                min={isGift ? DONATION_FIELD_LIMITS.estimateMin : DONATION_FIELD_LIMITS.amountMin}
-                max={isGift ? DONATION_FIELD_LIMITS.estimateMax : DONATION_FIELD_LIMITS.amountMax}
-                step={0.01}
                 placeholder={isGift ? 'Enter estimate amount' : 'Enter amount'}
               />
             </FormGrid>

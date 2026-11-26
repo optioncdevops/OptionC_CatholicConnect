@@ -1,4 +1,4 @@
-import { Printer } from 'lucide-react'
+import { Printer } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { PageHeader, Stack } from '@app/components/layout'

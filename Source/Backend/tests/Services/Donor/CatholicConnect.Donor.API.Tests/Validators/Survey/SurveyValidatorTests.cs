@@ -66,7 +66,7 @@ namespace CatholicConnect.Donor.API.Tests.Validators.Survey
             Assert.Equal([DonorMessages.SurveyQuestionsRequired], Errors(none));
             Assert.Equal([DonorMessages.SurveyQuestionsTooMany], Errors(many));
             Assert.Equal([DonorMessages.SurveyQuestionDuplicate], Errors(twice));
-            Assert.Equal([DonorMessages.EventSelectRequired], Errors(badEvent));
+            Assert.Equal([DonorMessages.SurveyEventRequired], Errors(badEvent));
         }
 
         /// <summary>Each failing question or option rule answers its message.</summary>

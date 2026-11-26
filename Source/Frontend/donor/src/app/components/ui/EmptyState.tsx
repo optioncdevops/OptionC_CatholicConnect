@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Inbox } from 'lucide-react'
+import { Inbox } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 
 export interface EmptyStateProps {

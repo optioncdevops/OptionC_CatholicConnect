@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { UploadCloud } from 'lucide-react'
+import { UploadCloud } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileUpload } from '@app/components/form'
 import { Show, Stack, Text } from '@app/components/layout'
@@ -48,7 +48,7 @@ export function OrganizerLogoCard({ eventId, fileName, locked, pageTitle }: Orga
   return (
     <PrimaryCard title="Organizer Logo">
       <Stack gap={4}>
-        <Show when={fileName !== null}>
+        <Show when={fileName !== null && locked}>
           <OrganizerLogoTile eventId={eventId} fileName={fileName} />
         </Show>
         <Show when={fileName === null && locked}>
@@ -63,6 +63,7 @@ export function OrganizerLogoCard({ eventId, fileName, locked, pageTitle }: Orga
             extensions={EVENT_FILE_LIMITS.extensions}
             maxSizeMb={EVENT_FILE_LIMITS.logoMaxSizeMb}
             onReject={(message) => { notify.warning(pageTitle, message) }}
+            preview={fileName !== null ? <OrganizerLogoTile eventId={eventId} fileName={fileName} compact /> : undefined}
           />
           <Show when={files.length > 0}>
             <Button id="btnUploadOrganizerLogo" startIcon={<Icon as={UploadCloud} />} loading={upload.isPending} onClick={uploadLogo}>Upload Logo</Button>

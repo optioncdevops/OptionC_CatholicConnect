@@ -10,7 +10,7 @@
 -- The page and the count use the same predicate. Nothing else changes: the same parameters, result sets, sorting, paging and every other ActionId as in scripts 067, 074, 084 and 486.
 -- The parish scope and the IsDeleted filters stay first, so the scan stays bounded to one parish (or one community or ministry).
 -- Cost: a contains-match cannot use an index seek; these lists are some tens to some hundreds of rows per parish, so the cost is small. Check the plan on realistic volume.
--- Depends on: 067_Parish_MissionParish_FamilyGuard.sql, 074_Parish_Institution.sql, 084_Parish_BaseCommunityProgram.sql, 486_Parish_PagedFamilyMemberLists.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 067_Parish_MissionParish_FamilyGuard.sql, 074_Parish_Institution.sql, 084_Parish_BaseCommunityProgram.sql, 498_Parish_PagedFamilyMemberLists.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 SET NOCOUNT ON;
 GO

@@ -1,4 +1,4 @@
-import { ArrowLeft, UploadCloud } from 'lucide-react'
+import { ArrowLeft, UploadCloud } from '@app/components/icons/fontAwesome'
 import { notify } from '@app/components/feedback'
 import { FileUpload, FormActions } from '@app/components/form'
 import { Show, Stack } from '@app/components/layout'

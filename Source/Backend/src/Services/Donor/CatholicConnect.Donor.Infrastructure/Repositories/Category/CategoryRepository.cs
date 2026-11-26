@@ -95,7 +95,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Category
         {
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scoped(DefaultNumber.One);
-            parameters.Add(Params.Category.CategoryName, input.CategoryName.Trim(), DbType.AnsiString, size: CategoryLimits.NameMaxLength);
+            parameters.Add(Params.Category.CategoryName, input.CategoryName.Trim(), DbType.String, size: CategoryLimits.NameMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<CategorySaveResult>(StoredProcedure.CategoryManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }
@@ -122,7 +122,7 @@ namespace CatholicConnect.Donor.Infrastructure.Repositories.Category
             ArgumentNullException.ThrowIfNull(input);
             var parameters = Scoped(DefaultNumber.Two);
             parameters.Add(Params.Common.CategoryId, input.CategoryId, DbType.Int32);
-            parameters.Add(Params.Category.CategoryName, input.CategoryName.Trim(), DbType.AnsiString, size: CategoryLimits.NameMaxLength);
+            parameters.Add(Params.Category.CategoryName, input.CategoryName.Trim(), DbType.String, size: CategoryLimits.NameMaxLength);
             var outcome = await dapperHandler.QuerySingleAsync<CategorySaveResult>(StoredProcedure.CategoryManage, parameters, CommandType.StoredProcedure);
             return outcome;
         }

@@ -30,3 +30,32 @@ export function claimTitleSlot(element: HTMLElement | null): () => void {
   pageTitleSlot.set(element)
   return () => { pageTitleSlot.set(null) }
 }
+
+let eventSlot: HTMLElement | null = null
+const eventListeners = new Set<() => void>()
+
+/** The empty element under the tabs of an event page (`EventHeaderSlot`) that takes the page title band when the page has no form panel. Read with `useSyncExternalStore`. */
+export const eventHeaderSlot = {
+  /** Subscribes to a change of the slot; returns the unsubscribe. */
+  subscribe(listener: () => void): () => void {
+    eventListeners.add(listener)
+    return () => { eventListeners.delete(listener) }
+  },
+  /** The current slot element. */
+  get(): HTMLElement | null {
+    return eventSlot
+  },
+  /** Claims the slot (the first one wins); pass null to release it. */
+  set(element: HTMLElement | null): void {
+    if (element === null || eventSlot === null) {
+      eventSlot = element
+      eventListeners.forEach((listener) => { listener() })
+    }
+  },
+}
+
+/** Ref callback of the empty element under the event tabs: claims it for the page title band while mounted and releases it when the tabs go away. */
+export function claimEventHeaderSlot(element: HTMLElement | null): () => void {
+  eventHeaderSlot.set(element)
+  return () => { eventHeaderSlot.set(null) }
+}

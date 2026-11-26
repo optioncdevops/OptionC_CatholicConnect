@@ -1050,8 +1050,8 @@ namespace CatholicConnect.Event.Application.Constants
         /// <summary>Validation: the user first name is missing or too long.</summary>
         public const string UserFirstNameRequired = "First Name Is Required And Must Be At Most 50 Characters.";
 
-        /// <summary>Validation: the user last name is too long.</summary>
-        public const string UserLastNameTooLong = "Last Name Must Be At Most 50 Characters.";
+        /// <summary>Validation: the user last name is missing or too long.</summary>
+        public const string UserLastNameRequired = "Last Name Is Required And Must Be At Most 50 Characters.";
 
         /// <summary>Validation: a user name holds a character other than letters, spaces, apostrophes, hyphens and dots.</summary>
         public const string UserNameInvalid = "Names Can Contain Letters, Spaces, Apostrophes, Hyphens And Dots Only.";

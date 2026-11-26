@@ -6,6 +6,8 @@ export interface TabItem<K extends string = string> {
   /** Id of the tab button (`tabCountry`). */
   id?: string
   label: ReactNode
+  /** A small icon before the label. */
+  icon?: ReactNode
   badge?: ReactNode
   disabled?: boolean
 }
@@ -42,7 +44,7 @@ export function TabPanel({ tabsId, tabKey, tabId, className, children }: TabPane
   return <div id={tabPanelId(tabsId, tabKey)} role="tabpanel" aria-labelledby={tabId ?? tabButtonId(tabsId, tabKey)} tabIndex={0} className={className}>{children}</div>
 }
 
-/** Controlled tab strip: Left, Right, Home and End select the tab and move the focus to it. The caller renders the active panel (a `TabPanel`). */
+/** Controlled tab strip drawn as real tabs: each tab is a bordered, rounded-top shape on a shared baseline; the active tab is white, joins the panel under it (it covers the baseline) and carries a 3 px brand-colour top edge; the other tabs are shaded and brighten on hover. A text label with an optional icon and badge, arrow keys, Home and End move between tabs. */
 export function Tabs<K extends string>({ id, items, value, onChange, wrap, className }: TabsProps<K>) {
   const autoId = useId()
   const baseId = id ?? autoId
@@ -62,7 +64,7 @@ export function Tabs<K extends string>({ id, items, value, onChange, wrap, class
     <div
       id={id}
       role="tablist"
-      className={cn('flex gap-1 shadow-[inset_0_-1px_0_var(--color-line)]', wrap ? 'flex-wrap' : 'overflow-x-auto overflow-y-hidden', className)}
+      className={cn('flex items-end gap-1 border-b border-line-strong', wrap ? 'flex-wrap' : 'overflow-x-auto overflow-y-hidden', className)}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') { e.preventDefault(); move(1) }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1) }
@@ -88,10 +90,13 @@ export function Tabs<K extends string>({ id, items, value, onChange, wrap, class
             disabled={item.disabled}
             onClick={() => { onChange(item.key) }}
             className={cn(
-              'inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-40',
-              active ? 'border-primary-600 text-primary-700 dark:border-primary-400 dark:text-primary-300' : 'border-transparent text-fg-muted hover:text-fg',
+              '-mb-px inline-flex items-center gap-2 rounded-t-lg border px-4 py-2.5 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 motion-reduce:transition-none',
+              active
+                ? 'border-line-strong border-b-surface bg-surface text-primary-700 shadow-[inset_0_3px_0_0_var(--color-primary-600)] dark:text-primary-300 dark:shadow-[inset_0_3px_0_0_var(--color-primary-400)]'
+                : 'border-line bg-surface-muted text-fg-muted hover:border-line-strong hover:bg-surface hover:text-fg',
             )}
           >
+            {item.icon && <span className="flex [&>svg]:size-4" aria-hidden>{item.icon}</span>}
             {item.label}
             {item.badge}
           </button>

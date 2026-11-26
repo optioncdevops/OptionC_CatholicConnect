@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from 'react'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays } from '@app/components/icons/fontAwesome'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { findActiveNavPath } from '@app/components/layout/navActive'
-import { Heading, Row, Stack, Text } from '@app/components/layout'
+import { EventHeaderSlot, Heading, Row, Stack, Text } from '@app/components/layout'
 import { Badge, Icon, PrimaryCard, Tabs, Tooltip, type TabItem } from '@app/components/ui'
 import { useSession } from '@app/stores/sessionStore'
 import { formatDateTime } from '@app/utilities/dateFormat'
@@ -81,6 +81,7 @@ export function EventBand({ id, eventId, name }: EventBandProps) {
           <Tabs id={`${id}Tabs`} items={tabs} value={active} onChange={handleTab} wrap />
         </PrimaryCard>
       )}
+      <EventHeaderSlot />
     </Stack>
   )
   //#endregion

@@ -12,7 +12,7 @@ namespace CatholicConnect.Donor.API.Validators.SurveyReport
         public SurveyReportFilterDTOValidator()
         {
             RuleFor(input => input.SurveyId).GreaterThan(0).WithMessage(DonorMessages.SurveySelectRequired);
-            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DonorMessages.EventSelectRequired).When(input => input.EventId.HasValue);
+            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DonorMessages.SurveyEventRequired).When(input => input.EventId.HasValue);
             RuleFor(input => input.QuestionId).GreaterThan(0).WithMessage(DonorMessages.SurveyQuestionInvalid).When(input => input.QuestionId.HasValue);
         }
     }
@@ -31,7 +31,7 @@ namespace CatholicConnect.Donor.API.Validators.SurveyReport
             RuleLevelCascadeMode = CascadeMode.Stop;
             Include(new PagedQueryDTOValidator());
             RuleFor(input => input.SurveyId).GreaterThan(0).WithMessage(DonorMessages.SurveySelectRequired);
-            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DonorMessages.EventSelectRequired).When(input => input.EventId.HasValue);
+            RuleFor(input => input.EventId).GreaterThan(0).WithMessage(DonorMessages.SurveyEventRequired).When(input => input.EventId.HasValue);
             RuleFor(input => input.QuestionId).GreaterThan(0).WithMessage(DonorMessages.SurveyQuestionInvalid).When(input => input.QuestionId.HasValue);
             RuleFor(input => input.OptionId).Must((input, option) => option > 0 && input.QuestionId.HasValue).WithMessage(DonorMessages.SurveyOptionFilterInvalid).When(input => input.OptionId.HasValue);
         }

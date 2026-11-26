@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ClipboardList, Eye, Home, Search } from 'lucide-react'
+import { ClipboardList, Eye, Home, Search } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage, type PageQuery } from '@app/api/unwrapEnvelope'
 import { DataTablePagination } from '@app/components/dataTable'

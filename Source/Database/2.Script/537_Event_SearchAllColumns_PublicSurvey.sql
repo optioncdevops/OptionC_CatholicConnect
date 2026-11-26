@@ -35,9 +35,9 @@ BEGIN
         SELECT @Public = 1, @TimeZoneId = e.TimeZoneId, @DiscountsOn = CAST(ISNULL(st.DiscountsEnabled, 1) AS bit), @SpeakersOn = CAST(ISNULL(st.SpeakersEnabled, 1) AS bit),
                @SponsorsOn = CAST(ISNULL(st.SponsorsEnabled, 1) AS bit), @PhotosOn = CAST(ISNULL(st.PhotoGalleryEnabled, 1) AS bit), @DonationOn = CAST(ISNULL(st.DonationEnabled, 1) AS bit)
         FROM dbo.Event AS e
-        INNER JOIN Event.RegistrationSetting AS rs ON rs.EventId = e.Id AND rs.IsRegistrationEnabled = 1
+        INNER JOIN Event.SupportData AS ps ON ps.Id = e.StatusId
         LEFT JOIN Event.EventSetting AS st ON st.EventId = e.Id
-        WHERE e.Id = @EventId AND e.IsDeleted = 0;
+        WHERE e.Id = @EventId AND e.IsDeleted = 0 AND e.EndsAtUtc > @Now AND ISNULL(ps.SystemKey, 0) <> 1;
 
     IF @TimeZoneId IS NOT NULL
         SET @Today = CAST(@Now AT TIME ZONE N'UTC' AT TIME ZONE @TimeZoneId AS date);
@@ -85,11 +85,11 @@ BEGIN
                l.Name AS LocationName, p.OrganizationName AS ParishName, d.Greeting1, d.Greeting2, e.CurrencyCode,
                CAST(CASE WHEN d.OrganizerLogoFileName IS NULL THEN 0 ELSE 1 END AS bit) AS HasOrganizerLogo,
                CAST(CASE WHEN s.SystemKey = 1 THEN 1 ELSE 0 END AS bit) AS IsCompleted,
-               CAST(CASE WHEN ISNULL(s.SystemKey, 0) <> 1 AND @Today BETWEEN rs.StartDate AND rs.EndDate THEN 1 ELSE 0 END AS bit) AS RegistrationOpen,
+               CAST(CASE WHEN ISNULL(s.SystemKey, 0) <> 1 AND ISNULL(rs.IsRegistrationEnabled, 0) = 1 AND @Today BETWEEN rs.StartDate AND rs.EndDate THEN 1 ELSE 0 END AS bit) AS RegistrationOpen,
                rs.StartDate AS RegistrationStartDate, rs.EndDate AS RegistrationEndDate, e.IsFundRaising AS IsFundRaising, @DonationOn AS DonationEnabled
         FROM dbo.Event AS e
         INNER JOIN Event.EventDetail AS d ON d.EventId = e.Id
-        INNER JOIN Event.RegistrationSetting AS rs ON rs.EventId = e.Id
+        LEFT JOIN Event.RegistrationSetting AS rs ON rs.EventId = e.Id
         INNER JOIN Event.SupportData AS s ON s.Id = e.StatusId
         INNER JOIN Event.SupportData AS l ON l.Id = e.LocationId
         INNER JOIN dbo.Organizations AS p ON p.OrganizationId = e.OrgId
@@ -112,9 +112,9 @@ BEGIN
     ELSE IF @ActionId = 3   -- tickets on sale and their offers of today
     BEGIN
         SELECT e.Name AS EventName, e.CurrencyCode,
-               CAST(CASE WHEN ISNULL(s.SystemKey, 0) <> 1 AND @Today BETWEEN rs.StartDate AND rs.EndDate THEN 1 ELSE 0 END AS bit) AS RegistrationOpen
+               CAST(CASE WHEN ISNULL(s.SystemKey, 0) <> 1 AND ISNULL(rs.IsRegistrationEnabled, 0) = 1 AND @Today BETWEEN rs.StartDate AND rs.EndDate THEN 1 ELSE 0 END AS bit) AS RegistrationOpen
         FROM dbo.Event AS e
-        INNER JOIN Event.RegistrationSetting AS rs ON rs.EventId = e.Id
+        LEFT JOIN Event.RegistrationSetting AS rs ON rs.EventId = e.Id
         INNER JOIN Event.SupportData AS s ON s.Id = e.StatusId
         WHERE e.Id = @EventId AND @Public = 1;
 

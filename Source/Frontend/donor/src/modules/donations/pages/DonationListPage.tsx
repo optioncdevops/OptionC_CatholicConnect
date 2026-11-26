@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react'
-import { Filter } from 'lucide-react'
+import { Filter } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '@app/api/unwrapEnvelope'
 import { notify } from '@app/components/feedback'
 import { NativeSelect, Select, TextField } from '@app/components/form'
-import { FilterBar, PageHeader, Show, Stack } from '@app/components/layout'
+import { FilterBar, PageHeader, Show, Stack, PagePanel } from '@app/components/layout'
 import { Alert, Button, Icon, Tabs } from '@app/components/ui'
 import { useFeatureAccess } from '@app/hooks/useFeatureAccess'
 import { todayIsoDate } from '@app/utilities/dateFormat'
@@ -76,6 +76,7 @@ export default function DonationListPage() {
   return (
     <Stack gap={6}>
       <PageHeader id="txtPageTitle" title={PAGE_TITLE} />
+      <PagePanel>
       <Show when={pickerError}>
         <Alert tone="danger" title={PAGE_TITLE}>{errorMessage(pickerError)}</Alert>
       </Show>
@@ -156,6 +157,7 @@ export default function DonationListPage() {
       <Show when={tab === 'cheques'}>
         <ChequesTable key={tableKey} filter={applied} pageTitle={PAGE_TITLE} canWrite={access.canWrite} onOpenDonor={handleOpenDonor} />
       </Show>
+      </PagePanel>
     </Stack>
   )
   //#endregion

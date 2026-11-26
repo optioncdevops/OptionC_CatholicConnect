@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from '@app/components/icons/fontAwesome'
 import { useNavigate } from 'react-router-dom'
 import type { ColumnDef } from '@tanstack/react-table'
 import { errorMessage } from '@app/api/unwrapEnvelope'
@@ -95,13 +95,13 @@ export function BudgetsPanel({ eventId, pageTitle }: BudgetsPanelProps) {
 
   //#region Render
   return (
-    <Stack gap={4}>
+    <Stack gap={3}>
       <Show when={error}>
         <Alert tone="danger" title={pageTitle}>{errorMessage(error)}</Alert>
       </Show>
       <Show when={data}>
         <BudgetLockNotice pageTitle={pageTitle} isCompleted={data?.isCompleted ?? false} isModuleEnabled={data?.isModuleEnabled ?? true} />
-        <Grid cols={data?.targetAmount === null || data?.targetAmount === undefined ? 4 : 3}>
+        <Grid cols={data?.targetAmount === null || data?.targetAmount === undefined ? 4 : 3} gap={3}>
           <StatCard label="Total Estimated" value={amountText(data?.totalEstimated ?? 0, currency)} />
           <Show when={data?.targetAmount !== null && data?.targetAmount !== undefined}>
             <StatCard label="Fund Raised" value={amountText(data?.fundRaised ?? 0, currency)} />

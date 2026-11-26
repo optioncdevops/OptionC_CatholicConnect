@@ -10,7 +10,7 @@
 --   Support data: name; roles also System and In Use, study levels also In Use, programs also the study level name (the grid shows System and In Use as badges).
 -- The page and the count use the same predicate. Nothing else changes: the same parameters, result sets, sorting, paging and every other ActionId as in scripts 485, 074, 118, 080 and 058.
 -- Cost: a contains-match cannot use an index seek; these lists are some tens to some thousands of rows of one parish or one pending upload (bounded by the batch id), so the cost is small.
--- Depends on: 485_Parish_CustomReport_Manage_V2.sql, 074_Parish_Institution.sql, 118_Parish_PasswordEncryption_Passphrase.sql, 080_Parish_SacramentImport.sql, 058_Parish_SupportData.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
+-- Depends on: 497_Parish_CustomReport_Manage_V2.sql, 074_Parish_Institution.sql, 118_Parish_PasswordEncryption_Passphrase.sql, 080_Parish_SacramentImport.sql, 058_Parish_SupportData.sql. Safe to run more than once. Run with sqlcmd -C -I -b.
 
 SET NOCOUNT ON;
 GO

@@ -1,4 +1,4 @@
-import { CircleCheck, CircleX, Info, TriangleAlert, X } from 'lucide-react'
+import { CircleCheck, CircleX, Info, TriangleAlert, X } from '@app/components/icons/fontAwesome'
 import { toast } from 'sonner'
 import { cn } from '@app/utilities/cn'
 

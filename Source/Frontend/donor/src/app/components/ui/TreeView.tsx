@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
+import { ChevronRight, ChevronsDownUp, ChevronsUpDown } from '@app/components/icons/fontAwesome'
 import { cn } from '@app/utilities/cn'
 import { Avatar } from './Avatar'
 import { Button } from './Button'

@@ -1,5 +1,8 @@
 import { z } from 'zod'
+import { EMAIL_MAX_LENGTH, emailProblem } from '@app/utilities/email'
 import { megabytesToBytes } from '@app/utilities/fileSize'
+import { NAME_RULE_MESSAGES, hasNoDigits } from '@app/utilities/nameRule'
+import { PASSWORD_LIMITS, confirmPasswordProblem, passwordProblem } from '@app/utilities/passwordRule'
 
 /** Column sizes of dbo.Organizations (`DonorLimits.cs`, the API's `OrganizationDTOValidator`); the API validator is authoritative. */
 export const ORGANIZATION_FIELD_LIMITS = Object.freeze({
@@ -8,16 +11,12 @@ export const ORGANIZATION_FIELD_LIMITS = Object.freeze({
   city: 100,
   zipCode: 10,
   phoneDigits: 10,
-  email: 50,
-  passwordMin: 8,
-  passwordMax: 50,
+  email: EMAIL_MAX_LENGTH,
+  passwordMax: PASSWORD_LIMITS.max,
 } as const)
 
 /** The logo the API accepts (`Organization/UploadLogo`: PNG, JPG or GIF, at most 1 MB; the server also checks the content). */
 export const ORGANIZATION_FILE_LIMITS = Object.freeze({ maxSizeMb: 1, extensions: ['png', 'jpg', 'jpeg', 'gif'] } as const)
-
-/** The special characters a password must contain one of. */
-export const ORGANIZATION_PASSWORD_SPECIALS = '!@#$%&'
 
 /** The texts of the forms: the API's own texts, Title Case sentences that name the field. */
 export const ORGANIZATION_MESSAGES = Object.freeze({
@@ -39,28 +38,12 @@ export const ORGANIZATION_MESSAGES = Object.freeze({
   startDateBeforeToday: 'Start Date Cannot Be Before Today.',
   endDateRequired: 'End Date Is Required.',
   endDateBeforeStart: 'End Date Cannot Be Less Than Start Date.',
-  emailRequired: 'Email Is Required.',
-  emailTooLong: `Email Must Be At Most ${String(ORGANIZATION_FIELD_LIMITS.email)} Characters.`,
-  emailInvalid: 'Enter A Valid Email Address.',
-  passwordRequired: 'Password Is Required.',
-  passwordTooShort: `Password Must Be At Least ${String(ORGANIZATION_FIELD_LIMITS.passwordMin)} Characters.`,
-  passwordTooLong: `Password Must Be At Most ${String(ORGANIZATION_FIELD_LIMITS.passwordMax)} Characters.`,
-  passwordWeak: `Password Must Contain An Upper-Case Letter, A Lower-Case Letter, A Number And One Of ${ORGANIZATION_PASSWORD_SPECIALS}.`,
-  confirmPasswordRequired: 'Confirm Password Is Required.',
-  confirmPasswordMismatch: 'Password And Confirm Password Do Not Match.',
   logoType: 'Upload A PNG, JPG Or GIF Image.',
   logoTooLarge: `Image Must Be At Most ${String(ORGANIZATION_FILE_LIMITS.maxSizeMb)} MB.`,
 } as const)
 
-/** The hint under the first Admin's password. */
-export const ORGANIZATION_PASSWORD_HINT = `Use ${String(ORGANIZATION_FIELD_LIMITS.passwordMin)} to ${String(ORGANIZATION_FIELD_LIMITS.passwordMax)} characters with an upper-case letter, a lower-case letter, a number and one of ${ORGANIZATION_PASSWORD_SPECIALS}.`
-
 const ZIP = /^\d{5}(-\d{4})?$/
 const TEN_DIGITS = /^\d{10}$/
-const PASSWORD_UPPER = /[A-Z]/
-const PASSWORD_LOWER = /[a-z]/
-const PASSWORD_DIGIT = /\d/
-const PASSWORD_SPECIAL = /[!@#$%&]/
 
 const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
 
@@ -83,7 +66,7 @@ export const organizationSchema = (isNew: boolean, today: string) =>
     .object({
       organizationName: requiredText(ORGANIZATION_MESSAGES.nameRequired, ORGANIZATION_MESSAGES.nameTooLong, ORGANIZATION_FIELD_LIMITS.organizationName),
       address: requiredText(ORGANIZATION_MESSAGES.addressRequired, ORGANIZATION_MESSAGES.addressTooLong, ORGANIZATION_FIELD_LIMITS.address),
-      city: requiredText(ORGANIZATION_MESSAGES.cityRequired, ORGANIZATION_MESSAGES.cityTooLong, ORGANIZATION_FIELD_LIMITS.city),
+      city: requiredText(ORGANIZATION_MESSAGES.cityRequired, ORGANIZATION_MESSAGES.cityTooLong, ORGANIZATION_FIELD_LIMITS.city).refine(hasNoDigits, NAME_RULE_MESSAGES.city),
       state: z.string().min(1, ORGANIZATION_MESSAGES.stateRequired),
       zipCode: z.string().trim().min(1, ORGANIZATION_MESSAGES.zipRequired).regex(ZIP, ORGANIZATION_MESSAGES.zipInvalid),
       country: z.string().min(1, ORGANIZATION_MESSAGES.countryRequired),
@@ -104,15 +87,10 @@ export const organizationSchema = (isNew: boolean, today: string) =>
       if (logoProblem) ctx.addIssue({ code: 'custom', path: ['logo'], message: logoProblem })
       if (!isNew) return
       if (values.dmsStartDate !== '' && values.dmsStartDate < today) ctx.addIssue({ code: 'custom', path: ['dmsStartDate'], message: ORGANIZATION_MESSAGES.startDateBeforeToday })
-      const email = values.email.trim()
-      if (email === '') ctx.addIssue({ code: 'custom', path: ['email'], message: ORGANIZATION_MESSAGES.emailRequired })
-      else if (email.length > ORGANIZATION_FIELD_LIMITS.email) ctx.addIssue({ code: 'custom', path: ['email'], message: ORGANIZATION_MESSAGES.emailTooLong })
-      else if (!z.email().safeParse(email).success) ctx.addIssue({ code: 'custom', path: ['email'], message: ORGANIZATION_MESSAGES.emailInvalid })
-      const { adminPassword, confirmPassword } = values
-      if (adminPassword === '') ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: ORGANIZATION_MESSAGES.passwordRequired })
-      else if (adminPassword.length < ORGANIZATION_FIELD_LIMITS.passwordMin) ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: ORGANIZATION_MESSAGES.passwordTooShort })
-      else if (adminPassword.length > ORGANIZATION_FIELD_LIMITS.passwordMax) ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: ORGANIZATION_MESSAGES.passwordTooLong })
-      else if (!(PASSWORD_UPPER.test(adminPassword) && PASSWORD_LOWER.test(adminPassword) && PASSWORD_DIGIT.test(adminPassword) && PASSWORD_SPECIAL.test(adminPassword))) ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: ORGANIZATION_MESSAGES.passwordWeak })
-      if (confirmPassword === '') ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: ORGANIZATION_MESSAGES.confirmPasswordRequired })
-      else if (confirmPassword !== adminPassword) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: ORGANIZATION_MESSAGES.confirmPasswordMismatch })
+      const emailIssue = emailProblem(values.email)
+      if (emailIssue) ctx.addIssue({ code: 'custom', path: ['email'], message: emailIssue })
+      const passwordIssue = passwordProblem(values.adminPassword)
+      if (passwordIssue) ctx.addIssue({ code: 'custom', path: ['adminPassword'], message: passwordIssue })
+      const confirmIssue = confirmPasswordProblem(values.confirmPassword, values.adminPassword)
+      if (confirmIssue) ctx.addIssue({ code: 'custom', path: ['confirmPassword'], message: confirmIssue })
     })
